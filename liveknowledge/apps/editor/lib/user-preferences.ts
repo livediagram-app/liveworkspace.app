@@ -1,0 +1,243 @@
+// Per-user editor preference flags. See docs/specs/007-editor/user-preferences.md.
+//
+// Storage:
+//   - The liveworkspace accounts database is the authoritative store (through the api's
+//     /api/preferences), read once a page load via fetchUserPreferences() so a person's flags
+//     follow them across devices, and those every app shares (ALL_SETTING_KEYS in
+//     @liveworkspace/settings) across apps too. A deployment without liveworkspace accounts keeps
+//     none, and the flags live in this browser only.
+//   - `localStorage` under `liveknowledge:user-preferences:v1` is a warm
+//     cache so the editor never blocks on the network at boot. Reads
+//     are synchronous; writes go to localStorage at once and to the api as
+//     a debounced patch of what changed (lib/preferences-sync).
+//
+// Cross-tab consistency: callers can listen for the native `storage`
+// event on STORAGE_KEY. Same-tab writes also fire a window event
+// `liveknowledge:preferences-changed` so listeners that can't observe
+// their own `localStorage.setItem` (like `lib/telemetry.ts`'s
+// in-memory gate cache) still refresh promptly. Every write starts from the
+// WHOLE blob, so a change is built on the cache, never on a render's
+// snapshot (see rebaseUserPreferences): another tab's write since that
+// render would otherwise be undone.
+
+import type { KnowledgeTourId } from './knowledge-tours';
+import type { SwatchOverrideStore } from '@liveworkspace/workbench/lib/swatch-overrides';
+import { USER_PREFERENCES_STORAGE_KEY } from '@liveknowledge/telemetry-client';
+import { preferencesStore } from './preferences-sync';
+
+export type UserPreferences = {
+  // Highlight Others' Changes (liveworkspace/docs/specs/011-workbench/peer-activity.md): absent or true marks a
+  // person's edit where it lands; false leaves it unmarked. A common setting, the same in every app.
+  highlightPeerChanges?: boolean;
+  // When `false`, the editor skips the auto-rebind on move
+  // (docs/specs/008-canvas/arrow-anchors.md, `rebindArrowAnchorsAfterMove`
+  // in packages/document). Missing / undefined / true === on.
+  // Consumers derive the effective value via
+  // `autoRebindArrowsEnabled` below so the default lives here once.
+  autoRebindArrows?: boolean;
+  // When `false`, `track()` in lib/telemetry is a no-op (the user
+  // opted out of analytics). Distinct from the build-time
+  // NEXT_PUBLIC_TELEMETRY_ENABLED gate and the api worker's
+  // TELEMETRY_ENABLED gate. Missing / undefined === on.
+  telemetryEnabled?: boolean;
+  // Panel switches (docs/specs/007-editor/user-preferences.md), each ON
+  // unless stored `false`. Off removes the panel and the chrome that reaches
+  // it, never the feature underneath. Read them through `panelEnabled`.
+  // (The Layers panel's switch and options retired with the panel,
+  // docs/specs/006-document/layers.md "Retired: the Layers panel": their stored keys are read by nothing.)
+  //
+  // Collaborate: the panel and its button. Comments and actions stay.
+  collaboratePanelEnabled?: boolean;
+  // Quick style: the selection's style panel. Style memory stays.
+  quickStylePanelEnabled?: boolean;
+  // Panel opacity (docs/specs/007-editor/user-preferences.md). The opacity (0..1) of EVERY panel at
+  // rest (floating, popover, the Map, Quick style, the Toolbar strip), so the
+  // canvas shows through; they snap back to fully opaque while hovered /
+  // focused. Applied via the `--lvd-panel-opacity` custom property (see
+  // usePanelOpacity) on every `data-panel-translucent` surface. Buttons are
+  // not panels: the cluster buttons stay opaque.
+  // Missing / undefined / 1 === fully opaque, the default.
+  panelOpacity?: number;
+  // UI scale (docs/specs/007-editor/ui-scale.md). The factor (0.8..1.2 in 0.05
+  // steps) the panels, the toolbar and the bottom-right corner buttons are
+  // drawn at, via CSS `zoom` on each surface; nothing else scales. Desktop
+  // only: a phone always draws at 1. `uiScale` is the master; each part's own
+  // key overrides it for that part, and setting the master clears them. Read
+  // through `resolveUiScales`, never directly. Missing === 1, the default.
+  uiScale?: number;
+  uiScalePanels?: number;
+  uiScaleToolbar?: number;
+  uiScaleCornerButtons?: number;
+  // Quick-add on hover (docs/specs/008-canvas/canvas-and-palette.md). When `true`, an element's quick-add "+"
+  // buttons open their menu on hover instead of requiring a click; moving
+  // the pointer away closes it. The "+" buttons still only appear on the
+  // selected element, and a click still opens the menu either way. Missing /
+  // undefined / false === click to open, the default (hover-open can feel
+  // twitchy, so it's opt-in).
+  quickAddOnHover?: boolean;
+  // How an element shows its action and comments (links and notes are retired)
+  // (docs/specs/008-canvas/element-indicators.md): glyphs inside its top, at the top-right of a box
+  // ('top', the default), a labelled row along its bottom edge ('footer'), or none ('off').
+  // Read through `readElementIndicatorStyle`, which maps anything else to the default.
+  elementIndicatorStyle?: 'top' | 'footer' | 'off';
+  // Alignment guides (docs/specs/008-canvas/canvas-and-palette.md). When `false`, the editor skips the
+  // faint guide lines drawn along the edges / centres a dragged or
+  // resized element shares with its neighbours (the snap itself is
+  // unaffected; only the visual hint is suppressed). Missing /
+  // undefined === guides on, the default.
+  alignmentGuides?: boolean;
+  // Reduce motion (accessibility, docs/specs/007-editor/user-preferences.md). When `true`, the editor adds
+  // `.reduce-motion` to <html> so the CSS in globals.css collapses every
+  // decorative animation + transition to ~instant. Independent of the OS
+  // `prefers-reduced-motion` media query (which is always honoured): this
+  // lets a user force the calm UI even when their OS setting is off, and
+  // syncs across their devices. Missing / undefined / false === full
+  // motion (subject to the OS setting), the default.
+  reduceMotion?: boolean;
+  // Toast notifications (docs/specs/007-editor/user-preferences.md). When `false`, the editor suppresses
+  // the confirmation / status toasts (success + info tones) it shows
+  // for consequential, otherwise-silent actions (a document moved to a
+  // folder, a tab linked, etc.). ERROR toasts are NOT gated by this:
+  // a failure the user would otherwise never see still surfaces, so
+  // turning notifications off quiets the chatter without hiding
+  // breakage. Missing / undefined / true === notifications on, the
+  // default. See hooks/useToast.tsx.
+  notificationsEnabled?: boolean;
+  // Explorer Home's banner, the hero (docs/specs/013-workspace/explorer-home.md "Hiding the banner"). When `false`,
+  // Home opens on its ordinary page header and the header's search field instead. Missing / undefined / true ===
+  // shown, the default. The banner's own close button writes an explicit `false`; Settings turns it back on.
+  homeBanner?: boolean;
+  // Show Connect MCP (docs/specs/030-knowledgebase/mcp-connect.md "Closing the tab"): when `false`, the knowledgebase
+  // footer has no Connect MCP tab, in every knowledgebase, unless the Connect view is the one open. The tab's own X
+  // writes `false`; Settings > Appearance turns it back on. liveknowledge's own scope. Read through connectTabShown.
+  showConnectMcp?: boolean;
+  // Automatically Open Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "Opening on the Explorer"), a
+  // common setting. When `true`, the homepage, arrived at from outside the site while signed in, opens the Explorer.
+  // Missing / undefined / false === off, the default. Mirrored into this address's `lw_open_explorer` cookie on every
+  // write and every server read, for the router.
+  autoOpenExplorer?: boolean;
+  // Whether the bottom-right cluster names its buttons beside their icons on a wide desktop
+  // (docs/specs/007-editor/editor-app.md "Named on a wide desktop"). Missing === on; a phone never
+  // names them, whatever this says. Read through useDockNames.
+  dockButtonNames?: boolean;
+  // Suggest Other Apps (liveworkspace/docs/specs/016-notifications/suggestions.md): false quiets every suggestion.
+  suggestNextApp?: boolean;
+  // Email notifications (docs/specs/014-identity/profile-and-email-notifications.md). Account-level settings flipped from the
+  // Settings dialog; the api worker reads them server-side before
+  // sending the matching transactional email (docs/specs/014-identity/transactional-email.md). Distinct from
+  // `notificationsEnabled`, which is about in-editor toasts, not email.
+  // Missing / undefined / true === notify (opt-out); an explicit false
+  // suppresses that email.
+  //
+  // "Someone first opened one of my shared documents."
+  notifyDocumentJoin?: boolean;
+  // "A page I own is due for review, disagrees with another page, or an Editor reminds the owners"
+  // (docs/specs/030-knowledgebase/verification.md "Reminders").
+  notifyKnowledgeReviews?: boolean;
+  // "Once a day, what changed in the pages I watch" (docs/specs/030-knowledgebase/watching.md): the one opt-in
+  // switch, sent only when explicitly true.
+  notifyWatchDigest?: boolean;
+  // "Someone accepted / declined a team invite I sent" (to the team's admins).
+  notifyInviteResponse?: boolean;
+  notifyComments?: boolean;
+  notifyTips?: boolean;
+  notifyMilestones?: boolean;
+  // "A teammate assigned me an action on an element in a document" (docs/specs/012-collaboration/assigned-actions.md).
+  notifyActionAssigned?: boolean;
+  // "A teammate @-mentioned me in a comment" (docs/specs/012-collaboration/comment-mentions.md).
+  notifyMentions?: boolean;
+  // The Get Started tours taken (docs/specs/007-editor/knowledge-tours.md "Taken, on every device"), each once, in the
+  // order taken: the Get Started list's Done ticks, whether the button is drawn, and Settings' row per tour (inverted).
+  // Read through lib/knowledge-tours.
+  knowledgeTours?: KnowledgeTourId[];
+  // Counts every Get Started tour as taken: Settings' Get Started Tours switch, off, writes it.
+  knowledgeToursSeen?: boolean;
+  // Retired with their tours (docs/specs/007-editor/pages-tour.md, element-tours.md): read by nothing here, kept as
+  // stored. upgradeLegacyPreferences (@liveknowledge/api-schema) still folds the retired Power user mode into the first.
+  pagesTourSeen?: boolean;
+  pagesTourKinds?: string[];
+  elementTourKinds?: string[];
+  elementToursSeen?: boolean;
+  // DEAD as of docs/specs/004-interface-design/colour-picker.md: Custom colours are the colours
+  // picked with + in the document, kept with its tabs, not a per-user list. Nothing reads or writes this any
+  // more; it stays in the type because it is already stored for existing users.
+  customSwatches?: string[];
+  // The Quick Style bar's custom swatches (docs/specs/008-canvas/quick-style-panel.md "Custom
+  // swatches"): per theme, which of a row's six slots you replaced with a
+  // colour of your own. Read and written through lib/swatch-overrides, which
+  // validates it and keeps it inside its share of the 4 KB cap.
+  quickSwatchOverrides?: SwatchOverrideStore;
+  // A canvas pattern from livediagram's Draw mode. Nothing reads it any more; preferences-sync drops it first
+  // when the blob does not fit.
+  drawPattern?: 'blank' | 'grid' | 'graph';
+  // How Pages mode's Contents shows on a desktop (docs/specs/007-editor/pages-mode.md
+  // "Contents"): docked as a sidebar down the canvas's left, or minimised to its cluster button. Read
+  // through lib/contents-placement. Missing (or anything but 'button') === the sidebar.
+  contentsPlacement?: 'sidebar' | 'button';
+  // The presenter settings (docs/specs/012-collaboration/presentation-mode.md "Settings"): transition, speed,
+  // playback and display, as one object. Read through lib/presentation-config, which trusts it only once parsed.
+  // Missing === what this browser kept before they followed the account, else the defaults.
+  presentation?: Record<string, unknown>;
+};
+
+// Re-exported under this module's own name because everything here reads it
+// as "the preferences key". It's DEFINED in telemetry-client because the help
+// centre reads the telemetry field out of this same blob and must never get
+// the string wrong — see the note there.
+export const STORAGE_KEY = USER_PREFERENCES_STORAGE_KEY;
+export { PREFERENCES_CHANGED_EVENT } from './preferences-sync';
+
+// The browser's copy, read synchronously so the first render has it; written whole, trimmed to fit, and sent when an
+// owner is known; merged with the account's copy once per page load (liveworkspace/docs/specs/011-workbench/
+// editor-preferences.md). All of it is the editors' one store, bound in lib/preferences-sync.
+export function readUserPreferences(): UserPreferences {
+  return preferencesStore.read();
+}
+
+export function writeUserPreferences(prefs: UserPreferences, ownerId?: string | null): void {
+  preferencesStore.write(prefs, ownerId);
+}
+
+// A change built on a render's snapshot, moved onto the freshest copy, so a key another tab wrote since survives.
+export function rebaseUserPreferences(
+  snapshot: UserPreferences,
+  next: UserPreferences,
+): UserPreferences {
+  return preferencesStore.rebase(snapshot, next);
+}
+
+export function commitUserPreferences(
+  snapshot: UserPreferences,
+  next: UserPreferences,
+  ownerId?: string | null,
+): UserPreferences {
+  return preferencesStore.commit(snapshot, next, ownerId);
+}
+
+// The account's copy merged into the browser's, once per page load and owner; null when it could not be read or the
+// deployment keeps none (the caller sticks with the browser's copy).
+export function fetchUserPreferences(ownerId: string): Promise<UserPreferences | null> {
+  return preferencesStore.fetch(ownerId);
+}
+
+// The effective "Auto-Attach Arrows" state (docs/specs/007-editor/user-preferences.md): on by
+// default, so only an explicit `false` turns the on-move rebind off. The
+// single home for the default: the Settings row and the editor-preferences
+// hook both call this instead of re-deriving it.
+export function autoRebindArrowsEnabled(prefs: UserPreferences): boolean {
+  return prefs.autoRebindArrows !== false;
+}
+
+// Whether a panel switch is on (docs/specs/007-editor/user-preferences.md):
+// on unless stored `false`, so the Settings row and every surface it gates
+// read one rule.
+export type PanelSwitch = 'collaboratePanelEnabled' | 'quickStylePanelEnabled';
+export function panelEnabled(prefs: UserPreferences | undefined, key: PanelSwitch): boolean {
+  return prefs?.[key] !== false;
+}
+
+// Whether the knowledgebase footer shows its Connect MCP tab (docs/specs/030-knowledgebase/mcp-connect.md "Closing
+// the tab"): shown unless stored `false`.
+export function connectTabShown(prefs: UserPreferences | undefined): boolean {
+  return prefs?.showConnectMcp !== false;
+}

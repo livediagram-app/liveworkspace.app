@@ -1,0 +1,29 @@
+{
+  "name": "@liveworkspace/next-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "asset-size-gate": "./asset-size-gate-bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./asset-size-gate": "./asset-size-gate.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "clean": "rm -rf node_modules .turbo"
+  },
+  "devDependencies": {
+    "@liveworkspace/vitest-config": "workspace:*",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "next": "^16.5.0"
+  }
+}

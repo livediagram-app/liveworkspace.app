@@ -1,0 +1,462 @@
+# Elements blueprint completeness
+
+## image-reference-index
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## annotations
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [ ] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## furniture-facing
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [ ] Defaults ledger
+
+## chair
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## avatar-pad
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Assets and external resources
+- [x] Defaults ledger
+
+## fence
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## image-search
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## images
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [ ] Errors and edge cases
+- [ ] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [ ] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## link-cards
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [ ] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [ ] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## mode-button
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## portal-element
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## reveal-zone
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## rich-text-notes
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [ ] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## shape-markers
+
+- [x] Domain and naming
+- [ ] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [ ] Errors and edge cases
+- [ ] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [ ] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## web-components
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [ ] Accessibility
+- [x] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## office
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## wayfinding
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [ ] Data and persistence
+- [x] Errors and edge cases
+- [ ] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [ ] Observability
+- [x] Testing
+- [ ] Constants and configuration
+- [ ] Defaults ledger
+
+## timer-and-stopwatch
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## office-amenities
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## venue-pieces
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## workday-pieces
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## team-pieces
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Assets and external resources
+- [x] Defaults ledger
+
+## piece-moments
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## road
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Errors and edge cases
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## gathering-pieces
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## whiteboard
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## water-and-transport
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Performance and limits
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## room-builder (Wall)
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [ ] Accessibility
+- [ ] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger
+
+## app-boards
+
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Data and persistence
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
+- [x] Defaults ledger

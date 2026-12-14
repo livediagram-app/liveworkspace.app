@@ -1,0 +1,263 @@
+'use client';
+
+// The New menu (liveworkspace/docs/specs/004-index/one-explorer.md "The New menu's rows", Work Tracker 1678): every
+// New and Create menu the Explorer opens is one list of full-width rows. Each app's New is a row (a 32 px tile tinted
+// in the app's accent with its logo, "New <Kind>" over a line saying what it makes or where it lands), New Folder or
+// New Subfolder the same row on a slate tile, then a hairline and New Project (NewProjectItem). In no app every app's
+// kind is offered (createChoices); in an app, the host's alone. On a phone the menu rises as a bottom sheet
+// (PortalMenu `create`).
+
+import { BRAND_APPS, BrandMark } from '@liveworkspace/brand';
+import type { App } from '@liveworkspace/index-client';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { CaretDownIcon, FolderOutlineIcon } from '../ui/icons';
+import { MenuGroupSeparator, PortalMenu } from '../ui/Menu';
+import type { Placement } from '../types';
+import { createPlace, kindWords, newFolderLine, newItemLine } from '../words';
+import { useExplorer } from './context';
+import { NewProjectItem } from './NewProjectItem';
+
+/** New Folder, or New Subfolder inside a folder, where the menu offers one. */
+export type NewFolderChoice = { label: string; onCreate: () => void };
+
+// A row: 8 by 10 px, 8 px corners, a 12 px gap; 52 px tall on a phone's sheet. A slate wash pointed at, a deeper one
+// pressed, the wash and a brand ring inside its corners focused from the keyboard.
+const ROW =
+  'flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left outline-none transition-colors duration-micro hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 active:hover:bg-slate-200/80 max-sm:py-2.5 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800 dark:focus-visible:ring-brand-400 dark:active:hover:bg-slate-700/80';
+
+const TILE = 'flex size-8 shrink-0 items-center justify-center rounded-lg';
+
+/** An app's accent as its tile's tint: 10% in light, 18% in dark. */
+export function tileTint(app: App): CSSProperties {
+  const { light, dark } = BRAND_APPS[app].lockup;
+  return {
+    '--tile': `color-mix(in srgb, ${light.accent} 10%, transparent)`,
+    '--tile-dark': `color-mix(in srgb, ${dark.accent} 18%, transparent)`,
+  } as CSSProperties;
+}
+
+/** One option: its tile, its name over its line. Named by its name alone; the line is its description. */
+export function CreateRow({
+  name,
+  line,
+  tile,
+  onClick,
+  data,
+}: {
+  name: string;
+  line: string;
+  tile: ReactNode;
+  onClick: () => void;
+  data?: string;
+}) {
+  const id = useId();
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      tabIndex={-1}
+      onClick={onClick}
+      aria-labelledby={`${id}-name`}
+      aria-describedby={`${id}-line`}
+      data-create-row={data ?? ''}
+      className={ROW}
+    >
+      {tile}
+      {/* Both may wrap; neither truncates (every name and line holds one line at 280 px). */}
+      <span className="flex min-w-0 flex-1 flex-col gap-px">
+        <span
+          id={`${id}-name`}
+          className="text-[13px] leading-tight font-semibold text-slate-900 dark:text-slate-50"
+        >
+          {name}
+        </span>
+        <span
+          id={`${id}-line`}
+          className="text-[11.5px] leading-[1.35] text-slate-600 dark:text-slate-400"
+        >
+          {line}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function AppTile({ app }: { app: App }) {
+  const { renderAppLogo } = useExplorer();
+  return (
+    <span
+      aria-hidden
+      data-app-tile={app}
+      style={tileTint(app)}
+      className={`${TILE} bg-[var(--tile)] dark:bg-[var(--tile-dark)] [&_svg]:size-[18px]`}
+    >
+      {renderAppLogo ? renderAppLogo(app) : <BrandMark app={app} />}
+    </span>
+  );
+}
+
+function FolderTile() {
+  return (
+    <span
+      aria-hidden
+      data-folder-tile=""
+      className={`${TILE} bg-slate-500/10 text-slate-500 dark:bg-slate-400/18 dark:text-slate-400`}
+    >
+      <FolderOutlineIcon size={18} />
+    </span>
+  );
+}
+
+/** The menu's rows: each app's New, then New Folder where it applies, then New Project under a hairline. */
+export function NewChoices({
+  apps,
+  onPick,
+  folder,
+}: {
+  apps: readonly App[];
+  onPick: (app: App) => void;
+  folder?: NewFolderChoice | null;
+}) {
+  const { view } = useExplorer();
+  const place = createPlace(view);
+  const everyApp = apps.length > 1;
+  return (
+    <>
+      <div className="flex flex-col gap-0.5" data-new-choices="">
+        {apps.map((app) => (
+          <CreateRow
+            key={app}
+            data={app}
+            name={`New ${kindWords(app).one}`}
+            line={newItemLine(app, place, everyApp)}
+            tile={<AppTile app={app} />}
+            onClick={() => onPick(app)}
+          />
+        ))}
+        {folder ? (
+          <CreateRow
+            data="folder"
+            name={folder.label}
+            line={newFolderLine(place)}
+            tile={<FolderTile />}
+            onClick={folder.onCreate}
+          />
+        ) : null}
+      </div>
+      <MenuGroupSeparator />
+      <NewProjectItem />
+    </>
+  );
+}
+
+/** The New menu, open under `anchor` (a bottom sheet on a phone): the host's kind, or every app's where the list mixes
+ *  them (createChoices), then `folder`, then New Project. Choosing closes it first. */
+export function CreateMenu({
+  anchor,
+  label,
+  onClose,
+  onCreate,
+  folder,
+}: {
+  anchor: HTMLElement | null;
+  label: string;
+  onClose: () => void;
+  // The chosen app where New offers every app's; nothing in an app, which makes its own kind.
+  onCreate: (app?: App) => void;
+  folder?: NewFolderChoice | null;
+}) {
+  const { app, createChoices } = useExplorer();
+  return (
+    <PortalMenu anchor={anchor} onClose={onClose} label={label} create>
+      <NewChoices
+        apps={createChoices ?? [app]}
+        onPick={(picked) => {
+          onClose();
+          if (createChoices) onCreate(picked);
+          else onCreate();
+        }}
+        folder={
+          folder
+            ? {
+                label: folder.label,
+                onCreate: () => {
+                  onClose();
+                  folder.onCreate();
+                },
+              }
+            : null
+        }
+      />
+    </PortalMenu>
+  );
+}
+
+/** New at `placement`: the chosen app's kind where New offered a choice, else the host's (called with the placement
+ *  alone, as a one-press New always was). */
+export function createAt(
+  onCreate: (placement: Placement, app?: App) => void,
+  placement: Placement,
+): (app?: App) => void {
+  return (app) => (app ? onCreate(placement, app) : onCreate(placement));
+}
+
+/** A New button: it makes the host app's kind, or, where the list mixes every app (createChoices), opens the choice
+ *  of app first. `label` is what it says for the host's kind alone ("New Plan"); with a choice it says "New". With
+ *  `folder` (an empty folder's New Subfolder), it opens a menu of both, as the pane header's Create does. With
+ *  `alwaysMenu` (every empty state's New, Work Tracker 1784) it is "New" with a chevron wherever it is, opening the
+ *  same rows as the header's Create: the host's kind (every app's in no app), `folder`, then New Project. */
+export function NewItemButton({
+  label,
+  onCreate,
+  folder,
+  className,
+  iconOnlyOnPhone = false,
+  icon,
+  onPressed,
+  alwaysMenu = false,
+}: {
+  label: string;
+  onCreate: (app?: App) => void;
+  folder?: NewFolderChoice;
+  className: string;
+  // The label folds to the icon on a phone; the button keeps its name.
+  iconOnlyOnPhone?: boolean;
+  icon: ReactNode;
+  onPressed?: () => void;
+  alwaysMenu?: boolean;
+}) {
+  const { createChoices } = useExplorer();
+  const [open, setOpen] = useState(false);
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
+  const menu = Boolean(alwaysMenu || createChoices || folder);
+  const shown = menu ? 'New' : label;
+  return (
+    <>
+      <button
+        ref={setButton}
+        type="button"
+        aria-label={shown}
+        {...(menu ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': open } : {})}
+        onClick={() => {
+          onPressed?.();
+          if (menu) setOpen((o) => !o);
+          else onCreate();
+        }}
+        className={className}
+      >
+        {icon}
+        <span className={iconOnlyOnPhone ? 'hidden sm:inline' : undefined}>{shown}</span>
+        {menu ? <CaretDownIcon /> : null}
+      </button>
+      {open && menu ? (
+        <CreateMenu
+          anchor={button}
+          label="New"
+          onClose={() => setOpen(false)}
+          onCreate={onCreate}
+          folder={folder}
+        />
+      ) : null}
+    </>
+  );
+}

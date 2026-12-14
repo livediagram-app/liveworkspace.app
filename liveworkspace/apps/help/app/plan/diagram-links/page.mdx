@@ -1,0 +1,40 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Show a Plan on a Diagram',
+  description:
+    "A Sheet's rows or a Board's cards can colour, label and badge shapes in a livediagram canvas, and the diagram changes as the plan does.",
+  path: '/help/plan/diagram-links/',
+});
+
+<ArticleLayout
+  path="plan/diagram-links"
+  title="Show a Plan on a Diagram"
+  description="A Sheet's rows or a Board's cards can colour, label and badge shapes in a livediagram canvas, and the diagram changes as the plan does."
+  categoryTitle="Plan"
+  categorySlug="plan"
+>
+
+Keep a service's status in a [Sheet](/help/plan/sheets/), or a piece of work on a card, and a [livediagram](https://livediagram.app) canvas can show it: each shape follows one row or card, and rules in the diagram turn its values into colours, a label line and a badge. The link is made in livediagram (**Resources › Link to Data…** on a shape); nothing changes in your plan.
+
+## Setting Up a Sheet for a Diagram
+
+- **The first row names the fields.** Each row under it is one record a shape can follow. Rows you hide, and rows a filter hides, are left out.
+- **A key column.** Put the names the diagram's shapes carry in one column (the first is used by default), so many shapes can be linked at once, each to the row whose key matches its words.
+- **Dropdown columns.** A Status column with Dropdown options and colours gives the diagram's rules those values to pick from, and **Status Colours** in livediagram colours each option its own way.
+- Values are read as they're shown in the Sheet: a formula's result, never the formula.
+
+## Following Cards
+
+A shape can follow a card on a Board too. Its fields are the card's **Title**, **Status** (its column), **Priority**, **Assignee**, **Labels** and **Due**. Nothing else on the card (its description, comments or other fields) is read.
+
+## What Changes Live
+
+Change a watched Sheet, or any card, and every open canvas following it reads it again within a couple of seconds. There is no polling: the diagram asks again only when the plan says something changed.
+
+## Who Sees the Values
+
+Each person reads the plan with their own access. Someone who can open the canvas but not the plan sees the shapes' last colours and nothing else: no values, no plan name. They can ask you for access from the shape's card.
+
+</ArticleLayout>

@@ -1,0 +1,89 @@
+import { describe, expect, it, vi } from 'vitest';
+// The resvg WASM renderer cannot load in plain node (see tools.test.ts).
+vi.mock('./image-result', () => ({
+  imageResult: (value: Record<string, unknown>) => ({
+    content: [{ type: 'text', text: JSON.stringify(value) }],
+    structuredContent: value,
+  }),
+}));
+
+import { connectTestClient } from './mcp-test-client';
+
+// A tab id the document does not hold is named as the tab, with the document's tabs (docs/specs/015-api/mcp-server.md),
+// as read_document and update_document do. The tab routes answer a bare 404, which read as "no such document".
+
+async function connect() {
+  return connectTestClient(async (request) => {
+    const path = new URL(request.url).pathname.replace(/^\/api/, '');
+    if (path.includes('/tabs/')) return Response.json({ error: 'not_found' }, { status: 404 });
+    if (path === '/documents/d1')
+      return Response.json({
+        document: {
+          id: 'd1',
+          name: 'Brand',
+          tabs: [{ id: 't1', name: 'Logo', orderIndex: 0 }],
+        },
+      });
+    return Response.json({ error: 'not_found' }, { status: 404 });
+  });
+}
+
+const textOf = (r: Record<string, unknown>) => (r.content as { text: string }[])[0]!.text;
+
+describe('an unknown tab id', () => {
+  it('rename_document names the tab and lists the document’s tabs', async () => {
+    const client = await connect();
+    const r = await client.callTool({
+      name: 'rename_document',
+      arguments: { documentId: 'd1', tabId: 'nope', name: 'New' },
+    });
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toBe('No tab "nope" in this document. Tabs: Logo (t1).');
+  });
+
+  it('still blames the document when the document is what is missing', async () => {
+    const client = await connect();
+    const r = await client.callTool({
+      name: 'rename_document',
+      arguments: { documentId: 'gone', tabId: 't1', name: 'New' },
+    });
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toMatch(/no such document/i);
+  });
+});
+
+// A tab by its name (docs/specs/015-api/mcp-server.md "A tab by its name"): the tab routes know only ids, so a name one
+// tab alone has is tried again with its id.
+async function connectNamed() {
+  const calls: string[] = [];
+  const client = await connectTestClient(async (request) => {
+    const path = new URL(request.url).pathname.replace(/^\/api/, '');
+    calls.push(`${request.method} ${path}`);
+    if (path === '/documents/d1/tabs/t1/name')
+      return Response.json({ tab: { id: 't1', name: 'Cover' } });
+    if (path === '/documents/d1/tabs/t1')
+      return Response.json({
+        tab: { id: 't1', name: 'Logo', orderIndex: 0, elements: [], rev: 1 },
+      });
+    if (path.includes('/tabs/')) return Response.json({ error: 'not_found' }, { status: 404 });
+    if (path === '/documents/d1')
+      return Response.json({
+        document: { id: 'd1', name: 'Brand', tabs: [{ id: 't1', name: 'Logo', orderIndex: 0 }] },
+      });
+    return Response.json({ error: 'not_found' }, { status: 404 });
+  });
+  return { client, calls };
+}
+
+describe('a tab by its name', () => {
+  it('rename_document renames the tab a name names, in any case', async () => {
+    const { client, calls } = await connectNamed();
+    const r = await client.callTool({
+      name: 'rename_document',
+      arguments: { documentId: 'd1', tabId: 'logo', name: 'Cover' },
+    });
+    expect(r.isError).toBeFalsy();
+    expect(JSON.parse(textOf(r))).toMatchObject({ renamed: 'tab', tabId: 't1', name: 'Cover' });
+    expect(calls).toContain('PUT /documents/d1/tabs/t1/name');
+  });
+});

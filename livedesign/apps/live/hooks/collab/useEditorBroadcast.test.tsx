@@ -1,0 +1,170 @@
+// @vitest-environment jsdom
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { RoomOutgoing } from '@livedesign/api-schema';
+import { useEditorBroadcast } from './useEditorBroadcast';
+
+type Deps = Parameters<typeof useEditorBroadcast>[0];
+
+afterEach(() => vi.restoreAllMocks());
+
+function setup(overrides: Partial<Deps> = {}) {
+  const sent: RoomOutgoing[] = [];
+  const deps: Deps = {
+    roomRef: { current: { send: (m: RoomOutgoing) => void sent.push(m) } },
+    hydrated: true,
+    designId: 'd1',
+    designShareable: true,
+    designTeamId: null,
+    activeId: 'tab1',
+    canvasTool: 'laser',
+    ...overrides,
+  };
+  const hook = renderHook((d: Deps) => useEditorBroadcast(d), { initialProps: deps });
+  return { hook, deps, sent };
+}
+
+describe('useEditorBroadcast laser trail', () => {
+  it('draws the local trail and clears it on a tool or tab change', () => {
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => (now += 100));
+    const { hook, deps } = setup();
+    act(() => {
+      hook.result.current.broadcastLaser(1, 2);
+      hook.result.current.broadcastLaser(3, 4);
+    });
+    expect(hook.result.current.localLaserTrail.map((p) => [p.x, p.y])).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+    hook.rerender({ ...deps, activeId: 'tab2' });
+    expect(hook.result.current.localLaserTrail).toEqual([]);
+    act(() => hook.result.current.broadcastLaser(5, 6));
+    expect(hook.result.current.localLaserTrail).toHaveLength(1);
+    hook.rerender({ ...deps, activeId: 'tab2', canvasTool: 'select' });
+    expect(hook.result.current.localLaserTrail).toEqual([]);
+  });
+});
+
+// docs/specs/015-api/api.md `cursor`: peers see the cursor where it stopped.
+describe('useEditorBroadcast cursor', () => {
+  it('sends the last position a throttle window held back once the window ends', () => {
+    vi.useFakeTimers();
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const { hook, sent } = setup({ canvasTool: 'select' });
+    act(() => hook.result.current.broadcastCursor({ x: 1, y: 1 }));
+    now += 5;
+    act(() => hook.result.current.broadcastCursor({ x: 2, y: 2 }));
+    now += 5;
+    act(() => hook.result.current.broadcastCursor({ x: 9, y: 9 }));
+    expect(sent.map((m) => (m.kind === 'op' && m.op.kind === 'cursor' ? m.op.x : null))).toEqual([
+      1,
+    ]);
+    now += 40;
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(sent.map((m) => (m.kind === 'op' && m.op.kind === 'cursor' ? m.op.x : null))).toEqual([
+      1, 9,
+    ]);
+    vi.useRealTimers();
+  });
+
+  it('never follows the pointer leaving with a held-back position', () => {
+    vi.useFakeTimers();
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const { hook, sent } = setup({ canvasTool: 'select' });
+    act(() => hook.result.current.broadcastCursor({ x: 1, y: 1 }));
+    now += 5;
+    act(() => hook.result.current.broadcastCursor({ x: 2, y: 2 }));
+    act(() => hook.result.current.broadcastCursor(null));
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(sent.map((m) => (m.kind === 'op' && m.op.kind === 'cursor' ? m.op.x : 'x'))).toEqual([
+      1,
+      null,
+    ]);
+    vi.useRealTimers();
+  });
+});
+
+// docs/specs/015-api/api.md `cursor`: a page put away takes its cursor off every peer's screen.
+describe('useEditorBroadcast page put away', () => {
+  it('retracts the cursor once, and a position held back never follows it', () => {
+    vi.useFakeTimers();
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const { hook, sent } = setup();
+    act(() => hook.result.current.broadcastCursor({ x: 1, y: 1 }));
+    now += 5;
+    act(() => hook.result.current.broadcastCursor({ x: 2, y: 2 }));
+    visibility.mockReturnValue('hidden');
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    now += 100;
+    act(() => {
+      vi.runAllTimers();
+    });
+    vi.useRealTimers();
+    const xs = sent.flatMap((m) => (m.kind === 'op' && m.op.kind === 'cursor' ? [m.op.x] : []));
+    expect(xs).toEqual([1, null]);
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/smooth-zoom.md "Who follows you": a follower lands where we stopped.
+describe('useEditorBroadcast viewport', () => {
+  it('sends the last view a throttle window held back once the window ends', () => {
+    vi.useFakeTimers();
+    try {
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const { hook, sent } = setup({ canvasTool: 'select' });
+      const size = { width: 800, height: 600 };
+      const zooms = () =>
+        sent.flatMap((m) => (m.kind === 'op' && m.op.kind === 'viewport' ? [m.op.zoom] : []));
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 1, size));
+      now += 16;
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 1.2, size));
+      now += 16;
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 1.5, size));
+      expect(zooms()).toEqual([1]);
+      now += 100;
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(zooms()).toEqual([1, 1.5]);
+      // Nothing more once it has gone out.
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(zooms()).toEqual([1, 1.5]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops a held-back view on unmount', () => {
+    vi.useFakeTimers();
+    try {
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const { hook, sent } = setup({ canvasTool: 'select' });
+      const size = { width: 800, height: 600 };
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 1, size));
+      now += 16;
+      act(() => hook.result.current.broadcastViewport({ x: 0, y: 0 }, 2, size));
+      hook.unmount();
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(sent.filter((m) => m.kind === 'op' && m.op.kind === 'viewport')).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

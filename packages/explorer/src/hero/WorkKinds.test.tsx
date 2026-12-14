@@ -1,0 +1,286 @@
+import { render, screen, within } from '@testing-library/react';
+import { BRAND_APPS } from '@liveworkspace/brand';
+import { type App } from '@liveworkspace/index-client';
+import { APP_NAMES } from '@liveworkspace/sites';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { describe, expect, it } from 'vitest';
+import { WorkKinds, defaultStartHref, kitsUrl } from './WorkKinds';
+import {
+  WORK_KINDS,
+  WORK_KINDS_PER_APP,
+  workKindMakeQuery,
+  workKindQuery,
+  workTiles,
+} from './work-kinds';
+
+// What Home's hero pictures (liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's hero"): each app's own
+// kinds, one per app in no app, every set built the same way, each tile in its own app's colours and opening its app's
+// start on its kind's category, before anything is made (Work Tracker 1617).
+
+const APPS = APP_NAMES;
+
+const EXPECTED: Record<App, { labels: string[]; queries: string[] }> = {
+  livediagram: {
+    labels: ['Flowchart', 'Mind Map', 'Whiteboard', 'Workshop'],
+    queries: [
+      'category=processes',
+      'category=ideas',
+      'mode=draw&category=recommended',
+      'mode=workshop&category=recommended',
+    ],
+  },
+  liveplanner: {
+    labels: ['Board', 'Sheet', 'Dashboard', 'Form'],
+    queries: ['category=boards', 'category=sheets', 'category=dashboards', 'category=forms'],
+  },
+  livedocuments: {
+    labels: ['Article', 'Slide Deck', 'Infographic', 'Poster'],
+    queries: [
+      'category=blank-pages',
+      'category=blank-pages',
+      'category=blank-pages',
+      'category=events',
+    ],
+  },
+  livedesign: {
+    labels: ['Logo', 'App Wireframe', 'Web Wireframe', 'Photo'],
+    queries: [
+      'category=blank-pages',
+      'category=blank-pages',
+      'category=blank-pages',
+      'category=photos',
+    ],
+  },
+  livehuddle: {
+    labels: ['Virtual Office', 'Team Pod', 'Coworking Space', 'All-Hands Hall'],
+    queries: ['category=office', 'category=office', 'category=office', 'category=events'],
+  },
+  liveknowledge: {
+    labels: ['Company Wiki', 'Team Handbook', 'Engineering Handbook', 'Runbooks'],
+    queries: ['category=team', 'category=team', 'category=engineering', 'category=engineering'],
+  },
+};
+
+const tilesOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-work-kind]')];
+
+/** A set's shape, with its words and colours left out: what must match from app to app. */
+function shape(root: HTMLElement): string {
+  const clone = root.cloneNode(true) as HTMLElement;
+  // Start a Project, under every set, is liveworkspace's own bar: the same whatever the app, its marks' ids aside.
+  clone.querySelector('[data-work-kits]')?.remove();
+  for (const el of clone.querySelectorAll('*')) {
+    for (const name of ['href', 'aria-label', 'title', 'style', 'data-work-kind', 'data-work-app'])
+      el.removeAttribute(name);
+    // A picture's own drawing differs by kind; its frame does not.
+    if (el.localName === 'svg') while (el.childNodes.length > 1) el.removeChild(el.lastChild!);
+    if (el.localName === 'span' && !el.children.length) el.textContent = '';
+  }
+  clone.removeAttribute('data-work-kinds');
+  return clone.outerHTML;
+}
+
+const href = (app: App, query: string) => `https://${app}.test/new?${query}`;
+
+describe('WorkKinds', () => {
+  it.each(APPS)('shows %s’s own kinds, each opening its app’s start on its category', (app) => {
+    const { container } = render(<WorkKinds app={app} all={false} startHref={href} />);
+    const set = screen.getByRole('region', { name: 'What you can make' });
+    expect(set.getAttribute('data-work-kinds')).toBe(app);
+    const tiles = tilesOf(container);
+    expect(tiles.map((t) => t.textContent)).toEqual(EXPECTED[app].labels);
+    expect(tiles.map((t) => t.getAttribute('data-work-app'))).toEqual(Array(4).fill(app));
+    expect(tiles.map((t) => t.getAttribute('href'))).toEqual(
+      EXPECTED[app].queries.map((q) => href(app, q)),
+    );
+    for (const [i, label] of EXPECTED[app].labels.entries())
+      expect(within(set).getByRole('link', { name: `New ${label}` })).toBe(tiles[i]);
+    // Each draws in its own app's colours, set on the tile for the picture's `brand` classes.
+    for (const t of tiles) {
+      expect(t.style.getPropertyValue('--wk-500')).toBe(BRAND_APPS[app].ramp[500]);
+      expect(t.querySelector('svg.lw-work-art')?.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('builds every app’s set the same way: one layout, size and spacing', () => {
+    const shapes = APPS.map((app) => {
+      const { container, unmount } = render(<WorkKinds app={app} all={false} startHref={href} />);
+      const s = shape(container.firstElementChild as HTMLElement);
+      unmount();
+      return s;
+    });
+    expect(new Set(shapes).size).toBe(1);
+    for (const app of APPS) expect(WORK_KINDS[app]).toHaveLength(WORK_KINDS_PER_APP);
+  });
+
+  it('lays an app’s four two by two once the hero is wide, and All’s six three over three', () => {
+    const { container: one } = render(<WorkKinds app="livehuddle" all={false} startHref={href} />);
+    expect(one.querySelector('ul')!.className).toContain('grid-cols-4 gap-2 @4xl:grid-cols-2');
+    const { container: all } = render(<WorkKinds app="livehuddle" all startHref={href} />);
+    const grid = all.querySelector('ul')!.className;
+    expect(grid).toContain('grid-cols-3');
+    expect(grid).not.toContain('@4xl:grid-cols');
+    // Every tile is the same tile as an app's own; only the grid, and on a phone the name's size, differ.
+    const tileClass = (root: HTMLElement) => root.querySelector('[data-work-kind]')!.className;
+    expect(tileClass(all)).toBe(tileClass(one));
+    expect(all.querySelector('[data-work-kind] span')!.className).toContain('text-[11px]');
+    expect(one.querySelector('[data-work-kind] span')!.className).toContain('text-xs');
+  });
+
+  it('shows one per app in no app, each in that app’s colours and named by its kind', () => {
+    const { container } = render(<WorkKinds app="liveplanner" all startHref={href} />);
+    const tiles = tilesOf(container);
+    expect(tiles.map((t) => t.getAttribute('data-work-app'))).toEqual([...APPS]);
+    expect(tiles).toHaveLength(6);
+    expect(tiles.map((t) => t.textContent)).toEqual([
+      'Canvas',
+      'Plan',
+      'Document',
+      'Design',
+      'Space',
+      'Knowledgebase',
+    ]);
+    expect(tiles.map((t) => t.getAttribute('href'))).toEqual(
+      APPS.map((app) => href(app, EXPECTED[app].queries[0]!)),
+    );
+    expect(tiles[0]!.getAttribute('aria-label')).toBe('New Canvas in livediagram');
+    expect(tiles[4]!.getAttribute('aria-label')).toBe('New Space in livehuddle');
+    expect(tiles.map((t) => t.style.getPropertyValue('--wk-500'))).toEqual(
+      APPS.map((app) => BRAND_APPS[app].ramp[500]),
+    );
+  });
+
+  it('opens the host app’s start on its own New route by default, and another app’s on its site', () => {
+    expect(defaultStartHref('livedesign')('livedesign', 'category=blank-pages')).toBe(
+      '/new?category=blank-pages',
+    );
+    expect(defaultStartHref('livedesign')('liveplanner', 'category=boards')).toBe(
+      'https://www.liveplanner.app/new?category=boards',
+    );
+    const { container } = render(<WorkKinds app="livedesign" all />);
+    expect(tilesOf(container)[3]!.getAttribute('href')).toBe('/new?category=blank-pages');
+  });
+
+  it('names a mode only where the kind’s start is not the app’s first', () => {
+    expect(WORK_KINDS.livediagram.map(workKindQuery)).toEqual(EXPECTED.livediagram.queries);
+    expect(WORK_KINDS.liveplanner.every((k) => k.mode === undefined)).toBe(true);
+  });
+
+  it('draws a kind the host cannot start as a picture, not a link', () => {
+    const { container } = render(
+      <WorkKinds
+        app="livedesign"
+        all={false}
+        startHref={(app, q) => (q === 'category=photos' ? null : href(app, q))}
+      />,
+    );
+    const tiles = tilesOf(container);
+    expect(tiles.map((t) => t.localName)).toEqual(['a', 'a', 'a', 'div']);
+    expect(tiles[3]!.getAttribute('role')).toBe('img');
+    expect(tiles[3]!.getAttribute('aria-label')).toBe('Photo');
+  });
+
+  it('draws each picture without a raw colour, so the app’s ramp and the dark look reach every part', () => {
+    for (const app of APPS) {
+      const { container, unmount } = render(<WorkKinds app={app} all={false} startHref={href} />);
+      for (const el of container.querySelectorAll('ul svg *')) {
+        expect(el.getAttribute('fill')).toBeNull();
+        expect(el.getAttribute('stroke')).toBeNull();
+      }
+      unmount();
+    }
+    expect(workTiles('livediagram', true)).toHaveLength(APP_NAMES.length);
+  });
+
+  it('keeps each set small: a bounded count of SVG elements, drawn quickly', () => {
+    const counts: number[] = [];
+    const ms = cpuMsOf(() => {
+      for (const app of APPS) {
+        const { container, unmount } = render(<WorkKinds app={app} all={false} startHref={href} />);
+        counts.push(container.querySelectorAll('ul svg *').length);
+        unmount();
+      }
+    });
+    // The heaviest sets today (livehuddle's floor plans, livediagram's with the whiteboard's dot grid) draw under 200;
+    // a picture that grows past this budget is a picture to simplify, as the hero draws on every Home.
+    for (const n of counts) expect(n).toBeLessThan(200);
+    expect(ms).toBeLessThan(cpuBudgetMs(1000));
+  });
+});
+
+describe('Start a Project', () => {
+  it('shows in an app and in no app alike, as a bar under the tiles, to liveworkspace’s /kits', () => {
+    for (const all of [true, false]) {
+      const { container, unmount } = render(<WorkKinds app="liveplanner" all={all} />);
+      const link = screen.getByRole('link', { name: /^Start a Project/ });
+      expect(link.getAttribute('href')).toMatch(/\/kits$/);
+      expect(link.textContent).toContain('A file in every app, connected');
+      // After the tiles, not beside the heading.
+      expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
+      unmount();
+    }
+  });
+
+  it('goes to staging’s from a staging address', () => {
+    expect(kitsUrl('staging.liveplanner.app')).toBe('https://staging.liveworkspace.app/kits');
+  });
+});
+
+describe('the item a kind makes at once', () => {
+  it('names one kind in each app that makes a template, or liveknowledge’s structure, and nothing for the rest', () => {
+    const making = APPS.map((app) => WORK_KINDS[app].filter((k) => k.makes));
+    expect(making.map((kinds) => kinds.length)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(making.map((kinds) => workKindMakeQuery(kinds[0]!))).toEqual([
+      'template=flowchart',
+      'template=kanban',
+      'template=slide-deck',
+      'template=logo-design',
+      'template=virtual-office',
+      'structure=company-knowledgebase',
+    ]);
+    expect(workKindMakeQuery(WORK_KINDS.livediagram[1]!)).toBeNull();
+  });
+});
+
+// The hover is calm (Work Tracker 1755): no jump, no ring or shadow in the app's colour; a neutral border, a solid
+// surface and a soft neutral shadow; a press that dims; the Explorer's one focus ring; dark steps of its own.
+describe('the tiles’ hover, press and focus', () => {
+  const classesOf = (el: Element) => el.className.split(/\s+/);
+  it('never moves or takes the app’s colour, on a tile or on Start a Project', () => {
+    const { container } = render(<WorkKinds app="liveplanner" all />);
+    const links = [
+      ...container.querySelectorAll<HTMLElement>('a[data-work-kind]'),
+      screen.getByRole('link', { name: /^Start a Project/ }),
+    ];
+    expect(links).toHaveLength(7);
+    for (const link of links) {
+      const c = link.className;
+      expect(c).not.toMatch(/translate/);
+      expect(c).not.toMatch(/--wk-|brand-[34]00|0_0_0_3px/);
+      expect(classesOf(link)).toEqual(
+        expect.arrayContaining([
+          'hover:border-slate-300',
+          'active:bg-slate-50',
+          'active:shadow-none',
+          'dark:hover:border-slate-600',
+          'dark:active:bg-slate-800/60',
+          'focus-visible:outline-brand-500',
+          'motion-reduce:transition-none',
+        ]),
+      );
+    }
+    // A tile's picture brightens with the hover; the bar's chevron darkens, and neither moves.
+    for (const art of container.querySelectorAll('a[data-work-kind] svg'))
+      expect(art.getAttribute('class')).toContain('group-hover/work:brightness-[1.03]');
+    const chevron = screen.getByRole('link', { name: /^Start a Project/ }).lastElementChild!;
+    expect(chevron.className).toContain('group-hover/work:text-slate-600');
+    expect(chevron.className).not.toMatch(/translate/);
+  });
+
+  it('keeps an unlinked tile still: no hover at all', () => {
+    const { container } = render(<WorkKinds app="liveplanner" all startHref={() => null} />);
+    const tile = container.querySelector<HTMLElement>('[data-work-kind]')!;
+    expect(tile.getAttribute('role')).toBe('img');
+    expect(tile.className).not.toMatch(/hover:/);
+    expect(tile.querySelector('svg')!.getAttribute('class')).not.toMatch(/group-hover/);
+  });
+});

@@ -1,0 +1,122 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+import {
+  SharePasswordSwitch as DiagramSharePasswordSwitch,
+  SharePasswordGate as DiagramSharePasswordGate,
+} from '@/editions/livediagram/components/illustrations/sharing';
+import {
+  SharePasswordSwitch as DesignSharePasswordSwitch,
+  SharePasswordGate as DesignSharePasswordGate,
+} from '@/editions/livedesign/components/illustrations/sharing';
+import {
+  SharePasswordSwitch as DocumentsSharePasswordSwitch,
+  SharePasswordGate as DocumentsSharePasswordGate,
+} from '@/editions/livedocuments/components/illustrations/sharing';
+import {
+  SharePasswordSwitch as HuddleSharePasswordSwitch,
+  SharePasswordGate as HuddleSharePasswordGate,
+} from '@/editions/livehuddle/components/illustrations/sharing';
+import { SharePasswordGate as PlannerSharePasswordGate } from '@/editions/liveplanner/components/illustrations/sharing';
+
+export const metadata = helpMetadata({
+  title: 'Share Passwords',
+  description:
+    'Add an optional password so anyone opening one of its share links must enter it first.',
+  path: '/help/collaboration/sharing/share-passwords/',
+});
+
+<ArticleLayout path="collaboration/sharing/share-passwords" title="Share Passwords" description="Guard every share link with a single password." categoryTitle="Collaboration" categorySlug="collaboration" parentArticle={{ title: "Sharing and Embeds", slug: "sharing" }} subArticles={getSubArticles("sharing").filter((a) => a.slug !== "share-passwords")}>
+
+A share password is an optional password on a <Noun />. When it is set, anyone opening any share link for that <Noun /> must enter the password before they can see it. It is there to stop people guessing or stumbling onto a share URL, not to provide strong encryption.
+
+## How It Works
+
+The password belongs to the **<Noun />**, not to a single link. One password covers every share link to it, [embeds](/help/collaboration/sharing/embeds/) included. Once a visitor enters it correctly, it stays in effect for their whole visit.
+
+As the owner you always bypass the password. So do members of the [team](/help/collaboration/teams/) whose library holds the <Noun />, since they don't come in through a link. The prompt only ever appears for people coming in through a share link.
+
+## Setting a Password
+
+<Step n={1}>
+  Open the **Share** dialog on your <Noun />.
+</Step>
+<Step n={2}>
+  Switch on **Password Protection** at the foot of the dialog, beneath the list of passes.
+</Step>
+<Step n={3}>
+  Type a password of 6 to 256 characters in the field that appears (spaces at either end don't
+  count) and choose **Save**.
+</Step>
+
+Once saved, the row shows **Password Set** with **Replace** and **Remove**. Only a scrambled form of the password is kept, so nobody can read it back afterwards, you included: note it down before you save, and use **Replace** to choose a new one if you lose it.
+
+## Changing or Removing It
+
+- **Replace** brings back the field. Type the new password and choose **Save**.
+- **Remove**, or turning the switch off, takes the password away. Every link then opens without one again.
+
+People already in the <Noun /> through a link are asked for the new password after a change.<ForApps app="liveplanner"> They are asked within a few minutes of the change.</ForApps>
+
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+
+Once saved, every pass gains a small **Password** tag. <ForApps app="livediagram,livedocuments,livehuddle">**Save** stays off until the password is long enough<ForApps app="livedocuments">, and the field says it is too short</ForApps>. </ForApps>**Enter** also saves, and the field shows what you type, so you can check it.
+
+<Figure app="livediagram,all" caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
+  <DiagramSharePasswordSwitch />
+</Figure>
+<Figure app="livedesign" caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
+  <DesignSharePasswordSwitch />
+</Figure>
+<Figure app="livedocuments" caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
+  <DocumentsSharePasswordSwitch />
+</Figure>
+<Figure app="livehuddle" caption="With a password saved, the switch shows Password Set with Replace and Remove, and every pass carries a Password tag.">
+  <HuddleSharePasswordSwitch />
+</Figure>
+
+**Replace** brings back an empty field; **Cancel** (or **Esc**) keeps the old password. Switching **Password Protection** off also removes the password at once. Setting or replacing a password sends everyone currently in the <Noun /> through a share link back to the prompt straight away, so they need the new password to carry on. Removing it disconnects nobody.
+
+</ForApps>
+
+## What Visitors See
+
+When someone opens a protected share link, they get a card headed **This <Noun /> is password-protected**, with a single password box and an **Open <Noun capital />** button, instead of the <Noun />. A wrong password shows "That password didn't match. Try again." and lets them try again.
+
+The browser remembers a password that worked, for that link, so a visitor isn't asked again next time unless you change the password or they clear their browser's site data.
+
+Embedded <Noun plural /> behave the same way: the password prompt appears inside the embed frame.
+
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+
+The card is full-screen, with an **Open <Noun capital />** button. Guesses are rate-limited per network, so a password can't be found by trying thousands of them. The browser asks again only if you replace the password (or remove it and later set a new one), or a visitor clears their browser's site data. In an embed, because browsers keep each site's storage separate, a visitor enters the password once per site where the <Noun /> is embedded.
+
+</ForApps>
+
+<Figure app="livediagram,all" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <DiagramSharePasswordGate />
+</Figure>
+<Figure app="livedesign" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <DesignSharePasswordGate />
+</Figure>
+<Figure app="livedocuments" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <DocumentsSharePasswordGate />
+</Figure>
+<Figure app="livehuddle" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <HuddleSharePasswordGate />
+</Figure>
+<Figure app="liveplanner" caption={<>A visitor on a protected link sees the password card instead of the <Noun />.</>}>
+  <PlannerSharePasswordGate />
+</Figure>
+
+## What a Password Turns Off
+
+- **Live images.** An image tag can't supply a password, so a [live image](/help/collaboration/sharing/live-image/) of a <Noun /> with a password shows nothing.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> The **Live image** menu disappears from every pass while a password is set.</ForApps>
+- **The Community.** A public <Noun /> can't ask its visitors for a password, so a <Noun /> can't be in the [Community](/help/collaboration/sharing/community/) and have a password at the same time. While it is listed, **Password Protection** is switched off and locked, with a note saying why; a <Noun /> with a password can't be shared there until you remove it.
+
+<Tip>
+  Pair a password with a [share link expiry](/help/collaboration/sharing/share-link-expiry/) for a
+  link that both needs a secret and stops working after a set time.
+</Tip>
+
+</ArticleLayout>

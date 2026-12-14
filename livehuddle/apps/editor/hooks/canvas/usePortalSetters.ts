@@ -1,0 +1,194 @@
+// Setters for the Behaviour elements (docs/specs/009-elements/portal-element.md), off useEditorState rather
+// than the style hook: a portal link is the one element setting that reaches
+// ACROSS TABS, so these need the whole tab list and a tabs-wide commit, not the
+// active tab's element mapper every other setter uses, and the reaction pad's
+// setting sits beside it because it is configured from the same menu.
+//
+// Three actions, all keyed off the current selection:
+//  - link this portal to another (either tab), or unlink it,
+//  - rename it (the name shows in the menu + hover cards, never on the canvas),
+//  - create a fresh portal already linked to this one, for when the place you
+//    want to lead to doesn't exist yet.
+
+import { createShape, type Element, type ShapeElement, type Tab } from '@livehuddle/document';
+import { track } from '@/lib/telemetry';
+
+// How far to the right of its partner a freshly created portal lands, in canvas
+// px: clear of the source, close enough to still be on screen with it.
+const NEW_PORTAL_GAP = 96;
+
+/** How many steps along a new partner takes to find a spot no portal covers before it settles anyway. */
+const MAX_STEPS = 12;
+
+/**
+ * The x a new partner portal of `source`'s size lands at, from `x` on: stepped to the right past any portal already
+ * standing there, so a second Create Portal never drops one on the first one's partner (QA 2026-11-30).
+ */
+export function clearOfPortals(
+  elements: readonly Element[],
+  x: number,
+  source: { y: number; width: number; height: number },
+): number {
+  const step = source.width + NEW_PORTAL_GAP;
+  const taken = (at: number) =>
+    elements.some(
+      (el) =>
+        el.type === 'shape' &&
+        el.shape === 'portal' &&
+        el.x < at + source.width &&
+        at < el.x + el.width &&
+        el.y < source.y + source.height &&
+        source.y < el.y + el.height,
+    );
+  let at = x;
+  for (let i = 0; i < MAX_STEPS && taken(at); i++) at += step;
+  return at;
+}
+
+/**
+ * The tabs with `created` added to the active tab, linked both ways with `sourceId`. Anything that used to point at
+ * the source is released on EVERY tab, not just the active one: the old partner of a cross-tab pair sits on another
+ * floor, and left pointing at the source it would still lead there (docs/specs/009-elements/portal-element.md
+ * "Linking": a portal leads to exactly one place).
+ */
+export function withLinkedPortal(
+  tabs: readonly Tab[],
+  activeId: string,
+  sourceId: string,
+  created: ShapeElement,
+): Tab[] {
+  return tabs.map((tab) => {
+    let changed = tab.id === activeId;
+    const elements = tab.elements.map((el) => {
+      if (el.type !== 'shape' || el.shape !== 'portal') return el;
+      if (el.id === sourceId) return { ...el, portalTarget: created.id };
+      if (el.portalTarget !== sourceId) return el;
+      changed = true;
+      return { ...el, portalTarget: undefined };
+    });
+    // A tab with nothing to release keeps its identity, so it is not saved again.
+    if (!changed) return tab;
+    return {
+      ...tab,
+      elements:
+        tab.id === activeId ? [...elements, { ...created, portalTarget: sourceId }] : elements,
+    };
+  });
+}
+
+export function usePortalSetters({
+  currentSelectionIds,
+  contextTargetId,
+  commitTabs,
+  tabs,
+  activeId,
+  setSelectedId,
+}: {
+  currentSelectionIds: () => Set<string>;
+  // The element the open context menu is acting on. The menu can be opened on
+  // an element WITHOUT it being the current selection (right-clicking while a
+  // draw gesture is armed, say), and these setters are only ever driven from
+  // that menu — so the menu's target is the authority, with the selection as
+  // the fallback for a multi-select.
+  contextTargetId: string | null;
+  commitTabs: (mapTabs: (ts: Tab[]) => Tab[]) => unknown;
+  tabs: Tab[];
+  activeId: string;
+  setSelectedId: (id: string | null) => void;
+}) {
+  // The selected portals on the active tab — the only place a selection can
+  // live, so the sources are always local even when the target isn't.
+  const selectedPortals = (): ShapeElement[] => {
+    const tab = tabs.find((t) => t.id === activeId);
+    if (!tab) return [];
+    const ids = currentSelectionIds();
+    const isPortal = (el: (typeof tab.elements)[number]): el is ShapeElement =>
+      el.type === 'shape' && el.shape === 'portal';
+    const selected = tab.elements.filter((el) => ids.has(el.id) && isPortal(el)) as ShapeElement[];
+    if (selected.length > 0) return selected;
+    const targeted = tab.elements.find((el) => el.id === contextTargetId && isPortal(el));
+    return targeted ? [targeted as ShapeElement] : [];
+  };
+
+  // Link this portal to `targetId` (a portal on ANY tab), or unlink with null.
+  //
+  // A link is a PAIR, not an arrow: whatever you can step into, you can step
+  // back out of. So writing one side writes the other — the target is pointed
+  // back at the portal you linked it from — and any third portal still holding
+  // a claim on either end is released, since a portal leads to exactly one
+  // place. Doing this in the DATA (rather than inferring "who points at me?"
+  // only at travel time) keeps the picker honest: both ends show the pairing.
+  const setPortalTargetSelected = (targetId: string | null) => {
+    const sources = selectedPortals();
+    if (sources.length === 0) return;
+    // With a multi-selection the last source claims the return link, matching
+    // the "one portal leads to one place" rule.
+    const back = sources[sources.length - 1]!.id;
+    const sourceIds = new Set(sources.map((s) => s.id));
+    commitTabs((ts) =>
+      ts.map((tab) => ({
+        ...tab,
+        elements: tab.elements.map((el) => {
+          if (el.type !== 'shape' || el.shape !== 'portal') return el;
+          if (sourceIds.has(el.id)) return { ...el, portalTarget: targetId ?? undefined };
+          if (targetId && el.id === targetId) return { ...el, portalTarget: back };
+          if (el.portalTarget && (sourceIds.has(el.portalTarget) || el.portalTarget === targetId)) {
+            return { ...el, portalTarget: undefined };
+          }
+          return el;
+        }),
+      })),
+    );
+    track('Element', 'Changed', 'Portal');
+  };
+
+  // The portal's name. It is menu-and-hover-card only — the canvas ring stays
+  // clean — so this is the only place it can be typed, and an empty name falls
+  // back to the positional "Portal 2" everywhere it's shown.
+  const setPortalNameSelected = (name: string) => {
+    const sources = selectedPortals();
+    if (sources.length === 0) return;
+    const ids = new Set(sources.map((s) => s.id));
+    const trimmed = name.trim();
+    commitTabs((ts) =>
+      ts.map((tab) =>
+        tab.id !== activeId
+          ? tab
+          : {
+              ...tab,
+              elements: tab.elements.map((el) =>
+                ids.has(el.id) ? { ...el, label: trimmed || undefined } : el,
+              ),
+            },
+      ),
+    );
+  };
+
+  // Create a second portal, already linked to this one, beside it. The common
+  // case for a first portal is that its other end doesn't exist yet, and making
+  // the user drop a second portal, find it in the list, and link it is three
+  // steps for one intent.
+  const createLinkedPortal = () => {
+    const sources = selectedPortals();
+    const source = sources[sources.length - 1];
+    if (!source) return;
+    const elements = tabs.find((t) => t.id === activeId)?.elements ?? [];
+    const created = createShape(
+      'portal',
+      clearOfPortals(elements, source.x + source.width + NEW_PORTAL_GAP, source),
+      source.y,
+    );
+    // Both ends written at once, and anything that used to point at the source
+    // released — same exclusivity rule as picking an existing portal.
+    commitTabs((ts) => withLinkedPortal(ts, activeId, source.id, created));
+    // Select the new one: it's the thing you now want to drag into place.
+    setSelectedId(created.id);
+    track('Element', 'Added', 'Portal');
+  };
+
+  return {
+    setPortalTargetSelected,
+    setPortalNameSelected,
+    createLinkedPortal,
+  };
+}

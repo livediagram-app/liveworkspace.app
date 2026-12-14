@@ -1,0 +1,171 @@
+// The Campus Spaces' shared parts (docs/specs/012-collaboration/virtual-office-template.md "Campus Spaces"): a whole
+// site on one tab, rooms set in a fenced garden and joined by Garden Paths. Each room is closed (`roomDoor: 'none'`)
+// and its way in is a Door piece standing on its wall (docs/specs/009-elements/room-builder.md "Door"). A short path
+// runs out from every Door to a walk `reach` px from the wall, a Room Sign hangs inside beside the Door, and the paths
+// join as docs/specs/009-elements/office.md "Garden Path" says: a path that meets another ends under it, and paths
+// that cross meet at a round plaza. The Avatar Pad stands in the middle of it all (`arrival`: the courtyard, the lobby).
+//
+// Pure: campusPlan takes the site's top left and returns a fresh Element[], floors first.
+
+import type { Element, ShapeElement } from '@livehuddle/document';
+import { arrival, type Arrival } from './template-arrival';
+import {
+  SPACE_BELOW,
+  SPACE_HEAD,
+  spacePlan,
+  type OfficePiece,
+  type OfficeRoom,
+} from './template-office-parts';
+import { doorOnWall, type DoorSide, type DoorVariant } from './template-wall-pieces';
+import { signInside } from './template-3d-place';
+
+export type { DoorSide } from './template-wall-pieces';
+
+/** A room on a campus: an office room with no doorway of its own, one Door on its walls and a sign by it. */
+export type CampusRoom = Omit<OfficeRoom, 'door'> & {
+  // The wall the Door stands on, how far along that wall its middle is (room-relative px), which way along the wall
+  // its sign stands from the door's path (-1 towards the wall's start, 1 towards its end), and how far out from the
+  // wall the walk its path joins starts (REACH_SIDE for a side wall, REACH_END for the top or bottom).
+  // `variant` is the Door's type (docs/specs/009-elements/room-builder.md "Door types"): a glass room's sliding door.
+  door: { side: DoorSide; at: number; sign: -1 | 1; reach?: number; variant?: DoorVariant };
+};
+export const PATH = 64;
+// How far a walk keeps from a wall with doors on it: a strip of lawn either side of each door's path (the width a sign
+// on the lawn once took, kept so every campus's walks stay where they are).
+export const REACH_SIDE = 107;
+export const REACH_END = 72;
+// How far a path's end runs onto the walk it joins, from the walk's near edge: its rounded end on the walk's gravel,
+// its stones (kept back 0.7 of its width from its end) stopping short of the walk's edge.
+const TUCK = PATH / 2;
+// A path ending on a walk running across it starts or stops this far in from the walk's edge (its cap on the walk,
+// its first stone clear of it).
+export const ONTO = 24;
+
+/** A round plaza of diameter `d` centred on (cx, cy): a garden path about square draws round. */
+export const plaza = (cx: number, cy: number, d: number): OfficePiece => ({
+  kind: 'garden-path',
+  x: cx - d / 2,
+  y: cy - d / 2,
+  w: d,
+  h: d,
+});
+
+/** How far from a plaza's middle a path running into it ends: where its straight sides meet the rim. */
+export const plazaReach = (d: number) => Math.sqrt((d / 2) ** 2 - (PATH / 2) ** 2) - PATH / 2;
+
+// A junction where two paths would cross: the smallest plaza whose rim hides both paths' ends and none of their stones.
+export const JUNCTION = 120;
+
+// A garden fence or path of the given size: they are drawn to their own size, never aspect locked.
+export const run = (
+  kind: 'garden-fence' | 'garden-path',
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): OfficePiece => ({ kind, x, y, w, h });
+
+export const FENCE = 28;
+
+/** The lawn, and a fence round it with a gate in the bottom run from `gateFrom` to `gateTo`. */
+export function fencedLawn(
+  width: number,
+  height: number,
+  gateFrom: number,
+  gateTo: number,
+): OfficePiece[] {
+  return [
+    { kind: 'grass', x: 0, y: 0, w: width, h: height },
+    run('garden-fence', 0, 0, width, FENCE),
+    run('garden-fence', 0, FENCE, FENCE, height - 2 * FENCE),
+    run('garden-fence', width - FENCE, FENCE, FENCE, height - 2 * FENCE),
+    run('garden-fence', 0, height - FENCE, gateFrom, FENCE),
+    run('garden-fence', gateTo, height - FENCE, width - gateTo, FENCE),
+  ];
+}
+
+export type CampusSite = {
+  width: number;
+  height: number;
+  rooms: readonly CampusRoom[];
+  // Under no roof: the lawn and its fence, the walks, plazas, trees and the garden's furniture (site-relative), paths in
+  // the order they lie: a path that ends on another comes before it, plazas last.
+  open: readonly OfficePiece[];
+  // Where everyone arrives (template-arrival.ts): the Avatar Pad's centre, relative to the plan's centre. A building's upper floor has none here: it is arrived at by Elevator, and its pad stands by the
+  // Elevators, one of its `open` pieces (docs/specs/012-collaboration/virtual-office-template.md "Spaces with floors").
+  arrival?: Omit<Arrival, 'x' | 'y'> & { dx: number; dy: number };
+  // False for a home: its rooms have no Room Sign (docs/specs/012-collaboration/virtual-office-template.md "Homes").
+  signs?: false;
+};
+
+const defaultReach = (side: DoorSide) => (side === 'e' || side === 'w' ? REACH_SIDE : REACH_END);
+
+/** The path out from a room's Door to the walk `reach` from its wall, ending on the walk (site-relative). */
+export function doorPath(r: CampusRoom): OfficePiece {
+  const { side, at } = r.door;
+  const long = (r.door.reach ?? defaultReach(side)) + TUCK;
+  switch (side) {
+    case 'e':
+      return run('garden-path', r.x + r.w, r.y + at - PATH / 2, long, PATH);
+    case 'w':
+      return run('garden-path', r.x - long, r.y + at - PATH / 2, long, PATH);
+    case 's':
+      return run('garden-path', r.x + at - PATH / 2, r.y + r.h, PATH, long);
+    case 'n':
+      return run('garden-path', r.x + at - PATH / 2, r.y - long, PATH, long);
+  }
+}
+
+/**
+ * The Room Sign beside a room's Door, hung inside the room on a wall that stays up in Edit (template-3d-place.ts
+ * signInside; docs/specs/009-elements/screen-and-room-sign.md "It hangs inside"), site-relative.
+ */
+function doorSign(r: CampusRoom): OfficePiece {
+  const p = signInside(r, r.door);
+  return { ...p, x: r.x + p.x, y: r.y + p.y };
+}
+
+const GROUND = new Set(['grass', 'garden-fence']);
+
+/** A room inside a building: its Door opens onto the floor's open corridor, so it runs no Garden Path. */
+export type IndoorRoom = CampusRoom & { indoor: true };
+
+/** A campus laid out round `(cx, cy)`: the site, every room's Door, path and sign, and the Avatar Pad. */
+export function campusPlan(cx: number, cy: number, site: CampusSite): Element[] {
+  const x0 = cx - site.width / 2;
+  const y0 = cy - (SPACE_HEAD + site.height + SPACE_BELOW) / 2;
+  // Each room's Door and windows are placed below, after the floors, so they paint over the walls they stand in.
+  const rooms: OfficeRoom[] = site.rooms.map(({ door: _door, windows: _windows, ...room }) => ({
+    ...room,
+    door: 'none',
+  }));
+  // The lawn, then every door's path (each ends under the walk it joins), then the rest in the site's order.
+  const open: OfficePiece[] = [
+    ...site.open.filter((p) => GROUND.has(p.kind)),
+    ...site.rooms.filter((r) => !('indoor' in r)).map(doorPath),
+    ...site.open.filter((p) => !GROUND.has(p.kind)),
+    ...(site.signs === false ? [] : site.rooms.map(doorSign)),
+  ];
+  const plan = spacePlan(
+    x0,
+    y0,
+    rooms,
+    [
+      ...(site.arrival === undefined
+        ? []
+        : arrival({ ...site.arrival, x: cx + site.arrival.dx, y: cy + site.arrival.dy })),
+    ],
+    open,
+  );
+  // Each room's Door, on the wall the room names, after the floors so it paints over the wall it cuts, then its windows.
+  const doors = site.rooms.flatMap((r) => {
+    const room = plan.find(
+      (el): el is ShapeElement => el.type === 'shape' && el.shape === 'room' && el.label === r.name,
+    )!;
+    return [
+      doorOnWall(room, r.door.side, r.door.at, 'door', r.door.variant),
+      ...(r.windows ?? []).map((w) => doorOnWall(room, w.side, w.at, 'window')),
+    ];
+  });
+  return [...plan, ...doors];
+}

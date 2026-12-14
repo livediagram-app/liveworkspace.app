@@ -1,0 +1,330 @@
+{
+  "file": "livehuddle-intro-3.mp4",
+  "seconds": 334.9,
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.4,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.7,
+      "end": 2.5,
+      "kind": "intro",
+      "text": "Huddle it."
+    },
+    {
+      "start": 2.8,
+      "end": 3.7,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 4.1,
+      "end": 6.8,
+      "kind": "intro",
+      "text": "livehuddle"
+    },
+    {
+      "start": 7.5,
+      "end": 24.7,
+      "kind": "title",
+      "text": "Pick a space."
+    },
+    {
+      "start": 9.1,
+      "end": 24.7,
+      "kind": "caption",
+      "text": "Over 40 templates. Offices, campuses, beaches, bars."
+    },
+    {
+      "start": 25.3,
+      "end": 47,
+      "kind": "title",
+      "text": "A living world."
+    },
+    {
+      "start": 26.9,
+      "end": 36.7,
+      "kind": "caption",
+      "text": "Walk the town, by the river."
+    },
+    {
+      "start": 37,
+      "end": 40.8,
+      "kind": "caption",
+      "text": "Trains come and go."
+    },
+    {
+      "start": 41.1,
+      "end": 47,
+      "kind": "caption",
+      "text": "Night or day. Sun or snow."
+    },
+    {
+      "start": 47.7,
+      "end": 64.8,
+      "kind": "title",
+      "text": "Your character."
+    },
+    {
+      "start": 49.3,
+      "end": 60.4,
+      "kind": "caption",
+      "text": "Clothes, hair, colour. Make it you."
+    },
+    {
+      "start": 60.7,
+      "end": 64.8,
+      "kind": "caption",
+      "text": "Set a status, so people know."
+    },
+    {
+      "start": 65.4,
+      "end": 79,
+      "kind": "title",
+      "text": "Walk and sit."
+    },
+    {
+      "start": 67.1,
+      "end": 79,
+      "kind": "caption",
+      "text": "Click to walk there. Click a chair to sit."
+    },
+    {
+      "start": 79.7,
+      "end": 101.4,
+      "kind": "title",
+      "text": "Walk up to talk."
+    },
+    {
+      "start": 81.3,
+      "end": 95.7,
+      "kind": "caption",
+      "text": "Walk over and talk. No meeting links."
+    },
+    {
+      "start": 96.1,
+      "end": 101.4,
+      "kind": "caption",
+      "text": "Share your screen onto the wall."
+    },
+    {
+      "start": 102,
+      "end": 121.7,
+      "kind": "title",
+      "text": "Your plan, on the wall."
+    },
+    {
+      "start": 103.7,
+      "end": 111.3,
+      "kind": "caption",
+      "text": "Start a call from a plan."
+    },
+    {
+      "start": 111.6,
+      "end": 116.6,
+      "kind": "caption",
+      "text": "Its board comes too."
+    },
+    {
+      "start": 116.9,
+      "end": 121.7,
+      "kind": "caption",
+      "text": "Move a card. The wall shows it, live."
+    },
+    {
+      "start": 122.4,
+      "end": 135,
+      "kind": "title",
+      "text": "Take the stage."
+    },
+    {
+      "start": 124,
+      "end": 135,
+      "kind": "caption",
+      "text": "Step on stage. Everyone on the tab hears you."
+    },
+    {
+      "start": 135.6,
+      "end": 153.9,
+      "kind": "title",
+      "text": "Knock first."
+    },
+    {
+      "start": 137.2,
+      "end": 141.3,
+      "kind": "caption",
+      "text": "Knock on a room. They let you in."
+    },
+    {
+      "start": 141.7,
+      "end": 153.9,
+      "kind": "caption",
+      "text": "Raise a hand to be seen."
+    },
+    {
+      "start": 154.5,
+      "end": 170.1,
+      "kind": "title",
+      "text": "Sit down. Play together."
+    },
+    {
+      "start": 156.1,
+      "end": 160.7,
+      "kind": "caption",
+      "text": "Sit at the board. Play together."
+    },
+    {
+      "start": 161,
+      "end": 170.1,
+      "kind": "caption",
+      "text": "Every move, live for both."
+    },
+    {
+      "start": 170.8,
+      "end": 185.4,
+      "kind": "title",
+      "text": "Celebrate."
+    },
+    {
+      "start": 172.4,
+      "end": 181.5,
+      "kind": "caption",
+      "text": "Dance, jump, celebrate."
+    },
+    {
+      "start": 181.8,
+      "end": 185.4,
+      "kind": "caption",
+      "text": "Fireworks and confetti, for everyone."
+    },
+    {
+      "start": 186,
+      "end": 222,
+      "kind": "title",
+      "text": "Build your own space."
+    },
+    {
+      "start": 187.6,
+      "end": 208,
+      "kind": "caption",
+      "text": "Draw a room. Name it, paint it."
+    },
+    {
+      "start": 208.3,
+      "end": 222,
+      "kind": "caption",
+      "text": "Add furniture. Make it yours."
+    },
+    {
+      "start": 222.6,
+      "end": 246.4,
+      "kind": "title",
+      "text": "Wrap up the call."
+    },
+    {
+      "start": 224.2,
+      "end": 238.2,
+      "kind": "caption",
+      "text": "The meeting’s notes, summed up by AI."
+    },
+    {
+      "start": 238.5,
+      "end": 246.4,
+      "kind": "caption",
+      "text": "Send it to your knowledgebase."
+    },
+    {
+      "start": 247,
+      "end": 291.1,
+      "kind": "title",
+      "text": "Automations."
+    },
+    {
+      "start": 248.6,
+      "end": 256.4,
+      "kind": "caption",
+      "text": "When everyone leaves the call…"
+    },
+    {
+      "start": 256.7,
+      "end": 272.4,
+      "kind": "caption",
+      "text": "AI sums it up, as a card in the plan."
+    },
+    {
+      "start": 272.8,
+      "end": 276.6,
+      "kind": "caption",
+      "text": "Then the room resets itself."
+    },
+    {
+      "start": 276.9,
+      "end": 285.4,
+      "kind": "caption",
+      "text": "Test it, turn it on."
+    },
+    {
+      "start": 285.7,
+      "end": 291.1,
+      "kind": "caption",
+      "text": "Ten minutes after the call, the card is there."
+    },
+    {
+      "start": 291.7,
+      "end": 304.3,
+      "kind": "title",
+      "text": "On any device."
+    },
+    {
+      "start": 293.4,
+      "end": 304.3,
+      "kind": "caption",
+      "text": "Walk in from your phone."
+    },
+    {
+      "start": 304.9,
+      "end": 319.6,
+      "kind": "title",
+      "text": "Built for teams."
+    },
+    {
+      "start": 306.6,
+      "end": 319.6,
+      "kind": "caption",
+      "text": "Your team’s Spaces, in one shared place."
+    },
+    {
+      "start": 320.1,
+      "end": 325,
+      "kind": "outro",
+      "text": "Even more in livehuddle…"
+    },
+    {
+      "start": 325.6,
+      "end": 329.7,
+      "kind": "intro",
+      "text": "livehuddle"
+    },
+    {
+      "start": 327,
+      "end": 329.7,
+      "kind": "outro",
+      "text": "Meet together instantly for free."
+    },
+    {
+      "start": 327.5,
+      "end": 329.7,
+      "kind": "outro",
+      "text": "livehuddle.app"
+    },
+    {
+      "start": 332.1,
+      "end": 334.9,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

@@ -1,0 +1,438 @@
+import { describe, it, expect } from 'vitest';
+import {
+  elementValidationIssue,
+  isValidElement,
+  isValidTab,
+  MAX_ELEMENTS_PER_TAB,
+  TEXT_SCALE_MAX,
+  TEXT_SCALE_MIN,
+} from './validate';
+import { SELECTION_MODES } from './selection-mode';
+import {
+  IMAGE_CREDIT_TEXT_MAX,
+  IMAGE_CREDIT_URL_MAX,
+} from '@liveworkspace/model-core/image-credit';
+import { encodeStrokePoints } from '@liveworkspace/model-core/stroke-points';
+
+const box = { x: 0, y: 0, width: 100, height: 60 };
+
+describe('isValidElement', () => {
+  it("bounds a Participant's adder key", () => {
+    const sticky = { id: 's', type: 'sticky', x: 0, y: 0, width: 10, height: 10 };
+    expect(isValidElement({ ...sticky, addedBy: 'a'.repeat(32) })).toBe(true);
+    expect(isValidElement({ ...sticky, addedBy: 'a'.repeat(33) })).toBe(false);
+    expect(isValidElement({ ...sticky, addedBy: '' })).toBe(false);
+    expect(isValidElement({ ...sticky, addedBy: 7 })).toBe(false);
+  });
+
+  it('accepts a well-formed shape', () => {
+    expect(isValidElement({ id: 'a', type: 'shape', shape: 'focus-button', ...box })).toBe(true);
+  });
+
+  it('accepts a pinned arrow', () => {
+    expect(
+      isValidElement({
+        id: 'a',
+        type: 'arrow',
+        from: { kind: 'pinned', elementId: 'b', anchor: 'e' },
+        to: { kind: 'free', x: 10, y: 20 },
+      }),
+    ).toBe(true);
+  });
+
+  // A stored arrow is retired (docs/specs/002-project-scope/not-in-livehuddle.md "The element engine", part 4): only
+  // its two ends are checked, so whatever else it stored, even a value an older build would refuse, still loads.
+  it('checks only a stored arrow’s ends', () => {
+    const arrow = {
+      id: 'a',
+      type: 'arrow',
+      from: { kind: 'free', x: 0, y: 0 },
+      to: { kind: 'free', x: 10, y: 20 },
+    };
+    expect(isValidElement({ ...arrow, exactEnd: true, labelMaxWidth: 180 })).toBe(true);
+    expect(isValidElement({ ...arrow, exactEnd: 'yes', labelMaxWidth: 0, curvePoints: 'x' })).toBe(
+      true,
+    );
+  });
+
+  it('accepts a stored table / image / freehand / path / annotation / text', () => {
+    expect(isValidElement({ id: 't', type: 'table', cells: [['a', 'b']], ...box })).toBe(true);
+    expect(isValidElement({ id: 'i', type: 'image', imageId: null, ...box })).toBe(true);
+    expect(
+      isValidElement({
+        id: 'f',
+        type: 'freehand',
+        closed: false,
+        packedPoints: encodeStrokePoints([{ nx: 0, ny: 0 }]),
+        ...box,
+      }),
+    ).toBe(true);
+    expect(isValidElement({ id: 'p', type: 'path', ...box })).toBe(true);
+    expect(isValidElement({ id: 'n', type: 'annotation', note: 'hi', ...box })).toBe(true);
+    expect(isValidElement({ id: 'x', type: 'text', ...box })).toBe(true);
+  });
+
+  // The retired types (part 4) are checked on their box alone: whatever stroke, nodes or flags they stored load, and
+  // a broken box is still refused.
+  it('checks only a stored stroke’s or path’s box', () => {
+    const stroke = { id: 'f', type: 'freehand', ...box };
+    expect(isValidElement(stroke)).toBe(true);
+    expect(
+      isValidElement({ ...stroke, pen: 'marker', penWidth: 0, packedPoints: 'AQ*=', points: [] }),
+    ).toBe(true);
+    expect(isValidElement({ id: 'p', type: 'path', ...box, nodes: 'nope', closed: 'no' })).toBe(
+      true,
+    );
+    expect(isValidElement({ ...stroke, width: 'wide' })).toBe(false);
+    expect(isValidElement({ id: 'p', type: 'path', x: 0, y: 0 })).toBe(false);
+  });
+
+  it("accepts an Avatar Pad's receptionistLeft flag, rejects junk values", () => {
+    // docs/specs/008-canvas/receptionist.md "Asking him to leave".
+    const pad = { id: 'p', type: 'shape', shape: 'avatar-pad', ...box };
+    expect(isValidElement({ ...pad, receptionistLeft: true })).toBe(true);
+    expect(isValidElement({ ...pad, receptionistLeft: 'yes' })).toBe(false);
+  });
+
+  it('accepts a marker\u2019s named colour on a stroke, a shape or a line, rejects any other', () => {
+    // docs/specs/023-draw-mode/draw-mode.md "The colour picker": stored by name.
+    const packedPoints = encodeStrokePoints([
+      { nx: 0, ny: 0 },
+      { nx: 1, ny: 1 },
+    ]);
+    const pen = { id: 'f', type: 'freehand', closed: false, packedPoints, penWidth: 1.5, ...box };
+    const shape = { id: 's', type: 'shape', shape: 'circle', ...box };
+    const line = {
+      id: 'l',
+      type: 'arrow',
+      from: { kind: 'free', x: 0, y: 0 },
+      to: { kind: 'free', x: 9, y: 9 },
+    };
+    const path = {
+      id: 'p',
+      type: 'path',
+      closed: false,
+      nodes: [
+        { nx: 0, ny: 0, mode: 'corner' },
+        { nx: 1, ny: 1, mode: 'corner' },
+      ],
+      ...box,
+    };
+    for (const el of [pen, shape, line, path]) {
+      expect(isValidElement({ ...el, penColour: 'blue' })).toBe(true);
+      expect(isValidElement({ ...el, penColour: 'blue-3' })).toBe(false);
+      expect(isValidElement({ ...el, penColour: '#1d7afc' })).toBe(false);
+    }
+  });
+
+  // docs/specs/023-draw-mode/draw-mode.md "Imported and pasted content": a text box's and a
+  // shape label's stock colour, stored by name.
+  it('accepts a named text colour and rejects anything else in its place', () => {
+    const text = { id: 't', type: 'text', label: 'Hi', ...box };
+    const shape = { id: 's', type: 'shape', shape: 'focus-button', label: 'Hi', ...box };
+    for (const el of [text, shape]) {
+      expect(isValidElement({ ...el, penTextColour: 'green' })).toBe(true);
+      // Ink is a stock colour by name (docs/specs/007-editor/editor-modes.md "One look").
+      expect(isValidElement({ ...el, penTextColour: 'ink' })).toBe(true);
+      expect(isValidElement({ ...el, penTextColour: 'chalk' })).toBe(false);
+      expect(isValidElement({ ...el, penTextColour: '#2f9e44' })).toBe(false);
+      expect(isValidElement({ ...el, penTextColour: 3 })).toBe(false);
+    }
+  });
+
+  it('rejects a non-object / missing id / unknown type', () => {
+    expect(isValidElement(null)).toBe(false);
+    expect(isValidElement({ type: 'shape', shape: 'focus-button', ...box })).toBe(false);
+    expect(isValidElement({ id: 'a', type: 'wormhole', ...box })).toBe(false);
+  });
+
+  it('rejects a boxed element with a non-numeric / missing box', () => {
+    expect(isValidElement({ id: 'a', type: 'shape', shape: 'focus-button', x: 0, y: 0 })).toBe(
+      false,
+    );
+    expect(
+      isValidElement({
+        id: 'a',
+        type: 'shape',
+        shape: 'focus-button',
+        x: '0',
+        y: 0,
+        width: 1,
+        height: 1,
+      }),
+    ).toBe(false);
+    expect(
+      isValidElement({
+        id: 'a',
+        type: 'shape',
+        shape: 'focus-button',
+        x: NaN,
+        y: 0,
+        width: 1,
+        height: 1,
+      }),
+    ).toBe(false);
+  });
+
+  it('rejects a shape with no kind and an arrow with a bad endpoint', () => {
+    expect(isValidElement({ id: 'a', type: 'shape', ...box })).toBe(false);
+    expect(
+      isValidElement({
+        id: 'a',
+        type: 'arrow',
+        from: { kind: 'pinned', anchor: 'zz' },
+        to: { kind: 'free', x: 0, y: 0 },
+      }),
+    ).toBe(false);
+    expect(isValidElement({ id: 'a', type: 'arrow', from: { kind: 'free', x: 0, y: 0 } })).toBe(
+      false,
+    );
+  });
+
+  it('accepts all sixteen anchors and rejects any other id (docs/specs/008-canvas/arrow-anchors.md)', () => {
+    const arrowTo = (anchor: string) => ({
+      id: 'a',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'b', anchor },
+      to: { kind: 'free', x: 0, y: 0 },
+    });
+    for (const anchor of ['nne', 'ene', 'ese', 'sse', 'ssw', 'wsw', 'wnw', 'nnw', 'ne', 'n']) {
+      expect(isValidElement(arrowTo(anchor))).toBe(true);
+    }
+    expect(isValidElement(arrowTo('nnn'))).toBe(false);
+  });
+});
+
+describe("a cut-out's original (liveworkspace/docs/specs/011-workbench/remove-background.md)", () => {
+  const image = (originalImageId: unknown) => ({
+    id: 'i',
+    type: 'image',
+    imageId: 'cut',
+    ...box,
+    originalImageId,
+  });
+
+  it('takes a non-empty string in livehuddle and names anything else', () => {
+    expect(elementValidationIssue(image('orig'))).toBeNull();
+    expect(elementValidationIssue(image(''))?.field).toBe('originalImageId');
+    expect(elementValidationIssue(image(3))?.field).toBe('originalImageId');
+  });
+});
+
+describe('image credit (docs/specs/009-elements/image-search.md)', () => {
+  const image = (credit: unknown) => ({ id: 'i', type: 'image', imageId: 'abc', ...box, credit });
+  const good = {
+    text: '"Cat" by admiller, CC BY 2.0',
+    sourceUrl: 'https://www.flickr.com/photos/1/2',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+  };
+
+  it('accepts a credit, with or without a licence link', () => {
+    expect(isValidElement(image(good))).toBe(true);
+    expect(isValidElement(image({ text: good.text, sourceUrl: 'http://example.org/' }))).toBe(true);
+  });
+
+  it('rejects empty or over-long text', () => {
+    expect(isValidElement(image({ ...good, text: '' }))).toBe(false);
+    expect(isValidElement(image({ ...good, text: 'x'.repeat(IMAGE_CREDIT_TEXT_MAX + 1) }))).toBe(
+      false,
+    );
+  });
+
+  it('rejects non-http links and over-long links', () => {
+    expect(isValidElement(image({ ...good, sourceUrl: 'javascript:alert(1)' }))).toBe(false);
+    expect(isValidElement(image({ ...good, licenseUrl: 'data:text/html,x' }))).toBe(false);
+    const long = `https://e.org/${'a'.repeat(IMAGE_CREDIT_URL_MAX)}`;
+    expect(isValidElement(image({ ...good, sourceUrl: long }))).toBe(false);
+  });
+
+  it('rejects a credit that is not an object', () => {
+    expect(isValidElement(image('by admiller'))).toBe(false);
+    expect(isValidElement(image(null))).toBe(false);
+  });
+});
+
+describe('isValidTab', () => {
+  it('accepts a tab of valid elements', () => {
+    expect(
+      isValidTab({
+        id: 't',
+        name: 'Tab',
+        elements: [{ id: 'a', type: 'shape', shape: 'focus-button', ...box }],
+      }),
+    ).toBe(true);
+  });
+
+  it('accepts an empty tab', () => {
+    expect(isValidTab({ id: 't', name: '', elements: [] })).toBe(true);
+  });
+
+  it('rejects a missing id/name or non-array elements', () => {
+    expect(isValidTab({ name: 'x', elements: [] })).toBe(false);
+    expect(isValidTab({ id: 't', elements: [] })).toBe(false);
+    expect(isValidTab({ id: 't', name: 'x', elements: {} })).toBe(false);
+  });
+
+  it('rejects a tab containing an invalid element', () => {
+    expect(isValidTab({ id: 't', name: 'x', elements: [{ id: 'a', type: 'shape', ...box }] })).toBe(
+      false,
+    );
+  });
+
+  it('rejects duplicate element ids', () => {
+    const el = { id: 'dup', type: 'shape', shape: 'focus-button', ...box };
+    expect(isValidTab({ id: 't', name: 'x', elements: [el, { ...el }] })).toBe(false);
+  });
+
+  it('rejects an over-cap element count', () => {
+    const els = Array.from({ length: MAX_ELEMENTS_PER_TAB + 1 }, (_, i) => ({
+      id: `e${i}`,
+      type: 'shape',
+      shape: 'focus-button',
+      ...box,
+    }));
+    expect(isValidTab({ id: 't', name: 'x', elements: els })).toBe(false);
+  });
+});
+
+describe('mode button validation (docs/specs/009-elements/mode-button.md)', () => {
+  const button = {
+    id: 'b1',
+    type: 'shape',
+    shape: 'mode-button',
+    x: 0,
+    y: 0,
+    width: 180,
+    height: 44,
+  };
+
+  it('accepts a button with no mode (it falls back to the Avatar default)', () => {
+    expect(isValidElement(button)).toBe(true);
+  });
+
+  it('accepts every selection mode the editor can switch to', () => {
+    for (const mode of SELECTION_MODES) {
+      expect(isValidElement({ ...button, mode })).toBe(true);
+    }
+  });
+
+  it('rejects a mode outside the vocabulary rather than silently rewriting it', () => {
+    expect(isValidElement({ ...button, mode: 'teleport' })).toBe(false);
+    // A retired mode never reaches the validator from storage (legacy-mode-buttons drops it); a fresh write is junk.
+    expect(isValidElement({ ...button, mode: 'eraser' })).toBe(false);
+    expect(isValidElement({ ...button, mode: 42 })).toBe(false);
+  });
+});
+
+describe('quick-swatch bindings (docs/specs/008-canvas/quick-style-panel.md)', () => {
+  const shape = { id: 's', type: 'shape', shape: 'focus-button', ...box };
+  const arrow = {
+    id: 'a',
+    type: 'arrow',
+    from: { kind: 'free', x: 0, y: 0 },
+    to: { kind: 'free', x: 10, y: 0 },
+  };
+
+  it('accepts a slot from 1 to 6 on a shape and an arrow', () => {
+    expect(isValidElement({ ...shape, strokeSwatch: 1, fillSwatch: 6 })).toBe(true);
+    expect(isValidElement({ ...arrow, strokeSwatch: 3 })).toBe(true);
+  });
+
+  it('rejects anything else, rather than coercing it', () => {
+    expect(isValidElement({ ...shape, fillSwatch: 0 })).toBe(false);
+    expect(isValidElement({ ...shape, strokeSwatch: '2' })).toBe(false);
+    expect(isValidElement({ ...arrow, strokeSwatch: 7 })).toBe(false);
+  });
+});
+
+// docs/specs/007-editor/editor-modes.md "A text box's sizing": a text box's sizing and Shift scale.
+describe('text box validation', () => {
+  const text = { id: 't', type: 'text', x: 0, y: 0, width: 40, height: 22, label: 'Hi' };
+
+  it('takes a sizing and a Shift scale in range', () => {
+    expect(isValidElement({ ...text, sizing: 'fit', textScale: 2.5 })).toBe(true);
+    expect(isValidElement({ ...text, sizing: 'wrap' })).toBe(true);
+    expect(isValidElement({ ...text, textScale: TEXT_SCALE_MIN })).toBe(true);
+    expect(isValidElement({ ...text, textScale: TEXT_SCALE_MAX })).toBe(true);
+  });
+
+  it('refuses a scale out of range and any other sizing', () => {
+    expect(isValidElement({ ...text, textScale: 0 })).toBe(false);
+    expect(isValidElement({ ...text, textScale: TEXT_SCALE_MAX + 1 })).toBe(false);
+    expect(isValidElement({ ...text, textScale: Number.NaN })).toBe(false);
+    expect(isValidElement({ ...text, sizing: 'grow' })).toBe(false);
+    expect(isValidElement({ ...text, sizing: true })).toBe(false);
+  });
+});
+
+// docs/specs/024-agents/blueprints/edit-operations.md "invalid_result": a refusal names the field
+// and the rule it broke, so the caller can fix the one value rather than guess.
+describe('elementValidationIssue', () => {
+  it('finds nothing wrong with a valid element', () => {
+    expect(
+      elementValidationIssue({ id: 'a', type: 'shape', shape: 'focus-button', ...box }),
+    ).toBeNull();
+  });
+
+  it('names a missing id', () => {
+    expect(elementValidationIssue({ type: 'shape', shape: 'focus-button', ...box })).toEqual({
+      field: 'id',
+      rule: 'a non-empty string',
+    });
+  });
+
+  it('names a value that is not an element at all', () => {
+    expect(elementValidationIssue(null)).toEqual({ field: 'element', rule: 'an object' });
+  });
+
+  it('names an unknown type', () => {
+    expect(elementValidationIssue({ id: 'a', type: 'blob', ...box })?.field).toBe('type');
+  });
+
+  it('names the box field that is wrong', () => {
+    expect(
+      elementValidationIssue({ id: 'a', type: 'shape', shape: 'focus-button', ...box, width: -1 }),
+    ).toEqual({ field: 'width', rule: 'a finite number, 0 or more' });
+  });
+
+  it('names a broken arrow end', () => {
+    const issue = elementValidationIssue({
+      id: 'a',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'b', anchor: 'e' },
+      to: { kind: 'pinned', elementId: 'c', anchor: 'middle' },
+    });
+    expect(issue?.field).toBe('to');
+    expect(issue?.rule).toContain('anchor');
+  });
+
+  it('names a closed-set field with its allowed values', () => {
+    const issue = elementValidationIssue({
+      id: 'a',
+      type: 'shape',
+      shape: 'mode-button',
+      mode: 'cobol',
+      ...box,
+    });
+    expect(issue?.field).toBe('mode');
+    expect(issue?.rule).toContain('avatar');
+  });
+
+  it('checks a stored table on its box alone (docs/specs/002-project-scope/not-in-livehuddle.md "The element engine")', () => {
+    expect(
+      elementValidationIssue({ id: 't', type: 'table', cells: [['a', 1]], ...box }),
+    ).toBeNull();
+    expect(elementValidationIssue({ id: 't', type: 'table', ...box, x: 'left' })?.field).toBe('x');
+  });
+
+  it('agrees with isValidElement on every case above', () => {
+    const cases: unknown[] = [
+      null,
+      { id: 'a', type: 'shape', shape: 'focus-button', ...box },
+      { id: 'a', type: 'shape', shape: '', ...box },
+      { id: 'a', type: 'text', sizing: 'grow', ...box },
+      { id: 'a', type: 'image', imageId: 3, ...box },
+    ];
+    for (const el of cases) expect(isValidElement(el)).toBe(elementValidationIssue(el) === null);
+  });
+});

@@ -1,0 +1,27 @@
+{
+  "id": "article-pasted-word",
+  "kind": "article",
+  "source": "pasted",
+  "input": {
+    "prompt": "Policy: Expenses\n\nPurpose\nThis policy explains what you can claim when you spend your own money on company business, and how to claim it.\n\nWhat you can claim\nTravel by train in standard class, taxis when no public transport runs, meals up to £25 a day when travelling, and hotels up to £150 a night.\n\nWhat you cannot claim\nAlcohol, first-class travel, fines, and personal items.\n\nHow to claim\nSubmit receipts in the expenses app within 30 days. Your manager approves claims within 5 working days and payment follows in the next payroll.\n\nQuestions\nContact finance@example.com.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Expenses Policy\", \"summary\": \"What you can claim and how\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"Purpose\", \"points\": [\"What the policy covers\"]}, {\"title\": \"What you can claim\", \"points\": [\"Standard-class trains\", \"Taxis when no public transport\", \"Meals up to £25 a day\", \"Hotels up to £150 a night\"]}, {\"title\": \"What you cannot claim\", \"points\": [\"Alcohol\", \"First-class travel\", \"Fines\", \"Personal items\"]}, {\"title\": \"How to claim\", \"points\": [\"Receipts within 30 days\", \"Approval within 5 working days\", \"Paid in next payroll\"]}]}",
+    "pages": [
+      [
+        "{\"markdown\": \"This policy explains what you can claim when you spend your own money on company business, and how to claim it.\"}"
+      ],
+      [
+        "{\"markdown\": \"You can claim:\\n\\n- Train travel in standard class\\n- Taxis when no public transport runs\\n- Meals up to £25 a day when travelling\\n- Hotels up to £150 a night\"}"
+      ],
+      [
+        "{\"markdown\": \"You cannot claim:\\n\\n- Alcohol\\n- First-class travel\\n- Fines\\n- Personal items\"}"
+      ],
+      [
+        "{\"markdown\": \"Submit your receipts in the expenses app within 30 days. Your manager approves claims within 5 working days, and payment follows in the next payroll.\\n\\nFor questions, contact finance@example.com.\"}"
+      ]
+    ]
+  }
+}

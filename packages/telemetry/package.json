@@ -1,0 +1,28 @@
+{
+  "name": "@liveworkspace/telemetry",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./emitter": "./src/emitter.ts",
+    "./error-tokens": "./src/error-tokens.ts",
+    "./explorer-events": "./src/explorer-events.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@liveworkspace/auth-client": "workspace:*"
+  },
+  "devDependencies": {
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

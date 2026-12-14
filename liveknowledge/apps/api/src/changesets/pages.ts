@@ -1,0 +1,256 @@
+// An agent's Pages edit (docs/specs/024-agents/pages-for-agents.md "The route"; blueprint
+// "Data and persistence"): read the tab at its revision, apply the page changes or the article write,
+// and write the tab at that revision. Elements that changed (a layout, a deleted page's content, a
+// moved page's content) go through the changeset write, so they are recorded, merged into later
+// saves and relayed; the pages, mode and writing ride the same batch. Then the room hears what an
+// editor's own edit sends. A lost race repeats once from the read.
+import {
+  type HeldParagraph,
+  type PagesAnswer,
+  type PagesRefusal,
+  type PagesRequest,
+} from '@liveknowledge/api-schema';
+import {
+  diffToElementOps,
+  coverGradientLabel,
+  linkedPageByTitle,
+  pageByTitleIn,
+  pageTitleIn,
+  savedArticlesOf,
+  plural,
+  type TabCover,
+  type Tab,
+} from '@liveknowledge/document';
+import {
+  applyArticleWrite,
+  applyPageChanges,
+  articleSummaries,
+  type PageChangesOutcome,
+  pageSummaries,
+} from '@liveknowledge/edit-operations';
+import { lastChangesetRev } from '../db';
+import { readRoomHolds, relayPages, withArticleWriter } from '../room-client';
+import { relayDocumentTree } from '../room-tree';
+import type { DocumentDTO, DocumentEnv } from '../types';
+import { heldArticleTargets, heldMessage } from './held-paragraphs';
+import { readStoredTab } from './stored-tab';
+import { pagesRoomOps, writeTabAtRev } from './tab-fields';
+import { SUBMIT_ATTEMPTS, withServerRules } from './submit';
+import { writeChangeset, type Author } from './write';
+import { newPictureIds, type PictureLookup } from '../knowledge/page-pictures';
+
+type PagesArgs = {
+  env: DocumentEnv;
+  document: DocumentDTO;
+  tabId: string;
+  request: PagesRequest;
+  author: Author;
+  tokenId: string | null;
+  // The token's name, for a rule's Who Did It (docs/specs/013-workspace/automations.md "Agent Made Changes").
+  tokenName?: string | null;
+  // Where the gallery pictures an article write's Markdown places come from (knowledge/page-pictures.ts): the
+  // caller's gallery, or for an accepted suggestion the store. Without it, only pictures the page shows are placed.
+  pictures?: PictureLookup;
+};
+
+type PagesResult = {
+  status: number;
+  body:
+    | PagesAnswer
+    | ({ error: string } & Omit<PagesRefusal, 'code'>)
+    | { error: 'paragraphs_held'; message: string; held: HeldParagraph[] };
+};
+
+const refused = (status: number, refusal: PagesRefusal): PagesResult => {
+  const { code, ...rest } = refusal;
+  return { status, body: { error: code, ...rest } };
+};
+
+function withCover(tab: Tab, cover: TabCover | null): Tab {
+  const { cover: _was, ...rest } = tab;
+  return cover ? { ...rest, cover } : rest;
+}
+
+const coverLine = (cover: TabCover | null): string =>
+  cover === null
+    ? 'The page has no cover now.'
+    : 'imageId' in cover
+      ? 'The page’s cover is now the picture' +
+        (cover.focus !== undefined ? `, placed ${cover.focus}% down it.` : '.')
+      : 'gradient' in cover
+        ? `The page’s cover is now the ${coverGradientLabel(cover.gradient)} gradient.`
+        : `The page’s cover is now the ${cover.motion} animated background, in ${cover.colouring}.`;
+
+const pageLinksOf = (document: DocumentDTO, stored: Tab) => {
+  const pages = document.tabs.map((t) => ({
+    id: t.id,
+    name: t.name,
+    parent: (t as { parent?: string }).parent,
+    // A connected row is no page: `[[Title]]` never links to one (pageByTitleIn).
+    ...(t.connection ? { connection: t.connection } : {}),
+  }));
+  const byTree = pageByTitleIn(pages);
+  // A link the page already holds keeps its page (links-and-embeds.md "Page links"): its writing read back whole
+  // (an accepted suggestion, read_page then write_article) names it by title alone.
+  const kept = linkedPageByTitle(
+    Object.values(savedArticlesOf(stored)).flatMap((flow) => flow.blocks),
+    pageTitleIn(pages.filter((p) => !p.connection)),
+  );
+  return { pageByTitle: (title: string) => kept(title) ?? byTree(title) };
+};
+
+export async function submitPages(args: PagesArgs): Promise<PagesResult> {
+  const { env, document, tabId, request } = args;
+  const where = { documentId: document.id, tabId };
+  for (let attempt = 1; attempt <= SUBMIT_ATTEMPTS; attempt += 1) {
+    // An agent's article write reads the room's paragraph holds beside the tab (spec "Held paragraphs"); page
+    // changes never touch the writing, and a person's own write is never held.
+    const agentWrite = args.tokenId && 'article' in request;
+    const [stored, prevRev, holds] = await Promise.all([
+      readStoredTab(env, document.id, tabId),
+      lastChangesetRev(env, tabId),
+      agentWrite ? readRoomHolds(env, document.id, tabId) : null,
+    ]);
+    if (!stored) return { status: 404, body: { error: 'not_found', message: 'No such tab.' } };
+    // The page changes, or the write and which article it made or wrote.
+    let out: PageChangesOutcome;
+    let wrote: { flow: string; created: boolean } | null = null;
+    if ('pages' in request) out = applyPageChanges(stored.tab, request.pages);
+    else if (!('article' in request)) out = { tab: stored.tab, lines: [] };
+    else {
+      // Its pictures (docs/specs/024-agents/knowledgebase-for-agents.md "Pictures in a page's Markdown"): those the
+      // page does not show yet, checked and sized before anything is written.
+      const ids = newPictureIds(request.article.markdown, stored.tab);
+      const found = ids.length && args.pictures ? await args.pictures(ids) : { sizes: new Map() };
+      if ('refusal' in found) {
+        const { status, code, message } = found.refusal;
+        return { status, body: { error: code, message } };
+      }
+      // `[[Title]]` links to the page of that title, the first in tree order (the document's tab summaries).
+      const w = applyArticleWrite(
+        stored.tab,
+        request.article,
+        {},
+        pageLinksOf(document, stored.tab),
+        found.sizes,
+      );
+      out = w;
+      if (!('refusal' in w)) wrote = { flow: w.flow, created: w.created };
+    }
+    if ('refusal' in out) {
+      console.info('[pages-agent] refused', {
+        ...where,
+        code: out.refusal.code,
+        change: out.refusal.change ?? null,
+      });
+      return refused(400, out.refusal);
+    }
+    // A cover rides the write, or stands alone (docs/specs/030-knowledgebase/page-surface.md "The cover").
+    const covered = 'cover' in request && request.cover !== undefined;
+    const next = withServerRules(
+      covered ? withCover(out.tab, request.cover ?? null) : out.tab,
+      stored,
+      args.author,
+    );
+    if (covered) out = { ...out, lines: [...out.lines, coverLine(request.cover ?? null)] };
+    const ops = pagesRoomOps(stored.tab, next);
+    const held = heldArticleTargets(ops, holds);
+    if (held.length > 0) {
+      console.info('[pages-agent] held', { ...where, held: held.length });
+      return {
+        status: 409,
+        body: { error: 'paragraphs_held', message: heldMessage(stored.tab, held), held },
+      };
+    }
+    const elementsChanged = diffToElementOps(stored.tab.elements, next.elements).length > 0;
+    let rev: number;
+    let changesetId: string | null = null;
+    if (elementsChanged) {
+      const written = await writeChangeset(env, {
+        documentId: document.id,
+        tabId,
+        stored,
+        next,
+        orderIndex: stored.orderIndex,
+        author: args.author,
+        tokenId: args.tokenId,
+        tokenName: args.tokenName ?? null,
+        summary: null,
+        baseRev: null,
+        rebasedOver: 0,
+        prevRev,
+        results: [],
+        textFor: () => out.lines.join('\n'),
+        revertOf: null,
+      });
+      if (written.kind === 'stale') {
+        console.warn('[pages-agent] stale-retry', { ...where, attempt });
+        continue;
+      }
+      if (written.kind === 'too_large') return tooLarge();
+      // 'unchanged' cannot happen with element changes; read the stored revision if it ever does.
+      rev = written.kind === 'written' ? written.written.rev : stored.rev;
+      changesetId = written.kind === 'written' ? written.written.id : null;
+    } else {
+      const w = await writeTabAtRev(env, {
+        documentId: document.id,
+        tabId,
+        stored,
+        next,
+        author: args.author,
+        tokenId: args.tokenId,
+        tokenName: args.tokenName ?? null,
+      });
+      if (w.kind === 'too_large') return tooLarge();
+      if (w.kind === 'stale') {
+        console.warn('[pages-agent] stale-retry', { ...where, attempt });
+        continue;
+      }
+      rev = w.rev;
+    }
+    // Awaited, bounded per op by ROOM_RELAY_TIMEOUT_MS; a room that misses one is logged and never
+    // fails the write.
+    await relayPages(env, document.id, args.tokenId ? withArticleWriter(ops, args.author) : ops);
+    // A write that retitled the page renamed it (withServerRules): the tree follows in every open editor.
+    if (next.name !== stored.tab.name) await relayDocumentTree(env, document.id, '[pages-agent]');
+    console.info('[pages-agent] applied', {
+      ...where,
+      kind: 'pages' in request ? 'pages' : 'article' in request ? 'article' : 'cover',
+      cover: covered ? (request.cover ? 'set' : 'removed') : null,
+      changes: 'pages' in request ? request.pages.length : 1,
+      rev,
+    });
+    const articles = articleSummaries(next);
+    const article = wrote ? articles.find((a) => a.flow === wrote.flow) : undefined;
+    return {
+      status: 200,
+      body: {
+        tab: { id: tabId, rev },
+        lines: article
+          ? [
+              ...out.lines,
+              `It takes about ${plural(article.estimatedPages, 'page', 'pages')} once laid out (estimated: the editor adds pages to hold the writing and drops any it leaves empty).`,
+            ]
+          : out.lines,
+        pages: pageSummaries(next),
+        articles,
+        ...(article && wrote ? { article: { ...article, created: wrote.created } } : {}),
+        changesetId,
+      },
+    };
+  }
+  console.warn('[pages-agent] busy', where);
+  return {
+    status: 409,
+    body: { error: 'tab_busy', message: 'The tab kept changing; read it again and resubmit.' },
+  };
+}
+
+const tooLarge = (): PagesResult => ({
+  status: 413,
+  body: {
+    error: 'tab_too_large',
+    message:
+      'That would make the tab larger than a tab holds: write less, or split it across tabs.',
+  },
+});

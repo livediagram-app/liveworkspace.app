@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import type { Element, ShapeElement, TextElement } from '@livedocuments/document';
+import { PAGE_LAYOUTS } from '@livedocuments/templates';
+
+// docs/specs/007-editor/pages-mode.md "Layouts": the further Social layouts, posts built
+// first for Square, Portrait post (4:5) and Story (9:16) pages, a wide page setting the picture,
+// chart or tiles beside the words.
+const SQUARE = { x: 0, y: 0, width: 928, height: 928 };
+const POST = { x: 0, y: 0, width: 928, height: 1174 };
+const STORY = { x: 0, y: 0, width: 928, height: 1768 };
+const LANDSCAPE = { x: 0, y: 0, width: 1174, height: 928 };
+const WIDESCREEN = { x: 0, y: 0, width: 1768, height: 928 };
+const ALL = [SQUARE, POST, STORY, LANDSCAPE, WIDESCREEN];
+
+const IDS = ['carousel-cover'] as const;
+
+const layout = (id: string) => {
+  const l = PAGE_LAYOUTS.find((p) => p.id === id);
+  if (!l) throw new Error(`no layout ${id}`);
+  return l;
+};
+const shapes = (els: Element[], kind: string) =>
+  els.filter((e): e is ShapeElement => e.type === 'shape' && e.shape === kind);
+const texts = (els: Element[]) => els.filter((e): e is TextElement => e.type === 'text');
+const labels = (els: Element[]) =>
+  els.flatMap((e) => ('label' in e && typeof e.label === 'string' ? [e.label] : []));
+const has = (els: Element[], label: string) => labels(els).includes(label);
+
+describe('Social set layouts', () => {
+  it('are filed under the category of their job', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
+      ['carousel-cover', 'intro'],
+    ]);
+  });
+
+  for (const id of IDS) {
+    it(`${id} sets its headline large and its body above the large preset on a post`, () => {
+      for (const box of ALL) {
+        const els = layout(id).build(box);
+        const headline = Math.max(...texts(els).map((t) => t.textScale ?? 1));
+        expect(headline).toBeGreaterThanOrEqual(1.8);
+        // Body type is never the small preset.
+        for (const t of texts(els)) expect(t.textSize).not.toBe('sm');
+      }
+    });
+
+    it(`${id} keeps every element at a positive size on every post shape`, () => {
+      for (const box of ALL) {
+        for (const el of layout(id).build(box)) {
+          if (el.type === 'arrow') continue;
+          expect(el.width).toBeGreaterThan(0);
+          expect(el.height).toBeGreaterThan(0);
+        }
+      }
+    });
+  }
+
+  it('Carousel Cover: a stacked hook, a slide count and a swipe cue', () => {
+    const story = layout('carousel-cover').build(STORY);
+    expect(has(story, '1 / 7')).toBe(true);
+    expect(has(story, 'Swipe for all 7')).toBe(true);
+    // Four lines on a tall page, three on a wide one.
+    expect(['7 habits', 'of calm,', 'focused', 'teams'].every((l) => has(story, l))).toBe(true);
+    const wide = layout('carousel-cover').build(WIDESCREEN);
+    expect(['7 habits of', 'calm, focused', 'teams'].every((l) => has(wide, l))).toBe(true);
+    expect(shapes(wide, 'icon').some((i) => i.iconId === 'arrow-right')).toBe(true);
+  });
+});

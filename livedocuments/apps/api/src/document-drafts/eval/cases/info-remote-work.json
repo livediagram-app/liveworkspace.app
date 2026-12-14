@@ -1,0 +1,25 @@
+{
+  "id": "info-remote-work",
+  "kind": "infographic",
+  "source": "described",
+  "input": {
+    "prompt": "One-page infographic: should our team go remote-first? Pros, cons and common questions.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Remote-First?\", \"summary\": \"Weighing up the move\", \"style\": \"strategy\", \"rows\": [{\"title\": \"Pros and cons\", \"points\": [\"Four each\"]}, {\"title\": \"Questions and answers\", \"points\": [\"Four common questions\"]}]}",
+    "pages": [
+      [
+        "{\"category\":\"detail\"}",
+        "{\"layout\": \"pros-cons\"}",
+        "{\"body[0]\": \"Remote-First?\", \"body[1]\": \"Weighing up the move\", \"title\": \"Should we go remote-first?\", \"subtitle\": \"What we gain and what we give up.\", \"body[2]\": \"Our call: yes, from spring\", \"body[3]\": \"The gains outweigh the costs if we meet in person each quarter.\", \"body[4]\": \"4 for\", \"body[5]\": \"No commute\", \"body[6]\": \"An hour a day back for everyone\", \"body[7]\": \"Hire from anywhere\", \"body[8]\": \"Twice the people to choose from\", \"body[9]\": \"Quiet time to focus\", \"body[10]\": \"Fewer interruptions in the day\", \"body[11]\": \"Lower office costs\", \"body[12]\": \"A smaller lease from next year\", \"body[13]\": \"3 against\", \"body[14]\": \"Fewer chance chats\", \"body[15]\": \"Ideas shared less often\", \"body[16]\": \"Harder onboarding\", \"body[17]\": \"New starters learn more slowly\", \"body[18]\": \"Time zones to juggle\", \"body[19]\": \"Meetings spread across the day\", \"body[20]\": \"We try it for six months, then review it together.\"}"
+      ],
+      [
+        "{\"category\":\"content\"}",
+        "{\"layout\": \"questions\"}",
+        "{\"title\": \"Questions and answers\", \"body\": [\"Will we still meet?\", \"Yes: a team week every quarter.\", \"Who pays for a desk?\", \"We give everyone a home office budget.\", \"What about new starters?\", \"They get a buddy and a first week in person.\", \"Can I still use the office?\", \"Yes, it stays open three days a week.\"]}"
+      ]
+    ]
+  }
+}

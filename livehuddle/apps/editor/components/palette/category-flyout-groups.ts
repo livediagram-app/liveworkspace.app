@@ -1,0 +1,104 @@
+import type { PaletteTileDef } from './palette-tile-defs';
+
+// The category flyout's arrangement (docs/specs/007-editor/toolbar-layout.md "The category bar"): whether it has room to name its categories, how each one's tiles are laid out in its flyout, the short line under its name, and
+// the names of its groups. Pure, so the rules are testable without rendering the strip.
+
+import { SPACE_CATEGORIES } from './space-categories';
+import { SPACE_GROUP_NAMES } from './space-category-groups';
+
+// The bar names every category in one word, so a name never wraps or crowds its neighbours: a layout's longer
+// name gives way to its short one here (the flyout's header uses the same, so the two never disagree).
+const BAR_LABELS: Readonly<Record<string, string>> = {
+  write: 'Write',
+};
+
+export function barLabel(categoryId: string, label: string): string {
+  return BAR_LABELS[categoryId] ?? label;
+}
+
+/** How a flyout lays its tiles out: a grid of pictures where the glyph IS the answer (a sticker explains a sticker),
+ *  or cards with a one-line blurb where it is not (a Sankey's glyph does not explain a Sankey). The same rule as the
+ *  category bodies' (docs/specs/010-palette/palette-top-level-categories.md "Rows, not tiles"). */
+type FlyoutLayout = 'grid' | 'cards';
+
+// The grid categories and their columns: Popular's twelve as three even rows of four.
+const GRID_COLUMNS: Readonly<Record<string, number>> = { popular: 4 };
+
+export function flyoutLayout(categoryId: string): FlyoutLayout {
+  return categoryId in GRID_COLUMNS ? 'grid' : 'cards';
+}
+
+/** A grid category's columns. */
+export function flyoutColumns(categoryId: string): number {
+  return GRID_COLUMNS[categoryId] ?? 5;
+}
+
+// Categories shown as one block whatever their dividers: Popular's picks come from every category, so its strip
+// dividers would split twelve tiles into groups of one and three.
+const UNGROUPED: ReadonlySet<string> = new Set(['popular']);
+
+/** A card category's columns: one for a short list (three or fewer), so its flyout is narrow; two otherwise. */
+export const SHORT_CARD_LIST = 3;
+export function flyoutCardColumns(tileCount: number): 1 | 2 {
+  return tileCount <= SHORT_CARD_LIST ? 1 : 2;
+}
+
+// The line under a flyout's name: what the category is for, short enough for one line at 26rem. A category not
+// listed falls back to its own description.
+const TAGLINES: Readonly<Record<string, string>> = {
+  popular: 'What a Space is most often furnished with.',
+  write: 'Words, notes and pictures.',
+  draw: 'Sketch, outline and connect by hand.',
+  build: 'Structures that grow as you type.',
+  diagrams: 'Structures that grow as you type.',
+  layout: 'Lanes, frames and the parts that label a diagram.',
+  concepts: 'Ideas laid out as one element that arranges itself.',
+  technology: 'Cloud and infrastructure marks for architecture.',
+  stickers: 'Colour emoji to react, mark status and celebrate.',
+  data: 'Charts and meters that read at a glance.',
+  ...Object.fromEntries(SPACE_CATEGORIES.map((c) => [c.id, c.tagline])),
+  logo: 'The tools a logo is made with.',
+  components: 'Ready-made blocks that follow the theme.',
+  devices: 'Frames to set a screen design in.',
+};
+
+export function flyoutTagline(categoryId: string, fallback: string): string {
+  return TAGLINES[categoryId] ?? fallback;
+}
+
+// A group's name, by the tile that starts it: a category splits into groups where a tile ends one (`dividerAfter`,
+// the strip's fixed dividers), and the same tile starts the same kind of group whichever mode's layout it is in.
+// A category shows its groups only when every one is named; otherwise it is one block, so a layout whose dividers
+// fall elsewhere (Workshop's Write) never shows half its groups headed and half bare.
+const GROUP_NAMES: Readonly<Record<string, string>> = {
+  // Logo's Draw (palette-layouts PAGES_LOGO): the Pen first, then each person's markers as a group.
+  'logo:pen': 'Pens',
+  'draw:marker-main': 'Markers',
+  'tools:mind-node': 'Diagrams',
+  'tools:code-block': 'Code',
+  'devices:browser': 'Desktop',
+  'devices:phone': 'Mobile',
+  'tools:image': 'Pictures',
+  'media:embed-youtube': 'Embeds',
+  'tools:avatar': 'People',
+  'data:pie': 'Charts',
+  'data:progress-bar': 'Meters',
+  // Rooms, Office, Home and Garden (docs/specs/010-palette/palette-top-level-categories.md "Groups in a flyout"):
+  // named where their groups are listed, in space-category-groups.ts.
+  ...SPACE_GROUP_NAMES,
+};
+
+type FlyoutGroup = { id: string; title: string | null; tiles: PaletteTileDef[] };
+
+/** The category's tiles split into its named groups, in order; one untitled group when they are not all named. */
+export function flyoutGroups(categoryId: string, tiles: readonly PaletteTileDef[]): FlyoutGroup[] {
+  const runs: PaletteTileDef[][] = [[]];
+  tiles.forEach((tile, i) => {
+    runs.at(-1)!.push(tile);
+    if (tile.dividerAfter && i < tiles.length - 1 && !UNGROUPED.has(categoryId)) runs.push([]);
+  });
+  const groups = runs.filter((run) => run.length > 0);
+  const named = groups.length > 1 && groups.every((run) => GROUP_NAMES[run[0]!.id]);
+  if (!named) return tiles.length > 0 ? [{ id: tiles[0]!.id, title: null, tiles: [...tiles] }] : [];
+  return groups.map((run) => ({ id: run[0]!.id, title: GROUP_NAMES[run[0]!.id]!, tiles: run }));
+}

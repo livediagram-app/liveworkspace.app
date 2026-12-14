@@ -1,0 +1,162 @@
+import { dropsAtOwnSize, isFixedSizeShape } from '@livehuddle/document';
+import { inheritedSizeFor } from '@/lib/canvas';
+import {
+  createComponent,
+  createImage,
+  createLinkCard,
+  applyShapeVariant,
+  createShape,
+  defaultIconAnimation,
+  isBoxed,
+  type ComponentKind,
+  type Element,
+  type Tab,
+} from '@livehuddle/document';
+import { deriveNewBoxedColours } from '@/lib/themes';
+import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
+import { getSticker, stickerDropSize } from '@liveworkspace/workbench/lib/stickers';
+import type { PendingDraw } from '@/lib/draw-mode';
+
+// The pure element construction behind commitDraw (docs/specs/008-canvas/canvas-and-palette.md draw-to-add),
+// lifted out of useShapeDrawing: each builder interprets the gesture's
+// raw start + end canvas points for its intent kind (box vs
+// composite) and returns the minted element(s). The hook stays the
+// owner of everything stateful — the functional commit, selection,
+// telemetry, and the image-picker follow-up.
+
+// A press with under 16 canvas-px of travel in either axis is a tap /
+// stray click rather than a real drag; every intent branch shares the
+// same threshold so the two gestures can't disagree.
+const TAP_TRAVEL_PX = 16;
+
+export const isDrawTap = (startX: number, startY: number, endX: number, endY: number): boolean =>
+  Math.abs(endX - startX) < TAP_TRAVEL_PX && Math.abs(endY - startY) < TAP_TRAVEL_PX;
+
+// The box a DRAG lands, in canvas coords: the drawn rectangle, at least a tap's travel each way. Exported so
+// CanvasDrawPreview outlines exactly the box that will commit.
+export function drawnDragBox(
+  _intent: PendingDraw,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+): { x: number; y: number; width: number; height: number } {
+  const drawnWidth = Math.max(TAP_TRAVEL_PX, Math.abs(endX - startX));
+  const drawnHeight = Math.max(TAP_TRAVEL_PX, Math.abs(endY - startY));
+  const left = Math.min(startX, endX);
+  const top = Math.min(startY, endY);
+  return { x: left, y: top, width: drawnWidth, height: drawnHeight };
+}
+
+// Component branch (docs/specs/008-canvas/canvas-and-palette.md): a tap drops the component at its natural size
+// centred on the tap, while a drag sizes it to the dragged box like any shape; an aspect-locked one (the Avatar)
+// keeps its square, fitted into the box.
+export function buildDrawnComponent(
+  kind: ComponentKind,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+): Element {
+  if (isDrawTap(startX, startY, endX, endY)) return createComponent(kind, startX, startY);
+  const made = createComponent(kind, (startX + endX) / 2, (startY + endY) / 2);
+  if (!isBoxed(made)) return made;
+  const box = drawnDragBox({ type: 'component', kind }, startX, startY, endX, endY);
+  const side = Math.min(box.width, box.height);
+  const size = made.aspectLocked ? { width: side, height: side } : box;
+  return {
+    ...made,
+    ...size,
+    x: box.x + (box.width - size.width) / 2,
+    y: box.y + (box.height - size.height) / 2,
+  };
+}
+
+// Boxed branch (shape / image / link card).
+// A tap drops the element centred on the tap at its inherited size (the
+// armed-time selection's size, else the factory default; circle/diamond stay
+// square); a real drag sizes it to the dragged box (16px floor).
+export function buildDrawnBoxed(
+  intent: Extract<PendingDraw, { type: 'shape' | 'image' | 'link-card' }>,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+  inheritFrom: Element | null,
+  activeTab: Tab,
+) {
+  // A placed piece (docs/specs/010-palette/palette-drag-ghost.md "Placed pieces preview themselves") has no box to
+  // draw: a drag places it like a tap, at its own size, centred where the press began.
+  const placed = intent.type === 'shape' && dropsAtOwnSize(intent.kind);
+  const isTap = placed || isDrawTap(startX, startY, endX, endY);
+  const base =
+    intent.type === 'shape'
+      ? applyShapeVariant(createShape(intent.kind, startX, startY), intent.variant)
+      : intent.type === 'link-card'
+        ? createLinkCard(startX, startY)
+        : createImage(startX, startY);
+  const tapSize = placed ? base : inheritedSizeFor(base, inheritFrom);
+  // A fixed-size kind (docs/specs/009-elements/mode-button.md) ignores the drag entirely: dragging one out
+  // still places it, at the one size it is meant to be.
+  const fixedSize = base.type === 'shape' && isFixedSizeShape(base.shape);
+  // Shared with the live preview so the outline the user sizes against is the box that lands.
+  const dragBox = drawnDragBox(intent, startX, startY, endX, endY);
+  const drawnWidth = fixedSize || isTap ? tapSize.width : dragBox.width;
+  const height = fixedSize || isTap ? tapSize.height : dragBox.height;
+  // A tapped sticker (docs/specs/010-palette/stickers.md) takes its flavour's aspect rather than the
+  // per-kind default: emoji stickers are square, badge pills are wide, and
+  // both are the one `sticker` kind, so the default-size table can't say it.
+  // A DRAGGED one keeps the box the user dragged, like anything else.
+  const width =
+    isTap && intent.type === 'shape' && intent.kind === 'sticker' && intent.stickerId
+      ? stickerDropSize(getSticker(intent.stickerId), { width: drawnWidth, height }).width
+      : drawnWidth;
+  const x = isTap ? startX - width / 2 : dragBox.x;
+  const y = isTap ? startY - height / 2 : dragBox.y;
+  const colours = deriveNewBoxedColours(base, {
+    backgroundColor: activeTab.backgroundColor,
+    patternColor: activeTab.patternColor,
+    theme: activeTab.theme,
+  });
+  // Seed the tab's default text size onto the new element (docs/specs/004-interface-design/fonts.md).
+  const textSize = activeTab.defaultTextSize ? { textSize: activeTab.defaultTextSize } : {};
+  return {
+    ...base,
+    ...colours,
+    x,
+    y,
+    width,
+    height,
+    ...textSize,
+    // Icon draw intent: carry the chosen glyph id + seed label onto the
+    // freshly-drawn 'icon' shape (so palette icons / tech icons draw to
+    // size like any shape, see draw-mode.ts).
+    ...(intent.type === 'shape' && intent.iconId
+      ? {
+          iconId: intent.iconId,
+          ...(intent.label ? { label: intent.label } : {}),
+          // The four animated glyphs arrive already moving (docs/specs/008-canvas/canvas-and-palette.md).
+          ...(defaultIconAnimation(intent.iconId)
+            ? { iconAnimation: defaultIconAnimation(intent.iconId) }
+            : {}),
+        }
+      : {}),
+    // Technology marks render at a fixed size (docs/specs/010-palette/technology-icons.md), so warping the
+    // box can't warp the mark — the aspect lock createShape('icon') bakes
+    // in would only fight resizing the caption room, so drop it.
+    ...(intent.type === 'shape' && intent.iconId && isTechIconId(intent.iconId)
+      ? { aspectLocked: false }
+      : {}),
+    // The palette offers a tile per mode (docs/specs/009-elements/mode-button.md), so the choice
+    // arrives with the intent and is applied here rather than left on the factory default for the user to change.
+    ...(intent.type === 'shape' && intent.kind === 'mode-button' && intent.mode
+      ? { mode: intent.mode }
+      : {}),
+    // Sticker draw intent (docs/specs/010-palette/stickers.md): carry the chosen art. Lands SQUARE to
+    // the canvas — an automatic tilt was tried and dropped, see the spec.
+    // Rotation is still available by hand, from the element's Rotation menu.
+    ...(intent.type === 'shape' && intent.kind === 'sticker' && intent.stickerId
+      ? { stickerId: intent.stickerId }
+      : {}),
+  } as typeof base;
+}

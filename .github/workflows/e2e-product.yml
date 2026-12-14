@@ -1,0 +1,353 @@
+name: E2E (One Product)
+
+# One product's end-to-end suites, as its own repository's e2e workflow ran them (each product's
+# docs/specs/003-system-architecture/e2e-smoke.md), called by e2e.yml for each product a change
+# reaches. Every step runs in the product's folder.
+on:
+  workflow_call:
+    inputs:
+      playwright-image:
+        description: The Playwright container image every job runs in, matching the lockfile (e2e.yml's plan).
+        type: string
+        required: true
+      editor-suites:
+        description: Whether the editor's suites run (smoke build, smoke shards, signed-in specs).
+        type: boolean
+        default: true
+      sites:
+        description: Whether the sites audit runs (the help centre, the Community or marketing changed).
+        type: boolean
+        default: true
+      product:
+        description: The product's folder (livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge).
+        type: string
+        required: true
+      editor:
+        description: Its editor app's package (e.g. @livediagram/editor).
+        type: string
+        required: true
+      editor-dir:
+        description: The editor app's folder inside the product (apps/editor, or apps/live).
+        type: string
+        required: true
+      sites-cache:
+        description: >-
+          The editor's and the other sites' `.next/cache` folders, relative to the product, one per line
+          (the one help centre's is ../liveworkspace/apps/help/.next/cache).
+        type: string
+        required: true
+      smoke-explorer:
+        description: Whether the smoke specs open liveworkspace's Explorer, so its site is built.
+        type: boolean
+        default: false
+      sites-explorer:
+        description: Whether the sites audit opens it.
+        type: boolean
+        default: false
+      signed-in-explorer:
+        description: Whether the signed-in specs open it.
+        type: boolean
+        default: false
+      smoke-shards:
+        description: >-
+          The smoke shards, as a JSON list. Each shard pays about a minute of container start, checkout
+          and install, so a product whose smoke specs are short runs fewer: two, unless a shard would then
+          pass the 5-minute budget.
+        type: string
+        default: '[1, 2]'
+      signed-in-cache:
+        description: The signed-in build's cache name.
+        type: string
+        default: live-signed-in
+
+# actions: write, for each job's fail-fast step (docs/ci.md "Fail fast").
+permissions:
+  contents: read
+  actions: write
+
+env:
+  BUILD_SKIP_TYPECHECK: '1'
+  # An unset value is production's Community (www.liveworkspace.app): every E2E build would call it from
+  # each test's template picker. Same-origin, the e2e stack's api answers 404 (no Community tiles).
+  NEXT_PUBLIC_COMMUNITY_API: /api/community
+
+jobs:
+  # The smoke shards' builds, once per run: the editor's export (and the Explorer's, when the smoke
+  # specs open it) go up as one artifact that every shard downloads, so no shard builds.
+  smoke-build:
+    name: Smoke build
+    if: inputs.editor-suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The shards' container, so the Turbopack cache this job restores and saves builds as it always has.
+    container:
+      image: ${{ inputs.playwright-image }}
+      options: --user 1001 --ipc=host
+    defaults:
+      run:
+        working-directory: ${{ inputs.product }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up
+        uses: ./.github/actions/e2e-setup
+        with:
+          editor: ${{ inputs.editor }}
+          image: ${{ inputs.playwright-image }}
+
+      - name: Restore build cache
+        uses: ./.github/actions/next-cache-restore
+        with:
+          name: ${{ inputs.product }}-live
+          paths: ${{ inputs.product }}/${{ inputs.editor-dir }}/.next/cache
+
+      # Built the way production builds it: no NEXT_PUBLIC_API_BASE or sign-in flag, so it calls
+      # same-origin `/api` (the e2e stack proxies it) and runs in guest mode. A build id, so the stale
+      # build spec can make the server report a newer one.
+      - name: Build editor app
+        env:
+          NEXT_PUBLIC_BUILD_ID: e2e-build
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/next-build-cold-retry.sh" pnpm --filter ${{ inputs.editor }} build
+
+      - name: Build liveworkspace's site (the Explorer)
+        if: inputs.smoke-explorer
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/next-build-cold-retry.sh" pnpm --filter @liveworkspace/site build
+
+      # The run's one guest build saves its cache (on main only).
+      - name: Save build cache
+        uses: ./.github/actions/next-cache-save
+
+      # The static exports the e2e stack serves, at their paths from the repository root; the site's
+      # line matches nothing when it was not built. Most of an export is already compressed (fonts,
+      # images, wasm), so a light zip costs less than it saves.
+      - name: Upload the exports
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.product }}-smoke-build
+          path: |
+            ${{ inputs.product }}/${{ inputs.editor-dir }}/out
+            liveworkspace/apps/site/out
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 1
+          retention-days: 1
+
+      # Fail fast (docs/ci.md "Fail fast"): a red job cancels this commit's other workflow (CI or E2E).
+      - name: Cancel on failure
+        if: failure() && github.event_name == 'pull_request'
+        uses: ./.github/actions/cancel-on-failure
+
+  smoke:
+    name: Smoke shard ${{ matrix.shard }}/${{ strategy.job-total }}
+    needs: smoke-build
+    runs-on: ubuntu-latest
+    # Twice the 5-minute budget: a hung shard stops well before GitHub's six hours.
+    timeout-minutes: 10
+    container:
+      image: ${{ inputs.playwright-image }}
+      options: --user 1001 --ipc=host
+    defaults:
+      run:
+        working-directory: ${{ inputs.product }}
+    strategy:
+      # Every shard reports, so one failing shard never hides another's failures.
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.smoke-shards) }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up
+        uses: ./.github/actions/e2e-setup
+        with:
+          editor: ${{ inputs.editor }}
+          image: ${{ inputs.playwright-image }}
+
+      # The Smoke build's exports, back at their paths from the repository root.
+      - name: Download the exports
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.product }}-smoke-build
+
+      # Playwright's webServer boots scripts/e2e-stack.mjs (the api worker on local D1 and the static
+      # serve). CI=1 makes it always start fresh.
+      - name: Run smoke shard
+        run: pnpm --filter ${{ inputs.editor }} test:e2e:smoke --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+      - name: Upload report with traces
+        if: >-
+          always() && hashFiles(format('{0}/{1}/test-results/**/trace.zip', inputs.product, inputs.editor-dir),
+          format('{0}/{1}/playwright-report/data/*.zip', inputs.product, inputs.editor-dir)) != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.product }}-playwright-report-shard-${{ matrix.shard }}
+          path: |
+            ${{ inputs.product }}/${{ inputs.editor-dir }}/playwright-report
+            ${{ inputs.product }}/${{ inputs.editor-dir }}/test-results
+          retention-days: 7
+
+      # Fail fast (docs/ci.md "Fail fast"): a red job cancels this commit's other workflow (CI or E2E).
+      - name: Cancel on failure
+        if: failure() && github.event_name == 'pull_request'
+        uses: ./.github/actions/cancel-on-failure
+
+  sites:
+    name: Sites audit
+    # When the editor's suites run, the smoke build's exports stand in for this job's editor and Explorer
+    # builds (the same scripts), so it waits for them; on its own (a marketing or help change) it builds both.
+    needs: smoke-build
+    if: >-
+      always() && inputs.sites && needs.smoke-build.result != 'failure' &&
+      needs.smoke-build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: ${{ inputs.playwright-image }}
+      options: --user 1001 --ipc=host
+    defaults:
+      run:
+        working-directory: ${{ inputs.product }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up
+        uses: ./.github/actions/e2e-setup
+        with:
+          editor: ${{ inputs.editor }}
+          image: ${{ inputs.playwright-image }}
+
+      - name: Name the cache folders
+        id: paths
+        shell: bash
+        env:
+          PRODUCT: ${{ inputs.product }}
+          PATHS: ${{ inputs.sites-cache }}
+        run: |
+          {
+            echo "paths<<PATHS_END"
+            printf '%s\n' "${PATHS}" | sed '/^$/d' | sed "s#^#${PRODUCT}/#"
+            echo "PATHS_END"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Restore build cache
+        uses: ./.github/actions/next-cache-restore
+        with:
+          name: ${{ inputs.product }}-sites
+          paths: ${{ steps.paths.outputs.paths }}
+
+      # The audit needs the other sites' exports, and the stack serves help (and the Community) on the
+      # editor's origin, so the editor is built beside them. Marketing comes last: its licences page
+      # runs Next's analyzer in every other app of the product, on that app's Turbopack cache, and beside
+      # the app's own build the two corrupt it.
+      - name: Download the smoke build's exports
+        if: inputs.editor-suites
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.product }}-smoke-build
+
+      - name: Build the editor
+        if: ${{ !inputs.editor-suites }}
+        env:
+          NEXT_PUBLIC_BUILD_ID: e2e-build
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/next-build-cold-retry.sh" pnpm --filter ${{ inputs.editor }} build
+
+      # The one help centre (liveworkspace/apps/help), built once as this product's scope into its out/, which the
+      # stack serves under /help (scripts/e2e-stack/stack.mjs).
+      - name: Build the help centre for this product
+        env:
+          HELP_SCOPE: ${{ inputs.product }}
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/next-build-cold-retry.sh" pnpm --filter @liveworkspace/help build:scope
+
+      - name: Build marketing
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/next-build-cold-retry.sh" pnpm --filter @${{ inputs.product }}/marketing build
+
+      - name: Build liveworkspace's site (the Explorer)
+        if: inputs.sites-explorer && !(inputs.editor-suites && inputs.smoke-explorer)
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/next-build-cold-retry.sh" pnpm --filter @liveworkspace/site build
+
+      - name: Run sites audit
+        run: pnpm --filter ${{ inputs.editor }} test:e2e:sites
+
+      - name: Save build cache
+        uses: ./.github/actions/next-cache-save
+
+      - name: Upload report with traces
+        if: >-
+          always() && hashFiles(format('{0}/{1}/test-results*/**/trace.zip', inputs.product, inputs.editor-dir),
+          format('{0}/{1}/playwright-report*/data/*.zip', inputs.product, inputs.editor-dir)) != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.product }}-playwright-report-sites
+          path: |
+            ${{ inputs.product }}/${{ inputs.editor-dir }}/playwright-report
+            ${{ inputs.product }}/${{ inputs.editor-dir }}/test-results
+          retention-days: 7
+
+      # Fail fast (docs/ci.md "Fail fast"): a red job cancels this commit's other workflow (CI or E2E).
+      - name: Cancel on failure
+        if: failure() && github.event_name == 'pull_request'
+        uses: ./.github/actions/cancel-on-failure
+
+  signed-in:
+    name: Signed-in specs
+    if: inputs.editor-suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: ${{ inputs.playwright-image }}
+      options: --user 1001 --ipc=host
+    defaults:
+      run:
+        working-directory: ${{ inputs.product }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up
+        uses: ./.github/actions/e2e-setup
+        with:
+          editor: ${{ inputs.editor }}
+          image: ${{ inputs.playwright-image }}
+
+      # The signed-in build keeps its cache in the same folder as the guest build, under its own name.
+      - name: Restore build cache
+        uses: ./.github/actions/next-cache-restore
+        with:
+          name: ${{ inputs.product }}-${{ inputs.signed-in-cache }}
+          paths: ${{ inputs.product }}/${{ inputs.editor-dir }}/.next/cache
+
+      # Sign-in is a build-time switch: the specs run against their own export with the test-only auth
+      # bridge and the stack standing in for the accounts Worker; no account or secret is involved.
+      - name: Build editor app with sign-in on
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/next-build-cold-retry.sh" pnpm --filter ${{ inputs.editor }} build:signed-in
+
+      # Its e2e export (.next/out-e2e, which the signed-in stack serves), reading the specs' session as the account.
+      - name: Build liveworkspace's site (the Explorer)
+        if: inputs.signed-in-explorer
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/next-build-cold-retry.sh" pnpm --filter @liveworkspace/site build:e2e
+
+      - name: Run signed-in specs
+        run: pnpm --filter ${{ inputs.editor }} test:e2e:signed-in
+
+      - name: Save build cache
+        uses: ./.github/actions/next-cache-save
+
+      - name: Upload report with traces
+        if: >-
+          always() && hashFiles(format('{0}/{1}/test-results-signed-in/**/trace.zip', inputs.product, inputs.editor-dir),
+          format('{0}/{1}/playwright-report-signed-in/data/*.zip', inputs.product, inputs.editor-dir)) != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.product }}-playwright-report-signed-in
+          path: |
+            ${{ inputs.product }}/${{ inputs.editor-dir }}/playwright-report-signed-in
+            ${{ inputs.product }}/${{ inputs.editor-dir }}/test-results-signed-in
+          retention-days: 7
+
+      # Fail fast (docs/ci.md "Fail fast"): a red job cancels this commit's other workflow (CI or E2E).
+      - name: Cancel on failure
+        if: failure() && github.event_name == 'pull_request'
+        uses: ./.github/actions/cancel-on-failure

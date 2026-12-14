@@ -1,0 +1,104 @@
+// The small parts the modern Collaborate cards are built from, for the
+// headless render (docs/specs/020-import-export/export-fidelity.md): the same parts the canvas composes its
+// cards from (CollabPanel), at
+// the canvas's own sizes, so a card built from them exports the way it looks.
+// Every size here is a canvas class, noted beside it.
+
+import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
+import { PAD_Y, text, type CollabAccent } from './svg-render-face-kit';
+
+// Where a CollabPanel's body starts: the 14px padding, the header row (as
+// tall as its 24px settings button, not the 13px title alone), and the 10px
+// gap under it.
+export const BODY_TOP = PAD_Y + 31;
+export const BODY_GAP = 10;
+
+// ── Glyphs: the canvas's own 16-unit paths, dropped in at size ────────────
+
+export const GLYPH = {
+  plus: 'M8 3.5v9M3.5 8h9',
+  bubble:
+    'M3 2.8h10a1.2 1.2 0 0 1 1.2 1.2v6.2a1.2 1.2 0 0 1-1.2 1.2H7.4L4.2 14v-2.6H3a1.2 1.2 0 0 1-1.2-1.2V4A1.2 1.2 0 0 1 3 2.8Z',
+  clipboard:
+    'M5.5 2.8h5M5.5 2.8a1 1 0 0 0-1 1v.2h7v-.2a1 1 0 0 0-1-1M4.5 3.4H3.6a1 1 0 0 0-1 1v8.6a1 1 0 0 0 1 1h8.8a1 1 0 0 0 1-1V4.4a1 1 0 0 0-1-1h-.9M5.6 9.2l1.7 1.7 3.2-3.6',
+} as const;
+
+/** A 16-unit stroke glyph centred at (cx, cy), `size` across, 1.5px lines. */
+export function glyph(cx: number, cy: number, size: number, color: string, d: string): string {
+  const k = size / 16;
+  return `<path d="${d}" transform="translate(${r2(cx - size / 2)} ${r2(cy - size / 2)}) scale(${r2(k)})" fill="none" stroke="${xmlEscape(color)}" stroke-width="${r2(1.5 / k)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+export function roundRect(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  rx: number,
+  fill: string,
+  opacity: number,
+  stroke?: { color: string; opacity: number; dash?: string },
+): string {
+  return (
+    `<rect x="${r2(x)}" y="${r2(y)}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}" rx="${r2(rx)}" fill="${xmlEscape(fill)}" fill-opacity="${opacity}"` +
+    (stroke
+      ? ` stroke="${xmlEscape(stroke.color)}" stroke-opacity="${stroke.opacity}"${stroke.dash ? ` stroke-dasharray="${stroke.dash}"` : ''}`
+      : '') +
+    '/>'
+  );
+}
+
+/** "5 mins ago" / "2 hours ago" / "yesterday" / "354 days ago": a comment's
+ *  age, as the canvas's relativeSince (apps/editor lib/relative-time). */
+export function relativeSince(at: number, now = Date.now()): string {
+  const seconds = Math.floor((now - at) / 1000);
+  if (seconds < 5) return 'just now';
+  if (seconds < 60) return `${seconds} secs ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes === 1) return '1 min ago';
+  if (minutes < 60) return `${minutes} mins ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours === 1) return '1 hour ago';
+  if (hours < 24) return `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  return days === 1 ? 'yesterday' : `${days} days ago`;
+}
+
+// ── Composed parts ────────────────────────────────────────────────────────
+
+export const ACCENT_BAR_H = 32;
+
+/** The dashed accent bar a card's one act sits in (AccentBar):
+ *  py-2, rounded-xl, a dashed accent border over a 5% accent wash. */
+export function accentBar(
+  x: number,
+  y: number,
+  w: number,
+  label: string,
+  a: CollabAccent,
+  icon?: string,
+  // How many things the act covers, as a count badge in the accent.
+  count?: number,
+): string {
+  const labelW = label.length * 5.9;
+  const badgeW = count !== undefined ? 22 : 0;
+  const start = x + w / 2 - (labelW + (icon ? 18 : 0) + badgeW) / 2;
+  return (
+    roundRect(x, y, w, ACCENT_BAR_H, 12, a.accent, 0.05, {
+      color: a.accent,
+      opacity: 0.45,
+      dash: '4 3',
+    }) +
+    (icon ? glyph(start + 6, y + ACCENT_BAR_H / 2, 12, a.ink, icon) : '') +
+    text(start + (icon ? 18 : 0), y + 20, label, { size: 11, weight: 600, color: a.ink }) +
+    (count !== undefined
+      ? roundRect(start + (icon ? 18 : 0) + labelW + 6, y + 8, 16, 16, 8, a.accent, 1) +
+        text(start + (icon ? 18 : 0) + labelW + 14, y + 19.5, String(count), {
+          size: 10,
+          weight: 700,
+          color: a.on,
+          anchor: 'middle',
+        })
+      : '')
+  );
+}

@@ -1,0 +1,139 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'liveplanner CLI Commands',
+  description:
+    'Work cards, boards and card types from the liveplanner CLI, read and fill Sheets, import a board from another tracker, build forms and run Automations.',
+  path: '/help/developers/cli/liveplanner-commands/',
+});
+
+<ArticleLayout
+  path="developers/cli/liveplanner-commands"
+  title="liveplanner CLI Commands"
+  description="Cards, boards and card types, Sheets, forms and Automations, from a terminal."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+`liveplanner` has the commands every app's CLI shares ([The liveplanner CLI](/help/developers/cli/)), with a plan's resource called `project`, and these of its own. Cards, boards and Sheets are named the way the editor shows them: a column by its name, a card by its number, a sheet by its title. Their writes are not changesets: each lands at once, for everyone with the plan open.
+
+## Cards
+
+```bash
+liveplanner item ls "Sprint 14"                      # the cards, by number such as #12
+liveplanner item ls "Sprint 14" --status "To Do" --status Doing --type bug   # only these columns and card types
+liveplanner item ls "Sprint 14" --query checkout --updated-since 2026-11-01  # open cards holding "checkout", changed since
+liveplanner item add "Sprint 14" "Fix login" --type task --status "To Do" --fields priority=high
+liveplanner item add "Sprint 14" --type bug --template "Bug Report"           # from one of its type's card templates
+liveplanner item move "Sprint 14" "#12" "In Progress"
+liveplanner item set "Sprint 14" "#12" --fields assignee=Sam --clear due
+liveplanner item rm "Sprint 14" "#12"
+liveplanner item apply "Sprint 14" -f changes.json   # several changes in order, each seeing the ones before it
+```
+
+Cards are called items and go by their number (`#12`) or the start of their id; columns, card types and fields can be named in plain words. A plan with no board yet cannot take cards: the error says so and names `board add`. `item rm` deletes the card, with no command to bring it back, and its number is not used again.
+
+`item ls` lists every card unless you narrow it. `--type` and `--status` take a card type or a column, and repeat for several. `--query` keeps the cards whose title or description holds the text, and `--updated-since` the ones changed since a date or time (`2026-11-01`, `2026-11-01T09:00:00Z`). With either of those two, closed cards (in a done column such as Done, trashed or archived) are left out, as they are for an AI assistant, and the last line says how many: add `--include-closed` to list them too, or name their column with `--status`.
+
+To empty a field, name it in `--clear` (`--clear due`). A field that holds several values, such as Blocked By, also clears with `key=` and nothing after it (`--fields "Blocked By="`). `--fields` takes several `key=value` words at once (`--fields priority=High estimate=3`), or repeats. To flag a card for attention, set `--fields flagged=true` on `item add` or `item set`; `--clear flagged` (or `flagged=false`) takes the flag off, and `item ls` ends a flagged card's line with `flagged`.
+
+A value in `--fields` can be JSON: a list, an object or `null` is sent as that value, so a checklist, several owners or an empty date go in one word (`--fields 'checklist=[{"text":"Draft","done":false}]' 'owners=["Sam","Ana"]' due=null`). Any other value is read as before.
+
+```bash
+liveplanner item set "Sprint 14" "#12" --fields due=2026-03-10 --move-following
+liveplanner item add "Sprint 14" "Fix header" --sent-from livediagram:9b2e41d0:t1:e4
+```
+
+- `item set --move-following` moves the cards this one blocks, when a new start or due date leaves them starting too early, to just after it.
+- `item add --sent-from <app>:<item id>[:<tab id>[:<element id>]]` records where in another app a card came from, such as a box on a diagram. `--sent-text` gives the words it came from (the title by default), and `--connect-tabs` also connects that file and this plan as tabs.
+- A card added with no `--status` starts in the column the editor's **New** button for its type puts it in.
+- `item apply -f <file>` (or `-` for stdin) makes several card changes from a JSON list, in order: `add`, `set`, `move`, `delete` and `hand_back`, fields by name, such as `[{"op":"move","item":"#12","status":"Done"}]`. A refused change stops the rest, and the CLI says which landed.
+
+A card [handed to an AI assistant](/help/plan/cards/#hand-a-card-to-an-ai-assistant) is handed to a token:
+
+```bash
+liveplanner item ls "Sprint 14" --handed-to-me          # the open cards handed to this token's AI assistant
+liveplanner item hand-back "Sprint 14" "#12"            # give one back to its person when done
+```
+
+`--fields assignee=me` hands a card to the token. A session (no token) has no assistant, so each of these is refused.
+
+## Boards and Card Types
+
+```bash
+liveplanner board add "Sprint 14" --preset sprint
+liveplanner board set "Sprint 14" Kanban --columns "To Do,Doing,Review,Done"
+liveplanner board set "Sprint 14" Kanban --add-widgets "Budget Sum,due"    # show widgets in the board's header
+liveplanner board set "Sprint 14" Kanban --remove-widgets people           # hide one again
+liveplanner board set "Sprint 14" Kanban --rename-columns Doing="In Progress" # rename a column, keeping its cards
+liveplanner board set "Sprint 14" Kanban --card-size minimal --swimlanes assignee
+liveplanner board import trello-board.json --project "Sprint 14" --preview # see what it would make
+liveplanner type ls "Sprint 14"                      # card types, their fields and card templates
+liveplanner type apply "Sprint 14" -f types.json     # add, change or delete card types
+```
+
+- `board add` puts a board on a tab, from a preset (`kanban` by default, or `sprint`, `bug-triage`, `roadmap` and others) or columns by name.
+- `board set` changes a board's title, columns, card types, sorting (`--sort`), done columns (`--done`) or header widgets. `--add-widgets` and `--remove-widgets` take widget names or ids, separated by commas. `--rename-columns old=new` renames a column in place, keeping its cards and WIP limit (repeat it for several). `--card-size` is `minimal` (one line) or `detailed` (every field), `--card-fields` names the built-in fields its cards show (or `none`), and `--swimlanes` groups the board by `assignee`, `type`, `priority`, `status` or a field (or `none`).
+- `board import <file>` makes a board from a **Trello** board's JSON, or an **Asana**, **Jira** or **Linear** CSV export: its columns, its cards with their fields and comments, and a card type for them. It goes on a new plan, or on one you have with `--project`; `--preview` prints the result and writes nothing.
+
+## Sheets
+
+Name the plan, then the sheet:
+
+```bash
+liveplanner sheet ls "Budget 2027"
+liveplanner sheet add "Budget 2027" --title Costs --csv costs.csv
+liveplanner sheet get "Budget 2027" Costs A1:D20               # a sheet's cells by A1, formulas worked out
+liveplanner sheet get "Budget 2027" Costs --csv > costs.csv    # the range as CSV, values as shown
+liveplanner sheet set "Budget 2027" Costs B2 1200 =B2*12
+cat costs.csv | liveplanner sheet set "Budget 2027" Costs A1 --csv -
+liveplanner sheet add "Budget 2027" --title Summary --design summary.json   # a sheet laid out from a design
+liveplanner sheet apply "Budget 2027" Costs -f changes.json                 # formats, borders, charts and more
+liveplanner sheet insert-rows "Budget 2027" Costs 4 --count 2               # two rows before row 4; --after for after
+liveplanner sheet insert-cols "Budget 2027" Costs C                         # a column before C
+liveplanner sheet rm-cols "Budget 2027" Costs C:E                           # and rm-rows 3:5, for good
+```
+
+`sheet set` writes values across a row from a cell, or the rows of a CSV file (`-` for stdin) from it; a value starting with `=` is a formula. `sheet get --csv` writes the range as the sheet shows it, so a formula comes out as its value, and a field a spreadsheet would run as a formula is made inert. `sheet insert-rows`, `sheet insert-cols`, `sheet rm-rows` and `sheet rm-cols` add or delete rows and columns, and formulas keep reading the cells they read; deleted ones cannot be brought back, and a formula that read them shows `#REF!`.
+
+`sheet add --design <file>` lays out a new sheet from a JSON design (a heading and blocks), as a template is laid out. `sheet apply -f <file>` (or `-` for stdin) makes any changes an AI assistant can make to a sheet, from a JSON list, in order, each seeing the sheet the ones before it left: set, design, clear, format, border, merge and unmerge, resize, rename, sort, freeze, filter, validation (dropdowns and checkboxes), conditional formats and charts. For example, `[{"op":"freeze","rows":1}]` freezes the top row. It prints a line for each change.
+
+## Forms
+
+A [form](/help/plan/forms/) on a Form tab has its own commands, so an agent can build one, publish it and check where its answers land:
+
+```bash
+liveplanner form add --starter rsvp --name "Summer Party"   # a new plan with a Form tab
+liveplanner form get "Summer Party"                         # its questions, where responses go, its link
+liveplanner form change "Summer Party" changes.json         # up to 50 changes, all or nothing
+liveplanner form share "Summer Party" publish               # or close, or delete_link
+liveplanner form try "Summer Party" answers.json            # one test response, as the builder's Preview sends
+```
+
+A test response makes a card (or sheet row) titled **Preview:**, so you can see each answer land where you expect, then delete it.
+
+The changes file takes the same changes as the MCP server's `change_form`, among them `set_field` (a card field every response gets without a question, such as `{"op":"set_field","field":"Due Date","submitted":{"days":7}}`; `"value": null` stops it) and `add_column`, `set_column` and `delete_column` for a sheet's extra columns. `form get` lists them after the questions.
+
+## Automations
+
+A plan's [Automations](/help/plan/automations/#agents-and-the-cli) rules work as every app's do ([Making Changes with the CLI](/help/developers/cli/making-changes/#automations-rules)). A rule is named by its id, the start of its id, or its exact name, a card by its number:
+
+```bash
+liveplanner rule ls "Sprint 14"                       # a line a rule: on, off or paused, last run, its sentence
+liveplanner rule get "Sprint 14" "Done stamp"         # one rule whole, as text, or --json
+liveplanner rule add "Sprint 14" done-stamp.json      # a new rule from JSON (or - for stdin)
+liveplanner rule set "Sprint 14" 2e631c rule.txt      # rule get's output, edited, goes straight back
+liveplanner rule off "Sprint 14" "Done stamp"         # and rule on, rule duplicate, rule rm
+liveplanner rule test "Sprint 14" "Done stamp" "#12"  # what it would do on a card, nothing changed
+liveplanner rule run "Sprint 14" "Escalate" "#12"     # a Run from a Card rule, now
+liveplanner rule log "Sprint 14" --rule "Done stamp"  # the Audit Trail, newest first
+```
+
+A rule's JSON names columns, card types, fields and people as the board shows them: `{"name":"Done stamp","trigger":{"kind":"card_moved","to":["Done"]},"steps":[{"kind":"add_label","label":"shipped"}]}`.
+
+## Comments on Cards
+
+`thread` works the comment threads on cards, and `comment` those on Sheet cells and other elements: see [Comments, Presence and Waiting in the CLI](/help/developers/cli/comments-and-waiting/#comments).
+
+</ArticleLayout>

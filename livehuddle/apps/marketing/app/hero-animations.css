@@ -1,0 +1,73 @@
+/* Hero illustration animations (landing page), split out of globals.css to
+   keep each file under the ~1000-line budget. Imported from globals.css. */
+
+/* The editor's canvas for every diagram in the mock-ups, here and in the feature art
+   (docs/specs/004-interface-design/appearance.md, docs/specs/019-marketing/marketing-site.md): the
+   Default colour scheme (packages/document/src/themes-data.ts, canvas-colors.ts), light half under
+   :root and dark half under .dark, and the colours packages/document/src/colors.ts gives an
+   unpainted element on it: a shape's ink, a text element, an arrow and its label, a table's
+   grid, and the shade a heading band or marker takes above a shape. The --art-pick-* set is the
+   green the theme picker gives a shape (Forest in light, Pine in dark), which the Diagram window's
+   recoloured step takes. app/dark-art.test.ts holds
+   every value to its source. Markup reads them through utilities, keyframes through var(). */
+:root {
+  --art-paper: #fbfaf7;
+  --art-grid: #cbd5e1;
+  --art-ink-fill: #f0f9ff;
+  --art-ink-stroke: #0ea5e9;
+  --art-ink-text: #075985;
+  --art-text: #1c1917;
+  --art-pick-paper: #f0fdf4;
+  --art-pick-grid: #bbf7d0;
+  --art-pick-fill: #dcfce7;
+  --art-pick-stroke: #15803d;
+  --art-pick-text: #14532d;
+}
+.dark {
+  --art-paper: #0d121a;
+  --art-grid: #1c2735;
+  --art-ink-fill: #141b26;
+  --art-ink-stroke: #64748b;
+  --art-ink-text: #ffffff;
+  --art-text: #e2e8f0;
+  --art-pick-paper: #14532d;
+  --art-pick-grid: #166534;
+  --art-pick-fill: #166534;
+  --art-pick-stroke: #86efac;
+  --art-pick-text: #dcfce7;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ * Feature-card mini illustrations
+ *
+ * Every feature card carries a small, self-contained mock of the real
+ * editor surface it describes (canvas shapes, palette, share dialog,
+ * undo and redo, …). Like the hero, the motion is pure CSS so it works
+ * under static export with no JS. Each loops independently on a ~5–7 s
+ * cycle, reusing a small shared vocabulary of keyframes. Reduced-motion
+ * settles every one to its finished state.
+ * ───────────────────────────────────────────────────────────────── */
+
+/* appear → hold → fade, repeat (shapes, avatars, badges, rows) */
+@keyframes fa-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  9% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  15% {
+    transform: scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  93%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}

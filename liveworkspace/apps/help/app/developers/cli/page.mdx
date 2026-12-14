@@ -1,0 +1,265 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'The CLI',
+  description:
+    'Install the CLI from npm, sign in once for every app, and find, read and change your work from a terminal or a coding agent in five minutes.',
+  path: '/help/developers/cli/',
+});
+
+<ArticleLayout
+  path="developers/cli"
+  title="The CLI"
+  description="Read, build, edit and discuss your work from a terminal: install it, sign in, and make a first change."
+  categoryTitle="Developers"
+  categorySlug="developers"
+  subArticles={getSubArticles("cli")}
+>
+
+<Cli /> is a command line for <Per livediagram="the livediagram API" liveplanner="the liveplanner API" livedocuments="the livedocuments API" livedesign="the livedesign API" liveknowledge="a Knowledgebase" all="every liveworkspace app" />. It is built first for **coding agents** (an agent working in your repository, or one changing your work while you talk to it) and second for **scripts**: <Per livediagram="finding canvases, reading a tab as text, changing it with edit operations, answering comments, and syncing canvases to files" liveplanner="finding plans, reading a tab as text, adding and moving cards, filling in Sheets, answering comments, and syncing plans to files" livedocuments="finding documents, reading a tab as text, changing it with edit operations, answering comments, and syncing documents to files" livedesign="finding designs, reading a tab as text, changing it with edit operations, answering comments, and syncing designs to files" liveknowledge="reading, searching and writing its pages" all="finding your work, reading it as text, changing it, answering comments, and syncing it to files" />.<ForApps app="liveknowledge"> `liveknowledge`'s own commands are on [The liveknowledge CLI](/help/developers/liveknowledge-cli/); this page and the ones under it cover what it shares with every other app's CLI: installing, signing in, scripting and troubleshooting.</ForApps>
+
+It sits beside the [MCP server](/help/account-and-data/connect-ai-mcp/), not in place of it. Both call the same [API](/help/developers/api-overview/) with an [API token](/help/account-and-data/api-tokens/), and the API owns every change, so an older copy of the CLI never writes the old way.
+
+## Install
+
+The CLI is the npm package `liveworkspace`, one command line for every liveworkspace app, and needs **Node 22 or later**. Run it without installing:
+
+```bash
+npx liveworkspace --help
+```
+
+or install it, which gives you the `liveworkspace` command and each app's own (`livediagram`, `liveplanner`, `livedocuments`, `livedesign` and `liveknowledge`):
+
+```bash
+npm install -g liveworkspace
+liveworkspace --version
+```
+
+Each app's command is the same as `liveworkspace` and the app's word:
+
+| Command           | Is the same as                |
+| ----------------- | ----------------------------- |
+| `livediagram …`   | `liveworkspace diagram …`     |
+| `liveplanner …`   | `liveworkspace plan …`        |
+| `livedocuments …` | `liveworkspace doc …`         |
+| `livedesign …`    | `liveworkspace design …`      |
+| `liveknowledge …` | `liveworkspace knowledge …`   |
+
+The examples use the installed commands; with `npx`, put `npx liveworkspace` and the app's word in their place.
+
+If you installed the older `@livediagram/cli` package, remove it first with `npm uninstall -g @livediagram/cli`: both install a `livediagram` command.<ForApps app="livediagram"> Its sign-in does not carry over, so sign in once more.</ForApps>
+
+`liveworkspace` on its own does a few things for every app at once:
+
+- `liveworkspace --help` lists the five apps, one line each, and how to start; `liveworkspace --version` prints the package's version.
+- `liveworkspace <app> …` runs that app's commands. The app is `diagram`, `plan`, `doc`, `design` or `knowledge`; it also takes `diagrams`, `plans`, `planner` and `project`, `docs`, `document` and `documents`, `designs`, and `kb`, `knowledgebase` and `knowledgebases`, or the app's own command name (`liveworkspace livediagram …`). Any other word is a usage error that names the five.
+- `liveworkspace auth …` signs in, checks or signs out for every app.
+- `liveworkspace skill install --to <dir>` writes every app's [agent skill](/help/developers/cli/coding-agents/).
+- `liveworkspace telemetry on` or `off` sets the [usage count](/help/developers/cli/sign-in-profiles-and-privacy/#what-the-cli-counts) for every app.
+- `liveworkspace find <words…>` searches every app at once: see [Find Across Every App](#find-across-every-app).
+
+## Find Across Every App
+
+```bash
+liveworkspace find launch                  # every app's files whose names hold "launch"
+liveworkspace find launch --kind plan      # only plans
+liveworkspace find launch -q               # the refs alone, one a line
+```
+
+`find` runs each app's own list and prints one line a match: its **ref**, its name and the app it is in. A ref is the file's kind and id, such as `plan:9f2c41d0-…`, the same form the [MCP server](/help/account-and-data/connect-ai-mcp/) uses. `--kind` keeps one kind (`diagram`, `plan`, `doc`, `design` or `knowledgebase`), `-q` prints the refs alone, and `--json` prints `{ "items": [{ "ref", "kind", "name", "app" }] }`. Any other flag, such as `--trash`, `--archived` or `--limit`, goes to every app's list. When one app fails (you are not signed in there, say), it prints that app's error and still lists the rest; the exit code is the first failure's.
+
+Every app's commands take a ref of their own kind wherever they take a file, so a ref from `find` or from an AI assistant pastes straight in: `liveplanner item ls plan:9f2c41d0-…`. A ref of another kind is refused with exit `2`, naming the app whose command takes it.
+
+## Sign In
+
+You need a liveworkspace account: the CLI acts as you, through an API token, and never as a guest. You sign in **once, for every app**:
+
+```bash
+liveworkspace auth login            # in your browser
+liveworkspace auth login --device   # on a machine without a browser: a code to enter on any device
+liveworkspace auth status           # who you are signed in as, and where the token came from
+```
+
+For CI, sandboxes and agents, set an [API token](/help/account-and-data/api-tokens/) for the commands you run instead:
+
+```bash
+export LIVEWORKSPACE_TOKEN=lwt_your_token_here
+```
+
+[CLI Sign-In, Profiles and Privacy](/help/developers/cli/sign-in-profiles-and-privacy/) walks through each way to sign in, where the token is kept and how to sign out.
+
+## Your First Five Minutes
+
+<AppNote app="livediagram">
+
+```bash
+livediagram document ls auth                  # 1. find: documents whose name contains "auth"
+livediagram document view "Auth flow"         # 2. read: its tabs, sizes and open threads
+livediagram tab view "Auth flow"              #    the first tab, as an outline
+livediagram tab lint "Auth flow"              # 3. check: what is wrong with how it is drawn
+livediagram element add "Auth flow" shape label="Rate limiter" right-of:"API gateway"   # 4. change it
+livediagram tab render "Auth flow" --png auth.png                                    # 5. a picture
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner project ls sprint                 # 1. find: plans whose name contains "sprint"
+liveplanner project view "Sprint 14"          # 2. read: one line per tab
+liveplanner item ls "Sprint 14"               #    its cards, by number such as #12
+liveplanner item add "Sprint 14" "Fix login" --status "To Do"   # 3. change it: a new card
+liveplanner item move "Sprint 14" "#12" Done                    #    and move one
+liveplanner tab render "Sprint 14" --png sprint.png             # 4. a picture
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments document ls launch              # 1. find: documents whose name contains "launch"
+livedocuments document view "Launch deck"     # 2. read: its tabs, sizes and open threads
+livedocuments tab view "Launch deck"          #    the first tab, as an outline
+livedocuments tab lint "Launch deck"          # 3. check: what is wrong with how it is drawn
+livedocuments article get "Launch post" > post.md   # 4. change it: an article as Markdown,
+livedocuments article set "Launch post" post.md     #    edited and sent back
+livedocuments tab render "Launch deck" --page 3 --png slide-3.png   # 5. one slide as a picture
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign design ls logo                     # 1. find: designs whose name contains "logo"
+livedesign design view "Brand logo"           # 2. read: its tabs, sizes and open threads
+livedesign tab view "Brand logo"              #    the first tab, as an outline
+livedesign tab lint "Brand logo"              # 3. check: text that does not fit where it is drawn
+livedesign element set "Brand logo" n3 label="Crumb & Co"   # 4. change it
+livedesign tab render "Brand logo" --png logo.png           # 5. a picture
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+liveknowledge context Handbook                # 1. the pages to read first, and what you may do
+liveknowledge search Handbook when do we deploy   # 2. passages that answer it, each with its trust
+liveknowledge read Handbook Deploying         # 3. a page as Markdown
+liveknowledge suggest Handbook Deploying --reason "Moved in March" --old "on Tuesdays" --new "on Mondays"
+```
+
+</AppNote>
+
+<NotFor app="liveknowledge">
+
+Every write prints what changed, the new revision and the command that undoes it. Wherever a command takes a <Noun />, you can give its name, the start of its id, or a pasted link.
+
+</NotFor>
+
+Commands are a resource, then a verb (`tab view`, `auth login`), and a few stand alone (`edit`, `wait`, `pull`). When you are stuck, ask the CLI itself: help is kept short on purpose, and the longer how-tos are under `guide`.
+
+<AppNote app="livediagram">
+
+```bash
+livediagram --help            # everything, on one screen
+livediagram tab --help        # what you can do with tabs
+livediagram guide edit        # a short how-to
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner --help            # everything, on one screen
+liveplanner item --help       # what you can do with cards
+liveplanner guide edit        # a short how-to
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments --help          # everything, on one screen
+livedocuments tab --help      # what you can do with tabs
+livedocuments guide edit      # a short how-to
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign --help             # everything, on one screen
+livedesign tab --help         # what you can do with tabs
+livedesign guide edit         # a short how-to
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+liveknowledge --help                # everything, on one screen
+liveknowledge search --help         # one command's flags
+liveknowledge guide knowledgebase   # how to read, suggest and write
+```
+
+</AppNote>
+
+## The Rest of This Guide
+
+- [Using the CLI with a Coding Agent](/help/developers/cli/coding-agents/): the agent skill, guides and tokens.
+- [Scripting the CLI: Output and Exit Codes](/help/developers/cli/scripting/): JSON, quiet mode, exit codes and retries.
+- [CLI Sign-In, Profiles and Privacy](/help/developers/cli/sign-in-profiles-and-privacy/): tokens, other hosts, updates and what is counted.
+- [CLI Troubleshooting](/help/developers/cli/troubleshooting/): what an error means and how to fix it.
+
+<AppNote app="livediagram,liveplanner,livedocuments,livedesign">
+
+- [Finding and Reading with the CLI](/help/developers/cli/finding-and-reading/): list your work, name it, and choose a view.
+- [Making Changes with the CLI](/help/developers/cli/making-changes/): single edits, batches, previews, undo, and whole <Noun plural />.
+- [Comments, Presence and Waiting in the CLI](/help/developers/cli/comments-and-waiting/): working beside people.
+- [Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/): copies on disk, backups and pictures.
+
+</AppNote>
+
+Each app's own commands:
+
+<AppNote app="livediagram">
+
+- [livediagram CLI Commands](/help/developers/cli/livediagram-commands/): Mermaid and PlantUML, and your infrastructure as a diagram.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+- [liveplanner CLI Commands](/help/developers/cli/liveplanner-commands/): cards, boards, Sheets, forms and Automations.
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+- [livedocuments CLI Commands](/help/developers/cli/livedocuments-commands/): articles in Markdown, slides and pages.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+- [livedesign CLI Commands](/help/developers/cli/livedesign-commands/): pages, components and the image gallery.
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+- [The liveknowledge CLI](/help/developers/liveknowledge-cli/): reading, searching and writing a Knowledgebase, import and export.
+
+</AppNote>
+
+</ArticleLayout>

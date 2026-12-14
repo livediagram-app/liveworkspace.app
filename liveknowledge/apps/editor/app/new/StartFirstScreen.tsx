@@ -1,0 +1,35 @@
+'use client';
+
+// The start before anything is made (docs/specs/007-editor/new-document-route.md "Start first"): a
+// `/new?category=<id>` link (a tile on Explorer Home's hero) shows the knowledgebase start on that category, over the
+// editor's own header and ground, with no knowledgebase made. Back leaves it with nothing made. A pick goes to
+// `onChoose`, which makes the blank knowledgebase and hands the pick to its start (start-first.tsx,
+// @liveworkspace/workbench). Describe to Set Up and Import wait for the editor, where who may use them is known.
+import dynamic from 'next/dynamic';
+import {
+  StartFirstScreen as Frame,
+  type StartChoice,
+} from '@liveworkspace/workbench/components/start/start-first';
+import { EditorHeader } from '@/components/chrome/EditorHeader';
+
+const StartFromTemplates = dynamic(
+  () => import('@/components/start/StartFromTemplates').then((m) => m.StartFromTemplates),
+  { ssr: false },
+);
+
+// The pick goes to the frame, never to this.
+const offered = () => {};
+
+export function StartFirstScreen({
+  category,
+  onChoose,
+}: {
+  category: string;
+  onChoose: (choice: StartChoice) => void;
+}) {
+  return (
+    <Frame header={<EditorHeader />} category={category} onChoose={onChoose}>
+      <StartFromTemplates onChoose={offered} />
+    </Frame>
+  );
+}

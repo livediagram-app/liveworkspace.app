@@ -1,0 +1,191 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { WorkStorage, AccessControl } from '@liveworkspace/help-site/art/illustrations/privacy';
+import { AccessControl as PlannerAccessControl } from '@/editions/liveplanner/components/illustrations/account-scenes';
+
+export const metadata = helpMetadata({
+  title: 'Data Privacy',
+  description:
+    'Where your work lives, what is stored, and the control you have over your own data.',
+  path: '/help/privacy-and-security/data-privacy/',
+});
+
+<ArticleLayout path="privacy-and-security/data-privacy" title="Data Privacy" description="Where your work lives, what gets stored, and how you stay in control of your own data." categoryTitle="Privacy and Security" categorySlug="privacy-and-security">
+
+Your <Noun plural /> are the whole point, so it helps to know exactly where they live and who can reach them. <AppName /> stores <Noun plural /> on Cloudflare infrastructure behind an authenticated API, never in a third-party analytics product, and you keep control of them whether you sign in or stay a guest. This page explains how it works; the [Privacy Policy](https://www.liveworkspace.app/privacy), which covers every liveworkspace app, is the formal statement for the hosted service.
+
+## Where Your Work Lives
+
+<Noun plural capital /> are saved through a single Cloudflare Worker API. The browser never talks to
+storage directly.
+
+- **Durable storage** is one Cloudflare Durable Object per <Noun />, reached only through the API: <Per livediagram="the canvas's tabs, comments and the images it places" livedocuments="the document's tabs, pages, comments and the images it places" livedesign="its tabs and everything on them" livehuddle="the Space's tabs and the images it places" liveknowledge="its pages and comments" liveplanner="its tabs, cards, sheets and forms" all="its tabs and everything on them" /> are stored there. Where it is filed, its folders, share links and its History events (the last 30 days) are kept by liveworkspace's index, the shared library behind every liveworkspace app.<ForApps app="livedesign"> So are its team and its Trash, which decide who may open it. Your account, settings and teams are kept by liveworkspace's accounts service.</ForApps>
+- **Real-time state** (who is in the room, live cursors, in-flight edits) is handled by the same Durable Object, the <Noun />'s room. It also keeps a working record of collaborative input (<Per livediagram="answers, ideas, ticks, votes, comments and live polls" liveplanner="answers, ideas, ticks, votes and comments" livehuddle="reactions and the like" all="such as comments" />), so that saves made at the same moment can be merged.
+
+<NotFor app="liveplanner">
+
+- **Images** you add are kept by liveworkspace's media service<Per livedesign=", in Cloudflare R2 object storage," all="" /> and served back through the same API<Per livedesign=", which checks who may see them" liveknowledge=", which checks who may see them" all="" />. Location and camera details are stripped from a JPEG before it is stored. <Per livediagram="A cached picture of each canvas, used for its thumbnail and live image, is kept in Cloudflare R2 object storage and served back through the same API." livedocuments="A cached picture of each document, used for its thumbnail and live image, is kept in Cloudflare R2 object storage and served back through the same API." livehuddle="A cached picture of each Space, used for its thumbnail and live image, is kept in Cloudflare R2 object storage and served back through the same API." livedesign="Each design's preview picture, for its thumbnail and live image, is drawn on request and kept by the same media service." liveknowledge="Each knowledgebase's preview picture, for its thumbnail and live image, is drawn on request by the same media service." all="A preview picture of each file, for its thumbnail and live image, is kept or drawn by the same services." />
+
+</NotFor>
+
+<AppNote app="liveplanner">
+
+**A cached picture of each plan**, used for its thumbnail, live image and share-link card, is stored in Cloudflare R2 object storage and served back through the same API. The only pictures liveplanner stores are the ones you add yourself: to a card's Image field, or to a form as its cover or a Picture block.
+
+</AppNote>
+
+**Or nowhere but your own machine.** A <Noun /> created in [Offline Mode](/help/privacy-and-security/offline-mode/) lives only in this browser's IndexedDB. It is never stored by the API, so none of the storage above holds a copy of it, and it stays that way until you choose **Sync <Noun capital />** to move it to the cloud.
+
+<AppName /> runs on Cloudflare. Your <Noun /> content goes to another company only when you use a
+feature that needs one:
+
+- **Emails** about your work go through the email provider. They name the <Noun />.
+
+<AppNote app="livediagram,livedocuments,livedesign,liveplanner">
+
+<ForApps app="liveplanner">liveplanner's email goes out through Cloudflare Email Service too. </ForApps>A mention or an assigned action quotes a little of the comment or action (see [Email Notifications](/help/account-and-data/email-notifications/)).
+
+</AppNote>
+
+<AppNote app="livehuddle">
+  Emails never quote what is in the Space (see [Email
+  Notifications](/help/account-and-data/email-notifications/)).
+</AppNote>
+
+<ForApps app="livediagram">
+
+- **Reading sticky notes from a photo** sends small crops of the notes, never the whole photo, to the reading model the deployment uses (Google's Gemini on livediagram.app). On a deployment without a reading model the notes are read in your browser and nothing is sent. Nothing is sent until you import a photo.
+
+</ForApps>
+
+<ForApps app="livediagram,livedesign,livehuddle">
+
+- **[Google Drive](/help/account-and-data/google-drive/)**, if you connect it, gets a copy of your <Noun plural /> in your own Drive, written by liveworkspace's Drive service (it holds your Google grant, sealed, and never hands it to your browser).
+
+</ForApps>
+
+<NotFor app="livedocuments">
+
+- **Image search** sends what you type in the **Search** tab of <Per liveplanner="a form" all="the image picker" /> straight from your browser to Openverse, the open image search engine<ForApps app="liveplanner">, which sees it and your IP address under its own privacy policy</ForApps>; no <AppName /> server sees it.
+
+</NotFor>
+
+<ForApps app="liveplanner">
+
+- **AI tools you connect** yourself, through [MCP](/help/account-and-data/connect-ai-mcp/) or the [CLI](/help/developers/cli/), read the <Noun plural /> you let them reach, under their own terms.
+
+</ForApps>
+
+<Figure
+  app="liveplanner"
+  caption="Your edits travel through one API to Cloudflare storage, never straight from the browser to storage."
+>
+  <WorkStorage blobs="Snapshots" />
+</Figure>
+
+<Figure
+  app="livediagram,livedocuments,livehuddle"
+  caption="Your edits travel through one API to Cloudflare storage, never straight from the browser to storage."
+>
+  <WorkStorage />
+</Figure>
+
+<Figure
+  app="livedesign"
+  caption="Your edits travel through one API to Cloudflare storage, never straight from the browser."
+>
+  <WorkStorage />
+</Figure>
+
+## AI Features
+
+AI features run only when you use them, and only on what that feature needs. You choose which AI answers in **Settings**, **AI**.
+
+- **Built-in AI** is included with every app, with daily limits. It runs on Cloudflare Workers AI, so what you ask about goes to Cloudflare to be answered, and to no one else.
+- **Your own key** (or your team's, set by its admins) sends the calls it covers to Anthropic or OpenAI instead, billed by that provider and governed by its own terms and privacy policy. The key is checked once when you save it, kept encrypted, never shown to a browser again, never included in a download of your data, and deleted with your account. A key that fails is never quietly swapped for built-in AI. See [AI Keys](/help/account-and-data/ai-keys/).
+- **What is sent.** Ask AI sends your question and the words of the open <Noun /> (at most 24,000 characters), only when you are signed in, and the conversation stays in your browser until you reload. We log how many passages were sent and which model answered, never the question, the passages or the answer.
+- **Connected tools.** An AI tool you connect through [MCP](/help/account-and-data/connect-ai-mcp/) or the [CLI](/help/developers/cli/) sees only what your account or its token can open, and what it does with that is governed by its own terms.
+- **Training.** We do not use your work to train AI models.
+
+<AppNote app="liveknowledge">
+  A knowledgebase's Ask, Draft a Page, Describe to Set Up and the background check for pages that
+  disagree send the pages' passages to whichever AI answers. A knowledgebase can also have a key of
+  its own, kept encrypted in its own storage and never sent back to a browser.
+</AppNote>
+
+<AppNote app="liveplanner">
+  Describe a Plan sends the words you write, and a card's AI steps send the card.
+</AppNote>
+
+## What Is Stored, and Who Can Read It
+
+A <Noun /> is owned by an identity. That identity is either a signed-in account or, for guests, a guest identity that liveworkspace gives your browser, which is the same in every liveworkspace app. Only the owner, people holding a valid [share link](/help/collaboration/sharing/), and the members of the [team](/help/collaboration/teams/) whose library the <Noun /> is in can read a <Noun />. Opening a <Noun /> you cannot access returns a plain "not found", so its contents and name are never revealed.
+
+<ForApps app="livediagram">
+
+A <Noun /> you [share to the Community](/help/collaboration/sharing/community/) is public until you remove it.
+
+</ForApps>
+
+<Figure
+  app="livediagram"
+  caption="A canvas is tied to its owner, so a request from anyone without access comes back as a plain not found."
+>
+  <AccessControl noun="canvas" />
+</Figure>
+
+<Figure
+  app="livedocuments"
+  caption="A document is tied to its owner, so a request from anyone without access comes back as a plain not found."
+>
+  <AccessControl noun="document" />
+</Figure>
+
+<Figure
+  app="livedesign"
+  caption="A design is tied to its owner, so a request from anyone without access comes back as a plain not found."
+>
+  <AccessControl noun="design" />
+</Figure>
+
+<Figure
+  app="livehuddle"
+  caption="A space is tied to its owner, so a request from anyone without access comes back as a plain not found."
+>
+  <AccessControl noun="space" />
+</Figure>
+
+<Figure app="liveplanner" caption="A plan is tied to its owner, so a request from anyone without access comes back as a plain not found.">
+  <PlannerAccessControl noun="plan" />
+</Figure>
+
+<AppNote app="livehuddle">
+  **Calls, cameras and screens.** What you say, show on camera or share from your screen in a Space is never stored. It travels from your browser through Cloudflare's realtime service to the people who can hear you, and nowhere else: livehuddle's server sets up each connection but never receives the sound or picture, and nothing is recorded or transcribed.
+
+- **Only when you choose.** The microphone opens the first time you unmute (it starts muted), the camera when you turn it on, and a screen when you pick it, each after your browser asks. A muted microphone is released after 15 seconds with nobody else on your tab, and a screen share carries no sound.
+- **A preview stays with you.** A camera or screen turned on with no call joined shows only to you, marked **Only You**; nothing is sent.
+- **Who receives it.** The people in earshot, or in the same room, hear you and see your camera and screen. From a stage, the whole tab hears you, and sees you only if the stage shows cameras. Everyone on the tab can see that you are talking, never what you say.
+- **Never peer to peer.** Your browser connects to Cloudflare, not to anyone else's browser, so other people never see your IP address.
+- **Your character's moves, messages, status, raised hand and knocks** go live to the people in the Space and are never stored.
+
+The [Privacy Policy](https://www.liveworkspace.app/privacy#livehuddle-calls) says the same, formally.
+
+</AppNote>
+
+## Staying in Control
+
+- **Guest by default.** You can build and share <Noun plural /> without ever creating an account. See [working as a guest](/help/getting-started/guest-vs-account/).
+- **Keep it in the browser.** [Offline Mode](/help/privacy-and-security/offline-mode/) keeps a <Noun /> off the server entirely.
+- **Share on your terms.** Add a [share password](/help/privacy-and-security/share-link-security/) to a <Noun /> or an expiry to a share link, and revoke links at any time.
+- **Delete what you own.** Deleting a <Noun /> moves it to the [Trash](/help/account-and-data/trash/) for 7 days on Free or 30 on Pro, then removes it with its <TabWord plural />, comments and share links; you can delete it permanently from the Trash sooner. Signed-in users can [delete their whole account](/help/account-and-data/deleting-your-data/#deleting-your-account), which removes their personal <Noun plural />, folders, tokens and preferences straight away.<NotFor app="liveplanner,liveknowledge"> Deleting your account also removes your images.</NotFor><NotFor app="livedocuments,liveknowledge"> <Noun plural capital /> in a team library stay with the team when you delete your account.</NotFor>
+- **Link items knowingly.** A connected tab makes a share link on the item it opens, which you can delete from that item's Share, and anyone who can open the first item follows it. A live embed shows each reader only what their own account can already open.
+- **Forum posts are public.** What you write in the Community Forum is shown with your account's name, is read by a safety model before it is listed, and is removed if you delete the post or your account.
+- **Opt out of analytics.** The anonymous usage events have a switch in Settings. See [What We Collect](/help/privacy-and-security/what-we-collect/).
+
+<Note>
+  <AppName /> does not claim end-to-end encryption. Work is protected by authentication and access
+  controls, not by client-side encryption. Found a way around them? Please [report it
+  privately](/help/policies/report-a-vulnerability/).
+</Note>
+
+</ArticleLayout>

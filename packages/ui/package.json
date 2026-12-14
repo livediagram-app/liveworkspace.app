@@ -1,0 +1,88 @@
+{
+  "name": "@liveworkspace/ui",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./relative-time": "./src/relative-time.ts",
+    "./tool-explainer": "./src/ToolExplainer.tsx",
+    "./tool-explainer-art": "./src/tool-explainer-art.tsx",
+    "./download-blob": "./src/download-blob.ts",
+    "./date-format": "./src/date-format.ts",
+    "./error-words": "./src/error-words.ts",
+    "./build-animation-kit": "./src/build-animation-kit.tsx",
+    "./breadcrumb-json-ld": "./src/breadcrumb-json-ld.ts",
+    "./appearance-storage": "./src/appearance/appearance-storage.ts",
+    "./appearance-store": "./src/appearance/appearance-store.ts",
+    "./work-art": "./src/work-art.tsx",
+    "./diagram-build-animation": "./src/DiagramBuildAnimation.tsx",
+    "./palette-tab-icons": "./src/palette-icons/palette-tab-icons.tsx",
+    "./palette-group-icons": "./src/palette-icons/palette-group-icons.tsx",
+    "./social-card": "./src/social-card.tsx",
+    "./seo": "./src/seo.ts",
+    "./site-header": "./src/site-header/SiteHeader.tsx",
+    "./start-blank-link": "./src/site-header/StartBlankLink.tsx",
+    "./signed-in-hint": "./src/site-header/signed-in-hint.ts",
+    "./page-view-tracker": "./src/page-view-tracker.tsx",
+    "./web-vitals": "./src/web-vitals.ts",
+    "./web-vitals-reporter": "./src/WebVitalsReporter.tsx",
+    "./identity-fill": "./src/identity-fill.ts",
+    "./lazy-panel": "./src/lazy-panel.tsx",
+    "./tab-folder": "./src/tab-folder/index.ts",
+    "./confirm-dialog": "./src/dialog/ConfirmDialog.tsx",
+    "./dialog-hero": "./src/dialog/hero/index.ts",
+    "./dialog-hero-art/*": "./src/dialog/hero/art/*.tsx",
+    "./toast": "./src/toast/index.ts",
+    "./undo": "./src/undo/index.ts",
+    "./callout": "./src/callout/index.ts",
+    "./ai-writer-mark": "./src/ai-writer/AiWriterMark.tsx",
+    "./ai-comment-marks": "./src/ai-writer/AiCommentMarks.tsx",
+    "./agent-for-person": "./src/ai-writer/agent-for-person.ts",
+    "./voice-input": "./src/voice-input/index.ts",
+    "./voice-input-testing": "./src/voice-input/fake-speech.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .turbo",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@liveworkspace/brand": "workspace:*",
+    "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/settings": "workspace:*",
+    "@liveworkspace/sites": "workspace:*",
+    "@liveworkspace/trusted-types": "workspace:*"
+  },
+  "devDependencies": {
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/style-guards": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "next": "^16.5.1",
+    "oxlint": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

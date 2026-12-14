@@ -1,0 +1,27 @@
+{
+  "id": "article-onboarding-guide",
+  "kind": "article",
+  "source": "described",
+  "input": {
+    "prompt": "A guide for managers on running a new starter’s first week well.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"A Great First Week\", \"summary\": \"A manager’s guide to welcoming new starters\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"Before day one\", \"points\": [\"Laptop and accounts ready\", \"A welcome message\"]}, {\"title\": \"Day one\", \"points\": [\"Meet them in person\", \"A simple plan for the week\"]}, {\"title\": \"The rest of the week\", \"points\": [\"A small first task\", \"Meet the team\"]}, {\"title\": \"After the first week\", \"points\": [\"Weekly check-ins\", \"A 30-day review\"]}]}",
+    "pages": [
+      [
+        "{\"markdown\": \"A good first week starts before the person arrives. Make sure their laptop, accounts and building pass are ready, and test that they can sign in to the tools they will use.\\n\\nSend a short welcome message a few days ahead: when to arrive, who will meet them and what the first day holds. It turns a nervous unknown into a plan.\"}"
+      ],
+      [
+        "{\"markdown\": \"Meet your new starter yourself, in person if you can. Show them where things are, introduce them to their buddy and share a simple plan for the week.\\n\\nKeep the first day light. Paperwork and set-up take longer than expected, and nobody remembers much from a day of presentations.\"}"
+      ],
+      [
+        "{\"markdown\": \"By the third day, give them a small, real task they can finish by Friday. Finishing something useful early builds confidence faster than any reading list.\\n\\nArrange short introductions with the people they will work with most, spread across the week rather than all on Monday.\"}"
+      ],
+      [
+        "{\"markdown\": \"Hold a short check-in every week for the first month, and ask what has been confusing as well as what has gone well.\\n\\nAt thirty days, review together what they have learned and agree the goals for the next two months.\"}"
+      ]
+    ]
+  }
+}

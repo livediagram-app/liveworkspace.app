@@ -1,0 +1,166 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+import { SlidePagesScene } from '@/editions/livedocuments/components/illustrations/slide-pages';
+
+export const metadata = helpMetadata({
+  title: 'Slide Pages',
+  description:
+    'Build a slide deck from slide pages: 16:9 or 4:3 slide pages with 84 layouts, each in the deck in page order, and full-screen presenting.',
+  path: '/help/pages/slide-pages/',
+});
+
+<ArticleLayout
+  path="pages/slide-pages"
+  title="Slide Pages"
+  description="Landscape pages made for a deck: start each from a slide layout, and every one is in the slide deck, in page order, ready to present."
+  categoryTitle="Pages"
+  categorySlug="pages"
+  subArticles={getSubArticles('slide-pages')}
+>
+
+A **slide page** is a kind of page ([Working with Pages](/help/pages/working-with-pages/)) made for a presentation: one slide of a deck, always landscape, laid out to be read across a room. You build it like any page, from shapes, text, icons, images and charts, and every slide page is in the tab's slide deck as soon as you make it, in page order, ready to present.
+
+## Adding a Slide Page
+
+- New to slides? Open the page's cog and press **Show Me** at the top of its panel: it opens the Layout and Background popovers on your own slide, points at the **+** for the next one, then shows its row and menu in Contents and the **Present** button. **Get Started**, in the bar at the bottom of the editor, runs the same walkthrough as **Pages Tour** ([The Pages Tour](/help/pages/pages-tour/)).
+
+- Choose **Slide** when a new tab's first page asks **What Is This Page For?** Every page of a tab is of one kind, so on a deck the **+** after the last page adds another slide.
+- A new slide comes laid out, as in other slide apps: each new slide starts on a different **Content** or **Highlights** layout from the one before it, so slides added in a row all look different: Key Points, Three Ideas, Key Takeaway, Tips, Statement and Support, Questions and Answers, Key Idea and The Change, taking whichever your deck used longest ago. After a title, section or agenda slide it starts on a Content layout (**Key Points** in a new deck). Each comes with fresh placeholder words, never your content; to use another layout, pick it in the gallery. **Insert Slide Above** and **Insert Slide Below**, in a row's menu in Contents, do the same. For an empty slide to lay out yourself, press the arrow beside **Add Slide** at the foot of Contents and choose **Add Blank Slide**.
+- To start a whole deck at once, the **Slide Deck** template opens a six-slide pitch (title, problem, solution, traction, team and the ask) on slide pages. Find it on **Start Making Pages**, an empty tab's start, or by searching any start ([Templates](/help/canvas/templates/)).
+- A slide page is always **landscape**. Its page panel's **Page** tab offers two sizes and no orientation: **Slide** (widescreen 16:9) and **Classic** (the older 4:3). Its label reads "Slide (16:9)", after its name once you give it one.
+- It takes a **Background** and a pattern like any page, from the **Background** button in its title bar ([Working with Pages](/help/pages/working-with-pages/#backgrounds-and-patterns)). Its panel holds its name and size.
+- A slide page's Background (and a flashcard's) also has **Animated**: twenty-four moving backgrounds such as **Aurora**, **Starfield**, **Retro Grid**, **Waves**, **Warp**, **Orbits**, **Confetti** and **Threads**, each in your theme's colours, with **Colours** below to choose how deep or bright. They move on the slide, while you present and in a GIF export; the other exports show them still, and with **Reduce Motion** on they stay still on screen too.
+
+## Slide Layouts
+
+A slide page's **Layout** button, in its title bar between **Style** and **Background**, opens its layouts on any slide, empty or not, and an empty slide page also shows a **Use a Layout** card in its middle that opens the same popover. They offer the **slide layouts** instead of the infographic ones, built for a landscape slide in your tab's theme, with type sized for a room. They are grouped by the job they do, in the same categories as the infographic layouts:
+
+| Category   | Layouts                                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Intro      | Cover, Photo Cover, Keynote Opener, Speaker Intro, Opening Question, Section Opener, Why We're Here                     |
+| Agenda     | Agenda, Schedule, Meeting Agenda, Objectives, Contents, Time Plan, Programme                                            |
+| Content    | Key Points, Three Ideas, Statement and Support, Questions and Answers, Key Idea, Tips, Walkthrough                      |
+| Highlights | Big Number, Quote, Customer Story, Key Takeaway, Announcement, Trusted By, The Change                                   |
+| Media      | Full Bleed Photo, Photo and Words, Photo Gallery, Product Shot, Screenshot, Before and After, Photo Story, Headline Poster, Number Poster, Picture Poster, Quote Card, Launch Poster, Social Post, Event Card |
+| Data       | Chart and Headline, Trend and Benchmark, Three Numbers, Goal Scorecard, Ranked Bars, Share of Total, Table of Figures |
+| Steps      | Four Steps, How-To, Funnel, Cycle, Decision Flow, Checklist, Who Does What                                              |
+| Time       | Roadmap, Milestones, Now, Next, Later, Project Plan, Countdown, Key Dates, Phases                                        |
+| Design     | Priority Matrix, Sweet Spot, Hub and Spokes, Spectrum, Pillars, Formula, Structure                                      |
+| Detail     | Options Compared, Head to Head, Feature Matrix, Pricing Plans, SWOT, Persona, Spec Sheet                                |
+| Closing    | Takeaways, The Ask, Actions and Owners, Team, Questions, Resources, Thank You |
+
+That is 84 in all. The **Intro** slides each open a deck or a part of it in their own way:
+
+- **Cover**: the title set huge under a header line (who and what, and the date), a line on what the deck answers, and who is presenting, their role and how long. Use it to open a talk or report with no picture.
+- **Photo Cover**: the title and a line beside a tall picture, with a caption naming it, and who presents and when. Use it when a photo sets the scene.
+- **Keynote Opener**: the event in a coloured pill, a very large title, and the speaker with their photo, venue and date. Use it to open a talk on a stage.
+- **Speaker Intro**: a tall portrait, the name set large, the role, a short bio and three credentials as figures. Use it to introduce yourself or a guest.
+- **Opening Question**: one question set very large and three answers to vote on, A, B and C. Use it to get hands up at the start.
+- **Section Opener**: the part's number set huge, its title and a line, and every part along the foot with this one marked. Use one at the start of each part of a longer deck.
+- **Why We're Here**: the meeting's goal as one large sentence, and the decision, who decides and the time on three cards. Use it to open a working meeting.
+
+The **Agenda** slides each say what is coming in a different way:
+
+- **Agenda**: a short title down the left, and four parts down the right, each with its number, a line on what it covers and its minutes. Use it for the running order of a talk or meeting.
+- **Schedule**: the day in two columns, Morning and Afternoon, each slot a time, the session and who leads it and where, with the breaks quieter. Use it for an event or a day with clock times.
+- **Meeting Agenda**: a table of four items, each with who leads it, what it needs from the room (Decide, Discuss, Update or Agree) as a pill, and its minutes. Put the item that needs a decision first: its pill is the bold one.
+- **Objectives**: "By the end of this session you will be able to" set large, and three outcomes, each with a tick and a line. Use it for a course, a workshop or a training.
+- **Contents**: the word Contents and six chapters in two columns, each a number, a name and a line. Use it for a long deck or a report people read.
+- **Time Plan**: one bar of four blocks, each as wide as its minutes, the longest in your theme's accent. Use it when how a session's time is split matters; drag a block's edge if your minutes differ.
+- **Programme**: three columns of weeks or days, each a pill, its dates, its theme and three sessions. Use it for a course or an onboarding over several days or weeks.
+
+After an Agenda slide, **Add Slide** starts the next one on a Content layout, as it does after an Intro slide.
+
+The **Content** slides each explain something in words:
+
+- **Key Points**: a claim set large on the left, and four points down the right, each a bold line and a line of why. The first slide added after a deck's cover starts as this one.
+- **Three Ideas**: a title over three columns, each a large number, an idea and a sentence or two.
+- **Statement and Support**: one sentence set very large with its source, and three reasons on a card beside it.
+- **Questions and Answers**: three questions in bold, each beside its answer.
+- **Key Idea**: one term set huge and its definition, with an example and why it matters on a card.
+- **Tips**: four numbered tips beside a panel holding the title, each with a line of why.
+- **Walkthrough**: a picture with three numbered markers on it and a note for each; drag the markers onto the parts of your own picture.
+
+The **Highlights** slides each make one thing land:
+
+- **Big Number**: one figure set enormous, how it moved in a coloured pill, why it moved beside it and its source. Use it for the one number the room should remember.
+- **Quote**: someone's words set large under a quote mark in a coloured disc, with their name, role and where they said it.
+- **Customer Story**: a customer's words and who said them, beside two results set large on a card. Use it for proof with outcomes.
+- **Key Takeaway**: the one thing to remember set very large, and "So what" with what follows from it. Use it to close a part, or for a sentence that must land.
+- **Announcement**: news set huge and centred under a **New** pill, a line of what it is, and who it is for, the price and when.
+- **Trusted By**: how many use it set huge, a rating in a pill, and six customers named down the right.
+- **The Change**: a change as a headline, then the before and after figures set large at one size with an arrow between, the after on a card. Name the unit in each side's label (Before · days to close), and keep each figure to about five characters, such as £1.2m.
+
+The **Media** slides each let a picture lead. Their picture frames start empty: click one and choose **Select Image** to add your own.
+
+- **Full Bleed Photo**: one photo filling the slide to its edges, a headline and a line on a dark panel at the lower left, and a credit at the top right. Use it when one photo makes the point.
+- **Photo and Words**: a photo filling the left of the slide, with a title, a paragraph and three facts (where, when, who) beside it. Use it to say what a photo shows.
+- **Photo Gallery**: one large photo and two smaller ones beside it, each with a numbered caption along its foot. Use it for a set of photos of one subject.
+- **Product Shot**: a product's name set huge, a one-line pitch and three specs, with its picture shown whole on a soft panel. Use it to launch or sell a product.
+- **Screenshot**: a centred title over a screenshot in a window frame rising from the foot of the slide. Use it to show a screen or a new feature.
+- **Before and After**: two photos side by side labelled Before and After, and three results under them. Use it to show a change.
+- **Photo Story**: three photos in a row along a line, each with a time and a caption. Use it to tell what happened in order.
+
+The **posters and social graphics**, also under Media, are slides to print, post or show as one graphic, where the type is the picture. Their colour fields are your theme's accent, so a new theme repaints them:
+
+- **Headline Poster**: one line set at poster size edge to edge, under a header line and over a sign-off and where to find you. Use it for a campaign line or a rallying cry.
+- **Number Poster**: one figure set huge on a coloured field, and what it means beside it with its source. Use it for a number to share; to explain how a number moved, use Big Number.
+- **Picture Poster**: a picture across the top, the title set large under it, and when and where beside it. Use it for an event, an exhibition or a campaign.
+- **Quote Card**: someone's words on a coloured field under a large quote mark, with their name, role and where to find you. Use it for a quote to post.
+- **Launch Poster**: the name set colossal at the foot, with Out Now, the date, a line on what it is and where to get it across the top. Use it when something is out.
+- **Social Post**: a post on a coloured square in the middle of the slide, with the series' name, the account and what comes next beside it on a 16:9 slide. Crop the slide to the square and the post is ready to share.
+- **Event Card**: the day set huge on a coloured field, the event's name, when, where, a line and how to book. Use it to save the date.
+
+Slides come in 16:9 and 4:3 only, so for a square or 4:5 post, start from a 4:3 slide or crop the Social Post's square.
+
+The **Data** slides each show numbers, with a headline that says what the numbers mean. Their charts are real charts: click one and open **Data** to put in your own figures. The bar the headline is about is in your theme's colour, its name in bold, and the rest are a quiet grey, so give a bar a colour of its own, or clear one, to move the highlight. Type longer words over a figure, a label or a note and it shrinks to stay in its column.
+
+- **Chart and Headline**: the headline and the figure that sums it up down the left, and a column chart beside them with one column in colour. Use it when one chart proves one point.
+- **Trend and Benchmark**: a line of your measure against last year or the plan, in grey, and three figures beside it. Use it to show how something moved against what it is judged by.
+- **Three Numbers**: three figures set large across the foot, each with what it counts, how it moved in a pill and a note. Use it for three headline figures.
+- **Goal Scorecard**: four goals in rows, each with its figure, a bar filled to its target and a status pill, the last row's pill in your theme's accent, so put the goal that is behind last. Use it for a monthly or quarterly check against targets.
+- **Ranked Bars**: bars ranked from first to last, the leader in colour, beside a headline naming it. Use it to compare regions, products or teams on one measure.
+- **Share of Total**: a doughnut with the part that matters in colour and its share in the middle, and three facts beside it. Use it for the parts of a whole.
+- **Table of Figures**: a headline over a table of figures, the column it is about picked out. Use it when the room must read exact figures.
+
+The **Steps** slides each show how something is done: **Four Steps** for a process at a glance, **How-To** for instructions people follow themselves, **Funnel** for stages that narrow, **Cycle** for stages that repeat, **Decision Flow** for questions that lead to an answer, **Checklist** for what must be ready by a date and **Who Does What** for a process that passes between people. Their arrows are joined to the cards they link, so move a card and its arrow follows. A funnel's bands narrow by the same step whatever counts you type in, so they never misdraw a figure.
+
+The **Time** slides each show work against real dates: **Roadmap** for dated work in lanes across the quarters, with today marked and the launch it builds to, **Milestones** for a history told year by year down to now, **Now, Next, Later** for a plan with no fixed dates, **Project Plan** for one project week by week, each stream's bar filled as far as it has got, **Countdown** for the days left to one date and the gates before it, **Key Dates** for the days people must remember, the one that matters most in your theme's colour, and **Phases** for a project's stages and the gates between them, with where you are marked. Their dates are ordinary text and their bars ordinary progress bars, so type your own dates and drag a bar's fill to where the work has got.
+
+The **Design** slides each draw how ideas relate as one picture, your theme's colour on the part it is about: **Priority Matrix** for ideas sorted by two measures into four quadrants, the ones to do first solid, **Sweet Spot** for three qualities as circles meeting at the one thing that has all three, **Hub and Spokes** for one thing at the centre and the five that rely on it, **Spectrum** for options on a scale between two extremes, with where you sit marked, **Pillars** for a strategy: the aim as a roof, three pillars and what it all rests on, **Formula** for three parts that add up to a result, and **Structure** for a lead over three teams and their parts. Their lines are joined to the shapes, so moving a box keeps its line.
+
+The **Detail** slides each lay out something to read up close: **Options Compared** for three options weighed against the same criteria, the one you recommend on its own column, **Head to Head** for two things point by point, each point's winner marked, **Feature Matrix** for features in ticks and crosses across plans or products, **Pricing Plans** for plans with prices, the popular one in your theme's colour, **SWOT** for strengths, weaknesses, opportunities and threats, **Persona** for the person you build for, in their own words, and **Spec Sheet** for one product's figure and its specifications. Feature Matrix is one real table: type in its cells, and a tick (✓) or a cross (✗) draws as a yes or a no.
+
+The **Closing** slides each end a deck in their own way: **Takeaways** for the bottom line and three things to remember, **The Ask** for one decision or action you want from the room, with what it costs and by when, **Actions and Owners** for what happens next after a meeting, each action with its owner and a date, **Team** for the people behind the work and what to ask each of them, **Questions** for opening the floor, with three questions the room is likely to have, **Resources** for four things to read, watch, use or join next, and **Thank You** for the last slide: the thanks, who spoke and where to find them. Team and Thank You have round photo frames: press **Select Image** in one to add a face.
+
+Hover a layout to preview it on the page, and click to place it: it is placed at once, your titles, words and pictures carried into it, and one **Undo** brings the old layout back. Every layout is ordinary elements holding sample text, so change anything you like. A slide you made from a layout that has since left the gallery keeps everything on it. See [Infographic Layouts](/help/pages/infographic-layouts/) for how the browser works.
+
+## Slides in the Deck
+
+Every slide page is a slide in the tab's slide deck, from the moment you make it, and the deck keeps your page order: move a page in Contents and its slide moves with it. Delete a page and its slide leaves the deck too; undo the delete and the slide comes back as it was, notes and all.
+
+To leave a slide page out of a talk, open its **⋯** menu in **Contents** (or right-click its row) and press **Hide in Slides**: the slide stays in the deck but is skipped when presenting, and its row in Contents shows a crossed eye. **Show in Slides**, in the same menu, brings it back. **Present From Here** starts the show at that slide ([Working with Pages](/help/pages/working-with-pages/#contents)).
+
+In each slide page's title bar, after **Style**, **Layout** and **Background** and before the padlock and the cog, is **Notes**. Press it to write your speaker notes for that slide as **note cards**, one point a card: press **Add First Card**, type, and press `⌘↵` (`Ctrl+Enter` on Windows) for the next card. Drag a card by its grip or use **Move Up** and **Move Down** to reorder, and the bin to remove one (with **Undo** for a few seconds). The cards belong to the slide in the deck, so you see them in the presenter view, never on the slide itself. Once a slide has notes the button shows pressed, so you can see which slides have them. On a phone the button is there too, and opens the cards in a sheet.
+
+<Figure caption="Two slide pages, both in the deck: Notes, among the tools on each title bar card, opens the slide's speaker notes.">
+  <SlidePagesScene />
+</Figure>
+
+Other kinds of page (infographic and article) are not in the deck until you add them: open the page's **⋯** menu in Contents and press **Add to Slides**. Once one is in the deck, its menu offers **Present From Here**, **Hide in Slides** and **Show in Slides** too. Only Editors see these: Viewers and Participants see the pages and Contents without them.
+
+## Building and Presenting the Deck
+
+The deck is built in **Contents**: the slides run in its order, one tab at a time, and each page's **⋯** menu holds its place in the show ([Building a Deck](/help/selection-modes/slide-deck/building-a-deck/)).
+
+A slide made from a page **is the page**, live: change the page and the slide changes with it, and reordering or resizing the page never leaves the slide behind. Delete the page and its slide stays, empty, so you can see what happened and fix it.
+
+Press **Present** and each slide page fills the screen edge to edge on its own, with no labels, cogs or neighbouring pages. A 16:9 slide fills a 16:9 screen exactly; any other shape sits between black bars, as a projector shows it. Everything else about presenting works as for any deck: see [Presenting](/help/selection-modes/slide-deck/presenting/).
+
+<Tip>
+  Arrows on a slide stay on that slide: an arrow's end only pins to an element on the same page, so
+  nothing on one slide is tied to another.
+</Tip>
+
+</ArticleLayout>

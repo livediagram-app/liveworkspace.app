@@ -1,0 +1,126 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Scripting the CLI: Output and Exit Codes',
+  description:
+    'Use the CLI safely in scripts and CI: data on stdout, JSON and quiet modes, eight fixed exit codes, rate limits waited out, and the api escape hatch.',
+  path: '/help/developers/cli/scripting/',
+});
+
+<ArticleLayout
+  path="developers/cli/scripting"
+  title="Scripting the CLI: Output and Exit Codes"
+  description="Clean output, JSON, exit codes and retries: what a script or CI job can rely on."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+The CLI is built to be safe in pipes, scripts and CI. Set a token in `LIVEWORKSPACE_TOKEN` ([CLI Sign-In, Profiles and Privacy](/help/developers/cli/sign-in-profiles-and-privacy/)), pass every option a command needs, and read what follows.
+
+## Output
+
+- **stdout carries only data.** Hints, warnings, update notices and errors go to stderr, so `> file` and pipes stay clean.
+- Output is **compact text** by default.
+- `--json` gives the same data as JSON, and `--json=id,name` picks the fields you want.
+- `-q` (or `--quiet`) prints only refs or ids, one a line, ready for `xargs`.
+- A list that was cut short ends with a line saying what was left out and how to see the rest. The CLI never cuts a list without saying so.
+- An error says what was wrong, which values would work, and one command that fixes it. With `--json`, the error is JSON too.
+- `LIVEWORKSPACE_DEBUG=1` prints what the CLI is doing on stderr; each app's own name (such as `LIVEDIAGRAM_DEBUG=1`) works too.
+
+These options work on every command, wherever they stand: `--json`, `-q`, `--host`, `--profile` and `--help`.
+
+## It Never Prompts in a Pipe
+
+When stdin or stdout is not a terminal, the CLI never asks a question: a command that would ask either uses a sensible default or fails with a message saying what to pass.
+
+<AppNote app="livediagram">
+
+In a terminal, only `link init` without `--folder` or `--doc` asks you anything (it lets you pick a folder).
+
+</AppNote>
+
+## Exit Codes
+
+| Code  | Means                                                                                                                                       | What to do                                              |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `0`   | Done                                                                                                                                        |                                                         |
+| `1`   | Refused: the input was understood but not accepted (a value a field does not take, say). A lint command also exits 1 when it finds an error | Fix the input; the error names the values that work     |
+| `2`   | Usage: the command line does not parse                                                                                                      | Check the command's `--help`                            |
+| `3`   | Not found, or more than one match: a <Noun />, tab, page or element                                                                         | Use more of the name, the start of the id, or a link    |
+| `4`   | Not signed in, or not allowed (a read-only token's writes)                                                                                  | `auth status`, or a token with more access              |
+| `5`   | Conflict: what you are changing changed since you read it, or someone is holding it                                                         | Read again, then retry                                  |
+| `6`   | Rate limited, still, after the CLI's own retries                                                                                            | Wait a minute and retry                                 |
+| `7`   | Network or server failure                                                                                                                   | Retry later                                             |
+| `141` | The reader of a pipe stopped early (`\| head`)                                                                                              | Nothing: it is how shell tools end in that case         |
+
+Codes `5`, `6` and `7` are the ones worth retrying automatically; `1` to `4` need a fix. [Errors and Rate Limits](/help/developers/errors-and-rate-limits/) has the status codes behind them.
+
+## Rate Limits Are Waited Out
+
+The CLI is subject to the same limits as any API client, per token: on the hosted service, **300 writes** and **120 reads a minute**. When the host answers that your token is over its budget, the CLI tries again after 5, 15 and 30 seconds (or as long as the host's `Retry-After` asks), saying so on stderr each time. If the fourth try is still limited, the command exits `6`. So a long command such as an export of everything rides out a busy minute rather than stopping halfway. An AI quota is not retried. Each try has its own 30-second timeout, so the waits between them never count against it.
+
+## A Closed Pipe Ends Quietly
+
+Piping into a reader that stops early, such as `| head -3`, ends the command with exit `141`, as other shell tools do, never a stack trace.
+
+## Flags and Words
+
+- A switch turns off with `--no-` in front of it (`--no-require-sign-in`); when both forms are given, the last one wins.
+- A flag that takes a list, such as liveplanner's `--fields`, can be given once with several words after it (`--fields priority=High estimate=3`), or repeated.
+- `help` works as a word too: `livediagram help el connect` is `livediagram el connect --help`, and `liveworkspace help diagram el` reaches an app's help from the suite command. With `liveworkspace`, flags may come before the app word (`liveworkspace --profile local diagram document ls`); flags alone print the suite's help, or its version with `-V`.
+- A setting left empty counts as unset: `LIVEWORKSPACE_PROFILE=` is ignored rather than read as a profile named "", and an empty token variable is skipped for the next credential in line.
+
+## Stopping Long Commands
+
+Ctrl-C, or SIGTERM from a process manager, stops a command that runs until you stop it (`watch`, or `sync --watch` in livediagram) cleanly: whatever is in progress finishes, then the CLI exits within a quarter of a second.
+
+## The Escape Hatch
+
+`api` calls any route on the app's API, signed in as you, for anything the commands do not cover yet. Give the path after `/api` (a leading `/api` is dropped for you), and `--body` a file or `-` for stdin. It prints the response body, and an error answer sets the exit code above.
+
+<AppNote app="livediagram">
+
+```bash
+livediagram api GET /documents
+livediagram api POST /documents --body body.json
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+liveplanner api GET /projects
+liveplanner api POST /projects --body body.json
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+livedocuments api GET /documents
+livedocuments api POST /documents --body body.json
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+livedesign api GET /designs
+livedesign api POST /designs --body body.json
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+liveknowledge api GET /documents
+```
+
+</AppNote>
+
+</ArticleLayout>

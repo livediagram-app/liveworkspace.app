@@ -1,0 +1,145 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { GuestVsAccount } from '@liveworkspace/help-site/art/illustrations/getting-started';
+import { GuestVsAccount as DocumentsGuestVsAccount } from '@/editions/livedocuments/components/illustrations/about';
+import { GuestVsAccount as PlannerGuestVsAccount } from '@/editions/liveplanner/components/illustrations/account-scenes';
+import { GuestVsAccount as HuddleGuestVsAccount } from '@/editions/livehuddle/components/illustrations/getting-started';
+
+export const metadata = helpMetadata({
+  title: 'Guest vs Account',
+  description:
+    'The editor always works without signing in. Learn what you get as a guest and what an account adds.',
+  path: '/help/getting-started/guest-vs-account/',
+});
+
+<ArticleLayout path="getting-started/guest-vs-account" title="Guest vs Account" description="The editor always works without signing in. Here is what a guest gets, and what an account adds on top." categoryTitle="Getting Started" categorySlug="getting-started">
+
+A core principle of <AppName /> is that **it always works without signing in**. A first-time visitor can open a [new <Noun />](/new), build something real, share it, and collaborate, all as a guest. Signing in is never a wall in front of the editor; it simply unlocks a few things that need an account to make sense. This article explains the difference so you can choose what suits you.
+
+<AppNote app="livehuddle">
+  A first-time visitor can open a new Space, walk round it, share it, and meet in it, all as a
+  guest.
+</AppNote>
+
+<Figure app="livediagram,livedesign,all" caption="As a guest your library lives in one browser; an account syncs the same work across every device.">
+  <GuestVsAccount />
+</Figure>
+
+<Figure app="livedocuments" caption="As a guest your documents live in one browser; an account syncs them across every device.">
+  <DocumentsGuestVsAccount />
+</Figure>
+
+<Figure app="liveplanner" caption="As a guest your plans live in one browser; an account syncs the same plans across every device.">
+  <PlannerGuestVsAccount />
+</Figure>
+
+<Figure app="livehuddle" caption="As a guest your Spaces live in this browser; with an account they follow you to every device.">
+  <HuddleGuestVsAccount />
+</Figure>
+
+## What You Get as a Guest
+
+As a guest you have the full editing experience. Your new <Noun plural /> start in this browser ([Offline Mode](/help/privacy-and-security/offline-mode/)), saved automatically, so they are there when you come back on the same device. Sync one, from its Share dialog, and it is saved to <AppName />, owned by a guest identity that liveworkspace gives this browser. The same guest is you in every liveworkspace app.
+
+- **The full editor:** nothing is held back (the account tools below aside).
+- **Persistence** for your <Noun plural />, in this browser ([sign in](/help/account-and-data/signing-in/) to sync across devices).
+- **Sharing and collaboration:** open share links as an Editor, Participant or Viewer, and mint your own share links so others can join (Share offers **Sync <Noun capital />** first for a <Noun /> in this browser).
+- **Real-time presence** on any shared session.
+
+<NotFor app="liveknowledge">
+
+**<Per livediagram="The full canvas" livehuddle="The full canvas" livedocuments="The full editor" livedesign="The full editor" liveplanner="Everything in the editor" all="The full editor" />:** <Per livediagram="every shape, arrow, drawing tool, theme, and template" livedocuments="every kind of page, every element, theme and template" livedesign="every kind of page, every element, theme and template" livehuddle="every piece and every template" liveplanner="boards, sheets, forms, visualisations and dashboards, every template and every theme (the account tools below aside)" all="every tool, theme and template" />.
+
+</NotFor>
+
+<AppNote app="livediagram,livedesign,livehuddle">
+  **Your settings** are saved against the same per-browser id. See [Guest
+  Identity](/help/account-and-data/guest-identity/).
+</AppNote>
+
+<AppNote app="livedocuments,liveplanner">
+  **Your library** in the [Explorer](/help/explorer/explorer-page/): folders and the <Noun plural />{' '}
+  shared with you. See [Guest Identity](/help/account-and-data/guest-identity/).
+</AppNote>
+
+The one trade-off: your guest identity lives in your current browser. Clearing your browser data, or switching to another device, means that guest library does not follow you.
+
+## What an Account Adds
+
+Creating a free account (at `/get-started`, with your liveworkspace account, confirmed with a code we email you; see [Signing In](/help/account-and-data/signing-in/)) adds the things that only make sense once you have an identity:
+
+- **Cross-device sync.** Your <Noun plural /> travel with your account, so they appear on every device you sign in to.
+- **A persistent identity.** Your display name comes from your profile rather than being set per session.
+- **[Teams](/help/collaboration/teams/).** Join or create a team to work in a shared space with teammates.
+- **[Email notifications](/help/account-and-data/email-notifications/)** on deployments that send email.
+- **Publishing to the [Community](/help/collaboration/sharing/community/)**, the public gallery of shared work.
+- **[API tokens](/help/account-and-data/api-tokens/)** for your own scripts.
+
+<NotFor app="liveknowledge">
+
+**Email notifications** arrive when someone <Per livediagram="joins or comments on your canvases, mentions you, assigns you an action, or answers a team invite" livedesign="joins or comments on your designs, mentions you, assigns you an action, or answers a team invite" livedocuments="joins or comments on your documents, mentions you, assigns you an action, or answers a team invite" livehuddle="joins your Spaces or answers a team invite" liveplanner="comments on your plans, mentions you, assigns you an action, joins your plan, answers a team invite or fills in one of your forms" all="joins or comments on your work, mentions you, assigns you an action, or answers a team invite" />. **API tokens** <Per livehuddle="are for your own scripts" all="also serve AI tools connected over MCP" />.<ForApps app="livehuddle"> **Teams** give you a shared Space with teammates.</ForApps><ForApps app="liveplanner"> Browsing and copying from the Community need no account.</ForApps>
+
+</NotFor>
+
+<NotFor app="liveplanner">
+
+**[Google Drive](/help/account-and-data/google-drive/)**, to keep a copy of your <Noun plural /> in your own Drive.
+
+</NotFor>
+
+<AppNote app="liveplanner">
+  **Ask AI** in Tools, and starting a [call](/help/collaboration/start-a-call/) from a plan.
+
+**AI drafting.** [Describe a Plan](/help/plan/describe-a-plan/), Describe a Form and Describe a Rule turn your own words into a board, a form or an automation for you to check.
+
+**Plan tools that run for you:** [Automations](/help/plan/automations/), [Email to Board](/help/plan/email-to-board/) and [calendar feeds](/help/plan/calendar-feed/) (with Pro), on a plan saved to liveplanner.
+
+</AppNote>
+
+Accounts are free, and every feature in <AppName /> works on the free plan.
+
+## The Sign-In Reminder
+
+While you work as a guest in the editor, a notification at the bottom of the screen reminds you that an account is there, in one line: **Sign in to get Teams, AI & even more powerful features.** It has one button and a close:
+
+- **Sign In** takes you to the sign-in page, and brings you back where you were afterwards.
+- **×** dismisses it.
+
+**When it appears.** It waits until you have been in a <Noun /> for about five minutes, so it never greets you the moment you open one, and it stays out of embedded <Noun plural />. The [Explorer](/help/explorer/explorer-page/) never shows it; there, the **Sign In to Use Teams** card under Spaces is the way in.
+
+<NotFor app="livehuddle,liveknowledge">
+
+It also stays out of [Zen mode](/help/tools/zen-mode/).
+
+</NotFor>
+
+**Dismissing it** hides it in this browser, and it doesn't come back. It is only a reminder: nothing stops working if you ignore it.
+
+It never appears once you are signed in.
+
+## Moving From Guest to Account
+
+You do not lose anything by signing up. When you create your account, or sign in to one, in the same browser, everything you built as a guest **moves into your account** automatically: your <Noun plural />, folders and your Shared With Me list, in every liveworkspace app at once. Your guest settings carry over to a new account; when you sign in to an account that already has settings, the account's settings are kept. The work you have already done carries over rather than being left behind.
+
+<Noun plural capital /> still in **Offline** stay there until you choose to move them: after you
+sign in, **Move Offline <Noun plural capital /> to Your Account?** lists them, so you can press
+**Move** to bring them across, or **Not Now** to leave them where they are. See [Offline
+Mode](/help/privacy-and-security/offline-mode/).
+
+The dialog lists them all ticked: untick any you want to keep in this browser before you press **Move**. **Not Now** is remembered until you make another, and **Sync <Noun capital />** on any of them moves it by hand.
+
+<ForApps app="livedesign,livehuddle">
+
+Anything you already put on the server as a guest (a <Noun /> you shared or synced) moves into your account automatically, with your folders<ForApps app="livehuddle">, shape libraries</ForApps> and images.
+
+</ForApps>
+
+The two paths also coexist forever: a signed-in user can hand a share link to a guest, who edits the same <Noun /> with no account at all.
+
+<NotFor app="liveknowledge">
+
+See <Per livediagram={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livedocuments={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livehuddle={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livedesign={<a href="/help/getting-started/sharing-your-design/">Sharing Your Design</a>} liveplanner={<a href="/help/getting-started/sharing-your-project/">Sharing Your Plan</a>} all={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} />.
+
+</NotFor>
+
+</ArticleLayout>

@@ -1,0 +1,12 @@
+tab agent-tab "Services" · 11 elements: 6 boxes, 5 arrows · 5 unknown
+signpost payments "Payments service"
+signpost orders "Orders service" note="Owns the order lifecycle and is the source of"…
+signpost orders-db "Orders DB"
+signpost inventory "Inventory service"
+signpost event-bus "Event bus" note="Kafka, 3 brokers, 7-day retention."
+signpost notification "Notification worker"
+? arrow charge "charge"
+? arrow arrow
+? arrow orderplaced "OrderPlaced"
+? arrow arrow-2
+? arrow arrow-3

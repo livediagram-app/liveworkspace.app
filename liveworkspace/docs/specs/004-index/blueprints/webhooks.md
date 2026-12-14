@@ -1,0 +1,295 @@
+# Connections: blueprint
+
+Derived from [webhooks.md](../webhooks.md) (Connections, once Webhooks). The spec decides; this file only adds
+engineering precision, read from the code. Paths are relative to the repository root. The code keeps the word
+`webhook` (routes, tables, codes, identifiers); copy says connection.
+
+Scope, by file:
+
+| File                                                             | Role                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/migrations/0008_webhooks.sql`          | `webhooks` and `webhook_deliveries` as first made (account and team scopes)                                                                                                                                                                                                                                                                                                                           |
+| `liveworkspace/apps/index/migrations/0014_document_webhooks.sql` | both tables dropped and made again, each webhook tied to one item (`item_id`, cascading), with `who`                                                                                                                                                                                                                                                                                                  |
+| `liveworkspace/apps/index/src/webhooks/routes.ts`                | `handleItemWebhooks` (`/items/:id/webhooks`), `handleWebhooks` (`/webhooks/:id…`), `editableItem` (the access check), `webhookOf`                                                                                                                                                                                                                                                                     |
+| `liveworkspace/apps/index/src/webhooks/automation-sends.ts`      | `pushAutomationSends` (`POST /app/items/:id/automation-sends`, any app's own item): each send's checks, its subject (and the `card` alias), its delivery id, its result and the refusals' words                                                                                                                                                                                                       |
+| `liveworkspace/apps/index/src/webhooks/outbox.ts`                | `automationTargets`, `automationSendStatement`, `pingStatement`, `queuedCount`, `kickWebhooks`                                                                                                                                                                                                                                                                                                        |
+| `liveworkspace/apps/index/src/app-routes.ts`                     | `PUT /app/items/:id/card-moves`                                                                                                                                                                                                                                                                                                                                                                       | anything → 204, nothing done | `403 wrong_app` |
+| `liveworkspace/apps/index/src/webhooks/dispatch.ts`              | `dispatch`: one alarm's sends, retries, give-ups and pauses; `creatorCanEdit`                                                                                                                                                                                                                                                                                                                         |
+| `liveworkspace/apps/index/src/webhooks/durable-object.ts`        | `WebhookDispatcher`: `kick`, `alarm`                                                                                                                                                                                                                                                                                                                                                                  |
+| `liveworkspace/apps/index/src/webhooks/address.ts`               | `parseWebhookUrl` over `parsePublicHttpsUrl` (`@liveworkspace/model-core/public-https-url`, the shared shape and name check); `isPrivateAddress`, `resolvesPublic` and `dohResolve` from `@liveworkspace/api-kit/public-address`, shared with the MCP's image upload by URL                                                                                                                           |
+| `liveworkspace/apps/index/src/webhooks/messages.ts`              | `summaryOf`, `jsonBodyOf`, `slackBodyOf`, `teamsBodyOf`, `bodyFor` (the 16 KiB cap); an automation send's message, subject and rule (`AutomationDetail`, `AutomationSubject`)                                                                                                                                                                                                                         |
+| `liveworkspace/apps/index/src/webhooks/sign.ts`                  | `newSigningSecret`, `signatureOf`                                                                                                                                                                                                                                                                                                                                                                     |
+| `liveworkspace/apps/index/src/accounts-access.ts`                | `accountsPersonTeams`: every team a person is in now, for a team document's creator check (over the `ACCOUNTS` binding, 3 s)                                                                                                                                                                                                                                                                          |
+| `liveworkspace/apps/index/src/webhooks/purge.ts`                 | `webhookPurgeStatements`: a closed account's webhooks                                                                                                                                                                                                                                                                                                                                                 |
+| `liveworkspace/apps/index/src/webhooks/config.ts`                | the delivery numbers                                                                                                                                                                                                                                                                                                                                                                                  |
+| `packages/index-client/src/webhooks.ts`                          | the delivery types (`automation`, `ping`) and their labels, kinds, limits, headers and wire shapes (`AutomationSend`, `AutomationSendSubject`, `AutomationSendResult`); the client's connection and automation-send calls; `CardMove`, `CARD_MOVES_MAX` and `pushCardMoves`, kept for `packages/index-app`'s outbox                                                                                   |
+| `packages/api-kit/src/sealed.ts`                                 | `importSealKey`, `seal`, `unseal` (AES-GCM, `v1.<iv>.<ct>`), shared with the Drive mirror's refresh token                                                                                                                                                                                                                                                                                             |
+| `packages/index-app/src/outbox.ts`                               | the `card_moved` outbox kind, still drained through `pushCardMoves` (which the index now drops): to remove                                                                                                                                                                                                                                                                                            |
+| `liveplanner/apps/api/src/db/item-history.ts`                    | a card's status change written as a `card_moved` outbox key beside its history: to remove with the kind above                                                                                                                                                                                                                                                                                         |
+| `packages/settings-ui/src/connections/`                          | `@liveworkspace/settings-ui/connections`: `Connections` (the list: `ConnectionRow`, `Deliveries`, `AddConnection` with `ConnectPanel` and the destination picker, pinned Add Connection), `ConnectionsDialog` (the dialog shell around it, on the dialog hero header: "Connections for “<name>”"), `documentWebhooksApi` (the calls bound to one item and its share link), `DocumentWebhooksProvider` |
+
+## Domain and naming
+
+| Term          | Identifier                                                | Meaning                                                               |
+| ------------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
+| Connection    | `webhooks` row, id a UUID                                 | one destination one item's rules send through                         |
+| Item          | `webhooks.item_id`                                        | the item it belongs to; its app is the item's                         |
+| Kind          | `json`, `slack`, `teams`                                  | signed JSON, a Slack incoming webhook, a Teams Workflows webhook      |
+| Delivery type | `WebhookDeliveryType`                                     | `automation` (a rule's message) or `ping` (Send Test); no events      |
+| Subject       | `AutomationSendSubject`, `AutomationSubject`              | what a rule's message is about: `{ref?, title, url}`, a card or a tab |
+| Delivery      | `webhook_deliveries` row, `UNIQUE (webhook_id, event_id)` | the outbox row, then a recent delivery                                |
+| Event id      | `aut:<sha256 of item, webhook, key>`; `ping:<uuid>`       | the same on every retry: `X-Liveworkspace-Delivery`                   |
+| Pause         | `paused`, `creator_left`, `failing`, `gone`               | why nothing is sent                                                   |
+
+## Behaviour and state
+
+### Queuing (`outbox.ts`)
+
+- Nothing an item does queues a delivery: `eventStatements`, `bulkEventStatements` (`events.ts`), `pushCollab` and
+  `pushForm` write no row of `webhook_deliveries`. The two statements below are the only writers.
+- Automation sends (`automation-sends.ts` `pushAutomationSends`, the item's own app, any app: `app-routes.ts`
+  answers `403 wrong_app` to another). Each send is checked whole or the push is `400 invalid_sends`: `key` and
+  `webhookId` strings of 1 to 200, `rule` a string (trimmed, cut to `AUTOMATION_RULE_MAX` 60, empty `Untitled`),
+  `text` a string not blank (cut to `AUTOMATION_TEXT_MAX` 2,000), `at` a time (at most now), and the subject
+  (`parseSubject`): `subject` when the field is sent, else `card`; null or absent is none; else an object with a
+  string `title` (trimmed, cut to 200, empty `Untitled`) and a string `url`. A `subject`'s `ref` is kept when a
+  string (trimmed, cut to 40; empty or any other type dropped, never the send refused). A `card` must also carry an
+  integer `key`, and its `ref` is `cardRefFor(card.ref, key)`, else `#<key>`. The `url` is kept only on the app's own
+  origin (`appOrigin`, the URL's `href` with `|` as `%7C`, which would end a Slack link), else null, so a chat's link
+  can't point elsewhere. For liveplanner, a subject whose `ref` ends in digits is also written as
+  `card: {key, ref?, title, url}` (`cardOf`: `key` those digits, `ref` when it is a well-formed ref of that key), the
+  shape before subjects. Each send's delivery id is `aut:<sha256 hex of item, webhook and key>`. Then
+  `automationTargets` (`outbox.ts`): one batch of two reads, the named webhooks that are the item's
+  (`item_id = ? AND id IN json_each`, with `paused_at`, `paused_reason` and the pending count stopped at 500) and
+  which of the sends' deliveries are already written (a join on `(webhook_id, event_id)`). That settles each result,
+  in order: already written, or the same webhook and key earlier in the push, `queued`; not the item's (or gone)
+  `webhook_not_found` ("This connection isn’t on this <item> any more", the item in its app's word: `ITEM_WORD`);
+  paused `webhook_paused`, its reason in words ("This connection is paused: the address said it’s gone"); at the
+  cap, counting the push's sends queued ahead on the same webhook, `webhook_full` ("Too many messages waiting for
+  this connection"). Then `automationSendStatement`: one `INSERT OR IGNORE … SELECT` from `json_each` of the queued
+  ones, `type` `automation`, no actor (`actor_name` `Automation`), the item's title, the detail
+  `{rule, subject, card?, text}`, `occurred_at` the send's `at`, `next_at` now, or the webhook's newest pending row's
+  `next_at` when that is later (a retry waiting), so it never goes ahead of it. It joins the webhook again
+  (`item_id`, `paused_at IS NULL`) and checks the cap with each row's `ahead`, so a pause or a burst landing between
+  the read and the write writes no row past them (the result already said queued). An empty push answers
+  `{results: []}` and writes nothing.
+- `messages.ts`. `automation`: the summary is the message itself. Slack: the message, then a line with the subject
+  (`WI-48 Publish pricing page`: `ref` then `title`; the title alone without a `ref`) and `<url|Open in <app>>` (the
+  subject's link, else the item's; the app is the delivery's, `appName`), and "Automation · <rule>" in the context
+  block, every text escaped, the escaped message cut so the section stays within Slack's 3,000 characters
+  (`SLACK_SECTION_MAX`; never inside an `&amp;`). Teams: the message, the subject, "Automation · <rule>", each a plain
+  `TextRun` in a `RichTextBlock` (no Markdown), and the Open in <app> button to the same link. A plain endpoint's
+  `detail` is the stored one whole (the subject and any `card` nested; `shortened` cuts only string values). `ping`:
+  "Test from liveworkspace: “<name>” is set up and working.", no link, "liveworkspace · Test" beneath.
+- `pingStatement`: a `ping` for one webhook, `app` `liveworkspace`, no item, its title the webhook's name, inserted
+  only while the webhook is not paused (`INSERT ... SELECT ... WHERE paused_at IS NULL`); no row written is
+  `409 webhook_paused`.
+- Each statement built adds one to the isolate's `queuedCount`. The Worker's `fetch` compares it before and after a
+  request and, when it moved, `waitUntil(kickWebhooks(env))`: one read on `webhook_deliveries_due`
+  (`state = 'pending' AND next_at <= now + 1 s`, `LIMIT 1`) and, when something is due, the dispatcher's `kick()`.
+  Without the `WEBHOOKS` binding, nothing. The 15-minute cron calls `kickWebhooks` too (`step('webhooks')`).
+
+- **`check: true` (Pro).** `pushAutomationSends` with `body.check === true` runs every check and answers each send's
+  result, but queues nothing: the item's room asks it before it spends the owner's Automation Runs
+  (webhooks.md "Messages count as Automation Runs (Pro)").
+
+### Sending (`dispatch.ts`, `durable-object.ts`)
+
+- `kick()`: `setAlarm(now)` unless an alarm is set within `KICK_SLACK_MS` (500 ms).
+- `alarm()`: `dispatch`, then `setAlarm(roomAlarmAt(nextAt, now))` when `nextAt` is not null: never sooner than a
+  second from now (`@liveworkspace/api-kit/room-alarm`), so a row stuck due can't fire the alarm back to back.
+- `dispatch`: without a `WEBHOOK_KEY` that imports, nothing. Reads the due rows (`next_at <= now`, webhook live, no
+  earlier pending row of the webhook not yet due) oldest first by `id`, `LIMIT DISPATCH_BATCH` (50), through
+  `INDEXED BY webhook_deliveries_due` (unforced, SQLite walks every row in `id` order to skip the sort); groups them by webhook; runs `DISPATCH_CONCURRENCY` (6) webhooks at once,
+  each webhook's rows in order:
+  1. `creatorCanEdit`: `created_by` still edits the whole item. The owner of a personal item: yes. Else a
+     `shared_with` row for them on the item whose `share_links` row is live, `level = 'edit'` and `tab_id IS NULL`:
+     yes. Else a team item: `personTeams(created_by)` (accounts' `/api/account/index/teams`), once a run per person,
+     holding the item's team. Null (accounts down, no key): every pending row of the webhook from the run's first has its `next_at` moved to now +
+     `ACCESS_RETRY_MS` (1 min), no try counted. No: paused `creator_left`.
+  2. Unseal the URL (`<id>:url`) and, for `json`, the secret (`<id>:secret`); re-check the URL's shape. Either fails:
+     each row given up, `error` `unreadable`.
+  3. Resolve the host again right before each row's send, never cached across rows (DNS rebinding): `private` gives
+     that row and the run's later rows up (`private_address`); `unresolved` retries (`dns`).
+  4. Send: `POST`, `redirect: 'manual'`, `AbortSignal.timeout(DELIVERY_TIMEOUT_MS)` (10 s), the body from `bodyFor`,
+     headers `Content-Type`, `User-Agent: liveworkspace-webhooks/1`, `X-Liveworkspace-Event`, `-Delivery`,
+     `-Timestamp` (Unix seconds) and, for `json`, `-Signature` (`v1=` HMAC-SHA256 hex over `<timestamp>.<body>`). The
+     answer's body is cancelled, never read.
+  5. 2xx: `delivered`. 3xx: given up (`redirect`). 410: given up and paused `gone`, stopping. 408, 429, 5xx, a
+     timeout (`timeout`) or a network error (`network`): `attempts + 1` and `next_at = now + RETRY_DELAYS_MS[attempts]`,
+     every later pending row of the webhook (in the run or not) moved to at least that time, stopping; with no delay left, given up. Any other 4xx:
+     given up.
+  6. One batch: each row's update, `failures` (reset to the run's given-ups after a success, else added to,
+     `RETURNING failures`), and the trim (finished rows past the newest `WEBHOOK_DELIVERIES_KEPT`, 20). At
+     `FAILING_PAUSE_AFTER` (20) failures, paused `failing`.
+- Pausing: `paused_at`, `paused_reason`, and every pending row `failed` with `error` `paused`.
+- `nextAt`: now when the run took a full batch, else the soonest `next_at` of the pending rows whose webhook is not
+  paused (the due index in order, `LIMIT 1`), at least `DISPATCH_MIN_GAP_MS` (1 s) from now, else null. A pending
+  row left on a paused webhook is never due, so it must not schedule a run either, or the alarm loops.
+
+### Routes (`routes.ts`)
+
+| Route                                  | Body / answer                                            | Refusals                                                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /items/:id/webhooks`              | `{webhooks}`: the item's, oldest first                   | `403 webhooks_need_editor`; `404 not_found`                                                                                                                     |
+| `POST /items/:id/webhooks`             | `{name, kind, url}` → 201 `{webhook, secret}`            | `400 invalid_webhook`, `webhook_url_invalid`, `webhook_url_private`, `webhook_url_unresolved`; `403 webhooks_need_editor`; `404 not_found`; `409 webhook_limit` |
+| `PATCH /webhooks/:id`                  | `{name?, paused?}` → `{webhook}`                         | `400 invalid_webhook`                                                                                                                                           |
+| `DELETE /webhooks/:id`                 | 204 (deliveries cascade)                                 |                                                                                                                                                                 |
+| `POST /webhooks/:id/test`              | 202 `{queued: true}`                                     | `409 webhook_paused`                                                                                                                                            |
+| `GET /webhooks/:id/deliveries`         | `{deliveries}`, newest 40                                |                                                                                                                                                                 |
+| `PUT /app/items/:id/card-moves`        | `{moves}` (≤ `CARD_MOVES_MAX` 100) → 204                 | `400 invalid_moves`; `403 wrong_app`                                                                                                                            |
+| `POST /app/items/:id/automation-sends` | `{sends}` (≤ `AUTOMATION_SENDS_MAX` 5) → 200 `{results}` | `400 invalid_sends`; `403 wrong_app`                                                                                                                            |
+
+Every person route takes the page's share link as the item routes do (`X-Share-Code`, and its password), and checks
+on every call (`editableItem`): `403 webhooks_need_account` for a guest, an app's delegate, the Drive mirror or the
+export; `503 webhooks_unavailable` without `WEBHOOK_KEY`; `loadItem(…, 'view')` (the access rule of `access.ts`), its
+`404` for an item the caller can't reach (`webhook_not_found` on `/webhooks/:id`, so an id tells them nothing) and
+its password refusals as they are; then `403 webhooks_need_editor` unless `access.level` is `edit` and
+`access.tabId` is null. Names are trimmed (1 to 80). `events` and `who` in a body are not read (never refused); a
+`PATCH` writes `name` alone, and the answered `Webhook` carries neither. An Editor through a link has it recorded
+under Shared (`sharedWithUpsert`) in the batch that adds or resumes, so `creatorCanEdit` finds it. Pausing gives up
+what waits; resuming clears `failures` and makes the caller `created_by`. A team item's add and delete log
+`webhook_added` and `webhook_removed` in the same batch (`team-audit.ts`). `mine` is `created_by` = the caller.
+
+## Errors and edge cases
+
+- An event about an item writes no delivery, whatever connections it has.
+- A webhook whose creator can no longer edit the whole item (left its team, lost the Editor link, the link was
+  revoked or narrowed to a tab) pauses at its next delivery, not before.
+- A document deleted for good takes its webhooks and their deliveries with it (`ON DELETE CASCADE`).
+- An outbox row whose webhook was deleted goes with it (cascade); one whose webhook paused is failed `paused`.
+- A Durable Object call that throws is logged and the next request or the cron tries again: nothing is lost, as
+  the rows wait in D1.
+
+## Data and persistence
+
+| Table                | Key                                          | Indexes                                                                                                                        |
+| -------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `webhooks`           | `id`; `item_id` references `items` (cascade) | `webhooks_item_live (item_id) WHERE paused_at IS NULL`; `webhooks_item (item_id, created_at)`; `webhooks_creator (created_by)` |
+| `webhook_deliveries` | `id`; `(webhook_id, event_id)`               | `webhook_deliveries_due (next_at) WHERE state = 'pending'`; `webhook_deliveries_webhook (webhook_id, state, id)`               |
+
+`webhooks.events` and `webhooks.who` are left from when a webhook heard events (no migration drops them): an add
+writes `[]` and `anyone`, and nothing reads them. `url_sealed` and `secret_sealed` are `v1.<iv>.<ct>`; `host` is the URL's host, in
+the clear. `webhook_deliveries` cascades from `webhooks`, and `webhooks` from `items`.
+`0014_document_webhooks.sql` dropped both tables and made them again, empty: every account and team webhook before
+it is gone, with its deliveries. A closed account (`webhookPurgeStatements`, in the purge's first batch): the webhooks
+on its personal items and on the items of the teams closed with it are deleted, its others' pending rows failed
+(`paused`), and they paused `creator_left` with `created_by` `deleted`. Then, in the purge's chunked steps
+(`webhookDeliveryPurgeStatement`), every delivery of an event they did has `actor_id` `deleted` and `actor_name` null.
+
+## Security and trust
+
+- `parseWebhookUrl` (its shape and name rules are `parsePublicHttpsUrl`'s, mapped to `webhook_url_invalid` and
+  `webhook_url_private`): a string of 1 to 2,048; `https:`; no user name or password; port empty or 443; host lowercased,
+  a trailing dot dropped; an IPv4 or IPv6 literal, `localhost`, a single label, or a name under `.local`,
+  `.localhost`, `.internal`, `.lan`, `.home.arpa`, `.intranet` is `webhook_url_private`. Slack: host
+  `hooks.slack.com` and a path under `/services/`. Teams: a host under `.logic.azure.com` or `.powerplatform.com`.
+- `isPrivateAddress`: IPv4 `0/8`, `10/8`, `100.64/10`, `127/8`, `169.254/16`, `172.16/12`, `192.0.0/24`,
+  `192.0.2/24`, `192.88.99/24`, `192.168/16`, `198.18/15`, `198.51.100/24`, `203.0.113/24`, `224/4`, `240/4`; IPv6 `::/96`
+  (unspecified, loopback, compatible), mapped `::ffff:0:0/96` and NAT64 `64:ff9b::/96` judged by their IPv4,
+  `fc00::/7`, `fe80::/10`, `fec0::/10`, `ff00::/8`, `2001:db8::/32`, `2002::/16`, `100::/64`; anything unparsable.
+- `dohResolve`: `https://cloudflare-dns.com/dns-query?name=&type=A|AAAA`, `accept: application/dns-json`, 3 s each,
+  the A and AAAA answers (CNAMEs skipped); null on any failure.
+- Sealing: `importSealKey(WEBHOOK_KEY)` (base64 or base64url of 32 bytes); each seal a fresh 12-byte IV and the
+  context as AES-GCM additional data.
+- The dispatcher never follows a redirect and never reads an answer's body. Its fetches go through
+  `global_fetch_strictly_public`.
+
+## Performance and limits
+
+- An event write, a collab push and a form push cost connections nothing: the statement that once rode each event's
+  batch (an index probe of `webhooks_item_live`) is gone, and a form push is one write, not a batch of two
+  (`outbox.test.ts` "cost" logs a rename's CPU time with and without a connection). A request that queued a
+  delivery (a rule's send, Send Test): one indexed read after answering, and one Durable Object call only when
+  something is due.
+- An automation push: the item read every app push makes, one batch of two indexed reads, and one insert when a
+  send queues; measured at about 1.4 ms of CPU for a push of five in the test harness (`automation-sends.test.ts`
+  "cost", budget 50 ms a push).
+- Every webhook route: one item read and the access rule's reads (as any item route), then one or two indexed reads
+  or one batch.
+- A run: at most 50 sends, 6 at a time, each at most 10 s; one D1 read, one batch per webhook, one read for the next run.
+- A webhook holds at most 500 pending and 20 finished deliveries; a document at most 10 webhooks. Both caps are checked
+  inside the insert: the pending one with each row's place among the push's sends to that webhook added (`ahead`), as
+  the count is read once before a statement writes; the webhook one as `INSERT ... SELECT ... WHERE count < 10`, a
+  refused add answering `409 webhook_limit` and its team audit row written only when the webhook exists.
+
+## Presentation and UX
+
+- `Connections` (`packages/settings-ui/src/connections/Connections.tsx`, props `{client, itemId, app, share?}`): a
+  flex column that fills its parent, the list scrolling and Add Connection pinned in a `ToolFooter` at its foot. No
+  title band; a heading for assistive technology and focus (`sr-only`, "Connections"); with connections, their count
+  ("2 connections"). Then the list (each `ConnectionRow`: its destination's tile, name, state, "Added by you" or
+  "Added by another editor", the host, the last delivery, Send Test, Pause Connection or Resume Connection, Delete
+  Connection, Recent Deliveries), the foot (Add Connection, or at 10 a line saying so), the empty state (the tool
+  explainer, "No connections yet", "Give this <kind>’s rules somewhere to post: Slack, Teams or your own service.
+  Only this <kind>: your other <kinds> have their own."), and a refusal's words (`webhooks_need_editor` with no Try
+  Again). A row shows no events and has nothing to edit.
+- `AddConnection`, two numbered steps in a side popover (`ResponsivePopover` `placement="side"`, 440px) headed "Add
+  a Connection": Where Should It Post? (three destination rows), Connect It (`ConnectPanel`'s numbered guide around
+  the address, then Name). No event picker and no Who Did It. An address refusal (`isAddressError`) shows under the
+  field (`aria-invalid`, `aria-describedby`) and focuses it; any other shows in the actions row, which sticks to the
+  foot of the form's scroll.
+- `Deliveries` names each delivery `Automation` or `Test` (`deliveryName`, `WEBHOOK_EVENT_LABELS`); empty, "Send a
+  test to try it, or wait for a rule to send through it."
+- `ConnectionsDialog`, size `2xl`: `HeroDialogHeader` with `webhooksHeroArt`
+  (`@liveworkspace/ui/dialog-hero-art/webhooks`), the title "Connections for “<name>”" (isolated, the whole of it in
+  a hover title), its body `Connections`. No ⋯ menu and no Tools row opens it (the Explorer's `WebhooksDialog`, `ItemMenu`'s
+  Webhooks row and `useItemToolsRows`' Webhooks row are removed, and so are the workbench's `ItemWebhooksDialog`,
+  its `can-manage-webhooks` gate and the `@liveworkspace/settings-ui/webhooks` aliases): the Automations screen
+  (`@liveworkspace/automations-ui`) mounts `Connections` as its Connections tab, in every app.
+
+## Observability
+
+| Level  | Line                                                  | Where               |
+| ------ | ----------------------------------------------------- | ------------------- |
+| `log`  | `[webhooks] dispatched {delivered, failed, retrying}` | `durable-object.ts` |
+| `warn` | `[index] webhooks kick failed`                        | `outbox.ts`         |
+
+## Testing
+
+| Test                                                             | Pins                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/webhooks/routes.test.ts`           | who may manage an item's (owner, team member, whole-item Editor link sent or held; never a guest, delegate, Drive, Viewer, Participant or one-tab Editor, and a stranger sees 404), `events` and `who` ignored on add and change and written `[]` and `anyone`, sealing, the checks, the limit per item, pause and resume, delete, test (and a pause racing it), deliveries, the audit rows, card moves answered 204 and dropped                                                                                                                                                                                                                                                                                                                                       |
+| `liveworkspace/apps/index/src/webhooks/outbox.test.ts`           | nothing an item does queues a delivery (a rename, a share link, a comment, an action, a form's responses, the Trash) or asks for a wake; waking after the answer and from the cron; a permanent delete's cascade; an event write's cost with and without a connection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `liveworkspace/apps/index/src/webhooks/dispatch.test.ts`         | the signed POST, Slack, retries and give-ups, each status, timeouts, 410, failing, private and unresolved hosts, unreadable seals, a creator who can no longer edit (left the team, lost the link), accounts down, the batch, the trim, a paused webhook's stray row and the next run's floor, the Durable Object, closing an account                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `liveworkspace/apps/index/src/webhooks/address.test.ts`          | the URL rules (each blocked range and resolving: `packages/api-kit/src/public-address.test.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `liveworkspace/apps/index/src/webhooks/automation-sends.test.ts` | an automation send: queued on the named connection alone, its row and detail (the subject, and a plan's `card` beside it), nothing in History; any app's send for its own item; the `card` alias (its ref, else `#<key>`; `subject` first); the same key again (later or in one push, even once paused) queued with nothing new; the cuts, the subject link kept only on the app's origin and `\|` encoded, `at` at most now; every refusal in order, in the app's word for its item (another item's connection, an unknown one, paused with each reason's words, the cap counting the push's own); the insert's own pause and cap checks; each `invalid_sends` shape and the 5 cap; `wrong_app`; the JSON and escaped Slack deliveries; the CPU budget of a full push |
+| `liveworkspace/apps/index/src/webhooks/messages.test.ts`         | a test's and a rule's sentence, each body, the cap, the signature; an automation send's Slack (escaped, its subject line and link, the item's app on the link), Teams and JSON bodies                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `packages/index-client/src/webhooks.test.ts`                     | the contract (two delivery types, no event) and the client's calls, `pushAutomationSends` with a subject among them                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `packages/api-kit/src/sealed.test.ts`                            | sealing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `packages/index-app/src/outbox.test.ts`                          | the `card_moved` kind, its `actorId` (to remove with the kind)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `liveplanner/apps/api/src/db/item-history.test.ts`               | a card's status change queues a move, with its mover                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `packages/settings-ui/src/connections/connections.test.tsx`      | the list, adding (two steps, no events, no Who Did It, the secret once), pause, delete, test, deliveries, the limit, the refusals, the dialog's title                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+
+## Constants and configuration
+
+`DELIVERY_TIMEOUT_MS` 10 s, `RETRY_DELAYS_MS` 1 min, 5 min, 30 min, 2 h, 6 h, 12 h,
+`DISPATCH_BATCH` 50, `DISPATCH_CONCURRENCY` 6, `FAILING_PAUSE_AFTER` 20, `ACCESS_RETRY_MS` 1 min, `DISPATCHER_NAME`
+`deliveries` (`config.ts`); `KICK_SLACK_MS` 500 ms (`durable-object.ts`); `DELIVERIES_LISTED` 40 (`routes.ts`);
+`DETAIL_TEXT_MAX` 500 (`messages.ts`); `KEY_MAX` 200, `SUBJECT_TITLE_MAX` 200, `SUBJECT_REF_MAX` 40
+(`automation-sends.ts`); `WEBHOOKS_PER_DOCUMENT_MAX` 10, `WEBHOOK_NAME_MAX` 80,
+`WEBHOOK_URL_MAX` 2,048, `WEBHOOK_PAYLOAD_MAX_BYTES` 16,384, `WEBHOOK_DELIVERIES_KEPT` 20, `WEBHOOK_PENDING_MAX` 500,
+`CARD_MOVES_MAX` 100 (to remove), `AUTOMATION_SENDS_MAX` 5, `AUTOMATION_TEXT_MAX` 2,000, `AUTOMATION_RULE_MAX` 60
+(`packages/index-client`). Secret `WEBHOOK_KEY`; binding `WEBHOOKS` (`WebhookDispatcher`,
+migration tag `v1`, `new_sqlite_classes`).
+
+## Defaults ledger
+
+- `IDX15`: an address given as an IP literal is refused, public or not.
+- `IDX16`: only port 443 is taken.
+- `IDX17`: a redirect gives the delivery up without retrying; other 4xx but 408, 410 and 429 give up too.
+- `IDX18`: accounts unreachable holds a team document's webhook deliveries a minute, counting no try.
+- `IDX19`: retired with event subscriptions (a card move's push is dropped).
+- `IDX20`: a webhook's deliveries list answers at most 40, newest first.
+- `IDX21`: retired with the Mentioned event (0014).
+- `IDX36`: retired with event subscriptions; `events` and `who` in a body are ignored.
+- `IDX37`: a test delivery's app is `liveworkspace`; Recent Deliveries names it Test.
+- `IDX40`: an Editor link limited to one tab can't manage the item's connections (a rule's message can be about any
+  tab).
+- `IDX41`: retired with Who Did It.
+- `IDX48`: an automation send's subject link off the app's origin is dropped; the chat links the item.
+- `IDX49`: an automation send's blank message refuses the push; a blank rule name or subject title is `Untitled`.
+- `IDX50`: an automation send dated ahead is dated now; its key is remembered only while its delivery is kept.
+- `IDX56`: a send with neither `subject` nor `card` is about the item alone, not refused.
+- `IDX57`: a liveplanner subject is also written as `card` only when its reference ends in a number (a card's); a
+  tab's is not.

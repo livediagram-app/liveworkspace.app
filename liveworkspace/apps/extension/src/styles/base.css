@@ -1,0 +1,10 @@
+/* The extension's look (extension.md "Accessibility and look"): the apps' slate ink and system type, light or dark
+   with the browser. Every page but the new tab; a content script's overlay loads it into its shadow root. */
+@import 'tailwindcss';
+@import './look.css';
+@source '../';
+/* The new tab has its own stylesheet (newtab.css): its hero and panels stay out of the popup's and the overlay's. */
+@source not '../newtab';
+@source '../../../../../packages/brand/src';
+@source '../../../../../packages/ui/src/icons';
+@source '../../../../../packages/ui/src/Switch.tsx';

@@ -1,0 +1,27 @@
+# Build output, as livediagram/.gitignore explains for the same Next and Wrangler setup.
+node_modules/
+dist/
+.next/
+.next-dev/
+.next-analyze/
+out/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+.dev.vars
+test-results/
+playwright-report/
+
+# Written by the licences generator on every site build (docs/specs/010-site/site.md "Licences").
+/apps/site/generated/
+/apps/site/public/licences/
+
+# `next dev` drops these into each app it runs; agent guidance lives in the root AGENTS.md.
+apps/*/AGENTS.md
+apps/*/CLAUDE.md
+
+# Work plans (livediagram/AGENTS.md "Plans"), kept out of the repo.
+/plans/
+.env
+.env.local
+.env.*.local

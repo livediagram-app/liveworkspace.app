@@ -1,0 +1,43 @@
+// Connected Agents as `GET knowledge` answers them (docs/specs/030-knowledgebase/insights.md "Connected
+// agents"): the connections the room has seen by token (agent-seen.ts), each with the reads counted under its name,
+// then any agent known only by its reads (counted before the room kept tokens). Each seen connection names the person
+// its token acts for where the room kept them and they have a name (Work Tracker 1697); an agent known only by its
+// reads names nobody. Pure.
+import type { KnowledgeAgent, KnowledgePersonShown } from '@liveknowledge/api-schema';
+import { stableHash, type AgentReads } from '@liveknowledge/knowledge';
+import type { SeenAgent } from './agent-seen';
+
+export function connectedAgents(input: {
+  seen: readonly SeenAgent[];
+  reads: readonly AgentReads[];
+  titleOf: (tab: string) => string;
+  /** A person's name and colour by their account id; undefined for one with no name. */
+  personOf?: (id: string) => KnowledgePersonShown | undefined;
+}): KnowledgeAgent[] {
+  const readsOf = new Map(input.reads.map((r) => [r.agent, r]));
+  const counted = (name: string) => {
+    const reads = readsOf.get(name);
+    return {
+      readsThisWeek: reads?.readsThisWeek ?? 0,
+      topPages: (reads?.topPages ?? []).map((tab) => ({ tab, title: input.titleOf(tab) })),
+    };
+  };
+  const named = new Set(input.seen.map((s) => s.name));
+  return [
+    ...input.seen.map((s) => {
+      const person = s.person ? input.personOf?.(s.person) : undefined;
+      return {
+        id: s.id,
+        name: s.name,
+        door: s.door,
+        scopes: s.scopes,
+        lastSeenAt: s.lastSeenAt,
+        ...(person ? { person } : {}),
+        ...counted(s.name),
+      };
+    }),
+    ...input.reads
+      .filter((r) => !named.has(r.agent))
+      .map((r) => ({ id: stableHash('agent-name', r.agent), name: r.agent, ...counted(r.agent) })),
+  ];
+}

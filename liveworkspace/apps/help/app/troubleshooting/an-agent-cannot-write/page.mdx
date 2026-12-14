@@ -1,0 +1,50 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'An Agent Cannot Write',
+  description:
+    "Why an agent's write to a Knowledgebase page was refused (AI Editing, page_verified, page_review_due, a read-only token or its role), and what to do instead.",
+  path: '/help/troubleshooting/an-agent-cannot-write/',
+});
+
+<ArticleLayout path="troubleshooting/an-agent-cannot-write" title="An Agent Cannot Write" description="Why an agent's write was refused, and whether to change AI Editing or have it suggest the edit." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+
+An agent that is refused says why, in the refusal's own words. Find the code below. What each role's agent may do is in [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+
+## AI Editing Is Suggest Edits Only
+
+`ai_editing_suggest_only`, with "This knowledgebase's AI Editing setting is Suggest Edits Only, so agents do not change pages directly. Suggest the change instead with suggest_edit, for a person to accept. If the person asks you to let agents change pages here, set_ai_editing changes this setting (an Editor's connection)."
+
+**Suggest Edits Only** is the default. To let agents write, an Editor opens the Knowledgebase's menu (its name at the top of the sidebar), or presses **Change** under **Connected Agents** in Insights, chooses **AI Editing**, picks **Edit Unverified Pages** or **Edit Any Page**, and presses **Save**. Or ask an Editor's agent to do it: it changes the setting with `set_knowledge_ai_editing` (the CLI's `liveknowledge ai-editing`), and the change shows in History. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+
+## The Page Is Verified or Due for Review
+
+| Code              | The refusal says                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| `page_verified`   | "This page is verified, and this knowledgebase's AI Editing setting is Edit Unverified Pages, so an agent does not rewrite it. Suggest the change instead with suggest_edit, for a person to accept. If the person asks you to let agents change pages here, set_ai_editing changes this setting (an Editor's connection)." |
+| `page_review_due` | "This page is due for review, and this knowledgebase's AI Editing setting is Edit Unverified Pages, so an agent does not rewrite it until a person has looked at it. Suggest the change instead with suggest_edit, for a person to accept. If the person asks you to let agents change pages here, set_ai_editing changes this setting (an Editor's connection)." |
+
+Under **Edit Unverified Pages** a page a person vouched for changes only when a person accepts the change. Have the agent use `suggest_edit` (`suggest_knowledge_edit` on the liveworkspace server, the CLI's `suggest`), then accept it from **Needs Attention** in the **Insights** tab, or from **Suggested Edits** on the page. See [Suggested Edits](/help/knowledgebase/suggested-edits/). To let agents rewrite verified pages too, an Editor sets AI Editing to **Edit Any Page**.
+
+## The Token Is Read-Only
+
+`scope_needed`, with "This connection's token is read-only, so it reads the knowledgebase and changes nothing here. Connect again without Read-only access to suggest or change pages." A read-only token reads and reports questions, whatever AI Editing says. Connect again without **Read-only access**, or make a full token in Settings, under API Tokens.
+
+## The Agent Acts for a Participant or a Viewer
+
+Writing is an Editor's agent's alone. An agent never does more than the person it acts for: a **Participant's** agent suggests edits and moves pages nobody has verified, and a **Viewer's** only reads. Nothing in AI Editing changes that. Have the agent suggest the change, or ask an Editor for the Editor role.
+
+## The Agent Cannot Move a Verified Page
+
+`scope_needed`, with "This connection acts for a Participant here, so it moves only never-verified pages." and the page that held it back ("\"Deploys\" is verified. Ask an Editor of the knowledgebase to move it."). A Participant's agent moves only pages nobody has verified, with everything under them. An Editor moves the page, or connects their own agent.
+
+## The Agent Is Not Listed at All
+
+An agent shows under **Connected Agents** once it has read or written this Knowledgebase. If it is missing:
+
+- Check it is connected to the liveworkspace server, with liveknowledge ticked on its approval page: `https://mcp.liveworkspace.app/mcp`. See [Connecting an Agent](/help/knowledgebase/connecting-an-agent/).
+- A Knowledgebase kept Offline is in your browser only, so no agent can reach it.
+- A card stays for 30 days after the agent was last seen.
+
+</ArticleLayout>

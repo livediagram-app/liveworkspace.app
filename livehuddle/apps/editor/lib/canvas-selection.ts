@@ -1,0 +1,165 @@
+// Pure selection-display derivation for the canvas: given the element
+// list, the current selection (single id + marquee multi-set), and the
+// editing/mode flags, work out the primary selected element, the
+// selection bounds, and every "should this chrome show?" predicate the
+// Canvas render reads. Lifted out of Canvas.tsx so this decision logic
+// is unit-testable in isolation (the component itself has no tests).
+import { isFixedSizeElement, type Rect } from '@livehuddle/document';
+import {
+  drawnBounds,
+  elementBounds,
+  isBoxed,
+  unionRects,
+  type BoxedElement,
+  type Element,
+} from '@livehuddle/document';
+
+type CanvasSelection = {
+  // First element (in z-order) of an active marquee multi-selection,
+  // promoted so the selection chrome can read shared properties from it.
+  multiPrimaryId: string | null;
+  // The primary selected element: the single selection, else the multi
+  // primary. Null when nothing is selected.
+  selected: Element | null;
+  selectionScope: 'single' | 'multi';
+  selectedIsBoxed: boolean;
+  selectionBounds: Rect | null;
+  // Single-selection popover visibility.
+  showPopover: boolean;
+  // Per-element resize-handle / edge-anchor visibility (same predicate
+  // for both today). Call with an element id.
+  showHandlesFor: (id: string) => boolean;
+  showAnchorsFor: (id: string) => boolean;
+  // Union (multi-selection) resize-handle state.
+  unionResizeIds: ReadonlySet<string> | null;
+  unionResizeBounds: Rect | null;
+  unionResizePrimaryId: string | null;
+  showUnionResize: boolean;
+  // Floating multi-selection toolbar anchor + visibility. Spans a retired arrow too,
+  // so it shows for arrow-only / mixed marquees (the resize box above does not).
+  multiToolbarBounds: Rect | null;
+  showMultiToolbar: boolean;
+};
+
+// The modes that decide whether a selected element shows its grips.
+type GripContext = {
+  editingId: string | null;
+  readOnly: boolean;
+  // A read-only session that may still resize this element (a Participant): handles, never edge anchors, since a
+  // connector is not its to draw.
+  resizable?: boolean;
+};
+
+// One element's resize handles and edge anchors (docs/specs/008-canvas/blueprints/selection-store.md):
+// shown on a lone boxed selection, not being edited, in no edit-blocking mode. Fixed-size elements
+// (mode / session buttons by kind, a shape stamped `fixedSize`) advertise no resize,
+// and a table no edge anchors. `single` is "this element is the one selected element".
+export function elementGrips(
+  el: Element,
+  single: boolean,
+  ctx: GripContext,
+): { handles: boolean; anchors: boolean } {
+  const handles =
+    single &&
+    isBoxed(el) &&
+    ctx.editingId !== el.id &&
+    (!ctx.readOnly || ctx.resizable === true) &&
+    !isFixedSizeElement(el);
+  return { handles, anchors: handles && !ctx.readOnly };
+}
+
+export function deriveCanvasSelection(input: {
+  elements: Element[];
+  selectedId: string | null;
+  multiSelectedIds: ReadonlySet<string>;
+  editingId: string | null;
+  readOnly: boolean;
+  // An element context menu is open. One question, one answer: a left click
+  // asks "what is this" (popover), a right click "what can I do with it"
+  // (menu). Both at once rings the element with two toolbars repeating each
+  // other's verbs, so the menu — the deliberate, more specific gesture —
+  // owns the moment and the popover (with its pluses) stands down.
+  elementMenuOpen?: boolean;
+}): CanvasSelection {
+  const { elements, selectedId, multiSelectedIds, editingId, readOnly, elementMenuOpen } = input;
+
+  // An element's selection extent: a retired arrow spans its line and its placeholder card
+  // (elementBounds, docs/specs/002-project-scope/not-in-livehuddle.md "The element engine").
+  const selectionExtent = (el: Element): Rect => elementBounds(el, elements);
+
+  const multiPrimaryId =
+    multiSelectedIds.size > 0
+      ? (elements.find((el) => multiSelectedIds.has(el.id))?.id ?? null)
+      : null;
+  const selected =
+    (selectedId ? elements.find((el) => el.id === selectedId) : undefined) ??
+    (multiPrimaryId ? elements.find((el) => el.id === multiPrimaryId) : undefined) ??
+    null;
+  const selectionScope: 'single' | 'multi' = multiSelectedIds.size > 0 ? 'multi' : 'single';
+  const selectedIsBoxed = selected ? isBoxed(selected) : false;
+  const selectionBounds: Rect | null = selected ? selectionExtent(selected) : null;
+
+  const showPopover = !!(
+    selected &&
+    !elementMenuOpen &&
+    editingId !== selected.id &&
+    multiSelectedIds.size === 0
+  );
+  // Resize handles and edge anchors: the per-element rule each element view also applies.
+  const gripsOf = (id: string) => {
+    const el = elements.find((e) => e.id === id);
+    const single = id === selectedId && multiSelectedIds.size === 0;
+    return el && single
+      ? elementGrips(el, true, { editingId, readOnly })
+      : { handles: false, anchors: false };
+  };
+  const resizeVisible = (id: string) => gripsOf(id).handles;
+  const anchorVisible = (id: string) => gripsOf(id).anchors;
+
+  // The union resize box spans the members a resize moves: boxed (a retired arrow never moves), each as drawn, so a rotated member's turned corners sit inside it. Those members
+  // also pick the primary the handles press, so an arrow first in z-order neither hides the
+  // handles nor takes a press it refuses
+  // (docs/specs/008-canvas/blueprints/resize.md).
+  const unionMembers =
+    multiSelectedIds.size > 1
+      ? elements.filter((el): el is BoxedElement => multiSelectedIds.has(el.id) && isBoxed(el))
+      : [];
+  const unionResizeIds: ReadonlySet<string> | null =
+    multiSelectedIds.size > 1 ? multiSelectedIds : null;
+  const unionResizeBounds = unionRects(unionMembers.map(drawnBounds));
+  const unionResizePrimaryId = unionMembers[0]?.id ?? null;
+  const showUnionResize =
+    !!unionResizeBounds &&
+    !!unionResizePrimaryId &&
+    editingId !== unionResizePrimaryId &&
+    !readOnly;
+
+  // The floating multi-selection toolbar (Duplicate / Export /
+  // Delete + the "More" entry into the type-aware formatting menu) is anchored
+  // separately from the resize box: it floats over the union of EVERY selected
+  // element including a retired arrow, so an arrow-only or mixed marquee still gets the
+  // toolbar (Delete above all). The resize handles above stay boxed-only because there's
+  // no box to drag-resize an arrow by.
+  const multiToolbarBounds =
+    multiSelectedIds.size > 1
+      ? unionRects(elements.filter((el) => multiSelectedIds.has(el.id)).map(selectionExtent))
+      : null;
+  const showMultiToolbar = !!multiToolbarBounds && multiSelectedIds.size > 1 && !readOnly;
+
+  return {
+    multiPrimaryId,
+    selected,
+    selectionScope,
+    selectedIsBoxed,
+    selectionBounds,
+    showPopover,
+    showHandlesFor: resizeVisible,
+    showAnchorsFor: anchorVisible,
+    unionResizeIds,
+    unionResizeBounds,
+    unionResizePrimaryId,
+    showUnionResize,
+    multiToolbarBounds,
+    showMultiToolbar,
+  };
+}

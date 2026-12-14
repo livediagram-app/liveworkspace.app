@@ -1,0 +1,79 @@
+{
+  "name": "@liveworkspace/explorer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./this-browser": "./src/this-browser.ts",
+    "./this-browser-previews": "./src/this-browser-previews.ts",
+    "./visibility-tones": "./src/visibility-tones.ts",
+    "./this-browser-record": "./src/this-browser-record.ts",
+    "./inbox-actions": "./src/inbox-actions.ts",
+    "./inbox-cross-app": "./src/inbox-cross-app.ts",
+    "./inbox-count": "./src/explorer/inbox/inbox-count.ts",
+    "./local-preview": "./src/explorer/LocalPreview.tsx",
+    "./other-app-thumbnail": "./src/explorer/OtherAppThumbnail.tsx",
+    "./conversion-handoff": "./src/conversion-handoff.ts",
+    "./offline-redirect": "./src/offline-redirect.tsx",
+    "./inbox-notices": "./src/inbox-notices/index.ts",
+    "./imports": "./src/library/app-imports.tsx",
+    "./search-panel": "./src/search/SearchPanel.tsx",
+    "./item-search": "./src/search/item-search.ts",
+    "./search-shortcut": "./src/search/useSearchShortcut.ts",
+    "./hero-theme": "./src/hero/hero-theme.ts",
+    "./approvals": "./src/approvals/index.ts",
+    "./move-current-request": "./src/panel/move-current-request.ts",
+    "./new-team": "./src/teams/new-team-entry.ts",
+    "./return-to-tab": "./src/data/useReturnToTab.ts",
+    "./return-to-tab-testing": "./src/data/return-to-tab-testing.ts",
+    "./explorer.css": "./explorer.css",
+    "./work-art.css": "./work-art.css",
+    "./work-kinds": "./src/hero/work-kinds.tsx",
+    "./hero-backdrop": "./src/hero/HeroBackdrop.tsx",
+    "./inbox-apps": "./src/inbox-apps.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@liveworkspace/account-menu": "workspace:*",
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/brand": "workspace:*",
+    "@liveworkspace/community-ui": "workspace:*",
+    "@liveworkspace/drive": "workspace:*",
+    "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
+    "@liveworkspace/settings": "workspace:^",
+    "@liveworkspace/settings-ui": "workspace:*",
+    "@liveworkspace/sites": "workspace:*",
+    "@liveworkspace/subscription": "workspace:*",
+    "@liveworkspace/subscription-ui": "workspace:*",
+    "@liveworkspace/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@liveworkspace/icons": "workspace:^",
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/style-guards": "workspace:^",
+    "@liveworkspace/vitest-config": "workspace:^",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

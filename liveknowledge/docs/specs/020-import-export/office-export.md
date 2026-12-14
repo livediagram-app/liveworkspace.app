@@ -1,0 +1,125 @@
+# Word export
+
+An article's writing exported as a **Word document** (`.docx`), its text kept as real, editable text. A report that
+cannot become a `.docx` cannot go through a review in Word; Google Docs opens the format too, so one export covers it.
+It is the way back out of [Word import](office-import.md). PowerPoint export came with the fork's slides and is not in
+liveknowledge ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)).
+
+## Where it is offered
+
+The Export dialog ([Pages](../007-editor/pages-mode.md) "Export") offers one more format card, chosen by the tab's
+kind (its first page's, [Pages](../007-editor/pages-mode.md) "One kind a tab"), after GIF and before JSON:
+
+| Tab kind | Card     | Copy                                                                                      |
+| -------- | -------- | ----------------------------------------------------------------------------------------- |
+| Article  | **Word** | "The article as an editable document, its headings as Word styles. Opens in Google Docs." |
+| Other    | none     | PNG, SVG and PDF already fit a laid-out page.                                             |
+
+A tab with no page yet, and an export of a selection, show no Word card.
+
+- **Share roles**: as every Export dialog format. Whoever can open the Export dialog (an Editor, a Participant and a
+  Viewer alike) can export; it reads the tab and changes nothing.
+
+## The panel
+
+The card opens a panel with the shared back bar ("All Formats" › Word) and the dialog's subtitle "Download the
+article as a Word document.":
+
+- **What the file holds**, one line: "The article's 9 pages of writing, its pictures and drawings as images." (one
+  page: "The article's writing, its pictures and drawings as images.").
+- **What stays editable**, a short list under it: "Headings, quotes and code as Word styles", "Bulleted, numbered and to-do lists", "Links, bold,
+  italic and the rest of the text formatting", "Pictures, charts and drawings as images".
+- The **preview** shows the tab's first page, as the image formats' preview does ("Preparing preview…" until ready).
+- **Download Word** makes the file. While it is made the button reads **Making the document… 40%** (the share of the
+  article's zones drawn) beside a progress bar, a **Cancel** button stops it, and the back bar is disabled. The
+  download is named `<document> - <tab>.docx`.
+
+## Word: the article as a document
+
+**Every article of the tab**, in the order its pages run, is the document's body; a second article starts on a new
+page. The document's paper is the article's page size and orientation (A4, US Letter, A3, ...), its margins the
+article's margins.
+
+| In the article                                                 | In the document                                                                                                                                                                           |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title, Subtitle, Heading 1, Heading 2, Heading 3, Quote        | Paragraphs in Word's Title, Subtitle, Heading 1 to 3 and Quote styles                                                                                                                     |
+| Body paragraph                                                 | Normal                                                                                                                                                                                    |
+| Bulleted and numbered list items, level 0 to 4                 | Word list items at that level (•, ◦, ▪; 1, a, i), each run numbered 1                                                                                                                     |
+| To-do item                                                     | A list item starting ☐, or ☒ struck through when done                                                                                                                                     |
+| Code block                                                     | One paragraph in a Code style (monospace, shaded), its lines kept                                                                                                                         |
+| Divider                                                        | An empty paragraph with a rule under it                                                                                                                                                   |
+| Page break                                                     | A page break                                                                                                                                                                              |
+| Table                                                          | A Word table across the text width, its columns in their shares, ruled in hairlines; a header row as Word's repeating header row, bold on a tint                                          |
+| Contents block                                                 | Word's table of contents (a TOC field over Heading 1 to the levels chosen), its entries as the page shows them, linked to the headings, so it reads at once and Update Field refreshes it |
+| Alignment (left, centre, right, justify)                       | The same alignment                                                                                                                                                                        |
+| Bold, italic, underline, strikethrough, superscript, subscript | The same formatting                                                                                                                                                                       |
+| Inline code                                                    | A run in the Code font, shaded                                                                                                                                                            |
+| A link (http, https or mailto)                                 | A hyperlink in Word's Hyperlink style                                                                                                                                                     |
+| Text colour, highlight                                         | The same colour; the highlight as the run's shading                                                                                                                                       |
+| A footnote                                                     | A Word footnote at its reference, numbered by Word through the document, its text in Footnote Text                                                                                        |
+| A line break inside a block                                    | A line break                                                                                                                                                                              |
+| An object or drawing zone                                      | An image of the zone as the page shows it, its size, inline or wrapped                                                                                                                    |
+
+- **Fonts are named, never embedded, and carry a safe fallback.** Every face the file names is one of the editor's
+  curated Google fonts, which most machines lack. So each is written with what an app needs to pick a close
+  stand-in: Word gets a `word/fontTable.xml` entry per face with its family (swiss, roman, modern, script), pitch
+  and an `altName` (a face every Windows and Mac Office install has: Arial, Arial Narrow, Georgia, Times New Roman,
+  Courier New or Comic Sans MS). Code therefore falls
+  back to a fixed-width face, never a proportional one. A face the table does not know still gets its name and a
+  sans-serif or serif guess from its stack. Pages and Google Docs read the same hints.
+- **The style travels as styles**: the article's heading and body fonts, text size, line and paragraph spacing,
+  accent (headings in it when **Headings in the Accent** is on, links and the quote bar always), and **Lines Under
+  Text** (a rule under the title, or every heading) are set on the styles themselves, so restyling the document in
+  Word restyles every heading at once.
+- **A zone** keeps its wrap: **In Line** is an image on its own line, aligned as the zone is; **Wrap Left** and **Wrap
+  Right** float the image at that side with the text running beside it, 14 px clear. A zone's image is drawn at twice
+  its size, its elements exactly as the page shows them, cut at a drawing zone's edge.
+- **Page numbers** (when the style has them) are a page number field centred in the footer.
+- **Header and footer** are Word's own header and footer, each a left, a centre and a right part on tab stops,
+  `{page}` and `{pages}` as Word's PAGE and NUMPAGES fields, the document name and date written as text as of the
+  export; **Different First Page** is Word's own (an empty first-page header and footer). Page numbers with an empty
+  footer centre fill the centre as on the page.
+- **Not in the document**: comments and actions (the margin notes are review furniture, as in every export), loose
+  elements on an article page (in no zone), the page's background, pattern and ruled lines (Word's page is white and
+  its text dark), and the editor's own chrome.
+
+## Errors
+
+Each failure is named under the panel, in the dialog's error style; nothing downloads and the panel stays ready.
+
+| Failure  | Message                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------- |
+| `draw`   | "This browser couldn't draw a picture for the file. Try Chrome, Edge or Firefox, or a PDF." |
+| `gone`   | "This tab has no pages to export any more."                                                 |
+| `failed` | "Couldn't make the file. Try again, or export a PDF."                                       |
+
+**Cancel** discards everything made so far; nothing downloads.
+
+## Performance
+
+- **Built in the browser**, as every export is: the api stays static and nothing leaves the device.
+- **No library**: the files are written by a small writer of our own on the shared zip writer
+  (`@liveworkspace/workbench/lib/zip-writer`), as the PDF export writes its own PDF. The writer is its own chunk,
+  loaded the first time the Word card opens, so the editor's first load does not grow.
+- **Measured** on a 30-page article: the writer chunk is 42 KB minified (16 KB gzip), and the
+  build and write take about 100 ms and 50 ms before the pictures; the details are in the
+  [blueprint](blueprints/office-export.md) "Performance and limits".
+- The main thread yields between zones, so the editor stays responsive and the progress moves.
+
+## Telemetry
+
+`Document · Exported · PagesDOCX`, once the file is downloaded. Never a page name, a count or a size.
+
+## Implementation
+
+`apps/editor/lib/office-export/` holds the writers and the mapping; `apps/editor/components/dialogs/office/` the
+panel. See the [blueprint](blueprints/office-export.md).
+
+## Non-goals
+
+- Word for a selection.
+- Element animations; links on elements.
+- Tables as native tables, charts as native charts, arrows as native connectors: each is a picture.
+- Embedding the fonts in the file.
+- Comments, actions and loose elements in the Word document; the page's background in it.
+- OpenDocument (`.odt`) and Google's own formats: each app opens `.docx`.

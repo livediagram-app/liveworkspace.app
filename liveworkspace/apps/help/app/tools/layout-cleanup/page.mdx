@@ -1,0 +1,135 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+import { CleanupBeforeAfter } from '@/editions/livediagram/components/illustrations/tools';
+import { SearchCommandPalette } from '@/editions/livediagram/components/illustrations/search-panel';
+import { SearchCommandPalette as DocumentsSearchCommandPalette } from '@/editions/livedocuments/components/illustrations/search-panel';
+import { SearchCommandPalette as HuddleSearchCommandPalette } from '@/editions/livehuddle/components/illustrations/search-panel';
+import { CleanupBeforeAfter as HuddleCleanupBeforeAfter } from '@/editions/livehuddle/components/illustrations/tools';
+
+export const metadata = helpMetadata({
+  title: 'Layout Cleanup',
+  description:
+    'Tidy a messy tab in one step from the command palette: snap elements to a grid with Auto-Align, or recompute the layout of connected shapes with Auto Layout.',
+  path: '/help/tools/layout-cleanup/',
+});
+
+<ArticleLayout path="tools/layout-cleanup" title="Layout Cleanup" description="Tidiers for nudging things into alignment and for laying connected shapes out from scratch." categoryTitle="Tools" categorySlug="tools" subArticles={getSubArticles("layout-cleanup")}>
+
+<NotFor app="livehuddle">
+
+When a <Per livediagram="diagram" all="tab" /> gets messy, you usually want one of two things: either everything is nearly aligned and you just want the drift gone, or <Per livediagram="the layout never really happened" all="the shapes and arrows never really got a layout" /> and you want it computed for you. There is a tool for each, <Per livediagram={<>both one press away on the <strong>Tidy</strong> button in Diagram mode, and</>} all="both" /> in the [command palette](/help/search-panel/the-search-panel/command-palette/)'s **Actions**. They are complementary, not duplicates: one snaps the positions you already have, the other recomputes positions from how <Per livediagram="the diagram is" all="your shapes are" /> wired together.
+
+</NotFor>
+
+<ForApps app="livedesign,livedocuments">
+
+To <Per livedesign="tidy a drawing on a logo page" livedocuments="straighten a single infographic or slide page" /> instead, use the page's own **Tidy** button: see <Per livedesign={<a href="/help/pages/logo-pages/">Logo Pages</a>} livedocuments={<a href="/help/pages/working-with-pages/">Working with Pages</a>} all={<><a href="/help/pages/logo-pages/">Logo Pages</a> or <a href="/help/pages/working-with-pages/">Working with Pages</a></>} />.
+
+</ForApps>
+
+<AppNote app="livehuddle">
+  A board fills up fast in a meeting: notes dropped in a hurry, rooms pulled to roughly the right
+  size, pictures that almost share an edge. **Auto-align** puts that right in one step. It snaps
+  what you already have onto the grid, so near-aligned notes become exactly aligned and nothing
+  moves far.
+</AppNote>
+
+<Figure app="livediagram"
+  caption="The Cleanup tools take a scattered, mis-sized jumble and turn it into a neat, aligned layout."
+>
+  <CleanupBeforeAfter />
+</Figure>
+
+<Figure app="livehuddle" caption="Before and after a cleanup: scattered notes lined up neatly.">
+  <HuddleCleanupBeforeAfter />
+</Figure>
+
+## The Tools
+
+- **Auto-align** is a grid snap. It rounds every element's size to a 10 px grid and lines shapes up by the edges and centres they nearly share, so near-aligned shapes become exactly aligned, small drift collapses, and nothing moves far. See [Auto-Align](/help/tools/layout-cleanup/auto-align/).
+
+<NotFor app="livehuddle">
+
+- **Auto Layout** ("tidy up" in the command palette) reads the arrow graph and computes brand-new positions, laying out connected shapes into clean layers, or into a style you pick. It can legitimately move an element a long way. See [Auto Layout](/help/tools/layout-cleanup/auto-layout/).
+
+The styles are <Per livedocuments="layered (down or right), tree, or radial" all="flowchart (down or right), tree, or mindmap" />.
+
+</NotFor>
+
+<AppNote app="livehuddle">
+  Auto-align snaps every boxed element (notes, pictures, rooms and the rest) onto a 10 px grid,
+  lining up what nearly lines up.
+</AppNote>
+
+<FeatureGrid>
+  <Feature slug="auto-align" title="Auto-Align">
+    Snap current positions to a tidy grid when things are just a few pixels off.
+  </Feature>
+</FeatureGrid>
+
+<NotFor app="livehuddle">
+
+<FeatureGrid>
+  <Feature slug="auto-layout" title="Auto Layout">
+    Recompute the layout of connected shapes from the arrows between them.
+  </Feature>
+</FeatureGrid>
+
+</NotFor>
+
+## How to Run Them
+
+<AppNote app="livediagram">
+  In Diagram mode, press the **Tidy** button (the broom in the bottom-right corner, just left of
+  Layers). It opens a panel with a picture of each Auto Layout style (**Smart**, **Flowchart Down**,
+  **Flowchart Right**, **Tree** and **Mindmap**) and **Auto-align** below them. Rest the mouse on
+  one and the tab is laid out that way behind the panel, so you can compare styles before you
+  commit; move away and everything goes back. Click the one you want to keep it.
+</AppNote>
+
+You can also open the [command palette](/help/search-panel/the-search-panel/command-palette/) (⌘K / Ctrl+K), type **Auto Layout** or **Auto-align**, and pick the tidier you want under **Actions**. Both run on the whole active tab as a single undoable step, so if the result isn't what you hoped, one undo puts everything back exactly as it was.
+
+<AppNote app="livehuddle">
+  In livehuddle there is one tidier: type **Auto-align** and pick **Auto-align to Grid** under
+  **Actions**.
+</AppNote>
+
+<Figure app="livediagram,livedesign,liveplanner,all" caption="Typing layout in the command palette lists the tidiers under Actions.">
+  <SearchCommandPalette />
+</Figure>
+
+<Figure app="livedocuments" caption="Every layout command is in the command palette under Actions.">
+  <DocumentsSearchCommandPalette />
+</Figure>
+
+<Figure app="livehuddle" caption="Type &quot;layout&quot; in Search to run Auto-align to Grid without opening a menu.">
+  <HuddleSearchCommandPalette />
+</Figure>
+
+Tidying is for editors: it isn't offered to a participant or in a view-only session.
+
+<NotFor app="livehuddle">
+
+The tidiers also leave a [locked tab](/help/tabs/locking-tabs/) alone, so unlock the tab first. Inside an unlocked tab, a [locked element](/help/canvas/locking/) stays exactly where it is.
+
+</NotFor>
+
+<ForApps app="livediagram">
+
+Anything on a [locked layer](/help/canvas/layers-visibility-and-locking/) stays where it is too.
+
+</ForApps>
+
+<NotFor app="livehuddle">
+
+Neither tool will trash your work. Each one is tried before <Per livediagram="it's offered" all="it runs" />, and one that would change nothing<Per livediagram=", cover a shape, or pull shapes out of their lanes is greyed out with the reason. Run one from the command palette and the same check applies: nothing moves, and a short notice says why" livedesign=" or cover a shape leaves everything where it is, with a short notice saying why" livedocuments=", cover a shape, or pull shapes out of their lanes or frames leaves everything where it is, with a short notice saying why" all=" or cover a shape leaves everything where it is, with a short notice saying why" />. See [When a style isn't offered](/help/tools/layout-cleanup/auto-layout/#when-a-style-isn-t-offered).
+
+</NotFor>
+
+<Note>
+  Both tools work entirely offline and deterministically. They never call out to anything, so they
+  are always available.
+</Note>
+
+</ArticleLayout>

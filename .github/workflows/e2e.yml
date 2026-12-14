@@ -1,0 +1,267 @@
+name: E2E
+
+# Each product's end-to-end suites (e2e-product.yml), for the products whose editor a change reaches
+# (docs/ci.md): the same plan as CI, so a change to liveplanner alone never boots livediagram's stack. The
+# sites audit runs on its own plan (`sites`): when the help centre, the Community or the product's marketing changed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch: a newer push, to a pull request or to main, cancels the older run. A push to main
+# plans against the last commit this workflow passed there, so a cancelled run's commits are still
+# checked. A run started by hand gets a group of its own (docs/ci.md "Runs on main").
+concurrency:
+  group: e2e-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # actions: read, to list this workflow's runs on main; write, to fail fast (docs/ci.md "Fail fast").
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      e2e: ${{ steps.plan.outputs.e2e }}
+      playwright-image: ${{ steps.playwright.outputs.image }}
+      sites: ${{ steps.plan.outputs.sites }}
+    steps:
+      # The whole history without the old file contents (docs/ci.md "Only what changed").
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # A push to main plans against the last commit this workflow passed on main, so the commits of a
+      # run a newer push cancelled are still checked (docs/ci.md "Runs on main").
+      - name: Find main's base
+        id: base
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          WORKFLOW: e2e.yml
+          HEAD: ${{ github.sha }}
+        run: node .github/scripts/main-base.mjs
+
+      # The e2e jobs' container image, from the Playwright version the lockfile holds, so a Playwright bump
+      # (Dependabot's included) moves the image with it rather than failing every e2e job on a stale tag.
+      - name: Find Playwright's image
+        id: playwright
+        run: |
+          set -euo pipefail
+          versions="$(grep -oE "^  '@playwright/test@[0-9]+\.[0-9]+\.[0-9]+'" pnpm-lock.yaml | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | sort -u)"
+          if [ "$(printf '%s\n' "${versions}" | grep -c .)" -ne 1 ]; then
+            echo "::error::Expected one @playwright/test version in pnpm-lock.yaml, found: ${versions//$'\n'/, }"
+            exit 1
+          fi
+          echo "image=mcr.microsoft.com/playwright:v${versions}-noble" >> "${GITHUB_OUTPUT}"
+
+      # A pull request against its base; a push to main against the step above. A manual run has no
+      # base and runs everything.
+      - name: Plan
+        id: plan
+        env:
+          BASE: >-
+            ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha ||
+            github.event_name == 'push' && steps.base.outputs.base || '' }}
+          HEAD: ${{ github.sha }}
+        run: node .github/scripts/ci-plan.mjs
+
+      # Fail fast (docs/ci.md "Fail fast"): a red job cancels this commit's other workflow (CI or E2E).
+      - name: Cancel on failure
+        if: failure() && github.event_name == 'pull_request'
+        uses: ./.github/actions/cancel-on-failure
+
+  livediagram:
+    name: livediagram
+    needs: plan
+    if: >-
+      contains(fromJSON(needs.plan.outputs.e2e), 'livediagram') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'livediagram')
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/e2e-product.yml
+    with:
+      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      product: livediagram
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livediagram') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livediagram') }}
+      editor: '@livediagram/editor'
+      editor-dir: apps/editor
+      sites-cache: |
+        apps/editor/.next/cache
+        ../liveworkspace/apps/help/.next/cache
+        apps/marketing/.next/cache
+      smoke-explorer: true
+      # Its sites audit opens the Community, liveworkspace's page at /community.
+      sites-explorer: true
+      signed-in-explorer: true
+      signed-in-cache: editor-signed-in
+      # Its smoke specs take about three minutes a shard on three: two would pass the 5-minute budget.
+      smoke-shards: '[1, 2, 3]'
+
+  liveplanner:
+    name: liveplanner
+    needs: plan
+    if: >-
+      contains(fromJSON(needs.plan.outputs.e2e), 'liveplanner') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'liveplanner')
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/e2e-product.yml
+    with:
+      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      product: liveplanner
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'liveplanner') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'liveplanner') }}
+      editor: '@liveplanner/editor'
+      editor-dir: apps/editor
+      sites-cache: |
+        apps/editor/.next/cache
+        ../liveworkspace/apps/help/.next/cache
+        apps/marketing/.next/cache
+      smoke-explorer: true
+      sites-explorer: true
+      signed-in-explorer: true
+
+  livedesign:
+    name: livedesign
+    needs: plan
+    if: >-
+      contains(fromJSON(needs.plan.outputs.e2e), 'livedesign') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'livedesign')
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/e2e-product.yml
+    with:
+      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      product: livedesign
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livedesign') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livedesign') }}
+      editor: '@livedesign/live'
+      editor-dir: apps/live
+      sites-cache: |
+        apps/live/.next/cache
+        ../liveworkspace/apps/help/.next/cache
+        apps/marketing/.next/cache
+      smoke-explorer: true
+      signed-in-explorer: true
+
+  livedocuments:
+    name: livedocuments
+    needs: plan
+    if: >-
+      contains(fromJSON(needs.plan.outputs.e2e), 'livedocuments') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'livedocuments')
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/e2e-product.yml
+    with:
+      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      product: livedocuments
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livedocuments') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livedocuments') }}
+      editor: '@livedocuments/editor'
+      editor-dir: apps/editor
+      sites-cache: |
+        apps/editor/.next/cache
+        ../liveworkspace/apps/help/.next/cache
+        apps/marketing/.next/cache
+
+  livehuddle:
+    name: livehuddle
+    needs: plan
+    if: >-
+      contains(fromJSON(needs.plan.outputs.e2e), 'livehuddle') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'livehuddle')
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/e2e-product.yml
+    with:
+      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      product: livehuddle
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livehuddle') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livehuddle') }}
+      editor: '@livehuddle/editor'
+      editor-dir: apps/editor
+      sites-cache: |
+        apps/editor/.next/cache
+        ../liveworkspace/apps/help/.next/cache
+        apps/marketing/.next/cache
+      smoke-explorer: true
+      # Its sites audit opens the Community, liveworkspace's page at /community.
+      sites-explorer: true
+      signed-in-explorer: true
+      signed-in-cache: editor-signed-in
+
+  # Held (ci-plan.mjs): planned only when a change touches liveknowledge/ itself or everything runs.
+  liveknowledge:
+    name: liveknowledge
+    needs: plan
+    if: >-
+      contains(fromJSON(needs.plan.outputs.e2e), 'liveknowledge') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'liveknowledge')
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/e2e-product.yml
+    with:
+      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      product: liveknowledge
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'liveknowledge') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'liveknowledge') }}
+      editor: '@liveknowledge/editor'
+      editor-dir: apps/editor
+      sites-cache: |
+        apps/editor/.next/cache
+        ../liveworkspace/apps/help/.next/cache
+        apps/marketing/.next/cache
+
+  # One check to require, whatever ran.
+  e2e:
+    name: E2E
+    needs: [plan, livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Result
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: ${RESULTS}"
+          case " ${RESULTS} " in
+            *" failure "*|*" cancelled "*) exit 1 ;;
+          esac

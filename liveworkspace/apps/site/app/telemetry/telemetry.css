@@ -1,0 +1,112 @@
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities) source(none);
+@import '@liveworkspace/tailwind-config';
+/* The dark halves of the colour pairs this sheet would otherwise paint light over (dark-pairs.css, written by
+ * dark-pair-guard.test.ts; liveworkspace/docs/specs/010-site/site.md "Stylesheets"). */
+@import './dark-pairs.css';
+@import './dataviz-motion.css';
+@import './timeline-motion.css';
+
+/* The telemetry dashboard's own stylesheet, loaded only on /telemetry (app/telemetry/layout.tsx), so
+ * the rest of the site doesn't carry the apps' UI. The site's own stylesheet comes first with the
+ * base styles; this one adds the theme values and utilities the dashboard uses, repeating the few
+ * both use, which is harmless. Tailwind v4 skips node_modules, where the workspace packages are
+ * symlinked, so the UI the dashboard uses is named: every view draws with @livediagram/ui and the
+ * design system it re-exports (@liveworkspace/ui), and the page's app chips show each app's logo from
+ * @liveworkspace/brand. */
+@source './';
+@source '../../components';
+@source '../../../../../livediagram/packages/ui/src';
+@source '../../../../../packages/ui/src';
+@source '../../../../../packages/brand/src';
+
+/* The telemetry dashboard shows the apps' own numbers in the apps' own accents: livediagram's sky
+ * (the shared tailwind-config's default brand scale, which the platform's slate replaced above) for every app and
+ * for livediagram, liveplanner's violet, livedocuments' amber, livedesign's rose, livehuddle's emerald and
+ * liveknowledge's lime inside their own. */
+[data-app] {
+  --color-brand-400: #38bdf8;
+  --color-brand-500: #0ea5e9;
+}
+
+[data-app='liveplanner.app'] {
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
+}
+
+[data-app='livedocuments.app'] {
+  --color-brand-50: #fffbeb;
+  --color-brand-100: #fef3c7;
+  --color-brand-200: #fde68a;
+  --color-brand-300: #fcd34d;
+  --color-brand-400: #fbbf24;
+  --color-brand-500: #f59e0b;
+  --color-brand-600: #d97706;
+  --color-brand-700: #b45309;
+  --color-brand-800: #92400e;
+  --color-brand-900: #78350f;
+  --color-brand-950: #451a03;
+}
+
+[data-app='livedesign.app'] {
+  --color-brand-50: #fff1f2;
+  --color-brand-100: #ffe4e6;
+  --color-brand-200: #fecdd3;
+  --color-brand-300: #fda4af;
+  --color-brand-400: #fb7185;
+  --color-brand-500: #f43f5e;
+  --color-brand-600: #e11d48;
+  --color-brand-700: #be123c;
+  --color-brand-800: #9f1239;
+  --color-brand-900: #881337;
+  --color-brand-950: #4c0519;
+}
+
+/* livehuddle's emerald (livehuddle/packages/tailwind-config/theme.css). */
+[data-app='livehuddle.app'] {
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-200: #a7f3d0;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+  --color-brand-900: #064e3b;
+  --color-brand-950: #022c22;
+}
+
+/* liveknowledge's lime (liveknowledge/packages/tailwind-config/theme.css). */
+[data-app='liveknowledge.app'] {
+  --color-brand-50: #f7fee7;
+  --color-brand-100: #ecfccb;
+  --color-brand-200: #d9f99d;
+  --color-brand-300: #bef264;
+  --color-brand-400: #a3e635;
+  --color-brand-500: #84cc16;
+  --color-brand-600: #4d7c0f;
+  --color-brand-700: #3f6212;
+  --color-brand-800: #365314;
+  --color-brand-900: #2b4310;
+  --color-brand-950: #1a2e05;
+}
+
+/* The dim behind an open stack's modal (liveworkspace/docs/specs/008-telemetry/telemetry.md), fading in with it. */
+.stack-dim {
+  background: rgb(15 23 42 / 0.45);
+  animation: fade-in var(--transition-duration-micro) ease-out;
+}
+
+.dark .stack-dim {
+  background: rgb(2 6 23 / 0.65);
+}

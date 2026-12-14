@@ -1,0 +1,209 @@
+name = "liveworkspace-index"
+# The liveworkspace Cloudflare account, so a deploy can never land on another one.
+account_id = "851be7d244b76a6557bcbe6c4ded80f5"
+main = "src/index.ts"
+compatibility_date = "2026-05-29"
+# global_fetch_strictly_public: a fetch() to another Worker's route on this zone (liveworkspace.app) isn't routed to
+# that Worker without it (docs/specs/009-status/status.md "Where the checks go").
+compatibility_flags = ["global_fetch_strictly_public"]
+# Only its API, /api/index, on liveworkspace.app (liveworkspace/docs/specs/004-index/index-service.md). Browsers reach it
+# through their own app's router, which forwards /api/index/* on the app's origin here.
+routes = [
+  { pattern = "www.liveworkspace.app/api/index*", zone_name = "liveworkspace.app" },
+  { pattern = "liveworkspace.app/api/index*", zone_name = "liveworkspace.app" },
+]
+workers_dev = false
+
+# Secrets (wrangler secret put):
+#   INDEX_KEY_LIVEDIAGRAM, INDEX_KEY_LIVEPLANNER, INDEX_KEY_LIVEDOCUMENTS, INDEX_KEY_LIVEDESIGN,
+#   INDEX_KEY_LIVEHUDDLE (livehuddle)
+#   INDEX_KEY_LIVEKNOWLEDGE (liveknowledge)
+#     each shared with that app as INDEX_KEY: the app's server pushes summaries and comments with it,
+#     and the index calls the app's internal routes (copy, purge, revoke) with it.
+#   GRANT_SIGNING_KEY   the private ES256 JWK (with its kid) grants are signed with; its public half
+#                       is served at /api/index/jwks.
+#   MERGE_KEY           accounts' INDEX_MERGE_KEY: it moves a guest's things to their new account.
+#   INDEX_KEY_DRIVE     the Drive mirror's INDEX_KEY_DRIVE: it acts for a person on their personal items and
+#                       folders, and sets their drive_mirrored flag (liveworkspace/docs/specs/005-drive/drive.md).
+#   DRIVE_KEY_INDEX     the Drive mirror's DRIVE_KEY_INDEX: the index's change signal carries it.
+#   INDEX_KEY_EXPORT    the data export service's INDEX_KEY_EXPORT: it lists a person's personal items, or one
+#                       team's (liveworkspace/docs/specs/003-accounts/data-export.md).
+#   INDEX_KEY_MEDIA     the media service's INDEX_KEY_MEDIA: it asks which team each item placing a picture is, for
+#                       its one-off team gallery move (liveworkspace/docs/specs/006-media/media.md "Team galleries"),
+#                       and whether an embedded file stands in its host's scope (POST /internal/embed-items).
+#   WEBHOOK_KEY         base64 of 32 random bytes (openssl rand -base64 32), a different one per environment: the AES-GCM
+#                       key webhooks' URLs and signing secrets are sealed with (liveworkspace/docs/specs/004-index/
+#                       webhooks.md). Without it the webhooks routes answer 503 and nothing is sent. Set once: a new
+#                       key leaves every existing webhook unreadable.
+#   SUBSCRIPTION_KEY    the platform Workers' secret on the subscription service (its SUBSCRIPTION_KEY_LIVEWORKSPACE,
+#                       the same value the media service holds): the Trash's days by the space's tier (Work Tracker
+#                       1582). Unset with Pro on, every tier reads as not known and the Trash keeps 30 days.
+[vars]
+ENVIRONMENT = "production"
+# Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
+# nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put). The
+# index reads it for the Trash's days (Work Tracker 1582): 30 for everyone while it is off.
+PRO_ENABLED = "false"
+# The accounts origin: access and guest tokens are checked against `${ACCOUNTS_URL}/api/auth`, and
+# grants are issued as `${ACCOUNTS_URL}/api/index`.
+ACCOUNTS_URL = "https://www.liveworkspace.app"
+# Every app's API resource: an access or guest token addressed to any of them is let in.
+INDEX_AUDIENCES = "https://livediagram.app/api,https://liveplanner.app/api,https://livedocuments.app/api,https://livedesign.app/api,https://livehuddle.app/api,https://liveknowledge.app/api"
+# Where the index calls each app's internal routes.
+APP_ORIGIN_LIVEDIAGRAM = "https://www.livediagram.app"
+APP_ORIGIN_LIVEPLANNER = "https://www.liveplanner.app"
+APP_ORIGIN_LIVEDOCUMENTS = "https://www.livedocuments.app"
+APP_ORIGIN_LIVEDESIGN = "https://www.livedesign.app"
+APP_ORIGIN_LIVEHUDDLE = "https://www.livehuddle.app"
+APP_ORIGIN_LIVEKNOWLEDGE = "https://www.liveknowledge.app"
+
+# Its own database, apart from accounts and every other service's data. The id is a placeholder: the
+# database is created on first deploy (liveworkspace/docs/specs/004-index/index-service.md "First deploy").
+[[d1_databases]]
+binding = "INDEX_DB"
+database_name = "liveworkspace-index"
+database_id = "72bee473-8f70-472f-ac1d-2d914e74c53e"
+migrations_dir = "migrations"
+
+# Once a day: purge items whose Trash date has passed, and retry apps that missed a purge. Every 15 minutes
+# (src/account-purge.ts FREQUENT_CRON): carry on closed accounts' purges and tell the apps what was purged.
+[triggers]
+crons = ["23 4 * * *", "*/15 * * * *"]
+
+# The migration's handoff (src/migration-handoff.ts, docs/migration.md step 6), per person: a browser's Local only
+# documents, a few parts each. 11xx: the platform Workers' own (accounts' 1103 and 1105, status 1104).
+[[ratelimits]]
+name = "MIGRATION_LIMITER"
+namespace_id = "1106"
+simple = { limit = 60, period = 60 }
+
+# Share-password guesses (src/share-guesses.ts): a try this isolate hasn't already found right counts against the
+# visitor's network and against the item, whatever the network. Over either: 429 with Retry-After (60, the period).
+[[ratelimits]]
+name = "SHARE_GUESS_VISITOR_LIMITER"
+namespace_id = "1107"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "SHARE_GUESS_ITEM_LIMITER"
+namespace_id = "1108"
+simple = { limit = 30, period = 60 }
+
+# Opening a connected tab (src/connections.ts, IDX23): per person, else per network. Over it: 429 with Retry-After.
+[[ratelimits]]
+name = "CONNECTION_OPEN_LIMITER"
+namespace_id = "1109"
+simple = { limit = 60, period = 60 }
+
+# Starting a project kit (src/kits.ts, kits.md "Limits"): POST /kits, a Retry included, per person. Each run makes up
+# to four items and twelve connections. Over it: 429 with Retry-After (60, the period).
+[[ratelimits]]
+name = "KIT_RUN_LIMITER"
+namespace_id = "1110"
+simple = { limit = 10, period = 60 }
+
+# The Google Drive mirror's service, which the change signal goes through (src/drive.ts). Without it
+# the index sends no signal and nothing else changes.
+[[services]]
+binding = "DRIVE"
+service = "liveworkspace-drive"
+
+# Accounts, which access and guest tokens' key set is fetched through (src/auth.ts): a Worker's fetch to another
+# Worker's route on its own zone can stall (2026-11-13). Without it the public route is used.
+[[services]]
+binding = "ACCOUNTS"
+service = "liveworkspace-accounts"
+
+# The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md), asked the tier of a space's
+# owner for its Trash's days (src/trash-retention.ts). Pro itself is switched on for our own deploys by the deploy
+# (PRO_ON in .github/scripts/deploy-group.mjs), not here.
+[[services]]
+binding = "SUBSCRIPTION"
+service = "liveworkspace-subscription"
+
+# The webhook dispatcher (src/webhooks/durable-object.ts, liveworkspace/docs/specs/004-index/webhooks.md): one instance,
+# whose alarm sends the deliveries the outbox holds. It stores nothing of its own.
+[[durable_objects.bindings]]
+name = "WEBHOOKS"
+class_name = "WebhookDispatcher"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WebhookDispatcher"]
+
+[env.staging]
+name = "liveworkspace-index-staging"
+routes = [{ pattern = "staging.liveworkspace.app/api/index*", zone_name = "liveworkspace.app" }]
+workers_dev = false
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+PRO_ENABLED = "false"
+# Staging's own subscription service, for when Pro is on.
+SUBSCRIPTION_URL = "https://staging.liveworkspace.app/api/subscription"
+# Staging's app origins and API resources: check them against each app's staging deploy before the first
+# deploy here.
+ACCOUNTS_URL = "https://staging.liveworkspace.app"
+INDEX_AUDIENCES = "https://staging.livediagram.app/api,https://staging.liveplanner.app/api,https://staging.livedocuments.app/api,https://staging.livedesign.app/api,https://staging.livehuddle.app/api,https://staging.liveknowledge.app/api"
+APP_ORIGIN_LIVEDIAGRAM = "https://staging.livediagram.app"
+APP_ORIGIN_LIVEPLANNER = "https://staging.liveplanner.app"
+APP_ORIGIN_LIVEDOCUMENTS = "https://staging.livedocuments.app"
+APP_ORIGIN_LIVEDESIGN = "https://staging.livedesign.app"
+APP_ORIGIN_LIVEHUDDLE = "https://staging.livehuddle.app"
+APP_ORIGIN_LIVEKNOWLEDGE = "https://staging.liveknowledge.app"
+
+# Created on first deploy, like production's.
+[[env.staging.d1_databases]]
+binding = "INDEX_DB"
+database_name = "liveworkspace-index-staging"
+database_id = "32313469-478a-493d-a9de-77e0a759d83e"
+migrations_dir = "migrations"
+
+[env.staging.triggers]
+crons = ["23 4 * * *", "*/15 * * * *"]
+
+[[env.staging.ratelimits]]
+name = "MIGRATION_LIMITER"
+namespace_id = "2106"
+simple = { limit = 60, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "SHARE_GUESS_VISITOR_LIMITER"
+namespace_id = "2107"
+simple = { limit = 10, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "SHARE_GUESS_ITEM_LIMITER"
+namespace_id = "2108"
+simple = { limit = 30, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "CONNECTION_OPEN_LIMITER"
+namespace_id = "2109"
+simple = { limit = 60, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "KIT_RUN_LIMITER"
+namespace_id = "2110"
+simple = { limit = 10, period = 60 }
+
+# The Google Drive mirror on staging (liveworkspace/docs/specs/005-drive/drive.md).
+[[env.staging.services]]
+binding = "DRIVE"
+service = "liveworkspace-drive-staging"
+
+[[env.staging.services]]
+binding = "ACCOUNTS"
+service = "liveworkspace-accounts-staging"
+
+[[env.staging.services]]
+binding = "SUBSCRIPTION"
+service = "liveworkspace-subscription-staging"
+
+[[env.staging.durable_objects.bindings]]
+name = "WEBHOOKS"
+class_name = "WebhookDispatcher"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["WebhookDispatcher"]

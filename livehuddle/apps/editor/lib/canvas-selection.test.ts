@@ -1,0 +1,284 @@
+import { type Element, type ShapeElement } from '@livehuddle/document';
+import { describe, expect, it } from 'vitest';
+import { deriveCanvasSelection, elementGrips } from './canvas-selection';
+
+const box = (id: string, overrides: Partial<ShapeElement> = {}): ShapeElement => ({
+  id,
+  type: 'shape',
+  shape: 'room',
+  x: 0,
+  y: 0,
+  width: 100,
+  height: 60,
+  ...overrides,
+});
+
+const arrow = (id: string, from = { x: 0, y: 0 }, to = { x: 50, y: 50 }): Element => ({
+  id,
+  type: 'arrow',
+  from: { kind: 'free', ...from },
+  to: { kind: 'free', ...to },
+});
+
+// Default "clean editor" flags: nothing being edited, no modes, unlocked,
+// editable. Individual tests override what they exercise.
+const base = {
+  editingId: null,
+  tabLocked: false,
+  readOnly: false,
+};
+
+function derive(over: Partial<Parameters<typeof deriveCanvasSelection>[0]>) {
+  return deriveCanvasSelection({
+    elements: [],
+    selectedId: null,
+    multiSelectedIds: new Set<string>(),
+    ...base,
+    ...over,
+  });
+}
+
+describe('deriveCanvasSelection', () => {
+  it('reports nothing selected when there is no selection', () => {
+    const s = derive({ elements: [box('a')] });
+    expect(s.selected).toBeNull();
+    expect(s.selectionBounds).toBeNull();
+    expect(s.showPopover).toBe(false);
+    expect(s.showHandlesFor('a')).toBe(false);
+    expect(s.showUnionResize).toBe(false);
+  });
+
+  it('resolves a single boxed selection and shows all single-select chrome', () => {
+    const a = box('a');
+    const s = derive({ elements: [a], selectedId: 'a' });
+    expect(s.selected).toBe(a);
+    expect(s.selectionScope).toBe('single');
+    expect(s.selectedIsBoxed).toBe(true);
+    expect(s.selectionBounds).toEqual({ x: 0, y: 0, width: 100, height: 60 });
+    expect(s.showPopover).toBe(true);
+    expect(s.showHandlesFor('a')).toBe(true);
+    expect(s.showAnchorsFor('a')).toBe(true);
+    // Predicates are per-id: a different element never shows handles.
+    expect(s.showHandlesFor('b')).toBe(false);
+    expect(s.showUnionResize).toBe(false);
+  });
+
+  it('hides handles + plus while editing the selected element (popover hides too)', () => {
+    const s = derive({ elements: [box('a')], selectedId: 'a', editingId: 'a' });
+    expect(s.showPopover).toBe(false);
+    expect(s.showHandlesFor('a')).toBe(false);
+  });
+
+  it('read-only keeps the popover but suppresses plus + handles', () => {
+    const s = derive({ elements: [box('a')], selectedId: 'a', readOnly: true });
+    expect(s.showPopover).toBe(true); // popover does NOT gate on readOnly
+    expect(s.showHandlesFor('a')).toBe(false);
+  });
+
+  it('a marquee multi-selection uses union resize and hides the single popover', () => {
+    const els: Element[] = [box('a'), box('b', { x: 200 })];
+    const s = derive({
+      elements: els,
+      selectedId: null,
+      multiSelectedIds: new Set(['a', 'b']),
+    });
+    expect(s.selectionScope).toBe('multi');
+    expect(s.multiPrimaryId).toBe('a');
+    expect(s.showPopover).toBe(false); // per-element popover is meaningless for many
+    expect(s.showUnionResize).toBe(true);
+    expect(s.unionResizePrimaryId).toBe('a');
+    // The floating toolbar shows for the boxed multi too, anchored on the
+    // same union bounds.
+    expect(s.showMultiToolbar).toBe(true);
+    expect(s.multiToolbarBounds).toEqual({ x: 0, y: 0, width: 300, height: 60 });
+    // Per-element single-handles stay off when the selection is a group/multi.
+    expect(s.showHandlesFor('a')).toBe(false);
+  });
+
+  it('the first member in z-order takes the union handles', () => {
+    const els: Element[] = [box('a'), box('b', { x: 200 }), box('c', { x: 400 })];
+    const s = derive({ elements: els, multiSelectedIds: new Set(['a', 'b', 'c']) });
+    expect(s.showUnionResize).toBe(true);
+    expect(s.unionResizePrimaryId).toBe('a');
+  });
+
+  it('an arrow first in z-order still shows the union handles over the boxes', () => {
+    const els: Element[] = [arrow('l'), box('b', { x: 200 }), box('c', { x: 400 })];
+    const s = derive({ elements: els, multiSelectedIds: new Set(['l', 'b', 'c']) });
+    expect(s.showUnionResize).toBe(true);
+    expect(s.unionResizePrimaryId).toBe('b');
+  });
+
+  it('the union box takes in a rotated member as drawn', () => {
+    // 100 x 60 turned a quarter about (250, 30): drawn over x 220..280, y -20..80.
+    const els: Element[] = [box('a'), box('b', { x: 200, rotation: 90 })];
+    const s = derive({ elements: els, multiSelectedIds: new Set(['a', 'b']) });
+    const b = s.unionResizeBounds!;
+    expect(b.x).toBeCloseTo(0);
+    expect(b.y).toBeCloseTo(-20);
+    expect(b.width).toBeCloseTo(280);
+    expect(b.height).toBeCloseTo(100);
+  });
+
+  it('a stored-arrow-only marquee shows the floating toolbar (spanning the lines and cards) but no resize box', () => {
+    const els: Element[] = [
+      arrow('a', { x: 0, y: 0 }, { x: 40, y: 20 }),
+      arrow('b', { x: 60, y: 30 }, { x: 100, y: 80 }),
+    ];
+    const s = derive({
+      elements: els,
+      selectedId: null,
+      multiSelectedIds: new Set(['a', 'b']),
+    });
+    expect(s.selectionScope).toBe('multi');
+    // No boxed members, so the resize box (and its handles) stays hidden...
+    expect(s.showUnionResize).toBe(false);
+    expect(s.unionResizeBounds).toBeNull();
+    // ...but the toolbar still appears, over the union of the lines and their 160 by 96 cards, so an Editor can
+    // reach Delete.
+    expect(s.showMultiToolbar).toBe(true);
+    expect(s.multiToolbarBounds).toEqual({ x: -60, y: -38, width: 220, height: 141 });
+  });
+
+  it('suppresses the floating toolbar in read-only mode', () => {
+    const els: Element[] = [arrow('a'), arrow('b')];
+    const ro = derive({ elements: els, multiSelectedIds: new Set(['a', 'b']), readOnly: true });
+    expect(ro.showMultiToolbar).toBe(false);
+  });
+
+  it('derives no quick-connect pluses (docs/specs/002-project-scope/not-in-livehuddle.md#quick-connect)', () => {
+    expect('showPlus' in derive({ elements: [box('a')], selectedId: 'a' })).toBe(false);
+  });
+
+  it('a single selection is bounded by the element itself (no groups, docs/specs/009-elements/web-components-and-no-groups.md)', () => {
+    const s = derive({ elements: [box('a'), box('b', { x: 200 })], selectedId: 'a' });
+    expect(s.selectionScope).toBe('single');
+    expect(s.showHandlesFor('a')).toBe(true);
+    expect(s.showUnionResize).toBe(false);
+    expect(s.selectionBounds).toEqual({ x: 0, y: 0, width: 100, height: 60 });
+  });
+});
+
+// A fixed-size element (docs/specs/009-elements/mode-button.md buttons, a shape stamped `fixedSize`)
+// advertises NO resize affordance, and the edge "anchor" grips are resize
+// grips (not arrow anchors), so they
+// have to disappear with the corner handles.
+describe('deriveCanvasSelection: fixed-size elements', () => {
+  const fixedShape = {
+    id: 'f',
+    type: 'shape',
+    shape: 'room',
+    x: 0,
+    y: 0,
+    width: 200,
+    height: 200,
+    fixedSize: true,
+  } as unknown as Element;
+
+  it('hides both the corner handles and the edge grips', () => {
+    const s = derive({ elements: [fixedShape], selectedId: 'f' });
+    expect(s.showHandlesFor('f')).toBe(false);
+    expect(s.showAnchorsFor('f')).toBe(false);
+  });
+
+  it('still shows both for an ordinary shape', () => {
+    const plain = { ...fixedShape, id: 'p', fixedSize: undefined } as unknown as Element;
+    const s = derive({ elements: [plain], selectedId: 'p' });
+    expect(s.showHandlesFor('p')).toBe(true);
+    expect(s.showAnchorsFor('p')).toBe(true);
+  });
+});
+
+// One question, one answer: a left click asks "what is this?" (the selection
+// popover) and a right click asks "what can I do with it?" (the context
+// menu). Showing both at once puts two toolbars around one element and
+// duplicates half the verbs, so the menu — the deliberate, more specific
+// gesture — wins while it is open.
+describe('deriveCanvasSelection — popover yields to an open context menu', () => {
+  const box = {
+    id: 'a',
+    type: 'shape',
+    shape: 'room',
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 60,
+  } as unknown as Element;
+
+  it('hides the popover while an element menu is open', () => {
+    const s = derive({ elements: [box], selectedId: 'a', elementMenuOpen: true });
+    expect(s.showPopover).toBe(false);
+  });
+
+  it('brings them back once the menu closes', () => {
+    const s = derive({ elements: [box], selectedId: 'a', elementMenuOpen: false });
+    expect(s.showPopover).toBe(true);
+  });
+});
+
+// A stored arrow is retired (docs/specs/002-project-scope/not-in-livehuddle.md "The element engine", part 4): its
+// bounds are its line and the 160 by 96 card centred on the line's middle, so the toolbars sit clear of the card.
+describe('deriveCanvasSelection, a stored arrow', () => {
+  const line = arrow('ar', { x: 100, y: 200 }, { x: 500, y: 200 });
+
+  it('spans the line and its card in a selected arrow’s bounds', () => {
+    const s = derive({ elements: [line], selectedId: 'ar' });
+    expect(s.selectionBounds).toEqual({ x: 100, y: 152, width: 400, height: 96 });
+  });
+
+  it('spans the card in the multi-selection toolbar bounds', () => {
+    const s = derive({
+      elements: [line, box('b', { x: 100, y: 300 })],
+      multiSelectedIds: new Set(['ar', 'b']),
+    });
+    expect(s.multiToolbarBounds).toEqual({ x: 100, y: 152, width: 400, height: 208 });
+  });
+});
+
+// docs/specs/008-canvas/blueprints/selection-store.md: each element view decides its own grips, by the
+// same rule the whole-selection derivation uses.
+describe('elementGrips', () => {
+  const table = { ...box('t'), type: 'table' } as unknown as Element;
+  const fixed = box('f', { fixedSize: true });
+  const elements: Element[] = [box('a'), box('b'), table, fixed, arrow('r')];
+  const flagsSets: { selectedId: string | null; multi: string[] }[] = [
+    { selectedId: null, multi: [] },
+    { selectedId: 'a', multi: [] },
+    { selectedId: 't', multi: [] },
+    { selectedId: 'f', multi: [] },
+    { selectedId: 'r', multi: [] },
+    { selectedId: 'a', multi: ['a', 'b'] },
+  ];
+  const contexts = [base, { ...base, editingId: 'a' }, { ...base, readOnly: true }];
+
+  it('agrees with deriveCanvasSelection for every element, selection and mode', () => {
+    for (const sel of flagsSets)
+      for (const ctx of contexts) {
+        const whole = derive({
+          elements,
+          selectedId: sel.selectedId,
+          multiSelectedIds: new Set(sel.multi),
+          ...ctx,
+        });
+        for (const el of elements) {
+          const single = sel.selectedId === el.id && sel.multi.length === 0;
+          expect(
+            elementGrips(el, single, ctx),
+            `${el.id} ${JSON.stringify(sel)} ${JSON.stringify(ctx)}`,
+          ).toEqual({
+            handles: whole.showHandlesFor(el.id),
+            anchors: whole.showAnchorsFor(el.id),
+          });
+        }
+      }
+  });
+
+  it('gives a resizable Participant element its handles and never its anchors', () => {
+    const ro = { ...base, readOnly: true };
+    expect(elementGrips(box('a'), true, ro)).toEqual({ handles: false, anchors: false });
+    expect(elementGrips(box('a'), true, { ...ro, resizable: true })).toEqual({
+      handles: true,
+      anchors: false,
+    });
+  });
+});

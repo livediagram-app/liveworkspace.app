@@ -1,0 +1,44 @@
+// Build the MCP server for one request (stateless): the schema resource + the
+// tools, closing over the worker env for api calls. The caller's Bearer
+// token arrives per-request via the transport's authInfo and is read inside
+// each tool, so a fresh server per request carries no cross-request state.
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { Env } from '@liveworkspace/mcp-kit/env';
+import { serverIdentity } from '@liveworkspace/mcp-kit/listing';
+import { refuseUnknownKeys } from '@liveworkspace/mcp-kit/unknown-keys';
+import {
+  elementSchemaDoc,
+  SCHEMA_RESOURCE_URI,
+  SERVER_INSTRUCTIONS,
+} from '@liveplanner/agent-verbs/mcp';
+import { LISTING } from './listing';
+import { registerTools } from './tools';
+import { registerViewPage } from './view-tab';
+import { registerPrompts } from './prompts';
+
+export function buildServer(env: Env): McpServer {
+  const server = new McpServer(serverIdentity(LISTING), { instructions: SERVER_INSTRUCTIONS });
+
+  server.registerResource(
+    'element-schema',
+    SCHEMA_RESOURCE_URI,
+    {
+      title: 'liveplanner element schema',
+      description:
+        "The elements a tab holds (a board, a sheet, a Dashboard's views and charts) and the fields " +
+        'each takes. Read before create_project / update_project with raw elements.',
+      mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+      contents: [{ uri: uri.href, mimeType: 'text/markdown', text: elementSchemaDoc() }],
+    }),
+  );
+
+  // The interactive view's page (docs/specs/015-api/mcp-server.md "Interactive view (MCP Apps)").
+  registerViewPage(server, env);
+  registerTools(server, env);
+  // A key a tool does not take is refused, never dropped (docs/specs/015-api/mcp-server.md "Unknown arguments refused").
+  refuseUnknownKeys(server);
+  registerPrompts(server);
+  return server;
+}

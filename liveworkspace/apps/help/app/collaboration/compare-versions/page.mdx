@@ -1,0 +1,62 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Compare Versions',
+  description:
+    'See what changed on a tab between two versions, drawn as one picture with every change marked and listed: before an AI change, a snapshot, or now.',
+  path: '/help/collaboration/compare-versions/',
+});
+
+<ArticleLayout path="collaboration/compare-versions" title="Compare Versions" description="Two versions of a tab drawn as one picture, every change marked on it and listed beside it." categoryTitle="Collaboration" categorySlug="collaboration" subArticles={getSubArticles("compare-versions")}>
+
+**Compare Versions** shows what changed on a tab between two versions without reading a list of edits. The newer version is drawn as a picture, each change is marked on it, and the changes are listed beside it. Nothing on the canvas changes while you compare.
+
+## What You Can Compare
+
+A tab has these versions to compare:
+
+- **Now**: the tab as it is.
+- **Before an AI change**: the tab as it was before an AI assistant, a script or Draw with AI changed it. Elements that changed again since are shown as they are now.
+- **A snapshot**: the tab as a [snapshot](/help/collaboration/snapshots/) saved it. A tab that didn't exist yet in the snapshot compares as empty.
+
+Compare Versions opens on the version you picked against **Now**. Pick any two in **From** and **To** at the top, and press **Swap** to turn the comparison round.
+
+## Opening It
+
+- **From History**: in **Tools**, press **History**. Each AI change is on the timeline at the moment it was made, with its summary, who it was for and its tab. Press **Compare** on one to see its tab before the change against now.
+- **From a snapshot**: press **Compare** on a snapshot in History or Snapshots to see the open tab as it was then against now.
+- **From Search**: search for **Compare Versions**. It opens on the open tab, from its newest version.
+
+## Reading the Picture
+
+Every kind of change has its own colour and its own badge, so colour is never the only way to tell them apart:
+
+| Change     | On the picture                                                     | Badge |
+| ---------- | ------------------------------------------------------------------ | ----- |
+| Added      | A green ring                                                       | +     |
+| Removed    | A faint copy of the element where it was, under a dashed red ring  | −     |
+| Moved      | A blue ring, a dashed outline where it was and a trail from there  | ↗     |
+| Resized    | An amber ring                                                      | ⤡     |
+| Relabelled | A violet ring                                                      | T     |
+| Restyled   | A pink ring                                                        | ◐     |
+| Changed    | A grey ring, for anything else: a note, contents, an arrow's ends | •     |
+
+An element with more than one change wears every badge. On a dark canvas the marks take lighter shades so they stay easy to read.
+
+Drag to move round the picture, scroll or pinch to zoom, and press **Fit** to see it all again.
+
+## The List of Changes
+
+The changes are listed beside the picture, or in a sheet along the bottom on a phone (tap its handle to raise it). Each row says what the element is and what changed, like **Label "Pay" → "Payment"**. Pick a row to bring that change into view and mark it on the picture. The arrow keys move through the list.
+
+## Undoing an AI Change
+
+When **From** is the version before an AI change and you can edit the tab, **Revert This Change** sits over the list. It asks first, then takes the change back the same way the change's own **Undo** does: elements someone changed since stay as they are.
+
+## Who Can Compare
+
+Anyone who can see a tab can compare its versions: Editors, Participants and Viewers. Someone with a link to one tab compares that tab only. Snapshots are offered to Editors of the whole canvas, who are the ones who can use them, and only an Editor can revert. Compare Versions isn't offered in an embed, for a canvas kept **Offline**, in a workbench or on Community.
+
+</ArticleLayout>

@@ -1,0 +1,198 @@
+// The Covers set's document fronts (docs/specs/007-editor/pages-mode.md "Layouts"): a report
+// cover and a proposal cover. Same contract as
+// page-layouts.ts: the page's content box in, uncoloured elements out, a tall page stacking and a
+// wide one setting side by side.
+import type { Element } from '@livedocuments/document';
+import { kit, type Kit, type LayoutBox } from './page-layout-kit';
+import { slideType } from './slide-layout-kit';
+import {
+  field,
+  figure,
+  FIELD_H,
+  FIGURE_H,
+  fitted,
+  hairline,
+  headline,
+  kicker,
+  KICKER_H,
+  panel,
+  rule,
+  vline,
+} from './page-layouts-set-covers-parts';
+
+// A row of figures, hairline-divided, each over its caption.
+function figures(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  rows: readonly (readonly [string, string])[],
+  captionStyle: Parameters<Kit['text']>[5] = {},
+): Element[] {
+  const { u } = k;
+  const gap = u * 4;
+  const colW = (w - gap * (rows.length - 1)) / rows.length;
+  return rows.flatMap(([value, caption], i) => {
+    const cx = x + i * (colW + gap);
+    return [
+      ...(i > 0 ? [vline(k, cx - gap / 2, y, u * (FIGURE_H - 4))] : []),
+      ...figure(k, cx, y, colW, value, caption, captionStyle),
+    ];
+  });
+}
+
+const REPORT_FIGURES = [
+  ['£4.2m', 'invested in local power'],
+  ['38', 'communities supported'],
+  ['12,400', 'homes on clean energy'],
+] as const;
+
+function reportCover(k: Kit): Element[] {
+  const { width: W, height: H } = k.box;
+  const { u } = k;
+  const title = 'Building a fairer energy future';
+  const lead = 'How 38 communities took charge of the power they use, and what we learned.';
+  const foot = 'Figures for the year to 31 December 2026 · northwindtrust.org';
+  const top = [
+    kicker(k, 0, 0, W * 0.6, 'Northwind Trust'),
+    kicker(k, W * 0.4, 0, W * 0.6, 'Annual report', { textAlignX: 'right' }),
+    rule(k, 0, u * 7, W),
+  ];
+  const footer = k.text(0, H - u * 5, W, u * 5, foot, { textAlignY: 'bottom' });
+  const figsY = H - u * 5 - u * 5 - u * FIGURE_H;
+  if (k.wide) {
+    const colW = W * 0.46;
+    const rightX = W * 0.52;
+    const rightW = W - rightX;
+    const yearH = Math.min(rightW * 0.55, (H - u * 12) * 0.45);
+    const imgY = u * 12 + yearH + u * 3;
+    return [
+      ...top,
+      headline(k, 0, u * 16, colW, u * 24, title, 2),
+      k.text(0, u * 42, colW, u * 19, lead, { textSize: 'lg' }),
+      hairline(k, 0, figsY - u * 4, colW),
+      ...figures(k, 0, figsY, colW, REPORT_FIGURES),
+      { ...fitted(k, rightX, u * 12, rightW, yearH, '2026', 'right') },
+      k.image(rightX, imgY, rightW, figsY + u * FIGURE_H - imgY),
+      footer,
+    ];
+  }
+  // Tall: the year set huge under the rule, the title and lead, a picture where there is room, then
+  // the figures and the footer.
+  const yearH = Math.min(W * 0.5, H * (H < W * 1.15 ? 0.2 : 0.21));
+  const titleY = u * 10 + yearH;
+  const titleH = u * 20;
+  const leadY = titleY + titleH + u * 2;
+  // The lead takes three lines of large type where the page is tall; a square one sets it a size down in two.
+  // A square page is the largest in pixels for its units, so its lead, captions and footer are set in units (as
+  // large as the A4 page shows them) rather than a size step that would read about two units under the title.
+  const square = H < W * 1.15;
+  const leadH = square ? u * 12 : u * 16;
+  const bottom = figsY - u * 5;
+  const els: Element[] = [
+    ...top,
+    fitted(k, 0, u * 10, W, yearH, '2026'),
+    headline(k, 0, titleY, W * 0.92, titleH, title, 2),
+  ];
+  const hasLead = leadY + leadH <= bottom;
+  if (hasLead) {
+    els.push(
+      k.text(0, leadY, W * 0.88, leadH, lead, square ? slideType(k, 3.6) : { textSize: 'lg' }),
+    );
+  }
+  const imgY = (hasLead ? leadY + leadH : titleY + titleH) + u * 4;
+  if (bottom - imgY > u * 18) els.push(k.image(0, imgY, W, bottom - imgY));
+  els.push(
+    hairline(k, 0, figsY - u * 4, W),
+    ...figures(k, 0, figsY, W, REPORT_FIGURES, square ? slideType(k, 3) : {}),
+    square ? { ...footer, ...slideType(k, 2.6) } : footer,
+  );
+  return els;
+}
+
+const PROPOSAL_FIELDS = [
+  ['Prepared for', 'Dana Whitfield', 'Head of Digital, Harbour & Co'],
+  ['Prepared by', 'Sam Patel', 'Lead Designer, Lantern Studio'],
+  ['Date', '12 October 2026', 'Valid for thirty days'],
+  ['Reference', 'LS-041', 'Version 2, for review'],
+] as const;
+
+function proposalCover(k: Kit): Element[] {
+  const { width: W, height: H } = k.box;
+  const { u } = k;
+  const title = 'A new booking experience for Harbour & Co';
+  const lead = 'Scope, timeline and investment for a twelve-week redesign of online booking.';
+  const logo = u * 12;
+  const head = [
+    { ...k.image(0, 0, logo, logo), borderRadius: 'md' as const },
+    kicker(k, logo + u * 4, (logo - u * KICKER_H) / 2, W * 0.5, 'Lantern Studio'),
+    k.shape('stadium', W - u * 30, (logo - u * 8) / 2, u * 30, u * 8, {
+      label: 'Confidential',
+      textBold: true,
+    }),
+  ];
+  // The title block: an accent bar down its side, the kicker, the title and the lead.
+  const block = (x: number, y: number, w: number, h: number): Element[] => {
+    const tx = x + u * 6;
+    const tw = w - u * 6;
+    const titleH = h - u * 8 - u * 21;
+    return [
+      k.shape('banner', x, y, u * 1.4, h, { label: '', pageSubtitle: '' }),
+      kicker(k, tx, y, tw, 'Proposal'),
+      headline(k, tx, y + u * 7, tw, titleH, title, tw > u * 80 ? 2 : 3),
+      k.text(tx, y + h - u * 19, tw, u * 19, lead, { textSize: 'lg' }),
+    ];
+  };
+  if (k.wide) {
+    const colW = W * 0.52;
+    const panelX = W * 0.6;
+    const panelW = W - panelX;
+    const pad = u * 6;
+    const blockH = Math.min(u * 62, H - logo - u * 12);
+    const blockY = logo + (H - logo - blockH) / 2;
+    return [
+      ...head.slice(0, 2),
+      ...block(0, blockY, colW, blockH),
+      // Beside the Proposal kicker, clear of the studio's name.
+      k.shape('stadium', colW - u * 30, blockY - u * 1.5, u * 30, u * 8, {
+        label: 'Confidential',
+        textBold: true,
+      }),
+      panel(k, panelX, 0, panelW, H),
+      ...PROPOSAL_FIELDS.flatMap((f, i) =>
+        field(
+          k,
+          panelX + pad,
+          pad + i * ((H - 2 * pad) / PROPOSAL_FIELDS.length),
+          panelW - 2 * pad,
+          f,
+        ),
+      ),
+    ];
+  }
+  // Tall: the details two by two at the foot, the title block centred in the room above them. A
+  // page not much taller than wide (a square) keeps one row: who it is for, and when.
+  const fields = H < W * 1.2 ? [PROPOSAL_FIELDS[0], PROPOSAL_FIELDS[2]] : PROPOSAL_FIELDS;
+  const gridRows = fields.length / 2;
+  const gridH = u * FIELD_H * gridRows + u * 4 * (gridRows - 1);
+  const gridY = H - gridH;
+  const colW = (W - u * 6) / 2;
+  const room = gridY - logo - u * 8;
+  const blockH = Math.min(u * 66, room - u * 4);
+  return [
+    ...head,
+    ...block(0, logo + u * 4 + (room - blockH) / 2, W, blockH),
+    ...fields.flatMap((f, i) =>
+      field(
+        k,
+        (i % 2) * (colW + u * 6),
+        gridY + Math.floor(i / 2) * (u * FIELD_H + u * 4),
+        colW,
+        f,
+      ),
+    ),
+  ];
+}
+
+export const buildReportCover = (b: LayoutBox) => reportCover(kit(b));
+export const buildProposalCover = (b: LayoutBox) => proposalCover(kit(b));

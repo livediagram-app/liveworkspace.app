@@ -1,0 +1,48 @@
+/* ── Content, structure and motion card art (components/feature-art/content.tsx, structure.tsx, motion.tsx) ──
+   Each scene reads finished at rest; these move only an accent (a caret, a cursor, a packet, a
+   backdrop) so any frame of the loop is a good picture. Reduced motion settles them below. */
+
+/* A text caret blinking. */
+
+/* Typing: a run of text revealed left to right, held, then cleared for the next loop. */
+
+/* A teammate's cursor: from its start offset (--fx, --fy) to where it is drawn, held, back. */
+
+/* Something lands and stays most of the loop (it is part of the finished picture). */
+@keyframes fa-d-land {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.96);
+  }
+  14%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.96);
+  }
+}
+.fa-d-land {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fa-d-land 6s ease-out infinite;
+}
+
+/* A selection or focus ring that holds for most of the loop. */
+
+/* Dots travelling a connector: a round-capped dash pattern sliding toward the target. */
+
+/* A signal packet racing along a straight connector (--dx long). */
+
+/* The aurora backdrop: soft colour fields drifting slowly. */
+
+@media (prefers-reduced-motion: reduce) {
+  .fa-d-land {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

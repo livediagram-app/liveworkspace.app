@@ -1,0 +1,54 @@
+# The logo strip
+
+**In liveknowledge** (Work Tracker 1596): the logo strip is not offered. The palette holds four categories (Shapes, Write,
+Concepts, Icons; [Palette top-level categories](../010-palette/palette-top-level-categories.md)) and none carries it.
+One still draws and edits as this spec says when it arrives in a livedocuments JSON import. A picture row in the writing is the Image block.
+
+## What
+
+A **Logo Strip**: a row of customer or partner logos, evenly spaced and the same height, for a "Trusted by" section of
+a page. It is a [stack](stack.md) holding [image elements](images.md), so every logo is an ordinary
+picture (uploaded, picked from the gallery or found by Image search) and the stack keeps them in line as logos are
+added, removed or reordered.
+
+## Why
+
+Nearly every customer or partner page has a row of logos, and lining up six logos of different shapes by hand
+is fiddly: they end up at different heights with uneven gaps, and the first logo added undoes it. Logos also clash in
+colour; a quiet greyscale row reads as one block and keeps the page's own colours in charge.
+
+## What it is made of
+
+- **The strip**: a stack (`shape: 'stack'`), a row, its children centred, a 40 px gap and 16 px padding, with no
+  border and no fill, so only the logos show, on screen and in every export. Its title (the stack's label) is empty.
+- **The logos**: five image elements, each a 160 x 64 box showing its picture whole (`objectFit: 'contain'`, so a
+  wide wordmark and a square badge both fit without cropping), `greyscale: true`, aspect lock off (a box keeps the
+  height of its neighbours whatever the picture's shape), alt text "Logo" until a picture brings its own name.
+  Each starts as an image placeholder with its Select Image button.
+- Because it is a stack, a logo dropped onto the strip takes a slot, one dragged out leaves it, one dragged past
+  another swaps places, and the strip grows and shrinks to hug them (all as [The stack](stack.md) says).
+
+## Making one
+
+- **Palette**: not offered in liveknowledge; the strip has no tile in the four categories it shows (Shapes, Write,
+  Concepts, Icons). One arrives in a livedocuments JSON import, and is edited as below.
+- **Agents** make one as a stack holding image elements with `greyscale` ([Picture crop, mask and
+  greyscale](picture-crop-and-mask.md) "Agents").
+
+## The Greyscale toggle
+
+A stack holding at least one picture has **Greyscale Pictures** in its Stack section ("Draw every picture in it in
+shades of grey."): on while every picture it holds is greyscale. A press turns greyscale on (or off) for every image
+the stack directly holds, one edit; a single logo can still be changed on its own from its Image section.
+
+## Share roles
+
+| Role        | May                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------ |
+| Editor      | Everything above                                                                     |
+| Participant | Look; write a logo's alt text as for any image; never adds, moves or restyles a logo |
+| Viewer      | Look                                                                                 |
+
+## Telemetry
+
+Placing one tracks `Element · Added · LogoStrip`; the Greyscale Pictures toggle `Element · Changed · ImageGreyscale`.

@@ -1,0 +1,513 @@
+import { useMemo, useState } from 'react';
+import { PeerCursors } from '@/components/canvas/PeerCursors';
+import { participantKey } from '@/lib/identity';
+import { useStableHandlers } from '@liveworkspace/workbench/hooks/ui/useStableHandlers';
+import { idBound } from './element-layer-props';
+import { arrowViewGeometry } from './arrow-view-frame';
+import { arrowGeometryCache, buildArrowLinks } from './drag-affected-arrows';
+import { shownWithOverlay, useLayerDragPreview } from '@/hooks/canvas/useLayerDragPreview';
+import { CanvasElementList } from './CanvasElementList';
+import { usePublishSketchBackdrops } from '@liveworkspace/workbench/lib/sketch-backdrop-store';
+import { useFontEpoch } from '@liveworkspace/workbench/components/canvas/useFontEpoch';
+import {
+  elementFontId,
+  resolveFontStack,
+  resolveFinish,
+  buildElementIndex,
+  layerBands,
+  layerOpacityOf,
+  createElementGridTracker,
+  type ArrowElement,
+} from '@liveplanner/project';
+import type { PointerEvent as ReactPointerEvent } from 'react';
+import { type QuickConnectDirection } from '@/lib/canvas';
+import { ArrowDefs } from '@liveworkspace/workbench/components/canvas/arrow-defs';
+import type { ArrowLabels } from '@liveworkspace/workbench/hooks/canvas/useArrowLabelLayouts';
+import {
+  SelectionGripsContext,
+  SelectionGripsLayer,
+  type SelectionGripHosts,
+} from '@liveworkspace/workbench/components/canvas/SelectionGripsLayer';
+import { ChangesetRevealOverlay } from '@/components/canvas/ChangesetRevealOverlay';
+import { AgentFocusOverlay } from '@/components/canvas/AgentFocusOverlay';
+import { LayerSelectionChrome } from '@/components/canvas/LayerSelectionChrome';
+import { useSheetChartRenderer, type BoxedShared } from '@/components/canvas/sheet-chart-renderer';
+import type { CanvasSelectionInput } from '@/hooks/canvas/useCanvasSelectionView';
+import type { CanvasProps } from '@/components/canvas/Canvas.types';
+import { CardVoteProvider, type CardVote } from '@/components/plan/CardVoteContext';
+import {
+  SheetChartsContext,
+  type SheetChartsValue,
+} from '@/components/sheets/sheet-charts-context';
+import { sheetDrawnChartIds } from '@liveplanner/project';
+
+// Canvas-computed values threaded into the element layer alongside the
+// raw props.
+type ElementsExtras = {
+  hasArrows: boolean;
+  // Every arrow label laid out once per element change (Canvas owns the pass).
+  arrowLabels: ArrowLabels;
+  // What the selection chrome derives the selection from (it reads the selection from the store).
+  selectionInput: CanvasSelectionInput;
+  handleArrowSelect: (id: string, e: ReactPointerEvent, paired?: boolean) => void;
+  handleElementClick: (id: string) => void;
+  handleElementContextSelect: (id: string, sx: number, sy: number) => void;
+  // Which quick-connect ring is open (lifted to Canvas so only one opens
+  // at a time and the toolbar can dodge the top ring). null = all closed.
+  quickRingOpen: QuickConnectDirection | null;
+  setQuickRingOpen: (placement: QuickConnectDirection | null) => void;
+};
+
+export type CanvasElementsLayerProps = CanvasProps & ElementsExtras;
+
+// The element-rendering layer of the canvas: the shared arrow defs, every
+// element (arrows + boxed views interleaved in z-order), remote cursors,
+// and the grips layer on top of them all: the union resize
+// handles, the quick-connect plus buttons, and every element's own grips,
+// portalled in (SelectionGripsLayer). Rendered inside Canvas's
+// viewport-transformed wrapper.
+export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
+  const {
+    editCursorAtEnd,
+    editingId,
+    elements,
+    tabLayers,
+    layerPreviewId,
+    handleArrowSelect,
+    handleElementClick,
+    handleElementContextSelect,
+    hasArrows,
+    arrowLabels,
+    onBeginArrowCurveDrag,
+    onBeginArrowCurvePointDrag,
+    onBeginArrowBend,
+    onBeginArrowScale,
+    onDeleteCurvePoint,
+    onBeginArrowElbowDrag,
+    onBeginArrowLabelDrag,
+    onBeginArrowTranslate,
+    onBeginDrag,
+    onBeginEdit,
+    onBeginEndpointDrag,
+    onCancelEdit,
+    onCommitLabel,
+    onSetTextAlign,
+    onAddTableRow,
+    onAddTableColumn,
+    onSetPageHeading,
+    onAppendWebRow,
+    chartPalette,
+    onSpawnConnect,
+    onStartArrow,
+    onFollowLink,
+    onPressSessionButton,
+    sessionStartBlocked,
+    timerState,
+    // The tab's live timer plus the handlers that drive it, so a Timer
+    // session element can BE the timer (docs/specs/012-collaboration/session-button.md) rather than a button that
+    // starts one elsewhere. The handlers no-op when edits are blocked, so a
+    // read-only surface needs no separate gate here.
+    tabTimer,
+    onSetSessionConfig,
+    onOpenElementSettings,
+    commentSelfId,
+    actionSelfId,
+    actionPanelActions,
+    onPauseTimer,
+    onResumeTimer,
+    onResetTimer,
+    onClearTimer,
+    onSetTimerDuration,
+    onRollPicker,
+    collab,
+    onOpenAction,
+    onOpenNote,
+    onEditLink,
+    onOpenEditDialog,
+    onShiftSelect,
+    tabVote,
+    selfParticipant,
+    onCastVote,
+    onRetractVote,
+    readOnly,
+    takePart = false,
+    canMove,
+    canResize,
+    peers,
+    remoteSelectionsByElement,
+    shiftDupGhostIds,
+    voteReview,
+    tabFont,
+    tabFinish,
+    tabLocked,
+    tabSummaries,
+    quickRingOpen,
+    setQuickRingOpen,
+    settings,
+  } = props;
+  // Identity-stable wrappers for every function prop the memoized
+  // element views receive. The editor's orchestration mints fresh
+  // closures per render (every drag tick, cursor packet, keystroke), so
+  // without this the views' React.memo never fired and dragging ONE
+  // element re-rendered all N views at pointer rate. See
+  // useStableHandlers; the conditional (read-only) handlers keep their
+  // presence/absence so children still branch on them.
+  const h = useStableHandlers({
+    handleArrowSelect,
+    handleElementClick,
+    handleElementContextSelect,
+    onBeginEndpointDrag,
+    onBeginEdit,
+    onCommitLabel,
+    onCancelEdit,
+    onBeginArrowTranslate,
+    onBeginArrowCurveDrag,
+    onBeginArrowCurvePointDrag,
+    onBeginArrowBend,
+    onBeginArrowScale,
+    onDeleteCurvePoint,
+    onBeginArrowElbowDrag,
+    onBeginArrowLabelDrag,
+    onBeginDrag,
+    onShiftSelect,
+    // Voting is taking part: a Participant's as well as an Editor's (docs/specs/013-workspace/share-roles.md).
+    onCastVote: readOnly && !takePart ? undefined : onCastVote,
+    onRetractVote: readOnly && !takePart ? undefined : onRetractVote,
+    onSetTextAlign: readOnly ? undefined : onSetTextAlign,
+    onSetPageHeading,
+    onFollowLink,
+    onPressSessionButton,
+    onRollPicker,
+    onOpenAction,
+    onOpenNote,
+    onEditLink,
+    onOpenEditDialog,
+    // docs/specs/008-canvas/canvas-performance.md: the rest of what each view receives, stable too.
+    onSetSessionConfig,
+    onOpenElementSettings,
+    onPauseTimer,
+    onResumeTimer,
+    onResetTimer,
+    onClearTimer,
+    onSetTimerDuration,
+    actionConfigure: actionPanelActions?.configure,
+    actionComplete: actionPanelActions?.complete,
+    actionReopen: actionPanelActions?.reopen,
+    actionOpenBoard: actionPanelActions?.openBoard,
+  });
+  // One timer bag and one action bag per element, built from the stable wrappers above, so
+  // a view's memo holds across editor renders (docs/specs/008-canvas/canvas-performance.md).
+  // Running the timer is an Editor's (docs/specs/013-workspace/share-roles.md): a Participant and a Viewer see the
+  // face without its controls.
+  const timerControls = useMemo(
+    () =>
+      sessionStartBlocked
+        ? {}
+        : {
+            pause: h.onPauseTimer,
+            resume: h.onResumeTimer,
+            reset: h.onResetTimer,
+            clear: h.onClearTimer,
+            setDuration: h.onSetTimerDuration,
+          },
+    [h, sessionStartBlocked],
+  );
+  const actionActionsFor = useMemo(() => {
+    const { actionConfigure, actionComplete, actionReopen, actionOpenBoard } = h;
+    if (!actionConfigure || !actionComplete || !actionReopen) return null;
+    return idBound((id) => ({
+      add: () => actionConfigure(id, null),
+      edit: (actionId: string) => actionConfigure(id, actionId),
+      complete: (actionId: string) => actionComplete(id, actionId),
+      reopen: (actionId: string) => actionReopen(id, actionId),
+      ...(actionOpenBoard ? { openBoard: actionOpenBoard } : {}),
+    }));
+  }, [h]);
+  // Auto-fit measures the face it paints, and webfonts land after first
+  // paint — re-render this layer once they are in so every fitted label
+  // re-measures in its real face (see useFontEpoch).
+  const fontEpoch = useFontEpoch();
+  // The font an element following the tab letters in, resolved once (docs/specs/004-interface-design/fonts.md):
+  // the tab's, or the handwriting font on a Sketch tab (docs/specs/008-canvas/finish.md).
+  const tabFontStack = resolveFontStack(elementFontId({}, tabFont, tabFinish));
+  // Highest dot count on the tab (docs/specs/012-collaboration/session-tools.md), computed once so each element's
+  // vote pill can flag itself a winner once results are revealed.
+  const voteMax = tabVote
+    ? Object.values(tabVote.votes).reduce((m, ids) => Math.max(m, ids.length), 0)
+    : 0;
+  // One id -> element index per ELEMENTS CHANGE (not per render),
+  // shared by every ArrowView so each resolves its endpoints / label
+  // collisions with O(1) lookups instead of scanning the whole element
+  // list twice per arrow. Memoised because it's a memo-compared prop of
+  // every ArrowView: a fresh Map per render (cursor packets, selection
+  // changes) defeated their React.memo and re-rendered every arrow at
+  // presence-message rate even when no element had changed.
+  const elementIndex = useMemo(
+    () => (hasArrows ? buildElementIndex(elements) : null),
+    [hasArrows, elements],
+  );
+  // Paint order (docs/specs/006-project/layers.md + docs/specs/008-canvas/canvas-and-palette.md): layer bands bottom -> top, keeping
+  // array order within each band with frames hoisted to the front of
+  // THEIR band (a frame is a section backdrop that must sit behind its
+  // contents so they stay clickable). Hidden layers' elements drop out
+  // here entirely — no DOM, so no hit-testing either. Same banding the
+  // exporters use. Each element carries its band's opacity so per-layer
+  // opacity multiplies over the element's own. While a Layers-panel row
+  // is hovered (`layerPreviewId`, docs/specs/006-project/layers.md hover-solo) ONLY that band
+  // renders — hidden or not — at full band opacity so the preview is
+  // legible. Memoised for the same reason as the index (stable identity
+  // when inputs are).
+  // A chart that sits in a Sheet on this tab is the Sheet's to draw, over its cells (docs/specs/029-sheets/sheet.md
+  // "Charts"): the canvas draws no copy of it.
+  const inSheet = useMemo(() => sheetDrawnChartIds(elements), [elements]);
+  const ordered = useMemo(() => {
+    const drawn = (element: { id: string }) => !inSheet.has(element.id);
+    if (layerPreviewId) {
+      return layerBands(elements, tabLayers, { includeHidden: true })
+        .filter((band) => band.layer.id === layerPreviewId)
+        .flatMap((band) =>
+          band.elements.filter(drawn).map((element) => ({ element, layerOpacity: 1 })),
+        );
+    }
+    return layerBands(elements, tabLayers).flatMap((band) => {
+      const layerOpacity = layerOpacityOf(band.layer);
+      return band.elements.filter(drawn).map((element) => ({ element, layerOpacity }));
+    });
+  }, [elements, tabLayers, layerPreviewId, inSheet]);
+  // The palette arrives as a fresh array each render (themeChartPalette): keyed by its colours, so the views (and a
+  // Sheet's charts) re-render only when the colours change.
+  const paletteKey = chartPalette?.join('|') ?? '';
+  // oxlint-disable-next-line react/exhaustive-deps -- keyed on the palette's colours, not the fresh array
+  const stablePalette = useMemo(() => chartPalette, [paletteKey]);
+  const selfId = participantKey(selfParticipant);
+  // What every boxed element view takes from this layer, the same for each element; a chart its Sheet draws takes
+  // the same (sheet-chart-renderer), so it looks and acts as it would here.
+  const boxedShared = useMemo<BoxedShared>(
+    () => ({
+      onPlainClick: h.handleElementClick,
+      tabLocked,
+      tabSummaries,
+      readOnly,
+      onBeginDrag: h.onBeginDrag,
+      onShiftSelect: h.onShiftSelect,
+      vote: tabVote,
+      selfId,
+      voteMax,
+      voteReviewActive: voteReview != null,
+      onCastVote: h.onCastVote,
+      onRetractVote: h.onRetractVote,
+      onBeginEdit: h.onBeginEdit,
+      onCommitLabel: h.onCommitLabel,
+      onSetTextAlign: h.onSetTextAlign,
+      onSetPageHeading: h.onSetPageHeading,
+      chartPalette: stablePalette,
+      onCancelEdit: h.onCancelEdit,
+      onFollowLink: h.onFollowLink,
+      onPressSessionButton: h.onPressSessionButton,
+      sessionStartBlocked,
+      timerState,
+      tabTimer: tabTimer ?? null,
+      onSetSessionConfig: h.onSetSessionConfig,
+      onOpenElementSettings: h.onOpenElementSettings,
+      commentSelfId,
+      actionSelfId,
+      timerControls,
+      onRollPicker: h.onRollPicker,
+      collab,
+      onOpenAction: h.onOpenAction,
+      onOpenNote: h.onOpenNote,
+      onEditLink: h.onEditLink,
+      onOpenEditDialog: h.onOpenEditDialog,
+      onContextSelect: h.handleElementContextSelect,
+    }),
+    [
+      h,
+      tabLocked,
+      tabSummaries,
+      readOnly,
+      tabVote,
+      selfId,
+      voteMax,
+      voteReview,
+      stablePalette,
+      sessionStartBlocked,
+      timerState,
+      tabTimer,
+      commentSelfId,
+      actionSelfId,
+      timerControls,
+      collab,
+    ],
+  );
+  const renderChart = useSheetChartRenderer(boxedShared, tabFontStack);
+  const sheetCharts = useMemo<SheetChartsValue>(
+    () => ({ elements, chartPalette: stablePalette, editable: true, renderChart }),
+    [elements, stablePalette, renderChart],
+  );
+  // The elements actually drawn, for the arrows' pass-behind breaks: a box on
+  // a hidden layer must not cut a gap in a line (docs/specs/008-canvas/arrow-route-behind.md).
+  const drawnElements = useMemo(() => ordered.map((o) => o.element), [ordered]);
+  // Shapes something sits on keep a solid fill under Sketch (docs/specs/008-canvas/finish.md).
+  usePublishSketchBackdrops(props.activeTabId ?? '', drawnElements, tabFinish);
+  // The drawn elements' grid (docs/specs/008-canvas/canvas-performance.md "Questions about neighbours
+  // ask a spatial index"), re-bucketing only what changed since the last one, and every arrow's frame
+  // and holes from it, once per element change. ArrowView compares both by value, so a move
+  // re-renders only the arrows whose geometry it changed.
+  const [gridTracker] = useState(createElementGridTracker);
+  // Carried over for the arrows a change cannot reach (canvas-performance.md "A drop redraws what it reached").
+  const [geometryCache] = useState(arrowGeometryCache);
+  // What decides each arrow's geometry beyond the elements: which boxes are drawn (the layers) and the finish. The
+  // cache diffs every element, drawn or not, since an arrow's ends resolve against all of them.
+  // oxlint-disable-next-line react/exhaustive-deps -- a fresh key exactly when one of these changes
+  const geometryKey = useMemo(() => ({}), [tabFinish, tabLayers, layerPreviewId, inSheet]);
+  const arrowGeometry = useMemo(() => {
+    if (!elementIndex) return new Map<string, ReturnType<typeof arrowViewGeometry>>();
+    const grid = gridTracker.gridFor(drawnElements);
+    return geometryCache.geometryFor(elements, geometryKey, (el) =>
+      arrowViewGeometry(
+        el as ArrowElement,
+        elementIndex,
+        grid,
+        resolveFinish((el as ArrowElement).finish, tabFinish),
+      ),
+    );
+  }, [elements, drawnElements, elementIndex, gridTracker, geometryCache, geometryKey, tabFinish]);
+  const arrowLinks = useMemo(
+    () => (hasArrows ? buildArrowLinks(drawnElements) : null),
+    [hasArrows, drawnElements],
+  );
+  // A drag in progress, ours or a collaborator's (docs/specs/008-canvas/drag-preview.md): each element
+  // it changes, and each arrow depending on them, reads its own preview entry (PreviewedElement), so a
+  // preview frame renders those and not this layer; the maps above stay as built from the project.
+  // The layer renders for a preview only when it adds or removes elements, which changes the list.
+  const { store: previewStore, structure: previewStructure } = useLayerDragPreview({
+    tabId: props.activeTabId ?? '',
+    ordered,
+    drawnElements,
+    elementIndex,
+    arrowLinks,
+    gridFor: (els) => gridTracker.gridFor(els),
+    arrowLabels,
+    tabFinish,
+    project: props.projectElement,
+  });
+  const shownOrder = useMemo(
+    () => (previewStructure ? shownWithOverlay(ordered, previewStructure) : ordered),
+    [ordered, previewStructure],
+  );
+  // The grips layer's portal hosts (docs/specs/008-canvas/canvas-and-palette.md "Resize"), set once
+  // it mounts; every element view portals its grips into them.
+  const [gripHosts, setGripHosts] = useState<SelectionGripHosts | null>(null);
+  // The vote as a board's cards see it (CardVoteContext): their stepper reads it, keyed by card.
+  const cardVote = useMemo<CardVote | null>(
+    () =>
+      tabVote
+        ? {
+            vote: tabVote,
+            selfId,
+            voteMax,
+            layers: tabLayers,
+            reviewActive: voteReview != null,
+            focusKey: voteReview?.focusId ?? null,
+            onCast: readOnly && !takePart ? undefined : onCastVote,
+            onRetract: readOnly && !takePart ? undefined : onRetractVote,
+          }
+        : null,
+    [
+      tabVote,
+      selfId,
+      voteMax,
+      tabLayers,
+      voteReview,
+      readOnly,
+      takePart,
+      onCastVote,
+      onRetractVote,
+    ],
+  );
+  return (
+    <SheetChartsContext.Provider value={sheetCharts}>
+      <CardVoteProvider value={cardVote}>
+        <SelectionGripsContext.Provider value={gripHosts}>
+          {/* Shared arrowhead defs. Multiple per-arrow <svg>s below
+            all reference url(#arrowhead) — defs are project-scoped
+            in SVG so a single defs node lets every arrow render
+            with the same marker. */}
+          {hasArrows ? (
+            <svg
+              className="absolute"
+              style={{ width: 0, height: 0, overflow: 'visible' }}
+              aria-hidden
+            >
+              <ArrowDefs />
+            </svg>
+          ) : null}
+
+          {/* Render elements in their natural array order so
+            `bringToFront` / `sendToBack` reorder arrows relative to
+            boxed elements (instead of all arrows perpetually stacking
+            above all boxes inside a single SVG layer). Each arrow
+            gets its own <svg> overlay; pointer events on the SVG are
+            disabled in CSS, only the inner arrow line picks them up. */}
+          <CanvasElementList
+            shownOrder={shownOrder}
+            previewStore={previewStore}
+            attachPlane={previewStore.attachPlane}
+            h={h}
+            boxedShared={boxedShared}
+            arrowGeometry={arrowGeometry}
+            arrowLabels={arrowLabels}
+            elements={elements}
+            editingId={editingId}
+            editCursorAtEnd={editCursorAtEnd}
+            reshapingArrowId={props.reshapingArrowId}
+            tabLocked={tabLocked}
+            readOnly={readOnly}
+            shiftDupGhostIds={shiftDupGhostIds}
+            tabVote={tabVote}
+            tabLayers={tabLayers}
+            remoteSelectionsByElement={remoteSelectionsByElement}
+            canMove={canMove}
+            canResize={canResize}
+            voteReview={voteReview}
+            actionActionsFor={actionActionsFor}
+            tabFont={tabFont}
+            tabFinish={tabFinish}
+            fontEpoch={fontEpoch}
+          />
+
+          {/* What the agents present name in focus (docs/specs/024-agents/agent-presence.md "In the editor"):
+          above the elements, beneath the remote cursors. */}
+          <AgentFocusOverlay elements={elements} />
+
+          <PeerCursors peers={peers} />
+
+          {/* What a relayed changeset touched (docs/specs/024-agents/agent-changesets.md "In the editor"):
+          above the elements, below the selection chrome. */}
+          <ChangesetRevealOverlay elements={elements} tabId={props.activeTabId ?? ''} />
+
+          {/* The grips layer (docs/specs/008-canvas/canvas-and-palette.md "Resize"): above every element, so
+          no grip is ever covered. The canvas's own grips go in here; each element's are portalled in. */}
+          <SelectionGripsLayer onHosts={setGripHosts}>
+            <LayerSelectionChrome
+              selectionInput={props.selectionInput}
+              tabId={props.activeTabId ?? ''}
+              elements={elements}
+              pluses={{
+                quickRingOpen,
+                setQuickRingOpen,
+                openOnHover: settings.quickAddOnHover === true,
+                onSpawnConnect,
+                onStartArrow,
+                onAddTableRow,
+                onAddTableColumn,
+                onAppendWebRow,
+              }}
+              onBeginDrag={onBeginDrag}
+            />
+          </SelectionGripsLayer>
+        </SelectionGripsContext.Provider>
+      </CardVoteProvider>
+    </SheetChartsContext.Provider>
+  );
+}

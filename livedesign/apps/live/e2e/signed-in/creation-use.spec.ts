@@ -1,0 +1,92 @@
+import type { Page } from '@playwright/test';
+import { expect, expectNoPageErrors, test } from '../fixtures';
+import { freshUserId, installSession, type StubUser } from './session';
+
+// Making a design is a use (docs/specs/013-workspace/explorer-home.md "Making a design";
+// docs/specs/015-api/api.md "Marking a design used"), signed in, against the signed-in export:
+// a design an API client makes is in Home’s Most Used or Recent unopened; one it makes with markUsed: false is not.
+
+test.use({ colorScheme: 'dark', viewport: { width: 1280, height: 800 } });
+
+function stubUser(id: string): StubUser {
+  return {
+    id,
+    firstName: 'Ida',
+    lastName: 'Maker',
+    email: `${id}@example.com`,
+  };
+}
+
+async function signedIn(page: Page, userId: string): Promise<Record<string, string>> {
+  await page.addInitScript(() => {
+    localStorage.setItem('livedesign:v2:name-confirmed', '1');
+    localStorage.setItem('livedesign:user-preferences:v1', JSON.stringify({ pagesTourSeen: true }));
+  });
+  await installSession(page, stubUser(userId));
+  const token = await (await page.request.get(`/e2e/token?sub=${userId}`)).text();
+  return { Authorization: `Bearer ${token}` };
+}
+
+async function apiCreate(
+  page: Page,
+  headers: Record<string, string>,
+  name: string,
+  extra: Record<string, unknown> = {},
+): Promise<void> {
+  const id = crypto.randomUUID();
+  const res = await page.request.post('/api/designs', {
+    headers,
+    data: { id, name, tabs: [{ id: crypto.randomUUID(), name: 'Tab 1', elements: [] }], ...extra },
+  });
+  expect(res.status(), `create ${name}`).toBe(201);
+}
+
+// Home shows each item once (liveworkspace/docs/specs/004-index/one-explorer.md "Each item shows once"): Continue takes
+// the latest activity. Four newer ones, made with markUsed: false (never a use), are later, so Continue is one of
+// them and the earlier ones are in Live Now (made this hour, whether used or not) or Recent and Most Used.
+async function fillNew(page: Page, headers: Record<string, string>): Promise<void> {
+  for (let i = 1; i <= 4; i++) await apiCreate(page, headers, `Newer ${i}`, { markUsed: false });
+}
+
+// What Home's Recent and Most Used read: the person's opens (Recent's first page) and its Most Used. A use is an open,
+// so it is read here: Home's Live Now lists every design edited in the past hour, used or not, and claims it first.
+async function homeOpened(page: Page, headers: Record<string, string>): Promise<string[]> {
+  const res = await page.request.get(
+    '/api/index/items?app=livedesign&view=recent&limit=10&used=5',
+    {
+      headers,
+    },
+  );
+  expect(res.ok(), `index recent: ${res.status()}`).toBe(true);
+  const body = (await res.json()) as { items: { title: string }[]; mostUsed?: { title: string }[] };
+  return [...(body.mostUsed ?? []), ...body.items].map((item) => item.title);
+}
+
+// On Home, wherever it shows: a Live Now row, a Continue or Recent card, or a Most Used row. Names match exactly:
+// Continue's button is a second link, "Continue <name>".
+const onHome = (page: Page) =>
+  page.locator(
+    '[data-live-row], [data-activity], [data-home-section="most-used"] [data-item-card]',
+  );
+
+test('an API client’s design is in Home’s Recent read unless it says markUsed: false', async ({
+  page,
+  pageErrors,
+}) => {
+  const headers = await signedIn(page, freshUserId('maker'));
+  await apiCreate(page, headers, 'Made by a script');
+  await apiCreate(page, headers, 'One of a batch', { markUsed: false });
+  await fillNew(page, headers);
+
+  await expect
+    .poll(() => homeOpened(page, headers), { timeout: 30_000 })
+    .toContain('Made by a script');
+  expect(await homeOpened(page, headers)).not.toContain('One of a batch');
+  await page.goto('/explorer/home');
+  await expect(
+    onHome(page).getByRole('link', { name: 'Made by a script', exact: true }),
+  ).toBeVisible({
+    timeout: 30_000,
+  });
+  expectNoPageErrors(pageErrors);
+});

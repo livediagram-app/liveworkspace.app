@@ -1,0 +1,315 @@
+// PUT /api/projects/<id>/tabs/<tabId>: the editor's whole-tab autosave and nothing else's
+// (docs/specs/024-agents/agent-changesets.md "Whole-tab saves and tab renames"; blueprint "The tab
+// PUT"). A token is refused; the save is merged with every recorded changeset its editor had not
+// seen and with the room's collaboration ledger, then written at the revision it read.
+
+import {
+  CHANGESET_MERGE_WINDOW_MS,
+  CHANGESET_SEEN_HEADER,
+  TAB_SAVE_CAS_ATTEMPTS,
+  parseChangesetSeen,
+} from '@liveplanner/api-schema';
+import { isPlanTabKind, isValidTab, migrateIncomingTab, type Tab } from '@liveplanner/project';
+import {
+  confirmTabConnection,
+  connectionToKeep,
+  sameConnection,
+  tabConnectionOf,
+} from '@liveworkspace/index-app';
+import { indexAppClient } from '../index-service';
+import { mergeChangesetsIntoSave } from '../changesets/plans';
+import { newCommentsBy, rewriteCommentAuthors, withoutNewElementComments } from '../comments';
+import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
+import { getParticipant } from '../person/profiles';
+import { emailEnabled } from '../email/client';
+import { notifyMentions, notifyNewComment } from '../email/notifications';
+import { pushItemOf, pushNewComments } from '../person/push';
+import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
+import { capStoredName } from '../names';
+import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
+import { applyRoomLedger, fetchRoomLedger } from '../room-client';
+import type { TabSaveProject } from '../db/tab-save-project';
+import { grantOn, readBody, type PlanRouteContext } from './context';
+import { keepStoredStructure } from '../tab-structure';
+
+// Fields of the stored record, not of the tab body; a client echoing them back never stores them
+// (CS32).
+// `connection` is the tab's own column (connected-tabs.md), read from the save on its own (connectionToKeep).
+const RECORD_FIELDS = ['rev', 'projectId', 'orderIndex', 'updatedAt', 'connection'] as const;
+
+// A token never does a whole-tab save (CS45): answered before anything is read.
+export function refuseTokenTabPut(
+  ctx: PlanRouteContext,
+  projectId: string,
+  tabId: string,
+): Response | null {
+  if (!ctx.token) return null;
+  console.info('[changeset] whole-tab-refused', { projectId, tabId, tokenId: ctx.token.id });
+  return json(
+    {
+      error: 'use_changesets',
+      message: `Agents and scripts write tabs with changesets: POST /api/projects/${projectId}/tabs/${tabId}/changesets`,
+    },
+    { status: 405 },
+  );
+}
+
+// The caller has passed the edit gate for this tab.
+export async function handleTabPut(
+  ctx: PlanRouteContext,
+  existing: TabSaveProject,
+  tabId: string,
+  owner: string,
+): Promise<Response> {
+  const read = await readBody(ctx);
+  if (read instanceof Response) return read;
+  const saved = await writeTabSave(ctx, existing, tabId, owner, read);
+  return saved instanceof Response ? saved : json({ tab: saved.tab });
+}
+
+// The stored tab as getTab answers it.
+type StoredTab = Awaited<ReturnType<typeof getTab>>;
+
+// What a whole-tab save wrote: the echo the PUT answers, the elements now stored and the revision written.
+type SavedTab = {
+  tab: Tab & Record<string, unknown>;
+  elements: Tab['elements'];
+  rev: number;
+};
+
+// The whole-tab save's pipeline, from the body on: the PUT's, and the delta save's with the tab it rebuilt
+// (docs/specs/006-project/delta-saves.md). `stored` is a read the caller already made, used by the first attempt in
+// place of its own; a lost race reads again. Answers a Response for any refusal.
+export async function writeTabSave(
+  ctx: PlanRouteContext,
+  existing: TabSaveProject,
+  tabId: string,
+  owner: string,
+  read: Record<string, unknown>,
+  opts: { stored?: StoredTab } = {},
+): Promise<Response | SavedTab> {
+  const { request, env } = ctx;
+  const id = existing.id;
+  // A former stored shape (freehand points before docs/specs/006-project/stroke-points.md,
+  // from a browser loaded before a deploy) is migrated, not refused.
+  const received = migrateIncomingTab(read) as Tab;
+  // Structural schema gate (shared with the app, @liveplanner/project): discriminant, required
+  // fields, endpoints, array bounds + unique ids.
+  if (!isValidTab(received)) return badRequest('invalid tab');
+  // Byte cap on the single tab (the body cap bounds the whole request; this bounds one tab's
+  // element + comment tree). See bodyExceedsCap for why the header alone isn't enough.
+  if (bodyExceedsCap(request, received, MAX_TAB_BYTES)) return payloadTooLarge();
+  const incoming = withoutRecordFields({ ...received, id: tabId });
+  // A connected tab the editor adds, or connects again (connected-tabs.md "Connecting"): exactly
+  // `{ id, app, itemId }`, after the index made the connection for this tab. The index opens it only here. A
+  // connected tab is an empty tab: a Board, Sheet, Dashboard or Form tab never takes one.
+  const sentConnection = isPlanTabKind(received.kind) ? undefined : tabConnectionOf(received);
+  const seenHeader = request.headers.get(CHANGESET_SEEN_HEADER);
+  const seen = parseChangesetSeen(seenHeader);
+  const scope = grantOn(ctx, id)?.tabScope ?? null;
+  if (seenHeader !== null && seen === null) {
+    console.warn('[changeset] seen-invalid', { projectId: id, tabId, length: seenHeader.length });
+  }
+
+  for (let attempt = 1; attempt <= TAB_SAVE_CAS_ATTEMPTS; attempt += 1) {
+    // The stored tab and the changesets this editor had not seen, read together. Changesets merge
+    // first, so their before-image compare sees the save as sent; then the room's ledger.
+    // The room's ledger is fetched alongside them (it needs only the tab's id), and merged after.
+    const [existingTab, merge, fetchedLedger] = await Promise.all([
+      attempt === 1 && opts.stored !== undefined ? opts.stored : getTab(env, id, tabId),
+      mergeUnseenChangesets(ctx, incoming, seen),
+      fetchRoomLedger(env, id, tabId, request.headers.get('X-Room-Cursor')),
+    ]);
+    // A tab-scoped link writes its own tab and never makes one (docs/specs/013-workspace/tab-scoped-share-links.md
+    // "Structure"): its tab gone is a 404, so an open editor's autosave racing the owner's delete cannot bring it back.
+    if (scope && !existingTab) return notFound();
+    const ledger = applyRoomLedger(merge.tab, fetchedLedger);
+    const commentAuthors = ledger.commentAuthors;
+    // A copy: each attempt starts again from the save as sent.
+    let body: Tab = { ...ledger.tab };
+    // The name cap (docs/specs/006-project/name-length.md): a new or changed name is shortened;
+    // an autosave echoing the stored name unchanged keeps it.
+    body.name = capStoredName(body.name, existingTab?.name ?? null, 'tab');
+    // A link to one tab saves its content, never its structure: the stored name, Plan elements and form targets
+    // stay as they are while the rest of the save lands (docs/specs/013-workspace/tab-scoped-share-links.md).
+    if (scope) {
+      const kept = keepStoredStructure(body, existingTab, scope);
+      if (kept !== body) console.info('[tabs] tab.structure.kept', { projectId: id, tabId });
+      body = kept;
+    }
+    // Data-loss backstop (docs/specs/006-project/per-tab-storage.md): refuse to blank a tab that
+    // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set
+    // only when it had the tab's content authoritatively loaded).
+    if (
+      body.elements.length === 0 &&
+      existingTab &&
+      existingTab.elements.length > 0 &&
+      request.headers.get('X-Allow-Empty') !== '1'
+    ) {
+      return conflict('empty_tab_overwrite_blocked');
+    }
+    const orderIndex = existingTab?.orderIndex ?? existing.nextOrderIndex;
+    // Newly added comments carry the resolved owner's participant record, never the client's claim
+    // (docs/specs/014-identity/auth-and-guest-access.md). getProject already joined the owner's
+    // row: reused when the writer IS the owner, the common autosave case.
+    const writerParticipant =
+      owner === existing.ownerId && existing.ownerName !== null
+        ? {
+            id: owner,
+            name: existing.ownerName,
+            color: existing.ownerColor ?? '#0ea5e9',
+            createdAt: existing.createdAt,
+          }
+        : await getParticipant(env, owner);
+    // An element's own thread takes no new comment (docs/specs/026-plan/plan-mode.md "No comment thread on any canvas
+    // element"): stripped before the authors are set, whoever saves.
+    const sent = withoutNewElementComments(body.elements, existingTab?.elements ?? []);
+    // A writer with no profile (a guest who never set a name) is held to the same author lock: only their own new
+    // comments keep the name they claim.
+    const sanitised: Tab = {
+      ...body,
+      elements: rewriteCommentAuthors(
+        sent,
+        existingTab?.elements ?? [],
+        writerParticipant ?? { id: owner, name: null, color: null },
+        commentAuthors,
+      ),
+    };
+    const connection = connectionToKeep(sentConnection, {
+      exists: existingTab !== null,
+      connection: existingTab?.connection ?? null,
+    });
+    let rev = 0;
+    try {
+      // The merged tab may outgrow the request: the storage layer measures what it stores
+      // (docs/specs/015-api/api.md "Tab size").
+      const written = await storeTab(async () => {
+        rev = await upsertTabAtRev(
+          env,
+          id,
+          sanitised,
+          orderIndex,
+          existingTab?.rev ?? 0,
+          connection,
+        );
+      });
+      if (!written) return payloadTooLarge();
+    } catch (err) {
+      if (!isTabRevStale(err)) throw err;
+      console.warn('[changeset] lost-race', { projectId: id, tabId, attempt, write: 'save' });
+      continue;
+    }
+    logMerge(id, tabId, merge);
+    // The tab holding a new connection is in: the index confirms it, or its sweep takes it back within the hour.
+    const kept = connection ?? existingTab?.connection;
+    if (connection && !sameConnection(connection, existingTab?.connection)) {
+      ctx.waitUntil?.(confirmTabConnection(indexAppClient(env), id, tabId, connection));
+    }
+    // docs/specs/014-identity/transactional-email.md (#1): an edit-role visitor adding a comment
+    // notifies the owner; on a team plan, the teammates the writer's new comments @-mention hear of it
+    // (docs/specs/012-collaboration/comment-mentions.md). Their own comments only, read from the authors the
+    // server just set.
+    // Only a save that could email anyone looks: a visitor's (the owner's email), or any on a team plan (mentions).
+    const fresh =
+      emailEnabled(env) && (owner !== existing.ownerId || existing.teamId)
+        ? newCommentsBy(sanitised.elements, existingTab?.elements ?? [], owner)
+        : [];
+    if (fresh.length > 0 && owner !== existing.ownerId) {
+      ctx.waitUntil?.(
+        notifyNewComment(
+          env,
+          { id, ownerId: existing.ownerId, name: existing.name, teamId: existing.teamId ?? null },
+          writerParticipant?.name ?? null,
+        ),
+      );
+    }
+    if (existing.teamId && fresh.some((c) => c.mentions?.length)) {
+      ctx.waitUntil?.(
+        notifyMentions(env, {
+          plan: { id, name: existing.name, teamId: existing.teamId },
+          authorId: owner,
+          authorFallbackName: ctx.accountEmail,
+          comments: fresh,
+        }),
+      );
+    }
+    // Phone notifications for the writer's new comments (docs/specs/014-identity/phone-notifications.md), email or
+    // not; never an API token's save.
+    if (!ctx.token)
+      ctx.waitUntil?.(
+        pushNewComments(env, {
+          plan: pushItemOf({ ...existing, id }),
+          tabId,
+          authorId: owner,
+          authorName: writerParticipant?.name ?? null,
+          next: sanitised.elements,
+          previous: existingTab?.elements ?? [],
+        }),
+      );
+    // Echo what was just written instead of reading it back; folder is link metadata the client
+    // strips before persisting, so it is absent by design.
+    return {
+      tab: {
+        ...sanitised,
+        id: tabId,
+        name: body.name,
+        projectId: id,
+        orderIndex,
+        updatedAt: Date.now(),
+        rev,
+        ...(kept ? { connection: kept } : {}),
+      },
+      elements: sanitised.elements,
+      rev,
+    };
+  }
+  return conflict('tab_busy');
+}
+
+type MergeOutcome = { tab: Tab; records: number; merged: number; superseded: number };
+
+// Every recorded changeset of this tab after the revision the editor has seen, or, from an editor
+// too old to say (no header), those of the last CHANGESET_MERGE_WINDOW_MS, page by page.
+async function mergeUnseenChangesets(
+  ctx: PlanRouteContext,
+  save: Tab,
+  seen: number | null,
+): Promise<MergeOutcome> {
+  const after =
+    seen === null ? { since: Date.now() - CHANGESET_MERGE_WINDOW_MS } : { afterRev: seen };
+  let outcome: MergeOutcome = { tab: save, records: 0, merged: 0, superseded: 0 };
+  for await (const page of changesetMergePages(ctx.env, save.id, after)) {
+    const step = mergeChangesetsIntoSave(outcome.tab, page);
+    outcome = {
+      tab: step.tab,
+      records: outcome.records + page.length,
+      merged: outcome.merged + step.merged,
+      superseded: outcome.superseded + step.superseded,
+    };
+  }
+  return outcome;
+}
+
+function logMerge(projectId: string, tabId: string, merge: MergeOutcome): void {
+  if (merge.merged > 0) {
+    console.info('[changeset] merged-on-save', {
+      projectId,
+      tabId,
+      records: merge.records,
+      elements: merge.merged,
+    });
+  }
+  if (merge.superseded > 0) {
+    console.info('[changeset] superseded-on-save', {
+      projectId,
+      tabId,
+      elements: merge.superseded,
+    });
+  }
+}
+
+function withoutRecordFields(tab: Tab): Tab {
+  const copy = { ...tab } as Tab & Partial<Record<(typeof RECORD_FIELDS)[number], unknown>>;
+  for (const field of RECORD_FIELDS) delete copy[field];
+  return copy;
+}

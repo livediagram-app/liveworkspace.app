@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+
+import { renderHook } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { Element } from '@livehuddle/document';
+import type { CollabDeepLink } from '@/lib/collab-deep-link';
+import { useCollabDeepLink, useCollabDeepLinkCapture } from './useCollabDeepLink';
+import type { TabLoadState } from './editor-page-helpers';
+
+// Arriving from an element deep link (docs/specs/013-workspace/inbox.md §1): the element, selected and in view. Its
+// `open=` opens nothing (docs/specs/002-project-scope/not-in-livehuddle.md "Comments, actions, links and notes").
+// Consumed once, and only on the right tab.
+
+const box = {
+  id: 'b1',
+  type: 'shape',
+  shape: 'focus-button',
+  x: 10,
+  y: 20,
+  width: 300,
+  height: 200,
+} as unknown as Element;
+
+function arrive(
+  link: CollabDeepLink,
+  over: { activeId?: string; state?: TabLoadState; elements?: Element[] } = {},
+) {
+  const calls = {
+    select: vi.fn(),
+    scrollIntoView: vi.fn(),
+  };
+  const props = {
+    link: { current: link },
+    hydrated: true,
+    activeId: over.activeId ?? 't1',
+    activeTabLoadState: over.state ?? 'ready',
+    elements: over.elements ?? [box],
+    ...calls,
+  };
+  const hook = renderHook((p: typeof props) => useCollabDeepLink(p), { initialProps: props });
+  return { calls, hook, props };
+}
+
+describe('useCollabDeepLink', () => {
+  it('selects the element and brings it into view, an action or comments link included', () => {
+    const { calls } = arrive({ at: { tabId: 't1', elementId: 'b1' }, open: 'action' });
+    expect(calls.select).toHaveBeenCalledWith('b1');
+    expect(calls.scrollIntoView).toHaveBeenCalledWith(10, 20, 300, 200, { center: true });
+    expect(Object.keys(calls)).toEqual(['select', 'scrollIntoView']);
+  });
+
+  it('waits for the named tab and its load, then fires once', () => {
+    const { calls, hook, props } = arrive(
+      { at: { tabId: 't2', elementId: 'b1' }, open: null },
+      { activeId: 't1' },
+    );
+    expect(calls.select).not.toHaveBeenCalled();
+    hook.rerender({ ...props, activeId: 't2', activeTabLoadState: 'loading' });
+    expect(calls.select).not.toHaveBeenCalled();
+    hook.rerender({ ...props, activeId: 't2', activeTabLoadState: 'ready' });
+    hook.rerender({ ...props, activeId: 't2', activeTabLoadState: 'ready', elements: [box] });
+    expect(calls.select).toHaveBeenCalledTimes(1);
+  });
+
+  it('selects nothing when the tab failed to load', () => {
+    const { calls } = arrive(
+      { at: { tabId: 't1', elementId: 'b1' }, open: 'action' },
+      { state: 'error' as TabLoadState },
+    );
+    expect(calls.select).not.toHaveBeenCalled();
+  });
+});
+
+describe('useCollabDeepLinkCapture', () => {
+  it('captures the link from the fragment and keeps it when the hash is rewritten to a plain pin', () => {
+    window.location.hash = '#t=t1&el=b1&open=comments';
+    const { result, rerender } = renderHook(() => useCollabDeepLinkCapture());
+    expect(result.current.current).toEqual({
+      at: { tabId: 't1', elementId: 'b1' },
+      open: 'comments',
+    });
+    window.location.hash = '#t=t1';
+    rerender();
+    expect(result.current.current?.open).toBe('comments');
+  });
+
+  it('holds nothing for a plain tab pin', () => {
+    window.location.hash = '#t=t1';
+    const { result } = renderHook(() => useCollabDeepLinkCapture());
+    expect(result.current.current).toBeNull();
+  });
+});

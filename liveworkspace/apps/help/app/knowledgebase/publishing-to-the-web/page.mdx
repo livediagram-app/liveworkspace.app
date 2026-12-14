@@ -1,0 +1,104 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { PublishSiteScene } from '@/editions/liveknowledge/components/illustrations/import-export';
+
+export const metadata = helpMetadata({
+  title: 'Publishing to the Web',
+  description:
+    'Publish a Knowledgebase, or one section, as a public help centre: its address, what goes public and what never does, search engines and Unpublish.',
+  path: '/help/knowledgebase/publishing-to-the-web/',
+});
+
+<ArticleLayout path="knowledgebase/publishing-to-the-web" title="Publishing to the Web" description="Put a Knowledgebase, or one section of it, on the web as a public help centre anyone can read." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+Publish to the Web turns a Knowledgebase into a public help centre: anyone with the link can read it, with no account and no sign-in. It shows your pages in the Knowledgebase's own Style (its theme colour, fonts, text size, line spacing and heading style), in light or dark to suit each reader. Nobody can edit it there.
+
+## How Readers Find Their Way
+
+- **The front page** is the site's first page, drawn as its home: your Knowledgebase's name over the page's title, a large search box, the page's own writing, then **Contents** (every section numbered, with its pages and subpages) and **Recently Updated**.
+- **Sections** are your top-level pages. Each is a tab across the top of every page; point at one, or tab to it with the keyboard, to see its pages and their subpages. **Contents** at the top right goes to the full list.
+- **On a page**, the left margin lists **On This Page** (its headings) and **Inside This Page** (its subpages). On a wide screen the right margin lists the other pages of its section.
+- **At the foot of a page** come its subpages (as numbered contents on a section, or as cards deeper down), the other pages beside it, and **Previous** and **Next**. The footer lists every section and its pages.
+- **Search** shows where each result sits, such as "Engineering › Release Process".
+- **On a phone**, **Contents** opens the page tree from the side.
+
+## Publish a Knowledgebase
+
+<Step n={1}>
+  Press the Knowledgebase's name at the top of the sidebar and choose **Publish to the Web**.
+</Step>
+
+<Step n={2}>
+  Under **What to Publish**, keep **The Whole Knowledgebase**, or choose one section: a page and its subpages. A section's first page becomes the site's front page.
+</Step>
+
+<Step n={3}>
+  Check the **Address**. It starts as the Knowledgebase's name: 3 to 48 lowercase letters, numbers and single hyphens. Each page gets its own address under it, made from its title.
+</Step>
+
+<Step n={4}>
+  Read **What Goes Public**: every page the site will hold, and every page left out with why. Then press **Publish**.
+</Step>
+
+<Figure caption="Publish to the Web: the site live at its address, and what goes public.">
+  <PublishSiteScene />
+</Figure>
+
+The site is live at once. **Copy Link** copies its address, and the button beside it opens the site in a new tab.
+
+## What Goes Public, and What Never Does
+
+The public site reads only what you published, never the Knowledgebase itself.
+
+| Goes public                                                   | Never goes public                                          |
+| ------------------------------------------------------------- | ---------------------------------------------------------- |
+| Each page's saved writing: text, headings, lists, tables, code | Drafts: only what was saved is published                    |
+| Page titles, emoji icons and the page tree                    | Comments, margin notes and actions                         |
+| Links between published pages                                 | Pages Pending Approval or Rejected                         |
+| The Knowledgebase's name and Style                            | Page Health: owners, Verified, Review Due, reviews         |
+| When each page was last updated                               | Ask, Insights, AI Settings and agents' suggestions     |
+| Who wrote each page, only if you turn it on                   | Emails, account details and share links                    |
+| Pictures, drawings, charts and covers on published pages      | Any other picture in your gallery or Knowledgebase         |
+
+- A page with no writing yet stays private until it has some.
+- A link to a page that is not published reads as plain text on the site.
+- A picture is public only while a published page shows it. Take it out of the page, leave the page out or unpublish, and it stops loading within a minute.
+- An animated cover shows still on the site, as its gradient.
+- An embedded file (Embed File) shows as a card with its name and **Open in** its app, never live: the site runs no script and its readers have no access. The card shows the file's picture only when the file is in the Knowledgebase's own team (or, for a personal Knowledgebase, is your own personal file). Any other file shows "Only people with access can see this diagram." (or plan, document, design) in place of its picture. The picture is the file's own drawing, sharp at any width and in the reader's light or dark appearance, and it follows the file's edits within a few minutes, without you saving the page. People with access open it live from **Open in**.
+
+## Keeping the Site Up to Date
+
+You don't need to publish again after an edit. A saved page, a renamed or moved page, a Style change or an approval decision reaches the site within a minute. A page that goes back to Pending Approval leaves the site the same way.
+
+Open **Publish to the Web** again to change what is published: another section, the address or the options. Then press **Update Site**.
+
+- **Changing the address:** the old address keeps working and takes readers to the new one, so links already shared still land.
+- **Renaming a page:** its old page address leads to the new one too.
+
+## Options
+
+- **Hide From Search Engines:** anyone with the link can still read the site, but search engines are asked not to list it, and its sitemap is left empty.
+- **Show Who Wrote Each Page:** each page names the people who wrote it. Off, no person's name goes public.
+
+## Unpublish
+
+Open **Publish to the Web** and press **Unpublish**, then **Unpublish** again to confirm. The site and every page address stop working within a minute, and the address is free for any Knowledgebase to use. You can publish again at any time.
+
+## Good to Know
+
+- Publishing needs a Knowledgebase saved to your account. A Knowledgebase kept Offline, or opened as a guest, can't be published.
+- With subscriptions on, publishing to the web comes with Pro: whoever owns the Knowledgebase publishes as many as they like on Pro and Pro for Teams, and none on Free, where Publish to the Web says so and offers the upgrade. A site published on Free before keeps working. Changing a site that is already published never counts, and readers and searches are never limited.
+- Search on the site finds published pages only.
+- Each page has a title, a description and a link preview for search engines and for sharing.
+
+## Who Can Do What
+
+| Action                                       | Editor | Participant | Viewer |
+| -------------------------------------------- | ------ | ----------- | ------ |
+| Publish, change what is published, Unpublish | Yes    | No          | No     |
+| See whether the Knowledgebase is published   | Yes    | No          | No     |
+| Read the public site                         | Yes    | Yes         | Yes    |
+
+Only an Editor who holds the Knowledgebase directly can publish it: its owner, or a member of its team. An Editor who opened it from a share link can't. Anyone with the link can read the public site, with or without an account. An agent's token can't publish: a person decides what goes public.
+
+</ArticleLayout>

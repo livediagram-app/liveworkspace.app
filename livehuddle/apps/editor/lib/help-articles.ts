@@ -1,0 +1,231 @@
+// Single source for help-centre deep links used by the editor (docs/specs/018-help/contextual-help-links.md).
+//
+// This map is the editor app's one source for help article slugs: surfaces
+// reference a symbolic key, never a hand-written `/help/...` URL, so a slug
+// change is a one-line edit here. (Search is different: the SearchPanel's
+// Help group derives from the full @livehuddle/help-registry catalogue in
+// help-search.ts; this map exists for the surfaces that link ONE article.)
+//
+// Each value is the NESTED slug (the path under /help): usually an
+// article's categorySlug/slug (matching its page.mdx path in apps/help),
+// but it may also be a category LANDING path (e.g. `palette` points at the
+// palette overview page.tsx) when the editor links to a whole section
+// rather than one article. A key pointing at a path that resolves to no
+// help page is a bug, the same way an unregistered help article is - keep
+// these in sync with @livehuddle/help-registry.
+
+import { COMMUNITY_HELP } from '@livehuddle/help-registry/community';
+import { helpPathTelemetryId } from '@livehuddle/help-registry/telemetry';
+
+export const HELP_ARTICLES = {
+  // Sharing
+  sharing: 'collaboration/sharing',
+  shareLinkExpiry: 'collaboration/sharing/share-link-expiry',
+  sharePasswords: 'collaboration/sharing/share-passwords',
+  // The Community's own help map holds the path (the public sites link it too).
+  community: COMMUNITY_HELP.sharing.path,
+  // Palette behaviour
+  alignmentGuides: 'palette/alignment-guides',
+  panelOpacity: 'palette/panel-opacity',
+  // One key per tool panel, so every mode's panel can point at the article that explains it
+  // (docs/specs/018-help/contextual-help-links.md); Avatar mode has none, its panel being the avatar palette now.
+  // Each of these resolves to a real page: a key pointing at nothing is a bug, the same way an unregistered article is.
+  // Tabs / import-export
+  exportingSpaces: 'account-and-data/exporting-spaces',
+  apiTokens: 'account-and-data/api-tokens',
+  trash: 'account-and-data/trash',
+  importTabs: 'tabs/import-tabs',
+  // Tours and presence
+  avatarTour: 'selection-modes/avatar-mode/avatar-tour',
+  livePresence: 'collaboration/live-presence',
+  // A tab's Attendance (docs/specs/012-collaboration/tab-attendance.md), its dialog's help link.
+  tabAttendance: 'collaboration/live-presence/tab-attendance',
+  // Explorer / data
+  // Standing panels.
+  explorerPanel: 'explorer/explorer-panel',
+  // The Automations screen's How Rules Work and its gate (docs/specs/013-workspace/automations.md "The screen").
+  automations: 'tools/automations',
+  imageGallery: 'explorer/image-gallery',
+  sharedWithYou: 'explorer/shared-with-you',
+  folders: 'explorer/folders',
+  defaultFolders: 'explorer/folders/default-folders',
+  explorerFilters: 'explorer/filters',
+  home: 'explorer/home',
+  // The shared Explorer's other views, each its page header's Help (lib/explorer-host.ts explorerHelpHref).
+  myWork: 'explorer/personal-space',
+  recent: 'explorer/recent',
+  teamSpaces: 'explorer/team-spaces',
+  // The Portal tour's closing card (docs/specs/007-editor/element-tours.md).
+  portals: 'palette/tools/portals',
+  palette: 'palette',
+  // Settings
+  whatWeCollect: 'privacy-and-security/what-we-collect',
+  offlineMode: 'privacy-and-security/offline-mode',
+  // Onboarding / empty states
+  yourFirstSpace: 'getting-started/your-first-space',
+  templates: 'canvas/templates',
+  keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
+  guestVsAccount: 'getting-started/guest-vs-account',
+  // Load recovery (docs/specs/007-editor/load-recovery.md).
+  documentNotLoading: 'troubleshooting/document-not-loading',
+} as const;
+
+export type HelpArticleKey = keyof typeof HELP_ARTICLES;
+
+// The hover card every help link shows for an article unless a surface passes
+// its own (docs/specs/018-help/contextual-help-links.md): a "Learn about …" title naming the thing the reader is
+// looking at, and one line saying what the article will do for them. One
+// table, so a panel, a dialog header and a settings row that all point at
+// the same article say the same thing, and a `?` never falls back to a bare
+// "Learn More" that tells the reader nothing about where it goes.
+export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description: string }> = {
+  avatarTour: {
+    title: 'Learn about the Receptionist',
+    description:
+      'Who the Receptionist is, what you can ask him, and how to hear his welcome again.',
+  },
+  sharing: {
+    title: 'Learn about sharing',
+    description: 'Roles, live collaboration, and how share links work.',
+  },
+  shareLinkExpiry: {
+    title: 'Learn about link expiry',
+    description: 'How long a share link lasts and where expired links go.',
+  },
+  sharePasswords: {
+    title: 'Learn about share passwords',
+    description: 'How the optional password gate protects every link.',
+  },
+  community: {
+    title: 'Learn about the Community',
+    description: 'Sharing a space publicly, and how people find and copy it.',
+  },
+  alignmentGuides: {
+    title: 'Learn about alignment guides',
+    description: 'How snap lines help you line elements up.',
+  },
+  panelOpacity: {
+    title: 'Learn about panel opacity',
+    description: 'Make the panels translucent so the canvas shows through.',
+  },
+  exportingSpaces: {
+    title: 'Learn about exporting',
+    description: 'What each export format is for and how to use it.',
+  },
+  apiTokens: {
+    title: 'Learn about API tokens',
+    description: 'Create tokens to call the livehuddle API from your own scripts.',
+  },
+  trash: {
+    title: 'Learn about the Trash',
+    description: 'How long deleted spaces wait, and how to restore one.',
+  },
+  importTabs: {
+    title: 'Learn about importing tabs',
+    description: 'What you can import and how it replaces the tab.',
+  },
+  explorerPanel: {
+    title: 'Learn about the Explorer',
+    description: 'Tips and tricks to help you get the most out of the Explorer.',
+  },
+  automations: {
+    title: 'Learn about Automations',
+    description: 'Rules a Space runs on its own: triggers, steps, templates and the Audit Trail.',
+  },
+  imageGallery: {
+    title: 'Learn about the Image Gallery',
+    description: 'How uploaded images are stored and reused across spaces.',
+  },
+  sharedWithYou: {
+    title: 'Learn about Shared With Me',
+    description: 'Spaces other people have shared with you, collected here.',
+  },
+  folders: {
+    title: 'Learn about folders',
+    description: 'Tips for organising spaces into a nestable tree of folders.',
+  },
+  defaultFolders: {
+    title: 'Learn about default folders',
+    description: 'Where new diagrams, whiteboards and boards land when you pick no place.',
+  },
+  explorerFilters: {
+    title: 'Learn about search and filters',
+    description: 'Narrow any list with words, chips or typed filters like made-by:ai.',
+  },
+  home: {
+    title: 'Learn about Home',
+    description: 'Most Used, Recent and what was shared with you recently.',
+  },
+  myWork: {
+    title: 'Learn about My Work',
+    description: 'Your own spaces and folders, in one place.',
+  },
+  recent: {
+    title: 'Learn about Recent',
+    description: 'Your most recently opened spaces, personal and team, in one list.',
+  },
+  teamSpaces: {
+    title: 'Learn about team spaces',
+    description: 'A team’s shared library of spaces and folders.',
+  },
+  portals: {
+    title: 'Learn about portals',
+    description: 'Linked rings that take you across the canvas or to another tab.',
+  },
+  palette: {
+    title: 'Learn about the Palette',
+    description: 'Tips and tricks to help you get the most out of the Palette.',
+  },
+  whatWeCollect: {
+    title: 'Learn about what we collect',
+    description: "Exactly which anonymous events are sent, and what isn't.",
+  },
+  offlineMode: {
+    title: 'Learn about Offline Mode',
+    description: 'Spaces saved only in this browser, and how to sync them.',
+  },
+  yourFirstSpace: {
+    title: 'Learn about your first Space',
+    description: 'A short walkthrough of opening your first Space and meeting in it.',
+  },
+  templates: {
+    title: 'Learn about templates',
+    description: 'How templates give you a themed starting point.',
+  },
+  livePresence: {
+    title: 'Learn about live presence',
+    description: 'Who is in the canvas, where they are, and following them.',
+  },
+  tabAttendance: {
+    title: 'Learn about attendance',
+    description: 'Who was in a tab and when, and how long it is kept.',
+  },
+  keyboardShortcuts: {
+    title: 'Learn about keyboard shortcuts',
+    description: 'The full shortcut reference and tips for faster editing.',
+  },
+  guestVsAccount: {
+    title: 'Learn about guest vs account',
+    description: 'What changes when you sign in, and what stays the same.',
+  },
+  documentNotLoading: {
+    title: 'Learn about loading problems',
+    description: 'Steps to try when a space will not open.',
+  },
+};
+
+/** Absolute in-app path to a help article, opened in a new tab. */
+export function helpArticleHref(key: HelpArticleKey): string {
+  return `/help/${HELP_ARTICLES[key]}/`;
+}
+
+/**
+ * The article's telemetry id, used as the `type` on a help-link click
+ * (`UI·Opened`). The full nested slug contains slashes, which
+ * TELEMETRY_TYPE_PATTERN rejects; the registry's per-article id (docs/specs/017-telemetry/telemetry.md) is
+ * a bounded token that, unlike the bare leaf segment, is unique per article
+ * and matches what the help centre itself reports for the same page.
+ */
+export function helpArticleTelemetryId(key: HelpArticleKey): string {
+  return helpPathTelemetryId(HELP_ARTICLES[key]);
+}

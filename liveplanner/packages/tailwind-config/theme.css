@@ -1,0 +1,81 @@
+/* liveplanner's palette (docs/specs/004-interface-design/color-scheme.md): the shared theme, then its brand
+ * ramps in violet in place of the platform's sky, in every block the shared theme paints one in. Everything
+ * else (motion tokens, utilities, the focus ring, scrollbars, forced colours, the slate surfaces) is the shared
+ * theme's; @liveworkspace/tailwind-config's theme-budget.test.ts keeps these blocks complete and equal where
+ * they must be. */
+@import '@liveworkspace/tailwind-config/theme.css';
+
+/* Light: the brand ramp every light surface paints with. */
+@theme {
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
+}
+
+/* Dark, Steel: the accent muted to Steel's saturation and lightness. */
+.dark {
+  --color-brand-50: #f2eefa;
+  --color-brand-100: #e4dbf4;
+  --color-brand-200: #cdbcea;
+  --color-brand-300: #b49bde;
+  --color-brand-400: #ad8fe0;
+  --color-brand-500: #805bbf;
+  --color-brand-600: #5d3a99;
+  --color-brand-700: #4e2f84;
+  --color-brand-800: #3f266b;
+  --color-brand-900: #311d53;
+  --color-brand-950: #211438;
+}
+
+/* The app's chrome keeps the light ramp whatever a tab's style (equal to @theme). */
+[data-app-chrome] {
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
+}
+
+/* And the dark one (equal to .dark). */
+.dark [data-app-chrome] {
+  --color-brand-50: #f2eefa;
+  --color-brand-100: #e4dbf4;
+  --color-brand-200: #cdbcea;
+  --color-brand-300: #b49bde;
+  --color-brand-400: #ad8fe0;
+  --color-brand-500: #805bbf;
+  --color-brand-600: #5d3a99;
+  --color-brand-700: #4e2f84;
+  --color-brand-800: #3f266b;
+  --color-brand-900: #311d53;
+  --color-brand-950: #211438;
+}
+
+/* Explorer: Midnight, the marketing site's night section in this accent. */
+.dark[data-palette='midnight'] {
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
+}

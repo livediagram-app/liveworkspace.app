@@ -1,0 +1,365 @@
+// Tab-lifecycle actions, lifted out of editor-page.tsx: add / import /
+// rename / duplicate / delete / reorder tabs, the active-tab lock,
+// linking a tab into another project, and clearing a tab's content.
+//
+// This is the busiest of the extracted hooks because tab lifecycle
+// genuinely touches a lot: history (`commit` / `commitTabs`),
+// selection state, telemetry, the confirm dialog + toasts, and the
+// project list.
+// The deps object reflects that — the page still owns all that state;
+// this hook only relocates the handlers verbatim so the logic lives in
+// one auditable place. No behaviour change.
+//
+// NOT here: project-level lifecycle (new / open / delete / duplicate /
+// move-to-folder), the template-picker flow, and the panel-accordion
+// helper — those are separate concerns that stay in the page (or move
+// in their own pass).
+
+import { defaultTabName, isDefaultTabName } from '@liveplanner/project';
+import { boardsRenamedWithTab, planTitledWithTab, sheetIdsOn } from '@/lib/tab-named-plan';
+import { withFormHeading } from '@/lib/form-tab';
+import type { ImportedPlanItems } from '@/lib/import-tab';
+import type { PlanTabImportResult } from '@/hooks/plan/usePlanTabImport';
+import {
+  normalizeFolderOrder,
+  tabFolderName,
+  tabInFolder,
+  copyName,
+  truncateName,
+  type Tab,
+} from '@liveplanner/project';
+import { newTabSeed } from '@/lib/new-tab-seed';
+import { track } from '@/lib/telemetry';
+import { useUndoableAction } from '@liveworkspace/ui/undo';
+import { resetTabUndoable } from '@liveworkspace/workbench/lib/tab-reset-undo';
+import { remintTabElements, useTabImport } from './useTabImport';
+import { trackTabFolderTransition } from '@liveworkspace/workbench/hooks/persistence/tab-folder-reporting';
+import { toastName } from '@liveworkspace/workbench/lib/toast-name';
+import type { useToast } from '@/hooks/ui/useToast';
+import {
+  connectionOf,
+  followedConnectedTab,
+  hasOwnName,
+  renamedConnectedTab,
+} from '@liveworkspace/workbench/components/connect/tab-connection';
+
+type TabActionsDeps = {
+  tabs: Tab[];
+  activeId: string;
+  // Whether the session may change the project's structure (its tabs): false for a view link and
+  // for any tab-scoped link (docs/specs/013-workspace/tab-scoped-share-links.md).
+  canEditStructure: boolean;
+  // Factory for a blank tab (kept in the page because the initial-state
+  // initialiser also uses it).
+  createTab: (name: string) => Tab;
+  commitTabs: (mapTabs: (ts: Tab[]) => Tab[]) => void;
+  // Mark a freshly-created tab as loaded so the lazy per-tab fetch
+  // (docs/specs/006-project/per-tab-storage.md) skips it — a locally-created tab has no server row to
+  // pull, so without this the canvas would flash its loading overlay
+  // over the new (and never-resolving) tab.
+  markTabLoaded: (id: string) => void;
+  // Whether a tab's content has actually been fetched (docs/specs/006-project/per-tab-storage.md).
+  // Duplicate must refuse a still-loading source: copying the empty
+  // placeholder and marking the copy loaded persists a permanently
+  // empty tab.
+  isTabLoaded: (id: string) => boolean;
+  setActiveId: (id: string) => void;
+  setSelectedId: (id: string | null) => void;
+  setEditingId: (id: string | null) => void;
+  // Surfaces an import parse error in the header (null clears it).
+  setImportError: (message: string | null) => void;
+  // Frames the tab once replaced content has rendered (useTabEntryEffects).
+  requestFit: () => void;
+  // Notes an import's view and elements, so its undo can bring the view back
+  // (@liveworkspace/workbench/hooks/canvas/useImportUndoView).
+  noteImport?: (tabId: string, elements: readonly { id: string }[]) => void;
+  toast: ReturnType<typeof useToast>;
+  // A JSON tab export's Plan items, added after its tab lands (usePlanTabImport).
+  importPlanItems: (plan: ImportedPlanItems) => Promise<PlanTabImportResult>;
+  // A tab renamed away from its default name: its Sheets still named that follow it (lib/tab-named-plan.ts).
+  retitleSheets?: (sheetIds: readonly string[], from: string, to: string) => void;
+  // A Sheet's title as it is now (a Sheet tab's follows the tab whatever it was).
+  sheetTitle?: (sheetId: string) => string | undefined;
+};
+
+export function useTabActions(deps: TabActionsDeps) {
+  const {
+    tabs,
+    activeId,
+    createTab,
+    commitTabs,
+    markTabLoaded,
+    isTabLoaded,
+    setActiveId,
+    setSelectedId,
+    setEditingId,
+    setImportError,
+    requestFit,
+    noteImport,
+    toast,
+  } = deps;
+
+  // A new tab opens on Start Planning (docs/specs/026-plan/plan-tabs.md).
+  const addTab = () => {
+    // A session that cannot change the project's tabs adds none, whichever control asked.
+    if (!deps.canEditStructure) return;
+    // The new tab takes the active tab's look (newTabSeed).
+    // Skips the look when the active tab can't be resolved (mid-mount, or removed in another
+    // window), falling back to brand defaults the same way Tab 1 does.
+    const seed = newTabSeed(tabs.find((t) => t.id === activeId));
+    const tab: Tab = { ...createTab(defaultTabName(tabs.length + 1)), ...seed };
+    commitTabs((ts) => [...ts, tab]);
+    markTabLoaded(tab.id);
+    track('Tab', 'Created');
+    setActiveId(tab.id);
+    setSelectedId(null);
+    setEditingId(null);
+  };
+
+  // Import (id re-mint, content replace, JSON parsing) lives in useTabImport;
+  // remintTabElements is shared with the Duplicate below.
+  const { importIntoActiveTab, importTextIntoActiveTab } = useTabImport({
+    tabs,
+    activeId,
+    commitTabs,
+    setSelectedId,
+    setEditingId,
+    setImportError,
+    requestFit,
+    noteImport,
+    importPlanItems: deps.importPlanItems,
+  });
+
+  const toggleActiveTabLock = () => {
+    const target = tabs.find((t) => t.id === activeId);
+    if (!target) return;
+    const next = !target.locked;
+    commitTabs((ts) => ts.map((t) => (t.id === activeId ? { ...t, locked: next } : t)));
+    track('Tab', next ? 'Locked' : 'Unlocked');
+    if (next) {
+      // Drop any in-progress UI state that would be useless on a
+      // newly-locked tab.
+      setSelectedId(null);
+      setEditingId(null);
+    }
+  };
+
+  const renameTab = (id: string, name: string) => {
+    const previous = tabs.find((t) => t.id === id)?.name ?? '';
+    // Capped here rather than at each input, so every route in (the tab
+    // pill's inline rename, the command palette, an import) lands under the
+    // same limit (docs/specs/006-project/name-length.md).
+    const trimmed = truncateName(name);
+    // A connected tab's own name (liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"): the name is
+    // this plan's label, the file's kept beside it; nothing typed follows the file again.
+    const connected = tabs.find((t) => t.id === id);
+    if (connected && connectionOf(connected)) {
+      const next = renamedConnectedTab(connected, trimmed);
+      if (next === connected) return;
+      commitTabs((ts) => ts.map((t) => (t.id === id ? next : t)));
+      // Its own events: an untyped Renamed counts tabs of content (the dashboard's Tabs Renamed).
+      track('Tab', 'Changed', hasOwnName(next) ? 'ConnectedName' : 'ConnectedNameReset');
+      return;
+    }
+    if (trimmed === previous.trim()) return;
+    // Its boards and Sheets still named after its default name follow it (docs/specs/026-plan/plan-board.md
+    // "The board set-up"): the boards in the same commit, so one undo takes both back. A Board or Sheet tab and its
+    // board or Sheet are one thing (docs/specs/026-plan/plan-tabs.md): theirs follow it whatever they were called.
+    const target = tabs.find((t) => t.id === id);
+    const kindTab = target?.kind === 'board' || target?.kind === 'sheet';
+    commitTabs((ts) =>
+      ts.map((t) =>
+        t.id === id
+          ? {
+              // A Form tab's form takes the name as its heading (docs/specs/030-forms/forms.md "The Form tab").
+              ...withFormHeading(t, trimmed),
+              name: trimmed,
+              elements:
+                planTitledWithTab(t, trimmed) ??
+                boardsRenamedWithTab(t.elements, previous, trimmed),
+            }
+          : t,
+      ),
+    );
+    const sheetIds = sheetIdsOn(target?.elements ?? []);
+    if (kindTab) {
+      for (const sheetId of sheetIds) {
+        const now = deps.sheetTitle?.(sheetId);
+        if (now !== undefined) deps.retitleSheets?.([sheetId], now, trimmed);
+      }
+    } else if (isDefaultTabName(previous) && sheetIds.length > 0) {
+      deps.retitleSheets?.(sheetIds, previous.trim(), trimmed);
+    }
+    track('Tab', 'Renamed');
+  };
+
+  // A connected tab's file answered its name (an open): the tab follows it, or keeps its own name and holds the file's
+  // beside it. Nobody renamed anything, so it counts nothing.
+  const followConnectedTab = (id: string, answered: string) => {
+    const target = tabs.find((t) => t.id === id);
+    if (!target || !connectionOf(target)) return;
+    const next = followedConnectedTab(target, truncateName(answered));
+    if (next === target) return;
+    commitTabs((ts) => ts.map((t) => (t.id === id ? next : t)));
+  };
+
+  const duplicateTab = (id: string) => {
+    const src = tabs.find((t) => t.id === id);
+    // A connected tab is never duplicated (connected-tabs.md "How it looks"): a copy would hold a connection the index
+    // opens only in its own tab.
+    if (!src || connectionOf(src)) return;
+    // A still-loading source is an empty placeholder — copying it (and
+    // marking the copy loaded below) would persist a permanently empty
+    // tab. The lazy fetch resolves in well under a second; asking the
+    // user to retry beats silently duplicating nothing.
+    if (!isTabLoaded(id)) {
+      toast.error(`${toastName(src.name) ?? 'That tab'} is still loading. Try again in a moment.`);
+      return;
+    }
+    // Re-mint ids (arrow endpoints remapped): element ids must be
+    // unique per PROJECT, not just per tab — verbatim copies made a
+    // peer's selection of the original render (and lock, docs/specs/007-editor/editor-app.md) on
+    // the copy too, since remote selections resolve by element id. A Dashboard's slots follow the new ids.
+    const reminted = remintTabElements({ ...src, elements: src.elements.map((el) => ({ ...el })) });
+    // Capped like every name the editor makes (docs/specs/006-project/name-length.md): a full-length name's copy ran
+    // past it, and the board or chart titled after it with it.
+    const name = copyName(src.name, ' copy');
+    // A Board or Visualisation tab and its board or chart share one name (docs/specs/026-plan/plan-tabs.md "Names"):
+    // the copy's are titled as the copy is, so neither takes the original's name back later.
+    const copy: Tab = {
+      // A copied Form tab is never published (its link lives on the server) and is headed as the copy is named.
+      ...withFormHeading(reminted, name),
+      elements: planTitledWithTab(reminted, name) ?? reminted.elements,
+      id: crypto.randomUUID(),
+      name,
+    };
+    const srcIndex = tabs.findIndex((t) => t.id === id);
+    commitTabs((ts) => {
+      const next = [...ts];
+      next.splice(srcIndex + 1, 0, copy);
+      return next;
+    });
+    markTabLoaded(copy.id);
+    setActiveId(copy.id);
+    setSelectedId(null);
+    setEditingId(null);
+    track('Tab', 'Duplicated');
+  };
+
+  // Asks nothing: one commit, so undo brings the tab back (the tab menu asks first only when deleting does what an
+  // undo cannot take back, deleteTabWarning). The
+  // menu's Delete item is already gated on `canDelete` (tabs.length > 1);
+  // the guards here are belt-and-suspenders.
+  const deleteTab = (id: string) => {
+    if (tabs.length <= 1) return;
+    const idx = tabs.findIndex((t) => t.id === id);
+    if (idx < 0) return;
+    // A locked tab is protected: its elements can't be deleted, so the
+    // tab that holds them can't be deleted out from under them either.
+    // Unlock it first. (The TabBar also gates the Delete row on this.)
+    if (tabs[idx]?.locked === true) return;
+    track('Tab', 'Deleted');
+    // Drop the tab AND strip any links on remaining elements that point to
+    // it, so we don't leave dangling cross-tab references. Bundled into one
+    // commit so undo restores both.
+    commitTabs((ts) =>
+      ts
+        .filter((t) => t.id !== id)
+        .map((t) => ({
+          ...t,
+          elements: t.elements.map((el) => {
+            if (!el.link) return el;
+            // Tab-level deletion only cleans up links pointing AT the
+            // gone tab. Project + url links target somewhere else
+            // entirely, so they survive; only tab / element links carry
+            // a tabId to check.
+            if (el.link.kind !== 'tab' && el.link.kind !== 'element') return el;
+            if (el.link.tabId !== id) return el;
+            const { link: _drop, ...rest } = el;
+            return rest;
+          }),
+        })),
+    );
+    if (activeId === id) {
+      const fallback = tabs[idx + 1] ?? tabs[idx - 1];
+      if (fallback) setActiveId(fallback.id);
+    }
+    setSelectedId(null);
+    setEditingId(null);
+  };
+
+  const reorderTabs = (sourceId: string, targetId: string, placeBefore = true) => {
+    if (sourceId === targetId) return;
+    const srcIdx0 = tabs.findIndex((t) => t.id === sourceId);
+    const tgtIdx0 = tabs.findIndex((t) => t.id === targetId);
+    if (srcIdx0 < 0 || tgtIdx0 < 0) return;
+    // A drag ADOPTS the drop target's folder membership (docs/specs/006-project/tab-folders.md): dropping
+    // a tab among a folder's pills joins that folder, dropping it among
+    // loose tabs makes it loose, and dropping onto the folder chip (which
+    // targets the run's first member) joins too. So one drag both reorders
+    // AND moves the tab in / out of a folder. (Closure values drive the
+    // telemetry below; the mutation itself recomputes from
+    // live state inside the commit.)
+    const srcFolder = tabFolderName(tabs[srcIdx0]!);
+    const targetFolder = tabFolderName(tabs[tgtIdx0]!);
+    commitTabs((ts) => {
+      const sIdx = ts.findIndex((t) => t.id === sourceId);
+      const tIdx = ts.findIndex((t) => t.id === targetId);
+      if (sIdx < 0 || tIdx < 0) return ts;
+      const folder = tabFolderName(ts[tIdx]!);
+      const next = [...ts];
+      const [moved] = next.splice(sIdx, 1);
+      // Recompute the target's index AFTER removing the source (removing an
+      // earlier source shifts the target left by one), then land before or
+      // after it per `placeBefore`. This makes the drop deterministic: the
+      // caret the user saw is exactly where the tab goes, regardless of drag
+      // direction.
+      const insertBase = next.findIndex((t) => t.id === targetId);
+      const insertIdx = placeBefore ? insertBase : insertBase + 1;
+      // It takes the folder's colour with its membership (tab-folders.md "Folder colour").
+      next.splice(insertIdx, 0, tabInFolder(moved!, folder, next));
+      // Re-normalize so every folder stays one contiguous run (docs/specs/006-project/tab-folders.md).
+      return normalizeFolderOrder(next);
+    });
+    // A drag that crosses a folder boundary reports the membership change, not
+    // the reorder that came with it — and reports it through the same module the
+    // ellipsis menu uses, so the two controls can't drift again. (Leaving a
+    // folder by drag used to count as `Tab·Reordered` while the menu counted it
+    // as `Tab·Removed`, which made "how do people manage tab folders?"
+    // unanswerable from the numbers.)
+    if (srcFolder !== targetFolder) {
+      trackTabFolderTransition(srcFolder, targetFolder);
+    } else {
+      track('Tab', 'Reordered');
+    }
+  };
+
+  // Reset canvas empties the tab at once, and a toast offers Undo, which puts every element back
+  // (liveworkspace/docs/specs/022-interface-design/undo-not-confirm.md).
+  const offerUndo = useUndoableAction();
+  const clearTabContent = () =>
+    resetTabUndoable({
+      tabId: activeId,
+      tabs,
+      commitTabs,
+      offerUndo,
+      onReset: () => {
+        setSelectedId(null);
+        setEditingId(null);
+        track('Tab', 'Cleared');
+      },
+    });
+
+  return {
+    addTab,
+    importIntoActiveTab,
+    importTextIntoActiveTab,
+    toggleActiveTabLock,
+    renameTab,
+    followConnectedTab,
+    duplicateTab,
+    deleteTab,
+    reorderTabs,
+    clearTabContent,
+  };
+}

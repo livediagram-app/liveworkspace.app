@@ -1,0 +1,1355 @@
+# Pages
+
+> **The editor draws one continuous page per tab** ([The page surface](../030-knowledgebase/page-surface.md)): no
+> paper sheets in a row, no page title bar, page panel or Contents, no slides and no presenting
+> ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)). The page model below stays for JSON
+> imports from livedocuments, export and agents; sections on the fork's page UI are marked retired.
+
+liveknowledge has one editor mode, **Pages**: every tab is laid out as **pages**, sheets on the
+canvas, each built up into one finished visual. This spec is what a page **is** and everything a
+page offers: its size, its background, a ready-made layout to start from, the page's own actions,
+snapping to it, and exporting it.
+
+## One mode
+
+The mode stays a named value (`EditorMode`, `packages/document/src/editor-mode.ts`) whose only id is
+`pages`, so the places that name a mode (a new document's creation intent, `CREATION_INTENT`) read through one type
+(`isEditorMode`). A tab stores no mode. There is no mode switch and no mode step on `/new`, and no surface reads the
+mode from a context: the editor resolves it once (`useEditorMode`) and hands it to the canvas and the tours that ask.
+
+## The pages
+
+Pages draws **pages** on the canvas, in a row, like artboards in a design tool. The rest of this spec is what a
+page is and offers; this section is the basics.
+
+- **The pages** are sheets of paper (white in light chrome, slate-900 in dark)
+  with a soft shadow, under every element. The first is centred on the row
+  anchor (`Page.rowAt`, the canvas origin when absent; "A page"), so content put onto a page keeps its
+  place; each further page sits **96** px (`PAGE_GAP`) to the right
+  of the one before, every page centred on the row's horizontal axis.
+  - A page is **A4** unless it has a size of its own: at 96 px per inch,
+    **794 x 1123** in portrait, **1123 x 794** in landscape (`A4_SHORT_SIDE`,
+    `A4_LONG_SIDE`, `packages/document/src/page.ts`); the other
+    sizes are in "Sizes".
+  - The pages are the tab's (`Tab.pages`: `Page[]`, in row
+    order), so everyone lays out on the same ones. A tab with no `pages` has one
+    page, in its legacy `pageOrientation` (portrait when absent); the legacy
+    field is dropped the first time the pages change. At most **100** pages
+    (`MAX_PAGES`).
+- **The surround** is the tab's own canvas: its colour, its pattern (the theme's own included) and every canvas
+  setting apply behind the pages (`lib/view-backdrop.ts`). It used to paint plain while the tab kept its theme's
+  pattern, which hid every look whose pattern was its theme's while its card drew one; as in liveplanner, a look or a
+  pattern picked in Tab Style always shows (2026-11-19).
+- **Each page's label** sits above its top-left corner (**A4 · Portrait** on an infographic page, or
+  **A4 · Landscape · Article**, its name first when it has one, never "Page n": the page
+  navigator shows its place; see "Page names" below for the name an unnamed page goes by), and
+  **its settings cog** above its top-right, both held at one screen size at any
+  zoom. The cog (tooltip **Page settings**, or **Page 2 settings**) opens the
+  **page panel** ("The page panel").
+  A viewer who cannot edit (a view role, a locked tab) gets no cog and no add
+  button.
+- **Adding a page:** a round **+** sits in the gap's width to the right of the
+  last page, level with its middle, adding another page like the last, always of the
+  tab's own kind ("One kind a tab", "Adding a page"). The page goes right after the page it
+  sits beside ("Where a new page goes"); the + is gone at the limit, and the view then frames the new page.
+- **Content moves with its page.** Turning, resizing, moving or deleting a page
+  moves the pages after it; every element whose centre lies on a page that
+  moves (and an arrow's free ends) moves with it, re-centred on the page's
+  centre (`withPages`); on an article page it keeps its place from
+  the page's top-left corner, where the writing starts. A deleted page takes its content with it; a
+  turned or resized page re-fits its own content
+  ("Sizes"). Elements on no page stay
+  where they are. Each change is one tab edit (one undo step, synced to
+  everyone).
+- **Turning, adding and deleting animate:** the sheets ease to their new places
+  and shapes over 200 ms (none under reduced motion).
+- **Centred in the viewport:** opening a tab fits the first page itself (`pageFitBox(page)`), never the whole row of
+  pages: the tab's own fit on landing, and the fit after a template or an import
+  lands on it (a blank of a page kind too, though it brings no elements), frame the first page too (only Fit
+  to Screen fits everything), and going to a page
+  (its label, the page navigator, a new page) fits that page, so whatever its shape
+  (a landscape slide on a wide screen too) it fills the view; turning or resizing a
+  page re-fits it. Where the Toolbar strip lies over
+  the canvas's top edge, the page centres in the band below it
+  (`computeFitBelow`).
+- **Only the pages are drawn on.** A draw, tap-to-place or double-click-to-add
+  that starts off every page is ignored (`pressIsOffPage`); elements already on
+  the canvas still move freely, on or off the pages.
+- **Elements are cut off at the page edges.** Whatever part of an element hangs
+  off a page is hidden and cannot be pressed, as if the pages were the only
+  paper (`PageClip`, a layer clipped to the pages that holds the
+  element views). The selection handles are drawn above it, so an element
+  hanging off a page still shows all of them.
+- **The sheets are a view, never elements.** They take no pointer events (a
+  press on one is a press on the empty canvas). Thumbnails see the tab's own
+  backdrop and the elements whole; the Export dialog exports
+  the pages ("Export").
+- The sheets are `apps/editor/components/canvas/CanvasPages.tsx`; the pages'
+  edits and the centring are `apps/editor/hooks/editor/usePagesMode.ts`.
+
+## Domain language
+
+| Term                | Means                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **page**            | One sheet of a tab (`Page`) , stored in `Tab.pages` in row order.                                                                     |
+| **page kind**       | What a page is for, fixed when it is made: an **infographic**, **article** or **slide** page. Every page of a tab is of one kind.     |
+| **page size**       | The sheet's format (`PageSizeId`): its short and long side in canvas px, or Fit to Content's own sides.                               |
+| **row anchor**      | Where the row of pages sits on the canvas (`Page.rowAt`): the first page's centre.                                                    |
+| **orientation**     | Portrait (the long side upright) or landscape. A square page, and a slide size, has none.                                             |
+| **page background** | What the sheet is painted with (`PageBackground`): a solid colour, a two-stop gradient or a picture under an overlay, plus a pattern. |
+| **page layout**     | A ready-made arrangement of elements put onto one page (`PageLayoutId`), to start from and then edit.                                 |
+| **page panel**      | The page's settings, opened from the cog above its top-right corner.                                                                  |
+
+## Selecting on a page
+
+**Select All** (Cmd/Ctrl+A on the canvas) selects what is on the **page someone is on**: the page
+they last pressed on, went to (in the page tree), added, or the one in view
+as the tab opened. Elements on other pages, and those off every page, are left out, as are hidden
+and locked layers' anywhere. With no page known yet it selects the whole tab, as in every other
+mode.
+
+## The palette's kind
+
+The palette has a **kind**, which is the tab's: a tab holds pages of one kind ("Page kinds"), so
+its palette is known from the tab itself on the first paint, before any page is measured, and it
+never changes as someone moves from page to page. It is never shown and never chosen. Each kind is its own palette layout (`palette-layouts.ts`),
+offering what that page is made of and nothing it has no use for; within a kind every tile sits in
+one category.
+
+- **Design** (infographic pages): Shapes,
+  Write, Concepts, Components (with the Devices row), Icons (with the stickers), Media, Data.
+- **Slide** (slide pages): in Common **Write**, **Shapes**, **Media** (with
+  its embeds: a video, a prototype or a page a talk plays); in Structure **Data**,
+  **Concepts** and **Components** (no website Header; its Devices row frames a screenshot); then
+  **Icons**, with the stickers.
+- **Article** (article pages): the strip holds the article's
+  formatting in place of the category bar: its page toolbar, docked ([Article pages](article-pages.md)
+  "The page toolbar"). Search keeps the Design palette. Offered on an article page alone
+  (anywhere else the strip would be empty).
+
+The kind changes with the tab: opening a document or going to a tab of another kind, or an empty
+first page taking its kind. A tab stored before the one-kind rule, holding pages of more than one
+kind, is the exception: its palette follows the page someone is on (see "Selecting on a page" for
+which page that is), as it did before. A change of kind
+moves: the new categories (or the docked formatting) come in as a quick cascade, each rising and
+fading in a moment after the one before (160 ms each, the whole within the 250 ms chrome budget);
+nothing moves under reduced motion. Opening a document plays nothing: the palette arrives in its
+kind.
+
+## Page kinds
+
+A page is one of four kinds (`Page.kind`), chosen when it is made and never changed
+afterwards (the one exception: the first page's own choice, below). Every page of a tab is of
+one kind ("One kind a tab"):
+
+- **Infographic** (`kind: 'infographic'`, or absent: unchosen, and every page from before kinds):
+  a sheet to lay out elements on, freely, starting from a layout. Met only in a JSON import. Everything in this spec applies to it.
+- **Article** (`kind: 'article'`): every knowledgebase page; a page to write on, its text flowing through the linked pages
+  of one article ([Article pages](article-pages.md)). This spec applies to it except where a
+  rule names infographic pages; [Article pages](article-pages.md) adds the rest.
+- **Slide** (`kind: 'slide'`): one slide of a livedocuments deck, met only in a JSON import
+  (nothing in liveknowledge makes or presents one). Always landscape, in a slide size (16:9, or the classic 4:3); it offers no orientation
+  and no other size. It starts from the **slide layouts** rather than the infographic ones.
+  Everything in this spec for infographic pages applies to it except where a rule says otherwise.
+
+### One kind a tab
+
+A tab is a deck, an infographic or a set of articles, never a mix: **every page of a tab is of
+the tab's kind**, the kind of its first page (`tabPageKind`, `packages/document/src/page.ts`; an
+unchosen first page reads as infographic). A deck holds only slides, an infographic tab only
+infographic pages, an article tab only articles (one or more, each flowing over its own pages).
+
+- The kind is set by the template a tab is made from (every listed template is an article), or by
+  the JSON a tab is imported from. It is never changed afterwards.
+- Adding a page (the page tree's **+** and **New Page**, an agent's `add`, `write_article`'s new article)
+  only ever adds a page of the tab's kind. A page of any other kind is refused
+  (`kind_not_offered`): someone who wants another kind starts another tab.
+- A duplicate is of its page's kind, so it keeps the rule.
+- A tab stored with pages of more than one kind (made before this rule) opens as it is: nothing
+  is taken away or changed, and a page added to it is of its first page's kind.
+
+**Adding a page** is the page tree's (**+** beside a page, **New Page** at its foot): a knowledgebase page is an
+article page. The fork's **+** after a paper sheet and its first page's choice of kind (**What Is This Page For?**)
+are retired with the sheets (Work Tracker 1596).
+The **Project Brief** template (kind `article`) in /new starts a tab with one article.
+
+## The page panel
+
+Retired (Work Tracker 1596). The fork's page panel opened from a paper sheet's cog. A knowledgebase page has no sheet and no cog ([The page surface](../030-knowledgebase/page-surface.md)): it is named by its Title and arranged in the page tree.
+
+### Page names
+
+Retired with "The page panel" above.
+
+## A page
+
+`Page = { id, orientation, size?, fit?, rowAt?, background?, name?, kind?, flow?, locked? }`. Every
+field after `orientation` is optional and absent on a page that never set it:
+
+- `size` absent is **A4**. `fit` (`{ width, height }`, whole canvas px) is present exactly on a page
+  in the **Fit to Content** size (`size: 'fit'`, "Sizes"); a stored `fit` page without a valid `fit`
+  is read as A4.
+- `rowAt` (`{ x, y }`, whole canvas px) is the **row anchor**: the first page's centre. Absent is the
+  canvas origin. It is a property of the row, carried by one page (any one, so moving or turning
+  pages keeps it); only the first page found carrying it counts, any other is dropped. A page edit
+  that would lose it (deleting the page that carries it) hands it to the new first page, so the row
+  stays where it is.
+- `background` absent is the **paper**: white in light chrome, slate-900 in dark, as before.
+- `name` absent shows the page's place ("Page 2"); a name replaces it in the label.
+- `locked` is present (`true`) exactly on a locked page ("Locking a page").
+- `kind` absent is **infographic**; `flow` is present exactly on an article page (its article's
+  id). A stored article page without a flow is read as an article of its own (its id as the
+  flow); a stored infographic or slide page with a flow drops it.
+- A **slide** page is always in a slide size and landscape: a stored slide page in any other size
+  is read as 16:9, and its orientation as landscape.
+- **An article's pages sit together.** Read pages are put in order so that the pages of one flow
+  form one run, in their stored order, where the flow's first page stands (pages of a flow found
+  after another page joined the run as two collaborators' edits crossed). Every page of a flow
+  takes the size, orientation and background of its first.
+
+A stored page that is malformed in any optional field keeps its valid fields and drops the rest; a
+page with no valid `id` or `orientation` is skipped (as today), as is a repeat of an id already read.
+A new page's id is random (`page-` and eight hex digits) and never one the tab's pages have had, so
+a slide of a deleted page can never find a new page under the old id.
+
+## Sizes
+
+| Size id         | Label (portrait / landscape)               | Short x long side (px) | For                       |
+| --------------- | ------------------------------------------ | ---------------------- | ------------------------- |
+| `a4`            | A4                                         | 794 x 1123             | Print, the default        |
+| `letter`        | US Letter                                  | 816 x 1056             | Print in North America    |
+| `a3`            | A3                                         | 1123 x 1587            | Posters                   |
+| `square`        | Square                                     | 1080 x 1080            | Social posts              |
+| `social`        | Portrait post (4:5) / Landscape post (5:4) | 1080 x 1350            | Instagram and LinkedIn    |
+| `wide`          | Story (9:16) / Widescreen (16:9)           | 1080 x 1920            | Stories, and screens wide |
+| `slide`         | Slide (16:9)                               | 1080 x 1920            | Slides, landscape only    |
+| `slide-classic` | Classic slide (4:3)                        | 1080 x 1440            | Slides for 4:3 screens    |
+| `fit`           | Fit to Content                             | its own (`fit`)        | Content put onto a page   |
+
+- **Which sizes a page offers** depends on its kind. An **infographic** or **article** page: A4,
+  US Letter, A3, Square, Post and Story (never a slide size: a deck is made of slide pages; an
+  infographic page already on the Slide size keeps that tile until it moves off it). A **slide** page:
+  **Slide** (16:9) and **Classic** (4:3) only.
+- The **slide sizes** (`slide`, `slide-classic`) are **landscape only**: like a square they show no
+  Portrait / Landscape choice, a page in one is always drawn landscape, and a turn is refused. An
+  infographic page left on one keeps whatever orientation it had, so turning it back to a paper
+  size restores it; a slide page's is always landscape.
+- The size tiles sit four to a row. Turned landscape, the Story (9:16) reads **Widescreen
+  (16:9)**; a landscape page still on the Slide size shows its Slide tile in Widescreen's place,
+  never two tiles of one shape.
+- A page is only ever given a size its kind offers; any other is refused.
+- **Fit to Content** (`fit`) is the page made around content that does not fit a paper size ("Into
+  pages"): its sides are its own (`Page.fit`), the content's bounds plus the page margin
+  all round, so nothing on it is scaled. Each side is clamped to **200** to **19200** px
+  (`FIT_PAGE_MIN_SIDE`, `FIT_PAGE_MAX_SIDE`; 19200 px is 14400 pt, the largest page a PDF holds).
+  - It is offered only on an infographic page **already in it**, as its first tile; its sides come
+    from content, so no other page can choose it. Choosing another size leaves it for good (its
+    content re-fits as any size change does).
+  - It has no orientation, like a square: no Portrait / Landscape choice and no turn.
+  - Its label is **Fit to Content**; its tile hint "Sized around the content it was made for".
+
+- Paper sizes are at the CSS 96 px per inch; screen sizes are their own pixels.
+- A **square** page has no orientation: its panel shows no Portrait / Landscape choice, and it keeps
+  whatever orientation it had, so turning it back to another size restores it.
+- **Changing size or orientation re-fits the page's content**: everything on the page before the
+  change stays on it. Content that still fits the new margin box keeps its size, re-centred (and
+  nudged back inside the margins if it pokes out); content that no longer fits is scaled down as
+  one, about the page's centre, until it does: the words scale with it (`textScale`), a text
+  element's text and a shape's own label alike (with the label's inline icon, which follows its
+  size), and arrows' bends with their lines, so a button's words stay inside the button. A shape
+  that draws its own face (a chart, a card, a web component) keeps its face's type. Nothing is cut
+  off. The pages after it move along. One edit, one undo.
+- **A picked size is the size**: choosing a Text Size for an element that carries a `textScale`
+  (a re-fitted shape or text, a Shift-resized text box) sets the size it draws at and drops the
+  scale, so the readout and the drawn words agree again.
+- The page label reads `<name> · <size label> · <Portrait|Landscape> · <Article|Slide>`,
+  the name only where the page has one: never "Page n", which the page navigator shows.
+  Only the paper sizes (A4, US Letter, A3) add the orientation: a square and Fit to Content have none, and the post,
+  story and slide labels already say which way they face. The kind ends it, but for an infographic
+  page, the plain page, which leaves the kind off so its title bar keeps the room for its
+  controls, and for a slide, whose size already says Slide ("Intro · Slide (16:9)", never "Slide (16:9) · Slide").
+
+## Backgrounds
+
+Every page kind (infographic, article and slide) is painted the same way. The page panel's
+**Background** section sorts its fills into three **categories**, a row of tiles at its top read like the
+Pattern tiles: each a small sheet picturing what it makes (the page's own fill on its category's tile, else
+the theme's colour, a theme gradient, a sky over a meadow with a picture glyph), its name under it:
+**Solid**, **Gradient** and **Image** (the tab theme's own colours lead the first two, so no
+separate Theme category). It opens on the category of
+the page's current fill (any gradient's on Gradient, a picture's on Image, else Solid); moving
+between categories changes nothing on the page.
+
+- **Solid**: one colour, from the one colour picker drawn in the panel
+  ([Colour picker](../004-interface-design/colour-picker.md)): **Paper** (the default, no
+  `background` stored) leading the tab theme's colours (**Theme Palette**, at most nine of them and
+  never its white, so Paper and the theme fill one row of ten), then the soft standard colours
+  ("Light") and the strong ones ("Dark"), for light paper, then Custom colours and **Add a custom
+  colour** (four coloured dots). A page holding an earlier preset (Cream, Mist, Midnight, or a
+  retired theme solid such as Theme wash) keeps it; it shows as the custom colour in force.
+- **Gradient**: two colours and an angle (`from`, `to`, `angle` in CSS degrees, 0 to 359: 180 runs
+  top to bottom), all at 160°, in two headed groups of seven across:
+  - **Theme**: fourteen gradients drawn from the tab's theme, two rows of seven, the light ones
+    first, then the bold and deep: from its accent (its element stroke, else its first palette
+    colour, else the brand blue), a second colour and a third (a multi-colour theme's next palette
+    colours, else the accent deepened 25% and 45%): **Theme dawn**, **Theme mist**, **Theme glow**,
+    **Theme haze**, **Theme sorbet**, **Theme pastel**, **Theme bloom**, **Theme bright**, **Theme
+    vivid**, **Theme aurora**, **Theme ember**, **Theme dusk**, **Theme twilight**, **Theme ink**.
+    A theme change offers new ones; a page keeps the gradient it took.
+  - **Gradients**: thirteen presets, then **Custom gradient**, two rows of seven: **Sunrise**
+    (`#fde68a` to `#fca5a5`), **Peach** (`#fed7aa` to `#fecdd3`), **Rose** (`#ffe4e6` to
+    `#fbcfe8`), **Lavender** (`#e9d5ff` to `#fbcfe8`), **Ocean** (`#bae6fd` to `#c7d2fe`),
+    **Meadow** (`#bbf7d0` to `#a5f3fc`), **Mint** (`#ccfbf1` to `#d9f99d`), **Sand** (`#fef3c7` to
+    `#e7e5e4`), **Steel** (`#f1f5f9` to `#cbd5e1`), **Dusk** (`#1e1b4b` to `#4c1d95`), **Night**
+    (`#0f172a` to `#1e3a8a`), **Forest** (`#052e16` to `#115e59`), **Ember** (`#7c2d12` to
+    `#be123c`).
+- **Custom gradient**: the Gradient category's last swatch, a rainbow ring until a custom gradient
+  is the page's fill, then that gradient. Pressing it makes the page's fill a custom gradient
+  (starting from the page's current gradient, or its current solid colour to a deepened version
+  of it, or Sky to Lavender at 160° on the paper) and opens its editor under the swatches, as does
+  any gradient that is not a preset: **From** and **To** (each a swatch button opening the colour
+  picker in a popover, with the Light and Dark rows), **Angle** (a slider, 0° to 355° in steps of
+  5°, previewed while dragged, one edit on release) and **Swap** (exchanges From and To, one
+  edit). The editor closes when another category or a preset is chosen.
+- **Previews**: hovering or focusing any colour (Solid, From, To) previews it on the page; a pick
+  is one edit. **Add a custom colour** (four coloured dots) opens the custom colour editor (no board warning). **Escape** in a From or To
+  popover closes the popover only, dropping its preview, and never the panel.
+- **Pattern**, over either: **None** (default), **Dots**, **Grid** or **Lines** (horizontal ruled
+  lines), drawn faintly in the page's ink at 24 px pitch.
+- **Image**: a picture covering the page, under an overlay that keeps what is on it readable
+  ("Image backgrounds" below).
+- **A dark page has light ink.** A page is dark when its background (a gradient's mean of its two
+  stops, a picture's tone under its overlay) is dark by the canvas's own rule (`canvasSurface`). Every element whose centre lies on a
+  dark page and that carries no colour of its own is drawn as on a dark canvas, on screen and in
+  exports, so text and shapes stay readable on Midnight or Dusk.
+- **Colours of their own are re-inked** when a page's fill changes, so nothing on it becomes hard
+  to read ("Re-inking" below). Same edit, one undo.
+- The page background is a page's, never the tab's: the surround (the tab's own canvas) is
+  untouched.
+- **It follows the theme.** When the tab's theme changes (a theme, or a Look), a page whose fill is
+  one of the old theme's own takes the same one from the new theme: a Theme gradient (the default
+  Mist included) the gradient of the same name, an animated background the same motion in the same
+  colouring, a Theme Palette colour the colour in the same place of the new palette. A colour
+  someone picked that is not the theme's (a preset gradient, a custom one, a standard colour, a
+  picture) stays, as an element's own colour does. Content on a page whose fill moved is re-inked
+  for it, in the same edit. An animated background keeps its motion and its speed. A template's
+  backgrounds are always the theme's own, so they follow too ([Templates on pages](../008-canvas/canvas-and-palette.md#templates-on-pages)).
+  The theme's own fills and the follow are the document's (`packages/document/src/page-theme-fills.ts`),
+  so every path that makes a tab lands the same.
+
+### Re-inking
+
+When a page's fill changes (any page kind: infographic, article, slide), every colour of its
+own on the page is measured against what it now sits on, and only a colour that falls under its
+**floor** is changed: lightened or darkened, keeping its hue, by the least amount that reaches its
+**target**, whichever way (lighter or darker) needs the smaller change. A colour that still reads
+is kept as chosen. The re-inking is part of the fill's edit (one undo step, synced to everyone),
+and the panel's hover preview draws it exactly as the press would write it. Re-inking the same
+fill twice changes nothing the second time.
+
+- **What an element sits on** (its ground): the topmost card under its centre (a filled shape, a
+  closed filled path or sketch, a sticky note or a link card drawn below it) in that card's fill,
+  as re-inked in the same pass; else the page. A page is measured as: a solid's colour; the plain
+  paper as white, the paper as printed and exported; a picture's tone under its overlay ("Image
+  backgrounds"); a gradient, for text and lines, at its **worst point under the element** (the
+  colours the gradient runs through across the element's span along its angle), because every
+  glyph must read where it sits, and, for a card's fill, at its mean under the element, because an
+  area is seen as a whole. An element over a picture, a video or a widget that paints its own
+  surface has no known ground and is left as it is.
+- **Floors and targets** (contrast ratios, WCAG 2.2):
+
+  | What                                                                                                                                                                                                                             | Measured against                        | Floor  | Target |
+  | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------ | ------ |
+  | **Text**: a text element's text, a shape's, table's, chart's or icon's label, a stat row's figures and captions (on its cards), a process's captions, an arrow's label (its line's colour when it has no text colour of its own) | its card's fill, else the page          | 4.5:1  | 7:1    |
+  | **Lines and glyphs**: an arrow's line and head, an outlined (unfilled) shape's border, a sketch's or path's line, an icon's glyph, a progress, rail or rating accent, a process's discs, a table's grid                          | its ground                              | 3:1    | 3:1    |
+  | **Marks**: the fill of a filled shape, closed path or sketch that holds nothing (no label, nothing on it): a dot, a bar, a rule, a logo's shape                                                                                  | its ground                              | 3:1    | 3:1    |
+  | **Cards**: the fill of a filled shape, closed path or sketch with a label or something on it, and a stat row's cards                                                                                                             | its ground (a gradient's mean under it) | 1.25:1 | 1.4:1  |
+
+  Text under 4.5:1 (AA) is moved, a large heading in a soft colour included: on a new fill every
+  word reads, which matters more than the heading's softer tone. It goes to 7:1 (AAA), not just to
+  AA: the least change that only just reaches AA leaves a dark heading a muddy mid grey on a dark
+  page, where 7:1 reads plainly and still keeps its hue. On a mid-tone fill where no lightness
+  of it reaches 7:1 (teal, say), it goes to AA, still keeping its hue. Lines, glyphs and marks go to
+  3:1, WCAG's non-text floor, and no further. A card is a container: its text carries its content and is held to 4.5:1 against the
+  card's fill as re-inked, so the card itself needs only to separate from the page; 1.25:1 is
+  where a white card on a near-white page stops reading as a card. A card or mark whose border is
+  drawn and already reaches its floor against the ground keeps its fill: the outline separates it.
+  The fill is nudged rather than a border added, so the element keeps its design (its border
+  width, its corners) and only its tone moves.
+
+- **Left as they are**, their colours being what they are, and their text sitting on their own
+  surface: sticky notes, images, videos, link cards, stickers, code blocks,
+  device frames, checklists, the accent-bar web components (banner,
+  header), whose text sits on their own bar, emoji, a chart's series colours
+  (they adapt as they are drawn instead, below), a table's per-cell styles and fills.
+  A status colour (a green tick, a rose cross) is ink like any other: re-inked keeping its hue, so
+  a tick stays green.
+- **Elements with no colour of their own** follow the page ("A dark page has light ink") and are
+  not written, with one exception: one sitting on a card of the other lightness (a pale card of
+  its own colour on a dark page, a dark one on a light page), whose page ink would vanish on it.
+  When that ink is under its floor against the card, it is given the ink a card of that lightness
+  takes, re-inked if needed, as a colour of its own; going back to a fill its page ink reads on, it
+  has no colour of its own again (the memory below). This covers a stat card's caption, a label
+  with no colour on a coloured box, an icon in a disc. The same holds straight on a page with a
+  fill: the page's ink is made for a near-white or near-black paper, so on a mid-tone fill (a
+  slate glyph on teal, a sky progress bar on yellow) it can fall under its floor, and then it is
+  given that ink re-inked as a colour of its own. On the plain paper and a white fill it is never
+  judged: the design's own pairing is kept there. An article's writing follows its page when
+  drawn, so it is not re-inked.
+- **Locks**: a locked page takes no new fill, so nothing on it is re-inked. A locked element and an
+  element on a locked layer are re-inked: a lock holds where an element is and how big, not how it
+  looks, as with the tab's theme.
+- **Going back**: the editor remembers, for the session, each colour re-inking replaced and what
+  it wrote in its place. On the page's next fill change, a colour still as re-inking left it is
+  judged from the author's own colour: restored when that reads on the new fill, else re-inked
+  from it. So Midnight and back to the paper returns every colour as it was, and two fills in turn
+  never drift. A colour changed since (by anyone) is the author's new choice, and its memory goes.
+  The memory is not stored in the document: it would go stale the moment an element is recoloured,
+  and every reader (the api, the AI tools, the exports) would have to carry it; Undo restores
+  exactly in any case. A fill set by an AI tool re-inks from the colours as they are.
+- **Theme**: a re-inked colour is no longer the theme's, so a later theme switch keeps it as the
+  author's (the theme switch's own rule).
+- **Share roles**: re-inking is part of a background change, which only an Editor makes; a
+  Participant or a Viewer never re-inks anything.
+- **Telemetry**: none of its own; it rides on the fill's `PageBackground` event.
+
+#### Charts adapt as they are drawn
+
+A chart's series colours (its lines, bars, wedges and Sankey nodes) come from a palette, not from
+the element: the tab theme's ramp, the chart's own palette, a slice's or series' own colour. Re-
+inking writes none of them, so a page's fill could leave a series unreadable (the Boardroom look's
+dark slate line on a dark page). Instead, every time a chart on a page with a fill of its own is
+drawn, each colour it draws is measured against what the chart sits on and adapted for that
+drawing only, never stored:
+
+- **Its ground** is found as re-inking finds one: the topmost card drawn under the chart's centre
+  (a filled box, a closed filled path, a filled table, a sticky note or a link card, in its fill as
+  drawn), else the page under the chart's box (a solid's colour, a picture's tone under its
+  overlay, a gradient's every tone across the box). A chart over a surface of unknown tone (a
+  picture) and a chart on the plain paper or on no page are drawn as they are:
+  the palettes are made for the paper.
+- **Series** (a line, its points and its area, a bar, a wedge, a Sankey node and the bands it
+  colours) under **3:1** against the ground (at its worst tone) are lightened or darkened, keeping
+  their hue, by the least that reaches 3:1, whichever way needs the smaller change. A colour that
+  already reaches 3:1 is drawn exactly as it is.
+- **The chart's own text** (its axis labels, its key, a Sankey's node names) is held to **4.5:1**, and taken to **7:1** when under it,
+  the same way, as re-inked text is.
+- **Everywhere it is drawn alike**: the canvas, and the image exports of a page (SVG, PNG, PDF) use
+  the same adaptation (`chart-ink.ts`), so a chart exports as
+  it shows. A page export also draws its charts in the tab theme's ramp, as the canvas does.
+- The axis lines keep their fixed faint greys: they are guides, not data.
+
+### Animated backgrounds
+
+A slide's Background has a fourth category, **Animated**, after Solid, Gradient and Image (the
+four tiles share the row, each a quarter, Animated's sheet a theme gradient under a sparkle). Its **Motion** carousel holds twenty-four
+motions, six to a page across four pages (two rows of three) with the carousel's arrows and page dots, opening on
+the page holding the slide's motion; each tile plays in the tab theme's colours, 16:9 like the
+slide: **Aurora** (soft lights wandering, in the theme's colour and two companion hues turned
+either way round the colour wheel), **Mesh** (the page's colours turning slowly into each other),
+**Starfield** (stars twinkling on their own beats as the sky drifts), **Retro Grid** (a neon grid
+rolling toward a glowing horizon), **Bokeh** (out-of-focus lights floating and breathing),
+**Waves** (three layers rolling along the bottom), **Spotlight** (a stage light sweeping across,
+answered by a softer one), **Beams** (shafts of light gliding past at a slant), **Flow**,
+**Drift**, **Ripple** and **Ribbons** (with Aurora, the animated canvas styles' five, made for a
+slide), **Sunburst** (rays turning slowly from below), **Fireflies** (small lights drifting and
+glowing), **Snowfall** (flakes of three sizes falling and drifting), **Lava** (big soft blobs
+rising and sinking), **Dot Wave** (a grid of dots swelling in a wave corner to corner),
+**Clouds** (soft clouds drifting across, the nearer faster), **Warp** (stars streaking out from
+the centre, lengthening as they speed up), **Orbits** (planets circling a glowing sun on faint
+rings, the outer ones slower), **Radar** (a sweep turning over rings and cross hairs, each blip
+lighting as the sweep reaches it and fading over the rest of the turn), **Equaliser** (bars along
+the bottom rising and falling to their own beats, tallest in the middle), **Confetti** (pieces in
+the theme's colours fluttering down, swaying and spinning) and **Threads** (fine lines of light
+weaving past each other at their own paces). Under them, **Colours** offers six
+theme colourings (Theme Deep, Night, Vivid, Bright, Soft and Mist, each a pair of stops drawn from
+the theme's accent and its second colour); a press recolours the chosen motion, and the colouring
+carries to the next motion picked. The row ends in **Custom colours** (the rainbow swatch, shown while the slide has
+a motion): it opens the Gradient category's custom editor (From, To, Angle, Swap) on the slide's
+two colours; the motion and its speed ride along, a motion picked next keeps them, and as they are
+not the theme's they stay put when the theme changes. Each motion starts in its own colouring. Then **Speed**, while
+the slide has a motion: a slider from 25% to 300% in quarter steps (100% is each motion's own
+pace), as the canvas's animated styles take one; dragging previews on the slide, letting go sets
+it once (one undo step, `Tab · Changed · PageBackgroundAnimatedSpeed`), and the speed carries to
+the next motion or colouring picked. Hovering a tile or a colouring previews it on the slide; a
+press sets it (`Tab · Changed · PageBackgroundAnimated`).
+
+- **Speed** is stored on the fill (`speed`, absent for 100%; a value outside 25% to 300% is
+  dropped on reading) and divides every loop's length and start, so the whole motion runs faster
+  or slower together.
+- **What is stored**: the gradient (its two stops, at the presets' angle) with its `motion`. So
+  everything that reads a gradient reads it unchanged: re-inking measures its tones, thumbnails
+  draw the still gradient, AI tools see a gradient. A motion the editor does not know is dropped
+  on reading, leaving the gradient.
+- **Where it moves**: on the page on screen (a page cover, or an imported slide), its moving parts over the
+  gradient and under everything on the page. In an export, a thumbnail and with Reduce Motion on
+  it is still: under Reduce Motion each part rests where it stands, a finished background in
+  itself (a streak still points its way, a planet keeps its place on its orbit, each bar stands at
+  its own height and the confetti hangs scattered down the slide).
+- **In an export** (PDF, PNG and SVG, and the export's preview) the slide's background is its first
+  frame: every part where it stands as the slide opens, never the bare gradient. The parts are
+  described once (`motionParts`, `../packages/page-background/src/motion-parts.ts`), so the moving layer and the
+  export draw the same ones; where each stands is its loop evaluated at its start
+  (`openingPose`, `page-motion-frame.ts`, which restates `app/motion-page.css`'s keyframes and
+  matches the browser's own first frame). The PNG and PDF paint it onto the page
+  (`paintMotionFrame`, `page-motion-canvas.ts`); the SVG embeds a picture of the gradient with the
+  frame over it (a JPEG, 29 to 141 KiB for a 1920 x 1080 slide, about a fiftieth of a see-through
+  PNG). The picture is opaque, so it takes the fill's place, under the pattern (`pageExportFrame`'s
+  `overFill`): laid over the pattern, as the slide on screen and the PNG and PDF draw the motion, it would
+  hide the pattern entirely. So a patterned animated slide's SVG shows the pattern over the motion. A deck repeats
+  one background, so an export paints each background once (the PDF and a zip of pages keep the
+  last two painted, as a 1920 x 1080 slide at 2x is 33 MB of pixels; the SVG keeps its last eight
+  pictures).
+- **Cost**: every part moves by transform and opacity alone, so the compositor runs it with no
+  repaint; soft edges are radial gradients, never blur filters; each motion has at most about a
+  hundred parts (Dot Wave's grid); loops run from 4 to 90 seconds, calm rather than busy. Positions come from fixed
+  seeds, so a slide looks the same wherever it is opened.
+- **Legibility**: the moving parts are faint on a light colouring (70% strength) and lights on a
+  dark one; what sits on the slide is re-inked against the gradient as with any gradient.
+- Infographic and article pages offer no Animated category.
+- **Share roles**: as any background, an Editor's alone.
+
+### Image backgrounds
+
+An infographic, slide or article page can be painted with a picture:
+`PageFill` `{ kind: 'image', imageId, tone?, overlay?, position?, credit? }`.
+
+- **The Image category**, while the page has no picture: a search field and its results (the image
+  picker's Search, [Image search](../009-elements/image-search.md), three tiles across), under
+  them **Choose From My Images** (the person's own gallery, three tiles across, in a popover that
+  opens beside the panel so the panel stays in view; one press picks and closes it; an offline
+  document embeds the picture as the picker's Gallery does) and **Upload an Image** (a file, as
+  the picker's Upload takes one: the same types and size limit). Once the page has a picture: the picture in a strip with **Remove** (back to the paper,
+  one edit), its **Credit** line when it came from a search (the image element's Credit row: the
+  text, **Source** and **Licence**), then **Overlay**, **Strength**, **Blur** and **Position**, then the
+  search, Choose From My Images and Upload again under **Replace Image**.
+- **The search suits a page.** It asks Openverse only for pictures of the page's shape
+  (`aspect_ratio`: `tall` for a portrait page, `wide` for a landscape one and every slide,
+  `square` for a square page), so a result covers the page without a lopsided crop. It does not
+  ask for large ones (`size=large`): Openverse cannot render thumbnails for most of those, so every
+  result drew broken. Everything else is the picker's search: the licences, no mature
+  results, Load more, the loading, error and empty states, the footer credit.
+- **Hover previews**: hovering or focusing a result paints its Openverse thumbnail on the page
+  under the overlay a pick would get; leaving the results puts the page back. A press downloads
+  and stores the picture as the picker's pick does (into the gallery, or embedded in an
+  [Offline Mode](../006-document/offline-mode.md) document), with the same stages and failure
+  copy, then commits **one edit**: the fill with its credit and tone, and the overlay. An upload
+  commits the same way, with no credit.
+- **Fit**: the picture **covers** the sheet, cropped and never stretched, centred across.
+  **Position** (**Top**, **Centre**, **Bottom**) keeps that band of a taller picture when it is
+  cropped; Centre is the default and is not stored.
+- **Overlay**, over the picture and under the pattern and everything on the page: **None**,
+  **Light** (a white wash), **Dark** (a slate-900, `#0f172a`, wash), **Tint** (the tab theme's
+  accent, taken when chosen and stored as a hex, so a theme change leaves it), **Fade** (white,
+  clear at the top and at its strength at the bottom). **Strength** is a slider, 0% to 90% in
+  steps of 5, previewed while dragged and one edit on release; it is hidden for None. An overlay
+  tile previews on hover and commits on a press.
+- **Blur**: a slider, 0% (the default, sharp) to 100% in steps of 5, previewed while dragged and one edit on
+  release, that softens the picture into a wash of its colours, so a photo becomes a backdrop words sit on. Stored
+  on the fill as `blur` (0 to 1, absent for none; a value outside is clamped, a non-number dropped). Its strength is
+  the page's: a Gaussian blur whose standard deviation is `blur` times 4% of the page's shorter side
+  (`PAGE_IMAGE_BLUR_MAX`), so a 1920 x 1080 slide at 100% blurs by 43 px. The edges stay solid (no fade to the
+  paper at the sheet's sides). The overlay, the pattern and the ink are worked out as for a sharp picture (the tone
+  is the same). Replacing the picture keeps the blur, as it keeps the overlay.
+  - **On the canvas** the sheet paints a blurred copy of the picture, made once in the browser per picture and
+    blur (the picture drawn small, a three-pass box blur with its edges held, saved as a JPEG), never a CSS blur
+    filter, so a pan or zoom never re-blurs. The copy is made off the main thread (in a worker), so letting go of
+    a stronger Blur on a large picture never pauses the editor (no task over 50 ms); a browser that cannot (no
+    OffscreenCanvas) or a picture the worker cannot fetch makes it on the page as before. The last eight copies are kept; the sheet shows the picture's tone
+    until its copy is ready, never the sharp picture first. While Blur is dragged the last copy keeps showing and
+    the next is made once the slider has rested 150 ms, so a drag makes one copy, not one per step.
+  - **In an export** (PNG, PDF and SVG, and the previews) the picture is drawn under an SVG `feGaussianBlur` at
+    the same strength, its edges held solid.
+- **A picture is readable by default.** A new picture takes **Light 60%** on a light canvas and
+  **Dark 60%** on a dark one; replacing a picture keeps the overlay in force.
+- **Tone and ink.** `tone` is the picture's average colour, sampled once when it is picked (drawn
+  down to 16 x 16 px) and stored as a hex. The page's tone, what "A dark page has light ink" and
+  the re-inking read, is that tone mixed toward the overlay's colour by its strength (a Fade by
+  half its strength). A picture whose tone could not be sampled reads as mid grey (`#808080`). So a
+  Dark wash makes a dark page with light ink, a Light wash a light page with dark ink.
+- **On the canvas** the sheet paints the picture as CSS background layers (the pattern, the
+  overlay, the picture, and its tone under them while it loads). Its bytes are fetched once per
+  picture while the editor is open, never per frame, pan or zoom.
+- **Exports** (PNG, PDF, SVG) embed the picture, cropped the same way, under its overlay. Layout
+  previews paint the page in its tone: a picture at their size is a
+  smudge, and they draw without the image store.
+- **Stored like an image element's picture**, never as a web address: `imageId` is a gallery id
+  (1 to 128 letters, digits, `-` or `_`) or an Offline Mode document's base64 PNG, JPEG, GIF or WebP
+  data URI. A fill with anything else, or an overlay or position it does not know, is dropped on
+  read (the overlay's strength is clamped to 0 to 0.9). A page background counts as a reference in
+  the image reference index ([Images](../009-elements/images.md) "Reference index"), so retention
+  keeps its bytes and a share visitor can load it; Take Offline embeds it and Sync Document uploads
+  it, as for image elements. A new page carries it over with the rest of the background.
+- **The credit** stays on the fill while its picture does; replacing or removing the picture
+  replaces or drops it. Exports do not print it, as for image elements.
+- **Share roles**: an Editor sets, changes and removes it, as every background; a Participant or a
+  Viewer sees the picture and no controls.
+- **Agents** read it on `change_pages` as `image` with its overlay and blur ("image, light 60%, blur 40%") and can
+  replace it with a colour, a gradient or the paper; they cannot set one (they have no way to put a
+  picture in the gallery).
+- **Telemetry**: `Tab · Changed · PageBackgroundImageBlur` when a blur is let go at a new value;
+  `Tab · Changed · PageBackgroundImage` when a picked or uploaded picture lands
+  (beside the background's own `PageBackground`); a search counts as the picker's
+  `Element · Searched · Image`, and a failed search or pick as its `ImageSearch.*` warnings.
+
+### Copying a background
+
+A page's **format** is its background: its fill (a colour, a gradient, an animated background with
+its speed, or a picture with its overlay, blur and position) and its pattern. Its size, orientation,
+content, name and lock stay its own. A deck or a set of pages often wears one background, so it is
+given in one go rather than page by page.
+
+- **Apply to All**: at the foot of a page's **Background** (the button beside its cog, and the page
+  only place it is), **Apply to All Slides** (on a slide;
+  **Apply to All Infographic Pages** or **Article Pages** on the other kinds) gives
+  every other page of the same kind this page's background, under a line saying how many it reaches
+  and that a locked one keeps its own. Shown only while there is another page of the kind (an
+  article's own pages already share one background). One edit, one undo, each page re-inked for
+  its new fill ("Re-inking"). A notice says what it did: "Background applied to 35 slides.", adding
+  "2 locked slides kept their own." when it skipped any. A locked page is skipped, never refused
+  whole.
+- **The Format tool paints pages**: with the [Format
+  tool](../008-canvas/canvas-and-palette.md#format-painter), a press on a page's paper (anywhere on
+  the page but on an element) arms that page's background as the brush, and each press on another
+  page paints it there, one edit each, re-inked. The banner reads "Select a base element or page to
+  copy its style", then "Tap pages to paint this background onto them". **Keep the brush** and
+  **Paint once** work as for elements; the Format Panel's groups (Fill, Border, Text, Effects, Size)
+  are an element's and do not narrow a page's paint. A press on the source page, an element pressed
+  under a page brush, or a page pressed under an element's brush is a no-op that keeps the brush
+  (as a shape's look onto an arrow is). Painting crosses kinds (a slide's background onto an
+  infographic page); a locked target says so ("That page is locked. Unlock it to change its background.") and is left
+  as it is. A refused paint keeps a Paint once brush (only a paint empties it), and a brush whose
+  page has gone (deleted, undone) empties as the page goes (`useDeadPageBrush`), so the next press, on a page or an element, works at once. A press off every
+  page still ends the tool.
+- **Agents** give every page of a kind one background with `change_pages`'s
+  `apply_background_to_all` ([Pages for agents](../024-agents/pages-for-agents.md)).
+- **Share roles**: as any background, an Editor's alone. A Participant's or a Viewer's press on a
+  page with the Format tool is an empty-canvas press, and they see no Apply to All.
+- The pure edits are `pageBackgroundSpread` and `pageBackgroundCopied`
+  (`packages/document/src/pages-background-copy.ts`), shared by the panel, the Format tool and
+  the agents.
+
+### Beside the cog
+
+Retired (Work Tracker 1596). The page title bar's card (`PageTitleBar`) sat above a paper sheet, and liveknowledge draws no sheet ([The page surface](../030-knowledgebase/page-surface.md)). Knowledgebase Style is in the footer's **Style** ([Canvas and theme dialog](../011-theme/canvas-and-theme-dialog.md)).
+
+### Tidy
+
+Retired (Work Tracker 1596): Tidy was a button in a paper sheet's title bar, and liveknowledge draws no sheet.
+
+## Layouts
+
+A **layout** is placed onto one page from its panel's **Layouts** tab, by category.
+
+The Layout popover keeps to its layouts: it has no **Change Theme** button (the Tab Style popover is
+the dock's Theme button and the tab's Style button, and a layout is placed in the tab's theme either
+way). On a phone the Layout sheet closes by a swipe, with no X.
+
+- **Ninety-two layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
+  colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
+  tab's built-in theme (`themedForTab`), keeping the colours it sets itself; on a dark page (a dark fill), from the
+  theme's dark half, so its words are light there. Most open with
+  a title and a lead line. A **tall** page (not wider than 1.15 times its height) stacks; a
+  **wide** one sets things side by side:
+  1. **Title Page**: an eyebrow line, a large title over a short accent rule, a subtitle, an image
+     placeholder (below on a tall page, to the right on a wide one) and a footer line.
+  2. **Big Number**: one huge figure, its caption, a paragraph, a progress bar and a source line.
+  3. **Key Stats**: two stat rows of three figures, a trend line where the page has room, and a
+     Takeaway callout.
+  4. **Process**: four steps. Tall: numbered discs down the page joined by arrows, a name and note
+     beside each. Wide: a process strip, a note under each step and a "Why it works" callout.
+  5. **Timeline**: five dated milestones. Tall: year discs down the page joined by arrows. Wide: a
+     [Timeline](../009-elements/concept-graphics.md) of the five, each its name with its year as its when, and a stat
+     row.
+  6. **Comparison**: two columns (Before / After), each a heading over three points with icons,
+     and a "The verdict" callout.
+  7. **Chart Story**: a captioned bar chart, a progress ring, three takeaways with icons and a
+     source line.
+  8. **Top Tips**: five tips, each an icon beside a line.
+  9. **Quote**: a large quotation mark, the quote in large type and the attribution (a round
+     photo, a name and a role) under it.
+  10. **Team**: six people, each a round photo, a name and a role, three across (two on a page
+      clearly taller than wide).
+  11. **Facts Grid**: six cards, each an icon, a figure and a caption, three across (two on a tall
+      page).
+  12. **Checklist**: six items, a ticked circle for each done one and an empty ring for the rest,
+      then "n of 6 done" and a progress bar.
+  13. **Event**: "You're invited", a title, an image, when and where (icon rows) and a "Save your
+      spot" banner.
+  14. **Section Divider**: a big section number, an accent rule, a title and a line, centred
+      down the page.
+  15. **Poster**: a large image (top, or the left on a wide page), a bold headline, a line and a
+      footer.
+  16. **Survey Results**: a pie chart of the answers with its legend, three headline figures (a
+      stat row, or stacked beside the chart on a wide page) and a source line.
+  17. **Progress Report**: four goals, each a name, its percentage and a progress bar, and an
+      "Updated" line.
+  18. **Roadmap**: Now, Next and Later columns, three item cards each.
+  19. **Agenda**: six timed items, each a title and a note (two columns of three on a page not
+      clearly taller than wide).
+  20. **Questions and Answers**: four questions in bold, each with its answer.
+  21. **Profile**: a round photo, a name, a role, a short bio and a stat row of three facts.
+  22. **Pros and Cons**: a heading, then Pros (ticks, green) and Cons (crosses, rose) side by side,
+      four each, and a "Weighing it up" callout.
+  23. **Before and After**: Before and After panels, each an image placeholder over three points,
+      an arrow between them (down the page when tall), and the change in one figure.
+  24. **Feature Matrix**: three options across, five features down, a tick or a dash in each cell,
+      the recommended option's column highlighted.
+  25. **Announcement**: a "New" badge, a large headline, a line, an image placeholder and a call to
+      action button.
+  26. **Did You Know?**: an icon in a large disc, "Did you know?", one surprising fact set large,
+      and a source line.
+  27. **Save the Date**: "Save the date", the date in a calendar tile, the event's name, where, and
+      a "More soon" line.
+  28. **Pictogram**: a figure set large ("7 in 10") over a grid of ten person icons, seven filled,
+      and a caption.
+  29. **Ranking**: five ranked rows, each a Step number, a name and a bar sized to its value.
+  30. **Cycle**: four stages round a loop, each a disc with an icon, a name and a note, joined by
+      arrows that close the loop.
+  31. **Funnel**: four stages narrowing down the page, each a band with its name and count, and the
+      conversion between them.
+  32. **Report Cover**: the organisation and "Annual report" in tracked capitals over an accent
+      rule, the year set huge, a title, a lead, a picture where the page has room, three headline
+      figures split by hairlines, and a footnote saying what period the figures cover. Tall:
+      everything stacks, the year above the title. Wide: the title, lead and figures on the left;
+      the year and picture on the right.
+  33. **Magazine Cover**: a tracked masthead, an issue strip between hairlines (issue and price),
+      cover lines (an accent rule, a bold lead and a line each) and the cover story. Tall: three
+      cover lines beside the picture (two on a square), the cover story across the foot. Wide: the
+      cover story on the left, the picture in the middle, the cover lines on the right.
+  34. **Book Cover**: inside a double rule, the author in tracked capitals, the title centred, a
+      star ornament between hairlines, "A novel" in italics, round artwork, a blurb and the
+      publisher. Tall: everything centred down the page; where there is no room for the artwork, the
+      words centre above the blurb. Wide: the artwork on the left, the words on the right.
+  35. **Proposal Cover**: a logo placeholder, the studio's name and a Confidential badge; a
+      "Proposal" kicker, the title and a lead beside an accent bar; and labelled details (Prepared
+      for, Prepared by, Date, Reference), each a hairline, a label, a bold value and a note. Tall:
+      the title block centred above the details set two by two; a page not much taller than wide
+      keeps one row (Prepared for and Date). Wide: the title block on the left, the four details
+      stacked in a tinted panel on the right.
+  36. **Case Study**: a "Case study" badge and a sector line, an outcome headline, a picture, a
+      client quote with attribution, three results split by hairlines, and a source line. Tall:
+      everything stacks, and the quote shows only where it leaves room for the picture. Wide: the
+      headline and quote on the left, the picture over the results on the right.
+  37. **Newsletter**: volume and date in tracked capitals, a masthead band in the accent colour
+      (name and tagline), the lead story (kicker, headline, standfirst, picture), and "In this
+      issue" in a tinted panel listing four page-numbered stories. Tall: stacked, with the stories
+      two by two; the standfirst and picture drop where there is no room. Wide: the headline and
+      standfirst, then the picture, then "In this issue" as a column on the right.
+  38. **Contents**: "Inside this report", a "Contents" title, an accent rule and an intro line, then
+      six chapters, each a hairline, a big number, a bold name, a note and its page number on the
+      right. Notes drop where rows are short. Tall: the chapters run down the page. Wide: the title
+      block and a picture on the left, the chapters on the right.
+  39. **Certificate**: inside a double rule, the heading, "This is proudly presented to", the name
+      set large over an accent rule, the reason, and two signature lines (name, then Date) around an
+      award seal. Pages up to 1.3 times taller than wide (including square) set one line of tracked
+      capitals with the seal between the signatures. Taller pages set "CERTIFICATE" large over "of
+      achievement", with the seal above the two signatures.
+  40. **Gig Poster**: a letter-spaced venue line, the band's name huge over two lines, the support
+      acts, a photo, a ticket-stub row (date, doors, price between hairlines) and a "Tickets on sale
+      now" banner. Tall: stacked and centred. Square or wide: the words down the left, the photo
+      full height on the right.
+  41. **Research Poster**: a two-line title set at one size, the authors and their school, a logo
+      slot and a rule. Under it are sections, each a tinted heading bar over its body: Introduction,
+      Methods, Results (a captioned bar chart with its legend and a source line), a Key Finding card
+      with its figure set large, Conclusions and References with a slot for a code. Three columns on
+      a page about as wide as tall or wider, two on a tall one.
+  42. **Coming Soon**: a key image, "This winter", the title huge over two lines, a tagline in
+      italics, an accent rule, the release date set large, where to watch and a billing block of
+      credits. Tall: the image on top. Square or wide: the image down the left, the words centred on
+      the right.
+  43. **Exhibition**: the gallery and "Free entry" over a hairline, then "Form" and "Colour" set
+      huge with "and" inside a big disc between them, and a subtitle. Below come an artwork image
+      with its caption and a three-column grid of Dates, Open and Where, each under a hairline.
+      Square or wide: the title down the left, the image, caption and grid down the right.
+  44. **Travel**: "Visit", the destination set huge, a line on it, a big photo with a round "Fly
+      from" fare stamp over its corner, three facts (an icon beside a figure and a caption) and a
+      foot of where and by when to book. Tall: stacked. Square or wide: the name across the top, the
+      photo down the left, the facts stacked down the right.
+  45. **Workshop**: an eyebrow, a two-line title, a lead, a photo beside three ticked points and a
+      when / how many / how much stat row. Along the foot is a tear-off strip of dashed tabs, each
+      with the class and a phone number running up it. Square or wide: the words and stat row on the
+      left, the photo and points on the right, the strip across the foot.
+  46. **We're Hiring**: the company line, "We're hiring." set huge beside an icon disc, a lead,
+      three open-role cards (role, team and terms, an arrow), three perks with icons and an "Apply
+      by" banner. Tall: stacked. Square or wide: the pitch, perks and banner on the left, an "Open
+      roles" column of cards on the right.
+  47. **Big Sale**: "Summer sale", "Up to 50% off" set inside a big disc with two stars on its edge,
+      a headline, the dates, department pills and an "In store and online" banner. Tall: stacked and
+      centred. Square or wide: the disc on the left, the rest centred down the right, the pills two
+      by two in a narrow column.
+  48. **Notice**: a tinted Caution band with a warning icon at each end, a big shield disc, the rule
+      over two lines at one size, three ticked dos and a contact footer. Tall: stacked and centred.
+      Square or wide: the band across the top, the disc on the left, the words on the right.
+  49. **Motivational**: a framed, type-only poster with three words set huge (START, USE, DO), each
+      over its phrase, an accent rule and who said it. Tall or square: stacked and centred. Wide:
+      the three pairs side by side at one size.
+  50. **KPI Dashboard**: four metric cards, each a name, a big figure, its change against last
+      quarter with a trend icon (green when good, rose when bad) and a six-month area sparkline,
+      with a source line. A wide page sets the cards four across, a long page (a story) one per row,
+      and other pages two by two. A card much wider than tall sets its figure beside the sparkline.
+      Every card's figure is the same size.
+  51. **Trend Story**: a headline and lead on the left and the period's one figure set big on the
+      right, then a two-series line chart (this year against last) over twelve months, and three
+      moments, each a disc holding its month, a name and a note, with a source line. A wide page
+      sets the moments in a column beside the chart, a long page stacks them under it, and other
+      pages run them three across under it.
+  52. **Market Share**: a doughnut of five shares with its key, the leader's share set in the hole,
+      a table of each share and the points it moved (green up, rose down, the leader's row bold),
+      and a source line. A wide page sets the doughnut on the left with the table and a "The story"
+      callout on the right. A tall page stacks the doughnut over the table.
+  53. **Stat Mosaic**: six tiles of mixed sizes on a grid: a hero figure with an icon, an icon
+      figure, a score with five stars, a progress ring and its caption, a day-by-day area chart, and
+      a second icon figure, with a source line. A wide page, or one not much taller than wide, uses
+      a four by three grid with the hero and chart two by two each. A tall page uses three by four,
+      and a long page two by six with the hero and chart across the page. A page that is not much
+      taller than wide drops the lead line.
+  54. **Staircase**: five levels, each a number, a name and a note. Not clearly taller than wide:
+      five columns standing on the page's foot, each taller than the last, the level's number, name
+      and note inside each, and the lead line in the room the low steps leave above them. Taller:
+      five cards climbing from the bottom left to the top right, each a Step number, a name and a
+      note, joined by arrows, with a pin beside the first and a flag beside the last.
+  55. **Customer Journey**: five stages, each an icon and a name, what the customer does, where it
+      happens, how it feels as an emoji face, and what to fix next. Not clearly taller than wide:
+      stages as columns and the journey's lanes (Doing, Touchpoints, Feeling, Fix next) as rows
+      under them, a persona photo heading the lane names, and the faces plotted at the height of
+      their mood and joined by arrows. Taller: stages as rows (a stage card, what happens and
+      where), and a Feeling column from Low to High where each face sits further right the better
+      the stage feels, joined down the page by arrows; a long page adds each stage's fix.
+  56. **Project Plan**: six dated weeks across the top, five workstreams (a name and an owner each)
+      as progress bars spanning their weeks, a Launch row ending in a milestone diamond, a Today
+      line through the rows with a tag under it, and faint gridlines. Not clearly taller than wide:
+      a progress ring of how much is done, "Done so far" and two figures beside the chart. Taller: a
+      stat row of three figures under it.
+  57. **Decision Flow**: a New idea start, three numbered question diamonds and a Build it end,
+      joined by arrows labelled Yes, each question's No arrow ending in its own outcome card. Not
+      clearly taller than wide: the flow runs across the middle, each question above its diamond and
+      its outcome below, with a line under each end. Taller: it runs down the middle, each question
+      to the left of its diamond and its outcome to the right.
+  58. **How-To**: a title, three facts as icon rows (time, servings, difficulty), then six steps,
+      each a photo with a Step number in its corner over the step's name and a note. One row of
+      six on a clearly wide page, otherwise three across in two rows.
+  59. **Versus**: two contenders, each an icon in a large disc, a name and a line, with a VS badge
+      between them; four stats, each a name over a pair of bars (left and right contender); and a
+      source line. Tall: the contenders face to face across the top, the stats under them. Not
+      clearly taller than wide: the contenders out at either side, the badge and stats between them,
+      no lead line.
+  60. **Pricing Tiers**: three plan cards side by side, each a name, a line on who it is for
+      (dropped where the card is short), the price set large, what it is per, an accent rule, four
+      ticked features and a button. The middle plan is drawn heavier and badged "Most popular". A
+      wide page drops the lead line.
+  61. **SWOT**: Strengths, Weaknesses, Opportunities and Threats, each a card with its letter set
+      large, its name at one shared size, an icon where there is room, a rule and three points. Two
+      by two with Helpful / Harmful column heads and a "Top row: inside the business" foot line.
+      Four in a row under "Inside the business" / "Outside it" on a wide page. Stacked on a page
+      over 1.6 times taller than wide. Lead line only when clearly taller than wide.
+  62. **Effort vs Impact**: four quadrants (Quick wins outlined, Big bets, Fill-ins, Money pits),
+      each named with a hint at its outer edge, inside an Impact axis up the left and an Effort axis
+      along the foot, each ending in an arrow. Seven numbered ideas sit at their effort and impact,
+      kept clear of the quadrant names. A numbered key sits beside the plot, or under it in two
+      columns on a page clearly taller than wide.
+  63. **Scorecard**: three options, each a card with its name, its overall score set large over "out
+      of 5", and star ratings on four criteria. The top scorer is drawn heavier and badged "Top
+      score". A source line ends the page. Three cards down the page (score at the left, a rule, the
+      criteria two by two) where it is clearly taller than wide; three across otherwise (score over
+      a rule, criteria down the card).
+  64. **Spectrum**: a rail across the page with five options placed on it at their positions from
+      simple to powerful. Each option is an icon disc, with its name and note above and below the
+      rail in turn. The pick is drawn heavier and badged "Our pick", and the two ends are named
+      under the rail with arrows. A tall page with room adds three trade-off rows (what changes from
+      one end to the other); with less room it closes on a "Why the middle" callout.
+  65. **Venn**: two overlapping translucent circles, side by side or one over the other (whichever
+      lets them grow larger). Each set's name is set large over its three traits in its own part,
+      and "Both" with the three shared traits sits in the overlap.
+  66. **Three Options**: three option cards, each a lettered disc, a name, its cost and time, an
+      image placeholder, two ticked points for (green) and one cross against (rose). One is drawn
+      heavier and badged "Recommended". Three across where the page is at least 0.8 times as wide as
+      tall; otherwise three cards down the page, each with the image and cost at the left and the
+      letter, name and points beside them.
+  67. **Org Chart**: a lead's card (round photo, name, role) joined by thin lines to three crew
+      cards. Each crew card has its lead's photo, name and role, a short rule and its members, one
+      per line (two to a line in a wide card). A page much taller than wide closes on a stat row of
+      the team's numbers.
+  68. **Testimonials**: three customer quotes, each with a star rating, a round photo, a name and a
+      role, and a source line. Not much taller than wide: three cards side by side, the rating at
+      the top and the attribution at the foot (under the photo in a narrow card). Taller: three
+      cards down the page, the photo and rating beside each quote.
+  69. **Meet the Speakers**: the event in the lead line, four speakers each a photo with a time
+      badge, a name, a role and the talk's title, and a "Book your seat" banner. Four across on a
+      wide page, two by two on a tall one; a cell much wider than tall puts the photo beside the
+      words.
+  70. **Spotlight**: an "Employee Spotlight" eyebrow, the colleague's name and role, three quick
+      facts as icon rows and three interview questions in bold, each answered. Wide or not much
+      taller than wide: the photo down the left, the words beside it. Tall: the photo beside the
+      name and facts, the interview under them. A story: the photo across the top.
+  71. **Our Values**: six values, each an icon in a disc, a name, a short accent rule and a line,
+      centred in their cells. Three across (two on a page much taller than wide).
+  72. **Idea Board**: a "How might we" question, six sticky notes slightly turned, each with its
+      vote count in a disc on its corner, and a Next step callout. Three across (two on a tall
+      page).
+  73. **Persona**: a "User Persona" eyebrow, a round photo, a name and a line of facts, a quote in a
+      speech bubble, Goals (green ticks) and Frustrations (rose warnings) side by side, and two
+      trait bars. Wide or not much taller than wide: the person and quote down the left, the lists
+      and traits beside them. Tall: the photo beside who she is, then the quote, the lists and the
+      traits.
+  74. **Shout-outs**: a Colleague of the Month card (round photo with an award badge, name, role and
+      why) and three thank-you cards, each a heart, who it is to and from, and the message. Wide or
+      not much taller than wide: the colleague of the month on the left, the notes beside. Tall:
+      that card across the top (photo beside the words), the notes under it.
+  75. **Carousel Cover**: the account's handle and a "1 / 7" slide count, a "Save this for later"
+      kicker, a hook stacked over four lines at one size (three lines on a page not much taller than
+      wide), an accent rule, a teaser line and "Swipe for all 7" beside an arrow disc at the foot; a
+      wide page sets the hook on the left and a large arrow disc with "Swipe" on the right.
+  76. **Tip of the Day**: a "Tip of the day" pill and a large "#12", the tip stacked over three
+      lines as large as the page allows, an accent rule, three reasons (an icon beside a line each)
+      and the handle row with "Save for later"; a wide page puts the reasons on a card to the right
+      of the tip.
+  77. **Milestone**: "We just hit", the figure ("10,000") set as wide as the page, what it counts, a
+      thank-you line, the follower climb as a line chart with a caption naming its source, and the
+      handle row; a square page has no room for the chart and sets the figure larger instead; a wide
+      page centres the words on the left with the chart on the right.
+  78. **Behind the Scenes**: a "Behind the scenes" pill, a two-line title, a line, and a mosaic of
+      three photos (one across the top, two below), each with its step named on a chip, then the
+      handle row; a square page drops the line so the photos keep their room; a wide page sets the
+      title on the left and the mosaic on the right (one tall photo, two stacked).
+  79. **Countdown**: "The countdown is on", the event's name, three tiles (days, hours, minutes,
+      each a large number over its unit), the date and time, a "Turn on reminders" button and the
+      handle row; a wide page sets the words on the left and the tiles in a row on the right.
+  80. **Product Spotlight**: the product photo as large as the page allows with a round price badge
+      on its lower edge, "New in", the product's name, a five-star rating with its review count, one
+      line, and a "Shop now" button beside "Link in bio"; a wide page fills the left with the photo,
+      the badge on its edge, and centres the words on the right.
+  81. **Giveaway**: "Giveaway" set across the page, the prize, its photo with a "WIN" star on it,
+      "How to enter" with three numbered steps across, and the small print; a wide page lists the
+      steps down the left and sets the photo on the right.
+  82. **Welcome Aboard**: a "Please welcome" pill, a large round photo, the name, the role, three
+      facts across (an icon over a line each) and the handle row with "Say hi below"; a wide page
+      sets the photo on the left and the name, role and facts (as icon rows) on the right.
+  83. **Webinar**: a "Free live webinar" pill, the talk's title over two lines, when, how long and
+      where (an icon row each), the host on a card (round photo, "Your host", name and role; a
+      square page drops the "Your host" line) and a full-width "Save your seat" button; a wide page
+      sets the talk on the left and the host's portrait, name and role on the right.
+  84. **How It Works**: an image with four numbered hotspots on it, a key giving each step's name
+      and note, and the one figure that sells it ("3x") over its source line. Wide, square and 4:5
+      pages set the image over the figure on the left and the key down the right; a taller page puts
+      the image across the top, the key two by two under it, and the figure at the foot.
+  85. **Anatomy**: an image down the middle and six named parts, three either side, each joined to a
+      spot on the image by a leader line with no arrowhead. Every page keeps the three columns; a
+      wide page sets the image square-ish and the names in larger type, a tall page keeps the image
+      narrow like a phone screen.
+  86. **Key Concepts**: one big idea in a hub circle and the six ideas behind it, each an icon disc
+      with a name and note, an arrow from the hub to each. A wide page sets three ideas down each
+      side on an arc, words reading away from the hub; a taller page sets three above and three
+      below, the group centred down the page; a square keeps the discs and notes compact.
+  87. **Cheat Sheet**: four groups of four shortcuts, each group an icon and name over an accent
+      rule, each shortcut a keycap beside what it does, with a line at the foot for the Mac keys.
+      Two columns of groups, one on a story; a page clearly taller than wide adds a Pro Tip callout.
+  88. **Glossary**: eight terms A to Z, each under its letter tile with a plain-words definition,
+      the term set as large as its column allows. Two columns reading down, one on a story.
+  89. **Myths and Facts**: four myths in dashed cards, each joined by an arrow to the fact that
+      corrects it in a solid card, under a red-cross Myth and green-tick Fact header, over a source
+      line. Side by side on every page but a story, which sets each myth over its fact with an arrow
+      down and a cross or tick beside each card.
+  90. **Fact File**: an image, a table of six key facts with the names in a header column, a "Did
+      you know?" callout and the source line. Wide, square and 4:5 pages set the image down the left
+      beside the table and callout; a taller page stacks image, table and callout.
+  91. **Lesson Summary**: what you can now do (three ticked lines), three numbered key points, four
+      key-word pills, and a question with four answers A to D, the answer at the foot. Two columns
+      (what was learnt left, words and quiz right) on every page but a story, which stacks the four
+      sections; the answers sit one under another where the column has the height, else two by two.
+  92. **Formula Explained**: a rule set large across a band, each term on a tile and the exponent
+      raised, each term's meaning under a symbol disc, a worked example and a bar chart of the
+      result over time. Wide, square and 4:5 pages set the four meanings in a row, each linked to
+      its term, with the example beside the chart below; a taller page sets the meanings two by two
+      with no lines, then the chart, then the example at the foot.
+- **Categories**: the picker groups the layouts as /new groups templates, one category at a time,
+  at most twelve to a category: **Covers** (Title Page, Quote, Event, Section Divider, Report Cover,
+  Magazine Cover, Book Cover, Proposal Cover, Case Study, Newsletter, Contents, Certificate),
+  **Posters** (Poster, Gig Poster, Research Poster, Coming Soon, Exhibition, Travel, Workshop, We're
+  Hiring, Big Sale, Notice, Motivational), **Data** (Big Number, Key Stats, Chart Story, Facts Grid,
+  Survey Results, Progress Report, Pictogram, Ranking, KPI Dashboard, Trend Story, Market Share,
+  Stat Mosaic), **Steps and Time** (Process, Timeline, Checklist, Roadmap, Agenda, Cycle, Funnel,
+  Staircase, Customer Journey, Project Plan, Decision Flow, How-To), **Compare** (Comparison, Pros
+  and Cons, Before and After, Feature Matrix, Versus, Pricing Tiers, SWOT, Effort vs Impact,
+  Scorecard, Spectrum, Venn, Three Options), **People and Ideas** (Top Tips, Team, Questions and
+  Answers, Profile, Org Chart, Testimonials, Meet the Speakers, Spotlight, Our Values, Idea Board,
+  Persona, Shout-outs), **Social** (Announcement, Did You Know?, Save the Date, Carousel Cover, Tip
+  of the Day, Milestone, Behind the Scenes, Countdown, Product Spotlight, Giveaway, Welcome Aboard,
+  Webinar) and **Explainers** (How It Works, Anatomy, Key Concepts, Cheat Sheet, Glossary, Myths and
+  Facts, Fact File, Lesson Summary, Formula Explained). A category with no layouts is not offered. Every picker browses them in the **layout gallery**
+  (below).
+- **Body type** is the page-sized medium and large text sizes, never the small one. Headlines
+  are large text scaled to their box (`textScale`), so they read the same on the canvas and in
+  every export.
+- **Numbers cite a source**: Big number and Chart story end in a source line at the page's
+  foot; Chart story's chart carries a caption naming what it shows.
+- **Nothing floats in empty space**: Quote centres its block down the page; Comparison's rows
+  share their column down to the verdict.
+- **Fitted to the page**: a layout is laid out in proportions of the page's content box (the page
+  less margins of 7% of its short side), so it fits any size and orientation.
+- **A press places the layout straight away**, never asking first, empty page or not: onto a page
+  with content it removes every element whose centre is on the page (and arrows pinned to one,
+  and in turn arrows riding a removed arrow), then places the layout with **what was written
+  there carried into it** (below). It is one change, one undo step, so Undo brings the page's
+  content back.
+- **Content carries over** (`carryPageContent`): the words, pictures and figures a person put on
+  the page move into the new layout's matching places, each taking its new place's position, size
+  and look, so changing a page's layout never means retyping it. The same holds on slide pages.
+  - **Only what was written carries.** Placeholder words from any layout ("Your big headline"), an
+    empty image placeholder, or a chart, stat row or icon left as a layout made it, stay behind:
+    switching between untouched layouts shows each one's own placeholders.
+  - **Words go by role.** The page's text sorts into its **title** (its most prominent words), its
+    **large** lines (a subtitle, a lead, a statement: type at least as large as the large text
+    size) and its **body** (the rest), each in reading order (top to bottom, then left to right).
+    The title lands in the new title, the first large line in the first large line, and so on.
+    **Figures** ("73%", "12k", "$4.2M", "2026") are a role of their own and land only in figures.
+    Words left over once their role is full take the nearest role that still has room (a title
+    then large then body; large then body then title; body then large then title).
+  - **Pictures go to pictures**, the largest first into the largest place, filling it (cropped).
+  - **The same element carries its data**: a stat row's stats, a chart's figures, a callout's
+    title and words, a progress bar's value, a checklist's items, an icon's icon, each into the
+    next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
+    labelled box), never onto a plain one of the same kind such as Title Page's accent rule: a shape with only
+    words waits for the next one that holds words, and one with data too leaves its words behind.
+  - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
+    only when they would overflow it, and never below 40% of the place's own size.
+  - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
+  - An agent's `layout` change (the MCP tools) stays a plain replace: an agent writes its own
+    words afterwards, by element id.
+- Placed elements are ordinary elements. The selection is cleared (nothing replaced stays
+  selected) and the panel closes, so the finished page reads clean.
+- **The layout gallery** is how every picker offers a page's layouts (the title bar's Layout popover), all of it at once:
+  - Along the top, a **search** ("Search n layouts") and **Surprise Me**. The search narrows every
+    category at once: each word typed must appear in a layout's name, its description or its
+    category's name. Nothing matches: "No layouts match" with Clear Search.
+  - Under them, **category chips** in one row that scrolls sideways (a mouse wheel scrolls it too, and an edge with more chips past it fades out, so none is hidden without a sign): **All** first, then each
+    category, each with its count. All (the default) shows every layout in sections, one per
+    category, its heading (the category's name and count) held at the top while its layouts scroll
+    past; a chip shows that category's layouts alone. A chip and the search combine.
+  - The layouts in **large tiles**, as many columns as the gallery's width holds at 156 px each (a
+    tall page's at 112 px), never fewer than two: each tile is the layout's preview, its name and,
+    where the gallery is wide (the card from 520 px, the popover and the dialog), its one-line
+    description. A tile's states (one shared card, `LayoutCard` in `@liveworkspace/workbench`):
+    - **Rest**: the preview on a soft surface with a hairline edge and a faint shadow.
+    - **Hover** (a mouse or pen; a touch screen never keeps one) and **keyboard focus** alike: the
+      tile's backing warms to a faint brand wash, the preview lifts 2 px over a soft shadow that
+      fades in under it, its edge takes a thin brand-tinted line (never a solid coloured border), a
+      faint brand glow rises from its foot and a **Use** pill slides up at its corner. Keyboard
+      focus adds the focus ring round the whole tile, offset from it.
+    - **Pressed**: the preview settles back and shrinks a touch, so the press is felt.
+    - **Placed**: the layout last placed from this gallery while it stays open (Surprise Me's
+      roll, or a press where the gallery stays) keeps a brand backing, a 2 px brand edge and a
+      **Placed** badge with a tick at the preview's corner in place of Use, and is scrolled into
+      view; it carries `aria-current`.
+    - Under reduced motion nothing moves (no lift, no slide, no press shrink), and the changes
+      are instant. The lift, shadow, edge and glow move by transform and opacity alone (the shadow
+      is drawn once and faded, never animated), so pointing across the grid stays cheap. Dark mode
+      keeps the same states on the dark surface, the wash and glow fainter.
+  - Tiles cascade in as a view opens, and draw their preview once they scroll near view (a soft placeholder of
+    the page's shape until then), so dozens of layouts open without drawing them all.
+  - **Surprise Me** places a random layout from those shown (never the one it last landed on while
+    there is another), and its dice tumble. In the Layout popover it keeps the popover open, so
+    pressing it again rolls again with the page changing behind it; elsewhere it places and
+    closes as a press does. Tracked as `Tab / Changed / PageLayoutSurprise`.
+  - A picture a layout leaves for the author shows in its tile as a **sample picture** (a soft
+    drawn landscape, the palettes taken in turn), so a picture-led layout reads as one; what lands
+    is the ordinary picture placeholder.
+- **An empty page offers a layout, quietly**: an empty infographic or slide page (nothing on
+  it) shows a small **Use a Layout** invite in its middle, for an Editor: a soft white card (a
+  hairline border, a gentle shadow, dark in dark mode) holding a brand tile with the layouts glyph,
+  **Use a Layout**, and under it, muted, "Start from a ready-made page". It is held at one screen
+  size whatever the zoom, rises in as the page appears (a fade alone under reduced motion), and
+  lifts a little on hover. A press opens that page's title-bar **Layout** popover, anchored to the
+  button as a press on it would (a bottom sheet on a phone), so there is one gallery and one place
+  it lives; it is tracked as `UI / Opened / EmptyPageInvite`. It is an invite, never in the way:
+  it steps aside the moment anything is on the page, while a palette tool is armed (tap to drop or
+  drag to draw: the page is where it lands), while a layout is previewed on the page, on the first
+  page while it still offers its kind, on a locked page, in zen, and when the page is too small on
+  screen to hold it (under 240 by 160 px). A press anywhere else on the page is the canvas's, so
+  starting blank is never harder. Not on article pages, which flow their writing. A
+  Participant or Viewer never sees it. (This replaces the earlier rule that an empty page offered
+  nothing on itself, after the retired Start From a Layout card of Work Tracker #172: the owner asked
+  for a simple invite back, 2026-11-04; the card's size and its search stay retired.)
+- **Hover previews the layout on the page**: while a tile is hovered (or focused) the page shows
+  that layout as it would land, drawn over the whole sheet in the page's background, and the
+  page's own content is hidden meanwhile (left out of the page clip), so the two never mix. The
+  preview already holds the carried content (the page's words and pictures in their new places),
+  so it shows exactly what a press lands. It is a picture only: nothing is placed and nothing
+  enters the history; leaving the tiles (or closing the panel) takes it away.
+- **It eases, never jumps**: the first layout fades in over the sheet; moving to another tile, the
+  sheet stays and the next layout settles in over the last (a fade and a slight lift into place,
+  `LAYOUT_PREVIEW_IN_MS`, 220 ms, ease-out) while the one before fades out under it
+  (`LAYOUT_PREVIEW_OUT_MS`, 160 ms); at most those two are drawn, so a quick sweep across the tiles
+  never stacks pictures up. Leaving the tiles fades the preview away over the same 160 ms. Reduced
+  motion swaps at once (`LayoutPreviewHost`, `components/canvas/InfographicLayoutPreview.tsx`).
+- **Tiles are the real layout**: each tile draws the layout as built for this page's size and
+  orientation and rendered as it lands, as the viewer sees it: placed in the tab's theme as a
+  press places it, drawn in the viewer's half on the page's own background, and on a plain page
+  in dark chrome on the dark paper the canvas shows (not an export's white), through the same
+  renderer the exports use. Only
+  outside the editor (no tab to paint with) is a tile a sketch (text as bars, images shaded,
+  icons as dots).
+
+## Contents
+
+Retired (Work Tracker 1596). Contents listed a tab's paper pages; a knowledgebase's pages are its page tree ([Knowledgebases and pages](../030-knowledgebase/knowledgebases-and-pages.md)). An article's own contents block is unchanged ([Article pages](article-pages.md)).
+
+## Slide layouts
+
+Retired (Work Tracker 1596). liveknowledge makes no slide pages ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)); the slide layout builders stay with the template model, unlisted.
+
+## Page actions
+
+From the page panel's footer. On an **article page** each action acts on its **whole article**
+(every page of its flow, its writing, and the elements on its pages), and reads so: **Duplicate
+article**, **Move article left / right**, **Delete article**. On a **slide page** they read
+**Duplicate slide**, **Move slide left / right**, **Delete slide**.
+
+- **Duplicate**: a copy of the page (size, orientation, background, a name with "copy") right
+  after it, with a copy of every element on it (new ids; arrows pinned between copied elements stay
+  pinned between the copies). Pages after it move along, their content with them. An article's
+  copy is a new flow with a copy of its writing (new block ids) right after the article.
+- **Move left** / **Move right**: swaps the page with its neighbour (a whole article counts as one
+  neighbour); both sides' content moves with them. Disabled at the row's ends.
+- **Delete page**: removes the page **and everything on it** (arrows pinned to it too); the pages
+  after it close the gap. Deleting the last unit (the only page, or the only article) clears the
+  tab (its pages, writing and elements, one edit) and brings Start Making Pages back
+  ([Template starts](start-diagramming.md) "Start Making Pages").
+- **Split Into Pages** (a Fit to Content page only): splits the page into one page per cluster of
+  its content, nothing scaled ("Into pages" › "Split Into Pages"). Its icon button sits first in
+  the action row, tooltip **Split Into Pages**.
+- **Rename**: the panel's name field; empty clears the name.
+- Each is one tab edit (one undo step, synced to everyone). At the page limit (**100** pages,
+  `MAX_PAGES`) Duplicate is disabled (also when an article's copy would pass it), like
+  Add page is absent; Move left / right are disabled at the row's ends.
+- **A new page comes into view**: after Add page or Duplicate the view frames the new page. The caret's reveal
+  in a new article page's title holds off until that glide lands: begun from where the view was, it pulled the view
+  back to show only the page's edge, framing the page before it.
+- **A delete never leaves you looking at nothing**: after Delete the view glides to the page
+  before the deleted one (its last page, for an article), or to the next when the first page went,
+  as it glides to a new page (instant under reduced motion).
+
+## Arrows stay on one page
+
+An arrow never joins two pages. An element (or arrow) is on the page its centre
+lies on; one between pages is on none.
+
+- **Drawing or moving an arrow's end**: the end pins to an element, or connects onto another
+  arrow, only when that element or arrow is on the same page as the arrow's other end, or either
+  is on no page. Elements on another page show no connection points and are passed over, so the
+  end stays free where it is dropped.
+- **Connect** (an arrow from a selected element to the next one clicked): clicking an element on
+  another page draws no arrow and ends the connect.
+- An arrow already joining two pages (made before this rule, in livediagram, or by an AI tool or a
+  collaborator) stays as it is.
+
+## Locking a page
+
+Any page, of every kind (infographic, article, slide), can be **locked**, so it stays as it
+is while the rest of the tab is worked on.
+
+- **Where**: a padlock button in the page's title bar, before its cog, for someone who may edit: **Lock page** while open, **Unlock page** (pressed, the
+  padlock closed) while locked. Its label says **Locked** beside it on a desktop while locked.
+  On a phone the bar has no padlock ("Beside the cog"): the cog sheet's actions row holds it instead, **Lock
+  page** or **Unlock page**, and a locked page's sheet says to unlock it there.
+  One edit, one undo, synced to everyone (the lock is the page's, not a person's).
+- **What a lock holds**:
+  - **Its elements** (those whose centre lies on the page) behave as on a locked layer: drawn as
+    ever, but not selectable, movable, editable or deletable; clicks pass through; the marquee
+    and Select All skip them. Whatever reaches them anyway (a drag, a nudge, a resize, an align, a
+    Tidy Up) leaves them where they are: the lock holds where they are and how big, not how they
+    look, so the tab's theme re-colours them and their comments still work. One that goes in a
+    cascade (an arrow whose pinned end was deleted, a deleted layer's) goes.
+  - **Nothing is added to it**: an element drawn, dropped, pasted or placed so its centre lands on
+    a locked page is not added, and one dragged onto it goes back; a short notice says why ("That
+    page is locked. Unlock it to change what is on it.").
+  - **The page itself**: its name, size, orientation, background, pattern, layout and kind do not
+    change, and **Delete page** is disabled. Its panel opens, showing a notice ("This page is
+    locked. Unlock it beside the cog to change it.") with its sections unavailable. Moving it left or right and duplicating it still work
+    (a duplicate is unlocked).
+  - **An article page**: locking any page of an article makes the article's writing read-only,
+    holds its page count and zones as they are, and refuses the edits its pages share (turning,
+    size, background, delete) from any of its pages. A page's name stays its own: another page's
+    lock never holds it.
+- **What a lock does not do**: pages around it can still be added, moved or deleted (its content
+  moves with it as pages close up or open around it), and the tab's theme still applies to it.
+  The lock is on the active tab's edits made here: an AI tool's or a collaborator's edit is not
+  refused.
+- **Telemetry**: `Tab · Changed · PageLocked` / `PageUnlocked`.
+
+## Stacked infographics
+
+Retired (Work Tracker 1596): stacks and flashcards are deleted ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)).
+
+## Stacked or side by side
+
+Retired (Work Tracker 1596) with "Stacked infographics" above: liveknowledge draws one continuous page per tab.
+
+## Getting around the pages
+
+- **Snapping to the pages**: while a move or a resize is in hand, an element
+  snaps to the edges, the centre lines and the margins (7% of the short side) of its page, with
+  the same guides as element-to-element alignment (not to the pages' spacing: equal-spacing snaps
+  stay element to element).
+- **Snapping on a page**: a box moved, resized, or dragged in from the palette lines up with, and
+  is spaced against, only what is on the page under its centre, and that page's own edges and
+  margins; never another page's, whose elements and margins sit at the same places on every page
+  and would otherwise pull it to lines that mean nothing here. Off every page, it lines up with
+  what is off every page. Outside Pages mode, everything (`snapScope`, `../packages/workbench/src/lib/page-snap-scope.ts`,
+  through `apps/editor/lib/page-snap-scope.ts`: a centre and a binary search over the row per element,
+  O(n log p) a frame).
+- **The arrow keys**: with nothing selected (and no text being typed in), **Right** and **Down** go
+  to the next page and **Left** and **Up** to the previous one, from the page someone is on, (gliding there, the page fitted); at either end of the row the key does
+  nothing. When the page they were on is gone (deleted, by them or someone else), Right and Down land on the first
+  page and Left and Up on the last. With a selection the arrows nudge it, as everywhere. For every role: it only moves the
+  view.
+- **The view rests on a page**: the canvas never comes to rest between pages, beyond the row, or
+  zoomed out past a page. Pan and zoom as freely as ever while a hand is on it (a drag, a finger, a
+  pinch, a wheel or trackpad); the moment it lets go, the view glides (`VIEW_GLIDE_MS`, at once
+  under reduced motion) onto one page:
+  - **Which page**: the one holding the middle of what shows , else
+    the nearest. From a page seen whole, a pan of a fifth of the view's width toward a neighbour,
+    or a quicker flick of at least 24 px, turns to that neighbour, as swiping a slide deck does, so
+    getting to the next page never needs a long drag. A pinch or a zoom never turns the page.
+  - **At least whole**: zoomed out past the page's fit (or within 2% of it), the view fits that
+    page, exactly as its label, Fit and the pages row's arrows frame it. Zoomed in further than fit
+    stays zoomed in: the page is kept across what shows, its edges never pulled more than 104 px
+    (`READING_TOP_ROOM`, the reading frame's own top room) inside the view's edges, and centred
+    along a side it is now narrower than. Moving on from a page seen whole (a swipe, or a pan onto
+    another page) lands on the new page seen whole, at its own fit, whatever the zoom was: a watch
+    fits far closer than an article, and its zoom never carries over.
+  - **Whenever the view rests**: the same holds after anything else that moves the view (the zoom
+    keys, the arrow keys) once the view has rested 250 ms with no pointer
+    held. Not while following someone (their view is the follow's, and a move of your own would
+    end it), and not while text on the page has the caret (an article's writing, or a label, a cell
+    or a line being written on): the view moves for the caret then (kept in sight as it is written
+    on, above a phone's keyboard, onto the next page), and snapping back to the page would take the
+    caret out of sight again. A pan or zoom by hand still lets go
+    onto a page. Nor while an element's menu is open as a sheet on a phone: the view moved to keep the
+    element above the sheet, and goes back when the sheet closes ("A menu sheet keeps its element in view").
+  - For everyone who can see the pages, on a phone and a desktop alike; no setting.
+  - **At rest, said on the canvas**: once the tab has landed, with no glide under way and no rest's snap
+    waiting, the canvas carries `data-view-at-rest` (gone again the moment the view sets off), so whatever
+    reads where the view is (an end-to-end test) reads it settled, never between the landing and the glide.
+- **Back to the page you were on**: landing on a tab of pages (switching back to it, a reload) fits the page you were last on rather than the first, so moving between tabs
+  never loses your place. The page you are on is the one under the middle of the view (else the
+  nearest), taken once the view has rested for 400 ms (`LAST_PAGE_SETTLE_MS`), and
+  straight away as you leave the tab or close the page. It is each person's, kept in this browser
+  per document and tab (the latest 200 tabs), never in the document: a collaborator lands on their
+  own page. The first time, or once that page is deleted, landing fits the first page. For everyone
+  who can see the pages, whatever their role.
+- **A page is something in view**: the canvas's "Nothing in view" toast counts every page, an
+  empty one or an article's, as content, so it never shows while a page is on screen.
+
+## Export
+
+The Export dialog exports **pages**, not the tab's content bounds.
+
+- **Formats**: **PDF**, **PNG** and **SVG**, and **Word** for an article tab (an editable `.docx`:
+  [Word export](../020-import-export/office-export.md)), **Print** on every kind (the current
+  page or the whole document, to the printer: [Print](../020-import-export/print.md)), plus **JSON** (the tab
+  itself, a backup that imports back). **Markdown** is offered on an article tab only, the article's writing
+  ([Markdown export](../020-import-export/markdown-import.md)); an imported infographic or slide page is not an outline.
+- **Pages**: every format asks **All pages** or **One page** (a segmented control), and with One
+  page, which page (each by its label). PDF starts on All pages; PNG and SVG start on One page,
+  the first.
+  - **PDF, all pages**: one PDF, every page in order, one PDF page each.
+  - **PDF, one page**: a one-page PDF of the chosen page.
+  - **PNG / SVG, one page**: that page's image.
+  - **PNG / SVG, all pages**: a **.zip** holding one image per page, in order, each named
+    `NN <page label>.png` (two-digit place, then the label).
+- The download is named `<document> - <tab>` (`.pdf`, `.zip`), or with ` - <page label>` for one
+  page.
+- The preview shows the chosen page, or with All pages a page picked to preview.
+- Each page exports **exactly its sheet**: its size, its background (a picture embedded under its overlay) and pattern, and the elements on
+  it clipped to its edges, as the canvas shows them. The surround is not exported. The plain paper
+  exports white; elements are inked for the page's own surface. An element (an arrow by its
+  resolved ends) that reaches onto the page is drawn; the rest are left out of the file.
+- A PDF page is the page's size in print points (CSS px x 0.75: A4 is 595.5 x 842.25 pt).
+- The Background Pattern option is not offered: a page is its own background.
+- There is no Hidden layers option (retired with the Layers panel, [Layers](../006-document/layers.md) "Retired: the
+  Layers panel"): a hidden layer's elements stay out of the export as they stay off its canvas.
+
+## Import
+
+The Import dialog offers **JSON** (a liveknowledge tab, which may carry pages) on every tab, **Markdown**
+([Markdown import](../020-import-export/markdown-import.md)) and **Word** (a `.docx` as an article) on an article
+tab or an empty one ([Word import](../020-import-export/office-import.md); the table is Markdown import's "Where it is
+offered").
+
+## Telemetry
+
+`Tab · Changed ·` `PageAdded`, `PageRemoved`, `PagePortrait`, `PageLandscape`, `PageSize`,
+`PageBackground`, `PageBackgroundImage`, `PagePattern`, `PageBackgroundAppliedToAll` (Apply to All),
+`PageBackgroundPainted` (the Format tool, page onto page), `PageRenamed`, `PageDuplicated`, `PageMoved`, `PageLayout`,
+`PageLayoutSurprise` (the layout gallery's Surprise Me), `PageLocked`, `PageUnlocked`,
+`PageFitToContent` (content put onto a page on opening), `PagesLaidOut` (Split Into Pages), `ArticleAdded` (the
+article's add), `PageKindArticle` (the first page's own choice);
+`Document · Exported · PagesPNG / PagesSVG / PagesPDF / PagesGIF` (one page) and
+`PagesPNGPages / PagesSVGPages / PagesPDFPages / PagesGIFPages` (all pages); `PagesDOCX` (a Word document).
+Never a colour, name or layout content. The fork's slide, presenting, swipe and Tidy events are retired
+([Telemetry](../017-telemetry/telemetry.md#retired-features)).
+
+## Into pages
+
+Opening a tab never moves, resizes or scales an element. Content that does not fit its page is put
+onto a page made to fit it instead.
+
+- When an editor opens a tab whose content is off its page (a tab from livediagram, an import, or the
+  api), its content is put onto a page as an edit of its own (a viewer or a locked tab is left alone):
+  - **No pages stored**, and content that does **not fit inside the first page**: one page is
+    made **around all of the content, where it is**. The row anchor (`rowAt`) is the content's
+    centre, so the page sits over the content and nothing moves.
+  - **Pages stored**, none of them made anything of (no article or slide page, no name, no
+    background, no lock), and **no element on any page**: the stored pages are replaced by one
+    page made around the content, as above. Pages someone has set up are kept, the content left
+    in the surround.
+  - Otherwise nothing happens: content left in the surround stays where it is.
+- **The page made around content** is an infographic page, landscape when the content is more than
+  1.1 times wider than tall (`LANDSCAPE_RATIO`), portrait otherwise. It is **A4** when the content
+  fits A4's margin box in that orientation, and otherwise **Fit to Content** ("Sizes"): the
+  content's bounds plus the margin all round. Past `FIT_PAGE_MAX_SIDE` the page stops growing and
+  the content runs off its edge, still unscaled.
+- A toast tells the editor: "Put onto a page that fits it. Undo takes the page away." Telemetry:
+  `Tab · Changed · PageFitToContent`.
+
+### Split Into Pages
+
+A page action on a **Fit to Content** page ("Page actions"), for content that reads better as
+separate pages. It is explicit: never run on opening a tab.
+
+- The page's content (every element whose centre is on it) splits into **clusters**: elements
+  joined by a pinned arrow, and elements within 120 px of each other (edge to edge)
+  (`PAGINATE_CLUSTER_GAP`), belong together.
+- Clusters go in **reading order**: rows top to bottom (a cluster joins a row while its top is above
+  the row's first cluster's bottom), each row left to right.
+- The page is replaced, in its place in the row, by **one page per cluster**, each made around its
+  cluster as above (A4 or Fit to Content, landscape or portrait) with the cluster **moved** onto it,
+  centred, **never scaled**. Each new page keeps the split page's background and its name (the
+  first as it was, the rest numbered: "Overview", "Overview 2", ...). The pages after it move along
+  with their content.
+- At most 20 pages (`PAGINATE_MAX_PAGES`), and never past `MAX_PAGES`: clusters past the
+  last share it (its page made around them together). At the page limit there is no room for a
+  second page: nothing changes and a toast says "A tab holds at most 100 pages: delete one to split
+  this page."
+- With one cluster there is nothing to split: the page is left as it is and a toast says "This
+  page is one group: nothing to split."
+- It is **one edit**. A toast: "Split into n pages. Undo puts it back." Telemetry:
+  `Tab · Changed · PagesLaidOut`.
+
+## Slides
+
+Retired (Work Tracker 1596). Nothing in liveknowledge presents, and it makes no slide pages ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)). A slide page from a JSON import keeps its `kind: 'slide'` and draws on the page surface with no sheet.
+
+## Chrome
+
+Retired (Work Tracker 1596): the Contents and Slides buttons went with their panels. There is no Layers button or panel either; a tab's stored layers are left untouched ([Layers](../006-document/layers.md) "Retired: the Layers panel").
+
+## Retired: the Slide Deck panel
+
+Retired 2026-11-04, and the rest of slides and presenting with it on 2026-12-06 (Work Tracker 1596). Its telemetry is listed in [Telemetry](../017-telemetry/telemetry.md#retired-features).
+
+## Non-goals
+
+- Per-page themes or fonts: the tab's theme and font apply to every page.
+- Master pages or shared headers and footers.

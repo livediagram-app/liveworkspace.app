@@ -1,0 +1,53 @@
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities) source(none);
+@import '@liveworkspace/tailwind-config';
+/* The dark halves of the colour pairs this sheet would otherwise paint light over (dark-pairs.css, written by
+ * dark-pair-guard.test.ts; liveworkspace/docs/specs/010-site/site.md "Stylesheets"). */
+@import './dark-pairs.css';
+@import '@liveworkspace/explorer/explorer.css';
+/* The colours of the app the person came from (app-colours.css), shared with the Community page. */
+@import '../app-colours.css';
+
+/* The Explorer's own stylesheet, loaded only on /explorer (app/explorer/layout.tsx), so the rest of the site
+ * doesn't carry it, as the telemetry dashboard's. The site's stylesheet comes first with the base styles; this one
+ * adds the Explorer package's utilities (its explorer.css names its sources) and the page's own. */
+@source './';
+@source '../../components/explorer';
+/* The header the Explorer shares with the Community page (`liveworkspace | app`). */
+@source '../../components/AppPageHeader.tsx';
+/* Its Product and Support menus in no app (the site header's own, buttons and open menu): their `dark:` hover and
+ * open classes must sort after this sheet's light ones. */
+@source '../../components/HeaderMenus.tsx';
+@source '../../components/HeaderMenuSurface.tsx';
+/* The Settings panel opens over the Explorer, and its classes are in the site's stylesheet too. Both sheets share one
+ * utilities layer, and a `dark:` utility weighs the same as a plain one, so a light class this sheet emits again
+ * comes after a dark one only the site's sheet has and wins (the panel's pills stayed light in dark). Scanning the
+ * panel here puts its dark classes in this sheet, after the light ones. */
+@source '../../components/settings';
+@source '../../../../../packages/settings-ui/src';
+/* Pro's own parts (the badge, the meters, the upgrade dialog), which the account menu and the Settings panel draw. */
+@source '../../../../../packages/subscription-ui/src';
+@source not '../../../../../packages/subscription-ui/src/**/*.test.tsx';
+/* The app's own Delete Account dialog the panel opens on an app's address (Work Tracker 1228), for the same reason. */
+@source '../../../../../packages/workbench/src/components/dialogs/DeleteAccountDialog.tsx';
+/* The Search panel's Ask AI mode (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): its row, chip, toggle
+ * and answer, with the answer's formatting and citation chips. */
+@source '../../../../../packages/ask/src/search';
+@source not '../../../../../packages/ask/src/search/**/*.test.tsx';
+@source '../../../../../packages/ask/src/ui/AnswerText.tsx';
+@source '../../../../../packages/ask/src/ui/CitationChip.tsx';
+/* The header's app logo ("Back to liveplanner" on an app's address), from @liveworkspace/brand: its dark accent
+ * (`dark:text-violet-400`) must sort after this sheet's own `text-brand-700`, or the logo's "live" stays at the
+ * light ink on the dark header (2.7:1). */
+@source '../../../../../packages/brand/src';
+/* The header's Which apps switch (@liveworkspace/ui AppScopeToggle, drawn by SegmentedToggle): its `dark:` segment
+ * classes and its logo-only labels below `lg` must sort after this sheet's own light ones. */
+@source '../../../../../packages/ui/src/AppScopeToggle.tsx';
+@source '../../../../../packages/ui/src/SegmentedToggle.tsx';
+
+/* The scrollbar's gutter stays whether a view scrolls or not (liveworkspace/docs/specs/004-index/one-explorer.md "The
+ * page's width"), so going from Home to a short view (Inbox, an empty folder) doesn't slide the header, its search and
+ * the bottom bar sideways where scrollbars take room. */
+html {
+  scrollbar-gutter: stable;
+}

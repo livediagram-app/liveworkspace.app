@@ -1,0 +1,415 @@
+import type { SnapGuideStore } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
+import type { RemoteSelector } from '@/lib/presence-rows';
+import type { Dispatch, SetStateAction } from 'react';
+// Prop contract for the Canvas component, split out of Canvas.tsx
+// (it was a 320-line inline type). Most field types are referenced
+// via inline import('...') so this file only needs the bare-named
+// types as top-level imports.
+import type { PointerEvent as ReactPointerEvent, Ref } from 'react';
+import type { Finish, FrameHandle } from '@liveplanner/project';
+import type {
+  BackgroundPattern,
+  Element,
+  Layer,
+  TextAlignX,
+  TextAlignY,
+  TextRun,
+} from '@liveplanner/project';
+import type { ArrowEnd, DragMode, QuickConnectDirection, QuickConnectKind } from '@/lib/canvas';
+import type { UserPreferences } from '@/lib/user-preferences';
+import type { CanvasTool } from '@/components/palette/palette.types';
+
+// The snap marker CanvasChrome draws (@liveworkspace/workbench/lib/canvas-snap.ts), re-exported so importers keep
+// resolving.
+export type { SnapTarget } from '@liveworkspace/workbench/lib/canvas-snap';
+
+export type CanvasProps = {
+  tabName: string;
+  tabLocked: boolean;
+  // True for a view-only ('view' share role) session: the editing chrome
+  // (palette, selection + multi-select toolbars) is suppressed.
+  readOnly: boolean;
+  // A Participant (docs/specs/013-workspace/share-roles.md): read-only for every structural control, with a
+  // palette of its own holding only what it may add.
+  participantPalette?: boolean;
+  // A read-only session that still takes part (a Participant): it casts dots in a vote (docs/specs/013-workspace/share-roles.md).
+  takePart?: boolean;
+  // Which elements a read-only session may still drag (a Participant's stickies and its own adds); absent, none.
+  canMove?: (el: Element) => boolean;
+  // Which elements' words a read-only session may still write (a Participant's); absent, none.
+  canWriteText?: (el: Element) => boolean;
+  // Which elements a read-only session may still resize (a Participant's); absent, none.
+  canResize?: (el: Element) => boolean;
+  projectName: string;
+  tabBackgroundPattern: BackgroundPattern;
+  tabBackgroundColor: string;
+  tabBackgroundOpacity: number;
+  // Pattern tile scale (the canvas pattern-size slider); defaults to 1.
+  tabBackgroundPatternScale: number;
+  // Motion rate for an animated background pattern (docs/specs/008-canvas/canvas-and-palette.md); 1 = normal.
+  tabBackgroundAnimationSpeed: number;
+  tabPatternColor: string;
+  // The active tab's default font id (docs/specs/004-interface-design/fonts.md). Elements without their
+  // own `font` render in this; undefined = the editor default. Used by
+  // the inline label editor (CanvasElementsLayer) for font inheritance.
+  tabFont?: string;
+  // The tab's finish (docs/specs/008-canvas/finish.md); undefined is Flexible.
+  tabFinish?: Finish;
+  // One element as the canvas draws `elements` (the host's stock-colour projector): an element a drag adds is drawn
+  // through it, so a copy in hand looks as it will once dropped (docs/specs/008-canvas/drag-preview.md "A dragged
+  // element keeps its look"). Absent, an added element is drawn as stored.
+  projectElement?: (el: Element) => Element;
+  mainRef: Ref<HTMLElement>;
+  setViewportOffset: (offset: { x: number; y: number }) => void;
+  // The view itself is not a prop: it lives in the viewport store, read where it shows
+  // (docs/specs/008-canvas/blueprints/viewport-store.md "Inside the canvas").
+  setViewportZoom: Dispatch<SetStateAction<number>>;
+  onFitToScreen: () => void;
+  isPinchingRef?: React.RefObject<boolean>;
+  elements: Element[];
+  // The active tab's raw layers array (docs/specs/006-project/layers.md), undefined until the tab
+  // materialises one. Drives the band-aware paint order + hidden-layer
+  // filtering in CanvasElementsLayer.
+  tabLayers?: Layer[];
+  // Element ids on a hidden or locked layer (docs/specs/006-project/layers.md) — inert to every
+  // selection surface, including the right-click context menu.
+  layerInertIds: Set<string>;
+  // Dragged element ids to render translucent while a shift-duplicate is
+  // in progress (docs/specs/008-canvas/shift-drag-duplicate.md): the materialised copies already sit at the
+  // start position, so the set under the cursor shows as a ghost. Null
+  // outside a shift-held move drag.
+  shiftDupGhostIds: ReadonlySet<string> | null;
+  // The active move / resize drag's snap guides (alignment lines, equal-spacing gaps, arrow-endpoint
+  // markers; see docs/specs/008-canvas/canvas-and-palette.md), in the editor's store. Only CanvasChrome,
+  // which draws them, reads it, so a new set renders the chrome and not the canvas.
+  snapGuideStore: SnapGuideStore;
+  onSelectMarquee: (ids: Set<string>) => void;
+  canvasTool: CanvasTool;
+  // Session button (docs/specs/012-collaboration/session-button.md): starts the tool the pressed element carries.
+  onPressSessionButton?: (element: import('@liveplanner/project').ShapeElement) => void;
+  // True when this viewer can't start session tools (view role): the button
+  // renders inert and says why instead of failing silently on press.
+  sessionStartBlocked?: boolean;
+  // The tab timer's state for the session button's face (docs/specs/012-collaboration/session-button.md).
+  timerState?: import('@/components/canvas/SessionButtonFace').TimerState;
+  // Per-element session settings from the element's own `…` menu (docs/specs/012-collaboration/session-button.md):
+  // the timer's length, the vote's dots.
+  // Absent on a read-only surface, which renders the menu's trigger not at all.
+  // A stored Comment panel (docs/specs/012-collaboration/comment-pin.md, retired): who I am, for its read-only thread.
+  commentSelfId?: string;
+  // Action panel (docs/specs/012-collaboration/action-panel.md): who I am (for "Assigned to you"), plus the
+  // docs/specs/012-collaboration/assigned-actions.md action mutators, keyed by element id like everything else that
+  // drives an action. Absent on a read-only surface: the card renders inert.
+  actionSelfId?: string | null;
+  actionPanelActions?: {
+    // Opens the Assign Action dialog: to add (no action id) or edit one.
+    configure: (elementId: string, actionId?: string | null) => void;
+    complete: (elementId: string, actionId?: string | null) => void;
+    reopen: (elementId: string, actionId?: string | null) => void;
+    // Opens the Actions board (docs/specs/026-plan/linked-boards.md "On the canvas"); absent with no board.
+    openBoard?: () => void;
+  };
+  onSetSessionConfig?: (
+    element: import('@liveplanner/project').ShapeElement,
+    config: import('@liveplanner/project').SessionButtonConfig,
+  ) => void;
+  // Open an element's own context menu from the `…` on its face, anchored at
+  // the trigger's screen position (docs/specs/008-canvas/canvas-and-palette.md). Absent on a read-only surface,
+  // where there is nothing to configure.
+  onOpenElementSettings?: (elementId: string) => void;
+  // Picker (docs/specs/012-collaboration/picker.md): the candidates a roll can land on, and the roll itself.
+  // `shared` says whether this viewer's roll is written back (and so reaches
+  // the room), which is how the face tells its own landing apart from a peer's.
+  onRollPicker?: (element: import('@liveplanner/project').ShapeElement) => {
+    candidates: import('@/lib/picker').PickerCandidate[];
+    shared: boolean;
+    roll: () => import('@/lib/picker').PickerCandidate | null;
+    // Remove Once Drawn's Reset (docs/specs/012-collaboration/picker.md): every drawn name back.
+    reset: () => void;
+  };
+  // The collaboration elements (docs/specs/012-collaboration/temperature-check.md): the viewer's identity and
+  // the writes they may make — one prop for their faces.
+  collab?: import('@/components/canvas/collab/CollabFaceRouter').CollabApi;
+  // Map of elementId -> remote participants currently focused on that
+  // element. Drives a small badge ring on each element so participants
+  // can see in real time what others are working on.
+  remoteSelectionsByElement: Map<string, RemoteSelector[]>;
+  // Peers' live cursors, as a store the cursor layer subscribes to (hooks/collab/usePeerRows), joined with their
+  // name + presence colour and kept to the active tab. Drawn inside the transformed wrapper so they pan and zoom
+  // with the canvas. A frame of their movement renders the cursor layer, not the editor (canvas-performance.md).
+  peers: import('@/lib/peer-motion').PeerRowsSource;
+  // `target` is what the pointer is over, so a paste can tell the canvas from
+  // a floating panel lying on top of it (@liveworkspace/workbench/lib/canvas-pointer.ts).
+  onCanvasPointerMove: (
+    canvasX: number | null,
+    canvasY: number | null,
+    target?: EventTarget | null,
+  ) => void;
+  onDuplicateMultiSelected: () => void;
+  onDeleteMultiSelected: () => void;
+  onToggleLockMultiSelected: () => void;
+  // Narrows the multi-selection to just `ids` (Filter Selection menu).
+  onFilterMultiSelected: (ids: Set<string>) => void;
+  // Opens the Export dialog scoped to just the multi-selection.
+  onExportMultiSelected: () => void;
+  editingId: string | null;
+  // True when the active label edit began via type-to-edit (docs/specs/008-canvas/canvas-and-palette.md):
+  // the editor places the caret at the end instead of select-all so the
+  // seeded first character isn't replaced by the next keystroke.
+  editCursorAtEnd?: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  // Any other file dropped on the canvas, at its canvas point (refused with a notice: the canvas takes no files).
+  // Absent where files are refused silently.
+  onDropFile?: (file: File, at: { x: number; y: number }) => void;
+  // The arrow whose shape a handle drag is changing (a bend, curve, elbow or endpoint): its
+  // selection frame stands down until the drag ends (docs/specs/008-canvas/arrow-bending.md).
+  reshapingArrowId?: string | null;
+  // The user preferences (docs/specs/007-editor/user-preferences.md) the chrome reads.
+  settings: UserPreferences;
+  onUndo: () => void;
+  onRedo: () => void;
+  // Lightweight id + name of this project's tabs, so a link badge's
+  // hover card can name the tab/element a link points at (docs/specs/008-canvas/canvas-and-palette.md). Kept
+  // minimal + memoised by the caller so element edits don't churn it.
+  tabSummaries: { id: string; name: string }[];
+  // Portals (docs/specs/009-elements/portal-element.md) link ACROSS tabs, so the canvas needs every tab's
+  // elements to resolve where one leads, plus which tab is showing. Optional so
+  // read-only / embed mounts that never travel can omit them.
+  portalTabs?: import('@liveplanner/project').Tab[];
+  activeTabId?: string;
+  // False while the active tab's content is still on its way (a tab never opened before): its elements arrive with
+  // the board once it lands, not as additions. Omitted, the tab is loaded.
+  activeTabLoaded?: boolean;
+  // Layers panel (docs/specs/006-project/layers.md). `layers` is the NORMALISED stack (bottom ->
+  // top, never empty) the panel renders; `tabLayers` above stays the raw
+  // field for the render-order helpers. A popover over its bottom-right
+  // cluster button.
+  layers: Layer[];
+  activeLayerId: string;
+  layerCounts: Map<string, number>;
+  // The session tools for the Session strip (docs/specs/012-collaboration/session-tools.md "The Session
+  // strip"): the same bundle the tab menu's Session Studio drives. Absent on a surface without one.
+  sessionTools?: import('@/components/chrome/session-tools-props').SessionToolsProps;
+  // Live vote panel (docs/specs/012-collaboration/session-tools.md): turnout while casting is open, then the
+  // clickable ranked results. Null when no vote is running on this tab.
+  voteResults: { id: string; votes: number }[];
+  onJumpToVoteResult: (index: number) => void;
+  // Whether the local participant started the running vote — the only
+  // one who may end / reveal / clear it or move the results focus.
+  isVoteHost: boolean;
+  // Everyone in the room right now who can cast (remote presence + you, one per person, no Viewers or agents),
+  // the turnout denominator.
+  participantCount: number;
+  // Bottom-dock "Theme & canvas" button (docs/specs/011-theme/canvas-and-theme-dialog.md): opens the
+  // CanvasThemeDialog. Omitted in read-only / embed sessions (no button).
+  onOpenCanvasTheme?: () => void;
+  onSelectLayer: (layerId: string) => void;
+  onAddLayer: () => void;
+  onRemoveLayer: (layerId: string) => void;
+  onRenameLayer: (layerId: string, name: string) => void;
+  onToggleLayerVisibility: (layerId: string) => void;
+  onToggleLayerLock: (layerId: string) => void;
+  onReorderLayer: (layerId: string, toIndex: number) => void;
+  onMergeLayer: (direction: 'above' | 'below') => void;
+  onSetLayerOpacity: (layerId: string, opacity: number) => void;
+  onClearLayer: (layerId: string) => void;
+  onHideOtherLayers: (layerId: string) => void;
+  // Hover-to-solo (docs/specs/006-project/layers.md): while set, the canvas renders ONLY this
+  // layer. Driven by hovering a Layers-panel row; pure view state.
+  layerPreviewId: string | null;
+  onPreviewLayer: (layerId: string | null) => void;
+  // Floating Comments panel. Only mounted when commentRows is
+  // non-empty: the panel exists to list discussion that already
+  // exists, so on projects without it the panel stays out of the
+  // chrome entirely.
+  commentRows: import('@/components/panels/CollaboratePanel').CommentRow[];
+  commentsPanelPosition: { x: number; y: number } | null;
+  onMoveCommentsPanel: (x: number, y: number) => void;
+  onResetCommentsPanel: () => void;
+  // Row click: editor selects the element + opens its thread popover.
+  // `cell` names a Sheet cell's thread (docs/specs/029-sheets/sheet.md "Cell comments").
+  onOpenCommentsForElement: (elementId: string, cell?: string) => void;
+  // Floating Actions panel (docs/specs/012-collaboration/assigned-actions.md). Mirrors the Comments panel: only
+  // mounted when actionRows is non-empty (at least one OPEN action on
+  // the active tab).
+  actionRows: import('@/components/panels/CollaboratePanel').ActionRow[];
+  // Row click: editor selects the element + opens its action popover.
+  onOpenActionForElement: (elementId: string) => void;
+  // The Collaborate panel row's round check (docs/specs/012-collaboration/assigned-actions.md §5): complete
+  // (done) or reopen the action in place. Absent for a read-only visitor.
+  onToggleActionDone?: (elementId: string, done: boolean, actionId: string) => void;
+  currentProjectId: string | null;
+  // The link this session came in on, so the Explorer panel reads the open plan as the link allows.
+  currentShareCode?: string | null;
+  // The open plan renamed from the Explorer panel: the editor's title follows at once.
+  onRenameCurrentProject?: (name: string) => void;
+  // useEditorDialogs' Rename <Kind> nonce: each bump opens the Explorer panel on the open item's name field.
+  renameCurrentNonce?: number;
+  onNewProject: () => void;
+  // The Explorer panel's ⋯ menu verbs beyond new / open (docs/specs/013-workspace/folders.md).
+  explorerMenuActions?: import('@/components/panels/Explorer.types').ExplorerMenuActions;
+  onDeselect: () => void;
+  onSelect: (id: string) => void;
+  // Right-click on the canvas background. Receives the cursor's
+  // screen coords so the caller can open a "current tab" context
+  // menu anchored under it. Distinct from element right-clicks
+  // (those go through BoxedElementView's onContextSelect).
+  onCanvasContextMenu?: (screenX: number, screenY: number) => void;
+  // Right-click on an element. Forwarded from BoxedElementView's
+  // own context handler — the canvas selects the element and the
+  // page opens an element context menu.
+  onElementContextMenu?: (id: string, screenX: number, screenY: number) => void;
+  // Right-click on a multi-selection or group: open a selection-wide menu
+  // (the page sets a 'multi' context-menu mode). Always OPENS at the cursor —
+  // mirrors onElementContextMenu, so re-right-clicking repositions rather than
+  // toggling closed.
+  onMultiContextMenu?: (screenX: number, screenY: number) => void;
+  // Toggle variant for the selection toolbar's "More" ellipsis: opens the
+  // 'multi' menu, or closes it if already open (mirrors onOpenElementContextMenu
+  // for the single-element ellipsis).
+  onOpenMultiContextMenu?: (screenX: number, screenY: number) => void;
+  onBeginDrag: (id: string, mode: DragMode, e: ReactPointerEvent) => void;
+  // The armed action a press on an element takes instead of selecting it (an arrow armed to connect, the
+  // format painter): true when it took it. For a touch press that panned instead of dragging, whose tap
+  // must still connect or paint (docs/specs/008-canvas/canvas-and-palette.md "Touch (iOS / iPad)").
+  onPressArmedAction?: (id: string) => boolean;
+  onBeginEdit: (id: string) => void;
+  onCommitLabel: (id: string, label: string, runs?: TextRun[]) => void;
+  // Inline label-editor (rich-text) alignment control, threaded through
+  // CanvasElementsLayer to the in-place editor on the selected element.
+  onSetTextAlign: (x: TextAlignX, y: TextAlignY) => void;
+  onCancelEdit: () => void;
+  // Table quick-connect ring (docs/specs/008-canvas/canvas-and-palette.md): append a row / column to the
+  // selected table from the bottom / right plus.
+  onAddTableRow: () => void;
+  onAddTableColumn: () => void;
+  // The Page masthead (docs/specs/009-elements/page-element.md): its heading and subtitle are their own
+  // fields, so they commit through here rather than the label editor.
+  onSetPageHeading: (elementId: string, field: 'pageTitle' | 'pageSubtitle', value: string) => void;
+  onAppendWebRow?: (elementId: string) => void;
+  // Default chart slice colours derived from the active theme (docs/specs/009-elements/pie-chart.md), used
+  // by pie charts for slices without an explicit colour.
+  chartPalette: readonly string[];
+  onBeginEndpointDrag: (arrowId: string, end: ArrowEnd, e: ReactPointerEvent) => void;
+  onBeginArrowCurveDrag: (arrowId: string, e: ReactPointerEvent) => void;
+  onBeginArrowCurvePointDrag: (arrowId: string, index: number, e: ReactPointerEvent) => void;
+  onBeginArrowBend: (arrowId: string, e: ReactPointerEvent<SVGElement>) => void;
+  // Scale a selected free arrow from its frame handles (docs/specs/008-canvas/arrow-bending.md).
+  onBeginArrowScale: (arrowId: string, handle: FrameHandle, e: ReactPointerEvent) => void;
+  onDeleteCurvePoint: (arrowId: string, index: number) => void;
+  onBeginArrowElbowDrag: (arrowId: string, e: ReactPointerEvent) => void;
+  onBeginArrowLabelDrag: (arrowId: string, e: ReactPointerEvent) => void;
+  onBeginArrowTranslate: (arrowId: string, e: ReactPointerEvent) => void;
+  onShiftSelect: (id: string) => void;
+  onFollowLink: (link: import('@liveplanner/project').ElementLink) => void;
+  // Open the element's assigned-action popover (docs/specs/012-collaboration/assigned-actions.md). Available in
+  // read-only sessions too — visitors may read an action; the popover
+  // gates its mutations itself.
+  onOpenAction: (elementId: string) => void;
+  onOpenNote?: (elementId: string) => void;
+  // Open the link picker for a link-card element (docs/specs/009-elements/link-cards.md), on double-click.
+  // Omitted for read-only viewers.
+  onEditLink?: (id: string) => void;
+  // Open an element's own edit dialog on double-click: a code block's code (docs/specs/009-elements/code-block.md),
+  // a Sankey's flows (docs/specs/009-elements/sankey.md). Omitted for read-only viewers.
+  onOpenEditDialog?: (id: string) => void;
+  // Touch-friendly fallback for right-click: a SelectionPopover
+  // ellipsis button opens the same context menu under the cursor.
+  onOpenElementContextMenu?: (elementId: string, screenX: number, screenY: number) => void;
+  // The visitor name prompt (IdentityPrompt).
+  showIdentityPrompt: boolean;
+  // The name tray: a guest visitor's name, defaulted, with Change Name and Keep It (first-edit.md).
+  showIdentityTray?: boolean;
+  // True after the page has resolved its initial identity + project
+  // fetch. Used to suppress the empty-state card during the brief
+  // window between "loader dropped" and "welcome modal mounted" so
+  // a fresh New Project doesn't flash the Empty Canvas message.
+  hydrated: boolean;
+  // When non-null, the visitor is signed in to an account and their
+  // display name is fixed to their account name: IdentityPrompt
+  // locks the input.
+  identityLockedName?: string | null;
+  // Hides the floating chrome (palette, explorer, zoom + history dock,
+  // plus buttons, selection popover) while the first-run welcome modal
+  // is taking the user through identity / template / theme selection.
+  // Keeps the canvas surface visible (so the modal isn't floating on a
+  // blank page) but free of distracting controls.
+  welcomeOpen: boolean;
+  selfParticipant: import('@/lib/identity').Participant;
+  // The name prompt's Join (the name typed) and Cancel.
+  onConfirmIdentity: (name: string) => void;
+  onCancelIdentity: () => void;
+  tabThemeId: import('@/lib/themes').ThemeId;
+  // Set the active tab's default font (docs/specs/004-interface-design/fonts.md); null clears it.
+  // Set the active tab's default text size for new palette elements.
+  // File I/O for the current tab — moved here so the Current Tab
+  // section (right-hand inspector) houses them next to theme +
+  // canvas, where the user is editing the tab anyway. Optional so
+  // welcome-flow surfaces with no tab loaded yet can omit them.
+  // Live session tools (docs/specs/012-collaboration/session-tools.md): the active tab's timer / vote state +
+  // the host's controls (Tab Settings) and the per-element dot
+  // cast/retract used by the canvas vote interaction. State is read off
+  // the tab; handlers no-op when edits are blocked.
+  tabTimer?: import('@liveplanner/project').TabTimer;
+  tabVote?: import('@liveplanner/project').TabVote;
+  onStartTimer: (mode: import('@liveplanner/project').TimerMode, durationMs?: number) => void;
+  onPauseTimer: () => void;
+  onResumeTimer: () => void;
+  onResetTimer: () => void;
+  onClearTimer: () => void;
+  // Change a running / paused countdown's length, restarting it at the new
+  // one (docs/specs/012-collaboration/session-button.md). Driven by the Timer element's own `…` menu.
+  onSetTimerDuration?: (durationMs: number) => void;
+  onStartVote: (votesPerPerson: number, privacy?: import('@liveplanner/project').VoteSetup) => void;
+  onEndVote: () => void;
+  onRevealVote: () => void;
+  onClearVote: () => void;
+  onCastVote: (elementId: string) => void;
+  onRetractVote: (elementId: string) => void;
+  // Vote-results walkthrough (docs/specs/012-collaboration/session-tools.md): the currently-reviewed top pick
+  // (pulsed on the canvas, described in the vote banner) and the banner's
+  // Previous / Next / Done controls. Null when not reviewing.
+  voteReview: import('@/hooks/canvas/useVoteReview').VoteReview | null;
+  onNextVoteResult: () => void;
+  onPrevVoteResult: () => void;
+  onDoneVoteReview: () => void;
+  onToggleAspectLock: () => void;
+  // Quick add + connect (docs/specs/008-canvas/canvas-and-palette.md). The radial ring on each element edge
+  // spawns a connected element (Duplicate / Square / Circle), starts an
+  // arrow from that side (drag on desktop, tap-target on mobile — the
+  // handler branches on the pointer type).
+  onSpawnConnect: (direction: QuickConnectDirection, kind: QuickConnectKind) => void;
+  onStartArrow: (direction: QuickConnectDirection, e: ReactPointerEvent) => void;
+  onToggleLockSelected: () => void;
+  onDeleteSelected: () => void;
+  // Duplicate the selected element. Surfaced as a one-click button in
+  // the selection toolbar (SelectionPopover); previously context-menu only.
+  // True while an element context menu is open, so the selection popover
+  // can stand down (one gesture, one answer).
+  elementMenuOpen?: boolean;
+  onDuplicateSelected: () => void;
+  // Intra-LAYER z-order from the selection popover (docs/specs/006-project/layers.md): stack the
+  // selection within its own band, never between layers.
+  onBringSelectedToFront: () => void;
+  onSendSelectedToBack: () => void;
+  onCanvasDoubleClick: (x: number, y: number) => void;
+  // Lazy per-tab load (docs/specs/006-project/per-tab-storage.md). While the active tab's content is being
+  // fetched ('loading') or after that fetch failed ('error'), Canvas
+  // renders a blocking TabLoadOverlay so the user never edits a blank
+  // placeholder whose autosave would wipe the real server row. 'ready'
+  // (or undefined) renders the canvas normally. `onRetryTabLoad`
+  // re-issues the fetch from the error card.
+  tabLoadState?: import('@/app/project/[id]/editor-page-helpers').TabLoadState;
+  onRetryTabLoad?: () => void;
+  // Zen / focus mode (docs/specs/007-editor/zen-mode.md). When true, CanvasChrome hides every
+  // floating panel + the history dock + the owner badge, keeping only
+  // the canvas content and the zoom controls (which grow an exit
+  // button). `onToggleZen` flips it — wired to the palette enter
+  // button, the zoom-dock exit button, and the Z shortcut.
+  zenMode?: boolean;
+  onToggleZen?: () => void;
+  // The editor in a workbench (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table)
+  // has no Explorer: neither the floating panel nor the Toolbar layout's menu button.
+  explorerHidden?: boolean;
+};

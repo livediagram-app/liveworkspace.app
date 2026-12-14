@@ -1,0 +1,219 @@
+import type { ComponentKind, ShapeKind } from '@livehuddle/document';
+import type { AddShapeOptions, PendingDraw } from '@/lib/draw-mode';
+import { tileCaption } from '@liveworkspace/workbench/components/palette/tile-caption';
+import { IconButton } from '@/components/palette/palette-controls';
+import type { PaletteTileDef } from './palette-tile-defs';
+import { tileDragStart } from './palette-tile-drag';
+
+// Renders palette tiles from the shared catalogue (palette-tile-defs): maps each tile's action
+// descriptor to the editor's add-handler bundle and derives the pending-draw highlight, so every
+// category body and the Toolbar strip share one tile implementation.
+
+// The editor add-handlers a tile can invoke, bundled once in usePaletteCatalogue
+// (with the mobile-close / draw-armed wrapping already applied) and threaded
+// to every grid.
+export type PaletteTileActions = {
+  addShape: (kind: ShapeKind, opts?: AddShapeOptions) => void;
+  // The Room Builder (docs/specs/009-elements/room-builder.md): arms the room-walls gesture.
+  beginRoomWalls?: () => void;
+  // The Wall tool (room-builder.md "The Wall tool"): arms the wall-line gesture.
+  beginWallLine?: () => void;
+  addImage: () => void;
+  addLinkCard: () => void;
+  addSticker: (stickerId: string) => void;
+  addComponent: (kind: ComponentKind) => void;
+  // Puts the armed tool down (its tile pressed again).
+  cancelDraw?: () => void;
+  // Whether image uploads are available (the editor supplied onAddImage);
+  // gates the `needsImage` tiles exactly as the Tools / Components tabs
+  // always have.
+  hasImage: boolean;
+};
+
+// A tile pressed: places or arms its tool; pressed again while armed (`pendingDraw`), puts it down
+// (docs/specs/008-canvas/canvas-and-palette.md "Placement on add").
+export function tileHandler(
+  def: PaletteTileDef,
+  actions: PaletteTileActions,
+  pendingDraw?: PendingDraw | null,
+): () => void {
+  const a = def.action;
+  if (actions.cancelDraw && tileActive(def, pendingDraw)) {
+    return actions.cancelDraw;
+  }
+  switch (a.type) {
+    case 'shape':
+      // The creation-time choice rides along, so an Eraser tile places an Eraser button
+      // (docs/specs/009-elements/mode-button.md).
+      return () =>
+        actions.addShape(a.kind, {
+          mode: a.mode,
+          variant: a.variant,
+          name: tileCaption(def.label, def.caption),
+        });
+    case 'room-walls':
+      return actions.beginRoomWalls ?? (() => {});
+    case 'wall-line':
+      return actions.beginWallLine ?? (() => {});
+    case 'image':
+      return actions.addImage;
+    case 'link-card':
+      return actions.addLinkCard;
+    case 'sticker':
+      return () => actions.addSticker(a.stickerId);
+    case 'component':
+      return () => actions.addComponent(a.kind);
+  }
+}
+
+// Whether this tile is the armed draw-to-size intent (the pressed
+// highlight, docs/specs/008-canvas/canvas-and-palette.md "Placement on add").
+export function tileActive(
+  def: PaletteTileDef,
+  pendingDraw: PendingDraw | null | undefined,
+): boolean {
+  if (!pendingDraw) return false;
+  const a = def.action;
+  switch (a.type) {
+    case 'shape':
+      // Matched on the CHOICE too, or all the mode tiles would light up
+      // together while one of them was armed.
+      return (
+        pendingDraw.type === 'shape' &&
+        pendingDraw.kind === a.kind &&
+        pendingDraw.mode === a.mode &&
+        pendingDraw.variant === a.variant
+      );
+    case 'component':
+      return pendingDraw.type === 'component' && pendingDraw.kind === a.kind;
+    case 'room-walls':
+      return pendingDraw.type === 'room-walls';
+    case 'wall-line':
+      return pendingDraw.type === 'wall-line';
+    // Sticker tiles DO arm (they ride the shape intent carrying their
+    // sticker id), but the catalogue is open-ended and the picker renders
+    // hundreds of tiles, so pressed-state matching per sticker buys
+    // nothing the mode banner and cursor don't already say.
+    case 'sticker':
+      return false;
+    default:
+      return pendingDraw.type === a.type;
+  }
+}
+
+export function visibleTiles(defs: PaletteTileDef[], hasImage: boolean): PaletteTileDef[] {
+  return defs.filter((d) => !d.needsImage || hasImage);
+}
+
+// One catalogue tile, rendered exactly as its home tab renders it. `compact` is the
+// Toolbar layout's strip (docs/specs/007-editor/toolbar-layout.md): icon only, name in the hover card, and the
+// shortcut letter always showing in the corner rather than only while the
+// modifier is held, the way a tool bar reads.
+export function PaletteTile({
+  def,
+  actions,
+  pendingDraw,
+  compact,
+  onPress,
+}: {
+  def: PaletteTileDef;
+  actions: PaletteTileActions;
+  pendingDraw: PendingDraw | null | undefined;
+  compact?: boolean;
+  // A press of the tile's own, else the tile's action.
+  onPress?: () => void;
+}) {
+  return (
+    <TileButton
+      def={def}
+      actions={actions}
+      pendingDraw={pendingDraw}
+      compact={compact}
+      onPress={onPress}
+    />
+  );
+}
+
+function TileButton({
+  def,
+  actions,
+  pendingDraw,
+  compact,
+  onPress,
+}: {
+  def: PaletteTileDef;
+  actions: PaletteTileActions;
+  pendingDraw: PendingDraw | null | undefined;
+  compact?: boolean;
+  onPress?: () => void;
+}) {
+  const a = def.action;
+  const onClick = onPress ?? tileHandler(def, actions, pendingDraw);
+  // Shape tiles drag through IconButton's dragKind (which also picks their theme tint); every other
+  // placeable tile (sticky, icons, sticker) carries the shared payload from tileDragStart.
+  const otherDrag = a.type === 'shape' ? undefined : tileDragStart(a);
+  // Greyed out with a reason: the def's own.
+  const disabledReason = def.disabled?.reason;
+  return (
+    <IconButton
+      disabledReason={disabledReason}
+      label={def.label}
+      caption={def.caption}
+      description={def.description}
+      onClick={onClick}
+      dragKind={a.type === 'shape' ? a.kind : undefined}
+      dragChoice={a.type === 'shape' ? (a.mode ?? a.variant) : undefined}
+      draggable={otherDrag !== undefined || undefined}
+      onDragStart={otherDrag}
+      filled={def.filled}
+      noTint={def.noTint}
+      active={tileActive(def, pendingDraw)}
+      shortcut={def.shortcut}
+      hideCaption={compact}
+      stripTile={compact}
+      shortcutAlwaysVisible={compact}
+      finishAction={a}
+    >
+      {def.icon}
+    </IconButton>
+  );
+}
+
+// The standard 3-column tile grid every creation category uses, for the tiles its mode's palette
+// layout hands it (palette-layouts).
+export function PaletteTileGrid({
+  tiles,
+  actions,
+  pendingDraw,
+}: {
+  tiles: PaletteTileDef[];
+  actions: PaletteTileActions;
+  pendingDraw: PendingDraw | null | undefined;
+}) {
+  const defs = visibleTiles(tiles, actions.hasImage);
+  return (
+    // 3-column grid of fixed tiles (matching the Icons catalogue) so tiles
+    // pack into even rows; overflow-x-hidden absorbs the few-px slack when
+    // fixed tiles slightly exceed the cell width.
+    //
+    // py-px is load-bearing: `overflow-x: hidden` cannot exist alone — the
+    // spec makes the other axis compute to `auto`, so this box clips
+    // VERTICALLY too, flush against the first row. That took a pixel off the
+    // top border of every tile in row one (and the bottom of the last row).
+    // One pixel of vertical padding gives the border somewhere to live
+    // without changing how the columns pack.
+    //
+    // Fixed 76px columns spread edge to edge, not `grid-cols-3`. Three equal
+    // fractions of the palette's body are 76.67px each, which put every tile,
+    // and so every glyph, on a half pixel: a 1.5px stroke straddling a pixel
+    // boundary anti-aliases to a smear. 76 is even, so the 18px glyph centred
+    // in it lands on a whole pixel too; `justify-between` hands the leftover
+    // width to the two gaps, which are whole pixels in every host this grid
+    // renders in (the palette body, the dock popover, the strip's More).
+    <div className="grid grid-cols-[repeat(3,76px)] justify-between gap-y-1 overflow-x-hidden py-px">
+      {defs.map((def) => (
+        <PaletteTile key={def.id} def={def} actions={actions} pendingDraw={pendingDraw} />
+      ))}
+    </div>
+  );
+}

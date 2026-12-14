@@ -1,0 +1,65 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Describe a Document',
+  description:
+    'Say what a whole deck, article or infographic is about, or paste your notes: AI writes an outline for you to change, then makes every page.',
+  path: '/help/pages/describe-a-document/',
+});
+
+<ArticleLayout
+  path="pages/describe-a-document"
+  title="Describe a Document"
+  description="Say what a whole deck, article or infographic is about, and AI makes every page."
+  categoryTitle="Pages"
+  categorySlug="pages"
+>
+
+**Describe a Document** makes a whole deck, article or infographic for you. Say what it is about, or paste what you already have (notes, an outline, Markdown or the text of a Word document), and AI writes an outline for you to change. Then it builds every page, each on a layout that suits what that page says.
+
+It is [Describe a Page](/help/pages/describe-a-page/) for a whole tab, and is named for the tab's kind:
+
+- **Describe a Deck** on slides: every slide on a slide layout, with speaker notes saying what to say over it.
+- **Describe an Infographic** on infographic pages.
+- **Describe an Article**: one article, its title and then a section for each row of the outline.
+
+Flashcards are written one card at a time, with Describe a Card.
+
+## Before You Start
+
+- You need to be signed in and an **Editor** of the tab. Participants and Viewers do not see it. Someone on a share link without an account sees it marked **Sign In**: pressing it explains what it does and offers to sign in, and you come back to the same document with it open.
+- It runs on your team's AI key, or your own (see [AI Keys](/help/account-and-data/ai-keys/)). Without one, it runs on built-in AI, included: the outline counts as one of your 30 built-in AI questions a day, and so does each page. With subscriptions on, each step spends 1 AI credit instead. A step that fails or that you cancel costs nothing.
+
+## Open It
+
+- **From the start.** On a new tab, choose **Describe a Deck**, **Describe an Article** or **Describe an Infographic** under **Describe It**, right after Blank Pages.
+- **From a tab.** Open **Contents** and press the sparkle button at its foot, right after **Add Slide**. Choose **Whole Deck** (or **Whole Infographic**, **Whole Article**) at the top of the dialog. On a tab that holds only its blank page it opens on the whole document already.
+
+## Make It
+
+1. **Describe it.** Say what it is about, or paste your notes, up to 20,000 characters. Choose a **Length** (Auto, or 2 to 20 pages), and if you like an **Audience** ("Investors") and a **Tone**. Press **Make Outline**, or Ctrl+Enter (⌘+Enter on a Mac).
+2. **Change the outline.** Each row is a page: its title and its key points, one a line, all yours to change. **Regenerate** writes one row again, and you can move, remove and add rows. On a new tab, **Look** is the style AI chose for your words, and you can pick another. The line above the buttons says what the build will cost.
+3. **Build it.** Press **Build 10 Slides** (or **Pages**, **Sections**). The dialog shows each page as it is made, two at a time.
+
+When every page is made, they are checked and land together: the view goes to the first one, and a message says how many were made.
+
+## What You Get
+
+- **Varied layouts.** No two pages share a layout, and most pages show their content as figures, steps, a comparison or a quote rather than a list of bullets.
+- **Nothing left to fix.** Text that would overflow its box is set a size smaller, or cut at a word. No page is left with sample words or an empty picture frame.
+- **One undo.** The whole build is one change: **Undo** takes every page away, with their slides and notes.
+- **A version to go back to.** Before the pages land, your tab as it was is kept in [Version History](/help/tabs/version-history/) as **Before an AI edit**, so you can restore it later.
+- Everyone with the document open sees the pages arrive.
+
+## When It Can't
+
+- **Cancel** while it builds stops it: nothing is added and nothing more is spent. The pages already made are kept, so building again only makes the rest.
+- If a page can't be made (your built-in AI questions or credits are used up, your key is not accepted, or the connection drops), the build stops and the outline says why. The pages already made are kept for the next try.
+- A tab holds up to 100 pages. An outline with more rows than the tab has room for asks you to remove some.
+
+## Privacy
+
+Only your words, the outline and the layouts' own names and samples go to the AI that makes the pages: nothing else of your document is sent. Your words and the AI's replies are not logged.
+
+</ArticleLayout>

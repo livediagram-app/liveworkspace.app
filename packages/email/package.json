@@ -1,0 +1,27 @@
+{
+  "name": "@liveworkspace/email",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./layout": "./src/layout.ts",
+    "./access-request": "./src/access-request.ts",
+    "./inbound": "./src/inbound/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@liveworkspace/model-core": "workspace:^"
+  }
+}

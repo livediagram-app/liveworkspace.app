@@ -1,0 +1,45 @@
+{
+  "name": "@liveworkspace/account-menu",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./initials": "./src/initials.ts",
+    "./placeholder": "./src/placeholder.tsx",
+    "./signed-out-notice": "./src/signed-out-notice.tsx",
+    "./site-account": "./src/site-account.tsx",
+    "./menu-parts": "./src/menu-parts.ts",
+    "./team-tile": "./src/team-tile.tsx"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@liveworkspace/auth-client": "workspace:*",
+    "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
+    "@liveworkspace/settings": "workspace:*",
+    "@liveworkspace/subscription-ui": "workspace:*",
+    "@liveworkspace/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@liveworkspace/style-guards": "workspace:^",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

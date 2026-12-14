@@ -1,0 +1,179 @@
+# Layout text slots
+
+The text slots of every slide and infographic layout, as [Pages for agents](pages-for-agents.md) "Text slots"
+reads them from the layout as built: `title`, `subtitle`, `bullets` and `body`, with how many items each list
+holds; `figures` are its numbers, times and prices. A stat row, a process, a checklist and a timeline count their
+own words in that order (a stat’s value a figure, its caption a body text), and `table` is the layout’s first
+table, written row by row. This table is written by, and checked
+against the layouts by, `packages/edit-operations/src/pages/layout-text.test.ts` (`UPDATE_LAYOUT_SLOTS=1`
+rewrites it; prettier then lines up its columns).
+
+## Slides
+
+| Layout                    | Name                  | Slots                                             |
+| ------------------------- | --------------------- | ------------------------------------------------- |
+| `slide-cover`             | Cover                 | title, subtitle, body ×8                          |
+| `slide-cover-photo`       | Photo Cover           | title, subtitle, body ×6                          |
+| `slide-keynote-opener`    | Keynote Opener        | title, body ×4                                    |
+| `slide-speaker-intro`     | Speaker Intro         | title, subtitle, body ×5, figures ×3              |
+| `slide-opening-question`  | Opening Question      | title, subtitle, body ×7                          |
+| `slide-section-opener`    | Section Opener        | title, subtitle, body ×6, figures ×1              |
+| `slide-meeting-purpose`   | Why We're Here        | title, subtitle, body ×7                          |
+| `slide-agenda`            | Agenda                | title, subtitle, body ×13, figures ×4             |
+| `slide-schedule`          | Schedule              | title, body ×17, figures ×8                       |
+| `slide-meeting-agenda`    | Meeting Agenda        | title, body ×26, figures ×4                       |
+| `slide-objectives`        | Objectives            | title, body ×7                                    |
+| `slide-contents`          | Contents              | title, subtitle, body ×12, figures ×6             |
+| `slide-time-plan`         | Time Plan             | title, body ×14                                   |
+| `slide-programme`         | Programme             | title, body ×19                                   |
+| `slide-key-points`        | Key Points            | title, subtitle, bullets ×4, body ×5              |
+| `slide-three-ideas`       | Three Ideas           | title, body ×7, figures ×3                        |
+| `slide-statement-support` | Statement and Support | title, subtitle, body ×7                          |
+| `slide-questions-answers` | Questions and Answers | title, bullets ×3, body ×4                        |
+| `slide-key-idea`          | Key Idea              | title, subtitle, body ×5                          |
+| `slide-tips`              | Tips                  | title, subtitle, body ×9, figures ×4              |
+| `slide-walkthrough`       | Walkthrough           | title, body ×7, figures ×6                        |
+| `slide-hero-number`       | Big Number            | title, subtitle, body ×6, figures ×1              |
+| `slide-pull-quote`        | Quote                 | title, body ×3, figures ×1                        |
+| `slide-customer-story`    | Customer Story        | title, body ×5, figures ×2                        |
+| `slide-key-takeaway`      | Key Takeaway          | title, body ×4                                    |
+| `slide-announcement`      | Announcement          | title, subtitle, body ×7                          |
+| `slide-trusted-by`        | Trusted By            | title, body ×9, figures ×1                        |
+| `slide-change`            | The Change            | title, body ×5, figures ×3                        |
+| `slide-full-bleed-photo`  | Full Bleed Photo      | title, subtitle, body ×2                          |
+| `slide-photo-words`       | Photo and Words       | title, subtitle, body ×7                          |
+| `slide-photo-gallery`     | Photo Gallery         | title, body ×4                                    |
+| `slide-product-shot`      | Product Shot          | title, subtitle, body ×4, figures ×3              |
+| `slide-screenshot`        | Screenshot            | title, body ×1                                    |
+| `slide-before-after`      | Before and After      | title, body ×6, figures ×3                        |
+| `slide-photo-story`       | Photo Story           | title, body ×4, figures ×3                        |
+| `slide-poster-headline`   | Headline Poster       | title, subtitle, body ×2, figures ×1              |
+| `slide-poster-number`     | Number Poster         | title, subtitle, body ×1, figures ×1              |
+| `slide-poster-picture`    | Picture Poster        | title, subtitle, body ×5                          |
+| `slide-quote-card`        | Quote Card            | title, body ×3, figures ×1                        |
+| `slide-poster-launch`     | Launch Poster         | title, body ×4                                    |
+| `slide-social-post`       | Social Post           | title, subtitle, body ×5, figures ×1              |
+| `slide-event-card`        | Event Card            | title, subtitle, body ×8, figures ×2              |
+| `slide-chart-headline`    | Chart and Headline    | title, body ×3, figures ×1                        |
+| `slide-trend-benchmark`   | Trend and Benchmark   | title, body ×5, figures ×3                        |
+| `slide-three-numbers`     | Three Numbers         | title, body ×11, figures ×3                       |
+| `slide-goal-scorecard`    | Goal Scorecard        | title, body ×17, figures ×4                       |
+| `slide-ranked-bars`       | Ranked Bars           | title, subtitle, body ×2                          |
+| `slide-share-of-total`    | Share of Total        | title, subtitle, body ×6, figures ×4              |
+| `slide-figures-table`     | Table of Figures      | title, body ×2, table                             |
+| `slide-four-steps`        | Four Steps            | title, body ×15, figures ×4                       |
+| `slide-how-to`            | How-To                | title, subtitle, bullets ×3, body ×12, figures ×5 |
+| `slide-funnel-stages`     | Funnel                | title, subtitle, body ×10, figures ×5             |
+| `slide-cycle-ring`        | Cycle                 | title, body ×11, figures ×8                       |
+| `slide-decision-flow`     | Decision Flow         | title, body ×13, figures ×2                       |
+| `slide-checklist`         | Checklist             | title, body ×16, figures ×1                       |
+| `slide-who-does-what`     | Who Does What         | title, body ×17, figures ×4                       |
+| `slide-roadmap-lanes`     | Roadmap               | title, body ×25, figures ×4                       |
+| `slide-milestone-story`   | Milestones            | title, body ×12, figures ×6                       |
+| `slide-horizons`          | Now, Next, Later      | title, body ×16                                   |
+| `slide-gantt-plan`        | Project Plan          | title, body ×25                                   |
+| `slide-countdown`         | Countdown             | title, body ×12, figures ×1                       |
+| `slide-key-dates`         | Key Dates             | title, body ×13, figures ×4                       |
+| `slide-phase-band`        | Phases                | title, body ×15                                   |
+| `slide-priority-matrix`   | Priority Matrix       | title, subtitle, body ×23                         |
+| `slide-sweet-spot`        | Sweet Spot            | title, subtitle, body ×9, figures ×1              |
+| `slide-hub-spokes`        | Hub and Spokes        | title, body ×13                                   |
+| `slide-spectrum-scale`    | Spectrum              | title, body ×15                                   |
+| `slide-pillars`           | Pillars               | title, body ×12                                   |
+| `slide-formula`           | Formula               | title, body ×9                                    |
+| `slide-structure`         | Structure             | title, body ×15                                   |
+| `slide-options-compared`  | Options Compared      | title, body ×18, figures ×3                       |
+| `slide-head-to-head`      | Head to Head          | title, body ×18, figures ×2                       |
+| `slide-feature-matrix`    | Feature Matrix        | title, subtitle, body ×2, table                   |
+| `slide-pricing-plans`     | Pricing Plans         | title, body ×17, figures ×3                       |
+| `slide-swot`              | SWOT                  | title, body ×22                                   |
+| `slide-persona`           | Persona               | title, subtitle, body ×9                          |
+| `slide-spec-sheet`        | Spec Sheet            | title, subtitle, body ×18, figures ×1             |
+| `slide-takeaways`         | Takeaways             | title, subtitle, body ×7, figures ×3              |
+| `slide-the-ask`           | The Ask               | title, subtitle, body ×7, figures ×1              |
+| `slide-actions-owners`    | Actions and Owners    | title, body ×16, figures ×4                       |
+| `slide-the-team`          | Team                  | title, subtitle, body ×17                         |
+| `slide-open-questions`    | Questions             | title, subtitle, body ×5, figures ×1              |
+| `slide-resources-grid`    | Resources             | title, body ×13                                   |
+| `slide-thank-you`         | Thank You             | title, subtitle, body ×7                          |
+
+## Infographics
+
+| Layout                | Name                  | Slots                                       |
+| --------------------- | --------------------- | ------------------------------------------- |
+| `title`               | Title Page            | title, subtitle, body ×8                    |
+| `team`                | Team                  | title, subtitle, body ×12                   |
+| `section-divider`     | Section Divider       | title, subtitle, body ×7, figures ×9        |
+| `report-cover`        | Report Cover          | title, subtitle, body ×6, figures ×4        |
+| `magazine-cover`      | Magazine Cover        | title, body ×9, figures ×1                  |
+| `proposal-cover`      | Proposal Cover        | title, subtitle, body ×14, figures ×1       |
+| `question-cover`      | Big Question          | title, body ×9, figures ×3                  |
+| `foreword`            | Foreword              | title, subtitle, body ×3                    |
+| `programme-cover`     | Programme Cover       | title, subtitle, body ×17                   |
+| `agenda`              | Agenda                | title, subtitle, body ×20, figures ×8       |
+| `contents`            | Contents              | title, subtitle, body ×14, figures ×12      |
+| `meeting-agenda`      | Meeting Agenda        | title, body ×34, figures ×16                |
+| `objectives`          | Objectives            | title, body ×13                             |
+| `course-outline`      | Course Outline        | title, subtitle, body ×19, figures ×7       |
+| `in-this-issue`       | In This Issue         | title, subtitle, body ×12, figures ×4       |
+| `event-schedule`      | Conference Schedule   | title, subtitle, body ×8, table             |
+| `top-tips`            | Top Tips              | title, subtitle, body ×21, figures ×6       |
+| `questions`           | Questions and Answers | title, subtitle, body ×18, figures ×1       |
+| `explain-myths-facts` | Myths and Facts       | title, subtitle, body ×15                   |
+| `explain-glossary`    | Glossary              | title, subtitle, body ×26                   |
+| `values`              | Our Values            | title, subtitle, body ×19, figures ×5       |
+| `key-ideas`           | Key Ideas             | title, subtitle, body ×9, figures ×3        |
+| `explainer`           | Explainer             | title, subtitle, body ×14                   |
+| `quote`               | Quote                 | title, subtitle, body ×9, figures ×2        |
+| `did-you-know`        | Did You Know?         | title, subtitle, body ×11, figures ×1       |
+| `testimonials`        | Testimonials          | title, subtitle, body ×17, figures ×1       |
+| `key-takeaway`        | Key Takeaway          | title, body ×9, figures ×4                  |
+| `announcement`        | Announcement          | title, subtitle, body ×16                   |
+| `trusted-by`          | Trusted By            | title, body ×16, figures ×3                 |
+| `employee-spotlight`  | Spotlight             | title, subtitle, body ×12                   |
+| `poster`              | Poster                | title, subtitle, body ×3                    |
+| `behind-the-scenes`   | Photo Story           | title, subtitle, body ×9, figures ×3        |
+| `event`               | Event                 | title, subtitle, body ×10, figures ×1       |
+| `product-shot`        | Product Shot          | title, body ×10, figures ×1                 |
+| `photo-gallery`       | Photo Gallery         | title, body ×14                             |
+| `captioned-photo`     | Captioned Photo       | title, subtitle, body ×10, figures ×6       |
+| `video-feature`       | Watch the Video       | title, subtitle, body ×8, figures ×4        |
+| `coming-soon`         | Coming Soon           | title, body ×5, figures ×1                  |
+| `travel-poster`       | Travel                | title, subtitle, body ×7, figures ×4        |
+| `big-number`          | Big Number            | title, body ×9, figures ×4                  |
+| `chart-story`         | Chart Story           | title, subtitle, body ×4, figures ×2        |
+| `trend-story`         | Trend Story           | title, subtitle, body ×13, figures ×2       |
+| `ranking`             | Ranking               | title, subtitle, body ×8, figures ×3        |
+| `market-share`        | Share of the Whole    | title, subtitle, body ×5, figures ×1, table |
+| `pictogram`           | Pictogram             | title, body ×8, figures ×4                  |
+| `kpi-dashboard`       | KPI Scorecard         | title, subtitle, body ×22, figures ×4       |
+| `process`             | Process               | title, subtitle, body ×21, figures ×7       |
+| `how-to`              | How-To                | title, subtitle, body ×22, figures ×6       |
+| `checklist`           | Checklist             | title, subtitle, body ×29, figures ×1       |
+| `cycle`               | Cycle                 | title, subtitle, body ×22, figures ×4       |
+| `funnel`              | Funnel                | title, subtitle, body ×13, figures ×7       |
+| `decision-flow`       | Decision Flow         | title, subtitle, body ×15, figures ×1       |
+| `staircase`           | Levels                | title, subtitle, body ×19, figures ×5       |
+| `timeline`            | Timeline              | title, subtitle, body ×13, figures ×7       |
+| `roadmap`             | Roadmap               | title, subtitle, body ×23                   |
+| `project-plan`        | Project Plan          | title, subtitle, body ×26, figures ×2       |
+| `days-to-go`          | Countdown             | title, subtitle, body ×13, figures ×1       |
+| `key-dates`           | Key Dates             | title, subtitle, body ×27, figures ×6       |
+| `month-calendar`      | Month Calendar        | title, subtitle, body ×24, figures ×30      |
+| `phases`              | Phases                | title, subtitle, body ×24, figures ×1       |
+| `effort-impact`       | Priority Matrix       | title, subtitle, body ×26, figures ×2       |
+| `venn`                | Sweet Spot            | title, subtitle, body ×10, figures ×1       |
+| `spectrum`            | Spectrum              | title, subtitle, body ×17                   |
+| `org-chart`           | Org Chart             | title, subtitle, body ×31, figures ×1       |
+| `hub-spokes`          | Hub and Spokes        | title, subtitle, body ×20, figures ×2       |
+| `pillars`             | Pillars               | title, subtitle, body ×15                   |
+| `pyramid`             | Pyramid               | title, subtitle, body ×14                   |
+| `meet-the-speakers`   | Meet the Speakers     | title, subtitle, body ×13, figures ×4       |
+| `carousel-cover`      | Carousel Cover        | title, body ×7, figures ×1                  |
+| `pricing-tiers`       | Pricing Plans         | title, subtitle, body ×19, figures ×3       |
+| `feature-matrix`      | Feature Matrix        | title, subtitle, body ×4, table             |
+| `versus`              | Versus                | title, subtitle, body ×16, figures ×5       |
+| `swot`                | SWOT                  | title, subtitle, body ×28                   |
+| `persona`             | Persona               | title, subtitle, body ×15, figures ×3       |
+| `spec-sheet`          | Spec Sheet            | title, subtitle, body ×19, figures ×2       |
+| `pros-cons`           | Pros and Cons         | title, subtitle, body ×21                   |

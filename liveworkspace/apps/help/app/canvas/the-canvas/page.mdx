@@ -1,0 +1,153 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+import * as DiagramCanvasBasics from '@/editions/livediagram/components/illustrations/canvas-basics';
+import * as DesignCanvasBasics from '@/editions/livedesign/components/illustrations/canvas-basics';
+import * as DocumentsCanvasBasics from '@/editions/livedocuments/components/illustrations/canvas-basics';
+import * as HuddleCanvasBasics from '@/editions/livehuddle/components/illustrations/canvas-basics';
+import * as DiagramCanvas from '@/editions/livediagram/components/illustrations/canvas';
+import * as HuddleCanvas from '@/editions/livehuddle/components/illustrations/canvas';
+import { AddingElements as DesignAddingElements } from '@/editions/livedesign/components/illustrations/canvas';
+import { AddingElements as DocumentsAddingElements } from '@/editions/livedocuments/components/illustrations/canvas';
+
+export const metadata = helpMetadata({
+  title: 'The Canvas',
+  description:
+    'The infinite canvas, with the palette strip across the top for adding shapes and tools.',
+  path: '/help/canvas/the-canvas/',
+});
+
+<ArticleLayout
+  path="canvas/the-canvas"
+  title="The Canvas"
+  description="The infinite canvas, with the palette always within reach."
+  categoryTitle="Canvas"
+  categorySlug="canvas"
+  subArticles={getSubArticles("the-canvas")}
+>
+
+The canvas is the open, scrollable surface you build on in <AppName />. You can pan and zoom it freely, with the palette pinned across the top of it for adding elements and switching tools. Everything works straight away, no sign-in required, so you can [open a fresh <Noun />](/new) and start placing shapes in seconds.
+
+<Figure
+  app="livediagram"
+  caption="The canvas with the menu button top-left, the Palette strip across the top, and Undo and Redo, Layers, the Theme & Canvas button and zoom in the bottom-right corner."
+>
+  <DiagramCanvasBasics.CanvasPaletteOverview />
+</Figure>
+
+<Figure
+  app="livedesign"
+  caption="The canvas with the menu button top-left, the Palette strip across the top, and Undo and Redo, the Theme & Canvas button and zoom in the bottom-right corner."
+>
+  <DesignCanvasBasics.CanvasPaletteOverview />
+</Figure>
+
+<Figure
+  app="livedocuments"
+  caption="The canvas with the menu button top-left, the Palette strip across the top, and Undo and Redo and zoom in the bottom-right corner."
+>
+  <DocumentsCanvasBasics.CanvasPaletteOverview />
+</Figure>
+
+<Figure
+  app="livehuddle"
+  caption="The canvas with the menu button top-left, the Palette strip across the top, and Undo and Redo and zoom in the bottom-right corner."
+>
+  <HuddleCanvasBasics.CanvasPaletteOverview />
+</Figure>
+
+## The Palette
+
+The **Palette** is a strip pinned to the top centre of the canvas, holding everything you add to it. It starts with a tool at its left, then the palette's categories by name, each opening a panel of its elements as you rest on it, and ends with **Search** for finding any element by name.<ForApps app="livediagram"> Beside Search, the **Library** button holds your saved shapes.</ForApps> See [Toolbar Layout](/help/palette/toolbar-layout/) for the details.
+
+<AppNote app="livediagram,livedesign,livedocuments">
+  The strip starts with the canvas tool (**Select**, **Hand**, **Laser** and the other [selection
+  modes](/help/selection-modes/)).
+</AppNote>
+
+<AppNote app="livehuddle">
+  The strip starts with the [Edit | Walk toggle](/help/selection-modes/select/) (build the board, or
+  walk it as your character). Switch to **Walk** and the strip gives way to the avatar palette,
+  while Undo and Redo step aside until you switch back to **Edit**.
+</AppNote>
+
+In the top-left corner, beside the strip, the logo leads to the **menu button**, which opens the [Explorer](/help/explorer/explorer-panel/). The tab strip names the open tab.
+
+<AppNote app="livediagram">
+  A tab's mode (**Diagram**, **Draw** or **Workshop**) is set with the mode switch beside the menu
+  button, or on an empty tab's start: see [Editor
+  Modes](/help/canvas/editor-modes/#choosing-a-mode).
+</AppNote>
+
+## Adding Elements
+
+Most elements are added straight from the palette, whose categories sit along the strip by name. Rest on one, or click it, and its elements open in a panel underneath. Clicking an element arms a combined gesture: a tap drops the element at your pointer, and a drag sizes it as you go. Single-key shortcuts skip the palette altogether, such as `T` for text and `N` for a sticky note<NotFor app="livehuddle">, and `R` for a rectangle</NotFor>. See [Adding Elements](/help/canvas/the-canvas/adding-elements/) for the full walkthrough.
+
+<AppNote app="livediagram">
+  In Diagram mode they are **Shapes**, **Text** (text, notes and comments), **Pen** (the pens and
+  arrows), **Diagrams** (mind nodes, flowcharts, pyramids, funnels, cycles and the Sankey),
+  **Containers** (lanes, frames, tables, cards, and images), **Icons** and **Tech**. Each mode
+  offers its own set: **Stickers** (the Icons category's Stickers side), **Data** (charts) and
+  **Session** belong to [Workshop mode](/help/canvas/workshop-mode/), for example.
+</AppNote>
+
+<AppNote app="livedesign,livedocuments">
+
+<Per livedesign="On a blank page" livedocuments="On a design page" all="On a blank or design page" /> they are <ForApps app="livedesign">**Popular**, </ForApps>**Shapes**, **Write** (text and notes), **Concepts** (concept graphics, the Timeline and the Sankey), **Components** (ready-made blocks such as the Hero and the Card, and the device frames), **Icons** (icons and stickers), **Media** and **Data** (charts, meters and the Table). Beside Search, the **Library** button holds what you and your teams have saved. <Per livedesign="A wireframe and a logo page each arrange their own set, and a photo page holds the photo tools" livedocuments="A slide arranges its own set, and on an article page the strip holds the article's formatting toolbar instead" all="Other kinds of page arrange their own set" />: see [Working with Pages](/help/pages/working-with-pages/).
+
+</AppNote>
+
+<AppNote app="livehuddle">
+  They are **Rooms** (rooms, the Room Builder, walls, corridors, doors, windows, fences and rugs), **Office**
+  (chairs, desks, meeting tables, pods, plants, sofas, water coolers and coffee machines), **Home**
+  (a lounge, a kitchen and a bathroom), **Gym**, **Bar** (the bar, a jukebox and a karaoke mic),
+  **Garden**, **Venues** (stages and pillars), **Fun** (games) and **Meet**,
+  then **Travel** (portals, Avatar Pads, the Directory, Signposts, Elevators and Stairs). Stickers
+  are found through Search. See [Where each tool lives](/help/palette/tools/).
+</AppNote>
+
+<Figure
+  app="livediagram"
+  caption="Click a shape tile in the palette, then drop it on the canvas; it lands selected, ready to move or resize."
+>
+  <DiagramCanvas.AddingElements />
+</Figure>
+
+<Figure
+  app="livedesign"
+  caption="Open a category on the palette strip, then drop a tile on the page; it lands selected, ready to move or resize."
+>
+  <DesignAddingElements />
+</Figure>
+
+<Figure app="livedocuments" caption="Pick an element from the palette and drag it onto a page.">
+  <DocumentsAddingElements />
+</Figure>
+
+<Figure
+  app="livehuddle"
+  caption="Click a tile in the palette, then drop it on the canvas; it lands selected, ready to move or resize."
+>
+  <HuddleCanvas.AddingElements />
+</Figure>
+
+## Moving Around
+
+The canvas is effectively infinite, so you are never boxed in. Hold Space and drag, use a middle-click drag or two fingers on a trackpad to pan, and `Cmd` / `Ctrl` + scroll, a pinch, or the zoom controls in the bottom-right corner to scale the view. The [Panning and Zooming](/help/canvas/the-canvas/pan-and-zoom/) article covers every way to navigate.<NotFor app="livehuddle"> The Hand tool pans too.</NotFor><ForApps app="livehuddle"> On a touch screen, drag one finger to pan.</ForApps>
+
+<NotFor app="livehuddle">
+
+Each tab has its own backdrop and theme. The **Tab Style** dialog is where you can [change the canvas background](/help/canvas/the-canvas/changing-the-background/) or [pick a theme](/help/canvas/themes/).
+
+</NotFor>
+
+<AppNote app="livediagram,livedesign">
+  The **Theme & Canvas** button beside the zoom controls (named **Style** on a wide screen) opens
+  it.
+</AppNote>
+
+<AppNote app="livedocuments">
+  The **Style** button on a page's title bar (top right of every page) opens it.
+</AppNote>
+
+</ArticleLayout>

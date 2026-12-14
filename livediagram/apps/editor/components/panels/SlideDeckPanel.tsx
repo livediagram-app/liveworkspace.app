@@ -1,0 +1,330 @@
+'use client';
+
+// The Slide Deck panel (docs/specs/012-collaboration/presentation-mode.md): where a deck is built, ordered, checked and
+// started. The seventh tool panel, on the same contract as the other six —
+// mounted only while its tool is active, docks in the corner stack.
+//
+// It is the SINGLE home for everything about the deck, so there is never a
+// second place to look. What it deliberately does not do is reorder tabs: slide
+// order is the deck's own array, so a tab reorder changes nothing here, and a
+// control that looked like deck management but only reshuffled the tab bar
+// would undermine exactly that promise.
+//
+// A row does ONE thing: press it to open that slide. Every verb — rename,
+// notes, membership, duplicate, delete — lives in its `…` menu, because a
+// panel the width of the palette cannot carry five controls per row and stay
+// legible.
+//
+// An empty deck stays empty. No seeded slides, no "one per tab" starter: a
+// generated deck is one you have to read and prune before you can trust it.
+
+import { ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
+import { ToolExplainer } from '@liveworkspace/ui/tool-explainer';
+import { slideDeckArt } from '@liveworkspace/ui/tool-explainer-art';
+import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
+import {
+  sameMembers,
+  selectionIds,
+  type Selection,
+} from '@liveworkspace/workbench/lib/selection-store';
+import { useMemo, useRef, useState } from 'react';
+
+import { slideName } from '@livediagram/document';
+
+import { ModePanel, type ModePanelProps } from '@/components/panels/ModePanel';
+import { SlideRowMenu } from '@/components/panels/SlideRowMenu';
+import { SlideDeckRow } from '@/components/panels/SlideDeckRow';
+import { PlayIcon } from '@liveworkspace/workbench/components/primitives/PlayIcon';
+import type { SlideDeckState } from '@/app/document/[id]/useSlideDeck';
+import { track } from '@/lib/telemetry';
+import {
+  rowDropIndex,
+  useRowReorderDrag,
+} from '@liveworkspace/workbench/hooks/ui/useRowReorderDrag';
+import { DropCaret } from '@liveworkspace/workbench/components/primitives/DropCaret';
+import { rowFocus } from '@liveworkspace/workbench/lib/row-focus';
+import { SOLID_BRAND_DARK_CONTROL, Chip } from '@livediagram/ui';
+
+const selectionSetOf = (s: Selection) => selectionIds(s.selectedId, s.multiSelectedIds);
+
+export function SlideDeckPanel({
+  state,
+  tabs,
+  activeTabId,
+  isReadOnly,
+  inTools = false,
+  ...placement
+}: {
+  state: SlideDeckState;
+  /** id + name only: the panel names a slide's tab, it never reads its
+   *  elements. The deck hook holds the real tabs. */
+  tabs: { id: string; name: string }[];
+  activeTabId: string;
+  isReadOnly: boolean;
+  /** Drawn inside the footer's Tools (owner, 2026-11-17), under its back bar: no panel frame, no position. */
+  inTools?: boolean;
+} & Partial<ModePanelProps>) {
+  const {
+    deck,
+    openSlideId,
+    openSlideInEditor,
+    runnable,
+    thumbs,
+    headlines,
+    newSlideFromSelection,
+    addSelectionToSlide,
+    removeFromSlide,
+    renameSlide,
+    setSlideNotes,
+    setSlideMinutes,
+    deleteSlide,
+    toggleSlideHidden,
+    duplicateSlide,
+    reorderSlides,
+    start,
+    startingDeck,
+  } = state;
+  // The selection the panel offers to slide, read from the store: a selection change re-renders this
+  // panel and not the canvas (docs/specs/008-canvas/blueprints/selection-store.md).
+  const selected = useSelectionOf(selectionSetOf, sameMembers);
+  const selectionCount = selected.size;
+  const currentSelectionIds = useMemo(() => [...selected], [selected]);
+
+  const tabNames = new Map(tabs.map((t) => [t.id, t.name]));
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  // Which slide's notes are being written. Opened from the row's menu rather
+  // than shown for whatever slide happens to be open, so the panel never grows
+  // a text area you did not ask for.
+  const [notesForId, setNotesForId] = useState<string | null>(null);
+  // One 'notes were written' event per editing session, fired on the first
+  // keystroke. Per-keystroke would be a flood, and per-open would count the
+  // times somebody looked without typing.
+  const notesTracked = useRef<string | null>(null);
+  const notesSlide = deck.slides.find((s) => s.id === notesForId) ?? null;
+
+  // Row drag: a caret shows where the row lands, the move commits on release (useRowReorderDrag).
+  const { draggingId, moving, beginDrag, moveDrag, endDrag, caretBefore, caretAfterLast } =
+    useRowReorderDrag({
+      slot: 'slide-slot',
+      count: deck.slides.length,
+      disabled: isReadOnly,
+      onDrop: (id, drop) => {
+        const to = rowDropIndex(
+          deck.slides.findIndex((s) => s.id === id),
+          drop,
+          deck.slides.length,
+        );
+        if (to !== null) reorderSlides(id, to);
+      },
+    });
+
+  // The talk's planned length: every shown slide's minutes.
+  const totalMinutes = deck.slides.reduce((n, sl) => n + (sl.hidden ? 0 : (sl.minutes ?? 0)), 0);
+  const headerActions = (
+    <>
+      {deck.slides.length > 0 ? (
+        <Chip className="bg-slate-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          {deck.slides.length === 1 ? '1 slide' : `${deck.slides.length} slides`}
+          {totalMinutes > 0 ? ` · ${totalMinutes} min` : ''}
+        </Chip>
+      ) : null}
+    </>
+  );
+  const content = (
+    <>
+      <div
+        // Inside Tools it grows with Tools and scrolls only at the screen's height (owner, 2026-11-17); as its own
+        // panel it keeps its caps.
+        className={`flex flex-col gap-2 px-2 ${inTools ? 'min-h-0 flex-1' : 'max-h-[26rem] pb-2'}`}
+      >
+        {deck.slides.length === 0 ? (
+          // The tool's explainer (footer-tools-menu.md "Explainers"): no slides yet.
+          <div className={`px-1 py-2 ${inTools ? 'min-h-0 flex-1 overflow-y-auto' : ''}`}>
+            <ToolExplainer
+              art={slideDeckArt}
+              title="Build Your Deck"
+              description="Turn parts of the canvas into slides, then present them full screen."
+              steps={[
+                'Select what you want on the first slide.',
+                'Press New Slide; Slide Deck stays open while you pick.',
+                'Add the rest, then press Present.',
+              ]}
+              data="slide-deck"
+            />
+          </div>
+        ) : (
+          <div
+            className={`flex flex-col gap-1 overflow-y-auto overflow-x-hidden py-px ${
+              inTools ? 'min-h-0 flex-1' : 'max-h-52'
+            }`}
+          >
+            {deck.slides.map((slide, i) => (
+              <div key={slide.id} className="flex flex-col gap-1">
+                {caretBefore(i) ? <DropCaret /> : null}
+                <SlideDeckRow
+                  slide={slide}
+                  index={i}
+                  tabName={tabNames.get(slide.tabId)}
+                  showTab
+                  headline={headlines.get(slide.id)}
+                  isOpen={slide.id === openSlideId}
+                  isDragging={draggingId === slide.id && moving}
+                  renaming={renamingId === slide.id}
+                  thumb={thumbs.get(slide.id)}
+                  onOpen={() => openSlideInEditor(slide.id)}
+                  onRename={(name) => renameSlide(slide.id, name)}
+                  onRenameDone={() => setRenamingId(null)}
+                  onPointerDown={(e) => beginDrag(e, slide.id)}
+                  onPointerMove={moveDrag}
+                  onPointerUp={endDrag}
+                  menu={
+                    isReadOnly ? null : (
+                      <SlideRowMenu
+                        slide={slide}
+                        index={i}
+                        onSameTab={slide.tabId === activeTabId}
+                        selectionCount={selectionCount}
+                        onRename={() => setRenamingId(slide.id)}
+                        onEditNotes={() => setNotesForId(slide.id)}
+                        onAddSelection={() => addSelectionToSlide(slide.id)}
+                        onRemoveSelection={() => removeFromSlide(slide.id, currentSelectionIds)}
+                        onToggleHidden={() => toggleSlideHidden(slide.id)}
+                        onDuplicate={() => duplicateSlide(slide.id)}
+                        onDelete={() =>
+                          deleteSlide(
+                            slide.id,
+                            rowFocus({
+                              ids: deck.slides.map((s) => s.id),
+                              id: slide.id,
+                              control: (id) =>
+                                document.querySelector<HTMLElement>(
+                                  `[data-slide-row="${CSS.escape(id)}"]`,
+                                ),
+                              fallback: () =>
+                                document.querySelector<HTMLElement>(
+                                  '[data-slide-deck-tools] button:not([disabled])',
+                                ),
+                            }),
+                          )
+                        }
+                      />
+                    )
+                  }
+                />
+              </div>
+            ))}
+            {/* The caret past the last row, for a drop below everything. */}
+            {caretAfterLast ? <DropCaret /> : null}
+          </div>
+        )}
+
+        {notesSlide && !isReadOnly ? (
+          <label className="flex flex-col gap-1">
+            <span className="flex items-center justify-between px-0.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Notes · {slideName(notesSlide, deck.slides.indexOf(notesSlide))}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotesForId(null);
+                  notesTracked.current = null;
+                }}
+                className="cursor-pointer text-[10px] font-medium text-slate-500 dark:text-slate-400 transition hover:text-slate-700 dark:hover:text-slate-200"
+              >
+                Done
+              </button>
+            </span>
+            {/* The SLIDE's notes: what you mean to say over it. Not the
+                elements' own note field, which is about a thing rather than
+                about a moment in a talk. */}
+            <textarea
+              value={notesSlide.notes ?? ''}
+              autoFocus
+              onChange={(e) => {
+                if (notesTracked.current !== notesSlide.id) {
+                  notesTracked.current = notesSlide.id;
+                  track('UI', 'Changed', 'SlideNotes');
+                }
+                setSlideNotes(notesSlide.id, e.target.value);
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              rows={3}
+              placeholder="What you'll say over this slide…"
+              className="w-full resize-none rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[11px] leading-snug text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            />
+            {/* The slide's time budget, beside its notes because both are
+                decided while WRITING the talk rather than while giving it.
+                Blank means no target, which is most slides. */}
+            <span className="flex items-center gap-2 px-0.5 pt-0.5">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400">Budget</span>
+              <input
+                type="number"
+                min={0}
+                max={240}
+                value={notesSlide.minutes ?? ''}
+                onChange={(e) => setSlideMinutes(notesSlide.id, Number(e.target.value))}
+                onKeyDown={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                placeholder="—"
+                aria-label={`Minutes budgeted for ${slideName(notesSlide, deck.slides.indexOf(notesSlide))}`}
+                className="w-14 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] tabular-nums text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              />
+              <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                min · shown in the HUD if you turn the budget on
+              </span>
+            </span>
+          </label>
+        ) : null}
+
+        {/* New Slide and Present stay pinned at the bottom, in the tools' one footer look (owner, 2026-11-17); edge to edge past the content's own padding. */}
+        <ToolFooter className="-mx-2">
+          {!isReadOnly ? (
+            <ToolFooterButton
+              variant="secondary"
+              onClick={newSlideFromSelection}
+              disabled={selectionCount === 0}
+            >
+              {selectionCount === 0
+                ? 'Select elements to make a slide'
+                : `New slide from ${selectionCount === 1 ? '1 element' : `${selectionCount} elements`}`}
+            </ToolFooterButton>
+          ) : null}
+
+          <ToolFooterButton
+            onClick={() => void start()}
+            disabled={runnable.length === 0 || startingDeck}
+            data-presentation-start="panel"
+            className={SOLID_BRAND_DARK_CONTROL}
+          >
+            <PlayIcon />
+            {startingDeck ? 'Loading…' : 'Present'}
+            {runnable.length > 0 && !startingDeck ? (
+              <span className="inline-flex h-[17px] items-center rounded-full bg-white/25 px-1.5 text-[10px] font-semibold tabular-nums">
+                <span className="text-optical-centre">{runnable.length}</span>
+              </span>
+            ) : null}
+          </ToolFooterButton>
+        </ToolFooter>
+      </div>
+    </>
+  );
+  if (inTools)
+    return (
+      <div data-slide-deck-tools="" className="flex min-h-0 flex-1 flex-col">
+        {/* No slide count here (owner, 2026-11-17): the list says it, and the row was room lost. */}
+        {content}
+      </div>
+    );
+  return (
+    <ModePanel
+      title="Slide Deck"
+      helpArticle="slideDeck"
+      headerActions={headerActions}
+      {...(placement as ModePanelProps)}
+    >
+      {content}
+    </ModePanel>
+  );
+}

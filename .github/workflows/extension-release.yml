@@ -1,0 +1,92 @@
+name: Extension Release
+
+# Sends the browser extension to the Chrome Web Store (liveworkspace/docs/specs/024-extension/extension.md
+# "Releases"), which then updates every installed copy by itself once the version is approved. Started by hand only,
+# never on a push (docs/ci.md "Workflows").
+#
+# The version is worked out from the store: package.json's when it is ahead (a minor or major step made in a pull
+# request), else the store's next patch. It is set in this checkout only, never committed.
+#
+# Needs no secret: the job signs in to Google through Workload Identity Federation (GitHub's OIDC token, accepted only
+# from this repository by the liveworkspace project's `github` pool) as the extension-release service account, which
+# the Developer Dashboard lists under Account, Service account. The IDs below are not secret.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: What to do with the build
+        required: true
+        default: Submit for review
+        type: choice
+        options:
+          - Submit for review
+          - Stage for review
+          - Dry run
+
+permissions:
+  contents: read
+  id-token: write # for Workload Identity Federation
+
+# One release at a time: the store holds one submission.
+concurrency:
+  group: extension-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: ${{ inputs.release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHROME_WEB_STORE_PUBLISHER_ID: ${{ vars.CHROME_WEB_STORE_PUBLISHER_ID }}
+      CHROME_WEB_STORE_ITEM_ID: jhnhcjjhkmbhmhohchecjanabjnkaagm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      # A one-hour access token in the store's scope; nothing long-lived is kept anywhere.
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/75973480147/locations/global/workloadIdentityPools/github/providers/liveworkspace-repo
+          service_account: extension-release@liveworkspace.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+
+      - name: Hand the token on
+        run: echo "CHROME_WEB_STORE_TOKEN=${{ steps.google.outputs.access_token }}" >> "$GITHUB_ENV"
+
+      # Reads the store even on a dry run, so a dry run also proves the sign-in and the IDs work.
+      - name: Work out the version
+        id: version
+        run: node .github/scripts/extension-release.mjs version
+
+      - name: Pack the extension
+        working-directory: liveworkspace/apps/extension
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm pkg set version="$VERSION"
+          pnpm package
+          echo "ZIP=$PWD/liveworkspace-extension-$VERSION.zip" >> "$GITHUB_ENV"
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: liveworkspace-extension-${{ steps.version.outputs.version }}
+          path: ${{ env.ZIP }}
+          retention-days: 30
+
+      - name: Upload to the store
+        if: inputs.release != 'Dry run'
+        run: node .github/scripts/extension-release.mjs upload "$ZIP"
+
+      - name: Submit for review
+        if: inputs.release != 'Dry run'
+        env:
+          STAGED: ${{ inputs.release == 'Stage for review' && '--staged' || '' }}
+        run: node .github/scripts/extension-release.mjs publish $STAGED

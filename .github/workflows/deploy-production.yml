@@ -1,0 +1,118 @@
+name: Deploy Production
+
+# Production is a manual gate (docs/ci.md "Deploys"): run it from the Actions tab (or
+# `gh workflow run deploy-production.yml`) when staging looks right. By default it ships exactly what
+# staging runs (staging's deploy record, deploy-record.mjs); `source: Deploy Latest Main` ships main's tip instead, to
+# move faster than staging. Of that, only what changed since production's own last deploy ships. `ref`
+# ships another commit instead of either; one older than production's (a rollback) redeploys every
+# Worker, as `all` does.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: What to ship.
+        type: choice
+        options:
+          - Deploy Staging Tip
+          - Deploy Latest Main
+        default: Deploy Staging Tip
+      ref:
+        description: A commit to ship instead. Overrides the choice above.
+        type: string
+        default: ''
+      all:
+        description: Deploy every Worker, whatever changed.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: What to ship
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      ref: ${{ steps.ref.outputs.ref }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - id: ref
+        env:
+          INPUT: ${{ inputs.ref }}
+          SOURCE: ${{ inputs.source }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT}" ]; then
+            ref="$(git rev-parse --verify "${INPUT}^{commit}")"
+          elif [ "${SOURCE}" = 'Deploy Latest Main' ]; then
+            ref="$(git rev-parse --verify 'refs/remotes/origin/main^{commit}')"
+          else
+            ref="$(node .github/scripts/deploy-record.mjs read staging)"
+            if [ -z "${ref}" ]; then
+              echo "::error::Staging has never deployed (no deploy record); ship a ref, or deploy staging first"
+              exit 1
+            fi
+          fi
+          echo "[deploy-production] shipping ${ref}"
+          echo "ref=${ref}" >> "${GITHUB_OUTPUT}"
+
+  deploy:
+    name: Production
+    needs: resolve
+    permissions:
+      contents: read
+      deployments: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      ref: ${{ needs.resolve.outputs.ref }}
+      all: ${{ inputs.all }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # The one CLI (liveworkspace/docs/specs/023-cli/cli.md "Publishing"), once the Workers it talks to are live: built,
+  # compared with what npm holds, and published as the next version only when it changed. npm trusted publishing
+  # proves this workflow by GitHub's OIDC token, so there is no npm secret; npm trusts this file by name.
+  cli:
+    name: Publish the CLI
+    needs: [resolve, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Set up
+        uses: ./.github/actions/setup
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - name: Set up npm
+        run: npm install -g npm@11.21.3
+
+      # A commit from before the one CLI (a rollback that far) has nothing to publish.
+      - name: Publish if changed
+        run: |
+          if [ ! -f .github/scripts/cli-release.mjs ] || [ ! -d liveworkspace/apps/cli ]; then
+            echo "This commit predates the one CLI: nothing to publish." >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+          node .github/scripts/cli-release.mjs

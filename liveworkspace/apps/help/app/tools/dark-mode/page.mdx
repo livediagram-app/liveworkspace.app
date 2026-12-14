@@ -1,0 +1,138 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { LightDarkToggle } from '@/editions/livediagram/components/illustrations/tools';
+import { LightDarkToggle as DesignLightDarkToggle } from '@/editions/livedesign/components/illustrations/tools';
+import { LightDarkToggle as DocumentsLightDarkToggle } from '@/editions/livedocuments/components/illustrations/tools';
+import { LightDarkToggle as PlannerLightDarkToggle } from '@/editions/liveplanner/components/illustrations/tab-bar-scenes';
+import { LightDarkToggle as HuddleLightDarkToggle } from '@/editions/livehuddle/components/illustrations/tools';
+
+export const metadata = helpMetadata({
+  title: 'Appearance: Light, Dark, System',
+  description:
+    "Three settings for the app's own look (Light, Dark, or follow your device), kept separate from the theme each tab is saved with.",
+  path: '/help/tools/dark-mode/',
+});
+
+<ArticleLayout
+  path="tools/dark-mode"
+  title="Appearance: Light, Dark, System"
+  description="Three settings for the app's own look (Light, Dark, or follow your device), kept separate from the theme each tab is saved with."
+  categoryTitle="Tools"
+  categorySlug="tools"
+>
+
+**Appearance** is how <AppName /> itself looks, just for you. It has three settings, **Light**, **Dark** and **System**, and one button that steps through them in that order.
+
+**One choice covers everything.** Pick Dark in the help centre and the editor opens dark too, and the other way round.
+
+## Where to Change It
+
+- **In the editor:** the Appearance button sits in the right-hand cluster of buttons, after **Settings**. It shows the setting you are on (a sun for Light, a moon for Dark, a monitor for System). Each click moves to the next setting; hover it to see which one is current. On a phone the button is not in the bar, so the tabs have its room: use Settings there.
+- **In Settings:** the **Appearance** category has a **Theme** row with all three settings side by side, if you would rather pick one directly than cycle.
+- **On the website, this help centre and the telemetry dashboard:** a small sun / moon / monitor button on a rail at the right-hand edge of the page. It only shows on wide screens, where there is room beside the content; on a narrower screen the page follows your saved choice, or your device.
+
+<NotFor app="livedocuments,liveknowledge">
+
+The button is the last one in the cluster, just after <ForApps app="livedesign,liveplanner,livehuddle">**Tools**, </ForApps>**Settings** and the notification bell.<ForApps app="livedesign,liveplanner"> It is an icon only.</ForApps>
+
+</NotFor>
+
+<AppNote app="livedocuments">
+
+The button is the last of the [quick controls](/help/user-interface/quick-controls/) at the right-hand end of the tab bar, after **Tools**, **Settings** and the notification bell. Inside a workspace workbench the button is not shown, because the workbench sets the look.
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+The cluster is the footer bar's. The button follows **Settings** and the notification list. It is an icon only.
+
+</AppNote>
+
+<Figure app="livediagram,all" caption="The Appearance button on the tab bar steps through Light, Dark and System, one setting per click.">
+  <LightDarkToggle />
+</Figure>
+
+<Figure app="livedesign" caption="The appearance button at the end of the bottom bar steps through Light, Dark and System, one setting per click.">
+  <DesignLightDarkToggle />
+</Figure>
+
+<Figure app="livedocuments" caption="Each click of the appearance switch moves through Light, Dark and System.">
+  <DocumentsLightDarkToggle />
+</Figure>
+
+<Figure app="liveplanner" caption="The appearance button at the right-hand end of the tab bar steps through Light, Dark and System, one setting per click.">
+  <PlannerLightDarkToggle />
+</Figure>
+
+<Figure app="livehuddle" caption="The monitor button in the bottom bar cycles Light, Dark and System.">
+  <HuddleLightDarkToggle />
+</Figure>
+
+## The Three Settings
+
+- **Light.** The editor's chrome stays light, whatever your device is set to.
+- **Dark.** The editor's chrome stays dark, whatever your device is set to.
+- **System.** The editor follows your operating system, so a machine that turns dark at sunset takes the editor with it, live, without a reload.
+
+**System is where everyone starts.** Open <AppName /> on a machine set to dark and the editor is dark from the first paint, <Noun /> included. Pick Light or Dark yourself and that choice outranks your device from then on, in both directions: a light editor on a dark machine is perfectly allowed.
+
+## Appearance Is Yours; a Theme Is Shared
+
+The distinction worth holding on to is _who_ each setting belongs to.
+
+Appearance belongs to **you and this browser**. It recolours the editor's interface (its bars, panels, and the backdrop around your work) and it is never saved into the <Noun />, so nobody you share with is affected by it.
+
+<NotFor app="liveknowledge">
+
+A theme belongs to **the tab**: it is stored on the tab, and everyone who opens that tab sees it. A <Per liveplanner={<a href="/help/user-interface/themes/">theme</a>} all={<a href="/help/canvas/themes/">theme</a>} /> sets <Per liveplanner="the colours of the tab's board, sheet, dashboard or form, and appearance recolours the tab bar, the corner cards, panels and buttons, and the background behind your work" all="the backdrop and the colours of your elements" />.
+
+</NotFor>
+
+<AppNote app="liveknowledge">
+
+A Knowledgebase's [style](/help/knowledgebase/knowledgebase-style/) belongs to **the Knowledgebase**: it is stored on it, and everyone who opens it sees it. Appearance never changes it.
+
+</AppNote>
+
+## Every Theme Follows You
+
+<NotFor app="liveknowledge">
+
+Every theme has a light half and a dark half, and your appearance decides which one you see. Work in Dark and a tab on **Default** is drawn in deep slate; switch to Light and the same tab is light again. Any other theme does the same: a pastel tab turns into deep, muted versions of its own hues in Dark, and a dark one turns pale in Light, keeping its colours recognisable either way. Both halves keep text and lines easy to read.
+
+</NotFor>
+
+<NotFor app="liveplanner,liveknowledge">
+
+On the canvas, **Default** in Dark is a deep blue-slate canvas with slate-grey elements; switch to Light and the same tab is off-white with the familiar blue ones.
+
+</NotFor>
+
+<NotFor app="liveknowledge">
+
+Nothing is written to the <Noun /> when you switch: the tab is not edited, and there is nothing to save. A colleague reading the same tab in light chrome sees the light half at the same moment you are looking at the dark one. A colour someone picked by hand is drawn as it is, for everyone.
+
+So no tab ever needs a particular appearance, and the editor never asks you to switch.
+
+</NotFor>
+
+<AppNote app="liveknowledge">
+
+Every theme a Knowledgebase can wear has a light half and a dark half, and your appearance decides which one you see, so the same style reads light or dark as you choose.
+
+Nothing is written to the Knowledgebase when you switch: no page is edited, and there is nothing to save. A colleague reading the same page in light chrome sees it light at the same moment you are looking at it dark.
+
+</AppNote>
+
+## Your Choice Sticks
+
+- **Remembered.** Your pick is saved in this browser, so a refresh, or your next visit, keeps the appearance you chose, on every <AppName /> page. It is not tied to your account, so another browser or device starts on System until you pick there too.
+- **No flash.** It is worked out before the page first paints (your saved pick, or your device setting if you have not made one) on every screen including the website, this help centre and the welcome and new-<Noun /> flows, so you never see a flash of the wrong one.
+
+<Tip>
+  Prefer a dark workspace? Set it once and forget it. It comes with you to every <Noun />, whatever its
+  style or theme, without changing what anyone else sees.
+</Tip>
+
+</ArticleLayout>

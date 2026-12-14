@@ -1,0 +1,38 @@
+{
+  "name": "@liveplanner/templates",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./template-sheets": "./src/template-sheets.ts",
+    "./plan-template-seeds": "./src/plan-template-seeds.ts",
+    "./template-starter-rules": "./src/template-starter-rules.ts",
+    "./welcome.json": "./welcome.json"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .turbo coverage"
+  },
+  "dependencies": {
+    "@liveplanner/api-schema": "workspace:*",
+    "@liveplanner/forms": "workspace:*",
+    "@liveplanner/items": "workspace:*",
+    "@liveplanner/project": "workspace:*",
+    "@liveplanner/sheets": "workspace:*",
+    "@liveworkspace/template-previews": "workspace:*"
+  },
+  "devDependencies": {
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

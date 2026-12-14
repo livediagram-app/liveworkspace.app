@@ -1,0 +1,78 @@
+// The one model every tab view reads (docs/specs/024-agents/blueprints/document-views.md "The view
+// model"), built once per render.
+import {
+  computeRefs,
+  isKnownElement,
+  kindWordOf,
+  tabKindOf,
+  type Element,
+  type RefTable,
+  type Tab,
+} from '@livehuddle/document';
+import { countElements, threadCounts, type HeaderFacts } from './header';
+import { buildViewTree, type ViewTree } from './tree';
+
+// What the caller knows beyond the tab: its revision, and the document's tab ids in order (VW4).
+// `selected`: the owner's live selection for `show selected`; null or absent when it was not read (VW68).
+export type ViewContext = {
+  rev?: number;
+  tabIds?: readonly string[];
+  selected?: readonly string[] | null;
+};
+
+export type ViewModel = {
+  tab: Tab;
+  printed: Element[];
+  refs: RefTable;
+  tabRefOf: (tabId: string) => string;
+  kindOf: (el: Element) => string;
+  tree: ViewTree;
+  facts: HeaderFacts;
+};
+
+// Tab refs unique among the document's tabs; a tab outside them (no document context) takes the
+// ref it would have alone (VW4).
+function tabRefsFor(tabId: string, tabIds: readonly string[] | undefined): (id: string) => string {
+  const tabRefs = computeRefs(tabIds?.includes(tabId) ? tabIds : [tabId]);
+  const known = new Set(tabRefs.ids);
+  return (id) => (known.has(id) ? tabRefs.refOf(id) : computeRefs([id]).refOf(id));
+}
+
+function headerFacts(
+  tab: Tab,
+  printed: readonly Element[],
+  tabRefOf: (id: string) => string,
+  rev: number | undefined,
+): HeaderFacts {
+  return {
+    tab: { id: tab.id, ref: tabRefOf(tab.id), name: tab.name, kind: tabKindOf(tab) },
+    elements: printed.length,
+    counts: countElements(printed),
+    unknown: printed.filter((el) => !isKnownElement(el)).length,
+    threads: threadCounts(printed),
+    rev: rev ?? null,
+    ...(tab.finish ? { finish: tab.finish } : {}),
+  };
+}
+
+// A tab's header facts alone, without its tree: what `overview` keeps of each tab body it reads.
+export function headerFactsOf(tab: Tab, context: ViewContext = {}): HeaderFacts {
+  return headerFacts(tab, tab.elements, tabRefsFor(tab.id, context.tabIds), context.rev);
+}
+
+export function buildViewModel(tab: Tab, context: ViewContext = {}): ViewModel {
+  const printed = tab.elements;
+  const refs = computeRefs(tab.elements.map((el) => el.id));
+  const tabRefOf = tabRefsFor(tab.id, context.tabIds);
+  const kinds = new Map<Element, string>();
+  const kindOf = (el: Element) => {
+    const known = kinds.get(el);
+    if (known !== undefined) return known;
+    const kind = kindWordOf(el);
+    kinds.set(el, kind);
+    return kind;
+  };
+  const tree = buildViewTree(printed);
+  const facts = headerFacts(tab, printed, tabRefOf, context.rev);
+  return { tab, printed, refs, tabRefOf, kindOf, tree, facts };
+}

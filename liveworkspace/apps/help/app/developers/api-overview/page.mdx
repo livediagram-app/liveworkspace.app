@@ -1,0 +1,280 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'The API',
+  description:
+    'Call the REST API from your own scripts and integrations: the base URL, how to authenticate with an API token, and where the full reference is.',
+  path: '/help/developers/api-overview/',
+});
+
+<ArticleLayout
+  path="developers/api-overview"
+  title="The API"
+  description="The same REST API the editor uses, callable from your own scripts with an API token."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+<NotFor app="liveknowledge">
+
+Everything the <AppName /> editor does, it does by calling a REST API. That API is open to you too: with an [API token](/help/account-and-data/api-tokens/) your own scripts and integrations can read, create, and update <Noun plural />, tabs, folders, <Per livediagram="images, shape libraries" liveplanner="themes" livedocuments="images" livedesign="images" livehuddle="images, shape libraries" all="images" /> and more, exactly as the app does. Account administration (teams, tokens, deleting the account) stays with the signed-in app.
+
+</NotFor>
+
+<ForApps app="livediagram,liveplanner,livedocuments,livedesign">
+
+If you want to connect an AI assistant rather than write code, you usually want the [MCP server](/help/account-and-data/connect-ai-mcp/) instead. It wraps this API in tools Claude and other MCP clients can call directly. To work from a terminal or a coding agent without writing requests yourself, use [the <AppName /> CLI](/help/developers/cli/).
+
+</ForApps>
+
+<AppNote app="livehuddle">
+  livehuddle has no MCP server and no CLI: the REST API is how scripts and integrations work with
+  it.
+</AppNote>
+
+## The base URL
+
+The API lives under `/api` on your <Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livehuddle="livehuddle" liveknowledge="liveknowledge" all="app's" /> host. On the hosted service that is:
+
+<AppNote app="livediagram">
+
+```
+https://www.livediagram.app/api
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```
+https://www.liveplanner.app/api
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```
+https://www.livedocuments.app/api
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```
+https://www.liveknowledge.app/api
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```
+https://www.livedesign.app/api
+```
+
+</AppNote>
+
+<AppNote app="livehuddle">
+
+```
+https://www.livehuddle.app/api
+```
+
+</AppNote>
+
+Every path in these docs is relative to that base, so <Per livediagram={<code>GET /documents</code>} liveplanner={<code>GET /projects</code>} livedocuments={<code>GET /documents</code>} livedesign={<code>GET /designs</code>} livehuddle={<code>GET /documents</code>} liveknowledge={<code>GET /documents</code>} all={<code>GET /documents</code>} /> means <Per livediagram={<code>GET https://www.livediagram.app/api/documents</code>} liveplanner={<code>GET https://www.liveplanner.app/api/projects</code>} livedocuments={<code>GET https://www.livedocuments.app/api/documents</code>} livedesign={<code>GET https://www.livedesign.app/api/designs</code>} livehuddle={<code>GET https://www.livehuddle.app/api/documents</code>} liveknowledge={<><code>GET https://www.liveknowledge.app/api/documents</code>, the Knowledgebases you can open</>} all={<><code>GET https://www.livediagram.app/api/documents</code> on livediagram</>} />.
+
+## Authenticating in one line
+
+Send an API token as a bearer header on each request:
+
+<AppNote app="livediagram">
+
+```bash
+curl https://www.livediagram.app/api/documents \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+curl https://www.liveplanner.app/api/projects \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+curl https://www.livedocuments.app/api/documents \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+curl https://www.liveknowledge.app/api/documents \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+curl https://www.livedesign.app/api/designs \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livehuddle">
+
+```bash
+curl https://www.livehuddle.app/api/documents \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+API tokens are a [signed-in-only](/help/account-and-data/signing-in/) feature. [Authentication](/help/developers/authentication/) covers how to create one and how token access compares to the guest path.
+
+## What you can do
+
+The token-callable surface mirrors the app:
+
+<AppNote app="liveplanner">
+
+- **Plans and tabs**: list, read, create, rename, copy, archive, unarchive and delete plans; start a tab from a template; read a tab as JSON, as a text view or as an SVG picture; change a tab with changesets, and revert one.
+- **Cards and card types**: read, add, change, move and delete the cards (items) a plan's boards show, and change its card types.
+- **Folders**: organise plans into folders, personal or in a team you belong to.
+- **Sheets**: read and change the cells of a plan's Sheets, their rows and columns, and their titles.
+- **Comments**: read, add, reply to, resolve and reopen comment threads, on a tab or on a card.
+- **Forms**: build a Form tab's [form](/help/plan/forms/), publish or close its link, and send a test response, the same calls the CLI's `form` commands make.
+- **Automations**: list, add, change, switch on and off, test and run a plan's [Automations](/help/plan/automations/) rules, and read their Audit Trail. These need an Editor of the whole plan; a read-only token only lists rules and reads the Audit Trail.
+- **Sharing**: create a share link. Listing, extending and revoking links, and passwords, are in the Share dialog.
+- **Images**: upload a picture for a card's Image field.
+- **Presence**: show your agent on a tab while it works, and leave.
+- **Trash**: list what you can restore, restore it, or delete it for good.
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+- **Knowledgebases**: list, read, create, rename, archive and delete Knowledgebases.
+- **Pages**: read the page tree, read a page as Markdown, create, write and move pages.
+- **Trust**: verify a page, read Page Health, change a page's owner and the Review Period.
+- **Search and Ask**: search a Knowledgebase, and Ask a question answered from its pages.
+- **Insights**: suggested edits, questions nobody could answer, Always in Context pages and what each agent may do.
+- **Comments**: read, add, reply to, resolve and reopen comment threads.
+- **Folders**: organise Knowledgebases into folders, personal or in a team you belong to.
+
+</AppNote>
+
+<NotFor app="liveplanner,liveknowledge">
+
+- **<Noun plural capital /> and tabs**: list, read, create, rename, <Per livediagram="copy, and delete" livedocuments="copy, archive and delete" livedesign="copy, archive and delete" livehuddle="copy, and delete" all="copy, archive and delete" /> <Noun plural />; read a tab as JSON, as a text view or as an SVG picture; change a tab with changesets, and revert one.
+- <Per livediagram={<><strong>Comments and presence</strong>: read, add, reply to, resolve and reopen comments, edit or delete the ones an agent wrote, and show what an agent is doing on a tab.</>} livedocuments={<><strong>Comments and presence</strong>: read, add, reply to, resolve and reopen comment threads, and show people what your agent is working on.</>} livedesign={<><strong>Comments</strong>: read, add, reply to, resolve and reopen comments, and show what an agent is doing on a tab.</>} livehuddle={<><strong>Comments</strong>: read the comment threads a space already holds. livehuddle has no comments, so adding, replying and resolving answer <code>410 comments_gone</code>.</>} all={<><strong>Comments and presence</strong>: read, add, reply to, resolve and reopen comments, and show what an agent is doing on a tab.</>} />
+- **Folders**: <Per livediagram="organise canvases into folders" livedocuments="organise documents into folders" livedesign="list your folders, and create a design straight into one" livehuddle="organise spaces into folders" all="organise your work into folders" />, personal or in a team you belong to.
+- **Sharing**: create a share link<ForApps app="livedocuments"> for a document or one tab</ForApps>. Listing, extending and revoking links, and share passwords, are in the Share dialog.
+- <Per livediagram={<><strong>Trash and Archived</strong>: list what you can restore, restore it, or delete it for good; archive a canvas you own and bring it back.</>} all={<><strong>Trash</strong>: list what you can restore, restore it, or delete it for good.</>} />
+- <Per livediagram={<><strong>Images and shape libraries</strong>: upload and reference images, and manage your shape libraries.</>} livehuddle={<><strong>Images and shape libraries</strong>: upload and reference images, and read the shape libraries you already have (they are read-only now).</>} all={<><strong>Images</strong>: upload and reference images.</>} />
+
+</NotFor>
+
+<AppNote app="livedocuments,livedesign">
+
+- **Pages**: add, change, lay out and move a tab's <Per livedocuments="slides, infographics and flashcards, and write articles from Markdown" livedesign="logo, wireframe and photo pages" all="slides, infographics and flashcards, and write articles from Markdown" />.
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+- **Components**: list a design's components, make one, and change a main so every instance redraws.
+
+</AppNote>
+
+<NotFor app="liveknowledge">
+
+<Per livediagram={<a href="/help/developers/working-with-documents/">Working with Canvases</a>} liveplanner={<a href="/help/developers/working-with-projects/">Working with Plans</a>} livedocuments={<a href="/help/developers/working-with-documents/">Working with Documents</a>} livedesign={<a href="/help/developers/working-with-designs/">Working with Designs</a>} livehuddle={<a href="/help/developers/working-with-documents/">Working with Spaces</a>} all={<a href="/help/developers/working-with-documents/">Working with Files</a>} /> walks through the common calls with copy-pasteable examples. <Per livediagram={<a href="/help/developers/working-with-documents/edit-operations/">Edit Operations Reference</a>} liveplanner={<a href="/help/developers/working-with-projects/edit-operations/">Edit Operations Reference</a>} livedocuments={<a href="/help/developers/working-with-documents/edit-operations/">Edit Operations Reference</a>} livedesign={<a href="/help/developers/working-with-designs/edit-operations/">Edit Operations Reference</a>} livehuddle={<a href="/help/developers/working-with-documents/edit-operations/">Edit Operations Reference</a>} all={<a href="/help/developers/working-with-documents/edit-operations/">Edit Operations Reference</a>} /> lists the changeset vocabulary, <Per livediagram={<><a href="/help/developers/working-with-documents/images-and-copies/">Images, Copies and Libraries</a> covers uploads, pictures and copies</>} liveplanner={<><a href="/help/developers/working-with-projects/plan-sheets-images/">Plan Items, Sheets and More</a> covers cards, cells, forms and pictures</>} livedocuments={<><a href="/help/developers/working-with-documents/images-and-pages/">Images, Pages and More</a> covers uploads, pages and articles</>} livedesign={<><a href="/help/developers/working-with-designs/images-and-pages/">Images, Pages and More</a> covers uploads and pages</>} livehuddle={<><a href="/help/developers/working-with-documents/images-and-copies/">Images, Copies and Libraries</a> covers uploads, pictures and copies</>} all={<><a href="/help/developers/working-with-documents/images-and-copies/">Images, Copies and Libraries</a> covers uploads, pictures and copies</>} />, and [Comments and Presence for Agents](/help/developers/agent-comments-presence/) shows how an agent talks to people and shows what it is doing.
+
+</NotFor>
+
+<AppNote app="liveknowledge">
+
+[The Knowledge API](/help/developers/knowledge-api/) maps the routes a Knowledgebase adds, [The liveknowledge MCP Tools](/help/developers/liveknowledge-mcp-tools/) lists what an agent can call, and [The liveknowledge CLI](/help/developers/liveknowledge-cli/) does the same from a terminal.
+
+</AppNote>
+
+## The full reference
+
+<NotFor app="liveknowledge">
+
+The complete, machine-readable description of every endpoint, request shape, and response shape is published in **OpenAPI 3.1** format, with no authentication required:
+
+</NotFor>
+
+<AppNote app="livediagram">
+
+```bash
+curl https://www.livediagram.app/api/openapi.json
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+curl https://www.liveplanner.app/api/openapi.json
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+curl https://www.livedocuments.app/api/openapi.json
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+curl https://www.liveknowledge.app/api/openapi.json
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+curl https://www.livedesign.app/api/openapi.json
+```
+
+</AppNote>
+
+<AppNote app="livehuddle">
+
+```bash
+curl https://www.livehuddle.app/api/openapi.json
+```
+
+</AppNote>
+
+Point Postman, an OpenAPI viewer, or a client generator at that URL to explore the whole surface or scaffold a client. Endpoints an external token can use are tagged `x-token-usable`.
+
+<Tip>
+  The realtime collaboration WebSocket is not part of the REST reference. The OpenAPI reference
+  lists the upgrade endpoint, but the live message protocol is intentionally separate.
+</Tip>
+
+</ArticleLayout>

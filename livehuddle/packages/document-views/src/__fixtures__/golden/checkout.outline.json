@@ -1,0 +1,449 @@
+{
+  "header": {
+    "view": "outline",
+    "tab": {
+      "id": "0b3481f3-59fb-4bd0-a21a-152f1ba9bba5",
+      "ref": "0b34",
+      "name": "Checkout platform",
+      "kind": "diagram"
+    },
+    "elements": 30,
+    "counts": {
+      "boxes": 19,
+      "arrows": 11
+    },
+    "unknown": 16,
+    "threads": {
+      "open": 1,
+      "total": 2
+    },
+    "rev": 41
+  },
+  "nodes": [
+    {
+      "ref": "98eb",
+      "id": "98eb0000-0000-4000-8000-000000000001",
+      "kind": "text",
+      "unknown": false,
+      "label": "Checkout platform: production",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "048c",
+      "id": "048c0000-0000-4000-8000-000000000002",
+      "kind": "? boundary",
+      "unknown": true,
+      "label": "Edge",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "a3cf",
+      "id": "a3cf0000-0000-4000-8000-000000000006",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Web app",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "icon",
+          "value": "nextjs"
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "649c",
+      "id": "649c0000-0000-4000-8000-000000000007",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "API gateway",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "note",
+          "value": "Kong. Terminates TLS, rate-limits per API key, forwards to the services."
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "b811",
+      "id": "b8110000-0000-4000-8000-000000000005",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Customer",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "c991",
+      "id": "c9910000-0000-4000-8000-000000000003",
+      "kind": "? boundary",
+      "unknown": true,
+      "label": "Services",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "202b",
+      "id": "202b0000-0000-4000-8000-000000000008",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Auth service",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "icon",
+          "value": "shield"
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "6406",
+      "id": "64060000-0000-4000-8000-00000000000b",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Event bus",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "note",
+          "value": "Kafka, 3 brokers, 7-day retention."
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "12de",
+      "id": "12de0000-0000-4000-8000-00000000000c",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Inventory service",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "icon",
+          "value": "package"
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "146b",
+      "id": "146b0000-0000-4000-8000-000000000009",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Orders service",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "icon",
+          "value": "server"
+        },
+        {
+          "key": "note",
+          "value": "Owns the order lifecycle and is the source of truth for order state. Calls Payments synchronously; publishes OrderPlaced."
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "e4a8",
+      "id": "e4a80000-0000-4000-8000-00000000000a",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Payments service",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "icon",
+          "value": "credit-card"
+        },
+        {
+          "key": "comments",
+          "value": "1 resolved"
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "0556",
+      "id": "05560000-0000-4000-8000-00000000000d",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Notification worker",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "icon",
+          "value": "mail"
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "ca76",
+      "id": "ca760000-0000-4000-8000-000000000004",
+      "kind": "? boundary",
+      "unknown": true,
+      "label": "Data",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "d41e",
+      "id": "d41e0000-0000-4000-8000-00000000000e",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Orders DB",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "note",
+          "value": "Postgres 16, primary + 1 replica."
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "822f",
+      "id": "822f0000-0000-4000-8000-00000000000f",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Inventory DB",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "e6d7",
+      "id": "e6d70000-0000-4000-8000-000000000010",
+      "kind": "? cloud",
+      "unknown": true,
+      "label": "Stripe",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "link",
+          "value": "https://stripe.com/docs/api"
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "cb02",
+      "id": "cb020000-0000-4000-8000-000000000011",
+      "kind": "signpost",
+      "unknown": false,
+      "label": "Order",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "480a",
+      "id": "480a0000-0000-4000-8000-000000000012",
+      "kind": "? table",
+      "unknown": true,
+      "label": null,
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "0c84",
+      "id": "0c840000-0000-4000-8000-000000000013",
+      "kind": "sticky",
+      "unknown": false,
+      "label": "Payment retries are not idempotent yet!",
+      "summary": null,
+      "attributes": [
+        {
+          "key": "comments",
+          "value": "2 open"
+        }
+      ],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "c74b",
+      "id": "c74b0000-0000-4000-8000-000000000014",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": null,
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "6e71",
+      "id": "6e710000-0000-4000-8000-000000000015",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": null,
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "9c5e",
+      "id": "9c5e0000-0000-4000-8000-000000000016",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": "JWT",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "111e",
+      "id": "111e0000-0000-4000-8000-000000000017",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": null,
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "c41d",
+      "id": "c41d0000-0000-4000-8000-000000000018",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": "charge",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "8e70",
+      "id": "8e700000-0000-4000-8000-000000000019",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": "HTTPS",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "892e",
+      "id": "892e0000-0000-4000-8000-00000000001a",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": null,
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "3462",
+      "id": "34620000-0000-4000-8000-00000000001b",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": "OrderPlaced",
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "1434",
+      "id": "14340000-0000-4000-8000-00000000001c",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": null,
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "0cee",
+      "id": "0cee0000-0000-4000-8000-00000000001d",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": null,
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    },
+    {
+      "ref": "1fc0",
+      "id": "1fc00000-0000-4000-8000-00000000001e",
+      "kind": "? arrow",
+      "unknown": true,
+      "label": null,
+      "summary": null,
+      "attributes": [],
+      "edges": [],
+      "children": [],
+      "collapsed": 0
+    }
+  ],
+  "ownLineArrows": [],
+  "elision": null
+}

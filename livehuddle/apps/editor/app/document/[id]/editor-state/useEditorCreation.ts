@@ -1,0 +1,264 @@
+'use client';
+
+import { useRemoveBackground } from '@liveworkspace/workbench/hooks/canvas/useRemoveBackground';
+import { apiFetchImageBlob } from '@/lib/api-client';
+import { track } from '@/lib/telemetry';
+import { addImageFileForDocument, ImageUploadError } from '@/lib/upload-image';
+import { choosesPosterPicture } from '@/lib/poster-picture';
+import { useUnusedImageOffer } from '@/hooks/canvas/useUnusedImageOffer';
+import { contentAddBlocked } from '@/lib/editor-capabilities';
+import { useEffect } from 'react';
+import { useSwatchOverrides } from '@/hooks/canvas/useSwatchOverrides';
+import { DEFAULT_SCHEME_ID } from '@livehuddle/document';
+import { writeUserPreferences } from '@/lib/user-preferences';
+import { useEditorImages } from '@/hooks/canvas/useEditorImages';
+import { useElementSelectionActions } from '@/hooks/canvas/useElementSelectionActions';
+import { useShapeDrawing } from '@/hooks/canvas/useShapeDrawing';
+import { useElementCreation } from '../useElementCreation';
+import { useInlineIconMutators } from '../useInlineIconMutators';
+import type { EditorDocumentSlice } from './useEditorDocument';
+import type { EditorSelectionSlice } from './useEditorSelection';
+import type { EditorToolsSlice } from './useEditorTools';
+import type { EditorCollaborationSlice } from './useEditorCollaboration';
+import type { EditorPersistenceSlice } from './useEditorPersistence';
+import type { EditorActiveTabSlice } from './useEditorActiveTab';
+import type { EditorPresenceSlice } from './useEditorPresence';
+import type { EditorEditingSlice } from './useEditorEditing';
+import type { EditorTabsSlice } from './useEditorTabs';
+import type { EditorRoomSlice } from './useEditorRoom';
+
+// Making things: images, drawing (room walls included), palette creation, inline icons and selection
+// actions. A slice of useEditorState (../useEditorState.ts): it takes the slices composed before it and returns
+// its own, with `view`, its part of the editor's view-model.
+export function useEditorCreation({
+  fromDocument,
+  fromSelection,
+  fromTools,
+  fromCollaboration,
+  fromPersistence,
+  fromActiveTab,
+  fromPresence,
+  fromEditing,
+  fromTabs,
+  fromRoom,
+}: {
+  fromDocument: EditorDocumentSlice;
+  fromSelection: EditorSelectionSlice;
+  fromTools: EditorToolsSlice;
+  fromCollaboration: EditorCollaborationSlice;
+  fromPersistence: EditorPersistenceSlice;
+  fromActiveTab: EditorActiveTabSlice;
+  fromPresence: EditorPresenceSlice;
+  fromEditing: EditorEditingSlice;
+  fromTabs: EditorTabsSlice;
+  fromRoom: EditorRoomSlice;
+}) {
+  const { documentId, embedMode, selfParticipant } = fromDocument;
+  const { readSelection, selectionStore, setEditingId, setMultiSelectedIds, setSelectedId } =
+    fromSelection;
+  const { setCanvasTool } = fromTools;
+  const { isReadOnly, participant, sessionShareCode } = fromCollaboration;
+  const { setUserPreferences, userPreferences } = fromPersistence;
+  const { activeTab } = fromActiveTab;
+  const { lockedByOther } = fromPresence;
+  const {
+    addBoxedAt,
+    commit,
+    currentSelectionIds,
+    editsBlocked,
+    structureBlocked,
+    styleMemory,
+    tick,
+  } = fromEditing;
+  const { putToolDownRef } = fromTabs;
+  // Image domain (picker state, recent-images list, placement + fill
+  // handlers). Lives in its own hook so the page no longer carries
+  // that state or its six handlers — see useEditorImages + docs/specs/009-elements/images.md.
+  const {
+    imagePickerOpenFor,
+    imageContext,
+    applyImageToElement,
+    removeImageFromElement,
+    refreshRecentImages,
+    closeImagePicker,
+  } = useEditorImages({
+    // A Participant swaps a stored image's picture (docs/specs/013-workspace/share-roles.md).
+    editsBlocked: contentAddBlocked({
+      participating: participant.participating,
+      canAddContent: participant.can.addContent,
+      blocked: editsBlocked,
+      structureBlocked,
+    }),
+    isReadOnly: isReadOnly && !(participant.participating && participant.can.addContent),
+    // A Poster's picture is an Editor's alone (docs/specs/009-elements/poster.md "Share roles").
+    choosesPosterPicture: choosesPosterPicture(participant.can, isReadOnly || editsBlocked),
+    embedMode,
+    commit,
+    documentId,
+    ownerId: selfParticipant.id,
+    sessionShareCode,
+  });
+
+  // Remove Background and Restore Original (liveworkspace/docs/specs/011-workbench/remove-background.md "Share
+  // roles"): an Editor's, wherever the picker opens (a locked image too, never an embed). A Participant may swap a
+  // picture here but never cuts one out.
+  const { removeBackground, restoreOriginal } = useRemoveBackground({
+    allowed: !!imageContext?.onOpenPicker && !participant.participating,
+    elements: () => activeTab.elements,
+    // One undoable picture change, as Change Image commits it.
+    commitPicture: commit,
+    readPicture: (imageId) =>
+      apiFetchImageBlob(selfParticipant.id, imageId, {
+        documentId: documentId ?? undefined,
+        shareCode: sessionShareCode,
+      }),
+    uploadCutout: async (file) =>
+      (await addImageFileForDocument(selfParticipant.id, documentId, file)).image,
+    uploadErrorMessage: (e) => (e instanceof ImageUploadError ? e.message : null),
+    track: (event) => track('Element', 'Changed', event),
+  });
+
+  // --- Element CRUD --------------------------------------------------------
+
+  // Draw-to-size tooling (pendingDraw state machine +
+  // commit handlers). beginDrawIfEnabled short-circuits the palette
+  // adds below into draw mode; the rest is consumed by the Canvas +
+  // keyboard hook. See useShapeDrawing.
+  const {
+    pendingDraw,
+    beginDraw,
+    commitDraw,
+    cancelDrawShape,
+    beginRoomWalls,
+    commitRoomWalls,
+    commitWallLine,
+  } = useShapeDrawing({
+    editsBlocked,
+    readSelection,
+    activeTab,
+    commit,
+    setSelectedId,
+    setMultiSelectedIds,
+    setSelection: selectionStore.setSelection,
+    setEditingId,
+    styleNewElement: styleMemory.styleNewElement,
+  });
+  useEffect(() => {
+    putToolDownRef.current = () => {
+      cancelDrawShape();
+      setCanvasTool('select');
+    };
+  });
+  // Palette element-creation handlers. See useElementCreation.
+  const { addShape, addSticker, addLinkCard, addImage, addAvatar, dropPaletteItem } =
+    useElementCreation({
+      editsBlocked,
+      imagesBlocked: embedMode,
+      activeTab,
+      addBoxedAt,
+      beginDraw,
+      styleNewElement: styleMemory.styleNewElement,
+    });
+
+  // Inline-icon attach/detach mutators (a shape's single inline icon).
+  // Cohesive slice extracted to useInlineIconMutators: editsBlocked, commit and the elements.
+  const { removeIconFromElement, dropIconElementOnShape } = useInlineIconMutators({
+    editsBlocked,
+    commit,
+    tick,
+  });
+
+  // Structural element operations (delete, marquee commit, and the
+  // duplicate family). They change the element set
+  // and/or the selection rather than element fields; see
+  // useElementSelectionActions.
+  // The offer to delete from storage the pictures a delete left unused (docs/specs/009-elements/images.md "Deleting an
+  // unused picture"); nothing runs until a delete removes an image element.
+  const offerUnusedImages = useUnusedImageOffer({
+    ownerId: selfParticipant.id,
+    documentId,
+    accountUserId: fromDocument.accountUserId,
+    embedMode,
+    workbenchMode: false,
+    isStructureReadOnly: fromCollaboration.isStructureReadOnly,
+    participating: participant.participating,
+    tabsRef: fromPersistence.tabsRef,
+    loadedTabIdsRef: fromDocument.loadedTabIdsRef,
+    loadAllTabs: fromRoom.loadAllTabs,
+    userPreferences,
+    setUserPreferences,
+  });
+
+  const {
+    deleteSelected,
+    deleteElementById,
+    selectMarquee,
+    duplicateMultiSelected,
+    deleteMultiSelected,
+    narrowMultiSelection,
+    duplicateSelected,
+  } = useElementSelectionActions({
+    currentSelectionIds,
+    readSelection,
+    activeTab,
+    commit,
+    onElementsRemoved: offerUnusedImages,
+    setSelectedId,
+    setEditingId,
+    setMultiSelectedIds,
+    lockedByOther,
+  });
+
+  // The quick bar's custom swatches (docs/specs/008-canvas/quick-style-panel.md), for the Quick Style view.
+  const swatchOverrides = useSwatchOverrides({
+    themeId: activeTab.theme ?? DEFAULT_SCHEME_ID,
+    userPreferences,
+    setUserPreferences,
+    writeUserPreferences,
+    ownerId: selfParticipant.id,
+  });
+  return {
+    addShape,
+    cancelDrawShape,
+    commitDraw,
+    deleteMultiSelected,
+    deleteSelected,
+    dropIconElementOnShape,
+    duplicateMultiSelected,
+    duplicateSelected,
+    pendingDraw,
+    swatchOverrides,
+    view: {
+      addSticker,
+      removeIconFromElement,
+      addImage,
+      addShape,
+      addLinkCard,
+      addAvatar,
+      dropPaletteItem,
+      applyImageToElement,
+      beginRoomWalls,
+      cancelDrawShape,
+      closeImagePicker,
+      commitDraw,
+      commitRoomWalls,
+      commitWallLine,
+      deleteMultiSelected,
+      deleteSelected,
+      deleteElementById,
+      duplicateMultiSelected,
+      duplicateSelected,
+      imageContext,
+      imagePickerOpenFor,
+      narrowMultiSelection,
+      pendingDraw,
+      refreshRecentImages,
+      removeImageFromElement,
+      removeBackground,
+      restoreOriginal,
+      selectMarquee,
+    },
+  };
+}
+
+export type EditorCreationSlice = ReturnType<typeof useEditorCreation>;

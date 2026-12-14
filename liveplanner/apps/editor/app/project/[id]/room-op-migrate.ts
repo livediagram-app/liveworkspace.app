@@ -1,0 +1,18 @@
+// Room ops as they arrive from peers: every op that carries elements (a whole tab, an added or updated element)
+// runs the stored-element steps (malformed fields dropped, attached elements settled) before anything applies it.
+// Pure; the op itself back when nothing needed settling.
+import { migrateIncomingElements, migrateIncomingTab, type Tab } from '@liveplanner/project';
+import type { RoomOp } from '@liveplanner/api-schema';
+
+export function migrateRoomOp(op: RoomOp): RoomOp {
+  if (op.kind === 'tab') {
+    const tab = migrateIncomingTab(op.tab) as Tab;
+    return tab === op.tab ? op : { ...op, tab };
+  }
+  if (op.kind === 'el' && (op.op.kind === 'add' || op.op.kind === 'update')) {
+    // Untrusted: a non-object element is left for applyElementOp's own guards.
+    const [element] = migrateIncomingElements([op.op.element]);
+    return !element || element === op.op.element ? op : { ...op, op: { ...op.op, element } };
+  }
+  return op;
+}

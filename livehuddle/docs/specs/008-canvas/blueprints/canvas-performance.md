@@ -1,0 +1,608 @@
+# Canvas performance blueprint
+
+Derived from [Canvas performance](../canvas-performance.md). The measurements it answers are in
+[Canvas performance on large boards](../../../research/canvas-performance.md).
+
+## Files
+
+| File                                                                   | Role                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `../packages/workbench/src/lib/canvas-gesture.ts`                      | The gesture store: `beginCanvasGesture`, `canvasGestureNow`, `useCanvasGesture`                                                                                                                                                                                                                    |
+| `../packages/workbench/src/components/canvas/CanvasZoomContext.tsx`    | `CanvasZoomProvider`, `useCanvasZoom()` (a subscription to the provider's store, so a zoom step renders its readers and React searches no subtree for them; livediagram's canvas-performance blueprint, "A zoom step on a large board, measured"), `CounterScaled` (a div reading the zoom itself) |
+| `apps/editor/components/canvas/CanvasElementsLayer.tsx`                | Stable per-element props; per-arrow frame and holes; the grid                                                                                                                                                                                                                                      |
+| `apps/editor/components/canvas/CanvasElementList.tsx`                  | Every element in paint order, memoised so an editor render that changes none skips them; each row memoised on its `ElementRow`; the element plane                                                                                                                                                  |
+| `apps/editor/hooks/canvas/useLayerDragPreview.ts`                      | The layer's preview store: a drag frame renders each previewed element, not the layer                                                                                                                                                                                                              |
+| `../packages/workbench/src/hooks/canvas/useSnapGuideState.ts`          | `SnapGuideStore`: the drag's snap guides, read only by `CanvasChrome`                                                                                                                                                                                                                              |
+| `livediagram/apps/editor/components/canvas/arrow-view-frame.ts`        | `ArrowViewFrame` and `sameArrowViewFrame`                                                                                                                                                                                                                                                          |
+| `livediagram/apps/editor/components/canvas/ArrowView.tsx`              | Takes `frame` + `holes`, no `elementIndex` / `occluders`                                                                                                                                                                                                                                           |
+| `apps/editor/components/canvas/BoxedElementView.tsx`                   | No `zoom` prop; counter-scaled children read `useCanvasZoom()`                                                                                                                                                                                                                                     |
+| `../packages/element-model/src/element-grid.ts`                        | `ElementGrid`: build, update, query, `elementGridFor`, `createElementGridTracker`                                                                                                                                                                                                                  |
+| `../packages/element-model/src/arrow-behind.ts`                        | `routeBehindHoles` unchanged in contract; callers pass grid candidates                                                                                                                                                                                                                             |
+| `../packages/element-model/src/svg-render-arrows.ts`                   | The export builds one grid per render and queries it                                                                                                                                                                                                                                               |
+| `packages/workbench/src/hooks/canvas/useArrowLabelLayouts.ts`          | `draftLayout` identity-stable across passes                                                                                                                                                                                                                                                        |
+| `apps/editor/lib/stock-colour-projector.ts`                            | Same board in, same array out (`lastIn` / `lastOut`)                                                                                                                                                                                                                                               |
+| `apps/editor/hooks/canvas/useDocumentHistory.ts`                       | `historyTick` through `withPresent`: an unchanged tab hands back the same history                                                                                                                                                                                                                  |
+| `../packages/workbench/src/hooks/canvas/useEdgeAwarePlacement.ts`      | Takes `suspended`; never measures while suspended                                                                                                                                                                                                                                                  |
+| `apps/editor/components/canvas/CanvasSelectionToolbars.tsx`            | `toolbarsStale` includes `selectionMoving`                                                                                                                                                                                                                                                         |
+| `../packages/workbench/src/hooks/canvas/useCanvasLongTaskLog.ts`       | The `[canvas-perf] long task` debug log                                                                                                                                                                                                                                                            |
+| `../packages/workbench/src/hooks/ui/useBodyEndAnchor.ts`               | `useBodyEndAnchor`: an empty `div[data-body-end]` kept at the end of `<body>`, called by `SplitViewFrame`                                                                                                                                                                                          |
+| `../packages/workbench/src/hooks/canvas/useNoCanvasTextSelection.ts`   | `useNoCanvasTextSelection(mainRef)`, `cancelsCanvasSelectStart`: no text selection starts on the canvas                                                                                                                                                                                            |
+| `../packages/workbench/src/components/canvas/MarqueeRect.tsx`          | The marquee rectangle: one element, `hidden` between sweeps                                                                                                                                                                                                                                        |
+| `../packages/workbench/src/components/canvas/CanvasArrivalContext.tsx` | `CanvasArrivalProvider`, `useArrivesWithBoard()`, `ARRIVAL_BURST`: what a tab opens with, and a burst                                                                                                                                                                                              |
+| `apps/editor/components/canvas/useBoxedElementAnimation.ts`            | Pops in only what is added after the board arrived; no timer when nothing pops                                                                                                                                                                                                                     |
+| `apps/editor/app/globals.css`                                          | The editor fade-in rule (chrome markers only, never the canvas world); `[data-element-plane]`'s `cursor: auto`                                                                                                                                                                                     |
+| `../packages/workbench/src/lib/tab-style-ease.ts`                      | `BUSY_CANVAS_ELEMENTS`, `canvasIsBusy(count)` (shared by every editor): when a Tab Style change eases the canvas only                                                                                                                                                                              |
+| `../packages/workbench/src/lib/sticky-peel-image.ts`                   | The sticky peel as a picture: `stickyPeelImage`, `stickyPeelVars` (blob-URL border-images), `useStickyPeelVars`                                                                                                                                                                                    |
+| `../packages/workbench/src/lib/png-encode.ts`                          | `encodePngRgba`: a synchronous stored PNG, for pictures the editor makes itself                                                                                                                                                                                                                    |
+| `apps/editor/hooks/canvas/useCanvasPinchZoom.ts`                       | Touch pinch: one view change a frame (`flushPinch`), the wrapper measured at the start, `pinchOffset`                                                                                                                                                                                              |
+| `../packages/e2e-kit/src/perf/interactive.ts`                          | `interactiveMs`: the open row's quiet-window rule over long tasks and long frames (pure)                                                                                                                                                                                                           |
+| `apps/editor/e2e/perf/reference-board.ts`                              | `buildReferenceBoard(seed, count)`                                                                                                                                                                                                                                                                 |
+| `../packages/e2e-kit/src/perf/budget.ts`                               | `evaluateBudget`, `budgetTable`, `medianOfRuns` and the budget constants, over the tabs each editor names (pure, shared)                                                                                                                                                                           |
+| `../packages/e2e-kit/src/perf/calibrate.ts`                            | `benchmarkInPage`, `calibratedThrottle`, `REFERENCE_BENCH_MS`, `TARGET_SLOWDOWN`                                                                                                                                                                                                                   |
+| `../packages/e2e-kit/src/perf/trace-tasks.ts`                          | `mainThreadTasks`: the renderer main thread's task durations from a trace                                                                                                                                                                                                                          |
+| `../packages/e2e-kit/src/perf/canvas-probe.ts`                         | `runCanvasProbe`: calibrates, opens the board in fresh contexts, writes the report (shared)                                                                                                                                                                                                        |
+| `../packages/e2e-kit/src/perf/canvas-gestures.ts`                      | `measureZoom`: the still board and each gesture, untraced runs and one traced (shared)                                                                                                                                                                                                             |
+| `apps/editor/e2e/perf/canvas.perf.ts`                                  | The probe's binding: the tabs, seed, sign-in, editor path and canvas chrome it hands `runCanvasProbe`                                                                                                                                                                                              |
+
+## Domain and naming
+
+| Term             | Identifier                      | Meaning                                                                                       |
+| ---------------- | ------------------------------- | --------------------------------------------------------------------------------------------- |
+| Gesture          | `CanvasGesture`                 | `'pan' \| 'zoom' \| 'move' \| 'resize' \| 'reshape' \| 'marquee' \| 'stroke' \| 'erase'`      |
+| At rest          | `'idle'`                        | No gesture open                                                                               |
+| Element gesture  | `ELEMENT_GESTURES`              | `move`, `resize`, `reshape`, `stroke`, `erase`: the gestures that change elements every frame |
+| Selection moving | `selectionMoving(g)`            | `g` is `move`, `resize` or `reshape`                                                          |
+| Element view     | `BoxedElementView`, `ArrowView` | The memoised per-element components                                                           |
+| Element grid     | `ElementGrid`                   | The spatial index of boxed element bounds                                                     |
+| Arrow frame      | `ArrowViewFrame`                | An arrow's resolved `from`, `to`, `pathD`, `curveAnchors`, `curveControl`, `elbowPoint`       |
+| Holes            | `holes: Rect[]`                 | The route-behind rects punched from an arrow                                                  |
+| Reference board  | `buildReferenceBoard`           | The seeded synthetic board                                                                    |
+| Budget row       | `BudgetRow`                     | One line of the spec's budget table, with its measured value and verdict                      |
+
+"Drag" in the spec maps to the gestures `move` and `resize`; arrow handle drags are `reshape`.
+
+## Behaviour and state
+
+### The gesture store
+
+- A module singleton (the `held-key-store` pattern): an ordered list of open gestures, each a
+  `{ token, kind }`, and a listener set. Its snapshot is the kind of the most recently begun open
+  gesture, or `'idle'`.
+- `beginCanvasGesture(kind)` appends one and returns `end()`; `end()` removes that token and is
+  idempotent. Listeners fire only when the snapshot changes.
+- Sources, each calling `end()` on its gesture's end, cancel and unmount:
+
+| Source                                                                                    | Gesture          | Begins                                                          |
+| ----------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------- |
+| `useEditorDrag`, `boxed` + `move`                                                         | `move`           | When the drag engages (`DRAG_ENGAGE_PX`)                        |
+| `useEditorDrag`, `boxed` + `resize-*`                                                     | `resize`         | On the drag                                                     |
+| `useEditorDrag`, `arrow-translate`                                                        | `move`           | On the drag                                                     |
+| `useEditorDrag`, `arrow-scale`                                                            | `resize`         | On the drag                                                     |
+| `useEditorDrag`, other `arrow-*`                                                          | `reshape`        | On the drag                                                     |
+| `useCanvasPanAndMarquee`                                                                  | `pan`, `marquee` | When the pan or the marquee state is set                        |
+| `useCanvasPinchZoom`, plain wheel                                                         | `pan`            | On the first wheel event; ends `WHEEL_SETTLE_MS` after the last |
+| `useCanvasPinchZoom`, Ctrl/Cmd, pinch                                                     | `zoom`           | Likewise                                                        |
+| `useCanvasDrawGesture` (`drawDrag`, `penPoints`), `useWhiteboardPenGesture` (`penStroke`) | `stroke`         | While the drawing state is set (draw-to-size, pencil, pen)      |
+
+- Discrete actions (a click, a key, a zoom button) open no gesture.
+
+### The board keeps its identity between renders
+
+- `createStockColourProjector` keeps the last board it was given (`lastIn`) and its projection
+  (`lastOut`): the same array on the same surface returns `lastOut` without walking it. A surface
+  change clears both, with the per-element cache.
+
+### Element views render only for their own changes
+
+- Every prop of `BoxedElementView` is a primitive, the element itself, or identity-stable across
+  `Canvas` renders that do not change it. Measured breakers and their fix:
+  - `onOpenElementSettings`, `onFireReaction`, `onReactionBurstDone`: into the
+    layer's `useStableHandlers` bag. (The timer, panel-action, session and collab props went with the
+    Collaborate faces in Work Tracker #423 part 4.)
+  - The portal resolver is NOT in that bag, nor named `on…`: a face calls it while rendering (a portal's hover-card
+    name and lit state, the wayfinding store), and a stable forwarder (`useStableHandlers`, or `withStableEventProps`,
+    which wraps every `on…` function prop of `Canvas` and the element layer) reads the PREVIOUS render's value there
+    (`useLatest` assigns in an insertion effect, after the children rendered). A portal linked by Create Portal stayed
+    "not linked" until something else redrew it (Work Tracker 1318). So `Canvas` hands the layer `portalResolver`, which
+    the layer gives the views as `onEnterPortal` unwrapped, and its identity is kept steady another way:
+    `usePortalTravel` resolves against `usePortalBoard`, the portals alone, re-minted only when a portal's id, link or
+    label (or a tab's) changes, so a drag, a zoom or any other element's edit leaves it alone and every view keeps its
+    memo.
+  - `chairSitters`: one `SittersSource` for the canvas's life (`components/canvas/chair-sitters-source.ts`,
+    `createSittersSource` in `useCanvasAvatar`, written in a layout effect from the by-value sitters map). `PieceArt`
+    reads its own row with `useChairSitters(source, element.id)`; `set` keeps each chair's array while
+    `sameSitterList` holds, so only the chairs whose sitters changed render (Work Tracker 1185: a `useCallback` over the
+    map changed on every sit or stand and rendered all 25 element views of Team Pod, 75 to 85 ms at 4x on a phone).
+- `zoom` leaves `BoxedElementView`'s props. `CanvasZoomProvider` (in `Canvas`, around the element
+  layer) carries it; every child that sizes by zoom reads `useCanvasZoom()`: `LaneGutter`, `ShapeHitOutline`,
+  `RemoteSelectorsStrip`, `ElementIndicators`, `SelectionChromeLayer`,
+  `RichTextEditor` (mounted only
+  while editing), `HeroCaptionCard`, `PageMasthead` and the web faces. A stroke's
+  hit band is `StrokeHitPath`: `FreehandSvg` and `PathSvg` take `hitPenWidth` and only that
+  path reads the zoom, so a zoom re-renders no ink. `BrowserChrome` takes no zoom.
+  `SelectionChromeLayer`, which every element places, returns before reading the zoom while it has no grips to draw
+  (`SelectionChromeFrame` reads it), so a zoom step renders the selected element's grips only (Work Tracker 904).
+- `ArrowView` takes `frame: ArrowViewFrame` and `holes: Rect[]` in place of `elementIndex` and
+  `occluders`. The layer derives both per arrow on each element change: the frame with
+  `deriveArrowViewFrame(arrow, elementIndex)`, the holes with `routeBehindHoles(arrow, from, to,
+queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` with
+  `sameArrowViewFrame`, `holes` and `labelRender` by value, everything else with `Object.is`.
+- `draftLayout` from `useArrowLabelLayouts` is identity-stable: a stable function reading the
+  latest pass through a ref.
+- Invariants: a `Canvas` render that changes no element, no selection and no zoom renders no
+  element view; a move of one element renders that element, the arrows pinned to it, and arrows
+  whose frame or holes changed; a zoom renders only zoom consumers.
+
+### A drag frame renders what moved
+
+- A drag preview frame renders no `Canvas` and no `CanvasElementsLayer`: each element reads its own
+  entry from the layer's preview store, and the selection chrome reads the preview itself
+  ([Drag preview blueprint](drag-preview.md) "Drawing"). Before, every frame re-rendered the layer,
+  and React walked all 1,000 of the reference board's element views (memo comparisons and context
+  checks): 50-90 ms a frame at the reference speed.
+- The drag's snap guides (alignment, equal spacing, arrow-endpoint markers) live in a
+  `SnapGuideStore` per editor (`useSnapGuideState`), not in the editor's state: a dense board
+  changes them on most frames of a drag, and in the editor's state each change would render the whole editor.
+  `useEditorDrag` writes it through the rAF-coalesced `scheduleGuides` / `scheduleSnapTargets`;
+  the editor hands the store down as one stable prop, and only `CanvasChrome` reads it
+  (`useSnapGuides`), so a new set renders that chrome alone.
+- The elements themselves are listed by `CanvasElementList`, memoised, with every prop
+  identity-stable across editor renders that change nothing it draws. A press or a release that renders the editor (the drag state
+  beginning or ending) renders the layer but walks none of the board's element slots.
+- Invariant: between the press and the release of a move, the editor root, `Canvas` and the element
+  layer do not render; at the press and the release, the element list does not render unless an
+  element changed.
+
+### The element plane
+
+- `CanvasElementList` renders every element inside one `<div data-element-plane class="contents">`:
+  no box, so layout, hit testing, paint order and the isometric 3D stack are as before.
+- `globals.css` gives `[data-element-plane]` `cursor: auto`. The canvas world's cursor (its
+  `canvasCursorClass` class, or a draw tool's inline cursor) then stops there, so a change of it
+  restyles the plane and not the 2,760 nodes beneath it on the reference board. Every part of an
+  element that takes a press already sets its own cursor (`BoxedElementView`'s `cursor-*` class,
+  `ArrowView`'s hit line), so what shows does not change.
+- `[data-pen-in-hand] *` and `[data-path-cursor] *` (`cursor: inherit !important`) match the plane
+  too, so a whiteboard pen or a path in its edit mode still shows its cursor over the elements.
+- Invariant: a change of the canvas world's cursor class (a switch between the class-cursor tools, a pan's start
+  and end, a diagram stroke landing) restyles no element view. It does not cover:
+  - a whiteboard pen or a path in its edit mode, whose cursor passes through the plane on purpose (above), so a
+    zoom (the pen's cursor follows its width on screen) or a path hover still restyles the board;
+  - the eraser, whose own rules match every `[data-element-id]`, so switching to or from it
+    restyles each element once;
+
+### The element grid
+
+- A uniform grid of `ELEMENT_GRID_CELL` canvas px cells over the boxed elements' unrotated
+  `x, y, width, height` (the rect the route-behind test uses). Bucket key `` `${cx},${cy}` ``.
+- An element spanning more than `ELEMENT_GRID_MAX_CELLS` cells goes to an oversize list that every
+  query returns.
+- `updateElementGrid(grid, next)` diffs by element identity against the grid's own id map and
+  re-buckets only added, changed and removed elements; touched buckets are copied, so the previous
+  grid stays valid. It returns a new grid object.
+- `queryElementGrid(grid, rect)` returns each candidate once, in paint order (by the element's
+  index in `next`), so output is deterministic. Callers still run their exact test.
+- The layer holds a `createElementGridTracker()` (in `useState`); its `gridFor(drawnElements)`
+  re-buckets from the last grid, once per element change, inside the memo that derives every
+  arrow's `arrowViewGeometry` (frame and holes).
+- `routeBehindQueryRect(from, to)` is the rect to ask: the arrow's bounds padded by twice
+  `ROUTE_BEHIND_MARGIN`, so every box whose inflated hole could meet the padded bounds is a candidate.
+- Exports and thumbnails pass a list to `svgArrow`, which asks `elementGridFor(list)` (one
+  grid per list, cached in a `WeakMap`). `DrawnArrowPreview` does the same for its occluders.
+
+### Selection chrome while a selection moves
+
+- `CanvasSelectionToolbars` reads `useCanvasGesture()`; `toolbarsStale` becomes
+  `quickRingOpen || insertionOpen || selectionMoving(gesture)`: the existing fade to `opacity: 0`
+  and `visibility: hidden` over `--transition-duration-micro`.
+- `useEdgeAwarePlacement(bounds, offset, zoom, gap, suspended)`: while `suspended` its layout
+  effect returns before measuring; `suspended` is in the effect's dependencies, so the first
+  render after the gesture places the box once.
+
+### Layout reads outside gesture frames
+
+- `useCanvasClientOrigin(wrapperRef, active, viewKey)` measures the wrapper on activating and when
+  `viewKey` changes, never after every commit. `useCanvasViewKey` derives `viewKey` from the pan
+  offset, the zoom and `<main>`'s size, and `CanvasGuideOverlay` and `CanvasDrawPreview` read it; a move's frames keep it, so alignment guides read no layout.
+- The Quick Style panel's placement re-runs on `transitionend` only from the panel or an obstacle.
+
+### Opening animates nothing across the board
+
+- The editor fade-in rule in `globals.css` lists `[data-floating-panel]`, `[data-editor-tabbar]`
+  and `[data-zoom-cluster]` only; the canvas world carries no marker and no animation.
+- `CanvasArrivalProvider` (`CanvasArrivalContext.tsx`) wraps the element layer in `Canvas`, given
+  `activeTabId`. It holds `settledTab`, a ref set in an effect after each commit that shows a tab
+  (`useEffect(() => { settledTab.current = tabId }, [tabId])`). Its context value is
+  `{ settledTab, tabId }`, memoised, so it changes only on a tab switch.
+- `useArrivesWithBoard()` reads, once per element mount (a `useState` initialiser),
+  `settledTab.current !== tabId`: true for the elements in the commit that shows the tab, false
+  for any element mounted later. Outside a provider it reads false (an element alone pops in).
+- `useBoxedElementAnimation`: `entered` starts as `still || arrivesWithBoard`. Only an element
+  that starts not entered arms the 400 ms timer that drops `animate-element-pop-in`; an element
+  that starts entered arms nothing, so opening a board sets no timers and re-renders no view
+  afterwards. An element mounted on a still canvas stays entered if the tab switches to Diagram
+  mode.
+
+### A Tab Style change on a busy Space
+
+livehuddle has no way to change a tab's style any more ([Tab style](../../002-project-scope/not-in-livehuddle.md#tab-style)); this is kept for the shared code and a style that arrives some other way (a stored or remote change).
+
+- `Canvas` sets `data-canvas-busy=""` on the `data-canvas-root` surface when `canvasIsBusy(elements.length)`
+  (`elements.length > BUSY_CANVAS_ELEMENTS`), and no attribute otherwise.
+- `globals.css`: under `:root.lvd-style-transition` (set for 300 ms by `easeNextStyleChange`,
+  `../packages/workbench/src/lib/tab-style-ease.ts`) the surface `[data-canvas-root]` always takes the colour
+  transition; its descendants take it only under `[data-canvas-root]:not([data-canvas-busy])`. A busy surface's parts
+  therefore snap to the new style in the first frame, the backdrop easing.
+- The state change is unchanged and stays one step: `useTabTheme.setTheme` calls `commitTabs` once (one undo entry),
+  and the autosave's `tabBroadcastOps` sends a theme repaint of more than `EL_OP_BROADCAST_LIMIT` elements as one
+  whole-`tab` op.
+- Tests: `../packages/workbench/src/lib/tab-style-ease.test.ts` (the threshold), `app/canvas-motion.test.ts` (the busy gate on the parts rule, the
+  surface rule ungated), `lib/tab-theme-apply.perf.test.ts` (2,000 elements: one whole-`tab` op, within a CPU-time
+  budget), `hooks/canvas/useTabTheme.test.ts` (one commit a pick).
+
+### A theme pick on a big board
+
+- Measured in livediagram and liveplanner (their theme-pick perf probe, the same shared dialog code; a production build, the reference board, the reference speed of about 3x
+  throttle, A/B against main on one machine): livediagram at 400 elements, longest task 232-251 ms before, 83-89 ms
+  after; at 1,000, 436-485 ms before, 255-259 ms after. liveplanner at 400, 111-118 ms before, 72-83 ms after. The
+  task was one click: every element view re-rendering in its new colours (the colours really change, so each renders
+  once), a forced style recalc inside the commit, and a whole-page restyle as the ease class went on and off `:root`.
+- `easedStyleChange(fn)` (`../packages/workbench/src/lib/tab-style-ease.ts`): each pick in the shared Tab Style dialog calls
+  `easeNextStyleChange()` then runs `fn` inside `startTransition`, so the elements re-render between frames and
+  commit once.
+- A pick renders only the element views whose colours change. `withThemeApplied` hands back each element the pick
+  leaves as it was as the same object (`keepUnchangedElements` in `@liveworkspace/workbench/lib/keep-unchanged-elements`:
+  structural equality, a key set to `undefined` as one left out), and the stock-colour projector does the same against
+  what it drew last, as a pick drops its caches. The colours of a theme-coloured element really
+  change, so its view still renders once, in the transition: on the reference board 380 of 400 elements change on a
+  Brand to Forest pick (the 20 stickies do not).
+- `easeNextStyleChange()` on a busy canvas (a `[data-canvas-root][data-canvas-busy]` in the page) sets
+  `SURFACE_EASE_ATTR` (`data-style-easing`) on that surface, not the `lvd-style-transition` class on `:root`: a class
+  on the root invalidated every node of the page (the toolbars, the dialog). `globals.css` adds
+  `[data-canvas-root][data-style-easing]` to the surface ease rule. A pick while it eases extends the ease.
+- `SnapWidth` measures only on mount and on its resize observer, never in a render's commit (Work Tracker 911): the
+  every-render read forced the style recalc and layout inside the commit, during an eased style change and after
+  every drop alike (the toolbar renders on each one). The observer reports a size change after the frame's layout,
+  before its paint, so the box is never drawn at a stale width. The snapped width is a `min-width`, not a `width`:
+  content that grows in a commit (a strip's names coming back) widens its box in that same layout, so nothing that
+  reads the page before the observer runs (a layout effect, a script, the top-row sweep in `editor-header-fit.spec.ts`)
+  finds the content hanging off one side of a box still at the old width. Only the rounding up waits for the observer.
+- `useEdgeAwarePlacement` (`packages/workbench/src/hooks/canvas/useEdgeAwarePlacement.ts`) places in the next
+  animation frame under `flushSync`, never in its layout effect (Work Tracker 911), so neither a press's nor a drop's
+  task reads layout. One frame at a time: renders before it share it, a suspension or unmount cancels it, and the
+  re-render a flip causes inside the frame places again at once. Every placement
+  reads the floating chrome (`querySelectorAll` over the page and a rect each) at most once, shared by the flip
+  check and the sideways slide.
+- Tests: `tab-style-ease.test.ts` (busy surface attribute, root class otherwise, `easedStyleChange`), `SnapWidth.test.tsx` (no read on a re-render; the observer measures; grown content widens the box at once), `useEdgeAwarePlacement.test.tsx` (nothing read in a commit; one frame places), `app/canvas-motion.test.ts`
+  (the surface attribute in the ease rule).
+
+### Carried-over rows
+
+- `CanvasElementList` hands each `PreviewedElement` an `ElementRow` (its layer's opacity and, for a
+  stored arrow, its resolved ends as four numbers, `retiredArrowEnds` against the drawn board) and one
+  `RowShared` object held by `useShallowStable` (`@liveworkspace/workbench/hooks/ui/useShallowStable`):
+  every other list prop (the handler bag, `boxedShared`, the editing state, `readOnly`, the ghost ids,
+  the remote selections, `canMove` / `canResize`, the tab font and finish, `fontEpoch`). It draws with
+  the module-level `drawElement`. `PreviewedElement` is memoised on `samePreviewedRow`: the same store,
+  element, shared object and draw, and a row equal field by field. A stored arrow's row walks only when
+  its ends moved; `RetiredArrowView` still compares its ends by value under a preview.
+- There is no carried-over arrow geometry cache (`createArrowGeometryCache`) and no label render reuse
+  here: livehuddle draws no live arrows, and a stored arrow's ends are a lookup per arrow, not a
+  whole-board pass.
+
+### What comes and goes beside the board
+
+- `SplitViewFrame` calls `useBodyEndAnchor()` first: its effect appends a hidden, `aria-hidden` `div[data-body-end]`
+  to `<body>` after the editor's root and removes it on unmount. Every portal (`Portal`, `HintSurface`, the menus,
+  toasts and dialogs) and every element appended to `<body>` lands after it, so the editor's root never gains or
+  loses `:last-child`. WebKit restyles the whole subtree of a sibling whose positional state changes, and Tailwind's
+  `space-y-*` / `divide-*` (`:where(.x > :not(:last-child))`) mark every parent as having its children read
+  `:last-child`.
+- `Canvas` calls `useNoCanvasTextSelection(mainRef)`: a `selectstart` listener on `<main>` that calls
+  `preventDefault()` unless `cancelsCanvasSelectStart(target)` is false, which is when the target (an element, or a
+  text node's parent) sits in `input`, `textarea`, `[contenteditable]:not([contenteditable="false"])` or
+  `.select-text`. A callback ref, or no surface, attaches nothing.
+- `MarqueeRect` renders `<div aria-hidden data-marquee hidden />` while the store holds no sweep, and the same `div`
+  (same type and place, so React keeps the node) with its class and style during one.
+- Measured in WebKit (Playwright 1180 x 820, livedesign, 2,000 labelled boxes and 1,999 pinned arrows at fit zoom,
+  three runs each): a tooltip shown and hidden, long frames 854 to 881 ms to 174 to 206 ms; a marquee's press 807 to
+  821 ms to 134 to 164 ms, its first move 709 to 725 ms to 15 to 40 ms; a union resize's first frame 1,570 to
+  1,596 ms to 1,088 to 1,125 ms. Its later frames (about 0.8 s), the release that selects everything (about 0.5 s) and
+  the deselect (0.6 to 0.9 s) are unchanged: they restyle, lay out and paint every element they change.
+
+### Peers' viewports
+
+- `usePresenceState` holds every peer's last `viewport` op in a `createStateStore` store
+  (`@liveworkspace/workbench/lib/state-store`), and hands the room its `set` in place of a state
+  setter. `useFollowMe` reads the followed peer's entry through `useStoreSlice`, so a viewport from
+  anyone else selects the same value and renders nothing; the Focus Here press reads the whole map
+  from the store when it runs. Held by `useFollowMe.test.tsx` ("renders for the followed peer's
+  viewport alone"): a hundred viewports from a peer not followed, no render.
+
+### At rest
+
+- The still-canvas rule is held in a real browser by `e2e/canvas-still.spec.ts`: on a seeded board,
+  whiteboard and diagram, with a selection's toolbar showing, it counts animation-frame requests
+  over a still second (none), after checking the counter saw the board load. And by the probe's
+  idle row.
+
+### The long-task log
+
+- `useCanvasLongTaskLog()` in `Canvas`: when `debugScopeOn('canvas-perf')` holds (`debug-log.ts`:
+  the same per-page decision `debugLog` makes) and
+  `PerformanceObserver.supportedEntryTypes` includes `longtask`, it observes and, per entry,
+  calls `debugLog('[canvas-perf] long task', { ms, gesture: canvasGestureNow() })`. Otherwise it
+  registers nothing.
+
+### The reference board
+
+- `buildReferenceBoard(seed = REFERENCE_SEED, count = REFERENCE_COUNT)`: a `mulberry32` PRNG; `ROOM_COLUMNS` (12) by
+  `ROOM_ROWS` (8) cells over `REFERENCE_AREA`, each holding a room inset by half of `GAP` (32), its door centred on
+  its bottom wall, a rug on its left half, two desks and two chairs at seeded spots in the left half, a sofa and a
+  plant in the right half, and a 96 px sticky note in its top-right corner; the first `REFERENCE_COUNT - 960` rooms (40) add
+  a text label. Made with the `@livehuddle/document` factories. Ids are `ref-<n>` in that order; the same seed yields
+  the same Space, byte for byte, and `count` takes its first elements (a unit test's smaller office).
+  `FURNITURE_KINDS` (desk, chair, sofa, plant) are the probe's select and drag targets.
+
+### The probe
+
+- A Playwright project `perf` (`testMatch: /perf\/.*\.perf\.ts/`), opt-in with `E2E_PERF=1` and
+  ignored by `chromium`; `pnpm perf:canvas` runs it against the e2e stack. Its pure parts
+  (`reference-board.ts`, `budget.ts`, `trace-tasks.ts`) have unit tests beside them, which the
+  editor app's Vitest runs: it excludes only `e2e/**/*.spec.ts`.
+- It seeds one document, the `space` series (one Workshop tab), with the reference Space, through
+  the api, and opens it as its owner at 1440 × 900, dark, the CPU throttled 4× before load.
+- **Open** (`openBoard`): `REPEATS` (5) opens per tab, each in a fresh browser context; the row is
+  `medianOfRuns` of the five. The gesture rows run on the last one. Before load, an init script
+  records `longtask` and `long-animation-frame` entries (`{ start, end }`, buffered) into one
+  list. After the board's first element shows, the probe polls every `OPEN_POLL_MS` (1,000) until
+  `interactiveMs` reports a quiet window that has actually elapsed (`now - quietFrom ≥
+OPEN_QUIET_MS`), up to `OPEN_SETTLE_TIMEOUT_MS` (60,000; a harness error past it). Only then
+  does it call `dismissQuickTour`, press Escape and `v`. `interactiveMs(from, busy)` is pure
+  (`interactive.ts`): from the tab's GET response, the start of the first `OPEN_QUIET_MS` gap
+  between busy intervals (sorted by start, overlaps merged), as an offset from `from`.
+- Each zoom starts from Shift+1 (fit, centring the board); 100% then presses Mod+0 (a bare `0` is
+  the eraser). A screenshot per tab and zoom goes with the report. After an undo the probe waits
+  1 s, so its commit lands outside the next gesture's window.
+- Each gesture is a step (`setup`, `act`, `reset`, so every run starts alike: a select starts
+  deselected, a drag is undone, a pan and a zoom put the view back) and runs
+  `REPEATS` (5) times untraced. A run's longest task comes from the page's own long-task entries
+  (`timed`: entries ending after the run began), which count only the board's renderer; a drag's
+  median frame from an in-page `requestAnimationFrame` recorder. `medianOfRuns` (`budget.ts`)
+  makes the row: each metric the median of the runs. One more run is traced for attribution
+  (`traces/<tab>-<zoom>-<gesture>.json.gz`) and not counted.
+- The idle row runs `REPEATS` traced 2 s windows; its work is the sum of the renderer main
+  thread's `RunTask` durations (`trace-tasks.ts`; compositor and raster threads are not counted, nor
+  a task whose only work is a script with no URL: the probe's own Playwright evaluations at the
+  window's edges, which read 20 ms each on a hosted runner),
+  the median of the five. Measured values are shown rounded up; a longest task of 0 (no
+  long-task entry: the browser reports none under 50 ms) is shown as `< 50 ms`.
+- Before anything else it calibrates (`calibrate.ts`): `benchmarkInPage` (a fixed DOM, layout, JS
+  and JSON workload, its median of seven runs) on five fresh blank pages, unthrottled; the fastest
+  is the machine's speed (D70). `calibratedThrottle(benchMs)` gives
+  `rate = TARGET_SLOWDOWN × REFERENCE_BENCH_MS / benchMs`, or `1` with `slowerThanTarget` when that
+  is under 1. The report opens with the throttle, the benchmark and the reference;
+  `calibration.json` keeps them.
+- For each tab and each zoom (fit, 100%), with `Emulation.setCPUThrottlingRate` at the calibrated
+  rate, it runs:
+  open, idle (2 s), pan (30 wheel ticks), zoom (16 Ctrl-wheel ticks), select, drag (30 moves),
+  deselect, marquee (25 moves), hover (40 moves). It runs no stroke (`strokeKey: null`): livehuddle has no pen.
+- The probe never sends `Profiler.start`: the trace categories are `devtools.timeline` and
+  `disabled-by-default-devtools.timeline` only. Starting V8's profiler makes source positions
+  available for every compiled function in one main-thread task (about 1.1 s at 4× on a
+  658-element board), which would land in the first gesture's window.
+- `evaluateBudget(measurements)` maps them onto the budget rules; `budgetTable(rows)` renders
+  markdown. Written to `test-results/perf/canvas-perf.md` and `.json`; traces to
+  `test-results/perf/traces/`.
+- A budget miss never fails the test; a harness error (seeding, the stack, a missing element)
+  does.
+
+### Running it
+
+- By hand only: `pnpm --filter @livehuddle/editor perf:canvas` against a local build, which writes the table,
+  report, traces and screenshots to `apps/editor/test-results/perf`. No workflow runs it.
+
+## Interfaces and contracts
+
+```ts
+// ../packages/workbench/src/lib/canvas-gesture.ts
+export type CanvasGesture =
+  'pan' | 'zoom' | 'move' | 'resize' | 'reshape' | 'marquee' | 'stroke' | 'erase';
+export type CanvasGestureState = CanvasGesture | 'idle';
+export const ELEMENT_GESTURES: ReadonlySet<CanvasGesture>;
+export const WHEEL_SETTLE_MS = 150;
+export function beginCanvasGesture(kind: CanvasGesture): () => void;
+export function canvasGestureNow(): CanvasGestureState;
+export function useCanvasGesture(): CanvasGestureState;
+export function selectionMoving(gesture: CanvasGestureState): boolean;
+export function resetCanvasGesturesForTests(): void;
+
+// apps/editor/hooks/canvas/drag-gesture.ts
+export function gestureOfDrag(drag: DragState): CanvasGesture;
+export function dragWaitsToEngage(drag: DragState): boolean;
+
+// ../packages/element-model/src/element-grid.ts
+export const ELEMENT_GRID_CELL = 256;
+export const ELEMENT_GRID_MAX_CELLS = 64;
+export type ElementGrid;
+export function buildElementGrid(elements: readonly Element[]): ElementGrid;
+export function updateElementGrid(grid: ElementGrid, next: readonly Element[]): ElementGrid;
+export function queryElementGrid(grid: ElementGrid, rect: Rect): Element[];
+export function elementGridFor(elements: readonly Element[]): ElementGrid;
+export function createElementGridTracker(): { gridFor(elements: readonly Element[]): ElementGrid };
+
+// packages/document/src/arrow-behind.ts
+export function routeBehindQueryRect(from: Point, to: Point): Rect;
+
+// apps/editor/components/canvas/arrow-view-frame.ts
+export type ArrowViewFrame = ReturnType<typeof deriveArrowViewFrame>;
+export function sameArrowViewFrame(a: ArrowViewFrame, b: ArrowViewFrame): boolean;
+export function sameRects(a: readonly Rect[], b: readonly Rect[]): boolean;
+export function arrowViewGeometry(
+  arrow: ArrowElement, elementIndex: ElementIndex, grid: ElementGrid,
+): { frame: ArrowViewFrame; holes: Rect[] };
+
+// ../packages/workbench/src/components/canvas/CanvasZoomContext.tsx
+export function CanvasZoomProvider(props: { zoom: number; children: ReactNode }): ReactElement;
+export function useCanvasZoom(): number;
+export function CounterScaled(props: ComponentProps<'div'>): ReactElement;
+
+// ../packages/workbench/src/hooks/canvas/useSettledElements.ts
+export const MAP_REDRAW_MIN_MS = 250;
+export function useSettledElements(elements: Element[]): Element[];
+
+// ../packages/workbench/src/hooks/canvas/useEdgeAwarePlacement.ts (one hook for every editor; it was a copy in each)
+export function useEdgeAwarePlacement(
+  bounds: Bounds, canvasOffset: XY, zoom: number, gap: number, suspended?: boolean,
+): { ref; placeAbove: boolean; style: CSSProperties };
+
+// ../packages/workbench/src/hooks/canvas/useCanvasClientOrigin.ts
+export function useCanvasClientOrigin(
+  wrapperRef: RefObject<HTMLElement | null>, active: boolean, viewKey: string,
+): ClientOrigin | null;
+
+// ../packages/workbench/src/lib/debug-log.ts
+export function debugScopeOn(scope: string): boolean;
+
+// ../packages/e2e-kit/src/perf/budget.ts (each editor names its tabs: livehuddle's Measurement<'space'>)
+export type Measurement<Tab extends string = string> = {
+  tab: Tab; zoom: 'fit' | '100%'; gesture: Gesture;
+  longestTaskMs: number; medianFrameMs?: number; idleWorkMs?: number; openMs?: number;
+};
+export type BudgetRow<Tab extends string = string> = Measurement<Tab> & { rule: string; measured: string; pass: boolean };
+export function evaluateBudget<Tab extends string>(m: readonly Measurement<Tab>[]): BudgetRow<Tab>[];
+export function budgetTable(rows: readonly BudgetRow<string>[]): string;
+```
+
+- `queryElementGrid` with a rect of non-finite or negative size returns the oversize list only and
+  logs once (`[element-grid] bad query rect`).
+- `evaluateBudget` rejects a measurement missing its row's metric with `MissingMetric: <gesture>`.
+
+## Data and persistence
+
+- Nothing is persisted: the gesture store, the grid, the settled elements and the zoom context
+  are session state. The reference board is never stored outside the probe's own e2e database.
+- The probe's report, traces and screenshots stay in `test-results/perf` on the machine that ran it.
+
+## Errors and edge cases
+
+| Case                                              | Handling                                                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| A gesture source unmounts mid-gesture             | Its cleanup calls `end()`; the snapshot falls back to the previous open gesture or `idle` |
+| `pointercancel`, window blur during a drag        | The sources' existing cancel paths call `end()`                                           |
+| Two gestures overlap (a wheel zoom during a drag) | The later is the snapshot; ending it restores the earlier                                 |
+| `end()` called twice                              | No-op                                                                                     |
+| An element with `NaN` or infinite bounds          | Not bucketed; `[element-grid] skipped element` logged once per id                         |
+| A giant element (a frame over the whole board)    | Oversize list, returned by every query                                                    |
+| Arrow-to-arrow and group-anchored ends            | Resolved by `deriveArrowViewFrame` as today; the frame compares by value                  |
+| The selection is deleted mid-drag by a peer       | The drag ends through its existing path, ending the gesture                               |
+| Reduced motion                                    | The toolbar fade is the existing micro transition, which reduced motion already flattens  |
+| Probe: seeding or the stack fails                 | The test fails as an error, not as a budget miss                                          |
+
+## Security and trust
+
+- The probe needs no secrets; its stack is local, with test-only keys, as the e2e stack.
+- The reference board is synthetic; no user content enters a report.
+
+## Performance and limits
+
+- Grid build on 1,000 elements: one pass, about 1,000 bucket inserts; an update after a one-element
+  move: a 1,000-entry identity scan plus a handful of bucket copies.
+- Holes per frame: 300 arrows × one query each over a few cells, versus 300 × 1,000 occluder tests
+  today (about 141,000 `isBoxed` calls measured on 658 elements).
+- Frames per frame of a one-element move: 300 `deriveArrowViewFrame` calls, constant each.
+- Element view renders per frame of a one-element move: 1 + its pinned arrows + arrows with
+  changed holes, versus every view today.
+- Selection chrome: zero `getBoundingClientRect` calls per gesture frame.
+- A busy office walking (50 peers and you, every frame): the characters layer renders once a frame; what reads
+  positions as facts reads the coarse copy ([Peer-motion store](peer-motion-store.md) "The coarse copy"), at most
+  about 10 a second plus one per discrete change.
+
+## Presentation and UX
+
+- The floating toolbar and selection popover fade out as a move, resize or reshape engages and
+  fade back in at the box's new place when it ends; the grips are
+  unchanged. A click that never engages a move never hides them.
+- With the selection kept, a zoom change alone (a pinch, a zoom shortcut) re-places them as a
+  move or pan does: at the new zoom they still clear the selection and stay inside the canvas
+  area (`useEdgeAwarePlacement` depends on the zoom, one measure per zoom step, Work Tracker 898).
+- No new copy, empty, loading or error states: nothing a user reads changes.
+
+## Accessibility
+
+- Keyboard nudges (arrow keys) are discrete actions, open no gesture, and never hide the toolbar,
+  so a keyboard user keeps it in reach.
+- The hidden toolbar is `visibility: hidden`, out of the tab order and the accessibility tree for
+  the gesture's length, as for the quick-connect ring today; focus inside it is not moved.
+- Reduced motion: the fade is the existing micro transition, which reduced motion flattens.
+
+## Web Experience
+
+- INP is what this blueprint moves: every interaction's handler, render and paint stay under the
+  budget's 50 ms task line on the reference board.
+- LCP and CLS: unchanged. The gesture store, grid and zoom context render nothing of their own;
+  the toolbar fade changes opacity and visibility only, never layout.
+
+## Observability
+
+- `[canvas-perf] long task` (debug) `{ ms, gesture }`.
+- `[element-grid] skipped element` (debug) `{ id }`, once per id per grid.
+- `[element-grid] bad query rect` (debug) `{ rect }`, once per session.
+- `[canvas-gesture] begin` / `end` (debug) `{ kind, open }`, behind the `canvas-gesture` scope.
+- `[map] redraw` (debug) `{ reason: 'gesture-end' | 'change' | 'trailing', count }`.
+
+## Testing
+
+| Spec rule                                                          | Test                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A still canvas does nothing                                        | `e2e/canvas-still.spec.ts`: no frame requested over a still second; probe idle row                                                                                                                                                                                                                                          |
+| An observer never notifies itself                                  | `useQuickStylePlacement.test.tsx` (shipped)                                                                                                                                                                                                                                                                                 |
+| A pan or zoom moves the canvas, not its elements                   | `CanvasElementsLayer.renders.test.tsx`: re-render with the same inputs renders no view; a zoom renders zoom consumers only                                                                                                                                                                                                  |
+| No layout read in a gesture frame                                  | `useEdgeAwarePlacement.test.tsx`: no measure while suspended, one on resume                                                                                                                                                                                                                                                 |
+| Selection chrome hidden while moving                               | `CanvasSelectionToolbars.test.tsx`: stale under `move`, `resize`, `reshape`                                                                                                                                                                                                                                                 |
+| An update that changes nothing renders nothing                     | `useDocumentHistory.test.ts`: a tick that maps to the same tabs returns the same history                                                                                                                                                                                                                                    |
+| Questions about neighbours ask the index                           | `element-grid.test.ts`; `arrow-behind.test.ts`: grid candidates give the same holes                                                                                                                                                                                                                                         |
+| Whole-board passes linear and once                                 | `useArrowLabelLayouts.hook.test.tsx`: `draftLayout` stable across element changes                                                                                                                                                                                                                                           |
+| The canvas's cursor stays off the elements                         | `CanvasElementsLayer.renders.test.tsx`: every element (boxed and arrow) sits in the one element plane; `app/canvas-motion.test.ts`: `globals.css` keeps the plane's `cursor: auto`                                                                                                                                          |
+| A move re-renders what moved                                       | `CanvasElementsLayer.renders.test.tsx`: moving one element renders it; a preview frame renders no layer; `useLayerDragPreview.test.ts`; `useSnapGuideState.test.ts`: a guide set tells its readers only on a change                                                                                                         |
+| A drop redraws what it reached                                     | `CanvasElementList.rows.test.tsx`: rows carried over draw what rows drawn afresh do after seeded edits; `CanvasElementsLayer.renders.test.tsx`: a moved box walks its slot and its stored arrow's only                                                                                                                      |
+| Gesture store semantics                                            | `canvas-gesture.test.ts`                                                                                                                                                                                                                                                                                                    |
+| Reference board deterministic, mix as specced                      | `reference-board.test.ts`                                                                                                                                                                                                                                                                                                   |
+| Budget evaluation and table                                        | `budget.test.ts` (e2e-kit)                                                                                                                                                                                                                                                                                                  |
+| Opening counts every long frame                                    | `interactive.test.ts`: tasks and frames merged, overlaps, a gap of exactly 500 ms, nothing after the response                                                                                                                                                                                                               |
+| Opening animates nothing across the board                          | `canvas-motion.test.tsx`: arriving elements do not pop and arm no timer, later ones pop; `canvas-motion.test.ts`: the fade rule omits the world                                                                                                                                                                             |
+| Timings come from the trace, never a profiler                      | `canvas-gestures.ts` (e2e-kit): its CDP session sends no `Profiler.*` command                                                                                                                                                                                                                                               |
+| Nothing shown over the page restyles the editor                    | `useBodyEndAnchor.test.tsx` (workbench): the anchor stays last as an overlay comes and goes, and leaves with the editor                                                                                                                                                                                                     |
+| A press on the canvas selects no text                              | `useNoCanvasTextSelection.test.tsx` (workbench): cancelled on the board, left alone in editors, fields and `select-text`                                                                                                                                                                                                    |
+| A sweep adds and removes no element                                | `MarqueeRect.test.tsx` (workbench): one node through a sweep, hidden between                                                                                                                                                                                                                                                |
+| The budget holds                                                   | `pnpm perf:canvas`, by hand                                                                                                                                                                                                                                                                                                 |
+| A Tab Style change on a busy Space eases the canvas, not its parts | `tab-style-ease.test.ts` (workbench); `canvas-motion.test.ts`: the parts' transition is gated on `:not([data-canvas-busy])`; `tab-theme-apply.perf.test.ts` (CPU time, one whole-`tab` op on 2,000 elements); `useTabTheme.test.ts` (one commit)                                                                            |
+| What follows positions as a fact reads the coarse copy             | `CanvasCharactersLayer.perf.test.tsx`: 50 walking peers, the call's scene, the pieces and the game scene about 10 a second, no costume parse; `coarse-store.test.ts`                                                                                                                                                        |
+| Dragging a very large selection                                    | `drag-affected-arrows.perf.test.ts` (CPU time); `CanvasElementsLayer.renders.test.tsx` (no element renders, 1,770 elements); `drag-ride-dom.test.ts` (a plane carries the move); `e2e/perf/large-selection-drag.perf.ts` (script and frame, by hand); `e2e/drag-live.spec.ts` (a collaborator sees a 250-element move live) |
+
+## Constants and configuration
+
+| Constant                 | Value       | Provenance                                                          | Safe range                       |
+| ------------------------ | ----------- | ------------------------------------------------------------------- | -------------------------------- |
+| `WHEEL_SETTLE_MS`        | 150         | D62                                                                 | 100–300                          |
+| `MAP_REDRAW_MIN_MS`      | 250         | Spec                                                                | Spec-fixed                       |
+| `ELEMENT_GRID_CELL`      | 256         | D63                                                                 | 128–1024                         |
+| `ELEMENT_GRID_MAX_CELLS` | 64          | D64                                                                 | 16–1024                          |
+| `REFERENCE_SEED`         | 1           | D65                                                                 | Any integer                      |
+| `REFERENCE_COUNT`        | 1000        | Spec                                                                | Spec-fixed                       |
+| `REFERENCE_AREA`         | 5760 × 2700 | Spec: four 1440 px screens wide, three 900 px high                  | Spec-fixed                       |
+| `TARGET_SLOWDOWN`        | 4           | Spec                                                                | Spec-fixed                       |
+| `REFERENCE_BENCH_MS`     | 13.6        | Measured on the reference machine, quiet (D70)                      | Re-measured only with the budget |
+| `LONG_TASK_MS`           | 50          | Spec                                                                | Spec-fixed                       |
+| `DRAG_MEDIAN_FRAME_MS`   | 33          | Spec                                                                | Spec-fixed                       |
+| `SELECT_TASK_MS`         | 100         | Spec                                                                | Spec-fixed                       |
+| `OPEN_INTERACTIVE_MS`    | 3000        | Spec                                                                | Spec-fixed                       |
+| `OPEN_QUIET_MS`          | 500         | D68                                                                 | Spec-fixed with D68              |
+| `OPEN_POLL_MS`           | 1000        | D80                                                                 | 250–2000                         |
+| `OPEN_SETTLE_TIMEOUT_MS` | 60000       | D80                                                                 | 30000–120000                     |
+| `IDLE_WORK_MS`           | 5           | D66                                                                 | 0–16                             |
+| `BUSY_CANVAS_ELEMENTS`   | 20          | Spec (D125: measured about 7 ms of eased restyle per Space element) | 10–60                            |
+
+## Defaults ledger
+
+Rows D62 to D68, D70, D80 and D125 in [DEFAULTS.md](DEFAULTS.md).

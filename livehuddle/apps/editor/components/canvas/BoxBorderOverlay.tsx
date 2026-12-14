@@ -1,0 +1,58 @@
+// SVG border for the box-path shapes (a mode button, a portal; shape-paint-path). Their fill + corner radius still
+// come from the wrapper div, but a CSS `border-style` can't draw the composite dash
+// patterns (long-dash, dash-dot, dash-dot-dot), so when one of those is
+// picked we drop the wrapper's CSS border and stroke the outline here
+// with a real `stroke-dasharray` instead. The viewBox is the element's
+// pixel size (preserveAspectRatio="none"), so coordinates are 1:1 with
+// screen pixels and the outline never distorts on a stretched box.
+export function BoxBorderOverlay({
+  width,
+  height,
+  stroke,
+  strokeWidth,
+  dasharray,
+  radiusPx,
+}: {
+  width: number;
+  height: number;
+  stroke: string;
+  strokeWidth: number;
+  // SVG dasharray string for the chosen pattern (never the solid case,
+  // which is left to the cheaper CSS path).
+  dasharray: string;
+  // The box's corner radius, in px.
+  radiusPx: number;
+}) {
+  if (strokeWidth <= 0 || width <= 0 || height <= 0) return null;
+  // Stroke straddles the path centre, so inset by half its width to
+  // keep the whole border inside the box (matching CSS's inside border).
+  const inset = strokeWidth / 2;
+  const w = width - strokeWidth;
+  const h = height - strokeWidth;
+
+  const common = {
+    fill: 'none',
+    stroke,
+    strokeWidth,
+    strokeDasharray: dasharray,
+    // Round caps render the dotted / dash-dot dots as true dots and
+    // match the picker's preview icons.
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+
+  // The user's pixel radius, clamped so it never exceeds what the box can hold.
+  const r = Math.min(Math.max(radiusPx - inset, 0), Math.min(w, h) / 2);
+  const outline = <rect x={inset} y={inset} width={w} height={h} rx={r} ry={r} {...common} />;
+
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      aria-hidden
+    >
+      {outline}
+    </svg>
+  );
+}

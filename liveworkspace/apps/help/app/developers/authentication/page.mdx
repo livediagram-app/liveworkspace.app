@@ -1,0 +1,188 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Authentication',
+  description:
+    'Authenticate API requests with a bearer API token. How to create one, how to send it, and how token access differs from the guest path.',
+  path: '/help/developers/authentication/',
+});
+
+<ArticleLayout
+  path="developers/authentication"
+  title="Authentication"
+  description="Authenticate API requests with a bearer token, and how that differs from the in-app guest path."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+External API calls authenticate with an **API token**: a long-lived, revocable credential that acts as your account.
+
+## Get a token
+
+<NotFor app="liveknowledge">
+
+Tokens are made in Settings, not through the API: open **Settings**, choose **Developers**, then **API Tokens** beneath it, in <Per livediagram="livediagram or any other" liveplanner="liveplanner or any other" livedocuments="livedocuments or any other" livedesign="livedesign or any other" livehuddle="livehuddle or any other" all="any" /> liveworkspace app (or on [liveworkspace.app](https://www.liveworkspace.app/explorer?settings=tokens)). The secret is shown **once** at creation; copy it then, because it is never displayed again. See [API Tokens](/help/account-and-data/api-tokens/) for the full walkthrough, including <ForApps app="liveplanner">the read-only option, </ForApps>the six-month lifetime and the 20-token limit.
+
+</NotFor>
+
+Tokens have the form `lwt_` followed by a random string, so they are easy to spot in logs and secret scanners.
+
+<NotFor app="livehuddle">
+
+<Per liveknowledge={<a href="/help/developers/liveknowledge-cli/">The CLI</a>} all={<a href="/help/developers/cli/sign-in-profiles-and-privacy/">The CLI</a>} /> can create its own token for you: <code><Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" liveknowledge="liveknowledge" all="<app>" /> auth login</code> (or `liveworkspace auth login`) signs in through the browser or a device code, once for every liveworkspace app, then sends that token on every request.
+
+</NotFor>
+
+## Send the token
+
+Pass the token in the `Authorization` header as a bearer credential on **every** request. There is no separate login or session step.
+
+<AppNote app="livediagram">
+
+```bash
+curl https://www.livediagram.app/api/documents \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+curl https://www.liveplanner.app/api/projects \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+curl https://www.livedocuments.app/api/documents \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+curl https://www.liveknowledge.app/api/documents \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+curl https://www.livedesign.app/api/designs \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livehuddle">
+
+```bash
+curl https://www.livehuddle.app/api/documents \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+Every request authenticated this way acts as your account, with the same access to your <Noun plural />, folders and content that you have in the editor. Account administration (managing teams, creating or listing tokens, deleting the account) needs a signed-in session and is refused to a token.<NotFor app="liveknowledge"> A read-only token (<Per livediagram={<>one you created when <a href="/help/account-and-data/connect-ai-mcp/">connecting an AI tool</a> with <strong>Read-only access</strong> on</>} liveplanner={<>one made with <strong>Read only</strong> ticked, or approved with <strong>Read-only access</strong> on when <a href="/help/account-and-data/connect-ai-mcp/">connecting an AI tool</a> or the CLI</>} livedocuments={<>one you created when <a href="/help/account-and-data/connect-ai-mcp/">connecting an AI tool</a> with <strong>Read-only access</strong> on</>} livedesign={<>one you created when <a href="/help/account-and-data/connect-ai-mcp/">connecting an AI tool</a> with <strong>Read-only access</strong> on</>} livehuddle={<>one you created with <strong>Read-only</strong> on</>} all={<>one made read-only, for example when <a href="/help/account-and-data/connect-ai-mcp/">connecting an AI tool</a> with <strong>Read-only access</strong> on</>} />) can read<ForApps app="livediagram,liveplanner,livehuddle"> (except a <Noun />'s share-link list, which would hand it edit links)</ForApps>, and every write is refused except revoking itself<NotFor app="livehuddle"> and opening or pairing a (view-only) workbench</NotFor>.</NotFor><ForApps app="liveknowledge"> A token's scopes narrow it further in each knowledgebase: without the write scope it acts as a Participant at most, and a read-only token as a Viewer. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).</ForApps>
+
+## Check or retire the token you are using
+
+`GET /tokens/current` describes the token the request presented: its account, name, whether it is read-only, and when it expires. It is a cheap way for a script to confirm its credential works. `DELETE /tokens/current` revokes that same token, so a script can clean up after itself without you opening Settings.
+
+<AppNote app="livediagram">
+
+```bash
+curl https://www.livediagram.app/api/tokens/current \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="liveplanner">
+
+```bash
+curl https://www.liveplanner.app/api/tokens/current \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livedocuments">
+
+```bash
+curl https://www.livedocuments.app/api/tokens/current \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+
+```bash
+curl https://www.liveknowledge.app/api/tokens/current \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livedesign">
+
+```bash
+curl https://www.livedesign.app/api/tokens/current \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+<AppNote app="livehuddle">
+
+```bash
+curl https://www.livehuddle.app/api/tokens/current \
+  -H "Authorization: Bearer lwt_your_token_here"
+```
+
+</AppNote>
+
+## You need an account
+
+<NotFor app="liveknowledge">
+
+API tokens are a **signed-in-only** feature. The <Per livediagram="canvas" liveplanner="editor" livedocuments="document" livedesign="design" livehuddle="Space" all="editor" />, sharing, and real-time collaboration all stay account-free for guests, but programmatic API access requires [signing in](/help/account-and-data/signing-in/), the same as [teams](/help/collaboration/teams/).
+
+</NotFor>
+
+## Tokens versus the guest path
+
+<NotFor app="liveknowledge">
+
+The editor itself does not use an API token. <Per livediagram={<>When you are not signed in, the app identifies you with your <a href="/help/account-and-data/guest-identity/">guest identity</a>, a guest token kept in your browser and sent as a bearer token. That path is for the first-party app only: it is not a credential you should build integrations on.</>} liveplanner={<>When you are signed in it sends your account's short-lived access token, and when you are not, a <a href="/help/account-and-data/guest-identity/">guest</a> token that liveworkspace issued to this browser. Those are for the first-party app only: they are not credentials you should build integrations on.</>} livedocuments={<>When you are signed in it sends your account's short-lived access token, and when you are not, a <a href="/help/account-and-data/guest-identity/">guest</a> token that liveworkspace issued to this browser. Those are for the first-party app only: they are not credentials you should build integrations on.</>} livedesign={<>When you are not signed in, the app identifies you with a <a href="/help/account-and-data/guest-identity/">guest token</a> that liveworkspace.app gives your browser, sent as a bearer token just as a signed-in session's is. That path is for the first-party app only: it is not a credential you should build integrations on, and it is not used like an API token.</>} livehuddle={<>When you are not signed in, the app identifies you with your <a href="/help/account-and-data/guest-identity/">guest identity</a>, a guest token kept in your browser and sent as a bearer token. That path is for the first-party app only: it is not a credential you should build integrations on.</>} all={<>When you are signed in it sends your account's short-lived access token, and when you are not, a <a href="/help/account-and-data/guest-identity/">guest</a> token that liveworkspace issued to this browser. Those are for the first-party app only: they are not credentials you should build integrations on.</>} /> For anything outside the editor, use an API token.
+
+</NotFor>
+
+## Keep tokens safe
+
+<Note>
+  A token has your account's full read and write access to your <Noun plural />. Treat it like a
+  password: keep it out of source control and shared logs, and never put it in client-side code that
+  ships to a browser. If a token might have leaked, revoke it in **Settings**, **Developers**, **API
+  Tokens** and create a replacement.
+</Note>
+
+## Errors
+
+<NotFor app="liveknowledge">
+
+A request with no credential, or <Per livediagram="a bearer that is not an API token" liveplanner="a bearer that is not an API token" livedocuments="a bearer that is not an API token" livedesign="one whose bearer does not verify" livehuddle="a bearer livehuddle does not recognise" all="a bearer that is not an API token" />, is refused with `400 bad_request` (its message begins `authentication required`); an `lwt_` token that is unknown, expired, or revoked is refused with `401 invalid_token`. See [Errors and Rate Limits](/help/developers/errors-and-rate-limits/) for the status codes and the error response shape.
+
+</NotFor>
+
+</ArticleLayout>

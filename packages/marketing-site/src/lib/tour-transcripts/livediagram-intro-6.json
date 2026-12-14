@@ -1,0 +1,276 @@
+{
+  "file": "livediagram-intro-6.mp4",
+  "seconds": 292.6,
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.4,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.7,
+      "end": 2.5,
+      "kind": "intro",
+      "text": "Draw it."
+    },
+    {
+      "start": 2.8,
+      "end": 3.7,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 4.1,
+      "end": 6.8,
+      "kind": "intro",
+      "text": "livediagram"
+    },
+    {
+      "start": 7.5,
+      "end": 23.9,
+      "kind": "title",
+      "text": "Start from a template."
+    },
+    {
+      "start": 9.1,
+      "end": 23.9,
+      "kind": "caption",
+      "text": "Pick a template. Make it yours."
+    },
+    {
+      "start": 24.5,
+      "end": 48.9,
+      "kind": "title",
+      "text": "Shapes, fast."
+    },
+    {
+      "start": 26.1,
+      "end": 39.6,
+      "kind": "caption",
+      "text": "Add shapes with a click or a key."
+    },
+    {
+      "start": 39.9,
+      "end": 48.9,
+      "kind": "caption",
+      "text": "Name it, connect it, style it."
+    },
+    {
+      "start": 49.5,
+      "end": 69.4,
+      "kind": "title",
+      "text": "The Shape Pen."
+    },
+    {
+      "start": 51.1,
+      "end": 69.4,
+      "kind": "caption",
+      "text": "Sketch it rough. Get clean shapes."
+    },
+    {
+      "start": 70,
+      "end": 86.9,
+      "kind": "title",
+      "text": "Ready-made diagrams."
+    },
+    {
+      "start": 71.6,
+      "end": 86.9,
+      "kind": "caption",
+      "text": "Org charts, chevrons, funnels and more."
+    },
+    {
+      "start": 87.5,
+      "end": 106.9,
+      "kind": "title",
+      "text": "Make it look right."
+    },
+    {
+      "start": 89.1,
+      "end": 101.8,
+      "kind": "caption",
+      "text": "Twelve looks. One click each."
+    },
+    {
+      "start": 102.2,
+      "end": 106.9,
+      "kind": "caption",
+      "text": "Then pick a finish: sketch, marker and more."
+    },
+    {
+      "start": 107.5,
+      "end": 125.9,
+      "kind": "title",
+      "text": "Present from the canvas."
+    },
+    {
+      "start": 109.2,
+      "end": 121.9,
+      "kind": "caption",
+      "text": "Turn any area into a slide."
+    },
+    {
+      "start": 122.2,
+      "end": 125.9,
+      "kind": "caption",
+      "text": "Then present it."
+    },
+    {
+      "start": 126.5,
+      "end": 143.9,
+      "kind": "title",
+      "text": "Record a walkthrough."
+    },
+    {
+      "start": 128.2,
+      "end": 138.5,
+      "kind": "caption",
+      "text": "Talk it through as you move around."
+    },
+    {
+      "start": 138.8,
+      "end": 143.9,
+      "kind": "caption",
+      "text": "Saved, ready to watch and share."
+    },
+    {
+      "start": 144.5,
+      "end": 161.3,
+      "kind": "title",
+      "text": "Work together, live."
+    },
+    {
+      "start": 146.2,
+      "end": 149.7,
+      "kind": "caption",
+      "text": "Share a link. Anyone you choose can join."
+    },
+    {
+      "start": 150.1,
+      "end": 161.3,
+      "kind": "caption",
+      "text": "Edit together, live."
+    },
+    {
+      "start": 161.9,
+      "end": 177.3,
+      "kind": "title",
+      "text": "On any device."
+    },
+    {
+      "start": 163.5,
+      "end": 177.3,
+      "kind": "caption",
+      "text": "Desk, tablet or phone. Always in sync."
+    },
+    {
+      "start": 177.9,
+      "end": 204.3,
+      "kind": "title",
+      "text": "Built for teams."
+    },
+    {
+      "start": 179.5,
+      "end": 191.2,
+      "kind": "caption",
+      "text": "Make a team. Invite your people."
+    },
+    {
+      "start": 191.5,
+      "end": 204.3,
+      "kind": "caption",
+      "text": "Save shapes for the whole team."
+    },
+    {
+      "start": 204.9,
+      "end": 220.3,
+      "kind": "title",
+      "text": "Bring it in. Take it out."
+    },
+    {
+      "start": 206.5,
+      "end": 213,
+      "kind": "caption",
+      "text": "Import from draw.io, Visio, Excalidraw and more."
+    },
+    {
+      "start": 213.3,
+      "end": 220.3,
+      "kind": "caption",
+      "text": "Export to PNG, SVG, PDF and more."
+    },
+    {
+      "start": 220.9,
+      "end": 237.3,
+      "kind": "title",
+      "text": "Build it with AI."
+    },
+    {
+      "start": 222.6,
+      "end": 237.3,
+      "kind": "caption",
+      "text": "Your AI draws it, live on your canvas."
+    },
+    {
+      "start": 237.9,
+      "end": 254.3,
+      "kind": "title",
+      "text": "Ask your canvas."
+    },
+    {
+      "start": 239.6,
+      "end": 254.3,
+      "kind": "caption",
+      "text": "Answers from your diagram, with sources."
+    },
+    {
+      "start": 254.9,
+      "end": 277.3,
+      "kind": "title",
+      "text": "Automate the busywork."
+    },
+    {
+      "start": 256.6,
+      "end": 266.7,
+      "kind": "caption",
+      "text": "When this happens, do that."
+    },
+    {
+      "start": 267,
+      "end": 277.3,
+      "kind": "caption",
+      "text": "Snapshot it, then email me."
+    },
+    {
+      "start": 277.8,
+      "end": 282.7,
+      "kind": "outro",
+      "text": "Even more in livediagram…"
+    },
+    {
+      "start": 283.4,
+      "end": 287.5,
+      "kind": "intro",
+      "text": "livediagram"
+    },
+    {
+      "start": 284.7,
+      "end": 287.5,
+      "kind": "outro",
+      "text": "Draw together instantly for free."
+    },
+    {
+      "start": 285.2,
+      "end": 287.5,
+      "kind": "outro",
+      "text": "livediagram.app"
+    },
+    {
+      "start": 289.8,
+      "end": 292.7,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

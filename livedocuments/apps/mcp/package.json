@@ -1,0 +1,42 @@
+{
+  "name": "@livedocuments/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage && vitest-budgets",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .turbo coverage"
+  },
+  "dependencies": {
+    "@livedocuments/agent-verbs": "workspace:*",
+    "@livedocuments/api-schema": "workspace:*",
+    "@livedocuments/diagram-lint": "workspace:*",
+    "@livedocuments/document": "workspace:*",
+    "@livedocuments/edit-operations": "workspace:*",
+    "@livedocuments/templates": "workspace:*",
+    "@liveworkspace/api-client": "workspace:*",
+    "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/mcp-kit": "workspace:*",
+    "@liveworkspace/render-png": "workspace:*",
+    "@liveworkspace/telemetry": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

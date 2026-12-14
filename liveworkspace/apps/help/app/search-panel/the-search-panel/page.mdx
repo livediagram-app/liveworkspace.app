@@ -1,0 +1,243 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+import { SearchOverview as LivediagramSearchOverview } from '@/editions/livediagram/components/illustrations/search-panel';
+import { SearchOverview as LivedocumentsSearchOverview } from '@/editions/livedocuments/components/illustrations/search-panel';
+import { SearchOverview as LivedesignSearchOverview } from '@/editions/livedesign/components/illustrations/search-panel';
+import { SearchOverview as LivehuddleSearchOverview } from '@/editions/livehuddle/components/illustrations/search-panel';
+import { SearchSettings } from '@/editions/livediagram/components/illustrations/search-panel';
+import { SearchSettings as DocumentsSearchSettings } from '@/editions/livedocuments/components/illustrations/search-panel';
+
+export const metadata = helpMetadata({
+  title: 'The Search Panel',
+  description:
+    'Search everything from one box: your work, teams, tabs, settings and help, then run commands.',
+  path: '/help/search-panel/the-search-panel/',
+});
+
+<ArticleLayout
+  path="search-panel/the-search-panel"
+  title="The Search Panel"
+  description="One box to jump anywhere: your work, teams, tabs, settings and help, plus actions like creating a tab."
+  categoryTitle="Search Panel"
+  categorySlug="search-panel"
+  subArticles={getSubArticles('the-search-panel')}
+>
+
+The **search panel** is the fastest way to get anywhere in <AppName />. It is one box that searches across everything you can reach and runs commands too. The scope adapts to where you are.
+
+<NotFor app="livediagram,liveknowledge">
+
+The same panel finds a <Noun /> from the Explorer and <Per liveplanner="a tab inside the plan you have open" all="an element on the canvas" />.<ForApps app="livedesign,livedocuments,livehuddle"> In the editor it can act on the canvas too.</ForApps>
+
+</NotFor>
+
+<AppNote app="livediagram">
+  It is opened from inside a canvas, where it searches your canvases and teams and that canvas's
+  tabs and elements, and can act on the canvas too. (The [Explorer](/help/explorer/explorer-page/)
+  page has a search panel of its own, over your items, folders, teams, help and settings; this
+  article is about the one in the editor.)
+</AppNote>
+
+## Opening and closing search
+
+- **Keyboard:** press `Cmd` / `Ctrl` + `K`, or `Cmd` / `Ctrl` + `.`. Both open the same panel. (`K` is the usual command-palette shortcut; `.` is the original binding, kept because browsers reserve `Cmd` + `T` for a new browser tab.)
+- **Button:** open **Tools** and choose **Search…**, its first row.
+- **Explorer panel menu:** the Explorer panel's **⋯** menu also has a **Search** row.
+
+<NotFor app="liveknowledge">
+
+The shortcuts work <ForApps app="livedesign,livedocuments,livehuddle,liveplanner">in the editor and on the Explorer page alike, </ForApps>in view-only <Noun plural /><ForApps app="livediagram,livedesign,livedocuments,liveplanner"> and in [zen mode](/help/tools/zen-mode/)</ForApps>.<ForApps app="livedesign,livedocuments,liveplanner"> They are left alone while a dialog is open.</ForApps> While you are typing in a text box<ForApps app="livedesign,livedocuments,livehuddle,liveplanner"> (such as the Explorer's filter box)</ForApps> they are left to that box<ForApps app="livediagram">, and they are off while a slide deck is running</ForApps>. <Per livediagram="They are off" all="In the editor they are off" /> when you turn off keyboard shortcuts in Settings<ForApps app="liveplanner">; on the Explorer page that setting does not turn them off</ForApps>.
+
+**Button:** in the editor, **Tools** is <Per livediagram="in the bottom bar" livehuddle="in the bottom bar" all="near the right-hand end of the bottom bar" />.<NotFor app="livediagram"> On the Explorer page the **Search** button is in the bottom bar<ForApps app="livehuddle,liveplanner">, just before Settings</ForApps>.</NotFor><NotFor app="liveplanner"> On a phone <Per livediagram="the Tools button is its toolbox icon alone" livehuddle="the Search button is the magnifier alone" all="each button is its icon alone" />.</NotFor><ForApps app="liveplanner"> See [Quick Controls](/help/user-interface/quick-controls/).</ForApps>
+
+</NotFor>
+
+The panel pops up near the top of the screen and blurs what is behind it so you can focus on the query. Press `Esc`, click the **Esc** chip at the end of the search box, or click outside the panel to close it.<ForApps app="livediagram"> On a touch screen the chip is a **×**.</ForApps>
+
+## What search covers
+
+Type a few letters and matches appear, grouped by what they are. Matching is a simple, case-insensitive "contains" match on the name, so `flow` finds "Checkout flow" and "Workflow".<ForApps app="liveplanner"> In plans, `plan` finds "Sprint plan" and "Planning".</ForApps> What is in scope depends on where you open it.
+
+<ForApps app="livediagram">
+
+Actions, settings and help articles also match on related words, and when you type several words each one only has to appear somewhere, so "export png" finds **Export…**.
+
+</ForApps>
+
+<Figure
+  app="livedesign"
+  caption="One query, with matches grouped by type and the first result preselected."
+>
+  <LivedesignSearchOverview />
+</Figure>
+<Figure
+  app="livediagram"
+  caption="One query, with matches grouped by type and the first result preselected."
+>
+  <LivediagramSearchOverview />
+</Figure>
+<Figure
+  app="livedocuments"
+  caption="One query, with matches grouped by type and the first result preselected."
+>
+  <LivedocumentsSearchOverview />
+</Figure>
+<Figure
+  app="livehuddle"
+  caption="One query, with matches grouped by type and the first result preselected."
+>
+  <LivehuddleSearchOverview />
+</Figure>
+
+<NotFor app="liveknowledge">
+
+**In the editor**, the panel searches:
+
+- **<Per livedesign={<a href="/help/search-panel/the-search-panel/search-designs/">Designs</a>} liveplanner={<a href="/help/search-panel/the-search-panel/search-projects/">Plans</a>} all={<a href="/help/search-panel/the-search-panel/search-documents/"><Noun plural capital /></a>} />**: your <Noun plural /><NotFor app="livediagram,liveplanner"> and your teams'</NotFor>, by name.
+- **[Teams](/help/search-panel/the-search-panel/search-teams/)**: the teams you belong to, when you are signed in.
+- **Every App**: once you type, what you can open anywhere in liveworkspace that the groups above miss, such as a <Noun /> shared with you<Per livediagram=", your teams' canvases" all="" /> or work in another app. Each is marked with its app's logo and name in the app's colour, and picking one opens it in its own app.
+- **[<Per liveplanner="Tabs, Boards and Cards" all="Tabs and Elements" />](/help/search-panel/the-search-panel/search-tabs-and-elements/)** of the <Noun /> you have open<Per liveplanner={<>: a card by its number (<code>12</code>, <code>#12</code> or <code>WI-12</code>), its card type's prefix (<code>WI</code>) or the words of its title</>} livehuddle="" all=", including text inside table cells" />.
+- Then **Actions**, <NotFor app="liveplanner">**Add to canvas**, </NotFor>**Settings** and **Help** (see below).
+
+The results come in this order: **<Noun plural capital />**, **Teams**, **Every App**, **Tabs**, <Per liveplanner={<><strong>Boards</strong>, <strong>Cards</strong></>} all={<strong>Elements</strong>} />, then **Actions**, <Per liveplanner="" all={<><strong>Add to canvas</strong>, </>} />**Settings** and **Help**.
+
+With an empty box, the panel lists what it can browse (your <Noun plural />, your teams, and the <Noun />'s tabs<NotFor app="liveplanner"> and labelled elements</NotFor>), so you can open it and arrow straight to something. Most groups show at most 8 results (<Per liveplanner="10 for Actions" all="12 for Elements, 10 for Actions and Add to canvas" />, 6 for Settings and Help), so keep typing to narrow a long list.
+
+</NotFor>
+
+<AppNote app="liveknowledge">
+  The panel's first group is **This Knowledgebase**: the pages and passages of the knowledgebase you
+  have open, with the words you typed marked. With an empty box it lists the pages you opened most
+  recently. Below it come your knowledgebases and teams, **Every App**, then **Actions**,
+  **Settings** and **Help**. There is no group of the knowledgebase's pages beside it and nothing to
+  add to a canvas. Most groups show at most 8 results (10 for Actions, 6 for Settings and Help). The
+  search field above the page tree opens the same panel.
+</AppNote>
+
+<NotFor app="livediagram,liveknowledge">
+
+**On the Explorer page**, the panel searches <NotFor app="livehuddle">everything you can open: </NotFor>**Items** (<Per livehuddle="what you can open in every app" liveplanner={<>every plan you can open: your own, your teams' and those shared with you, and every app's items</>} all="your work in every liveworkspace app, including what is shared with you and your teams' work" />), **Folders** (yours and your teams'<NotFor app="liveplanner">, a team's marked "in" its name</NotFor>), **Teams**, **Help** (this help centre's Explorer articles) and, when you are signed in, **Settings**. Nothing is listed until you type<NotFor app="liveplanner">, and each group shows at most 8 results</NotFor>.
+
+</NotFor>
+
+<ForApps app="livedesign,livedocuments">
+
+<Noun plural capital /> kept [Offline](/help/privacy-and-security/offline-mode/) are not searched in
+either place: find them under **Offline** in the Explorer.
+
+</ForApps>
+
+## Beyond navigation
+
+In the editor the panel does more than jump around:
+
+<NotFor app="liveknowledge,liveplanner">
+
+- **[Add to the canvas](/help/search-panel/the-search-panel/search-add-to-canvas/):** search the palette and drop a shape or icon straight onto the canvas.
+
+</NotFor>
+
+<NotFor app="liveknowledge">
+
+- **[Create a new tab](/help/search-panel/the-search-panel/search-create-tab/):** an action result that <Per liveplanner="adds a fresh tab and opens Start Planning on it" all="spins up a fresh tab" />.
+- **[Run <Per liveplanner="a command" all="any command" />](/help/search-panel/the-search-panel/command-palette/):** type an action's name (undo, <ForApps app="liveplanner">rename, </ForApps>export, settings) and run it. The panel doubles as a command palette on `⌘K`.
+
+These only appear once you have typed something, and only inside a <Noun />.<NotFor app="liveplanner"> Commands include <Per livehuddle="auto-align" all="auto layout" />, and you can also <Per livehuddle="switch between Edit and Walk" all="pick up a canvas tool" />.</NotFor>
+
+</NotFor>
+
+<AppNote app="liveknowledge">
+  Type an action's name and run it: **Create New Page**, **Rename Page**, **Share Knowledgebase**,
+  **Export…**, **Import…**, **Knowledgebase Style**, **Find in Page**, **Open Settings** or
+  **Keyboard Shortcuts**. The panel doubles as a command palette on `⌘K`. These only appear once you
+  have typed something, and only inside a Knowledgebase.
+</AppNote>
+
+Two more groups help you find your way:
+
+- **Jump to a setting:** a **Settings** group matches the rows of the [Settings](/help/user-interface/settings/) dialog, by name and by the words people use for them, so "dark mode" finds **Theme**. Each result says which category it lives in ("in Appearance"), and picking it opens Settings on that row with the row highlighted.
+- **Find the help for it:** a **Help** group lists matching articles from this help centre, so the explanation of a feature is reachable from the same box as the feature. Articles match on their search synonyms too. Picking one opens the article in a new browser tab, so you do not lose your place.
+
+<NotFor app="livediagram">
+  On the Explorer page, signed in, the Settings group lists the sections of your account's Settings
+  and each app's settings instead
+  <ForApps app="liveplanner">
+    {' '}
+    (an **Account Settings** section, or an app's own, such as **liveplanner Settings**) and opens
+    Settings there
+  </ForApps>
+  , and the Help group offers the Explorer's own articles.{' '}
+</NotFor>
+<Per
+  liveplanner={'"kanban" finds Boards.'}
+  liveknowledge=""
+  all={'In the editor, "transparency" finds Opacity.'}
+/>
+
+<Figure
+  app="livediagram,livedesign,liveplanner,livehuddle,all"
+  caption="A Settings result names the category it opens on, with matching help articles listed last."
+>
+  <SearchSettings />
+</Figure>
+
+<Figure
+  app="livedocuments"
+  caption="A Settings result names the category it opens on, with matching help articles listed last."
+>
+  <DocumentsSearchSettings />
+</Figure>
+
+<NotFor app="liveknowledge">
+
+<Per livedesign="The Help group" livediagram="The Help group" all="In the editor the Help group" />
+always sits last, so a help article never steals the `Enter` from somewhere you were trying to go.
+
+</NotFor>
+
+## Picking a result
+
+Results are ordered by group, and the very first match is preselected, so for the common case you can just type and press `Enter`. Otherwise click a row, or press the `↑` and `↓` arrow keys to move the highlight and `Enter` to pick it. Picking a result takes you exactly where it points. The panel closes as it goes.
+
+<NotFor app="liveknowledge">
+
+That means opening a <Noun /><NotFor app="livediagram"> or folder</NotFor>, switching to a tab, <NotFor app="liveplanner">selecting an element, </NotFor>or <Per livediagram="opening a team's page in the Explorer" all="jumping to a team" />.
+
+</NotFor>
+
+## Ask AI from search
+
+When a name is not enough, ask the AI to find it from the same box. Type what you are looking for in your own words, then press `Tab`: the box turns into **Ask AI** (its placeholder reads "Ask AI to find…") and asks at once, with your words kept. The first row of the results, **Ask AI: "your words"**, does the same when you click it or pick it with the arrow keys and press `Enter`. Typing on its own still only searches, and nothing is sent to the AI until you ask.
+
+The answer appears in the panel, with the things it found listed under it as numbered results. Use the arrow keys to move through them and `Enter` to open one, or click it. Press `Tab` or `Shift` + `Tab` to go back to searching with your words still in the box.
+
+The AI only looks through what search itself could show you, with the same permissions, so it never finds anything you could not open.<ForApps app="liveknowledge"> In a knowledgebase it asks this knowledgebase's **Ask**: the answer cites its pages, and **Open in Ask**, after the results, carries on the same chat in the Ask view.</ForApps>
+
+On a phone or tablet there is no `Tab` key: tap the **Ask AI** button next to the close button to switch, and tap it again to go back.
+
+If there is no AI to ask, the Ask AI row says why, for example **Sign in to ask AI.** or **Ask AI needs a connection.**, and `Tab` moves around the panel as usual. Answers use the same AI and limits as Ask everywhere else.
+
+## Read-only views
+
+Search only navigates, so it works in a view-only <Noun /> too: you can still find and jump to tabs<NotFor app="liveknowledge,liveplanner"> and elements</NotFor>. The command palette keeps only the actions that do not change the <Noun />.<NotFor app="liveknowledge,liveplanner"> **Add to canvas** results are not offered there.</NotFor><NotFor app="liveknowledge"> See [The Command Palette](/help/search-panel/the-search-panel/command-palette/#in-read-only-views).</NotFor>
+
+<NotFor app="liveknowledge,liveplanner">
+
+<Tip>
+  Looking for <Per livediagram="a node" livehuddle="an element" all="something" /> buried deep in a{' '}
+  <Per livedesign="long" livedocuments="long" all="big" /> <Noun />? Open search inside the editor
+  and type part of its label<NotFor app="livehuddle">, even a word from a table cell,</NotFor> and
+  jump straight to it.
+</Tip>
+
+</NotFor>
+
+<AppNote app="liveplanner">
+  <Tip>
+    A plan with lots of tabs? Press `⌘K`, type part of a tab's name and press `Enter` to switch to
+    it, quicker than scanning the tab bar.
+  </Tip>
+</AppNote>
+
+</ArticleLayout>

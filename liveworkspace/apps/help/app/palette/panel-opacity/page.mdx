@@ -1,0 +1,97 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+import { PanelOpacity } from '@/editions/livediagram/components/illustrations/palette-modes';
+import { SettingsPanelsPane } from '@liveworkspace/help-site/art/illustrations/settings-dialog';
+import { PanelOpacity as DesignPanelOpacity } from '@/editions/livedesign/components/illustrations/palette-modes';
+import { PanelOpacity as DocumentsPanelOpacity } from '@/editions/livedocuments/components/illustrations/palette-modes';
+import { PanelOpacity as HuddlePanelOpacity } from '@/editions/livehuddle/components/illustrations/palette-modes';
+
+export const metadata = helpMetadata({
+  title: 'Panel Opacity',
+  description:
+    'Make the editor’s panels translucent with a slider in Settings, so the canvas shows through them while you work.',
+  path: '/help/palette/panel-opacity/',
+});
+
+<ArticleLayout
+  path="palette/panel-opacity"
+  title="Panel Opacity"
+  description="Make the editor's panels translucent so the canvas shows through, set with a slider in Settings."
+  categoryTitle="Palette"
+  categorySlug="palette"
+  subArticles={getSubArticles("panel-opacity")}
+>
+
+Panel Opacity lets you see the <Noun /> through the editor’s panels. It is a slider in [Settings](/help/user-interface/settings/), under **Panels**.
+
+<Figure caption="Settings, Panels: the Panel Opacity slider, here at 70%.">
+  <SettingsPanelsPane noun="canvas" highlight="panel-opacity" />
+</Figure>
+
+## What it does
+
+Drag the slider down and every panel becomes translucent, so the canvas behind them stays visible while you work near an edge. The percentage next to the slider shows the current setting, from 100% (fully solid, the default) down to 30%, in steps of 5%. The panels change when you let go of the slider.
+
+<Figure app="livediagram,liveplanner,all" caption="At a lower opacity the panels turn translucent, so the canvas behind them stays visible.">
+  <PanelOpacity />
+</Figure>
+
+<Figure app="livedesign" caption="At a lower opacity the Pages rail turns translucent, so the page behind it stays visible.">
+  <DesignPanelOpacity />
+</Figure>
+
+<Figure app="livedocuments" caption="A translucent panel lets the page behind it show through.">
+  <DocumentsPanelOpacity />
+</Figure>
+
+<Figure app="livehuddle" caption="Panel Opacity lets the floor show through the palette strip.">
+  <HuddlePanelOpacity />
+</Figure>
+
+So a translucent panel never gets in your way, each panel snaps back to fully opaque the moment you hover over it or focus something inside it, then fades back once you move away. You always get a clear, readable panel exactly when you are using it. On a phone or tablet, where there is no hover, panels stay fully opaque.
+
+## Where it applies
+
+<NotFor app="livehuddle">
+
+Panel Opacity affects every panel: the corner panels (the Map and the tool panels), the panels that open as popovers from a button, and the [palette strip](/help/palette/toolbar-layout/). Buttons are not panels, so the menu button and the buttons in the bottom-right corner stay fully opaque, and so do menus and dialogs.
+
+</NotFor>
+
+<ForApps app="livehuddle">
+
+Panel Opacity affects the [palette strip](/help/palette/toolbar-layout/) and the panels that open from it. Buttons are not panels, so the menu button and the buttons in the bottom-right corner stay fully opaque, and so do menus and dialogs.
+
+</ForApps>
+
+<AppNote app="livediagram">
+  The popover panels are Layers, Collaborate, Session, Tidy Up, the Magnifier, and the Poll and Vote
+  panels from the Session buttons. The [Quick Style panel](/help/canvas/quick-style-panel/) is
+  covered too.
+</AppNote>
+
+<AppNote app="livedesign">
+  The popover panels are Collaborate, Contents and the Photo panel. The [Quick Style
+  bar](/help/canvas/quick-style-panel/) and the card of actions in the top-right corner are covered
+  too.
+</AppNote>
+
+<AppNote app="livedocuments">
+  The popover panels are Collaborate and Contents. The Quick Style bar beside a selected element is
+  covered too, and so is the card at the top right that holds Copy, Present and Share, which fades
+  with the strip so the two read as one row.
+</AppNote>
+
+<AppNote app="livehuddle">
+  livehuddle has no popover panels. The Quick Style panel for a selected item and the call dock are
+  covered too, and so is the card at the top right.
+</AppNote>
+
+The [Explorer](/help/explorer/explorer-panel/) is the one panel that always stays fully opaque, whatever the setting. Its menus open beside it, so a translucent Explorer would fade just as you used one of them.
+
+## Resetting it
+
+Drag the slider back to 100% to make the panels solid again. The setting is saved with your other [settings](/help/user-interface/settings/). When you are signed in it follows you to your other devices; as a guest it stays with this browser.
+
+</ArticleLayout>

@@ -1,0 +1,83 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Link Shapes to Plan Data',
+  description:
+    "Link a shape to a row of a liveplanner Sheet or a card, and rules colour it, label it and badge it from the plan's values, live.",
+  path: '/help/canvas/links/data-links/',
+});
+
+<ArticleLayout path="canvas/links/data-links" title="Link Shapes to Plan Data" description="Link a shape to a row of a liveplanner Sheet or a card, and rules colour it, label it and badge it from the plan's values, live." categoryTitle="Canvas" categorySlug="canvas" parentArticle={{ title: "Links and Link Cards", slug: "links" }} subArticles={getSubArticles("links").filter((a) => a.slug !== "data-links")}>
+
+A status diagram is only as good as the last time someone recoloured it. **Data links** make the plan do it: link a shape to a row of a [liveplanner](https://liveplanner.app) Sheet, or to a card on a Board, and its colours, a label line and a badge follow that row's values. When someone changes the row in liveplanner, the shape changes on every open canvas within a couple of seconds, with no reload.
+
+## Linking One Shape
+
+<Step n={1}>
+  Right-click the shape, open **Resources** at the foot of its menu and press **Link to Data…**,
+  just below Live Status.
+</Step>
+
+<Step n={2}>
+  Pick one of your plans, then a **Sheet** or a **Board** in it. Under **One Row or Card**, pick the
+  row (or card) the shape stands for. The row whose first column matches the shape's words is picked
+  for you.
+</Step>
+
+<Step n={3}>
+  Press **Link Row** (or **Link Card**). **Data Rules** opens next, so you can pick how it looks.
+</Step>
+
+## Linking Many Shapes by a Key
+
+An architecture diagram usually has one shape per row of a status Sheet. Instead of linking each one, open **Link to Data…** on any of them and pick **Many Shapes by Key**. Pick the Sheet and its **Key** column (the first column by default): every shape on the tab whose words match a value in that column follows that row. The dialog says how many rows match and how many shapes have no row before you press the Link button, which counts them.
+
+Shapes match by their words, with spaces and capitals aside. A locked shape is left out.
+
+## Data Rules
+
+Each rule reads as a sentence: **When** Status **is** Down **→** a rose fill and a thick border. The first rule that matches styles the shape; when none matches, it keeps its own style.
+
+- **Tests**: is, is not, contains, above, below, is empty and is filled. **Above** and **below** read the number a value starts with, so `940 ms` is above `500`.
+- **Look**: a fill, a border colour and a thick border, each optional.
+- **Status Colours** adds a rule for each option of a Dropdown column in the option's own colour, or the usual Up, Degraded and Down when the column has no options. A first link on a Sheet with a **Status** column starts with these.
+- **Label shows** puts one field's value in small type under the shape's words. **Badge shows** puts one in a pill on the shape's corner, with a dot in the matched rule's colour.
+- Drag a rule by its handle, or use its arrows, to change the order.
+
+Press **Save** to keep the rules. For shapes linked by a key, the rules apply to every one of them.
+
+## Reading a Linked Shape
+
+A small table glyph sits among the shape's indicators. Select the shape (or press the glyph) to see its **row card**: every field and its value, when it was read, which rule matched, and **Open in liveplanner**, which opens the card, or the Sheet the row is on. While a shape on the tab is linked, the corner card at the top right says **Infra Status · live**.
+
+## Who Sees What
+
+| Role            | What they can do                                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Editor**      | Link shapes, change rules, label and badge, and unlink.                                                                            |
+| **Participant** | Sees the colours. Sees the values, the label, the badge and Open in liveplanner only if they can open the plan themselves.         |
+| **Viewer**      | The same as a Participant, in the editor, a share link or Present.                                                                 |
+
+Values are read with each person's own access to the plan, never the canvas's. Someone who can open the canvas but not the plan sees the shape **as it last looked**, with a lock in place of the table glyph and no label or badge. Its card says **Linked to a plan you can't open** and offers **Request Access**.
+
+<Note>
+  The colours are saved in the canvas whenever an Editor has it open, so they are visible to
+  everyone. The values (the label, the badge and the row card) are never saved in the canvas.
+</Note>
+
+## Unlinking, Copies and Exports
+
+- **Unlink** (in Data Rules) takes the link off and keeps the shape exactly as it looks now. **Unlink All** does it for every shape a key link joined.
+- **Duplicate, copy and paste** keep the link.
+- **Exports** (image, PDF, Mermaid, JSON) draw the shapes as you see them, with no link and no values.
+- **Save to Library** and a **Community** post keep the colours and drop the link.
+
+## When the Plan Changes
+
+- **A row deleted**: the card says the row is no longer there, and the shape keeps its last look.
+- **A column renamed**: a rule naming the old name stops matching, and Data Rules shows it as missing.
+- **The plan can't be reached**: the corner card says **paused, trying again**, and shapes keep their last look until it answers.
+
+</ArticleLayout>

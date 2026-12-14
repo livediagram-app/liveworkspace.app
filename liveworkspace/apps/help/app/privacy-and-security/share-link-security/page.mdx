@@ -1,0 +1,148 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import {
+  SharePasswordSwitch,
+  ShareLifetimes,
+} from '@/editions/livediagram/components/illustrations/sharing';
+import { SharePasswordSwitch as DesignSharePasswordSwitch, ShareLifetimes as DesignShareLifetimes } from '@/editions/livedesign/components/illustrations/sharing-pass-options';
+import { SharePasswordSwitch as DocumentsSharePasswordSwitch, ShareLifetimes as DocumentsShareLifetimes } from '@/editions/livedocuments/components/illustrations/sharing-pass-options';
+import { SharePasswordSwitch as PlannerSharePasswordSwitch, ShareLifetimes as PlannerShareLifetimes } from '@/editions/liveplanner/components/illustrations/sharing-passes';
+import { SharePasswordSwitch as HuddleSharePasswordSwitch, ShareLifetimes as HuddleShareLifetimes } from '@/editions/livehuddle/components/illustrations/sharing-pass-options';
+
+export const metadata = helpMetadata({
+  title: 'Share Link Security',
+  description:
+    'Add a password or an expiry to a share link so a shared URL does not grant access forever.',
+  path: '/help/privacy-and-security/share-link-security/',
+});
+
+<ArticleLayout path="privacy-and-security/share-link-security" title="Share Link Security" description="Two self-serve controls, a share password and link expiry, that bound who can open a shared work and for how long." categoryTitle="Privacy and Security" categorySlug="privacy-and-security">
+
+A share link (the Share dialog calls each one a **pass**) is a capability: anyone holding the URL has its role. That is what makes sharing frictionless, but it also means a link left lying around keeps working. <AppName /> gives you two controls to tighten that up, a password on the <Noun /> and an expiry on each link, plus revoking a link outright. All three live in the **Share** dialog, and none of them ever stops you, the owner.
+
+<NotFor app="livehuddle">
+
+The roles are **Editor**, **Participant** or **Viewer**.<ForApps app="liveplanner"> A link has a lifetime rather than an expiry (the two mean the same here).</ForApps>
+
+</NotFor>
+
+<AppNote app="livehuddle">
+  The roles are **Editor** or **Participant** (a new pass starts as Participant). A pass made before
+  livehuddle stopped offering Viewer links still works as a **Viewer (Legacy)** pass.
+</AppNote>
+
+## Share Password
+
+You can put a single password on a <Noun />: switch on **Password Protection** in the Share dialog, type it, and choose **Save**. Once it is set, anyone opening any share link for that <Noun /> must enter it before they can view, and the password rides along on every later request so their edits stay gated too.
+
+The password is 6 to 256 characters (spaces at either end don't count). A <Noun /> shared to the Community can't have a password while its post is public.
+
+- **One password covers every link** on the <Noun />, [embeds](/help/collaboration/sharing/embeds/) included, not one password per link. While a password is set, the live image option is unavailable, because an image can't ask for a password.
+- **You always bypass it.** The owner is identified directly, so you never get prompted on your own <Noun />. So are members of the [team](/help/collaboration/teams/) whose library holds it.
+- **Nobody can read it back.** <AppName /> stores only a scrambled (hashed) form of the password, so even you see just **Password Set**. Note it down when you choose it; use **Replace** or **Remove** any time.
+- **Changing it takes effect at once.** Setting or replacing the password sends everyone currently in the <Noun /> through a link back to the password prompt.
+- **Guessing is limited.** Password tries are limited to 10 a minute from one network, and 30 wrong tries a minute on one <Noun /> from anywhere; share-code lookups are limited per network too.
+
+<AppNote app="liveplanner">
+  Changing the password reaches people already in the plan within a few minutes, not at once, and a
+  live image of the plan shows nothing while a password is set.
+</AppNote>
+
+<Figure app="livediagram,all" caption="With a password saved, Password Protection shows Password Set with Replace and Remove.">
+  <SharePasswordSwitch />
+</Figure>
+
+<Figure app="livedesign" caption="With a password saved, Password Protection shows Password Set with Replace and Remove.">
+  <DesignSharePasswordSwitch />
+</Figure>
+
+<Figure app="livedocuments" caption="With a password saved, Password Protection shows Password Set with Replace and Remove.">
+  <DocumentsSharePasswordSwitch />
+</Figure>
+
+<Figure app="liveplanner" caption="With a password saved, Password Protection shows Password Set with Replace and Remove, and every pass wears the Password tag.">
+  <PlannerSharePasswordSwitch />
+</Figure>
+
+<Figure app="livehuddle" caption="Password Protection on a pass: everyone opening it must enter the password first.">
+  <HuddleSharePasswordSwitch />
+</Figure>
+
+The goal is to stop people guessing or stumbling onto a share URL, not to provide cryptographic protection. See [Share Passwords](/help/collaboration/sharing/share-passwords/) for the full walkthrough.
+
+## Link Expiry
+
+When you create a pass, the **Valid** control sets its lifetime, so access ends automatically without you having to remember to revoke it.
+
+| Choice   | Lifetime                |
+| -------- | ----------------------- |
+| Forever  | no expiry (the default) |
+| 1 week   | 7 days                  |
+| 1 month  | 30 days                 |
+| 6 months | 183 days                |
+
+When a link expires it stops granting access everywhere at once: the share URL, its embed and live image, and the real-time room all behave as if the link were revoked. The expired link does not vanish, though. It moves to the **Expired** section of the Share dialog, where you can delete it or **Extend** it for the same lifetime again, counted from now. A link's lifetime can't be changed after it is created. See [Share Link Expiry](/help/collaboration/sharing/share-link-expiry/).
+
+<Figure app="livediagram,all" caption="Valid sets a new pass's lifetime; an expired pass waits under Expired until you extend or delete it.">
+  <ShareLifetimes />
+</Figure>
+
+<Figure app="livedesign" caption="Valid sets a new pass's lifetime; an expired pass waits under Expired until you extend or delete it.">
+  <DesignShareLifetimes />
+</Figure>
+
+<Figure app="livedocuments" caption="Valid sets a new pass's lifetime; an expired pass waits under Expired until you extend or remove it.">
+  <DocumentsShareLifetimes />
+</Figure>
+
+<Figure app="liveplanner" caption="Valid sets a new pass's lifetime; an expired pass waits under Expired until you extend or delete it.">
+  <PlannerShareLifetimes />
+</Figure>
+
+<Figure app="livehuddle" caption="Each pass can last Forever, 1 week, 1 month or 6 months, and an expired one can be extended.">
+  <HuddleShareLifetimes />
+</Figure>
+
+<AppNote app="livehuddle">
+  **Link previews.** Paste a share link into Slack, Microsoft Teams, Discord, iMessage, WhatsApp, X or LinkedIn and its preview shows the Space's name and a picture of its tab: the link's own tab for a [link to one tab](/help/collaboration/sharing/one-tab/), otherwise the first. The picture is the same one a [live image](/help/collaboration/sharing/live-image/) shows, and it updates after the Space is saved.
+
+A preview never gives away more than the link does. These show only the plain livehuddle card, with no name and no picture:
+
+- A link to a Space with a **share password**.
+- A link that is revoked or expired, or to a Space in the Trash.
+- A Space's own address, which only its owner can open, so pasting it in a public channel tells the channel nothing.
+
+So if a Space's name or first tab is sensitive, set a share password before you paste its link anywhere public.
+
+</AppNote>
+
+<Note>
+  Existing live sessions are not force-disconnected at the exact expiry moment; a visitor loses
+  access on their next load or save. To cut someone off instantly, revoke the link instead: revoking
+  disconnects everyone using it straight away.
+</Note>
+
+<AppNote app="liveplanner">
+  Access is checked with short-lived passes that are renewed every few minutes, so a change to the
+  password or a team reaches people already in the plan within a few minutes. Revoking a link, or
+  changing which tabs it opens, is faster: everyone using it is sent out or reloaded straight away.
+</AppNote>
+
+<Tip>
+  Use the two together for sensitive work: a password stops casual access, and an expiry bounds how
+  long even the right people keep it. Remember that anyone who can see an embed's page source can
+  see its link.
+</Tip>
+
+<NotFor app="livehuddle">
+
+Prefer a **Viewer** <Per liveplanner="link" all="pass" /> when people only need to <Per liveknowledge="read" all="look" />, or a **Participant** <Per liveplanner="link" all="pass" /> when they <Per livediagram="need to add stickies and vote without reshaping the board" livedesign="need to add stickies, text and pictures without reshaping the pages" livedocuments="only need to edit the text and comment" liveknowledge="should edit pages without changing the knowledgebase's settings" liveplanner="need to add and move cards, comment and vote without changing a board's columns or settings" all="need to add to the work without reshaping it" />.
+
+</NotFor>
+
+<AppNote app="livehuddle">
+  Keep to a **Participant** pass, the default, unless people need to build: Participants walk, talk
+  and react without changing the Space.
+</AppNote>
+
+</ArticleLayout>

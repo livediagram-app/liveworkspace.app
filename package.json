@@ -1,0 +1,86 @@
+{
+  "name": "liveworkspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "prepare": "node scripts/git-hooks/install.mjs",
+    "prepush:quick": "node scripts/git-hooks/pre-push.mjs --quick",
+    "build": "turbo run build --concurrency=2",
+    "dev": "turbo run dev",
+    "keys": "node .github/scripts/service-keys.mjs",
+    "lint": "turbo run lint --concurrency=2",
+    "test": "turbo run test --concurrency=2",
+    "test:coverage": "turbo run test:coverage --concurrency=2",
+    "typecheck": "turbo run typecheck --concurrency=2",
+    "staging:check": "turbo run staging:check",
+    "icons:vendor": "pnpm --filter @liveworkspace/icons vendor:lucide",
+    "dev:diagram": "turbo run dev --filter=@livediagram/*",
+    "dev:planner": "turbo run dev --filter=@liveplanner/*",
+    "dev:workspace": "LOCAL_WORKERS=workspace turbo run dev --filter=@liveworkspace/site --filter=@liveworkspace/help --filter=@liveworkspace/local-workers",
+    "dev:accounts": "turbo run dev --filter=@liveworkspace/accounts",
+    "dev:telemetry": "turbo run dev --filter=@liveworkspace/telemetry-service",
+    "dev:community": "turbo run dev --filter=@liveworkspace/community-service",
+    "dev:subscription": "turbo run dev --filter=@liveworkspace/subscription-service",
+    "dev:media": "turbo run dev --filter=@liveworkspace/media-service",
+    "dev:index": "turbo run dev --filter=@liveworkspace/index-service",
+    "dev:status": "turbo run dev --filter=@liveworkspace/status-service",
+    "dev:drive": "turbo run dev --filter=@liveworkspace/drive-service",
+    "dev:site": "turbo run dev --filter=@liveworkspace/site",
+    "dev:help": "turbo run dev --filter=@liveworkspace/help",
+    "dev:design": "turbo run dev --filter=@livedesign/*",
+    "dev:documents": "turbo run dev --filter=@livedocuments/*",
+    "dev:huddle": "turbo run dev --filter=@livehuddle/*",
+    "dev:knowledge": "turbo run dev --filter=@liveknowledge/*"
+  },
+  "devDependencies": {
+    "@liveworkspace/prettier-config": "workspace:*",
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2008",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.172.1"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": "^8.5.18",
+      "undici": "^7.28.0",
+      "js-yaml": "^5.5.1",
+      "esbuild": "^0.28.1",
+      "fast-uri": "^3.1.6",
+      "qs": "^6.16.0",
+      "nanoid": "^3.3.18",
+      "vitest": "^5.0.1",
+      "@hono/node-server": "^2.0.5",
+      "ws": "^8.21.0",
+      "sharp": "^0.35.5",
+      "brace-expansion@1": "^1.1.16",
+      "brace-expansion@2": "^2.1.2",
+      "brace-expansion@3 || 4 || 5": "^5.0.8",
+      "onnxruntime-node>global-agent": "^4.1.3",
+      "@tensorflow/tfjs>argparse": "^2.0.1",
+      "glob@13": "^14.0.2",
+      "minimatch@10": "^11.0.1",
+      "body-parser@2": "^2.4.0",
+      "tar@7": "^8.1.2",
+      "cross-spawn@7": "^7.1.0"
+    },
+    "packageExtensions": {
+      "@huggingface/transformers@3.8.1": {
+        "dependencies": {
+          "onnxruntime-common": "1.21.0"
+        }
+      }
+    },
+    "patchedDependencies": {
+      "@better-auth/oauth-provider@1.7.16": "patches/@better-auth__oauth-provider@1.7.16.patch"
+    }
+  }
+}

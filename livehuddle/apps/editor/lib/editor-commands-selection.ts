@@ -1,0 +1,100 @@
+import { SHAPE_MARKERS, type ShapeMarker } from '@livehuddle/document';
+import type { CommandContext, CommandHandlers, EditorCommand } from './editor-commands';
+
+// COMMANDS THAT ACT ON WHAT IS SELECTED (docs/specs/007-editor/command-palette.md's search palette).
+//
+// Split out of buildEditorCommands, which was one 250-line function assembling
+// every command in the editor. This is the block that depends on the
+// SELECTION rather than on the document, the tab or the history: duplicate,
+// delete, turn, animation, and the status markers. Notes and
+// comments left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md
+// "Comments, actions, links and notes").
+//
+// It needs nothing from the rest of that function beyond the context and the
+// handlers — the two flags it used (`hasSelection`, `isSingle`) are one
+// comparison each on ctx, so they are derived here rather than threaded in.
+
+// Human-readable marker names for the "Add … marker" commands. The raw ids
+// ('green-circle', 'checkbox-checked', ...) aren't search-friendly.
+const MARKER_LABEL: Record<ShapeMarker, string> = {
+  'green-circle': 'Green Status',
+  'orange-circle': 'Amber Status',
+  'red-circle': 'Red Status',
+  'checkbox-unchecked': 'Unchecked Box',
+  'checkbox-checked': 'Checked Box',
+};
+
+export function selectionCommands(ctx: CommandContext, h: CommandHandlers): EditorCommand[] {
+  const out: EditorCommand[] = [];
+  const hasSelection = ctx.selectionCount > 0;
+  const isSingle = ctx.selectionCount === 1;
+  // --- Selection commands. Ranked first so they stay in context with what's
+  // selected. Delete / Duplicate / reorder work for single + multi.
+  if (hasSelection) {
+    out.push({
+      id: 'delete',
+      name: 'Delete Selection',
+      keywords: 'delete remove erase clear',
+      run: h.deleteSelection,
+    });
+    out.push({
+      id: 'duplicate',
+      name: 'Duplicate Selection',
+      keywords: 'duplicate copy clone',
+      run: h.duplicateSelection,
+    });
+  }
+
+  // No Bring to Front, Send to Back or free Rotate (docs/specs/002-project-scope/not-in-livehuddle.md "Element looks,
+  // layers, opacity and rotation"). A piece of furniture turns a quarter at a time (docs/specs/009-elements/furniture-facing.md "Turning a
+  // placed piece"): a single piece or a selection holding one.
+  if (ctx.selectionTurns) {
+    out.push({
+      id: 'rotate-left',
+      name: 'Rotate Left',
+      keywords: 'rotate turn face facing furniture anticlockwise counterclockwise left quarter',
+      run: () => h.turn(-1),
+    });
+    out.push({
+      id: 'rotate-right',
+      name: 'Rotate Right',
+      keywords: 'rotate turn face facing furniture clockwise right quarter',
+      run: () => h.turn(1),
+    });
+  }
+
+  // Clear animation works for any single animated element — a boxed
+  // `animation` or an arrow's `flow` (so it sits outside the boxed-only
+  // block above). Offered only when the element actually has one.
+  if (isSingle && ctx.hasAnimation) {
+    out.push({
+      id: 'clear-animation',
+      name: 'Clear Animation',
+      keywords: 'animation animate clear remove stop motion flow',
+      run: h.clearAnimation,
+    });
+  }
+
+  // Markers are shape-only: clear the current one (if any), then offer the
+  // rest of the catalogue.
+  if (isSingle && ctx.singleIsShape) {
+    if (ctx.marker) {
+      out.push({
+        id: 'clear-marker',
+        name: 'Clear Marker',
+        keywords: 'marker status dot badge clear remove none',
+        run: () => h.setMarker(null),
+      });
+    }
+    for (const m of SHAPE_MARKERS) {
+      if (m === ctx.marker) continue;
+      out.push({
+        id: `marker-${m}`,
+        name: `Add ${MARKER_LABEL[m]} Marker`,
+        keywords: `marker status dot badge add ${m}`,
+        run: () => h.setMarker(m),
+      });
+    }
+  }
+  return out;
+}

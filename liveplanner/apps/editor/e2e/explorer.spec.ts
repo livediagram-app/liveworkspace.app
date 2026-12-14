@@ -1,0 +1,189 @@
+import type { Page } from '@playwright/test';
+import { expect, expectNoPageErrors, test } from './fixtures';
+
+// The Files tab, named by its word and the count beside it once known ("Files 3"), which shows on every tab.
+const FILES_TAB = /^Files\s*[\d,]*$/;
+
+// The shared Explorer (@liveworkspace/explorer, liveworkspace/docs/specs/004-index/one-explorer.md) as liveplanner hosts it at
+// /explorer: what it lists is the index's, reached through /api/index on this origin, beside this browser's own
+// plans (Offline). One guest, one plan, every verb a person uses on it: make it (Offline, a guest's
+// default), sync it to liveplanner, rename it, open it, find it in Recent, file it in a new folder, delete it
+// and restore it.
+
+const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Sections' });
+
+async function showView(page: Page, name: string): Promise<void> {
+  await sidebar(page).getByRole('button', { name, exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+}
+
+// My Work opens on its Dashboard (one-explorer.md "A space's Dashboard"), files or none; its list is the Files tab.
+async function showMyWorkFiles(page: Page): Promise<void> {
+  await showView(page, 'My Work');
+  await page.getByRole('tab', { name: FILES_TAB }).click();
+  await expect(page.getByRole('tab', { name: FILES_TAB })).toHaveAttribute('aria-selected', 'true');
+}
+
+// My Work's Trash is a tab of My Work's page (one-explorer.md "A space's tabs").
+async function showMyWorkTrash(page: Page): Promise<void> {
+  await showView(page, 'My Work');
+  await page.getByRole('tab', { name: 'Trash', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Trash', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+}
+
+// Recent has no sidebar entry (Home's Most Used and Recent and the panel link to it): opened by address.
+async function openView(page: Page, slug: 'recent', name: string): Promise<void> {
+  await page.goto(`/explorer/${slug}`);
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+}
+
+const thisBrowserList = (page: Page) =>
+  page.evaluate(
+    (key) =>
+      (
+        (JSON.parse(localStorage.getItem(key) ?? '{}') as { items?: { id: string }[] }).items ?? []
+      ).map((i) => i.id),
+    'liveworkspace:this-browser:liveplanner',
+  );
+
+const row = (page: Page, title: string) =>
+  page.locator('main').getByRole('link', { name: title, exact: true });
+
+async function rowAction(page: Page, title: string, action: string): Promise<void> {
+  await page.getByRole('button', { name: `Menu for ${title}`, exact: true }).click();
+  await page.getByRole('menuitem', { name: action, exact: true }).click();
+}
+
+// The Explorer shows a change at once and writes it to the index behind it (optimistic). A step that then leaves the
+// page, or reads another list, waits until the index has taken the write: a navigation cancels a write still in
+// flight, and a list read before the write lands never shows it. A move, a delete and a restore say so in a toast;
+// a rename and the editor's open say nothing, so their answer is waited for. Asked before the step acts.
+const indexWrite = (page: Page, method: string, path: string) =>
+  page.waitForResponse(
+    (r) =>
+      r.request().method() === method &&
+      new URL(r.url()).pathname === `/api/index${path}` &&
+      r.ok(),
+  );
+
+// A toast names an item or a place inside isolates (U+2068 … U+2069, packages/explorer quoted.ts), so a name
+// holding a bidi override never turns the sentence around.
+const toast = (page: Page, text: string) =>
+  page.getByRole('status').getByText(text, { exact: true });
+
+test('a guest makes, syncs, renames, opens, files, deletes and restores a plan', async ({
+  page,
+  pageErrors,
+}) => {
+  // A new guest's Explorer Home is a first run, so its hero is the welcome (liveworkspace/docs/specs/004-index/
+  // one-explorer.md): its Start Blank goes through /new, which makes a guest's plan kept Offline and opens it
+  // (docs/specs/006-project/save-locations.md "The default depends on who is creating").
+  await page.goto('/explorer');
+  await page.getByRole('link', { name: 'Start Blank', exact: true }).first().click();
+  await page.waitForURL(/\/project\/[0-9a-f-]{36}/, { timeout: 30_000 });
+  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
+  const id = new URL(page.url()).pathname.split('/').pop()!;
+  await expect.poll(() => thisBrowserList(page)).toContain(id);
+
+  // The Explorer lists it under Offline.
+  await page.goto('/explorer');
+  await sidebar(page)
+    .getByRole('button', { name: /^Offline/ })
+    .click();
+  await expect(page.locator(`[data-this-browser-row="${id}"]`)).toBeVisible();
+
+  // Sharing needs it on liveplanner: Share offers Sync Plan first, which moves it there in place.
+  await page.goto(`/project/${id}`);
+  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
+  await page.getByRole('button', { name: /^Share, / }).click();
+  await page.getByRole('button', { name: 'Sync Plan', exact: true }).click();
+  await expect.poll(() => thisBrowserList(page), { timeout: 15_000 }).not.toContain(id);
+  await page.keyboard.press('Escape');
+
+  // It is listed in My Work, under the name the editor gave it. Its links are the item's address in its app (an
+  // absolute URL on the app's origin); the card's preview is a second link, "Open <title>", so the title is read from
+  // the one without that label.
+  await page.goto('/explorer');
+  await showMyWorkFiles(page);
+  const made = page.locator(`main a[href$="/project/${id}"]:not([aria-label])`);
+  await expect(made).toBeVisible();
+  const firstTitle = (await made.innerText()).trim();
+
+  // Rename, in place.
+  await rowAction(page, firstTitle, 'Rename');
+  const input = page.getByRole('textbox', { name: `Rename ${firstTitle}` });
+  await input.fill('Roadmap');
+  const renamed = indexWrite(page, 'PATCH', `/items/${id}`);
+  await input.press('Enter');
+  await expect(row(page, 'Roadmap')).toBeVisible();
+  await renamed;
+
+  // Open: the row is the plan's address in the editor.
+  const opened = indexWrite(page, 'POST', `/items/${id}/open`);
+  await row(page, 'Roadmap').click();
+  await page.waitForURL(new RegExp(`/project/${id}`));
+  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
+  await opened;
+
+  // The open is recorded, so it is in Recent.
+  await openView(page, 'recent', 'Recent');
+  await expect(row(page, 'Roadmap')).toBeVisible();
+
+  // File it in a new folder, made from the move dialog.
+  await showMyWorkFiles(page);
+  await rowAction(page, 'Roadmap', 'Change Folder');
+  const move = page.getByRole('dialog', { name: 'Move to folder' });
+  await move.getByRole('button', { name: /^New Folder/ }).click();
+  await move.getByRole('textbox', { name: 'New folder name' }).fill('Q3');
+  await move.getByRole('button', { name: 'Create', exact: true }).click();
+  await move.getByRole('button', { name: /^Q3/ }).first().click();
+  await move.getByRole('button', { name: 'Move Here' }).click();
+  await expect(move).toBeHidden();
+  await expect(row(page, 'Roadmap')).toBeHidden();
+  await expect(toast(page, 'Moved “\u2068Roadmap\u2069” to \u2068Q3\u2069.')).toBeVisible();
+  await page.locator('main').getByText('Q3', { exact: true }).first().click();
+  await expect(row(page, 'Roadmap')).toBeVisible();
+
+  // Delete it: it goes to the Trash, and Restore brings it back.
+  await rowAction(page, 'Roadmap', 'Delete Plan');
+  await expect(row(page, 'Roadmap')).toBeHidden();
+  await expect(toast(page, 'Moved “\u2068Roadmap\u2069” to the Trash.')).toBeVisible();
+  await showMyWorkTrash(page);
+  await expect(page.locator('main').getByText('Roadmap', { exact: true })).toBeVisible();
+  // A Trash row has its own Restore button, no row menu.
+  await page.locator('main').getByRole('button', { name: 'Restore Roadmap', exact: true }).click();
+  await expect(page.locator('main').getByText('Roadmap', { exact: true })).toBeHidden();
+  await expect(toast(page, '“\u2068Roadmap\u2069” restored.')).toBeVisible();
+  await openView(page, 'recent', 'Recent');
+  await expect(row(page, 'Roadmap')).toBeVisible();
+
+  expectNoPageErrors(pageErrors);
+});
+
+// The Explorer lists what the index holds for the person, every app's items each time it opens, and the header's Which
+// Apps picker narrows it to this app's and back (Work Tracker 1671).
+test('the Explorer opens on every app’s items, and the header’s switch narrows them to liveplanner’s', async ({
+  page,
+  pageErrors,
+}) => {
+  // The switch sits in the page header, beside the account menu, and opens on All Apps (Work Tracker 1671).
+  await page.goto('/explorer');
+  await showMyWorkFiles(page);
+  // The Which Apps picker (one-explorer.md "Which Apps", owner 2026-12-12): its button names the choice, and its panel
+  // ticks one app, several or All Apps.
+  const picker = page.getByRole('button', { name: /^Which apps:/ });
+  await expect(picker).toHaveAccessibleName('Which apps: All Apps');
+  await picker.click();
+  const allApps = page.getByRole('checkbox', { name: /^All Apps/ });
+  await expect(allApps).toBeChecked();
+  await page.getByRole('checkbox', { name: 'liveplanner', exact: true }).click();
+  await expect(picker).toHaveAccessibleName('Which apps: liveplanner');
+  await expect(page.getByRole('checkbox', { name: 'liveplanner', exact: true })).toBeChecked();
+  await allApps.click();
+  await expect(picker).toHaveAccessibleName('Which apps: All Apps');
+  await expect(allApps).toBeChecked();
+  expectNoPageErrors(pageErrors);
+});

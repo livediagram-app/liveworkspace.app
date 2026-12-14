@@ -1,0 +1,64 @@
+// A tile pressed again while its tool is armed puts the tool down (docs/specs/008-canvas/canvas-and-palette.md
+// "Placement on add").
+import { describe, expect, it, vi } from 'vitest';
+import { tileHandler, type PaletteTileActions } from './PaletteTileGrid';
+
+const actions = () =>
+  ({
+    addShape: vi.fn(),
+    addImage: vi.fn(),
+    cancelDraw: vi.fn(),
+  }) as unknown as PaletteTileActions & {
+    addShape: ReturnType<typeof vi.fn>;
+    addImage: ReturnType<typeof vi.fn>;
+    cancelDraw: ReturnType<typeof vi.fn>;
+  };
+
+const chair = {
+  id: 'chair',
+  label: 'Chair',
+  action: { type: 'shape', kind: 'chair' },
+} as never;
+const image = { id: 'image', label: 'Image', action: { type: 'image' } } as never;
+
+describe('a palette tile pressed', () => {
+  it('arms its tool, and puts it down when pressed again while armed', () => {
+    const a = actions();
+    tileHandler(chair, a, null)();
+    expect(a.addShape).toHaveBeenCalledTimes(1);
+    tileHandler(chair, a, { type: 'shape', kind: 'chair' } as never)();
+    expect(a.cancelDraw).toHaveBeenCalledTimes(1);
+    expect(a.addShape).toHaveBeenCalledTimes(1);
+    tileHandler(image, a, { type: 'image' } as never)();
+    expect(a.cancelDraw).toHaveBeenCalledTimes(2);
+  });
+
+  it('arms another tool over an armed one', () => {
+    const a = actions();
+    tileHandler(image, a, { type: 'shape', kind: 'chair' } as never)();
+    expect(a.addImage).toHaveBeenCalled();
+    expect(a.cancelDraw).not.toHaveBeenCalled();
+  });
+});
+
+describe('a shape tile pressed', () => {
+  it('hands on its own name, so the banner reads as the tile does', () => {
+    const a = actions();
+    const funnel = {
+      id: 'funnel',
+      label: 'Add Funnel',
+      caption: 'Funnel',
+      action: { type: 'shape', kind: 'pyramid', variant: 'funnel' },
+    } as never;
+    tileHandler(funnel, a, null)();
+    expect(a.addShape).toHaveBeenCalledWith(
+      'pyramid',
+      expect.objectContaining({ variant: 'funnel', name: 'Funnel' }),
+    );
+    tileHandler({ ...(chair as object), label: 'Add Chair' } as never, a, null)();
+    expect(a.addShape).toHaveBeenLastCalledWith(
+      'chair',
+      expect.objectContaining({ name: 'Chair' }),
+    );
+  });
+});

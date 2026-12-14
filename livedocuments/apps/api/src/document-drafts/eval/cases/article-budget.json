@@ -1,0 +1,25 @@
+{
+  "id": "article-budget",
+  "kind": "article",
+  "source": "described",
+  "input": {
+    "prompt": "A short article explaining a simple 50/30/20 household budget.",
+    "pages": null,
+    "audience": "People new to budgeting"
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"The 50/30/20 Budget\", \"summary\": \"A simple way to plan your money\", \"style\": \"teaching\", \"rows\": [{\"title\": \"The idea\", \"points\": [\"Split income three ways\"]}, {\"title\": \"An example\", \"points\": [\"£2,000 a month\"]}, {\"title\": \"Making it work\", \"points\": [\"Track a month first\", \"Adjust the split\"]}]}",
+    "pages": [
+      [
+        "{\"markdown\": \"The 50/30/20 rule splits your take-home pay three ways: half for needs, such as rent and food; thirty percent for wants, such as eating out; and twenty percent for savings or paying off debt.\"}"
+      ],
+      [
+        "{\"markdown\": \"On a take-home pay of £2,000 a month, that is £1,000 for needs, £600 for wants and £400 for savings.\\n\\n| Part | Share | Monthly |\\n| --- | --- | --- |\\n| Needs | 50% | £1,000 |\\n| Wants | 30% | £600 |\\n| Savings | 20% | £400 |\"}"
+      ],
+      [
+        "{\"markdown\": \"Track your spending for one month before you start, so you know where your money really goes. If your needs take more than half, adjust the split for now and aim to move towards it over time.\"}"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "article-pasted-notes",
+  "kind": "article",
+  "source": "pasted",
+  "input": {
+    "prompt": "# Kitchen refit notes\n\n## Budget\n- Total £14,000\n- Units £5,500, worktops £2,200, appliances £3,800, fitting £2,500\n\n## Timeline\n- Order units 1 Feb, 6 week lead time\n- Strip out 15 Mar, fitting 18 to 29 Mar\n- Tiling and decorating first week of April\n\n## Decisions still open\n- Quartz or laminate worktops\n- Keep or move the sink",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Our Kitchen Refit\", \"summary\": \"Budget, timeline and decisions\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"Budget\", \"points\": [\"Total £14,000\", \"Units £5,500, worktops £2,200, appliances £3,800, fitting £2,500\"]}, {\"title\": \"Timeline\", \"points\": [\"Order units 1 Feb, six weeks\", \"Strip out 15 March, fitting 18 to 29 March\", \"Tiling first week of April\"]}, {\"title\": \"Decisions still open\", \"points\": [\"Quartz or laminate worktops\", \"Keep or move the sink\"]}]}",
+    "pages": [
+      [
+        "{\"markdown\": \"The total budget for the refit is £14,000.\\n\\n| Item | Cost |\\n| --- | --- |\\n| Units | £5,500 |\\n| Worktops | £2,200 |\\n| Appliances | £3,800 |\\n| Fitting | £2,500 |\"}"
+      ],
+      [
+        "{\"markdown\": \"The units are ordered on 1 February, with a six-week lead time. The old kitchen is stripped out on 15 March and fitting runs from 18 to 29 March.\\n\\nTiling and decorating follow in the first week of April.\"}"
+      ],
+      [
+        "{\"markdown\": \"Two decisions are still open:\\n\\n- Quartz or laminate worktops\\n- Whether to keep the sink where it is or move it\"}"
+      ]
+    ]
+  }
+}

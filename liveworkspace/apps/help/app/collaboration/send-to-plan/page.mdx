@@ -1,0 +1,111 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Send to Plan',
+  description:
+    'Turn a sticky, a shape, picked words or a comment thread into a liveplanner card, linked back to the exact place, with a chip that shows where the card stands.',
+  path: '/help/collaboration/send-to-plan/',
+});
+
+<ArticleLayout path="collaboration/send-to-plan" title="Send to Plan" description="Turn a sticky, a shape, some words or a thread into a card in one of your plans, and watch it move without leaving the page." categoryTitle="Collaboration" categorySlug="collaboration" subArticles={getSubArticles("send-to-plan")}>
+
+A workshop's stickies, a review's comments and a meeting's actions are work someone has to do. **Send to Plan** makes a card for it in one of your liveplanner plans, in the board and column you pick, and links the card back to the exact place it came from. The place stays as it is; a small chip on it shows the card's column and plan, and ticks once the card is done.
+
+You need to be signed in, and able to add cards to the plan you pick. Reading the <Noun /> is enough to send from it: a Viewer can send too. Sending is not offered in an embed, for a <Noun /> saved only in this browser (Offline), or on Community.
+
+## Sending
+
+<Step n={1}>
+  Pick what to send:
+
+- **A sticky or a shape**: right-click it (long-press on a touch screen), choose **Send To** and press **Plan**. A Participant or a Viewer has no element menu: select it and press the **Send To** button on its toolbar ([Send To](/help/collaboration/send-to/)).
+- **Several at once**: select them, press **More** on the selection's toolbar, choose **Send To** and press **Plan**. Elements without words are left out.
+- **A comment thread**: press the plan button in the thread's header, beside Resolve.
+
+</Step>
+
+<AppNote app="livediagram">
+  With two or more shapes or stickies selected, Send To's **Plan** opens the [Make Plan
+  Cards](/help/collaboration/make-plan-cards/) preview for just those shapes, so their arrows become
+  **Blocked By** and their lanes and dates count too. Choose **One Card Each** or **One Card with a
+  Checklist** there. A selection with fewer shapes (one shape beside a text, say) opens the picker
+  below.
+</AppNote>
+
+<AppNote app="livedocuments,liveknowledge">
+  While you edit text, the text toolbar's **Send to Plan** sends the words you picked (a sentence, a
+  list item, a checklist item, several lines), or the whole text when nothing is picked.
+
+In a page's writing, right-click the words you picked for a menu with **Cut**, **Copy**, **Paste**
+and **Send to Plan**, and **Send to Diagram** where it is offered (reading, it has **Copy** and
+the sends). On a touch screen, long-press the words: the browser's own bar still shows beside
+them, and the menu opens at the bottom of the screen (or the top, when the words are low), where
+that bar never covers it. Hold **Shift** as you right-click for the browser's own menu.
+
+</AppNote>
+
+<AppNote app="liveknowledge">
+  Selecting words never opens the menu by itself, so copying is left alone: right-click them, press
+  the menu key (**Shift+F10**), or long-press on a touch screen. Reading a page you can comment on,
+  it has **Comment** and **Add Action** just above **Send to Plan**.
+
+Once a send from a page's writing succeeds, the plan is embedded on the page directly under the
+paragraph your words came from (under the last one, when they ran across several), so readers can
+see and open what they became. It is added only when you can edit the page; a send you cancel adds
+nothing. Undo takes it back, even while you are reading.
+
+</AppNote>
+
+<AppNote app="liveplanner">
+  A card's own comment threads each have **Send to Plan** on their tile in the card panel, for
+  everyone who can read the card. The new card's link opens this card with that thread open.
+</AppNote>
+
+<AppNote app="livehuddle">
+  A Space has no sticky notes, so nothing on its floors sends: the elements and the tab menu have no
+  **Send to Plan**. Send from an [Ask AI answer](#from-an-ask-ai-answer) instead. A card sent from a
+  Space before keeps its chip on the element it came from.
+</AppNote>
+
+<Step n={2}>
+  Pick a **Plan**. Your most recent plans across every app come first, and the search finds the
+  rest. **New Plan** makes one on the spot. A plan you can only view is listed but locked. The
+  picker opens on the plan, board and column you last sent to from this <Noun />.
+</Step>
+
+<Step n={3}>
+  Check the **Card**: its **Board** and **Column**, its **Title** (the first line of the words), its
+  **Assignee** (a name written as `@Name`, when someone in the plan has it) and its **Due** day (a
+  day written in the words: "by Friday", "tomorrow", "12 Dec" or `2026-12-12`). Change anything
+  before you send.
+</Step>
+
+<Step n={4}>
+  With several picked, choose **one card each** or **One Card with a Checklist**, then press **Send
+  to Plan**. A message says where the cards went, with **Open Card**.
+</Step>
+
+Leave **Add as a connected tab** on, and this <Noun /> gets a tab that opens the plan; with **Both ways** on too, the plan gets a tab back ([Connected Files](/help/tabs/connected-files/#from-a-send-to)). Files already connected show **Connected as tabs**.
+
+## From an Ask AI answer
+
+Every Ask AI answer ends with **Send to Plan**. Each item the answer lists becomes its own card, and each card's title is a field of its own in the picker, so you can change any of them before sending (or pick **One Card with a Checklist**). An answer with no list makes one card of the whole answer. The card's **Sent from** link opens this <Noun />: an answer is kept only while the page is open, so there is no place inside it to open later.
+
+## The chip
+
+Once sent, the place shows a chip: liveplanner's logo on the element (a tick once the card is done), and the card's column and plan in a thread's header. Hover it for the card's title; click it to open the card in liveplanner in a new browser tab. It updates by itself when someone moves the card, within a couple of seconds, and it is never drawn in an export or a thumbnail.
+
+You see a chip only for a plan you can open. Send the same place again and the picker shows the card it already made first, with **Open Card**; **Send Again** makes another card only when you mean it.
+
+## In liveplanner
+
+The card's footer says **Sent from**, with a link back to the place: the <Noun />, its tab and the element, opened and selected. A copy of the card keeps the link; a Community copy leaves it out.
+
+<Tip>
+  Agents can send too: an MCP client's `change_cards` add takes a `sentFrom` with the place (its
+  app, item, tab and element) and its words, and the card links back and gets its chip the same way.
+</Tip>
+
+</ArticleLayout>

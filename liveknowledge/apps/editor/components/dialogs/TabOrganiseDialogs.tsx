@@ -1,0 +1,115 @@
+'use client';
+
+// The canvas menu's Add to Knowledgebase picker as a proper centred modal (docs/specs/006-document/
+// tab-document-many-to-many.md: link the page into another knowledgebase; it is shared, not copied), with room to
+// breathe and a filter for long lists. Single-click commits: a one-shot picker. A page has no tab folder to pick, so
+// this app keeps no folder picker (the page tree is how pages are organised).
+
+import { addToAnotherHeroArt } from '@liveworkspace/ui/dialog-hero-art/add-to-another';
+import { useState } from 'react';
+import { OrganiseDialogFrame } from '@liveworkspace/workbench/components/dialogs/OrganiseDialogFrame';
+import { DocumentThumbnail } from '@/components/panels/DocumentThumbnail';
+import { CompactEmptyState, NoMatches } from '@liveknowledge/ui';
+import { DocumentIcon } from '@/components/primitives/explorer-icons';
+import { matches } from '@liveworkspace/icons';
+
+// A destination-document tile: the document's snapshot preview (docs/specs/006-document/document-snapshots.md) over
+// its name, so the user picks by recognising the canvas rather than parsing
+// a list of near-identical "Untitled Knowledgebase" names: the preview area is a full-width box.
+function DocumentPickCard({
+  ownerId,
+  document: liveDoc,
+  onPick,
+}: {
+  ownerId: string | null;
+  document: { id: string; name: string; savedAt?: number };
+  onPick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      className="flex flex-col gap-1.5 rounded-lg border border-slate-200 bg-white p-2 text-center transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600 dark:hover:bg-slate-700/60"
+    >
+      <DocumentThumbnail
+        ownerId={ownerId}
+        documentId={liveDoc.id}
+        version={liveDoc.savedAt ?? 0}
+        className="h-16 w-full rounded border border-slate-100 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40"
+      />
+      <span className="w-full truncate text-xs font-medium text-slate-700 dark:text-slate-200">
+        {liveDoc.name || 'Untitled Knowledgebase'}
+      </span>
+    </button>
+  );
+}
+
+// Add to Document (docs/specs/006-document/tab-document-many-to-many.md): pick the destination document the tab is LINKED
+// into (shared, not copied — one tab, live in both). A filter keeps long
+// libraries manageable; picking commits immediately and closes.
+export function AddTabToDocumentDialog({
+  ownerId,
+  otherDocuments,
+  onPick,
+  onClose,
+}: {
+  // Viewer identity for the authenticated thumbnail fetches.
+  ownerId: string | null;
+  otherDocuments: { id: string; name: string; savedAt?: number }[];
+  onPick: (targetDocumentId: string) => void;
+  onClose: () => void;
+}) {
+  const [query, setQuery] = useState('');
+  const visible = otherDocuments.filter(
+    (d) => !query.trim() || matches(query, d.name || 'Untitled Knowledgebase'),
+  );
+  return (
+    <OrganiseDialogFrame
+      art={addToAnotherHeroArt}
+      title="Add to Knowledgebase"
+      sub="Link this page into another knowledgebase. It stays one live page: edits show in both places."
+      onClose={onClose}
+    >
+      <input
+        autoFocus
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Filter knowledgebases…"
+        aria-label="Filter knowledgebases"
+        className="mb-3 w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-brand-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
+      />
+      {visible.length === 0 ? (
+        query.trim() ? (
+          <NoMatches
+            size="regular"
+            className="py-8"
+            things="documents"
+            query={query}
+            onClear={() => setQuery('')}
+          />
+        ) : (
+          <CompactEmptyState
+            className="py-8"
+            icon={<DocumentIcon />}
+            title="No other knowledgebases yet"
+            description="Make another knowledgebase to add this page to it."
+          />
+        )
+      ) : (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {visible.map((d) => (
+            <DocumentPickCard
+              key={d.id}
+              ownerId={ownerId}
+              document={d}
+              onPick={() => {
+                onPick(d.id);
+                onClose();
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </OrganiseDialogFrame>
+  );
+}

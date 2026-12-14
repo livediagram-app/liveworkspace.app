@@ -1,0 +1,79 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Screen',
+  description:
+    'A wall screen for a meeting room: a screen share from someone in the room, a file from any app live, or a video, opening large with a click.',
+  path: '/help/palette/screen/',
+});
+
+<ArticleLayout
+  path="palette/screen"
+  title="Screen"
+  description="Put a Screen on a meeting room's wall and whatever someone in the room shares shows on it for everyone in there."
+  categoryTitle="Palette"
+  categorySlug="palette"
+  subArticles={getSubArticles("screen")}
+>
+
+A **Screen** is the TV on a meeting room's wall. When someone standing in the room shares their screen in the call, the Screen shows it, for everyone in the room within earshot of them.
+
+It lives in the palette's **Meet** category, one of the [meeting elements](/help/palette/behaviour/), beside the [Room Sign](/help/palette/room-sign/), and search adds one too.
+
+## What it shows
+
+Each person sees the first of these that applies:
+
+1. **A screen share in its room.** When someone whose character stands in the Screen's room shares their screen in the call, the share shows on the Screen, fitted inside it, with the sharer's name in its corner. Your own share shows on the Screen of the room you're in. With two sharers in a room, it shows the one nearer the Screen.
+2. **Its file or its video**, whichever an Editor chose ([Choosing what it shows](#choosing-what-it-shows)):
+   - **A file** from livediagram, liveplanner, livedocuments, livedesign or liveknowledge shows its name and its app's logo on the screen. While you stand in the Screen's room, or any time you aren't walking (editing the Space or looking round it), it comes alive on the wall: the file itself, read-only, changing as people work on it, drawn the way a big screen shows a page. Whatever stands in front of the Screen hides it, as it would a real TV. It's shown to each person with their own access, so someone who can't open the file sees only its name and a lock.
+   - **A video**, a YouTube, Vimeo or Loom link, shows the video's picture with a play button. Nothing from the video site loads until somebody opens it.
+3. **Nothing to show**: a Screen with no file and no video shows the liveworkspace logo on dark glass. In 3D the logo opens and turns on a calm loop. Clicking it while you walk opens a reader that says how a Screen fills, with **Share Your Screen** and, for an Editor, **Choose What It Shows**. While you edit, a click just selects it: choose what it shows from its **Screen** menu.
+
+The Screen belongs to the room it's in, or, placed just outside, the room within a short step of it. People outside the room never see the room's share on it: a room's call stays in the room.
+
+## Opening it large
+
+Click the Screen, whatever its size, walking or while you edit (editing, the click selects it too):
+
+- a share opens large, exactly as clicking the sharer's bubble does, with **Restore** to put it back;
+- a file opens large, filling most of the window, and you can scroll, pan and change tabs in it. **Open in** and its app's name (for example **Open in liveplanner**) opens it in its own app in a new browser tab. If you can't open the file, it says so, with **Request Access** to ask its owner;
+- a video opens in a large player with **Close**. It plays for whoever opened it, from the start: play and pause aren't shared with the room yet.
+
+## Choosing what it shows
+
+Right-click the Screen and open **Screen**: it says what the Screen shows now, with **Choose** (or **Change**) and **Clear**. Walking, click an empty Screen and press **Choose What It Shows**. Either opens **Show on the Screen**:
+
+- **File**: paste a file's share link, type to find any file you can open in any of the apps, or pick one of your recent files. The Screen shows it for everyone in the room straight away.
+- **Video**: paste a YouTube, Vimeo or Loom link and press **Set**. A link that isn't one says **That isn't a video link** and isn't saved.
+
+A file with several tabs or pages opens on its first. To show another, open the Screen large, go to the tab in the file, and press **Show This Tab on the Screen**: everyone's Screen moves to it.
+
+## Sizes
+
+Click the Screen in **Meet** to pick a size: **Monitor**, **Small**, **Medium**, **Large** or **Cinema**. Right-click a placed Screen and open **Type** to change its size where it hangs. The Large and Cinema Screens stand on a wide stand in 3D.
+
+## TV
+
+The last choice under the Screen, **TV**, is a TV on a low cabinet that stands on the floor anywhere in a room, a lounge or a sports bar, rather than hanging on a wall. Turn it with **Rotate** on the toolbar (or R and Shift+R), a quarter at a time, to face the sofas. It shows everything a Screen shows: a share in its room, a file, a video, or the logo at rest.
+
+## Any size up to a wall
+
+Drag a Screen's corner to make it as big as a wall, up to 1600 by 1000, or as small as 96 by 60. It keeps its shape as you drag; unlock the ratio in its **Size** section to change that. Characters walk in front of a big Screen and sit in the chairs below it as usual.
+
+The **Document Room** template is built round one: a meeting room with a long table running up to a big wall Screen. A call started from a file in another app opens in one, with that file on its Screen.
+
+Sit down facing a Screen in its room and the view moves out to show the Screen and you together, so even the far end of the table sees it. Stand up and your zoom comes back; zoom while seated and that zoom stays.
+
+## Who can do what
+
+- **Editors** place, move, resize and delete a Screen, and choose what it shows, its tab included. Sharing a screen in the call is an Editor's too.
+- **Everyone**, Editors, Participants and Viewers, sees what's on it and can open it large. A file shows to each person with their own access.
+
+## The look
+
+A dark flat screen in a thin bezel, with a small light on its lower edge. It has no label and no **…** on its face, and characters walk past it freely. Otherwise it is an ordinary element: move, resize, copy and export (an export shows the screen at rest, or the file's name and app).
+
+</ArticleLayout>

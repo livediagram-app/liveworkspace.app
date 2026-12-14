@@ -1,0 +1,269 @@
+// The editor keyboard-shortcut contract (docs/specs/008-canvas/canvas-and-palette.md): the deps bag the
+// hook reads through its live ref, and the plain-key tool / element
+// lookup tables, split at the read-only gate. Lifted out of
+// useEditorKeyboardShortcuts so the hook file holds just the listener
+// wiring; the unit test asserts the key -> action mapping against
+// these tables directly.
+
+import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
+import { isSheetCovering } from '@/hooks/plan/plan-cover-store';
+import { setSheetZoom, stepSheetZoom } from '@/hooks/sheets/sheet-zoom';
+
+export type EditorKeyboardShortcutsDeps = {
+  // A Plan board or view covers the canvas (maximised, or filling its tab: docs/specs/026-plan/plan-board.md): the
+  // canvas's own shortcuts stand down (no nudge, delete, select-all, paste, duplicate or tool key), as its pointer
+  // input does. Read when a key is pressed.
+  canvasCovered?: () => boolean;
+  // Selection state. Delete / Backspace acts on whichever is
+  // populated (multi wins).
+  // Read when a key is pressed (docs/specs/008-canvas/blueprints/selection-store.md).
+  readSelection: () => Selection;
+  editingId: string | null;
+  // True for a view-only ('view' share role) session. Suppresses
+  // every mutator shortcut (delete, undo, redo, copy, paste) so the
+  // browser's defaults (Backspace = navigate back, Cmd-Z = browser
+  // undo) stay intact and the visitor can't desync state via
+  // shortcuts that would otherwise reach the canvas.
+  isReadOnly: boolean;
+  // A Participant (docs/specs/013-workspace/share-roles.md): read-only, yet it deletes, types into and
+  // Space-edits elements; what it may touch is decided where each lands (the commit guard, beginEdit).
+  participant?: boolean;
+  // Action callbacks that perform the actual mutation. Each one is
+  // a fresh closure every render: the hook reads them via a ref so
+  // the keydown listener always sees the latest version.
+  deleteSelected: () => void;
+  deleteMultiSelected: () => void;
+  undo: () => void;
+  redo: () => void;
+  copySelection: () => void;
+  // Cmd/Ctrl+Shift+L: toggle lock on the current selection (single or
+  // multi). On Shift+L rather than plain Cmd+L so it never fights the
+  // browser's "focus the address bar" binding.
+  onToggleLock: () => void;
+  // Cmd/Ctrl+A: select every element on the active tab at once.
+  onSelectAll: () => void;
+  // Cmd/Ctrl+D: duplicate the current selection (single or multi). The
+  // caller routes to the single- vs multi-select duplicate.
+  onDuplicate: () => void;
+  // Cmd/Ctrl+X: cut, i.e. copy the selection to the clipboard then delete
+  // it. The caller composes copy + the matching delete.
+  onCut: () => void;
+  // Cmd/Ctrl+Shift+] / +[: raise / lower the selection in the z-order.
+  // Both operate on the whole current selection.
+  onBringToFront: () => void;
+  onSendToBack: () => void;
+  // Shift+1: fit all content on the active tab to the viewport. A pure
+  // view action (allowed for view-role).
+  onFitToScreen: () => void;
+  // Escape with a live selection and no transient mode to cancel clears
+  // the selection (single + multi). Mirrors clicking empty canvas.
+  onDeselect: () => void;
+  // Space-tap on a single selected element drops into label edit
+  // mode (mirroring double-click on the element). Distinct from
+  // Space-drag, which the canvas hook already binds to "temporary
+  // pan": Space-down + drag pans the canvas, Space-down + Space-up
+  // (no drag in between) edits. The hook owns the tap-vs-drag
+  // detection; editor-page just hands it the selected-element edit
+  // entry point.
+  onBeginEditSelected: (elementId: string) => void;
+  // Arrow-key nudge (docs/specs/008-canvas/canvas-and-palette.md Move): move the current selection by
+  // (dx, dy) canvas px. The hook decides the step (1px, or 10px with
+  // Shift) and which keys map to which axis; editor-page owns the
+  // actual element transform + undo coalescing.
+  onNudgeSelection: (dx: number, dy: number) => void;
+  // Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels): a printable key on a single selected
+  // element opens its label editor seeded with that character. Returns
+  // true when it took over (so the listener swallows the key) and false
+  // for a non-labelable selection (image / freehand) so the tool
+  // shortcuts still fire there.
+  onTypeIntoSelected: (elementId: string, char: string) => boolean;
+  // Zoom controls. Allowed for view-role visitors (zooming doesn't
+  // change the project). Ctrl/Cmd + = / + zooms in, - zooms out,
+  // 0 resets to 100%. Mirrors the ZoomControls buttons.
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onZoomReset: () => void;
+  // Zen / focus mode (docs/specs/007-editor/zen-mode.md). `Z` toggles it; `Escape` exits when
+  // active. Allowed for view-role too (focusing doesn't change the
+  // project). `zenMode` lets the listener route Escape to exit only
+  // while the mode is on.
+  zenMode: boolean;
+  onToggleZen: () => void;
+  // Cmd/Ctrl+. opens the global search panel. Allowed for view-role
+  // too (search only navigates, never mutates).
+  onOpenSearch: () => void;
+  // Per-device disable flag. When false, every shortcut effect
+  // below short-circuits before attaching its listener. The
+  // checkbox lives in the keyboard-shortcuts modal; the storage
+  // hook is `useShortcutsEnabled`.
+  enabled: boolean;
+};
+
+// Plain-key (no modifier) shortcuts, as a lookup table. liveplanner's tabs are all Boards, Sheets, Dashboards and
+// Forms, whose own key handlers own the letters and digits; the canvas tool and element-add keys (V, H, I, R, the
+// number row...) went with the palette, and on an empty tab they armed a diagram tool. Only Zen is left, and it is
+// non-mutating, so it runs for every role.
+// Exported for the unit test, which asserts the key -> action mapping against a spy `live`.
+export type ShortcutAction = (live: EditorKeyboardShortcutsDeps) => void;
+
+export const VIEW_TOOL_KEYS: Record<string, ShortcutAction> = {
+  z: (l) => l.onToggleZen(), // docs/specs/007-editor/zen-mode.md focus mode
+};
+
+// Cmd / Ctrl modified shortcuts. Returns true when it consumed the event.
+//
+// Lifted out of useEditorKeyboardShortcuts' keydown, which was 477 lines with
+// this as its largest branch. It lives here beside VIEW_TOOL_KEYS / EDIT_KEYS
+// because it answers the same question they do (which editor action does this
+// key run?), just for the chord case, where a plain Record can't express the
+// Shift and `code` variants below.
+//
+// The caller keeps what only it can know: that a modal isn't open, that the
+// event wasn't already handled, and that focus isn't in a text field. It also
+// keeps swallowing a modified key we do NOT handle, so a stray Cmd+J can't
+// fall through to the plain-key table.
+//
+// Cmd+V is intentionally absent. The browser's native `paste` event fires on
+// Cmd/Ctrl+V and carries the system clipboard (text, files, images);
+// editor-page listens for paste directly so it can route images from the
+// system clipboard to image-upload, falling back to the in-app element
+// clipboard when no system content is present.
+// Whether text outside any input is highlighted on the page (inputs handle their own copy before this).
+function hasPageTextSelection(): boolean {
+  if (typeof window === 'undefined') return false;
+  const sel = window.getSelection();
+  return !!sel && !sel.isCollapsed && sel.toString().trim() !== '';
+}
+
+export function runModShortcut(e: KeyboardEvent, live: EditorKeyboardShortcutsDeps): boolean {
+  const key = e.key;
+  const lower = key.toLowerCase();
+  // Zoom: allowed for view-role visitors — doesn't change the project.
+  // + / = zoom in (= is the unshifted + key), - zooms out, 0 resets. A Sheet covering the canvas takes the zoom
+  // (docs/specs/029-sheets/sheet.md "Zoom"), as the corner zoom controls do: its cells, never the canvas under it.
+  const sheet = isSheetCovering();
+  if (key === '=' || key === '+') {
+    e.preventDefault();
+    if (sheet) stepSheetZoom(1);
+    else live.onZoomIn();
+    return true;
+  }
+  if (key === '-') {
+    e.preventDefault();
+    if (sheet) stepSheetZoom(-1);
+    else live.onZoomOut();
+    return true;
+  }
+  if (key === '0') {
+    e.preventDefault();
+    if (sheet) setSheetZoom(1);
+    else live.onZoomReset();
+    return true;
+  }
+  // Cmd/Ctrl+. and Cmd/Ctrl+K: open the global search panel.
+  // Before the read-only gate — search only navigates. ('.'
+  // instead of 'T' because browsers reserve Cmd/Ctrl+T for "new
+  // tab" and won't let the page intercept it; 'K' is the
+  // command-palette convention, docs/specs/007-editor/command-palette.md.)
+  if (key === '.' || lower === 'k') {
+    e.preventDefault();
+    live.onOpenSearch();
+    return true;
+  }
+  // A Viewer gets the zoom + search chords above and nothing below. Nothing was dispatched, so this is `false`:
+  // the caller swallows the key either way.
+  if (live.isReadOnly && !live.participant) return false;
+  // Redo: Cmd-Shift-Z, Ctrl-Y, Ctrl-Shift-Z. A Participant undoes and redoes its own changes too
+  // (docs/specs/013-workspace/share-roles.md); the room puts back any part it may not make.
+  if (lower === 'y' || (lower === 'z' && e.shiftKey)) {
+    e.preventDefault();
+    live.redo();
+    return true;
+  }
+  if (lower === 'z') {
+    e.preventDefault();
+    live.undo();
+    return true;
+  }
+  // Every chord below is an Editor's.
+  if (live.isReadOnly) return false;
+  if (lower === 'c') {
+    // Text selected on the page (a comment, a share link, a panel) is the browser's to copy: the
+    // canvas copy would copy nothing, or the selected elements instead of what was highlighted.
+    if (hasPageTextSelection()) return false;
+    e.preventDefault();
+    live.copySelection();
+    return true;
+  }
+  // Cut: copy + delete in one. The caller composes the two.
+  if (lower === 'x') {
+    e.preventDefault();
+    live.onCut();
+    return true;
+  }
+  // Duplicate. Plain `d` is Diamond; the modifier disambiguates.
+  if (lower === 'd') {
+    e.preventDefault();
+    live.onDuplicate();
+    return true;
+  }
+  // Lock on Cmd/Ctrl+Shift+L (not plain Cmd+L, which the browser
+  // reserves for the address bar).
+  if (lower === 'l' && e.shiftKey) {
+    e.preventDefault();
+    live.onToggleLock();
+    return true;
+  }
+  if (lower === 'a') {
+    e.preventDefault();
+    live.onSelectAll();
+    return true;
+  }
+  // Z-order: Cmd/Ctrl+Shift+] front, +[ back. Match on `code` so
+  // the shifted bracket characters (`}` / `{`) don't fool the key
+  // compare on non-US layouts.
+  if (e.shiftKey && (e.code === 'BracketRight' || key === ']' || key === '}')) {
+    e.preventDefault();
+    live.onBringToFront();
+    return true;
+  }
+  if (e.shiftKey && (e.code === 'BracketLeft' || key === '[' || key === '{')) {
+    e.preventDefault();
+    live.onSendToBack();
+    return true;
+  }
+  return false;
+}
+
+// What a key does while a Plan board or view covers the canvas (docs/specs/026-plan/plan-board.md "Nothing under it
+// moves"): `run` leaves the canvas alone (undo, redo, search, zen, Escape, and the zoom chords while a Sheet covers it,
+// which zoom the Sheet) and is handled as usual; `swallow` is a canvas chord the browser would act on in its place
+// (duplicate, select-all, lock, z-order, zoom), so it is prevented and does nothing; `ignore` is every other key, left
+// to the browser and the board (copy and cut of the board's text included), never reaching the canvas.
+type CoveredKeyRole = 'run' | 'swallow' | 'ignore';
+// A Set, not `'[]{}'.includes(key)`: an empty key (synthetic events, some IMEs) is a substring of every string.
+const BRACKET_KEYS = new Set(['[', ']', '{', '}']);
+const isZoomChordKey = (key: string) => key === '=' || key === '+' || key === '-' || key === '0';
+export function coveredKeyRole(
+  e: Pick<KeyboardEvent, 'key' | 'code' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>,
+  sheetCovering: boolean = isSheetCovering(),
+): CoveredKeyRole {
+  const lower = e.key.toLowerCase();
+  if (e.metaKey || e.ctrlKey) {
+    if (lower === 'z' || lower === 'y' || lower === 'k' || e.key === '.') return 'run';
+    if (sheetCovering && isZoomChordKey(e.key)) return 'run';
+    if (
+      lower === 'd' ||
+      lower === 'a' ||
+      (lower === 'l' && e.shiftKey) ||
+      isZoomChordKey(e.key) ||
+      (e.shiftKey &&
+        (e.code === 'BracketRight' || e.code === 'BracketLeft' || BRACKET_KEYS.has(e.key)))
+    )
+      return 'swallow';
+    return 'ignore';
+  }
+  if (e.key === 'Escape') return 'run';
+  if (lower === 'z' && !e.shiftKey && !e.altKey) return 'run';
+  return 'ignore';
+}

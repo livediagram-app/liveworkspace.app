@@ -1,0 +1,41 @@
+name = "liveworkspace-site"
+# The liveworkspace Cloudflare account, so a deploy can never land on another one.
+account_id = "851be7d244b76a6557bcbe6c4ded80f5"
+compatibility_date = "2026-05-29"
+# global_fetch_strictly_public: a fetch() to another Worker's route on this zone (liveworkspace.app) isn't routed to
+# that Worker without it (docs/specs/009-status/status.md "Where the checks go").
+compatibility_flags = ["global_fetch_strictly_public"]
+# Every page of liveworkspace.app (liveworkspace/docs/specs/010-site/site.md "Hosting"). Custom domains, so a deploy creates their
+# DNS records and certificates. The APIs' path routes on the same hosts win over a custom domain: accounts
+# (/api/auth/*, /api/account/* and the two .well-known documents), the index, media, telemetry, the Community,
+# status and Drive (/api/index*, /api/media*, /api/previews*, /api/telemetry*, /api/community*, /api/status*,
+# /api/drive*).
+routes = [
+  { pattern = "liveworkspace.app", custom_domain = true },
+  { pattern = "www.liveworkspace.app", custom_domain = true },
+]
+workers_dev = false
+# Markdown for agents (liveworkspace/docs/specs/010-site/markdown-for-agents.md): a small Worker that runs first only on
+# the pages that answer Markdown (run_worker_first, pinned to the sitemap by agent-markdown.test.ts), so an agent that
+# prefers text/markdown gets the page's Markdown. Every other path, the build's assets and the app pages included, is
+# served from the static assets without it.
+main = "worker/index.ts"
+
+# The Next export in ./out, reached by the Worker through ASSETS (its own files: nothing else must exist). Headers come
+# from public/_headers, on what the Worker serves too.
+[assets]
+directory = "./out"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/", "/organisations", "/ai", "/compare", "/pricing", "/privacy", "/terms", "/licences", "/cli", "/extension"]
+
+[env.staging]
+name = "liveworkspace-site-staging"
+routes = [{ pattern = "staging.liveworkspace.app", custom_domain = true }]
+workers_dev = false
+
+[env.staging.assets]
+directory = "./out"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/", "/organisations", "/ai", "/compare", "/pricing", "/privacy", "/terms", "/licences", "/cli", "/extension"]

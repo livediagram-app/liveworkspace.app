@@ -1,0 +1,1136 @@
+@import 'tailwindcss';
+@import '@liveplanner/tailwind-config';
+/* The shared Explorer's classes (@liveworkspace/explorer, liveworkspace/docs/specs/004-index/one-explorer.md). */
+@import '@liveworkspace/explorer/explorer.css';
+@import '@liveworkspace/workbench/styles/corner-actions.css';
+@import '@liveworkspace/workbench/styles/picker-face.css';
+@import '@liveplanner/template-previews/preview-art-tile.css';
+@import '@liveplanner/template-previews/preview-motion.css';
+@import './collab-cards.css';
+@import './forms.css';
+@import './canvas-motion.css';
+/* The Automations template tiles' living previews (docs/specs/026-plan/automations.md), the platform's. */
+@import '@liveworkspace/automations-ui/automation-scenes.css';
+@import './motion-page.css';
+/* The account and connect pages' entrance and lines (docs/specs/014-identity/auth-and-guest-access.md). */
+@import '@liveworkspace/workbench/styles/auth-motion.css';
+@import '@liveworkspace/workbench/styles/thumbnail-loader.css';
+@import '@liveworkspace/workbench/styles/split-view.css';
+@import '@liveworkspace/workbench/styles/sketch-face.css';
+@import './face-finish.css';
+@import './label-bidi.css';
+@import '@liveworkspace/workbench/styles/scroll-edge-fade.css';
+@import '@liveworkspace/workbench/styles/peer-activity.css';
+
+/* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin
+ * is PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two state the same query. Phone-only layout uses
+ * `phone:` rather than `max-sm:`, so a phone in landscape gets it too. */
+@custom-variant phone {
+  @media (max-width: 639px) {
+    @slot;
+  }
+  /* Not in a frame laid out by its width (FRAME_LAYOUT_ATTR; live-embeds.md "Laid out by its frame"). */
+  @media (pointer: coarse) and (max-height: 499px) {
+    &:where(:root:not([data-frame-layout]) *) {
+      @slot;
+    }
+  }
+}
+
+/* A phone held sideways (docs/specs/007-editor/editor-app.md "A phone held sideways"): the header and the
+ * tab bar fold away there. The JS twin is LANDSCAPE_PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two
+ * state the same query. */
+@custom-variant landscape-phone {
+  @media (pointer: coarse) and (orientation: landscape) and (max-height: 499px) {
+    &:where(:root:not([data-frame-layout]) *) {
+      @slot;
+    }
+  }
+}
+
+/* A short window, whatever the pointer: a phone held sideways, or a desktop browser zoomed to 200% (720x450). Panels
+ * that need their height (the start panel, docs/specs/007-editor/start-panel.md "On a short window") trim
+ * their clearances here. */
+@custom-variant short-window {
+  @media (max-height: 499px) {
+    @slot;
+  }
+}
+
+/* Scan the shared UI package so utility classes used only inside its
+ * components (e.g. the <Brand> mark's hover-rotate) are generated here too.
+ * Tailwind v4 skips node_modules, where the workspace package is symlinked. */
+@source '../../../packages/ui/src';
+/* The design system every app shares (@liveworkspace/ui), which the product's ui re-exports. */
+@source '../../../../packages/ui/src';
+@source '../../../../packages/brand/src';
+/* The shared template-browse art (PreviewFan, @liveworkspace/template-previews) carries its own utility classes. */
+@source '../../../../packages/template-previews/src/PreviewFan.tsx';
+/* The shared Settings view (@liveworkspace/settings-ui) carries its own utility classes. */
+@source '../../../../packages/settings-ui/src';
+/* The editor code every editor shares (@liveworkspace/workbench) carries its own utility classes. */
+@source '../../../../packages/workbench/src';
+/* Pro's badge, meters, notices and upgrade dialog (@liveworkspace/subscription-ui). They draw only with
+ * NEXT_PUBLIC_PRO_ENABLED on, but the classes are generated either way. */
+@source '../../../../packages/subscription-ui/src';
+@source not '../../../../packages/subscription-ui/src/**/*.test.tsx';
+/* The Automations screen and builder every app shares (@liveworkspace/automations-ui). */
+@source '../../../../packages/automations-ui/src';
+/* Ask AI, the tool every app's Tools holds (@liveworkspace/ask). */
+@source '../../../../packages/ask/src';
+@source '../../../../packages/capture/src';
+@source '../../../../packages/walkthrough/src';
+/* The Community's cards, bar and Share tab, every app's (@liveworkspace/community-ui). */
+@source '../../../../packages/community-ui/src';
+
+/*
+ * Editor fade-in (docs/specs/004-interface-design/motion.md "Editor arrival"): the editor's floating
+ * chrome fades in as it mounts rather than popping into place, most visibly as a project opens.
+ * Opacity only, so a panel's own position is untouched; `fade-in` has no `to`, so a translucent
+ * panel settles at its own opacity. In the components layer, so a surface's own entrance utility (a
+ * panel's pop-in, a banner's fade) still wins. Reduced motion collapses it with every other
+ * animation. The board appears at once: fading the canvas world re-lays out the
+ * whole page's compositing as the fade starts and ends.
+ */
+@layer components {
+  [data-floating-panel],
+  [data-editor-tabbar],
+  [data-zoom-cluster] {
+    animation: fade-in var(--transition-duration-short) ease-out;
+  }
+}
+
+/* Pages mode's page clip (components/canvas/PageClip.tsx): the layer covers the
+   canvas world without taking presses itself, so a press on the empty canvas still reaches the
+   canvas; the element views inside take them as anywhere else. Zero specificity, in the base layer,
+   so an element's own pointer-events utility still wins. */
+@layer base {
+  [data-page-clip] {
+    pointer-events: none;
+  }
+  :where([data-page-clip]) > * {
+    pointer-events: auto;
+  }
+}
+
+@layer base {
+  /* The pointer cursor on every enabled button now lives in the shared theme
+   * (@liveplanner/tailwind-config), so every app gets it. */
+
+  /* The keyboard-focus ring (WCAG 2.4.7) now lives in the shared theme
+   * (@liveplanner/tailwind-config) so every app gets the same branded ring;
+   * see there for the rationale. */
+
+  /* An SVG node focused by a pointer press (an arrow's bend, curve or elbow handle, whose node
+   * React may then reuse as a plain group mid-drag) drew the browser's default focus outline
+   * round the whole arrow: a dark box while dragging its points. A pointer focus shows no ring;
+   * keyboard focus (:focus-visible) keeps it (docs/specs/008-canvas/arrow-bending.md). */
+  svg :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+/* iOS Safari refuses to honour `user-scalable=no` for accessibility,
+ * and `maximum-scale=1` is not always respected on focus, so the
+ * canonical fix is to ensure every focusable input is already at
+ * 16px+ on mobile. iOS only triggers focus-zoom when the focused
+ * input's effective font-size is under 16px, so this is the lever
+ * that actually works.
+ *
+ * Previously lived inside @layer base + bare element selectors
+ * (input, textarea, select). Tailwind utility classes (.text-sm,
+ * .text-xs, etc.) sit in @layer utilities, which always wins over
+ * @layer base in v4's cascade, so an input with `text-sm` kept its
+ * 14px and iOS still zoomed on focus, the bug the user hit on the
+ * EditorHeader's inline rename input.
+ *
+ * Move the rule out of @layer base and bump the selector specificity
+ * with [class] so it sits at (0,0,1,1), one notch above any pure
+ * utility-class selector (0,0,1,0). The mobile media query keeps the
+ * dense desktop chrome (text-xs / text-[10px] in tabs, palette,
+ * settings dialog) at its design size. Anything explicitly larger
+ * (text-base / text-lg) on mobile loses to this rule and forcibly
+ * drops to 16px, which is fine because 16px is already the design
+ * floor for mobile-readable text and avoiding the focus-zoom is the
+ * non-negotiable win.
+ */
+@media (max-width: 640px) {
+  input[class],
+  textarea[class],
+  select[class] {
+    font-size: 16px;
+  }
+}
+
+/*
+ * Themed palette previews. The filled palette tiles (shapes / devices /
+ * annotation on the palette) set `--tile-fill` to the active theme's
+ * element fill and carry this class on their glyph wrapper; the rule paints
+ * the otherwise-hollow shape outlines (`fill="none"` SVG paths) with that
+ * fill so each tile previews the real themed element. `fill` is an inherited
+ * SVG property, so paths whose fill lives on the parent <svg> inherit it too.
+ * A presentation attribute (`fill="none"`) has lower specificity than any
+ * author selector, so this wins; tiles without the class (and the Default theme
+ * theme, which sets no `--tile-fill`) keep their hollow line-art look.
+ */
+.palette-tile-filled [fill='none'] {
+  fill: var(--tile-fill);
+}
+
+/*
+ * Animation tokens. Each `--animate-*` variable creates a Tailwind
+ * `animate-<name>` utility that runs the matching @keyframes on mount.
+ * Durations are the motion tokens of the shared theme
+ * (docs/specs/004-interface-design/motion.md): micro (150ms) for small
+ * surfaces and cascade items, short (200ms) for step swaps and drawers, long
+ * (250ms) for dialogs and sheets. `fade-in`, and the dialog shell's `fly-up-in` and `sheet-up`, live in the shared
+ * theme.
+ * Transform-based animations (pop-in, fly-up-in) must only be used on
+ * elements that don't carry their own inline `transform` style, otherwise
+ * the animation overrides positioning. Use the opacity-only `fade-in`
+ * variants for elements that already use transform for positioning
+ * (popover, plus buttons, mode banner, portal menus).
+ */
+@theme {
+  --animate-pop-in: pop-in var(--transition-duration-micro) cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Ambient indicators (motion.md): the Explorer's sync marks. Looping, so
+     outside the transition budget; reduced motion stops them. */
+  --animate-sync-spin: sync-spin 2s linear infinite;
+  --animate-sync-rise: sync-rise 1.6s ease-in-out infinite;
+  /* A direction nudged while its control is hovered or focused (Add a Slot's sides): the arrow bounces the way it
+     points. Looping while hovered; reduced motion stops it. */
+  --animate-nudge-up: nudge-up 0.9s ease-in-out infinite;
+  --animate-nudge-down: nudge-down 0.9s ease-in-out infinite;
+  --animate-nudge-left: nudge-left 0.9s ease-in-out infinite;
+  --animate-nudge-right: nudge-right 0.9s ease-in-out infinite;
+  --animate-pop-out: pop-out var(--transition-duration-micro) cubic-bezier(0.4, 0, 1, 1) forwards;
+  /* The template picker's open shelf arriving (docs/specs/008-canvas/canvas-and-palette.md
+     "Templates section"): a longer rise than fly-up-in, so opening a tile below
+     draws the eye back up to what just opened. */
+  --animate-shelf-open: shelf-open var(--transition-duration-long) cubic-bezier(0.16, 1, 0.3, 1);
+  /* The template shelf's expand toggle (same spec): the cards the flip
+     reveals rise in as a cascade (with .stagger-enter), so the layout change
+     reads as cards arriving rather than a jump. One cascade item, so micro. */
+  --animate-card-rise: card-rise var(--transition-duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
+  /* A board header's chips and widgets fanning in as it mounts (docs/specs/026-plan/plan-board.md "The header arrives
+     laid out, then fans in"): the shared dialog-in (6px low, 97%) at micro, one cascade item each, with .stagger-enter. */
+  --animate-header-in: dialog-in var(--transition-duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
+  /* A Plan tab's page arriving on a tab switch (docs/specs/026-plan/plan-tabs.md "Switching to a tab fades its content
+     in"): opacity only, so nothing on it is measured off its place, over short. */
+  --animate-tab-in: fade-in var(--transition-duration-short) cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-row-in: slide-row-in var(--transition-duration-micro)
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-row-out: slide-row-out var(--transition-duration-micro) cubic-bezier(0.4, 0, 1, 1)
+    forwards;
+  --animate-slide-in-left: slide-in-left var(--transition-duration-short)
+    cubic-bezier(0.16, 1, 0.3, 1);
+  /* Directional card slide (forward from the right, back from the left). Used
+     by the TemplatePicker wizard's phase transitions. */
+  --animate-tip-next: tip-next var(--transition-duration-short) cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tip-prev: tip-prev var(--transition-duration-short) cubic-bezier(0.16, 1, 0.3, 1);
+  /* Dropdown listbox opening: a short drop/rise toward the trigger so the
+     menu visibly unfolds (PaletteDropdown; -down for below-the-trigger,
+     -up for the flipped variant). Pair with origin-top / origin-bottom. */
+  /* Menus unfold FROM their trigger. The keyframe is direction-agnostic (a
+     uniform scale + a settle); which corner it grows out of is the
+     transform-origin the caller sets, so a menu anchored top-right visibly
+     comes out of the top-right control rather than appearing whole. See
+     PaletteDropdown. */
+  --animate-dropdown-down: dropdown-open var(--transition-duration-micro)
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dropdown-up: dropdown-open var(--transition-duration-micro)
+    cubic-bezier(0.16, 1, 0.3, 1);
+  /* A list item that opens or closes its own space: the row's height eases
+     between 0 and its natural size (grid-template-rows 0fr <-> 1fr, on a
+     one-row grid wrapping an overflow-hidden child), so its neighbours glide
+     instead of jumping, while the content fades and settles. Share-dialog
+     passes (docs/specs/007-editor/editor-app.md "Share dialog"). */
+  --animate-row-open: row-open var(--transition-duration-long) cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-row-close: row-close var(--transition-duration-long) cubic-bezier(0.4, 0, 0.2, 1)
+    forwards;
+  /* Empty-state illustration motion (--animate-empty-*) now lives in the
+     shared tailwind theme (@liveplanner/tailwind-config) so every app's
+     EmptyState animates alike; see ../packages/ui/src/EmptyState.tsx. */
+}
+
+/* The syncing arrows turn about their own centre (transform-box: fill-box). */
+@keyframes sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A nudged arrow bounces 3px the way it points, and back. */
+@keyframes nudge-up {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes nudge-down {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+@keyframes nudge-left {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-3px);
+  }
+}
+@keyframes nudge-right {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+/* The waiting arrow drifts up and back: about a pixel on screen at 14px. */
+@keyframes sync-rise {
+  0%,
+  100% {
+    transform: translateY(1px);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-1.5px);
+    opacity: 1;
+  }
+}
+
+/* The entry pop for a newly added element. It carries the element's own
+   rotation through every frame via --lvd-enter-rot (0deg when unset): a
+   keyframe that sets `transform` at all REPLACES the inline
+   `transform: rotate(Ndeg)` for its whole duration, so without this a tilted
+   element (a rotated shape, or any sticker, docs/specs/010-palette/stickers.md) popped in flat and
+   then visibly snapped to its angle when the class dropped. */
+@keyframes pop-in {
+  0% {
+    transform: rotate(var(--lvd-enter-rot, 0deg)) scale(0);
+  }
+  60% {
+    transform: rotate(var(--lvd-enter-rot, 0deg)) scale(1.06);
+  }
+  100% {
+    transform: rotate(var(--lvd-enter-rot, 0deg)) scale(1);
+  }
+}
+
+@keyframes pop-out {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/* Left edge drawer (mobile explorer section nav). Slides in from off-screen
+ * left. Safe to pair with the drawer's own positioning because it only
+ * animates translateX from a fixed start. */
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* One keyframe for every direction: a uniform scale out of the
+   transform-origin, which the caller pins to the trigger's corner. Uniform
+   rather than the old scaleY-only, because a corner origin is what carries the
+   direction — squashing the Y axis on top of it read as a blind coming down
+   rather than a menu growing out of a button. The tiny overshoot in the easing
+   (cubic-bezier 0.16,1,0.3,1) does the rest. */
+@keyframes dropdown-open {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tip-next {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes tip-prev {
+  from {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes shelf-open {
+  from {
+    transform: translateY(28px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes card-rise {
+  from {
+    transform: translateY(16px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/*
+ * Explorer project-row enter / exit. Used by the Explorer to make
+ * add + delete feel responsive when the list has many similarly-
+ * named projects. Max-height collapse + horizontal translate +
+ * fade gives a real sense of motion; the row above slides up into
+ * the gap as the deleted row collapses out.
+ *
+ * Max-height 80px is generous (rows are ~36-44px tall today) — the
+ * row's actual content sets its rendered height; max-height only
+ * affects the animation interpolation.
+ */
+@keyframes slide-row-in {
+  from {
+    transform: translateX(-12px);
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+    max-height: 80px;
+  }
+}
+
+@keyframes row-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes row-close {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes slide-row-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+    max-height: 80px;
+  }
+  to {
+    transform: translateX(12px);
+    opacity: 0;
+    max-height: 0;
+  }
+}
+
+/*
+ * Panel opacity (docs/specs/007-editor/user-preferences.md). Every panel renders at the user's chosen
+ * opacity so the canvas shows through, then snaps back to fully opaque while
+ * hovered or focused so it stays readable in use. Panels carry
+ * `data-panel-translucent` (MovablePanel in both branches, the Quick style
+ * panel, the Toolbar strip); buttons do not. The var
+ * defaults to 1 (fully opaque) when the preference is unset.
+ */
+[data-panel-translucent] {
+  opacity: var(--lvd-panel-opacity, 1);
+  transition: opacity var(--transition-duration-micro) ease;
+}
+[data-panel-translucent]:hover,
+[data-panel-translucent]:focus-within {
+  opacity: 1;
+}
+/* A touch screen has no hover to bring a panel back, so it would stay faded while in use: panels are opaque there. */
+@media (hover: none) {
+  [data-panel-translucent] {
+    opacity: 1;
+  }
+}
+
+/*
+ * Reduced motion (accessibility, docs/specs/007-editor/user-preferences.md). Honour BOTH the operating
+ * system's `prefers-reduced-motion` setting AND the per-user "Reduce
+ * motion" preference, which adds `.reduce-motion` to <html>. Decorative
+ * animations + transitions collapse to ~instant so motion-sensitive users
+ * get a calm, static UI; nothing is hidden or disabled, it just stops
+ * moving (docs/specs/004-interface-design/motion.md "Reduced motion").
+ *
+ * Animations collapse to 0.01ms rather than 0, so animationend still fires for
+ * the JS that waits on it (a split pane closing). Transitions collapse to 0s: every
+ * element's transition-property defaults to `all`, so any non-zero duration on
+ * `*` would turn every style write into a transition, and a position written
+ * and measured in the same frame would read back the old value (the tab
+ * menu's viewport clamp looped on exactly that). Nothing waits on
+ * transitionend.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root.reduce-motion *,
+:root.reduce-motion *::before,
+:root.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* The template previews' hover stories (docs/specs/019-marketing/marketing-site.md) would, under the rule above,
+   jump straight to their last frame (a kanban card teleporting to Done), so
+   with Reduce motion on they don't play at all: the picker shows the static
+   art, as it does with the OS setting (preview-motion.css). */
+:root.reduce-motion .preview-motion * {
+  animation: none !important;
+}
+
+/* The direction nudges (above) loop, so reduced motion stops them outright rather than freezing a frame. */
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-nudge-'] {
+    animation: none !important;
+  }
+}
+:root.reduce-motion [class*='animate-nudge-'] {
+  animation: none !important;
+}
+
+/*
+ * Staggered entrance. An item in a list or grid that should arrive one beat
+ * after the one before it: pair with a micro `animate-*` utility and set
+ * `--stagger-i` to the item's index. The beat and its cap are the shared
+ * cascade tokens, so however long the list, the whole cascade settles within
+ * the 250ms motion budget (docs/specs/004-interface-design/motion.md).
+ * `backwards` fill keeps a delayed item
+ * at its keyframe start (invisible) until its turn, instead of showing it
+ * and then re-hiding it. Reduced motion zeroes the delay as well as the
+ * duration (above), so nothing waits on a beat it will never see.
+ */
+.stagger-enter {
+  animation-delay: min(
+    calc(var(--stagger-i, 0) * var(--motion-cascade-step)),
+    var(--motion-cascade-cap)
+  );
+  animation-fill-mode: backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger-enter {
+    animation-delay: 0s !important;
+  }
+}
+:root.reduce-motion .stagger-enter {
+  animation-delay: 0s !important;
+}
+
+/*
+ * Context-menu "falling stack": each direct child of a right-click menu
+ * drops in just after the previous one, so the categories cascade into place
+ * rather than appearing all at once. A 10ms beat, capped at the cascade cap
+ * from the eleventh child on, so the whole menu settles within 250ms
+ * (docs/specs/004-interface-design/motion.md). The reduced-motion blocks above
+ * already collapse the drop to ~instant, and the delay reset below drops the
+ * cascade too, so motion-sensitive users get the whole menu at once.
+ */
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lvd-menu-stagger > * {
+  animation: menu-drop var(--transition-duration-micro) ease-out both;
+}
+.lvd-menu-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.lvd-menu-stagger > *:nth-child(2) {
+  animation-delay: 10ms;
+}
+.lvd-menu-stagger > *:nth-child(3) {
+  animation-delay: 20ms;
+}
+.lvd-menu-stagger > *:nth-child(4) {
+  animation-delay: 30ms;
+}
+.lvd-menu-stagger > *:nth-child(5) {
+  animation-delay: 40ms;
+}
+.lvd-menu-stagger > *:nth-child(6) {
+  animation-delay: 50ms;
+}
+.lvd-menu-stagger > *:nth-child(7) {
+  animation-delay: 60ms;
+}
+.lvd-menu-stagger > *:nth-child(8) {
+  animation-delay: 70ms;
+}
+.lvd-menu-stagger > *:nth-child(9) {
+  animation-delay: 80ms;
+}
+.lvd-menu-stagger > *:nth-child(10) {
+  animation-delay: 90ms;
+}
+.lvd-menu-stagger > *:nth-child(n + 11) {
+  animation-delay: var(--motion-cascade-cap);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvd-menu-stagger > * {
+    animation-delay: 0ms !important;
+  }
+}
+:root.reduce-motion .lvd-menu-stagger > * {
+  animation-delay: 0ms !important;
+}
+
+/*
+ * Empty-state placeholder for the rich-text label editor (docs/specs/008-canvas/canvas-and-palette.md). A
+ * contentEditable can't use the native `placeholder` attribute, so when the
+ * editor has no children (:empty) we render its `data-rt-placeholder` text
+ * as a faded ::before. Typing inserts spans, so :empty stops matching and
+ * the placeholder disappears.
+ */
+[data-rt-placeholder]:empty::before {
+  content: attr(data-rt-placeholder);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/*
+/* Sticky-note paper peel (docs/specs/008-canvas/canvas-and-palette.md): the note is glued along its top strip
+   and the rest of the sheet lifts ever so slightly off the canvas. The note
+   itself never changes — same flat rectangle, same fill — and no mask or
+   clip is involved anywhere, so no hard edge can exist: the lift lives in
+   ::before, a caster whose FILL is a long vertical gradient (nothing above
+   ~10%, full slate-32% ink by 77%) softened by one small blur. The caster
+   runs 3px proud of the sides and 5px below, so a whisper of shadow hugs
+   the sides — deepening continuously toward the bottom, which is why no
+   band or stripe ever appears — and throws under the bottom edge.
+
+   Negative-z pseudos paint above their own element's background, so
+   ::after repaints the sheet over the caster's interior (only the shadow
+   that escapes the note's edges survives) and carries a whisper of
+   pressed-glue shading at the top strip. Element rotation on the wrapper
+   rotates sheet and shadow together. A user-set element shadow (docs/specs/008-canvas/element-shadows.md)
+   replaces the whole treatment — element-variant.ts drops this class when
+   one is set. Recipe hand-tuned on a live canvas against Miro's renderer
+   (the numbers are the winner of a 25-variant bake-off; see docs/specs/008-canvas/canvas-and-palette.md).
+
+   The caster is drawn as a picture of itself already blurred, never as a live
+   `filter: blur()`: Safari re-ran the blur for every note on screen on every
+   frame of a pan or zoom (docs/specs/008-canvas/canvas-performance.md). The
+   picture is computed from the same recipe (@liveworkspace/workbench/lib/sticky-peel-image.ts) and its
+   border-image and inset arrive as custom properties on the canvas root; the
+   sides stretch to the note's height, so the ramp keeps its proportions.
+
+   The caster's box runs 9px past the note's sides and 11px below it (10px and
+   13px on a dark canvas), wider than many gaps between notes, so it takes no pointer:
+   a click or a drop just beside a note reaches the board, not the note. */
+.lvd-sticky-peel::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  inset: var(--lvd-sticky-peel-inset, 0);
+  border: 0 solid transparent;
+  border-image: var(--lvd-sticky-peel, none);
+}
+/* On a DARK canvas the peel's ink has to go deeper: the slate above is
+   tuned against light paper, and on a dark wall it all but disappears —
+   the note stops lifting. Same construction, stronger ink and a slightly
+   longer throw. The canvas surface flags itself (see isDarkCanvas). */
+[data-dark-canvas] .lvd-sticky-peel::before {
+  inset: var(--lvd-sticky-peel-dark-inset, 0);
+  border-image: var(--lvd-sticky-peel-dark, none);
+}
+
+.lvd-sticky-peel::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-color: inherit;
+  /* Pressed-glue strip: a flat 4% wash over the glued band, releasing by a
+     third of the way down — hand-tuned with the peel below it. */
+  background-image: linear-gradient(#0f172a08, #0f172a08 14%, #00000000 33%);
+  /* A 1px definition halo so the sheet's edge reads against any backdrop.
+     Lives here rather than on the wrapper: an inline wrapper box-shadow
+     would override the Tailwind selection ring (rings are box-shadows). */
+  box-shadow: 0 0 1px #0f172a4a;
+}
+
+/* Dropdown tile glyphs lift on hover (docs/specs/004-interface-design/dropdown-tile-grid.md).
+   The whole tile is the target — pointing at a row should acknowledge the
+   row, not just its 18px picture — but it is the GLYPH that moves, because
+   moving the tile would shift its own label out from under the cursor.
+   Written here rather than as a Tailwind group-hover variant: the named-group
+   form produced no rule at all, and this is one selector. */
+[role='listbox'] [role='option'] .lvd-opt-glyph {
+  transition: transform var(--transition-duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
+}
+[role='listbox'] [role='option']:hover:not(:disabled) .lvd-opt-glyph {
+  transform: translateY(-2px) scale(1.12);
+}
+
+/* A standing message (an empty tab's Show Templates, StartAgainTray) steps aside while a mode's message (an armed
+   tool's Cancel, a modifier hint) is up: they take the same place under the strip or the Draw dock, and the mode's
+   says what the next click does (docs/specs/007-editor/start-panel.md "Bringing it back"). */
+body:has([data-mode-message]) [data-yields-to-mode] {
+  display: none;
+}
+
+/* The name tray goes first among standing messages (liveworkspace/docs/specs/011-workbench/first-edit.md "A visitor's
+   name"): the template example tray and Show Templates step aside while it shows, as they share its slot. */
+body:has([data-standing-first]) [data-yields-to-mode]:not([data-standing-first]) {
+  display: none;
+}
+
+/* Rich-text notes (docs/specs/009-elements/rich-text-notes.md): the ink a linked run takes. Declared as a
+   variable rather than a Tailwind class because the note editor paints its
+   spans imperatively with inline CSS (see note-run-style.ts) and so can't
+   carry a `dark:` class; the surface sets the variable, both renderers read
+   it. Scoped to the note surfaces so nothing else inherits it. */
+[data-note-surface] {
+  --note-link-color: var(--color-brand-700);
+}
+.dark [data-note-surface] {
+  --note-link-color: var(--color-brand-200);
+}
+
+/* The element plane (docs/specs/008-canvas/canvas-performance.md "The canvas's cursor stays off the
+   elements"): the canvas's cursor is inherited, and changes on a tool switch, a pan and a stroke
+   landing; stopping it here means such a change restyles this one node, not every element. Each
+   element sets its own cursor where it takes a press. A pen or path cursor that must show over the
+   elements passes through on purpose (the rule below matches the plane too). */
+[data-element-plane] {
+  cursor: auto;
+  /* Its box is its parent's (docs/specs/008-canvas/drag-preview.md "A very large move rides as one layer"), so it
+     takes no press of its own: a press between the elements reaches the canvas beneath, as it would with no box. */
+  pointer-events: none;
+}
+/* Its children take presses as they did before the plane had a box: in the base layer, so an element's own
+   pointer-events (a utility class, an inline style) still wins, and none while the canvas layer is inert
+   (Spotlight, which sets data-elements-inert beside its pointer-events-none). */
+@layer base {
+  [data-element-plane] > * {
+    pointer-events: auto;
+  }
+  [data-elements-inert] [data-element-plane] > * {
+    pointer-events: none;
+  }
+}
+
+/* Palette tiles in the tab's finish (docs/specs/008-canvas/finish.md, palette-tile-finish.ts). Professional:
+   square corners, fine mitred lines. Sketch: the shared wobble filter (SketchFilterDefs). Marker: bold round lines. */
+.palette-finish-professional svg {
+  stroke-linejoin: miter;
+}
+.palette-finish-professional svg :where(path, rect, circle, ellipse, polygon, polyline, line) {
+  stroke-width: 1px;
+}
+.palette-finish-professional svg rect {
+  rx: 0;
+  ry: 0;
+}
+.palette-finish-sketch svg {
+  filter: url(#lvd-sketch-tile);
+}
+/* Marker: a felt-tip's line, bold with round ends, slightly see-through so a glyph's crossings pool darker. */
+.palette-finish-marker svg {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.palette-finish-marker svg :where(path, rect, circle, ellipse, polygon, polyline, line) {
+  stroke-width: 2.75px;
+  stroke-opacity: 0.88;
+}
+
+/* A Tab Style change (@liveworkspace/workbench/lib/tab-style-ease.ts, docs/specs/011-theme/canvas-and-theme-dialog.md "Eased changes") eases the canvas's colours instead of snapping them. On only for the moment of the change, so it
+   costs nothing the rest of the time; Reduce motion (above) zeroes it. On a busy canvas (`data-canvas-busy`,
+   canvasIsBusy in the same module; docs/specs/008-canvas/canvas-performance.md) only the surface eases: easing every
+   part of every element restyled thousands of nodes each frame and held the page in long frames. */
+:root.lvd-style-transition [data-canvas-root],
+[data-canvas-root][data-style-easing],
+:root.lvd-style-transition [data-canvas-root]:not([data-canvas-busy]) * {
+  transition-property: background-color, border-color, color, fill, stroke, opacity;
+  transition-duration: 250ms;
+  transition-timing-function: ease-out;
+}
+/* A busy board's parts snap instead (PlanBoardView `data-plan-busy`, docs/specs/026-plan/plan-board.md "A busy
+   board"): a transition on every chip of hundreds of cards held the page for seconds a pick. The board's own surface
+   still eases; every transition inside it is off for the moment of the change, its cards' own too. */
+:root.lvd-style-transition [data-plan-busy] * {
+  transition: none;
+}
+
+/* View Transitions (docs/specs/004-interface-design/motion.md "View Transitions"). The document root takes no part,
+   so only a named surface is captured: the rest of the page neither cross-fades nor freezes into a picture. Reduced
+   motion adds nothing here: the handlers start no View Transition then (lib/view-transition.ts). */
+html {
+  view-transition-name: none;
+}
+
+/* Maximise and Minimise Card (docs/specs/026-plan/plan-board.md "Maximised"): the card panel's box morphs from one
+   size to the other over `short`, its old and new pictures cross-fading inside it, scaled to cover the box without
+   stretching. Only the compositor works each frame; reduced motion starts no transition. */
+::view-transition-group(.item-panel-resize) {
+  animation-duration: var(--transition-duration-short);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 0.75rem;
+  overflow: clip;
+}
+::view-transition-old(.item-panel-resize),
+::view-transition-new(.item-panel-resize) {
+  animation-duration: var(--transition-duration-short);
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A board column's painted parts, its head and cells (docs/specs/026-plan/plan-board.md "Column hover"): the column's
+ * colour (--plan-col-bg, set on each part), shifting 2.5% toward the board's ink (--plan-col-ink) while the column is
+ * under the pointer (useColumnHover), easing in and out. */
+@utility plan-col {
+  /* 85% solid, so the tab's canvas shows faintly through the column too (plan-board.md "See-through surface"). A head
+   * mixes into the board's solid paper instead (--plan-col-under, columnHeadStyle), so stuck over the cards it hides
+   * them (plan-board.md "Column heads stick flush"). */
+  background-color: color-mix(in srgb, var(--plan-col-bg) 85%, var(--plan-col-under, transparent));
+  transition: background-color 250ms ease-out;
+  &[data-column-hover] {
+    background-color: color-mix(
+      in srgb,
+      color-mix(in srgb, var(--plan-col-ink) 1.5%, var(--plan-col-bg)) 85%,
+      var(--plan-col-under, transparent)
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Under Sketch the live face is cleared (sketch-face.css) and the drawn copy under it is still, so the column under
+ * the pointer lays the same 2.5% wash over the drawing from its live face. */
+[data-sketch-words]:not([data-sketch-measure]) .plan-col[data-column-hover] {
+  background-color: color-mix(in srgb, var(--plan-col-ink) 1.5%, transparent) !important;
+}
+
+/* A busy board's cards out of view are skipped (PlanBoardView `data-plan-busy`, card-runs.ts; docs/specs/026-plan/
+ * plan-board.md "A busy board"): drawn in runs of a few cards, a run out of view gets no styling, layout or painting
+ * until it comes near the view, so a Tab Style change restyles the cards on screen, not two thousand, and a drop gap
+ * opening in a long column relays only the runs in view. Each run holds its last drawn height (`auto`), one never
+ * drawn its cards at the usual height of their size. A run reaches 24px past its cards on every side (its padding,
+ * taken back by its margin, so nothing moves), so the clip the skipping brings never cuts a card's shadow, its rings
+ * or its hover glow, in every browser; that reach takes no pointer, so a press there lands on the card under it.
+ * Each run is its own layer (`will-change`), so a drop gap opening or closing slides the runs below it rather than
+ * repainting every card it passes: Safari repainted a column's cards on every frame of the gap's motion. */
+@utility plan-card-run {
+  will-change: transform;
+  padding: 24px;
+  margin: -24px;
+  pointer-events: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(var(--run-cards, 1) * 140px - 8px);
+  & > * {
+    pointer-events: auto;
+  }
+}
+/* A busy board's column hover snaps (plan-board.md "A busy board", "Its parts snap rather than ease"): easing a long
+ * column's colour repainted it every frame, over a second in Safari as a dragged card left it. */
+[data-plan-busy] .plan-col {
+  transition: none;
+}
+[data-plan-busy='minimal'] .plan-card-run {
+  contain-intrinsic-size: auto calc(var(--run-cards, 1) * 52px - 8px);
+}
+/* A far run's cards are not built at all (PlanCardRun, useCardRunReveal; plan-board.md "Cards out of view wait"):
+ * Safari styles a `content-visibility` subtree all the same, two thousand cards' worth on a filter or a column
+ * expanding. The empty run keeps its place: its last drawn height (`--run-h`), else its cards at the usual height
+ * plus its padding, less a gap. */
+.plan-card-run:not([data-plan-run-near]) {
+  height: var(--run-h, calc(var(--run-cards, 1) * 140px + 40px));
+}
+[data-plan-busy='minimal'] .plan-card-run:not([data-plan-run-near]) {
+  height: var(--run-h, calc(var(--run-cards, 1) * 52px + 40px));
+}
+
+/* A Plan card's frame (PlanCardFace; docs/specs/026-plan/plan-board.md "Card hover"): its face, edge and shadow from
+ * the --card-* its frame sets, so the hover can shift them. */
+@utility plan-card {
+  background-color: var(--card-bg);
+  border-color: var(--card-line);
+  box-shadow: var(--card-ring, 0 0 #0000), var(--card-shadow, 0 0 #0000);
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+/* Under the pointer (plan-board.md "Card hover"): the card gains a shadow lightly tinted with its type's colour, its
+ * edge leans 25% toward that colour, and a soft light in the colour follows the pointer across its face (--card-mx,
+ * --card-my, written by useCardSpotlight). Flat finishes stay shadowless. Nothing moves: a transform on hover
+ * re-rasterised the words and shifted them. */
+@utility plan-card-hover {
+  isolation: isolate;
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      220px circle at var(--card-mx, 50%) var(--card-my, 0%),
+      color-mix(in srgb, var(--card-accent) 8%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+  &:hover {
+    border-color: color-mix(in srgb, var(--card-accent) 25%, var(--card-line));
+    box-shadow: var(--card-ring, 0 0 #0000), var(--card-hover-shadow, 0 0 #0000);
+  }
+  &:hover::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &::after {
+      transition: none;
+    }
+  }
+}
+/* A practice card (docs/specs/026-plan/plan-tour.md "Practice cards"): a dashed brand edge over a see-through face, so
+ * it reads as practice beside the board's real cards, never as one of them. */
+[data-practice] .plan-card {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-brand-500) 65%, transparent);
+  background-color: color-mix(in srgb, var(--card-bg) 70%, transparent);
+  box-shadow: none;
+}
+[data-practice] .plan-card:hover {
+  border-color: var(--color-brand-500);
+}
+
+/* Layout View (docs/specs/026-plan/plan-tour.md "Dashboards: Layout View"): a dashboard's dividers and row edges stay
+ * shown while the tour runs, as they are on hover. */
+[data-layout-view] [data-dashboard-row] [role='separator'][aria-label^='Resize'] {
+  opacity: 1;
+}
+
+/* Under Sketch the drawn copy is still: the card under the pointer lays a 4% wash of the ink over its drawing. */
+[data-sketch-words]:not([data-sketch-measure]) .plan-card-hover:hover {
+  background-color: color-mix(in srgb, var(--card-ink) 4%, transparent) !important;
+}
+
+/* A card's rich text field opening (RichTextField; docs/specs/026-plan/plan-board.md "Look"): the panel fades up from
+ * the prompt and its writing area grows from one line to its full height, over 220 ms; at once with reduced motion. */
+@keyframes rich-text-open {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+@keyframes rich-text-grow {
+  from {
+    min-height: 2.25rem;
+  }
+}
+@utility rich-text-open {
+  animation: rich-text-open 180ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility rich-text-grow {
+  animation: rich-text-grow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A Plan board's scrollbars (PlanBoardView; docs/specs/026-plan/plan-board.md "Scrollbars"), dressed in the theme: a
+ * thumb in the theme's line colour on a faint track of its column colour, drawn 6 px inside a 14 px bar so it is easy
+ * to grab, growing to 10 px and leaning to the ink under the pointer, the theme's focus colour while dragged. Rounded,
+ * square under the Professional finish. Firefox, which has no such parts, takes a thin bar in the same colours. */
+@utility plan-scroll {
+  &::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  &::-webkit-scrollbar-track {
+    margin: 0 12px;
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    background-color: color-mix(in srgb, var(--plan-scroll-track) 60%, transparent);
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    background-color: var(--plan-scroll-line);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: color-mix(in srgb, var(--plan-scroll-ink) 30%, var(--plan-scroll-line));
+  }
+  &::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: var(--plan-scroll-focus);
+  }
+}
+[data-face-finish='professional'] .plan-scroll::-webkit-scrollbar-thumb,
+[data-face-finish='professional'] .plan-scroll::-webkit-scrollbar-track {
+  border-radius: 0;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .plan-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--plan-scroll-line)
+      color-mix(in srgb, var(--plan-scroll-track) 60%, transparent);
+  }
+}
+
+/* A held card's drop gap (PlanBoardCells DropGap; plan-board.md "Drop gaps open and close"): a tint of the focus
+ * colour that breathes (8% to 16% and back, 1.4 s) while it waits for the card. Still with reduced motion. */
+@keyframes plan-drop-gap-breathe {
+  from {
+    background-color: color-mix(in srgb, var(--gap-ink) 8%, transparent);
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  to {
+    background-color: color-mix(in srgb, var(--gap-ink) 16%, transparent);
+    box-shadow: inset 0 0 18px -6px color-mix(in srgb, var(--gap-ink) 45%, transparent);
+  }
+}
+@utility plan-drop-gap {
+  background-color: color-mix(in srgb, var(--gap-ink) 10%, transparent);
+  animation: plan-drop-gap-breathe 1.4s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Under a board that covers the canvas (docs/specs/026-plan/plan-board.md "See-through surface"): its see-through
+ * surface must show the tab's canvas, never the board's own copy on it or its selection box. Filling a Board tab,
+ * the canvas holds nothing else, so its content layer goes; maximised on an ordinary tab, only the selection grips. */
+main:has(> [data-canvas-cover] [data-fill-tab-board]) > [data-canvas-content] {
+  visibility: hidden;
+}
+main:has(> [data-canvas-cover]) > [data-canvas-content] [data-selection-grips] {
+  visibility: hidden;
+}
+
+/* The practice sheet's dialog (docs/specs/026-plan/plan-tour.md "Sheets: Five Small Wins"): the Sheet toolbar's
+   dropdowns portal to the page at the overlay layer, which is under a dialog; while it is open they sit above it. */
+:root[data-practice-sheet-open] body > [data-palette-dropdown-menu] {
+  z-index: var(--z-popover);
+}
+
+/* Experiment (no header bar): on a maximised board's header band (CanvasCover's data-band-blend) the top-right corner
+ * card stands flush on the header, as the menu box does at its left (toolbar-surface BAND_FLUSH). The card sits outside
+ * the canvas, so it reads the band off the page. */
+:root:has([data-band-blend]) [data-corner-actions] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Experiment (no header bar): on a phone the top row's outer cards meet the screen's edges (PHONE_EDGE_LEFT, the corner
+ * card's phone:right-0), but not while a board or sheet shares that row with them (CanvasCover's data-shared-row):
+ * there they keep the 6 px gutter and their rounded outer corners, the header running between them. Dashboards only. */
+@media (max-width: 639px), (pointer: coarse) and (max-height: 499px) {
+  :root:has([data-shared-row]) [data-toolbar-menu] {
+    left: 0.375rem;
+    border-left-width: 1px;
+    border-top-left-radius: 0.75rem;
+    border-bottom-left-radius: 0.75rem;
+  }
+  :root:has([data-shared-row]) [data-corner-actions] {
+    right: 0.375rem;
+    border-right-width: 1px;
+    border-top-right-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+  }
+}
+
+/* A live embed's frame shows the file alone (liveworkspace/docs/specs/004-index/live-embeds.md "The frame", Work
+   Tracker 1386): no zoom controls either. The frame takes no pointer until Use the file, lands fitted, and pinch and
+   Ctrl-scroll still zoom; with nothing in its corners, no bar of the host page can sit over them. */
+[data-live-embed-frame] [data-zoom-cluster] {
+  display: none;
+}

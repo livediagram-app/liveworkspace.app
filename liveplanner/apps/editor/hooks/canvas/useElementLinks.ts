@@ -1,0 +1,116 @@
+// Element link picker + link actions, lifted out of editor-page.tsx.
+// Bundles the picker's open/anchor state with the four handlers that
+// read or write an element's `link` field:
+//
+// - `linkPickerOpenForId`: which element's link picker is open (null =
+//   closed). Drives the <LinkPickerDialog> gate in the page. The dialog
+//   is a centred modal (styled like import/export), so no DOM anchoring
+//   is needed any more.
+// - `applyElementLink`: write a chosen link (tab / project / element /
+//   url) onto the current selection, or remove it when passed null.
+//   History-committed.
+// - `followLink`: navigate — switch tab for tab/element links, full
+//   page-load to another project, or open an external URL in a new tab.
+
+import { useState } from 'react';
+import { type Element, type ElementLink, type Tab } from '@liveplanner/project';
+import { isSafeFollowUrl } from '@liveworkspace/workbench/lib/url-safety';
+
+type ElementLinksDeps = {
+  // The active selection resolved to ids. The link writers no-op on an
+  // empty selection.
+  currentSelectionIds: () => Set<string>;
+  // History-aware element mutator (snapshots + emits the log).
+  commit: (mapElements: (els: Element[]) => Element[]) => void;
+  // Open tabs — followLink only switches to a tab that still exists.
+  tabs: Tab[];
+  setActiveId: (id: string) => void;
+  setSelectedId: (id: string | null) => void;
+  setEditingId: (id: string | null) => void;
+  // Full page-load navigation to another project (for project links).
+  openProject: (id: string) => void;
+};
+
+export function useElementLinks(deps: ElementLinksDeps) {
+  const {
+    currentSelectionIds,
+    commit,
+    tabs,
+    setActiveId,
+    setSelectedId,
+    setEditingId,
+    openProject,
+  } = deps;
+
+  // Link picker state. Lives at the page level (rather than inside
+  // SelectionPopover, where the toolbar button used to host it) so the
+  // right-click context menu can open it without reaching across
+  // components. Holds the element id whose link is being edited.
+  const [linkPickerOpenForId, setLinkPickerOpenForId] = useState<string | null>(null);
+  // Which tab the link modal should open on (webpage / tab / project), set by
+  // the context menu's split Link entries. null = let the dialog pick its own
+  // default (the existing link's kind, else webpage).
+  const [linkPickerInitialMode, setLinkPickerInitialMode] = useState<
+    'url' | 'tab' | 'project' | null
+  >(null);
+  // Open the link picker for an element, optionally pre-selecting a mode.
+  const openLinkPicker = (elementId: string, mode?: 'url' | 'tab' | 'project') => {
+    setLinkPickerInitialMode(mode ?? null);
+    setLinkPickerOpenForId(elementId);
+  };
+
+  // Apply a chosen link to the current selection, or remove it when
+  // null. One entry point for every kind (tab / project / element /
+  // url), history-committed. Multi-selection links them all the same.
+  const applyElementLink = (link: ElementLink | null) => {
+    const ids = currentSelectionIds();
+    if (ids.size === 0) return;
+    commit((els) =>
+      els.map((el) => {
+        if (!ids.has(el.id)) return el;
+        if (link === null) {
+          const { link: _drop, ...rest } = el;
+          return rest;
+        }
+        return { ...el, link };
+      }),
+    );
+  };
+
+  const followLink = (link: ElementLink) => {
+    if (link.kind === 'tab' || link.kind === 'element') {
+      if (!tabs.some((t) => t.id === link.tabId)) return;
+      setActiveId(link.tabId);
+      setSelectedId(null);
+      setEditingId(null);
+      return;
+    }
+    if (link.kind === 'project') {
+      // Navigate to a different project entirely. Same shape as
+      // openProject (which does a full-page load), so saves +
+      // realtime room handoff land through the normal hydration
+      // path on the destination route.
+      openProject(link.projectId);
+      return;
+    }
+    if (link.kind === 'url') {
+      // Only open http/https/mailto: a stored `javascript:` / `data:` URL would
+      // otherwise execute in our origin via window.open (noopener doesn't stop
+      // it). normaliseUrl gates this at store time too; this is defence-in-depth
+      // for older data. See @liveworkspace/workbench/lib/url-safety.ts.
+      if (!isSafeFollowUrl(link.url)) return;
+      // External address: new tab, noopener so the opened page can't
+      // reach back into this one via window.opener.
+      window.open(link.url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  return {
+    linkPickerOpenForId,
+    setLinkPickerOpenForId,
+    linkPickerInitialMode,
+    openLinkPicker,
+    applyElementLink,
+    followLink,
+  };
+}

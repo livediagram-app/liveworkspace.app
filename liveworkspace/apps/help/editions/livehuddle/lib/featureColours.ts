@@ -1,0 +1,164 @@
+/** Feature slug → accent colour (hex). The home + features grid and the
+ *  MDX <Feature> cards tint each feature with a distinct hue so the index
+ *  reads as a colourful catalogue, the same way the Manager Toolkit help
+ *  centre does. livehuddle's own brand is emerald (docs/specs/004-interface-design/color-scheme.md); these hues
+ *  are drawn from a cool palette around it (sky / indigo / teal / violet /
+ *  emerald / amber / rose) so cards stay coherent with the product. */
+export const FEATURE_ENTITY_HEX: Record<string, string> = {
+  snapshots: '#0d9488',
+  'panel-layout': '#6366f1',
+  toolbar: '#6366f1',
+  'context-menus': '#6366f1',
+  'zoom-controls': '#6366f1',
+  'tab-bar': '#6366f1',
+  'quick-controls': '#6366f1',
+  'the-canvas': '#0ea5e9',
+  'layer-order': '#2563eb',
+  'selecting-and-grouping': '#8b5cf6',
+  'text-and-fonts': '#0891b2',
+  themes: '#d946ef',
+  templates: '#14b8a6',
+  'using-tabs': '#3b82f6',
+  'live-presence': '#06b6d4',
+  'send-to-plan': '#0d9488',
+  suggestions: '#0284c7',
+  'start-a-call': '#059669',
+  'proximity-audio': '#0ea5e9',
+  'cameras-and-screen-sharing': '#8b5cf6',
+  images: '#ec4899',
+  'explorer-page': '#64748b',
+  'explorer-panel': '#64748b',
+  teams: '#a855f7',
+  sharing: '#0284c7',
+  history: '#94a3b8',
+  'session-tools': '#f43f5e',
+  // The last cards
+  'side-by-side': '#0ea5e9',
+  'connected-files': '#4f46e5',
+  'auto-align': '#22c55e',
+  about: '#0891b2',
+  settings: '#475569',
+  // Canvas sub-article guides
+  'adding-elements': '#22c55e',
+  'pan-and-zoom': '#0891b2',
+  'changing-the-background': '#64748b',
+  'changing-the-floor': '#a16207',
+  'changing-theme': '#d946ef',
+  'multicolour-themes': '#ec4899',
+  'multi-select': '#8b5cf6',
+  'link-cards': '#10b981',
+  'choosing-fonts': '#0284c7',
+  // Canvas category: Undo / Redo
+  undo: '#0ea5e9',
+  redo: '#06b6d4',
+  'layout-cleanup': '#2563eb',
+  automations: '#7c3aed',
+  // Edit or Walk (the selection-modes category)
+  'avatar-mode': '#ec4899',
+  'avatar-tour': '#db2777',
+  '3d-view': '#f43f5e',
+  'walking-together': '#a855f7',
+  select: '#0ea5e9',
+  'format-painter': '#8b5cf6',
+  // Palette → Elements
+  write: '#0891b2',
+  chairs: '#a855f7',
+  fences: '#b45309',
+  'avatar-pads': '#0ea5e9',
+  directory: '#2563eb',
+  elevator: '#64748b',
+  stairs: '#78716c',
+  'virtual-office': '#0f766e',
+  'games-and-play': '#ea580c',
+  screen: '#334155',
+  'room-sign': '#16a34a',
+  stage: '#d97706',
+  'turning-furniture': '#0d9488',
+  behaviour: '#7c3aed',
+  stickers: '#f43f5e',
+  tools: '#14b8a6',
+  icons: '#ec4899',
+  // Collaboration guides
+  timer: '#f43f5e',
+  'tab-attendance': '#0d9488',
+  'audit-log': '#10b981',
+  organisations: '#0ea5e9',
+  'import-people': '#0d9488',
+  'roles-and-invites': '#a855f7',
+  'team-shared-documents': '#0ea5e9',
+  // Collaboration → Sharing guides
+  community: '#ec4899',
+  'finding-community-documents': '#8b5cf6',
+  'share-passwords': '#475569',
+  'share-link-expiry': '#f59e0b',
+  'one-tab': '#14b8a6',
+  embeds: '#6366f1',
+  'live-image': '#0ea5e9',
+  // Palette → Behaviour elements
+  facilitator: '#a855f7',
+  'mode-buttons': '#7c3aed',
+  // Palette → Tools elements
+  'sticky-notes': '#eab308',
+  portals: '#8b5cf6',
+  // Canvas guides
+  'follow-along': '#06b6d4',
+  size: '#0284c7',
+  shadows: '#475569',
+  finish: '#0d9488',
+  snapping: '#22c55e',
+  // Palette → Palette Settings
+  'panel-opacity': '#64748b',
+  'alignment-guides': '#22c55e',
+  'toolbar-layout': '#0ea5e9',
+  // Explorer section guides
+  'list-and-card-views': '#0ea5e9',
+  home: '#8b5cf6',
+  folders: '#f59e0b',
+  'default-folders': '#f59e0b',
+  filters: '#6366f1',
+  profile: '#0891b2',
+  recent: '#0ea5e9',
+  'shared-with-you': '#10b981',
+  'personal-space': '#f59e0b',
+  'team-spaces': '#a855f7',
+  'image-gallery': '#ec4899',
+  'tab-folders': '#3b82f6',
+  'add-to-document': '#6366f1',
+  'import-tabs': '#0891b2',
+  'export-tabs': '#0284c7',
+  'tab-cleanup': '#2563eb',
+  // Search Panel guides
+  'command-palette': '#6366f1',
+  'search-documents': '#0ea5e9',
+  'search-teams': '#a855f7',
+  'search-tabs-and-elements': '#3b82f6',
+  'search-add-to-canvas': '#22c55e',
+  'search-create-tab': '#14b8a6',
+  'the-search-panel': '#6366f1',
+  'dark-mode': '#475569',
+  'title-bar': '#6366f1',
+  'formatting-label-text': '#0e7490',
+};
+
+/** Top-level feature category → accent hue, the fallback for a landing with no
+ *  hue of its own.
+ *
+ *  Same reason as FEATURE_CATEGORY_ICONS: two thirds of the feature cards had
+ *  no entry above, so they all took FEATURE_FALLBACK_HEX and the index read as
+ *  a wall of identical grey tiles. One distinct hue per category at least
+ *  groups them, so scanning a mixed grid tells you what family a card is in.
+ *  Each is drawn from a hue the category's own features already use (User
+ *  Interface was uniformly indigo; Palette mostly pink; Collaboration amber),
+ *  so this continues the existing scheme rather than introducing a second one.
+ */
+export const FEATURE_CATEGORY_HEX: Record<string, string> = {
+  'user-interface': '#6366f1',
+  canvas: '#0ea5e9',
+  palette: '#ec4899',
+  tabs: '#3b82f6',
+  explorer: '#64748b',
+  collaboration: '#f59e0b',
+  tools: '#475569',
+  'search-panel': '#0891b2',
+  'selection-modes': '#8b5cf6',
+};

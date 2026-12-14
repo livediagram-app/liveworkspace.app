@@ -1,0 +1,61 @@
+{
+  "name": "@liveworkspace/settings-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./profile-events": "./src/profile/profile-events.ts",
+    "./connections": "./src/connections/index.ts",
+    "./token-list": "./src/token-list.ts",
+    "./ai-source": "./src/ai-source/index.ts",
+    "./ai-enabled": "./src/ai-enabled/index.ts",
+    "./request": "./src/request.ts",
+    "./call-spaces": "./src/account-panels/calls/call-spaces.ts",
+    "./extension-links": "./src/account-panels/extension/extension-links.ts",
+    "./brand-kit": "./src/brand-kit/index.ts",
+    "./square-logo": "./src/square-logo/index.ts",
+    "./welcome": "./src/welcome.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/style-guards": "workspace:^",
+    "@liveworkspace/vitest-config": "workspace:^",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@liveworkspace/account-menu": "workspace:^",
+    "@liveworkspace/ai": "workspace:^",
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/brand": "workspace:^",
+    "@liveworkspace/data-export": "workspace:^",
+    "@liveworkspace/drive": "workspace:*",
+    "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
+    "@liveworkspace/settings": "workspace:*",
+    "@liveworkspace/sites": "workspace:^",
+    "@liveworkspace/subscription": "workspace:*",
+    "@liveworkspace/subscription-ui": "workspace:*",
+    "@liveworkspace/ui": "workspace:^"
+  }
+}

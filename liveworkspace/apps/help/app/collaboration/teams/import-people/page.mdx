@@ -1,0 +1,65 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Importing People From a CSV',
+  description:
+    'Organisation admins can import up to 1,000 people from a CSV, with optional new teams and invitation emails, and a report before anything changes.',
+  path: '/help/collaboration/teams/import-people/',
+});
+
+<ArticleLayout path="collaboration/teams/import-people" title="Importing People From a CSV" description="Add many people to an organisation’s teams from a spreadsheet: checked and reported before anything is saved." categoryTitle="Collaboration" categorySlug="collaboration" parentArticle={{ title: "Teams", slug: "teams" }} subArticles={getSubArticles("teams").filter((a) => a.slug !== "import-people")}>
+
+When a lot of people join at once, an [organisation's](/help/collaboration/teams/organisations/) admins can add them all from one spreadsheet instead of inviting each by hand. Every row is checked and you see exactly what will happen before anything is saved. It works the same in every liveworkspace app, <AppName /> included.
+
+Only an organisation's admins can import. A team's own admins, and the organisation's members, don't see it.
+
+## Where to Find It
+
+Open the organisation's page and go to **People**. **Import From CSV** is beside **Find a person**. **Invite People** offers it too: "Inviting a lot of people? **Import From CSV**".
+
+## The File
+
+Save your spreadsheet as a CSV file (comma separated). The first row names the columns, and each row after it is one person:
+
+| Column        | What goes in it                                                                 |
+| ------------- | ------------------------------------------------------------------------------- |
+| First Name    | Optional. Shown in the report.                                                  |
+| Last Name     | Optional. Shown in the report.                                                  |
+| Email Address | Required. The address the person signs in with.                                 |
+| Team          | Required. The name of one of the organisation's teams, in any case.             |
+| Role          | **Member** or **Admin**, in any case. Left empty, the person is a Member.       |
+
+The columns can be in any order, and capitals, spaces, dashes and underscores in their names don't matter. Any other column is ignored. To be sure the columns are right, choose **Download Template** in the dialog and fill it in. A file can hold up to 1,000 people; split a bigger one and import each part.
+
+## Options
+
+Two switches, both off unless you turn them on:
+
+- **Create Missing Teams:** a team the file names that the organisation doesn't have yet is made, with that row's person in it. Left off, those rows are skipped, and each offers **Create** with the team's name, which adds just that team to the import.
+- **Send Email Invitations:** each person is sent the usual team invitation email. Left off, no email is sent, and no reminder either: each person sees their invitation in **Invites** when they next sign in (or sign up) with that address.
+
+## Checking the File
+
+Choose **Check File**. Nothing is saved yet: you see what **will** happen, how many people **Will Be Added**, how many teams **Will Be Created** and how many rows **Will Be Skipped**, then every row of the file with its outcome. Filter to **Skipped** to see only the problems, or to **New Teams** to see the teams that will be made.
+
+A row is skipped, with the reason under it, when:
+
+- its Email Address is missing or isn't valid;
+- its Team is empty, isn't one of the organisation's teams (unless the team is being created), or two teams share that name;
+- its Role isn't Member or Admin;
+- the same address and team appear in an earlier row;
+- the person is already in that team, or already invited to it;
+- the organisation [restricts members](/help/collaboration/teams/organisations/#restrict-members) to its email domains and the address is on another;
+- the team would pass 200 people and invitations, or the organisation its 200 teams.
+
+**Back** returns to the file with your choices kept. **Cancel** closes the dialog and changes nothing.
+
+## Importing
+
+Choose **Import** (it says how many people). The check runs again first, so anything that changed in the meantime is caught. Each person becomes an invited member of their team, exactly as with **Invite People**, and joins it when they accept. Each team's people are saved together, so a team is never left half imported.
+
+When it's done you see how many people were added to each team, the teams created, and the rows skipped. **Download Skipped Rows** saves those rows as a CSV with a Reason column, ready to fix and import again. The import is recorded in the organisation's [Audit Log](/help/collaboration/teams/audit-log/), with **View** taking you there.
+
+</ArticleLayout>

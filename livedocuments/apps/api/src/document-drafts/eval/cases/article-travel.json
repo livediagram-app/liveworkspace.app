@@ -1,0 +1,24 @@
+{
+  "id": "article-travel",
+  "kind": "article",
+  "source": "described",
+  "input": {
+    "prompt": "A travel piece: a long weekend in Lisbon on a budget.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Lisbon on a Budget\", \"summary\": \"Three days, plenty to see\", \"style\": \"editorial\", \"rows\": [{\"title\": \"Getting around\", \"points\": [\"Trams and walking\", \"A day pass\"]}, {\"title\": \"Where to eat\", \"points\": [\"Lunch menus\", \"Pastries\"]}, {\"title\": \"Three free things to do\", \"points\": [\"Viewpoints\", \"Riverside walk\", \"Free museum Sundays\"]}]}",
+    "pages": [
+      [
+        "{\"markdown\": \"Lisbon is a city of hills, so wear good shoes and walk where you can. For longer hops, a day pass covers trams, buses and the metro, and the famous yellow tram is best ridden early before the queues build.\"}"
+      ],
+      [
+        "{\"markdown\": \"Look for the lunch menu chalked outside small restaurants: soup, a main and a drink for a modest price. Save room for a custard tart, still warm, from any bakery that is busy with locals.\"}"
+      ],
+      [
+        "{\"markdown\": \"The city’s viewpoints are free and best at sunset. Walk the riverside from the centre to Belém on a sunny afternoon. Many museums are free on Sunday mornings for residents, so check what is open to visitors before you go.\"}"
+      ]
+    ]
+  }
+}

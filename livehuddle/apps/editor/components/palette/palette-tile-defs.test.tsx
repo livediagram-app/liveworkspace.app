@@ -1,0 +1,169 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { PALETTE_CATEGORIES } from './palette-categories';
+import {
+  PALETTE_TILES,
+  TILE_GLYPH_PX,
+  TOOL_GROUPS,
+  COLLABORATE_CATEGORY_GROUPS,
+  tileCategoryId,
+  tilesForCategory,
+  tilesInSection,
+  tilesInToolGroup,
+} from './palette-tile-defs';
+
+// The shared tile catalogue feeds the category tabs, the palette layouts
+// (which address tiles by id), the search panel, and — since
+// the Tools tab grew grouped sub-sections (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories") — the
+// TOOL_GROUPS render loop. These invariants pin the contracts those
+// surfaces rely on; none of them surface as errors during a normal render
+// (an ungrouped tools tile just silently vanishes from the Tools tab).
+
+describe('PALETTE_TILES catalogue', () => {
+  it('has unique ids (layouts address tiles by id; a duplicate would collide in the grid keys and the layouts)', () => {
+    const ids = PALETTE_TILES.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('every tools-section tile carries a toolGroup that exists in TOOL_GROUPS', () => {
+    const groupIds = new Set(TOOL_GROUPS.map((g) => g.id));
+    for (const tile of tilesInSection('tools')) {
+      expect(tile.toolGroup, `${tile.id} must carry a toolGroup`).toBeDefined();
+      expect(groupIds.has(tile.toolGroup!), `${tile.id} group "${tile.toolGroup}"`).toBe(true);
+    }
+  });
+
+  it('no tile outside the tools section carries a toolGroup (the field is Tools-tab metadata)', () => {
+    for (const tile of PALETTE_TILES.filter((t) => t.section !== 'tools')) {
+      expect(tile.toolGroup, tile.id).toBeUndefined();
+    }
+  });
+});
+
+// Each browsable category carries a `description` that users read in the
+// category picker, and several of those blurbs list the elements the category
+// holds. Adding a tile does not update the blurb, and nothing failed when it
+// went stale: Behaviour named five of its eight elements for three releases,
+// and Collaborate dropped the comment pin (docs/specs/012-collaboration/comment-pin.md) the day it shipped.
+//
+// Text cannot be checked mechanically here — some blurbs enumerate ("estimate
+// cards, temperature checks, ...") while others are deliberately illustrative
+// ("A seat to sit in, and the furniture round it"), and no rule
+// separates them. So this pins the COUNT instead. Adding or removing a tile
+// fails this test, and the failure is the prompt to re-read that category's
+// description and decide whether it still describes what is in the tab.
+//
+// Categories filled from a catalogue or a layout rather than from tiles (Popular,
+// Stickers) hold none, and are pinned at 0 so that stays
+// true by intent rather than by accident.
+const TILES_PER_CATEGORY: Record<string, number> = {
+  // Popular has no tiles of its own: each mode's layout fills it (palette-layouts).
+  popular: 0,
+  stickers: 0,
+  media: 3,
+  // The meeting elements, one category per group (docs/specs/010-palette/palette-top-level-categories.md
+  // "The Space categories"): 100 tiles between them.
+  // Travel holds the Avatar Selection Mode button too (docs/specs/009-elements/mode-button.md "Only Avatar").
+  'collab-travel': 8,
+  // The owner's order (2026-11-30): Rooms, Office, Home, Gym, Bar, Garden, Venues | Fun, Meet, Travel.
+  'collab-rooms': 8,
+  'collab-office': 24,
+  // Lounge, Kitchen, Bathroom, Gym and Care (docs/specs/009-elements/care-pieces.md).
+  'collab-home': 25,
+  'collab-bar': 6,
+  'collab-garden': 22,
+  'collab-street': 7,
+  'collab-venues': 5,
+  'collab-fun': 7,
+  'collab-meeting': 15,
+};
+
+describe('PALETTE_CATEGORIES', () => {
+  it('covers every category, so a new one cannot skip the count below', () => {
+    expect(PALETTE_CATEGORIES.map((c) => c.id).sort()).toEqual(
+      Object.keys(TILES_PER_CATEGORY).sort(),
+    );
+  });
+
+  it('holds the pinned number of tiles (a change here means re-reading the blurb)', () => {
+    for (const category of PALETTE_CATEGORIES) {
+      expect(
+        tilesForCategory(category.id).length,
+        `${category.label}: tile count changed. Three places name this category's elements and all ` +
+          `three have gone stale before: PALETTE_CATEGORIES.description here, the help-registry ` +
+          `entry, and the article's own helpMetadata description in apps/help. Check all three.`,
+      ).toBe(TILES_PER_CATEGORY[category.id]);
+    }
+  });
+});
+
+describe('TOOL_GROUPS', () => {
+  it('has unique ids and non-empty labels (each renders as a group title)', () => {
+    const ids = TOOL_GROUPS.map((g) => g.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const g of TOOL_GROUPS) expect(g.label.length, g.id).toBeGreaterThan(0);
+  });
+
+  it('every group is non-empty (an empty group would render a heading over nothing)', () => {
+    for (const g of TOOL_GROUPS) {
+      expect(tilesInToolGroup(g.id).length, g.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('the groups partition the whole tools section (no tile silently dropped from the Tools tab)', () => {
+    const grouped = TOOL_GROUPS.flatMap((g) => tilesInToolGroup(g.id).map((t) => t.id)).sort();
+    const all = tilesInSection('tools')
+      .map((t) => t.id)
+      .sort();
+    expect(grouped).toEqual(all);
+  });
+});
+
+// The Collaborate elements are six categories, one per `tileGroup` of the Behaviour tool group
+// (COLLABORATE_CATEGORY_GROUPS). A tile whose group maps to no category would stay in the catalogue
+// and in search but be absent from every palette, with nothing to notice, so the six must partition
+// the tool group exactly.
+describe('the Collaborate categories', () => {
+  const ids = Object.keys(COLLABORATE_CATEGORY_GROUPS);
+
+  it('partition the Behaviour tool group: every tile in exactly one', () => {
+    const placed = ids.flatMap((id) => tilesForCategory(id).map((t) => t.id)).sort();
+    expect(placed).toEqual(
+      tilesInToolGroup('behaviour')
+        .map((t) => t.id)
+        .sort(),
+    );
+  });
+
+  // A Space category may wait for its first piece (Bar, Garden): the layout leaves it off until then.
+  it('are each a catalogue category, with tiles in every one but a Space category waiting for its pieces', () => {
+    const catalogue = new Set(PALETTE_CATEGORIES.map((c) => c.id));
+    const waiting = new Set<string>([]);
+    for (const id of ids) {
+      expect(catalogue.has(id), id).toBe(true);
+      if (!waiting.has(id)) expect(tilesForCategory(id).length, id).toBeGreaterThan(0);
+    }
+  });
+});
+
+// One tile strip, one size step (docs/specs/004-interface-design/iconography.md): every tile glyph
+// that renders through Glyph does so at TILE_GLYPH_PX, so a strip of tiles reads as one set.
+describe('palette tile glyph size', () => {
+  const glyphTiles = PALETTE_TILES.map(
+    (t) => [t.id, renderToStaticMarkup(<>{t.icon}</>)] as const,
+  ).filter(([, svg]) => svg.includes('lvd-glyph'));
+
+  it.each(glyphTiles)('%s renders at the tile step', (id, svg) => {
+    expect(Number(/width="([\d.]+)"/.exec(svg)![1]), id).toBe(TILE_GLYPH_PX);
+  });
+});
+
+describe('tileCategoryId', () => {
+  it('names the category every tile is drawn in, the inverse of tilesForCategory', () => {
+    for (const category of PALETTE_CATEGORIES) {
+      for (const tile of tilesForCategory(category.id)) {
+        expect(tileCategoryId(tile), tile.id).toBe(category.id);
+      }
+    }
+  });
+});

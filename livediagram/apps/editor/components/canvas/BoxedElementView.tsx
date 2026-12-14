@@ -1,0 +1,522 @@
+import { memo, useRef, useState } from 'react';
+import {
+  DEFAULT_BOX_RADIUS_PX,
+  MIND_NODE_RADIUS_PX,
+  cornerRadiusPx,
+  finishCornerFallbackPx,
+  finishOwnCorner,
+  defaultFillColor,
+  defaultStrokeColor,
+  defaultTextAlign,
+  defaultTextColor,
+  ownColours,
+  labelBodyInset,
+  type TextSize,
+  rotationOf,
+  finishSplitsFace,
+  faceFinishOf,
+} from '@livediagram/document';
+import { ElementFaceRouter } from '@/components/canvas/ElementFaceRouter';
+import { openEntityFieldAt } from '@/components/canvas/entity/entity-double-click';
+import { elementAriaLabel, elementRole } from '@/lib/element-names';
+import { useCanvasPicksByOutline } from '@/components/canvas/CanvasStillContext';
+import { describeVariant } from '@/components/canvas/element-variant';
+import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
+import { useElementFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
+import {
+  SketchOverlay,
+  useSketchPaint,
+} from '@liveworkspace/workbench/components/canvas/SketchOverlay';
+import { SketchFace } from '@liveworkspace/workbench/components/canvas/SketchFace';
+import { FaceFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
+import { useFaceFinishPass } from '@liveworkspace/workbench/components/canvas/useFaceFinishPass';
+import { liveFiltersRedrawOnRepaint } from '@liveworkspace/workbench/lib/live-filter-cost';
+import { useTagColours } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
+import { useIsSketchBackdrop } from '@liveworkspace/workbench/lib/sketch-backdrop-store';
+import { useBoxedElementGestures } from '@/components/canvas/useBoxedElementGestures';
+import { useIconDropTarget } from '@/components/canvas/useIconDropTarget';
+import { clearingInset } from '@liveworkspace/workbench/components/canvas/InsetContent';
+
+import type { BoxedElementViewProps } from './BoxedElementView.types';
+import { isPanThrough } from '@liveworkspace/workbench/hooks/canvas/pan-through';
+import { useBoxedFaceParts } from './boxed-element-face-parts';
+import { useBoxedElementChrome } from './boxed-element-chrome';
+import { boxedElementStyle } from './boxed-element-style';
+import { useBoxedLabel } from './boxed-element-label';
+import { boxedPointer } from './boxed-element-pointer';
+import {
+  DATA_LABEL_ROOM,
+  useDataLabelShown,
+  useDataLinkSeen,
+} from '@/components/data-links/DataLinkChrome';
+
+// Wrapped in React.memo at the export below: with id-bearing
+// callbacks the parent passes a single stable function per kind
+// (rather than recreating per-element closures every render), so
+// shallow prop equality on `element` + the per-id selection flags
+// + `zoom` etc. lets BoxedElementView skip the work when only an
+// unrelated element changed. Defaulting parameters happen inside
+// the function body (rather than the destructure) so the memo's
+// shallow check sees the underlying undefined vs concrete value
+// rather than the defaulted boolean.
+
+function BoxedElementViewImpl(raw: BoxedElementViewProps) {
+  // A data-linked shape as this reader sees it (docs/specs/009-elements/data-links.md "How it is drawn"): the matched
+  // rule's look over its stored colours, before any Editor saves it. The same props when it follows nothing.
+  const seen = useDataLinkSeen(raw.element);
+  const props = seen === raw.element ? raw : { ...raw, element: seen };
+  const dataLabelShown = useDataLabelShown(seen);
+  const {
+    element,
+    isSelected,
+    isMultiSelected = false,
+    onPlainClick,
+    onPressArmedAction,
+    isEditing,
+    isPaintMode,
+    onBeginDrag,
+    onShiftSelect,
+    layerOpacity,
+    votableInVote,
+    onBeginEdit,
+    onCommitTable,
+    onSetEntityFields,
+    onSetPageHeading,
+    onSetWebRows,
+    onSetHeroCaptionLine,
+    isoDepth,
+    insertShiftX,
+    insertShiftAnimates,
+    stackGlide,
+    onFollowLink,
+    onPressModeButton,
+    onPressFocusButton,
+    onPressSessionButton,
+    sessionStartBlocked,
+    sessionRunBy,
+    timerState,
+    tabTimer,
+    timerControls,
+    onSetSessionConfig,
+    onOpenElementSettings,
+    commentSelfId,
+    commentActions,
+    actionSelfId,
+    actionActions,
+    revealedForMe,
+    onToggleReveal,
+    onRollPicker,
+    collab,
+    onFireReaction,
+    activeMode,
+    onOpenNote,
+    onEditLink,
+    onOpenEditDialog,
+    vote,
+    onCastVote,
+    onDropIcon,
+    onLinkCell,
+    imageContext,
+    onContextSelect,
+    remoteSelectors,
+    tabLocked,
+    tabSummaries,
+    readOnly,
+    movable = true,
+    writable,
+    fontFamily,
+  } = props;
+  // Which paper this element sits on, for every colour it doesn't carry
+  // itself (docs/specs/007-editor/editor-app.md): a Default tab stores no element colours at all, so on
+  // a dark canvas this is where the greys come from.
+  const surface = useCanvasSurface();
+  const isLocked = element.locked === true || tabLocked;
+  // Concurrent-selection lock (docs/specs/007-editor/editor-app.md): another participant has this
+  // element selected (remoteSelectors already excludes our own
+  // selection) and holds it: a Viewer's selection only shows its badge. We block select / drag / edit and show a not-allowed
+  // cursor so two people don't fight over the same element. Distinct
+  // from `isLocked` above, which is the persisted user-set padlock.
+  const remotelyLocked = remoteSelectors.some((s) => s.holds);
+  // Clockwise rotation about the element centre. The resize handles stay
+  // while rotated, turned with the box: resolveBoxedResize projects the drag
+  // into the element's own frame and anchors the opposite side, it just
+  // skips the axis-aligned snap. `isRotated` drives the wrapper transform.
+  const rotation = rotationOf(element);
+  const isRotated = rotation % 360 !== 0;
+  // Layer-scoped or text-only vote (docs/specs/012-collaboration/vote-layer-scope.md, session-tools.md "Only items
+  // with text"): either narrows the votable set, so either shows it. Only while casting is OPEN: after End
+  // vote the canvas goes back to normal so the results walkthrough reads
+  // against the full canvas. `votableInVote` already folds in the kind
+  // rule, so a text element on the votable layer dims too — correct, it
+  // can't take a dot either.
+  const voteScoped = vote?.active === true && (!!vote.voteLayerId || vote.onlyWithText === true);
+  const voteDimmed = voteScoped && !votableInVote;
+  const voteHighlighted = voteScoped && votableInVote === true;
+  const label = element.label ?? '';
+  const textSize: TextSize = element.textSize ?? 'scale';
+  const defaultAlign = defaultTextAlign(element);
+  const alignX = element.textAlignX ?? defaultAlign.x;
+  const alignY = element.textAlignY ?? defaultAlign.y;
+  // A skin a Behaviour element was once created with (the old light button
+  // skin, the pre-redesign blue) reads as unset, so it follows the surface
+  // like the fill and border do (behaviour-skin.ts).
+  const own = ownColours(element);
+  const textColor = own.text ?? defaultTextColor(element, surface);
+  // The drawing style (docs/specs/008-canvas/finish.md): its own, else the tab's. Under Sketch the body is
+  // the SketchOverlay below, in place of the wrapper's border and background.
+  const finish = useElementFinish((element as { finish?: unknown }).finish);
+  const faceFinish = faceFinishOf(element, finish);
+  const sketchBackdrop = useIsSketchBackdrop(element.id);
+  const sketch = useSketchPaint(
+    element,
+    finish,
+    own.fill ?? defaultFillColor(element, surface),
+    sketchBackdrop,
+  );
+  // Rendered where it belongs below (under the content, or over an image's picture); a function, as it reads the
+  // border colour worked out further down.
+  const sketchOverlay = () =>
+    sketch ? (
+      <SketchOverlay
+        paint={sketch}
+        width={element.width}
+        height={element.height}
+        fill={own.fill ?? defaultFillColor(element, surface)}
+        stroke={remoteBorderColor ?? own.stroke ?? defaultStrokeColor(element, surface)}
+      />
+    ) : null;
+
+  // Annotation marker (docs/specs/009-elements/annotations.md): a fixed-size note circle. Hovering it
+  // floats its note above everything; clicking it (handled in the drag
+  // engine's click-vs-drag test) opens the editable note popover.
+  const isAnnotation = element.type === 'annotation';
+  const [hovering, setHovering] = useState(false);
+
+  // Right-click selects the element + asks the page to open a
+  // context menu at the cursor. The page also keeps showing the
+  // SelectionPopover (handled by the normal selection flow), so the
+  // context menu is an additional surface, not a replacement.
+  // The element's wrapper node, so the context-menu handlers can read its
+  // live screen rect to anchor the menu at the bottom-right corner.
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  // The face's own parts in its finish: Marker's frames and shapes, Professional's pills (finish.md "Faces").
+  useFaceFinishPass(wrapperRef, faceFinish, element.id);
+
+  // Gesture routing (press / double-click / context menu / long-press)
+  // lives in useBoxedElementGestures; the wrapper JSX mounts its
+  // handlers below.
+  const { handleShapeDown, handleDoubleClick, handleContextMenu, handlePointerUp, longPress } =
+    useBoxedElementGestures({
+      element,
+      wrapperRef,
+      isEditing,
+      remotelyLocked,
+      isAnnotation,
+      isMultiSelected,
+      isSelected,
+      isPaintMode,
+      vote,
+      votableInVote,
+      onCastVote,
+      onShiftSelect,
+      onPlainClick,
+      onPressArmedAction,
+      onBeginDrag,
+      onBeginEdit,
+      onEditLink,
+      onOpenEditDialog,
+      onOpenNote,
+      imageContext,
+      onContextSelect,
+    });
+
+  // When at least one remote participant has selected this element, the
+  // border / stroke colour is overridden with the first remote selector's
+  // colour so the realtime "X is here" signal is glanceable from anywhere
+  // on the canvas — not just from the small initial-badge.
+  // The tab's tag colours, for a card's accent edge (docs/specs/009-elements/tag-colours.md).
+  const tagColours = useTagColours();
+  const remoteBorderColor = remoteSelectors.length > 0 ? remoteSelectors[0]!.color : null;
+  // Accent for the data-element fills (progress bar / ring, rating stars): a
+  // remote selector colour wins, else the element's own stroke, else the theme
+  // default stroke. Shared by the ProgressView / RatingView branches below so
+  // they all read the same accent.
+  const accent = remoteBorderColor ?? own.stroke ?? defaultStrokeColor(element, surface);
+  // A path in its edit mode shows its nodes, not its box (docs/specs/023-draw-mode/path-tool.md).
+  const ringed = isSelected && !(element.type === 'path' && isEditing);
+  const variant = describeVariant(
+    element,
+    ringed,
+    isMultiSelected,
+    remoteBorderColor,
+    surface,
+    finish,
+  );
+  // A whiteboard shape is picked by its drawn outline (ShapeHitOutline, below); the cursor, a pass-through body and
+  // a line picked by its stroke are worked out in boxed-element-pointer.ts.
+  const onWhiteboard = useCanvasPicksByOutline();
+  const { editLook, cursor, bodyPassesThrough, hitLine, shapeHit, passThrough } = boxedPointer({
+    element,
+    isEditing,
+    isSelected,
+    isMultiSelected,
+    remotelyLocked,
+    isPaintMode,
+    isLocked,
+    movable,
+    onWhiteboard,
+  });
+
+  // The element's drawn corner, which its border overlay and its indicators both follow.
+  const shapeKind = element.type === 'shape' ? element.shape : undefined;
+  const cornerPx = cornerRadiusPx(
+    element.type === 'shape' ? finishOwnCorner(element, finish) : undefined,
+    element.width,
+    element.height,
+    // A mind node's default corner (docs/specs/009-elements/mind-node.md "Round nodes"), sharper under
+    // Professional (docs/specs/008-canvas/finish.md).
+    finishCornerFallbackPx(
+      shapeKind === 'mind-node' ? MIND_NODE_RADIUS_PX : DEFAULT_BOX_RADIUS_PX,
+      finish,
+    ),
+  );
+
+  // Its label and what lays it out, in its own module (boxed-element-label.tsx), from the same values.
+  const {
+    inlineIcon,
+    marker,
+    artAnimClass,
+    svgAnim,
+    wrapperAnimClass,
+    animStyle,
+    layer,
+    layerAnim,
+    iconCaptionBand,
+    labelFrame,
+    textHug,
+    mindFit,
+    indicators,
+    labelNode,
+  } = useBoxedLabel(props, { label, textSize, alignX, alignY, textColor, cornerPx });
+
+  // Palette-icon drop target (docs/specs/008-canvas/canvas-and-palette.md inline icons) — see
+  // useIconDropTarget; the wrapper mounts its handlers below and the
+  // IconDropPreview band renders while dragging over.
+  const { acceptsIconDrop, dropSide, handleIconDragOver, handleIconDragLeave, handleIconDrop } =
+    useIconDropTarget(element, onDropIcon);
+
+  // What it draws over its body and under its face, and over its face: built in their own modules
+  // (boxed-element-face-parts.tsx, boxed-element-chrome.tsx), from the same values.
+  const faceParts = useBoxedFaceParts(props, {
+    tagColours,
+    own,
+    surface,
+    isLocked,
+    remotelyLocked,
+    artAnimClass,
+    svgAnim,
+    accent,
+    textColor,
+    remoteBorderColor,
+    sketch,
+    finish,
+    cornerPx,
+    rotation,
+    alignX,
+    alignY,
+  });
+  const chrome = useBoxedElementChrome(props, {
+    shapeHit,
+    variant,
+    layer,
+    layerAnim,
+    shapeKind,
+    cornerPx,
+    dropSide,
+    indicators,
+    own,
+    textColor,
+    surface,
+    voteHighlighted,
+    rotation,
+    isAnnotation,
+    hovering,
+  });
+
+  // Insert-between preview (docs/specs/021-event-storming/event-storming.md). A CSS translate rather than a moved
+  // `x`: it is GPU-composited, it cannot desync from the model because the
+  // model never changed, and it unwinds by dropping a style. It composes
+  // ahead of the tilt below so the note slides and stays hand-placed.
+  const insertShift = insertShiftX ? `translateX(${insertShiftX}px) ` : '';
+
+  return (
+    <div
+      ref={wrapperRef}
+      data-element-id={element.id}
+      // Where a move's offset rides (docs/specs/008-canvas/drag-preview.md "Moves ride an offset").
+      data-ride-id={element.id}
+      // Carries the slot's easing (globals.css) for as long as a slot COULD
+      // be open, so the board eases shut as well as open.
+      data-insert-shift={insertShiftAnimates ? '' : undefined}
+      data-stack-glide={stackGlide ? '' : undefined}
+      // Screen-reader name (docs/specs/004-interface-design/canvas-accessibility.md): same naming the change log uses,
+      // so 'Square "Login"' reads consistently across both surfaces. A face with controls of its own is a named group,
+      // so its buttons stay reachable, as is one showing indicator buttons (its link, note, action or comments).
+      role={elementRole(element, indicators.items.length > 0)}
+      aria-label={elementAriaLabel(element)}
+      // Frames are tagged so isometric mode can settle them just under the
+      // base plane (globals.css [data-iso] rule): a frame's big surface is
+      // coplanar with its contents under preserve-3d, and coplanar layers
+      // z-fight (flicker) while the camera orbits.
+      data-frame={element.type === 'shape' && element.shape === 'frame' ? '' : undefined}
+      // What the face's own parts are drawn in (docs/specs/008-canvas/finish.md "Faces"; app/face-finish.css).
+      data-face-finish={faceFinish}
+      onPointerDown={(e) => {
+        // A finger on an element too big for the screen pans the canvas instead (@liveworkspace/workbench/hooks/canvas/pan-through.ts).
+        if (isPanThrough(e)) return;
+        longPress.onPointerDown(e);
+        handleShapeDown(e);
+      }}
+      onDoubleClick={(e) => {
+        // An Editor's double-click on an entity's fields edits that field in place
+        // (docs/specs/009-elements/entity.md "Editing on the canvas"); on its title, the title.
+        if (
+          element.type === 'shape' &&
+          element.shape === 'entity' &&
+          !readOnly &&
+          !isLocked &&
+          !remotelyLocked &&
+          !element.rotation &&
+          onSetEntityFields &&
+          wrapperRef.current &&
+          openEntityFieldAt(element, wrapperRef.current.getBoundingClientRect(), e.clientY)
+        ) {
+          e.stopPropagation();
+          return;
+        }
+        handleDoubleClick(e);
+      }}
+      onContextMenu={handleContextMenu}
+      onPointerUp={handlePointerUp}
+      onPointerEnter={isAnnotation ? () => setHovering(true) : undefined}
+      onPointerLeave={isAnnotation ? () => setHovering(false) : undefined}
+      onDragOver={acceptsIconDrop ? handleIconDragOver : undefined}
+      onDragLeave={acceptsIconDrop ? handleIconDragLeave : undefined}
+      onDrop={acceptsIconDrop ? handleIconDrop : undefined}
+      // `group` so the vote stepper inside can fade up on element hover
+      // (docs/specs/012-collaboration/session-tools.md) without threading a hover state through props.
+      className={`group group/el absolute origin-center touch-none select-none ${
+        // A looping animation (docs/specs/008-canvas/canvas-and-palette.md) replaces the one-shot pop-in entry
+        // class (both drive the `animation` property, so they can't co-exist).
+        wrapperAnimClass
+      } ${variant.className} ${cursor} ${bodyPassesThrough ? 'pointer-events-none' : ''}`}
+      style={boxedElementStyle({
+        isoDepth,
+        element,
+        width: textHug.box?.width ?? element.width,
+        height: textHug.box?.height ?? mindFit.height ?? element.height,
+        textColor,
+        fontFamily,
+        layerOpacity,
+        voteDimmed,
+        variant,
+        animStyle,
+        isRotated,
+        insertShift,
+        rotation,
+        editLook,
+        passThrough,
+      })}
+    >
+      {/* The hand-drawn body under the content (docs/specs/008-canvas/finish.md "Sketch"); an image's edge goes over
+          its picture, below. */}
+      {element.type !== 'image' ? sketchOverlay() : null}
+      {/* Under Sketch everything the element draws over its body is drawn by hand, its words crisp
+          (docs/specs/008-canvas/finish.md "Every other face is drawn by hand too"); in WebKit, which re-runs
+          the face's wobble on every repaint, it is drawn as it is (finish.md "In WebKit"). */}
+      <FaceFinishProvider finish={faceFinish ?? 'flexible'}>
+        <SketchFace
+          active={finish === 'sketch' && finishSplitsFace(element) && !liveFiltersRedrawOnRepaint()}
+        >
+          {faceParts}
+
+          {/* Whatever this element shows in place of a plain label: a pressable
+          face, a drawn body, or the label itself. See ElementFaceRouter. */}
+          <ElementFaceRouter
+            hitLine={hitLine}
+            element={element}
+            isEditing={isEditing}
+            isSelected={isSelected}
+            readOnly={readOnly}
+            writable={writable}
+            fontFamily={fontFamily}
+            activeMode={activeMode}
+            collab={collab}
+            commentActions={commentActions}
+            actionSelfId={actionSelfId}
+            actionActions={actionActions}
+            commentSelfId={commentSelfId}
+            imageContext={imageContext}
+            tabSummaries={tabSummaries}
+            tabTimer={tabTimer}
+            timerControls={timerControls}
+            timerState={timerState}
+            sessionStartBlocked={sessionStartBlocked}
+            sessionRunBy={sessionRunBy}
+            revealedForMe={revealedForMe}
+            onCommitTable={onCommitTable}
+            onFireReaction={onFireReaction}
+            onFollowLink={onFollowLink}
+            onLinkCell={onLinkCell}
+            onPressModeButton={onPressModeButton}
+            onPressFocusButton={onPressFocusButton}
+            onPressSessionButton={onPressSessionButton}
+            onRollPicker={onRollPicker}
+            onSetPageHeading={onSetPageHeading}
+            onSetWebRows={onSetWebRows}
+            onSetHeroCaptionLine={onSetHeroCaptionLine}
+            onSetSessionConfig={onSetSessionConfig}
+            onOpenElementSettings={onOpenElementSettings}
+            onToggleReveal={onToggleReveal}
+            label={label}
+            labelNode={
+              dataLabelShown && !isEditing ? (
+                // A data-linked shape's name laid out above its label line (docs/specs/009-elements/data-links.md).
+                <div
+                  className="pointer-events-none absolute inset-x-0 top-0"
+                  style={{ bottom: DATA_LABEL_ROOM }}
+                >
+                  {labelNode}
+                </div>
+              ) : (
+                labelNode
+              )
+            }
+            // Clear of the indicators and on the label body (a cylinder's, under its lid).
+            contentInset={clearingInset(indicators.layout?.inset, labelBodyInset(element))}
+            textColor={textColor}
+            textSize={textSize}
+            alignX={alignX}
+            alignY={alignY}
+            isLocked={isLocked}
+            remoteBorderColor={remoteBorderColor}
+            inlineIcon={inlineIcon}
+            marker={marker}
+            iconCaptionBand={iconCaptionBand}
+            labelFrame={labelFrame}
+          />
+        </SketchFace>
+      </FaceFinishProvider>
+      {element.type === 'image' ? sketchOverlay() : null}
+
+      {chrome}
+    </div>
+  );
+}
+
+// Default shallow-prop comparison is good enough here: `element` is
+// reference-stable across renders that don't touch it (commit /
+// commitTabs return new arrays only when something actually
+// changed), every other prop is a primitive or an id-bearing
+// callback that the parent keeps stable.
+export const BoxedElementView = memo(BoxedElementViewImpl);

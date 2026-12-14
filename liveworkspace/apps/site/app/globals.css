@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+@import '@liveworkspace/tailwind-config';
+@import '@liveworkspace/marketing-site/css/licences.css';
+@import '@liveworkspace/marketing-site/css/hero-tall.css';
+
+/* Every page but the telemetry dashboard, the Explorer and the Community, whose classes (and the apps' UI) are in
+ * their own stylesheets, telemetry/telemetry.css, explorer/explorer.css and community/community.css, each loaded
+ * only there. */
+@source not './telemetry';
+@source not './explorer';
+@source not '../components/explorer';
+@source not './community';
+@source not '../components/community';
+
+/* The header's site switcher and the shared icon primitive come from livediagram's UI package: scan
+ * them so their classes are generated. Tailwind v4 skips node_modules, where the workspace package
+ * is symlinked. */
+@source '../../../../livediagram/packages/ui/src/SiteSwitcher.tsx';
+@source '../../../../livediagram/packages/ui/src/icons';
+/* Every app's logo (components/landing/AppLogo.tsx): its dark-mode accent and shimmer. */
+@source '../../../../packages/brand/src';
+/* The Comparison page's tool tiles: each tool's tone (packages/comparisons/src/looks.ts). */
+@source '../../../../packages/comparisons/src/looks.ts';
+/* The account menu, shared with every app's marketing header. */
+@source '../../../../packages/account-menu/src';
+/* The Settings panel: the shared Settings view, and livediagram's dialog close button. */
+@source '../../../../packages/settings-ui/src';
+/* Pro's own parts (the badge, the meters, the upgrade dialog), which the account menu and the Settings panel draw. */
+@source '../../../../packages/subscription-ui/src';
+@source not '../../../../packages/subscription-ui/src/**/*.test.tsx';
+/* An app's own Delete Account dialog, which the Settings panel opens on that app's address (Work Tracker 1228). */
+@source '../../../../packages/workbench/src/components/dialogs/DeleteAccountDialog.tsx';
+/* The welcome's dock eases its height with the shared AnimatedHeightBox (its view-forward and view-back slides). */
+@source '../../../../packages/workbench/src/components/primitives/AnimatedHeightBox.tsx';
+/* The design system every app shares (@liveworkspace/ui): the Tooltip and HoverCard with the hint surface they
+ * draw on, the dialog frame, the buttons and fields. All of it, so a piece a page starts using is never unstyled. */
+@source '../../../../packages/ui/src';
+/* The shared /licences page body (liveworkspace/docs/specs/010-site/site.md "Licences"). */
+@source '../../../../packages/marketing-site/src/components/licences';
+@source '../../../../packages/marketing-site/src/components/BrowserWindow.tsx';
+/* The words an illustration's window draws from attributes (Work Tracker 1689). */
+@source '../../../../packages/marketing-site/src/components/MockText.tsx';
+/* The pricing page's illustrated hero. */
+@source '../../../../packages/marketing-site/src/components/PageHero.tsx';
+/* The tour card and its player (liveworkspace/docs/specs/006-media/tours.md). */
+@source '../../../../packages/marketing-site/src/components/tour';
+@source '../../../../packages/marketing-site/src/components/together';
+@source '../../../../packages/marketing-site/src/components/faq/FaqItem.tsx';
+/* The Build with AI page (app/ai), every product's page bound to the one MCP. */
+@source '../../../../packages/marketing-site/src/components/ai';
+
+/* The platform's own accent: slate, so no one app's colour stands for all of them. */
+:root {
+  --color-brand-500: #64748b;
+  --color-brand-400: #94a3b8;
+}
+
+/* A shared page drawn whole in the platform's slate (the Build with AI page, app/ai), its every brand shade the
+ * slate's, as app-colours.css paints liveworkspace.app's own Explorer and Community. */
+[data-platform-ramp] {
+  --color-brand-50: #f8fafc;
+  --color-brand-100: #f1f5f9;
+  --color-brand-200: #e2e8f0;
+  --color-brand-300: #cbd5e1;
+  --color-brand-600: #475569;
+  --color-brand-700: #334155;
+  --color-brand-800: #1e293b;
+  --color-brand-900: #0f172a;
+  --color-brand-950: #020617;
+}
+
+/* The account pages' card and pitch rows settle in as the page opens. */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

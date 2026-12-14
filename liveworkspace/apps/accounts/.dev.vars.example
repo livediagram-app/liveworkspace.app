@@ -1,0 +1,58 @@
+# Copy to .dev.vars for `pnpm dev`. The Turnstile keys are Cloudflare's always-pass test keys.
+ENVIRONMENT=development
+# The site's dev server, which serves this Worker's /api/auth beside the sign-in pages, as
+# liveworkspace.app does in production.
+BASE_URL=http://localhost:3000
+BETTER_AUTH_SECRET=change-me-to-32-or-more-random-characters
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+ADMIN_TOKEN=local-admin-token
+EMAIL_FROM=sign-in@liveworkspace.app
+# Emails go through the EMAIL binding (wrangler.toml), which `wrangler dev` simulates: each email (and its
+# sign-in code) is printed to the dev server's log rather than sent.
+# Optional: an OAuth client from Google Cloud with http://localhost:3000/api/auth/callback/google as
+# an authorised redirect URI. Without both, the pages offer email codes only.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Signing in on each app's own address (http://localhost:3100/sign-in, …), as in production. Google stays on
+# localhost:3000 until http://localhost:3100/api/workspace/auth/callback/google (and 3200, 3300, 3400) are authorised
+# redirect URIs of the Google client and this is "true".
+SIGN_IN_ON_APP_ORIGINS=true
+GOOGLE_ON_APP_ORIGINS=false
+# The index service (liveworkspace/apps/index), told when a guest signs in. Optional: without both,
+# signing in leaves the guest's things where they are.
+INDEX_URL=http://localhost:8793/api/index
+INDEX_MERGE_KEY=dev-index-merge-key
+# The telemetry service (liveworkspace/apps/telemetry), told when an onboarding email goes. Optional:
+# the keys are the telemetry Worker's dev keys; an app without one isn't counted.
+TELEMETRY_URL=http://localhost:8790/api/telemetry
+TELEMETRY_KEY_LIVEDIAGRAM=dev-livediagram-key
+TELEMETRY_KEY_LIVEPLANNER=dev-liveplanner-key
+TELEMETRY_KEY_LIVEDOCUMENTS=dev-livedocuments-key
+TELEMETRY_KEY_LIVEDESIGN=dev-livedesign-key
+TELEMETRY_KEY_LIVEHUDDLE=dev-livehuddle-key
+TELEMETRY_KEY_LIVEKNOWLEDGE=dev-liveknowledge-key
+# The Google Drive mirror (liveworkspace/apps/drive), told when an account closes, through the DRIVE binding.
+# Optional: the drive Worker's DRIVE_KEY_ACCOUNTS; without it (or the binding) nothing is sent.
+DRIVE_KEY_ACCOUNTS=
+# Optional: the media service's ACCOUNTS_KEY_MEDIA, with which its daily run asks which teams are deleted; without it
+# that door is a 404.
+ACCOUNTS_KEY_MEDIA=dev-accounts-media-key
+# Optional: the export service's EXPORT_KEY_ACCOUNTS (Download Your Data); without it (or the EXPORT binding) its doors
+# answer 503.
+EXPORT_KEY_ACCOUNTS=
+
+# The migration's returning guests (src/legacy-guests.ts): the old livediagram.app's GUEST_ID_HMAC_SECRET. Optional:
+# without it, POST /api/account/internal/legacy-guests/claim is a plain 404.
+LEGACY_GUEST_ID_HMAC_SECRET=
+# The key their ids from before signing are re-keyed under (src/legacy-guest-rekey.ts). Optional: without it, the
+# re-key route is a plain 404 and unsigned claims stay paused.
+LEGACY_GUEST_REKEY_SECRET=
+
+# Phone notifications (src/push/): the VAPID key pair, from `node scripts/generate-vapid-keys.ts`. Optional: without
+# both, devices can't register and nothing is sent.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+# AI keys (src/ai-keys/): the master secret every person's and team's AI key is sealed under, a local value only.
+# Unset, the AI settings say keys can't be kept here and the apps fall back to their built-in AI.
+AI_KEY_SECRET=1:dev-local-ai-key-secret-not-for-production

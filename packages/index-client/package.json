@@ -1,0 +1,31 @@
+{
+  "name": "@liveworkspace/index-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./action-due": "./src/action-due.ts",
+    "./constants": "./src/constants.ts",
+    "./browser": "./src/browser/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/auth-client": "workspace:*",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@liveworkspace/vitest-config": "workspace:^",
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

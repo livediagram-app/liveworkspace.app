@@ -1,0 +1,441 @@
+// The MCP tools (docs/specs/015-api/mcp-server.md §4). Each is a thin wrapper over the api worker
+// plus the shared project helpers (validate / build / renderElementsToSvg)
+// — no business logic the editor doesn't already own. The calling LLM produces
+// the elements; these tools validate, lay out, persist, and render. The
+// shared result / auth / tab-building plumbing lives in tool-helpers.ts.
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { ProjectResponse, ShareLinkResponse } from '@liveplanner/api-schema';
+import { buildTab, isValidTab, normaliseElements, type Tab } from '@liveplanner/project';
+import {
+  buildDashboardTab,
+  buildTemplateTabs,
+  templateTabName,
+  resolveTemplate,
+  templateCatalogue,
+  templateFamilyOf,
+  validTemplateKinds,
+  closestTemplatesHint,
+  type TemplateKind,
+} from '@liveplanner/templates';
+import {
+  DEFAULT_MCP_SHARE_LEVEL,
+  restorableDaysOf,
+  creationIntentOf,
+  type Project,
+  type TrashedProject,
+} from '@liveplanner/api-schema';
+import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
+import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
+import { readProject } from './read-project';
+import type { Env } from '@liveworkspace/mcp-kit/env';
+import { callOnTabNamed } from '@liveworkspace/mcp-kit/tab-named';
+import {
+  deleteRefusal,
+  searchProjects,
+  imageIdIssue,
+  resolveDashboardInput,
+  type DashboardInput,
+} from '@liveplanner/agent-verbs';
+import { catalogueWithBoardTypes, typesOf, provideTemplateCardTypes } from '@liveplanner/items';
+import { dashboardLeftOffNote, dashboardTabKind } from './dashboard-tabs';
+import {
+  deepLink,
+  errorResult,
+  requireToken,
+  shareUrl,
+  textResult,
+  type Extra,
+} from './tool-helpers';
+import { elementsIssue } from './element-values';
+import { imageResult } from './image-result';
+import { registerTool } from './tool-annotations';
+import { registerTabFolderTools } from './tab-folder-tools';
+import { registerArchiveTools } from './archive-tools';
+import { registerPlanTools } from './plan-tools';
+import { registerSheetTools } from './sheet-tools';
+import { registerFormTools } from './form-tools';
+import { registerRuleTools } from './rule-tools';
+import {
+  createProjectTab,
+  mcpCreateProject,
+  mcpDeleteProject,
+  mcpFindProjects,
+  mcpListTemplates,
+  mcpListTrash,
+  mcpReadProject,
+  mcpRenameProject,
+  mcpRestoreProject,
+  mcpShareProject,
+} from '@liveplanner/agent-verbs/mcp';
+import { registerTabTools } from './tab-tools';
+import { registerStyleTool } from './style-tools';
+import { registerViewTool, VIEW_TOOL_META } from './view-tab';
+import { changesetErrorText, isChangesetRefusal } from './changeset-client';
+import { DASHBOARD_ALONE, addOperationsFor, addToTemplateTab, getTab } from './template-elements';
+import { TEMPLATE_CARD_TYPES } from '@liveplanner/items/template-card-types';
+
+// The Plan templates' own card types, so create_project's template can bring them (docs/specs/026-plan/plan-templates.md "Card
+// types a template makes"). A subpath, kept out of the editor's first load.
+provideTemplateCardTypes(TEMPLATE_CARD_TYPES);
+export { templateNote } from './tab-tools';
+
+export function registerTools(server: McpServer, env: Env): void {
+  // The items Plan boards show (docs/specs/026-plan/plan-mode.md "Agents").
+  registerPlanTools(server, env);
+  // Automations rules (docs/specs/026-plan/automations.md "Agents and the CLI").
+  registerRuleTools(server, env);
+  // Sheets, by title and A1 (docs/specs/029-sheets/sheet-store.md "Agents").
+  registerSheetTools(server, env);
+  registerFormTools(server, env);
+  registerTool(server, env, mcpFindProjects, async (args, extra) => {
+    const token = requireToken(extra);
+    // Personal + team shared libraries (docs/specs/013-workspace/team-shared-projects.md): a project filed into a
+    // team leaves the personal list, so both are searched, at the index in one
+    // request (@liveworkspace/agent-verbs/find `searchFiles`).
+    const found = await searchProjects(clientFor(env, token), args.query, args.limit ?? 20, {
+      archived: args.archived,
+    });
+    const matched = found.map((d) => ({ ...d, url: deepLink(env, d.id) }));
+    return textResult({ count: matched.length, projects: matched });
+  });
+
+  registerTool(
+    server,
+    env,
+    mcpReadProject,
+    async (args, extra) => readProject(env, requireToken(extra as Extra), args),
+    VIEW_TOOL_META,
+  );
+
+  registerTool(server, env, mcpListTemplates, async (_args, extra) => {
+    requireToken(extra);
+    return textResult(templateCatalogue());
+  });
+
+  registerTool(server, env, mcpCreateProject, async (args, extra) => {
+    const token = requireToken(extra);
+    // No uploaded pictures: an image element takes no imageId (docs/specs/015-api/mcp-server.md §4.5b).
+    const imageIssue = imageIdIssue(args);
+    if (imageIssue) return errorResult(imageIssue);
+    // Accept either `tabs` (preferred) or a single `tab` alias, checked here against the tab shape.
+    const single =
+      args.tabs || args.tab === undefined ? null : createProjectTab.safeParse(args.tab);
+    if (single && !single.success)
+      return errorResult(
+        `"tab": ${single.error.issues.map((i) => `${i.path.join('.') || 'tab'}: ${i.message}`).join('; ')}. ` +
+          'Pass "tabs": [{ name, template | dashboard | elements }].',
+      );
+    const inputTabs = args.tabs ?? (single ? [single.data] : undefined);
+    if (!inputTabs || inputTabs.length === 0) {
+      return errorResult('Provide "tabs": an array of { name, elements } (or a single "tab").');
+    }
+    const tabs: Tab[] = [];
+    const dashboards: {
+      at: number;
+      tabId: string;
+      name: string;
+      input: DashboardInput;
+      theme: string | undefined;
+    }[] = [];
+    // The template the first tab is made from, for the creation intent.
+    let firstTemplate: TemplateKind | null = null;
+    // Every template tab's elements: their Plan boards bring their card types
+    // (docs/specs/026-plan/plan-templates.md "Card types a template uses").
+    const templateElements: Tab['elements'] = [];
+    // Elements given beside a template, added to its first tab once the project exists.
+    const withTemplate: { tab: Tab; operations: unknown[] }[] = [];
+    for (const [index, given] of inputTabs.entries()) {
+      const tabId = crypto.randomUUID();
+      // A template tab's name follows the templates' rule; any other unnamed tab is "Tab n".
+      const kindOf = given.template ? resolveTemplate(given.template) : null;
+      const t = {
+        ...given,
+        name: kindOf ? templateTabName(given.name, kindOf) : (given.name ?? `Tab ${index + 1}`),
+      };
+      if (t.dashboard && (t.template || t.elements?.length))
+        return errorResult(`Tab "${t.name}": ${DASHBOARD_ALONE}`);
+      // Template tab (docs/specs/015-api/mcp-server.md §4.5): materialise the curated scaffold
+      // instead of expecting elements.
+      if (t.template) {
+        const kind = resolveTemplate(t.template);
+        if (!kind) {
+          return errorResult(
+            `Unknown template "${t.template}" in tab "${t.name}". ${closestTemplatesHint(t.template)}` +
+              `Valid kinds: ${validTemplateKinds()}.`,
+          );
+        }
+        if (tabs.length === 0) firstTemplate = kind;
+        // A template of several tabs adds them all, the first named as given
+        // (docs/specs/026-plan/plan-templates.md "How a template with tabs is made").
+        const made = buildTemplateTabs(
+          { id: tabId, name: t.name },
+          kind,
+          () => crypto.randomUUID(),
+          t.theme ?? args.theme,
+        );
+        if (t.elements?.length) {
+          const added = addOperationsFor(t.elements, made[0]!);
+          if ('error' in added) return errorResult(`Tab "${t.name}": ${added.error}`);
+          withTemplate.push({ tab: made[0]!, operations: added.operations });
+        }
+        tabs.push(...made);
+        for (const m of made) templateElements.push(...m.elements);
+        continue;
+      }
+      // A Dashboard (docs/specs/026-plan/plan-agents.md "Making a dashboard"): made once every other tab is, so it
+      // can show them by name.
+      if (t.dashboard) {
+        dashboards.push({
+          at: tabs.length,
+          tabId,
+          name: t.name,
+          input: t.dashboard,
+          theme: t.theme ?? args.theme,
+        });
+        continue;
+      }
+      const valueIssue = elementsIssue(t.elements ?? []);
+      if (valueIssue) return errorResult(`Tab "${t.name}": ${valueIssue}`);
+      const candidate: unknown = {
+        id: tabId,
+        name: t.name,
+        elements: normaliseElements(t.elements ?? []),
+      };
+      if (!t.elements || !isValidTab(candidate)) {
+        return errorResult(
+          `Invalid elements in tab "${t.name}". Provide "elements" (or a "template" kind ` +
+            'from list_templates). Check the liveplanner://schema/elements resource: every ' +
+            'element needs id/type/shape/x/y/width/height, and arrays must be well-formed.',
+        );
+      }
+      tabs.push(buildTab(tabId, t.name, candidate.elements, 'preserve', t.theme ?? args.theme));
+    }
+    // Each Dashboard, showing the call's other tabs by name, in its place among them.
+    const leftOff: { name: string; dropped: number }[] = [];
+    if (dashboards.length) {
+      const refs = tabs.map((t) => ({ id: t.id, name: t.name, of: dashboardTabKind(t) }));
+      const types = typesOf(catalogueWithBoardTypes(null, templateElements));
+      for (const [n, d] of dashboards.entries()) {
+        const resolved = resolveDashboardInput(d.input, refs, types);
+        if (!resolved.ok) return errorResult(`Tab "${d.name}": ${resolved.message}`);
+        const built = buildDashboardTab(d.tabId, d.name, resolved.spec, d.theme);
+        tabs.splice(d.at + n, 0, built.tab);
+        leftOff.push({ name: d.name, dropped: built.dropped });
+      }
+    }
+    // The finish asked for (docs/specs/008-canvas/finish.md) is every new tab's.
+    if (args.finish) for (const t of tabs) t.finish = args.finish;
+    const id = crypto.randomUUID();
+    // Tag the project as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI
+    // filter and badge read source != null, wherever the project is filed.
+    // The creation intent (docs/specs/013-workspace/default-folders.md): with no folder named, the
+    // server files the project in the user's default folder for it, when they have one.
+    const intent = creationIntentOf(tabs[0], templateFamilyOf(firstTemplate));
+    const itemTypes = catalogueWithBoardTypes(null, templateElements);
+    const { project: created } = await apiJson<{ project?: Project }>(env, token, '/projects', {
+      method: 'POST',
+      // markUsed only when the model gave one: absent, the making counts (the api's default).
+      body: JSON.stringify({
+        id,
+        name: args.name,
+        tabs,
+        source: 'mcp',
+        intent,
+        ...(itemTypes ? { itemTypes } : {}),
+        ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
+      }),
+    });
+    // The elements given beside a template go onto its first tab as update_project's add ops would
+    // (docs/specs/015-api/mcp-server.md §4.3), so a Board or Sheet template holds them rather than dropping them.
+    let shown: Tab = tabs[0]!;
+    for (const { tab, operations } of withTemplate) {
+      const stored = await getTab(env, token, id, tab.id);
+      try {
+        await addToTemplateTab(env, token, id, tab.id, stored, operations);
+      } catch (err) {
+        if (isChangesetRefusal(err))
+          return errorResult(
+            `The plan was made (${id}), but its elements for tab "${tab.name}" were refused: ${changesetErrorText(err)}`,
+          );
+        throw err;
+      }
+      if (tab.id === shown.id) shown = await getTab(env, token, id, tab.id);
+    }
+    const tabIds = tabs.map((t) => t.id);
+    return imageResult(
+      {
+        id,
+        projectId: id,
+        name: args.name,
+        tabCount: tabs.length,
+        tabIds,
+        folder: await createdFolderLabel(clientFor(env, token), created, 'create_project'),
+        url: deepLink(env, id),
+        ...dashboardLeftOffNote(leftOff),
+      },
+      shown,
+      { env, token },
+    );
+  });
+
+  // A tab added to a plan, and a tab's elements changed (tab-tools.ts).
+  registerTabTools(server, env);
+  registerStyleTool(server, env);
+
+  registerTool(server, env, mcpShareProject, async (args, extra) => {
+    const token = requireToken(extra);
+    // Default to Participant (docs/specs/013-workspace/share-roles.md): people take part without reshaping the
+    // board, and an automated share never silently grants edit. The api's own default is edit, so the role is
+    // always sent.
+    const role = args.role ?? DEFAULT_MCP_SHARE_LEVEL;
+    const { link, signIn } = await apiJson<
+      ShareLinkResponse & { signIn?: { requireAccount: boolean; domains: string[] } }
+    >(env, token, `/projects/${encodeURIComponent(args.projectId)}/share`, {
+      method: 'POST',
+      body: JSON.stringify({
+        role,
+        expiry: args.expiry ?? 'never',
+        // The item's sign-in rule, set before the link (only when asked: omitted leaves it as it is).
+        ...(args.requireSignIn !== undefined ? { requireSignIn: args.requireSignIn } : {}),
+        ...(args.domains !== undefined ? { domains: args.domains } : {}),
+      }),
+    });
+    return textResult({
+      url: shareUrl(env, link.code),
+      role: link.role,
+      expiresAt: link.expiresAt,
+      ...(signIn ? { signIn } : {}),
+      projectUrl: deepLink(env, args.projectId),
+    });
+  });
+
+  registerTool(server, env, mcpRenameProject, async (args, extra) => {
+    const token = requireToken(extra);
+    if (args.tabId) {
+      // The tab name route: the name only, relayed to anyone with the project open
+      // (docs/specs/024-agents/agent-changesets.md "Whole-tab saves and tab renames").
+      // A tab by its id, or by its name when one tab alone has it: the route knows only ids, so a name is tried
+      // again with the id it names once the route answers its bare 404 (@liveworkspace/mcp-kit/tab-named).
+      const { tabId, result: renamed } = await callOnTabNamed(
+        args.tabId,
+        (id) =>
+          apiJson<{ tab: { name: string } }>(
+            env,
+            token,
+            `/projects/${encodeURIComponent(args.projectId)}/tabs/${encodeURIComponent(id)}/name`,
+            { method: 'PUT', body: JSON.stringify({ name: args.name }) },
+          ),
+        async () =>
+          (
+            await apiJson<ProjectResponse>(
+              env,
+              token,
+              `/projects/${encodeURIComponent(args.projectId)}`,
+            )
+          ).project.tabs,
+        'plan',
+        (err) => err instanceof ApiError && err.status === 404,
+      );
+      return textResult({ renamed: 'tab', tabId, name: renamed.tab.name });
+    }
+    const { project: liveDoc } = await apiJson<ProjectResponse>(
+      env,
+      token,
+      `/projects/${encodeURIComponent(args.projectId)}`,
+      { method: 'PUT', body: JSON.stringify({ name: args.name }) },
+    );
+    return textResult({
+      renamed: 'project',
+      id: liveDoc.id,
+      name: liveDoc.name,
+      url: deepLink(env, liveDoc.id),
+    });
+  });
+
+  registerTabFolderTools(server, env);
+
+  registerTool(server, env, mcpDeleteProject, async (args, extra) => {
+    const token = requireToken(extra);
+    // A whole project only ever goes to the Trash (docs/specs/013-workspace/trash.md):
+    // a permanent delete is the REST API's, never an AI tool's. A tab has no Trash.
+    const path = args.tabId
+      ? `/projects/${encodeURIComponent(args.projectId)}/tabs/${encodeURIComponent(args.tabId)}`
+      : `/projects/${encodeURIComponent(args.projectId)}`;
+    // DELETE returns 204 with no body, so use apiFetch (apiJson would choke
+    // parsing an empty response) and surface a clear message on failure.
+    const res = await apiFetch(env, token, path, { method: 'DELETE' });
+    if (!res.ok) {
+      // A 5xx is a real failure worth surfacing on the Exceptions dashboard;
+      // a 4xx (bad id, last tab) is model-correctable and not reported.
+      if (res.status >= 500) reportApiFailure(env, `Http${res.status}`);
+      return errorResult(
+        `Could not delete (${res.status}). ${deleteRefusal(res.status, Boolean(args.tabId))}`,
+      );
+    }
+    return textResult(
+      args.tabId
+        ? { deleted: 'tab', projectId: args.projectId, tabId: args.tabId }
+        : {
+            deleted: 'project',
+            projectId: args.projectId,
+            trashed: true,
+            // The days its space's tier gives it, from the delete door's X-Trash-Purge-At (Work Tracker 1582).
+            restorableForDays: restorableDaysOf(res.headers),
+          },
+    );
+  });
+
+  // The Trash (docs/specs/013-workspace/trash.md, docs/specs/015-api/mcp-server.md §4.9):
+  // what delete_project put there, and the way back. Same authorisation as
+  // GET /api/trash and POST /api/trash/<id>/restore: the user's personal Trash
+  // and every team Trash they have joined.
+  registerTool(server, env, mcpListTrash, async (_args, extra) => {
+    const token = requireToken(extra);
+    const { trash } = await apiJson<{ trash?: TrashedProject[] }>(env, token, '/trash');
+    return textResult({
+      trash: (trash ?? []).map((t) => ({
+        id: t.id,
+        name: t.name,
+        library: t.teamName ?? (t.teamId ? 'team' : 'personal'),
+        reason: t.reason,
+        deletedAt: new Date(t.trashedAt).toISOString(),
+        purgeAt: new Date(t.purgeAt).toISOString(),
+      })),
+    });
+  });
+
+  // Archived (docs/specs/015-api/mcp-server.md "Archived"): archive_project and unarchive_project.
+  registerArchiveTools(server, env);
+
+  registerTool(server, env, mcpRestoreProject, async (args, extra) => {
+    const token = requireToken(extra);
+    try {
+      const { project: liveDoc } = await apiJson<{
+        project?: { id: string; name: string } | null;
+      }>(env, token, `/trash/${encodeURIComponent(args.projectId)}/restore`, { method: 'POST' });
+      return textResult({
+        restored: 'project',
+        id: liveDoc?.id ?? args.projectId,
+        name: liveDoc?.name ?? null,
+        url: deepLink(env, liveDoc?.id ?? args.projectId),
+      });
+    } catch (err) {
+      // Live, not in the Trash: nothing was restored, and the model hears so rather than "restored".
+      if (err instanceof ApiError && err.status === 409) {
+        return errorResult(
+          'That plan is not in the Trash, so nothing was restored: it is already live.',
+        );
+      }
+      // Not in the Trash, or not the user's to restore: model-correctable.
+      if (err instanceof ApiError && err.status === 404) {
+        return errorResult(
+          'That plan is not in the Trash, or is not yours to restore. Check the id with list_trash.',
+        );
+      }
+      throw err;
+    }
+  });
+
+  // The interactive view's own call (docs/specs/015-api/mcp-server.md "Interactive view (MCP Apps)").
+  registerViewTool(server, env);
+}

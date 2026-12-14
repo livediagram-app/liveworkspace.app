@@ -1,0 +1,460 @@
+'use client';
+
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { contrastRatio, shade } from '@liveworkspace/brand/colour';
+import {
+  cleanProfileName,
+  PRESENCE_COLOURS,
+  PROFILE_NAME_MAX,
+} from '@liveworkspace/settings/presence';
+import { SwitchRow } from '@liveworkspace/ui';
+import { createIdentityFill, IDENTITY_FILL } from '@liveworkspace/ui/identity-fill';
+import { settingsApiErrorMessage } from '../store';
+import { useSavedFlash } from '../useSavedFlash';
+import { colourLabel } from './ProfileHeader';
+import type { Profile, ProfileHost } from './profile-host';
+import { Callout } from '@liveworkspace/ui/callout';
+
+// Settings › Profile › Name and Colour (liveworkspace/docs/specs/010-site/site.md "Settings", "Profile"), the one editor every host
+// draws in place: a preview of what collaborators see, the display name (saved once typing pauses, when the field is
+// left, or as the page goes; typing the stored name back clears its refusal) and the presence colour and Show My
+// Google Picture (saved at once; a refused newest write puts back what the server last took, as the settings saver
+// does, never a value an earlier refused write showed). The host loads and saves (ProfileHost); nothing here links
+// away.
+
+/** How long typing must pause before the name is saved. */
+export const NAME_SAVE_DELAY_MS = 800;
+
+/** The panel's text field, as the Profile's name uses it. */
+export const SETTINGS_INPUT =
+  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-white dark:focus:ring-white/10';
+
+// A runtime colour under its initials: the colour itself in light, its deep shade in dark, each under white where white
+// reads and the dark ink where it does not, as every app paints one (@liveworkspace/ui's identity fill), on the shared
+// colour maths.
+const { identityVars: presenceVars } = /* @__PURE__ */ createIdentityFill({ shade, contrastRatio });
+// "Automatic" as a swatch: every colour an app might pick, round the wheel.
+const AUTOMATIC_SWATCH: CSSProperties = {
+  background: `conic-gradient(${PRESENCE_COLOURS.map((c) => c.value).join(', ')}, ${PRESENCE_COLOURS[0]!.value})`,
+};
+
+type NameStatus = 'idle' | 'saving' | 'saved' | 'error';
+
+function ErrorNote({ children }: { children: ReactNode }) {
+  return (
+    <Callout tone="error" role="alert" size="md" className="mt-3">
+      {children}
+    </Callout>
+  );
+}
+
+/** The editor over a profile already read. */
+export function ProfileEditor({ initial, host }: { initial: Profile | null; host: ProfileHost }) {
+  const { accountName } = host;
+  const message = host.errorMessage ?? settingsApiErrorMessage;
+  const [name, setName] = useState(initial?.name ?? '');
+  const [color, setColor] = useState<string | null>(initial?.color ?? null);
+  const [nameStatus, setNameStatus] = useState<NameStatus>('idle');
+  // The last refusal and what it was for, so the name's own error goes when the name is put right again.
+  const [failure, setFailure] = useState<{
+    of: 'name' | 'colour' | 'picture';
+    error: string;
+  } | null>(null);
+  const error = failure?.error ?? null;
+  const setError = (of: 'name' | 'colour' | 'picture', next: string | null) =>
+    setFailure(next === null ? null : { of, error: next });
+  const [colourSaved, flashColourSaved] = useSavedFlash();
+  // Show My Google Picture, for an account with one: saved at once, put back if the write fails.
+  const googlePicture = initial?.googlePicture ?? null;
+  const [showPicture, setShowPicture] = useState(initial?.showPicture ?? true);
+  const [pictureSaved, flashPictureSaved] = useSavedFlash();
+  const pictureTurn = useRef(0);
+  const nameId = useId();
+  const hintId = useId();
+
+  // The name as last stored, the one waiting to be, and which write is the newest.
+  const stored = useRef<string | null>(cleanProfileName(initial?.name ?? ''));
+  const pending = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const turn = useRef(0);
+  // The newest name write's value while any is on its way: typing that value again sends nothing more.
+  const sending = useRef<{ count: number; newest: string | null }>({ count: 0, newest: null });
+  const colourTurn = useRef(0);
+  // The colour and picture switch as the server last took them (the newest write it answered OK): what a refused
+  // write puts back, newest wins. The value shown before a change is not that while an earlier change is still on
+  // its way, so two refusals in a row never leave a value the server never stored.
+  const colourTaken = useRef({ turn: 0, value: initial?.color ?? null });
+  const pictureTaken = useRef({ turn: 0, value: initial?.showPicture ?? true });
+  // The host as it is now, for the page's leaving (registered once).
+  const hostRef = useRef(host);
+  useLayoutEffect(() => {
+    hostRef.current = host;
+  });
+
+  async function saveName(value: string) {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    pending.current = null;
+    const clean = cleanProfileName(value);
+    // What the server holds, or will once the newest write lands: the same name again needs no write, and the
+    // name's refusal no longer stands (the old name typed back over a refused one).
+    const settled = sending.current.count > 0 ? sending.current.newest : stored.current;
+    if (clean === settled) {
+      setNameStatus((s) => (s === 'saving' ? 'saved' : s === 'error' ? 'idle' : s));
+      setFailure((f) => (f?.of === 'name' ? null : f));
+      return;
+    }
+    const mine = ++turn.current;
+    sending.current = { count: sending.current.count + 1, newest: clean };
+    setNameStatus('saving');
+    setError('name', null);
+    const result = await host.save({ name: clean });
+    sending.current = { ...sending.current, count: sending.current.count - 1 };
+    if (result.ok) stored.current = clean;
+    if (mine !== turn.current) return;
+    if (result.ok) setNameStatus('saved');
+    else {
+      setNameStatus('error');
+      setError('name', result.error);
+    }
+  }
+
+  function typed(value: string) {
+    setName(value);
+    setNameStatus('idle');
+    pending.current = value;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => void saveName(value), NAME_SAVE_DELAY_MS);
+  }
+
+  // A name still waiting when the page goes (or the panel closes) is sent on the way out, so nothing typed is lost.
+  useEffect(() => {
+    const leave = () => {
+      if (pending.current === null) return;
+      const clean = cleanProfileName(pending.current);
+      pending.current = null;
+      if (clean === stored.current) return;
+      hostRef.current.saveOnLeave?.({ name: clean });
+    };
+    window.addEventListener('pagehide', leave);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      if (timer.current) clearTimeout(timer.current);
+      leave();
+    };
+  }, []);
+
+  async function pick(next: string | null) {
+    if (next === color) return;
+    const mine = ++colourTurn.current;
+    setColor(next);
+    // The host's own avatar takes it at once too, and is put back with the editor when the write fails.
+    host.onColour?.(next);
+    setError('colour', null);
+    const result = await host.save({ color: next });
+    if (result.ok && mine > colourTaken.current.turn)
+      colourTaken.current = { turn: mine, value: next };
+    if (mine !== colourTurn.current) return;
+    if (result.ok) flashColourSaved();
+    else {
+      const back = colourTaken.current.value;
+      setColor(back);
+      host.onColour?.(back);
+      setError('colour', result.error);
+    }
+  }
+
+  async function switchPicture(next: boolean) {
+    const mine = ++pictureTurn.current;
+    setShowPicture(next);
+    setError('picture', null);
+    const result = await host.save({ showPicture: next });
+    if (result.ok && mine > pictureTaken.current.turn)
+      pictureTaken.current = { turn: mine, value: next };
+    if (mine !== pictureTurn.current) return;
+    if (result.ok) flashPictureSaved();
+    else {
+      setShowPicture(pictureTaken.current.value);
+      setError('picture', result.error);
+    }
+  }
+
+  return (
+    <div
+      data-profile-editor=""
+      // No How Others See You beside it: the profile card above already shows the name, colour and picture
+      // (owner, 2026-12-12).
+      className="min-w-0 pb-3"
+    >
+      <div className="min-w-0 space-y-6">
+        <div>
+          {/* The label to the left of the field, on one row (owner, 2026-12-12); stacked on a narrow screen. */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <label
+              htmlFor={nameId}
+              className="shrink-0 text-sm font-medium text-slate-900 dark:text-white"
+            >
+              Display name
+            </label>
+            <input
+              id={nameId}
+              aria-describedby={hintId}
+              className={`${SETTINGS_INPUT} min-w-0 flex-1`}
+              autoComplete="name"
+              maxLength={PROFILE_NAME_MAX}
+              placeholder={accountName || 'Your name'}
+              value={name}
+              onChange={(event) => typed(event.target.value)}
+              onBlur={() => {
+                if (pending.current !== null) void saveName(pending.current);
+              }}
+            />
+          </div>
+          <div className="mt-1.5 flex items-baseline justify-between gap-3">
+            <p id={hintId} className="text-sm text-slate-500 dark:text-slate-400">
+              Leave empty to use the name you signed up with.
+            </p>
+            <NameStatusNote status={nameStatus} />
+          </div>
+        </div>
+
+        <ColourPicker color={color} onPick={(next) => void pick(next)} saved={colourSaved} />
+        {googlePicture && (
+          <PictureSwitch
+            checked={showPicture}
+            onChange={(next) => void switchPicture(next)}
+            saved={pictureSaved}
+          />
+        )}
+        {error && <ErrorNote>{message(error)}</ErrorNote>}
+      </div>
+    </div>
+  );
+}
+
+/** The editor as the Profile's row draws it: the profile read when the row is first shown (one request), a skeleton
+ *  meanwhile, and a note with Try again when the read fails. */
+export function ProfileSection({ host }: { host: ProfileHost }) {
+  const [state, setState] = useState<
+    | { state: 'loading' }
+    | { state: 'error'; error: string }
+    | { state: 'ready'; profile: Profile | null }
+  >({ state: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => {
+    setState({ state: 'loading' });
+    setAttempt((n) => n + 1);
+  }, []);
+  // Read once per showing (and per Try again), not when the host's other callbacks change.
+  const load = useRef(host.load);
+  useLayoutEffect(() => {
+    load.current = host.load;
+  });
+  useEffect(() => {
+    let live = true;
+    void load.current().then(
+      (result) => {
+        if (!live) return;
+        setState(
+          result.ok
+            ? { state: 'ready', profile: result.data }
+            : { state: 'error', error: result.error },
+        );
+      },
+      () => live && setState({ state: 'error', error: 'offline' }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+  const message = host.errorMessage ?? settingsApiErrorMessage;
+  return (
+    <div data-settings-cell="profile" className="px-4 py-4">
+      {state.state === 'loading' ? (
+        <div
+          aria-busy
+          aria-label="Loading your profile"
+          className="h-40 animate-pulse rounded-xl bg-slate-100 motion-reduce:animate-none dark:bg-slate-800/70"
+        />
+      ) : state.state === 'error' ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+            {message(state.error)}
+          </p>
+          <button
+            type="button"
+            onClick={retry}
+            className="relative touch-target inline-flex cursor-pointer items-center rounded-full border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors duration-micro hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <span className="text-optical-line">Try again</span>
+          </button>
+        </div>
+      ) : (
+        <ProfileEditor initial={state.profile} host={host} />
+      )}
+    </div>
+  );
+}
+
+function NameStatusNote({ status }: { status: NameStatus }) {
+  const text = status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : '';
+  return (
+    <span
+      aria-live="polite"
+      className={`text-xs font-medium transition-opacity duration-micro motion-reduce:transition-none ${
+        status === 'saved'
+          ? 'text-emerald-700 dark:text-emerald-400'
+          : 'text-slate-500 dark:text-slate-400'
+      } ${text ? 'opacity-100' : 'opacity-0'}`}
+    >
+      {text}
+    </span>
+  );
+}
+
+function CheckGlyph() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4 drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)]"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+// The palette as a radio group: Automatic, then each colour. Arrow keys move and pick, as a radio group does; Tab
+// leaves it.
+function ColourPicker({
+  color,
+  onPick,
+  saved,
+}: {
+  color: string | null;
+  onPick: (next: string | null) => void;
+  saved: boolean;
+}) {
+  const labelId = useId();
+  const options: (string | null)[] = [null, ...PRESENCE_COLOURS.map((c) => c.value)];
+  const current = color?.toLowerCase() ?? null;
+  // A colour set elsewhere that isn't a swatch: no swatch is checked, so the first takes focus.
+  const checkedIndex = Math.max(0, options.indexOf(current));
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function onKeyDown(event: KeyboardEvent, index: number) {
+    const step =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? -1
+          : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = (index + step + options.length) % options.length;
+    refs.current[next]?.focus();
+    onPick(options[next] ?? null);
+  }
+
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <p id={labelId} className="text-sm font-medium text-slate-900 dark:text-white">
+          Presence colour{' '}
+          <span className="font-normal text-slate-500 dark:text-slate-400">
+            · {colourLabel(color)}
+          </span>
+        </p>
+        <span
+          aria-live="polite"
+          className={`text-xs font-medium text-emerald-700 transition-opacity duration-micro motion-reduce:transition-none dark:text-emerald-400 ${
+            saved ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          {saved ? 'Saved' : ''}
+        </span>
+      </div>
+      <div
+        role="radiogroup"
+        aria-labelledby={labelId}
+        className="mt-3 flex flex-wrap gap-x-2.5 gap-y-3"
+      >
+        {options.map((value, index) => {
+          const checked = value === current;
+          const label = value === null ? 'Automatic: picked from your name' : colourLabel(value);
+          return (
+            <button
+              key={value ?? 'automatic'}
+              ref={(el) => {
+                refs.current[index] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              aria-label={label}
+              tabIndex={index === checkedIndex ? 0 : -1}
+              onClick={() => onPick(value)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+              style={value === null ? AUTOMATIC_SWATCH : presenceVars(value)}
+              className={`relative touch-target flex size-9 cursor-pointer items-center justify-center rounded-full text-white ring-offset-2 ring-offset-white transition-transform duration-micro hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 motion-reduce:transition-none motion-reduce:hover:scale-100 dark:ring-offset-slate-900 ${
+                value === null ? '' : IDENTITY_FILL
+              } ${checked ? 'ring-2 ring-slate-900 focus-visible:ring-slate-900 dark:ring-white dark:focus-visible:ring-white' : ''}`}
+            >
+              {checked && <CheckGlyph />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Show My Google Picture (liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures"): whether others see the account's Google
+// picture or its initials. Their own screen shows it either way.
+function PictureSwitch({
+  checked,
+  onChange,
+  saved,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  saved: boolean;
+}) {
+  return (
+    <div data-profile-picture-switch="">
+      <SwitchRow checked={checked} onChange={onChange} className="py-1">
+        <span className="block text-sm font-medium text-slate-900 dark:text-white">
+          Show My Google Picture
+        </span>
+        <span className="mt-0.5 block text-sm text-slate-500 dark:text-slate-400">
+          {checked
+            ? 'People you work with see your Google picture.'
+            : 'People you work with see your initials.'}
+        </span>
+      </SwitchRow>
+      <span
+        aria-live="polite"
+        className={`mt-1 block text-xs font-medium text-emerald-700 transition-opacity duration-micro motion-reduce:transition-none dark:text-emerald-400 ${
+          saved ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {saved ? 'Saved' : ''}
+      </span>
+    </div>
+  );
+}

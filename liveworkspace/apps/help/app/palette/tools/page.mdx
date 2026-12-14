@@ -1,0 +1,237 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+import { CommandPalette as DiagramCommandPalette } from '@/editions/livediagram/components/illustrations/tips';
+import { CommandPalette as HuddleCommandPalette } from '@/editions/livehuddle/components/illustrations/tips';
+
+export const metadata = helpMetadata({
+  title: 'Palette Tools',
+  description:
+    'Where each element lives in the palette: its categories, what each kind of page or mode offers, and the pieces only search adds.',
+  path: '/help/palette/tools/',
+});
+
+<ArticleLayout
+  path="palette/tools"
+  title="Where each tool lives"
+  description="A map of the palette's categories, and where each tool lives."
+  categoryTitle="Palette"
+  categorySlug="palette"
+  subArticles={getSubArticles("tools")}
+>
+
+The palette's elements are grouped into **categories**, each one press away on the palette strip. This page is a map of where each one lives.
+
+<AppNote app="livediagram">
+The categories sit along the strip by name, in groups with a thin line between each: **Common**, **Structure** and **Decorate**, plus the session kit and **Dynamic** (the charts) in Workshop mode. Rest on one, or click it, to see its elements.
+
+<Figure caption="The palette strip in Diagram mode: the selection mode, the categories by name, and Search.">
+  <DiagramCommandPalette />
+</Figure>
+
+**Which categories each mode offers**
+
+The palette is laid out per editor mode, so not every category appears everywhere:
+
+- **Diagram** (the default): Shapes (with the BPMN notation), Text (pages, text, notes, annotations, pointer notes, the Comment panel and the Action card), Pen (the pens and arrows), **Diagrams** (the structures that grow as you type, then the concept graphics, the Timeline among them, and the Sankey), **Containers** (lanes, frames, stacks, boundaries and tables, the diagram key, cards, badges, step numbers and the C4 model's elements, then Image and Avatar), Icons and Tech. **My Shapes** (your shape libraries) joins Common once you have [imported a shape library](/help/explorer/shape-libraries/), and **Event Storming** joins Structure on an [Event Storming board](/help/canvas/event-storming-boards/).
+- **[Workshop](/help/canvas/workshop-mode/)**: Shapes, Text (text, notes and pointer notes, then tables and checklists), Pen (the pens and arrows), Containers (as in Diagram, with the Timeline, and without the Table and the C4 and Entity tiles), then the session kit, **Ask**, and **Session**, which holds Tools, Record, React, Selection Mode and Navigate, then Icons (with a Stickers side) and Data. It leaves out what a session does not need: Page and Annotation from Text, the Shape Pen and Polygon from Pen, and the Diagrams and Tech categories.
+- **[Draw mode](/help/canvas/draw-mode/)** swaps the palette for the whiteboard's own pens and shapes.
+
+Anything a mode leaves out is still one search away: the [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`) can add any palette element by name, whatever the mode.
+
+**Where each tool lives**
+
+**Diagrams** (Diagram mode) opens with a **Structures** group of the structures that grow as you type: **Mind Node** (Tab adds a child, Enter a sibling), **Org Chart**, **Flowchart** and **Sequence Diagram**. **Containers** holds what a diagram or board is arranged in: **Lane** (a titled band that carries its steps), **Frame** (a labelled box that groups a section, `F`), **Stack** and **Boundary** (and, in Diagram mode, **Table**, an editable grid of cells), then the **Diagram Key**, **Card**, **Badge** and **Step Number** (and, in Diagram mode, **Infrastructure**, which opens the C4 model's elements and the **Entity**), and at its end **Image** and **Avatar**. The **Timeline** is a [concept graphic](/help/palette/concept-graphics/timeline-rail/), in **Diagrams** (in Workshop, which has no Diagrams, it sits in Containers).
+
+**Text** holds the wordy elements: **Page** is a paper-sized sheet you write into, **Text** drops a free-standing label (`T`), **Note** is a coloured sticky note card (`N`), **Annotation** is a small marker that holds a note, and **Pointer Note** is a note with a line out to the spot it is about. See [Write Elements](/help/palette/write/). The coloured Event Storming workshop stickies live in [their own category](/help/palette/event-storming/), which appears on an Event Storming board.
+
+**Pen** holds the gesture tools: **Freehand** (`P`) sketches a stroke and keeps it exactly as drawn, the **Shape Pen** (`6`) turns a rough sketch into a real shape, the **Highlighter** lays one wide translucent marker stroke, **Polygon** places straight-edged outlines point by point, **Arrow** (`A`) drops a connector with a pointer at its end that you position by hand, and **Line** drops the same without the pointer. See [Drawing and Sketch](/help/palette/tools/drawing/) and [Highlighter](/help/palette/tools/highlighter/).
+
+**On no strip.** A few pieces are not in any category: the strip's Search and the search panel add them in any mode. They are the page blocks (**Hero**, **Header**, **Banner**, **Stat Row** and **Process**; Hero needs image uploads, like Image and Avatar), the **Code** block, the device frames (Browser, Monitor, Laptop, Phone, Tablet, Foldable and Watch) and the embeds. The **Checklist** is in Workshop's Text; in Diagram mode, search for it.
+
+**Data** (Workshop) holds the charts and meters: Pie, Column, Line, Legend, Progress, Donut and Rating. See [Data and Chart Elements](/help/palette/tools/data-elements/).
+
+**Collaborate** (Workshop) is the elements that do something when somebody interacts with them, or that ask the room something, in six groups: **Ask** on the strip (dot vote, poll, quiz, estimate card, temperature check, idea box, Q&A board), and inside **Session**: **Tools** (timer, stopwatch, reveal zone, done check, picker), **Record** (comment panel, action panel, agenda, decision record, roll call), **React** (the five reaction pads), **Selection Mode** buttons, and **Navigate** (portal, bring focus, link card). See [Collaborate](/help/palette/behaviour/) and [Collaborate Elements](/help/palette/collaborate/).
+
+**Pictures and embeds.** **Image** (`9`) and **Avatar** sit at the end of Containers, and only appear where image uploads are available. The [embeds](/help/palette/embed-elements/) for YouTube, Vimeo, Loom, Figma, Google Docs, any website, are added from the strip's Search or the search panel. **Embed File** (a canvas, plan, page, design or knowledgebase from our apps, shown live) sits in **Containers**, after Avatar.
+
+Each behaves like any other element once placed: select it, restyle it, multi-select it with others, and move it freely. Pick a tile and tap the canvas to drop the element at its default size, or drag to draw it at the size you want.
+
+<Note>
+  The palette is hidden for people with view-only access, since they can't add anything. A
+  Participant gets a single **Participate** category instead, holding the Sticky Note, Text and
+  Image tiles (on an Event Storming board, the notation's notes and Image). See [Toolbar
+  Layout](/help/palette/toolbar-layout/) for how the strip shows the categories and opens each one.
+</Note>
+
+**Guides for these tools**
+
+Several tools have their own walkthroughs, listed below and linked here:
+
+- [Drawing and Sketch](/help/palette/tools/drawing/) covers Freehand, the Shape Pen, and the Polygon tool.
+- [Highlighter](/help/palette/tools/highlighter/) covers the translucent marker and its colours and widths.
+- [Images](/help/palette/tools/images/) covers uploading, searching for and reusing pictures, and avatars.
+- [Pages](/help/palette/tools/pages/) covers the paper-sized sheet for prose.
+- [Tables](/help/palette/tools/tables/) covers the editable grid: adding one, filling cells, and rows/columns.
+- [Sticky Notes](/help/palette/tools/sticky-notes/) covers the coloured note card for short annotations.
+- [Code Blocks](/help/palette/tools/code-blocks/) covers the monospace card for syntax-highlighted snippets.
+- [Checklists](/help/palette/tools/checklists/) covers the card of checkable to-do rows you tick on the canvas.
+- [Data and Chart Elements](/help/palette/tools/data-elements/) covers the **Data** category: Pie, Column and Line charts (each any of seven chart types), Legend, Progress, Donut and Rating.
+- [Collaborate](/help/palette/behaviour/) covers the **Collaborate** categories' interactive elements: Selection Mode buttons, Reveal zones, Done checks, Pickers, Bring Focus, the Timer and Stopwatch, and Reaction pads.
+
+Arrows are deep enough to deserve their own guide: see [Arrows](/help/palette/arrows/).
+
+<Tip>
+  Reach for a Frame when a diagram grows past one screen: it keeps a section labelled and easy to
+  move as a unit.
+</Tip>
+
+<FeatureGrid>
+  <Feature slug="arrows" title="Arrows">
+    Connect elements with arrows of every style, with draggable curve and elbow handles.
+  </Feature>
+  <Feature slug="shapes" title="Shapes">
+    The plain rectangles, circles, and more, in their own Shapes category.
+  </Feature>
+</FeatureGrid>
+</AppNote>
+
+<AppNote app="livehuddle">
+The categories sit along the strip by name, with a thin line between each group: **Rooms**, **Office**, **Home**, **Bar**, **Garden**, **Street** and **Venues**; then **Fun**, **Meet** and **Travel**. Rest on one, or click it, to see its elements.
+
+<Figure caption="The palette strip: the Edit | Walk toggle, the categories by name, and Search.">
+  <HuddleCommandPalette />
+</Figure>
+
+**The categories**
+
+The palette opens on **Popular**: Room, Meeting Table, Chair and Avatar Pad. Popular is the palette's landing page rather than a category on the strip; every other category is one level deep.
+
+Anything you cannot see is still one search away: the strip's Search and the [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`) add any palette element by name.
+
+**Where each tool lives**
+
+**Rooms** holds what a floor is laid out with. It opens on **Build**: the [Room](/help/palette/virtual-office/), the Room Builder, the Wall, the Corridor, the Door and the Window, the pieces a room is made with. The Room, Corridor and Door each open their types beside the panel, and so does the Rug. Under **Floor** come the [Fence](/help/palette/fences/) and the Rug.
+
+**Office** holds the workday, in four groups: **Desks** (the [Chair and Desk](/help/palette/chairs/), the Hot Desk, Standing Desk, Reception Desk, Meeting Table and Long Table), **Pods** (the Office Pod, Phone Booth, Nap Pod and Cubicle Divider), **Equipment** (the Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp and Focus Light) and **Breakout** (the [Sofa](/help/palette/chairs/), Water Cooler, Coffee Machine and Vending Machine). See [Virtual Office Elements](/help/palette/virtual-office/).
+
+**Home** holds what makes a Space feel lived in, in five groups: **Lounge** (the [Lounge Sofa](/help/palette/chairs/), Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank and Pet Bed), **Kitchen** (the Kitchen Counter, Kitchen Sink, Fridge, Microwave and Kettle), **Bathroom** (a whole Restroom, or its Toilet Cubicle, Washbasin and Hand Dryer), **Gym** (the Treadmill and Weight Bench) and **Care** (the Hospital Bed, Bedside Cabinet, Privacy Curtain, Drip Stand and Wheelchair).
+
+**Bar** holds the Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox and Karaoke Mic.
+
+**Garden** holds the outdoor pieces, in five groups: **Plants** (the Outdoor Plant, Tree, Team Garden and Grass), **Paths** (the Garden Path, Bridge and Garden Fence), **Lights** (the Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern and Garden Torch), **Furniture** (the Bench, Picnic Table, Hammock and Garden Umbrella) and **Features** (the Fountain, Pond, River, Swimming Pool and Campfire). **Street** holds the town around it: **Transport** (the Road, Train Line, Train Platform, Bus Stop and Food Truck) and **Parking** (the Car Park and Bike Rack).
+
+**Venues** holds the [Stage](/help/palette/virtual-office/stage/), Stage Curtains, Podium, Pillar and Column. **Fun** holds the Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table and Balloons.
+
+**Meet** holds what a meeting room and a team need: the [Screen](/help/palette/screen/), the [Room Sign](/help/palette/room-sign/), the Notice Board, Clock, Calendar Wall, Suggestion Box, Team Photo Wall and [Poster](/help/palette/virtual-office/#poster), and the [Timer and Stopwatch](/help/collaboration/session-tools/timer/), with the [Boards](/help/palette/virtual-office/#boards) in a group of their own: the Diagram Board, Plan Board, Docs Board, Design Board and Knowledge Board, each showing a file from its app live on the wall.
+
+**Travel** holds what takes people somewhere, in three groups: **Arrive** (the [Avatar Pad](/help/palette/avatar-pads/)), **Move** (the [Portal](/help/palette/tools/portals/), the [Elevator](/help/palette/elevator/) and the [Stairs](/help/palette/stairs/)) and **Find** (the [Directory](/help/palette/directory/) and the Signpost).
+
+**Stickers** are for decoration: die-cut colour emoji and word badges. They aren't on the strip: open **Search** (press **S**) and type a name, like "heart" or "approved". See [Stickers](/help/palette/stickers/).
+
+There is no **Write** category: a Space has no text or sticky notes, and its words go on a [Notice Board](/help/palette/virtual-office/#notice-board), a Room Sign or a room's name. There is no **Media** category either: the palette adds no image (a picture pasted or dropped on the canvas still lands), and a Space does not add link cards. A link card already in a Space still shows, moves and deletes, and its address can still be changed.
+
+Each behaves like any other element once placed: select it, restyle it, multi-select it with others, and move it freely. Pick a tile and tap the canvas to drop the element at its default size, or drag to draw it at the size you want.
+
+<Note>
+  The palette is hidden for Participants and Viewers, since they can't add anything. See [Toolbar
+  Layout](/help/palette/toolbar-layout/) for how the strip shows the categories and opens each one.
+</Note>
+
+**Guides for these tools**
+
+Several tools have their own walkthroughs, listed below and linked here:
+
+- [Portals](/help/palette/tools/portals/) covers linking two portals and travelling between them, including across tabs.
+- [Meeting Elements](/help/palette/behaviour/) covers the Rooms, Office, Home, Bar, Garden, Street, Venues, Fun, Meet and Travel categories: the furniture and the pieces that take people somewhere.
+
+</AppNote>
+
+<AppNote app="livedocuments,livedesign">
+
+There is no **Tools** tab: every element sits in a palette category of its own.
+
+The categories sit along the strip by name, in groups with a thin line between each. Rest on one, or click it, to see its elements.
+
+**The categories on a page**
+
+<Per livedesign="On a blank page (one whose kind is not chosen yet)" livedocuments="On an infographic or any other design page" all="On a blank page in livedesign, or an infographic in livedocuments" />, the palette offers these categories, in this order<ForApps app="livedocuments"> (an article page shows its formatting on the strip instead, and its Search finds all of these)</ForApps>:
+
+- **[Shapes](/help/palette/shapes/)**: the plain rectangles, circles and the rest.
+- **[Write](/help/palette/write/)**: the text styles (Title, Subtitle, Heading, Subheading, Paragraph<Per livedesign=", Quote and Caption" livedocuments=" and Quote" all=" and Quote, and Caption in livedesign" />), Sticky Note and Pointer Note.
+- **[Concepts](/help/palette/concept-graphics/)**: the concept graphics, the [Timeline](/help/palette/concept-graphics/timeline-rail/) and the [Sankey](/help/palette/concept-graphics/sankey-diagram/).
+- **[Components](/help/palette/components/)**: the Hero, Header, Banner, [Stack](/help/palette/stacks/) and the [Devices](/help/palette/devices/) row (browser, monitor, laptop, phone, tablet, foldable and watch frames), then the Card, Badge, Step Number, Callout, Stat Row<ForApps app="livedocuments">, Big Number, Quote</ForApps> and Process, then the [Code Block](/help/palette/tools/code-blocks/) and the [Checklist](/help/palette/tools/checklists/).
+- **[Icons](/help/palette/icons/)**: a searchable catalogue of glyphs, with the colour emoji and badges of [Stickers](/help/palette/stickers/) on its Stickers side.
+- **Media**: [Image](/help/palette/tools/images/) (`9`), the [embeds](/help/palette/embed-elements/) (YouTube, Vimeo, Loom, Figma, Google Docs, any website, and Embed File, a file from one of our apps, live), <Per livedesign="then the Avatar" all="Avatar" /><ForApps app="livedocuments">, the [Logo Strip](/help/palette/tools/images/),</ForApps> and the Link Card. Image, Avatar<ForApps app="livedocuments">, the Logo Strip</ForApps> and the Hero only appear where image uploads are available.
+- **[Data](/help/palette/tools/data-elements/)**: the charts and meters (Pie, Column, Line, Legend, Progress, Donut and Rating), <ForApps app="livedocuments">the [Map](/help/palette/tools/maps/), </ForApps>then the [Table](/help/palette/tools/tables/).
+
+<Per livedesign="After the categories" livedocuments="Beside Search at the end of the strip" all="After the categories" />, the **Library** button <Per livedesign="opens the shapes and components you and your teams saved, to place in any of the apps" livedocuments="holds what you and your teams saved, to place in any document, in every app" all="opens the shapes and components you and your teams saved, to place in any of the apps" />.
+
+**On other kinds of page**
+
+The palette follows the page you are working on, offering what that page is made of:
+
+<ForApps app="livedesign">
+
+- A **wireframe** leads with Components and **Elements**, a screen's own parts (buttons, fields, a search box, chips, badges, pictures, avatars, cards, checklists and dividers). Then come Shapes, Write, Icons (with the stickers), Media and Data, and the Library. There is no Concepts, and Components has no Devices row: the page is its device already.
+- A **logo** page leads with **Draw**, which holds the Pen for precise paths, the Freehand pencil for a stroke kept as drawn, the Shape Pen that turns a rough sketch into the real shape, and the Polygon for outlines placed point by point, then your markers. Then come Shapes, Write (the Title, the Subtitle and the Sticky Note), Icons, and Media with just the Image, for a picture to trace, and the Library.
+- A **photo** page swaps the categories for the photo tools: Move, Marquee, Brush, Eraser, Crop and Text, then **Select**, **Paint**, **Retouch** and **Shapes**, with your colours at the end. See [Photo Pages](/help/pages/photo-pages/#the-tools).
+
+</ForApps>
+
+<ForApps app="livedocuments">
+
+- A **slide** puts Write first, then Shapes, Media, Data, Concepts, Components (without the Header, with the Devices row) and Icons (with the stickers).
+
+</ForApps>
+
+See [Working with Pages](/help/pages/working-with-pages/) for the kinds of page.
+
+**Elements the strip does not show**
+
+Some elements are not in any of the strip's categories, but the editor's [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`) adds them by name, under **Add to canvas**:
+
+<ForApps app="livedesign">
+
+- [Frames](/help/palette/frames/), labelled sections that carry what sits in them (`F` also drops one).
+
+</ForApps>
+
+- [Technology](/help/palette/technology/) icons, the full-colour marks for architecture pictures.
+- The [Polygon](/help/palette/tools/drawing/), <Per livedesign={<>which a logo page's <strong>Draw</strong> category holds</>} all="for outlines placed point by point" />.
+- The Arrow (`A`) and the Line: see [Arrows](/help/palette/arrows/).
+
+**Working with what you place**
+
+Each element behaves like any other once placed: select it, restyle it, multi-select it with others, and move it freely. Pick a tile and tap the canvas to drop the element at its default size, or drag to draw it at the size you want. `T` drops a Paragraph and `N` a sticky note without opening the palette at all.
+
+<Note>
+  The palette is hidden for <Per livedesign="Viewers" all="people with view-only access" />, since they can't add anything<ForApps app="livedesign">; a Participant's strip holds only the Participate tiles</ForApps>. See [Toolbar Layout](/help/palette/toolbar-layout/) for how the strip shows the categories and opens each one.
+</Note>
+
+**Guides for these tools**
+
+Several tools have their own walkthroughs:
+
+- [Images](/help/palette/tools/images/) covers uploading, searching for and reusing pictures, and avatars.
+- [Tables](/help/palette/tools/tables/) covers the editable grid: adding one, filling cells, and rows/columns.
+- [Sticky Notes](/help/palette/tools/sticky-notes/) covers the coloured note card for short remarks.
+- [Code Blocks](/help/palette/tools/code-blocks/) covers the monospace card for syntax-highlighted snippets.
+- [Checklists](/help/palette/tools/checklists/) covers the card of checkable to-do rows you tick on the page.
+- [Data and Chart Elements](/help/palette/tools/data-elements/) covers the **Data** category: Pie, Column and Line charts (each any of seven chart types), Legend, Progress, Donut and Rating.<ForApps app="livedocuments"> [Maps](/help/palette/tools/maps/) covers the Map.</ForApps>
+- [Drawing with the Polygon](/help/palette/tools/drawing/) covers placing outlines point by point.
+
+Arrows have their own guide too: see [Arrows](/help/palette/arrows/).
+
+<FeatureGrid>
+  <Feature slug="arrows" title="Arrows">
+    Connect elements with arrows of every style, with draggable curve and elbow handles.
+  </Feature>
+  <Feature slug="shapes" title="Shapes">
+    The plain rectangles, circles, and more, in their own Shapes category.
+  </Feature>
+</FeatureGrid>
+
+</AppNote>
+
+</ArticleLayout>

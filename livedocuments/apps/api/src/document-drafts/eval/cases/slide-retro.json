@@ -1,0 +1,40 @@
+{
+  "id": "slide-retro",
+  "kind": "slide",
+  "source": "described",
+  "input": {
+    "prompt": "Sprint retrospective slides for a small engineering team: what went well, what did not, our improvement loop and actions.",
+    "pages": null
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Sprint 42 Retro\", \"summary\": \"What we learned and what we change\", \"style\": \"workshop\", \"rows\": [{\"title\": \"Sprint 42 Retro\", \"points\": [\"Engineering team\"]}, {\"title\": \"Went well and did not\", \"points\": [\"Shipped search\", \"Flaky tests\", \"Late reviews\"]}, {\"title\": \"Our improvement loop\", \"points\": [\"Notice\", \"Plan\", \"Act\", \"Check\"]}, {\"title\": \"Actions\", \"points\": [\"Owners and dates\"]}, {\"title\": \"Thanks, team\", \"points\": [\"See you at planning\"]}]}",
+    "pages": [
+      [
+        "{\"category\":\"intro\"}",
+        "{\"layout\": \"slide-cover\"}",
+        "{\"title\": \"Sprint 42 Retro\", \"subtitle\": \"What we learned and what we change\", \"body[0]\": \"Engineering · 14 November\", \"notes\": \"Thanks for joining. Forty minutes, no blame, and we leave with actions.\"}"
+      ],
+      [
+        "{\"category\":\"detail\"}",
+        "{\"layout\": \"slide-head-to-head\"}",
+        "{\"title\": \"Sprint 42 beat 41 on four counts; reviews got slower\", \"body\": [\"SPRINT 41 VS SPRINT 42\", \"Sprint 41\", \"Sprint 42\", \"1 win\", \"4 wins\", \"6 stories\", \"Shipped\", \"9, search included\", \"Bugs reopened\", \"One day\", \"Review wait\", \"Two days\", \"Missed\", \"Sprint goal\", \"Met\", \"14 hours\", \"Meetings\", \"10 hours\"], \"figures\": [\"3\", \"1\"], \"notes\": \"Here is what you wrote on the board, grouped. Let us spend most of our time on the right side.\"}"
+      ],
+      [
+        "{\"category\":\"steps\"}",
+        "{\"layout\": \"slide-cycle-ring\"}",
+        "{\"title\": \"Every sprint goes round the same loop\", \"body\": [\"Each sprint\", \"one change at a time\", \"OUR IMPROVEMENT LOOP\", \"Notice\", \"Spot what slowed us down.\", \"Plan\", \"Pick one change to try.\", \"Act\", \"Make it, this sprint.\", \"Check\", \"See if it helped next retro.\"], \"notes\": \"We use the same loop every sprint. Today is the Notice and Plan part.\"}"
+      ],
+      [
+        "{\"category\":\"closing\"}",
+        "{\"layout\": \"slide-actions-owners\"}",
+        "{\"title\": \"Four changes we try next sprint\", \"body\": [\"SPRINT 42 · ACTIONS\", \"ACTION\", \"OWNER\", \"BY\", \"Quarantine the flaky tests\", \"Dana\", \"Review within one day\", \"Everyone\", \"Cut one meeting a week\", \"Lee\", \"Check these at the next retro\", \"Team\", \"18 NOV\", \"20 NOV\", \"21 NOV\", \"28 NOV\"], \"figures\": [\"01\", \"02\", \"03\", \"04\"], \"notes\": \"Three actions, each with one owner. We check them at the next retro.\"}"
+      ],
+      [
+        "{\"category\":\"closing\"}",
+        "{\"layout\": \"slide-thank-you\"}",
+        "{\"title\": \"Thanks, team\", \"subtitle\": \"See you at planning.\", \"body\": [\"Engineering\", \"Sprint 42 retro\", \"Notes\", \"#eng-retro\", \"Next\", \"Planning, Monday\", \"EN\"], \"notes\": \"Thank you. See you at planning on Monday.\"}"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Room Sign',
+  description:
+    "A sign by a room's door: Free, In Use with how many and how long, or Do Not Disturb for a closed pod, and a Knock button to ask to come in.",
+  path: '/help/palette/room-sign/',
+});
+
+<ArticleLayout
+  path="palette/room-sign"
+  title="Room Sign"
+  description="See whether a room is free before you walk in on a meeting, and knock to ask the people inside."
+  categoryTitle="Palette"
+  categorySlug="palette"
+  subArticles={getSubArticles("room-sign")}
+>
+
+A **Room Sign** is the plaque beside a meeting room's door. It shows the room's name and whether anyone is in there, and lets you knock.
+
+It lives in the palette's **Meet** category, one of the [meeting elements](/help/palette/behaviour/), beside the [Screen](/help/palette/screen/), and search adds one too.
+
+## Placing it
+
+Put the sign beside a room's door, just outside the room (or inside it). It belongs to the nearest room or [Office Pod](/help/palette/virtual-office/) within a short step. Its name is the room's name, so rename the room and the sign follows. A room with no name yet reads **Room**, and a sign too far from any room reads **No Room**.
+
+Rooms don't show their name anywhere else, so a Room Sign is how a room's name goes up on a wall. To add one to a room you're editing, open its settings (**More**, then **Room**) and choose **Add Room Sign** under **Room name**. The sign hangs on the inside of the room's back wall and is selected, so you can drag it along any wall to where the name should read. Only Editors can add or move signs.
+
+Signs that templates put up hang inside their room, on the back wall, with the name facing you. In 3D the plaque carries the room's name and a lamp in the status's colour.
+
+To give every room a sign at once, choose **Add Signs to Every Room** in the same place. It hangs one sign in each room that has none yet, in a single step you can undo. When every room already has one, it's greyed out with "Every room has a sign".
+
+## What it says
+
+- **Free** (green): nobody is inside.
+- **In Use** (amber), with how many people are inside ("In Use · 3") and, underneath, for how long ("12 min"). People in an Office Pod inside the room are counted on the pod's own sign.
+- **Do Not Disturb** (red): an Office Pod whose door is shut, because both its seats are taken.
+
+While a room is in use, the faces of up to three people inside show at the end of the sign's name line, as their initials on their colour, with **+2** and so on for more. Point at them to see **Who's Inside** by name. While you walk up to the sign, a small tag under it names who's inside too.
+
+How long counts from when you first saw the room in use, so if you join while a meeting is already going it starts at **Just now**.
+
+## Opening the sign
+
+Press a sign while you walk and it opens as a door panel, as long as there is nothing to knock on (the room is free, or you are already inside):
+
+- The room's name, with a coloured chip saying **Free**, **In Use** or **Do Not Disturb**.
+- **Inside**, how many people are in there, and **In Use For**, how long.
+- **Who's Inside**: each person's initials and name, with you first. An empty room says **Nobody's Inside**.
+- At the bottom, **Walk In** walks your character just inside the room's doorway, and **Knock** knocks while the room is in use. When one can't be used, it stays greyed out with the reason beside it, such as "You're inside this room" or, at a closed Office Pod, "Its door is shut".
+
+A sign that isn't near a room says **Not Beside a Room** instead.
+
+## Knocking
+
+While a room is In Use or Do Not Disturb, the sign shows a **Knock** button to anyone walking in [Avatar mode](/help/selection-modes/avatar-mode/) who isn't already inside. Walking up to a closed Office Pod's door offers you a **Knock** too.
+
+- Everyone inside sees **"Sam is knocking"** with **Let In** and **Not Now**. Anyone set to Do Not Disturb isn't shown knocks.
+- You hear back: **"Sam let you in"** or **"Sam says Not Now"**. A room's doorway is always open, so in a room you simply walk in.
+- At a closed Office Pod, **Let In** stands up whoever pressed it, so a seat is free and the door slides open for you.
+- You can knock once every 10 seconds. Knocks are never saved.
+
+## Who can do what
+
+- **Editors** place, move and delete a Room Sign.
+- **Everyone**, Editors, Participants and Viewers, sees it and can open it, and anyone walking can knock, answer a knock and walk in from it.
+
+## The look
+
+A small plaque: a walnut frame with brass screws round a cream nameplate, a status lamp, and a coloured strip down its left edge that matches its status. It looks the same on light and dark paper, like a real object. It has no label of its own and no **…** on its face, and characters walk past it freely.
+
+</ArticleLayout>

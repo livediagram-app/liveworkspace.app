@@ -1,0 +1,25 @@
+{
+  "id": "article-garden",
+  "kind": "article",
+  "source": "described",
+  "input": {
+    "prompt": "A short beginner’s guide to growing tomatoes on a balcony.",
+    "pages": null,
+    "tone": "friendly"
+  },
+  "model": "authored",
+  "replies": {
+    "outline": "{\"title\": \"Balcony Tomatoes\", \"summary\": \"A beginner’s guide\", \"style\": \"nature\", \"rows\": [{\"title\": \"Choosing your plants\", \"points\": [\"Cherry varieties\", \"Bush types\"]}, {\"title\": \"Pots, soil and sun\", \"points\": [\"Big pots\", \"Six hours of sun\"]}, {\"title\": \"Watering and feeding\", \"points\": [\"Water daily in summer\", \"Feed weekly once flowering\"]}]}",
+    "pages": [
+      [
+        "{\"markdown\": \"Start with cherry tomatoes. They ripen quickly, cope with smaller pots and forgive the odd mistake. Look for bush or tumbling varieties, which stay compact and need little support, rather than tall cordon types that need staking.\\n\\nBuy young plants in late spring if you are new to growing; seeds are cheaper but need a warm windowsill from March.\"}"
+      ],
+      [
+        "{\"markdown\": \"Tomatoes have big roots, so use the largest pot your balcony can take, at least 30 centimetres across. Fill it with good multi-purpose compost and make sure it drains freely.\\n\\nPlace the pot where it gets six or more hours of direct sun. A south or west facing balcony is ideal; shelter it from strong wind.\"}"
+      ],
+      [
+        "{\"markdown\": \"Water little and often. In summer, pots may need watering every day, and uneven watering can split the fruit. Water the soil, not the leaves.\\n\\nOnce the first flowers appear, feed every week with a tomato feed. Pick the fruit as soon as it is fully coloured, and more will follow.\"}"
+      ]
+    ]
+  }
+}

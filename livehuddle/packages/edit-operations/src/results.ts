@@ -1,0 +1,216 @@
+// What a changeset did, one line per element (docs/specs/024-agents/blueprints/edit-operations.md
+// "Result lines", EO42): `+ ~ -` in the order operations first touched each element, then `»` lines for
+// what moved without being named, then warnings. Elements
+// print by ref (a removed one by its ref in the input tab); coordinates are rounded and relative to the
+// content origin. An element touched that ends as it began prints nothing (E1), and so does one
+// created and removed again (E2).
+
+import type { EditWarning, FieldChange, JsonValue, ResultLine } from '@livehuddle/api-schema';
+import {
+  computeRefs,
+  isBoxed,
+  type Element,
+  type ElementId,
+  type ThemeDefinition,
+} from '@livehuddle/document';
+import type { Fit } from './labels';
+import { kindOf, labelOf } from './element-text';
+import { sameValue as same } from '@liveworkspace/edit-operations/equality';
+import { ALIAS_FIELDS } from './fields';
+import { fillValue } from './colours';
+import type { MoveReason, Touch } from './state';
+
+// How a result names elements and places points: by ref, relative to the content origin.
+type LineNaming = { refOf: (id: ElementId) => string; origin: { x: number; y: number } };
+
+const pointIn = (naming: LineNaming, x: number, y: number): [number, number] => [
+  Math.round(x - naming.origin.x),
+  Math.round(y - naming.origin.y),
+];
+const size = (w: number, h: number): [number, number] => [Math.round(w), Math.round(h)];
+
+// The `+` line of a new element. A stored arrow (a retired element with no box, docs/specs/002-project-scope/
+// not-in-livehuddle.md "The element engine", part 4) prints no place.
+export function addedLine(el: Element, naming: LineNaming): Extract<ResultLine, { mark: '+' }> {
+  const label = labelOf(el);
+  const ref = naming.refOf(el.id);
+  const common = { mark: '+' as const, ref, kind: kindOf(el), ...(label ? { label } : {}) };
+  return isBoxed(el)
+    ? { ...common, at: pointIn(naming, el.x, el.y), size: size(el.width, el.height) }
+    : common;
+}
+
+// The `-` line of a removed element.
+export function removedLine(el: Element, naming: LineNaming): ResultLine {
+  const label = labelOf(el);
+  return { mark: '-', ref: naming.refOf(el.id), kind: kindOf(el), ...(label ? { label } : {}) };
+}
+
+// Keys a change line prints its own way, or not at all.
+const PLACED_KEYS: ReadonlySet<string> = new Set(['id', 'type', 'x', 'y']);
+
+const aliasesWriting = (key: string) =>
+  Object.entries(ALIAS_FIELDS)
+    .filter(([, stored]) => stored.includes(key))
+    .map(([alias]) => alias);
+
+// The place of a change in its line: fields in the order operations wrote them (a position where
+// its x or y was written), then the rest in the element's own key order.
+function rankOf(change: FieldChange, written: readonly string[]): number {
+  const keys = change.key === 'at' ? ['x', 'y'] : [change.key, ...aliasesWriting(change.key)];
+  const ranks = keys.map((key) => written.indexOf(key)).filter((rank) => rank >= 0);
+  return ranks.length ? Math.min(...ranks) : written.length;
+}
+
+// Changes under the aliases written, and fit to label as `widened` / `taller`.
+function aliasChanges(
+  changes: FieldChange[],
+  prev: Element,
+  cur: Element,
+  touched: { written: readonly string[]; fit?: Fit },
+  theme: ThemeDefinition,
+): FieldChange[] {
+  let out = changes;
+  for (const [alias, stored] of Object.entries(ALIAS_FIELDS)) {
+    if (!touched.written.includes(alias)) continue;
+    const index = out.findIndex((c) => stored.includes(c.key));
+    if (index < 0) continue;
+    const renamed: FieldChange =
+      alias === 'fill'
+        ? {
+            key: 'fill',
+            ...defined('from', fillValue(prev, theme)),
+            ...defined('to', fillValue(cur, theme)),
+          }
+        : { ...out[index]!, key: alias };
+    out = [
+      ...out.slice(0, index),
+      renamed,
+      ...out.slice(index + 1).filter((c) => !stored.includes(c.key)),
+    ];
+  }
+  const { fit } = touched;
+  if (!fit) return out;
+  const named = touched.written.some((key) => key === 'x' || key === 'y');
+  out = out.filter(
+    (c) =>
+      !(c.key === 'width' && fit.widened) &&
+      !(c.key === 'height' && fit.taller) &&
+      !(c.key === 'at' && !named),
+  );
+  // A box only ever grows to fit (labels.ts), so its size change reads as widened or taller.
+  if (fit.widened) out.push({ key: 'widened', from: fit.widened[0], to: fit.widened[1] });
+  if (fit.taller) out.push({ key: 'taller', from: fit.taller[0], to: fit.taller[1] });
+  return out;
+}
+
+const defined = (key: 'from' | 'to', value: JsonValue | undefined) =>
+  value === undefined ? {} : { [key]: value };
+
+function fieldChanges(
+  prev: Element,
+  cur: Element,
+  written: readonly string[],
+  naming: LineNaming,
+): FieldChange[] {
+  const changes: FieldChange[] = [];
+  if (isBoxed(prev) && isBoxed(cur) && (prev.x !== cur.x || prev.y !== cur.y))
+    changes.push({
+      key: 'at',
+      from: pointIn(naming, prev.x, prev.y),
+      to: pointIn(naming, cur.x, cur.y),
+    });
+  const was = prev as unknown as Record<string, JsonValue | undefined>;
+  const now = cur as unknown as Record<string, JsonValue | undefined>;
+  for (const key of new Set([...Object.keys(was), ...Object.keys(now)])) {
+    if (PLACED_KEYS.has(key) || same(was[key], now[key])) continue;
+    changes.push({
+      key,
+      ...(was[key] !== undefined ? { from: was[key] } : {}),
+      ...(now[key] !== undefined ? { to: now[key] } : {}),
+    });
+  }
+  return changes
+    .map((change, index) => ({ change, index, rank: rankOf(change, written) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(({ change }) => change);
+}
+
+type ResultSource = {
+  before: ReadonlyMap<ElementId, Element>;
+  // The input tab's elements, in order.
+  beforeElements: readonly Element[];
+  // Ids in the order operations first touched them, with the fields they wrote.
+  touched: ReadonlyMap<ElementId, Omit<Touch, 'operation'>>;
+  removed: ReadonlySet<ElementId>;
+  warnings: readonly EditWarning[];
+  theme: ThemeDefinition;
+  origin: { x: number; y: number };
+};
+
+// An element's ref in the next tab, or in the input tab when it is gone.
+export function lineNaming(
+  beforeElements: readonly Element[],
+  next: readonly Element[],
+  origin: { x: number; y: number },
+): LineNaming {
+  const after = computeRefs(next.map((el) => el.id));
+  const before = computeRefs(beforeElements.map((el) => el.id));
+  const present = new Set(next.map((el) => el.id));
+  return { refOf: (id) => (present.has(id) ? after.refOf(id) : before.refOf(id)), origin };
+}
+
+// One `»` line per reason, refs in element order. Only `layout` moves an element it does not name since part 4 of the
+// element engine, and it moves by no one shift, so no line carries a delta.
+function movedLines(
+  source: ResultSource,
+  after: ReadonlyMap<ElementId, Element>,
+  next: readonly Element[],
+  naming: LineNaming,
+): ResultLine[] {
+  const groups = new Map<MoveReason, { reason: MoveReason; ids: Set<ElementId> }>();
+  for (const [id, touched] of source.touched) {
+    const now = after.get(id);
+    if (!touched.moved || !now) continue;
+    // Laid out where it was.
+    if (same(source.before.get(id), now)) continue;
+    const reason = touched.moved;
+    const group = groups.get(reason) ?? { reason, ids: new Set<ElementId>() };
+    group.ids.add(id);
+    groups.set(reason, group);
+  }
+  return [...groups.values()].map(({ ids, ...line }) => ({
+    mark: '»' as const,
+    refs: next.filter((el) => ids.has(el.id)).map((el) => naming.refOf(el.id)),
+    ...line,
+  }));
+}
+
+export function buildResultLines(source: ResultSource, next: readonly Element[]): ResultLine[] {
+  const after = new Map(next.map((el) => [el.id, el]));
+  const naming = lineNaming(source.beforeElements, next, source.origin);
+  const lines: ResultLine[] = [];
+  for (const [id, touched] of source.touched) {
+    const { written } = touched;
+    const [prev, cur] = [source.before.get(id), after.get(id)];
+    if (cur && !prev) lines.push(addedLine(cur, naming));
+    else if (prev && !cur) lines.push(removedLine(prev, naming));
+    else if (prev && cur && !touched.moved) {
+      const changes = aliasChanges(
+        fieldChanges(prev, cur, written, naming),
+        prev,
+        cur,
+        touched,
+        source.theme,
+      );
+      const ordered = touched.ordered ? [{ key: 'order', to: touched.ordered }] : [];
+      if (changes.length + ordered.length)
+        lines.push({ mark: '~', ref: naming.refOf(id), changes: [...changes, ...ordered] });
+    }
+  }
+  return [
+    ...lines,
+    ...movedLines(source, after, next, naming),
+    ...source.warnings.map((warning) => ({ mark: '!' as const, warning })),
+  ];
+}

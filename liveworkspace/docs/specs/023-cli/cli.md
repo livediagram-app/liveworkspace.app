@@ -1,0 +1,124 @@
+# One CLI
+
+**Status: built.** One npm package, `liveworkspace` (the workspace package `@liveworkspace/cli`, in `apps/cli`), holds
+every app's command line. Each app's commands, verbs
+and help stay that app's ([livediagram CLI](../../../../livediagram/docs/specs/015-api/cli.md) and its siblings);
+this spec owns what they share: the package, the entry, sign-in, the config, updates and publishing.
+
+## Why one
+
+- **One install, one sign-in.** One `lwt_` token already reaches every app, and the one MCP is one connection. Five
+  packages meant five installs, five sign-ins and five update notices for the same account.
+- **One release.** One version and one publish, so no app's CLI drifts behind the shared core.
+- **Nothing to chase down later.** Only `@livediagram/cli` was ever published. The other four never are.
+
+## Commands
+
+| Command                                    | Runs                                                                                                     |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `liveworkspace <app> <words…>`             | That app's CLI with the rest of the words, exactly as its own spec says                                  |
+| `livediagram <words…>`                     | `liveworkspace diagram <words…>`; likewise `liveplanner`, `livedocuments`, `livedesign`, `liveknowledge` |
+| `liveworkspace --help`                     | The apps, one line each, and how to sign in                                                              |
+| `liveworkspace help <app> [words…]`        | That app's help for those words, as `liveworkspace <app> <words…> --help`                                |
+| `liveworkspace --version`                  | The package's version                                                                                    |
+| `liveworkspace auth login\|status\|logout` | Sign-in for every app at once (below)                                                                    |
+| `liveworkspace skill install [--to <dir>]` | Every app's agent skill into that skills directory                                                       |
+| `liveworkspace find <words…> [--kind <k>]` | Every app's files whose names match, one ref a row (below), as the MCP's `find_items`                    |
+
+`<app>` is `diagram`, `plan`, `doc`, `design` or `knowledge`, the one MCP's kinds (`knowledgebase` and `kb` are
+accepted for `knowledge`, `document` and `docs` for `doc`, `planner` for `plan`). An unknown app is a usage error
+(exit 2) naming the five. Flags may come before the app word (`liveworkspace --profile local diagram document ls`):
+they are handed on to the app, `--host` and `--profile` with their values. Flags alone print the suite help, or the
+version with `--version`. In any app a leading `help` word is `--help` (`livediagram help tab view`).
+
+`find` runs each app's own list (`<noun> ls <words…> --json`) and prints each match as the MCP's ref,
+`<kind>:<id>` (`plan:9f2c…`), with its name and app; `--kind` keeps one kind, `-q` prints refs alone, `--json` prints
+`{ items: [{ ref, kind, name, app }] }`, and any other flag (`--trash`, `--archived`, `--limit`) goes to every list.
+An app that fails prints its error and the rest still print; the exit code is the first failure's. Every app's
+commands take a ref of their own kind wherever they take a file, so a ref from `find` or the MCP pastes straight in;
+a ref of another kind is a usage error naming its app.
+
+The package installs all six commands. The app-named ones are shortcuts, so every example in an app's help, guides
+and skill (`livediagram tab view …`) runs unchanged.
+
+## Sign-in
+
+- **One token for every app.** `LIVEWORKSPACE_TOKEN` comes first; an app's own variable (`LIVEDIAGRAM_TOKEN`, …)
+  is read after it, so existing CI keeps working. A variable set to the empty string counts as unset, for the token,
+  the host and the profile alike. Every sign-in hint names `liveworkspace auth login, or set LIVEWORKSPACE_TOKEN`;
+  `auth logout` with a token in the environment names the variable that holds it.
+- **One stored sign-in.** `auth login` from any app, or from `liveworkspace`, stores the token for every app. It signs
+  in as the `liveworkspace-cli` OAuth client of the one MCP's authorization server
+  ([One AI connection](../021-mcp/mcp.md)), whose token is named **liveworkspace CLI**. `liveworkspace auth` acts
+  through livediagram's host; an app's `auth` through that app's.
+- **Where it is kept.** The system's store under the service `liveworkspace`, else
+  `~/.config/liveworkspace/credentials.json` at mode 0600. A sign-in kept by the old `livediagram` package is not
+  read: the person signs in once more.
+
+## Hosts and profiles
+
+- Each app talks to its own site by default (`https://www.livediagram.app`, …).
+- `--host` and the app's `<APP>_HOST` (`LIVEDIAGRAM_HOST`) point one app elsewhere.
+- `~/.config/liveworkspace/config.toml` names profiles. A profile names each app's host by the app's name, and `host`
+  for an app it does not name:
+
+  ```toml
+  [profiles.local]
+  livediagram = "http://localhost:3101"
+  liveplanner = "http://localhost:3201"
+  ```
+
+  `--profile`, `LIVEWORKSPACE_PROFILE` or the app's `<APP>_PROFILE` choose one. A profile that names no host for the
+  app in use is a usage error naming the file.
+
+## Shared settings
+
+One config folder, `~/.config/liveworkspace/`, holds the credentials, `config.toml` (its `telemetry` setting
+included) and `update.json`. The usage count's notice is said once for every app, not once an app: it names every
+app and how to turn the count off, and its state is `~/.cache/liveworkspace/state.json`. `LIVEWORKSPACE_DEBUG`, `LIVEWORKSPACE_TELEMETRY` and `LIVEWORKSPACE_NO_UPDATE_CHECK`
+apply to every app; each app's own names (`LIVEDIAGRAM_DEBUG`, …) keep working beside them.
+
+## Every app's requests
+
+- **A rate limit is waited out.** A `429` answer with `rate_limited` is tried again after 5, 15 and 30 seconds
+  (a `Retry-After` the host sends is honoured, up to a minute), saying so on stderr each time; the fourth is the
+  command's failure (exit 6). Other 429s (an AI quota) are not retried. Bulk commands (`export --all`) keep their own
+  longer wait on top.
+- **A closed pipe ends quietly.** Output piped into a reader that stops early (`| head`) ends the command with exit
+  141, as a shell tool does, never a stack trace.
+
+## The CLI docs
+
+How to use the CLI is written in one place: the help centre, under `/help/developers/cli/` (on
+<https://www.liveworkspace.app/help/developers/cli/>, and in each app's help in that app's words). Its pages change in
+the same pull request as the commands they describe, so they ship with the release, and a help test fails when a
+command has no page that names it. The repository's READMEs say how to develop the CLI and link to the help centre
+for how to use it.
+
+- `liveworkspace --help` ends with `docs:` and the overview's address (`SUITE.guide` in `@liveworkspace/cli-kit/suite`).
+- Each app's top-level help ends with `Guide:` and its own page in its own help centre (`appGuidePage(app)`):
+  `/help/developers/cli/`, or `/help/developers/liveknowledge-cli/` for liveknowledge.
+- A network failure's hint links the Troubleshooting page (`guidePage('troubleshooting')`).
+
+## Updates
+
+- The update check asks npm for `liveworkspace` and names `npm i -g liveworkspace`.
+- An app's API may set a floor for writes (`cli.minVersion`); it is compared with the package's version. The package
+  starts at 0.4.0, above every version `@livediagram/cli` published, so a floor set for the old package still means
+  what it meant.
+
+## Publishing
+
+- **Deploy Production publishes it.** After the Workers are live, a job builds the package and compares it with what
+  npm holds. Only a real change is published, so a deploy that touched no CLI code publishes nothing.
+- **Versions.** A change is published as the next patch above npm's `latest`. A higher version in
+  `apps/cli/package.json` (a minor or major step, made in a pull request) is published as written.
+- **No secret.** npm trusted publishing: GitHub's OIDC proves the workflow, and each release carries npm provenance.
+  The very first publish of a package cannot use it (npm configures it on a package that exists), so the owner
+  publishes 0.4.0 once by hand with the same script, then turns on trusted publishing for this repository's
+  `deploy-production.yml`.
+- **The name.** Unscoped, so `npx liveworkspace …` runs the `liveworkspace` command: npx picks a package's command by
+  the package's name, and a scoped name (`@liveworkspace/cli`) would match none of the six.
+- **Old package.** `@livediagram/cli` is deprecated on npm with a message naming `liveworkspace`. Its versions
+  stay installable. The old package and the new one both install a `livediagram` command, so a person uninstalls the
+  old one first; the deprecation message says so.
