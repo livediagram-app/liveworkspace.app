@@ -27,8 +27,15 @@ const picture = (imageId: string) => ({
   block: 'image' as const,
   imageId,
 });
-const imageEl = (imageId: string | null): Element =>
-  ({ id: 'img', type: 'image', x: 0, y: 0, width: 10, height: 10, imageId }) as Element;
+const imageEl = (imageId: string | null): Element => ({
+  id: 'img',
+  type: 'image',
+  x: 0,
+  y: 0,
+  width: 10,
+  height: 10,
+  imageId,
+});
 
 function as(db: SqliteD1, who: 'owner' | 'link', method: string, path: string, body?: unknown) {
   return handleProjects(
