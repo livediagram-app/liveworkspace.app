@@ -189,6 +189,24 @@ Sheets follow the project's access ([Auth and guest access](../014-identity/auth
   - CLI: `sheet ls <project>`, `sheet get <project> <sheet> [range]`, `sheet set <project> <sheet> <A1> <value…>` (or `--csv`
     from a file or stdin), `sheet add <project> [--tab] [--title] [--csv]`, `sheet insert-rows`, `sheet insert-cols`,
     `sheet rm-rows`, `sheet rm-cols`.
+- **A Sheet element always names its sheet.** A `plan-sheet` is only a frame over one sheet of the project's store,
+  so an agent never writes one that frames nothing: `add_sheet` (CLI `sheet add`) makes the sheet and its Sheet
+  together, and the `blank-spreadsheet` template (or any template with a Sheet) makes both when the tab is made. A
+  whole element an agent sends (`create_project`, `add_tab`, `update_project`'s replace and ops `add`, the CLI's
+  changesets, an API token's seeded tabs) is refused, with nothing written, when it is a `plan-sheet` that:
+  - gives no `planSheet`, or one with an empty `sheetId`
+    (`a plan-sheet frames one of the plan's sheets: it needs "planSheet" { "sheetId" }; add_sheet (CLI "sheet add")
+makes a Sheet with its sheet, as the blank-spreadsheet template does`);
+  - names a sheet the project does not hold (`element "s1": planSheet names sheet "abc123", which this plan does not
+hold; …` with the same advice). A new plan holds no sheets, so a Sheet given as an element on `create_project`
+    is always refused this way. A Sheet still being made (a template start, `start`, or a copy not yet made,
+    `copyOf`) is not checked: what makes the tab makes its sheet.
+
+  A `set` of `planSheet` that leaves no `sheetId` is refused the same way. A Sheet the tab already holds, unchanged,
+  is never checked, so a tab that holds an orphan from before (written before this check) still takes every other
+  change, and still loads: it is never a load failure. The editor drops such an orphan when it converts the tab
+  ([Plan tabs](../026-plan/plan-tabs.md#converting-old-plan-tabs)).
+
 - **Shaping a sheet**: `change_sheet` also resizes columns and rows (`resize`: px, or `fit` to what the cells show),
   merges and unmerges cells, draws borders (`border`: all, outer, inner, a side, or none), turns the filter on over a
   range or off, and adds a chart over the sheet's cells (`chart`: a type, an A1 range, the columns to chart by header,

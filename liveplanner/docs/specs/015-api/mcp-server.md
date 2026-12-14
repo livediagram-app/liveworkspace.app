@@ -246,6 +246,9 @@ a closed vocabulary is refused naming the values ([Edit operations](../024-agent
 passes every element of every template, so a tab read back as JSON writes again unchanged, and accepts a value
 kept as stored but no longer offered (a font the pickers leave out, [Fonts](../004-interface-design/fonts.md) "Not
 offered in liveplanner"), which an ops `update` (a `set`) refuses; the values a refusal names are the offered ones.
+A `plan-sheet` must name a sheet the plan holds (`planSheet.sheetId`), or it is refused naming `add_sheet` and the
+`blank-spreadsheet` template, which make a Sheet and its sheet together
+([Sheet store](../029-sheets/sheet-store.md#agents) "A Sheet element always names its sheet").
 
 ### 4.4b `style_project`
 

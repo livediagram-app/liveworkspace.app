@@ -799,6 +799,11 @@ next time the project is opened:
   right after this tab in its order; this tab becomes a Dashboard whose rows hold, in the elements' reading order
   (top to bottom, then left to right), the new tabs two to a row (480 px), then the metrics four to a row (160 px),
   a Gantt alone (440 px), then the other visualisations two to a row (360 px), at most 12 rows.
+- A Sheet that frames no sheet (no `planSheet`, or an empty `sheetId`, and not a template start or a copy still to
+  make), an orphan an agent could once write ([Sheet store](../029-sheets/sheet-store.md#agents)), is dropped by the
+  conversion, never moved to a tab of its own: it would only show **This sheet is no longer in this plan**. What is
+  left converts as above (an orphan beside one Sheet makes a Sheet tab of that Sheet), and a tab that held only
+  orphans is left empty, of the general kind, for Start Planning.
 - A tab with anything else on it (a shape, a note, a free card) is left as it is. A Viewer or Participant sees an old
   tab as it is; it converts when an Editor opens it.
 
