@@ -4,6 +4,10 @@ Lining elements up is the core move of every logo lockup and wireframe row. With
 puts them on one edge or centre line of the selection, and **Distribute** spaces them so the gaps between them are
 equal. One element on a page aligns to the page. Blueprint: [align-and-distribute](blueprints/align-and-distribute.md).
 
+Every editor has it, built once in `@liveworkspace/workbench`
+([liveworkspace's spec](../../../../liveworkspace/docs/specs/011-workbench/align-and-distribute.md)); this page is the
+full rule set, with what is livedesign's own: Align to Page, and the locked pages that hold their elements.
+
 ## The actions
 
 | Action                      | Moves each member so its…                        | Key |

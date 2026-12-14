@@ -4,13 +4,14 @@ Spec: [Align and Distribute](../align-and-distribute.md).
 
 ## Modules
 
-| Module                                                    | Holds                                                                                                                                                                      |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/element-model/src/align-distribute.ts` (shared) | `alignUnits`, `unitsBox`, `alignMoves`, `distributeMoves`, `alignCarriedMoves`, `applyAlignMoves`: the pure geometry, product-neutral, re-exported by `@livedesign/design` |
-| `apps/live/lib/align-selection.ts`                        | `alignHeldIds`, `alignPageTarget`, `alignChoices`, `alignedElements`, `ALIGN_ITEMS` (labels and keys, one list), `alignKeys`, `ALIGN_TELEMETRY`                            |
-| `apps/live/hooks/canvas/useAlignSelection.ts`             | `run(action)`: reads the selection, gates on `alignChoices`, one `commit`, the arrow rebind, the telemetry                                                                 |
-| `apps/live/components/canvas/AlignMenu.tsx`               | `AlignRows` (the rows with their key chips), `AlignMenuButton` (the bar's button and its `PortalMenu`), `DistributeGlyph`, `AlignLeftGlyph`                                |
-| `apps/live/hooks/canvas/editor-shortcut-keys.ts`          | `alignActionForKey(e)`: Alt (not AltGr, Cmd, Ctrl) with `code` in `ALIGN_ITEMS`, Shift for Distribute                                                                      |
+The actions, the menus, the keys, the palette entries and the commit are every editor's, in `@liveworkspace/workbench`
+([liveworkspace's blueprint](../../../../../liveworkspace/docs/specs/011-workbench/blueprints/align-and-distribute.md)).
+livedesign's own:
+
+| Module                                        | Holds                                                                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `apps/live/lib/align-selection.ts`            | `alignHeldIds` (locks, locked layers and pages, a stack's members), `alignPageTarget` (the page one element aligns to) |
+| `apps/live/hooks/canvas/useAlignSelection.ts` | Binds the shared `useAlignSelection`: those two, the arrow rebind under `autoRebindArrowsRef`, the telemetry           |
 
 ## Flow
 
@@ -47,5 +48,6 @@ distribute well inside one frame (`align-distribute.test.ts`, a CPU budget).
 
 `packages/element-model/src/align-distribute.test.ts` (geometry, carry, held, turned, arrows, budget),
 `apps/live/lib/align-selection.test.ts`, `hooks/canvas/useAlignSelection.test.tsx` (one commit, rebind, refusals),
-`components/canvas/AlignMenu.test.tsx`, `lib/editor-commands.test.ts`, `hooks/canvas/editor-shortcut-keys.test.ts`,
-`hooks/canvas/useEditorKeyboardShortcuts.dom.test.tsx`.
+`lib/editor-commands.test.ts`, `hooks/canvas/useEditorKeyboardShortcuts.dom.test.tsx`; the shared ones in
+`packages/workbench/src/lib/align-actions.test.ts`, `packages/workbench/src/hooks/canvas/useAlignSelection.test.tsx`
+and `packages/workbench/src/components/canvas/AlignMenu.test.tsx`.
