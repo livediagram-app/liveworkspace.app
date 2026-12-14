@@ -11,7 +11,8 @@ import {
 } from 'react';
 import { debugLog } from '../../lib/debug-log';
 import { tabListChanges } from '../../lib/peer-tab-list';
-import { noteSaveFailing, noteTabTooLarge } from '../../lib/save-health';
+import { metaTabEntries } from '../../lib/api/tab-calls';
+import { noteSaveFailing, noteSignInLapsed, noteTabTooLarge } from '../../lib/save-health';
 
 // Per-tab autosave (each product's docs/specs/006-*/per-tab-storage.md). Two effects: a debounced (600ms) save and
 // the unload flush (the product's useUnloadFlush), so a fast edit then reload doesn't lose changes. Both diff via
@@ -316,9 +317,11 @@ export function useAutosaveCore<
     writesForbiddenRef.current = false;
     noteSaveFailing(false);
     noteTabTooLarge(false);
+    noteSignInLapsed(false);
     return () => {
       noteSaveFailing(false);
       noteTabTooLarge(false);
+      noteSignInLapsed(false);
     };
   }, [itemId]);
 
@@ -499,14 +502,8 @@ export function useAutosaveCore<
                 {
                   id: itemId,
                   name: itemName,
-                  // A foldered tab's colour too, null for Automatic (tab-folders.md "Persistence & realtime"); a loose
-                  // tab has none to send.
-                  tabs: tabs.map((t) => ({
-                    ...deps.metaTabFields?.(t),
-                    id: t.id,
-                    folder: t.folder,
-                    ...(t.folder ? { folderColor: t.folderColor ?? null } : {}),
-                  })),
+                  // A foldered tab's colour too, null for Automatic; the unload flush sends the same list.
+                  tabs: metaTabEntries(tabs, deps.metaTabFields),
                 },
                 sessionShareCode,
               ),
@@ -561,6 +558,7 @@ export function useAutosaveCore<
           setSaveStatus('saved' as S);
           noteSaveFailing(false);
           noteTabTooLarge(false);
+          noteSignInLapsed(false);
           if (deps.sampleSaveTiming()) timing.end();
           else timing.cancel();
           retryAttemptsRef.current = 0;
@@ -583,6 +581,7 @@ export function useAutosaveCore<
           // A failure the retry may fix keeps the banner up and the leave prompt armed (lib/save-health.ts).
           noteSaveFailing(status === 'error');
           noteTabTooLarge(status === 'tooLarge');
+          noteSignInLapsed(status === 'unauthenticated');
           if (status === 'error' && retryTimerRef.current === null) {
             const delay = saveRetryDelayMs(retryAttemptsRef.current++);
             retryTimerRef.current = window.setTimeout(() => {

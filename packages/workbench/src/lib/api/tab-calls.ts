@@ -12,7 +12,34 @@ type ApiHeaders = (
 ) => Promise<HeadersInit>;
 
 // The tab fields the calls read.
-type TabBase = { id: string; folder?: string; elements: { type: string }[] };
+type TabBase = {
+  id: string;
+  folder?: string;
+  folderColor?: string;
+  elements: { type: string }[];
+};
+
+/** One tab's entry in the item's metadata save (`PUT /api/<items>/:id`). */
+export type MetaTabEntry = { id: string; folder?: string; folderColor?: string | null } & Record<
+  string,
+  unknown
+>;
+
+/** The metadata save's tab list, the same from the debounced save and the unload flush: each tab's id and folder, a
+ *  foldered tab's colour (null for Automatic, tab-folders.md "Persistence & realtime"; a loose tab has none), and what
+ *  `extra` adds (liveknowledge: a page's `parent`, page-tree.md "Storage"). A field left out keeps the stored one, so
+ *  a list that dropped one lost the change it carried. */
+export function metaTabEntries<T extends { id: string; folder?: string; folderColor?: string }>(
+  tabs: readonly T[],
+  extra?: (tab: T) => Record<string, unknown>,
+): MetaTabEntry[] {
+  return tabs.map((t) => ({
+    ...extra?.(t),
+    id: t.id,
+    folder: t.folder,
+    ...(t.folder ? { folderColor: t.folderColor ?? null } : {}),
+  }));
+}
 
 export type TabCallsConfig<Tab extends TabBase, NoGrant> = {
   core: {
@@ -42,7 +69,7 @@ export type TabCallsConfig<Tab extends TabBase, NoGrant> = {
     deleteTab: (id: string, tabId: string, now: number) => Promise<void>;
     saveMeta: (
       id: string,
-      patch: { name: string; tabs: { id: string; folder?: string }[] },
+      patch: { name: string; tabs: MetaTabEntry[] },
       now: number,
     ) => Promise<void>;
     // This browser counts an offline item's opens, since the server never sees it.
@@ -69,6 +96,9 @@ export type TabCallsConfig<Tab extends TabBase, NoGrant> = {
   // Delta saves (livediagram's docs/specs/006-document/delta-saves.md): the product's element diff. Absent, every
   // save sends the whole tab and no base copy is held.
   delta?: TabDeltaConfig<Tab['elements'][number] & { id: string }>;
+  // More of a tab that rides the metadata save beside its id and folder, as the autosave's `metaTabFields` (liveknowledge:
+  // a page's `parent`), so the unload flush's metadata save carries it too.
+  metaTabFields?: (tab: Tab) => Record<string, unknown>;
   // Drafts of the unload flush's tabs (delta-saves.md "Drafts of unsaved changes"), with `delta` only: the browser
   // storage they live in. Absent, no draft is kept or read.
   drafts?: TabDraftStore;
@@ -333,14 +363,15 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       if (args.orderChanged || args.nameChanged) {
         void offline.saveMeta(
           args.itemId,
-          { name: args.name, tabs: args.tabs.map((t) => ({ id: t.id, folder: t.folder })) },
+          { name: args.name, tabs: metaTabEntries(args.tabs, config.metaTabFields) },
           now,
         );
       }
       return;
     }
+    // Null when nothing can be sent (a signed-in session whose token lapsed): the drafts below are still kept, so the
+    // edits come back on the next load once signed in again, rather than going with the page.
     const base = config.unloadHeaders(args.ownerId, args.itemId, args.shareCode);
-    if (!base) return;
     const jsonHeaders = { ...base, 'Content-Type': 'application/json' };
     // Browsers refuse keepalive bodies past 64 KB in all (per page). Keepalive while the bodies fit; past that, a
     // plain request, which still lands when the page lives on.
@@ -387,6 +418,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
           removed: delta?.removed ?? null,
         });
       }
+      if (!base) continue;
       const startedAt = drafts?.saveStarted() ?? 0;
       const landed = () => drafts?.saveLanded(args.ownerId, args.itemId, t.id, startedAt);
       const whole = () => {
@@ -419,6 +451,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       }
       whole();
     }
+    if (!base) return;
     for (const tabId of args.deletedIds) {
       void core
         .apiFetch(
@@ -429,9 +462,10 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         .catch(() => {});
     }
     if (args.orderChanged || args.nameChanged) {
+      // The same list as the debounced save's, so a folder colour or a page moved in the last moments is kept.
       const body = JSON.stringify({
         name: args.name,
-        tabs: args.tabs.map((t) => ({ id: t.id, folder: t.folder })),
+        tabs: metaTabEntries(args.tabs, config.metaTabFields),
       });
       void core
         .apiFetch(

@@ -69,8 +69,8 @@ describe('flushDocumentSavesBeacon', () => {
       {
         name: 'My diagram',
         tabs: [
-          { id: 't1', folder: 'f' },
-          { id: 't2', folder: undefined },
+          { id: 't1', folder: 'f', folderColor: null, parent: null },
+          { id: 't2', folder: undefined, parent: null },
         ],
       },
       expect.any(Number),
@@ -151,6 +151,25 @@ describe('flushDocumentSavesBeacon', () => {
     const meta = calls.find((c) => c.url === '/api/documents/diag-1')!;
     expect(meta.init.method).toBe('PUT');
     expect(meta.init.keepalive).toBe(true);
+  });
+
+  it('sends the metadata list the debounced save sends: a page moved in the last moments is kept', () => {
+    flushDocumentSavesBeacon({
+      ...base,
+      orderChanged: true,
+      changedTabs: [],
+      deletedIds: [],
+      // `child` never loaded: only the metadata save carries its move under `root`.
+      tabs: [makeTab('root', { folder: 'f' }), makeTab('child', { parent: 'root' })],
+    });
+    const meta = calls.find((c) => c.url === '/api/documents/diag-1')!;
+    expect(JSON.parse(sentText(meta.init))).toEqual({
+      name: 'My diagram',
+      tabs: [
+        { id: 'root', folder: 'f', folderColor: null, parent: null },
+        { id: 'child', parent: 'root' },
+      ],
+    });
   });
 
   it('carries the share code header when present', () => {

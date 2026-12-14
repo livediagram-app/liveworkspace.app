@@ -37,3 +37,16 @@ export function noteTabTooLarge(next: boolean): void {
 
 /** True while the last save was refused as too large. */
 export const isTabTooLarge = (): boolean => tooLarge;
+
+// A save refused for a lapsed sign-in (per-tab-storage.md "An unauthenticated save names the sign-in"): retried only
+// by the next edit once the session is back, so not the banner's "Retrying", but its changes are unsaved, and the way
+// to sign in again leaves the page, so leaving asks first all the same.
+let signInLapsed = false;
+
+/** Note whether the last save was refused as unauthenticated (true) or a save has since landed (false). */
+export function noteSignInLapsed(next: boolean): void {
+  signInLapsed = next;
+}
+
+/** True while the last save was refused as unauthenticated. */
+export const isSignInLapsed = (): boolean => signInLapsed;
