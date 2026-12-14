@@ -37,6 +37,8 @@ function parse(words: readonly string[]) {
   for (let i = 0; i < words.length; i++) {
     const word = words[i]!;
     if (word === '--kind') kind = words[++i];
+    // `--kind=plan` as well as `--kind plan`, as every other flag takes it; passed on, an app's list refused it.
+    else if (word.startsWith('--kind=')) kind = word.slice('--kind='.length);
     else if (word === '--json') json = true;
     else if (word === '--quiet' || word === '-q') quiet = true;
     else if (VALUED.has(word)) passed.push(word, words[++i] ?? '');

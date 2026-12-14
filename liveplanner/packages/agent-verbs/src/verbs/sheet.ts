@@ -175,7 +175,8 @@ export const sheetSet = defineVerb({
     project: projectArg,
     sheet: sheetArg,
     at: z.string().describe('The first cell, in A1 form'),
-    values: z.array(z.string()).describe('Values for the row, left to right'),
+    // None when --csv gives the rows instead.
+    values: z.array(z.string()).default([]).describe('Values for the row, left to right'),
     csv: z.string().optional().describe('A CSV file to write from the cell, or - for stdin'),
   }),
   output: changeOutput,

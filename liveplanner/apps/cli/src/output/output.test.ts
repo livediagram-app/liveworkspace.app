@@ -103,6 +103,13 @@ describe('failureOf', () => {
       message: 'refused: read_only',
       hint: 'liveplanner auth status',
     });
+    // E8: the api's own words for a refusal, not only its code.
+    expect(
+      failureOf(
+        apiError(403, { error: 'read_only_token', message: 'this token only reads' }),
+        HOST,
+      ),
+    ).toMatchObject({ exit: 4, message: 'this token only reads', hint: 'liveplanner auth status' });
     expect(failureOf(apiError(429, ''), HOST)).toMatchObject({ exit: 6, code: 'http_429' });
     expect(failureOf(apiError(502, 'bad gateway'), HOST)).toMatchObject({
       exit: 7,

@@ -19,6 +19,27 @@ const el = (kind: 'pie-chart' | 'bar-chart' | 'line-chart', extra: Partial<Shape
   ({ ...createShape(kind, 0, 0), width: 260, height: 220, ...extra }) as ShapeElement;
 
 describe('chart views', () => {
+  // A linked chart whose read held nothing stores empty data; it drew the new-chart sample as the source's numbers.
+  it('draws an empty read as no marks, never the sample a new chart starts with', () => {
+    const line = render(
+      <LineChartView
+        element={el('line-chart', { lineCategories: [], lineSeries: [] })}
+        textColor="#000"
+      />,
+    ).container;
+    const words = [...line.querySelectorAll('text')].map((t) => t.textContent);
+    expect(words).not.toContain('Jan');
+    expect(words).not.toContain('Series 1');
+    expect(line.querySelector('circle:not([fill="transparent"])')).toBeNull();
+    const pie = render(
+      <PieChartView
+        element={el('pie-chart', { pieSlices: [], chartValues: true })}
+        textColor="#000"
+      />,
+    ).container;
+    expect(pie.textContent).not.toMatch(/A|40/);
+  });
+
   it('draws Show Axis as the export does: ticks up a column or line chart, along a bar chart, right in colour', () => {
     const series = [
       { name: 'Signups', values: [800, 1200] },

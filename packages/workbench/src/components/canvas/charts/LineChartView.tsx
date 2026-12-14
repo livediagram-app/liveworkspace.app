@@ -45,12 +45,9 @@ export function LineChartView({
   const { hover, markProps } = useChartHover<{ s: number; i: number }>(
     (a, b) => a.s === b.s && a.i === b.i,
   );
-  const categories =
-    element.lineCategories && element.lineCategories.length > 0
-      ? element.lineCategories
-      : LINE_DEFAULT_CATEGORIES;
-  const series =
-    element.lineSeries && element.lineSeries.length > 0 ? element.lineSeries : LINE_DEFAULT_SERIES;
+  // The sample only for a chart with no data of its own, as chartFrame's slices (an empty read draws nothing).
+  const categories = element.lineCategories ?? LINE_DEFAULT_CATEGORIES;
+  const series = element.lineSeries ?? LINE_DEFAULT_SERIES;
   const tickPx = chartTickPx(element);
   const m = lineMarks(
     area,

@@ -50,7 +50,8 @@ function apiFailure(err: ApiError, host: string): CliFailure {
         message:
           err.status === 401
             ? `${host} did not accept the credential (${code})`
-            : `refused: ${code}`,
+            : // A refusal the api worded says what to do instead (E8: a role that does not admit the write).
+              (message ?? `refused: ${code}`),
         hint: err.status === 401 ? signInHint(PRODUCT) : 'liveplanner auth status',
       };
     case EXIT.rateLimited:
