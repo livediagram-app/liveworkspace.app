@@ -85,8 +85,8 @@ the diagram tools ([Not in livehuddle](not-in-livehuddle.md)). This replaces "al
 
 Realtime editing with per-element merge and an ordered room, live cursors and selections, the presence stack,
 [follow-me](../012-collaboration/follow-me-viewport.md), comments with
-[mentions](../012-collaboration/comment-mentions.md),
-[assigned actions](../012-collaboration/assigned-actions.md). All as livediagram has them, but the laser and the
+[mentions](../../../../livediagram/docs/specs/012-collaboration/comment-mentions.md),
+[assigned actions](../../../../livediagram/docs/specs/012-collaboration/assigned-actions.md). All as livediagram has them, but the laser and the
 spotlight, which are not in livehuddle ([Not in livehuddle](not-in-livehuddle.md#the-presenting-tools-isometric-and-zen)).
 
 ### 6. Workspace, identity and the platform

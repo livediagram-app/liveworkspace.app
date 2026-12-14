@@ -15,7 +15,7 @@ vi.stubGlobal(
   },
 );
 
-// docs/specs/008-canvas/element-menu-quick-bar.md "Element menu for Participants and Viewers": the element menu a
+// livediagram/docs/specs/008-canvas/element-menu-quick-bar.md "Element menu for Participants and Viewers": the element menu a
 // Participant or a Viewer opens holds only what the role may do (docs/specs/013-workspace/share-roles.md). livehuddle has
 // no comments, links or notes (docs/specs/002-project-scope/not-in-livehuddle.md "Comments, actions, links and
 // notes"), so no role gets a comment, Open Link or View Note row, even on an element that stores them.

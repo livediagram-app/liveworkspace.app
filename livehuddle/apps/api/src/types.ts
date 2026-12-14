@@ -81,7 +81,7 @@ export type Env = {
   // password / share-code guessing. Keyed on CF-Connecting-IP. Optional:
   // absent → "allow".
   SHARE_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
-  // Per-IP throttle for GET /api/unfurl (docs/specs/009-elements/link-cards.md) — an unauthenticated
+  // Per-IP throttle for GET /api/unfurl (livediagram/docs/specs/009-elements/link-cards.md), an unauthenticated
   // outbound page fetch, so bound abuse. Keyed on CF-Connecting-IP. Optional:
   // absent → "allow".
   UNFURL_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };

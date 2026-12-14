@@ -11,7 +11,6 @@ import {
 } from '@liveplanner/project';
 
 import { track } from '@/lib/telemetry';
-import { canEditSequence } from '@/lib/sequence-edit';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
 
@@ -29,17 +28,6 @@ const ElementRowsDialogs = dynamic(
 );
 const ElementResourcesDialog = dynamic(
   () => import('@/components/dialogs/ElementResourcesDialog').then((m) => m.ElementResourcesDialog),
-  { ssr: false },
-);
-const CodeEditDialog = dynamic(
-  () =>
-    import('@liveworkspace/workbench/components/dialogs/CodeEditDialog').then(
-      (m) => m.CodeEditDialog,
-    ),
-  { ssr: false },
-);
-const SequenceDialog = dynamic(
-  () => import('@/components/dialogs/SequenceDialog').then((m) => m.SequenceDialog),
   { ssr: false },
 );
 
@@ -66,17 +54,9 @@ export function EditorElementDialogs() {
     lineDataOpenForId,
     setLineDataSelected,
     setLineDataOpenForId,
-    codeEditOpenForId,
-    setCodeSelected,
-    setCodeWrapSelected,
-    setCodeEditOpenForId,
     rowsEditorOpenFor,
     setRowsEditorOpenFor,
     resourcesOpenForId,
-    sequenceOpenForId,
-    setSequenceOpenForId,
-    sequence,
-    can,
   } = useEditorContext();
 
   // Each dialog closes whenever its own render check below fails, not only when its element goes: hidden by a lock
@@ -101,18 +81,8 @@ export function EditorElementDialogs() {
         () => setRowsEditorOpenFor(null),
         (el) => !isReadOnly && (el.type === 'shape' || el.type === 'table') && !el.locked,
       ],
-      [
-        codeEditOpenForId,
-        () => setCodeEditOpenForId(null),
-        (el) => !isReadOnly && el.type === 'shape',
-      ],
-      [
-        sequenceOpenForId,
-        () => setSequenceOpenForId(null),
-        (el) => el.type === 'shape' && el.shape === 'sequence' && canEditSequence(can, el),
-      ],
     ],
-    `${isReadOnly}|${can.level}`,
+    `${isReadOnly}`,
   );
 
   // A video's link IS its content (docs/specs/009-elements/youtube-video.md), so its picker is the URL mode
@@ -230,46 +200,11 @@ export function EditorElementDialogs() {
             );
           })()
         : null}
-      {/* Code block edit modal (docs/specs/009-elements/code-block.md): edits the block whose id is open. */}
       {/* An element's rows in their dialog: a checklist's, a legend's, a chart's slices. */}
       {rowsEditorOpenFor !== null && !isReadOnly ? <ElementRowsDialogs /> : null}
       {/* Resources dialog (docs/specs/008-canvas/element-menu-quick-bar.md "Resources"): an Editor's, as the menu
           row that opens it is. */}
       {resourcesOpenForId !== null && !isReadOnly ? <ElementResourcesDialog /> : null}
-      {codeEditOpenForId !== null && !isReadOnly
-        ? (() => {
-            const el = activeTab.elements.find((e) => e.id === codeEditOpenForId);
-            if (!el || el.type !== 'shape') return null;
-            return (
-              <CodeEditDialog
-                code={el.code ?? ''}
-                language={el.codeLanguage ?? 'plain'}
-                wrap={el.codeWrap !== false}
-                onSetWrap={setCodeWrapSelected}
-                onCommit={setCodeSelected}
-                onClose={() => setCodeEditOpenForId(null)}
-              />
-            );
-          })()
-        : null}
-      {/* The Sequence dialog (docs/specs/009-elements/sequence-diagram.md "The Sequence dialog"): an Editor's, on
-          an unlocked diagram; it closes itself if the diagram goes (deleted, or the tab changed). */}
-      {sequenceOpenForId !== null
-        ? (() => {
-            const el = activeTab.elements.find((e) => e.id === sequenceOpenForId);
-            if (!el || el.type !== 'shape' || el.shape !== 'sequence' || !canEditSequence(can, el))
-              return null;
-            return (
-              <SequenceDialog
-                key={el.id}
-                element={el}
-                onCommit={(rows, type) => sequence.setSequenceRows(el.id, rows, type)}
-                onNumbered={(on) => sequence.setSequenceNumbered(el.id, on)}
-                onClose={() => setSequenceOpenForId(null)}
-              />
-            );
-          })()
-        : null}
     </>
   );
 }

@@ -1,13 +1,5 @@
 import { Button, CloseIcon } from '@liveplanner/ui';
-import {
-  CHECKLIST_MAX_ITEMS,
-  CHECKLIST_MAX_TEXT,
-  PIE_PALETTE,
-  type ChecklistItem,
-  type LegendItem,
-  type LineSeries,
-  type PieSlice,
-} from '@liveplanner/project';
+import { PIE_PALETTE, type LineSeries, type PieSlice } from '@liveplanner/project';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 import { useProjectColours } from '@/hooks/ui/useProjectColours';
@@ -24,7 +16,7 @@ const REMOVE_ROW =
 const ADD_ROW =
   'mt-1 inline-flex h-9 w-full items-center justify-center rounded-md border border-dashed border-slate-300 text-sm font-medium text-slate-600 transition enabled:cursor-pointer enabled:hover:border-brand-400 enabled:hover:bg-brand-50/50 enabled:hover:text-brand-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:enabled:hover:border-brand-500 dark:enabled:hover:bg-brand-500/10 dark:enabled:hover:text-brand-200';
 
-// A data row's colour (a pie slice, a legend row): its chip, shaped like the chart's own, opening
+// A data row's colour (a pie slice): its chip, shaped like the chart's own, opening
 // the one colour picker (docs/specs/004-interface-design/colour-picker.md): the strong standard
 // colours by hex, Custom colours and +.
 function DataColour({
@@ -144,79 +136,6 @@ export function PieDataEditor({
   );
 }
 
-// Legend rows editor (docs/specs/009-elements/pie-chart.md): a colour dot, a label, remove, and add. The
-// same shape as the pie editor minus the value, because a legend is a key: it
-// says what a colour means and nothing about how much of it there is.
-export function LegendDataEditor({
-  items,
-  palette = PIE_PALETTE,
-  onChange,
-}: {
-  items: LegendItem[];
-  // What a row with no colour of its own shows, so the editor's dots match
-  // the card.
-  palette?: readonly string[];
-  onChange: (items: LegendItem[]) => void;
-}) {
-  const [rows, setRows] = useFollowingDraft<LegendItem[]>(items);
-  // Rows slide in and out (docs/specs/004-interface-design/motion.md "Rows that come and go").
-  const motion = useRowMotion();
-  const colorAt = (i: number, item: LegendItem) => item.color ?? palette[i % palette.length]!;
-  return (
-    <div>
-      <div className="flex flex-col">
-        {rows.map((item, i) => (
-          // Its own bottom padding, not a gap on the list, so a row sliding out takes its spacing with it.
-          <div key={i} {...motion.rowProps(i)}>
-            <div className="flex items-center gap-2 pb-2">
-              <DataColour
-                label={`Legend row ${i + 1} colour`}
-                value={item.color}
-                shown={colorAt(i, item)}
-                // Round, matching the swatch on the card rather than the pie
-                // editor's square chip: the editor should look like the thing
-                // it edits.
-                shape="rounded-full"
-                onPick={(color) => onChange(rows.map((r, j) => (j === i ? { ...r, color } : r)))}
-              />
-              <input
-                className={`${CELL} flex-1`}
-                value={item.label}
-                placeholder="Label"
-                aria-label={`Legend row ${i + 1} label`}
-                onChange={(e) =>
-                  setRows((r) => r.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))
-                }
-                onBlur={() => onChange(rows)}
-              />
-              <button
-                type="button"
-                aria-label={`Remove legend row ${i + 1}`}
-                disabled={rows.length <= 1}
-                onClick={() => motion.leave(i, () => onChange(rows.filter((_, j) => j !== i)))}
-                className={REMOVE_ROW}
-              >
-                <CloseIcon size={12} />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-      <button
-        type="button"
-        // No colour on the new row, so it takes the next one from the ramp.
-        onClick={() => {
-          motion.enter(rows.length);
-          onChange([...rows, { label: `Item ${rows.length + 1}` }]);
-        }}
-        className={ADD_ROW}
-      >
-        Add Row
-      </button>
-    </div>
-  );
-}
-
 // A pie, column or bar chart's rows in the menu (docs/specs/009-elements/pie-chart.md): each one's colour and
 // label, and the button that opens them in the Chart Data dialog, as a line chart's series are summarised.
 export function PieDataSummary({
@@ -315,80 +234,6 @@ export function LinkedChartData({ onUnlink }: { onUnlink: () => void }) {
       <Button variant="secondary" size="xs" className="mt-1.5 w-full" onClick={onUnlink}>
         Unlink From Sheet
       </Button>
-    </div>
-  );
-}
-
-// Checklist rows editor (docs/specs/009-elements/checklist.md): one row per item — a done toggle, the row
-// text, and remove — plus add. Same draft-while-typing / commit-on-blur
-// contract as PieDataEditor (one undo step per blur / structural change).
-export function ChecklistRowsEditor({
-  items,
-  onChange,
-  onToggle,
-}: {
-  items: ChecklistItem[];
-  onChange: (items: ChecklistItem[]) => void;
-  // Tick one row as its own delta (docs/specs/012-collaboration/collab-race-hardening.md). Without it, the tick rewrites
-  // the rows like every other edit here.
-  onToggle?: (index: number) => void;
-}) {
-  const [rows, setRows] = useFollowingDraft<ChecklistItem[]>(items);
-  // Rows slide in and out (docs/specs/004-interface-design/motion.md "Rows that come and go").
-  const motion = useRowMotion();
-  return (
-    <div>
-      <div className="flex flex-col">
-        {rows.map((item, i) => (
-          // Its own bottom padding, not a gap on the list, so a row sliding out takes its spacing with it.
-          <div key={i} {...motion.rowProps(i)}>
-            <div className="flex items-center gap-2 pb-2">
-              <input
-                type="checkbox"
-                checked={item.done}
-                aria-label={`Row ${i + 1} done`}
-                onChange={(e) =>
-                  onToggle
-                    ? onToggle(i)
-                    : onChange(rows.map((r, j) => (j === i ? { ...r, done: e.target.checked } : r)))
-                }
-                className="mx-1 size-4 shrink-0 cursor-pointer accent-brand-500"
-              />
-              <input
-                className={`${CELL} flex-1`}
-                value={item.text}
-                placeholder="Task"
-                aria-label={`Row ${i + 1} task`}
-                maxLength={CHECKLIST_MAX_TEXT}
-                onChange={(e) =>
-                  setRows((r) => r.map((s, j) => (j === i ? { ...s, text: e.target.value } : s)))
-                }
-                onBlur={() => onChange(rows)}
-              />
-              <button
-                type="button"
-                aria-label={`Remove row ${i + 1}`}
-                disabled={rows.length <= 1}
-                onClick={() => motion.leave(i, () => onChange(rows.filter((_, j) => j !== i)))}
-                className={REMOVE_ROW}
-              >
-                <CloseIcon size={12} />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-      <button
-        type="button"
-        disabled={rows.length >= CHECKLIST_MAX_ITEMS}
-        onClick={() => {
-          motion.enter(rows.length);
-          onChange([...rows, { text: '', done: false }]);
-        }}
-        className={ADD_ROW}
-      >
-        + Add Row
-      </button>
     </div>
   );
 }

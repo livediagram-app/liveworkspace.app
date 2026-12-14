@@ -8,7 +8,6 @@ import {
   buildAgentFocusByElement,
   foldAgentPresence,
   splitPresenceFrame,
-  withoutAgentRows,
 } from './agent-presence-rows';
 
 // docs/specs/024-agents/agent-presence.md "In the editor", blueprint "Editor" and "Presentation and UX".
@@ -184,17 +183,6 @@ describe('agentRowName and agentRowDetail', () => {
     expect(agentRowName('Webber')).toBe("Webber's Agent");
     expect(agentRowDetail({ statusLine: 'adding payment' })).toBe('adding payment');
     expect(agentRowDetail({})).toBe(AGENT_AT_WORK);
-  });
-});
-
-describe('withoutAgentRows', () => {
-  it('leaves agents out of anything that counts people', () => {
-    const rows: Participant[] = [
-      self,
-      { ...peer, statusLine: 'x' },
-      { ...peer, id: 'a1', agent: true },
-    ];
-    expect(withoutAgentRows(rows).map((p) => p.id)).toEqual(['me', 'p2']);
   });
 });
 

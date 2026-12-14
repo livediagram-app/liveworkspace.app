@@ -4,7 +4,6 @@ import {
   CUSTOM_SIZE_DEFAULT,
   makeSizes,
   PHOTO_SIZE_FORMATS,
-  sizesRoom,
   sizeTargets,
   sizeTicks,
   type MakeSizesDeps,
@@ -36,12 +35,6 @@ describe('the formats', () => {
       ['X Post', 1600, 900],
       ['Custom', 300, 200],
     ]);
-  });
-
-  it('fit in the room ten photo pages leave', () => {
-    expect(sizesRoom(1)).toBe(9);
-    expect(sizesRoom(10)).toBe(0);
-    expect(sizesRoom(12)).toBe(0);
   });
 });
 

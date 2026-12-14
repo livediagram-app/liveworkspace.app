@@ -31,7 +31,6 @@ describe('pickedByOutline', () => {
     'circle',
     'stadium',
     'browser',
-    'page',
     'diamond',
     'cylinder',
     'triangle',
@@ -45,7 +44,7 @@ describe('pickedByOutline', () => {
     expect(pickedByOutline(shape(kind))).toBe(true);
   });
 
-  it.each<ShapeKind>(['icon', 'pie-chart', 'temperature', 'callout', 'session-button'])(
+  it.each<ShapeKind>(['icon', 'pie-chart', 'session-button'])(
     'keeps the box of a %s, which paints its own face',
     (kind) => {
       expect(pickedByOutline(shape(kind))).toBe(false);

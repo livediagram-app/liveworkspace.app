@@ -8,7 +8,6 @@ import {
   createComment,
   isComment,
   isCommentLabel,
-  createComponent,
   scaleElements,
   createImage,
   createPinnedArrow,
@@ -96,12 +95,7 @@ describe('boxed-element factories', () => {
   });
 
   it('scaleElements scales boxed position + size about the origin, 2x', () => {
-    const before = createComponent('banner', 0, 0, {
-      accent: '#000',
-      surface: '#fff',
-      ink: '#111',
-    });
-    if (before.type === 'arrow') throw new Error('expected boxed');
+    const before = { ...createShape('square', 10, 20), width: 120, height: 60 };
     const scaled = scaleElements([before], 0, 0, 2)[0]!;
     if (scaled.type === 'arrow') throw new Error('expected boxed');
     expect(scaled.width).toBe(before.width * 2);
@@ -144,36 +138,7 @@ describe('duplicateElements', () => {
 
   // Element-to-element references on the copies. These were unmapped for a
   // long time and the bug was quiet: the copy looked right and pointed at the
-  // original. A copied mind-map subtree re-parented itself onto the tree it
-  // came from; a copied portal pair stepped through to the originals.
-  it('re-parents a copied mind child onto its copied parent', () => {
-    const parent = shape('p');
-    const child = shape('c', { mindParentId: 'p' });
-    const { newElements, idMap } = duplicateElements([parent, child], new Set(['p', 'c']), 10, 10);
-    const dupChild = newElements.find((el) => el.id === idMap.get('c')) as ShapeElement;
-    expect(dupChild.mindParentId).toBe(idMap.get('p'));
-    expect(dupChild.mindParentId).not.toBe('p');
-  });
-
-  it('leaves a mind parent OUTSIDE the copied set alone', () => {
-    // Copying one child and pasting it back should still hang off that parent
-    // — only a reference whose target was itself copied follows the copy.
-    const parent = shape('p');
-    const child = shape('c', { mindParentId: 'p' });
-    const { newElements } = duplicateElements([parent, child], new Set(['c']), 10, 10);
-    expect((newElements[0] as ShapeElement).mindParentId).toBe('p');
-  });
-
-  it('links a copied portal to its copied partner', () => {
-    const a = shape('a', { shape: 'portal', portalTarget: 'b' });
-    const b = shape('b', { shape: 'portal', portalTarget: 'a' });
-    const { newElements, idMap } = duplicateElements([a, b], new Set(['a', 'b']), 0, 0);
-    const dupA = newElements.find((el) => el.id === idMap.get('a')) as ShapeElement;
-    const dupB = newElements.find((el) => el.id === idMap.get('b')) as ShapeElement;
-    expect(dupA.portalTarget).toBe(idMap.get('b'));
-    expect(dupB.portalTarget).toBe(idMap.get('a'));
-  });
-
+  // original.
   it('points an element link at the copy when its target was copied', () => {
     const target = shape('t');
     const linker = shape('l', {
@@ -454,18 +419,6 @@ describe('createShape (Behaviour elements)', () => {
     // A square-ish tile, big enough to hit with a thumb.
     expect(button.height).toBeGreaterThanOrEqual(72);
     expect(Math.abs(button.width - button.height)).toBeLessThan(40);
-  });
-
-  it('makes a portal portal-shaped and unpaired (docs/specs/009-elements/portal-element.md)', () => {
-    const portal = createShape('portal', 0, 0);
-    expect(portal.shape).toBe('portal');
-    expect(portal.height).toBeGreaterThan(portal.width);
-    // Nothing to pair with until a second portal exists.
-    expect(portal.portalTarget).toBeUndefined();
-    // Unlabelled on purpose: the name is positional until someone types one.
-    expect(portal.label).toBeUndefined();
-    // Stretched wide it stops reading as a portal, so the aspect is locked.
-    expect(portal.aspectLocked).toBe(true);
   });
 });
 

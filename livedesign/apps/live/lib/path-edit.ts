@@ -10,7 +10,6 @@ import {
   pathSegments,
   smoothHandles,
   splitSegment,
-  type Element,
   type PathAnchor,
   type PathElement,
   pointDistance,
@@ -33,12 +32,6 @@ type PathEditHit =
   | { kind: 'node'; node: number }
   | { kind: 'segment'; segment: number; t: number }
   | { kind: 'empty' };
-
-/** Edit mode is open when the element being edited is a path. */
-export function isPathEditing(elements: readonly Element[], editingId: string | null): boolean {
-  if (editingId === null) return false;
-  return elements.some((el) => el.id === editingId && el.type === 'path');
-}
 
 const handleOf = (a: PathAnchor, side: HandleSide) => (side === 'in' ? a.handleIn : a.handleOut);
 

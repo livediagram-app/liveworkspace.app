@@ -3,7 +3,7 @@
 
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import type { DriveErrorCode } from '@liveworkspace/drive';
-import { json as plainJson } from '@liveworkspace/index-app/worker-http';
+import { json as plainJson } from '@liveworkspace/platform-kit/worker-http';
 
 // The largest JSON body a route reads: every body is a few ids, a code and a state.
 export const MAX_BODY_BYTES = 16 * 1024;

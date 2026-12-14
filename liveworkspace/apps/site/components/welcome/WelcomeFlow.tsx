@@ -18,7 +18,7 @@ import {
 import type { BrandApp } from '@liveworkspace/brand';
 import { AnimatedHeightBox } from '@liveworkspace/workbench/components/primitives/AnimatedHeightBox';
 import { APP_ITEMS } from '@liveworkspace/sites';
-import type { OnboardingState } from '@liveworkspace/settings/onboarding';
+import type { OnboardingState } from '@liveworkspace/platform-kit/onboarding';
 import { requestProfileHost, type Profile, type ProfileHost } from '@liveworkspace/settings-ui';
 import type { SettingsRequest } from '@liveworkspace/settings-ui/request';
 import { appImportHref } from '@liveworkspace/explorer/imports';

@@ -279,17 +279,6 @@ export async function offlineSaveDesignMeta(
   await writeLive(id, (rec) => applyMeta(rec, patch, now));
 }
 
-// Personal-folder placement for an offline design (docs/specs/013-workspace/folders.md). Folders are
-// server-side rows, but an offline record carries a folderId so its row can
-// sit in the Explorer's personal tree like any other.
-export async function offlineSetDesignFolder(
-  id: string,
-  folderId: string | null,
-  now: number,
-): Promise<void> {
-  await writeLive(id, (rec) => ({ ...rec, folderId, savedAt: now }));
-}
-
 export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {
   // No create-on-missing: a save must never resurrect a deleted design.
   // A pending debounced autosave can land AFTER a sync-to-cloud deleted

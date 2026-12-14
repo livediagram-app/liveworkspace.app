@@ -10,7 +10,6 @@
 
 import type { Element, Layer } from './index';
 import { resolveLayerId, tabLayers } from './layers';
-import { isCollabPanelShape } from './collab-shapes';
 import { dotsOn } from '@liveworkspace/model-core/vote-rules';
 
 // --- Timer -----------------------------------------------------------------
@@ -178,7 +177,6 @@ export {
 const NON_VOTABLE_SHAPES = new Set([
   // A section backdrop, not content.
   'frame',
-  'portal',
   'session-button',
   'picker',
   // A comment pin (docs/specs/012-collaboration/comment-pin.md) IS a remark; a dot on one means nothing.
@@ -190,18 +188,11 @@ const NON_VOTABLE_SHAPES = new Set([
   'plan-board',
   'plan-view',
   'plan-sheet',
-  // Readouts (docs/specs/012-collaboration/session-tools.md "Votable targets"): a stat row, a chart, a progress
-  // bar or ring, a legend or key shows a number or a key to one; it is what a board says, not an idea to rank.
-  'stat-row',
-  'progress-bar',
-  'progress-ring',
+  // Readouts (docs/specs/012-collaboration/session-tools.md "Votable targets"): a chart shows a number; it is
+  // what a board says, not an idea to rank.
   'pie-chart',
   'bar-chart',
   'line-chart',
-  'legend',
-  'diagram-key',
-  // A checklist is a to-do list, a task like the action panel, not a candidate.
-  'checklist',
 ]);
 
 // The key a Plan card's dots go under in `votes`: one per card, however many boards or card elements show it.
@@ -223,14 +214,7 @@ export function voteKeyOf(element: Element): string {
 
 export function isVotable(element: Element): boolean {
   if (element.type === 'sticky' || element.type === 'image') return true;
-  // The collaboration panels (the temperature check, the decision record) are controls for the same reason as
-  // the Behaviour elements above: their buttons let the press through to the element, so pressing a temperature
-  // check mid-vote both answered and spent a dot.
-  return (
-    element.type === 'shape' &&
-    !NON_VOTABLE_SHAPES.has(element.shape) &&
-    !isCollabPanelShape(element.shape)
-  );
+  return element.type === 'shape' && !NON_VOTABLE_SHAPES.has(element.shape);
 }
 
 // Can this element take a dot in THIS vote? The kind rule above, plus

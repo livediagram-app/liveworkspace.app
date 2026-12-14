@@ -16,7 +16,7 @@ function setup(selected: string[]) {
   const els: Element[] = [
     { ...createShape('bar-chart', 0, 0), id: 'b1', pieSlices: [{ label: 'A', value: 3 }] },
     { ...createShape('pie-chart', 0, 0), id: 'p1' },
-    { ...createShape('rating', 0, 0), id: 'r1' },
+    { ...createShape('square', 0, 0), id: 'r1' },
   ];
   const { result } = renderHook(() =>
     useChartSetters({
@@ -40,7 +40,7 @@ describe('setChartTypeSelected', () => {
       lineSeries: [{ name: 'Series 1', values: [3] }],
     });
     expect(out.find((e) => e.id === 'p1')).toMatchObject({ shape: 'line-chart' });
-    expect(out.find((e) => e.id === 'r1')).toMatchObject({ shape: 'rating' });
+    expect(out.find((e) => e.id === 'r1')).toMatchObject({ shape: 'square' });
     expect(trackMock).toHaveBeenCalledWith('Element', 'Changed', 'ChartType');
   });
 

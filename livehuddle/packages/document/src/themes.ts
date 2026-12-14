@@ -53,7 +53,7 @@ export type ThemeId =
   // Formal: standard notations, livediagram's alone. livehuddle retired UML (docs/specs/011-theme/retired-schemes.md
   // "UML"): the id stays in the shared engine's union, and ./themes-data leaves the theme out of THEMES.
   | 'uml'
-  // Seasonal: reached only through the seasonal looks (docs/specs/011-theme/canvas-and-theme-dialog.md
+  // Seasonal: reached only through the seasonal looks (livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md
   // "Seasonal looks"), never listed in a theme picker.
   | 'sparkle'
   | 'spring'
@@ -105,7 +105,7 @@ export type ThemeDefinition = {
   // single-colour themes, which keep painting via elementFill/Stroke/Text.
   palette?: ThemePaletteEntry[];
   rootColor?: ThemePaletteEntry;
-  // Per-shape-kind colour overrides (docs/specs/011-theme/canvas-and-theme-dialog.md "Formal themes / UML"). When
+  // Per-shape-kind colour overrides (livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md "Formal themes / UML"). When
   // a theme assigns a kind its own colours — e.g. UML paints a decision
   // diamond, a datastore cylinder and a process box differently — these
   // win over the single elementFill / -Stroke / -Text for that kind.
@@ -121,7 +121,7 @@ export type ThemeDefinition = {
   // ThemeCategoryBrowser now (docs/specs/008-canvas/canvas-and-palette.md), so every theme is reachable by
   // category and there is no "Show more" left to sit behind.
   extra?: boolean;
-  // A seasonal theme (docs/specs/011-theme/canvas-and-theme-dialog.md "Seasonal looks"): it paints a tab that wears
+  // A seasonal theme (livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md "Seasonal looks"): it paints a tab that wears
   // it like any theme, but no theme picker lists it and the Mashup never draws it; a seasonal look is the way in.
   seasonal?: true;
 };
@@ -221,20 +221,20 @@ const THEME_COLOUR_FIELDS: Record<Element['type'], ThemeColourField[]> = {
     { element: 'strokeColor', theme: 'elementStroke' },
   ],
   // A path themes its line only: a fill would close over an open path's bowl
-  // (docs/specs/023-draw-mode/path-tool.md "Style").
+  // (livediagram/docs/specs/023-draw-mode/path-tool.md "Style").
   path: [{ element: 'strokeColor', theme: 'elementStroke' }],
   text: [{ element: 'textColor', theme: 'elementText' }],
   arrow: [{ element: 'strokeColor', theme: 'elementStroke' }],
   sticky: [],
   image: [],
   // Annotation markers theme their circle fill + ring/glyph stroke like a
-  // shape; no themed text (the note is plain). See docs/specs/009-elements/annotations.md.
+  // shape; no themed text (the note is plain). See livediagram/docs/specs/009-elements/annotations.md.
   annotation: [
     { element: 'fillColor', theme: 'elementFill' },
     { element: 'strokeColor', theme: 'elementStroke' },
   ],
   // Link cards keep their neutral bookmark-card look regardless of theme
-  // (like sticky / image); the user can still recolour per-card. See docs/specs/009-elements/link-cards.md.
+  // (like sticky / image); the user can still recolour per-card. See livediagram/docs/specs/009-elements/link-cards.md.
   'link-card': [],
   // A video keeps its own look across themes, like image and sticky: the
   // poster frame is the content, and tinting the surround would only fight it.
@@ -374,7 +374,7 @@ export function switchThemeBackdrop(
 // blank when the theme blanks".
 export function resetThemeElement(el: Element, theme: ThemeDefinition): Element {
   if (isRetiredElement(el)) return el;
-  // A preset-bound shape KEEPS its binding (docs/specs/010-palette/style-presets.md): the user chose "Bold",
+  // A preset-bound shape KEEPS its binding (livediagram/docs/specs/010-palette/style-presets.md): the user chose "Bold",
   // so reset means "this theme's Bold" — re-derive the preset's colours +
   // border under the given theme (view) rather than blanking to the plain
   // look. Only a binding the theme can't express (e.g. a 'branch-3' under a

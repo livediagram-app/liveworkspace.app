@@ -148,7 +148,7 @@ onPressModeButton?: (element: ShapeElement) => void; // Canvas.types, BoxedEleme
 - **Persisted:** `mode`, plus the ordinary shape fields. Absent means Avatar.
 - **Migration:** `migrateLegacyModeButtons` (`packages/document/src/legacy-mode-buttons.ts`, run by
   `migrateStoredElements`) drops a retired `mode` (`'highlighter'`, a mode until the Highlighter
-  became a Draw tile, [Highlighter](../../008-canvas/highlighter.md); `'laser'`, `'spotlight'`,
+  became a Draw tile, [Highlighter](../../../../../livediagram/docs/specs/008-canvas/highlighter.md); `'laser'`, `'spotlight'`,
   `'isometric'`; and `'select'`, `'pan'`, `'eraser'`, `'format'`, retired when Avatar became the one
   button mode), so the button loads as an Avatar button rather than failing I4.
 - **Not persisted by default:** colours. A fresh button stores none; an author's pick or a themed

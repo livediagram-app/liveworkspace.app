@@ -8,7 +8,6 @@
     ".": "./src/index.ts",
     "./testing": "./src/testing.ts",
     "./timing-safe": "./src/timing-safe.ts",
-    "./worker-http": "./src/worker-http.ts",
     "./room/sessions/*": "./src/room/sessions/*.ts",
     "./room/storage/*": "./src/room/storage/*.ts"
   },

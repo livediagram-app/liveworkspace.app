@@ -70,7 +70,8 @@ const LOCATION_STEP_AND_QUICK_START_UI = new Set([
 // Workshop mode's facilitation features (removed 2026-10-21, docs/specs/017-telemetry/telemetry.md "Retired
 // features"): the facilitator role, live polls, the Laser, Spotlight and Avatar modes and their panels, follow-me,
 // presentations and the slide deck, the Workshop and Avatar tours, and the Behaviour and Collaborate elements that
-// went with them. The timer, the dot vote, session buttons, pickers, temperature checks and decision records carry on.
+// went with them. The timer, the dot vote, session buttons and pickers carry on (temperature checks and decision records
+// went later with the other diagram kinds, below).
 const WORKSHOP_CANVAS_TYPES = new Set([
   'Laser',
   'Spotlight',
@@ -451,9 +452,105 @@ const SANKEY_EDITING = new Set([
 const isRetiredSankeyFlowsTour = (category: string, type: string | null) =>
   category === 'UI' && (type ?? '').startsWith('SankeyFlowsTour');
 
+// The diagram kinds Plan has no (retired 2026-12-14, liveplanner docs/specs/009-elements/retired-kinds.md): no Plan
+// surface makes, edits or draws one, and a stored one is dropped on load, so one is never added (placed, grown,
+// duplicated or pasted) and its menu sections, dialogs and faces no longer send their changes. The census rows of
+// each kind (Element·Added, both spellings where an older editor hyphenated it) and every edit of one.
+const RETIRED_KIND_ADDED = new Set([
+  'MindNode',
+  'Mind-node',
+  'OrgChart',
+  'Flowchart',
+  'FlowchartStep',
+  'Lane',
+  'Entity',
+  'Sequence',
+  'Stack',
+  'Boundary',
+  'Card',
+  'Callout',
+  'Badge',
+  'Step',
+  'PointerNote',
+  'DiagramKey',
+  'Portal',
+  'LayerStack',
+  'Pyramid',
+  'Cycle',
+  'Hub',
+  'Onion',
+  'Chevrons',
+  'Timeline-rail',
+  'Banner',
+  'StatRow',
+  'ProcessSteps',
+  'Header',
+  'CodeBlock',
+  'Code-block',
+  'Checklist',
+  'Legend',
+  'Rating',
+  'Progress-bar',
+  'Progress-ring',
+  'Page',
+  'Temperature',
+  'Decision',
+]);
+const RETIRED_KIND_CHANGED = new Set([
+  'Checklist',
+  'CodeBlock',
+  'CodeWrap',
+  'CodeTheme',
+  'LaneUprightTitle',
+  'Legend',
+  'Portal',
+  'SequenceNumbered',
+  'SequenceText',
+  'SequenceMessages',
+  'SequenceParticipants',
+  'SequenceAnim',
+  'Temperature',
+  'Decision',
+  'TagColour',
+  'TagColourCleared',
+  'StackFront',
+  'StackBack',
+  'StackAlign',
+  'StackColumns',
+  'StackDirection',
+  'StackGap',
+  'StackPadding',
+  'BoundaryMeta',
+  'BoundaryStyle',
+  'CardSlots',
+  'HeaderFill',
+  'ChipDetach',
+  'ChipLook',
+  'RenumberSteps',
+  'PointerDetach',
+  'HubSpokes',
+  'PyramidVariant',
+  'ConceptRows',
+  'ConceptAnim',
+  'Progress',
+  'ProgressAnim',
+  'Rating',
+  'RatingAnim',
+  'Banner',
+  'Callout',
+  'StatRow',
+  'ProcessSteps',
+  'Header',
+]);
+const isRetiredDiagramKindEvent = (category: string, action: string, type: string | null) =>
+  category === 'Element' &&
+  ((action === 'Added' && RETIRED_KIND_ADDED.has(type ?? '')) ||
+    (action === 'Changed' && RETIRED_KIND_CHANGED.has(type ?? '')));
+
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
   if (SANKEY_EDITING.has(`${category}|${action}|${type ?? ''}`)) return true;
   if (isRetiredSankeyFlowsTour(category, type)) return true;
+  if (isRetiredDiagramKindEvent(category, action, type)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;
   if (isRetiredSignInBannerEvent(category, action, type)) return true;
   // An AI tool's and a CLI's tokens (Token·Created·MCP / Cli): the one MCP's consent and device pages on

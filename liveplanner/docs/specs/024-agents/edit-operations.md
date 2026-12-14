@@ -39,7 +39,8 @@ or selector, compiled by the api into element ops. A full rebuild uses `replace`
 
   Every kind also takes `x`, `y`, `width`, `height`, `label` and `locked`. An `add` or a replace holding any other
   element is refused as `invalid_value` ("shape "square" is not an element a liveplanner tab holds"), naming the
-  kinds. `PLAN_ELEMENT_KINDS` and the field lists live in `plan-elements.ts`; `liveplanner schema` and
+  kinds. The diagram kinds liveplanner once carried are not shape kinds at all
+  ([Diagram kinds Plan has no](../009-elements/retired-kinds.md)). `PLAN_ELEMENT_KINDS` and the field lists live in `plan-elements.ts`; `liveplanner schema` and
   `GET /api/schema` print them.
 
 - **A board's caps hold for agents.** A `planBoard` an `add`, a `set` or a replace gives whose `title` is over 80

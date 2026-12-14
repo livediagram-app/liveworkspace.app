@@ -18,7 +18,7 @@ import { HEAD_GAP, SUBTITLE_H, TITLE_H, heading } from './template-session-parts
 import { HEAD_H, MUTED, columnHead, initialsDisc } from './template-planner-parts';
 import { objectiveCard, objectiveCardHeight, type Objective } from './template-objective-card';
 import { GUIDE_H, objectiveGuide } from './template-objective-guide';
-import { CANVAS_TONES } from '@liveworkspace/template-previews/template-inks';
+import { CANVAS_TONES } from './template-inks';
 
 // Alex’s plan for the second half of 2026, read left to right the way the
 // thinking goes, each column numbered in its head. START WITH WHY: one focus

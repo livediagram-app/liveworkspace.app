@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { OnboardingState } from '@liveworkspace/settings/onboarding';
+import type { OnboardingState } from '@liveworkspace/platform-kit/onboarding';
 import {
   arrive,
   complete,

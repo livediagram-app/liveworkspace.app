@@ -4,14 +4,13 @@ import { useThreadStore } from '@/components/plan/threads/CardThreadsContext';
 import { itemsWithCounts } from '@/hooks/plan/thread-store';
 import { donePhase } from '@liveplanner/items';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { tabWindowNames, type Tab } from '@liveplanner/project';
+import type { Tab } from '@liveplanner/project';
 import { tabAsSeen } from '@/lib/export-as-seen';
 import { renderTabDrawingSvg } from '@/lib/tab-drawing';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { usePlan } from '@/components/plan/PlanContext';
 import { useAppearance } from '@/hooks/ui/useAppearance';
-import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useTabSheets } from './useTabSheets';
 
 type TabSvg = {
@@ -34,13 +33,6 @@ type TabSvg = {
 // the other pane and a Diagram slot show a tab the same way. Its Sheets draw their cells (useTabSheets): a Sheet tab
 // as its image lays it out, grown to its filled cells.
 export function useTabSvg(tab: Tab | undefined): TabSvg | null {
-  const { tabs } = useEditorContext();
-  // A stored tab window inside this tab (docs/specs/009-elements/tab-window.md, retired) is named for the tab it
-  // showed, as the export names it. Keyed on the tabs' names, not the
-  // tabs, so an edit anywhere in the project does not redraw this one.
-  const nameKey = tabs.map((t) => `${t.id}\u0000${t.name}`).join('\u0001');
-  // oxlint-disable-next-line react/exhaustive-deps -- keyed on the tabs' names, not the tabs
-  const windowNames = useMemo(() => tabWindowNames(tabs), [nameKey]);
   const plan = usePlan();
   const threadStore = useThreadStore();
   const { appearance } = useAppearance();
@@ -63,7 +55,6 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
     const seen = tabAsSeen(drawn.tab, appearance);
     const markup = renderTabDrawingSvg(seen, {
       pattern: false,
-      resolveTabWindow: windowNames,
       ...(drawn.sheets ? { sheets: drawn.sheets } : {}),
       // Each card with its comment count, which its threads hold (docs/specs/026-plan/items.md "Comments").
       ...(plan
@@ -80,5 +71,5 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
       ...svgFrameOf(markup),
       background: seen.backgroundColor ?? '#ffffff',
     };
-  }, [drawn, appearance, plan, threadStore, iconsReady, windowNames]);
+  }, [drawn, appearance, plan, threadStore, iconsReady]);
 }

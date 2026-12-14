@@ -32,7 +32,6 @@ export function useBoxedElementGestures({
   onBeginDrag,
   onBeginEdit,
   onEditLink,
-  onOpenEditDialog,
   onOpenNote,
   onContextSelect,
 }: Pick<
@@ -47,7 +46,6 @@ export function useBoxedElementGestures({
   | 'onBeginDrag'
   | 'onBeginEdit'
   | 'onEditLink'
-  | 'onOpenEditDialog'
   | 'onOpenNote'
   | 'onContextSelect'
 > & {
@@ -175,18 +173,7 @@ export function useBoxedElementGestures({
       onOpenNote?.(element.id);
       return;
     }
-    // A code block and a sequence diagram have no inline label: double-click opens their edit
-    // dialog (docs/specs/009-elements/code-block.md, sequence-diagram.md), the way a link
-    // card opens the link picker.
-    if (
-      element.type === 'shape' &&
-      (element.shape === 'code-block' || element.shape === 'sequence')
-    ) {
-      onOpenEditDialog?.(element.id);
-      return;
-    }
-    // The self-drawing data components (progress / rail / rating / charts /
-    // checklist) draw their own content and have no editable text label, so
+    // The self-drawing data components (the charts) draw their own content and have no editable text label, so
     // double-click never enters text-edit mode for them — it would pop an
     // empty, confusing editor. (beginEdit also guards this; belt-and-braces
     // so no entry point slips through.)

@@ -1,7 +1,6 @@
 import { useItemUndo } from '@/hooks/plan/useItemUndo';
 import { useCallback, useMemo, useState, useRef } from 'react';
 import { type Tab, stampTabKind, stampNewElementLayers } from '@liveplanner/project';
-import { settleChipsInTabs } from '@/lib/settle-tabs';
 import type { WarmPlan } from '@/lib/last-seen-plan';
 import { useProjectHistory } from '@/hooks/canvas/useProjectHistory';
 import { type Participant, participantKey } from '@/lib/identity';
@@ -63,12 +62,8 @@ export function useEditorProject(
     redo: redoHistory,
   } = itemUndo;
 
-  // A tick (a drag landing, a nudge, a resize, a slider) settles chips as a commit does.
   // Stable, as the history's own tick is: effects and loaders depend on its identity.
-  const tickTabs = useCallback(
-    (mapTabs: (ts: Tab[]) => Tab[]) => rawTickTabs((ts) => settleChipsInTabs(ts, mapTabs(ts))),
-    [rawTickTabs],
-  );
+  const tickTabs = rawTickTabs;
   const commitTabs = (mapTabs: (ts: Tab[]) => Tab[]) => {
     // Layer stamping (docs/specs/006-project/layers.md): elements APPEARING in this commit without
     // a valid layerId land on the active layer. One choke point, so no
@@ -85,9 +80,7 @@ export function useEditorProject(
       // are stamped: an untouched tab may be a placeholder whose content has not loaded, and stamping it would make
       // it look edited to the autosave (docs/specs/006-project/per-tab-storage.md).
       const before = new Set<Tab>(ts);
-      const mapped = mapTabs(ts).map((t) => (before.has(t) ? t : stampTabKind(t)));
-      // Badges and step numbers (docs/specs/009-elements/badge.md "Attachment"), after the commit moved their hosts.
-      const next = settleChipsInTabs(ts, mapped);
+      const next = mapTabs(ts).map((t) => (before.has(t) ? t : stampTabKind(t)));
       const stamp = late.activeLayerStampRef().current;
       if (!stamp) return next;
       return next.map((t) => {

@@ -14,11 +14,8 @@ import type { ShapeKind } from './index';
 
 // Every kind the palette's Behaviours category can place.
 export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
-  'portal',
   'session-button',
   'picker',
-  'temperature',
-  'decision',
   'comment-pin',
   'action-card',
 ];

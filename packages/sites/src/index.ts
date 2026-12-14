@@ -381,7 +381,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
   },
   // Forked from livediagram, so its addresses are livediagram's; a person reads "Space"
   // (livehuddle/docs/specs/005-project-roadmap/open-decisions.md D6). No imports in the Explorer's Import from in v1,
-  // and no Shape Libraries: they left livehuddle (livehuddle/docs/specs/013-workspace/shape-libraries.md, Work Tracker
+  // and no Shape Libraries: they left livehuddle (livediagram/docs/specs/013-workspace/shape-libraries.md, Work Tracker
   // #423 part 4).
   livehuddle: {
     site: 'livehuddle.app',

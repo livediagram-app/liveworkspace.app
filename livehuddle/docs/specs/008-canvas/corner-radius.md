@@ -38,4 +38,4 @@ exported and clicked always agree.
 - **Every tab:** the context menu's Border category.
 - **Imports:** Excalidraw's rounded rectangles land as **Large**, which through the quarter rule
   matches Excalidraw's own rounding at every size up to its 32 px cap
-  ([Excalidraw import & export](../020-import-export/excalidraw-import-export.md)).
+  ([Excalidraw import & export](../../../../livediagram/docs/specs/020-import-export/excalidraw-import-export.md)).

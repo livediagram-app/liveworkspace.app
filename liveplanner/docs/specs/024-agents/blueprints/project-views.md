@@ -30,7 +30,7 @@ Scope, by file:
 | `packages/project-views/src/tree.ts`                                            | `buildViewTree`: `deriveContainers`, then reading order per container                                                       |
 | `packages/project-views/src/reading-order.ts`                                   | `readingOrder`, `rowsOf`                                                                                                    |
 | `packages/project-views/src/freehand-runs.ts`                                   | `freehandRuns`: consecutive bare strokes folded into one line                                                               |
-| `packages/project-views/src/content-summary.ts`                                 | `contentSummaryOf`: entity, table, code block, charts, checklist                                                            |
+| `packages/project-views/src/content-summary.ts`                                 | `contentSummaryOf`: table, charts, Plan kinds                                                                               |
 | `packages/project-views/src/state-attribute.ts`                                 | `stateAttributeOf`: the one state attribute of each content kind that has one                                               |
 | `packages/project-views/src/attributes.ts`                                      | `attributesOf`: the ordered attribute list of one element                                                                   |
 | `packages/project-views/src/style-attributes.ts`                                | `styleAttributesOf` for `style`                                                                                             |
@@ -79,7 +79,7 @@ edited without it); the change names the gap.
 | Resolve         | `resolveRef(input, refs) → RefResolution`                                | Input to one element, or a named refusal                                       |
 | Kind word       | `kindWordOf(el)`                                                         | The first word of a line: the shape, the notation, or the element type         |
 | Unknown kind    | `isKnownElement`, `UNKNOWN_KIND_MARK` (`?`)                              | An element type or shape kind `@liveplanner/project` does not know             |
-| Container       | `deriveContainers`, `ViewNode.container`                                 | The frame, lane or mind-map parent an element nests under                      |
+| Container       | `deriveContainers`, `ViewNode.container`                                 | The frame an element nests under                                               |
 | Reading order   | `readingOrder`, `rowsOf`                                                 | Rows top to bottom, then left to right                                         |
 | Freehand run    | `FreehandRun`, `freehandRuns`                                            | Consecutive bare strokes in one container, printed as one counted line         |
 | Content summary | `contentSummaryOf`                                                       | What a content kind holds, briefly                                             |
@@ -88,7 +88,7 @@ edited without it); the change names the gap.
 | Edge            | `ViewEdge`                                                               | An arrow as printed on its source line                                         |
 | Own-line arrow  | `ViewModel.ownLineArrows`                                                | An arrow without a printed source, on its own line                             |
 | Header line     | `viewHeader`, `headerLine`, `ViewHeader`                                 | The first line of every tab view                                               |
-| Counts          | `ElementCounts { boxes, frames, lanes, arrows }`                         | The header's element buckets                                                   |
+| Counts          | `ElementCounts { boxes, frames, arrows }`                                | The header's element buckets                                                   |
 | Hidden          | `ViewModel.hidden`                                                       | Elements left out because they sit on a hidden layer                           |
 | Budget          | `budget` (tokens), `estimateTokens`, `fitOutline`, `fitLines`            | The token ceiling a view is fitted to                                          |
 | Elision line    | `elisionLine`, `Elision`                                                 | The one closing line naming what was left out and how to see it                |
@@ -173,7 +173,7 @@ non-empty unique ids. The round-trip tests in [Testing](#testing) hold this.
 | Element                                   | Kind word                                                                     |
 | ----------------------------------------- | ----------------------------------------------------------------------------- |
 | The notation `actor`                      | `es:actor`, so it never reads as the `actor` shape                            |
-| `type: 'shape'`, `shape` in `SHAPE_KINDS` | the shape (`square`, `frame`, `lane`, `entity`, `mind-node`, `actor`, …)      |
+| `type: 'shape'`, `shape` in `SHAPE_KINDS` | the shape (`square`, `frame`, `plan-board`, `actor`, …)                       |
 | `type` in `ELEMENT_TYPES`, not a shape    | the type (`text`, `sticky`, `table`, `image`, `freehand`, `path`, `arrow`, …) |
 | `type: 'shape'`, unknown `shape`          | `? <shape>` (`VW12`); `? shape` when it has none                              |
 | unknown `type`                            | `? <type>`                                                                    |
@@ -186,7 +186,8 @@ An unknown name prints bare when it matches `^[A-Za-z0-9_.:-]+$`, else as a JSON
 
 `deriveContainers(elements) → Map<ElementId, ElementId | null>` assigns each non-arrow element at most one
 container; views, the edit-operations membership reports and the editor's frame drag (through
-`containerContents`) all read it.
+`containerContents`) all read it. The function is the shared one, which also nests under lanes and mind-map parents;
+Plan holds neither (docs/specs/009-elements/retired-kinds.md), so in Plan only frames contain.
 
 1. **Mind parent first.** A `mind-node` whose `mindParentId` names a `mind-node` in the input nests under it.
    Following parent links from any node, a link that returns to a node already on the chain is ignored at the node
@@ -276,8 +277,8 @@ header      := "tab" SP tabRef SP jsonString(name) " · " total " element" ["s"]
                [" · kind=" tabKind] [" · mode=" editorMode] [" · finish=" finish]
                [" · " hidden " hidden"] [" · " unknown " unknown"]
                [" · threads " open " open/" threadTotal] [" · rev " rev]
-buckets     := bucket {", " bucket}                       (non-zero only, in the order boxes, frames, lanes, arrows)
-bucket      := count SP ("box" | "boxes" | "frame" | "frames" | "lane" | "lanes" | "arrow" | "arrows")
+buckets     := bucket {", " bucket}                       (non-zero only, in the order boxes, frames, arrows)
+bucket      := count SP ("box" | "boxes" | "frame" | "frames" | "arrow" | "arrows")
 line        := indent kindWord SP ref [SP label] [SP summary] {SP attribute} [SP "→" SP edge {", " edge}]
 runLine     := indent "freehand ×" count [" (" closed " closed)"]
 ownLine     := "arrow" SP ref SP end SP "→" SP end [SP label] {SP style}
@@ -294,7 +295,7 @@ attribute   := key "=" attrValue | flag
 `threads` only when the tab has a thread; `rev`
 only when the context gives one (`VW8`). A blank label (after trim) prints nothing (`VW17`).
 
-**Buckets** (`VW9`): `frames` and `lanes` are those shapes; `arrows` are arrows; `boxes` is every other printed
+**Buckets** (`VW9`): `frames` are frame shapes; `arrows` are arrows; `boxes` is every other printed
 element, unknown kinds included. `total` is the printed count; `hidden` and `unknown` are counted apart from it
 (`unknown` is also inside `total`).
 
@@ -309,45 +310,30 @@ outside the closing quote. A slice without whitespace is cut hard at `max`. Note
 **`attrValue(text)`** (`VW15`): bare when it matches `ATTR_BARE_PATTERN` (`^[A-Za-z0-9._:/#?&=%+@~-]+$`), else a JSON
 string.
 
-**`cellText(text)`**: `JSON.stringify(text).slice(1, -1)` with `|` escaped as `\|`; inside entity braces `;` and `}`
-are escaped as `\;` and `\}` too.
+**`cellText(text)`**: `JSON.stringify(text).slice(1, -1)` with `|` escaped as `\|`; the one escape for every text a
+view prints from the project.
 
 **Content summaries** (`contentSummaryOf`), printed after the label:
 
-| Element                           | Summary                                                                                                                      | Ledger |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `entity`                          | `{` first `ENTITY_FIELDS_SHOWN` fields as `name[ type]`, joined `; ` (`; +N` when more) `}`                                  | `VW19` |
-| `table`                           | `<rows>x<cols>` then the first row's cells joined `\|`; `0x0` when empty                                                     | `VW18` |
-| `code-block`                      | `lang=<codeLanguage, else plain> lines=<line count, 0 when empty>`                                                           | `VW20` |
-| `pie-chart`, `bar-chart`          | `slices=<pieSlices.length>`                                                                                                  | `VW21` |
-| `line-chart`                      | `series=<lineSeries.length> x=<lineCategories.length>`                                                                       | `VW21` |
-| `checklist`                       | `done=<done>/<total>`                                                                                                        |        |
-| `layer-stack`, `pyramid`, `cycle` | `rows=` then each row's `label` (`?` when it has none) as `cellText`, joined `\|`; then ` variant=<pyramidVariant>` when set |        |
-| `plan-board`                      | `columns=` then each column's `name` (`?` when it has none) as `cellText`, joined `\|`                                       |        |
-| `plan-card`                       | `item=<planCard.itemId as cellText>`, `item=none` when absent or empty                                                       |        |
-| `plan-view`                       | `view=<planView.view as cellText>`, `view=none` when absent; a flow view adds ` rangeDays=<flowRangeOf>` (30 when unset)     |        |
-| `plan-sheet`                      | `sheet=<planSheet.sheetId as cellText>`, `sheet=none` when absent or empty                                                   |        |
+| Element                  | Summary                                                                                                                  | Ledger |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------ |
+| `table`                  | `<rows>x<cols>` then the first row's cells joined `\|`; `0x0` when empty                                                 | `VW18` |
+| `pie-chart`, `bar-chart` | `slices=<pieSlices.length>`                                                                                              | `VW21` |
+| `line-chart`             | `series=<lineSeries.length> x=<lineCategories.length>`                                                                   | `VW21` |
+| `plan-board`             | `columns=` then each column's `name` (`?` when it has none) as `cellText`, joined `\|`                                   |        |
+| `plan-card`              | `item=<planCard.itemId as cellText>`, `item=none` when absent or empty                                                   |        |
+| `plan-view`              | `view=<planView.view as cellText>`, `view=none` when absent; a flow view adds ` rangeDays=<flowRangeOf>` (30 when unset) |        |
+| `plan-sheet`             | `sheet=<planSheet.sheetId as cellText>`, `sheet=none` when absent or empty                                               |        |
 
 The table line prints its label first when it has one. Every text a summary prints from the project goes through
 `cellText` (JSON escapes, `|` escaped), so a newline in a column name can never forge a line of the view.
 
 **State attributes** (`stateAttributeOf`), one per element of these kinds, printed after the summary (`VW22`):
 
-| Kind                    | State attribute                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| `temperature`           | `votes=<responses.length>`                                                      |
-| `session-button`        | `session=<tool>`, with `:<minutes>m` (timer) or `:<dots>` (vote)                |
-| `decision`              | `status=<decisionStatus>` when set                                              |
-| `picker`                | `picked=<attrValue(pickerResult)>` when set; `drawn=<n>` with Remove Once Drawn |
-| `stat-row`              | `stats=<stats.length>`                                                          |
-| `process`               | `steps=<processSteps.length>`                                                   |
-| `site-header`           | `links=<navLinks.length>`                                                       |
-| `legend`                | `items=<legendItems.length>`                                                    |
-| `rating`                | `rating=<rating>/5`                                                             |
-| `progress-bar`, `-ring` | `progress=<progress, else 50>`                                                  |
-| `timeline-rail`         | `points=<railCount>`                                                            |
-| `page`, `card`          | `title=` the `pageTitle` cut at `NOTE_CUT_CHARS`, when set                      |
-| `badge`, `step`         | `attached` when `attachedTo` is set                                             |
+| Kind             | State attribute                                                                 |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `session-button` | `session=<tool>`, with `:<minutes>m` (timer) or `:<dots>` (vote)                |
+| `picker`         | `picked=<attrValue(pickerResult)>` when set; `drawn=<n>` with Remove Once Drawn |
 
 Every other kind has no state attribute; `show` has its content.
 
@@ -412,7 +398,6 @@ them with `all`; with `all` they print with `· resolved ·`. `authorId` never p
   at <x>,<y> <w>x<h> [r=<deg>]                (content-origin coordinates; arrows print their ends instead)
   <field>: <compact JSON value>                every remaining stored field, keys sorted by code unit
   cells:                                       a table: one "  | a | b |" line per row, cellText escaped
-  fields:                                      an entity: one "  - name type" line per field
   comments: <open|resolved> · <count>          then each comment as in the comments view
   ← <source ref> <source label> [label=<arrow label>] [<arrow ref>]
   → <target ref> <target label> [label=<arrow label>] [<arrow ref>]
@@ -425,8 +410,7 @@ person id, listed in `PERSON_ID_FIELDS` (`commentThread.comments[].authorId`, th
 `memberId` on `commentThread.comments[].mentions[]`, `action.assignerId`,
 `action.assignee.userId`, `action.assignee.memberId`, `action.teamId`, the same on `actions[]`,
 `responses[].participantId`). A test walks every element type's fields so a new person-id
-field fails until it is listed; `omitted:` names only the ones the element holds. The edges list both directions with arrow refs, in array order. `code` prints as a
-JSON string.
+field fails until it is listed; `omitted:` names only the ones the element holds. The edges list both directions with arrow refs, in array order.
 
 **`show selected`**: `ref` equal to `SELECTED_REF` (`selected`) is always the selector, never a ref, as the
 reserved words of edit operations are (EO10); an element whose id is `selected` is found with `find` (`VW65`).
@@ -442,12 +426,12 @@ reserved words of edit operations are (EO10); an element whose id is `selected` 
    (`VW67`). Its JSON is `ShowSelectedView`.
 
 **`find`** (`VW35`): `q` is NFKC-normalised and lower-cased; it matches a printed element's label, note, table
-cells, entity field names and types, checklist item text, code and comment text, and a printed arrow's label, each
+cells, comment text, and a printed arrow's label, each
 NFKC-normalised and lower-cased, as a substring. Each match prints its container chain (each ancestor as
 `<kindWord> <ref> <label>`, indented by depth, printed once for siblings) and then its own outline line; a matching
 arrow prints as an own-line arrow under its source's chain. The closing line (kept at any budget, before the
 elision line) is
-`<n> matches: <count> <field>[s], …` with fields `label`, `note`, `edge`, `cell`, `field`, `item`, `code`,
+`<n> matches: <count> <field>[s], …` with fields `label`, `note`, `edge`, `cell`,
 `comment`. No match prints `0 matches`.
 
 **`diff`** (`VW36`): `diffView(before, after)` compares by element id.
@@ -512,7 +496,7 @@ type ViewHeader = {
   view: ViewName;
   tab: { id: string; ref: string; name: string; kind: TabKind };
   elements: number;
-  counts: { boxes: number; frames: number; lanes: number; arrows: number };
+  counts: { boxes: number; frames: number; arrows: number };
   hidden: number;
   unknown: number;
   threads: { open: number; total: number };
@@ -832,7 +816,7 @@ Golden files, through `expect(text).toMatchFileSnapshot(path)` (`VW52`), in
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkout-tab.ts`       | The research's 30-element "Checkout platform" tab (below), `rev: 41`                                                                                                                         | `checkout.outline.txt`, `.outline.json`, `.outline-mcp-budget-200.txt`, `.graph.txt`, `.layout.txt`, `.layout-coarse.txt`, `.comments.txt`, `.show-146b.txt`, `.find-pay.txt`, `.style.txt` |
 | `checkout-tab-after.ts` | The checkout tab with six changes: rename e4a8 "Payments", add cylinder "Redis cache" in c991 and an arrow 202b→it, remove arrow 0cee, resolve 0c84's thread, move cb02 by +200,0; `rev: 47` | `checkout.diff.txt`                                                                                                                                                                         |
-| `checkout-project.ts`   | Three tabs: the checkout tab, a 42-element lanes tab, a 24-sticky tab                                                                                                                        | `checkout.overview.txt`, `checkout.overview-scoped.txt`                                                                                                                                     |
+| `checkout-project.ts`   | Three tabs: the checkout tab, a 42-element frames tab, a 24-sticky tab                                                                                                                       | `checkout.overview.txt`, `checkout.overview-scoped.txt`                                                                                                                                     |
 | `large-tab.ts`          | Ten copies of the checkout tab offset in x (300 elements)                                                                                                                                    | `large.budget-2000.txt`, `large.budget-200.txt`                                                                                                                                             |
 | `edge-cases-tab.ts`     | E1 to E28 in one tab where they compose, separate tabs where they do not; every state-attribute kind                                                                                         | `edge-cases.outline.txt`                                                                                                                                                                    |
 
@@ -862,7 +846,6 @@ out of Prettier (`.prettierignore`).
 | `REF_MIN_LENGTH`              | 4                             | Spec                                                                       | fixed           |
 | `LABEL_CUT_CHARS`             | 60                            | Spec                                                                       | fixed           |
 | `NOTE_CUT_CHARS`              | 48                            | Spec                                                                       | fixed           |
-| `ENTITY_FIELDS_SHOWN`         | 8                             | Spec                                                                       | fixed           |
 | `CHARS_PER_TOKEN`             | 3                             | Spec (measured 3.07 for the outline)                                       | fixed           |
 | `READ_PROJECT_DEFAULT_BUDGET` | 8,000                         | Spec, "Budgets" (in `packages/agent-verbs/src/mcp/schema.ts`)              | 2,000 to 32,000 |
 | `ALT_CUT_CHARS`               | 48                            | As notes (`VW53`)                                                          | 24 to 120       |
@@ -876,7 +859,6 @@ out of Prettier (`.prettierignore`).
 | `OVERVIEW_TAB_BATCH`          | 8                             | About 15 MB of bodies at the tab cap (`VW47`)                              | 1 to 16         |
 | `VIEW_SLOW_MS`                | 100                           | Well above a 1,000-element render (`VW53`)                                 | 50 to 1,000     |
 | `ELISION_CONTAINERS_NAMED`    | 3                             | A line that stays short (`VW60`)                                           | 1 to 10         |
-| `PROGRESS_DEFAULT`            | 50                            | Where the editor draws an unset progress                                   | fixed           |
 
 No environment variable or binding; a deployment needs nothing new.
 

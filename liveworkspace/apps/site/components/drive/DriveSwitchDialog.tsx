@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Dialog, DialogFooter } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { driveSwitchHeroArt } from '@liveworkspace/ui/dialog-hero-art/drive-switch';
+import { driveSwitchHeroArt } from '@/components/drive/DriveSwitchHeroArt';
 import type { DriveClient } from '@liveworkspace/drive/client';
 import { switchOutcome } from '@/lib/drive/pages';
 import { ACCOUNT_BUTTON as BUTTON } from '@liveworkspace/settings-ui';

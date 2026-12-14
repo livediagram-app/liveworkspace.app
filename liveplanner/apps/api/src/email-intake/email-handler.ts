@@ -2,7 +2,7 @@
 // liveworkspace/docs/specs/003-accounts/inbound-email.md): Email Routing hands each message for the intake domain
 // here. Steps 1 to 5 run in the worker, the rest in the plan's room. A refusal is the receiving server's answer
 // (`setReject`), so the sender's own server tells them; nothing is ever sent from here.
-import { readInboundMail, stripQuotedReply } from '@liveworkspace/email/inbound';
+import { readInboundMail, stripQuotedReply } from './inbound';
 import { redactAddress } from '@liveworkspace/email';
 import { planRoom } from '../plan-client';
 import type { Env } from '../types';

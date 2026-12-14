@@ -71,14 +71,14 @@ function Placed({
 
 describe('ElementIndicators', () => {
   it('prints the glyphs inside a roomy element’s corner', () => {
-    const { container } = draw(shape('mind-node', 260, 116));
+    const { container } = draw(shape('square', 260, 116));
     expect(container.querySelector('[data-indicators="top"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Open 2 comments' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open note' })).toBeTruthy();
   });
 
   it('fades the whole cluster out while the element is selected, and back on deselect', () => {
-    const el = shape('mind-node', 260, 116);
+    const el = shape('square', 260, 116);
     const { container, rerender } = render(<Placed el={el} list={items()} selected />, {
       wrapper: ({ children }) => (
         <ElementIndicatorStyleProvider style="top">{children}</ElementIndicatorStyleProvider>
@@ -94,7 +94,7 @@ describe('ElementIndicators', () => {
 
   it('opens what a glyph stands for', () => {
     const onOpen = vi.fn();
-    draw(shape('mind-node', 260, 116), {}, items({ comments: { count: 3, onOpen } }));
+    draw(shape('square', 260, 116), {}, items({ comments: { count: 3, onOpen } }));
     fireEvent.click(screen.getByRole('button', { name: 'Open 3 comments' }));
     expect(onOpen).toHaveBeenCalledOnce();
     expect(screen.getByText('3')).toBeTruthy();
@@ -111,25 +111,25 @@ describe('ElementIndicators', () => {
   });
 
   it('writes the words in the footer, and drops them when they do not fit', () => {
-    const roomy = draw(shape('mind-node', 300, 140), { style: 'footer' });
+    const roomy = draw(shape('square', 300, 140), { style: 'footer' });
     expect(roomy.container.querySelector('[data-indicators="footer"]')).not.toBeNull();
     expect(screen.getByText('Note')).toBeTruthy();
     expect(screen.getByText('Action')).toBeTruthy();
     expect(screen.getByText('SR')).toBeTruthy();
     roomy.unmount();
 
-    const narrow = draw(shape('mind-node', 140, 100), { style: 'footer' });
+    const narrow = draw(shape('square', 140, 100), { style: 'footer' });
     expect(narrow.container.querySelector('[data-indicators="footer-compact"]')).not.toBeNull();
     expect(screen.queryByText('Note')).toBeNull();
   });
 
   it('draws nothing when the person turned indicators off', () => {
-    const { container } = draw(shape('mind-node', 260, 116), { style: 'off' });
+    const { container } = draw(shape('square', 260, 116), { style: 'off' });
     expect(container.innerHTML).toBe('');
   });
 
   it('draws nothing below the adornment zoom', () => {
-    const { container } = draw(shape('mind-node', 260, 116), { zoom: 0.3 });
+    const { container } = draw(shape('square', 260, 116), { zoom: 0.3 });
     expect(container.innerHTML).toBe('');
   });
 
@@ -160,7 +160,7 @@ describe('ElementIndicators', () => {
       alignY: 'middle',
     } as const;
     const layout = placeCluster(
-      shape('mind-node', 220, 76),
+      shape('square', 220, 76),
       12,
       items({ comments: undefined, action: undefined }),
       'top',
@@ -178,7 +178,7 @@ describe('ElementIndicators', () => {
       alignX: 'center',
       alignY: 'middle',
     } as const;
-    const layout = placeCluster(shape('mind-node', 260, 116), 14, items(), 'top', scaled);
+    const layout = placeCluster(shape('square', 260, 116), 14, items(), 'top', scaled);
     expect(layout.inset.top).toBeGreaterThan(0);
     expect(layout.inset.top).toBe(layout.inset.bottom);
     const pip = placeCluster(shape('stadium', 120, 40), 0, items(), 'top', scaled);
@@ -208,7 +208,7 @@ describe('ElementIndicators', () => {
     const onDown = vi.fn();
     const { container } = render(
       <div onPointerDown={onDown}>
-        <Placed el={shape('mind-node', 260, 116)} list={items()} selected={false} />
+        <Placed el={shape('square', 260, 116)} list={items()} selected={false} />
       </div>,
       {
         wrapper: ({ children }) => (
@@ -243,7 +243,7 @@ describe('ElementIndicators', () => {
       alignX: 'center',
       alignY: 'bottom',
     } as const;
-    const layout = placeCluster(shape('mind-node', 200, 90), 12, items(), 'top', content);
+    const layout = placeCluster(shape('square', 200, 90), 12, items(), 'top', content);
     expect(layout.form).toBe('pip');
   });
 
@@ -255,9 +255,7 @@ describe('ElementIndicators', () => {
       alignX: 'center',
       alignY: 'middle',
     } as const;
-    expect(placeCluster(shape('mind-node', 200, 116), 12, items(), 'top', content).form).toBe(
-      'pip',
-    );
+    expect(placeCluster(shape('square', 200, 116), 12, items(), 'top', content).form).toBe('pip');
   });
 
   it('puts the pip of bare words just past their last letter, not over it', () => {

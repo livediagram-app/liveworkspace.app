@@ -5,10 +5,7 @@
 // clock; never the screen's kit, so a reader's chunk carries no builder. Loaded on first open (AutomationAuthor).
 
 import type { AutomationStep } from '@liveplanner/items';
-import {
-  RuleSummarySheet,
-  type RuleSummaryKit,
-} from '@liveworkspace/automations-ui/RuleSummarySheet';
+import { RuleSummarySheet, type RuleSummaryKit } from '@/components/automations/RuleSummarySheet';
 import { useRelativeNow } from '@/lib/relative-time';
 import type { ItemsScope } from '@/lib/api/items';
 import { glyphOf } from './automation-glyphs';

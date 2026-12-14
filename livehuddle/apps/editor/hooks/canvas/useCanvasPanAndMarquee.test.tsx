@@ -53,7 +53,7 @@ describe('useCanvasPanAndMarquee space-held modifier', () => {
   });
 });
 
-// docs/specs/023-draw-mode/draw-mode.md "Selecting": Shift with Select on a whiteboard always
+// livediagram/docs/specs/023-draw-mode/draw-mode.md "Selecting": Shift with Select on a whiteboard always
 // drags a selection box that adds to the selection; a Shift-click on an element toggles it.
 describe('useCanvasPanAndMarquee additive marquee', () => {
   const square = {

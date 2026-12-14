@@ -7,13 +7,7 @@ import {
 import type { Element } from '@liveplanner/project';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
-import {
-  ChecklistRowsEditor,
-  LegendDataEditor,
-  PieDataEditor,
-} from '@/components/palette/context-menu-data-editors';
-import { ConceptSettings, hasConceptSettings } from '@/components/palette/ConceptMenuSection';
-import { WebRowsEditor, webRowsTitle } from '@/components/palette/context-menu-web-editors';
+import { PieDataEditor } from '@/components/palette/context-menu-data-editors';
 import {
   presetPxFor,
   TextSizeControl,
@@ -21,15 +15,26 @@ import {
 import { useProjectColours } from '@/hooks/ui/useProjectColours';
 import { getTheme, themeChartPalette } from '@/lib/themes';
 
+// Plan has no checklist, legend, web component or concept graphic (docs/specs/009-elements/README.md), so their
+// row editors are nothing here, their writes do nothing, and no menu opens their dialogs.
+const None = () => null;
+const noop = () => {};
+const NO_ROW_WRITES = {
+  setChecklistItemsSelected: noop,
+  toggleChecklistItem: noop,
+  setLegendItemsSelected: noop,
+  setWebRowsSelected: noop,
+};
+
 // This editor's row editors and controls, which the workbench's one copy of the rows dialogs draws.
 const PROFILE: ElementRowsProfile<Element> = {
-  ChecklistRowsEditor,
-  LegendDataEditor,
+  ChecklistRowsEditor: None,
+  LegendDataEditor: None,
   PieDataEditor,
-  WebRowsEditor,
-  webRowsTitle,
-  ConceptSettings,
-  hasConceptSettings,
+  WebRowsEditor: None,
+  webRowsTitle: () => null,
+  ConceptSettings: None,
+  hasConceptSettings: () => false,
   TextSizeControl,
   tablePresetPx: presetPxFor('table'),
   ColourSwatchButton,
@@ -37,13 +42,13 @@ const PROFILE: ElementRowsProfile<Element> = {
 };
 
 // An element's rows in their dialog (docs/specs/008-canvas/canvas-and-palette.md "A category that opens a dialog"):
-// a checklist's rows, a legend's, a pie, column or bar chart's slices, a table's look. The workbench's one copy,
+// a pie, column or bar chart's slices, a table's look. The workbench's one copy,
 // handed this editor's state and its row editors.
 export function ElementRowsDialogs() {
   const editor = useEditorContext();
   return (
     <SharedElementRowsDialogs
-      editor={editor}
+      editor={{ ...editor, ...NO_ROW_WRITES }}
       profile={PROFILE}
       themeRamp={themeChartPalette(getTheme(editor.activeTab.theme))}
     />

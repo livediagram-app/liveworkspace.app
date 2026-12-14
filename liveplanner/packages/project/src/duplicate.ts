@@ -185,66 +185,10 @@ export function duplicateElements(
     newArrows.push({ ...el, id: idMap.get(el.id)!, from, to });
   }
 
-  // Element-to-element references on the BOXED copies, rewired last because
-  // they need the finished idMap (a mind child and its parent are both in it,
-  // and a portal's partner may be an arrow's id).
-  //
-  // These were missed for a long time, and the failure was quiet in the way
-  // duplicate bugs usually are: the copy looked right and behaved wrong.
-  // Duplicating a mind-map subtree gave you nodes whose `mindParentId` still
-  // named the ORIGINAL parent, so the copy re-parented itself onto the tree it
-  // came from; duplicating a linked pair of portals gave you two portals that
-  // both stepped through to the originals. Paste made it worse, because a
-  // cross-tab paste points those ids at elements that are not in the tab at
-  // all.
-  //
-  // A reference to something OUTSIDE the copied set is left alone: copying one
-  // child of a mind map and pasting it back should still hang off that parent.
-  // Only references whose target was itself copied follow the copy.
-  // A copied chart is a new chart (docs/specs/009-elements/flowchart.md, blueprint D172): each source
-  // chart maps to ONE fresh id, the copy of its first step when that was copied, else the first copy's
-  // id. Leaving the old id would graft the copies onto the original, unconnected, and its next layout
-  // would rake them into a column beside it.
-  const chartIds = new Map<string, string>();
-  for (const el of newBoxed) {
-    if (el.type !== 'shape' || el.flowchartId === undefined || chartIds.has(el.flowchartId))
-      continue;
-    chartIds.set(el.flowchartId, idMap.get(el.flowchartId) ?? el.id);
-  }
+  // An element link pointing at a copied element follows the copy, rewired last because it needs the finished
+  // idMap.
   const rewired = newBoxed.map((el) => {
     let next = { ...el };
-    // mindParentId (docs/specs/009-elements/mind-node.md) and portalTarget (docs/specs/009-elements/portal-element.md) live on the shape
-    // element only, so narrow before reaching for them.
-    if (next.type === 'shape') {
-      const shape = { ...next };
-      if (shape.mindParentId !== undefined) {
-        const mapped = idMap.get(shape.mindParentId);
-        if (mapped !== undefined) shape.mindParentId = mapped;
-      }
-      if (shape.portalTarget !== undefined) {
-        const mapped = idMap.get(shape.portalTarget);
-        if (mapped !== undefined) shape.portalTarget = mapped;
-      }
-      if (shape.flowchartId !== undefined) shape.flowchartId = chartIds.get(shape.flowchartId)!;
-      // An attached badge or step (docs/specs/009-elements/badge.md) follows its host's copy; copied alone it lands
-      // detached.
-      if (shape.attachedTo !== undefined) {
-        const host = idMap.get(shape.attachedTo);
-        if (host !== undefined) shape.attachedTo = host;
-        else {
-          delete shape.attachedTo;
-          delete shape.attachAt;
-        }
-      }
-      // The lane follows the copy when it was copied too; otherwise the copy is in no lane of its
-      // new chart.
-      if (shape.flowLaneId !== undefined) {
-        const lane = idMap.get(shape.flowLaneId);
-        if (lane !== undefined) shape.flowLaneId = lane;
-        else delete shape.flowLaneId;
-      }
-      next = shape;
-    }
     // An element link pointing AT a copied element follows the copy too. The
     // tab id is deliberately untouched: a link is to an element on a named
     // tab, and duplicating within that tab does not change which tab it is.

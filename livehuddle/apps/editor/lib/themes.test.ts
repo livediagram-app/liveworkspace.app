@@ -45,7 +45,7 @@ describe('THEMES catalogue', () => {
   // Mirrors the equivalent assertions in templates.test.ts.
   // 24: Charcoal merged into Default, and Autumn and Jewel retired (docs/specs/011-theme/light-and-dark.md); 25 with
   // Teal, brought over from liveplanner's board style presets.
-  // The seasonal themes (docs/specs/011-theme/canvas-and-theme-dialog.md "Seasonal looks") are the seasonal looks'
+  // The seasonal themes (livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md "Seasonal looks") are the seasonal looks'
   // own, never offered in a picker, so the catalogue's counts are of the year-round themes.
   const yearRound = THEMES.filter((t) => !t.seasonal);
 
@@ -97,7 +97,7 @@ describe('getTheme', () => {
   });
 });
 
-describe('shapeColorPresets (docs/specs/010-palette/style-presets.md)', () => {
+describe('shapeColorPresets (livediagram/docs/specs/010-palette/style-presets.md)', () => {
   it('returns twenty deduped style presets (colour + border) for a single-accent theme', () => {
     const presets = shapeColorPresets(getTheme('slate'));
     // 5 theme + 5 neutral + 5 border + 5 status = 20.
@@ -151,7 +151,7 @@ describe('shapeColorPresets (docs/specs/010-palette/style-presets.md)', () => {
   });
 });
 
-describe('colour-preset re-derivation across themes (docs/specs/010-palette/style-presets.md)', () => {
+describe('colour-preset re-derivation across themes (livediagram/docs/specs/010-palette/style-presets.md)', () => {
   it('re-derives a bound shape to the matching preset of the new theme', () => {
     const slate = getTheme('slate');
     const midnight = getTheme('midnight');

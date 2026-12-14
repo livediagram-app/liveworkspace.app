@@ -204,7 +204,7 @@ export function writeFieldsOnto<T extends Element>(
   let merged = mergeElementUpdate(el, set);
   for (const [key, v] of Object.entries(patch))
     if (v === null || v === undefined) delete merged[key];
-  // A shape's preset is its look in the tab's theme (docs/specs/010-palette/style-presets.md): its colours are the
+  // A shape's preset is its look in the tab's theme (livediagram/docs/specs/010-palette/style-presets.md): its colours are the
   // preset's, as picking it in the editor sets them, then any colour this write names itself. Stored alone, the id
   // drew nothing of it.
   if (typeof patch.colorPreset === 'string' && el.type === 'shape') {

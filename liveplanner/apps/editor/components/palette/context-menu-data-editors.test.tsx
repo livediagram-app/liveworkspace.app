@@ -1,18 +1,13 @@
 // @vitest-environment jsdom
 
-// The element-menu row editors (docs/specs/009-elements/pie-chart.md, entity.md, checklist.md): each
+// The element-menu row editors (docs/specs/009-elements/pie-chart.md): each
 // keeps a local draft while typing, and follows the element's rows when they change.
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
-import type { ChecklistItem, LegendItem, PieSlice } from '@liveplanner/project';
-import {
-  ChecklistRowsEditor,
-  LegendDataEditor,
-  LinkedChartData,
-  PieDataEditor,
-} from './context-menu-data-editors';
+import type { PieSlice } from '@liveplanner/project';
+import { LinkedChartData, PieDataEditor } from './context-menu-data-editors';
 
 afterEach(() => cleanup());
 
@@ -34,22 +29,6 @@ const cases = [
     input: () => screen.getByLabelText('Slice 1 label'),
     valueOf: (rows: PieSlice[]) => rows[0]!.label,
   } satisfies Case<PieSlice>,
-  {
-    name: 'LegendDataEditor',
-    editor: (rows: LegendItem[]) => <LegendDataEditor items={rows} onChange={vi.fn()} />,
-    rows: [{ label: 'Cats' }],
-    changed: [{ label: 'Dogs' }],
-    input: () => screen.getByLabelText('Legend row 1 label'),
-    valueOf: (rows: LegendItem[]) => rows[0]!.label,
-  } satisfies Case<LegendItem>,
-  {
-    name: 'ChecklistRowsEditor',
-    editor: (rows: ChecklistItem[]) => <ChecklistRowsEditor items={rows} onChange={vi.fn()} />,
-    rows: [{ text: 'Plan', done: false }],
-    changed: [{ text: 'Ship', done: false }],
-    input: () => screen.getByLabelText('Row 1 task'),
-    valueOf: (rows: ChecklistItem[]) => rows[0]!.text,
-  } satisfies Case<ChecklistItem>,
 ] as const;
 
 describe.each(cases)('$name', (c) => {
@@ -106,22 +85,6 @@ describe('row names', () => {
     fireEvent.change(pie, { target: { value: '-20' } });
     fireEvent.blur(pie);
     expect(onPie).toHaveBeenLastCalledWith([{ label: 'Cats', value: 0 }]);
-  });
-
-  it('names every legend and checklist remove button after its row', () => {
-    render(<LegendDataEditor items={[{ label: 'A' }, { label: 'B' }]} onChange={vi.fn()} />);
-    expect(screen.getByRole('button', { name: 'Remove legend row 2' })).toBeTruthy();
-    cleanup();
-    render(
-      <ChecklistRowsEditor
-        items={[
-          { text: 'Plan', done: false },
-          { text: 'Ship', done: false },
-        ]}
-        onChange={vi.fn()}
-      />,
-    );
-    expect(screen.getByRole('button', { name: 'Remove row 2' })).toBeTruthy();
   });
 });
 

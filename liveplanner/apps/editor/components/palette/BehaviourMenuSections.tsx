@@ -4,7 +4,7 @@
 // the Session button (docs/specs/012-collaboration/session-button.md) and the Picker
 // (docs/specs/012-collaboration/picker.md).
 //
-// Their own file for the same reason PortalMenuSection has one: each is a
+// Their own file: each is a
 // small form (a tool picker plus its one setting, a source plus a list), and
 // none of it belongs in the data-shape sections beside charts and rails.
 

@@ -3,7 +3,6 @@
 // Spec, "The outline".
 export const LABEL_CUT_CHARS = 60;
 export const NOTE_CUT_CHARS = 48;
-export const ENTITY_FIELDS_SHOWN = 8;
 // Spec, "Budgets": measured 3.07 characters per token for the outline.
 export const CHARS_PER_TOKEN = 3;
 // As notes (VW53).
@@ -25,5 +24,3 @@ export const OVERVIEW_TAB_BATCH = 8;
 export const VIEW_SLOW_MS = 100;
 // Collapsed containers an elision line names; the rest are one total (VW39).
 export const ELISION_CONTAINERS_NAMED = 3;
-// Where a progress bar or ring with no value sits, as the editor draws it.
-export const PROGRESS_DEFAULT = 50;

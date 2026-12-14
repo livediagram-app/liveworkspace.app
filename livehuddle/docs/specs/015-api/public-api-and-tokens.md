@@ -428,7 +428,7 @@ hardening landed first:
      to something saved in the document.** It changes on every socket, so any
      feature that records an answer per person and then matches it back to the
      roster needs a second, stable id. That is `ParticipantPresence.key`, the
-     collab key; see [Per-participant responses](../012-collaboration/participant-responses.md), which also
+     collab key; see [Per-participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md), which also
      explains why the owner id can't be it and why leaving the key claimable
      costs nothing.
 3. ✅ API tokens (`expires_at` fixed to +6 months), kept by liveworkspace accounts and

@@ -64,7 +64,7 @@ export function tileItems(
   openers?: Openers,
 ): ReactNode[] {
   return tiles.map((def) => {
-    // A tile with presets opens them (docs/specs/009-elements/card.md "Card presets"), as a catalogue's group does.
+    // A tile with presets opens them (livediagram/docs/specs/009-elements/card.md "Card presets"), as a catalogue's group does.
     const variants = def.variants;
     const tile =
       variants && variants.length > 0 ? (

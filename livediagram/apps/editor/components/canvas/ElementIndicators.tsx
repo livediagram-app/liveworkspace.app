@@ -33,7 +33,7 @@ import {
   type IndicatorKind,
 } from './indicator-items';
 import { SENT_CARD_GLYPHS } from '@liveworkspace/workbench/components/send-to-plan/sent-card-indicator';
-import { SENT_KNOWLEDGE_GLYPHS } from '@liveworkspace/workbench/components/send-to-knowledge/sent-knowledge-indicator';
+import { SENT_KNOWLEDGE_GLYPHS } from '@/components/send-to-knowledge/sent-knowledge-indicator';
 import { DATA_LINK_GLYPHS } from '@/components/data-links/data-link-indicator';
 
 // A corner this round or rounder gets a fully round pip; sharper ones a softly squared pip.

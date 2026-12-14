@@ -26,7 +26,7 @@ the label editor's `collapsedScope: 'all'`, so the picker inherits the rule
 rather than inventing one.
 
 Note this differs from the note editor, where a collapsed caret scopes a block
-command to the **line** ([Rich-text notes](rich-text-notes.md)). That difference is deliberate there and
+command to the **line** ([Rich-text notes](../../../../livediagram/docs/specs/009-elements/rich-text-notes.md)). That difference is deliberate there and
 untouched here.
 
 ## Three heading levels
@@ -34,14 +34,14 @@ untouched here.
 `RunHeading` is `1 | 2 | 3`. Two levels would leave the third option
 conspicuously missing from a list that otherwise reads like a word processor's.
 
-**Labels and pages render headings**, as notes do ([Rich-text notes](rich-text-notes.md)). The label
+**Labels and pages render headings**, as notes do ([Rich-text notes](../../../../livediagram/docs/specs/009-elements/rich-text-notes.md)). The label
 renderer sizes them in `em` rather than the note renderer's fixed px, because a
-label, a sticky and a Page ([The Page element](page-element.md)) carry different base sizes and a
+label, a sticky and a Page ([The Page element](../../../../livediagram/docs/specs/009-elements/page-element.md)) carry different base sizes and a
 pinned 17px H1 would come out _smaller_ than the body on a large element.
 
 ## Detecting the current type
 
-A list is literal line-prefix text (`• `, `1. `), not a block node ([Rich-text notes](rich-text-notes.md)),
+A list is literal line-prefix text (`• `, `1. `), not a block node ([Rich-text notes](../../../../livediagram/docs/specs/009-elements/rich-text-notes.md)),
 so the picker reads the prefix: there is nothing to ask. It reports the
 **first** line of the selection: a selection spanning a bullet and a paragraph
 has no single honest answer, so it reports where the selection starts.
@@ -54,7 +54,7 @@ separate heading or list buttons, nor glyphs for them.
 
 Only the apply **scope** differs, and it lives in each editor's session rather
 than in the picker: a collapsed caret means the whole text in a label and the
-current line in a note ([Rich-text notes](rich-text-notes.md)).
+current line in a note ([Rich-text notes](../../../../livediagram/docs/specs/009-elements/rich-text-notes.md)).
 
 `ToolbarDropdown` lives in `apps/editor/components/rich-text/ToolbarDropdown.tsx`,
 shared by both toolbars for the same reason: one menu behaviour (inline, not

@@ -84,7 +84,8 @@ export const ANCHORS = new Set<string>(ALL_ANCHORS);
 // off-vocabulary kind (e.g. a model emitting "rectangle", which is NOT a kind —
 // the rectangular box is "square") draws no box, so callers crossing a trust
 // boundary (the MCP, AI ingest) coerce through `coerceShapeKind`. Keep in sync
-// with the ShapeKind union in index.ts.
+// with the ShapeKind union in shape-kind.ts. The diagram kinds Plan has no are in
+// neither (./retired-kinds).
 export const SHAPE_KINDS = new Set<string>([
   'square',
   'circle',
@@ -93,40 +94,6 @@ export const SHAPE_KINDS = new Set<string>([
   'parallelogram',
   'hexagon',
   'document',
-  // Page element (docs/specs/009-elements/page-element.md): a paper-proportioned page you write
-  // prose into. Named 'page' internally because the flowchart output symbol
-  // above already owns 'document'.
-  'page',
-  // Mind node (docs/specs/009-elements/mind-node.md).
-  'mind-node',
-  // Lane (docs/specs/009-elements/lane.md).
-  'lane',
-  // Record (docs/specs/009-elements/entity.md).
-  'entity',
-  // The web components (docs/specs/009-elements/web-components-and-no-groups.md).
-  'banner',
-  'callout',
-  'card',
-  'badge',
-  'step',
-  'pointer-note',
-  'diagram-key',
-  'stack',
-  'sequence',
-  'boundary',
-  'layer-stack',
-  'pyramid',
-  'cycle',
-  'hub',
-  'onion',
-  'chevrons',
-  'stat-row',
-  'process',
-  'site-header',
-  // Portal (docs/specs/009-elements/portal-element.md): a portal to the portal it is paired with.
-  'portal',
-  // Tab window (docs/specs/009-elements/tab-window.md, retired): kept so a stored one validates and loads.
-  'tab-window',
   // Session button (docs/specs/012-collaboration/session-button.md): starts a timer / stopwatch / vote for the room.
   'session-button',
   // Picker (docs/specs/012-collaboration/picker.md): rolls a random person or option.
@@ -135,9 +102,6 @@ export const SHAPE_KINDS = new Set<string>([
   'comment-pin',
   // Action panel (docs/specs/012-collaboration/action-panel.md).
   'action-card',
-  // The collaboration family (docs/specs/012-collaboration/temperature-check.md, decision-record.md).
-  'temperature',
-  'decision',
   'stadium',
   'actor',
   'final-state',
@@ -154,16 +118,9 @@ export const SHAPE_KINDS = new Set<string>([
   'tablet',
   'foldable',
   'smartwatch',
-  'progress-bar',
-  'progress-ring',
-  'timeline-rail',
-  'rating',
   'pie-chart',
   'bar-chart',
   'line-chart',
-  'code-block',
-  'checklist',
-  'legend',
   'icon',
   'sticker',
   // Plan board and Plan card (docs/specs/026-plan/plan-board.md).

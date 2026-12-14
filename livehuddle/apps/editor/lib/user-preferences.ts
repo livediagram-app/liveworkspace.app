@@ -35,7 +35,7 @@ export type UserPreferences = {
   // NEXT_PUBLIC_TELEMETRY_ENABLED gate and the api worker's
   // TELEMETRY_ENABLED gate. Missing / undefined === on.
   telemetryEnabled?: boolean;
-  // DEAD as of docs/specs/008-canvas/two-pens.md: shape recognition is now which pen you picked
+  // DEAD as of livediagram/docs/specs/008-canvas/two-pens.md: shape recognition is now which pen you picked
   // (Freehand or Shape Pen), not a persisted mode. Nothing reads this any
   // more. It stays in the type because it is already stored for
   // existing users, and removing it would make a stored preference fail to
@@ -71,7 +71,7 @@ export type UserPreferences = {
   // (`quickAddOnHover` left livehuddle with Quick Connect, docs/specs/002-project-scope/not-in-livehuddle.md: a
   // stored value stays, unread, like any key this version does not know.)
   // `elementIndicatorStyle` is not read either: the element indicators went with comments, actions, links and notes
-  // (docs/specs/008-canvas/element-indicators.md). A stored value is kept, unread.
+  // (livediagram/docs/specs/008-canvas/element-indicators.md). A stored value is kept, unread.
   // Alignment guides (docs/specs/008-canvas/canvas-and-palette.md). When `false`, the editor skips the
   // faint guide lines drawn along the edges / centres a dragged or
   // resized element shares with its neighbours (the snap itself is
@@ -148,9 +148,9 @@ export type UserPreferences = {
   notifyComments?: boolean;
   notifyTips?: boolean;
   notifyMilestones?: boolean;
-  // "A teammate assigned me an action on an element in a document" (docs/specs/012-collaboration/assigned-actions.md).
+  // "A teammate assigned me an action on an element in a document" (livediagram/docs/specs/012-collaboration/assigned-actions.md).
   notifyActionAssigned?: boolean;
-  // "A teammate @-mentioned me in a comment" (docs/specs/012-collaboration/comment-mentions.md).
+  // "A teammate @-mentioned me in a comment" (livediagram/docs/specs/012-collaboration/comment-mentions.md).
   notifyMentions?: boolean;
   // livediagram's Diagram, Workshop and Draw tours' seen-guards (`tourSeen`, `workshopTourSeen`, `drawTourSeen`) are
   // not fields here: those tours are not in livehuddle, and a stored value stays in the blob unread, like any key this
@@ -173,7 +173,7 @@ export type UserPreferences = {
   // picked with + in the document, kept with its tabs, not a per-user list. Nothing reads or writes this any
   // more; it stays in the type because it is already stored for existing users.
   customSwatches?: string[];
-  // The quick style panel's custom swatches (docs/specs/008-canvas/quick-style-panel.md "Custom
+  // The quick style panel's custom swatches (livediagram/docs/specs/008-canvas/quick-style-panel.md "Custom
   // swatches"): per theme, which of a row's six slots you replaced with a
   // colour of your own. Read and written through lib/swatch-overrides, which
   // validates it and keeps it inside its share of the 4 KB cap.
@@ -186,7 +186,7 @@ export type UserPreferences = {
   whiteboardYourColours?: string[];
   whiteboardDockPosition?: 'top' | 'bottom';
   drawPattern?: 'blank' | 'grid' | 'graph';
-  // livediagram's presenter settings (docs/specs/012-collaboration/presentation-mode.md), one shared setting.
+  // livediagram's presenter settings (livediagram/docs/specs/012-collaboration/presentation-mode.md), one shared setting.
   // livehuddle has no presenting since Work Tracker #423 part 2: it never reads or writes the key, only carries it.
   presentation?: Record<string, unknown>;
   // What a delete does with a picture nothing else uses (docs/specs/009-elements/images.md "Deleting an unused

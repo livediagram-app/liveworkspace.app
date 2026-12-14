@@ -65,18 +65,16 @@ describe('useAlignSelection', () => {
 });
 
 describe('alignHeldIds', () => {
-  it('holds locked elements, a locked layer and what a stack lays out', () => {
+  it('holds locked elements and a locked layer', () => {
     const els: Element[] = [
       sq('locked', 0, 0, { locked: true }),
       sq('layered', 0, 300, { layerId: 'L' }),
-      { ...createShape('stack', 8000, 0), id: 'stack', width: 400, height: 200 },
-      sq('stacked', 8010, 10),
       sq('free', 9000, 0),
     ];
     const layers = [
       { id: 'base', name: 'Base' },
       { id: 'L', name: 'L', locked: true },
     ];
-    expect([...alignHeldIds(els, layers)].sort()).toEqual(['layered', 'locked', 'stacked']);
+    expect([...alignHeldIds(els, layers)].sort()).toEqual(['layered', 'locked']);
   });
 });

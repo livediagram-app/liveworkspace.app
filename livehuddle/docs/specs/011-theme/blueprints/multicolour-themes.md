@@ -35,7 +35,7 @@ One term, one identifier. The left column is the only spelling used in code, tes
 | Palette theme    | `theme.palette !== undefined`                  | A multi-colour theme                                     |
 
 Banned synonyms: "rainbow theme" outside user-facing labels, "colour group", "hue index". Also "lane",
-which is an element kind ([Lane](../../009-elements/lane.md)).
+which is an element kind ([Lane](../../../../../livediagram/docs/specs/009-elements/lane.md)).
 
 ## Behaviour and state
 

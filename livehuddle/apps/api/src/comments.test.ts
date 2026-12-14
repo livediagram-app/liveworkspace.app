@@ -298,7 +298,7 @@ describe('rewriteCommentAuthors with the room ledger (docs/specs/012-collaborati
   });
 });
 
-describe('rewriteCommentAuthors: mentions (docs/specs/012-collaboration/comment-mentions.md "Trust")', () => {
+describe('rewriteCommentAuthors: mentions (livediagram/docs/specs/012-collaboration/comment-mentions.md "Trust")', () => {
   const tom = { userId: 'u-tom', memberId: 'm-tom', name: 'Tom', handle: 'tom' };
   const sam = { userId: 'u-sam', memberId: 'm-sam', name: 'Sam', handle: 'sam' };
   const threadOf = (els: Element[]) => (els[0] as ShapeElement).commentThread!.comments;
@@ -368,7 +368,7 @@ describe('a comment’s token id (docs/specs/024-agents/agent-presence.md I7)', 
   });
 });
 
-// docs/specs/012-collaboration/comment-reactions.md: reactions are public, kept by a save (cleaned), and listed.
+// livediagram/docs/specs/012-collaboration/comment-reactions.md: reactions are public, kept by a save (cleaned), and listed.
 describe('comment reactions', () => {
   const ana = { emoji: 'thumbs-up' as const, by: 'k-ana', name: 'Ana' };
   const withReactions = (reactions: unknown) =>

@@ -7,7 +7,6 @@ import { envSetting, suiteProduct } from './product';
 import { resolveProfile } from './profiles';
 import { appGuidePage, guidePage, SUITE } from './suite';
 import { fakeIo, TOKEN } from './testing/fake-io';
-import { skipReason } from './update-check';
 
 // The one CLI (liveworkspace/docs/specs/023-cli/cli.md): every app's CLI shares the suite's package, version, client,
 // config folder and variables, and keeps its own name, host and variables beside them.
@@ -82,15 +81,10 @@ describe('an app inside the suite', () => {
     expect(resolveProfile({}, byApp, config, PLANNER).name).toBe('local');
   });
 
-  it("turns debug lines and the update check on and off by the suite's variables too", () => {
+  it("turns debug lines on and off by the suite's variables too", () => {
     const io = fakeIo(DIAGRAM, { env: { LIVEWORKSPACE_DEBUG: '1' }, stderrIsTTY: true });
     debugLog(io, DIAGRAM)('on');
     expect(io.err()).toBe('[cli] on\n');
-    const quiet = fakeIo(DIAGRAM, {
-      env: { LIVEWORKSPACE_NO_UPDATE_CHECK: '1' },
-      stderrIsTTY: true,
-    });
-    expect(skipReason(quiet, DIAGRAM)).toBe('opted-out');
   });
 
   it('offers the one sign-in fix, naming the suite token', () => {

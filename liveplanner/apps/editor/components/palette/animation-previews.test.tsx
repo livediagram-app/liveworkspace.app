@@ -1,19 +1,11 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  ARROW_FLOWS,
-  ICON_ANIMATIONS,
-  PIE_ANIMS,
-  PROGRESS_ANIMS,
-  RATING_ANIMS,
-} from '@liveplanner/project';
+import { ARROW_FLOWS, ICON_ANIMATIONS, PIE_ANIMS } from '@liveplanner/project';
 import {
   ArrowFlowPreview,
   IconAnimationPreview,
   PieAnimPreview,
-  ProgressAnimPreview,
-  RatingAnimPreview,
 } from './animation-previews-existing';
 import { useFrozenAnimations } from '@liveworkspace/workbench/components/palette/useFrozenAnimations';
 import { renderHook } from '@testing-library/react';
@@ -24,10 +16,6 @@ describe('animation tile miniatures', () => {
       expect(renderToStaticMarkup(<ArrowFlowPreview flow={f} />)).toContain('<svg');
     for (const a of ICON_ANIMATIONS)
       expect(renderToStaticMarkup(<IconAnimationPreview animation={a} />)).toContain('lvd-icon-');
-    for (const a of PROGRESS_ANIMS)
-      expect(renderToStaticMarkup(<ProgressAnimPreview anim={a} />)).toContain('lvd-prog-');
-    for (const a of RATING_ANIMS)
-      expect(renderToStaticMarkup(<RatingAnimPreview anim={a} />)).toContain('lvd-rating-');
     for (const a of PIE_ANIMS)
       expect(renderToStaticMarkup(<PieAnimPreview anim={a} />)).toContain('lvd-pie-');
   });

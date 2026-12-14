@@ -1,6 +1,6 @@
 'use client';
 
-// The element menu for a Participant or a Viewer (docs/specs/008-canvas/element-menu-quick-bar.md "Element menu for
+// The element menu for a Participant or a Viewer (livediagram/docs/specs/008-canvas/element-menu-quick-bar.md "Element menu for
 // Participants and Viewers"): a right-click or a long-press on an element opens it with only what the session's
 // role may do. The rows are decided in @liveworkspace/workbench (readOnlyElementMenuItems) for every editor alike;
 // this host reads the session's `can` and runs each row with the editor's own handlers. livehuddle offers no

@@ -27,7 +27,7 @@ I say so once, and everybody's view is their own again immediately.
 ## The invitation, not the yank
 
 Pressing it **moves nobody**. Every other participant gets a dialog, the same
-shape as the poll prompt ([The lane](../009-elements/lane.md)), because it is a question addressed to them
+shape as the poll prompt ([The lane](../../../../livediagram/docs/specs/009-elements/lane.md)), because it is a question addressed to them
 and the answer decides where they look next:
 
 > **Alex wants you to look at something** [ Not now ] [ Take me there ]

@@ -15,7 +15,7 @@ export const APP_RECOVERY_FLAG = '__livehuddleChunkRecovery';
 /** The window event that asks the mounted host to open Settings on a category (`requestOpenSettings`). */
 export const OPEN_SETTINGS_EVENT = 'livehuddle:open-settings';
 
-/** The window event a floating panel sends as it arrives or leaves with no gesture of its own (docs/specs/008-canvas/quick-style-panel.md "Collisions"). */
+/** The window event a floating panel sends as it arrives or leaves with no gesture of its own (livediagram/docs/specs/008-canvas/quick-style-panel.md "Collisions"). */
 export const PANEL_PRESENCE_EVENT = 'livehuddle:panel-presence';
 
 /** The window event a corner panel layout write sends. livehuddle has no corner panels any more (the Map, the last, left:
@@ -38,7 +38,7 @@ export const SCENE_DRAW_KEY = 'livehuddle:e2e:scene-draw';
 /** The localStorage list of the tabs whose empty-tab card this browser has closed. */
 export const EMPTY_CARD_DISMISSED_KEY = 'livehuddle:v2:empty-card-dismissed';
 
-/** The localStorage key of the Format panel's configuration (docs/specs/008-canvas/format-panel.md). */
+/** The localStorage key of the Format panel's configuration (livediagram/docs/specs/008-canvas/format-panel.md). */
 export const FORMAT_CONFIG_KEY = 'livehuddle:v2:format-config';
 
 /** The localStorage key of the Spotlight panel's configuration (docs/specs/002-project-scope/not-in-livehuddle.md#the-presenting-tools-isometric-and-zen). */

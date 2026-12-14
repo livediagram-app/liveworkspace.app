@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RETIRED_KINDS as PROJECT_RETIRED_KINDS } from '@liveplanner/project';
 import { z } from 'zod';
 import { NAME_MAX_LENGTH } from '@liveplanner/project';
 import {
@@ -29,6 +30,26 @@ describe('elementSchemaDoc', () => {
     expect(doc).toContain('"chartSource"');
     for (const word of ['arrow', 'sticky', 'square', 'freehand', 'sankey', 'mermaid'])
       expect(doc.toLowerCase()).not.toContain(word);
+  });
+});
+
+// The diagram kinds Plan has no (docs/specs/009-elements/README.md): no element argument or guide names one as a shape.
+const RETIRED_KINDS = [...PROJECT_RETIRED_KINDS];
+
+describe('the retired diagram kinds', () => {
+  it('are no shape of the element format, its guide or the server instructions', () => {
+    const asShape = (kind: string) => new RegExp(`shape[\\\\" :=]+${kind}\\b`, 'i');
+    const texts = [
+      elementSchemaDoc(),
+      SERVER_INSTRUCTIONS,
+      ...[createProjectShape, addTabShape, updateProjectShape].map((shape) =>
+        JSON.stringify(z.toJSONSchema(z.object(shape), { io: 'input' })),
+      ),
+    ];
+    // The check finds a shape where one is named: a Plan kind is found the same way.
+    expect(texts.some((t) => asShape('plan-board').test(t))).toBe(true);
+    for (const text of texts)
+      for (const kind of RETIRED_KINDS) expect(text, kind).not.toMatch(asShape(kind));
   });
 });
 

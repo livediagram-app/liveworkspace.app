@@ -4,7 +4,7 @@ import { apiTeamMembers } from './team-people';
 vi.mock('../guest-token', () => ({ readGuestToken: () => null }));
 
 // A team's people come from the api, which reads them from the accounts Worker
-// (docs/specs/012-collaboration/assigned-actions.md); the notices go to the team's own doors.
+// (livediagram/docs/specs/012-collaboration/assigned-actions.md); the notices go to the team's own doors.
 afterEach(() => vi.unstubAllGlobals());
 
 describe('team people', () => {

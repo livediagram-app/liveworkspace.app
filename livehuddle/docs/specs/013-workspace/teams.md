@@ -28,7 +28,7 @@ All under `/api/teams`, account Bearer or API token required, handled by `apps/a
 - `GET /api/teams/invites`: the invitations waiting for the caller on liveworkspace.app ([Invitations](#invitations)).
 - `GET /api/teams/:id`: team + member list + `myRole` (`inviteLink` is always null). Members only.
 - `GET /api/teams/:id/library`: the team's folders and documents ([Team Shared Canvases](team-shared-documents.md)).
-- `GET /api/teams/:id/access-check`, `POST /api/teams/:id/notify-action`, `POST /api/teams/:id/notify-mention`: as [Assigned actions](../012-collaboration/assigned-actions.md) and [Comment mentions](../012-collaboration/comment-mentions.md) describe; the two notices need a signed-in session.
+- `GET /api/teams/:id/access-check`, `POST /api/teams/:id/notify-action`, `POST /api/teams/:id/notify-mention`: as [Assigned actions](../../../../livediagram/docs/specs/012-collaboration/assigned-actions.md) and [Comment mentions](../../../../livediagram/docs/specs/012-collaboration/comment-mentions.md) describe; the two notices need a signed-in session.
 - There are no routes that administer a team (rename, delete, invite, change a role, remove, an invite link, accept, decline): the Explorer runs them against liveworkspace's account API, through the router's `/api/workspace/account/…`.
 
 Wire DTOs (`Team`, `TeamListItem`, `TeamMember`, `TeamRole`, `TeamInvite`) live in `@livehuddle/api-schema`.

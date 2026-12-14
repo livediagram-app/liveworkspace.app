@@ -72,9 +72,9 @@ Sources: [Team shared documents](../../specs/013-workspace/team-shared-documents
 Sources: [room-op-kinds.ts](../../../packages/api-schema/src/room-op-kinds.ts) (op classes),
 [document-room/document-room.ts](../../../apps/api/src/document-room/document-room.ts) (`sender.role !== 'edit' && !isPresenceOp`),
 [API app](../../specs/015-api/api.md) (comment and Q&A rows),
-[Per-participant responses](../../specs/012-collaboration/participant-responses.md) ("Edit-role only"),
+[Per-participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md) ("Edit-role only"),
 [Session tools](../../specs/012-collaboration/session-tools.md) ("the facilitator and participants share an edit link"),
-[Quiz](../../specs/012-collaboration/quiz.md) ("View-role visitors cannot answer").
+[Quiz](../../../../livediagram/docs/specs/012-collaboration/quiz.md) ("View-role visitors cannot answer").
 
 The consequence: **a retrospective today needs an edit link for everybody who votes**, which is the
 problem a Participant level solves.
@@ -133,7 +133,7 @@ or opens a hole; "should" is a strong preference.
   under a participation gate; otherwise a "look only" link can still answer polls.
 - **C11. Participant identity is claimed and public.** Answers, dots and Done checks are keyed by the
   **collab key**, which the client claims in `hello` and the room relays to every peer on the roster
-  ([Per-participant responses](../../specs/012-collaboration/participant-responses.md)); the `vote` op
+  ([Per-participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md)); the `vote` op
   carries a client-supplied `voter`. The spec's own justification is that "any edit-role peer can
   already write any id into the document". Once a **non-editor** may answer, that argument fails: a
   participant could claim a peer's key and overwrite or withdraw their answer, or exceed the dot
@@ -166,7 +166,7 @@ or opens a hole; "should" is a strong preference.
   pattern (REST endpoint writes D1, then relays the delta through `/mutation`) and the Q&A pattern
   (the room serialises writes and writes D1 itself with compare-and-swap). The worktree blueprint
   leaves this open (Open A5).
-- **C15. Poll answers are ephemeral by design** ([Live poll](../../specs/012-collaboration/live-poll.md));
+- **C15. Poll answers are ephemeral by design** ([Live poll](../../../../livediagram/docs/specs/012-collaboration/live-poll.md));
   they need no persistence path, only a role gate.
 
 ### API tokens and agents

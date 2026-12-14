@@ -74,7 +74,7 @@ type ElementFaceRouterProps = Pick<
   label: string;
   labelNode: ReactNode;
   // Where the label (and an inline icon) moves to clear the element's indicators
-  // (docs/specs/008-canvas/element-indicators.md); absent or zero leaves it in place.
+  // (livediagram/docs/specs/008-canvas/element-indicators.md); absent or zero leaves it in place.
   contentInset?: ContentInset;
   textColor: string;
   textSize: TextSize;

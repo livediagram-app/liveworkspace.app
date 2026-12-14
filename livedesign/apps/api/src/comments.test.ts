@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { Comment, Element, ShapeElement } from '@livedesign/design';
 import {
   findCommentHost,
-  hasNewComments,
   newCommentsBy,
   redactCommentAuthorIds,
   redactTabDataAuthors,
@@ -321,7 +320,9 @@ describe('redactTabDataAuthors', () => {
   });
 });
 
-describe('hasNewComments (docs/specs/014-identity/transactional-email.md #1)', () => {
+describe("newCommentsBy: only the writer's own new comments", () => {
+  const hasNewComments = (next: Element[], prev: Element[], authorId: string) =>
+    newCommentsBy(next, prev, authorId).length > 0;
   const cm = (id: string, authorId: string | null = 'w'): Comment => ({
     id,
     text: 't',

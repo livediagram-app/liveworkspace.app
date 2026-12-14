@@ -25,7 +25,7 @@ const renderKind = (k: ShapeKind) => renderElementsToSvg(tabOf([createShape(k, 0
 
 describe('headless rendering, across the whole vocabulary', () => {
   it('walks the real kind list (guard against an empty enumeration)', () => {
-    expect(ALL.length).toBeGreaterThan(40);
+    expect(ALL.length).toBeGreaterThan(30);
   });
 
   it('renders every kind without throwing', () => {

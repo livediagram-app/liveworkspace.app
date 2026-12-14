@@ -33,7 +33,7 @@ function randomBoard(seed: number, n: number): Element[] {
     boxes.push({
       ...createShape('square', at(), at()),
       id: `b${i}`,
-      ...(container ? { shape: 'stack' } : {}),
+      ...(container ? { shape: 'stack' as never } : {}),
       ...(rand() < 0.3 ? { width: 40 + rand() * 300, height: 30 + rand() * 200 } : {}),
     });
   }

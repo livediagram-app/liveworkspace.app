@@ -1,4 +1,4 @@
-// Snap colours (docs/specs/023-draw-mode/draw-mode.md "Snap colours"): every custom colour of a
+// Snap colours (livediagram/docs/specs/023-draw-mode/draw-mode.md "Snap colours"): every custom colour of a
 // board held in a field that has a stock counterpart becomes its nearest stock colour (or the ink),
 // so it adapts to light and dark boards. Pure; the field table (docs/specs/023-draw-mode/
 // blueprints/snap-colours.md) says which kinds and fields take part.
@@ -20,7 +20,7 @@ const STROKE = { hex: 'strokeColor', named: 'penColour', clear: ['strokeSwatch']
 const TEXT = { hex: 'textColor', named: 'penTextColour', clear: [] } as const;
 
 // Text on a fill that does not adapt keeps its exact colour, readable on it (the board scene's
-// rule, docs/specs/020-import-export/board-scene.md "Colours"): so a filled shape's label is no row.
+// rule, livediagram/docs/specs/020-import-export/board-scene.md "Colours"): so a filled shape's label is no row.
 const unfilled = (el: Element) => {
   const fill = (el as { fillColor?: string }).fillColor;
   return fill === undefined || fill === 'transparent';

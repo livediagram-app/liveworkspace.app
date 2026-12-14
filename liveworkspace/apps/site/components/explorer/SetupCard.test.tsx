@@ -9,7 +9,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { OnboardingState } from '@liveworkspace/settings/onboarding';
+import type { OnboardingState } from '@liveworkspace/platform-kit/onboarding';
 
 // Finish setting up on Home (liveworkspace/docs/specs/003-accounts/onboarding.md "Finish setting up, on Home"): shown
 // while the setup is due or left part way, never to an account without one (from before it) or a guest; Dismiss marks

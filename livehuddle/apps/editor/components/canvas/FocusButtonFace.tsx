@@ -15,7 +15,7 @@ import { Glyph, HoverCard } from '@livehuddle/ui';
 const T = A.tones;
 
 // A target: the reticle you put over the thing you want looked at. Not an eye
-// (that is the reveal's, docs/specs/009-elements/reveal-zone.md) and not an arrow (that is the portal's):
+// (that is the reveal's, livediagram/docs/specs/009-elements/reveal-zone.md) and not an arrow (that is the portal's):
 // this one is about WHERE, not about seeing or travelling.
 function TargetGlyph() {
   return (

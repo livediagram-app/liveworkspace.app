@@ -1,4 +1,4 @@
-// The quick style panel's colour rows (docs/specs/008-canvas/quick-style-panel.md "Colours"): seven
+// The quick style panel's colour rows (livediagram/docs/specs/008-canvas/quick-style-panel.md "Colours"): seven
 // swatches per role, derived from the active theme so they change with it.
 // Slot 0 is the theme's own default; slots 1-6 are six colours from the
 // theme's palette. A slot is a stable id, which is what lets a colour picked

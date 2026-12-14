@@ -195,7 +195,7 @@ export function useShapeStyleSetters({
   const setMarkerSizeSelected = (size: TextSizePreset) =>
     setShapeFieldSelected({ markerSize: size }, 'MarkerSize');
 
-  // A preset is one complete look (docs/specs/010-palette/style-presets.md): in a single history step it writes
+  // A preset is one complete look (livediagram/docs/specs/010-palette/style-presets.md): in a single history step it writes
   // fill + stroke + text + border weight / style / radius at once (unlike the
   // per-field setters above). Shapes only.
   const applyShapeColorPresetSelected = (preset: ShapeColorPreset) => {
@@ -233,7 +233,7 @@ export function useShapeStyleSetters({
           shadow: undefined,
           // Drop the colour-preset binding too — reset returns to the plain
           // theme look, so there's no preset to re-derive on a theme change.
-          // The same for quick-swatch bindings (docs/specs/008-canvas/quick-style-panel.md).
+          // The same for quick-swatch bindings (livediagram/docs/specs/008-canvas/quick-style-panel.md).
           colorPreset: undefined,
           strokeSwatch: undefined,
           fillSwatch: undefined,

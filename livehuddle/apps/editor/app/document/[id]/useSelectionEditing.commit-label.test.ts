@@ -161,7 +161,7 @@ describe('the first label names the tab and the space only when it changed', () 
   });
 });
 
-// docs/specs/023-draw-mode/draw-mode.md "Text boxes": an empty text box that hugs its text is removed when it is
+// livediagram/docs/specs/023-draw-mode/draw-mode.md "Text boxes": an empty text box that hugs its text is removed when it is
 // left, by a click away or by Escape alike.
 describe('Escape on a text box', () => {
   const hugging = { ...createText(0, 0), id: 'hug', label: '', sizing: 'fit' } as Element;

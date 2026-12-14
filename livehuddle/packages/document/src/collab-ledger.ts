@@ -11,7 +11,7 @@
 //   - comments: each one posted (as the room stamped it, see
 //     `stampCommentAuthor`), each one removed, the thread's latest
 //     resolve, and each person's latest reaction per comment and emoji
-//     (docs/specs/012-collaboration/comment-reactions.md);
+//     (livediagram/docs/specs/012-collaboration/comment-reactions.md);
 //   - notes: each note pinned on a notice board and each one unpinned, by id
 //     (docs/specs/009-elements/social-pieces.md "Notice Board");
 //   - timer: a Timer's or Stopwatch's latest clock (docs/specs/009-elements/timer-and-stopwatch.md), last press wins;

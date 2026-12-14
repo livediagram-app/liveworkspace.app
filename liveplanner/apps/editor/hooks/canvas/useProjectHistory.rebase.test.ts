@@ -100,8 +100,6 @@ function randomElement(rand: () => number, id = pick(rand, ids)): Element {
     ...(rand() < 0.3
       ? { responses: [{ participantId: 'p', value: `r${Math.floor(rand() * 5)}`, at: 1 }] }
       : {}),
-    // Ticks: kept from our copy on merge.
-    ...(rand() < 0.2 ? { checklistItems: [{ text: 'a', done: rand() < 0.5 }] } : {}),
     // A board's set-up: ours on a person's `el`, the agent's on a changeset.
     ...(rand() < 0.2
       ? {

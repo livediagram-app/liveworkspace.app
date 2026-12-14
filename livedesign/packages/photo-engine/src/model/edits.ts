@@ -207,8 +207,3 @@ export function ungroup(photo: Photo, groupId: string): Photo {
     });
   return withLayers(photo, layers);
 }
-
-/** The photo's size changed (the layers' pixels are the session's to change). */
-export function withPhotoSize(photo: Photo, width: number, height: number): Photo {
-  return photo.width === width && photo.height === height ? photo : { ...photo, width, height };
-}

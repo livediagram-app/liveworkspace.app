@@ -8,11 +8,9 @@ import {
   setLayer,
   stepLayer,
   ungroup,
-  withPhotoSize,
 } from './edits';
 import {
   ancestorIds,
-  clipBaseOf,
   depthOf,
   descendantIds,
   isShown,
@@ -64,12 +62,6 @@ describe('stack walks', () => {
     expect(ancestorIds(layers, a.id)).toEqual([inner.id, g.id]);
     expect(depthOf(layers, a.id)).toBe(2);
     expect(siblingsOf(layers, undefined).map((l) => l.id)).toEqual([base.id, g.id, top.id]);
-  });
-
-  it('finds a clipped layer base, skipping a sibling group inside', () => {
-    expect(clipBaseOf(layers, top.id)!.id).toBe(g.id);
-    expect(clipBaseOf(layers, b.id)!.id).toBe(inner.id);
-    expect(clipBaseOf(layers, base.id)).toBeUndefined();
   });
 
   it('knows what shows', () => {
@@ -200,11 +192,5 @@ describe('layer operations', () => {
     const c = pixel(undefined, { parent: inner.id });
     const p = ungroup(photo([c, inner, outer]), inner.id);
     expect(p.layers.find((l) => l.id === c.id)!.parent).toBe(outer.id);
-  });
-
-  it('changes the size only when it differs', () => {
-    const p = photo([]);
-    expect(withPhotoSize(p, 100, 80)).toBe(p);
-    expect(withPhotoSize(p, 50, 40)).toMatchObject({ width: 50, height: 40 });
   });
 });

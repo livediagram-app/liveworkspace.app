@@ -1,6 +1,6 @@
 // The Worker's front door (subscription.md "The flag", "The subscription Worker"): with Pro off nothing answers,
 // only the API's own path is served, pages get CORS and a failing database is a retryable 503.
-import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
+import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import { testDb, type TestDb } from './test-sqlite-d1';

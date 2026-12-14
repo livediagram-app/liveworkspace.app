@@ -27,7 +27,7 @@ function links(selected: string) {
   ).result.current;
 }
 
-// docs/specs/009-elements/link-cards.md "Fetching the preview": only a link card draws a preview, so only a link
+// livediagram/docs/specs/009-elements/link-cards.md "Fetching the preview": only a link card draws a preview, so only a link
 // card's URL is sent to the unfurl endpoint.
 describe('useElementLinks unfurl', () => {
   beforeEach(() => {

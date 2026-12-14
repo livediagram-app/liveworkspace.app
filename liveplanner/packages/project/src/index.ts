@@ -109,45 +109,20 @@ export {
   type PlanTabKind,
   type TabKind,
 } from './tab-kind';
+export { RETIRED_KINDS } from './retired-kinds';
 export * from '@liveworkspace/element-model/accent-edge';
 export * from '@liveworkspace/element-model/arrow-free-ends';
-export * from '@liveworkspace/element-model/card';
-export * from '@liveworkspace/element-model/chip';
-export * from '@liveworkspace/element-model/attachment';
-export * from '@liveworkspace/element-model/pointer-note';
-export * from '@liveworkspace/element-model/tag-colours';
-export * from '@liveworkspace/element-model/diagram-key';
-export * from '@liveworkspace/element-model/stack';
-export * from '@liveworkspace/element-model/sequence-element';
-export * from '@liveworkspace/element-model/sequence-text';
-export { sequenceDrawing, type SequenceLook } from './svg-render-sequence';
-export * from '@liveworkspace/element-model/person-node';
-export * from '@liveworkspace/element-model/boundary';
-export * from '@liveworkspace/element-model/concept';
-export * from '@liveworkspace/element-model/concept-timeline';
-export * from '@liveworkspace/element-model/concept-ramp';
-export * from '@liveworkspace/element-model/shape-variants';
 export * from '@liveworkspace/model-core/title-caption';
 export * from './editor-mode';
 export * from './tab-stats';
 export * from './ink-legibility';
 export * from './colour-background';
-export * from '@liveworkspace/element-model/tab-window';
 export * from './tab-has-drawing';
 
 // --- Re-exported resource modules -----------------------------------------
 export * from './animation';
 export * from '@liveworkspace/model-core/arrow-avoidance';
 export * from '@liveworkspace/element-model/nearest-towards';
-export * from './flowchart';
-export * from '@liveworkspace/element-model/flowchart-layout';
-export * from './flowchart-grow';
-export * from '@liveworkspace/element-model/flowchart-settle';
-export * from '@liveworkspace/element-model/mind-flow';
-export * from '@liveworkspace/element-model/mind-connector-route';
-export * from './mind-map';
-export * from './mind-layout';
-export * from './mind-grow';
 export * from './youtube';
 export * from '@liveworkspace/element-model/arrow-path';
 export * from '@liveworkspace/element-model/arrow-dash';
@@ -158,7 +133,6 @@ export * from '@liveworkspace/element-model/arrow-bend';
 export * from '@liveworkspace/element-model/arrow-scale';
 export * from '@liveworkspace/model-core/label-font';
 export * from '@liveworkspace/model-core/table-cell-font';
-export * from '@liveworkspace/element-model/lane-gutter';
 export * from '@liveworkspace/element-model/arrow-style';
 export * from '@liveworkspace/element-model/er-heads';
 export * from '@liveworkspace/model-core/border-style';
@@ -210,10 +184,6 @@ export * from '@liveworkspace/model-core/plural';
 // Per-element assigned actions (docs/specs/012-collaboration/assigned-actions.md).
 export * from '@liveworkspace/element-model/element-action';
 export * from '@liveworkspace/element-model/data-shapes';
-export * from '@liveworkspace/model-core/entity-geometry';
-export * from '@liveworkspace/element-model/entity-fields';
-export * from '@liveworkspace/element-model/entity-look';
-export * from '@liveworkspace/model-core/code-themes';
 export * from '@liveworkspace/element-model/chart-palettes';
 export * from '@liveworkspace/element-model/chart-frame';
 export * from '@liveworkspace/element-model/chart-types';
@@ -233,16 +203,13 @@ export * from '@liveworkspace/element-model/quick-swatches';
 export * from '@liveworkspace/element-model/quick-swatch-rederive';
 // Reset to Theme for one element (docs/specs/008-canvas/canvas-and-palette.md, the Colours category).
 export * from '@liveworkspace/element-model/reset-colours';
-export * from '@liveworkspace/element-model/web-components';
 // The Behaviours family (docs/specs/010-palette/palette-top-level-categories.md): which kinds are in it, and which of them
 // draw their own `…` rather than taking the shared settings one.
 export * from './behaviour-shapes';
 export * from './colors';
 export * from '@liveworkspace/element-model/cell-colours';
 export * from '@liveworkspace/element-model/table-header-colours';
-export * from '@liveworkspace/element-model/progress-colours';
 export * from '@liveworkspace/model-core/icon-size';
-export * from '@liveworkspace/model-core/progress-label';
 export * from '@liveworkspace/model-core/icon-weight';
 
 // Per-range label formatting (docs/specs/008-canvas/canvas-and-palette.md): the runs-as-delta model + pure
@@ -266,7 +233,6 @@ export * from '@liveworkspace/element-model/pen-colours';
 export * from '@liveworkspace/element-model/standard-colours';
 export * from '@liveworkspace/element-model/custom-colours';
 export * from '@liveworkspace/element-model/stock-colours';
-export * from './component-factories';
 export * from '@liveworkspace/element-model/table';
 
 // Runtime structural validation for Element + Tab (the trust-boundary guard
@@ -296,13 +262,6 @@ export * from './tab-builders';
 // shared by the in-app export and the MCP package's inline image render.
 export * from './svg-render';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
-export {
-  isSequenceDiagram,
-  parseSequenceDiagram,
-  SEQUENCE_MAX_ITEMS,
-  SEQUENCE_MAX_PARTICIPANTS,
-  type SequenceDiagram,
-} from './mermaid-sequence';
 export {
   ELEMENT_FIELD_KEPT_VALUES,
   ELEMENT_FIELD_VALUES,
@@ -448,7 +407,6 @@ export * from './slot-name';
 export * from '@liveworkspace/model-core/tab-names';
 export { planBoardFitHeight } from './svg-render-plan';
 export * from './session-button-text';
-export { lineChars } from '@liveworkspace/element-model/svg-render-web';
 export * from './drawn-count';
 // The a / an rule for copy built around a name, shared with every package above this one.
 export { indefiniteArticle, withArticle } from '@liveplanner/items';

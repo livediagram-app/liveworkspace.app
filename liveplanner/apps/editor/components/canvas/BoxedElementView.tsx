@@ -2,7 +2,6 @@ import { memo, useRef, useState } from 'react';
 import {
   BORDER_DASH_ARRAY,
   DEFAULT_BOX_RADIUS_PX,
-  MIND_NODE_RADIUS_PX,
   cornerRadiusPx,
   finishBorderStroke,
   finishCornerFallbackPx,
@@ -19,12 +18,11 @@ import {
   voteKeyOf,
   type ShapeMarker,
   type TextSize,
-  withTagAccent,
   rotationOf,
   finishSplitsFace,
   faceFinishOf,
-  laneDrawnSize,
-  laneEdgeOfElement,
+  PADDING_PX,
+  defaultPadding,
 } from '@liveplanner/project';
 import { renderLabel } from '@/components/canvas/element-labels';
 import { ElementFaceRouter } from '@/components/canvas/ElementFaceRouter';
@@ -33,9 +31,6 @@ import { LockBadge, SelectionChromeLayer } from '@/components/canvas/element-par
 import { isSvgRenderedShape } from '@/components/canvas/shape-svg-overlay';
 import { BoxBorderOverlay } from '@/components/canvas/BoxBorderOverlay';
 import { useTextHug } from '@/components/canvas/useTextHug';
-import { PageCornerFold } from '@liveworkspace/workbench/components/canvas/PageCornerFold';
-import { LaneGutterStrip } from '@liveworkspace/workbench/components/canvas/LaneGutterStrip';
-import { laneTitleOf } from '@/components/canvas/lane-title';
 import { isCssNativeBorderStyle } from '@liveworkspace/workbench/components/canvas/border-css';
 import { describeVariant } from '@/components/canvas/element-variant';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
@@ -50,7 +45,6 @@ import { useFaceFinishPass } from '@liveworkspace/workbench/components/canvas/us
 import { PLAN_BOARD } from '@/components/canvas/plan-face-finish';
 import { liveFiltersRedrawOnRepaint } from '@liveworkspace/workbench/lib/live-filter-cost';
 import { AccentEdgeOverlay } from '@liveworkspace/workbench/components/canvas/AccentEdgeOverlay';
-import { useTagColours } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { useIsSketchBackdrop } from '@liveworkspace/workbench/lib/sketch-backdrop-store';
 import { RemoteSelectorsStrip } from '@/components/canvas/element-badges';
 import { ElementIndicators } from '@/components/canvas/ElementIndicators';
@@ -96,7 +90,6 @@ function BoxedElementViewImpl({
   onBeginEdit,
   onCommitLabel,
   onSetTextAlign,
-  onSetPageHeading,
   chartPalette,
   onCancelEdit,
   onFollowLink,
@@ -111,11 +104,9 @@ function BoxedElementViewImpl({
   actionSelfId,
   actionActions,
   onRollPicker,
-  collab,
   onOpenAction,
   onOpenNote,
   onEditLink,
-  onOpenEditDialog,
   vote,
   selfId,
   voteMax,
@@ -226,7 +217,6 @@ function BoxedElementViewImpl({
       onBeginDrag,
       onBeginEdit,
       onEditLink,
-      onOpenEditDialog,
       onOpenNote,
       onContextSelect,
     });
@@ -243,8 +233,6 @@ function BoxedElementViewImpl({
   // border / stroke colour is overridden with the first remote selector's
   // colour so the realtime "X is here" signal is glanceable from anywhere
   // on the canvas — not just from the small initial-badge.
-  // The tab's tag colours, for a card's accent edge (docs/specs/009-elements/tag-colours.md).
-  const tagColours = useTagColours();
   const remoteBorderColor = remoteSelectors.length > 0 ? remoteSelectors[0]!.color : null;
   const variant = describeVariant(
     element,
@@ -256,17 +244,12 @@ function BoxedElementViewImpl({
   );
 
   // The element's drawn corner, which its border overlay and its indicators both follow.
-  const shapeKind = element.type === 'shape' ? element.shape : undefined;
   const cornerPx = cornerRadiusPx(
     element.type === 'shape' ? finishOwnCorner(element, finish) : undefined,
     element.width,
     element.height,
-    // A mind node's default corner (docs/specs/009-elements/mind-node.md "Round nodes"), sharper under
-    // Professional (docs/specs/008-canvas/finish.md).
-    finishCornerFallbackPx(
-      shapeKind === 'mind-node' ? MIND_NODE_RADIUS_PX : DEFAULT_BOX_RADIUS_PX,
-      finish,
-    ),
+    // Sharper under Professional (docs/specs/008-canvas/finish.md).
+    finishCornerFallbackPx(DEFAULT_BOX_RADIUS_PX, finish),
   );
 
   // An inline icon sits beside the label on a regular shape (the
@@ -285,10 +268,7 @@ function BoxedElementViewImpl({
   // A whiteboard text box hugs its text, growing with it while typed (useTextHug).
   const textHug = useTextHug(element, isEditing, fontFamily);
 
-  // A lane's title lays out in its gutter as the export does (docs/specs/009-elements/lane.md "A title wraps in its
-  // gutter", lane-title.ts); any other element's label is as it was.
-  const title = laneTitleOf(element, label, textSize, alignX, alignY, isEditing, fontFamily);
-  const labelPadding = title.padding;
+  const labelPadding = PADDING_PX[element.padding ?? defaultPadding(element)];
   // The element's indicators, placed before the label so the content can move out of their way.
   const indicators = useElementIndicators(
     element,
@@ -301,10 +281,10 @@ function BoxedElementViewImpl({
   // shape branch, and the inline-icon layout below all share it.
   const labelNode = renderLabel(
     element,
-    title.label,
-    title.textSize,
-    title.alignX,
-    title.alignY,
+    label,
+    textSize,
+    alignX,
+    alignY,
     labelPadding,
     isEditing,
     (next, runs) => onCommitLabel(element.id, next, runs),
@@ -408,7 +388,7 @@ function BoxedElementViewImpl({
           keepTree={element.type === 'shape' && element.shape === 'plan-board'}
         >
           <AccentEdgeOverlay
-            element={withTagAccent(element, tagColours)}
+            element={element}
             stroke={own.stroke ?? defaultStrokeColor(element, surface)}
           />
           <ShapeContentRouter
@@ -437,33 +417,12 @@ function BoxedElementViewImpl({
               radiusPx={cornerPx}
             />
           ) : null}
-          {/* A lane's title gutter behind its title (docs/specs/009-elements/lane.md), read-only: the export's strip and
-              divider on the title's edge, with no seam to drag. */}
-          {element.type === 'shape' && element.shape === 'lane' ? (
-            <LaneGutterStrip
-              stroke={own.stroke ?? defaultStrokeColor(element, surface)}
-              headerFill={element.headerFill}
-              edge={laneEdgeOfElement(element)}
-              size={laneDrawnSize(element, element.width, element.height)}
-            />
-          ) : null}
-          {/* A Page's turned-back bottom-right corner (docs/specs/009-elements/page-element.md). */}
-          {element.type === 'shape' && element.shape === 'page' ? (
-            <PageCornerFold
-              width={element.width}
-              height={element.height}
-              fill={element.fillColor ?? '#ffffff'}
-              stroke={element.strokeColor ?? defaultStrokeColor(element, surface)}
-            />
-          ) : null}
           {/* Whatever this element shows in place of a plain label: a pressable
           face, a drawn body, or the label itself. See ElementFaceRouter. */}
           <ElementFaceRouter
             element={element}
             isEditing={isEditing}
             readOnly={readOnly}
-            fontFamily={fontFamily}
-            collab={collab}
             actionSelfId={actionSelfId}
             actionActions={actionActions}
             commentSelfId={commentSelfId}
@@ -473,17 +432,13 @@ function BoxedElementViewImpl({
             sessionStartBlocked={sessionStartBlocked}
             onPressSessionButton={onPressSessionButton}
             onRollPicker={onRollPicker}
-            onSetPageHeading={onSetPageHeading}
             onSetSessionConfig={onSetSessionConfig}
             onOpenElementSettings={onOpenElementSettings}
-            tabSummaries={tabSummaries}
             label={label}
             labelNode={labelNode}
-            labelFrame={title.frame}
             // Clear of the indicators and on the label body (a cylinder's, under its lid).
             contentInset={clearingInset(indicators.layout?.inset, labelBodyInset(element))}
             textColor={textColor}
-            isLocked={isLocked}
           />
         </SketchFace>
       </FaceFinishProvider>

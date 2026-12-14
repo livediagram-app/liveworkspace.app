@@ -167,8 +167,7 @@ describe('elementRole', () => {
   });
 
   it('makes an element with controls on its face a group', () => {
-    for (const kind of ['session-button', 'checklist', 'temperature', 'picker', 'decision'])
-      expect(elementRole(shape(kind))).toBe('group');
+    for (const kind of ['session-button', 'picker']) expect(elementRole(shape(kind))).toBe('group');
     expect(
       elementRole({
         id: 'i',
@@ -215,10 +214,8 @@ describe('elementRole for a face that shows controls', () => {
     expect(elementRole(face('square'), true)).toBe('group');
     expect(elementRole(face('square'), false)).toBe('img');
   });
-  it('makes every kind with controls on its face a group, and a stored tab window (a still frame) a picture', () => {
+  it('makes every kind with controls on its face a group', () => {
     expect(elementRole(face('comment-pin'))).toBe('group');
     expect(elementRole(face('action-card'))).toBe('group');
-    expect(elementRole(face('page'))).toBe('group');
-    expect(elementRole(face('tab-window'))).toBe('img');
   });
 });

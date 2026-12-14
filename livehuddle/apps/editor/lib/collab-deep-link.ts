@@ -1,4 +1,4 @@
-// The editor's element deep link (docs/specs/013-workspace/inbox.md §1): the URL fragment an old email or Inbox row
+// The editor's element deep link (livediagram/docs/specs/013-workspace/inbox.md §1): the URL fragment an old email or Inbox row
 // opens a document with, and the parser the editor reads it back with.
 //
 //   /document/<id>[?s=<code>]#t=<tabId>&el=<elementId>[&open=action|comments]

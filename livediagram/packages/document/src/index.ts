@@ -144,6 +144,7 @@ export * from './mind-layout';
 export * from './mind-grow';
 export * from './mind-fit';
 export * from './mind-outline-text';
+export * from './markdown-heading';
 export * from './mind-outline-marks';
 export * from './mind-outline';
 export * from './youtube';
@@ -439,7 +440,7 @@ export * from '@liveworkspace/element-model/legacy-stroke-points';
 export * from './stored-elements';
 export { isSafeColourValue } from '@liveworkspace/element-model/unsafe-colours';
 // Where a new arrow starts at its exact anchor (docs/specs/008-canvas/arrow-anchors.md "Start at Exact Anchor").
-export * from '@liveworkspace/element-model/exact-start';
+export * from './exact-start';
 export * from './stored-tab';
 export { settleTabFields } from './tab-fields';
 export {

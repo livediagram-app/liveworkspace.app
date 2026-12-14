@@ -126,49 +126,20 @@ describe('inheritedSizeFor', () => {
     });
   });
 
-  it('keeps a step number, boundary, concept graphic, sequence, key and tab window their own size', () => {
-    const card = { ...createShape('card', 0, 0), width: 300, height: 150 } as BoxedElement;
-    for (const kind of [
-      'step',
-      'boundary',
-      'stack',
-      'cycle',
-      'pyramid',
-      'sequence',
-      'diagram-key',
-      'tab-window',
-    ] as const) {
+  it('keeps a frame and a chart their own size', () => {
+    const wide = { ...createShape('square', 0, 0), width: 300, height: 150 } as BoxedElement;
+    for (const kind of ['frame', 'pie-chart', 'bar-chart', 'line-chart'] as const) {
       const fresh = createShape(kind, 0, 0) as BoxedElement;
-      expect(inheritedSizeFor(fresh, card), kind).toEqual({
+      expect(inheritedSizeFor(fresh, wide), kind).toEqual({
         width: fresh.width,
         height: fresh.height,
       });
     }
   });
 
-  it('keeps a chart, a meter, a rating, a timeline rail and a legend their own size', () => {
-    const legend = { ...createShape('legend', 0, 0), width: 200, height: 170 } as BoxedElement;
-    for (const kind of [
-      'progress-bar',
-      'progress-ring',
-      'rating',
-      'pie-chart',
-      'bar-chart',
-      'line-chart',
-      'legend',
-      'timeline-rail',
-    ] as const) {
-      const fresh = createShape(kind, 0, 0) as BoxedElement;
-      expect(inheritedSizeFor(fresh, legend), kind).toEqual({
-        width: fresh.width,
-        height: fresh.height,
-      });
-    }
-  });
-
-  it('never hands a chart or meter size on to the next shape', () => {
+  it('never hands a chart size on to the next shape', () => {
     const square = createShape('square', 0, 0);
-    for (const kind of ['progress-bar', 'rating', 'legend'] as const) {
+    for (const kind of ['pie-chart', 'line-chart'] as const) {
       const donor = createShape(kind, 0, 0);
       expect(inheritedSizeFor(square, donor), kind).toEqual({
         width: square.width,
@@ -179,9 +150,9 @@ describe('inheritedSizeFor', () => {
 
   it('drops a table at its own size, and never hands a table size on', () => {
     const table = createTable(0, 0);
-    const card = { ...createShape('card', 0, 0), width: 300, height: 90 } as BoxedElement;
-    expect(inheritedSizeFor(table, card)).toEqual({ width: table.width, height: table.height });
-    const node = createShape('mind-node', 0, 0);
+    const wide = { ...createShape('square', 0, 0), width: 300, height: 90 } as BoxedElement;
+    expect(inheritedSizeFor(table, wide)).toEqual({ width: table.width, height: table.height });
+    const node = createShape('hexagon', 0, 0);
     expect(inheritedSizeFor(node, table)).toEqual({ width: node.width, height: node.height });
   });
 
@@ -199,14 +170,12 @@ describe('inheritedSizeFor', () => {
     expect(inheritedSizeFor(marker, null)).toEqual({ width: 44, height: 44 });
   });
 
-  it('keeps a portal at its intrinsic size regardless of selection (docs/specs/009-elements/portal-element.md)', () => {
-    const portal = createShape('portal', 0, 0);
-    // A wide banner selected when the portal is dropped must not stretch the
-    // ring into a letterbox — the silhouette IS the element.
+  it('keeps a session button at its fixed size regardless of selection (docs/specs/012-collaboration/session-button.md)', () => {
+    const button = createShape('session-button', 0, 0);
     const wideSelected = { ...createShape('square', 0, 0), width: 1666, height: 16 };
-    expect(inheritedSizeFor(portal, wideSelected)).toEqual({
-      width: portal.width,
-      height: portal.height,
+    expect(inheritedSizeFor(button, wideSelected)).toEqual({
+      width: button.width,
+      height: button.height,
     });
   });
 });
@@ -218,12 +187,6 @@ describe('framesFirst', () => {
     const frameB = createShape('frame', 9, 9);
     const ordered = framesFirst([box, frameA, frameB]);
     expect(ordered.map((e) => e.id)).toEqual([frameA.id, frameB.id, box.id]);
-  });
-
-  it('puts lanes first too, as containers', () => {
-    const box = createShape('square', 0, 0);
-    const lane = createShape('lane', 0, 0);
-    expect(framesFirst([box, lane]).map((e) => e.id)).toEqual([lane.id, box.id]);
   });
 
   it('returns the same array reference when there are no frames (no-op)', () => {

@@ -13,15 +13,6 @@ describe('animationCategoriesOf (one category per element-owned set present)', (
     expect(animationCategoriesOf([of('arrow')])).toEqual(['arrow']);
   });
 
-  it('progress, rating, concept graphics and sequence diagrams take their own category', () => {
-    const own = (shape: string) => animationCategoriesOf([createShape(shape as never, 0, 0)]);
-    expect(own('progress-bar')).toEqual(['progress']);
-    expect(own('rating')).toEqual(['rating']);
-    for (const kind of ['chevrons', 'cycle', 'hub', 'onion', 'pyramid', 'layer-stack'])
-      expect(own(kind)).toEqual(['concept']);
-    expect(own('sequence')).toEqual(['sequence']);
-  });
-
   it('offers nothing for a plain shape, a note, a text element or a drawing', () => {
     expect(
       animationCategoriesOf([

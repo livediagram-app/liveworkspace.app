@@ -3,7 +3,6 @@ import { presetSetup } from '@liveplanner/items';
 import type { Comment, ElementDelta, ShapeElement } from './index';
 import {
   applyElementDelta,
-  checklistDeltaFor,
   elementChangeIsDeltaOnly,
   mergeIncomingElement,
   responseDeltaFor,
@@ -12,7 +11,7 @@ import {
 const card = (over: Partial<ShapeElement> = {}): ShapeElement => ({
   id: 'card',
   type: 'shape',
-  shape: 'temperature',
+  shape: 'square',
   x: 0,
   y: 0,
   width: 100,
@@ -39,7 +38,7 @@ const comment = (id: string, text = id): Comment => ({
 });
 
 describe('applyElementDelta (docs/specs/012-collaboration/collab-race-hardening.md)', () => {
-  // THE bug: two people pressing the same temperature check inside one save window.
+  // THE bug: two people answering on the same element inside one save window.
   // Each receiver used to take the other's whole element and lose an answer.
   it('two marks cast at once both land, whatever order they arrive in', () => {
     const ab = apply(card(), cast('a'), cast('b'));
@@ -72,53 +71,6 @@ describe('applyElementDelta (docs/specs/012-collaboration/collab-race-hardening.
       (applyElementDelta(cleared, { ...cast('a'), round: 'r2' } as ElementDelta) as ShapeElement)
         .responses,
     ).toHaveLength(1);
-  });
-
-  it('ticks different checklist rows from two people without losing either', () => {
-    const list = card({
-      shape: 'checklist',
-      checklistItems: [
-        { text: 'one', done: false },
-        { text: 'two', done: false },
-      ],
-    });
-    const el = apply(list, checklistDeltaFor(list, 0)!, checklistDeltaFor(list, 1)!);
-    expect(el.checklistItems?.map((i) => i.done)).toEqual([true, true]);
-  });
-
-  it('finds a checklist row by its text when the rows moved meanwhile', () => {
-    const list = card({
-      shape: 'checklist',
-      checklistItems: [
-        { text: 'two', done: false },
-        { text: 'one', done: false },
-      ],
-    });
-    const el = apply(list, { kind: 'check', index: 0, text: 'one', done: true });
-    expect(el.checklistItems).toEqual([
-      { text: 'two', done: false },
-      { text: 'one', done: true },
-    ]);
-  });
-
-  // A malformed `check` from a hostile socket (collab-race-hardening.md: a malformed frame is dropped rather than
-  // applied): with no index it threw in every peer's editor, and one with no `done` left a row no tab save accepts.
-  it('leaves the element as it was for a malformed check delta', () => {
-    const list = card({
-      shape: 'checklist',
-      checklistItems: [
-        { text: 'one', done: false },
-        { text: 'two', done: false },
-      ],
-    });
-    const malformed = [
-      { kind: 'check', text: 'one', done: true },
-      { kind: 'check', index: 0, text: 'one' },
-      { kind: 'check', index: 0, text: 'one', done: 'yes' },
-      { kind: 'check', index: 0, done: true },
-      { kind: 'check', index: '0', text: 'one', done: true },
-    ] as unknown as ElementDelta[];
-    for (const delta of malformed) expect(applyElementDelta(list, delta)).toBe(list);
   });
 
   it('two replies at once both land; a replay does not duplicate', () => {
@@ -184,36 +136,20 @@ describe('mergeIncomingElement (docs/specs/012-collaboration/collab-race-hardeni
     expect((mergeIncomingElement(local, incoming) as ShapeElement).responses).toEqual([]);
   });
 
-  it('keeps our ticks and our comments, takes their row edits', () => {
+  it('keeps our comments over a peer snapshot', () => {
     const local = card({
-      shape: 'checklist',
-      checklistItems: [{ text: 'one', done: true }],
       commentThread: { comments: [comment('c1'), comment('c2')], resolved: false },
     });
-    const incoming = card({
-      shape: 'checklist',
-      checklistItems: [
-        { text: 'one', done: false },
-        { text: 'new row', done: false },
-      ],
-      commentThread: { comments: [comment('c1')], resolved: false },
-    });
+    const incoming = card({ commentThread: { comments: [comment('c1')], resolved: false } });
     const merged = mergeIncomingElement(local, incoming) as ShapeElement;
-    expect(merged.checklistItems).toEqual([
-      { text: 'one', done: true },
-      { text: 'new row', done: false },
-    ]);
     expect(merged.commentThread).toBe(local.commentThread);
   });
 });
 
 describe('elementChangeIsDeltaOnly (docs/specs/012-collaboration/collab-race-hardening.md)', () => {
-  it('is true for an answer, a tick or a comment alone', () => {
-    const before = card({ checklistItems: [{ text: 'one', done: false }] });
+  it('is true for an answer or a comment alone', () => {
+    const before = card();
     expect(elementChangeIsDeltaOnly(before, apply(before, cast('a')))).toBe(true);
-    expect(elementChangeIsDeltaOnly(before, apply(before, checklistDeltaFor(before, 0)!))).toBe(
-      true,
-    );
     expect(
       elementChangeIsDeltaOnly(
         before,
@@ -222,15 +158,10 @@ describe('elementChangeIsDeltaOnly (docs/specs/012-collaboration/collab-race-har
     ).toBe(true);
   });
 
-  it('is false for a move, a retitled row, or a new round', () => {
-    const before = card({ checklistItems: [{ text: 'one', done: false }] });
+  it('is false for a move, a relabel, or a new round', () => {
+    const before = card({ label: 'one' });
     expect(elementChangeIsDeltaOnly(before, { ...before, x: 9 })).toBe(false);
-    expect(
-      elementChangeIsDeltaOnly(before, {
-        ...before,
-        checklistItems: [{ text: 'uno', done: false }],
-      }),
-    ).toBe(false);
+    expect(elementChangeIsDeltaOnly(before, { ...before, label: 'uno' })).toBe(false);
     expect(elementChangeIsDeltaOnly(before, { ...before, collabRound: 'r2' })).toBe(false);
   });
 });

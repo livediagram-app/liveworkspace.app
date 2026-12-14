@@ -217,7 +217,7 @@ export function EditorView() {
   // selection-aware command list + dispatcher, built off the same editor
   // actions the menus use. Empty (undefined items) for view-only sessions.
   // Retarget the brand-* accent (buttons, rings, focus) to the active tab's
-  // theme so the editor chrome matches the document (docs/specs/011-theme/canvas-and-theme-dialog.md).
+  // theme so the editor chrome matches the document (livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md).
   useEditorAccent(activeTab.theme);
   // The viewer's own light / dark chrome (docs/specs/007-editor/editor-app.md). Read here because the
   // Default theme resolves through it — see the canvas surface below.

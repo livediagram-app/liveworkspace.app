@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { styleMemoryKey } from '@/lib/style-memory';
 import { STYLE_MEMORY_WRITE_DEBOUNCE_MS, useStyleMemory } from './useStyleMemory';
 
-// docs/specs/008-canvas/quick-style-panel.md "Style memory": per document, on this device.
+// livediagram/docs/specs/008-canvas/quick-style-panel.md "Style memory": per document, on this device.
 
 const theme = THEMES.find((t) => t.id === 'forest')!;
 const circle = (id: string, extra: Partial<ShapeElement> = {}): ShapeElement => ({

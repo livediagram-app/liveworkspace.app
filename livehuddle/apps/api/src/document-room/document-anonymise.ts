@@ -7,7 +7,7 @@
 //
 // The person is every id they had: the account's and the guests merged into it (the door's `guests`, Work Tracker
 // 1241), so what they left as a guest reads Deleted account as theirs does. Their comment reactions are found by the
-// reaction person the room stamps on each (`reactionPersonFor`, docs/specs/012-collaboration/comment-reactions.md).
+// reaction person the room stamps on each (`reactionPersonFor`, livediagram/docs/specs/012-collaboration/comment-reactions.md).
 //
 // The room's side is every room's (@liveworkspace/index-app room/storage/anonymise.ts); this names the document's tables
 // and the rows only it keeps.

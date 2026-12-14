@@ -36,12 +36,6 @@ describe('isValidElement', () => {
     ).toBe(true);
   });
 
-  it('reads the orientation of a lane title as upright or nothing', () => {
-    const lane = { id: 'l', type: 'shape', shape: 'lane', ...box };
-    expect(isValidElement({ ...lane, titleOrientation: 'upright' })).toBe(true);
-    expect(isValidElement({ ...lane, titleOrientation: 'sideways' })).toBe(false);
-  });
-
   it('bounds the exact end of an arrow and its own label width', () => {
     const arrow = {
       id: 'a',
@@ -68,19 +62,6 @@ describe('isValidElement', () => {
       }),
     ).toBe(true);
     expect(isValidElement({ id: 'x', type: 'text', ...box })).toBe(true);
-  });
-
-  it('bounds the code block + checklist fields (docs/specs/009-elements/code-block.md, docs/specs/009-elements/checklist.md)', () => {
-    const shape = (o: object) => ({ id: 's', type: 'shape', shape: 'code-block', ...box, ...o });
-    expect(isValidElement(shape({ code: 'const x = 1;', codeLanguage: 'ts' }))).toBe(true);
-    expect(isValidElement(shape({ code: 'x'.repeat(4001) }))).toBe(false);
-    expect(isValidElement(shape({ codeLanguage: 'brainfuck' }))).toBe(false);
-    const list = (items: unknown) =>
-      isValidElement({ id: 'c', type: 'shape', shape: 'checklist', ...box, checklistItems: items });
-    expect(list([{ text: 'Task', done: false }])).toBe(true);
-    expect(list([{ text: 'Task', done: 'yes' }])).toBe(false);
-    expect(list([{ text: 42, done: true }])).toBe(false);
-    expect(list(Array.from({ length: 31 }, () => ({ text: 't', done: false })))).toBe(false);
   });
 
   it('accepts the freehand pen + straightEdges flags, rejects junk values', () => {
@@ -370,12 +351,12 @@ describe('elementValidationIssue', () => {
     const issue = elementValidationIssue({
       id: 'a',
       type: 'shape',
-      shape: 'code-block',
-      codeLanguage: 'cobol',
+      shape: 'bar-chart',
+      chartVariant: 'spiral',
       ...box,
     });
-    expect(issue?.field).toBe('codeLanguage');
-    expect(issue?.rule).toContain('python');
+    expect(issue?.field).toBe('chartVariant');
+    expect(issue?.rule).toContain('one of');
   });
 
   it('names an over-cap array with its cap', () => {
@@ -421,20 +402,13 @@ describe('elementValidationIssue', () => {
   });
 });
 
-describe('flowchart step validation (docs/specs/009-elements/flowchart.md)', () => {
+// docs/specs/009-elements/retired-kinds.md: Plan has no flowcharts, so a step's stored chart fields are no field of
+// liveplanner's (the load path strips them) and a leftover one never fails a save.
+describe('a stored flowchart step', () => {
   const step = { id: 's1', type: 'shape', shape: 'diamond', x: 0, y: 0, width: 200, height: 120 };
 
-  it('accepts a step with its chart, direction and lane', () => {
-    expect(
-      isValidElement({ ...step, flowchartId: 's1', flowDirection: 'right', flowLaneId: 'l1' }),
-    ).toBe(true);
-    expect(isValidElement({ ...step, flowDirection: 'down' })).toBe(true);
-  });
-
-  it('rejects an empty chart or lane id and an unknown direction', () => {
-    expect(isValidElement({ ...step, flowchartId: '' })).toBe(false);
-    expect(isValidElement({ ...step, flowLaneId: '' })).toBe(false);
-    expect(isValidElement({ ...step, flowDirection: 'up' })).toBe(false);
-    expect(isValidElement({ ...step, flowchartId: 7 })).toBe(false);
+  it('is a valid plain shape, whatever its leftover chart fields hold', () => {
+    expect(isValidElement({ ...step, flowchartId: 's1', flowDirection: 'right' })).toBe(true);
+    expect(isValidElement({ ...step, flowchartId: '', flowDirection: 'up' })).toBe(true);
   });
 });

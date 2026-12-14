@@ -10,9 +10,6 @@ import type {
   ResolveIconArt,
   ResolveStickerArt,
 } from '@liveworkspace/element-model/export-shape';
-import type { ResolveTabWindow } from '@liveworkspace/element-model/tab-window';
-import type { TagColour } from '@liveworkspace/element-model/tag-colours';
-import { isPersonNode } from '@liveworkspace/element-model/person-node';
 import type { SheetRenderModel } from './svg-render-plan-sheet';
 import type { IsDoneStatus, Item, ItemTypeDef } from '@liveplanner/items';
 import { imageCornerPx } from '@liveworkspace/element-model/drawn-outline-finish';
@@ -34,33 +31,15 @@ import {
 } from '@liveworkspace/element-model/finish';
 import { hasRichFormatting } from '@liveworkspace/model-core/rich-text';
 import { iconCaptionBand } from '@liveworkspace/model-core/icon-size';
-import {
-  fontSizeFor,
-  labelMaxWidth,
-  laneTitleMeasure,
-  laneTitleRoom,
-  wholeWordFontPx,
-} from '@liveworkspace/element-model/svg-render-primitives';
+import { fontSizeFor, labelMaxWidth } from '@liveworkspace/element-model/svg-render-primitives';
 import { BEHAVIOUR_FACE_SHAPES } from './svg-render-faces';
-import { isCollabPanelShape } from './collab-shapes';
 import { isSelfDrawingShape } from '@liveworkspace/element-model/data-shapes';
-import { isWebComponentShape } from '@liveworkspace/element-model/web-components';
 import {
   exportRunDecoration,
   type ExportLabel,
   type ExportRun,
 } from '@liveworkspace/element-model/svg-render-labels';
 import { PADDING_PX } from './index';
-import { pageBodyTop } from '@liveworkspace/element-model/svg-render-page';
-import { borderOf } from '@liveworkspace/element-model/svg-render-border';
-import { chipColours, chipLookOf, isChipShape } from '@liveworkspace/element-model/chip';
-import {
-  LANE_TITLE_MAX_LINES,
-  acrossTitlePadding,
-  acrossTitleStrip,
-  isUprightTitle,
-  uprightTitleStrip,
-} from '@liveworkspace/element-model/lane-gutter';
 import type { BoxedElement, TextRun } from './index';
 import { runFontPx } from '@liveworkspace/model-core/label-font';
 import { resolveStockColours } from '@liveworkspace/element-model/stock-colours';
@@ -94,8 +73,6 @@ type BoxedExport = { opacity: number; shape: ExportShape; label: ExportLabel | n
 // the wrong typeface for the whole canvas.
 export type BoxedExportOptions = {
   resolveImageHref?: ResolveImageHref;
-  // The tab's tag colours (docs/specs/009-elements/tag-colours.md): a mapped card's accent edge and tinted chips.
-  tagColours?: readonly TagColour[];
   resolveIconArt?: ResolveIconArt;
   resolveStickerArt?: ResolveStickerArt;
   tabFont?: string;
@@ -126,9 +103,6 @@ export type BoxedExportOptions = {
   // A plan view's picture at its box (docs/specs/026-plan/plan-tabs.md "Export"), from a caller that has the charts'
   // models (the editor); undefined, or no resolver, draws the labelled box.
   resolvePlanArt?: ResolvePlanArt;
-  // A stored tab window's tab name (docs/specs/009-elements/tab-window.md, retired), from a caller that has the
-  // project's tabs (the editor's export); without one its frame reads "Tab Window".
-  resolveTabWindow?: ResolveTabWindow;
 };
 
 // The markup of a plan view drawn at its own box, or undefined to fall back to the labelled box.
@@ -300,13 +274,7 @@ export function describeBoxedExport(
         : el.type === 'text'
           ? { kind: 'none' }
           : { kind: 'rect', fill, stroke };
-  // A badge or step number (docs/specs/009-elements/badge.md) writes in its look's text colour: the look decides
-  // what the pill is filled with, so it decides what reads on it.
-  const inkColor = own.text ?? defaultTextColor(el, surface);
-  const baseColor =
-    el.type === 'shape' && isChipShape(el.shape)
-      ? chipColours(chipLookOf(el), { accent: stroke, surface: fill, ink: inkColor }).text
-      : inkColor;
+  const baseColor = own.text ?? defaultTextColor(el, surface);
   // A sticky's label is a block of writing rather than a name, and runs
   // smaller at every preset. The canvas decides that the same way (its
   // `multiline` flag is `type === 'sticky'`).
@@ -338,70 +306,16 @@ export function describeBoxedExport(
   const alignX = el.textAlignX ?? defaults.x;
   const alignY = el.textAlignY ?? defaults.y;
   const pad = PADDING_PX[el.padding ?? defaultPadding(el)];
-  // A page's body starts under its masthead, so its label does too; a cylinder's label sits on its
-  // body, under the lid and over the base (labelBodyInset).
-  const isPage = el.type === 'shape' && el.shape === 'page';
+  // A cylinder's label sits on its body, under the lid and over the base (labelBodyInset).
   const body = labelBodyInset(el);
-  const bodyTop = isPage ? pageBodyTop(el, pad) : el.y + body.top;
+  const bodyTop = el.y + body.top;
   const bodyBottom = el.y + el.height - body.bottom;
-  // ...and inside its border, lining up with the masthead.
-  const bodyInset = isPage ? borderOf(el).width : 0;
-  const upright =
-    el.type === 'shape' && el.shape === 'lane' && isUprightTitle(el)
-      ? uprightTitleStrip(el, el.width, el.height)
-      : null;
-  if (upright && el.label) {
-    // The turned frame: as long as the strip is tall, as tall as it is thick, turned about its
-    // top-left corner (the strip's bottom-left).
-    const inset = Math.min(PADDING_PX.sm, pad);
-    const fx = el.x + upright.x;
-    const fy = el.y + upright.y + upright.height;
-    const along = upright.alongAlign;
-    return {
-      opacity,
-      shape,
-      label: {
-        text: el.label,
-        x:
-          along === 'right'
-            ? fx + upright.height - inset
-            : along === 'left'
-              ? fx + inset
-              : fx + upright.height / 2,
-        y: fy + upright.width / 2,
-        anchor: along === 'right' ? 'end' : along === 'left' ? 'start' : 'middle',
-        valign: 'middle',
-        maxWidth: Math.max(0, upright.height - 2 * inset),
-        color: baseColor,
-        size: baseSize,
-        bold: !!el.textBold,
-        italic: !!el.textItalic,
-        fontFamily,
-        runs,
-        ...(weight ? { weight } : {}),
-        turnAbout: { x: fx, y: fy },
-      },
-    };
-  }
-  // A title reading across a side gutter wraps in its strip, onto three lines at most (docs/specs/009-elements/lane.md
-  // "A title wraps in its gutter"), as livediagram's export lays it out.
-  const across =
-    el.type === 'shape' && el.shape === 'lane' ? acrossTitleStrip(el, el.width, el.height) : null;
-  const boxX = across ? el.x + across.x : el.x;
-  const boxW = across ? across.width : el.width;
-  // Across the strip, at most the small padding, so the gutter's width goes to the words.
-  const padX = across ? acrossTitlePadding(pad) : pad;
-  // Less the pixel the canvas holds back (laneTitleRoom), so both lay the title out in the same room (Work Tracker 910).
-  const maxWidth = across ? laneTitleRoom(across.width - 2 * padX) : labelMaxWidth(el, pad);
-  // A plain across title steps down a size or two before a word too wide for the gutter is cut (wholeWordFontPx), with
-  // the one lane-title measure the canvas uses (laneTitleMeasure), so both cut an overlong word at the same letter.
-  const size =
-    across && !runs && el.label
-      ? wholeWordFontPx(el.label, maxWidth, baseSize, (px) =>
-          laneTitleMeasure(px, !!el.textBold, !!el.textItalic, fontFamily),
-        )
-      : baseSize;
-  const padY = across ? padX : pad;
+  const boxX = el.x;
+  const boxW = el.width;
+  const padX = pad;
+  const maxWidth = labelMaxWidth(el, pad);
+  const size = baseSize;
+  const padY = pad;
   const label: ExportLabel | null = el.label
     ? {
         text: el.label,
@@ -409,7 +323,7 @@ export function describeBoxedExport(
           alignX === 'right'
             ? boxX + boxW - padX - body.side
             : alignX === 'left'
-              ? boxX + padX + bodyInset + body.side
+              ? boxX + padX + body.side
               : boxX + boxW / 2,
         y:
           alignY === 'top'
@@ -427,61 +341,38 @@ export function describeBoxedExport(
         fontFamily,
         runs,
         ...(weight ? { weight } : {}),
-        ...(across ? { maxLines: LANE_TITLE_MAX_LINES } : {}),
       }
     : null;
   return { opacity, shape, label };
 }
 
-// A shape that writes its own text, so no centred label is printed over it: a self-drawing shape
-// (charts; the legend is its own case), a Collaborate panel, a Behaviour face, a web component.
+// A shape that writes its own text, so no centred label is printed over it: a self-drawing shape (the charts) or
+// a Behaviour face.
 export function selfLabelled(el: BoxedElement): boolean {
   if (el.type !== 'shape') return false;
-  return (
-    (isSelfDrawingShape(el.shape) && el.shape !== 'legend') ||
-    isCollabPanelShape(el.shape) ||
-    BEHAVIOUR_FACE_SHAPES.has(el.shape) ||
-    isWebComponentShape(el.shape) ||
-    // A boundary writes its own title in its tab or corner (docs/specs/009-elements/boundary.md).
-    el.shape === 'boundary' ||
-    // A cycle and a hub write their centre label themselves (docs/specs/009-elements/concept-graphics.md).
-    el.shape === 'cycle' ||
-    el.shape === 'hub' ||
-    // A diagram key writes its title above its rows (docs/specs/009-elements/diagram-key.md).
-    el.shape === 'diagram-key' ||
-    // A sequence diagram's names are in its picture (docs/specs/009-elements/sequence-diagram.md).
-    el.shape === 'sequence' ||
-    // A person node writes its name beside its initials (docs/specs/009-elements/org-chart.md).
-    isPersonNode(el)
-  );
+  return isSelfDrawingShape(el.shape) || BEHAVIOUR_FACE_SHAPES.has(el.shape);
 }
-
 // Whether an export prints the element's label as the ordinary centred, wrapped label: not a table,
-// stroke, code block, legend or checklist (each draws its own), nor a self-labelled shape.
+// stroke or Plan kind (each draws its own), nor a self-labelled shape.
 export function drawsStandardLabel(el: BoxedElement): boolean {
   if (el.type === 'table' || el.type === 'freehand') return false;
   if (
     el.type === 'shape' &&
-    (el.shape === 'code-block' ||
-      el.shape === 'legend' ||
-      el.shape === 'checklist' ||
-      el.shape === 'plan-board' ||
+    (el.shape === 'plan-board' ||
       el.shape === 'plan-card' ||
       el.shape === 'plan-view' ||
-      el.shape === 'plan-sheet' ||
-      el.shape === 'tab-window')
+      el.shape === 'plan-sheet')
   )
     return false;
   return !selfLabelled(el);
 }
 
 // The room the ordinary label wraps in: the width it may run to and the height between its padding,
-// exactly as `describeBoxedExport` lays the label out (a page's body starts under its masthead).
+// exactly as `describeBoxedExport` lays the label out.
 export function labelRoom(el: BoxedElement): { width: number; height: number } {
   const pad = PADDING_PX[el.padding ?? defaultPadding(el)];
   const body = labelBodyInset(el);
-  const bodyTop =
-    el.type === 'shape' && el.shape === 'page' ? pageBodyTop(el, pad) : el.y + body.top;
+  const bodyTop = el.y + body.top;
   const bodyBottom = el.y + el.height - body.bottom;
   return { width: labelMaxWidth(el, pad), height: bodyBottom - pad - (bodyTop + pad) };
 }

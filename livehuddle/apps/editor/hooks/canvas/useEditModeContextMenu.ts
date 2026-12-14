@@ -43,7 +43,7 @@ export function useEditModeContextMenu({
       // long-press still opens the element menu deliberately.
       if (el.type === 'sticky') return;
       // A path's edit mode is its points, with a toolbar of its own
-      // (docs/specs/023-draw-mode/path-tool.md "Editing"): no menu rides beside it.
+      // (livediagram/docs/specs/023-draw-mode/path-tool.md "Editing"): no menu rides beside it.
       if (el.type === 'path') return;
       // The element's on-screen rect. A freshly created element (double-click
       // text, palette drop) enters edit mode on its mount commit, so this

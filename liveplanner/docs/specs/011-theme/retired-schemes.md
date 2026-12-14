@@ -45,7 +45,7 @@ One pure function in `@liveplanner/project`, `migrateStoredTab` (`stored-tab.ts`
 its own fields (`settleTabFields`), a retired background pattern (`migrateRetiredPattern`: Isometric becomes
 Crosshatch, [Canvas and palette](../008-canvas/canvas-and-palette.md#retired-features)), a retired theme
 (`migrateRetiredTheme`, `retired-themes.ts`: UML becomes Mono, above), the stored-element steps
-(`migrateStoredElements`), then diagram keys and stacks. Every place a stored tab enters a reader runs it:
+(`migrateStoredElements`, which first drops the [diagram kinds Plan has no](../009-elements/retired-kinds.md)). Every place a stored tab enters a reader runs it:
 
 - the api worker's tab read (`rowToTab`), which every editor, share-link and MCP read goes through;
 - the api worker's thumbnail and live-image render, which parses `tabs.data` directly (`thumbnail.ts`);

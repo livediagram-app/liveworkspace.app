@@ -15,12 +15,7 @@ describe('supportsRotation', () => {
     expect(supportsRotation(marker)).toBe(false);
   });
 
-  it('never rotates a pointer note, and draws a stored turn on one upright', () => {
-    // docs/specs/009-elements/pointer-note.md: the tip is pinned to a point, so the note does not turn.
-    const note = { ...createShape('pointer-note', 0, 0), rotation: 30 } as BoxedElement;
-    expect(supportsRotation(note)).toBe(false);
-    expect(rotationOf(note)).toBe(0);
-    expect(svgBoxed(note)).not.toContain('rotate(');
+  it('draws a stored turn on a square', () => {
     const square = { ...createShape('square', 0, 0), rotation: 30 } as BoxedElement;
     expect(rotationOf(square)).toBe(30);
     expect(svgBoxed(square)).toContain('rotate(30');

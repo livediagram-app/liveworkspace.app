@@ -228,7 +228,7 @@ export function takeDocumentTitle(
   });
 }
 
-// Slide deck write (docs/specs/012-collaboration/presentation-mode.md). Its OWN statement rather than a field on the
+// Slide deck write (livediagram/docs/specs/012-collaboration/presentation-mode.md). Its OWN statement rather than a field on the
 // meta save, for the same reason folder / team placement has one: the meta save runs on every rename and autosave,
 // and a deck must never be rewritten by a caller that was not thinking about the deck. Passing null clears it,
 // which is what the client sends when the last slide is deleted.

@@ -14,7 +14,6 @@
     "./landing": "./src/landing/CommunityShowcase.tsx",
     "./links": "./src/links/index.ts",
     "./start": "./src/start/index.ts",
-    "./editor": "./src/editor/index.ts",
     "./community-bar": "./src/editor/CommunityBar.tsx"
   },
   "scripts": {

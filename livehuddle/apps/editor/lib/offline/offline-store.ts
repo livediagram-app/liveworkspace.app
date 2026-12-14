@@ -51,7 +51,7 @@ export type OfflineDocumentRecord = {
   createdAt: number;
   savedAt: number;
   tabs: Tab[];
-  // Slide deck (docs/specs/012-collaboration/presentation-mode.md), serialised StoredPresentation. livehuddle no
+  // Slide deck (livediagram/docs/specs/012-collaboration/presentation-mode.md), serialised StoredPresentation. livehuddle no
   // longer presents (Work Tracker #423 part 2), but a deck carried in from the server is kept so a sync never
   // drops it. Optional so records written before the field existed stay valid.
   presentation?: string | null;

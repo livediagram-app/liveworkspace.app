@@ -1,5 +1,5 @@
 // A three-tab project (docs/specs/024-agents/blueprints/project-views.md "Testing"): the checkout tab,
-// a 42-element lanes tab, and a 24-element sticky tab.
+// a 42-element frames tab, and a 24-element sticky tab.
 import {
   createComment,
   createPinnedArrow,
@@ -17,12 +17,12 @@ export const CHECKOUT_PROJECT = {
   savedAt: FIXED_EPOCH,
 };
 
-// 6 lanes of 3 boxes, joined in a ring of 18 arrows.
+// 6 frames of 3 boxes, joined in a ring of 18 arrows.
 function sequenceTab(): Tab {
   const elements: Element[] = [];
   for (let lane = 0; lane < 6; lane++) {
     elements.push({
-      ...createShape('lane', 0, lane * 200),
+      ...createShape('frame', 0, lane * 200),
       id: pinnedId('51a0', lane),
       label: `Lane ${lane + 1}`,
       width: 1200,

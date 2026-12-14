@@ -36,6 +36,7 @@ export {
   pickWords,
   runRefusalWords,
   runToast,
+  sharedActionLines,
   startsWhen,
   tileLine,
 } from './words';
@@ -63,6 +64,7 @@ export { RevertSnapshotPanel, TakeSnapshotPanel } from './panels/snapshot-panels
 export { AddTabPanel, ItemEmailPanel, summarisePanel } from './panels/action-panels';
 // The pictures and their parts, for an app's own vignettes.
 export { ACTION_SCENES } from './scenes/action-scenes';
+export { ACTION_GROUP_TONES } from './scenes/tones';
 export { TRIGGER_SCENES } from './scenes/trigger-scenes';
 export { ItemTemplateScene, TemplatePair } from './scenes/ItemTemplateScene';
 export {

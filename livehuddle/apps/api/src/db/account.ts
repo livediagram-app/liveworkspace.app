@@ -54,7 +54,7 @@ export async function mergeGuest(env: Env, guestId: string, userId: string): Pro
   await mergeCommunityCopier(env, guestId, userId);
 }
 
-// Shape libraries (docs/specs/013-workspace/shape-libraries.md): the guest's move from the guest's store into the
+// Shape libraries (livediagram/docs/specs/013-workspace/shape-libraries.md): the guest's move from the guest's store into the
 // account's; one whose name the account already uses takes the next free " (n)" first, so the account never holds
 // two libraries of one name. The cap applies to creates, never to this move. The guest's store is emptied once the
 // account's holds them.

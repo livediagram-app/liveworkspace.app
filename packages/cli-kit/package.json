@@ -5,7 +5,6 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./bin": "./src/bin.ts",
     "./capabilities": "./src/capabilities.ts",
     "./cli-error": "./src/cli-error.ts",
     "./config-file": "./src/config-file.ts",
@@ -38,7 +37,6 @@
     "./testing/suites/workbench-open": "./src/testing/suites/workbench-open.ts",
     "./testing/suites/workbench-pair": "./src/testing/suites/workbench-pair.ts",
     "./transport": "./src/transport.ts",
-    "./update-check": "./src/update-check.ts",
     "./version": "./src/version.ts"
   },
   "scripts": {
