@@ -91,7 +91,9 @@ function shape(root: HTMLElement): string {
       el.removeAttribute(name);
     // A picture's own drawing differs by kind; its frame does not.
     if (el.localName === 'svg') while (el.childNodes.length > 1) el.removeChild(el.lastChild!);
-    if (el.localName === 'span' && !el.children.length) el.textContent = '';
+    // A name's text differs by kind, a word break in it (`<wbr>`) included; its box does not.
+    if (el.localName === 'span' && [...el.children].every((c) => c.localName === 'wbr'))
+      el.textContent = '';
   }
   // The note that other apps fill the set sits on the heading's row and moves nothing.
   clone.querySelector('[data-work-extras]')?.remove();
@@ -183,6 +185,12 @@ describe('WorkKinds', () => {
     );
     // The same four-tile grid as any one app's.
     expect(container.querySelector('ul')!.className).toContain('grid-cols-4');
+    // Too long for a four-across tile on a phone: it may break where its words meet, never mid-word, and its text and
+    // name stay whole.
+    const name = tiles[0]!.querySelector('span')!;
+    expect(name.innerHTML).toBe('Knowledge<wbr>base');
+    expect(tiles[0]!.getAttribute('aria-label')).toBe('New Knowledgebase in liveknowledge');
+    expect(tiles[1]!.querySelector('wbr')).toBeNull();
   });
 
   it('gives liveknowledge’s spare turns to the other ticked app, with no extras', () => {

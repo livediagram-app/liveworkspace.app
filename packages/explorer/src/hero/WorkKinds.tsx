@@ -65,6 +65,25 @@ export const defaultStartHref =
   (app, query) =>
     `${app === host ? '' : siteOf(app).url}${APP_ITEMS[app].newPath}?${query}`;
 
+// A one-word name too long for a four-across tile (a phone, a narrow window) breaks where its words meet, never
+// mid-word ("Knowledgeba/se" at 450px, Work Tracker 1831 verifier). `<wbr>` keeps the text and accessible name whole.
+const WORD_BREAKS: Readonly<Record<string, readonly [string, string]>> = {
+  Knowledgebase: ['Knowledge', 'base'],
+};
+
+function LabelText({ label }: { label: string }) {
+  const parts = WORD_BREAKS[label];
+  return parts ? (
+    <>
+      {parts[0]}
+      <wbr />
+      {parts[1]}
+    </>
+  ) : (
+    label
+  );
+}
+
 const TILE = `flex h-full min-w-0 flex-col gap-1.5 rounded-xl p-1 pb-2 sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pb-2.5 ${WORK_SURFACE}`;
 
 function Tile({
@@ -98,7 +117,7 @@ function Tile({
       <span
         className={`min-h-8 break-words font-semibold leading-4 text-slate-800 sm:min-h-0 sm:px-1 sm:text-[13px] sm:leading-[18px] dark:text-slate-100 ${small ? LABEL_ALL : 'px-0.5 text-xs'}`}
       >
-        {label}
+        <LabelText label={label} />
       </span>
     </>
   );
