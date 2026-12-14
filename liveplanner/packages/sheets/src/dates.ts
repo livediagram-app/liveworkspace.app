@@ -143,7 +143,8 @@ type ParsedDate = { serial: number; hasTime: boolean };
 
 // A time after a date starts at its first non-space, so the space before it and the time never compete (linear).
 const ISO_RE = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]\s*(\S.*))?$/;
-const NUMERIC_RE = /^(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})(?:\s+(\S.*))?$/;
+// A comma may sit between the date and its time, as a Date Time cell shows it (09/12/2025, 06:00).
+const NUMERIC_RE = /^(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})(?:,?\s+(\S.*))?$/;
 const NAMED_DMY_RE =
   /^(\d{1,2})(?:st|nd|rd|th)?[\s-]+([A-Za-z]+)\.?,?[\s-]+(\d{2,4})(?:\s+(\S.*))?$/;
 const NAMED_MDY_RE = /^([A-Za-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{2,4})(?:\s+(\S.*))?$/;
