@@ -161,6 +161,13 @@ export function applyElementDelta(el: Element, delta: ElementDelta): Element {
     }
     case 'check': {
       if (el.type !== 'shape' || !el.checklistItems) return el;
+      // A malformed tick (no index, text or done) is dropped: unread it threw, or stored a row no save accepts.
+      if (
+        typeof delta.index !== 'number' ||
+        typeof delta.text !== 'string' ||
+        typeof delta.done !== 'boolean'
+      )
+        return el;
       const items = el.checklistItems;
       const at =
         items[delta.index]?.text === delta.text

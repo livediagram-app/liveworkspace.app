@@ -20,6 +20,14 @@ export type RoomElementRules = {
   migrateTab: (tab: unknown) => unknown;
   issue: (element: unknown) => { field: string; rule: string } | null;
   maxElements: number;
+  /**
+   * The product's own rule for a tab's fields beyond its name (a `tab` op's tab, a `tab-meta` patch), with the op's
+   * tab id: the field and the rule a tab save would refuse, or null.
+   */
+  tabFieldIssue?: (
+    fields: Record<string, unknown>,
+    tabId: unknown,
+  ) => { field: string; rule: string } | null;
 };
 
 /** Why an element op is dropped. */
@@ -70,6 +78,22 @@ function judgeTab(tab: Rec, rules: RoomElementRules): RoomOpRefusal | null {
   return null;
 }
 
+const NAMELESS: RoomOpRefusal = { reason: 'invalid-tab', field: 'name' };
+
+// A tab's own fields, as every tab save judges them: a name that is text (the whole tab must carry one; a patch may
+// leave it out, never clear it), then the product's own rule. Without this, one op left every peer holding a tab
+// none of them could save (each product's realtime-conflict-resolution.md "A tab keeps its name as text").
+function judgeTabFields(
+  fields: Rec,
+  tabId: unknown,
+  rules: RoomElementRules,
+  whole: boolean,
+): RoomOpRefusal | null {
+  if ((whole || Object.hasOwn(fields, 'name')) && typeof fields.name !== 'string') return NAMELESS;
+  const found = rules.tabFieldIssue?.(fields, tabId) ?? null;
+  return found ? { reason: 'invalid-tab', field: found.field } : null;
+}
+
 // A patch (some fields of one element) is the room's alone: it makes one from a Participant's change, out of the
 // stored element it has just written, and no editor sends one. So one from a socket is refused whatever it holds,
 // and judging it needs no element state.
@@ -81,9 +105,9 @@ function roomMadeOp(inner: Rec): RoomOpRefusal {
 }
 
 /**
- * Why the room must drop this op, or null to relay it. Judges a `tab` op's elements and an `el` add or update's
- * element, and refuses an `el` patch, which only the room makes; every other op passes, its envelope the receivers'
- * to check.
+ * Why the room must drop this op, or null to relay it. Judges a `tab` op's name, fields and elements, a `tab-meta`
+ * op's name and fields, and an `el` add or update's element, and refuses an `el` patch, which only the room makes;
+ * every other op passes, its envelope the receivers' to check.
  */
 export function judgeRoomElementOp(op: unknown, rules: RoomElementRules): RoomOpRefusal | null {
   if (!isRecord(op)) return null;
@@ -94,8 +118,14 @@ export function judgeRoomElementOp(op: unknown, rules: RoomElementRules): RoomOp
     if (inner.kind !== 'add' && inner.kind !== 'update') return null;
     return judgeElement(inner.element, rules, false);
   }
-  if (op.kind === 'tab' && isRecord(op.tab) && Array.isArray(op.tab.elements)) {
-    return judgeTab(op.tab, rules);
+  if (op.kind === 'tab' && isRecord(op.tab)) {
+    const fields = judgeTabFields(op.tab, op.tabId, rules, true);
+    if (fields) return fields;
+    return Array.isArray(op.tab.elements) ? judgeTab(op.tab, rules) : null;
+  }
+  if (op.kind === 'tab-meta' && isRecord(op.patch)) {
+    if (Array.isArray(op.clear) && op.clear.includes('name')) return NAMELESS;
+    return judgeTabFields(op.patch, op.tabId, rules, false);
   }
   return null;
 }

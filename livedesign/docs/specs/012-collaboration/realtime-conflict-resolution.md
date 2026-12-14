@@ -170,7 +170,7 @@ design-changing op's envelope before applying it (`roomOpIsWellFormed`, `room-op
 tab with its elements, an `el` an element op (an add or update an element with an id and a type, a remove an id, a
 reorder a list, a patch an id and its fields), an `el-delta` an element id and a delta, a `changeset` a list of
 element ops if any, a `tab-meta` a patch, a `design-meta`
-a name and a list of tabs with ids and names; each but `design-meta` names its tab. One that does not is dropped
+a name and a list of tabs with ids (never empty) and names; each but `design-meta` names its tab. One that does not is dropped
 and logged (`[room] malformed op dropped`), so it can no longer stop every editor in the room, or each one that
 reconnects, from rendering. What an element or a patch holds is the stored-element migrations' to settle; a kind
 this build does not apply passes, to be ignored as before.
@@ -193,14 +193,19 @@ same migrations.
   judged and a newer build's new field on a known kind relays unchanged. A named field that breaks its rule is
   refused: the tab save refuses it too, so the room drops exactly what would make each peer's next save fail.
 - **A refused op goes nowhere.** It is not relayed, sequenced or kept for catch-up. The sender gets an `op-refused`
-  frame naming the op's kind, the reason (`invalid-element`, `duplicate-element`, `too-many-elements` or `room-made-op`), the
+  frame naming the op's kind, the reason (`invalid-element`, `duplicate-element`, `too-many-elements`, `room-made-op` or `invalid-tab`), the
   element and the field, and echoing the op's `ref`, so a save waiting on that op stops waiting. The editor logs
   `[room] op refused`.
 - **The log is bounded.** The room logs `[room] element op refused` with the op's kind, the reason and the field,
   never the element: at most 10 lines a minute per room, the first line after a full minute counting the lines held
   back (`suppressed`), so a client sending bad ops in a loop cannot flood the logs.
 - A Participant's `el` op is unchanged: it goes through the participant content rule and never relays as sent.
-  `tab-meta`, `el-delta`, a `remove` and a `reorder` carry no element and are not judged.
+  `el-delta`, a `remove` and a `reorder` carry no element and are not judged; a `tab-meta` is judged for its
+  tab's fields alone (below).
+- **A tab keeps its name as text.** Every tab save refuses a tab whose `name` is not text, so the room refuses a
+  `tab` op whose tab has no text `name`, and a `tab-meta` whose patch sets `name` to anything else or whose `clear`
+  lists `name` (`invalid-tab`, field `name`). Relayed, one such op left every peer holding a tab none of them
+  could save.
 - **A patch is the room's alone.** An `el` op of kind `patch` (some fields of one element) is what the room relays
   for a Participant's change, made from the stored element it has just written. No editor sends one, so a patch that
   arrives on a socket, an Editor's included, is refused (`room-made-op`, field `kind`) and goes nowhere. The room

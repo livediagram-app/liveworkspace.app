@@ -90,7 +90,9 @@ export function opFromScopedSender(op: unknown, tabScope: string | null): unknow
 // and position and are marked out of scope, exactly like the REST design
 // (redactDesignForScope).
 function redactDesignMeta(o: LooseOp, tabScope: string): unknown {
-  if (!Array.isArray(o.tabs)) return null;
+  // A list holding anything but tabs is withheld: every receiver drops it as malformed, and reading its ids threw.
+  if (!Array.isArray(o.tabs) || !o.tabs.every((t) => typeof t === 'object' && t !== null))
+    return null;
   return {
     ...o,
     tabs: (o.tabs as { id: string; orderIndex: number }[]).map((t) =>

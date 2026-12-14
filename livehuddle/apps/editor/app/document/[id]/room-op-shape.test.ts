@@ -68,6 +68,10 @@ describe('roomOpIsWellFormed', () => {
     ],
     ['a tab-meta without its patch', { kind: 'tab-meta', tabId: 't1' }],
     ['a document-meta without its tab list', { kind: 'document-meta', name: 'n' }],
+    [
+      'a document-meta naming a tab with an empty id',
+      { kind: 'document-meta', name: 'n', tabs: [{ id: '', name: 'T', orderIndex: 0 }] },
+    ],
     ['a document-meta tab without an id', { kind: 'document-meta', name: 'n', tabs: [null] }],
     ['no kind at all', { tabId: 't1' }],
     ['not an object', 'el'],

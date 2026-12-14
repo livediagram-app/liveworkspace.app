@@ -908,8 +908,10 @@ Refusals (the `error` string, final copy):
 - Routing is per edge and constant but for its waypoints: a router walks a fixed pattern, the segment
   router one step per waypoint, and an edge ending on an edge is routed once (memoised; a cycle stops).
   A curve with two or more corners is sampled `DRAWIO_CURVE_SAMPLES_PER_PIECE` per corner and grows
-  its kept points one at a time, each step comparing every sample with the renderer's curve:
-  O(k · samples · points), k the points kept (single digits on real curves). Measured on a private
+  its kept points one at a time. Each span between kept points is measured against its own and its
+  neighbours' stretch of the other curve, and a new point re-measures only the five or six spans it
+  moves, so a curve costs about its samples (a curved edge of 200 waypoints, once 75 s, samples in
+  0.2 s; measuring every sample against the whole curve each step was cubic). Measured on a private
   corpus of 20 real files (549 arrows): 1.0 s for all imports together in the jsdom test runner, the
   slowest file 0.22 s.
 - The importer is one lazy chunk (`import('@/packages/drawio-import/src/import')`), not in the editor's first load.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { load } from 'js-yaml';
 import { composePart } from './compose';
 import { YAML_SCHEMA } from './parse';
@@ -141,6 +142,19 @@ services:
     const part = partOf('services:\n  web_app: {}\n  web-app: {depends_on: [web_app]}\n');
     expect(part.nodes.map((n) => n.id)).toEqual(['svc-web-app', 'svc-web-app-2']);
     expect(edgesOf(part)).toEqual(['svc-web-app-2>svc-web-app']);
+  });
+
+  // Each further name slugging alike used to try every number from 2 again: 60,000 services named by one CJK character
+  // each (every one slugs to `x`) took two minutes.
+  it('keeps thousands of names slugging alike apart in time linear in their count', () => {
+    const services: Record<string, unknown> = {};
+    for (let i = 0; i < 60000; i++) services[String.fromCodePoint(0x4e00 + i)] = {};
+    let part: ReturnType<typeof composePart> | undefined;
+    const ms = cpuMsOf(() => (part = composePart({ services }, 'f')));
+    expect(ms).toBeLessThan(cpuBudgetMs(500));
+    if (!part?.ok) throw new Error('not drawn');
+    expect(part.part.nodes.slice(0, 3).map((n) => n.id)).toEqual(['svc-x', 'svc-x-2', 'svc-x-3']);
+    expect(new Set(part.part.nodes.map((n) => n.id)).size).toBe(60000);
   });
 
   it('reads past entries it cannot use', () => {

@@ -200,6 +200,26 @@ describe('applyElementDelta (docs/specs/012-collaboration/collab-race-hardening.
     ]);
   });
 
+  // A malformed `check` from a hostile socket (collab-race-hardening.md: a malformed frame is dropped rather than
+  // applied): with no index it threw in every peer's editor, and one with no `done` left a row no tab save accepts.
+  it('leaves the element as it was for a malformed check delta', () => {
+    const list = card({
+      shape: 'checklist',
+      checklistItems: [
+        { text: 'one', done: false },
+        { text: 'two', done: false },
+      ],
+    });
+    const malformed = [
+      { kind: 'check', text: 'one', done: true },
+      { kind: 'check', index: 0, text: 'one' },
+      { kind: 'check', index: 0, text: 'one', done: 'yes' },
+      { kind: 'check', index: 0, done: true },
+      { kind: 'check', index: '0', text: 'one', done: true },
+    ] as unknown as ElementDelta[];
+    for (const delta of malformed) expect(applyElementDelta(list, delta)).toBe(list);
+  });
+
   it('two replies at once both land; a replay does not duplicate', () => {
     const el = apply(
       card(),
