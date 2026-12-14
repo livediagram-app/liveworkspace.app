@@ -71,22 +71,10 @@ describe('buildDrawnBoxed', () => {
     expect(unseeded.textSize).toBe('md'); // the shape factory's own default
   });
 
-  it('draws a link card to the dragged box, with no tilt and no fixed size', () => {
-    const dragged = buildDrawnBoxed({ type: 'link-card' }, 0, 0, 500, 400, null, tab());
-    expect(dragged.width).toBe(500);
-    expect((dragged as { fixedSize?: boolean }).fixedSize).toBeUndefined();
-    expect(dragged.rotation).toBeUndefined();
-  });
-
   it('carries the icon glyph + label, unlocking aspect for a tech mark (docs/specs/010-palette/technology-icons.md)', () => {
     const intent = { type: 'shape', kind: 'icon', iconId: 'aws-s3', label: 'S3' } as const;
     const out = buildDrawnBoxed(intent, 0, 0, 100, 100, null, tab());
     expect(out).toMatchObject({ iconId: 'aws-s3', label: 'S3', aspectLocked: false });
-  });
-
-  it('draws a link card to the dragged box (livediagram/docs/specs/009-elements/link-cards.md)', () => {
-    const out = buildDrawnBoxed({ type: 'link-card' }, 10, 10, 210, 110, null, tab());
-    expect(out).toMatchObject({ type: 'link-card', x: 10, y: 10, width: 200, height: 100 });
   });
 
   it('anchors a dragged image at the drawn top-left, uncentred', () => {

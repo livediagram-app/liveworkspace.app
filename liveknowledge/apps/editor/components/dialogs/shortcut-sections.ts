@@ -13,6 +13,7 @@
 // word (liveworkspace/docs/specs/022-interface-design/action-parity.md "Shortcuts"); only this editor's own keys
 // follow it.
 
+import { ALIGN_SHORTCUT_SECTION } from '@liveworkspace/workbench/lib/align-actions';
 import {
   IN_EVERY_APP_SECTION,
   type ShortcutSection,
@@ -36,6 +37,9 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌘', '⇧', '['], label: 'Send to Back' },
     ],
   },
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): from the one list the menus
+  // read.
+  ALIGN_SHORTCUT_SECTION,
   {
     heading: 'View',
     rows: [{ keys: ['Z'], label: 'Zen Mode (focus)' }],

@@ -98,14 +98,8 @@ export function useSnapshotsExtras(door: SnapshotsDoor, now = Date.now): History
             busy={state.busy}
             locked={working}
             onConfirm={(kind) => setConfirm(kind ? { id: snapshot.id, kind } : null)}
-            onRevert={async () => {
-              await state.revert(snapshot.id);
-              setConfirm(null);
-            }}
-            onDelete={async () => {
-              await state.remove(snapshot.id);
-              setConfirm(null);
-            }}
+            onRevert={() => void state.revert(snapshot.id).then(() => setConfirm(null))}
+            onDelete={() => void state.remove(snapshot.id).then(() => setConfirm(null))}
             onCompare={door.compare ? () => door.compare!(snapshot) : undefined}
           />
         </div>

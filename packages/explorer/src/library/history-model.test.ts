@@ -5,11 +5,9 @@ import { makeEvent } from '../test/fakeClient';
 import { EVENT_GLYPH_PATHS } from './event-icons';
 import {
   dateKey,
-  eventCategory,
   eventLabel,
   eventTone,
   formatDay,
-  sortCategories,
   timeLabel,
   TONE_INKS,
   toneColor,
@@ -58,17 +56,14 @@ describe('what an event in History says', () => {
     );
   });
 
-  it('gives every event type a tone, a category and a glyph of its own', () => {
+  it('gives every event type a tone and a glyph of its own', () => {
     for (const type of EVENT_TYPES) {
       expect(eventTone(type)).not.toBe('neutral');
-      expect(eventCategory(type)).not.toBe('other');
     }
     expect(eventTone('mystery')).toBe('neutral');
-    expect(eventCategory('mystery')).toBe('other');
     const paths = Object.values(EVENT_GLYPH_PATHS);
     expect(new Set(paths).size).toBe(paths.length);
     expect(eventTone('trashed')).toBe('danger');
-    expect(sortCategories(['other', 'edits', 'comments'])).toEqual(['comments', 'edits', 'other']);
   });
 
   it('keeps each tone’s ink at 4.5:1 or more on a dark surface, as on a light one', () => {
@@ -170,7 +165,6 @@ describe('a setting changed (Work Tracker 1657)', () => {
       detail: { ...changed, agent: 'Claude', via: 'mcp' },
     });
     expect(eventLabel(event)).toBe('AI Editing Changed');
-    expect(eventCategory('setting_changed')).toBe('settings');
     expect(eventTone('setting_changed')).toBe('structural');
     expect(actorWords(event, 'user_me')).toBe('Claude for Sam');
     expect(eventWords(event, 'user_me', () => null)).toEqual({
@@ -185,14 +179,6 @@ describe('a setting changed (Work Tracker 1657)', () => {
     expect(eventWords(bare, null, () => null).detail).toBeNull();
     const to = makeEvent(1, { type: 'setting_changed', detail: { to: 'Edit Any Page' } });
     expect(eventWords(to, null, () => null).detail).toBe('To Edit Any Page');
-  });
-
-  it('files Settings between Sharing and Teams', () => {
-    expect(sortCategories(['teams', 'settings', 'sharing'])).toEqual([
-      'sharing',
-      'settings',
-      'teams',
-    ]);
   });
 });
 

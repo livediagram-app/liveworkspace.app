@@ -508,6 +508,9 @@ locked`); at `MAX_PAGES` refused with the toast "A tab holds at most 100 pages: 
 
 ### Image backgrounds
 
+Retired with the spec's "Image backgrounds" (its page panel UI is gone); the stored `PageFill` image, its tone, drawing,
+export and references stay as below.
+
 - Category: `BackgroundSection` offers `['solid', 'gradient', 'image']`; `backgroundCategoryOf` answers `'image'` for a picture. The Image category is
   `ImageBackgroundChoices(page, accent = themePresetAccent(themePresets), onPick, onPreview)`;
   `onPick(fill)` is the section's `onBackground({ fill })` (one `setBackground`, so the re-inking of

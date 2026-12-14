@@ -197,12 +197,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
             : // Hyphenated kinds ('mind-node', 'session-button', ...) need
               // their spelled-out token or they split from the copy path's.
               shapeTelemetryToken(intent.kind)
-        : intent.type === 'link-card'
-          ? // titleCase would emit 'Link-Card' (it capitalises at the
-            // hyphen); the click path always reported 'LinkCard', so
-            // moving the event here must not split the dashboard token.
-            'LinkCard'
-          : 'Image';
+        : 'Image';
     track('Element', 'Added', label);
     // An image lands as its empty placeholder, selected, with no picker popping up: the
     // placeholder's Select Image button (or a double-click) opens it when the person is ready

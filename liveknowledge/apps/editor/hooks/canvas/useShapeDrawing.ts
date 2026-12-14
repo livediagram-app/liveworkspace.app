@@ -26,14 +26,9 @@ import { getTheme } from '@/lib/themes';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { opensForTyping, type PendingDraw } from '@/lib/draw-mode';
-import {
-  buildDressedDrawnArrow,
-  buildDrawnBoxed,
-  buildDrawnComponent,
-  buildDrawnLogoStrip,
-} from '@/lib/draw-commit';
+import { buildDressedDrawnArrow, buildDrawnBoxed } from '@/lib/draw-commit';
 import type { CanvasTool } from '@/components/palette/palette.types';
-import { componentTelemetryType, shapeTelemetryToken } from '@/lib/element-telemetry';
+import { shapeTelemetryToken } from '@/lib/element-telemetry';
 
 type ShapeDrawingDeps = {
   editsBlocked: boolean;
@@ -160,25 +155,6 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
       setPendingDraw(null);
       return;
     }
-    if (intent.type === 'component' && intent.kind === 'logo-strip') {
-      // A stack and its logos (docs/specs/009-elements/logo-strip.md), placed together and settled by the commit.
-      const strip = buildDrawnLogoStrip(startX, startY, endX, endY);
-      commit((els) => [...els, ...strip]);
-      setSelectedId(strip[0]!.id);
-      setPendingDraw(null);
-      track('Element', 'Added', componentTelemetryType(intent.kind));
-      return;
-    }
-    if (intent.type === 'component') {
-      const placed = styleNewElement(
-        buildDrawnComponent(intent.kind, startX, startY, endX, endY, getTheme(activeTab.theme)),
-      );
-      commit((els) => [...els, placed]);
-      setSelectedId(placed.id);
-      setPendingDraw(null);
-      track('Element', 'Added', componentTelemetryType(intent.kind));
-      return;
-    }
     const dressed = styleNewElement(
       buildDrawnBoxed(intent, startX, startY, endX, endY, inheritSizeRef.current, activeTab),
     );
@@ -218,17 +194,12 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
             ? 'Sticky'
             : intent.type === 'table'
               ? titleCaseType('table')
-              : intent.type === 'link-card'
-                ? // titleCase would emit 'Link-Card' (it capitalises at the
-                  // hyphen); the click path always reported 'LinkCard', so
-                  // moving the event here must not split the dashboard token.
-                  'LinkCard'
-                : intent.type === 'video'
-                  ? // One token for all six providers, matching the old click
-                    // path: docs/specs/017-telemetry/telemetry.md's vocabulary is by element kind, and the
-                    // provider is a user choice, not a new kind.
-                    'Video'
-                  : 'Image';
+              : intent.type === 'video'
+                ? // One token for all six providers, matching the old click
+                  // path: docs/specs/017-telemetry/telemetry.md's vocabulary is by element kind, and the
+                  // provider is a user choice, not a new kind.
+                  'Video'
+                : 'Image';
     track('Element', 'Added', label);
     // An image lands as its empty placeholder, selected, with no picker popping up: the
     // placeholder's Select Image button (or a double-click) opens it when the person is ready

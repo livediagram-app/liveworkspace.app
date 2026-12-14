@@ -31,10 +31,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-let refresh: () => Promise<void> = async () => {};
-function Probe({ limits, again }: { limits: WalkthroughLimits | null; again: () => void }) {
+const probe: { refresh: () => Promise<void> } = { refresh: async () => {} };
+// Hands the provider's refresh out to the test through a prop, read during render.
+function Probe({
+  limits,
+  again,
+  onRefresh,
+}: {
+  limits: WalkthroughLimits | null;
+  again: () => void;
+  onRefresh: (refresh: () => Promise<void>) => void;
+}) {
   useTierReread(limits, again);
-  refresh = useRefreshSubscription();
+  onRefresh(useRefreshSubscription());
   return null;
 }
 
@@ -47,7 +56,7 @@ function mount(limits: WalkthroughLimits | null) {
   const again = vi.fn();
   const view = render(
     <SubscriptionProvider getToken={tokenOf('tok')} fetch={fetcher}>
-      <Probe limits={limits} again={again} />
+      <Probe limits={limits} again={again} onRefresh={(r) => (probe.refresh = r)} />
     </SubscriptionProvider>,
   );
   return { owners, calls, again, view };
@@ -74,7 +83,7 @@ describe('useTierReread', () => {
     expect(again).not.toHaveBeenCalled();
     owners[ME] = ownerView(ME, 'upgrade', 'pro');
     await act(async () => {
-      await refresh();
+      await probe.refresh();
     });
     await waitFor(() => expect(again).toHaveBeenCalledTimes(1));
     await act(async () => {
@@ -83,7 +92,7 @@ describe('useTierReread', () => {
     expect(again).toHaveBeenCalledTimes(2);
     // The same tiers read again: nothing more.
     await act(async () => {
-      await refresh();
+      await probe.refresh();
     });
     expect(again).toHaveBeenCalledTimes(2);
   });
@@ -114,7 +123,7 @@ describe('useTierReread', () => {
     await waitFor(() => expect(calls.filter((c) => c.path.startsWith('/owner')).length).toBe(2));
     owners[OWNER] = ownerView(OWNER, 'none', 'pro');
     await act(async () => {
-      await refresh();
+      await probe.refresh();
     });
     await waitFor(() => expect(again).toHaveBeenCalledTimes(1));
     view.unmount();

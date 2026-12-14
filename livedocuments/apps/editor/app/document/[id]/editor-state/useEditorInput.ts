@@ -10,6 +10,7 @@ import { typeKeyIntoArticle } from '@/lib/article/article-key-route';
 import { useClipboard } from '@/hooks/canvas/useClipboard';
 import { useCanvasA11y } from '@/hooks/canvas/useCanvasA11y';
 import { useNudgeSelection } from '@/hooks/canvas/useNudgeSelection';
+import { useAlignSelection } from '@/hooks/canvas/useAlignSelection';
 import { track } from '@/lib/telemetry';
 import { useEditorDrag } from '@/hooks/canvas/useEditorDrag';
 import { useElementLinks } from '@/hooks/canvas/useElementLinks';
@@ -216,6 +217,17 @@ export function useEditorInput({
     autoRebindArrowsRef,
   });
 
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): one commit, one undo step,
+  // every entry point's (the Align menu, the selection menu, the command palette, the keys).
+  const alignSelection = useAlignSelection({
+    isReadOnly,
+    readSelection,
+    activeTab,
+    pages: pagesMode.pages,
+    commit,
+    autoRebindArrowsRef,
+  });
+
   // Drag state machine + its global pointer-move / pointer-up
   // listeners live in useEditorDrag (see apps/editor/hooks/useEditorDrag.ts).
   // The hook owns the drag state and the four `begin*` dispatchers.
@@ -344,6 +356,7 @@ export function useEditorInput({
     onAddImage: addImage ?? null,
     onBeginEditSelected: beginEdit,
     onNudgeSelection: nudgeSelection,
+    onAlignSelection: alignSelection.run,
     onStepPage: (dir) => {
       const to = pageStep(pagesMode.pages, currentPageIdNow(), dir);
       if (to) pagesMode.focusPage(to);
@@ -446,6 +459,7 @@ export function useEditorInput({
     dropBoardFile,
     hasClipboard,
     toggleZenMode,
+    alignSelection: alignSelection.run,
   };
 }
 

@@ -17,7 +17,16 @@ const [slide] = layOutPages([newSlidePage('s', 'slide')]);
 function show() {
   const onApply = vi.fn();
   const onPreview = vi.fn();
-  render(<PageLayoutsButton page={slide!} labelled onApply={onApply} onPreview={onPreview} />);
+  render(
+    <PageLayoutsButton
+      page={slide!}
+      pageAt={0}
+      pageCount={1}
+      labelled
+      onApply={onApply}
+      onPreview={onPreview}
+    />,
+  );
   return { onApply, onPreview };
 }
 
@@ -45,8 +54,31 @@ describe('PageLayoutsButton', () => {
     expect(document.querySelector('[data-page-layouts-popover]')).toBeNull();
   });
 
+  it('opens on the category the page’s place suggests, the categories down the side', () => {
+    render(
+      <PageLayoutsButton
+        page={slide!}
+        pageAt={4}
+        pageCount={5}
+        labelled
+        onApply={vi.fn()}
+        onPreview={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+    const rail = screen.getByRole('navigation', { name: 'Layout categories' });
+    expect(rail.querySelector('[aria-current="true"]')?.textContent).toMatch(/^Closing/);
+  });
+
   it("opens from elsewhere on a new open request (the page's Use a Layout invite)", () => {
-    const props = { page: slide!, labelled: true, onApply: vi.fn(), onPreview: vi.fn() };
+    const props = {
+      page: slide!,
+      pageAt: 0,
+      pageCount: 1,
+      labelled: true,
+      onApply: vi.fn(),
+      onPreview: vi.fn(),
+    };
     const { rerender } = render(<PageLayoutsButton {...props} openRequest={0} />);
     expect(document.querySelector('[data-page-layouts-popover]')).toBeNull();
     rerender(<PageLayoutsButton {...props} openRequest={1} />);

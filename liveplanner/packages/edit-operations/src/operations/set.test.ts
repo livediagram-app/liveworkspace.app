@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applied, lines, refused } from '../fixtures/outcomes';
-import { lockedDashboard, run } from '../fixtures/run';
+import type { Element, Tab } from '@liveplanner/project';
+import { addLine, lockedDashboard, run } from '../fixtures/run';
+import { sprintDashboard } from '../fixtures/sprint-dashboard';
 
 describe('set', () => {
   it('changes the named fields and nothing else', () => {
@@ -47,6 +49,46 @@ describe('set', () => {
       ],
     });
     expect(refused(run('set w1 planVeiw={"view":"gantt"}')).hint).toBe('did you mean planView?');
+  });
+
+  // docs/specs/029-sheets/sheet-store.md "A Sheet element always names its sheet".
+  it("never leaves a Sheet without its sheet, and still moves it to another of the plan's sheets", () => {
+    const frame = {
+      id: 's1',
+      type: 'shape',
+      shape: 'plan-sheet',
+      x: 0,
+      y: 600,
+      width: 960,
+      height: 560,
+      planSheet: { sheetId: 'sheet0001' },
+    } as unknown as Element;
+    const base = sprintDashboard();
+    const tab: Tab = { ...base, elements: [...base.elements, frame] };
+    for (const value of ['planSheet=', 'planSheet={"sheetId":""}', 'planSheet={}']) {
+      const rejection = refused(run(`set s1 ${value}`, tab));
+      expect(rejection).toMatchObject({ code: 'invalid_value' });
+      expect(rejection.details[0]).toMatch(/must name one of the plan's sheets/);
+      expect(rejection.hint).toMatch(/^add_sheet .*blank-spreadsheet template/);
+    }
+    expect(lines(run('set s1 planSheet={"sheetId":"sheet0002"}', tab))[0]).toMatch(
+      /^~ s1 {2}planSheet \(changed\)/,
+    );
+  });
+
+  it('refuses an add of a Sheet with no sheet', () => {
+    const add = addLine({
+      type: 'shape',
+      shape: 'plan-sheet',
+      x: 0,
+      y: 0,
+      width: 960,
+      height: 560,
+    });
+    expect(refused(run(add))).toMatchObject({
+      code: 'invalid_value',
+      details: [expect.stringMatching(/^a plan-sheet frames one of the plan's sheets/)],
+    });
   });
 
   it('refuses identity and live fields', () => {

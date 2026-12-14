@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
+    "./fake-google": "./src/fake-google/index.ts",
     "./formats": "./src/formats.ts",
     "./server": "./src/server/index.ts"
   },
@@ -21,7 +22,6 @@
     "@liveworkspace/sites": "workspace:*"
   },
   "devDependencies": {
-    "@liveworkspace/fake-google": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.11",

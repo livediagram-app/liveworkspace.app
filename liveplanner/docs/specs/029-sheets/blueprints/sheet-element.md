@@ -510,8 +510,12 @@ over `offsetWidth`.
   `SheetBuildAnimation`, **Opening Sheet** and `LoadingSweep` centred in the grid area (`role="status"`); reduced
   motion shows the finished table, still.
 - Error loading: `SheetFace` over skeleton grid lines, "Couldn't load this sheet" with **Try Again**.
-- Not found: `SheetFace` over skeleton grid lines, "This sheet is no longer in this project", **Remove** for
+- Not found: `SheetFace` over skeleton grid lines, "This sheet is no longer in this plan", **Remove** for
   editors.
+- No sheet (an orphan: `planSheet` absent or its `sheetId` empty, with no `copyOf` or `start`): `SheetFace` over
+  skeleton grid lines, "This Sheet has no sheet yet"; for an editor who may shape, **Start Blank Sheet**
+  (`commitElements`: `planSheet` becomes `{ …kept, sheetId: newPlanSheetId(), start: BLANK_SHEET_START }`), which
+  `useSheetModel`'s template-start path then makes.
 - Final copy is the spec's; toolbar tooltips are Title Case ("Fewer Decimals", "Merge Cells").
 
 ## Accessibility

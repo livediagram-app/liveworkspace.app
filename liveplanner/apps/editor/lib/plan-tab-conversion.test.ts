@@ -38,9 +38,55 @@ describe('converting an old Plan tab', () => {
     expect(convertPlanTab(tab([shape('b', 'plan-board', 0, 0)]), createTab, newId)).toEqual([
       expect.objectContaining({ id: 'p', kind: 'board' }),
     ]);
-    expect(convertPlanTab(tab([shape('s', 'plan-sheet', 0, 0)]), createTab, newId)![0]!.kind).toBe(
-      'sheet',
-    );
+    const sheet = shape('s', 'plan-sheet', 0, 0, { planSheet: { sheetId: 'sheet0001' } });
+    expect(convertPlanTab(tab([sheet]), createTab, newId)![0]!.kind).toBe('sheet');
+  });
+
+  // An orphan Sheet (no sheet behind it) is dropped, never moved to a tab of its own.
+  it('drops a Sheet that frames no sheet, so an orphan beside a real Sheet leaves one Sheet tab', () => {
+    const real = shape('real', 'plan-sheet', 400, 0, { planSheet: { sheetId: 'sheet0001' } });
+    const out = convertPlanTab(tab([shape('orphan', 'plan-sheet', 0, 0), real]), createTab, newId)!;
+    expect(out).toHaveLength(1);
+    expect(out[0]).toEqual(expect.objectContaining({ id: 'p', kind: 'sheet', elements: [real] }));
+  });
+
+  it('treats an empty sheet id as an orphan, but keeps a template start or a copy still to make', () => {
+    const empty = shape('e', 'plan-sheet', 0, 0, { planSheet: { sheetId: '' } });
+    const start = shape('t', 'plan-sheet', 0, 0, { planSheet: { sheetId: '', start: 'blank' } });
+    const copy = shape('c', 'plan-sheet', 0, 0, {
+      planSheet: { sheetId: '', copyOf: 'sheet0001' },
+    });
+    expect(convertPlanTab(tab([empty, start]), createTab, newId)).toEqual([
+      expect.objectContaining({ kind: 'sheet', elements: [start] }),
+    ]);
+    const bare = shape('n', 'plan-sheet', 0, 0, { planSheet: {} });
+    expect(convertPlanTab(tab([bare, copy]), createTab, newId)).toEqual([
+      expect.objectContaining({ kind: 'sheet', elements: [copy] }),
+    ]);
+  });
+
+  it('moves the real Sheet beside a board to a tab of its own, never the orphan', () => {
+    const real = shape('real', 'plan-sheet', 400, 0, { planSheet: { sheetId: 'sheet0001' } });
+    const board = shape('b', 'plan-board', 0, 0);
+    const [dash, ...made] = convertPlanTab(
+      tab([shape('orphan', 'plan-sheet', 0, 0), board, real]),
+      createTab,
+      newId,
+    )!;
+    expect(dash!.kind).toBe('dashboard');
+    expect(made.map((t) => [t.name, t.kind, t.elements.map((e) => e.id)])).toEqual([
+      ['Board', 'board', ['b']],
+      ['Sheet', 'sheet', ['real']],
+    ]);
+  });
+
+  it('leaves a tab of orphans alone empty, of the general kind, for Start Planning', () => {
+    const out = convertPlanTab(
+      tab([shape('o1', 'plan-sheet', 0, 0), shape('o2', 'plan-sheet', 0, 0)]),
+      createTab,
+      newId,
+    )!;
+    expect(out).toEqual([expect.objectContaining({ id: 'p', kind: 'diagram', elements: [] })]);
   });
 
   it('moves each board and Sheet to a tab of its own and makes this tab their Dashboard', () => {

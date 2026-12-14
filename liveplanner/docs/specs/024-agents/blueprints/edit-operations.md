@@ -17,7 +17,8 @@ Scope, by file:
 | `packages/edit-operations/src/index.ts`                                    | The public surface (listed under [Interfaces and contracts](#interfaces-and-contracts))                                                                                                                                                         |
 | `packages/edit-operations/src/types.ts`                                    | `EditOperation` and one type per operation, `Selector`, `FieldValue`, `ApplyOptions`, outcomes                                                                                                                                                  |
 | `packages/edit-operations/src/vocabulary.ts`                               | `EDIT_OPERATION_NAMES`, `OPERATION_MEMBERS`, `SELECTOR_KEYS`, `FLAG_MEMBERS`, `RESERVED_WORDS`, constants; the bounds (cuts, caps, distances, `PROTOTYPE_KEYS`) re-exported from `@liveworkspace/edit-operations/limits`                        |
-| `packages/edit-operations/src/plan-elements.ts`                            | `PLAN_ELEMENT_KINDS`, `PLAN_ELEMENT_ABOUT`, `PLAN_COMMON_FIELDS`, `PLAN_KIND_FIELDS`, `PLAN_VIEW_FORMAT`, `planElementIssue`                                                                                                                    |
+| `packages/edit-operations/src/plan-elements.ts`                            | `PLAN_ELEMENT_KINDS`, `PLAN_ELEMENT_ABOUT`, `PLAN_COMMON_FIELDS`, `PLAN_KIND_FIELDS`, `PLAN_VIEW_FORMAT`, `planElementIssue`, `planSheetIssue`, `PLAN_SHEET_HOW`                                                                                |
+| `packages/edit-operations/src/plan-sheet-binding.ts`                       | `newSheetFrames`, `unboundSheetIssue` (Sheets that name no sheet)                                                                                                                                                                               |
 | `../packages/edit-operations/src/tokenise.ts`                              | `tokeniseLine`: words, quotes, JSON escapes, columns; one copy for every product, re-exported from `@liveworkspace/edit-operations/tokenise`                                                                                                    |
 | `packages/edit-operations/src/parse-line.ts`                               | `parseOperationWords`: one line form line's words into one raw operation; an `add` line is refused                                                                                                                                              |
 | `packages/edit-operations/src/parse-json.ts`                               | `validateEditOperation(s)`: one JSON form object, checked member by member                                                                                                                                                                      |
@@ -150,9 +151,12 @@ label    := a quoted value
 
 - **`add`** takes `{ op: "add", element }` only. `planElementIssue(element)` refuses anything but a Plan element as
   `invalid_value` (`shape "square" is not an element a liveplanner tab holds`, hint `PLAN_KINDS_HINT`), logged
-  `[edit-ops] not-plan`; a chart without a `chartSource` object is refused the same way. A given `id` must be free
+  `[edit-ops] not-plan`; a chart without a `chartSource` object is refused the same way, and so is a `plan-sheet`
+  whose `planSheet` names no sheet (`planSheetIssue`: no `planSheet`, or an empty `sheetId`; the issue names
+  `add_sheet` and the `blank-spreadsheet` template, [Sheet store](../../029-sheets/sheet-store.md#agents)). A given `id` must be free
   (`id_taken`); without one the element takes `options.makeId()`. The element is kept where its `x` and `y` put it.
-- **`set`** writes the fields with `writeFieldsOnto` on each target. A change that leaves every field as it was
+- **`set`** writes the fields with `writeFieldsOnto` on each target; a `planSheet` it writes onto a `plan-sheet` must
+  pass `planSheetIssue` (else `invalid_value`, `planSheet=…: <issue>`). A change that leaves every field as it was
   writes nothing (E1).
 - **`rm`** removes each target after the lock check.
 - **`test`** compares each named field with `sameValue`; any difference is `test_failed`, naming expected and actual.
@@ -161,6 +165,18 @@ label    := a quoted value
 
 `normaliseElement` on every touched element (never on the rest: I2), then validation with reasons. Nothing is laid
 out, re-anchored or reordered.
+
+### Sheets that name no sheet
+
+`plan-sheet-binding.ts` is the second half of "a Sheet element always names its sheet"
+([Sheet store](../../029-sheets/sheet-store.md#agents)), the half that needs the project's sheets, so the api runs it:
+`newSheetFrames(next, previous)` lists the `plan-sheet` elements of `next` whose `(id, sheetId)` pair `previous` does
+not hold, leaving out one still being made (`planSheet.start` or `planSheet.copyOf`), so a stored orphan left as it is
+is never checked again. `unboundSheetIssue(frames, sheetIds)` names the first whose `sheetId` the project does not hold
+(`element "<id>": planSheet names sheet "<sheetId>", which this plan does not hold; <PLAN_SHEET_HOW>`), or null. The
+api's changeset pipeline (`apps/api/src/changesets/sheet-frames.ts`) reads the project's sheet ids only when
+`newSheetFrames` is not empty and refuses `422 invalid_value`, logged `[changeset] unbound-sheet`; an API token's
+seeded tabs (`token-tab-elements.ts`) run it with no sheets, as a new plan holds none.
 
 ### Replace
 
@@ -188,6 +204,10 @@ formatResultFooter(footer: ResultFooter): string;
 formatRejections(errors: readonly EditRejection[]): string;
 addableKinds(): readonly string[]; elementKindsText(): string; elementFormatText(kind: string): string | null;
 planElementIssue(raw: Readonly<Record<string, unknown>>): string | null;
+planSheetIssue(planSheet: unknown): string | null;
+newSheetFrames(next: readonly unknown[], previous: readonly unknown[]): SheetFrame[];
+unboundSheetIssue(frames: readonly SheetFrame[], sheetIds: ReadonlySet<string>): string | null;
+type SheetFrame = { id: string; sheetId: string };
 
 type EditOperation =
   | { op: 'add'; element: Record<string, unknown> }

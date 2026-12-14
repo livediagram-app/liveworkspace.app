@@ -20,6 +20,8 @@ import {
 import type { CommandSearchItem } from '@/lib/search';
 import { track } from '@/lib/telemetry';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
+import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
 
 // What the catalogue is built with: which commands exist, and their words, depend on the context
 // alone, never on the handlers, so the searchable list needs none.
@@ -39,6 +41,7 @@ const INERT_HANDLERS: CommandHandlers = {
   openImport: noop,
   openSettings: noop,
   openShortcuts: noop,
+  align: noop,
 };
 
 export function useEditorCommands(): {
@@ -70,11 +73,18 @@ export function useEditorCommands(): {
     setSettingsOpen,
     openSettingsOn,
     workbenchMode,
+    alignSelection,
   } = ctx;
 
   // Offline projects (docs/specs/006-project/offline-mode.md) have nothing on the server to share, so the
   // Share command is withheld the same way the header hides its button.
   const isOffline = useIsOfflineProject(projectId);
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): read as a count, so the
+  // palette re-renders only when what it offers can change.
+  const selectionCount = useSelectionOf((s) =>
+    s.multiSelectedIds.size > 0 ? s.multiSelectedIds.size : s.selectedId ? 1 : 0,
+  );
+  const align = alignChoices(selectionCount);
 
   // Read-only gating happens inside the pure builder (docs/specs/007-editor/command-palette.md): view-only
   // visitors keep the view-safe subset, editors get the full catalogue.
@@ -87,8 +97,20 @@ export function useEditorCommands(): {
       canShare: canShareProject,
       isOffline,
       workbench: workbenchMode,
+      canAlign: align.align,
+      canDistribute: align.distribute,
     }),
-    [isReadOnly, canUndo, canRedo, zenMode, canShareProject, isOffline, workbenchMode],
+    [
+      isReadOnly,
+      canUndo,
+      canRedo,
+      zenMode,
+      canShareProject,
+      isOffline,
+      workbenchMode,
+      align.align,
+      align.distribute,
+    ],
   );
 
   // Each handler is the editor's own action for that verb, as it is at the moment a command runs.
@@ -133,6 +155,8 @@ export function useEditorCommands(): {
       openSettingsOn('keyboard');
       track('UI', 'Opened', 'Shortcuts');
     },
+    // Tracks its own Element · Changed.
+    align: (action) => void alignSelection(action),
   };
 
   // The searchable catalogue changes only with the gating inputs.

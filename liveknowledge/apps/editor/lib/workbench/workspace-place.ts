@@ -124,8 +124,3 @@ export function appHrefOfPlace(place: WorkspacePlace): string {
   const path = `/document/${encodeURIComponent(place.documentId)}`;
   return place.shareCode ? `${path}?s=${encodeURIComponent(place.shareCode)}` : path;
 }
-
-// The place's name for `liveknowledge:place`: the Explorer view's kind, or `document`.
-export function placeView(place: WorkspacePlace): string {
-  return place.kind === 'document' ? 'document' : place.node.kind;
-}

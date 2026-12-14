@@ -105,24 +105,7 @@ export type MediaReleaseResponse =
 
 // `POST /app/owners/merge`: a guest signed up. Their images move to the account, except those whose
 // bytes the account already holds, which stay on the guest (the app keeps serving them by id).
-export type MediaMergeRequest = { from: string; to: string };
 export type MediaMergeResponse = { moved: string[]; kept: string[] };
-
-// The errors the service answers with, as `{ error }`.
-export type MediaError =
-  | 'unauthorized'
-  | 'not_found'
-  | 'forbidden'
-  | 'invalid_owner'
-  | 'invalid_body'
-  | 'invalid_dimensions'
-  | 'missing_length'
-  | 'file_too_large'
-  | 'unsupported_type'
-  | 'malformed_jpeg'
-  | 'gallery_full'
-  | 'upload_conflict'
-  | 'media_unavailable';
 
 // A full gallery (403): which cap, the cap, and where the owner stands.
 export type MediaGalleryFull = {

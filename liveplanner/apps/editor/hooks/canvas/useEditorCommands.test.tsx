@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 
 import { renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
+import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 
 // The search panel's command palette (docs/specs/007-editor/command-palette.md): the catalogue follows
 // the editor's state, and a command runs the editor's action as it is when it runs.
@@ -16,7 +19,12 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 const { useEditorCommands } = await import('./useEditorCommands');
 
-const run = () => renderHook(() => useEditorCommands());
+// The palette reads the selection's size (Align and Distribute) from the canvas's selection store.
+const store = createSelectionStore();
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <SelectionStoreProvider store={store}>{children}</SelectionStoreProvider>
+);
+const run = () => renderHook(() => useEditorCommands(), { wrapper });
 
 function editor(over: Record<string, unknown> = {}) {
   return {

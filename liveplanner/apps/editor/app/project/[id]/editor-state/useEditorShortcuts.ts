@@ -76,7 +76,7 @@ export function useEditorShortcuts(
     toggleLockMultiSelected,
     toggleLockSelected,
   } = styleSlice;
-  const { beginEdit, nudgeSelection, typeIntoSelected } = interactionSlice;
+  const { alignSelection, beginEdit, nudgeSelection, typeIntoSelected } = interactionSlice;
   // Copy / paste (in-app element clipboard + OS-clipboard image
   // paste). `copySelection` feeds the keyboard hook below; paste is
   // driven by a native `paste` listener the hook owns. See
@@ -136,6 +136,7 @@ export function useEditorShortcuts(
     copySelection,
     onBeginEditSelected: beginEdit,
     onNudgeSelection: nudgeSelection,
+    onAlignSelection: alignSelection,
     onTypeIntoSelected: typeIntoSelected,
     onToggleLock: () => {
       if (readSelection().multiSelectedIds.size > 0) {

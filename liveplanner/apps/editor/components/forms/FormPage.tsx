@@ -43,6 +43,7 @@ import { FormLockedStrip } from './FormLockedStrip';
 import { useFormMonth } from './FormMonth';
 import { FormSettingsButton, type FormSettingsSection } from './builder/FormSettingsButton';
 import { FormStatusBar } from './FormStatusBar';
+import { PHONE_ACTION_NAME } from './FormPhoneActions';
 import { ShareFormDialog } from './ShareFormDialog';
 import { FormFill } from './respond/FormFill';
 import { formLookProps } from './form-look';
@@ -334,6 +335,18 @@ export function FormPage({
                           // In the top row where a palette sits, on a desktop; heading the column on a phone.
                           top={phone ? null : canvas}
                           summary={canSummarise ? { on: summarising, toggle: toggleSummary } : null}
+                          // On a phone an Editor's Preview and Share Form join the bar's second row, the corner card
+                          // that holds them on a desktop not being drawn there (forms.md "Hearing about responses").
+                          phoneActions={
+                            phone && canEdit
+                              ? {
+                                  preview,
+                                  togglePreview,
+                                  published,
+                                  onShare: () => setShareOpen(true),
+                                }
+                              : null
+                          }
                           onNotTaking={(fix) => {
                             if (fix === 'share') setShareOpen(true);
                             else if (fix === 'responses') {
@@ -347,6 +360,7 @@ export function FormPage({
                               // Responses Go To is locked with the form.
                               !preview ? (
                                 <FormSettingsButton
+                                  {...(phone ? { nameClassName: PHONE_ACTION_NAME } : {})}
                                   tabs={tabs}
                                   link={link}
                                   open={settings}

@@ -41,21 +41,4 @@ export const MEDIA_TILES: PaletteTileDef[] = [
       </Glyph>
     ),
   },
-  {
-    id: 'tools:link-card',
-    blurb: 'A clickable preview of a link',
-    // Offered by no category (docs/specs/002-project-scope/not-in-livehuddle.md "Media: Image and Link card"): kept
-    // so a stored link card still finds its name and glyph. It left Travel with the Media category.
-    section: 'media',
-    label: 'Add Link Card',
-    description: "Link card. A bookmark preview with the page's title, favicon, and image.",
-    noTint: true,
-    action: { type: 'link-card' },
-    icon: (
-      <Glyph size={18} units={24}>
-        <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5" />
-        <path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5" />
-      </Glyph>
-    ),
-  },
 ];

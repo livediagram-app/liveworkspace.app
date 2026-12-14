@@ -89,16 +89,45 @@ describe('cards in search', () => {
     ]);
   });
 
-  it('leaves out archived and trashed cards, and lists none on an empty query', () => {
+  it('leaves out trashed cards, and lists none on an empty query', () => {
     n = 0;
-    const items = [
-      card('Old', { archived: true }),
-      card('Gone', { status: TRASH_STATUS }),
-      card('Old news'),
-    ];
-    expect(cardResults('old', { items: cardsOf(items) }).map((c) => c.name)).toEqual(['Old news']);
+    const items = [card('Gone', { status: TRASH_STATUS }), card('Old news')];
     expect(cardResults('gone', { items: cardsOf(items) })).toEqual([]);
     expect(cardResults('  ', { items: cardsOf(items) })).toEqual([]);
+  });
+
+  // docs/specs/026-plan/items.md "Archive": an archived card is found, after every live one and marked, so it can be
+  // opened and restored without Undo.
+  it('lists archived cards after every live one, marked Archived', () => {
+    n = 0;
+    const items = [
+      card('Old plan', { archived: true }),
+      card('Notes', { description: 'old ideas' }),
+      card('Old news'),
+    ];
+    const found = cardResults('old', { items: cardsOf(items) });
+    expect(found.map((c) => c.name)).toEqual(['Old news', 'Notes', 'Old plan']);
+    expect(found.map((c) => c.archived ?? false)).toEqual([false, false, true]);
+    // Its number finds it too.
+    expect(cardResults('1', { items: cardsOf(items) })[0]).toMatchObject({
+      name: 'Old plan',
+      archived: true,
+    });
+  });
+
+  it('opens an archived card on the first Archive board, else where the person is', () => {
+    n = 0;
+    const kanban = presetSetup('kanban');
+    const status = kanban.columns[0]!.status;
+    const old = card('Put away', { status, archived: true });
+    const withArchive = cardTabResolver([
+      tab('k', 'Sprint', [board('bk', kanban)]),
+      tab('x', 'Archive', [board('bx', presetSetup('archive'))]),
+      tab('y', 'More Archive', [board('by', presetSetup('archive'))]),
+    ]);
+    expect(withArchive(old)).toEqual({ id: 'x', name: 'Archive' });
+    expect(withArchive(card('Live', { status }))).toEqual({ id: 'k', name: 'Sprint' });
+    expect(cardTabResolver([tab('k', 'Sprint', [board('bk', kanban)])])(old)).toBeNull();
   });
 
   it('keeps the best few', () => {

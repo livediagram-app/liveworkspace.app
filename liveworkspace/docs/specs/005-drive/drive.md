@@ -7,8 +7,8 @@ it keeps up whether or not a tab is open, and every app gets it without a line o
 
 ```
 packages/drive               @liveworkspace/drive: wire shapes, constants, the file formats, the Drive REST and OAuth
-                             clients, the planners, and the browser client the UI uses
-packages/fake-google         @liveworkspace/fake-google: an in-memory Google (OAuth + Drive), for tests only
+                             clients, the planners, and the browser client the UI uses; `./fake-google`, an in-memory
+                             Google (OAuth + Drive) for tests only
 liveworkspace/apps/drive     the service Worker (@liveworkspace/drive-service) and its per-person Durable Object
 ```
 

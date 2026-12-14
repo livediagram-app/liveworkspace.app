@@ -23,9 +23,12 @@ export {
   PLAN_KIND_FIELDS,
   PLAN_VIEW_FORMAT,
   isPlanElementKind,
+  PLAN_SHEET_HOW,
   planElementIssue,
+  planSheetIssue,
   type PlanElementKind,
 } from './plan-elements';
+export { newSheetFrames, unboundSheetIssue, type SheetFrame } from './plan-sheet-binding';
 export type {
   AddOperation,
   Fields,

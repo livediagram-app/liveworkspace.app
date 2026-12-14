@@ -41,13 +41,13 @@ export function CanvasPaletteOverview() {
 
 // --- Selecting many ----------------------------------------------------------------------------
 
-/** A multi-selection with its floating toolbar: More, Filter Selection, Duplicate, Save to Library,
+/** A multi-selection with its floating toolbar: More, Filter Selection, Align, Duplicate, Save to Library,
  *  Export, Lock and Delete, over the union of the selected elements. */
 export function MultiSelectionBar() {
   const bx = 86;
   const by = 46;
   const ink = 'fill-none stroke-slate-500';
-  // The toolbar's buttons are icon-only: More, Filter Selection (the funnel), Duplicate,
+  // The toolbar's buttons are icon-only: More, Filter Selection (the funnel), Align, Duplicate,
   // Save to Library, Export, Lock and Delete, in that order.
   const icons: ReactNode[] = [
     <g key="more" className="fill-slate-500">
@@ -62,6 +62,11 @@ export function MultiSelectionBar() {
       strokeWidth={1.5}
       strokeLinejoin="round"
     />,
+    <g key="align" className={ink} strokeWidth={1.5} strokeLinecap="round">
+      <path d="M-6 -7 V7" />
+      <rect x={-3} y={-5} width={9} height={3.5} rx={1} />
+      <rect x={-3} y={1.5} width={5} height={3.5} rx={1} />
+    </g>,
     <g key="dup" className={ink} strokeWidth={1.5}>
       <rect x={-6} y={-6} width={8} height={8} rx={1.5} />
       <rect x={-2} y={-2} width={8} height={8} rx={1.5} />
@@ -113,7 +118,7 @@ export function MultiSelectionBar() {
           strokeWidth={1.8}
         />
       ))}
-      <Panel x={bx} y={by} w={251} h={36}>
+      <Panel x={bx} y={by} w={286} h={36}>
         {icons.map((icon, i) => (
           <g key={i} transform={`translate(${bx + 20 + i * 35} ${by + 18})`}>
             {icon}

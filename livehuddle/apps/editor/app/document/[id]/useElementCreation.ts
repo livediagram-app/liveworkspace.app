@@ -70,14 +70,6 @@ export function useElementCreation(opts: {
     beginDraw({ type: 'shape', kind: 'sticker', stickerId });
   };
 
-  // A link-card / bookmark (livediagram/docs/specs/009-elements/link-cards.md), drawn to size. The card starts empty
-  // ("double-click to add a link"); double-clicking opens the link picker,
-  // and setting a URL unfurls a preview.
-  const addLinkCard = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'link-card' });
-  };
-
   // An empty image placeholder (docs/specs/009-elements/images.md), drawn to size. Lives here rather
   // than in useEditorImages (which owns the picker, the gallery, and the
   // fill/clear mutators) because arming a draw needs `beginDraw`, and that
@@ -172,7 +164,6 @@ export function useElementCreation(opts: {
   return {
     addShape,
     addSticker,
-    addLinkCard,
     addImage,
     addAvatar,
     dropPaletteItem,

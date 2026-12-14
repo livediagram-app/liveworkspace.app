@@ -80,6 +80,7 @@ export function useWalkthroughs(host: WalkthroughHost) {
 
   // Asked once the editor is idle after the item opens, so the list never competes with the canvas's own first load.
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- another item's api: the last item's list goes before the idle read
     setList(null);
     setRead(false);
     setCanRecord(false);
@@ -125,6 +126,7 @@ export function useWalkthroughs(host: WalkthroughHost) {
 
   const recording = recorder.phase.kind;
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the recorder's phase is its own (useRecorder), mirrored for the panel's chrome
     setRecorderOpen(
       recording === 'setup' || recording === 'countdown' || recording === 'recording',
     );

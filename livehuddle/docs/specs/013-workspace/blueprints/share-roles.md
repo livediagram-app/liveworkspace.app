@@ -30,7 +30,7 @@ livediagram's [Later](../../../../../livediagram/docs/specs/013-workspace/share-
 | `apps/api/src/adder-key.ts` (new)                                                                                                        | `adderKeyFor(documentId, ownerId)`                                                                                                   |
 | `apps/api/src/routes/document-room-routes.ts`                                                                                            | The ticket carries `adderKey` for a Participant; the upgrade forwards `X-Verified-Adder`                                             |
 | `apps/api/src/document-room/document-room.ts`, `apps/api/src/document-room/room-message.ts`, `room-op-gate.ts`, `document-room-rules.ts` | Level on the session; op gate by class; participant `el` ops through the tab write queue                                             |
-| `apps/api/src/participant-write.ts` (new)                                                                                                | `writeParticipantOp`, `writeParticipantAnswers`: compare-and-swap writes of the rule's output                                        |
+| `apps/api/src/participant-write.ts` (new)                                                                                                | `participantTabStore`, `participantOpChange`, `writeParticipantAnswers`: compare-and-swap writes of the rule's output                |
 | `apps/editor/lib/editor-capabilities.ts` (new)                                                                                           | `resolveEditorCapabilities`, `EditorCapabilities`                                                                                    |
 | `apps/editor/app/document/[id]/*` (`useEditorState`, `tab-save-flow`, `editor-page-helpers`)                                             | `sessionRole: AccessLevel`; `can`; the participant save flow                                                                         |
 | `../packages/explorer/src/dialogs/share/ShareComposer.tsx`, `parts.tsx`                                                                  | Three cards                                                                                                                          |
@@ -82,8 +82,8 @@ An Editor's `el` op is relayed as today. A Participant's `el` op takes the parti
    `update` or `remove`. A `reorder` is dropped.
 2. **Queue.** The op joins the room's tab write queue (`tabWriteQueue`, SR2), so a document's participant writes
    run one at a time. (The Q&A board's writes shared it until part 4 of Work Tracker #423 removed the board.)
-3. **Write.** `writeParticipantOp(env, { documentId, tabId, ops: [op], adderKey })` reads the stored tab, runs
-   `applyParticipantOp` and compare-and-swaps the result (up to `TAB_CAS_MAX_ATTEMPTS`).
+3. **Write.** The queue runs `participantOpChange(op, adderKey)` against `participantTabStore(env, documentId, tabId)`:
+   it reads the stored tab, runs `applyParticipantOp` and compare-and-swaps the result (up to `TAB_CAS_MAX_ATTEMPTS`).
    The ops waiting on one tab drain together (`TabChangeQueue`, `@liveworkspace/api-kit/tab-swap`): one read, each op
    applied in order to the tab the op before it produced, one write. Each op is answered exactly as it would be
    alone, a rule that throws fails its op alone, and a drain the tab's cap refuses is answered op by op. The swap
@@ -267,12 +267,11 @@ export function participantTabChange(before: Tab, after: Tab, adderKey: string |
 `apps/api/src/participant-write.ts`:
 
 ```ts
-export type ParticipantWriteResult =
-  { ok: true; outcome: ParticipantOpResult } | { ok: false; status: 404 | 409 | 413 };
-export function writeParticipantOp(
-  env: Env,
-  req: { documentId: string; tabId: string; op: ElementOp; adderKey: string | null },
-): Promise<ParticipantWriteResult>;
+export function participantTabStore(env: Env, documentId: string, tabId: string): TabSwapStore<Tab>;
+export function participantOpChange(
+  op: ElementOp,
+  adderKey: string | null,
+): TabChange<Tab, ParticipantOpResult>;
 export function writeParticipantAnswers(
   env: Env,
   req: { documentId: string; tabId: string; ledger: TabLedger },

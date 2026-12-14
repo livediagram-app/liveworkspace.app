@@ -13,6 +13,7 @@ function handlers(): CommandHandlers {
     rotate: vi.fn(),
     combine: vi.fn(),
     mirrorCopy: vi.fn(),
+    align: vi.fn(),
     clearAnimation: vi.fn(),
     renumberSteps: vi.fn(),
     setMarker: vi.fn(),
@@ -420,5 +421,50 @@ describe('buildEditorCommands — locked tab and Plan mode', () => {
   it('keeps them on an unlocked tab', () => {
     const got = ids({ ...base, selectionCount: 1, singleIsBoxed: true });
     expect(got).toEqual(expect.arrayContaining(['auto-align', 'tool:eraser', 'tool:format']));
+  });
+});
+
+// docs/specs/008-canvas/align-and-distribute.md "Where it is": the palette names the menus' rows.
+describe('buildEditorCommands — Align and Distribute', () => {
+  it('offers the six aligns with two selected and Distribute with three', () => {
+    const two = ids({ ...base, selectionCount: 2, canAlign: true });
+    expect(two).toEqual(
+      expect.arrayContaining([
+        'align-left',
+        'align-centre',
+        'align-right',
+        'align-top',
+        'align-middle',
+        'align-bottom',
+      ]),
+    );
+    expect(two).not.toContain('distribute-horizontal');
+    const three = ids({ ...base, selectionCount: 3, canAlign: true, canDistribute: true });
+    expect(three).toEqual(expect.arrayContaining(['distribute-horizontal', 'distribute-vertical']));
+    expect(ids({ ...base, selectionCount: 2 })).not.toContain('align-left');
+  });
+
+  it('names one element aligning to its page "to Page", with no Distribute', () => {
+    const cmds = buildEditorCommands(
+      { ...base, selectionCount: 1, canAlign: true, canDistribute: true, alignToPage: true },
+      handlers(),
+    );
+    expect(cmds.find((c) => c.id === 'align-centre')?.name).toBe('Align Centre to Page');
+    expect(cmds.some((c) => c.id.startsWith('distribute-'))).toBe(false);
+  });
+
+  it('runs the align handler with the action, and offers none on a locked tab', () => {
+    const h = handlers();
+    const cmds = buildEditorCommands(
+      { ...base, selectionCount: 3, canAlign: true, canDistribute: true },
+      h,
+    );
+    cmds.find((c) => c.id === 'distribute-vertical')!.run();
+    expect(h.align).toHaveBeenCalledWith({ kind: 'distribute', axis: 'vertical' });
+    cmds.find((c) => c.id === 'align-bottom')!.run();
+    expect(h.align).toHaveBeenCalledWith({ kind: 'align', edge: 'bottom' });
+    expect(ids({ ...base, selectionCount: 2, canAlign: true, tabLocked: true })).not.toContain(
+      'align-left',
+    );
   });
 });

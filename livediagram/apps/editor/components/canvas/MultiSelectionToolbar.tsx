@@ -11,6 +11,8 @@ import {
   HoverCard,
   Glyph,
 } from '@livediagram/ui';
+import { AlignMenuButton } from '@liveworkspace/workbench/components/canvas/AlignMenu';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import { SaveToLibraryButton } from '@liveworkspace/workbench/components/library/SaveToLibraryButton';
 import type { LibrarySaveDraft } from '@liveworkspace/workbench/components/library/LibraryProvider';
 import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/SelectionFilterMenu';
@@ -35,6 +37,9 @@ type MultiSelectionToolbarProps = {
   onEditWithAi?: () => void;
   // Save to Library (liveworkspace/docs/specs/006-media/libraries.md): the selection as one item. Omitted read-only.
   onSaveToLibrary?: () => LibrarySaveDraft | null;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): an Editor's.
+  // Distribute is offered with three or more selected.
+  onAlign?: (action: AlignAction) => void;
   onDelete: () => void;
   onToggleLock: () => void;
   // Narrows the selection to one kind (Filter Selection menu). Omitted for
@@ -60,6 +65,7 @@ export function MultiSelectionToolbar({
   onDuplicate,
   onEditWithAi,
   onSaveToLibrary,
+  onAlign,
   onDelete,
   onToggleLock,
   onFilter,
@@ -100,6 +106,9 @@ export function MultiSelectionToolbar({
               selection — the divider marks that boundary. */}
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
+      ) : null}
+      {onAlign ? (
+        <AlignMenuButton onAlign={onAlign} distribute={selectedElements.length >= 3} />
       ) : null}
       <HoverCard title="Duplicate" description="Duplicate the selection, arrows included.">
         <button

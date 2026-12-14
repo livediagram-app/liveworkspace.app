@@ -14,6 +14,7 @@ import {
   PublicLinkPopover,
   Spinner,
   TextInput,
+  Tooltip,
   TrashIcon,
   formatRelativeTime,
   isComposingKey,
@@ -47,14 +48,15 @@ function Mark({
   children: ReactNode;
 }) {
   return (
-    <span
-      role="img"
-      aria-label={label}
-      title={label}
-      className={`shrink-0 ${brand ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'}`}
-    >
-      {children}
-    </span>
+    <Tooltip label={label}>
+      <span
+        role="img"
+        aria-label={label}
+        className={`shrink-0 ${brand ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'}`}
+      >
+        {children}
+      </span>
+    </Tooltip>
   );
 }
 
@@ -87,7 +89,8 @@ export function WalkthroughRow({
   const menu = useRowMenu({ disabled: !w.canDelete });
   const rowRef = useRef<HTMLLIElement>(null);
   const [renaming, setRenaming] = useState(false);
-  const [sharing, setSharing] = useState(false);
+  // The public link popover's anchor while it is open: the row, taken from its ref as Share is pressed.
+  const [shareAnchor, setShareAnchor] = useState<HTMLElement | null>(null);
   const run = (fn: () => void) => () => {
     menu.close();
     fn();
@@ -259,25 +262,31 @@ export function WalkthroughRow({
               plain
               label="Share"
               icon={<LinkIcon size={14} />}
-              onClick={run(() => setSharing(true))}
+              onClick={() => {
+                menu.close();
+                setShareAnchor(rowRef.current);
+              }}
             />
           ) : null}
           <MenuActionRow
             plain
             label="Delete"
             icon={<TrashIcon size={14} />}
-            onClick={run(() => rowRef.current && onDelete(rowRef.current))}
+            onClick={() => {
+              menu.close();
+              if (rowRef.current) onDelete(rowRef.current);
+            }}
           />
         </PortalMenu>
       ) : null}
       <PublicLinkPopover
-        open={sharing}
-        anchor={rowRef.current}
+        open={shareAnchor !== null}
+        anchor={shareAnchor}
         url={w.shareCode ? walkthroughShareUrl(w.shareCode) : null}
         title={SHARE_TITLE}
         description={SHARE_DESCRIPTION}
         onShare={async (on) => (await onShare(on)) !== null}
-        onClose={() => setSharing(false)}
+        onClose={() => setShareAnchor(null)}
       />
     </li>
   );
