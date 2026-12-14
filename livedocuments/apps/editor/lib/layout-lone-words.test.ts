@@ -15,8 +15,9 @@ import {
 import { buildPageLayout, PAGE_LAYOUTS } from '@livedocuments/templates';
 import { BOLD_EM, textAdvanceEm } from '@liveworkspace/model-core/text-advance';
 
-// docs/specs/007-editor/pages-mode.md "Design infographics" and "Detail infographics" (Work Tracker 1747, 1748): no
-// title, lead or caption ends on a word alone, in the export's wrap or in the editor's. The editor wraps with the
+// docs/specs/007-editor/pages-mode.md "Design infographics", "Detail infographics" and "Closing infographics" (Work
+// Tracker 1747 to 1749): no title, lead or caption ends on a word alone, in the export's wrap or in the editor's.
+// The editor wraps with the
 // canvas's 2D measure (layoutTextFace); this stands in Inter's own advances for it, the face the canvas sets them in,
 // and wraps as the canvas does: greedily, in the box less its padding and a pixel's reserve. The browser sets Inter's
 // display sizes tighter than its advances: Hub and Spokes' "Drop-offs in the" fits a 169px A4 spoke line in the editor,
@@ -125,11 +126,11 @@ function checked(els: readonly Element[]): TextElement[] {
   return [title, ...(lead ? [lead] : []), ...texts.filter((t) => CAPTIONS.has(t.label ?? ''))];
 }
 
-describe('Design and Detail titles, leads and captions never end on a word alone', () => {
-  const layouts = PAGE_LAYOUTS.filter((l) => l.category === 'design' || l.category === 'detail');
+describe('Design, Detail and Closing titles, leads and captions never end on a word alone', () => {
+  const layouts = PAGE_LAYOUTS.filter((l) => ['design', 'detail', 'closing'].includes(l.category));
 
-  it('covers both sets', () => {
-    expect(layouts).toHaveLength(14);
+  it('covers the three sets', () => {
+    expect(layouts).toHaveLength(21);
   });
 
   it("sets each Pillars name on one line, in the editor's wrap and the export's, on every shape", () => {
