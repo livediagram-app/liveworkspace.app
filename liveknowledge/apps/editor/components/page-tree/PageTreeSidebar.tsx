@@ -7,6 +7,7 @@
 // over the page until the pointer leaves it (page-surface.md "Sidebars slide"). Every open and close is a slide.
 import { PageTreeLimit } from './PageTreeLimit';
 import { openPagesMax } from '@/lib/knowledge-tier';
+import { pageTreeRefusalText } from '@/hooks/persistence/page-tree-edits';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { pageAddRefusal } from '@liveknowledge/document';
 import { HoverCard } from '@liveknowledge/ui';
@@ -193,6 +194,7 @@ export function PageTreeSidebar({
     </aside>
   );
   // The rail stands under the top row, which the logo and the menu button lead while nothing is joined to it.
+  const headRefusal = pageAddRefusal(tree.tabs, undefined, openPagesMax());
   const rail = shell(
     PAGE_TREE_RAIL_WIDTH,
     false,
@@ -241,12 +243,16 @@ export function PageTreeSidebar({
       {tree.canEdit ? (
         <HoverCard
           title="New Page"
-          description="Adds a page at the top level of this knowledgebase."
+          description={
+            headRefusal
+              ? pageTreeRefusalText(headRefusal)
+              : 'Adds a page at the top level of this knowledgebase.'
+          }
         >
           <button
             type="button"
             aria-label="New Page"
-            disabled={pageAddRefusal(tree.tabs, undefined, openPagesMax()) !== null}
+            disabled={headRefusal !== null}
             onClick={() => tree.actions.onAdd()}
             className={`${ICON_BUTTON} disabled:cursor-not-allowed disabled:opacity-50`}
           >

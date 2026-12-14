@@ -54,7 +54,7 @@ Web](publishing.md)): its "public site", never its "Public".
 - A knowledgebase is shared, found, archived, deleted, restored, snapshotted, mirrored to Drive and kept Offline exactly as
   every app's item is; liveknowledge adds nothing to those.
 - **Limits:** 500 pages a knowledgebase (`MAX_KNOWLEDGEBASE_PAGES`, the same on every tier, [Tiers](tiers.md)), 8 levels deep (`MAX_PAGE_DEPTH`). At a limit the control is disabled
-  with a tooltip that says why. Both are checked on the server as well. A `.liveknowledge` file read as a new
+  with a tooltip that says why: a row's + (a mouse's, aria-disabled so the keyboard still reaches it and a screen reader hears the reason), the head's + and New Page, and the row menu's Add Subpage, all from `pageAddRefusal`. Both are checked on the server as well. A `.liveknowledge` file read as a new
   knowledgebase (Drive's Import as a copy, a project kit's template) with more than 500 pages is refused whole as too
   large.
 

@@ -137,6 +137,10 @@ draft. If a draft is open, the people editing see "An agent changed the saved pa
 changed, and their Save then lands on top (their draft wins for the blocks they changed; the agent's other changes
 stay).
 
+A Rename from the page tree (or the command palette) while the page holds a draft is the person's own, not an agent's: it
+renames the saved Title and the draft's Title together, so the draft bar does not say an agent changed the saved page
+and Save keeps the new name.
+
 ## Share roles
 
 - **Editor, Participant:** Edit, co-edit the draft, Save, Cancel, Discard. A Participant is an Editor minus the
