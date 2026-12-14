@@ -777,11 +777,10 @@ describe('pages that disagree', () => {
       ACCOUNTS_CLIENT_ID: 'liveknowledge',
       ACCOUNTS_CLIENT_SECRET: 'client-secret',
       ACCOUNTS: {
-        fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+        fetch: async (input: string, init?: { body?: string }) => {
           // Only the No AI door: every other account call (names, profiles) finds nothing.
-          if (!String(input).endsWith('/internal/ai-off'))
-            return new Response(null, { status: 404 });
-          asked.push(JSON.parse(String(init?.body)));
+          if (!input.endsWith('/internal/ai-off')) return new Response(null, { status: 404 });
+          asked.push(JSON.parse(init?.body ?? 'null'));
           return answer();
         },
       },
