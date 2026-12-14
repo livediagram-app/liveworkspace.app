@@ -3,7 +3,7 @@
 // The gallery pickers' one dialog: the rule builder's Add an Action and Pick a Trigger (docs/specs/026-plan/
 // automations.md "The rule builder") and the form builder's Add a Question (docs/specs/030-forms/forms.md "The form
 // card, top to bottom"). The dialog hero header with the picker's art, a search that narrows the tiles across the
-// groups, a rail that scrolls to a group from sm (chips on a phone), and the grouped tiles: each a picture that plays
+// groups, a rail that scrolls to a group from sm (the shared CategoryRail; chips on a phone), and the grouped tiles: each a picture that plays
 // on hover (TileStage), the tile's icon, its name and a line on what it does. The arrow keys walk the tiles; Enter
 // picks.
 
@@ -12,6 +12,7 @@ import { Button, Chip, useMediaQuery, isComposingKey } from '@liveworkspace/ui';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { SearchInput } from '@liveworkspace/workbench/components/primitives/SearchInput';
+import { CategoryRail } from '@liveworkspace/workbench/components/primitives/CategoryRail';
 
 export type PickerTile<K extends string> = {
   key: K;
@@ -39,9 +40,6 @@ export type PickerSection<K extends string> = {
   tiles: readonly PickerTile<K>[];
 };
 
-const RAIL_ON = 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200';
-const RAIL_OFF =
-  'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50';
 const CHIP_ON =
   'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900';
 const CHIP_OFF =
@@ -240,23 +238,19 @@ export function TilePicker<K extends string>({
       </div>
       <div className="flex min-h-0 flex-1">
         {phone ? null : (
-          <nav
-            aria-label={groupsLabel}
-            className="flex w-44 shrink-0 flex-col gap-0.5 border-r border-slate-100 p-3 dark:border-slate-800"
-          >
-            {nav.map((n) => (
-              <button
-                key={n.id}
-                type="button"
-                aria-current={active === n.id ? 'true' : undefined}
-                disabled={Boolean(query)}
-                onClick={() => jump(n.id)}
-                className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium transition disabled:cursor-default disabled:opacity-50 ${active === n.id && !query ? RAIL_ON : RAIL_OFF}`}
-              >
-                {n.name}
-              </button>
-            ))}
-          </nav>
+          <CategoryRail
+            categories={nav.map((n) => ({ id: n.id, label: n.name }))}
+            value={active}
+            onChoose={jump}
+            ariaLabel={groupsLabel}
+            disabled={Boolean(query)}
+            onRight={() =>
+              tiles()
+                .find((t) => !t.disabled)
+                ?.focus()
+            }
+            className="w-44 shrink-0 border-r border-slate-100 p-3 dark:border-slate-800"
+          />
         )}
         <div
           ref={scroller}

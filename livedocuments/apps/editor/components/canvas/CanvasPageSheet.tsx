@@ -182,6 +182,12 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
           documentName,
         )
       : null;
+  // Its place among the tab's pages (a stack's whole row, not the card in front alone), for the
+  // Layout gallery's first category (pages-mode.md "The layout gallery").
+  const tabPages = row ?? pages;
+  const found = tabPages.findIndex((p) => p.id === id);
+  const pageAt = found < 0 ? page.index : found;
+  const pageCount = Math.max(tabPages.length, pageAt + 1);
   // No "Page n": the page navigator under the page says which it is.
   const label = pageLabel({ ...page, name: shownName }, page.index, 1);
   // The name (when the page has one) and the rest (its size and kind), as pageLabel joins them.
@@ -301,6 +307,8 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
       {editable ? (
         <PageSheetTitleBar
           page={page}
+          pageAt={pageAt}
+          pageCount={pageCount}
           zoom={zoom}
           mobile={mobile}
           labelled={labelled}

@@ -23,8 +23,9 @@ const LayoutsIcon = lucideGlyph(lucidePanelsTopLeft, 14);
 // truncates first.
 const LAYOUTS_ROOM = 28;
 const LAYOUTS_LABELLED_ROOM = 77;
-// Three slide tiles across (four of a tall page's), each with its description.
-const POPOVER_WIDTH = 580;
+// The categories down the side and three slide tiles across beside them (four of a tall page's),
+// each with its description.
+const POPOVER_WIDTH = 680;
 
 /** The room the button takes in the title bar: named on a desktop, its icon alone on a phone. */
 export function pageLayoutsRoom(labelled: boolean): number {
@@ -37,6 +38,9 @@ type BodyProps = {
   // Surprise Me: places a layout without closing (Body's host passes the plain apply).
   onSurprise?: (layout: PageLayoutId) => void;
   onPreview: (layout: PageLayoutId | null, how?: LayoutPreviewAsk) => void;
+  // The page's place among its tab's pages (from 0) and their number: the category the gallery opens on.
+  pageAt: number;
+  pageCount: number;
 };
 
 // The popover's body; unmounting (the popover closing) takes the preview off the page.
@@ -45,6 +49,8 @@ function Body({
   onApply,
   onSurprise,
   onPreview,
+  pageAt,
+  pageCount,
   wide,
   onClose,
 }: BodyProps & { wide: boolean; onClose: () => void }) {
@@ -83,6 +89,9 @@ function Body({
         onPreview={onPreview}
         described={wide}
         autoFocus={wide}
+        pageAt={pageAt}
+        pageCount={pageCount}
+        rail={wide}
         // A phone's sheet sets the height: the tiles take what is left of it under the search (TitlePopoverButton's fillSheet).
         maxHeight={wide ? 'min(520px, 62vh)' : 'none'}
       />

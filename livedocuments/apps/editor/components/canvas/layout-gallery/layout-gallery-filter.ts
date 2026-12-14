@@ -1,6 +1,7 @@
-// What the layout gallery shows (docs/specs/007-editor/pages-mode.md "The layout gallery"): a
-// page's layouts narrowed by the chosen category and the words typed, grouped into sections while
-// nothing narrows them, and the layout Surprise Me lands on. Pure, so each rule is tested alone.
+// What the layout gallery shows (docs/specs/007-editor/pages-mode.md "The layout gallery"): the chosen category's
+// layouts, or a search's matches across every category in a section each; the category it opens on, by the page's
+// place among its tab's pages; each category's count; and the layout Surprise Me lands on. Pure, so each rule is
+// tested alone.
 import type { PageLayoutId } from '@livedocuments/templates';
 
 export type GalleryLayout = {
@@ -12,11 +13,8 @@ export type GalleryLayout = {
 
 type GalleryCategory = { id: string; label: string };
 
-/** Every category: the gallery's first chip, which shows the layouts in their sections. */
-export const ALL_LAYOUTS = 'all';
-
 type GallerySection = {
-  // The category's id, or null for one unnamed run of results (a search, or one category).
+  // The category's id, or null for the chosen category's one unnamed run.
   id: string | null;
   label: string | null;
   layouts: readonly GalleryLayout[];
@@ -33,38 +31,45 @@ export function matchesQuery(layout: GalleryLayout, categoryLabel: string, query
   return words(query).every((w) => hay.includes(w));
 }
 
-/** The layouts the gallery shows, as sections: under All with nothing typed, one section a
- *  category (an empty category left out); otherwise one unnamed run, in catalogue order. */
+/** The layouts the gallery shows, as sections: with nothing typed, the chosen category's layouts in one unnamed run;
+ *  with words typed, the matches across every category, one named section a category in the catalogue's order (a
+ *  category with none left out). */
 export function gallerySections(
   layouts: readonly GalleryLayout[],
   categories: readonly GalleryCategory[],
   category: string,
   query: string,
 ): GallerySection[] {
-  const labelOf = new Map(categories.map((c) => [c.id, c.label]));
-  const inCategory = (l: GalleryLayout) => category === ALL_LAYOUTS || l.category === category;
-  const shown = layouts.filter(
-    (l) => inCategory(l) && matchesQuery(l, labelOf.get(l.category) ?? '', query),
-  );
-  if (category !== ALL_LAYOUTS || words(query).length > 0) {
+  if (words(query).length === 0) {
+    const shown = layouts.filter((l) => l.category === category);
     return shown.length ? [{ id: null, label: null, layouts: shown }] : [];
   }
   return categories
-    .map((c) => ({ id: c.id, label: c.label, layouts: shown.filter((l) => l.category === c.id) }))
+    .map((c) => ({
+      id: c.id,
+      label: c.label,
+      layouts: layouts.filter((l) => l.category === c.id && matchesQuery(l, c.label, query)),
+    }))
     .filter((s) => s.layouts.length > 0);
 }
 
-/** How many layouts each chip stands for: All, then each category, an empty one left out. */
+/** Each category the side list offers, with how many layouts it holds; an empty one left out. */
 export function categoryCounts(
   layouts: readonly GalleryLayout[],
   categories: readonly GalleryCategory[],
 ): { id: string; label: string; count: number }[] {
-  return [
-    { id: ALL_LAYOUTS, label: 'All', count: layouts.length },
-    ...categories
-      .map((c) => ({ ...c, count: layouts.filter((l) => l.category === c.id).length }))
-      .filter((c) => c.count > 0),
-  ];
+  return categories
+    .map((c) => ({ ...c, count: layouts.filter((l) => l.category === c.id).length }))
+    .filter((c) => c.count > 0);
+}
+
+/** The category the gallery opens on, by the page's place (`at`, from 0) among its tab's `count` pages, the first rule
+ *  that matches winning: the first page Intro, the last (of two or more) Closing, the second Agenda, any other
+ *  Content. A rule whose category is not `offered` falls to Content, then the first offered. */
+export function startingCategory(at: number, count: number, offered: readonly string[]): string {
+  const wanted = at <= 0 ? 'intro' : at >= count - 1 ? 'closing' : at === 1 ? 'agenda' : 'content';
+  for (const id of [wanted, 'content']) if (offered.includes(id)) return id;
+  return offered[0] ?? wanted;
 }
 
 /** Surprise Me: one of the layouts shown, never the one it landed on last while there is another
