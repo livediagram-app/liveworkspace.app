@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { CompactEmptyState, Tooltip } from '@liveworkspace/ui';
+import { possessive } from '@liveworkspace/sites';
 import {
   TELEMETRY_APPS,
   type TelemetryApp,
@@ -171,7 +172,7 @@ export function EventsByApp({
                     type="button"
                     data-app={r.key}
                     onClick={() => onPickApp(r.key as TelemetryApp)}
-                    aria-label={`Open ${appName(r.key)}'s dashboard`}
+                    aria-label={`Open ${possessive(appName(r.key))} dashboard`}
                     className="relative flex cursor-pointer items-center rounded hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                   >
                     <AppBrand app={r.key} />
