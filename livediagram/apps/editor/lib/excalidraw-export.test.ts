@@ -506,3 +506,57 @@ describe('arrow export', () => {
     expect(label!).toMatchObject({ type: 'text', containerId: 'ar', text: 'yes' });
   });
 });
+
+// docs/specs/020-import-export/excalidraw-import-export.md "Export degradation table": the canvas's paint order.
+describe('paint order', () => {
+  const box = (id: string, over: Partial<Element> = {}) =>
+    ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 60,
+      ...over,
+    }) as Element;
+
+  it('puts a shape on the bottom layer beneath the rest, wherever it sits in the list', () => {
+    const scene = parse(
+      tabToExcalidrawText(
+        tab([box('top', { layerId: 'l-top' }), box('backdrop', { layerId: 'l-bottom' })], {
+          layers: [
+            { id: 'l-bottom', name: 'Backdrop' },
+            { id: 'l-top', name: 'Diagram' },
+          ],
+        }),
+      ),
+    );
+    expect(scene.elements.map((e) => e.id)).toEqual(['backdrop', 'top']);
+  });
+
+  it('keeps an arrow sent behind a box behind it', () => {
+    const arrow = {
+      id: 'arr',
+      type: 'arrow',
+      from: { kind: 'free', x: -50, y: 30 },
+      to: { kind: 'free', x: 150, y: 30 },
+    } as Element;
+    const scene = parse(tabToExcalidrawText(tab([arrow, box('b')])));
+    expect(scene.elements.map((e) => e.id)).toEqual(['arr', 'b']);
+  });
+
+  it('still exports a hidden layer’s elements (nothing is dropped)', () => {
+    const scene = parse(
+      tabToExcalidrawText(
+        tab([box('a', { layerId: 'l-hidden' }), box('b')], {
+          layers: [
+            { id: 'l-hidden', name: 'Hidden', visible: false },
+            { id: 'layer:default', name: 'Base' },
+          ],
+        }),
+      ),
+    );
+    expect(scene.elements.map((e) => e.id).sort()).toEqual(['a', 'b']);
+  });
+});

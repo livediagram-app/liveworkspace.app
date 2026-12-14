@@ -91,7 +91,9 @@ same parser, images included (the embedded scene carries `files` too).
   `{ version: "1", encoding: "bstring", compressed, encoded }`, or, from older
   Excalidraw, the scene JSON itself. `encoded` is a byte string (one character
   per byte); `compressed: true` means those bytes are zlib-deflated scene JSON
-  (inflated with the browser's `DecompressionStream('deflate')`), otherwise they
+  (inflated with the browser's `DecompressionStream('deflate')`, stopped at the scene cap,
+  `EXCALIDRAW_MAX_SCENE_CHARS`, 64 MiB, and refused as "This Excalidraw scene is too large to import." past it: a
+  small image can carry a deflated payload that inflates to gigabytes and takes the tab down), otherwise they
   are the scene's UTF-8 bytes (or, from the oldest exports, the scene text
   itself when the bytes are not valid UTF-8).
 - **SVG:** the text between `<!-- payload-start -->` and
@@ -337,7 +339,10 @@ The editor's tab-scoped Import dialog card, paste and drop stay as they are.
 Every element exports (nothing is dropped), but only geometry, colours, label
 text, links, rotation, opacity and lock survive (`groupIds` is always empty); livediagram-only
 behaviour (animations, markers, notes, comments, actions, non-URL links,
-layers: the list flattens) does not. Export emits `version: 2` with
+layers: the list flattens) does not. The list flattens in the canvas's paint order (layers bottom to top, a frame
+behind its layer-mates, arrows where they sit among the boxes), so what Excalidraw draws on top is what the canvas
+drew on top: in the order of the elements array, a shape put on a bottom layer after the rest came out over them all,
+and an arrow sent behind a box came out over it. Export emits `version: 2` with
 `source: "https://livediagram.app"`, `appState.viewBackgroundColor` from the
 tab's background colour, and an empty `files` map. Kind by kind:
 

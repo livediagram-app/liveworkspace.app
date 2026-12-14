@@ -117,7 +117,11 @@ function readDeclaration(line: string): Declaration | null {
       dashed = lower === 'implements';
       continue;
     }
-    for (const p of part.split(',')) if (p.trim()) parents.push({ name: plainText(p), dashed });
+    for (const p of part.split(',')) {
+      // A word that reads as nothing (`\n`) names no parent: an edge to an empty id.
+      const name = plainText(p);
+      if (name) parents.push({ name, dashed });
+    }
   }
   const title = kind === 'class' ? plainText(label) : `«${kind}» ${plainText(label)}`;
   return { id, label: title, parents, opens, inline };

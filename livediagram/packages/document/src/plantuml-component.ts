@@ -114,8 +114,9 @@ function readEnd(s: string, i: number): { end: End; next: number } | null {
   }
   if (c === '[') {
     const inner = readEnclosed(s, at, '[', ']');
-    if (!inner) return null;
-    const label = plainText(inner.text);
+    const label = inner ? plainText(inner.text) : '';
+    // An empty short form (`[ ]`, `( )`, `::`) names nothing, so it is no end.
+    if (!inner || !label) return null;
     end = { id: label, make: box(label), declared: true };
     next = inner.end;
   } else if (s.startsWith('()', at)) {
@@ -125,14 +126,15 @@ function readEnd(s: string, i: number): { end: End; next: number } | null {
     next = name.end;
   } else if (c === '(') {
     const inner = readEnclosed(s, at, '(', ')');
-    if (!inner) return null;
-    const label = plainText(inner.text);
+    const label = inner ? plainText(inner.text) : '';
+    if (!inner || !label) return null;
     end = { id: label, make: box(label, 'stadium'), declared: true };
     next = inner.end;
   } else if (c === ':') {
     const close = s.indexOf(':', at + 1);
     if (close === -1) return null;
     const label = plainText(s.slice(at + 1, close));
+    if (!label) return null;
     end = { id: label, make: box(label, 'actor'), declared: true };
     next = close + 1;
   } else {

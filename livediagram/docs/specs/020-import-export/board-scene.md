@@ -60,7 +60,10 @@ lives in hooks and components, see "In the editor" below.
 The landing has two profiles, chosen by the tab the scene lands on:
 
 - **Whiteboard**: whiteboard-native marks, the rules below.
-- **Diagram**: the Excalidraw file mapping (size buckets, freedraw as a pencil
+- **Diagram**: the Excalidraw file mapping (stroke buckets; text at Excalidraw's Small, Medium and Large, 16, 20
+  and 28 px, as the Small, Medium and Large presets, which is what those presets export as, and any other size at
+  its exact px on the Size slider's 6 to 48 px, so a 48 px heading exported and read back stays 48 px rather than
+  Large; freedraw as a pencil
   freehand, multi-point lines as straight-edged freehands). Colours: near-black
   ink (the ink rule under Colours) lands as the **theme's ink** (no colour of its
   own, so it follows the tab's theme), every other colour as its **exact hex**,

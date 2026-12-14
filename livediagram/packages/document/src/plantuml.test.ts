@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { plantUmlNotes, readPlantUml, skippedPlantUmlLines, startsWithPlantUml } from './plantuml';
 import { layoutGraph } from './graph-input';
+import { isValidTab } from './validate';
 
 const ok = (text: string) => {
   const read = readPlantUml(text);
@@ -800,5 +801,35 @@ describe('skippedPlantUmlLines', () => {
     expect(skippedPlantUmlLines(['one'])).toBe(
       'Lines livediagram does not draw from PlantUML yet, skipped: “one”',
     );
+  });
+});
+
+// docs/specs/020-import-export/plantuml-import.md "The import report": an empty name is a skipped line, never an
+// element without an id (the server refuses such a tab, so every later edit to it was lost).
+describe('readPlantUml: empty names', () => {
+  it.each([
+    'class ""\nclass A',
+    'participant ""\nA -> B',
+    'A -> "" : hi\nA -> B',
+    '"" --> A\nA --> B',
+    'component ""\ncomponent A',
+    '[ ] --> A\nA --> B',
+    ':: --> A\nA --> B',
+    '( ) --> A\nA --> B',
+  ])('skips %j', (body) => {
+    const r = readPlantUml(`@startuml\n${body}\n@enduml`);
+    if (!r.ok) throw new Error(r.error);
+    const elements = layoutGraph(r.graph, { wholeLabels: true });
+    expect(isValidTab({ id: 't', name: 'T', elements })).toBe(true);
+    expect(r.skipped.length).toBe(1);
+  });
+
+  it('reads no parent from a word that reads as nothing', () => {
+    const r = readPlantUml('@startuml\nclass A \\n\n@enduml');
+    if (!r.ok) throw new Error(r.error);
+    expect(r.graph.nodes.map((n) => n.id)).toEqual(['A']);
+    expect(
+      isValidTab({ id: 't', name: 'T', elements: layoutGraph(r.graph, { wholeLabels: true }) }),
+    ).toBe(true);
   });
 });

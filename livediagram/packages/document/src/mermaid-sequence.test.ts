@@ -5,6 +5,7 @@ import {
   SEQUENCE_MAX_PARTICIPANTS,
 } from './mermaid-sequence';
 import { layoutGraph, graphFromMermaid } from './graph-input';
+import { isValidTab } from './validate';
 import { arrowLabelPass } from '@liveworkspace/element-model/arrow-label-layout';
 import type { ArrowElement, Element } from './index';
 
@@ -439,4 +440,18 @@ describe('author activations', () => {
     expect(bars[0]!.y).toBeLessThanOrEqual(yOf(message('Authorise')));
     expect(bars[0]!.y + bars[0]!.height).toBeGreaterThanOrEqual(yOf(message('Tokens')));
   });
+});
+
+// docs/specs/020-import-export/mermaid.md "Sequence diagrams": a blank name in a note's list named a participant with
+// an empty id, an element the server refuses to save.
+describe('blank note names', () => {
+  it.each(['Note right of A, : hi', 'Note over ,A: hi', 'Note over A, ,B: hi'])(
+    'names no one: %j',
+    (line) => {
+      const parsed = graphFromMermaid(`sequenceDiagram\nA->>B: go\n${line}`);
+      if (!parsed.ok) throw new Error(parsed.error);
+      const elements = layoutGraph(parsed.graph, { wholeLabels: true });
+      expect(isValidTab({ id: 't', name: 'T', elements })).toBe(true);
+    },
+  );
 });
