@@ -211,6 +211,26 @@ describe('DescribeRequestHost', () => {
     expect(document.querySelector('[data-loaded]')).toBeNull();
   });
 
+  it('runs a send only on a tab holding its one blank page, never over a document already made', async () => {
+    const send = { scope: 'document', kind: 'slide', prompt: 'Launch plan', auto: true } as const;
+    render(
+      <SignedIn on>
+        <DescribeRequestHost view={view([page('p1'), page('p2')])} />
+      </SignedIn>,
+    );
+    act(() => requestDescribe(send));
+    await act(async () => {});
+    expect(document.querySelector('[data-loaded]')).toBeNull();
+    cleanup();
+    render(
+      <SignedIn on>
+        <DescribeRequestHost view={view([page('p1')])} />
+      </SignedIn>,
+    );
+    act(() => requestDescribe(send));
+    expect(await screen.findByText('Close It')).toBeTruthy();
+  });
+
   it('reads the sign-in’s return from the address', async () => {
     window.history.replaceState(null, '', '/d/1?describe=document&describePage=p1');
     render(

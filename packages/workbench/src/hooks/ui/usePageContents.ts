@@ -187,7 +187,9 @@ export function usePageContents<
       if (!remove) return;
       e.preventDefault();
       e.stopPropagation();
-      remove();
+      // One press, one page: a held key's repeats stop here too, or focus moving to the next row would let them
+      // delete page after page.
+      if (!e.repeat) remove();
       return;
     }
     const to =

@@ -337,6 +337,28 @@ describe('pictureValue', () => {
     });
   });
 
+  it('takes an id both removed and added as moved to the end, in Attachments as in Several Images', () => {
+    // The card's own pictures are never grant-checked again (addedPictureIds), so `granted` lacks it.
+    const two = {
+      'f-designs': ['a', 'b'],
+      attachments: [
+        { id: 'x', name: 'x.png', size: 10, type: 'image/png', cover: true },
+        { id: 'z', name: 'z.png', size: 10, type: 'image/png' },
+      ],
+    };
+    expect(pictureValue('f-designs', WORK, { add: ['a'], remove: ['a'] }, two, all)).toEqual({
+      ok: true,
+      value: ['b', 'a'],
+    });
+    expect(pictureValue('attachments', WORK, { add: ['x'], remove: ['x'] }, two, all)).toEqual({
+      ok: true,
+      value: [
+        { id: 'z', name: 'z.png', size: 10, type: 'image/png' },
+        { id: 'x', name: 'x.png', size: 10, type: 'image/png' },
+      ],
+    });
+  });
+
   it("makes an Attachments entry from the upload's own record, keeping the cover", () => {
     expect(pictureValue('attachments', WORK, { add: ['y', 'x'], remove: [] }, had, all)).toEqual({
       ok: true,

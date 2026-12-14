@@ -227,9 +227,10 @@ beside each person's own No AI. A company that keeps AI off its shared work sets
   (`GET /api/account/ai-off?team=<id>`, `{ off, by }`, `by` one of `'account' | 'team' | 'organisation'`, null when on),
   and every AI entry point hides as it does for a person's No AI. The key door answers a request with that `teamId`
   `403 { error: 'ai_off', by }`, so no model runs on a key or built-in AI; `POST /api/account/internal/ai-off` takes
-  `teamId` beside `owner` for an API token, workbench session, MCP or CLI. Every AI run today has a person's request
-  behind it (an Automation's AI drafting, liveknowledge's checks), so each asks with that person and the `teamId`; a
-  future run with no person asks with the `teamId` alone. The refusal names who turned it off: "AI is turned off in this team's work by its admins." or "… by its
+  `teamId` beside `owner` for an API token, workbench session, MCP or CLI. Every AI run with a person's request
+  behind it (an Automation's AI drafting) asks with that person and the `teamId`; a run with none
+  (liveknowledge's conflict check, `teamAiOffFor`) asks with the `teamId` alone, and an answer that does not come
+  counts as off. The refusal names who turned it off: "AI is turned off in this team's work by its admins." or "… by its
   organisation's admins."
 - **What a member sees.** Settings › AI's team row: "AI is off in this team's work. Only its admins can change it."
   (or "Its organisation turned AI off in its teams.").
