@@ -152,6 +152,18 @@ the row under it, since the tool is narrow.
 AskAiCopy`, `UI Changed AskAiBuiltIn` / `AskAiKey`, and the source line's own `UI Opened AiSourceSettings` and
   `UI Added AiSourceKey`. None carries a question, an answer, a provider, a model or a key.
 
+## Built-in AI reads pictures
+
+Built-in AI reads a picture as a key's model does (Work Tracker 1825, owner 2026-12-14): a request whose message
+holds an image part goes to Workers AI through the same `AI` binding, no new secret, binding or account setting, with
+the image as a content part (`image_url`, a `data:` URL). The model is `BUILT_IN_VISION_MODEL`
+(`@liveworkspace/ai`), measured on object photos for accuracy, time and cost: today Gemma 4 26B A4B, built-in AI's
+own text model, which Workers AI serves with pictures; a request of text alone is unchanged. A key's request carries
+the picture to its provider (Claude and OpenAI both read pictures). The first feature to send one is liveplanner's
+Add from Photo, a read counted as one of Ask's built-in questions
+([card-from-photo.md](../../../../liveplanner/docs/specs/026-plan/card-from-photo.md#which-ai-reads-it)); the picture is
+made small in the browser first and is never stored or logged on the way.
+
 ## Built-in AI's allowance
 
 Built-in AI is the app's Workers AI binding, which the deployment pays for: **30 questions a person a UTC day, in each
@@ -169,7 +181,7 @@ count holds an abuse ceiling of **500 a person a day** (`BUILT_IN_CEILING_PER_PE
 which no one meets in normal use. At it the question is refused, `429 ask_built_in_limit`, with no figure: "Built-in
 AI has done all it can for you today. Try again tomorrow, or use your own AI key." A question on a guest's item, which
 spends nobody's credits, keeps the 30. Every operation that asks on Ask's rules (Send to Knowledge Base's summary,
-livedocuments' Describe a Page, livedesign's model AI, liveplanner's Plan AI) counts the same way.
+livedocuments' Describe a Page, livedesign's model AI, liveplanner's Plan AI and Add from Photo) counts the same way.
 
 ## AI credits
 

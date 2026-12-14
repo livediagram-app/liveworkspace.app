@@ -221,17 +221,15 @@
 
 ## card-from-photo
 
-Derived from a spec under review; checked off once re-derived from the approved spec.
-
-- [ ] Domain and naming
-- [ ] Behaviour and state
-- [ ] Interfaces and contracts
-- [ ] Errors and edge cases
-- [ ] Security and trust
-- [ ] Performance and limits
-- [ ] Presentation and UX
-- [ ] Accessibility
-- [ ] Web Experience
-- [ ] Observability
-- [ ] Testing
-- [ ] Constants and configuration
+- [x] Domain and naming
+- [x] Behaviour and state
+- [x] Interfaces and contracts
+- [x] Errors and edge cases
+- [x] Security and trust
+- [x] Performance and limits
+- [x] Presentation and UX
+- [x] Accessibility
+- [x] Web Experience
+- [x] Observability
+- [x] Testing
+- [x] Constants and configuration
