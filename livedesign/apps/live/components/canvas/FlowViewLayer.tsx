@@ -4,7 +4,13 @@
 // screen it goes to, a Back tag on a back link, a dashed stub and a Broken tag on a broken one. Canvas chrome in canvas
 // coords, drawn after the elements, its strokes and tags held in screen px; it takes no presses and is never exported.
 import { memo, useId, useMemo } from 'react';
-import type { Element, LaidOutPage, Layer } from '@livedesign/design';
+import {
+  withInstanceScreenLinks,
+  type Element,
+  type LaidOutPage,
+  type Layer,
+} from '@livedesign/design';
+import { useComponentFaces } from './component/component-face-context';
 import {
   FLOW_TAG_GLYPH_PX,
   FLOW_TAG_LABEL,
@@ -130,9 +136,12 @@ export const FlowViewLayer = memo(function FlowViewLayer({
   zoom: number;
 }) {
   const head = `flow-head-${useId().replace(/:/g, '')}`;
+  // Links made inside a component play from each instance's drawn members (docs/specs/009-elements/components.md
+  // "Screen links"), each an arrow of its own.
+  const lookup = useComponentFaces()?.lookup;
   const links = useMemo(
-    () => flowLinks(elements, layers, pages, zoom),
-    [elements, layers, pages, zoom],
+    () => flowLinks(withInstanceScreenLinks(elements, lookup), layers, pages, zoom),
+    [elements, lookup, layers, pages, zoom],
   );
   if (links.length === 0) return null;
   return (

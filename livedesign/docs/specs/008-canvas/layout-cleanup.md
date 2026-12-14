@@ -4,7 +4,7 @@ The two layout tidiers, **Auto Layout** (in each style) and **Auto-align**, are 
 the [command palette](../007-editor/command-palette.md)'s actions. A page's own **Tidy**, which aligns and spaces
 what is on one page, is a separate tool ([Pages mode](../007-editor/pages-mode.md#tidy)). They are
 complementary, not duplicates: one snaps current positions, the other recomputes them from the
-graph. Both are editor-only (they mutate) and run a single undoable operation.
+graph. Lining up or spacing a chosen few is [Align and Distribute](align-and-distribute.md), on the selection. Both are editor-only (they mutate) and run a single undoable operation.
 
 ## Locked elements stay put
 

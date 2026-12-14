@@ -12,6 +12,7 @@ import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { FloatingToolbar } from '@liveworkspace/workbench/components/chrome/FloatingToolbar';
 import { MultiSelectionToolbar } from '@/components/canvas/MultiSelectionToolbar';
 import { libraryDraftOf } from '@/lib/library-draft';
+import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 
 // The floating multi-selection toolbar (docs/specs/008-canvas/canvas-and-palette.md), riding a sibling wrapper
 // that mirrors the canvas transform so it counter-scales with zoom and floats over the selection. A single
@@ -45,6 +46,7 @@ export function CanvasSelectionToolbars({
   // (docs/specs/008-canvas/canvas-performance.md); it comes back at the new place when it ends.
   const multiStale = selectionMoving(useCanvasGesture());
   const { elements, readOnly, canvasTool, onOpenMultiContextMenu } = props;
+  const editor = useOptionalEditorContext();
   return (
     <>
       {/* Marquee multi-selection toolbar — floats over the selection's union
@@ -83,6 +85,10 @@ export function CanvasSelectionToolbars({
                 readOnly
                   ? undefined
                   : () => libraryDraftOf(elements.filter((el) => multiSelectedIds.has(el.id)))
+              }
+              // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): an Editor's.
+              onAlign={
+                !readOnly && editor ? (action) => void editor.alignSelection(action) : undefined
               }
               onDelete={props.onDeleteMultiSelected}
               onToggleLock={props.onToggleLockMultiSelected}

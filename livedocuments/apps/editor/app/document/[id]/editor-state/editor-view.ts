@@ -91,6 +91,8 @@ export function editorView({
     insertLibraryItem: inputSlice.insertLibraryItem,
     dropBoardFile: inputSlice.dropBoardFile,
     hasClipboard: inputSlice.hasClipboard,
+    // Align and Distribute on the selection (liveworkspace/docs/specs/011-workbench/align-and-distribute.md).
+    alignSelection: inputSlice.alignSelection,
     ...toolsSlice.panelLayout,
     // Presenting wears the zen chrome treatment (docs/specs/012-collaboration/presentation-mode.md → docs/specs/007-editor/zen-mode.md): header,
     // tab bar, panels and palette all gone, so a projector shows the document

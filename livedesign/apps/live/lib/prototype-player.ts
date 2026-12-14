@@ -13,6 +13,8 @@ import {
   layerBands,
   type LaidOutPage,
   type PageLinkTransition,
+  withInstanceScreenLinks,
+  type ComponentLookup,
   type ScreenLink,
   type Tab,
 } from '@livedesign/design';
@@ -127,23 +129,27 @@ function intersect(a: HotspotRect, b: HotspotRect): HotspotRect | null {
 }
 
 /** The hotspots on a screen, in paint order (the last drawn on top): its visible elements with a screen link that is
- *  not broken, each its drawn box cut to the screen; one wholly off the screen is left out. */
+ *  not broken, each its drawn box cut to the screen; one wholly off the screen is left out. A link made inside a
+ *  component plays from each instance's drawn member, over the instance (docs/specs/009-elements/components.md
+ *  "Screen links"), resolved against this tab's screens. */
 export function prototypeHotspots(
   tab: Pick<Tab, 'elements' | 'layers'>,
   page: LaidOutPage,
   pages: readonly LaidOutPage[],
+  lookup?: ComponentLookup,
 ): Hotspot[] {
-  const linked = tab.elements.filter((el) => isScreenLink(el.link));
+  const elements = withInstanceScreenLinks(tab.elements, lookup);
+  const linked = elements.filter((el) => isScreenLink(el.link));
   if (linked.length === 0) return [];
-  const on = elementIdsOnPage(tab.elements, pages, page.id);
+  const on = elementIdsOnPage(elements, pages, page.id);
   const screen = pageScreenRect(page);
   const out: Hotspot[] = [];
   // Paint order, the order the canvas draws in (hidden layers dropped), so the last hotspot is the one on top.
-  for (const el of layerBands(tab.elements, tab.layers).flatMap((b) => b.elements)) {
+  for (const el of layerBands(elements, tab.layers).flatMap((b) => b.elements)) {
     const link = el.link;
     if (!isScreenLink(link) || !on.has(el.id)) continue;
     if (resolveScreenLink(link, pages).state === 'broken') continue;
-    const b = contentBounds([el], undefined, tab.elements);
+    const b = contentBounds([el], undefined, elements);
     const rect = intersect({ x: b.x, y: b.y, width: b.w, height: b.h }, screen);
     if (rect) out.push({ elementId: el.id, rect, link, label: describeScreenLink(link, pages) });
   }
