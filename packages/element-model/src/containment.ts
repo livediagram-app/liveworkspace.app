@@ -53,6 +53,13 @@ export function isContainerKind(kind: string): boolean {
 
 const isContainerShape = (el: Boxed) => el.type === 'shape' && isContainerKind(el.shape);
 
+// A stack holding an element of its own area: anything but another stack (VW23).
+const isHuggingStack = (c: Boxed, el: Boxed): boolean =>
+  c.id !== el.id &&
+  c.type === 'shape' &&
+  c.shape === 'stack' &&
+  !(el.type === 'shape' && el.shape === 'stack');
+
 // A mind node (livediagram, liveplanner's mind maps): a shape that names its parent.
 function isMindNode(el: Element): el is ShapeElement {
   return el.type === 'shape' && el.shape === 'mind-node';
@@ -114,8 +121,15 @@ export function deriveContainers(elements: readonly Element[]): Map<ElementId, E
     }
     const area = areaOf(el);
     const centre = boxCentre(el);
-    // Ascending area, the earlier first on a tie: the first holder found is the smallest.
-    const holder = byArea.find((c) => areaOf(c) > area && boxHoldsPoint(c, centre));
+    // Ascending area, the earlier first on a tie: the first holder found is the smallest. A stack also holds
+    // what is exactly its size: with padding 0 it hugs a lone child to that child's own box, and the strict rule
+    // released the child (no longer carried, the next child laid out over it). Never another stack, so stacks
+    // of one size cannot hold each other.
+    const holder = byArea.find(
+      (c) =>
+        (areaOf(c) > area || (areaOf(c) === area && isHuggingStack(c, el))) &&
+        boxHoldsPoint(c, centre),
+    );
     result.set(id, holder?.id ?? null);
   }
   return result;

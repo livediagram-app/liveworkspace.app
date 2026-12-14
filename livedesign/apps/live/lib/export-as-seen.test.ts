@@ -6,6 +6,8 @@ import {
   createFreehand,
   createPath,
   createShape,
+  layOutPages,
+  pagesOf,
   penColourHex,
   type Tab,
 } from '@livedesign/design';
@@ -94,5 +96,28 @@ describe('tabAsSeen', () => {
     const square = createShape('square', 0, 0);
     const tab = { id: 't', name: 'Tab', elements: [square] } as Tab;
     expect(tabAsSeen(tab, 'dark').elements[0]).toBe(square);
+  });
+});
+
+// A page export prints a page with no fill of its own on white paper (docs/specs/007-editor/pages-mode.md "Export"),
+// so its elements are inked for white even from the dark editor, never near-white on white.
+describe('tabAsSeen for a page export', () => {
+  it('inks a stock colour on plain paper for the white paper it is printed on', () => {
+    const page = layOutPages(pagesOf({ pages: [{ id: 'p1', orientation: 'portrait' }] }))[0]!;
+    const inked = {
+      ...createShape('square', page.rect.x + 40, page.rect.y + 40),
+      penColour: 'ink' as const,
+    };
+    const tab = {
+      id: 't',
+      name: 'Tab',
+      opensIn: 'pages',
+      pages: [{ id: 'p1', orientation: 'portrait' }],
+      elements: [inked],
+    } as Tab;
+    const svg = renderTabToSvg(tabAsSeen(tab, 'dark', { plainPaper: '#ffffff' }), { page });
+    expect(svg).toContain('fill="#ffffff"');
+    expect(svg).not.toContain(PEN_INK.dark);
+    expect(svg).toContain(PEN_INK.light);
   });
 });

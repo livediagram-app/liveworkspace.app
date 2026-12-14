@@ -166,13 +166,13 @@ export function exportFontIds(
   sheets?: ReadonlyMap<string, { cells: readonly { font?: string }[] }>,
   tabFinish?: Finish,
 ): string[] {
-  const boxed = elements.filter((el) => el.type !== 'arrow') as BoxedElement[];
   const cellFonts = [...(sheets?.values() ?? [])].flatMap((m) => m.cells.map((c) => c.font));
   // What each element letters in when it has no face of its own: the handwriting font under Sketch.
   const finishFonts = elements.map((el) =>
     el.font ? undefined : elementFontId(el, undefined, tabFinish),
   );
-  return fontIdsUsed(boxed, tabFont, [...cellFonts, ...finishFonts]);
+  // Every element's own face, an arrow's too: its caption letters in it (arrowLabelFontStack).
+  return fontIdsUsed(elements, tabFont, [...cellFonts, ...finishFonts]);
 }
 
 export function describeBoxedExport(

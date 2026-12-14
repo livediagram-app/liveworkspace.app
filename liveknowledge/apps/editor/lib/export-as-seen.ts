@@ -14,7 +14,14 @@ import { resolveTabBackdrop, themeViewMap } from './themes';
 import { elementAsSeen, pageViewOf } from './stock-colour-projector';
 import { knowledgeStyleStore } from './knowledge-style/knowledge-style-store';
 
-export function tabAsSeen(stored: Tab, appearance: Appearance = getResolvedAppearance()): Tab {
+export function tabAsSeen(
+  stored: Tab,
+  appearance: Appearance = getResolvedAppearance(),
+  // The colour a page with no fill of its own prints on: a page export's plain paper is white
+  // (docs/specs/007-editor/pages-mode.md "Export"), whatever the editor's appearance, so what sits on it is inked
+  // for white, not for the dark paper the dark editor draws.
+  opts: { plainPaper?: string } = {},
+): Tab {
   // In the knowledgebase's style first (docs/specs/030-knowledgebase/page-surface.md "Knowledgebase Style"): its
   // theme, its typefaces and its article style, which no tab stores.
   const tab = tabInKnowledgeStyle(stored, knowledgeStyleStore.openStyle());
@@ -23,7 +30,19 @@ export function tabAsSeen(stored: Tab, appearance: Appearance = getResolvedAppea
   // Theme colours in the export's half (docs/specs/011-theme/light-and-dark.md), then the stock colours;
   // an element on a page with a fill of its own in the half that page's surface needs, as the canvas draws it.
   const themeMap = themeViewMap(tab.theme, appearance);
-  const pageView = pageViewOf(tab.elements, layOutPages(pagesOf(tab)), {
+  const laidOut = layOutPages(pagesOf(tab));
+  const paper = opts.plainPaper;
+  const pages = paper
+    ? laidOut.map((p) =>
+        p.background?.fill
+          ? p
+          : {
+              ...p,
+              background: { ...p.background, fill: { kind: 'solid' as const, color: paper } },
+            },
+      )
+    : laidOut;
+  const pageView = pageViewOf(tab.elements, pages, {
     light: themeViewMap(tab.theme, 'light'),
     dark: themeViewMap(tab.theme, 'dark'),
   });

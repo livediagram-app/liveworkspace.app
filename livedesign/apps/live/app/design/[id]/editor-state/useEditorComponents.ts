@@ -1,4 +1,5 @@
 import type { Tab } from '@livedesign/design';
+import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useComponentSession } from '../useComponentSession';
 import { useComponentActions } from '../useComponentActions';
 import type { EditorDesignSlice } from './useEditorDesign';
@@ -31,13 +32,15 @@ export function useEditorComponents({
   viewportSlice: EditorViewport;
   pagesSlice: EditorPages;
 }) {
-  const { ownedComponentSessions, commitTabs } = designSlice;
+  const { ownedComponentSessions, componentSelfIdRef, commitTabs } = designSlice;
   const { activeId, setSelectedId, setMultiSelectedIds } = selectionSlice;
   const { selfParticipant, canEdit, participant } = sessionSlice;
   const { tabsRef } = persistenceSlice;
   const { componentLibrary, activeTab } = collaborationSlice;
   const { getViewportCenter } = viewportSlice;
   const { editsBlocked, commit } = pagesSlice;
+  // What this screen adds joins only the edit session it opened (stampSessionMembers in the commit).
+  useAssignRef(componentSelfIdRef, selfParticipant.id);
   // Components (docs/specs/009-elements/components.md): an Editor's actions, and the edit session's derive.
   const componentActions = useComponentActions({
     canEdit: canEdit && !editsBlocked,

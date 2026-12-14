@@ -98,7 +98,8 @@ when it holds no instance. Linear: one pass, one map lookup per instance.
 `resolveInstance(instance, main, { rotate: true })` with ids from `newId()` (mapping arrow ends), `locked` cleared,
 `layerId` kept. An arrow end pinned to the instance becomes `free` at its resolved point. A chip or pointer note
 attached to the instance is let go in place (`detachChip`), so the settle that follows the commit never deletes it
-with its host. The `detach` edit
+with its host. `opts.keepLinksOf(el)` keeps an element's links to the instance as they are: Make Component passes
+what stays outside its selection, and re-pins those ends and chips onto its new instance. The `detach` edit
 operation (agents) refuses by name a main whose arrow is attached to an element the main no longer holds (a patch's
 `remove` can leave one): `<instance>: its main's arrow <id> is attached to <gone>, which the main no longer holds`. It
 mints one id a main element, and a plain one for any further call (a badge's host the main no longer holds), so it
@@ -111,16 +112,22 @@ never reads past the main's elements.
   are the main, and the derive copies their opacity back into it), with ids `${instanceId}-${e.id}` (made unique against the
   tab), `locked` cleared, each marked `componentMember: { instanceId, elementId: e.id }`.
 - `activeComponentSessions(elements)`: instances with `componentEditBy`.
-- `stampSessionMembers(prev, next, instanceId)`: every element in `next` absent from `prev`, allowed in a component
-  and unmarked, gets `componentMember: { instanceId, elementId: its id }`. Runs at the commit choke point
-  (`commitTabs`) on the active tab while it has one session.
+- `stampSessionMembers(prev, next, by)`: every element in `next` absent from `prev`, allowed in a component
+  and unmarked, gets `componentMember: { instanceId, elementId: its id }` of the session `by` (this screen's
+  participant id, `componentSelfIdRef`) has open. Runs at the commit choke point (`commitTabs`) on the active tab
+  while that person has one session there; what anyone else adds is never stamped (a Participant's marked add was
+  refused by the room, a second Editor's was folded into another person's main).
 - Copies: `componentMember` and `componentEditBy` are in `ORIGINAL_ONLY_FIELDS` (`duplicate.ts`), so a duplicate,
   an arrow's copy and the clipboard (`stripIdentity`) drop both; `stampSessionMembers` then marks a copy made during
   the session as a new member under its own id.
 - `deriveComponentFromSession(elements, instanceId, main, now)`: members in array order; each element's id becomes
   `componentMember.elementId`; positions map back by `((x - ix) / sx, (y - iy) / sy)`, sizes by `1 / s`; pinned ends
-  to members re-target their `elementId`, to anything else become free; the frame is kept. Returns `null` with no
-  members.
+  to members re-target their `elementId`, to anything else become free; the frame is kept. A badge (sized by its
+  text) maps back by its centre at its own size; a step's `textSize` is `stepFontPx` of its disc in the main. Returns
+  `null` with no members.
+- `sessionChangeOnto(current, since, derived, now)`: what a derive saves, live and on Done (`saveSessionDerive`):
+  `diffComponent(since, derived)` applied to the main as it now is, `since` being the last derive this screen made
+  (the main at first), so a peer's or an agent's change to an element the session never touched is kept.
 - `finishComponentEdit(elements, instanceId)`: removes members, clears `componentEditBy`. With no members left it
   removes the instance too.
 - `endEmptiedSessions(prev, next)`: a session whose members were in `prev` and are all gone from `next` loses its
@@ -201,6 +208,7 @@ export function detachInstance(
   instanceId: string,
   main: DesignComponent,
   newId: () => string,
+  opts?: { keepLinksOf?: (el: Element) => boolean },
 ): Element[];
 export function componentRefIds(elements: readonly Element[]): string[];
 export function componentRefIdsFromData(data: string): string[];
@@ -258,8 +266,8 @@ CREATE INDEX IF NOT EXISTS component_refs_component ON component_refs (component
   arrive one element op at a time, so that screen never derives live (`owned` holds only the sessions this screen's
   `startEdit` opened); `finishEdit` derives once from the members as they stand when this person presses Done there.
 - A library op older than one already seen for that main (ops can pass each other): dropped (`noteStored`).
-- Two sessions on one tab: each instance's own; `stampSessionMembers` stamps only while exactly one is open on the
-  tab (D196). One person never holds two: `startEdit` first finishes this person's open session on the tab (its main
+- Two sessions on one tab: each instance's own; `stampSessionMembers` stamps only while the committer has exactly one
+  open on the tab (D196). One person never holds two: `startEdit` first finishes this person's open session on the tab (its main
   derived, its members folded away) in the same commit as the new start, and a new session of the same main starts
   from that derived main.
 - Deleting a session's instance (it is hidden, but an undo can do it): its members stay as plain elements.
