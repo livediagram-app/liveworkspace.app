@@ -1,4 +1,3 @@
-import { openerById } from './palette-openers';
 import { describe, expect, it } from 'vitest';
 import { PALETTE_CATEGORIES } from './palette-categories';
 import {
@@ -29,7 +28,7 @@ describe('palette layouts', () => {
       for (const e of layout.categories) {
         expect(known.has(e.id), `${mode}: ${e.id}`).toBe(true);
         for (const t of e.tiles ?? [])
-          if (t !== DIVIDE) expect(tileById(t) ?? openerById(t), `${mode}: ${t}`).toBeDefined();
+          if (t !== DIVIDE) expect(tileById(t), `${mode}: ${t}`).toBeDefined();
         if (CATALOGUE_CATEGORIES.has(e.id)) expect(e.tiles, `${mode}: ${e.id}`).toBeUndefined();
       }
       expect(seen, `${mode} lands on one of its own`).toContain(layout.landing);
@@ -133,6 +132,13 @@ describe('palette layouts', () => {
     expect(ids).not.toContain('components:devices');
     expect([...design.catalogues]).toEqual(['icons', 'stickers']);
     expect([...paletteOffer('pages', { pagesKind: 'logo' }).catalogues]).toEqual(['icons']);
+  });
+
+  // docs/specs/010-palette/technology-icons.md "Not in the palette": no kind offers Technology, so neither Search does.
+  it('has no Technology category, in any page kind', () => {
+    expect(PALETTE_CATEGORIES.map((c) => c.id)).not.toContain('technology');
+    for (const pagesKind of ['design', 'wireframe', 'logo'] as const)
+      expect(paletteCategoryOffered('pages', 'technology', { pagesKind }), pagesKind).toBe(false);
   });
 
   it('picks twelve Popular tiles, each reachable from another Pages category', () => {

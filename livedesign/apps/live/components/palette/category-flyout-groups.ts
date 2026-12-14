@@ -55,7 +55,6 @@ const TAGLINES: Readonly<Record<string, string>> = {
   draw: 'Sketch and outline by hand.',
   build: 'Stacks and tables that hold other work.',
   concepts: 'Ideas laid out as one element that arranges itself.',
-  technology: 'Cloud and infrastructure marks for architecture.',
   media: 'Pictures and people.',
   data: 'Charts and meters that read at a glance.',
   logo: 'The tools a logo is made with.',

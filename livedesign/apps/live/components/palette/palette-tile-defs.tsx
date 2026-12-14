@@ -79,7 +79,7 @@ export function tileCategoryId(tile: PaletteTileDef): string {
  * is empty and a caller that assumed otherwise silently showed nothing (the
  * since-removed Edit Favourites dialog did exactly that and dropped all three).
  *
- * Returns [] for the open-ended catalogues (Icons / Stickers / Technology),
+ * Returns [] for the open-ended catalogues (Icons / Stickers),
  * whose contents are async data rather than fixed tiles — callers handle
  * those through their own search.
  */

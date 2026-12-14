@@ -18,7 +18,6 @@ import {
   IconsTabIcon,
   MediaTabIcon,
   ShapesTabIcon,
-  TechTabIcon,
   WriteTabIcon,
   ParticipateTabIcon,
 } from '@livedesign/ui';
@@ -148,14 +147,6 @@ export const PALETTE_CATEGORIES: {
     group: 2,
     description: 'Single-colour glyphs for any idea.',
     icon: <IconsTabIcon />,
-  },
-  {
-    id: 'technology',
-    label: 'Tech',
-    group: 2,
-    description:
-      'Full-colour AWS, Azure, Cloudflare, Firebase, and generic-infrastructure icons for system-architecture diagrams.',
-    icon: <TechTabIcon />,
   },
   {
     id: 'media',

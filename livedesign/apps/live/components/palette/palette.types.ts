@@ -36,10 +36,6 @@ export type PaletteProps = {
   // Sticker (docs/specs/010-palette/stickers.md) — its own element kind, so its own handler: unlike an
   // icon it never folds into the selected shape.
   onAddSticker: (stickerId: string) => void;
-  // Drops a Technology (brand) icon (docs/specs/010-palette/technology-icons.md) as a STANDALONE 'icon'
-  // element carrying the chosen tech-catalogue id. Picked from the
-  // Technology tab's searchable grid; never dropped inside a shape.
-  onAddTechIcon: (iconId: string) => void;
   // Places an item from the Library (liveworkspace/docs/specs/006-media/libraries.md).
   onInsertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
   // A Write text style; none, a Paragraph.

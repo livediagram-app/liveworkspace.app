@@ -1,4 +1,4 @@
-// Assembles what the palette on screen offers (its tiles, and the icon, sticker and technology catalogues it offers)
+// Assembles what the palette on screen offers (its tiles, and the icon and sticker catalogues it offers)
 // into the flat, keyword-tagged list the global search surfaces as "Add to canvas" results
 // (docs/specs/008-canvas/canvas-and-palette.md "Search panel"). Built here, not in lib/search.ts, so the
 // search matcher stays catalogue-agnostic and the Explorer (which never adds
@@ -13,7 +13,6 @@ import type { PaletteCatalogueId, PaletteOffer } from '@/components/palette/pale
 import {
   getLoadedIconCatalog,
   getLoadedStickerCatalog,
-  getLoadedTechIconCatalog,
 } from '@liveworkspace/workbench/lib/icon-registry';
 import { isLegacyEmojiIconId } from '@liveworkspace/icons';
 
@@ -54,7 +53,7 @@ function shapeTileSearchItem(tile: PaletteTileDef) {
 
 // Every offered tile that is NOT a shape: Text, Sticky note, Table, Image, the pens, embeds, web components. They are
 // keyed on the tile id and run through the tile's own handler (tileHandler), which is what keeps a search add
-// identical to clicking the tile. Dynamic icon / sticker / tech tiles are left to the catalogue enumeration below.
+// identical to clicking the tile. Dynamic icon / sticker tiles are left to the catalogue enumeration below.
 // Image tiles only when the editor takes images.
 function otherTileItems(tiles: readonly PaletteTileDef[], hasImage: boolean): PaletteSearchItem[] {
   return tiles
@@ -62,7 +61,6 @@ function otherTileItems(tiles: readonly PaletteTileDef[], hasImage: boolean): Pa
       (t) =>
         t.action.type !== 'shape' &&
         t.action.type !== 'icon' &&
-        t.action.type !== 'tech-icon' &&
         t.action.type !== 'sticker' &&
         (!t.needsImage || hasImage),
     )
@@ -76,14 +74,14 @@ function otherTileItems(tiles: readonly PaletteTileDef[], hasImage: boolean): Pa
 
 // A function, not a module-load constant: the icon catalogues load as an
 // async chunk (@liveworkspace/workbench/lib/icon-registry.ts), so the list must be rebuilt once they
-// land. The shape entries are always present; icon / tech entries appear as
+// land. The shape entries are always present; icon / sticker entries appear as
 // soon as the chunk does. The caller (EditorSearchPanel) subscribes via
 // useIconCatalogs and passes its value as `catalogues`, so it rebuilds this list
 // on load (a re-render alone would not: the React Compiler memoises the call on
 // its arguments); the build is a few hundred tiny objects, cheap enough to run
 // per open-panel render without memoisation.
 // `offer` is the palette on screen's (paletteOffer): only its tiles, and only the catalogues it offers (Icons, the
-// Icons category's Stickers side, Technology). `hasImage` hides the tiles that need image uploads (Image, Avatar,
+// Icons category's Stickers side). `hasImage` hides the tiles that need image uploads (Image, Avatar,
 // Hero) when the editor has none, as the palette's own grids do (visibleTiles).
 export function buildPaletteSearchItems({
   offer,
@@ -122,12 +120,6 @@ export function buildPaletteSearchItems({
       name: s.label,
       keywords: `sticker ${s.kind === 'badge' ? `${s.text.toLowerCase()} badge ` : 'emoji '}${s.keywords}`,
       add: { type: 'sticker' as const, stickerId: s.id },
-    })),
-    ...(offers('technology') ? getLoadedTechIconCatalog() : []).map((t) => ({
-      id: `tech:${t.id}`,
-      name: t.label,
-      keywords: `technology ${t.keywords}`,
-      add: { type: 'tech' as const, iconId: t.id },
     })),
   ];
 }

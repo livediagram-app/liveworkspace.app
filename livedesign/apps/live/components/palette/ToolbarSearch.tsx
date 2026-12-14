@@ -89,7 +89,7 @@ export function ToolbarSearchPanel({
   // The markers as this browser last set them, read once per opening.
   const [pens] = useState(loadWhiteboardPrefs);
   const surface = useCanvasSurface();
-  // Icons, Stickers and Technology load as a chunk of their own: re-rendered when it lands.
+  // Icons and Stickers load as a chunk of their own: re-rendered when it lands.
   const cataloguesLoaded = useIconCatalogs();
   const elements = searchElementTiles({
     query,

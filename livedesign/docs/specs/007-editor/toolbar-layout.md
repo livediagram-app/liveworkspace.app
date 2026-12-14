@@ -133,7 +133,7 @@ scrolling when long:
 
 ### A tile's side panel
 
-A tile with presets (Card, Badge: [Card presets](../009-elements/card.md)), an opener, or a logo page's Fill tool
+A tile with presets (Card, Badge: [Card presets](../009-elements/card.md)) or a logo page's Fill tool
 (its colour, [Drawing tools](../023-draw-mode/drawing-tools.md) "The Fill tool") opens a **side panel**: a
 second popover beside the flyout, lined up with the tile, so the flyout stays open behind it as a submenu's parent
 does. It opens on the side of the tile's own column (a right-column tile to the flyout's right, a left-column one
