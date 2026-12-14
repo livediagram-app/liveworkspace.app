@@ -17,7 +17,18 @@ const ENV = {
   INDEX_KEY: 'k',
   PLAN_ROOM: {
     idFromName: (name: string) => name,
-    get: () => ({ community: async () => null, communityPostTitle: async () => null }),
+    get: (name: string) => ({
+      community: async () => null,
+      communityPostTitle: async () => null,
+      keepImagesOnPurge: async (planId: string, keep: boolean) => {
+        calls.push({
+          method: 'ROOM',
+          path: `${name} keepImagesOnPurge ${planId} ${keep}`,
+          search: '',
+          body: '',
+        });
+      },
+    }),
   },
 } as unknown as Env;
 
@@ -127,7 +138,25 @@ describe('the index doors on one plan', () => {
     expect(res!.status).toBe(204);
     // Its 204 carries the CORS headers every other answer does, so a cross-origin caller can read it.
     expect(res!.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(calls.map((c) => c.search)).toEqual(['?permanent=true&reason=offline']);
+    // The room hears first that its purge keeps the cards' pictures, which go on in the browser
+    // (docs/specs/026-plan/items.md "Offline plans").
+    expect(calls.map((c) => `${c.method} ${c.path}${c.search}`)).toEqual([
+      'ROOM P keepImagesOnPurge P true',
+      'DELETE /items/P?permanent=true&reason=offline',
+    ]);
+  });
+
+  it('takes the note back when the index refuses to take the plan offline', async () => {
+    routes['DELETE /items/P'] = () => Response.json({ error: 'forbidden' }, { status: 403 });
+    const res = await handleProjectIndexRoutes(
+      ctx('DELETE', '/api/projects/P', { headers: { 'X-Project-Conversion': 'offline' } }),
+    );
+    expect(res!.status).toBe(403);
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+      'ROOM P keepImagesOnPurge P true',
+      'DELETE /items/P',
+      'ROOM P keepImagesOnPurge P false',
+    ]);
   });
 
   it('trashes, and deletes for good on ?permanent=1', async () => {

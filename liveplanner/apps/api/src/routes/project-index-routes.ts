@@ -54,7 +54,18 @@ export async function handleProjectIndexRoutes(ctx: RouteContext): Promise<Respo
     if (isDelete) {
       // Taken offline (Offline Mode): the cloud copy goes for good, not to the Trash.
       if (readProjectConversion(request.headers.get(PROJECT_CONVERSION_HEADER)) === 'offline') {
-        await client.deleteItem(id, { permanent: true, reason: 'offline' });
+        // Its cards go on in the browser, pictures included, so the purge that follows keeps their references at
+        // the media service (docs/specs/026-plan/items.md "Offline plans"). Told first: the purge may run before
+        // the index answers. A delete the index refuses (not the caller's to take, a lost connection) takes the note
+        // back, so a later purge of the plan releases them as any other does.
+        const room = planRoom(ctx.env, id);
+        await room.keepImagesOnPurge(true);
+        try {
+          await client.deleteItem(id, { permanent: true, reason: 'offline' });
+        } catch (error) {
+          await room.keepImagesOnPurge(false).catch(() => {});
+          throw error;
+        }
         return noContent();
       }
       const permanent = ['1', 'true'].includes(url.searchParams.get('permanent') ?? '');

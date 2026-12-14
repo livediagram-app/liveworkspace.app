@@ -70,6 +70,7 @@ import {
   type IntakeEntry,
 } from '../email-intake/intake-directory';
 import { ensureSchema, noteWrite, drain, purge } from './plan-room-content';
+import { KEEP_IMAGES_ON_PURGE_KEY } from './image-refs';
 import { incomingHook, emailOptOut, github, calendarFeed } from './plan-room-token-doors';
 import {
   route,
@@ -742,6 +743,13 @@ export class PlanRoom extends DurableObject<Env> {
 
   purge(planId?: string): Promise<void> {
     return purge(this, planId);
+  }
+
+  // The plan is about to be taken offline: its purge keeps its pictures' references (image-refs.ts).
+  async keepImagesOnPurge(planId: string, keep: boolean): Promise<void> {
+    this.bindPlan(planId);
+    if (keep) await this.state.storage.put(KEEP_IMAGES_ON_PURGE_KEY, Date.now());
+    else await this.state.storage.delete(KEEP_IMAGES_ON_PURGE_KEY);
   }
 
   broadcastSystemOp(op: unknown): void {
