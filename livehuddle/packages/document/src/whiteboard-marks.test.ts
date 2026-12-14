@@ -194,6 +194,11 @@ describe('the SVG', () => {
     ]);
     expect(svg.indexOf('stroke-opacity')).toBeLessThan(svg.indexOf('stroke-width="4"'));
     expect(svg).toContain('&lt;b&gt;&amp;');
+    // A control character pasted into a label (Word's soft break is a vertical tab) made the export no XML at all.
+    const pasted = whiteboardMarksSvg([
+      { id: 't', by: 'k', tool: 'text', ink: 'red', x: 5, y: 30, text: 'one\u000btwo' },
+    ]);
+    expect(pasted).toContain('>onetwo</text>');
     expect(whiteboardAreaSvg('whiteboard', [])).toBe('');
     expect(whiteboardAreaSvg('whiteboard-easel', [stroke('d', [3, 4])])).toContain(
       'viewBox="0 0 640 400"',
