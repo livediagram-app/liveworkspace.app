@@ -464,8 +464,9 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 - A paste into a selection larger than what was copied, whose size is a whole multiple of it, repeats it to fill.
 - A paste past the grid's edge grows the grid, up to its limit; a paste past the limit is cut at it, and says so.
   What landed is selected after any paste, never cells past the grid's last row or column.
-- **Paste Values Only** pastes values, no formulas and no formats; **Paste Formatting Only** (the cell menu)
-  pastes only formats.
+- **Paste Values Only** pastes values, no formulas and no formats: the values the copied cells hold, not as their
+  formats show them (`=1/3` shown to two decimals pastes 0.333…, the text `00123` stays text, an error pastes as its
+  text); **Paste Formatting Only** (the cell menu) pastes only formats.
 - A cell's format that lands (a paste of the sheet's own cells, a cut, Paste Formatting Only, Paint Format, a fill,
   Sort Range) replaces the format the cell had: a bold cell that takes a red one reads red, not bold and red.
 

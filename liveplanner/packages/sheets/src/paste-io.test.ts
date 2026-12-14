@@ -80,6 +80,55 @@ describe('copy and paste', () => {
     expect(clipFromRange(b.wb, 'nope', { r1: 0, c1: 0, r2: 0, c2: 0 })).toBeNull();
     expect(pasteClip(b.wb, 'nope', { r1: 0, c1: 0, r2: 0, c2: 0 }, clip, 'all')).toBeNull();
   });
+  // sheet.md "Clipboard": Paste Values Only pastes the values, not what their formats show.
+  it('pastes values only as the cells hold them, never rounded or retyped by their format', () => {
+    const b = book({
+      A1: '=1/3',
+      A2: "'00123",
+      A3: '£1234.56',
+      A4: '=1/0',
+      A5: "'TRUE",
+      A6: 'TRUE',
+    });
+    const id = b.sheets[0]!.id;
+    const { rows, cols } = b.sheets[0]!.layout;
+    apply(b, id, {
+      kind: 'cells',
+      cells: [
+        { r: rows[0]!, c: cols[0]!, f: { nf: 'number', dp: 2 } },
+        { r: rows[2]!, c: cols[0]!, f: { nf: 'currency', cur: '£', dp: 0 } },
+      ],
+    });
+    const clip = clipFromRange(b.wb, id, { r1: 0, c1: 0, r2: 6, c2: 0 })!;
+    expect(clip.values.map((r) => r[0])).toEqual([
+      '0.33',
+      '00123',
+      '£1,235',
+      '#DIV/0!',
+      'TRUE',
+      'TRUE',
+      '',
+    ]);
+    // Through the clipboard's JSON, as the editor carries it.
+    const carried = JSON.parse(JSON.stringify(clip)) as typeof clip;
+    const p = pasteClip(b.wb, id, { r1: 0, c1: 2, r2: 0, c2: 2 }, carried, 'values')!;
+    apply(b, id, p.edits[0]!.write);
+    expect(['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'].map((a) => b.v(a))).toEqual([
+      1 / 3,
+      '00123',
+      1234.56,
+      '#DIV/0!',
+      'TRUE',
+      true,
+      null,
+    ]);
+    // A clip copied before it carried values pastes what it showed, read as typed.
+    const { raw: _raw, ...old } = carried;
+    const q = pasteClip(b.wb, id, { r1: 0, c1: 3, r2: 0, c2: 3 }, old, 'values')!;
+    apply(b, id, q.edits[0]!.write);
+    expect(b.v('D1')).toBe(0.33);
+  });
+
   it('tiles to fill a selection that is a whole multiple, and grows the grid', () => {
     const b = book({ A1: '7' }, { rows: 3, cols: 2 });
     const id = b.sheets[0]!.id;
