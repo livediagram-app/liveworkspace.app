@@ -13,7 +13,6 @@ export function useEditorTileActions(): PaletteTileActions {
     addShape,
     addIcon,
     addSticker,
-    addTechIcon,
     addText,
     addArrow,
     beginPolygon,
@@ -54,7 +53,6 @@ export function useEditorTileActions(): PaletteTileActions {
     addSticker,
     addComponent: (kind) => byComponent[kind](),
     addIcon,
-    addTechIcon,
     hasImage: !!addImage,
   };
 }

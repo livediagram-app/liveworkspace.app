@@ -2,7 +2,7 @@
 
 ## What
 
-The Icons, Stickers and Technology catalogues browse the same way: a grid of category tiles, click one to open it, a
+The Icons and Stickers catalogues browse the same way: a grid of category tiles, click one to open it, a
 breadcrumb back, and a search box that cuts across every category at once. There is no category filter dropdown and
 no "All" entry.
 
@@ -64,6 +64,6 @@ adding a glyph without filing it fails the suite rather than quietly hiding it.
 ## Telemetry
 
 Each catalogue emits a pair ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)): `UI·Opened`
-with `IconGroup` / `StickerGroup` / `TechGroup` when a category opens, and one `UI·Searched` per mount with
-`IconSearch` / `StickerSearch` / `TechSearch` on the first keystroke. Which categories people open, versus whether
+with `IconGroup` / `StickerGroup` when a category opens, and one `UI·Searched` per mount with
+`IconSearch` / `StickerSearch` on the first keystroke. Which categories people open, versus whether
 they skip straight to search, is the question it answers.

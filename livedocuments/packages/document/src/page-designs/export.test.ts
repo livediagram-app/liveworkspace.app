@@ -3,7 +3,7 @@ import type { Tab } from '../index';
 import { layOutPages, pagesOf, type Page } from '../page';
 import { pageExportFrame } from '../page-frame';
 import { renderPageToSvg } from '../svg-render-pages';
-import { pageDesignExportSvg, pageWearsDesign, tabHasPageDesign } from './export';
+import { pageDesignExportSvg, pageWearsDesign } from './export';
 
 // docs/specs/011-theme/page-designs.md "Exports and thumbnails": every export draws the still frame.
 const slide = (id: string, extra: Partial<Page> = {}): Page => ({
@@ -49,8 +49,6 @@ describe('page design exports', () => {
     const [a, b, c] = layOutPages(pagesOf(t));
     expect([a, b, c].map((p) => pageWearsDesign(t, p!))).toEqual([true, false, true]);
     expect(pageWearsDesign(tab(), a!)).toBe(false);
-    expect(tabHasPageDesign(tab())).toBe(true);
-    expect(tabHasPageDesign({ elements: [], pages: [slide('a')] })).toBe(false);
   });
 
   it('lays the design over the background in the frame and in an agent’s preview', () => {

@@ -13,11 +13,10 @@
   },
   "dependencies": {
     "@liveworkspace/article": "workspace:*",
-    "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/automations": "workspace:^",
     "@liveworkspace/element-model": "workspace:*",
-    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/page-background": "workspace:*"
   },
   "scripts": {

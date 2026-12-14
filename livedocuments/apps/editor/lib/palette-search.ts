@@ -70,13 +70,9 @@ function shapeTileSearchItem(tile: PaletteTileDef) {
 // shapes only, so none of these could be added from it. They are keyed on
 // the tile id and run through the tile's own handler (tileHandler), which is
 // what keeps a search add identical to clicking the tile. Dynamic icon /
-// sticker / tech tiles are left to the catalogue enumeration below.
+// sticker tiles are left to the catalogue enumeration below.
 const OTHER_TILES = PALETTE_TILES.filter(
-  (t) =>
-    t.action.type !== 'shape' &&
-    t.action.type !== 'icon' &&
-    t.action.type !== 'tech-icon' &&
-    t.action.type !== 'sticker',
+  (t) => t.action.type !== 'shape' && t.action.type !== 'icon' && t.action.type !== 'sticker',
 );
 
 // Every non-shape tile, as a search item; image tiles only when the editor takes images.

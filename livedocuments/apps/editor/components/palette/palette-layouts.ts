@@ -39,11 +39,7 @@ const ICONS_WITH_STICKERS =
   'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
 
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set([
-  'icons',
-  'technology',
-  'library',
-]);
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'library']);
 
 // The concept graphics, then the Sankey (Pages mode's Concepts).
 const CONCEPTS_WITH_SANKEY = [...tilesForCategory('concepts').map((t) => t.id), 'tools:sankey'];
@@ -81,7 +77,7 @@ const PAGES: PaletteLayout = {
   categories: [
     { id: 'shapes' },
     { id: 'write', tiles: PAGES_WRITE },
-    // No Build (docs/specs/010-palette/build-category.md "In Pages: no Build"): frames organise a diagram, not a
+    // No Build (docs/specs/010-palette/build-category.md "No Build category"): frames organise a diagram, not a
     // visual page, and the Build tiles a page uses join the categories they sit
     // beside: the Stack in Components and the Table in Data. The Timeline is in Concepts, as everywhere.
     { id: 'concepts', tiles: CONCEPTS_WITH_SANKEY },

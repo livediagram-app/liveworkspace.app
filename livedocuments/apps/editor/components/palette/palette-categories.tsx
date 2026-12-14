@@ -9,15 +9,12 @@
 
 import { LibraryIcon } from '@liveworkspace/workbench/components/library/library-icons';
 import {
-  BuildTabIcon,
   ConceptsTabIcon,
   ComponentsTabIcon,
   DataTabIcon,
-  DrawTabIcon,
   IconsTabIcon,
   MediaTabIcon,
   ShapesTabIcon,
-  TechTabIcon,
   WriteTabIcon,
 } from '@livedocuments/ui';
 
@@ -56,20 +53,6 @@ export const PALETTE_CATEGORIES: {
     icon: <WriteTabIcon />,
   },
   {
-    id: 'draw',
-    label: 'Draw',
-    group: 0,
-    description: 'The gesture tools: polygon and arrows.',
-    icon: <DrawTabIcon />,
-  },
-  {
-    id: 'build',
-    label: 'Build',
-    group: 1,
-    description: 'The structural elements: stacks, tables, and Sankey diagrams.',
-    icon: <BuildTabIcon />,
-  },
-  {
     // Concept graphics (docs/specs/009-elements/concept-graphics.md): the shapes ideas come in, as single elements.
     id: 'concepts',
     label: 'Concepts',
@@ -101,14 +84,6 @@ export const PALETTE_CATEGORIES: {
     group: 2,
     description: 'Single-colour glyphs for any idea.',
     icon: <IconsTabIcon />,
-  },
-  {
-    id: 'technology',
-    label: 'Tech',
-    group: 2,
-    description:
-      'Full-colour AWS, Azure, Cloudflare, Firebase, and generic-infrastructure icons for system-architecture diagrams.',
-    icon: <TechTabIcon />,
   },
   {
     id: 'media',

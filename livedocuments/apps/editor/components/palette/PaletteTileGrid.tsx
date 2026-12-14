@@ -30,10 +30,9 @@ export type PaletteTileActions = {
   addVideo: (provider?: EmbedProvider) => void;
   addSticker: (stickerId: string) => void;
   addComponent: (kind: ComponentKind) => void;
-  // Dynamic icon tiles (palette-dynamic-tiles, the Toolbar strip): drop a single line-art /
-  // Technology catalogue icon, same handlers the Icons / Technology tabs use.
+  // Dynamic icon tiles (palette-dynamic-tiles, the Toolbar strip): drop a single line-art
+  // catalogue icon, the same handler the Icons tab uses.
   addIcon: (iconId: string) => void;
-  addTechIcon: (iconId: string) => void;
   // Puts the armed tool down (its tile pressed again).
   cancelDraw?: () => void;
   // Whether image uploads are available (the editor supplied onAddImage);
@@ -85,8 +84,6 @@ export function tileHandler(
       return () => actions.addComponent(a.kind);
     case 'icon':
       return () => actions.addIcon(a.iconId);
-    case 'tech-icon':
-      return () => actions.addTechIcon(a.iconId);
   }
 }
 
@@ -128,7 +125,6 @@ export function tileActive(
     // nothing the mode banner and cursor don't already say.
     case 'sticker':
     case 'icon':
-    case 'tech-icon':
       return false;
     default:
       return pendingDraw.type === a.type;

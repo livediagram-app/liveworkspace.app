@@ -48,11 +48,6 @@ export function pageDrawsDesignLayer(tab: DesignTab, page: LaidOutPage): boolean
   return pageWearsDesign(tab, page) || pagePinnedPlates(tab, page).length > 0;
 }
 
-/** Whether any page of the tab wears a design. */
-export function tabHasPageDesign(tab: DesignTab): boolean {
-  return !!tabPageDesignOf(tab) || pagesOf(tab).some((p) => p.design && p.design.id !== 'none');
-}
-
 /** The design `page` wears as still SVG markup in canvas coordinates, with its plates; on a page that wears none, the
  *  plates the texts pinned On ask for alone, or '' when there are none. `paperDark` draws a page without a fill as
  *  dark (only where the screen is copied; an export prints on white). */
