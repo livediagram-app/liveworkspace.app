@@ -7,15 +7,22 @@
 // builds its Plugin from `articleReceivedSpec`. A redraw carries article-sent's meta, so the editor's own `onlySent`
 // already leaves it uncommitted.
 import type { App } from '@liveworkspace/index-client';
-import { workbench } from '../../bindings';
-import { CHIP, CHIP_OPEN, brandMarkDom } from '../send-to-plan/article-send-dom';
-import type { ArticleSentDraw, PMState } from '../send-to-plan/article-sent';
+import { workbench } from '@liveworkspace/workbench/bindings';
+import {
+  CHIP,
+  CHIP_OPEN,
+  brandMarkDom,
+} from '@liveworkspace/workbench/components/send-to-plan/article-send-dom';
+import type {
+  ArticleSentDraw,
+  PMState,
+} from '@liveworkspace/workbench/components/send-to-plan/article-sent';
 import {
   anyReceived,
   onReceivedChanged,
   receivedAt,
   receivedStamp,
-} from './knowledge-received-store';
+} from '@liveworkspace/workbench/components/send-to-knowledge/knowledge-received-store';
 
 type PMMark = { readonly type: { readonly name: string }; readonly attrs: Record<string, unknown> };
 type PMChild = { readonly marks: readonly PMMark[] };

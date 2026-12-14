@@ -34,7 +34,7 @@ import {
   articleSentSpec,
   onlySent,
 } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
-import { articleReceivedSpec } from '@liveworkspace/workbench/components/send-to-knowledge/article-received';
+import { articleReceivedSpec } from '@/components/send-to-knowledge/article-received';
 import {
   articleHoldsPlugin,
   holdSpotOf,

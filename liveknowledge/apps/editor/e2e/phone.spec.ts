@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expectAtLeastPx } from '@liveworkspace/e2e-kit/rounded-size';
+import { expectAtLeastPx } from './rounded-size';
 import { settled } from '@liveworkspace/e2e-kit/settled';
 import { expect, expectNoPageErrors, test } from './fixtures';
 import {

@@ -6,9 +6,12 @@
 // screen clears it first, so the words are read as the press starts (send-to-plan/press-hold.ts).
 import type { MouseEvent } from 'react';
 import { HoverCard } from '@liveworkspace/ui';
-import { usePickedOnPress } from '../send-to-plan/SendWordsButton';
-import { canSendDiagramHere, sendWordsToDiagram } from './send-to-diagram-entry';
-import { SendToDiagramIcon } from './SendToDiagramIcon';
+import { usePickedOnPress } from '@liveworkspace/workbench/components/send-to-plan/SendWordsButton';
+import {
+  canSendDiagramHere,
+  sendWordsToDiagram,
+} from '@liveworkspace/workbench/components/send-to-diagram/send-to-diagram-entry';
+import { SendToDiagramIcon } from '@liveworkspace/workbench/components/send-to-diagram/SendToDiagramIcon';
 
 export function SendWordsToDiagramButton({
   elementId,

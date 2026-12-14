@@ -7,7 +7,7 @@
 // and reads View / Edit. Up, Down, Home and End move between rows; each closes the menu as it runs.
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Chip, Glyph, useMenuKind } from '@liveworkspace/ui';
-import { MenuFlyoutSection } from '../primitives/MenuFlyoutSection';
+import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitives/MenuFlyoutSection';
 
 const ROW =
   'group flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left outline-none transition-colors duration-micro hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-400/50 motion-reduce:transition-none dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800';
