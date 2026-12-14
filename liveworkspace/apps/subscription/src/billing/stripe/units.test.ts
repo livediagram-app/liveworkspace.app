@@ -2,6 +2,7 @@
 // a Stripe subscription makes, for every state Stripe can report.
 import { GRACE_MS, type OwnerScope } from '@liveworkspace/subscription';
 import { describe, expect, it } from 'vitest';
+import { isLive, liveUntil } from '../../subscriptions/state';
 import { rowOf } from '../../test-kit';
 import { formOf } from './api';
 import { stripeConfig, tierOfPrice, type StripeConfig } from './config';
@@ -198,6 +199,30 @@ describe('rowFromStripe', () => {
       state: 'active',
       grace_end: null,
     });
+  });
+
+  it('holds a failed renewal to grace, not to the unpaid month Stripe has already moved its period on to', () => {
+    // Stripe moves the period on as it bills the renewal: past due, the period it reports is the one not paid for.
+    const paidEnd = NOW;
+    const unpaid = stripeSub(ME, NOW, {
+      status: 'past_due',
+      periodStart: paidEnd,
+      periodEnd: paidEnd + 30 * 86_400_000,
+    });
+    const failed = made(unpaid, null, NOW);
+    expect(failed).toMatchObject({
+      state: 'past_due',
+      period_end: paidEnd,
+      grace_end: NOW + GRACE_MS,
+    });
+    expect(liveUntil(failed)).toBe(NOW + GRACE_MS);
+    expect(isLive(failed, NOW + GRACE_MS + 1)).toBe(false);
+    // Cancelled while past due: Pro ends when it would have anyway, the later of the paid end and grace.
+    const cancelled = made({ ...unpaid, cancel_at_period_end: true }, failed, NOW + 1000);
+    expect(liveUntil(cancelled)).toBe(NOW + GRACE_MS);
+    // Paid after all: the month Stripe moved on to is paid for now.
+    const recovered = made(stripeSub(ME, NOW, { periodStart: paidEnd }), cancelled, NOW + 2000);
+    expect(recovered).toMatchObject({ state: 'active', period_end: paidEnd + 30 * 86_400_000 });
   });
 
   it('ends a cancelled or unpaid one at the moment Stripe ended it, keeping a dismissal of that ending', () => {

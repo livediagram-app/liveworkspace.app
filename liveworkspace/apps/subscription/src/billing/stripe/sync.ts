@@ -78,6 +78,11 @@ export function rowFromStripe(
   const currency = sub.currency?.toUpperCase();
   const known = isCurrency(currency) ? currency : (mine?.currency ?? 'GBP');
   const unitAmount = Number(sub.metadata.unit_amount);
+  // Stripe moves the period on as it bills the renewal, so past due its period is the month not paid for: what was
+  // paid for ended where that one starts (seats change with prorations on the next invoice, never a bill of their
+  // own, so nothing else makes a subscription past due mid-period).
+  const periodStart = item.current_period_start * 1000;
+  const paidEnd = failing ? periodStart : item.current_period_end * 1000;
   const ended = state === 'ended';
   const endedAt = ended ? (mine?.ended_at ?? (sub.ended_at ? sub.ended_at * 1000 : now)) : null;
   const row: SubscriptionRow = {
@@ -87,8 +92,8 @@ export function rowFromStripe(
     seats: tier === 'team' ? seatsFor(item.quantity ?? 0) : 1,
     currency: known,
     unit_amount: Number.isInteger(unitAmount) && unitAmount >= 0 ? unitAmount : PRICES[known][tier],
-    period_start: item.current_period_start * 1000,
-    period_end: item.current_period_end * 1000,
+    period_start: failing ? Math.min(mine?.period_start ?? paidEnd, paidEnd) : periodStart,
+    period_end: paidEnd,
     anchor_day: anchorDayOf(sub.billing_cycle_anchor * 1000),
     grace_end,
     cancel_at_period_end: cancelling ? 1 : 0,

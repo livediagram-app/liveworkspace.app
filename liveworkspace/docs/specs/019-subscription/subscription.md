@@ -450,7 +450,9 @@ it has not heard of in a day, so a missed webhook is put right within a day.
 | `incomplete`, `incomplete_expired`, `paused`   | not used   |
 
 - Grace is ours: 7 days from the first failed renewal, Pro until the later of that and the period's end, whatever
-  Stripe's retries do. Stripe's retries are set to give up after 7 days and cancel.
+  Stripe's retries do. Stripe's retries are set to give up after 7 days and cancel. Stripe moves a subscription's
+  period on as it bills the renewal, so while it is `past_due` the period it reports is the month not yet paid for:
+  the paid period's end is that period's start, and Pro never runs on through the unpaid month.
 - A subscription for an owner who already holds a live one (which the one-open-checkout rule makes nearly
   impossible) is cancelled at once and logged, for the owner of the service to refund.
 - A team's seats: when the sweep finds its joined members changed, it sets the Stripe subscription's quantity, and
