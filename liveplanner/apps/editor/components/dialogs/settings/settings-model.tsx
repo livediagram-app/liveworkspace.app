@@ -18,7 +18,7 @@ import { useShortcutsEnabled } from '@/hooks/ui/useShortcutsEnabled';
 import { useHideCursors } from '@liveworkspace/workbench/hooks/collab/useHideCursors';
 import { track } from '@/lib/telemetry';
 import type { UserPreferences } from '@/lib/user-preferences';
-import { rowSharedAcrossApps } from './settings-all-apps';
+import { rowSharedAcrossApps } from '@liveworkspace/workbench/components/dialogs/settings/settings-all-apps';
 import type {
   SettingsAppearanceRowSpec,
   SettingsCategorySpec,

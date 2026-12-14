@@ -1144,7 +1144,8 @@
     "./lib/own-picture": "./src/lib/own-picture.ts",
     "./lib/version-history-store": "./src/lib/version-history-store.ts",
     "./components/palette/strip-divider": "./src/components/palette/strip-divider.tsx",
-    "./lib/article/article-find-plugin": "./src/lib/article/article-find-plugin.ts"
+    "./lib/article/article-find-plugin": "./src/lib/article/article-find-plugin.ts",
+    "./components/dialogs/settings/settings-all-apps": "./src/components/dialogs/settings/settings-all-apps.ts"
   },
   "scripts": {
     "lint": "oxlint",
