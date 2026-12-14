@@ -109,15 +109,38 @@ type TechIconDef = {
 The set is intentionally the services people reach for first; it expands by
 adding `TechIconDef` entries.
 
-## In Pages: no Technology tab
+## Palette: the Technology category
 
-No page kind's palette offers a Technology category, and the Toolbar strip's Search does not list the catalogue
-(the editor has no Technology tab and no technology tile to drag; its telemetry, `UI·Opened·TechGroup` and
-`UI·Searched·TechSearch`, is retired). A technology icon is added from the editor's Search ("Add to canvas", each entry
-`tech:<id>`), which drops it at the viewport centre, and one already on a tab keeps rendering and editing as below.
+An infographic's and a slide's palette offer a **Technology** category (`technology`, named **Tech** on the bar),
+in the Decorate band after Icons ([Pages mode](../007-editor/pages-mode.md) "The palette's kind"); an article's
+Search keeps the Design palette's, so it finds the marks too, and a flashcard offers none. A slide walks through an
+architecture as often as a chart, and an infographic explains a system as often as a number. It mirrors the Icons
+category: a search box over a grid of **provider** category tiles you drill into (AWS / Azure / Cloudflare / Firebase
+/ Generic), with a breadcrumb back ([Browsing the palette by category](palette-category-browse.md)). Clicking a tile
+arms the tap-or-drag placement; dragging a tile onto the canvas drops it at the pointer. Built once in
+`../packages/workbench/src/components/palette/TechPickerTab.tsx` (`createTechPickerTab`) and bound to this editor's
+controls in `apps/editor/components/palette/TechPickerTab.tsx`.
 
-A technology icon is **always a standalone element**: it never sits _inside_ a shape as an inline icon (a coloured
-brand tile beside a shape's text is not meaningful, and the inline-icon renderer only knows line-art prims). Dragging an
+Unlike the line-art Icons grid (5 across, no captions, since a labelled line icon's
+shape reads on its own), the Technology grid is **3 across with a caption under
+each tile**: the brand glyphs aren't self-explanatory at thumbnail size, so the
+name sits beneath each one. A handful of long names carry a `short` caption
+(`Virtual Machine` → `VM`, `Virtual Network` → `VNet`, `Load Balancer` →
+`Load Bal.`, `Blob Storage` → `Blob`, `SQL Database` → `SQL DB`, `Elasticsearch`
+→ `Elastic`) so they don't truncate to an ambiguous prefix; the full `label` is
+still used for search, the aria-label, and the on-canvas element.
+
+Both Searches list the catalogue where the palette offers it: the strip's Search entry by entry (each a `tech:<id>`
+dynamic tile, at most 15 matches) and the editor's Search panel under "Add to canvas" (each `tech:<id>`), both
+derived from the page kind's palette (`paletteOffer`). Opening a provider sends `UI·Opened·TechGroup` and the first
+keystroke in its search `UI·Searched·TechSearch` ([Browsing the palette by category](palette-category-browse.md)
+"Telemetry").
+
+A technology icon is **always a standalone element**: it never drops _inside_ a selected shape as an inline icon (a
+coloured brand tile beside a shape's text is not meaningful, and the inline-icon renderer only knows line-art prims).
+Its tile therefore carries its own DnD MIME (`TECH_ICON_DND_MIME`, `apps/editor/lib/dnd-mime.ts`), which the canvas
+drop handler routes to a standalone-icon create and which the shape drop target ignores. The same rule holds after
+placement: dragging an
 existing standalone tech icon over a shape leaves it standalone: the
 icon-fold-into-shape gesture (`useEditorDrag`, which absorbs a dragged line-art
 `icon` shape into the shape beneath it) excludes tech icons via `isTechIconId`.
