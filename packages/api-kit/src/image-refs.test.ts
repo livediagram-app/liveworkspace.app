@@ -1,7 +1,11 @@
+import { createRequire } from 'node:module';
+import type { DatabaseSync as Db } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import {
   IMAGE_REF_ID_MAX_LENGTH,
   foreignImageIds,
+  imageIdsNamedByOp,
+  namesForeignImage,
   imageRefIds,
   imageRefIdsFromData,
   imageRefIdsFromText,
@@ -215,5 +219,82 @@ describe("a tab-scoped writer's placements", () => {
       elements: 'x',
       cover: { imageId: A },
     });
+  });
+});
+
+describe('imageIdsNamedByOp', () => {
+  const pic = (imageId: unknown) => ({ kind: 'image', imageId });
+  it('reads an el add, update and patch, a whole tab, and a tab-meta patch', () => {
+    expect(
+      imageIdsNamedByOp({
+        kind: 'el',
+        op: { kind: 'add', element: { ...image('a'), originalImageId: 'o' } },
+      }),
+    ).toEqual(['a', 'o']);
+    expect(imageIdsNamedByOp({ kind: 'el', op: { kind: 'update', element: image('b') } })).toEqual([
+      'b',
+    ]);
+    expect(
+      imageIdsNamedByOp({ kind: 'el', op: { kind: 'patch', id: 'e', set: { imageId: 'c' } } }),
+    ).toEqual(['c']);
+    expect(
+      imageIdsNamedByOp({
+        kind: 'tab',
+        tab: {
+          elements: [image('d'), null, { id: 's', type: 'shape', imageId: 'e' }],
+          pages: [{ background: { fill: pic('f') } }],
+          cover: { imageId: 'g' },
+        },
+      }),
+    ).toEqual(['d', 'e', 'f', 'g']);
+    expect(
+      imageIdsNamedByOp({
+        kind: 'tab-meta',
+        patch: { pages: [{ background: { fill: pic('h') } }], cover: { imageId: 'i' } },
+      }),
+    ).toEqual(['h', 'i']);
+  });
+
+  it('names nothing for any other op, or one without a body', () => {
+    for (const op of [
+      null,
+      'el',
+      { kind: 'el' },
+      { kind: 'el', op: { kind: 'remove', id: 'e' } },
+      { kind: 'tab' },
+      { kind: 'tab-meta', patch: { name: 'x' } },
+      { kind: 'cursor', imageId: 'a' },
+      { kind: 'el', op: { kind: 'add', element: image('data:image/png;base64,AA') } },
+    ]) {
+      expect(imageIdsNamedByOp(op), JSON.stringify(op)).toEqual([]);
+    }
+  });
+});
+
+describe('namesForeignImage', () => {
+  // A room's two tables: `a` is placed on t1, `b` on t2 only, `g` granted but placed nowhere; `new` is unknown.
+  const room = () => {
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as {
+      DatabaseSync: new (path: string) => Db;
+    };
+    const db = new DatabaseSync(':memory:');
+    db.exec(`CREATE TABLE image_refs (tab_id TEXT, image_id TEXT, PRIMARY KEY (tab_id, image_id));
+             CREATE TABLE image_grants (image_id TEXT PRIMARY KEY, created_at INTEGER);
+             INSERT INTO image_refs VALUES ('t1', 'a'), ('t2', 'b'), ('t2', 'a');
+             INSERT INTO image_grants VALUES ('g', 1);`);
+    return {
+      exec: (q: string, ...b: unknown[]) => ({
+        toArray: () => db.prepare(q).all(...(b as string[])),
+      }),
+    };
+  };
+
+  it("refuses a picture the item knows that the tab does not place; passes the tab's own and unknown ids", () => {
+    const sql = room();
+    expect(namesForeignImage(sql, 't1', ['a', 'new'])).toBe(false);
+    expect(namesForeignImage(sql, 't1', ['a', 'b'])).toBe(true);
+    expect(namesForeignImage(sql, 't1', ['g'])).toBe(true);
+    expect(namesForeignImage(sql, 't2', ['b', 'a'])).toBe(false);
+    expect(namesForeignImage(sql, 't1', [])).toBe(false);
   });
 });
