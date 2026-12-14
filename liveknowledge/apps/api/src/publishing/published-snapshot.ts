@@ -509,16 +509,18 @@ export async function refreshPublished(
 // embed's Open link is built for (P42), and the embeds' pictures drawn so far in this refresh (P43).
 type DrawLook = { site: string; style: KnowledgeStyle; host: string; pictures: EmbedPictures };
 
+const TEXT_CHECK_BATCH = 4;
+
 /** Whether any of `ids` holds saved writing the site would draw (P4: a scope whose pages are all empty publishes
- *  nothing). Read in order a batch at a time, stopping at the first batch with one, so a usual publish reads a few. */
+ *  nothing). Read in order a few at a time, stopping at the first batch with one, so a usual publish reads a few. */
 export async function anyPageWithText(
   env: DocumentEnv,
   documentId: string,
   ids: readonly string[],
 ): Promise<boolean> {
-  for (let i = 0; i < ids.length; i += PUBLISH_RENDER_BATCH) {
+  for (let i = 0; i < ids.length; i += TEXT_CHECK_BATCH) {
     const tabs = await Promise.all(
-      ids.slice(i, i + PUBLISH_RENDER_BATCH).map((id) => getTab(env, documentId, id)),
+      ids.slice(i, i + TEXT_CHECK_BATCH).map((id) => getTab(env, documentId, id)),
     );
     for (const tab of tabs) {
       if (!tab) continue;
