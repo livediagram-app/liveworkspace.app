@@ -2,7 +2,11 @@
 import { render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LiveworkspaceForward } from './LiveworkspaceForward';
+import {
+  DeclineInviteForwardPage,
+  JoinForwardPage,
+  LiveworkspaceForward,
+} from './LiveworkspaceForward';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -42,5 +46,21 @@ describe('LiveworkspaceForward', () => {
       <LiveworkspaceForward path="/join" title="Teams" body="Moved." cta="Join" />,
     );
     expect(html).toContain('href="https://staging.example.test/join"');
+  });
+});
+
+describe('the forwarding pages', () => {
+  it('sends a join link and a Decline link to their liveworkspace.app paths, query and all', () => {
+    vi.stubEnv('NEXT_PUBLIC_ACCOUNTS_SITE_URL', 'https://staging.example.test');
+    const replace = vi.fn();
+    vi.spyOn(window, 'location', 'get').mockReturnValue({
+      search: '?token=abc',
+      replace,
+    } as unknown as Location);
+    const join = render(<JoinForwardPage />);
+    expect(replace).toHaveBeenLastCalledWith('https://staging.example.test/join?token=abc');
+    join.unmount();
+    render(<DeclineInviteForwardPage />);
+    expect(replace).toHaveBeenLastCalledWith('https://staging.example.test/join/decline?token=abc');
   });
 });
