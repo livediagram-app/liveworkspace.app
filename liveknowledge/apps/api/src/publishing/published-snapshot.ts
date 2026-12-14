@@ -302,7 +302,12 @@ function assignAddresses(
   for (const page of scope.pages) {
     const base = addressFrom(page.name || UNTITLED_PAGE);
     const own = current.get(page.id);
-    const keeps = own !== undefined && (own === base || isNumbered(own, base));
+    // A numbered address is kept only while another page holds the plain one: digits that were the title's own
+    // ("Setup 2024" renamed "Setup") are no number uniqueAddress added.
+    const plainHeld = heldBy.has(base)
+      ? heldBy.get(base) !== page.id
+      : RESERVED_PAGE_ADDRESSES.has(base);
+    const keeps = own !== undefined && (own === base || (isNumbered(own, base) && plainHeld));
     if (keeps) {
       out.set(page.id, own);
       continue;
@@ -503,6 +508,29 @@ export async function refreshPublished(
 // The site's address and the knowledgebase's style, which a page's figures and cover are drawn in, the host an
 // embed's Open link is built for (P42), and the embeds' pictures drawn so far in this refresh (P43).
 type DrawLook = { site: string; style: KnowledgeStyle; host: string; pictures: EmbedPictures };
+
+const TEXT_CHECK_BATCH = 4;
+
+/** Whether any of `ids` holds saved writing the site would draw (P4: a scope whose pages are all empty publishes
+ *  nothing). Read in order a few at a time, stopping at the first batch with one, so a usual publish reads a few. */
+export async function anyPageWithText(
+  env: DocumentEnv,
+  documentId: string,
+  ids: readonly string[],
+): Promise<boolean> {
+  for (let i = 0; i < ids.length; i += TEXT_CHECK_BATCH) {
+    const tabs = await Promise.all(
+      ids.slice(i, i + TEXT_CHECK_BATCH).map((id) => getTab(env, documentId, id)),
+    );
+    for (const tab of tabs) {
+      if (!tab) continue;
+      const flow = pageFlowOf(tab);
+      const blocks = flow ? (savedArticlesOf(tab)[flow]?.blocks ?? []) : [];
+      if (publishedWriting(blocks, () => null).text) return true;
+    }
+  }
+  return false;
+}
 
 // Read and draw `ids`, PUBLISH_RENDER_BATCH bodies at a time, into `drawn`. A page gone since the outline is skipped.
 // Each batch asks once which of its pictures the knowledgebase may serve (P32) and which of its embeds' files may

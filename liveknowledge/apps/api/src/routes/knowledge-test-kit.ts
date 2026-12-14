@@ -16,6 +16,7 @@ export type Who =
   | 'edit-link'
   | 'page-link'
   | 'page-edit-link'
+  | 'page-editor'
   | 'stranger'
   | 'agent'
   | 'agent-stored'
@@ -100,6 +101,8 @@ const CALLERS: Record<
   'page-link': { owner: null, account: null, code: 'PAGE' },
   // A guest through a link that grants Participant on the Rollbacks page alone.
   'page-edit-link': { owner: 'guest_3', account: null, code: 'PAGEP' },
+  // A signed-in person through a link that grants Editor on the Rollbacks page alone.
+  'page-editor': { owner: 'user_pe', account: 'user_pe', code: 'PAGEE' },
   stranger: { owner: 'user_x', account: 'user_x' },
   // An API token acting for the owner, through the MCP server.
   // An Editor's full token: every scope, nothing granted (knowledge/agent-access.ts); AI Editing bounds its writes.
@@ -164,6 +167,7 @@ export async function knowledgeKit(
     INSERT INTO test_share_links (code, document_id, role, tab_id, created_at) VALUES ('VIEW', 'kb', 'view', NULL, 1);
     INSERT INTO test_share_links (code, document_id, role, tab_id, created_at) VALUES ('PAGE', 'kb', 'view', 'holidays', 1);
     INSERT INTO test_share_links (code, document_id, role, level, tab_id, created_at) VALUES ('PAGEP', 'kb', 'view', 'participate', 'rollbacks', 1);
+    INSERT INTO test_share_links (code, document_id, role, level, tab_id, created_at) VALUES ('PAGEE', 'kb', 'edit', 'edit', 'rollbacks', 1);
   `);
   return { db, call };
 }
