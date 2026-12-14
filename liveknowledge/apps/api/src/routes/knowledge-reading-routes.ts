@@ -32,6 +32,7 @@ import {
 } from '../knowledge/page-reading';
 import { audienceOf, namesOf } from '../knowledge/reading-people';
 import { remindedOf, remindReaders } from '../knowledge/reading-remind';
+import { seerFor } from '../knowledge/viewer-people';
 import { getParticipant } from '../person/profiles';
 import { json, methodNotAllowed } from '../responses';
 import type { DocumentDTO } from '../types';
@@ -156,12 +157,14 @@ async function answerOf(
     namesOf(ctx.env, listed, audience),
     remindedOf(ctx.env, tab),
   ]);
+  // A Viewer who owns the page reads names, never other people's ids (share-roles.md "Ids a Viewer sees").
+  const see = manages ? null : seerFor(grant.role, person, document.id);
   answer.people = listed.map((id): PageReadingPerson => {
     const read = confirmations.get(id);
     const remind = reminded.get(id);
     const named = names.get(id);
     return {
-      id,
+      id: see ? see(id) : id,
       name: named?.name ?? 'Someone',
       ...(named?.color ? { color: named.color } : {}),
       ...(read !== undefined ? { readAt: read } : {}),

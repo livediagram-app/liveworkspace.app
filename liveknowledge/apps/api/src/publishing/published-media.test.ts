@@ -7,6 +7,7 @@ import { clearImageGrantCachesForTests } from '../db/image-grants';
 import { mediaImages } from '../db/test-image-fixtures';
 import { clearMediaOwnersForTests } from '../media';
 import { knowledgeKit, OWNER, page, type Kit } from '../routes/knowledge-test-kit';
+import { fakeSubscription, proEnv } from '../knowledge/tier-test-kit';
 import { mediaServiceFor, type TestMediaService } from '../test-media-service';
 import { handlePublicSite } from './public-site';
 import { PUBLIC_MEDIA_CSP } from './public-media';
@@ -276,6 +277,18 @@ describe('a picture comes down with its page', () => {
     // Its grant gone: refused before any byte is read.
     kit.db.sql.exec(`UPDATE image_owners SET owner_id = 'user_x' WHERE image_id = 'pic-cover'`);
     clearImageGrantCachesForTests();
+    expect((await read(kit, '/kb/handbook/media/pic-cover')).status).toBe(404);
+  });
+
+  it('serves no picture once the site’s place was refused (publishing.md "Tiers")', async () => {
+    const { kit } = await setUp();
+    proEnv(kit.db.env, fakeSubscription({ [`p:${OWNER}`]: 'pro' }));
+    expect((await publish(kit)).status).toBe(200);
+    expect((await read(kit, '/kb/handbook/media/pic-a')).status).toBe(200);
+    // Its place refused (the owner back on Free): every public address is the same not-found, pictures too.
+    kit.db.sql.exec('UPDATE published_site SET counted = 0');
+    expect((await read(kit, '/kb/handbook')).status).toBe(404);
+    expect((await read(kit, '/kb/handbook/media/pic-a')).status).toBe(404);
     expect((await read(kit, '/kb/handbook/media/pic-cover')).status).toBe(404);
   });
 

@@ -106,6 +106,13 @@ export async function readPublished(
     // The snapshot as it stands is still what was published: answer from it, and try again on the next read.
     console.warn('[publishing] refresh_failed', { documentId, error: String(error) });
   }
+  const site = await readSite(env);
+  if (!site) return { status: 'none' };
+  // With Pro on, a site answers only while it holds a counted place of its owner's Public Knowledgebases (spec
+  // "Tiers"): one whose place was refused is the same not-found as any other miss, its pictures
+  // and embed pictures included. One mark read, no call.
+  if (!siteServes({ on: subscriptionClientOf(env, 'liveknowledge.app').enabled }, site.counted))
+    return { status: 'none' };
   if (read.kind === 'media' && isEmbedPictureId(read.imageId)) {
     const kept = await knowledgeDb(env)
       .prepare(
@@ -120,12 +127,6 @@ export async function readPublished(
     return (await servesPublishedPicture(env, documentId, read.imageId))
       ? { status: 'media' }
       : { status: 'none' };
-  const site = await readSite(env);
-  if (!site) return { status: 'none' };
-  // With Pro on, a site answers only while it holds a counted place of its owner's Public Knowledgebases (spec
-  // "Tiers"): one whose place was refused is the same not-found as any other miss. One mark read, no call.
-  if (!siteServes({ on: subscriptionClientOf(env, 'liveknowledge.app').enabled }, site.counted))
-    return { status: 'none' };
   const db = knowledgeDb(env);
   const [meta, treeRes] = await Promise.all([
     readDocumentMeta(env, documentId),
