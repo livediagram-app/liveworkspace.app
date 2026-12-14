@@ -4,10 +4,12 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   ES_LANES,
+  layerSnapTargets,
   type AlignmentGuide,
   type DistributionGuide,
   type Element,
   type EsTimeline,
+  type Layer,
 } from '@livediagram/document';
 import { pointerToCanvas } from '@/lib/canvas';
 import { paletteDragSnapAt } from '@/lib/palette-drag-snap';
@@ -53,6 +55,7 @@ const emptied = <T>(current: T[]): T[] => current;
 
 export function usePaletteDragGuides({
   elements,
+  layers,
   readZoom,
   wrapperRef,
   insertGate,
@@ -60,6 +63,9 @@ export function usePaletteDragGuides({
   timeline,
 }: {
   elements: Element[];
+  // The tab's layers: the alignment snap never lines up with a hidden one (docs/specs/006-document/layers.md
+  // "Snapping"). The insertion slot reads `inertIds` instead.
+  layers?: Layer[];
   // The zoom now, read on each dragover (docs/specs/008-canvas/blueprints/viewport-store.md).
   readZoom: () => number;
   wrapperRef: RefObject<HTMLElement | null>;
@@ -85,11 +91,11 @@ export function usePaletteDragGuides({
   // per render would otherwise resubscribe on every state change, wiping the
   // in-flight slot's hysteresis with it) — and a peer's mid-drag edit is still
   // seen, because the handler reads the ref.
-  const board = useRef({ elements, inertIds, insertGate, timeline });
+  const board = useRef({ elements, layers, inertIds, insertGate, timeline });
   // The zoom reader, through the latest-value ref: the drag's listeners never re-attach for it.
   const zoomOf = useLatest(readZoom);
   useEffect(() => {
-    board.current = { elements, inertIds, insertGate, timeline };
+    board.current = { elements, layers, inertIds, insertGate, timeline };
   });
 
   useEffect(() => {
@@ -172,7 +178,8 @@ export function usePaletteDragGuides({
         canvasY: y,
         width,
         height,
-        elements: live,
+        // The ghost, its guides and the drop line up with what is shown: never a hidden layer, a locked one still.
+        elements: layerSnapTargets(live, board.current.layers),
         // Lanes are a NOTE grammar: a shape dragged in from the palette lands
         // exactly as it does on every other tab.
         timeline: preview.note === true ? lanes : null,

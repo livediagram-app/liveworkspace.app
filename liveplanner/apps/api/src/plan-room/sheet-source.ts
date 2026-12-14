@@ -45,7 +45,7 @@ export async function readPlanSheetRange(
   planId: string,
   ask: SheetRangeAsk,
 ): Promise<SheetRangeResult> {
-  const found = await sheetWorkbook(env, planId, ask.sheetId);
+  const found = await sheetWorkbook(env, planId, ask.sheetId, ask.scope ?? null);
   if (found === null || found === 'no_sheet') return { status: 'not_found' };
   const { wb, sheet } = found;
   let range: IdRange | null;

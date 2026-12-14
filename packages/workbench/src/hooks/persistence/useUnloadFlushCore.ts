@@ -10,7 +10,7 @@
 import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { commitOpenEdit } from '../../lib/open-edit';
-import { isSaveFailing, isTabTooLarge } from '../../lib/save-health';
+import { isSaveFailing, isSignInLapsed, isTabTooLarge } from '../../lib/save-health';
 import { useLatest } from '../ui/useLatest';
 import type { AutosaveUnloadArgs } from './useAutosaveCore';
 
@@ -130,8 +130,12 @@ export function useUnloadFlushCore<Tab extends { id: string }, R, C = never>(
       if (
         shouldWarnOnLeave(
           pending() !== null,
-          // A refused save keeps its changes on screen, never sent: leaving would lose them, so it asks too.
-          latest.current.writesForbiddenRef.current || isSaveFailing() || isTabTooLarge(),
+          // A refused save keeps its changes on screen, never sent: leaving would lose them, so it asks too. So does
+          // one refused for a lapsed sign-in, whose flush has no session to send with.
+          latest.current.writesForbiddenRef.current ||
+            isSaveFailing() ||
+            isTabTooLarge() ||
+            isSignInLapsed(),
           navigator.onLine,
         )
       ) {

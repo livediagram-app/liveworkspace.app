@@ -150,5 +150,15 @@ describe('drawBoxed', () => {
     } as unknown as BoxedElement;
     drawBoxed(ctx, rich);
     expect(rects.map((r) => r.w)).toEqual([14, 42]);
+    // A run set to not underlined stays plain; a run struck through alone is struck through (on top of the label's).
+    rects.length = 0;
+    drawBoxed(ctx, {
+      ...rich,
+      richText: [
+        { text: 'Hi', underline: false },
+        { text: ' there', strikethrough: true },
+      ],
+    } as unknown as BoxedElement);
+    expect(rects.map((r) => r.w)).toEqual([42, 42]);
   });
 });

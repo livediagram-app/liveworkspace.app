@@ -180,7 +180,16 @@ export function drawBoxed(
           ctx.globalAlpha = opacity * alpha * (run.muted ? MUTED_RUN_OPACITY : 1);
           ctx.fillText(run.text, x, ly);
           const runWidth = ctx.measureText(run.text).width;
-          decorateText(ctx, decoration, x, ly, runWidth, run.size, run.color);
+          // Each run's own lines (its own, else the label's, resolved by describeBoxedExport), as the canvas sets them.
+          decorateText(
+            ctx,
+            { underline: !!run.underline, strike: !!run.strikethrough },
+            x,
+            ly,
+            runWidth,
+            run.size,
+            run.color,
+          );
           ctx.globalAlpha = opacity * alpha;
           x += runWidth;
         }

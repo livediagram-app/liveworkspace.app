@@ -3,7 +3,7 @@
 //   GET   /api/designs/<id>/components                 the mains the caller may see
 //   PUT   /api/designs/<id>/components/<componentId>   make (or replace) one main
 //   PATCH /api/designs/<id>/components/<componentId>   change one main, element by element
-// Writes need an edit grant (a tab-scoped Editor too, on a main no other tab draws); API tokens may write here, as
+// Writes need an edit grant (a tab-scoped Editor too, on a new main or one only its own tab draws); API tokens may write here, as
 // agents patch mains. Each stored write is announced to the room as a `component` system op, and queued for the
 // design's rules that hear Component Changed (design-room/automations/component-events.ts).
 
@@ -19,8 +19,9 @@ import { redactCommentAuthorIds } from '../comments';
 import { mainsForReader } from '../component-redact';
 import { readDesignMeta, type DesignMeta } from '../design-room/design-content';
 import {
+  componentRefAddStatements,
   componentTabIds,
-  componentUsedOutside,
+  componentTabUse,
   putComponent,
   readComponentRow,
   readComponents,
@@ -99,14 +100,23 @@ async function handlePut(ctx: DesignRouteContext, w: Writer): Promise<Response> 
   const read = await readBody(ctx);
   if (read instanceof Response) return read;
   const stored = await readComponentRow(ctx.env, w.componentId);
-  // Stored or not: another tab may already draw a main nothing has stored yet (placed a moment ago, or pasted).
-  if (await outOfScope(ctx, w)) return forbidden();
+  // Stored or not: another tab may already draw a main nothing has stored yet (placed a moment ago, or pasted). And a
+  // stored main replaced must be one its tab uses: one no tab draws is not the scoped writer's to replace.
+  if (await outOfScope(ctx, w, { madeHere: stored === null })) return forbidden();
   const main: Record<string, unknown> = { ...read, updatedAt: stampAfter(stored?.main) };
   if (!isValidDesignComponent(main) || main.id !== w.componentId) {
     return badRequest('invalid component');
   }
   if (!componentWithinBytes(main)) return payloadTooLarge();
   if (!(await putComponent(ctx.env, main))) return conflict('too_many_components');
+  // A scoped Editor's new main is its tab's from now (components.md "Writes"): it may rename or edit it before its
+  // tab saves the instance, and that save keeps the instance. The tab's next save replaces the refs with its body's.
+  const scope = w.grant.tabScope;
+  if (scope !== null && stored === null) {
+    await Promise.all(
+      componentRefAddStatements(ctx.env, scope, [w.componentId]).map((s) => s.run()),
+    );
+  }
   return answerStored(ctx, w, main);
 }
 
@@ -114,7 +124,8 @@ async function handlePatch(ctx: DesignRouteContext, w: Writer): Promise<Response
   const read = await readBody(ctx);
   if (read instanceof Response) return read;
   if (!isValidComponentPatch(read)) return badRequest('invalid patch');
-  // A main no other tab draws is the only kind a tab-scoped Editor changes; any other reads as missing to it.
+  // A main its own tab draws, and no other tab, is the only kind a tab-scoped Editor changes; any other reads as
+  // missing to it, so the answer never hands it a main it cannot see.
   if (await outOfScope(ctx, w)) return notFound();
   for (let attempt = 0; attempt < PATCH_ATTEMPTS; attempt += 1) {
     const stored = await readComponentRow(ctx.env, w.componentId);
@@ -153,10 +164,17 @@ async function answerStored(
   return json(body);
 }
 
-// A tab-scoped writer asking about a main some other tab draws.
-async function outOfScope(ctx: DesignRouteContext, w: Writer): Promise<boolean> {
+// A tab-scoped writer asking about a main outside its tab: one some other tab draws, or (unless it is making it) one
+// its own tab does not use, such as a library main no tab draws (components.md "Writes").
+async function outOfScope(
+  ctx: DesignRouteContext,
+  w: Writer,
+  opts: { madeHere: boolean } = { madeHere: false },
+): Promise<boolean> {
   const scope = w.grant.tabScope;
-  return scope !== null && (await componentUsedOutside(ctx.env, w.componentId, scope));
+  if (scope === null) return false;
+  const use = await componentTabUse(ctx.env, w.componentId, scope);
+  return use.elsewhere || (!use.here && !opts.madeHere);
 }
 
 // The time a write stores: now, or just after the stored main's when the clock is behind it, so a later write always

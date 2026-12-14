@@ -18,6 +18,9 @@ import {
   sameConnection,
   tabConnectionOf,
 } from '@liveworkspace/index-app';
+import { foreignImageIds, withoutImageIds } from '@liveworkspace/api-kit/image-refs';
+import { imageOwners } from '../db/image-grants';
+import { mediaOwner } from '../media';
 import { indexAppClient } from '../index-service';
 import { mergeChangesetsIntoSave } from '../changesets/plans';
 import { newCommentsBy, rewriteCommentAuthors } from '../comments';
@@ -143,6 +146,18 @@ export async function writeTabSave(
       // Nor a connected tab's file name kept beside its own (connected-tabs.md "A tab's own name").
       if (existingTab.targetName === undefined) delete body.targetName;
       else body.targetName = existingTab.targetName;
+    }
+    // A tab-scoped editor places only images its tab already places or that it uploaded
+    // (docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures"): another tab's image id
+    // written here would make it this tab's, and the byte read would then serve it to the link.
+    if (scoped && existingTab) {
+      const drop = await foreignImageIds({
+        body,
+        stored: existingTab,
+        ownersOf: (ids) => imageOwners(env, ids),
+        writer: () => mediaOwner(owner),
+      });
+      if (drop.size > 0) Object.assign(body, withoutImageIds(body, drop));
     }
     // Data-loss backstop (docs/specs/006-document/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set

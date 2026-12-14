@@ -7,6 +7,7 @@ import {
   boardCsvRows,
   cardSourceOf,
   donePhase,
+  itemIdsShownOnTab,
   normaliseBoardSetup,
   statusColumnsOfSetups,
   statusPhasesOf,
@@ -136,11 +137,14 @@ function workbooksOf(
 
 // The workbook one Sheet is worked out in, as its tab's export would work it out (the tab's Sheets, with the plan's
 // cards when a formula reads them), for a chart in another app reading one range of it (sheet-source.ts). Null for no
-// plan, `no_sheet` for a plan without that Sheet.
+// plan, `no_sheet` for a plan without that Sheet. `scope`, a tab-scoped reader's tab (the index's word): a formula
+// reads only the cards that tab shows, as the reader's own editor and the tab's picture work it out, never the plan's
+// other cards (docs/specs/013-workspace/tab-scoped-share-links.md).
 export async function sheetWorkbook(
   env: PlanEnv,
   planId: string,
   sheetId: string,
+  scope: string | null = null,
 ): Promise<{ wb: Workbook; sheet: Sheet } | 'no_sheet' | null> {
   const { meta, itemTypes } = await readPlanHead(env, planId);
   if (!meta) return null;
@@ -150,12 +154,21 @@ export async function sheetWorkbook(
   const sheet = sheets.find((s) => s.id === sheetId)!;
   const wb = new Workbook({ sheets, locale: EXPORT_LOCALE });
   if (wb.usesCards()) {
-    const r = await planReads(env, planId, itemTypes, await readTabs(env, planId));
-    wb.setCards(
-      cardSourceOf(r.items.values(), r.types, { statusNames: r.statusNames, isDone: r.isDone }),
-    );
+    const tabs = await readTabs(env, planId);
+    const r = await planReads(env, planId, itemTypes, tabs);
+    const items = scope === null ? [...r.items.values()] : shownOn(tabs, scope, r.items.values());
+    wb.setCards(cardSourceOf(items, r.types, { statusNames: r.statusNames, isDone: r.isDone }));
   }
   return { wb, sheet };
+}
+
+// The cards one tab shows (none for a tab the plan no longer has).
+function shownOn(tabs: readonly StoredTab[], tabId: string, items: Iterable<Item>): Item[] {
+  const tab = tabs.find((t) => t.id === tabId);
+  if (!tab) return [];
+  const all = [...items];
+  const shown = itemIdsShownOnTab(tab.elements, all);
+  return all.filter((item) => shown.has(item.id));
 }
 
 // Every Board tab's board and every Sheet a tab draws, in tab order, then canvas order; `not_found` for no plan. A

@@ -83,6 +83,9 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
   // The page's keepalive budget, shared with the deck's unload save (unload-requests.ts).
   takeKeepalive: (body) => takeKeepalive(bodyBytes(body)),
   noGrantWait: NO_GRANT_WAIT,
+  // A page's parent rides the unload flush's metadata save too, as the autosave's (page-tree.md "Storage"): a page
+  // moved in the last moments before the tab closed is kept.
+  metaTabFields: (tab) => ({ parent: tab.parent ?? null }),
   // The autosave sends the changed elements when a base copy is held (docs/specs/006-document/delta-saves.md).
   delta: { diff: diffToElementOps },
   // The unload flush keeps a draft of each tab it sends in this browser (delta-saves.md "Drafts of unsaved changes").

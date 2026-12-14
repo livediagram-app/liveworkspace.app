@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
 import {
   isPointerNote,
+  layerSnapTargets,
   pointerTipTarget,
   snapPointerTip,
   withPointerTip,
   type Element,
+  type Layer,
 } from '@livediagram/document';
 import { track } from '@/lib/telemetry';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -22,21 +24,27 @@ export function usePointerNoteSetters(
   commitElements: (map: (els: Element[]) => Element[]) => void,
   elements: readonly Element[],
   snapGuideStore?: SnapGuideStore,
+  // The tab's layers: a host on a hidden one is never a target (docs/specs/006-document/layers.md "Snapping").
+  layers?: Layer[],
 ) {
   // Read through a ref so the setter keeps one identity across renders (every element view receives it).
   const latest = useLatest(elements);
+  const latestLayers = useLatest(layers);
   const setPointerTip = useCallback(
     (
       elementId: string,
       tipAbs: { x: number; y: number },
       phase: PointerTipPhase = 'commit',
     ): { x: number; y: number } | null => {
+      // What the tip can attach to: never a host on a hidden layer; a locked one stays a target.
+      const targets = (els: readonly Element[]) =>
+        layerSnapTargets(els as Element[], latestLayers.current);
       const now = latest.current;
       const note = now.find((el) => el.id === elementId);
       if (phase !== 'preview') snapGuideStore?.set({ snapTargets: [] });
       if (!note || !isPointerNote(note) || phase === 'cancel') return null;
       if (phase === 'preview') {
-        const target = pointerTipTarget(now, note, tipAbs);
+        const target = pointerTipTarget(targets(now), note, tipAbs);
         snapGuideStore?.set({
           snapTargets: target
             ? target.anchors.map((a) => ({
@@ -51,7 +59,7 @@ export function usePointerNoteSetters(
       }
       const tipped = (els: readonly Element[], el: Element): Element => {
         if (!isPointerNote(el)) return el;
-        const snap = snapPointerTip(els, el, tipAbs);
+        const snap = snapPointerTip(targets(els), el, tipAbs);
         const {
           attachedTo: _host,
           attachAt: _at,
@@ -71,7 +79,7 @@ export function usePointerNoteSetters(
       track('Element', 'Changed', attached ? 'PointerAttach' : 'PointerTip');
       return null;
     },
-    [commitElements, latest, snapGuideStore],
+    [commitElements, latest, snapGuideStore, latestLayers],
   );
   return { setPointerTip };
 }

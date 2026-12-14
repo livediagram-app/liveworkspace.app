@@ -155,7 +155,8 @@ of each tab the flush sends, in this browser, and the next load decides what to 
   as the flush sends it (elements and every other field), the revision of the base copy it was based on, the ids of
   the elements it changed and removed over that base copy (when the flush planned a delta). Only an Editor's flush of a cloud document writes one (an offline document is already in this browser; a Participant's
   changes go to the room), and only for a tab the editor holds a base copy for (a tab never stored has no revision to
-  check against).
+  check against). It is written even when the flush can send nothing (a signed-in session whose token lapsed): the
+  edit then comes back on the next load once signed in again.
 - **Where.** IndexedDB, in a database of its own (`livediagram-drafts`), one draft per person, document and tab: a
   newer draft of the same tab replaces the older one. Nothing is sent anywhere. A draft larger than
   `TAB_DRAFT_MAX_CHARS` (4,000,000 characters of JSON, about six times a 2,000-element tab) is not written, and an

@@ -51,4 +51,25 @@ describe('usePointerNoteSetters', () => {
     result.current.setPointerTip('h', { x: 0, y: 0 });
     expect(commit).toHaveBeenCalledTimes(1);
   });
+
+  // docs/specs/006-document/layers.md "Snapping": a host on a hidden layer is never a target; a locked one stays one.
+  it('never attaches a tip to a host on a hidden layer, and still attaches to one on a locked layer', () => {
+    const onLayer = { ...host, layerId: 'b' } as Element;
+    for (const [shown, attached] of [
+      [{ visible: false }, undefined],
+      [{ locked: true }, 'h'],
+    ] as const) {
+      const layers = [
+        { id: 'a', name: 'Notes' },
+        { id: 'b', name: 'Hosts', ...shown },
+      ];
+      const later: ((els: Element[]) => Element[])[] = [];
+      const { result } = renderHook(() =>
+        usePointerNoteSetters((map) => void later.push(map), [note, onLayer], undefined, layers),
+      );
+      result.current.setPointerTip('n', { x: 300, y: 300 });
+      const out = later[0]!([note, onLayer]).find((e) => e.id === 'n') as ShapeElement;
+      expect(out.attachedTo).toBe(attached);
+    }
+  });
 });

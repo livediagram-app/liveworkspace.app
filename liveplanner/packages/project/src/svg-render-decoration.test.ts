@@ -26,7 +26,24 @@ describe('a label’s underline and strikethrough in the SVG export', () => {
       richText: [{ text: 'Bold', bold: true }, { text: ' and plain' }],
       textUnderline: true,
     };
-    expect(textTag(svgBoxed(rich))).toContain('text-decoration="underline"');
+    // Each run carries its own lines, as the canvas sets each run (effectiveRunStyle).
+    expect(svgBoxed(rich).match(/<tspan [^>]*text-decoration="underline"/g)).toHaveLength(2);
     expect(svgBoxed({ ...createText(0, 0), label: 'Plain' })).not.toContain('text-decoration');
+  });
+
+  it('leaves a run set to not underlined plain, and strikes through only the run that asks', () => {
+    const rich = {
+      ...createText(0, 0),
+      label: 'Plain struck',
+      richText: [
+        { text: 'Plain', underline: false },
+        { text: ' struck', strikethrough: true },
+      ],
+      textUnderline: true,
+    };
+    const svg = svgBoxed(rich);
+    expect(textTag(svg)).not.toContain('text-decoration');
+    expect(svg).toMatch(/<tspan [^>]*text-decoration="underline line-through"[^>]*> struck</);
+    expect(svg).not.toMatch(/<tspan [^>]*text-decoration[^>]*>Plain</);
   });
 });

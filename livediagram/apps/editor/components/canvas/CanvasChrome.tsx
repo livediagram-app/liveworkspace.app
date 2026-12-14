@@ -118,6 +118,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // promise something it can't keep.
   const paletteDrag = usePaletteDragGuides({
     elements,
+    layers: props.tabLayers,
     readZoom,
     wrapperRef,
     insertGate: {

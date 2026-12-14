@@ -424,4 +424,40 @@ describe('share roles (docs/specs/009-elements/components.md "Share roles")', ()
       403,
     );
   });
+
+  it('keeps a tab-scoped Editor off a library main no tab draws: no change, and nothing of it in an answer', async () => {
+    const { db, room } = await setUp();
+    // A main whose instances were all deleted: in the library, drawn by no tab.
+    expect((await call(db, 'PUT', '/api/designs/D/components/c5', main('c5'))).status).toBe(200);
+    room.bodies.length = 0;
+    testShareLink(db, 'D', 'T1', 'edit', 'never', 't1');
+    const scoped = { owner: 'g', code: 'T1' };
+    const patched = await call(db, 'PATCH', '/api/designs/D/components/c5', {}, scoped);
+    expect(patched.status).toBe(404);
+    expect(await patched.text()).not.toContain('Header');
+    expect(
+      (await call(db, 'PATCH', '/api/designs/D/components/c5', { name: 'Mine' }, scoped)).status,
+    ).toBe(404);
+    expect((await call(db, 'PUT', '/api/designs/D/components/c5', main('c5'), scoped)).status).toBe(
+      403,
+    );
+    expect((await readComponentRow(db.env, 'c5'))?.main.name).toBe('Header');
+    expect(room.bodies).toEqual([]);
+  });
+
+  it("counts a tab-scoped Editor's new main as its tab's, so it reads and renames it before the tab saves", async () => {
+    const { db, room } = await setUp();
+    testShareLink(db, 'D', 'T3', 'edit', 'never', 't3');
+    const scoped = { owner: 'g', code: 'T3' };
+    expect((await call(db, 'PUT', '/api/designs/D/components/c7', main('c7'), scoped)).status).toBe(
+      200,
+    );
+    expect(room.bodies.at(-1)!.op.tabIds).toEqual(['t3']);
+    expect(
+      await ids(await call(db, 'GET', '/api/designs/D/components', undefined, scoped)),
+    ).toEqual(['c7']);
+    expect(
+      (await call(db, 'PATCH', '/api/designs/D/components/c7', { name: 'Nav' }, scoped)).status,
+    ).toBe(200);
+  });
 });

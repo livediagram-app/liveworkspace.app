@@ -43,7 +43,9 @@ link made. A person who can open the plan sees live values; anyone else sees the
   the access rule), at any level. Nothing else opens it: a request carrying a share code (`X-Share-Code`), access
   through a public (Community) link, and an app acting for a person (an API token's, the Drive mirror, the data
   export) answer `404`, as an item the caller cannot reach does. A tab-scoped link reads only sheets on its tab: any
-  other sheet is `404`.
+  other sheet is `404`. **Tab-scoped readers**: the index names the link's tab to the door as the ask's `scope` (from
+  the reader's access, never from the body, whose `scope` is dropped), and a formula on the sheet that reads the plan's
+  cards (`CARDS`, `CARD`, `CARDCOUNT`) reads only the cards that tab shows, as the reader's own editor works it out.
 - Answers are `Cache-Control: no-store`. They are never written to the index.
 
 | Answer                   | When                                                                            |

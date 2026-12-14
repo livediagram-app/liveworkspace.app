@@ -101,6 +101,7 @@ async function handleSubmit(
     tokenId: ctx.token?.id ?? null,
     agentComments: agentCommentStampOf(ctx.request, ctx.token, AGENT_HEADERS),
     tokenName: ctx.token?.name ?? null,
+    tabScoped: scoped,
     frontDoor: frontDoorOf(ctx.request),
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });

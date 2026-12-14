@@ -2,7 +2,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerOpenEdit } from '../../lib/open-edit';
-import { noteSaveFailing, noteTabTooLarge } from '../../lib/save-health';
+import { noteSaveFailing, noteSignInLapsed, noteTabTooLarge } from '../../lib/save-health';
 import type { AutosaveUnloadArgs } from './useAutosaveCore';
 import { shouldWarnOnLeave, useUnloadFlushCore, type UnloadFlushDeps } from './useUnloadFlushCore';
 
@@ -67,6 +67,7 @@ const leaveEvent = () => {
 afterEach(() => {
   noteSaveFailing(false);
   noteTabTooLarge(false);
+  noteSignInLapsed(false);
   vi.restoreAllMocks();
 });
 
@@ -203,6 +204,16 @@ describe('useUnloadFlushCore', () => {
     noteTabTooLarge(false);
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     expect(leaveEvent().defaultPrevented).toBe(true);
+  });
+
+  it('asks before leaving with unsaved changes while the last save was refused for a lapsed sign-in', () => {
+    const deps = makeDeps();
+    renderHook(() => useUnloadFlushCore(deps, args()));
+    // Signing in again leaves the page, and the flush has no session to send with: the edits would go with it.
+    noteSignInLapsed(true);
+    expect(leaveEvent().defaultPrevented).toBe(true);
+    noteSignInLapsed(false);
+    expect(leaveEvent().defaultPrevented).toBe(false);
   });
 
   it('never asks with nothing unsaved, offline or not', () => {

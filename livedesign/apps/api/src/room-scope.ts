@@ -98,3 +98,26 @@ function redactDesignMeta(o: LooseOp, tabScope: string): unknown {
     ),
   };
 }
+
+// The mains an op from a scoped session names (docs/specs/009-elements/components.md "Reads"): an element's
+// `componentId` in an `el` add, update or patch, or in a whole `tab` op's elements. The room drops the op when any of
+// them is a main the design holds that the session's tab does not use, so an unscoped peer applying it never saves
+// it into the tab (its save would make the main the tab's, and so served to the scoped session).
+export function componentIdsNamedBy(op: unknown): string[] {
+  const o = asOp(op);
+  if (!o) return [];
+  const ids = new Set<string>();
+  const note = (el: unknown) => {
+    const id = (el as { componentId?: unknown } | null)?.componentId;
+    if (typeof id === 'string') ids.add(id);
+  };
+  if (o.kind === 'el') {
+    const inner = (o as { op?: { kind?: unknown; element?: unknown; set?: unknown } }).op;
+    if (inner?.kind === 'add' || inner?.kind === 'update') note(inner.element);
+    else if (typeof inner?.set === 'object') note(inner.set);
+  } else if (o.kind === 'tab') {
+    const elements = (o as { tab?: { elements?: unknown } }).tab?.elements;
+    if (Array.isArray(elements)) for (const el of elements) note(el);
+  }
+  return [...ids];
+}

@@ -2,11 +2,13 @@
 
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import type {
-  AlignmentGuide,
-  DistributionGuide,
-  Element,
-  LaidOutPage,
+import {
+  layerSnapTargets,
+  type AlignmentGuide,
+  type DistributionGuide,
+  type Element,
+  type LaidOutPage,
+  type Layer,
 } from '@liveknowledge/document';
 import { pointerToCanvas } from '@/lib/canvas';
 import { paletteDragSnapAt } from '@/lib/palette-drag-snap';
@@ -31,11 +33,14 @@ const emptied = <T>(current: T[]): T[] => current;
 
 export function usePaletteDragGuides({
   elements,
+  layers,
   pages,
   readZoom,
   wrapperRef,
 }: {
   elements: Element[];
+  // The tab's layers: a hidden one is never lined up with (docs/specs/006-document/layers.md "Snapping").
+  layers?: Layer[];
   // Pages mode's laid-out pages: the drop lines up with what is on the page under it alone.
   pages?: readonly LaidOutPage[] | undefined;
   // The zoom now, read on each dragover (docs/specs/008-canvas/blueprints/viewport-store.md).
@@ -51,11 +56,11 @@ export function usePaletteDragGuides({
   // per render would otherwise resubscribe on every state change, wiping the
   // in-flight snap with it) — and a peer's mid-drag edit is still
   // seen, because the handler reads the ref.
-  const board = useRef({ elements, pages });
+  const board = useRef({ elements, layers, pages });
   // The zoom reader, through the latest-value ref: the drag's listeners never re-attach for it.
   const zoomOf = useLatest(readZoom);
   useEffect(() => {
-    board.current = { elements, pages };
+    board.current = { elements, layers, pages };
   });
 
   useEffect(() => {
@@ -84,13 +89,14 @@ export function usePaletteDragGuides({
         return;
       }
       const { x, y } = pointerToCanvas(e.clientX, e.clientY, rect, zoomOf.current());
-      const { elements: live } = board.current;
+      const { elements: live, layers: shown } = board.current;
       const snap = paletteDragSnapAt({
         canvasX: x,
         canvasY: y,
         width: preview.width,
         height: preview.height,
-        elements: live,
+        // The ghost, its guides and the drop line up with what is shown: never a hidden layer, a locked one still.
+        elements: layerSnapTargets(live, shown),
         pages: board.current.pages,
       });
       setPaletteDragSnap({ dx: snap.dx, dy: snap.dy });

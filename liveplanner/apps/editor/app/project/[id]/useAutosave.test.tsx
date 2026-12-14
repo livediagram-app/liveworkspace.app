@@ -276,6 +276,30 @@ describe('useAutosave with a tab too big to save', () => {
   });
 });
 
+// per-tab-storage.md "An unauthenticated save names the sign-in": leaving asks first while it holds the edits.
+describe('useAutosave with a lapsed sign-in', () => {
+  it('marks the edits unsent for the leave prompt until a save lands again', async () => {
+    const { isSignInLapsed } = await import('@liveworkspace/workbench/lib/save-health');
+    const { ApiError } = await import('@liveworkspace/workbench/lib/api/api-error');
+    apiSaveTab.mockImplementationOnce(() => Promise.reject(new ApiError('save tab', 401, null)));
+    const { useSubject } = setup();
+    const view = renderHook(({ tabs }) => useSubject(tabs, 0), {
+      initialProps: { tabs: [tab('mine')] },
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(isSignInLapsed()).toBe(true);
+    // Signed in again: the next edit's save lands, and leaving no longer asks.
+    view.rerender({ tabs: [tab('again')] });
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(apiSaveTab).toHaveBeenCalledTimes(2);
+    expect(isSignInLapsed()).toBe(false);
+  });
+});
+
 // docs/specs/016-platform/new-version-prompt.md: "Reload" waits until nothing edited is unsaved.
 describe('hasUnsavedChanges', () => {
   it('is true while an edit waits out the debounce or its save is in flight, false once saved', async () => {

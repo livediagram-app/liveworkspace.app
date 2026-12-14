@@ -125,6 +125,27 @@ describe('rosterFrames', () => {
     }
   });
 
+  // Each product's tab-scoped-share-links.md: an agent's status line and focus say what is happening on its tab, so a
+  // socket a link confines to one tab is sent only the agents on that tab.
+  it('sends a tab-scoped socket only the agents on its tab', () => {
+    const onOther = { ...agent(1, null), tabId: 'tab-secret', status: 'Rewriting Q3 pricing' };
+    const onMine = { ...agent(2, null), tabId: 'tab-0' };
+    const scoped = { ...entry(person('visitor')), tabScope: 'tab-0' };
+    const elsewhere = { ...entry(person('away')), tabScope: 'tab-9' };
+    const beside = { ...entry(person('beside')), tabScope: 'tab-0' };
+    const [toWhole, toScoped, toElsewhere, toBeside] = [
+      ...rosterFrames([entry(person('owner')), scoped, elsewhere, beside], [onOther, onMine]),
+    ];
+    const ids = (frame: string) =>
+      (JSON.parse(frame) as { agents: { id: string }[] }).agents.map((a) => a.id);
+    expect(ids(toWhole!.frame)).toEqual(['agent-2', 'agent-1']);
+    expect(ids(toScoped!.frame)).toEqual(['agent-2']);
+    expect(toScoped!.frame).not.toContain('Q3 pricing');
+    expect(ids(toElsewhere!.frame)).toEqual([]);
+    // A second socket on the same tab is sent the same agents.
+    expect(ids(toBeside!.frame)).toEqual(['agent-2']);
+  });
+
   // One join, leave or changed hello in a full room rebuilds every socket's roster: measured 2.5 ms of CPU for 100
   // sockets when each socket's roster was stringified whole, 0.3 ms once each entry is serialised once.
   it('builds a full room of 100 sockets well inside its CPU budget', () => {

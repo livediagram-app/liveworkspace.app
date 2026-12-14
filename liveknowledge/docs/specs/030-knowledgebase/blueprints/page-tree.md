@@ -64,7 +64,8 @@ tab summaries and the api's rows can all be read by the same functions.
   hold, so a body save alone would lose a move of a page nobody opened. Each entry of the metadata save's tab list
   therefore carries `parent` (a string, or null at the top level): `metaTabFields` in `useAutosave.ts` (an optional
   dep of the shared `useAutosaveCore`, `packages/workbench`), and `computeTabSaveDiff` counts a changed parent as a
-  change of the list. `PUT /api/documents/:id` writes each moved page's parent into its body
+  change of the list. The unload flush's metadata save sends the same list (`metaTabEntries`, `metaTabFields` in
+  `lib/api/tabs.ts`), so a page moved in the moments before the tab closes is kept too. `PUT /api/documents/:id` writes each moved page's parent into its body
   (`writeTabParents`, `apps/api/src/document-room/page-tree-store.ts`: `json_set` or `json_remove`, the tab's
   revision advanced as a rename advances it). A list whose entries name no parent (an agent's rename, an older
   editor) leaves the tree alone. A loaded page's body save carries the same parent, so the two never disagree.

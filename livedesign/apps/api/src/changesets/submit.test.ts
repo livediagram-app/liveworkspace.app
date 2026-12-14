@@ -44,7 +44,7 @@ async function setUp(relay: 'ok' | 'throws' = 'ok'): Promise<SqliteD1> {
   return db;
 }
 
-async function submit(db: SqliteD1, operations: unknown[]) {
+async function submit(db: SqliteD1, operations: unknown[], opts: { tabScoped?: boolean } = {}) {
   const parsed = parseChangesetRequest({ operations });
   if (!parsed.ok) throw new Error('bad request');
   return submitChangeset({
@@ -55,6 +55,7 @@ async function submit(db: SqliteD1, operations: unknown[]) {
     dryRun: false,
     author: { id: 'user_o', name: 'W', color: '#000' },
     tokenId: 'tok_1',
+    ...opts,
     frontDoor: 'Api',
   });
 }
@@ -159,6 +160,41 @@ describe('submitChangeset with components', () => {
       ['b', 'b'],
       ['home', 'Home'],
     ]);
+  });
+
+  // docs/specs/013-workspace/tab-scoped-share-links.md: a tab-scoped caller reaches the mains its tab uses, and no
+  // other: a main only another tab draws is neither placed (and detached into its content) nor named in the refusal.
+  it('gives a tab-scoped caller only the mains its tab uses', async () => {
+    const db = await setUp();
+    await putComponent(db.env, nav);
+    await seedTabs(db.env, 'D', [
+      {
+        id: 't2',
+        name: 'Other',
+        elements: [{ ...box('i2'), shape: 'instance', componentId: 'nav' } as Element],
+      },
+    ]);
+    const refused = await submit(
+      db,
+      [{ op: 'add', kind: 'instance', id: 'hdr', fields: { componentId: 'nav' } }],
+      { tabScoped: true },
+    );
+    expect(refused.status).toBe(422);
+    expect(JSON.stringify(refused.body)).not.toContain('Nav');
+    // An instance its own tab already draws places as before.
+    await seedTabs(db.env, 'D', [
+      {
+        id: 't1',
+        name: 'T',
+        elements: [box('a'), { ...box('i1'), shape: 'instance', componentId: 'nav' } as Element],
+      },
+    ]);
+    const placed = await submit(
+      db,
+      [{ op: 'add', kind: 'instance', id: 'hdr', fields: { componentId: 'nav' } }],
+      { tabScoped: true },
+    );
+    expect(placed.status).toBe(200);
   });
 
   it('reads no library for any other changeset', async () => {
