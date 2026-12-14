@@ -324,6 +324,41 @@ export async function shownToTab(
   );
 }
 
+// Whether a tab-scoped session's op naming `imageIds` reaches beyond its tab (docs/specs/030-forms/forms.md "A
+// tab-scoped Editor's pictures"): an unscoped peer on the tab saves the op as its own, so the room drops one naming a
+// picture the plan holds a grant for, places somewhere (a card, or any tab's data) and the scoped tab does not show.
+// The room knows no person: a granted picture placed nowhere yet (the sender's fresh upload) passes. A plan never
+// started holds none, and asking does not start it.
+export async function scopedNamesForeignImage(
+  room: PlanRoom,
+  planId: string,
+  tabScope: string,
+  imageIds: readonly string[],
+): Promise<boolean> {
+  if (room.holdsNothing() || imageIds.length === 0) return false;
+  room.bindPlan(planId);
+  ensureSchema(room);
+  return namesForeignPicture(room.requireEnv(), room.state.storage.sql, planId, tabScope, imageIds);
+}
+
+// The check itself, over the plan's SQL: the grant (a key lookup), then what the tab shows, then, for the rest only,
+// whether any card or tab places it.
+export async function namesForeignPicture(
+  env: PlanEnv,
+  sql: Parameters<typeof planServesImage>[0],
+  planId: string,
+  tabScope: string,
+  imageIds: readonly string[],
+): Promise<boolean> {
+  const granted = planGrantedImages(sql, planId, imageIds);
+  if (granted.length === 0) return false;
+  const shown = new Set(await shownToTab(env, sql, planId, granted, tabScope));
+  return granted.some(
+    (id) =>
+      !shown.has(id) && (planServesImage(sql, planId, id) || formServesImage(sql, planId, id)),
+  );
+}
+
 // Which of `imageIds` the plan holds a grant for (an agent's pictures, checked before a card is written). A plan never
 // started holds none, and asking does not start it.
 export function grantedImages(

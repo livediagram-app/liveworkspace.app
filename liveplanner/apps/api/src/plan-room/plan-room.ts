@@ -83,6 +83,7 @@ import {
   removeConnectedTab,
   servesImage,
   imagesShownOnTab,
+  scopedNamesForeignImage,
   grantedImages,
   mintUploadTicket,
   takeUploadTicket,
@@ -312,7 +313,10 @@ export class PlanRoom extends DurableObject<Env> {
     this.planViews = roomPlanViews(this);
     this.head = roomHead(this);
     this.participantWrites = roomParticipantWrites(this);
-    this.scopedStructure = new RoomScopedStructure(cachedStoredTab(this.roomEnv));
+    this.scopedStructure = new RoomScopedStructure(
+      cachedStoredTab(this.roomEnv),
+      (planId, scope, ids) => scopedNamesForeignImage(this, planId, scope, ids),
+    );
     this.internal = roomInternal(this);
     this.selections = new RoomSelectionStore(state.storage);
     // The keepalive (see the hibernation notes above): answered by the runtime, never by this class. Absent from a

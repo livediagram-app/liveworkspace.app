@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FormDefinition } from '@liveplanner/forms';
 import type { Element } from '@liveplanner/project';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
-import { shownToTab } from '../plan-room/plan-room-doors';
+import { namesForeignPicture, shownToTab } from '../plan-room/plan-room-doors';
 import { nodeItemSql } from '@liveworkspace/index-app/testing';
 import { makeTestRouteContext } from './test-route-context';
 import { handleProjects } from './projects';
@@ -181,5 +181,23 @@ describe("a tab-scoped Editor's revert and form write and another tab's pictures
     expect(storedTab(db).form.cover?.imageId).toBe('img_mine');
     expect((await write('link', 'img_mine')).status).toBe(200);
     expect((await write('owner', 'img_other')).status).toBe(200);
+  });
+});
+
+describe("the room's check of a scoped op's pictures", () => {
+  const names = (db: SqliteD1, ids: string[]) =>
+    namesForeignPicture(db.env, nodeItemSql(db.sql), 'D', 't1', ids);
+
+  it('names a granted picture another tab places that the scoped tab does not show', async () => {
+    const db = await plan();
+    expect(await names(db, ['img_other'])).toBe(true);
+    expect(await names(db, ['img_mine', 'img_other'])).toBe(true);
+    // Its own tab's picture, an id the plan holds no grant for, and a granted picture nothing places (the sender's
+    // fresh upload) relay.
+    db.sql.exec(
+      `INSERT INTO card_image_grants (plan_id, image_id, created_at) VALUES ('D', 'img_new', 2)`,
+    );
+    expect(await names(db, ['img_mine', 'img_nobody', 'img_new'])).toBe(false);
+    expect(await names(db, [])).toBe(false);
   });
 });
