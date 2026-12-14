@@ -2,7 +2,7 @@
 // up to INTAKE_PICTURE_MAX, and each PDF of up to INTAKE_FILE_MAX, uploaded to the media service as the plan owner's,
 // for the plan, and granted to it; the rest listed and dropped. The bytes decide what a file is, never its name or its
 // declared type: a picture by its format's first bytes, a PDF by its %PDF- start.
-import type { InboundAttachment } from '@liveworkspace/email/inbound';
+import type { InboundAttachment } from './inbound';
 import {
   MAX_FILE_BYTES,
   MAX_IMAGE_BYTES,

@@ -23,7 +23,7 @@ import {
 import { Button, DialogFooter, SegmentedToggle, Select, TextInput } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { viewAsDiagramHeroArt } from '@liveworkspace/ui/dialog-hero-art/view-as-diagram';
+import { viewAsDiagramHeroArt } from '@/components/plan-diagram/ViewAsDiagramHeroArt';
 import { connectFile } from '@liveworkspace/workbench/components/connect/connect-file';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useToast } from '@liveworkspace/workbench/hooks/ui/useToast';

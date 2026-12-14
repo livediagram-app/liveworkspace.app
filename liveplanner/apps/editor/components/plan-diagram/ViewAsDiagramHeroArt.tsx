@@ -2,7 +2,13 @@
 // Rings spread from the bottom right corner; there a small board's column of cards stands on the left, and on the right
 // three boxes in two lanes joined by arrows, the critical one in the accent, bobbing twice, motion allowing. The title
 // mark is three boxes joined in a flow.
-import { HERO_MOTION, HERO_PLACE, HERO_SVG, heroTexture, type HeroArt } from '../hero-art';
+import {
+  HERO_MOTION,
+  HERO_PLACE,
+  HERO_SVG,
+  heroTexture,
+  type HeroArt,
+} from '@liveworkspace/ui/dialog-hero';
 
 /** Three boxes joined in a flow, in the accent. */
 export const VIEW_AS_DIAGRAM_GLYPH = (

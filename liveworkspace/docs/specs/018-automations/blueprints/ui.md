@@ -63,7 +63,6 @@ packages/automations-ui/
     ValueInsert.tsx ValueInsertMenu.tsx WebhookFieldInsert.tsx value-groups.ts
     item-connections.tsx    the item's connections as a message step picks them
     TestRule.tsx            useTestRun, TestRuleResult, TestRuleDialog (the whole test, for an app with no pick)
-    RuleSummarySheet.tsx    a rule as a Participant or Viewer reads it; takes RuleSummaryKit, never the whole kit
     step-panels/            panel-parts.tsx (PanelField, PanelSelect, ChipToggles, IsNotPicker, TodayShift,
                             PanelNote, ChangeRow), ChangeTriggerField.tsx, ChangeActionField.tsx, WaitPanel.tsx,
                             OutgoingPanel.tsx, IncomingWebhookPanel.tsx, ScheduledPanel.tsx (ScheduledFields,
@@ -509,7 +508,8 @@ Beside the kit:
 - `AutomationsApi` (automations-client.ts) is what `createAutomationsClient` takes: `url(scope)`, `fetch`,
   `headers(scope, body)`, `expectOk`, `expectOkVoid`, `errors` (the codes that are refusals) and
   `subject(subject)` (how a test and a run name what they run on in the body).
-- `RuleSummaryKit` (RuleSummarySheet.tsx): `client` (`summary` alone), `item`, `goneNote`, `picksLabel`,
+- `RuleSummaryKit` (liveplanner's `apps/editor/components/automations/RuleSummarySheet.tsx`, the one app whose
+  comments and history open a rule for a reader): `client` (`summary` alone), `item`, `goneNote`, `picksLabel`,
   `glyph(line)` and `useNow?`. The reader's sheet opens outside the screen, so it takes this and never the kit: its
   chunk carries no builder.
 - The steps every app has are drawn by the package and need no panel from the kit: If / Else, Wait (`WaitPanel`), a

@@ -12,10 +12,18 @@ import { Button, Chip, CompactEmptyState, formatRelativeTimeShort } from '@livew
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { ruleSummaryHeroArt } from '@liveworkspace/ui/dialog-hero-art/rule-summary';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { AutomationRefusal, type AutomationsClient } from './automations-client';
-import { BoltIcon, STEP_KIND_TEXT, StepTile, type StepTone } from './glyphs';
-import type { AutomationsScope, GlyphType } from './kit';
-import { useMinuteClock } from './screen-clock';
+import {
+  AutomationRefusal,
+  type AutomationsClient,
+} from '@liveworkspace/automations-ui/automations-client';
+import {
+  BoltIcon,
+  STEP_KIND_TEXT,
+  StepTile,
+  type StepTone,
+} from '@liveworkspace/automations-ui/glyphs';
+import type { AutomationsScope, GlyphType } from '@liveworkspace/automations-ui/kit';
+import { useMinuteClock } from '@liveworkspace/automations-ui/screen-clock';
 
 export type RuleSummaryScope = AutomationsScope & { tabId: string | null };
 

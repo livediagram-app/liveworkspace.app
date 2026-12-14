@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -9,7 +10,7 @@ import {
   useAutoCopyParam,
   useCommunityState,
   withoutAutoCopyParam,
-} from './index';
+} from './';
 
 // An app editor's Community pieces: Make a Copy's `?copy=1`, the post's state for the Public badge, and a
 // community link's post.

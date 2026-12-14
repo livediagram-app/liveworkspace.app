@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { readInboundMail } from './index';
+import { readInboundMail } from './';
 
 const enc = new TextEncoder();
 const opts = { trustedAuthServIds: ['mx.cloudflare.net'], envelopeFrom: 'ada@example.com' };

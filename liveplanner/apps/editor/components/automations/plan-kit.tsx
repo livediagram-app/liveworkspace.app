@@ -44,7 +44,7 @@ import { SparkleIcon } from '@liveplanner/ui';
 import { NOTIFY_GLYPHS, WaitGlyph } from '@liveworkspace/automations-ui/glyphs';
 import { crossAppGroup } from '@liveworkspace/automations-ui/cross-app/cross-app-group';
 import { runsAi } from '@liveworkspace/automations-ui/runs-ai';
-import { snapshotGroup, snapshotKitActions } from '@liveworkspace/automations-ui/item/snapshot-kit';
+import { snapshotGroup, snapshotKitActions } from '@/components/automations/snapshot-kit';
 import { crossAppKitActions } from '@liveworkspace/automations-ui/cross-app/cross-app-kit';
 import {
   defineAutomationsKit,

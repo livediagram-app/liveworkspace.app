@@ -6,14 +6,17 @@
 // group's tone. Both at the rule's top level; a revert ends the rule. The panels read `outline.snapshots`.
 import { snapshotActions, type ItemWord } from '@liveworkspace/automations/item';
 import type { ComponentType } from 'react';
-import type { ActionKind, ActionPanelProps, KindGroup } from '../kit';
-import { TONES, TileStage } from '../tile-picker/tile-scene';
-import { ITEM_ACTION_GLYPHS } from './glyphs';
-import { RevertSnapshotPanel, TakeSnapshotPanel } from './panels/snapshot-panels';
-import { ACTION_SCENES } from './scenes/action-scenes';
-import { ACTION_GROUP_TONES } from './scenes/tones';
-import type { ItemSnapshots } from './types';
-import { sharedActionLines } from './words';
+import type { ActionKind, ActionPanelProps, KindGroup } from '@liveworkspace/automations-ui/kit';
+import { TONES, TileStage } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import {
+  ACTION_GROUP_TONES,
+  ACTION_SCENES,
+  ITEM_ACTION_GLYPHS,
+  RevertSnapshotPanel,
+  TakeSnapshotPanel,
+  sharedActionLines,
+  type ItemSnapshots,
+} from '@liveworkspace/automations-ui/item';
 
 export const SNAPSHOT_GROUP_ID = 'snapshots';
 

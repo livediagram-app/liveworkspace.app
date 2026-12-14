@@ -9,7 +9,7 @@ import {
   type CommunityShareInfo,
   type ProjectResponse,
 } from '@liveplanner/api-schema';
-import { readCommunityShareInfo } from '@liveworkspace/community-ui/editor';
+import { readCommunityShareInfo } from '@/lib/community-editor';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
 import { shareGateOf } from '@liveworkspace/workbench/lib/share-restriction';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';

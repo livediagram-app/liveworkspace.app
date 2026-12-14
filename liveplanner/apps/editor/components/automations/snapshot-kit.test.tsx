@@ -4,8 +4,11 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SNAPSHOT_GROUP_ID, snapshotGroup, snapshotKitActions } from './snapshot-kit';
-import { snapshotListStore, useSnapshotList } from './snapshot-list';
-import type { ItemSnapshot, ItemSnapshots } from './types';
+import {
+  snapshotListStore,
+  useSnapshotList,
+} from '@liveworkspace/automations-ui/item/snapshot-list';
+import type { ItemSnapshot, ItemSnapshots } from '@liveworkspace/automations-ui/item';
 
 afterEach(cleanup);
 
