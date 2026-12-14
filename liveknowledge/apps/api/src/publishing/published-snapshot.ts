@@ -254,10 +254,12 @@ function draw(
   titleOf: (tabId: string) => string | undefined,
 ): Drawn {
   const flow = pageFlowOf(tab);
-  // A page link shows its page's current title, as it does in the editor (links-and-embeds.md "Page links"): its
-  // stored words are the title when the link was made.
+  // A link to a published page shows its current title, as the editor does (links-and-embeds.md "Page links"): its
+  // stored words are the title when the link was made. A link to a page the site does not publish keeps its words,
+  // so the site never names a private page (a pending one's title).
   const saved = flow ? (savedArticlesOf(tab)[flow]?.blocks ?? []) : [];
-  const blocks = withPageLinkTitles({ blocks: saved }, titleOf).blocks;
+  const shown = (tabId: string) => (hrefOf(tabId) === null ? undefined : titleOf(tabId));
+  const blocks = withPageLinkTitles({ blocks: saved }, shown, 'keep').blocks;
   const links: Links = {};
   const writing = publishedWriting(
     blocks,

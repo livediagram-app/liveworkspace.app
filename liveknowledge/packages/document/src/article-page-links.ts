@@ -71,15 +71,19 @@ function mapRuns(
 }
 
 /** The writing with every page link showing its page's current title; a link to a page that is gone reads
- *  "Deleted Page". `titleOf` answers undefined for a page the knowledgebase no longer holds. */
+ *  "Deleted Page". `titleOf` answers undefined for a page the knowledgebase no longer holds. `unknown: 'keep'` leaves
+ *  such a link's words as they are instead (the public site, which names no page it does not publish). */
 export function withPageLinkTitles<F extends Pick<ArticleFlow, 'blocks'>>(
   flow: F,
   titleOf: (tab: string) => string | undefined,
+  unknown: 'deleted' | 'keep' = 'deleted',
 ): F {
   const blocks = mapRuns(flow.blocks, (run) => {
     const page = pageOfRun(run);
     if (!page) return run;
-    const title = titleOf(page) ?? DELETED_PAGE_LABEL;
+    const named = titleOf(page);
+    if (named === undefined && unknown === 'keep') return run;
+    const title = named ?? DELETED_PAGE_LABEL;
     return title === run.text ? run : { ...run, text: title };
   });
   return { ...flow, blocks };
