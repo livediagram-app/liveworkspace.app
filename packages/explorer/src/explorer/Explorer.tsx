@@ -22,6 +22,7 @@ import {
 } from 'react';
 import { APPS, type App } from '@liveworkspace/index-client';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
+import { noteExplorerView } from '../ui/first-load';
 import { useItemCount } from '../data/useItemCount';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
@@ -186,6 +187,8 @@ function ExplorerInner({
   // The phone's sidebar drawer, open for the view it was opened on: any change of view (a pick, Back, an address)
   // closes it, with no effect to run.
   const viewKey = explorerPath(view);
+  // Only the view the Explorer opens on fans in (ui/first-load.ts): any other uses the fan-in up.
+  noteExplorerView(viewKey);
   const [navOpenAt, setNavOpenAt] = useState<string | null>(null);
   const navOpen = navOpenAt === viewKey;
   const drawerId = useId();

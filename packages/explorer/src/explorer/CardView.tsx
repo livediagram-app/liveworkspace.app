@@ -6,14 +6,13 @@
 // either side) are in the DOM (useCardWindow), so a 2,000-item list scrolled to its end holds a screenful of
 // previews, not 2,000.
 
-import { useCascade } from '../ui/useCascade';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { useFolderPreviews } from '../data/useFolderPreviews';
 import { Button } from '@liveworkspace/ui';
-import { CARD_GRID } from '../ui/classes';
+import { CARD_GRID, FAN_LIST } from '../ui/classes';
 import { useExplorer } from './context';
 import { FolderCard, ItemCard, type RowOptions } from './rows';
 import { useCardWindow } from './useCardWindow';
@@ -40,7 +39,6 @@ export function CardView({
   resetKey: string;
 }) {
   const { renamingId, client, epoch, placedEpoch, only } = useExplorer();
-  const cascade = useCascade(resetKey);
   const [shown, setShown] = useState({ key: resetKey, count: CARD_BATCH });
   const limit = shown.key === resetKey ? shown.count : CARD_BATCH;
   const count = folders.length + items.length;
@@ -169,7 +167,7 @@ export function CardView({
 
   return (
     <>
-      <div ref={grid} className={`relative ${CARD_GRID} ${cascade ? 'lw-cascade' : ''}`}>
+      <div ref={grid} className={`relative ${CARD_GRID} ${FAN_LIST}`}>
         {cards}
       </div>
       {more ? (
