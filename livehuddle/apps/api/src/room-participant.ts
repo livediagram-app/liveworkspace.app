@@ -66,6 +66,11 @@ export class RoomParticipantWrites {
   // each answer once, against a board as full as it was then. Forgotten when the room sleeps (the next write then
   // applies them all, as idempotent as before).
   private flushedThrough = new Map<string, { epoch: string; seq: number }>();
+  // Per tab, where the room stood when the first of its answers since waking came: a gathering piece's acts before it
+  // are never written by the first write, which would otherwise apply every one the ledger holds. A garden keeps only
+  // its last few visits' ids, so one it counted long ago would count again. Those acts are an Editor's (its saves
+  // carry them) or a Participant's an earlier write already landed.
+  private playFloor = new Map<string, { epoch: string; seq: number }>();
 
   private readonly hooks: ParticipantRoomHooks;
 
@@ -148,9 +153,14 @@ export class RoomParticipantWrites {
     });
   }
 
-  // A Participant's dot or comment reaction has just entered the ledger: write the tab's answers soon.
+  // A Participant's answer (a note, a press, a score, a mark, a piece's act) is about to enter the ledger: write the
+  // tab's answers soon.
   scheduleAnswers(documentId: string | null, tabId: unknown): void {
-    if (!documentId || typeof tabId !== 'string' || this.flushes.has(tabId)) return;
+    if (!documentId || typeof tabId !== 'string') return;
+    // Called before the answer is sequenced, so the floor sits just under it.
+    const at = this.hooks.position();
+    if (this.playFloor.get(tabId)?.epoch !== at.epoch) this.playFloor.set(tabId, at);
+    if (this.flushes.has(tabId)) return;
     const timer = setTimeout(() => {
       this.flushes.delete(tabId);
       void this.flushAnswers(documentId, tabId);
@@ -166,8 +176,16 @@ export class RoomParticipantWrites {
         const at = this.hooks.position();
         const last = this.flushedThrough.get(tabId);
         const since = last && last.epoch === at.epoch ? last.seq : 0;
+        const floor = this.playFloor.get(tabId);
+        const playSince = floor && floor.epoch === at.epoch ? Math.max(since, floor.seq) : since;
         const ledger = await this.hooks.readLedger(tabId);
-        const written = await writeParticipantAnswers(env, { documentId, tabId, ledger, since });
+        const written = await writeParticipantAnswers(env, {
+          documentId,
+          tabId,
+          ledger,
+          since,
+          playSince,
+        });
         if (written.ok) this.flushedThrough.set(tabId, at);
         return written;
       });
