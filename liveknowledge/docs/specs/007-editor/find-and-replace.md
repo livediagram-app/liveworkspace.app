@@ -8,15 +8,15 @@ missing.
 
 ## Domain language
 
-| Term              | Means                                                                                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Find bar**      | The small card over the canvas that holds the search, its count, next and previous, the options and, opened, the Replace row.                                     |
-| **query**         | What is typed into the Find field: plain text, never a pattern.                                                                                                   |
-| **match**         | One place the query occurs: a stretch of one block of an article's writing, or of one text of one element on a page.                                              |
-| **current match** | The match in hand: drawn stronger than the rest, counted as "3" in "3 of 12", the one Replace swaps.                                                              |
-| **searched text** | A block's text (a paragraph, a list item, a code block), or one of an element's texts: its label, title and subtitle, code, a table's cells, a checklist's items. |
-| **replaceable**   | A match this person may change: its text is one their role may write, and nothing holds it (a lock).                                                              |
-| **held match**    | A match found but not replaceable: shown and counted like any other, passed over by Replace and Replace All.                                                      |
+| Term              | Means                                                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Find bar**      | The small card over the canvas that holds the search, its count, next and previous, the options and, opened, the Replace row.                                             |
+| **query**         | What is typed into the Find field: plain text, never a pattern.                                                                                                           |
+| **match**         | One place the query occurs: a stretch of one block (or table cell) of an article's writing, or of one text of one element on a page.                                      |
+| **current match** | The match in hand: drawn stronger than the rest, counted as "3" in "3 of 12", the one Replace swaps.                                                                      |
+| **searched text** | A block's text (a paragraph, list item, code block, table cell), or one of an element's texts: its label, title and subtitle, code, a table's cells, a checklist's items. |
+| **replaceable**   | A match this person may change: its text is one their role may write, and nothing holds it (a lock).                                                                      |
+| **held match**    | A match found but not replaceable: shown and counted like any other, passed over by Replace and Replace All.                                                              |
 
 ## Opening and closing
 
@@ -46,10 +46,11 @@ missing.
 - **Every page of the open tab, in the row's order.** On each page: first the article writing that
   starts on it, block by block, then the words of the elements on it, top to bottom, then left to
   right. An element is on the page its centre falls on; an element on no page is not searched.
-- **An article's writing**: its paragraphs (titles and headings included), list items and code
-  blocks. A match may run across formatting (part bold, part plain) but never across two blocks.
-  A line break inside a block (Shift+Enter) is a character of the block, so a query never matches
-  across it.
+- **An article's writing**: its paragraphs (titles and headings included), list items, code
+  blocks and tables. A table's cells are each a text of their own, read row by row (the header row
+  first), each row left to right; an empty cell is skipped. A match may run across formatting (part
+  bold, part plain) but never across two blocks or two cells. A line break inside a block or a cell
+  (Shift+Enter, Enter in a cell) is a character of it, so a query never matches across it.
 - **An element's words**: its label (a rich label is searched as its plain text), its title and
   subtitle, its code, every cell of a table, every item of a checklist.
 - **Never searched**: notes, footnotes (a reference is no character of the text, so a search for `*` never finds
@@ -107,8 +108,8 @@ missing.
 - **Formatting is kept**: the new words take the formatting of the first character they replace
   (bold stays bold, a link stays a link, a comment's tint stays on its text).
 - An empty Replace With deletes the matches. A text box that sizes to its words fits its new words.
-- **Live for everyone**: the change syncs as any edit does, block by block in an article and field
-  by field on elements, so a collaborator sees it land at once.
+- **Live for everyone**: the change syncs as any edit does, block by block in an article (cell by
+  cell in a table) and field by field on elements, so a collaborator sees it land at once.
 - **Undo** takes back a Replace or a Replace All whole, as any edit.
 
 ## Share roles

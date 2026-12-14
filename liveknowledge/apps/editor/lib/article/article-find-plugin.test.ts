@@ -4,6 +4,7 @@ import type { ArticleBlock } from '@liveknowledge/document';
 import { blocksToDoc } from './article-convert';
 import { findDecorations, findHighlightKey, findHighlightPlugin } from './article-find-plugin';
 import { clearFindHighlights, publishFindHighlights } from '@/lib/find/find-highlight-store';
+import { tableTab } from '@/test/find-fixture';
 
 // docs/specs/007-editor/find-and-replace.md "Highlights": the matches drawn over the writing, never in it.
 const blocks: ArticleBlock[] = [
@@ -37,6 +38,23 @@ describe('findDecorations', () => {
       [9, 13],
     ]);
     expect(findDecorations(doc, [])).toBe(findDecorations(doc, []));
+  });
+
+  // Work Tracker 1809: a match in an article table's cell is drawn over that cell's words.
+  it("marks a stretch of a table cell's text, by its row and column", () => {
+    const tdoc = blocksToDoc(tableTab().articles!.f1!.blocks);
+    const marked = (cell: { row: string; col: string }, from: number, to: number) =>
+      findDecorations(tdoc, [{ blockId: 'tbl', cell, from, to, mark: 'match' }])
+        .find()
+        .map((d) => tdoc.textBetween(d.from, d.to, '\n', '\n'));
+    expect(marked({ row: 'r-1', col: 'c-2' }, 0, 6)).toEqual(['apples']);
+    expect(marked({ row: 'r-2', col: 'c-1' }, 4, 10)).toEqual(['apples']);
+    // After a line break (one position, as in a paragraph).
+    expect(marked({ row: 'r-3', col: 'c-2' }, 6, 12)).toEqual(['apples']);
+    // A row or column gone, or a cell now shorter, draws nothing.
+    expect(marked({ row: 'r-9', col: 'c-1' }, 0, 1)).toEqual([]);
+    expect(marked({ row: 'r-1', col: 'c-9' }, 0, 1)).toEqual([]);
+    expect(marked({ row: 'r-1', col: 'c-1' }, 0, 9)).toEqual([]);
   });
 });
 
