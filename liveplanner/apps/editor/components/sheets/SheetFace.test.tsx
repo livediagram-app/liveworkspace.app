@@ -17,6 +17,15 @@ describe('the sheet face', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  // Filling its tab, the app's header band is where the title would be: none is drawn under it.
+  it('draws no title when headless, still saying its line', () => {
+    render(
+      <SheetFace palette={palette} title="Budget" message="This Sheet has no sheet yet" headless />,
+    );
+    expect(screen.queryByText('Budget')).toBeNull();
+    expect(screen.getByText('This Sheet has no sheet yet')).toBeTruthy();
+  });
+
   it('offers Try Again after an error, and keeps the press from reaching the canvas', () => {
     const run = vi.fn();
     const outside = vi.fn();

@@ -15,11 +15,14 @@ export function SheetFace({
   message,
   action,
   loading = false,
+  headless = false,
 }: {
   palette: PlanPalette;
   title: string;
   message: string;
   loading?: boolean;
+  // Filling its tab or maximised: the app's header band sits where the title would, so none is drawn under it.
+  headless?: boolean;
   action?: { label: string; run: () => void };
 }) {
   const lines = `repeating-linear-gradient(to right, ${palette.cardBorder} 0 1px, transparent 1px ${COLUMN_WIDTH_NEW}px), repeating-linear-gradient(to bottom, ${palette.cardBorder} 0 1px, transparent 1px ${ROW_HEIGHT_NEW}px)`;
@@ -28,12 +31,14 @@ export function SheetFace({
       className="absolute inset-0 flex flex-col overflow-hidden rounded-xl border"
       style={{ backgroundColor: palette.surface, borderColor: palette.border, color: palette.text }}
     >
-      <div
-        className="flex h-10 shrink-0 items-center border-b px-3 text-[14px] font-semibold"
-        style={{ borderColor: palette.cardBorder }}
-      >
-        {title}
-      </div>
+      {headless ? null : (
+        <div
+          className="flex h-10 shrink-0 items-center border-b px-3 text-[14px] font-semibold"
+          style={{ borderColor: palette.cardBorder }}
+        >
+          {title}
+        </div>
+      )}
       {loading ? (
         <div role="status" aria-live="polite" className="flex min-h-0 flex-1 overflow-hidden">
           {/* Shrinks with the Sheet, but stops growing when zoomed in (ScaleCapped). */}

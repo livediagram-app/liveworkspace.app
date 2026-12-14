@@ -100,12 +100,21 @@ const ORPHAN_SHEET_MESSAGE = 'This Sheet has no sheet yet';
 
 // A Sheet with no sheet (an orphan an agent could once write, sheet-store.md "Agents"): an editor starts a blank one in
 // it, made through the template-start path (useSheetModel), in one undo step.
-function OrphanSheetFace({ element, palette }: { element: ShapeElement; palette: PlanPalette }) {
+function OrphanSheetFace({
+  element,
+  palette,
+  headless,
+}: {
+  element: ShapeElement;
+  palette: PlanPalette;
+  headless: boolean;
+}) {
   const bridge = useSheetsBridgeContext()!;
   return (
     <SheetFace
       palette={palette}
       title="Sheet"
+      headless={headless}
       message={ORPHAN_SHEET_MESSAGE}
       action={
         bridge.canEdit && bridge.canShape
@@ -153,12 +162,13 @@ function SheetBody({
     const pending = !!element.planSheet?.copyOf || !!element.planSheet?.start;
     // A Sheet that never named a sheet (sheet.md "Loading"): it has none yet, rather than one gone.
     if (!pending && !element.planSheet?.sheetId)
-      return <OrphanSheetFace element={element} palette={palette} />;
+      return <OrphanSheetFace element={element} palette={palette} headless={maximised} />;
     const loading = model.status === 'loading' || model.status === undefined;
     return (
       <SheetFace
         palette={palette}
         title="Sheet"
+        headless={maximised}
         loading={model.status !== 'error' && (loading || pending)}
         message={
           model.status === 'error'
