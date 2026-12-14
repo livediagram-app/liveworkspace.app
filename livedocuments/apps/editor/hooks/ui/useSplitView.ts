@@ -132,8 +132,10 @@ export function useSplitView({
   // The pane not holding the editor draws its tab: fetch a never-opened tab's content for it.
   const staticId = pair ? (pair.leftId === activeId ? pair.rightId : pair.leftId) : null;
   const [failedId, setFailedId] = useState<string | null>(null);
+  // Once it failed, the pane says so and clicking in retries through the editor: asking again on
+  // every change to loadedTabIds (any other tab loading) only repeated a refused GET.
   useEffect(() => {
-    if (!staticId || loadedTabIds.has(staticId)) return;
+    if (!staticId || loadedTabIds.has(staticId) || failedId === staticId) return;
     let live = true;
     void loadTabs([staticId]).then((failed) => {
       if (live && failed.includes(staticId)) setFailedId(staticId);
@@ -141,7 +143,7 @@ export function useSplitView({
     return () => {
       live = false;
     };
-  }, [staticId, loadedTabIds, loadTabs]);
+  }, [staticId, loadedTabIds, loadTabs, failedId]);
   const staticLoadFailed =
     staticId !== null && failedId === staticId && !loadedTabIds.has(staticId);
 
