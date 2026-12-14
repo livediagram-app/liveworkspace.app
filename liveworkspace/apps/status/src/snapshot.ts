@@ -10,10 +10,16 @@ import {
   LETTER,
   type LatestEntry,
   poolUptime,
+  recentSpeed,
   type ServiceHistory,
+  type ServiceSpeed,
+  SPEED_RECENT_DAYS,
+  SPEED_USUAL_DAYS,
+  type SpeedDay,
   type StatusHistory,
   type StatusLatest,
   uptimePercent,
+  usualSpeed,
 } from '@liveworkspace/status';
 import type { Incident } from './incidents';
 import { uptimeTenths } from './rollup';
@@ -26,6 +32,8 @@ export type DailyRow = {
   slow: number;
   down: number;
   worst: 'up' | 'slow' | 'down';
+  // The day's median answer time over the checks that answered (null with none); left out, the day has no speed.
+  p50?: number | null;
 };
 
 function latestEntry(r: CheckResult): LatestEntry {
@@ -40,7 +48,8 @@ export function buildLatest(at: number, results: ReadonlyMap<string, CheckResult
 }
 
 /** `/api/status/history`: each service's bar per day over the `days` up to `today`, its uptime over them, each
- *  group's and the page's (pooled over their services' checks), and the incidents that touch them, newest first. Every service in `serviceIds` gets its bars, with or without checks. */
+ *  group's and the page's (pooled over their services' checks), each service's recent and usual speed, and the
+ *  incidents that touch them, newest first. Every service in `serviceIds` gets its bars, with or without checks. */
 export function buildHistory(input: {
   at: number;
   today: string;
@@ -64,6 +73,12 @@ export function buildHistory(input: {
   const worst: Record<string, string[]> = Object.fromEntries(
     serviceIds.map((id) => [id, Array.from({ length: days }, () => '-')]),
   );
+  // The speed windows, by day index: the last SPEED_RECENT_DAYS (today included), and the SPEED_USUAL_DAYS before.
+  const recentFrom = days - SPEED_RECENT_DAYS;
+  const usualFrom = recentFrom - SPEED_USUAL_DAYS;
+  const speedDays = new Map<string, { recent: SpeedDay[]; usual: SpeedDay[] }>(
+    serviceIds.map((id) => [id, { recent: [], usual: [] }]),
+  );
   for (const row of daily) {
     const i = index.get(row.day);
     const s = services[row.service];
@@ -74,7 +89,13 @@ export function buildHistory(input: {
     const t = totals.get(row.service)!;
     t.checks += row.checks;
     t.answered += row.up + row.slow;
+    if (row.p50 != null && i >= usualFrom) {
+      const d = speedDays.get(row.service)!;
+      (i >= recentFrom ? d.recent : d.usual).push({ answered: row.up + row.slow, p50: row.p50 });
+    }
   }
+  const speedOf: Record<string, ServiceSpeed> = {};
+  for (const [id, d] of speedDays) speedOf[id] = [recentSpeed(d.recent), usualSpeed(d.usual)];
   for (const id of serviceIds) {
     const t = totals.get(id)!;
     services[id]!.w = worst[id]!.join('');
@@ -92,5 +113,15 @@ export function buildHistory(input: {
     .slice(0, INCIDENTS_MAX)
     .map((i) => [i.service, i.startedAt, i.endedAt, LETTER[i.worst], i.checks, i.error]);
 
-  return { v: 1, at, from, days, latest: latest.services, services, uptime, incidents: entries };
+  return {
+    v: 1,
+    at,
+    from,
+    days,
+    latest: latest.services,
+    services,
+    uptime,
+    speed: { recent: SPEED_RECENT_DAYS, usual: SPEED_USUAL_DAYS, services: speedOf },
+    incidents: entries,
+  };
 }

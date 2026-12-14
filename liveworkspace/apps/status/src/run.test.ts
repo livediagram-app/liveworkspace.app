@@ -64,6 +64,32 @@ describe('runOnce', () => {
     for (const p of Object.values(history.uptime!.groups)) expect(p).toBe(100);
   });
 
+  it('stores each service’s recent and usual speed from the days’ medians, null with too few checks', async () => {
+    const env = testEnv();
+    const insert = env.raw.prepare(
+      'INSERT INTO daily (day, service, checks, up, slow, down, p50, p95, worst) VALUES (?, ?, 24, 24, 0, 0, ?, ?, ?)',
+    );
+    const dayBefore = (n: number) => new Date(T0 - n * DAY_MS).toISOString().slice(0, 10);
+    // Site: 28 usual days at 80 ms, then two recent days at 400 ms. API: only five usual days, too few.
+    for (let n = 3; n <= 30; n++) insert.run(dayBefore(n), 'liveworkspace:site', 80, 90, 'up');
+    for (let n = 1; n <= 2; n++) insert.run(dayBefore(n), 'liveworkspace:site', 400, 450, 'up');
+    for (let n = 1; n <= 7; n++) insert.run(dayBefore(n), 'livediagram:api', 120, 130, 'up');
+    // A day before the usual window is never counted.
+    insert.run(dayBefore(31), 'liveworkspace:site', 9000, 9000, 'slow');
+
+    await runOnce(env, T0, { results: results({ 'liveworkspace:site': { ...up, ms: 400 } }) });
+    const history = snapshot<StatusHistory>(env, 'history');
+    expect(history.speed!.recent).toBe(3);
+    expect(history.speed!.usual).toBe(28);
+    // Two days of 24 at 400 ms and today's one check at 400 ms.
+    expect(history.speed!.services['liveworkspace:site']).toEqual([400, 80]);
+    // Two recent days at 120 ms and today's check at 80 ms make a recent figure, but five usual days are too few.
+    expect(history.speed!.services['livediagram:api']).toEqual([119, null]);
+    // Today's one check alone is under the minimum.
+    expect(history.speed!.services['liveplanner:api']).toEqual([null, null]);
+    expect(Object.keys(history.speed!.services)).toHaveLength(39);
+  });
+
   it('rolls today up again on every run, from all of today’s checks', async () => {
     const env = testEnv();
     await runOnce(env, T0, { results: results() });
