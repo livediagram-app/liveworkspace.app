@@ -193,6 +193,9 @@ export function createItemActions({
         },
         () => client.archiveItem(item.id),
         `Couldn’t move ${named(item)} to Archived. Try again.`,
+        0,
+        // Out of its space's Files (an item at the root): the count kept for the Files tab follows, as a Trash does.
+        -1,
       );
       // The item open in the editor is closed now: the host leaves for the Explorer, which says it there.
       if (ok && !hostArchived?.(item))
