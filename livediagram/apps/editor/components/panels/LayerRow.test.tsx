@@ -84,4 +84,36 @@ describe('LayerRow', () => {
     renderRow({ dragId: 'x', dropTargetId: 'l', dropEdge: 'top' });
     expect(screen.getByTestId('layer-drop-line').className).toContain('-top-');
   });
+
+  // Work Tracker 1796: an unseen padlock held 40px of the row, and "Hidden" was cut to "Hidd...".
+  it('gives an inactive unlocked row’s unseen padlock no width, so the meta line runs to the eye', () => {
+    renderRow({ layer: { id: 'l', name: 'Notes', visible: false } });
+    const lock = screen.getByRole('button', { name: 'Lock Notes' }).className.split(' ');
+    expect(lock).toEqual(
+      expect.arrayContaining(['w-0', 'group-hover:w-8', 'group-focus-within:w-8']),
+    );
+    expect(lock).toContain('[@media(hover:none)]:w-8');
+    // The eye and the options keep their place, so nothing moves under a pointer entering the row.
+    expect(screen.getByRole('button', { name: 'Show Notes' }).className.split(' ')).toContain(
+      'w-8',
+    );
+    expect(screen.getByRole('button', { name: 'Notes options' }).className.split(' ')).toContain(
+      'w-8',
+    );
+    expect(screen.getByText('4 elements · Hidden').className).toContain('truncate');
+  });
+
+  it('keeps the padlock’s width on the active row and on a locked one', () => {
+    renderRow({ activeLayerId: 'l' });
+    expect(screen.getByRole('button', { name: 'Lock Notes' }).className.split(' ')).toContain(
+      'w-8',
+    );
+  });
+
+  it('keeps a locked padlock shown at its width', () => {
+    renderRow({ layer: { id: 'l', name: 'Notes', locked: true } });
+    const lock = screen.getByRole('button', { name: 'Unlock Notes' }).className.split(' ');
+    expect(lock).toContain('w-8');
+    expect(lock).not.toContain('w-0');
+  });
 });

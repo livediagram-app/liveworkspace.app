@@ -11,7 +11,7 @@ import {
   RowEyeOffIcon,
   UnlockIcon,
 } from '@/components/panels/layers-panel-icons';
-import { HoverCard, htmlProps } from '@livediagram/ui';
+import { HoverCard, Tooltip, htmlProps } from '@livediagram/ui';
 
 // ONE ROW OF THE LAYERS PANEL (docs/specs/006-document/layers.md "The Layers panel"): grip ·
 // preview · name over a meta line · lock · eye · options.
@@ -26,6 +26,14 @@ import { HoverCard, htmlProps } from '@livediagram/ui';
 // the active row, and always where there is no hover (touch).
 const REVEAL =
   'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+
+// The unlocked padlock, shown only on hover or focus, takes no width while it is out of sight, so the name and meta
+// line run to the eye (Work Tracker 1796: "36 elements · Hidd..." with an unseen padlock's 40px to spare). It opens
+// to its 32px leftward on hover, on keyboard focus anywhere in the row, and always where there is no hover (touch),
+// so the eye after it never moves under a pointer; still in the Tab order while closed, so focus reaches it and opens
+// it.
+const COLLAPSED =
+  'w-0 opacity-0 group-hover:w-8 group-hover:opacity-100 group-focus-within:w-8 group-focus-within:opacity-100 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100';
 
 // The meta line under a layer's name: how much is on it, then any state that changes how it
 // renders or behaves. Exported for its test.
@@ -94,6 +102,7 @@ export function LayerRow({
   const renaming = renamingId === layer.id;
   const dropHere = dropTargetId === layer.id ? dropEdge : null;
   const markup = thumbMarkup.get(layer.id);
+  const meta = layerMetaLine(layer, count, showCount);
   return (
     <li
       data-layer-id={layer.id}
@@ -157,6 +166,8 @@ export function LayerRow({
           ) : null}
         </span>
       ) : null}
+      {/* Takes all the row's free width; a name or meta line still too long ends in an ellipsis, its full words in a
+          tooltip (only while cut) and in the row's text for a screen reader. */}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 pl-0.5">
         {renaming ? (
           <InlineRenameInput
@@ -167,73 +178,82 @@ export function LayerRow({
             className="w-full min-w-0 rounded-md border border-brand-300 bg-white px-1.5 py-0.5 text-[13px] text-slate-800 dark:border-brand-500/50 dark:bg-slate-900 dark:text-slate-100"
           />
         ) : (
-          <span
-            className={
-              'truncate text-[13px] ' +
-              (active
-                ? 'font-semibold text-brand-700 dark:text-brand-200'
-                : 'font-medium text-slate-800 dark:text-slate-100') +
-              (visible ? '' : ' opacity-50')
-            }
-          >
-            {layer.name}
-          </span>
+          <Tooltip label={layer.name}>
+            <span
+              className={
+                'truncate text-[13px] ' +
+                (active
+                  ? 'font-semibold text-brand-700 dark:text-brand-200'
+                  : 'font-medium text-slate-800 dark:text-slate-100') +
+                (visible ? '' : ' opacity-50')
+              }
+            >
+              {layer.name}
+            </span>
+          </Tooltip>
         )}
-        <span className="truncate text-[11px] text-slate-600 dark:text-slate-400">
-          {layerMetaLine(layer, count, showCount)}
-        </span>
+        <Tooltip label={meta}>
+          <span className="truncate text-[11px] text-slate-600 dark:text-slate-400">{meta}</span>
+        </Tooltip>
       </span>
-      <RowToggle
-        label={locked ? `Unlock ${layer.name}` : `Lock ${layer.name}`}
-        title={locked ? 'Unlock Layer' : 'Lock Layer'}
-        description={
-          locked
-            ? 'Let this layer’s elements be selected and edited again.'
-            : 'Freeze this layer: its elements stay visible but can’t be selected.'
-        }
-        pressed={locked}
-        className={
-          locked
-            ? 'text-brand-700 dark:text-brand-300'
-            : `text-slate-400 dark:text-slate-400 ${active ? '' : REVEAL}`
-        }
-        onClick={() => onToggleLock(layer.id)}
-      >
-        {locked ? <LockIcon /> : <UnlockIcon />}
-      </RowToggle>
-      <RowToggle
-        label={visible ? `Hide ${layer.name}` : `Show ${layer.name}`}
-        title={visible ? 'Hide Layer' : 'Show Layer'}
-        description={
-          visible ? 'Hide every element on this layer.' : 'Show this layer’s elements again.'
-        }
-        pressed={!visible}
-        className={
-          visible ? 'text-slate-500 dark:text-slate-400' : 'text-slate-400 dark:text-slate-400'
-        }
-        onClick={() => onToggleVisibility(layer.id)}
-      >
-        {visible ? <RowEyeIcon /> : <RowEyeOffIcon />}
-      </RowToggle>
-      <HoverCard title="Layer Options" description="Opacity, restack, merge, rename and more.">
-        <button
-          type="button"
-          aria-label={`${layer.name} options`}
-          aria-haspopup="menu"
-          onClick={(e) => {
-            e.stopPropagation();
-            openRowMenu(layer.id, e.currentTarget);
-          }}
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200 ${active ? '' : REVEAL}`}
+      {/* The row's buttons sit flush, one cluster: the gap between them was width the meta line needed. */}
+      <span className="flex shrink-0 items-center">
+        <RowToggle
+          label={locked ? `Unlock ${layer.name}` : `Lock ${layer.name}`}
+          title={locked ? 'Unlock Layer' : 'Lock Layer'}
+          description={
+            locked
+              ? 'Let this layer’s elements be selected and edited again.'
+              : 'Freeze this layer: its elements stay visible but can’t be selected.'
+          }
+          pressed={locked}
+          className={
+            locked
+              ? 'w-8 text-brand-700 dark:text-brand-300'
+              : `text-slate-400 dark:text-slate-400 ${active ? 'w-8' : COLLAPSED}`
+          }
+          onClick={() => onToggleLock(layer.id)}
         >
-          <EllipsisIcon />
-        </button>
-      </HoverCard>
+          {locked ? <LockIcon /> : <UnlockIcon />}
+        </RowToggle>
+        <RowToggle
+          label={visible ? `Hide ${layer.name}` : `Show ${layer.name}`}
+          title={visible ? 'Hide Layer' : 'Show Layer'}
+          description={
+            visible ? 'Hide every element on this layer.' : 'Show this layer’s elements again.'
+          }
+          pressed={!visible}
+          className={
+            visible
+              ? 'w-8 text-slate-500 dark:text-slate-400'
+              : 'w-8 text-slate-400 dark:text-slate-400'
+          }
+          onClick={() => onToggleVisibility(layer.id)}
+        >
+          {visible ? <RowEyeIcon /> : <RowEyeOffIcon />}
+        </RowToggle>
+        <HoverCard title="Layer Options" description="Opacity, restack, merge, rename and more.">
+          <button
+            type="button"
+            aria-label={`${layer.name} options`}
+            aria-haspopup="menu"
+            onClick={(e) => {
+              e.stopPropagation();
+              openRowMenu(layer.id, e.currentTarget);
+            }}
+            // Keeps its width while out of sight, so the eye before it never moves as the pointer enters the row.
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200 ${active ? '' : REVEAL}`}
+          >
+            <EllipsisIcon />
+          </button>
+        </HoverCard>
+      </span>
     </li>
   );
 }
 
-// A 32px icon toggle on the row: stops the click from also activating the row.
+// A 32px icon toggle on the row (its width from `className`: `w-8`, or COLLAPSED while out of sight): stops the click
+// from also activating the row.
 function RowToggle({
   label,
   title,
@@ -261,7 +281,7 @@ function RowToggle({
           e.stopPropagation();
           onClick();
         }}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200 ${className}`}
+        className={`flex h-8 shrink-0 items-center justify-center overflow-hidden rounded-lg transition-[width,opacity,background-color,color] motion-reduce:transition-none hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200 ${className}`}
       >
         {children}
       </button>
