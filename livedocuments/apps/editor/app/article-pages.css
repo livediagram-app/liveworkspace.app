@@ -417,20 +417,25 @@ html[data-presenting] .article-flow .article-note {
   visibility: hidden;
 }
 
-/* The Find bar's matches (docs/specs/007-editor/find-and-replace.md "Highlights", article-find-plugin.ts): a soft
-   find yellow under every match, a strong orange with an outline under the one in hand, slate under one this person
-   may not replace. Background only, so the text's own ink and marks are untouched on a light or a dark page. */
+/* The Find bar's matches (docs/specs/007-editor/find-and-replace.md "Highlights", article-find-plugin.ts): find yellow
+   under every match, a strong orange with an outline under the one in hand, slate under one this person may not
+   replace. The words take the find ink, whatever colour they had (an accent heading, a table's header), so a match
+   reads at 4.5:1 wherever it falls. The colours are the --article-find* variables (article-style-vars.ts): soft tints
+   on a light page, solid ones under dark ink on a dark page; the fallbacks are the light page's. */
 .article-flow .find-match {
-  background-color: rgb(253 224 71 / 0.45);
+  background-color: var(--article-find, rgb(253 224 71 / 0.45));
+  color: var(--article-find-ink, #1e293b);
   border-radius: 2px;
 }
 .article-flow .find-match-current {
-  background-color: rgb(251 146 60 / 0.7);
+  background-color: var(--article-find-current, rgb(251 146 60 / 0.7));
+  color: var(--article-find-ink, #1e293b);
   border-radius: 2px;
-  outline: 1px solid #ea580c;
+  outline: 1px solid var(--article-find-outline, #ea580c);
 }
 .article-flow .find-match-held {
   background-color: rgb(148 163 184 / 0.35);
+  color: var(--article-ink);
   border-radius: 2px;
 }
 
