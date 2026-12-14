@@ -1136,7 +1136,7 @@ allowing. On a phone the header keeps its desktop look (100px, the mark, the tit
   | Post Merged Work to Slack           | When a linked pull request merges, post its card's title and link to a Slack channel.       | GitHub         |
 
   Picking one opens the builder filled in, unsaved and off, named after it (made unique). What the plan has is
-  filled in by its role (its done columns, its In Progress column, a column named like Review, a date field named like
+  filled in by its role (its done columns, its In Progress column (one named In Progress, Doing, Working or Active, else the first doing column that is not a queue like To Do or Backlog), a column named like Review, a date field named like
   Completed On, a Bug type, its first to-do column); what it lacks or the template leaves to you (a label, the people in turn, a Slack connection) is left empty,
   its step marked "Pick a field" (or a label, people, a connection) until picked. Nothing is saved until **Save Rule**.
   The **GitHub** templates start from a [GitHub trigger](#github-triggers), so they hear a linked pull request, by

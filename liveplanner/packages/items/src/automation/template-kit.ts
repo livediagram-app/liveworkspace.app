@@ -126,10 +126,45 @@ export type AutomationTemplate = Template<
 export const doneStatuses = (plan: AutomationTemplatePlan) =>
   plan.statuses.filter((s) => plan.phases.get(s.status) === 'done').map((s) => s.status);
 
-// The plan's In Progress column: one called so, else the first a board puts in progress.
+// Names a column is known by, matched as whole words (a plain word list, no regex, so no ReDoS).
+const DOING_NAMES = ['in progress', 'doing', 'working', 'active', 'wip', 'started'];
+const QUEUE_NAMES = [
+  'to do',
+  'todo',
+  'backlog',
+  'queued',
+  'queue',
+  'up next',
+  'planned',
+  'ready',
+  'new',
+  'open',
+];
+
+// The name as space-padded lowercase words, so a phrase matches only whole words ("To-Do" is " to do ").
+const wordsOf = (name: string): string => {
+  let out = ' ';
+  for (const ch of name.toLowerCase()) {
+    if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) out += ch;
+    else if (!out.endsWith(' ')) out += ' ';
+  }
+  return out.endsWith(' ') ? out : `${out} `;
+};
+const nameHas = (name: string, list: readonly string[]) => {
+  const words = wordsOf(name);
+  return list.some((w) => words.includes(` ${w} `));
+};
+
+// The plan's In Progress column: one named like it (In Progress, Doing, Working, Active), else the first
+// column of the doing phase that is not a queue (To Do, Backlog, Queued), else the first of it. A board
+// puts every column after its first one in the doing phase, so To Do can sit there and must not win.
 export function inProgressStatus(plan: AutomationTemplatePlan): string | undefined {
   const doing = plan.statuses.filter((s) => plan.phases.get(s.status) === 'doing');
-  return (doing.find((s) => /in progress/i.test(s.name)) ?? doing[0])?.status;
+  const pick =
+    doing.find((s) => nameHas(s.name, DOING_NAMES)) ??
+    doing.find((s) => !nameHas(s.name, QUEUE_NAMES)) ??
+    doing[0];
+  return pick?.status;
 }
 
 // A date field named like Completed On (Completed, Finished, Done On, Shipped), of any of the plan's types.

@@ -1204,7 +1204,7 @@ The spec's six GitHub rows of the Templates table, on the GitHub triggers of git
   - `flag-failing-checks`: `pull_request_checks` failing, Flag and a comment naming `{{card.assignee}}`. No picks.
   - `tell-checks-pass`: `pull_request_checks` passing, Unflag and a Mention of the assignee. No picks.
   - `back-on-close`: `pull_request_closed`, a not-in-done-columns Column condition (left out when the plan has no
-    done column), Move to `inProgressStatus` (else a column pick at `steps.0`) and a comment.
+    done column), Move to `inProgressStatus` (a doing column named In Progress, Doing, Working or Active, else the first doing one not named like a queue, else a column pick at `steps.0`) and a comment.
   - `merged-to-slack`: `pull_request_merged`, Post to Slack with an empty webhook (a webhook pick at `steps.0`).
     None writes Who Did It or "whoever triggered", so each passes `checkPersonless`.
 - `TemplatesGallery.tsx` reads `useGithubAutomations()?.enabled`: false (or outside the dialog) drops the `github`
