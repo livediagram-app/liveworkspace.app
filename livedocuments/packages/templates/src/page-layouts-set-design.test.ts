@@ -249,7 +249,8 @@ describe('the Design infographic layouts', () => {
           expect(wordsFitSafely(t), `${id} ${box.width}x${box.height} "${t.label}"`).toBe(true);
       }
     }
-  });
+    // Every layout on every page, each text measured: slower than one build.
+  }, 30_000);
 
   it('never end a title, the Pillars aim or a Sweet Spot caption on a word alone on its last line, as it is drawn', () => {
     const alone: string[] = [];
@@ -287,7 +288,8 @@ describe('the Design infographic layouts', () => {
         expect(some.length, id).toBeGreaterThanOrEqual(a4.length - 8);
       }
     }
-  });
+    // Builds every layout on six pages: slower than one build.
+  }, 30_000);
 
   it('fall back to the width that strands a word in the fewest wraps, never the full width for being first', () => {
     // The lowest score wins, the widest of equals; a width the score rules out is never picked.
