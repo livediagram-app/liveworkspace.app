@@ -34,6 +34,7 @@ import {
 } from './meeting-live';
 
 type Point = { x: number; y: number };
+type SeatedPoint = Point & { seatedOn: string | null };
 type Walker = { id: string; name: string; color?: string; avatar: AvatarPresence };
 
 export type MeetingPiecesDeps = {
@@ -128,15 +129,22 @@ export function useMeetingPieces(deps: MeetingPiecesDeps): void {
       setMeetingLive(new Map());
       return;
     }
-    const people: { id: string; at: Point; name: string | null; color: string }[] = walkers.map(
-      (w) => ({
+    // With the seat: only someone seated in a Phone Booth is in its call, the innermost there (workday-pieces.md
+    // "Phone Booth"); without it a booth's sitter read as in the room around it.
+    const people: { id: string; at: SeatedPoint; name: string | null; color: string }[] =
+      walkers.map((w) => ({
         id: w.id,
-        at: { x: w.avatar.x, y: w.avatar.y },
+        at: { x: w.avatar.x, y: w.avatar.y, seatedOn: w.avatar.seatedOn ?? null },
         name: w.name,
         color: w.color ?? NO_COLOUR,
-      }),
-    );
-    if (inMode && self) people.push({ id: SELF_MEDIA_ID, at: self, name: null, color: selfColour });
+      }));
+    if (inMode && self)
+      people.push({
+        id: SELF_MEDIA_ID,
+        at: { ...self, seatedOn: selfSeatedOn },
+        name: null,
+        color: selfColour,
+      });
     const byZone = zonesOfWalkers(people, zones);
     // A pod's door is shut while both seats are held (office.md "Office Pod"), by everyone's presence.
     const seated = new Map<string, number>();
@@ -189,7 +197,7 @@ export function useMeetingPieces(deps: MeetingPiecesDeps): void {
 
   // The latest of what the knock handlers read, so they subscribe once.
   const live = useRef(deps);
-  const selfZone = inMode && self ? zoneAt(self, zones) : null;
+  const selfZone = inMode && self ? zoneAt({ ...self, seatedOn: selfSeatedOn }, zones) : null;
   const selfZoneRef = useRef(selfZone);
   useLayoutEffect(() => {
     live.current = deps;

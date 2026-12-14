@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ToastActionSpec } from '@/hooks/ui/useToast';
 import { miniKnock, resetMiniKnock } from '@/lib/mini-view/mini-view-knock';
 import { receiveKnockOp } from './knock-inbox';
+import { meetingLive } from './meeting-live';
 import { useMeetingPieces, type MeetingPiecesDeps } from './useMeetingPieces';
 
 // docs/specs/012-collaboration/knock.md "Being knocked".
@@ -103,5 +104,53 @@ describe('the mini view’s knock', () => {
     expect(miniKnock()?.name).toBe('Someone');
     letIn();
     expect(miniKnock()).toBeNull();
+  });
+});
+
+// docs/specs/009-elements/workday-pieces.md "Phone Booth": a booth in a room is the innermost call there, for those
+// seated in it. Someone sitting in one is in the booth, not the room around it: not counted on the room's sign, and
+// not knocked for it (knock.md "Being knocked").
+describe('a Phone Booth inside a Room', () => {
+  const room = { id: 'room', x0: 0, y0: 0, x1: 400, y1: 400, area: 160_000 };
+  const booth = {
+    id: 'booth',
+    x0: 200,
+    y0: 200,
+    x1: 280,
+    y1: 336,
+    area: 10_880,
+    seat: true as const,
+  };
+  const sign = {
+    id: 'sign',
+    type: 'shape',
+    shape: 'room-sign',
+    x: 40,
+    y: 40,
+    width: 40,
+    height: 20,
+  } as unknown as MeetingPiecesDeps['elements'][number];
+  const inBooth = { x: 240, y: 268 };
+
+  it('does not knock someone seated in the booth for the room', () => {
+    actions.length = 0;
+    renderHook((d: MeetingPiecesDeps) => useMeetingPieces(d), {
+      initialProps: deps({ zones: [room, booth], self: inBooth, selfSeatedOn: 'booth' }),
+    });
+    receiveKnockOp('jo', { kind: 'avatar-knock', tabId: 't', roomId: 'room' });
+    expect(actions).toHaveLength(0);
+  });
+
+  it('does not count someone seated in the booth on the room’s sign', () => {
+    const sam = {
+      id: 'sam',
+      name: 'Sam',
+      avatar: { x: inBooth.x, y: inBooth.y, seatedOn: 'booth' },
+    } as unknown as MeetingPiecesDeps['walkers'][number];
+    renderHook((d: MeetingPiecesDeps) => useMeetingPieces(d), {
+      initialProps: deps({ elements: [sign], zones: [room, booth], walkers: [sam], inMode: false }),
+    });
+    const live = meetingLive('sign');
+    expect(live && 'count' in live ? live.count : -1).toBe(0);
   });
 });
