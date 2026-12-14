@@ -140,3 +140,74 @@ describe('PresentationOverlay note cards', () => {
     expect(screen.queryByRole('button', { name: 'Presenter notes' })).toBeNull();
   });
 });
+
+// docs/specs/012-collaboration/presentation-mode.md "One HUD popover at a time" (Work Tracker 1810): the jump list,
+// Settings and the notes share the HUD's corner, so only one shows and each shows whole.
+describe('one HUD popover at a time', () => {
+  const jump = () => screen.queryByRole('dialog', { name: 'Jump to a slide' });
+  const settings = () => screen.queryByRole('dialog', { name: 'Presentation settings' });
+  const cog = () => screen.getByRole('button', { name: 'Presentation settings' });
+
+  it('closes Settings as the jump list opens, and the jump list as Settings opens', () => {
+    render(<Deck />);
+    fireEvent.click(cog());
+    expect(settings()).not.toBeNull();
+    press('g');
+    expect(jump()).not.toBeNull();
+    expect(settings()).toBeNull();
+    // Every slide's row is there to read and press.
+    expect(jump()!.querySelectorAll('button')).toHaveLength(STEPS.length);
+    fireEvent.click(cog());
+    expect(settings()).not.toBeNull();
+    expect(jump()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to a slide' }));
+    expect(jump()).not.toBeNull();
+    expect(settings()).toBeNull();
+  });
+
+  it('sets the notes aside while the jump list shows, and brings them back once it closes', () => {
+    const onExit = vi.fn();
+    render(<Deck onExit={onExit} />);
+    press('n');
+    expect(viewer()).not.toBeNull();
+    press('g');
+    expect(jump()).not.toBeNull();
+    expect(viewer()).toBeNull();
+    // Esc closes the jump list first, the notes back; then the notes; only then the deck.
+    press('Escape');
+    expect(jump()).toBeNull();
+    expect(viewer()).not.toBeNull();
+    press('Escape');
+    expect(viewer()).toBeNull();
+    expect(onExit).not.toHaveBeenCalled();
+    press('Escape');
+    expect(onExit).toHaveBeenCalled();
+  });
+
+  it('shows the notes over the jump list on N or their button, closing the list', () => {
+    render(<Deck />);
+    press('g');
+    press('n');
+    expect(jump()).toBeNull();
+    expect(viewer()).not.toBeNull();
+    // Hidden by the list, the notes' button shows them again rather than shutting them unseen.
+    press('g');
+    expect(viewer()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Presenter notes' }));
+    expect(jump()).toBeNull();
+    expect(viewer()).not.toBeNull();
+    // Settings closes the notes, as before.
+    fireEvent.click(cog());
+    expect(viewer()).toBeNull();
+    expect(settings()).not.toBeNull();
+  });
+
+  it('brings the notes back on the slide the jump list picked', () => {
+    render(<Deck />);
+    press('n');
+    press('g');
+    fireEvent.click(jump()!.querySelectorAll('button')[2]!);
+    expect(jump()).toBeNull();
+    expect(viewer()!.textContent).toContain('An old note');
+  });
+});
