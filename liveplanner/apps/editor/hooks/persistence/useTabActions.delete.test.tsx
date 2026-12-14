@@ -11,7 +11,7 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 const desk = { id: 'd1', type: 'shape', shape: 'desk' } as unknown as Tab['elements'][number];
 
 function setup(opts: { loaded: boolean; loadFails?: boolean }) {
-  // The document's tabs as the history holds them: tab 2 a placeholder until its fetch lands.
+  // The project's tabs as the history holds them: tab 2 a placeholder until its fetch lands.
   let state: Tab[] = [
     { id: 'f1', name: 'Floor 1', elements: [] },
     { id: 'f2', name: 'Floor 2', elements: [] },
