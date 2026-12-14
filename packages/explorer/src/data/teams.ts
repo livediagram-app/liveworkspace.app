@@ -479,6 +479,15 @@ export function teamErrorMessage(error: string): string {
   return ownErrorWords(MESSAGES, error);
 }
 
+/** What an admin is told when answering someone's request to join a team: the 50 teams a person may be in are the
+ *  requester's, never the admin's (accounts refuses `team_limit_reached` for the person being added). */
+export function joinRequestErrorMessage(error: string, who: string | null): string {
+  if (error !== 'team_limit_reached') return teamErrorMessage(error);
+  return who
+    ? `${who} is in 50 teams already, the most anyone can be in.`
+    : 'They are in 50 teams already, the most anyone can be in.';
+}
+
 export class TeamsError extends Error {
   readonly status: number;
   constructor(status: number) {

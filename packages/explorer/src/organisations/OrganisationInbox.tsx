@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 import {
-  teamErrorMessage,
+  joinRequestErrorMessage,
   type OrganisationInboxRequest,
   type OrganisationNotice,
 } from '../data/teams';
@@ -66,7 +66,7 @@ export function OrganisationInbox() {
     const result = await host.answerOrganisationRequest(request.organisationId, request.id, accept);
     setBusy(null);
     if (!result.ok && result.error !== 'not_found') {
-      toast.error(`${request.teamName}: ${teamErrorMessage(result.error)}`);
+      toast.error(`${request.teamName}: ${joinRequestErrorMessage(result.error, request.name)}`);
       return;
     }
     hide(request.id);
