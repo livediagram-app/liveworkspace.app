@@ -12,7 +12,7 @@ import {
   type MirrorFolder,
   type MirrorItem,
 } from '@liveworkspace/drive';
-import { fakePngBase64Url, FakeGoogle } from '@liveworkspace/fake-google';
+import { fakePngBase64Url, FakeGoogle } from '@liveworkspace/drive/fake-google';
 import { IndexError } from '@liveworkspace/index-client';
 import type { AppDoors, ImportAnswer } from './app-doors';
 import type { IndexApi, PersonIndex, Picture } from './index-api';
