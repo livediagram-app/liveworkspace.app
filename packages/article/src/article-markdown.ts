@@ -151,10 +151,48 @@ const INLINE =
 // marks are read, so an escaped character never opens or closes one, then put back as the character.
 const ESCAPABLE = '\\`*_~[]#>+-.!()&';
 const HELD = 0xe000;
-const holdEscapes = (text: string) =>
-  text.replace(/\\([\\`*_~[\]#>+\-.!()&])/g, (_, c: string) =>
-    String.fromCharCode(HELD + ESCAPABLE.indexOf(c)),
-  );
+// Code spans are skipped, as CommonMark reads no escape inside one: `\` is a backslash in code, and held, its closing
+// backtick read as escaped, the span broke and the backslash was lost. A backtick run opens a span only when a run as
+// long closes it; one that does not is text, and the scan goes on after it. Linear: each run's closer is looked for
+// once a length (CommonMark's own trick), and none is found again for a length already missed.
+function holdEscapes(text: string): string {
+  let out = '';
+  let i = 0;
+  const missed = new Set<number>();
+  while (i < text.length) {
+    const c = text[i]!;
+    if (c === '\\' && i + 1 < text.length && ESCAPABLE.includes(text[i + 1]!)) {
+      out += String.fromCharCode(HELD + ESCAPABLE.indexOf(text[i + 1]!));
+      i += 2;
+      continue;
+    }
+    if (c !== '`') {
+      out += c;
+      i++;
+      continue;
+    }
+    let end = i;
+    while (text[end] === '`') end++;
+    const run = end - i;
+    const close = missed.has(run) ? -1 : closingRun(text, end, run);
+    if (close < 0) missed.add(run);
+    const to = close < 0 ? end : close + run;
+    out += text.slice(i, to);
+    i = to;
+  }
+  return out;
+}
+
+/** Where a run of exactly `run` backticks starts at or after `from`, or -1. */
+function closingRun(text: string, from: number, run: number): number {
+  for (let at = text.indexOf('`', from); at >= 0; at = text.indexOf('`', at)) {
+    let end = at;
+    while (text[end] === '`') end++;
+    if (end - at === run) return at;
+    at = end;
+  }
+  return -1;
+}
 const releaseEscapes = (text: string) =>
   text.replace(/[\ue000-\ue00f]/g, (c) => ESCAPABLE[c.charCodeAt(0) - HELD]!);
 

@@ -257,3 +257,28 @@ describe('pasted tables and contents', () => {
     ]);
   });
 });
+
+describe('escapes and code spans', () => {
+  it('reads a backslash in code as a backslash, and no escape inside code', () => {
+    expect(parseInline('Type `\\` to escape')).toEqual([
+      { text: 'Type ' },
+      { text: '\\', code: true },
+      { text: ' to escape' },
+    ]);
+    expect(parseInline('Path `C:\\Users\\` here and `x`')).toEqual([
+      { text: 'Path ' },
+      { text: 'C:\\Users\\', code: true },
+      { text: ' here and ' },
+      { text: 'x', code: true },
+    ]);
+    // Outside code an escaped backtick is a backtick, and opens no span.
+    expect(parseInline('\\`not code` and \\*star\\*')).toEqual([{ text: '`not code` and *star*' }]);
+  });
+
+  it('holds escapes in linear time round many unclosed backtick runs', () => {
+    const text = Array.from({ length: 3_000 }, (_, i) => '`'.repeat((i % 50) + 1) + ' \\*').join(
+      ' ',
+    );
+    expect(cpuMsOf(() => parseInline(text))).toBeLessThan(cpuBudgetMs(200));
+  });
+});
