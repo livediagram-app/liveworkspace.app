@@ -223,7 +223,9 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
 - **Offline plans** take no attachments: the server holds no record of them, so nothing would report their
   pictures and the sweep would take them. The zone reads "Save this plan to your account to add images." and
   takes no file; a card that came in with attachments (a plan taken offline) keeps them and shows them to their
-  uploader.
+  uploader. So that those stay stored, Take Offline's delete tells the plan's room first, and the purge that follows
+  sends no empty set: the plan's last report and its claims stand (`KEEP_IMAGES_ON_PURGE_KEY`, `plan-room/image-refs.ts`,
+  logged `[media] refs kept for a plan taken offline`). Synced back under the same id, the plan reports its set again.
 - **Agents**: `list_items` lists each card's attachments as stored (name, size, type, id) with a `link` to read each
   picture; an agent adds pictures it uploaded for the plan with `upload_image` (`change_items`' `{ "add": [ids] }`,
   at the end, up to 20; the entry's name, size and type come from the upload, never the agent), removes them by id
@@ -240,7 +242,7 @@ use and can take one no card holds any more ([media.md](../../../../liveworkspac
 for. A card write that could change it (made, changed or deleted while the plan holds a grant or a card holds
 attachments) and each upload's grant queue an `images` key in the plan's outbox; the outbox's drain, at most once a
 minute, works the set out and sends it (`POST /app/refs`, under the plan's id) only when it differs from the last one
-sent. A purged plan sends an empty set. A plan reports on its first wake after this ships when it holds a grant, so
+sent. A purged plan sends an empty set, unless it was taken offline (below). A plan reports on its first wake after this ships when it holds a grant, so
 pictures uploaded before are counted.
 
 The sweep can never take a picture a plan still holds, whether or not that plan has woken:

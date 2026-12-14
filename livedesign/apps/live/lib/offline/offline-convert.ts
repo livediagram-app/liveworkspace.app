@@ -13,6 +13,8 @@ import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import { offlineDeleteDesign, offlinePutRecord, type OfflineDesignRecord } from './offline-store';
+import { offlinePutBlobs } from '../photo-editor/offline-blobs';
+import { downloadTabBlobs } from './offline-blob-moves';
 import {
   OfflineSyncIncompleteError,
   syncOfflineDesign,
@@ -108,6 +110,9 @@ async function downloadAndRemoveCloudCopy(
   // The library comes along (docs/specs/009-elements/components.md "Offline"). A failed read aborts before the
   // server copy goes, like a tab that would not load.
   const components = await apiLoadComponents(ownerId, designId, shareCode);
+  // The photo and model blobs too (docs/specs/031-photo/photo-store.md "Offline Mode designs"): the server delete
+  // releases them, so every one comes down into this browser first, or the move is refused.
+  await offlinePutBlobs(await downloadTabBlobs({ ownerId, designId, shareCode }, tabs));
   const now = Date.now();
   const rec: OfflineDesignRecord = {
     id: liveDoc.id,

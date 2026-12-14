@@ -2,6 +2,7 @@
 // this object's own id, the plan's owner and team kept from its grants, a Participant's writes, and the surface the
 // internal endpoints act on. Each takes the room.
 import { createItemHeadSync, type ItemHeadSync } from '@liveworkspace/index-app';
+import { RoomAgentPresence } from '@liveworkspace/api-kit/room-agent-presence';
 import { watchIdsOfOp } from './sheet-watchers';
 import { RoomParticipantWrites } from '../room-participant';
 import { type InternalRoom } from '../room-internal';
@@ -114,6 +115,15 @@ export function roomParticipantWrites(room: PlanRoom): RoomParticipantWrites {
     position: () => ({ epoch: room.epoch, seq: room.seq }),
     readLedger: (tabId) => room.ledger.read(tabId),
   });
+}
+
+// Which agents are working in the plan now (@liveworkspace/api-kit/room-agent-presence), kept in the room's storage.
+export function roomAgents(storage: DurableObjectStorage): RoomAgentPresence {
+  return new RoomAgentPresence(
+    storage,
+    () => Date.now(),
+    () => crypto.randomUUID(),
+  );
 }
 
 // The room's surface the api worker's internal endpoints act on (room-internal.ts).
