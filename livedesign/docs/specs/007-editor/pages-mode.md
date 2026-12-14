@@ -1092,7 +1092,7 @@ Both show the same list:
     a right-click or long press opens nothing.
     A row's tools keep its arrows their own, but a Cmd or Ctrl chord (undo, redo, search) still
     reaches the editor from them. **Delete** or **Backspace** on a row deletes its page as its bin and its
-    menu's Delete do (an Editor's, not on a locked page; one undo step brings it back). A press anywhere on a row,
+    menu's Delete do (an Editor's, not on a locked page; one undo step brings it back) One press deletes one page: holding the key down never deletes the pages after it. A press anywhere on a row,
     its picture and name included, gives the row focus (quietly, with no ring), so selecting a page in the sidebar
     and pressing the key deletes it. The keys act only while a row holds focus (never while typing in a field, or
     with focus on the canvas or another panel) and stop at the list, so the canvas's selection is never deleted

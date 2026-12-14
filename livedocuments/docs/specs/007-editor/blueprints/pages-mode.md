@@ -814,7 +814,7 @@ next), ownerId)`; the editor follows the cache (`useEditorPreferences`). Setting
   the button focuses that button (`focus({ preventScroll: true })`, no ring under a mouse) before `go`, so the
   list's keys reach it (Work Tracker 1727). `onListKey`: Delete or Backspace with no Cmd, Ctrl or Alt, on the
   focused row, runs `actionsFor(row)?.remove` (none for a Participant, a Viewer or a locked page: the key passes
-  on untouched), `preventDefault` and `stopPropagation`; `remove` then `focusRowAfterRemove(order, id)` focuses
+  on untouched), `preventDefault` and `stopPropagation`; `remove` (never on a held key's repeat, `e.repeat`) then `focusRowAfterRemove(order, id)` focuses
   the row after it, else the one before, on the next frame. `actionsFor(row)` (`usePageContents`) is null without
   `view.edit`, else `pageRowModel({...})` (`@liveworkspace/workbench/components/canvas/PageRowMenu`):
   - `settings`: `view.focusPage(row.id)`, `onWent?.()`, then `requestPagePanel(row.id)`
