@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AutomationRule, AutomationRun } from '@liveplanner/items';
 import type { PlanEnv } from '../../types';
 import { endRepeatWorld } from '../test-repeat-world';
+import { limitsFor } from '@liveworkspace/subscription';
+import { listSnapshots, takeSnapshot } from '@liveworkspace/snapshots/server';
 import { planKitSnapshots } from './automation-snapshots';
 import { automationWorld, type AutomationWorld } from './test-automation-world';
 
@@ -238,7 +240,39 @@ describe('the plan’s snapshots as a rule’s kit reads them', () => {
   it('lists them by id and name', async () => {
     const start = await snap('Start');
     const env = Reflect.get(room(), 'roomEnv') as PlanEnv;
-    expect(await planKitSnapshots(env, 'A').list()).toEqual([{ id: start, name: 'Start' }]);
+    expect(await planKitSnapshots(env, 'A', () => null).list()).toEqual([
+      { id: start, name: 'Start' },
+    ]);
+  });
+
+  it('keeps what the owner’s tier keeps when a rule takes one: a Pro plan’s eight stay', async () => {
+    await w.make('A', { title: 'Kept' });
+    const roomEnv = Reflect.get(room(), 'roomEnv') as PlanEnv;
+    // Eight taken while the owner was on Pro, which keeps fifty (none dropped).
+    for (let n = 0; n < 8; n += 1)
+      await takeSnapshot(roomEnv.PLAN_DB, {
+        itemId: 'A',
+        text: '{}',
+        name: `Pro ${n}`,
+        kind: 'manual',
+        author: null,
+        keep: null,
+      });
+    const owner = 'p:user_pro_rule' as const;
+    const env: PlanEnv = {
+      ...roomEnv,
+      PRO_ENABLED: 'true',
+      SUBSCRIPTION_KEY: 'k',
+      SUBSCRIPTION: {
+        fetch: async () =>
+          Response.json({ owner, tier: 'pro', seats: 1, limits: limitsFor('pro', 1) }),
+      },
+    };
+    const kit = planKitSnapshots(env, 'A', () => owner);
+    const author = { id: 'automation', name: 'Rule', color: '#7c3aed' };
+    expect(await kit.take('By the rule', author)).toEqual({ ok: true });
+    // Before, a rule's take kept the store's five and dropped four of a Pro plan's snapshots for good.
+    expect(await listSnapshots(roomEnv.PLAN_DB, 'A')).toHaveLength(9);
   });
 });
 

@@ -305,6 +305,11 @@ describe('uploads', () => {
     });
     // A file the owner already has still answers by its hash: it adds nothing.
     expect((await send(1, true)).status).toBe(200);
+    // And by its body, as an API token's or a workbench session's upload sends it (no hash shortcut): it still adds
+    // nothing, so a full gallery never refuses it.
+    const again = await send(2);
+    expect(again.status).toBe(200);
+    expect(((await again.json()) as { deduped: boolean }).deduped).toBe(true);
   });
 });
 

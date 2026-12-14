@@ -340,4 +340,34 @@ describe('the conflict check on built-in AI', () => {
     const none = await knowledgeKit();
     expect(await runConflictCheck(none.db.env, 'kb', work, now)).toBeNull();
   });
+
+  it('spends no credit and no day’s place on a check with nothing to put to the model', async () => {
+    const fake = fakeSubscription();
+    const ai = fakeAi('<pair number="1" verdict="conflict">x</pair>');
+    const kit = await knowledgeKit({ AI: ai });
+    proEnv(kit.db.env, fake);
+    // The knowledgebase's only page: no other passage to set beside it.
+    await kit.call(
+      'editor',
+      'PUT',
+      '/api/documents/kb/tabs/releases',
+      page('releases', 'Releases', [
+        {
+          id: 'b1',
+          type: 'paragraph',
+          runs: [{ text: 'Deploys go out on Fridays after the morning standup.' }],
+        },
+      ]),
+    );
+    kit.db.sql.exec("DELETE FROM passages WHERE tab <> 'releases'");
+    oweConflictChecks(nodeItemSql(kit.db.sql), [{ tab: 'releases', before: [] }], 1_000);
+    const now = Date.now();
+    const work = { kind: 'conflict' as const, key: 'releases', dueAt: now, payload: '[]' };
+    expect(await runConflictCheck(kit.db.env, 'kb', work, now)).toBeNull();
+    expect(ai.sent).toEqual([]);
+    expect([...fake.spent.entries()].filter(([k]) => k.endsWith(':aiCredits'))).toEqual([]);
+    expect(
+      kit.db.sql.prepare("SELECT used FROM usage_counters WHERE scope = 'conflicts:check'").get(),
+    ).toBeUndefined();
+  });
 });

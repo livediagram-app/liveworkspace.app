@@ -33,7 +33,7 @@ export function documentKit(room: DocumentRoom): ItemRoomKit | null {
     category: AUTOMATIONS_TELEMETRY_CATEGORY,
     outline: () => documentItemOutline(env, documentId),
     tabUrl: (tabId) => documentTabUrl(env, documentId, tabId),
-    snapshots: kitSnapshots(env, documentId),
+    snapshots: kitSnapshots(env, documentId, () => room.tier.scope()),
     text: (tabId) => documentText(env, documentId, tabId),
     addTab: (template, name) => addTemplateTab(room, env, documentId, template, name),
     mail: kitMail(env, documentId),

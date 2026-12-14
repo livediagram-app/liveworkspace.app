@@ -1,7 +1,7 @@
 // The teams client's answers to New Team when accounts didn't answer in time (Work Tracker 1071): the account
 // API's own 504 code, or the router's bare 504 for the same request, both read "may have been made".
 import { describe, expect, it, vi } from 'vitest';
-import { createTeamsHost, teamErrorMessage } from './teams';
+import { createTeamsHost, joinRequestErrorMessage, teamErrorMessage } from './teams';
 
 const answering = (response: Response) =>
   createTeamsHost({ baseUrl: '/api/workspace/account', fetch: vi.fn(async () => response) });
@@ -65,6 +65,20 @@ describe('resending an invitation', () => {
     );
     expect(teamErrorMessage('invite_not_found')).toBe(
       'That invitation is no longer open. Invite the address again.',
+    );
+  });
+});
+
+describe('joinRequestErrorMessage', () => {
+  it('names the requester, not the admin answering, at the 50 teams a person may be in', () => {
+    expect(joinRequestErrorMessage('team_limit_reached', 'Bea Lee')).toBe(
+      'Bea Lee is in 50 teams already, the most anyone can be in.',
+    );
+    expect(joinRequestErrorMessage('team_limit_reached', null)).toBe(
+      'They are in 50 teams already, the most anyone can be in.',
+    );
+    expect(joinRequestErrorMessage('member_limit_reached', 'Bea Lee')).toBe(
+      teamErrorMessage('member_limit_reached'),
     );
   });
 });

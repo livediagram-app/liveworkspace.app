@@ -11,7 +11,7 @@
 
 import { fenceStaleWrite, requestGeneration, stampGeneration } from './fence';
 import { SNAPSHOTS_KEPT, SNAPSHOT_NAME_MAX } from './limits';
-import { keptWhileUnknown, type SnapshotRetention } from './retention';
+import { keptWhileUnknown, snapshotKeep, type SnapshotRetention } from './retention';
 import { keptIdsOf, revertToSnapshot, type RevertRefusal, type SnapshotDoor } from './revert';
 import {
   deleteSnapshot,
@@ -205,15 +205,7 @@ export async function answerSnapshotRoute(opts: ServeSnapshots): Promise<Respons
     return json(body);
   }
   // A tier not known keeps the fewest any tier does, and drops nothing a tier that keeps more left (retention.ts).
-  const keep = !retention
-    ? {}
-    : {
-        keep: retention.known
-          ? retention.keep
-          : keptWhileUnknown(
-              (await listSnapshots(db, itemId)).filter((s) => !keptIds.includes(s.id)).length,
-            ),
-      };
+  const keep = await snapshotKeep(db, itemId, retention, keptIds);
   if (route.kind === 'take') {
     const name = await bodyName(request);
     const text = await door.exportFile();

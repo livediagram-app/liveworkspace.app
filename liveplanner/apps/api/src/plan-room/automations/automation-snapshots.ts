@@ -14,29 +14,55 @@ import {
   runTakeSnapshot,
   type ItemRoomKit,
 } from '@liveworkspace/automations/room';
-import { listSnapshots, revertToSnapshot, takeSnapshot } from '@liveworkspace/snapshots/server';
+import {
+  listSnapshots,
+  revertToSnapshot,
+  ruleSnapshotKeep,
+  takeSnapshot,
+} from '@liveworkspace/snapshots/server';
+import type { OwnerScope } from '@liveworkspace/subscription';
 import type { PlanEnv } from '../../types';
 import { planSnapshotDoor } from '../plan-snapshots';
 import type { AutomationTally } from './automation-telemetry';
 
 /** The plan's snapshots as a rule's steps take and revert them. */
-export function planKitSnapshots(env: PlanEnv, planId: string): ItemRoomKit['snapshots'] {
+// `owner`: the item's owner as its room names it (ItemTier `scope`), so a rule keeps what the owner's tier keeps, as a
+// person's take and revert do (liveworkspace/docs/specs/014-snapshots/snapshots.md "With Pro on"); null where it
+// names none, which keeps what a tier not known keeps.
+export function planKitSnapshots(
+  env: PlanEnv,
+  planId: string,
+  owner: () => OwnerScope | null,
+): ItemRoomKit['snapshots'] {
   const db = env.PLAN_DB;
+  const keep = (keptIds: readonly string[]) =>
+    ruleSnapshotKeep(env, 'liveplanner.app', db, planId, owner() ?? undefined, keptIds);
   const door = () => planSnapshotDoor(env, planId);
   return kitSnapshots({
     itemWord: 'plan',
     list: () => listSnapshots(db, planId),
     exportFile: () => door().exportFile(),
     kept: async () => (await door().kept?.()) ?? [],
-    take: (taken) => takeSnapshot(db, { itemId: planId, kind: 'manual', ...taken }),
-    revert: (snapshotId, author) =>
-      revertToSnapshot({ db, itemId: planId, snapshotId, door: door(), author }),
+    take: async (taken) =>
+      takeSnapshot(db, {
+        itemId: planId,
+        kind: 'manual',
+        ...taken,
+        ...(await keep(taken.keptIds)),
+      }),
+    revert: async (snapshotId, author) => {
+      const d = door();
+      const kept = await keep((await d.kept?.()) ?? []);
+      return revertToSnapshot({ db, itemId: planId, snapshotId, door: d, author, ...kept });
+    },
   });
 }
 
 interface PlanSnapshotRun {
   env: PlanEnv;
   planId: string;
+  // The plan's owner as its room names it (ItemTier `scope`), for what its tier keeps.
+  owner: () => OwnerScope | null;
   rule: { name: string };
   dry: boolean;
   tally?: AutomationTally | undefined;
@@ -52,7 +78,7 @@ export async function runPlanSnapshotSteps(
   offset: number,
 ): Promise<PlanSnapshotOutcome> {
   if (planned.length === 0) return {};
-  const snapshots = run.dry ? null : planKitSnapshots(run.env, run.planId);
+  const snapshots = run.dry ? null : planKitSnapshots(run.env, run.planId, run.owner);
   const author = automationAuthor({ rule: run.rule });
   const outcome: PlanSnapshotOutcome = {};
   for (const p of planned) {

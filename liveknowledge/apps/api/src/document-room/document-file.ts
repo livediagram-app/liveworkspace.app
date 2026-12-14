@@ -12,6 +12,7 @@ import {
   isValidTab,
   migrateIncomingTab,
   migrateStoredTab,
+  pageCount,
   parseDocumentEnvelope,
   withoutSheetSources,
   type EnvelopeTab,
@@ -22,6 +23,7 @@ import {
 import { APP_FILE_FORMATS } from '@liveworkspace/drive/formats';
 import type { ExportResult } from '@liveworkspace/index-app';
 import { MAX_DECK_LEN } from '../limits';
+import { knowledgePagesMax } from '../knowledge/tier-limits';
 import { capStoredName } from '../names';
 import { drawnCountWithWriting } from '../tab-writing';
 import type { DocumentEnv } from '../types';
@@ -102,7 +104,7 @@ type DocumentFileRead =
   { ok: true; content: DocumentFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
 
 // Read a file's text as a new document's content: another kind, an unreadable envelope or a malformed tab is
-// `invalid_file`; a tab past the tab cap, or a deck past its cap, `too_large` (docs/specs/015-api/api.md "Tab size").
+// `invalid_file`; a tab past the tab cap, a deck past its cap, or more pages than a knowledgebase holds, `too_large` (docs/specs/015-api/api.md "Tab size").
 // `keepIds` reads it back into the document it came from, as a snapshot's revert does (document-snapshots.ts): its
 // tabs keep their ids, so links, comments and Version History still point at them.
 export function readDocumentFile(text: string, opts: { keepIds?: boolean } = {}): DocumentFileRead {
@@ -134,6 +136,9 @@ export function readDocumentFile(text: string, opts: { keepIds?: boolean } = {})
     elementCount: drawnCountWithWriting,
   });
   if (!read.ok) return read;
+  // A knowledgebase holds 500 pages (knowledgebases-and-pages.md "Limits"), however it is made: a file that holds more
+  // (a Drive import, a project kit's template) is refused whole, as a create with more is.
+  if (pageCount(read.tabs) > knowledgePagesMax()) return { ok: false, failure: 'too_large' };
   const copied: DocumentCopy['tabs'] = read.tabs;
   return {
     ok: true,

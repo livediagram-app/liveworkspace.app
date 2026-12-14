@@ -8,20 +8,44 @@ import {
   kitSnapshots as itemKitSnapshots,
   type ItemRoomKit,
 } from '@liveworkspace/automations/room';
-import { listSnapshots, revertToSnapshot, takeSnapshot } from '@liveworkspace/snapshots/server';
+import {
+  listSnapshots,
+  revertToSnapshot,
+  ruleSnapshotKeep,
+  takeSnapshot,
+} from '@liveworkspace/snapshots/server';
+import type { OwnerScope } from '@liveworkspace/subscription';
 import type { DesignEnv } from '../../types';
 import { designSnapshotDoor } from '../design-snapshots';
 
-export function kitSnapshots(env: DesignEnv, designId: string): ItemRoomKit['snapshots'] {
+// `owner`: the item's owner as its room names it (ItemTier `scope`), so a rule keeps what the owner's tier keeps, as a
+// person's take and revert do (liveworkspace/docs/specs/014-snapshots/snapshots.md "With Pro on"); null where it
+// names none, which keeps what a tier not known keeps.
+export function kitSnapshots(
+  env: DesignEnv,
+  designId: string,
+  owner: () => OwnerScope | null,
+): ItemRoomKit['snapshots'] {
   const db = env.DESIGN_DB;
+  const keep = (keptIds: readonly string[]) =>
+    ruleSnapshotKeep(env, 'livedesign.app', db, designId, owner() ?? undefined, keptIds);
   const door = () => designSnapshotDoor(env, designId);
   return itemKitSnapshots({
     itemWord: KINDS.itemWord,
     list: () => listSnapshots(db, designId),
     exportFile: () => door().exportFile(),
     kept: async () => (await door().kept?.()) ?? [],
-    take: (taken) => takeSnapshot(db, { itemId: designId, kind: 'manual', ...taken }),
-    revert: (snapshotId, author) =>
-      revertToSnapshot({ db, itemId: designId, snapshotId, door: door(), author }),
+    take: async (taken) =>
+      takeSnapshot(db, {
+        itemId: designId,
+        kind: 'manual',
+        ...taken,
+        ...(await keep(taken.keptIds)),
+      }),
+    revert: async (snapshotId, author) => {
+      const d = door();
+      const kept = await keep((await d.kept?.()) ?? []);
+      return revertToSnapshot({ db, itemId: designId, snapshotId, door: d, author, ...kept });
+    },
   });
 }

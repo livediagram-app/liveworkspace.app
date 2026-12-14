@@ -38,7 +38,7 @@ export function designKit(room: DesignRoom): ItemRoomKit | null {
     category: AUTOMATIONS_TELEMETRY_CATEGORY,
     outline: () => designItemOutline(env, designId),
     tabUrl: (tabId) => designTabUrl(env, designId, tabId),
-    snapshots: kitSnapshots(env, designId),
+    snapshots: kitSnapshots(env, designId, () => room.tier.scope()),
     text: (tabId) => designText(env, designId, tabId),
     addTab: (template, name) => addTemplateTab(room, env, designId, template, name),
     mail: kitMail(env, designId),
