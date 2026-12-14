@@ -10,7 +10,14 @@ import {
   stampSessionMembers,
 } from './component-session';
 import { arrow, box, instanceOf, navMain } from './components.test.fixtures';
-import type { ArrowElement, Element, ShapeElement } from './index';
+import {
+  createShape,
+  settleChips,
+  type ArrowElement,
+  type Element,
+  type ShapeElement,
+} from './index';
+import type { DesignComponent } from './components';
 
 const main = navMain();
 
@@ -173,5 +180,30 @@ describe('the edit session', () => {
     const plain = [instanceOf(main), box('keep', 0, 0)];
     expect(endEmptiedSessions(plain, plain)).toBe(plain);
     expect(endEmptiedSessions(emptied, emptied)).toBe(emptied);
+  });
+
+  // Opening a session on a resized instance and closing it with no edit leaves the main as it was: the settle after
+  // the start refits a badge to its text and renumbers a step's disc at the instance's scale.
+  it('leaves a main holding a step number and a badge as it was (no edit made)', () => {
+    const step = settleChips(
+      [],
+      [{ ...createShape('step', 0, 0), id: 'st', label: '1' }],
+    )[0] as ShapeElement;
+    const badge = settleChips(
+      [],
+      [{ ...createShape('badge', 0, 0), id: 'bd', x: 60, y: 0, label: 'New' }],
+    )[0] as ShapeElement;
+    const chips: DesignComponent = {
+      id: 'c',
+      name: 'C',
+      width: 200,
+      height: 100,
+      updatedAt: 1,
+      elements: [step, badge],
+    };
+    const before: Element[] = [instanceOf(chips, { width: 400, height: 200 })];
+    const started = startComponentEdit(before, 'inst', chips, 'me');
+    const derived = deriveComponentFromSession(settleChips(before, started), 'inst', chips, 2)!;
+    expect(derived.elements).toEqual(chips.elements);
   });
 });

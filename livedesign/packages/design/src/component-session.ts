@@ -14,6 +14,7 @@ import {
 } from './components';
 import { instanceScale, resolveInstance } from './component-resolve';
 import { isPointerTip } from '@liveworkspace/element-model/pointer-note';
+import { stepFontPx } from '@liveworkspace/element-model/chip';
 
 /** The instances on a tab with an edit session open. */
 export function activeComponentSessions(elements: readonly Element[]): InstanceElement[] {
@@ -154,12 +155,28 @@ export function deriveComponentFromSession(
     const b = m;
     const host = (b as { attachedTo?: unknown }).attachedTo;
     const tip = (b as { pointerTip?: unknown }).pointerTip;
+    const chip = b.type === 'shape' ? b.shape : null;
+    // A badge is the size of its text wherever it is (the settle refits it), so it comes back by its centre at its
+    // own size; a step's number is half its disc, so it is read again at the disc's size in the main. Divided by the
+    // scale as any box, opening a session on a resized instance shrank every badge and grew every step's number.
+    if (chip === 'badge') {
+      const c = back({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+      return {
+        ...bare,
+        x: c.x - b.width / 2,
+        y: c.y - b.height / 2,
+        ...(typeof host === 'string' && toMain.has(host) ? { attachedTo: toMain.get(host) } : {}),
+      } as Element;
+    }
+    const width = b.width / sx;
+    const height = b.height / sy;
     return {
       ...bare,
       x: (b.x - ix) / sx,
       y: (b.y - iy) / sy,
-      width: b.width / sx,
-      height: b.height / sy,
+      width,
+      height,
+      ...(chip === 'step' ? { textSize: stepFontPx(Math.min(width, height)) } : {}),
       ...(isPointerTip(tip) ? { pointerTip: { x: tip.x / sx, y: tip.y / sy } } : {}),
       ...(typeof host === 'string' && toMain.has(host) ? { attachedTo: toMain.get(host) } : {}),
     } as Element;

@@ -122,8 +122,9 @@ never reads past the main's elements.
   the session as a new member under its own id.
 - `deriveComponentFromSession(elements, instanceId, main, now)`: members in array order; each element's id becomes
   `componentMember.elementId`; positions map back by `((x - ix) / sx, (y - iy) / sy)`, sizes by `1 / s`; pinned ends
-  to members re-target their `elementId`, to anything else become free; the frame is kept. Returns `null` with no
-  members.
+  to members re-target their `elementId`, to anything else become free; the frame is kept. A badge (sized by its
+  text) maps back by its centre at its own size; a step's `textSize` is `stepFontPx` of its disc in the main. Returns
+  `null` with no members.
 - `finishComponentEdit(elements, instanceId)`: removes members, clears `componentEditBy`. With no members left it
   removes the instance too.
 - `endEmptiedSessions(prev, next)`: a session whose members were in `prev` and are all gone from `next` loses its
