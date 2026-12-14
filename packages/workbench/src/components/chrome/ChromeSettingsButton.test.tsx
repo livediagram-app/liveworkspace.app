@@ -100,6 +100,8 @@ describe('ChromeSettingsButton', () => {
     });
     const card = await screen.findByRole('tooltip');
     expect(card.textContent).toBe('SettingsYour editor preferences.');
+    // Words alone: a click where it sits goes through to the control beneath (Work Tracker 1797).
+    expect(card.className).toContain('pointer-events-none');
   });
 
   it('names itself in a hover card on keyboard focus', async () => {
@@ -146,14 +148,5 @@ describe('ChromeSettingsButton', () => {
     act(() => button.blur());
     act(() => button.focus());
     expect(await screen.findByRole('tooltip')).toBeTruthy();
-  });
-
-  it('lets a click through its card to the control beneath', async () => {
-    render(<Settings />);
-    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Application settings' }), {
-      pointerType: 'mouse',
-    });
-    const card = await screen.findByRole('tooltip');
-    expect(card.className).toContain('pointer-events-none');
   });
 });
