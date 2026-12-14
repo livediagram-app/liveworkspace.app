@@ -209,6 +209,8 @@ export function boxedNeedsSvgRaster(
   // An accent edge (docs/specs/008-canvas/accent-edge.md) is a clipped bar only the SVG draws.
   if (resolvedAccentEdge(el)) return true;
   if (el.type === 'table' || el.type === 'freehand') return true;
+  // A picture's hero caption card (svgHeroCaption) is drawn by the SVG alone.
+  if (el.type === 'image' && el.heroCaption) return true;
   // A highlighted or gradient word (docs/specs/008-canvas/text-effects.md) is a band rect or a gradient fill only
   // the SVG draws.
   if (hasTextEffects(el)) return true;
