@@ -50,6 +50,33 @@ describe('tabFitView', () => {
     expect(tabFitView(canvas(), [])).toEqual({ zoom: 1, offset: { x: 0, y: 0 } });
   });
 
+  // Lines drawn with nothing else on the tab are content: the fit framed the origin and left them off screen.
+  it('frames a tab of lines alone', () => {
+    const line = {
+      id: 'l',
+      type: 'arrow',
+      from: { kind: 'free', x: 2000, y: 1000 },
+      to: { kind: 'free', x: 2600, y: 1300 },
+    } as CanvasElement;
+    const view = tabFitView(canvas(), [line]);
+    expect(view).not.toEqual({ zoom: 1, offset: { x: 0, y: 0 } });
+    // Both ends land inside the 400 x 800 canvas (the centred transform: a canvas point c lands at
+    // size / 2 + zoom * (c + offset - size / 2)).
+    const at = (c: number, offset: number, size: number) =>
+      size / 2 + view!.zoom * (c + offset - size / 2);
+    for (const [px, py] of [
+      [2000, 1000],
+      [2600, 1300],
+    ] as const) {
+      const x = at(px, view!.offset.x, 400);
+      const y = at(py, view!.offset.y, 800);
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(400);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(800);
+    }
+  });
+
   it('is null without a canvas to measure', () => {
     expect(tabFitView(null, [shape('a', 0, 0)])).toBeNull();
   });
