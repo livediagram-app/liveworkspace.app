@@ -60,7 +60,15 @@ function boxedSilhouettePath(
     ctx.closePath();
   } else {
     // rect + image both use the rounded outline.
-    roundedRect(ctx, x, y, w, h, border ? Math.max(0, border.radius - inset) : 6);
+    // A sticky is die-cut paper, square-cornered as the canvas and the SVG export draw it.
+    roundedRect(
+      ctx,
+      x,
+      y,
+      w,
+      h,
+      border ? Math.max(0, border.radius - inset) : el.type === 'sticky' ? 0 : 6,
+    );
   }
 }
 

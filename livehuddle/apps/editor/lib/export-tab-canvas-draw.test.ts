@@ -2,7 +2,7 @@
 // The PNG export's boxed element painter (docs/specs/020-import-export): a rich-text label keeps the element's opacity.
 
 import { describe, expect, it } from 'vitest';
-import { createShape, createSticky, type BoxedElement } from '@livehuddle/document';
+import { createShape, createSticky, svgBoxed, type BoxedElement } from '@livehuddle/document';
 import { drawBoxed } from './export-tab-canvas-draw';
 
 function recordingContext() {
@@ -150,5 +150,37 @@ describe('drawBoxed', () => {
     } as unknown as BoxedElement;
     drawBoxed(ctx, rich);
     expect(rects.map((r) => r.w)).toEqual([14, 42]);
+  });
+  // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG rounds a box's corners as the canvas and the
+  // SVG export do.
+  it('rounds a sticky as the SVG export and the canvas do', () => {
+    const corner = (el: BoxedElement) => {
+      let png = -1;
+      const ctx = new Proxy<Record<string, unknown>>(
+        {},
+        {
+          get(target, key) {
+            if (key === 'arcTo')
+              return (...a: number[]) => {
+                if (png < 0) png = a[4]!;
+              };
+            if (key === 'measureText') return (s: string) => ({ width: s.length * 7 });
+            if (key in target) return target[key as string];
+            return () => undefined;
+          },
+          set(target, key, value) {
+            target[key as string] = value;
+            return true;
+          },
+        },
+      ) as unknown as CanvasRenderingContext2D;
+      drawBoxed(ctx, el);
+      return { png, svg: Number(/<rect[^>]* rx="([\d.]+)"/.exec(svgBoxed(el))?.[1]) };
+    };
+    // A sticky is die-cut paper: square corners.
+    expect(corner({ ...createSticky(0, 0), width: 200, height: 100 })).toEqual({
+      png: 0,
+      svg: 0,
+    });
   });
 });

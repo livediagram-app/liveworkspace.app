@@ -48,7 +48,15 @@ function boxedSilhouettePath(
   const h = Math.max(0, el.height - inset * 2);
   // Every kind uses the rounded outline: the ellipse and the diamond went with the diagram shapes
   // (docs/specs/002-project-scope/not-in-livehuddle.md "The element engine", part 5).
-  roundedRect(ctx, x, y, w, h, border ? Math.max(0, border.radius - inset) : 6);
+  // A sticky is die-cut paper, square-cornered as the canvas and the SVG export draw it.
+  roundedRect(
+    ctx,
+    x,
+    y,
+    w,
+    h,
+    border ? Math.max(0, border.radius - inset) : el.type === 'sticky' ? 0 : 6,
+  );
 }
 
 // Draw a loaded bitmap into the element's rounded box, honouring objectFit
