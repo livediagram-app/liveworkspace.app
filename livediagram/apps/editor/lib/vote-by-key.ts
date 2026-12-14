@@ -5,6 +5,7 @@
 
 import {
   canCastVote,
+  dotsOn,
   elementHasText,
   isVotableInVote,
   votesSpentBy,
@@ -70,7 +71,7 @@ export function voteByKey(args: VoteByKeyArgs): string | null {
     if (!args.cast(elementId)) return VOTE_KEY_LOCKED;
     return `Dot added to ${name}. ${dotsLeftText(Math.max(0, budget - spent - 1), budget)}.`;
   }
-  if (!(vote.votes[elementId] ?? []).includes(selfId)) return `No dot of yours on ${name}.`;
+  if (!dotsOn(vote.votes, elementId).includes(selfId)) return `No dot of yours on ${name}.`;
   if (!args.retract(elementId)) return VOTE_KEY_LOCKED;
   return `Dot removed from ${name}. ${dotsLeftText(Math.min(budget, budget - spent + 1), budget)}.`;
 }
