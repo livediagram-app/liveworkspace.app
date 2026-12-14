@@ -24,6 +24,7 @@ import {
   MEDIA_OWNER_HEADER,
   MEDIA_REFS_PER_DOCUMENT_MAX,
   MEDIA_REFS_SYNC_MAX,
+  notPictureHeaders,
   ORIGINAL_NAME_MAX,
   parseUnusedImageIds,
   sniffMediaType,
@@ -119,9 +120,7 @@ async function imageBytes(env: Env, bucket: R2Bucket, id: string): Promise<Respo
       // The bytes behind an id never change, but who may see them does: the app sets its own.
       'Cache-Control': 'private, no-store',
       // A file that is not a picture (a PDF) is never active content (media.md "PDFs").
-      ...(row.content_type.startsWith('image/')
-        ? {}
-        : { 'Content-Disposition': 'attachment', 'Content-Security-Policy': 'sandbox' }),
+      ...notPictureHeaders(row.content_type),
     },
   });
 }

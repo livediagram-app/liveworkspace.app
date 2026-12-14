@@ -28,6 +28,14 @@ export function isAcceptedFileType(value: unknown): value is AcceptedFileType {
   return typeof value === 'string' && (ACCEPTED_FILE_TYPES as readonly string[]).includes(value);
 }
 
+// What a stored file that is not a picture (a PDF) is served with, wherever it is served (media.md "PDFs"): a download,
+// sandboxed should it be opened at its address, so it never runs as the serving origin's page. Nothing for a picture.
+// Every app's byte read sets these beside its own `nosniff`, as the service's own bytes route does.
+export function notPictureHeaders(contentType: string): Record<string, string> {
+  if (isAcceptedImageType(contentType)) return {};
+  return { 'Content-Disposition': 'attachment', 'Content-Security-Policy': 'sandbox' };
+}
+
 /** The largest file the service stores: a picture's cap. */
 export const MAX_FILE_BYTES = MAX_IMAGE_BYTES;
 

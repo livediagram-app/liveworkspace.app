@@ -154,10 +154,29 @@ async function zipRead(bytes: Uint8Array, e: ZipEntry): Promise<string> {
   if (e.method === 0) return new TextDecoder().decode(data);
   if (e.method !== 8)
     throw new MeshImportError('That 3MF file is packed in a way it cannot be read.');
-  const stream = new Response(data.slice()).body!.pipeThrough(
-    new DecompressionStream('deflate-raw'),
-  );
-  return new Response(stream).text();
+  // The size the zip declares is never trusted: what arrives is counted, and a part that unpacks past the cap (a
+  // small file that inflates to gigabytes) is refused before it is held.
+  const reader = new Response(data.slice())
+    .body!.pipeThrough(new DecompressionStream('deflate-raw'))
+    .getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let unpacked = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      unpacked += value.length;
+      if (unpacked > ZIP_PART_MAX) throw tooMany();
+      text += decoder.decode(value, { stream: true });
+    }
+  } catch (err) {
+    if (err instanceof MeshImportError) throw err;
+    throw new MeshImportError('That 3MF file could not be opened.');
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+  return text + decoder.decode();
 }
 
 type Mat = number[]; // 3MF's 4x3: m00 m01 m02 m10 m11 m12 m20 m21 m22 m30 m31 m32

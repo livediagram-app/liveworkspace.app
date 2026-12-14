@@ -2,6 +2,10 @@
 // interlaced, grey, grey and alpha, RGB or RGBA, inflated with the platform's DecompressionStream.
 // It keeps straight alpha exactly, where a canvas premultiplies and so loses the colour of faint
 // pixels. Anything else answers null, for the host to decode as a picture.
+// A tile is any editor's upload and a source any file a person opens, so a small file never gets to claim
+// gigabytes: the data is inflated only as far as the header's pixels need (a deflate bomb stops there), and a
+// header past PHOTO_MAX_AREA pixels is left to the platform's decoder before anything is inflated.
+import { PHOTO_MAX_AREA } from '../model/limits';
 import { createRaster, type Raster } from '../raster/raster';
 
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -9,20 +13,28 @@ const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 // Bytes a pixel has, by colour type.
 const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 4: 2, 6: 4 };
 
-async function inflate(data: Uint8Array): Promise<Uint8Array> {
+/** At most `limit` bytes of the inflated data (it stops reading there), or null for a broken stream. */
+async function inflate(data: Uint8Array, limit: number): Promise<Uint8Array | null> {
   const ds = new DecompressionStream('deflate');
   const writer = ds.writable.getWriter();
-  void writer.write(data as Uint8Array<ArrayBuffer>);
-  void writer.close();
+  // A broken stream, or one cancelled at the limit, rejects these too: the read below answers for it.
+  writer.write(data as Uint8Array<ArrayBuffer>).catch(() => {});
+  writer.close().catch(() => {});
   const parts: Uint8Array[] = [];
-  const reader = ds.readable.getReader();
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    parts.push(value);
-  }
   let total = 0;
-  for (const p of parts) total += p.length;
+  const reader = ds.readable.getReader();
+  try {
+    while (total < limit) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      total += value.length;
+    }
+  } catch {
+    return null;
+  } finally {
+    reader.cancel().catch(() => {});
+  }
   const out = new Uint8Array(total);
   let at = 0;
   for (const p of parts) {
@@ -71,6 +83,7 @@ export async function decodePng(bytes: Uint8Array): Promise<Raster | null> {
     at += 12 + len;
   }
   if (!width || !height || !idat.length) return null;
+  if (width * height > PHOTO_MAX_AREA) return null;
   let total = 0;
   for (const p of idat) total += p.length;
   const packed = new Uint8Array(total);
@@ -79,10 +92,10 @@ export async function decodePng(bytes: Uint8Array): Promise<Raster | null> {
     packed.set(p, o);
     o += p.length;
   }
-  const raw = await inflate(packed);
   const bpp = CHANNELS[type]!;
   const stride = width * bpp;
-  if (raw.length < height * (stride + 1)) return null;
+  const raw = await inflate(packed, height * (stride + 1));
+  if (!raw || raw.length < height * (stride + 1)) return null;
   const rows = new Uint8Array(height * stride);
   for (let y = 0; y < height; y++) {
     const filter = raw[y * (stride + 1)]!;
