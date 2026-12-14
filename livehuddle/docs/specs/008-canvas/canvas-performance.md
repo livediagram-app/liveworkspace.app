@@ -157,7 +157,7 @@ large move rides as one layer").
   view once more. Chrome may still fade in; it is small.
 - **A Tab Style change on a busy Space eases the canvas, not its parts.** On a tab of more than 20 elements the
   canvas's own colour (its backdrop) still eases into a new theme, look, finish, typeface, size or pattern, and every
-  part inside it snaps ([Canvas and theme dialog](../011-theme/canvas-and-theme-dialog.md) "Eased changes"). Easing the
+  part inside it snaps ([Canvas and theme dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md) "Eased changes"). Easing the
   parts sets a colour transition on every node of every element at once, and the browser restyles each of them on
   every frame of the 250 ms ease: on Company Campus (114 elements, about 2,500 nodes) a theme pick took about 270 ms to
   paint and held the page in long frames for 600 to 850 ms, the board changing in steps; snapping the parts paints it

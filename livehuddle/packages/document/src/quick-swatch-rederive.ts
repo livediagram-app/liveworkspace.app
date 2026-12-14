@@ -1,4 +1,4 @@
-// A quick-swatch binding re-read for a theme (docs/specs/008-canvas/quick-style-panel.md "Colours"): the
+// A quick-swatch binding re-read for a theme (livediagram/docs/specs/008-canvas/quick-style-panel.md "Colours"): the
 // element stores the slot its colour came from, so a theme change writes that
 // slot's colour in the new theme instead of preserving the old one as a custom.
 import type { Element } from './index';

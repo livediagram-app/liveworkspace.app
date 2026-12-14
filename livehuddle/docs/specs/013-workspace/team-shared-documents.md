@@ -18,7 +18,7 @@ What livehuddle does with it:
 - **The header badge.** A team canvas shows a **Team** title badge instead of Private; a shared one reads Shared.
 - **A member who leaves.** Their access ends with their token's `teams` claim: the next grant the index issues
   them on a team canvas is none, so an open room session is closed when its grant lapses (`4007`) and stays out.
-- **Assign Action** offers the people of the canvas's team ([Assigned actions](../012-collaboration/assigned-actions.md)).
+- **Assign Action** offers the people of the canvas's team ([Assigned actions](../../../../livediagram/docs/specs/012-collaboration/assigned-actions.md)).
 
 API clients read a team's canvases at `GET /api/teams/:id/library` ([API](../015-api/api.md)), which reads the
 index.

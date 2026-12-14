@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// docs/specs/008-canvas/quick-style-panel.md "Collisions": a panel arriving or leaving with no gesture of its own (the
+// livediagram/docs/specs/008-canvas/quick-style-panel.md "Collisions": a panel arriving or leaving with no gesture of its own (the
 // Map with the canvas's first content) has the chrome placed around the panels measure again.
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

@@ -1,24 +1,89 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { SHAPE_KINDS } from '@livedocuments/document';
 
-import { PALETTE_TILES } from '@/components/palette/palette-tile-defs';
-import { buildPaletteSearchItems } from '@/lib/palette-search';
+import { PALETTE_TILES, type PaletteTileDef } from '@/components/palette/palette-tile-defs';
+import { paletteOffer } from '@/components/palette/palette-layouts';
+import type { PaletteKind } from '@/lib/palette-kind';
+import { buildPaletteSearchItems as buildFor } from '@/lib/palette-search';
 import { SHAPE_KEYWORDS } from '@/lib/palette-tile-keywords';
+import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 
-// Drift guard. The "Add to canvas" catalogue used to be a hand-written list of
-// shapes, and it had fallen 22 kinds behind the palette without anything
-// failing: every Devices, Data, Media and Behaviour element was unfindable
-// from the search panel. It now derives from PALETTE_TILES, and these tests
-// exist so that stays true.
+beforeAll(() => ensureIconCatalogs());
 
-const shapeTiles = PALETTE_TILES.filter(
+// Drift guard. The "Add to canvas" catalogue used to be a hand-written list of shapes that fell behind the palette,
+// then the whole tile catalogue, offered whatever the page's palette showed. It now derives from what the palette on
+// screen offers (paletteOffer, docs/specs/008-canvas/canvas-and-palette.md "Search panel"), and these tests exist so
+// that stays true.
+
+const KINDS = ['design', 'slide', 'article', 'flashcard'] as const satisfies readonly PaletteKind[];
+const offerFor = (pagesKind: PaletteKind) => paletteOffer({ pagesKind });
+// The Design palette's list, unless a test names a kind.
+function buildPaletteSearchItems(
+  opts: { pagesKind?: PaletteKind; hasImage?: boolean; catalogues?: boolean } = {},
+) {
+  const { pagesKind = 'design', ...rest } = opts;
+  return buildFor({ offer: offerFor(pagesKind), ...rest });
+}
+const idsFor = (pagesKind: PaletteKind) =>
+  new Set(buildPaletteSearchItems({ pagesKind }).map((i) => i.id));
+
+// The id a tile's search item takes (palette-search's shapeTileSearchItem and otherTileItems).
+function itemId(t: PaletteTileDef): string | null {
+  const a = t.action;
+  if (a.type === 'shape') {
+    if (a.kind === 'icon' || a.kind === 'sticker') return null;
+    return a.variant ? `shape:${a.kind}:${a.variant}` : `shape:${a.kind}`;
+  }
+  if (['icon', 'tech-icon', 'sticker'].includes(a.type)) return null;
+  return `tile:${t.id}`;
+}
+
+// Every tile some page kind's palette offers: each must be findable from Search on that kind.
+const offeredTiles = [
+  ...new Map(KINDS.flatMap((k) => offerFor(k).tiles.map((t) => [t.id, t] as const))).values(),
+];
+const shapeTiles = offeredTiles.filter(
   (t) => t.action.type === 'shape' && t.action.kind !== 'icon' && t.action.kind !== 'sticker',
 );
+const allIds = () => new Set(KINDS.flatMap((k) => [...idsFor(k)]));
 
 describe('buildPaletteSearchItems', () => {
+  it.each(KINDS)("offers exactly the tiles the %s page's palette offers", (kind) => {
+    const expected = offerFor(kind)
+      .tiles.map(itemId)
+      .filter((id): id is string => id !== null);
+    const tileItems = buildPaletteSearchItems({ pagesKind: kind })
+      .map((i) => i.id)
+      .filter((id) => /^(shape|tile):/.test(id));
+    expect(tileItems.toSorted()).toEqual(expected.toSorted());
+  });
+
+  it("offers every tile from some page kind's palette: none is reachable only from Search", () => {
+    const offered = new Set(offeredTiles.map((t) => t.id));
+    const orphans = PALETTE_TILES.filter((t) => !t.parentOf && !offered.has(t.id)).map((t) => t.id);
+    expect(orphans).toEqual([]);
+  });
+
+  it('offers the hand-drawn tools and the technology marks where the palette does', () => {
+    for (const kind of ['design', 'slide', 'article'] as const) {
+      const ids = idsFor(kind);
+      for (const id of ['tile:tools:polygon', 'tile:tools:arrow', 'tile:tools:line'])
+        expect(ids, `${kind} ${id}`).toContain(id);
+      expect(
+        [...ids].some((id) => id.startsWith('tech:')),
+        kind,
+      ).toBe(true);
+    }
+    // A card holds text only: its palette offers nothing, so Search adds nothing.
+    expect(idsFor('flashcard').size).toBe(0);
+    // A slide has no website Header.
+    expect(idsFor('design')).toContain('tile:components:header');
+    expect(idsFor('slide')).not.toContain('tile:components:header');
+  });
+
   it('offers every shape-placing palette tile', () => {
-    const ids = new Set(buildPaletteSearchItems().map((i) => i.id));
+    const ids = allIds();
     const missing = shapeTiles
       .map((t) => {
         // Tiles that differ only by their creation-time choice (the five
@@ -41,10 +106,9 @@ describe('buildPaletteSearchItems', () => {
   });
 
   it('offers every non-shape palette tile too (text, arrow, table, embeds, ...)', () => {
-    const ids = new Set(buildPaletteSearchItems().map((i) => i.id));
-    const missing = PALETTE_TILES.filter(
-      (t) => !['shape', 'icon', 'sticker'].includes(t.action.type),
-    )
+    const ids = allIds();
+    const missing = offeredTiles
+      .filter((t) => !['shape', 'icon', 'tech-icon', 'sticker'].includes(t.action.type))
       .map((t) => `tile:${t.id}`)
       .filter((id) => !ids.has(id));
     expect(missing).toEqual([]);

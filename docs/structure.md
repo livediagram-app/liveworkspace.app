@@ -718,7 +718,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      `@livediagram/document`), `template-previews`' `template-inks` (into `@livediagram/templates`),
      `marketing-site`'s `lib/hero-motion` (its marketing app), and to its editor `vitest-config`'s
      `stub-resize-observer` (`test/`), Make Plan Cards' hero art, and the workbench's `PlayIcon`, the image import's
-     report, `useStoredOpen`, the sent-knowledge indicator, the Technology tab's factory, `useAfterApiWrite` and then
+     report, `useStoredOpen`, the sent-knowledge indicator, `useAfterApiWrite` and then
      the api write signal it reads.
    - To liveknowledge's editor: the workbench's `SendWordsToDiagramButton`, `article-received` and `ResourcesFlyout`
      (the first two tests split out of the workbench's suites), and `e2e-kit`'s `rounded-size` (`e2e/`).
@@ -741,7 +741,9 @@ Each step is its own PR, and both products build and pass their tests after ever
      `server-json`, which the package's own listing tests check descriptors with; `element-model`'s
      `testing/flowchart` and `testing/mind`, test kits of the package's own suites; `model-core`'s
      `person-entry-lock`, which every product's share-roles spec names as the one rule their write paths are due to
-     take; and `help-registry`'s per-app slices, one set of six bindings over the catalogue the help centre reads.
+     take; `help-registry`'s per-app slices, one set of six bindings over the catalogue the help centre reads; and
+     the workbench's `TechPickerTab` (the Technology tab's factory), which livedocuments' editor took up again as a
+     second user while this moved.
      No whole package was left with a single user.
 
 ## One home

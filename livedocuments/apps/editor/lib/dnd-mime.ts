@@ -12,3 +12,6 @@ export const PALETTE_DND_MIME = 'application/x-livedocuments-palette';
 
 // A sticker tile dragged from the palette: its own type, so a drop on a shape cannot read it as an icon.
 export const STICKER_DND_MIME = 'application/x-livedocuments-sticker';
+
+// A technology-icon tile dragged from the palette: distinct from ICON_DND_MIME, so the tile makes a standalone icon.
+export const TECH_ICON_DND_MIME = 'application/x-livedocuments-tech-icon';

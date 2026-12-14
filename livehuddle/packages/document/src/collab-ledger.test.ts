@@ -156,7 +156,7 @@ describe('comments in the ledger (docs/specs/012-collaboration/collab-race-harde
     expect('authorId' in stamped.delta.comment).toBe(false);
   });
 
-  // docs/specs/012-collaboration/comment-reactions.md: a reaction carries the session's name, key and person,
+  // livediagram/docs/specs/012-collaboration/comment-reactions.md: a reaction carries the session's name, key and person,
   // whatever the frame named; a session with no person stamps none, and a claimed one is taken out.
   it("stamps a reaction with its session's name, key and person, never the frame's", () => {
     const react = delta({
@@ -189,7 +189,7 @@ describe('mergeLedgerAnswersIntoTab (docs/specs/013-workspace/share-roles.md "In
   });
 });
 
-describe('reactions in the ledger (docs/specs/012-collaboration/comment-reactions.md)', () => {
+describe('reactions in the ledger (livediagram/docs/specs/012-collaboration/comment-reactions.md)', () => {
   const comment = { id: 'c1', text: 'hi', createdAt: 1, authorName: 'Bea', authorColor: '#f00' };
   const thread = () => card({ commentThread: { comments: [comment], resolved: false } });
   const react = (by: string, on = true, emoji = 'thumbs-up') =>

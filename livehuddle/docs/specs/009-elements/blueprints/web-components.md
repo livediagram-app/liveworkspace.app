@@ -96,7 +96,7 @@ shape kind.
 - **Banner:** `pad = round(clamp(min(w, h) * 0.16, 8, 32))`; subtitle band `round(subtitlePx *
 1.5)` tall at the bottom of the padded box, `subtitlePx = round(clamp(h * 0.13, 11, 22))`; the
   title takes the rest.
-- **Callout:** a Card preset since [card.md](../card.md); laid out by `cardLayout` with badge media.
+- **Callout:** a Card preset since [card.md](../../../../../livediagram/docs/specs/009-elements/card.md); laid out by `cardLayout` with badge media.
 - **Stat row:** `n` cards, `gap = min(STAT_GAP, w * 0.2 / (n - 1))`, equal widths; value px
   `round(clamp(min(h * 0.34, cardW * 0.28), 12, 72))`, caption `round(clamp(value * 0.45, 10, 22))`
   [QA3].

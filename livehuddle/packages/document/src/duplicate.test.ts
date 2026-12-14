@@ -12,7 +12,7 @@ const carrying = (): Element =>
     actions: [{ id: 'act-2', assignerId: 'u1', title: 'And this' }],
   }) as unknown as Element;
 
-// docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action"
+// livediagram/docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action"
 describe('freshCopyFields', () => {
   it("drops the original's comments and actions from a duplicate", () => {
     const { newElements } = duplicateElements([carrying()], new Set(['orig']), 10, 10);

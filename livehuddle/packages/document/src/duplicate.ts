@@ -1,4 +1,4 @@
-// Selection duplication (docs/specs/008-canvas/canvas-and-palette.md + docs/specs/008-canvas/arrow-to-arrow.md arrow-to-arrow): copy a set
+// Selection duplication (docs/specs/008-canvas/canvas-and-palette.md + livediagram/docs/specs/008-canvas/arrow-to-arrow.md arrow-to-arrow): copy a set
 // of elements with fresh ids, and arrows re-pinned to the copies. Split from
 // factories.ts so that file stays purely the per-element creation
 // factories; re-exported from ./index so the public surface is
@@ -22,7 +22,7 @@ import { remapElementRefs as sharedRemapElementRefs } from '@liveworkspace/model
 // afresh by the room.
 // What belongs to the original rather than to the shape, so no copy carries it: a comment thread is a conversation
 // about that element, a retired element's `responses` were people's answers cast in a session (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements"),
-// and an assigned action is work handed to a person under its own id (docs/specs/012-collaboration/assigned-actions.md
+// and an assigned action is work handed to a person under its own id (livediagram/docs/specs/012-collaboration/assigned-actions.md
 // "A copy doesn't carry the action"): a duplicate under the same id is a second action nobody assigned, which the
 // timeline never sees added. An Arcade Machine's High Scores (docs/specs/009-elements/social-pieces.md "High Scores",
 // "Copies") are a competition among the people at that machine, under their names: a copied machine starts empty.
@@ -101,7 +101,7 @@ export function duplicateElements(
   const existingIds = existing ?? new Set(elements.map((e) => e.id));
 
   // Decide which arrows copy, and mint their new ids into idMap BEFORE
-  // building any copy: an on-arrow endpoint (docs/specs/008-canvas/arrow-to-arrow.md) can only follow
+  // building any copy: an on-arrow endpoint (livediagram/docs/specs/008-canvas/arrow-to-arrow.md) can only follow
   // its target's duplicate if that duplicate's id is already known when
   // the endpoint is remapped. (Minting inline at push time left idMap
   // arrow-less, so every copied arrow-on-arrow connection stayed pinned
@@ -126,7 +126,7 @@ export function duplicateElements(
   // Settle droppability to a FIXPOINT before building any copy: an arrow
   // whose endpoint can't resolve (its pin target neither copies nor
   // exists) is dropped, and dropping it can strand another copied
-  // arrow's on-arrow endpoint (docs/specs/008-canvas/arrow-to-arrow.md) that had already resolved to its
+  // arrow's on-arrow endpoint (livediagram/docs/specs/008-canvas/arrow-to-arrow.md) that had already resolved to its
   // duplicate — which would commit an endpoint pointing at an arrow that
   // never gets created (rendered at the canvas origin, then persisted).
   // Repeat until no arrow drops, so every surviving remap is final.
@@ -155,7 +155,7 @@ export function duplicateElements(
   // whole arrow is skipped rather than left dangling.
   const remapEndpoint = (end: RetiredArrowElement['from']): RetiredArrowElement['from'] | null => {
     if (end.kind === 'free') return { kind: 'free', x: end.x + dx, y: end.y + dy };
-    // Connected to another arrow's line (docs/specs/008-canvas/arrow-to-arrow.md): follow the duplicate when
+    // Connected to another arrow's line (livediagram/docs/specs/008-canvas/arrow-to-arrow.md): follow the duplicate when
     // the target arrow was copied too, else keep the original, else drop.
     if (end.kind === 'on-arrow') {
       const dupArrow = idMap.get(end.arrowId);

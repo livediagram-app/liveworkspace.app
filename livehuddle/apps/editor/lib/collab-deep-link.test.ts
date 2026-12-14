@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseCollabDeepLink } from './collab-deep-link';
 
-// The element deep link's parser (docs/specs/013-workspace/inbox.md §1): an old email's or Inbox row's link still
+// The element deep link's parser (livediagram/docs/specs/013-workspace/inbox.md §1): an old email's or Inbox row's link still
 // selects its element.
 
 describe('parseCollabDeepLink', () => {

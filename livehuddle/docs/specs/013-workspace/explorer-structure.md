@@ -46,7 +46,7 @@ gets the same from the editor's own hosts, named below.
   (`apps/editor/lib/explorer-library-host.tsx`). livehuddle lists no source (the sites registry's `imports: []`), so
   Import from shows none; the `/import` page answers only its Excalidraw link. (Shape Libraries, and the
   draw.io and Microsoft Whiteboard imports, left livehuddle in Work Tracker #423 part 4:
-  [Shape libraries](shape-libraries.md).)
+  [Shape libraries](../../../../livediagram/docs/specs/013-workspace/shape-libraries.md).)
 - **The item menu.** In the editor's Explorer panel, **Take Offline** and **Sync Space** on a canvas's menu, as the
   person (`apps/editor/hooks/persistence/useOfflineItemMenu.tsx`, the package's `itemMenu`;
   [Offline Mode](../006-document/offline-mode.md)). The Explorer page, built by liveworkspace.app, hands both over to

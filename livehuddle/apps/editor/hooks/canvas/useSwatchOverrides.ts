@@ -1,6 +1,6 @@
 'use client';
 
-// Custom swatches' state (docs/specs/008-canvas/quick-style-panel.md "Custom swatches"): per user, synced,
+// Custom swatches' state (livediagram/docs/specs/008-canvas/quick-style-panel.md "Custom swatches"): per user, synced,
 // keyed by theme, in the preferences blob, and written the way every synced
 // preference is (the same owner, guest or signed in).
 // The logic is pure, in lib/swatch-overrides.

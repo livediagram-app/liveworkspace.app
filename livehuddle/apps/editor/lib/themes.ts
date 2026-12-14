@@ -144,7 +144,7 @@ export function deriveNewBoxedColours(
   if (base.type === 'shape' && base.shape === 'portal') return colours;
   if (base.type === 'shape' || base.type === 'annotation') {
     // Annotation markers derive fill + stroke from the backdrop like a shape
-    // does (text isn't used — the note is plain). See docs/specs/009-elements/annotations.md.
+    // does (text isn't used, the note is plain). See livediagram/docs/specs/009-elements/annotations.md.
     const derived = deriveShapeColours(patternColor, bg);
     if (derived) {
       colours.fillColor = derived.fill;

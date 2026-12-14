@@ -33,7 +33,7 @@ forks, no drifted telemetry):
   Painter left livehuddle on 2026-11-27 ([Format Painter and Clear Styles](../002-project-scope/not-in-livehuddle.md#format-painter-and-clear-styles)).
 - **Cleanup:** Auto-align (Auto Layout's commands left livehuddle in Work Tracker #423 part 4): its one home,
   as the tab menu has no Cleanup category and livehuddle has no Tidy Up button ([Layout cleanup](../008-canvas/layout-cleanup.md)); Renumber Steps, while the tab
-  holds a step number ([The step number](../009-elements/step-number.md)).
+  holds a step number ([The step number](../../../../livediagram/docs/specs/009-elements/step-number.md)).
 - **Dialogs:** Export…, Import…, Settings, Keyboard shortcuts (opens
   Settings on its Keyboard category, [User preferences](user-preferences.md)), Browse templates.
 

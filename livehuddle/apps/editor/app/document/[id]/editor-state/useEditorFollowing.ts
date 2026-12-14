@@ -182,7 +182,7 @@ export function useEditorFollowing({
   });
 
   // Capture an Inbox element deep link BEFORE the tab-entry
-  // effect below rewrites the hash to the plain #t= pin (docs/specs/013-workspace/inbox.md §1).
+  // effect below rewrites the hash to the plain #t= pin (livediagram/docs/specs/013-workspace/inbox.md §1).
   // Consumed further down by useCollabDeepLink once the tab is ready.
   const collabDeepLink = useCollabDeepLinkCapture();
 

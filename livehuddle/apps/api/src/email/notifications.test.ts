@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.resetAllMocks());
 
-describe('actionAssignedEmail (docs/specs/012-collaboration/assigned-actions.md)', () => {
+describe('actionAssignedEmail (livediagram/docs/specs/012-collaboration/assigned-actions.md)', () => {
   it('names the assigner, document, and action, links to the document', () => {
     const e = actionAssignedEmail(
       env,

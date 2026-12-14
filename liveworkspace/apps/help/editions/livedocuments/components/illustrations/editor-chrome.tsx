@@ -1,7 +1,7 @@
 // livedocuments' editor chrome as it stands on a computer (apps/editor/components/chrome and palette), measured off
 // the real editor at 1280 wide and drawn at 0.55 of its size: the logo card and the menu card top-left, the palette
 // strip (the selection mode, then the icon-only categories of an infographic page: Shapes, Write · Concepts,
-// Components · Icons, Media · Data, then the Library and Search), the corner card top-right (Share, Sign In), the
+// Components · Icons, Tech, Media · Data, then the Library and Search), the corner card top-right (Share, Sign In), the
 // corner cluster bottom-right (Undo | Redo, then zoom: this editor has no Theme & Canvas button, Style sits on each
 // page's title bar) and the bottom bar (the tab card, +, Tools, Settings, notifications, appearance).
 //
@@ -114,17 +114,18 @@ export const STRIP_W = 261;
 
 // Each button's centre from the strip's left edge (the real strip at 0.55), and the hairlines between the bands.
 const SLOTS: Record<StripItem, number> = {
-  shapes: 48,
-  write: 70,
-  concepts: 97,
-  components: 119,
-  icons: 146,
-  media: 168,
-  data: 195,
-  library: 223,
-  search: 247,
+  shapes: 47,
+  write: 68,
+  concepts: 91,
+  components: 112,
+  icons: 135,
+  technology: 156,
+  media: 177,
+  data: 200,
+  library: 225,
+  search: 248,
 };
-const DIVIDERS = [35, 84, 133, 182, 210];
+const DIVIDERS = [35, 79.5, 123.5, 188.5, 212];
 
 /** The centre of an item's button on a strip drawn at x. */
 export function stripSlot(x: number, item: StripItem): number {

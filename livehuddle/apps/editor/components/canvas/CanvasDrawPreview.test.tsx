@@ -6,7 +6,7 @@ import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/use
 import { describe, expect, it } from 'vitest';
 import { CanvasDrawPreview } from './CanvasDrawPreview';
 
-// docs/specs/023-draw-mode/draw-mode.md "Shapes": what you see while drawing is what lands.
+// livediagram/docs/specs/023-draw-mode/draw-mode.md "Shapes": what you see while drawing is what lands.
 const wrapper = document.createElement('div');
 // The overlay reads the view from the viewport store, at 2x here.
 const render = (ui: ReactElement) =>

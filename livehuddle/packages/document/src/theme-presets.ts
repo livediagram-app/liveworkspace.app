@@ -79,7 +79,7 @@ export function themePresetColors(theme: ThemeDefinition): string[] {
   return out.slice(0, 20);
 }
 
-// A one-click shape style preset (docs/specs/010-palette/style-presets.md): a complete look applied together —
+// A one-click shape style preset (livediagram/docs/specs/010-palette/style-presets.md): a complete look applied together:
 // fill / stroke / text colour AND a matching border treatment (weight +
 // pattern). Deliberately NOT the border radius: radius is a shape-silhouette
 // choice the user makes separately, and presets clobbering it read as the
@@ -88,7 +88,7 @@ export function themePresetColors(theme: ThemeDefinition): string[] {
 // colour-picker swatches.
 export type ShapeColorPreset = {
   // Stable identity for the preset, independent of the theme it's rendered
-  // for (docs/specs/010-palette/style-presets.md). Stored on a shape's `colorPreset` so a theme change can
+  // for (livediagram/docs/specs/010-palette/style-presets.md). Stored on a shape's `colorPreset` so a theme change can
   // re-derive the same variant for the new theme. The variants are fixed
   // tokens: the theme tier 'theme' | 'soft' | 'tinted' | 'solid' | 'bold'
   // (multi-colour themes' per-branch cards are 'branch-<i>'), the neutral
@@ -329,7 +329,7 @@ function buildShapeColorPresets(theme: ThemeDefinition, readable: boolean): Shap
       borderStroke: 'thick',
       borderStyle: 'solid',
     },
-    // ── Status: semantic colours (theme-independent, docs/specs/010-palette/style-presets.md) ──
+    // ── Status: semantic colours (theme-independent, livediagram/docs/specs/010-palette/style-presets.md) ──
     {
       id: 'info',
       name: 'Info',
@@ -395,7 +395,7 @@ function buildShapeColorPresets(theme: ThemeDefinition, readable: boolean): Shap
   return out;
 }
 
-// Resolve a stored `colorPreset` id (docs/specs/010-palette/style-presets.md) to its colours UNDER A GIVEN
+// Resolve a stored `colorPreset` id (livediagram/docs/specs/010-palette/style-presets.md) to its colours UNDER A GIVEN
 // THEME. Returns null when the theme has no such variant (e.g. a 'branch-2'
 // preset after switching to a single-accent theme that has no branches) so the
 // caller can leave the shape's current colours in place rather than blank them.
@@ -426,7 +426,7 @@ export function rederiveColorPresetForTheme(el: Element, theme: ThemeDefinition)
   };
 }
 
-// A categorical palette derived from the active theme, for charts (docs/specs/009-elements/pie-chart.md):
+// A categorical palette derived from the active theme, for charts (livediagram/docs/specs/009-elements/pie-chart.md):
 // multi-colour themes contribute each branch hue (genuinely distinct slices);
 // single-accent themes contribute variants of the accent (lighter / darker
 // tints) so the slices still read as "shades of the theme". Deduped
@@ -449,7 +449,7 @@ export function themeChartPalette(theme: ThemeDefinition): string[] {
   return out;
 }
 
-// ── Sticky-note presets (docs/specs/010-palette/style-presets.md) ───────────────────────────────────────
+// ── Sticky-note presets (livediagram/docs/specs/010-palette/style-presets.md) ───────────────────────────────────────
 //
 // A pad of note colours, and NOT theme-derived: a sticky is exempt from theme
 // recolouring (docs/specs/011-theme) precisely because the colour of a note is the user's

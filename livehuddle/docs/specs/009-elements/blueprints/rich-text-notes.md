@@ -1,6 +1,6 @@
 # Rich-text notes: blueprint
 
-Derived from [Rich-text notes](../rich-text-notes.md), with the toolbar's block control from
+Derived from [Rich-text notes](../../../../../livediagram/docs/specs/009-elements/rich-text-notes.md), with the toolbar's block control from
 [The block-type picker](../block-type-picker.md). The spec decides; this file only adds engineering
 precision. Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and
 cited as `Dn`.
@@ -67,7 +67,7 @@ editable. There is no other state: the editor is uncontrolled and the live value
    only on an open transition.
 2. Entry points: the element menu's Resources band (`Add Note` / `Edit Note` in
    `ElementContentSections.tsx`), the note indicator (`ElementIndicators`, suppressed for annotations), an
-   annotation double-click ([Annotations blueprint](annotations.md)), and the command palette's
+   annotation double-click ([Annotations blueprint](../../../../../livediagram/docs/specs/009-elements/blueprints/annotations.md)), and the command palette's
    `note` command.
 3. `NotePopover` anchors to `[data-element-id]`'s live rect, bottom-centre plus `GAP`, clamps
    horizontally by `WIDTH / 2 + VIEWPORT_EDGE_MARGIN`, and flips above when the popover would pass

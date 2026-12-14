@@ -118,7 +118,7 @@
   /* An SVG node focused by a pointer press (an arrow's bend, curve or elbow handle, whose node
    * React may then reuse as a plain group mid-drag) drew the browser's default focus outline
    * round the whole arrow: a dark box while dragging its points. A pointer focus shows no ring;
-   * keyboard focus (:focus-visible) keeps it (docs/specs/008-canvas/arrow-bending.md). */
+   * keyboard focus (:focus-visible) keeps it (livediagram/docs/specs/008-canvas/arrow-bending.md). */
   svg :focus:not(:focus-visible) {
     outline: none;
   }
@@ -857,7 +857,7 @@ body:has([data-standing-first]) [data-yields-to-mode]:not([data-standing-first])
   display: none;
 }
 
-/* Rich-text notes (docs/specs/009-elements/rich-text-notes.md): the ink a linked run takes. Declared as a
+/* Rich-text notes (livediagram/docs/specs/009-elements/rich-text-notes.md): the ink a linked run takes. Declared as a
    variable rather than a Tailwind class because the note editor paints its
    spans imperatively with inline CSS (see note-run-style.ts) and so can't
    carry a `dark:` class; the surface sets the variable, both renderers read
@@ -920,7 +920,7 @@ body:has([data-standing-first]) [data-yields-to-mode]:not([data-standing-first])
   stroke-opacity: 0.88;
 }
 
-/* A Tab Style change (@liveworkspace/workbench/lib/tab-style-ease.ts, docs/specs/011-theme/canvas-and-theme-dialog.md "Eased changes") eases the canvas's colours instead of snapping them. On only for the moment of the change, so it
+/* A Tab Style change (@liveworkspace/workbench/lib/tab-style-ease.ts, livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md "Eased changes") eases the canvas's colours instead of snapping them. On only for the moment of the change, so it
    costs nothing the rest of the time; Reduce motion (above) zeroes it. On a busy Space (`data-canvas-busy`,
    canvasIsBusy in the same module; docs/specs/008-canvas/canvas-performance.md) only the surface eases: easing every part of every
    element restyled thousands of nodes each frame and held the page for most of a second. */

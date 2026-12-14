@@ -9,7 +9,7 @@ import {
 } from '@/lib/user-preferences';
 import { useSwatchOverrides } from './useSwatchOverrides';
 
-// docs/specs/008-canvas/quick-style-panel.md "Custom swatches": per user, synced, keyed by theme.
+// livediagram/docs/specs/008-canvas/quick-style-panel.md "Custom swatches": per user, synced, keyed by theme.
 
 beforeEach(() => localStorage.clear());
 

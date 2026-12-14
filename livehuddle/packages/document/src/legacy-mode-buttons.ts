@@ -1,5 +1,5 @@
 // Loading a Mode Button saved while the Highlighter was a selection mode
-// (docs/specs/008-canvas/highlighter.md "Not a selection mode"). The marker is a Draw tile now, so
+// (livediagram/docs/specs/008-canvas/highlighter.md "Not a selection mode"). The marker is a Draw tile now, so
 // `mode: 'highlighter'` would fail validation and take the tab with it. The field is dropped and
 // the button reads as the default mode. Runs where stored elements enter (./stored-elements). The Laser, the Spotlight
 // and Isometric left livehuddle the same way (docs/specs/002-project-scope/not-in-livehuddle.md "The presenting tools,

@@ -133,7 +133,7 @@ export async function apiSaveDocumentMeta(
     name?: string;
     tabs?: { id: string; folder?: string; folderColor?: string | null }[];
     tabIds?: string[];
-    // Slide deck (docs/specs/012-collaboration/presentation-mode.md), serialised. livehuddle's editor never sends it
+    // Slide deck (livediagram/docs/specs/012-collaboration/presentation-mode.md), serialised. livehuddle's editor never sends it
     // since Work Tracker #423 part 2, so a stored deck is kept. Absent leaves the stored deck alone,
     // which is what every save that isn't about the deck sends; null clears
     // it. JSON.stringify drops an undefined field, so "absent" travels as

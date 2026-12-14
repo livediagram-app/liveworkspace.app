@@ -39,7 +39,22 @@ const ICONS_WITH_STICKERS =
   'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
 
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'library']);
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set([
+  'icons',
+  'technology',
+  'library',
+]);
+
+// Shapes, then what is drawn point by point or end to end (docs/specs/007-editor/pages-mode.md "The palette's kind"):
+// the Polygon (Outlines), then the Arrow and the Line (Connectors). A slide or an infographic shows a process or a
+// system as often as a list, so the hand-drawn tools sit beside the shapes they join.
+const SHAPES_WITH_DRAW = [
+  ...tilesForCategory('shapes').map((t) => t.id),
+  DIVIDE,
+  'tools:polygon',
+  'tools:arrow',
+  'tools:line',
+];
 
 // The concept graphics, then the Sankey (Pages mode's Concepts).
 const CONCEPTS_WITH_SANKEY = [...tilesForCategory('concepts').map((t) => t.id), 'tools:sankey'];
@@ -71,11 +86,11 @@ const PAGES_COMPONENTS = [
 // The Pages palette's Write.
 const PAGES_WRITE = tilesForCategory('write').map((t) => t.id);
 
-// Pages mode: the mock-up kit, glyphs, stickers, pictures and charts; no pens, tech icons or
-// behaviours.
+// Pages mode: the mock-up kit, the hand-drawn outlines and connectors, glyphs, stickers, technology marks, pictures and
+// charts; no pens or behaviours.
 const PAGES: PaletteLayout = {
   categories: [
-    { id: 'shapes' },
+    { id: 'shapes', tiles: SHAPES_WITH_DRAW },
     { id: 'write', tiles: PAGES_WRITE },
     // No Build (docs/specs/010-palette/build-category.md "No Build category"): frames organise a diagram, not a
     // visual page, and the Build tiles a page uses join the categories they sit
@@ -83,6 +98,9 @@ const PAGES: PaletteLayout = {
     { id: 'concepts', tiles: CONCEPTS_WITH_SANKEY },
     { id: 'components', tiles: PAGES_COMPONENTS },
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
+    // The cloud and infrastructure marks (docs/specs/010-palette/technology-icons.md): an infographic explains a
+    // system as often as a number.
+    { id: 'technology' },
     { id: 'library' },
     { id: 'media' },
     // The charts and meters, then the Table: a page reports in rows as often as in a chart.
@@ -103,7 +121,7 @@ const PAGES: PaletteLayout = {
 const PAGES_SLIDE: PaletteLayout = {
   categories: [
     { id: 'write', tiles: PAGES_WRITE },
-    { id: 'shapes' },
+    { id: 'shapes', tiles: SHAPES_WITH_DRAW },
     // Pictures and the embeds a talk plays (a video, a prototype, a page), in Common: a slide reaches for them first.
     { id: 'media', band: 0 },
     {
@@ -117,6 +135,8 @@ const PAGES_SLIDE: PaletteLayout = {
       tiles: PAGES_COMPONENTS.filter((id) => id !== 'components:header'),
     },
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
+    // The technology marks: a talk walks through an architecture as often as a chart.
+    { id: 'technology' },
     { id: 'library' },
   ],
 };
@@ -185,10 +205,40 @@ export function paletteCategoriesFor({
   return paletteLayoutFor(pagesKind).categories.map(resolve);
 }
 
-/** Whether the palette offers category `id`. */
-export function paletteCategoryOffered(id: string): boolean {
+/** Whether the palette offers category `id`; its kind's (`pagesKind`), Design by default. */
+export function paletteCategoryOffered(
+  id: string,
+  { pagesKind }: { pagesKind?: PaletteKind } = {},
+): boolean {
+  const { categories } = paletteLayoutFor(pagesKind);
   // Stickers are the Icons category's Stickers side, where a layout offers them.
-  if (id === 'stickers')
-    return paletteLayoutFor().categories.some((e) => e.id === 'icons' && e.stickers);
-  return paletteLayoutFor().categories.some((e) => e.id === id);
+  if (id === 'stickers') return categories.some((e) => e.id === 'icons' && e.stickers);
+  return categories.some((e) => e.id === id);
+}
+
+/** The open-ended catalogues a palette can offer, each searched entry by entry. */
+export type PaletteCatalogueId = 'icons' | 'stickers' | 'technology';
+
+const CATALOGUE_IDS: readonly PaletteCatalogueId[] = ['icons', 'stickers', 'technology'];
+
+/** What a palette offers to add, flat: what both Searches (the strip's and the Search panel's) read. */
+export type PaletteOffer = {
+  // Every tile its categories hold, in layout order, each once, a parent row (the Devices row) swapped for the
+  // elements it gathers.
+  tiles: PaletteTileDef[];
+  // The catalogues it offers (Icons, the Icons category's Stickers side, Technology).
+  catalogues: ReadonlySet<PaletteCatalogueId>;
+};
+
+/** What the palette offers to add, for its kind (`pagesKind`). The one source the Searches derive from, so a Search
+ *  never offers a tile or a catalogue the palette on screen does not (docs/specs/008-canvas/canvas-and-palette.md
+ *  "Search panel"). */
+export function paletteOffer({ pagesKind }: { pagesKind?: PaletteKind } = {}): PaletteOffer {
+  const seen = new Map<string, PaletteTileDef>();
+  for (const category of paletteCategoriesFor({ pagesKind }))
+    for (const tile of category.tiles ?? [])
+      for (const t of tile.parentOf && tile.variants ? tile.variants : [tile])
+        if (!seen.has(t.id)) seen.set(t.id, t);
+  const catalogues = CATALOGUE_IDS.filter((id) => paletteCategoryOffered(id, { pagesKind }));
+  return { tiles: [...seen.values()], catalogues: new Set(catalogues) };
 }

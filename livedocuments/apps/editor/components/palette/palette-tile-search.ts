@@ -1,10 +1,11 @@
 // The Toolbar strip's Search (docs/specs/007-editor/toolbar-layout.md "Search: every element type"):
-// which element tiles a query finds among the ones the current editor mode's palette offers. Pure,
+// which element tiles a query finds among the ones the palette on screen offers (paletteOffer, its kind's). Pure,
 // so the ranking is tested without a strip.
 import { componentShapeKind, type Element } from '@livedocuments/document';
 import { paletteRank } from '@liveworkspace/icons';
 import { tileKeywords } from '@/lib/palette-tile-keywords';
-import { paletteCategoriesFor } from './palette-layouts';
+import { paletteOffer } from './palette-layouts';
+import type { PaletteKind } from '@/lib/palette-kind';
 import { tileDisplayName, type PaletteTileDef } from './palette-tile-defs';
 
 // --- The element types on the tab --------------------------------------------------------------
@@ -81,16 +82,11 @@ function tilesOnTab(
   });
 }
 
-/** A layout's tiles with each parent row (the Devices row) swapped for the elements it gathers, so Search finds each
- *  frame by name and never offers a row that only opens. */
-function withRowChildren(tiles: readonly PaletteTileDef[]): PaletteTileDef[] {
-  return tiles.flatMap((t) => (t.parentOf && t.variants ? [...t.variants] : [t]));
-}
-
-/** Every element tile the palette offers, in layout order (a layout files each tile in one category, so each is
- *  here once). The catalogue categories (Icons, Stickers, ...) hold no tiles and so add none. */
-export function paletteElementTiles(): PaletteTileDef[] {
-  return paletteCategoriesFor().flatMap((c) => withRowChildren(c.tiles ?? []));
+/** Every element tile the palette offers, in layout order (paletteOffer: its kind's, Design by default; a parent row
+ *  such as the Devices row swapped for the elements it gathers, so Search finds each frame by name and never offers a
+ *  row that only opens). The catalogue categories (Icons, Stickers, Technology) hold no tiles and so add none. */
+export function paletteElementTiles(pagesKind?: PaletteKind): PaletteTileDef[] {
+  return paletteOffer({ pagesKind }).tiles;
 }
 
 /** The query's matches, ranked exact name, name prefix, name substring, then keyword only; ties
@@ -134,8 +130,14 @@ export function mergeByName(
 
 /** Every element tile the palette offers, in layout order. Image-upload tiles are left out
  *  without image support, as in every grid. */
-export function searchableElementTiles({ hasImage }: { hasImage: boolean }): PaletteTileDef[] {
-  return paletteElementTiles().filter((t) => hasImage || !t.needsImage);
+export function searchableElementTiles({
+  hasImage,
+  pagesKind,
+}: {
+  hasImage: boolean;
+  pagesKind?: PaletteKind | undefined;
+}): PaletteTileDef[] {
+  return paletteElementTiles(pagesKind).filter((t) => hasImage || !t.needsImage);
 }
 
 /** What the Search lists: the query's matches, best first, or before anything is typed, the
@@ -149,6 +151,8 @@ export function searchElementTiles({
   // The tab's elements: an empty query lists the tiles of the element types on it.
   tabElements?: readonly Element[];
   hasImage: boolean;
+  // The palette's kind (lib/palette-kind.ts): Search offers what that kind's palette does.
+  pagesKind?: PaletteKind | undefined;
 }): PaletteTileDef[] {
   const tiles = searchableElementTiles(offered);
   return query.trim() ? rankTiles(query, tiles) : tilesOnTab(tiles, tabElements);

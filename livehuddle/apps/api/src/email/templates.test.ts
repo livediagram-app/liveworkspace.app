@@ -61,7 +61,7 @@ describe('email templates', () => {
   });
 });
 
-describe('mentionedEmail (docs/specs/012-collaboration/comment-mentions.md)', () => {
+describe('mentionedEmail (livediagram/docs/specs/012-collaboration/comment-mentions.md)', () => {
   it('quotes the comment escaped, and cuts a long one at a word', () => {
     const e = mentionedEmail(env, 'Sam <b>', 'Roadmap', 'd1', 'look <here> please');
     expect(e.kind).toBe('Mentioned');

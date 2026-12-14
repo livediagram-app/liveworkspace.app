@@ -198,7 +198,7 @@ describe('applyShadowToEl', () => {
   });
 });
 
-describe('any other colour edit drops a quick-swatch binding (docs/specs/008-canvas/quick-style-panel.md)', () => {
+describe('any other colour edit drops a quick-swatch binding (livediagram/docs/specs/008-canvas/quick-style-panel.md)', () => {
   const bound = el('shape', { strokeSwatch: 2, fillSwatch: 4 });
 
   it('a hand-set background drops the background binding only', () => {

@@ -1,6 +1,6 @@
 # Idea box race blueprint
 
-Derived from [Idea box](../idea-box.md) "Posting at once" and "Racing for the last card", and
+Derived from [Idea box](../../../../../livediagram/docs/specs/012-collaboration/idea-box.md) "Posting at once" and "Racing for the last card", and
 [Collaboration race hardening](../collab-race-hardening.md) (the `idea` delta). Defaults applied are rows
 IB1 to IB4 in [DEFAULTS.md](DEFAULTS.md).
 
@@ -82,7 +82,7 @@ Promise<boolean>` and `pendingIdeaIds(tabId, elementId): readonly string[]` (pos
 ## Security and trust
 
 The id is a client-minted random UUID: it carries no author and no presence id, so the anonymity rule
-holds ([Idea box](../idea-box.md) "Anonymity is structural"). A forged id is bounded and validated; a
+holds ([Idea box](../../../../../livediagram/docs/specs/012-collaboration/idea-box.md) "Anonymity is structural"). A forged id is bounded and validated; a
 peer replaying someone's id only makes its own card a no-op. A Viewer cannot post (the composer is
 gated on `can`), so never holds a pending post; an Editor and a Participant post the same way.
 

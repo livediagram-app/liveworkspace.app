@@ -16,7 +16,7 @@ const button = (over: Record<string, unknown> = {}) =>
     ...over,
   }) as Element;
 
-// docs/specs/008-canvas/highlighter.md "Not a selection mode": the marker is a Draw tile now. The Laser, the
+// livediagram/docs/specs/008-canvas/highlighter.md "Not a selection mode": the marker is a Draw tile now. The Laser, the
 // Spotlight and Isometric left too (docs/specs/002-project-scope/not-in-livehuddle.md).
 describe('migrateLegacyModeButtons', () => {
   it('drops a stored Highlighter mode, leaving a default-mode button', () => {
