@@ -15,9 +15,13 @@ elements, built once in `@liveworkspace/workbench` on the geometry in `@livework
 | livedocuments | A slide's, an infographic's or a document canvas's elements; one element also aligns to its page | [canvas-and-palette.md](../../../../livedocuments/docs/specs/008-canvas/canvas-and-palette.md)  |
 | liveknowledge | A knowledgebase page canvas's elements                                                           | [canvas-and-palette.md](../../../../liveknowledge/docs/specs/008-canvas/canvas-and-palette.md)  |
 | liveplanner   | A diagram tab's elements (Board, Sheet, Dashboard and Form tabs place none free)                 | [canvas-and-palette.md](../../../../liveplanner/docs/specs/008-canvas/canvas-and-palette.md)    |
+| livehuddle    | A Space's pieces; a Room carries its Doors, Windows and contents and keeps inside the floor      | [canvas-and-palette.md](../../../../livehuddle/docs/specs/008-canvas/canvas-and-palette.md)     |
 
-livehuddle is not in the list yet: a space's rooms carry their doors and windows and are kept inside the floor, a
-move the shared geometry does not make (follow-up).
+livehuddle's pieces are not element-model's elements, and a Space's Rooms carry what is theirs (their Doors and
+Windows, what stands on their floor) and keep inside the Room floor they stand on, a move the shared geometry does not
+make. So livehuddle binds its own **arrangement** (which members move, what each carries, the floor clamp) to the same
+shared hook, menus, keys and palette entries, and the same box, align and distribute moves (Work Tracker 1826; its
+canvas spec says how).
 
 ## The actions
 

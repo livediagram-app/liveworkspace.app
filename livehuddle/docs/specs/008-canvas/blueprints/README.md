@@ -12,6 +12,7 @@ Follow the references below only as needed; never upfront.
 - ./avatar-pose-store.md - when implementing or changing where your own character's per-frame pose lives, or who renders while anyone walks
 - ./selection-store.md - when implementing or changing where the selection lives, who re-renders on a selection change, or the canvas boundary
 - ./drag-preview.md - when implementing or changing the drag preview store, the commit on release, affected arrows, or live drags
+- ./align-and-distribute.md - when implementing or changing Align and Distribute on a Space: its members, a Room's carry, the floor clamp, or where it is wired
 - ./tidy-up.md - when implementing or changing the Auto-align command, its verdicts or the tidy engine (livehuddle has no Tidy Up button)
 - ./finish.md - when implementing or changing finishes: resolution, Professional fallbacks, sketch strokes, hatching, sketched arrowheads, the Finish menu and dialog tab
 - ./avatar-speech.md - when implementing or changing speech bubbles, the composer, the avatar palette's Say and the message popover, or the Receptionist's relaunch event

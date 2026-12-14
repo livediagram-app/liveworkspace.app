@@ -756,6 +756,11 @@ Image, `0` the Eraser) left with their tools. (As with the letter shortcuts, a n
 | `⌘D`             | Duplicate                                                                          |
 | `⌘A`             | Select all (on the active tab)                                                     |
 
+**Align & distribute** (with `⌥`, Alt on Windows and Linux; [Align and Distribute](#align-and-distribute)): `⌥A` `⌥H`
+`⌥D` align the selection Left, Centre or Right, `⌥W` `⌥V` `⌥S` Top, Middle or Bottom, with two or more selected;
+`⌥⇧H` `⌥⇧V` distribute three or more Horizontally or Vertically. Matched on the key's position, and taken only when the
+selection offers the action.
+
 **Undo and redo pass a control.** With focus on a control that types no text (a checkbox, a radio, a slider, a colour well or a select, as a click in a panel leaves it), `⌘Z`, `⌘⇧Z` and `Ctrl Y` are still the editor's: those controls have no undo of their own, and the chord used to do nothing there (`handsHistoryChordsOn` in `../packages/workbench/src/lib/typing-target.ts`). A text field, a text area or a contentEditable keeps its own text undo, and every other key (Delete, the arrows, Space, letters) stays with the focused control.
 
 **View / zoom** (allowed for view-role: none of these mutate):
@@ -800,7 +805,7 @@ Result sections, in order, each capped (8 per section, 12 for elements, 10 for A
    **Edit and Walk.** The catalogue also carries the two sides of the [Edit | Walk toggle](avatar-mode.md#the-edit--walk-toggle), **Edit** (`tool:select`) and **Walk** (`tool:avatar`), the one already in force dropped. Neither writes to the document, so both stay for a read-only session; a session held walking never sees Edit work (the hold refuses it).
 
    The catalogue is **contextual**:
-   - **With a selection** (`selectedId` or a multi-selection): **Delete**, **Duplicate**, **Rotate Left** / **Rotate Right** (a selection holding a piece of furniture that turns, [Turning furniture](../009-elements/furniture-facing.md)), **Add / Edit Note**, **Add Comment**, plus **Clear Animation** (when the element has one) and, for a shape, **Clear Marker** (when set) / **Add … Marker** (the `SHAPE_MARKERS` set). Selection commands rank first so they stay in context with what's selected. Bring to Front, Send to Back, Rotate 90° / 180° / 270° and Reset Rotation are gone ([Element looks, layers, opacity and rotation](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
+   - **With a selection** (`selectedId` or a multi-selection): **Delete**, **Duplicate**, **Rotate Left** / **Rotate Right** (a selection holding a piece of furniture that turns, [Turning furniture](../009-elements/furniture-facing.md)), **Align Left** to **Align Bottom** (two or more selected) and **Distribute Horizontally** / **Distribute Vertically** (three or more; [Align and Distribute](#align-and-distribute)), **Add / Edit Note**, **Add Comment**, plus **Clear Animation** (when the element has one) and, for a shape, **Clear Marker** (when set) / **Add … Marker** (the `SHAPE_MARKERS` set). Selection commands rank first so they stay in context with what's selected. Bring to Front, Send to Back, Rotate 90° / 180° / 270° and Reset Rotation are gone ([Element looks, layers, opacity and rotation](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
    - **Always (in-document)**: **Create New Tab** (the old hard-coded create-tab action, now just one command; keywords "tab / new / page / ..."), **Rename Space**, **Delete Space**, **Rename Tab**, and **Share** (owner only). Rename commands drive the inline renames through a request nonce on `useEditorDialogs`: `TabBar` watches Rename Tab's, and Rename Space's opens the Explorer panel from its menu button with the Current card's name field focused ([one-explorer.md "Rename from the search"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address)). livehuddle has no Zen mode or workspace frame, so it is always offered; on a phone held sideways, which withholds the panel, it opens nothing.
 
 8. **Add to canvas**: palette tiles / icons / stickers matching the query (editor only, non-empty query); picking one arms the same tap-to-drop placement the palette uses. The shape entries are **derived from `PALETTE_TILES`** (the shared tile catalogue, `palette-tile-defs.tsx`), not restated: `lib/palette-search.ts` maps every shape-placing tile and adds only a synonym line per kind ("database" finds the cylinder, "swimlane" the lane). A test fails if a shape tile has no search entry. **Every other tile is searchable too** (Text, Arrow, Sticky note, Table, Image, the pens, embeds, web components): each is keyed `tile:<tileId>`, matched on its label, blurb and description, and picking it runs the tile's own handler (`tileHandler`, the same one the palette grid calls), so a search add can never behave differently from clicking the tile. The image-upload tiles (Image, Avatar, Hero) are left out when the editor has no image support, as the palette's grids leave them out. Only the dynamic icon / sticker tiles are excluded, because their catalogues are enumerated entry by entry instead; a test fails if any other tile has no search entry.
@@ -980,6 +985,10 @@ While multi-selected:
 Marquee hits include both boxed elements (shape, text, sticky) and arrows whose segment AABB is fully enclosed by the rectangle. Duplicating a marquee that contains both carries the connectors across with their endpoints remapped to the duplicated targets.
 
 The floating `MultiSelectionToolbar` appears for **any** 2 + selection, **including an arrow-only one**: it floats over the union bounds of every selected element (arrows contribute their selection extent, the endpoint AABB together with their label, see [Arrow labels](../../../../livediagram/docs/specs/008-canvas/arrow-labels.md) "Selection"), anchored independently of the union **resize** box. The resize box and its handles stay **boxed-only** (there's no box to drag-resize an arrow by), so an arrow-only selection shows the toolbar but no resize handles. The resize box spans the members a resize moves (the boxed ones, each as drawn, so a rotated member's turned corners sit inside it), and it shows whenever there is one, whichever member comes first in z-order: an arrow at the front of the selection does not hide it. This is what makes "select five arrows → toolbar → **More** → **Flow** → animate them all in one action" reachable; the selection-wide setters (`setArrowFlowSelected` et al.) then apply to every matching member.
+
+An Editor's toolbar holds, in order: the kind filter (Filter Selection, when the selection holds two kinds or more),
+**Align** ([Align and Distribute](#align-and-distribute)), **Rotate Left** and **Rotate Right** (when it holds a piece
+that turns), **Duplicate**, **Export**, **Delete** and **More** (the selection menu).
 
 ## Quick add + connect
 
@@ -1370,6 +1379,53 @@ livehuddle has no element or tab lock ([Element and Tab Locking](../002-project-
 - **Equal-spacing (distribution) snap** runs alongside edge-alignment: when the dragged element would sit at an equal distance _between_ two neighbours, or one gap _beyond_ a pair that already share a gap (so three elements end up evenly spread), it snaps so the gaps are exactly equal, fixing the "close but never exact" spacing problem. Each axis only considers neighbours that overlap the dragged element on the perpendicular axis (a horizontal row for X-spacing, a vertical column for Y), and edge-alignment wins an axis when both fall in range. Spacing is also **consistent across axes**: when the dragged element sits directly below / above a neighbour (or beside it), the gap to that neighbour also snaps to the gap the neighbour already keeps with its nearest neighbour on the _other_ axis. So with two boxes side by side 100px apart, a third dragged under either one snaps 100px below it. Only the neighbour the dragged element faces lends its gaps (not every gap on the canvas), which keeps the snap predictable on a busy board. See `distributionSnap` in `packages/document`.
 - Shapes can be placed anywhere on the canvas, including overlapping each other. No bounds.
 - **Keyboard nudging**: with a selection (single or multi), the **arrow keys** move it by **1 px** per press, or **10 px** with **Shift** held. Boxed elements shift their `x`/`y`; free arrow endpoints shift their `from`/`to`; pinned arrow ends follow their anchored element and (when the `autoRebindArrows` preference is on, see [User preferences](../007-editor/user-preferences.md)) run the auto-rebind (`rebindArrowAnchorsAfterMove`, [Arrow anchors and auto-rebind](../../../../livediagram/docs/specs/008-canvas/arrow-anchors.md)), exactly as a drag-move does. A run of nudges coalesces into a **single undo step**: the first press takes a history checkpoint, subsequent presses `tick` the present without pushing history, and the burst closes after a short idle. Suppressed while editing a label or with focus in a text input; view-role sessions don't nudge. Telemetry: `track('Element', 'Changed', 'Nudge')` once per burst.
+
+## Align and Distribute
+
+With two or more pieces selected, an Editor lines them up with **Align**, and with three or more spaces them evenly
+with **Distribute** (Work Tracker 1826): the same eight actions, names, keys, menus and palette entries as every other
+liveworkspace editor ([Align and Distribute](../../../../liveworkspace/docs/specs/011-workbench/align-and-distribute.md)),
+bound here to a Space's pieces, whose Rooms carry what is theirs and keep inside the floor they stand on.
+[Blueprint](blueprints/align-and-distribute.md).
+
+- **What lines up.** Every boxed piece the selection holds: furniture, Rooms, Corridors, Office Pods, drawn Walls,
+  boards, Screens, Posters, pictures, notes and the rest. Each member's box is the box round it as drawn (a turned
+  piece's turned corners, `drawnBounds`).
+- **What takes no part** (neither moves nor counts towards the box):
+  - a **Door** or a **Window**: it belongs to its wall and only ever moves with its room;
+  - a piece a selected **Room, Corridor, Office Pod or Wall carries** (what stands on its floor, hangs on its walls,
+    its signs, its Doors and Windows: [Office](../009-elements/office.md) "A Room carries what is in it"): it rides
+    with its carrier, as in a drag. Of two selected rooms each over the other's middle, the larger carries the smaller;
+  - a stored arrow, which never moves ([Not in livehuddle](../002-project-scope/not-in-livehuddle.md#the-element-engine)).
+- **A Room carries its own.** A Room, Corridor, Office Pod or drawn Wall that an action moves takes everything a drag
+  of it takes, by the same move: its Doors and Windows (so each stays where it was on its wall), what stands on its
+  floor, what hangs on its walls and its signs.
+- **Held (the Space's locked pieces).** livehuddle has no element lock ([Locking](#locking)); what is locked here is a
+  piece another person holds ("Locked to <name>", [Selection](#selection)). It never moves, as a member or as what a
+  room carries. For Align a held member still counts towards the box, so the rest line up on it; Distribute leaves it
+  out.
+- **It stays inside its floor.** The Space's own floor has no edge, so a member standing on it alone goes where the
+  action puts it. A member standing on a **Room's floor** (its middle inside a plain, unturned Room that is not moving
+  with it, the innermost where rooms nest) stays inside that Room: its move along the action's axis is **clamped** so
+  its edges stay inside the Room's walls (their inner faces), measured as "Furniture stays inside its room" measures
+  ([Office](../009-elements/office.md)): a piece of furniture by its model's footprint, anything else (a Room inside a
+  Room included) by its box. A member already wider than that floor is not clamped on that axis. A member clamped back
+  to where it stood does not move. The floor wins over the line: a clamped member may stop short of it, and a clamp
+  may leave a Distribute's gaps uneven. A turned Room, a Room Builder room and a Corridor keep nothing in (as
+  "Furniture stays inside its room").
+- **It settles as a drag does.** A wall piece among the members (a Screen, a Clock) then slides off any other hung on
+  its wall ([Wall pieces](../009-elements/wall-pieces.md) "Never over another").
+- **Where it is**, as in every editor: the multi-selection bar's **Align** button (after the kind filter, before Rotate
+  Left and Duplicate) opens the rows, with the two Distribute rows when three or more are selected; the selection
+  menu's **Align** category, first, above Size; the command palette's **Align Left** to **Distribute Vertically**; and
+  the keys `⌥A` `⌥H` `⌥D` `⌥W` `⌥V` `⌥S`, `⌥⇧H` `⌥⇧V` (Settings > Keyboard, **Align & distribute**). No Align to Page: a
+  Space has no pages.
+- **One step, shared.** Each action is one commit through the editor's element commit: one undo step, sent to everyone
+  in the Space as any edit is. An action that moves nothing changes nothing. An Editor's only: a Participant's and a
+  Viewer's session is read-only, and so is everyone's while walking, so none of it is offered there and the keys go on
+  as before.
+- **Telemetry**: `Element · Changed` with `AlignLeft`, `AlignCentre`, `AlignRight`, `AlignTop`, `AlignMiddle`,
+  `AlignBottom`, `DistributeHorizontally` or `DistributeVertically`.
 
 ## Resize
 
