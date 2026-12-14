@@ -23,10 +23,6 @@ export function takeColumnSettingsRequestOf(columnId: string): { fresh: boolean 
   return { fresh };
 }
 
-export function takeColumnSettingsRequest(columnId: string): boolean {
-  return takeColumnSettingsRequestOf(columnId) !== null;
-}
-
 export const subscribeColumnSettingsRequest = listeners.subscribe;
 
 // A right-click on a column's empty background (its cell, not a card) opens the column's settings, anchored to its

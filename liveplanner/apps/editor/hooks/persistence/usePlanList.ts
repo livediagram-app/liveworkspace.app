@@ -9,8 +9,6 @@ import { useEffect, useState } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import type { ProjectListItem } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
-import { apiFetchProjectThumbnailSvg } from '@/lib/api-client';
-import { rememberRecentDiagrams } from '@/lib/recent-diagrams-snapshot';
 
 // One page: the pickers show the most recent few, and search filters what is here.
 const PLAN_LIST_LIMIT = 100;
@@ -29,23 +27,10 @@ function planListItem(item: Item): ProjectListItem {
   };
 }
 
-// The person's live plans. Each read also refreshes the landing page's note of the most recent ones
-// (docs/specs/019-marketing/returning-visitor.md), as listing them always has.
-async function fetchPlanList(ownerId: string): Promise<ProjectListItem[]> {
+// The person's live plans.
+async function fetchPlanList(): Promise<ProjectListItem[]> {
   const page = await indexClient.listItems({ app: 'liveplanner', limit: PLAN_LIST_LIMIT });
-  const live = page.items.filter((item) => item.trashedAt === null);
-  rememberRecentDiagrams(
-    live.map((item) => ({
-      id: item.id,
-      name: item.title,
-      savedAt: item.updatedAt,
-      empty: item.summary.empty === true,
-      opensIn: null,
-      hiddenFromRecent: item.hiddenFromRecent === true,
-    })),
-    (id, savedAt) => apiFetchProjectThumbnailSvg(ownerId, id, { version: savedAt }),
-  );
-  return live.map(planListItem);
+  return page.items.filter((item) => item.trashedAt === null).map(planListItem);
 }
 
 function whenIdle(run: () => void): () => void {
@@ -71,7 +56,7 @@ export function usePlanList(
     if (!enabled) return;
     let live = true;
     const cancel = whenIdle(() => {
-      fetchPlanList(ownerId)
+      fetchPlanList()
         .then((list) => {
           if (live) setProjectList(list);
         })

@@ -232,12 +232,6 @@ export type TeamInviteLinkInfo = {
   alreadyMember: boolean;
 };
 
-// Result of joining via an invite link.
-export type TeamInviteLinkJoin = {
-  teamId: string;
-  alreadyMember: boolean;
-};
-
 // What a decline token names (docs/specs/013-workspace/teams.md "Declining from the email"): the invite's team
 // name and where the invite stands, read and returned by the open `/api/teams/invite-decline/:token` doors.
 export type TeamInviteDecline = {
@@ -382,8 +376,6 @@ export {
 // Default folders: the keys in force and the creation intent a create carries
 // (docs/specs/013-workspace/default-folders.md).
 export * from './placement-defaults';
-// Explorer Home: opens, Jump back in and What happened (docs/specs/013-workspace/explorer-home.md).
-export * from './home';
 export * from './drag-preview';
 // Within reach: N most used plus N recent (docs/specs/004-interface-design/within-reach.md).
 export * from '@liveworkspace/api-schema/within-reach';
@@ -392,8 +384,8 @@ export * from '@liveworkspace/api-schema/creation-use';
 // Project views and ref refusals (docs/specs/024-agents/project-views.md).
 export * from './project-views';
 export * from '@liveworkspace/api-schema/ref-errors';
-// Returning visitor (docs/specs/019-marketing/returning-visitor.md).
-export * from './recent-diagrams';
+// The snapshot SVG helpers behind the Explorer's thumbnails are liveworkspace's.
+export { scalableSnapshotSvg, svgBackgroundColor } from '@liveworkspace/api-schema/snapshot-svg';
 
 export * from '@liveworkspace/api-kit/api-token';
 export * from './project-source';

@@ -18,8 +18,3 @@ export function planCursorSpace(tab: Tab | undefined): PlanCursorSpace {
       return 'none';
   }
 }
-
-/** The canvas draws no cursors on this tab (a page covers it, or the tab shows none). No tab: the canvas's. */
-export function planHidesCursors(tab: Tab | undefined): boolean {
-  return !!tab && planCursorSpace(tab) !== 'canvas';
-}

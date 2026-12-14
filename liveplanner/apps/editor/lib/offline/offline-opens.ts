@@ -8,7 +8,8 @@
 // Project) and never leaves the browser.
 
 import type { ProjectSummary } from '@liveplanner/api-schema';
-import { windowStartOf, utcDay } from '@liveplanner/api-schema';
+import { utcDay } from '@liveplanner/api-schema';
+import { windowStartOf } from '@liveworkspace/api-schema/use-window';
 import {
   offlineBackend,
   offlineUpdateRecord,

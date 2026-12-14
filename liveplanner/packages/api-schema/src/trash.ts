@@ -3,7 +3,6 @@
 // (@liveworkspace/api-schema/trash); what carries this product's noun is here.
 
 import type { TrashReason } from '@liveworkspace/api-schema/trash';
-import { DAY_MS } from '@liveworkspace/api-schema/within-reach';
 
 export {
   TRASH_DAYS_FREE,
@@ -43,7 +42,6 @@ export type TrashedProject = {
 // moves it to the Trash (docs/specs/013-workspace/empty-project-cleanup.md).
 // Operator decision; the help article promises it.
 export const EMPTY_PROJECT_STALE_DAYS = 30;
-export const EMPTY_PROJECT_STALE_MS = EMPTY_PROJECT_STALE_DAYS * DAY_MS;
 
 // The error every door answers for a project that is in the Trash, to a
 // caller who could have opened it (HTTP 410).

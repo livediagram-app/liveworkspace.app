@@ -12,7 +12,6 @@ const {
   keepPlanGrantFresh,
   planGrant,
   planGrantRefusal,
-  planIdOfPath,
   resetPlanGrantsForTests,
   seedPlanGrant,
   withPlanGrant,
@@ -117,12 +116,6 @@ describe('keepPlanGrantFresh', () => {
 });
 
 describe('withPlanGrant', () => {
-  it('names the plan of a plan path, and nothing else', () => {
-    expect(planIdOfPath('/api', '/api/projects/p%201/tabs/t')).toBe('p 1');
-    expect(planIdOfPath('/api', '/api/projects')).toBeNull();
-    expect(planIdOfPath('/api', '/api/self')).toBeNull();
-  });
-
   it('adds the grant for the plan and link the request names', async () => {
     index.grant.mockResolvedValue(grantOf('g-share'));
     const init = await withPlanGrant('/api', '/api/projects/p1/tabs/t1', {

@@ -112,7 +112,6 @@ export const ROOT_TYPES = [
   'ActivityThread',
   'ActivityCard',
   'ActivityCardThread',
-  'HomeResponse',
   'SharedWithItem',
   'ParticipantRecord',
   'Team',

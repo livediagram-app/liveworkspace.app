@@ -1132,19 +1132,6 @@ A board can be maximised to work on it without the rest of the canvas around it.
 - **Restore Board** (a minimise icon, in the same place) or **Escape** puts it back. Escape restores only when
   no dialog (the item panel, a confirm) is open over the board; Escape in a dialog closes the dialog first. One
   Escape restores even with something selected: it restores and does nothing else (it does not also deselect).
-- **The palette follows what fills the screen**:
-  - A board **maximised or filling its tab** ([Fill Tab](#fill-tab)): the palette gives way to the board's own
-    **cards**: a card of its own at the header's right end, apart from the controls card (the cog), holding a card
-    tile for each card type the board takes (none for an Archive board, or one taking no types: the card is not
-    shown), placed as the Cards tiles are (dragged into a column, or picked and then a column chosen). It wears the
-    board's hue in the header band as the menu box does. On a phone, where the menu shares the palette's row, the
-    palette stays and opens on Plan's **Cards** alone, whatever the mode.
-  - A Sheet **maximised or filling its tab**: the palette is hidden altogether (nothing it offers can land in a
-    Sheet); on a phone, where the menu shares the palette's row, the menu stays.
-  - A view **maximised** (the person's own view for a moment): the palette is the mode's
-    as usual. Picking a tile that is not a card (pressing it, not dragging it) restores the element first, so the
-    tool is ready on the canvas it is meant for; a card tile keeps it maximised (onto a board, a card is dropped).
-  - The category the person had stays chosen underneath and is back the moment the element stops filling the tab.
 - **Nothing under it moves**: while a board is maximised (or fills its tab), the canvas takes no input that would
   change it. A cover over the whole canvas area (the board sits in it at its insets) takes every press, double-click,
   right-click and wheel around the board, so nothing is selected, dragged, marqueed, resized, drawn, panned or
