@@ -253,6 +253,16 @@ describe('editing', () => {
     expect(track).toHaveBeenCalledWith('Sheet', 'Changed', 'Cell');
   });
 
+  it('never counts a name the person typed that is not a function (telemetry takes only the closed list)', async () => {
+    const h = await rich();
+    h.typeAt(0, 0, '=ACMEBUYSGLOBEX(1)+SUM(1)');
+    expect(track).toHaveBeenCalledWith('Sheet', 'Used', 'SUM');
+    const used = vi
+      .mocked(track)
+      .mock.calls.filter(([cat, action]) => cat === 'Sheet' && action === 'Used');
+    expect(used.map((call) => call[2])).toEqual(['SUM']);
+  });
+
   it('types into every selected cell with Ctrl+Enter, staying put', async () => {
     const h = await rich();
     h.select(0, 0, 1, 1);
