@@ -80,6 +80,12 @@ type Para = {
   code: boolean;
 };
 
+/** A tab in prose (a paragraph that is no code, a table cell) reads as a space; code keeps its tabs. */
+function untab<R extends { text: string }>(runs: R[]): R[] {
+  for (const run of runs) if (run.text.includes('\t')) run.text = run.text.replace(/\t/g, ' ');
+  return runs;
+}
+
 class DocxWalker {
   readonly blocks: DocxBlock[] = [];
   readonly pictures: OfficePicture[] = [];
@@ -204,14 +210,17 @@ class DocxWalker {
     if (text.trim() === '') {
       // A blank line inside a code listing is a paragraph of its own in Word: held, and kept only when the listing
       // goes on, so the code keeps its blank lines but never ends on one.
-      if (this.para.code && this.blocks[this.blocks.length - 1]?.type === 'code')
-        this.codeBlanks += 1;
+      // A blank paragraph after code found by its font is held the same way (it has no font of its own to tell by).
+      const maybeCode = this.para.code || (!this.para.style && !this.para.list);
+      if (maybeCode && this.blocks[this.blocks.length - 1]?.type === 'code') this.codeBlanks += 1;
       return;
     }
     if (this.para.code || (allMono && !this.para.style && !this.para.list)) {
+      // A tab is code's indentation: kept.
       this.code(text);
       return;
     }
+    untab(runs);
     if (text.length > MAX_ARTICLE_BLOCK_TEXT) addSkip(this.tally, 'longText');
     const trimmed = trimRuns(runs);
     const id = nextArticleBlockId();
@@ -363,7 +372,8 @@ class DocxWalker {
           break;
         case 'w:tab':
         case 'w:ptab':
-          this.text(' ', rPr, href);
+          // A tab until the paragraph is known: code keeps it, prose reads it as a space (flush).
+          this.text('\t', rPr, href);
           break;
         case 'w:noBreakHyphen':
           this.text('-', rPr, href);
@@ -516,7 +526,7 @@ class DocxWalker {
       for (const tc of cells) {
         this.runs = [];
         this.cell(tc, '\n');
-        row.push(trimRuns(this.runs));
+        row.push(trimRuns(untab(this.runs)));
         pad((intAttr(child(child(tc, 'w:tcPr'), 'w:gridSpan'), 'w:val') ?? 1) - 1);
       }
       // A row with no cell at all holds nothing to keep.
@@ -546,7 +556,7 @@ class DocxWalker {
       for (const tc of tableParts(tr, 'w:tc')) {
         this.runs = [];
         this.cell(tc, ' ');
-        const cell = trimRuns(this.runs);
+        const cell = trimRuns(untab(this.runs));
         if (cell.length === 0) continue;
         if (row.length > 0) row.push({ text: ' · ' });
         row.push(...cell);
