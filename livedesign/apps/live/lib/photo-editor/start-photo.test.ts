@@ -1,10 +1,6 @@
+import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
-import {
-  encodePngStream,
-  psdFromPhoto,
-  writePsd,
-  type PixelLayer,
-} from '@livedesign/photo-engine';
+import { encodePngStream, psdFromPhoto, writePsd, type PixelLayer } from '@livedesign/photo-engine';
 import { harness, photoOf, pixel, solid } from './photo-test-utils';
 import {
   fitToCap,
@@ -51,6 +47,54 @@ describe('starting a photo', () => {
     await t.s.settled();
     expect([t.s.photo.width, t.s.photo.height]).toEqual([4, 4]);
     expect(pixel(t, 2, 2)).toEqual([9, 8, 7, 255]);
+  });
+
+  it('refuses a PSD past the cap from its header, before decoding a pixel', async () => {
+    // A 9000 x 9000 canvas (past the 8192 cap) with three layers as large: decoded first, it took
+    // over 1 GB and several seconds before being refused; a real one tens of GB, and the tab died.
+    const side = 9000;
+    const layers = 3;
+    const b: number[] = [];
+    const u16 = (v: number) => b.push((v >> 8) & 255, v & 255);
+    const u32 = (v: number) => b.push((v >>> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255);
+    const ascii = (s: string) => b.push(...[...s].map((c) => c.charCodeAt(0)));
+    ascii('8BPS');
+    u16(1);
+    b.push(0, 0, 0, 0, 0, 0);
+    u16(4);
+    u32(side);
+    u32(side);
+    u16(8);
+    u16(3);
+    u32(0);
+    u32(0);
+    const record: number[] = [];
+    const layerInfo = () => {
+      const r: number[] = [];
+      const w32 = (v: number) => r.push((v >>> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255);
+      w32(0);
+      w32(0);
+      w32(side);
+      w32(side);
+      r.push(0, 4);
+      for (const id of [0xffff, 0, 1, 2]) r.push(id >> 8, id & 255, 0, 0, 0, 0);
+      r.push(...[...'8BIMnorm'].map((c) => c.charCodeAt(0)), 255, 0, 0, 0);
+      w32(12);
+      w32(0);
+      w32(0);
+      r.push(0, 0, 0, 0);
+      return r;
+    };
+    for (let i = 0; i < layers; i++) record.push(...layerInfo());
+    u32(2 + record.length + 4);
+    u32(2 + record.length);
+    u16(layers);
+    b.push(...record);
+    const spent = await cpuMsOfAsync(async () => {
+      const read = await readPicture(new Blob([new Uint8Array(b)]));
+      expect(read).toEqual({ kind: 'refused', reason: 'This PSD is larger than 8192 px a side.' });
+    });
+    expect(spent).toBeLessThan(cpuBudgetMs(100));
   });
 
   it('starts from a picture as its Background, one edit', async () => {
