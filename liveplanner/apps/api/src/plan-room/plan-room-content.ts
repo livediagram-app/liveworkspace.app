@@ -281,6 +281,18 @@ export async function checkCommunity(room: PlanRoom, now: number): Promise<void>
   room.communityAt = communityCheckDueAt(post);
 }
 
+// Before Take Offline's delete (routes/project-index-routes.ts): the purge that follows keeps the plan's pictures'
+// references (image-refs.ts KEEP_IMAGES_ON_PURGE_KEY); false takes that back when the index refuses the delete.
+export async function keepImagesOnPurge(
+  room: PlanRoom,
+  planId: string,
+  keep: boolean,
+): Promise<void> {
+  room.bindPlan(planId);
+  if (keep) await room.state.storage.put(KEEP_IMAGES_ON_PURGE_KEY, Date.now());
+  else await room.state.storage.delete(KEEP_IMAGES_ON_PURGE_KEY);
+}
+
 // The project is gone for good: end every session, then drop everything stored here, which includes the
 // collaboration ledger's comment and answer text, the order state and the alarm.
 // The ledger's queued writes land first, so none of them can re-create a key after the wipe.

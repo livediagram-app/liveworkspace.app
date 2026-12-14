@@ -69,8 +69,7 @@ import {
   writeDirectoryEntry,
   type IntakeEntry,
 } from '../email-intake/intake-directory';
-import { ensureSchema, noteWrite, drain, purge } from './plan-room-content';
-import { KEEP_IMAGES_ON_PURGE_KEY } from './image-refs';
+import { ensureSchema, noteWrite, drain, purge, keepImagesOnPurge } from './plan-room-content';
 import { incomingHook, emailOptOut, github, calendarFeed } from './plan-room-token-doors';
 import {
   route,
@@ -108,6 +107,7 @@ import { webSocketMessage } from './plan-room-frames';
 import type { HookAnswer, HookCall } from './automations/automation-incoming';
 import type { GithubRoomAnswer, GithubRoomCall } from './github/github-room';
 import { roomEnv, roomHead, roomParticipantWrites, roomInternal } from './plan-room-wiring';
+import { roomAgents } from './plan-room-wiring';
 import { automationLimitsOf, roomTier } from './tier/room-tier';
 import { dropSession, broadcastPresence } from './plan-room-presence';
 import { restoreRoom } from './plan-room-restore';
@@ -321,11 +321,7 @@ export class PlanRoom extends DurableObject<Env> {
     // test double of the state, and from a runtime without the hibernation API.
     if (typeof WebSocketRequestResponsePair !== 'undefined')
       state.setWebSocketAutoResponse?.(new WebSocketRequestResponsePair(ROOM_PING, ROOM_PONG));
-    this.agents = new RoomAgentPresence(
-      state.storage,
-      () => Date.now(),
-      () => crypto.randomUUID(),
-    );
+    this.agents = roomAgents(state.storage);
     // Restore before any request can observe `epoch`/`seq` (plan-room-restore.ts).
     void state.blockConcurrencyWhile(() => restoreRoom(this));
   }
@@ -745,11 +741,8 @@ export class PlanRoom extends DurableObject<Env> {
     return purge(this, planId);
   }
 
-  // The plan is about to be taken offline: its purge keeps its pictures' references (image-refs.ts).
-  async keepImagesOnPurge(planId: string, keep: boolean): Promise<void> {
-    this.bindPlan(planId);
-    if (keep) await this.state.storage.put(KEEP_IMAGES_ON_PURGE_KEY, Date.now());
-    else await this.state.storage.delete(KEEP_IMAGES_ON_PURGE_KEY);
+  keepImagesOnPurge(planId: string, keep: boolean): Promise<void> {
+    return keepImagesOnPurge(this, planId, keep);
   }
 
   broadcastSystemOp(op: unknown): void {
