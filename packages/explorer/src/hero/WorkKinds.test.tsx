@@ -24,10 +24,10 @@ const EXPECTED: Record<App, { labels: string[]; queries: string[] }> = {
   livediagram: {
     labels: ['Flowchart', 'Mind Map', 'Whiteboard', 'Workshop'],
     queries: [
-      'category=processes',
-      'category=ideas',
-      'mode=draw&category=recommended',
-      'mode=workshop&category=recommended',
+      'category=processes&card=flowchart',
+      'category=ideas&card=mindmap',
+      'mode=draw&category=recommended&card=whiteboard',
+      'mode=workshop&category=recommended&card=blank-session',
     ],
   },
   liveplanner: {
@@ -37,24 +37,29 @@ const EXPECTED: Record<App, { labels: string[]; queries: string[] }> = {
   livedocuments: {
     labels: ['Article', 'Slide Deck', 'Infographic', 'Poster'],
     queries: [
-      'category=blank-pages',
-      'category=blank-pages',
-      'category=blank-pages',
-      'category=events',
+      'category=blank-pages&card=blank-article',
+      'category=blank-pages&card=blank-slide-deck',
+      'category=blank-pages&card=blank-infographic',
+      'category=events&card=event-poster',
     ],
   },
   livedesign: {
     labels: ['Logo', 'App Wireframe', 'Web Wireframe', 'Photo'],
     queries: [
-      'category=blank-pages',
-      'category=blank-pages',
-      'category=blank-pages',
-      'category=photos',
+      'category=blank-pages&card=blank-logo',
+      'category=blank-pages&card=blank-wireframe-phone',
+      'category=blank-pages&card=blank-wireframe-browser',
+      'category=photos&card=photo-edit',
     ],
   },
   livehuddle: {
     labels: ['Virtual Office', 'Team Pod', 'Coworking Space', 'All-Hands Hall'],
-    queries: ['category=office', 'category=office', 'category=office', 'category=events'],
+    queries: [
+      'category=office&card=virtual-office',
+      'category=office&card=team-pod',
+      'category=office&card=coworking-space',
+      'category=events&card=all-hands-hall',
+    ],
   },
   liveknowledge: { labels: ['Company Wiki'], queries: ['category=team'] },
 };
@@ -313,7 +318,17 @@ describe('WorkKinds', () => {
       'https://www.liveplanner.app/new?category=boards',
     );
     const { container } = render(<WorkKinds app="livedesign" apps={null} />);
-    expect(tilesOf(container)[3]!.getAttribute('href')).toBe('/new?category=blank-pages');
+    expect(tilesOf(container)[3]!.getAttribute('href')).toBe(
+      '/new?category=blank-pages&card=blank-logo',
+    );
+  });
+
+  // Work Tracker 1831: kinds sharing a category (livedocuments' blanks, livehuddle's offices) each name their own card.
+  it('lands every tile of an app on a start page of its own', () => {
+    for (const app of APPS) {
+      const queries = WORK_KINDS[app].map(workKindQuery);
+      expect(new Set(queries).size).toBe(queries.length);
+    }
   });
 
   it('names a mode only where the kind’s start is not the app’s first', () => {
@@ -326,7 +341,7 @@ describe('WorkKinds', () => {
       <WorkKinds
         app="livedesign"
         apps={['livedesign']}
-        startHref={(app, q) => (q === 'category=photos' ? null : href(app, q))}
+        startHref={(app, q) => (q.startsWith('category=photos') ? null : href(app, q))}
       />,
     );
     const tiles = tilesOf(container);

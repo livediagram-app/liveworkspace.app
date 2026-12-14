@@ -379,7 +379,7 @@ Under the hero, Home is `HomeDashboard` (`src/explorer/home/`): Continue and Pin
 ## What you can make, on Home's hero
 
 Home's hero pictures the kinds of work the host app makes (`WorkKinds`, `src/hero/WorkKinds.tsx`), from one table,
-`WORK_KINDS` (`src/hero/work-kinds.tsx`): four per app (liveknowledge one), each a name, the start category that holds it (`category`, and `mode` where it is not the app's first; the tile links to `/new?category=<id>`, where the app's start opens on it before anything is made) and its picture from
+`WORK_KINDS` (`src/hero/work-kinds.tsx`): four per app (liveknowledge one), each a name, the start category that holds it (`category`, and `mode` where it is not the app's first; the tile links to `/new?category=<id>`, where the app's start opens on it before anything is made), the start's card it stands for (`card`, pointed out there, so kinds sharing a category each land on their own) and its picture from
 `@liveworkspace/ui/work-art`. Under All, one per app (its first). With apps ticked in the header's Which apps
 (`workTiles(apps)`), only theirs: each app's ranked best blank options (`BEST_BLANKS`) taken in turns until the set
 has four (six for five apps), and only when the ticked apps have fewer, other apps' best last, with a "+N from other

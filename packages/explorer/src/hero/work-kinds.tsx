@@ -41,6 +41,10 @@ export type WorkKind = {
   category: string;
   /** The editor mode whose start holds it (`/new?mode=`), where the app has modes and it is not the first. */
   mode?: string;
+  /** The card of the start it stands for (`/new?card=`): the start opens on its category with that card pointed out,
+   *  so two kinds sharing a category (livedocuments' blanks, livehuddle's offices) each land on their own (Work Tracker
+   *  1831). Each app's explorer-work-kinds test finds it in its category. */
+  card?: string;
   /** Its picture, drawn into the box a tile hands it. */
   draw: (box: WorkBox) => ReactNode;
   /** The item it makes at once, skipping the start, where something links straight to it (the welcome's Start step,
@@ -57,14 +61,22 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
   livediagram: [
     {
       id: 'flowchart',
+      card: 'flowchart',
       label: 'Flowchart',
       category: 'processes',
       makes: { template: 'flowchart' },
       draw: (b) => <MiniFlowchart {...b} />,
     },
-    { id: 'mind-map', label: 'Mind Map', category: 'ideas', draw: (b) => <MiniMindMap {...b} /> },
+    {
+      id: 'mind-map',
+      card: 'mindmap',
+      label: 'Mind Map',
+      category: 'ideas',
+      draw: (b) => <MiniMindMap {...b} />,
+    },
     {
       id: 'whiteboard',
+      card: 'whiteboard',
       label: 'Whiteboard',
       mode: 'draw',
       category: 'recommended',
@@ -72,6 +84,7 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     },
     {
       id: 'workshop',
+      card: 'blank-session',
       label: 'Workshop',
       mode: 'workshop',
       category: 'recommended',
@@ -108,12 +121,14 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
   livedocuments: [
     {
       id: 'article',
+      card: 'blank-article',
       label: 'Article',
       category: 'blank-pages',
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
     {
       id: 'slide-deck',
+      card: 'blank-slide-deck',
       label: 'Slide Deck',
       category: 'blank-pages',
       makes: { template: 'slide-deck' },
@@ -121,15 +136,23 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     },
     {
       id: 'infographic',
+      card: 'blank-infographic',
       label: 'Infographic',
       category: 'blank-pages',
       draw: (b) => <MiniInfographic {...b} />,
     },
-    { id: 'poster', label: 'Poster', category: 'events', draw: (b) => <MiniPoster {...b} /> },
+    {
+      id: 'poster',
+      card: 'event-poster',
+      label: 'Poster',
+      category: 'events',
+      draw: (b) => <MiniPoster {...b} />,
+    },
   ],
   livedesign: [
     {
       id: 'logo',
+      card: 'blank-logo',
       label: 'Logo',
       category: 'blank-pages',
       makes: { template: 'logo-design' },
@@ -137,23 +160,32 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     },
     {
       id: 'app-wireframe',
+      card: 'blank-wireframe-phone',
       label: 'App Wireframe',
       category: 'blank-pages',
       draw: (b) => <MiniWireframe {...fitBox(b, 0.5)} />,
     },
     {
       id: 'web-wireframe',
+      card: 'blank-wireframe-browser',
       label: 'Web Wireframe',
       category: 'blank-pages',
       draw: (b) => <MiniWebsite {...b} />,
     },
-    { id: 'photo', label: 'Photo', category: 'photos', draw: (b) => <MiniPhoto {...b} /> },
+    {
+      id: 'photo',
+      card: 'photo-edit',
+      label: 'Photo',
+      category: 'photos',
+      draw: (b) => <MiniPhoto {...b} />,
+    },
   ],
   // Its Spaces, in Popular's order: with Blank Space (the hero's New Space) they are its whole catalogue
   // (livehuddle/docs/specs/007-editor/templates-by-mode.md).
   livehuddle: [
     {
       id: 'virtual-office',
+      card: 'virtual-office',
       label: 'Virtual Office',
       category: 'office',
       makes: { template: 'virtual-office' },
@@ -161,18 +193,21 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     },
     {
       id: 'team-pod',
+      card: 'team-pod',
       label: 'Team Pod',
       category: 'office',
       draw: (b) => <MiniTeamPod {...b} />,
     },
     {
       id: 'coworking-space',
+      card: 'coworking-space',
       label: 'Coworking Space',
       category: 'office',
       draw: (b) => <MiniCoworking {...b} />,
     },
     {
       id: 'all-hands-hall',
+      card: 'all-hands-hall',
       label: 'All-Hands Hall',
       category: 'events',
       draw: (b) => <MiniAllHands {...b} />,
@@ -258,11 +293,12 @@ export function workTiles(apps: readonly App[] | null): WorkTile[] {
   return [...tiles, ...extras];
 }
 
-/** A kind's New route query: its start's category, after its mode where it names one. */
+/** A kind's New route query: its start's category, after its mode where it names one, then the card it stands for. */
 export function workKindQuery(kind: WorkKind): string {
   const params = new URLSearchParams();
   if (kind.mode) params.set('mode', kind.mode);
   params.set('category', kind.category);
+  if (kind.card) params.set('card', kind.card);
   return params.toString();
 }
 

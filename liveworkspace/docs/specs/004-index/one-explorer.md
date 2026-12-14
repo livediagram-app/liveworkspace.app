@@ -323,12 +323,17 @@ wears the tiles' border and surface, and the tiles' hover.
 
 Each tile opens the app's start on that kind's category, **before anything is made** (Work Tracker 1617): it is a
 link to the app's own New route with the start's category (`/new?category=<id>`, after `mode=<mode>` where the kind's
-start is another mode's than the app's first), on the app's address (the host's `startHref`; without one, the host
+start is another mode's than the app's first, then `&card=<id>`, the start's card the kind stands for), on the app's address (the host's `startHref`; without one, the host
 app's own `/new` on the same origin and another app's on that app's site). `/new` then shows the editor's start on that
 category over the editor's header and ground, with nothing made: the person picks a template or the blank there, and
 only then is the item made, as `/new` makes a blank, and the pick made on its first tab by its own start, exactly as a
 pick there would be (`StartFirst` and `handStartChoice` in `@liveworkspace/workbench/components/start/start-first`).
-Back, or the start's × where it has one, returns to Home with nothing made. A Community tile on that start goes to its copy, as it does in
+The start opens on that category with the kind's card **pointed out** (Work Tracker 1831): drawn as a focused card is,
+its border and ring in the start's accent, and scrolled into view, so two kinds sharing a category (livedocuments'
+Article, Slide Deck and Infographic under Blank Pages; livedesign's Logo and Wireframes; livehuddle's offices) each land
+on their own card, not on the same page. It stays pointed out until the person picks another category or searches
+(`startFirstCard` and `StartFirst` in `start-first.tsx`, drawn by the shared `StartCardGrid`). Back, or the start's ×
+where it has one, returns to Home with nothing made. A Community tile on that start goes to its copy, as it does in
 the editor. A link that already says what to make (`?template=`, `?blank=1`, `?start=blank`, liveknowledge's
 `?structure=`) is made at once, as before.
 
@@ -345,14 +350,14 @@ is fetched to draw them. They took the place of each app's fan of template previ
 manifests), which differed in number and kind from app to app, showed only on a wide screen, and showed nothing
 in no app.
 
-| App           | Its kinds, and the start category each opens (`/new?category=`)                                                               |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| livediagram   | Flowchart (Processes), Mind Map (Brainstorming), Whiteboard (Draw mode's Recommended), Workshop (Workshop mode's Recommended) |
-| liveplanner   | Board (Boards), Sheet (Spreadsheets), Dashboard (Dashboards), Form (Forms)                                                    |
-| livedocuments | Article, Slide Deck and Infographic (Blank Pages), Poster (Events)                                                            |
-| livedesign    | Logo, App Wireframe and Web Wireframe (Blank Pages), Photo (Photos)                                                           |
-| livehuddle    | Virtual Office, Team Pod and Coworking Space (Office), All-Hands Hall (Events)                                                |
-| liveknowledge | Knowledgebase (Company), its Company Wiki's group                                                                             |
+| App           | Its kinds, the start category each opens (`/new?category=`) and the card it points out (`&card=`)                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| livediagram   | Flowchart (Processes, `flowchart`), Mind Map (Brainstorming, `mindmap`), Whiteboard (Draw mode's Recommended, `whiteboard`), Workshop (Workshop mode's Recommended, `blank-session`) |
+| liveplanner   | Board (Boards), Sheet (Spreadsheets), Dashboard (Dashboards), Form (Forms): a category each, so no card                                                                              |
+| livedocuments | Article (`blank-article`), Slide Deck (`blank-slide-deck`) and Infographic (`blank-infographic`) under Blank Pages, Poster (Events, `event-poster`)                                  |
+| livedesign    | Logo (`blank-logo`), App Wireframe (`blank-wireframe-phone`) and Web Wireframe (`blank-wireframe-browser`) under Blank Pages, Photo (Photos, `photo-edit`)                           |
+| livehuddle    | Virtual Office (`virtual-office`), Team Pod (`team-pod`) and Coworking Space (`coworking-space`) under Office, All-Hands Hall (Events, `all-hands-hall`)                             |
+| liveknowledge | Knowledgebase (Company), its Company Wiki's group: one kind, so no card                                                                                                              |
 
 liveknowledge has one kind, the Knowledgebase: every knowledgebase is the same kind of work, its structures only
 differ in their first pages, so it opens the start once, on the group of its best known structure (until Work
