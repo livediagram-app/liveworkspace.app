@@ -13,7 +13,7 @@ import {
   FLOATING_CONTROL_GAP,
   FLOATING_CONTROL_SIZE,
 } from '@liveworkspace/workbench/components/chrome/floating-controls';
-import { ADD_COLUMN_OPTION, webRowOption, ADD_ROW_OPTION, OPTIONS } from './quick-connect-options';
+import { ADD_COLUMN_OPTION, ADD_ROW_OPTION, OPTIONS } from './quick-connect-options';
 import { useHoverCloseTimer } from '@liveworkspace/workbench/hooks/ui/useHoverCloseTimer';
 import { isDragTravel } from '@liveworkspace/workbench/lib/press-gestures';
 import { clampToViewport } from '@liveworkspace/workbench/lib/clamp-to-viewport';
@@ -58,10 +58,6 @@ type QuickConnectRingProps = {
   // Start the Arrow action from this side. The parent decides drag
   // (desktop) vs tap-target (mobile) from the pointer type.
   onArrowPointerDown: (e: ReactPointerEvent) => void;
-  // Web components (docs/specs/009-elements/web-components-and-no-groups.md): when set (the selected element is a stat row,
-  // process or header with room for more), the ring gains an action that
-  // appends one more stat / step / link, labelled with what it adds.
-  webRow?: { label: string; description: string; onAdd: () => void };
   // Table variant (docs/specs/008-canvas/canvas-and-palette.md): the ring slims down to Arrow plus the
   // structural add for this side — Add Row on the bottom plus, Add Column
   // on the right one. Duplicate / Text don't apply to a grid.
@@ -145,7 +141,6 @@ export function QuickConnectRing({
   onOpen,
   onSpawn,
   onArrowPointerDown,
-  webRow,
   variant = 'default',
   onAddTableRow,
   onAddTableColumn,
@@ -160,9 +155,7 @@ export function QuickConnectRing({
           ...(onAddTableColumn ? [ADD_COLUMN_OPTION] : []),
           OPTIONS.find((o) => o.kind === 'arrow')!,
         ]
-      : webRow
-        ? [...OPTIONS, webRowOption(webRow.label, webRow.description)]
-        : OPTIONS;
+      : OPTIONS;
   // `rendered` keeps the options mounted through the exit transition;
   // `active` drives the per-option fade/scale (off → on for enter, on →
   // off for exit).
@@ -377,8 +370,7 @@ export function QuickConnectRing({
                     }}
                     onClick={() => {
                       if (isArrow) return;
-                      if (option.kind === 'add-web-row') webRow?.onAdd();
-                      else if (option.kind === 'add-row') onAddTableRow?.();
+                      if (option.kind === 'add-row') onAddTableRow?.();
                       else if (option.kind === 'add-column') onAddTableColumn?.();
                       else onSpawn(option.kind as QuickConnectKind);
                       onClose();

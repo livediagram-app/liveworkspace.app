@@ -5,14 +5,8 @@
 import {
   DEFAULT_ANIMATION_SPEED,
   PIE_LOOPING_ANIMS,
-  PROGRESS_LOOPING_ANIMS,
-  RATING_LOOPING_ANIMS,
   animLoops,
   isChartShape,
-  isConceptShape,
-  isProgressShape,
-  isRatingShape,
-  type ConceptShape,
   type Element,
   type ShapeElement,
 } from '@liveplanner/project';
@@ -21,8 +15,6 @@ import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitive
 import { AnimationMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { FlowTiles, IconAnimationTiles } from '@/components/palette/context-menu-tiles';
 import { PieAnimTiles } from '@/components/palette/context-menu-rows';
-import { ProgressAnimTiles, RatingAnimTiles } from '@/components/palette/context-menu-data-rows';
-import { ConceptAnimTiles, SequenceAnimTiles } from '@/components/palette/ElementAnimationTiles';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 
 type Handlers = Pick<
@@ -39,37 +31,14 @@ type Handlers = Pick<
   | 'onSetFlowSpeed'
   | 'onSetFlowRepeat'
   | 'onPreviewArrowFlow'
-  | 'onSetProgressAnim'
-  | 'onSetProgressAnimSpeed'
-  | 'onSetProgressAnimRepeat'
-  | 'onSetRatingAnim'
-  | 'onSetRatingAnimSpeed'
-  | 'onSetRatingAnimRepeat'
-  | 'elementStyle'
 >;
 
 type SectionProps = { open: boolean; onToggle: () => void; flush?: boolean };
 
 // The categories in menu order; arrows come last.
-type Category = 'icon' | 'chart' | 'progress' | 'rating' | 'concept' | 'sequence' | 'arrow';
-const ORDER: readonly Category[] = [
-  'icon',
-  'chart',
-  'progress',
-  'rating',
-  'concept',
-  'sequence',
-  'arrow',
-];
-const NAME: Record<Category, string> = {
-  icon: 'Icon',
-  chart: 'Chart',
-  progress: 'Progress',
-  rating: 'Rating',
-  concept: 'Concept',
-  sequence: 'Sequence',
-  arrow: 'Arrow',
-};
+type Category = 'icon' | 'chart' | 'arrow';
+const ORDER: readonly Category[] = ['icon', 'chart', 'arrow'];
+const NAME: Record<Category, string> = { icon: 'Icon', chart: 'Chart', arrow: 'Arrow' };
 
 // The element-owned category a shape takes, if any (each read and written by its own tiles below).
 function ownCategoryOf(el: Element): Category | undefined {
@@ -77,10 +46,6 @@ function ownCategoryOf(el: Element): Category | undefined {
   if (el.type !== 'shape') return undefined;
   if (el.shape === 'icon') return 'icon';
   if (isChartShape(el.shape)) return 'chart';
-  if (isProgressShape(el.shape)) return 'progress';
-  if (isRatingShape(el.shape)) return 'rating';
-  if (isConceptShape(el.shape)) return 'concept';
-  if (el.shape === 'sequence') return 'sequence';
   return undefined;
 }
 
@@ -177,38 +142,6 @@ function CategoryBody({
         onSetRepeat={h.onSetPieAnimRepeat}
       />
     );
-  }
-  if (category === 'progress' || category === 'rating') {
-    const el = elements.find((e): e is ShapeElement => ownCategoryOf(e) === category)!;
-    return category === 'progress' ? (
-      <ProgressAnimTiles
-        anim={el.progressAnim ?? null}
-        speed={el.progressAnimSpeed ?? DEFAULT_ANIMATION_SPEED}
-        repeat={animLoops(el.progressAnim, el.progressAnimRepeat, PROGRESS_LOOPING_ANIMS)}
-        onSet={h.onSetProgressAnim}
-        onSetSpeed={h.onSetProgressAnimSpeed}
-        onSetRepeat={h.onSetProgressAnimRepeat}
-      />
-    ) : (
-      <RatingAnimTiles
-        anim={el.ratingAnim ?? null}
-        speed={el.ratingAnimSpeed ?? DEFAULT_ANIMATION_SPEED}
-        repeat={animLoops(el.ratingAnim, el.ratingAnimRepeat, RATING_LOOPING_ANIMS)}
-        onSet={h.onSetRatingAnim}
-        onSetSpeed={h.onSetRatingAnimSpeed}
-        onSetRepeat={h.onSetRatingAnimRepeat}
-      />
-    );
-  }
-  if (category === 'concept') {
-    const el = elements.find(
-      (e): e is ShapeElement & { shape: ConceptShape } => ownCategoryOf(e) === 'concept',
-    )!;
-    return <ConceptAnimTiles target={el} ops={h.elementStyle} />;
-  }
-  if (category === 'sequence') {
-    const el = elements.find((e): e is ShapeElement => ownCategoryOf(e) === 'sequence')!;
-    return <SequenceAnimTiles target={el} ops={h.elementStyle} />;
   }
   const arrow = elements.find((el) => el.type === 'arrow');
   if (arrow?.type !== 'arrow') return null;

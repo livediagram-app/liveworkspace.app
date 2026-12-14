@@ -13,15 +13,11 @@ import type {
   BorderStyle,
   ChartLegendPosition,
   ChartType,
-  ChecklistItem,
-  DecisionStatus,
   Element,
   ChartPaletteId,
-  CodeThemeId,
   ElementShadow,
   Finish,
   Layer,
-  LegendItem,
   IconAnimation,
   IconPosition,
   IconSize,
@@ -31,8 +27,6 @@ import type {
   TextAlignY,
   PieAnim,
   PieSlice,
-  ProgressAnim,
-  RatingAnim,
   ShapeKind,
   ShapeMarker,
   TablePreset,
@@ -112,7 +106,7 @@ export type EditorContextMenuProps = {
   onCommitTextColor: (color: string) => void;
   onPreviewFillColor: (color: string) => void;
   onCommitFillColor: (color: string) => void;
-  // Heading band (a table's header row, a lane's title gutter).
+  // Heading band (a table's header row).
   // The arrowhead's own colour, for a head that should not match its line.
   onSetArrowheadColor: (color: string) => void;
   onPreviewArrowheadColor: (color: string) => void;
@@ -152,11 +146,6 @@ export type EditorContextMenuProps = {
   onSetMarkerSize: (value: TextSizePreset) => void;
   onPreviewMarker: (value: ShapeMarker | null) => void;
   onPreviewMarkerSize: (value: TextSizePreset) => void;
-  // Rating (docs/specs/009-elements/rating.md): the star score + its animation.
-  onSetRating: (value: number) => void;
-  onSetRatingAnim: (value: RatingAnim | null) => void;
-  onSetRatingAnimSpeed: (value: AnimationSpeed) => void;
-  onSetRatingAnimRepeat: (value: boolean) => void;
   // Pie chart (docs/specs/009-elements/pie-chart.md): the data rows + the slice animation.
   onSetPieData: (slices: PieSlice[]) => void;
   onSetPieAnim: (value: PieAnim | null) => void;
@@ -176,37 +165,15 @@ export type EditorContextMenuProps = {
   // Line chart (docs/specs/009-elements/pie-chart.md): open the data modal for the given element (the 2-D
   // grid is too wide for the menu, which just summarises the series).
   onEditLineData: (elementId: string) => void;
-  // Code block (docs/specs/009-elements/code-block.md): open the code edit modal for the given element
-  // (same too-big-for-the-menu rationale as the line chart's grid).
-  onEditCodeBlock: (elementId: string) => void;
-  // Opens an element's rows in their dialog: a checklist's, a legend's, a chart's slices. Absent on a locked element,
+  // Opens an element's rows in their dialog: a chart's slices, a table's look. Absent on a locked element,
   // whose rows are not edited (docs/specs/008-canvas/canvas-and-palette.md "A category that opens a dialog"), so the
   // menu offers no row that opens one.
   onEditRows?: (elementId: string, kind: RowsEditorKind) => void;
-  // Long-line wrapping on a code block (docs/specs/009-elements/code-block.md), on by default.
-  // Legend rows (docs/specs/009-elements/pie-chart.md): the whole array, committed in one step.
-  onSetLegendItems: (items: LegendItem[]) => void;
-  // A sequence diagram's Edit Sequence (docs/specs/009-elements/sequence-diagram.md "The menu"): present only when this
-  // session may edit it (an Editor, on an unlocked diagram), so the section shows no button otherwise.
-  onEditSequence?: (elementId: string) => void;
   // The tab theme's chart ramp (themeChartPalette), so a chart or legend's data-row swatches show the colours the
   // canvas draws (chartRamp). Absent falls back to the built-in ramp.
   chartThemeRamp?: readonly string[];
-  // Checklist (docs/specs/009-elements/checklist.md): replace the selected checklist's rows.
-  onSetChecklistItems: (items: ChecklistItem[]) => void;
-  // Tick one row, as the on-canvas checkbox does: a delta the room merges,
-  // not a rewrite of every row (docs/specs/012-collaboration/collab-race-hardening.md).
-  onToggleChecklistItem?: (elementId: string, index: number) => void;
-  // Web components (docs/specs/009-elements/web-components-and-no-groups.md): the rows of the selected stat row / process /
-  // header (each field only lands on its own kind), and an image's hero
-  // caption card on or off.
+  // An image's hero caption card on or off (docs/specs/009-elements/web-components-and-no-groups.md).
   onSetHeroCaption: (on: boolean) => void;
-  // Portal (docs/specs/009-elements/portal-element.md): which portal this one leads to; null unpairs it.
-  onSetPortalTarget: (targetId: string | null) => void;
-  // Portal (docs/specs/009-elements/portal-element.md): its name (menu-only — the canvas ring stays clean), and
-  // "create the far end for me" for the common case where it doesn't exist yet.
-  onSetPortalName: (name: string) => void;
-  onCreateLinkedPortal: () => void;
   // Session button (docs/specs/012-collaboration/session-button.md) / Picker (docs/specs/012-collaboration/picker.md):
   // their settings, applied to the element the menu is acting on. The session button's is absent for a session
   // that may not edit, so its section does not show.
@@ -214,13 +181,7 @@ export type EditorContextMenuProps = {
   onSetPickerSource: (source: import('@liveplanner/project').PickerSource) => void;
   onSetPickerOptions: (options: string[]) => void;
   onSetPickerRemoveDrawn: (on: boolean) => void;
-  // The decision record (docs/specs/012-collaboration/decision-record.md). The temperature check carries no
-  // settings — everything it does happens on its own face — so it needs no setter here.
-  onSetDecisionStatus: (status: DecisionStatus) => void;
-  onSetDecisionDate: (date: string | undefined) => void;
-  onSetDecisionDrivers: (drivers: string[]) => void;
-  // Every tab, because a portal link can cross tabs, plus which one is active
-  // so the picker can mark the off-tab candidates.
+  // Every tab, plus which one is active.
   tabs: import('@liveplanner/project').Tab[];
   activeTabId: string;
   // Style presets (docs/specs/010-palette/style-presets.md): one-click colour + border looks for the selected
@@ -237,10 +198,6 @@ export type EditorContextMenuProps = {
   onPreviewShapeColorPreset: (preset: ShapeColorPreset) => void;
   onPreviewArrowPreset: (preset: ArrowPreset) => void;
   onPreviewStyleEnd: () => void;
-  // Code-block colour scheme (docs/specs/009-elements/code-block.md): the code block's flavour of preset,
-  // and the only style choice it has. Same hover-preview / click-commit flow.
-  onApplyCodeTheme: (id: CodeThemeId) => void;
-  onPreviewCodeTheme: (id: CodeThemeId) => void;
   // Table looks (docs/specs/010-palette/style-presets.md): cells + grid + header band + banding in one step.
   // Theme-derived, like the shape presets.
   tableColorPresets: TablePreset[];
@@ -264,10 +221,6 @@ export type EditorContextMenuProps = {
   onPreviewArrowFlow: (value: ArrowFlow | null) => void;
   onPreviewIconAnimation: (value: IconAnimation | null) => void;
   onAnimationPreviewEnd: () => void;
-  onSetProgress: (value: number) => void;
-  onSetProgressAnim: (value: ProgressAnim | null) => void;
-  onSetProgressAnimSpeed: (value: AnimationSpeed) => void;
-  onSetProgressAnimRepeat: (value: boolean) => void;
   onSetFlowSpeed: (value: AnimationSpeed) => void;
   // Repeat toggles (docs/specs/008-canvas/canvas-and-palette.md): true (the default) loops, false plays once.
   onSetIconAnimationRepeat: (value: boolean) => void;
@@ -316,10 +269,6 @@ export type EditorContextMenuProps = {
   // The colour palette every ColourRow in this menu offers (docs/specs/008-canvas/canvas-and-palette.md Colours):
   // the theme's swatches plus the user's own, spread straight onto the row.
   colourPalette: ColourPalette;
-  // Tag colours (docs/specs/009-elements/tag-colours.md): the active tab's map, and setting or clearing one tag's
-  // colour across the tab. Absent where the menu cannot edit the tab.
-  tagColours?: readonly import('@liveplanner/project').TagColour[];
-  onSetTagColour?: (tag: string, colour: string | null) => void;
   // Table structure toggles (header row / column, zebra) for the Table
   // category.
   onToggleTableHeaderRow: () => void;
@@ -342,8 +291,6 @@ export type EditorContextMenuProps = {
   // Commit + hover-preview pair.
   onSetTextAlign: (x: TextAlignX, y: TextAlignY) => void;
   onPreviewTextAlign: (x: TextAlignX, y: TextAlignY) => void;
-  // A lane title turned upright in its side strip (docs/specs/009-elements/lane.md "Upright titles").
-  onSetLaneUprightTitle: (upright: boolean) => void;
   onOpenNote: (elementId: string) => void;
   // Assigned actions (docs/specs/012-collaboration/assigned-actions.md): the Collaborate category's Assign Action
   // tile, shown for everyone (signed-out users can self-assign). Opens

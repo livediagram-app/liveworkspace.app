@@ -15,7 +15,7 @@ const { makeShapePatcher } = await import('./shape-patcher');
 function setup(selected: string[], matches: (kind: ShapeKind) => boolean) {
   const commits: Element[][] = [];
   const els: Element[] = [
-    { ...createShape('rating', 0, 0), id: 'r1' },
+    { ...createShape('line-chart', 0, 0), id: 'r1' },
     { ...createShape('pie-chart', 0, 0), id: 'p1' },
   ];
   const patch = makeShapePatcher({
@@ -28,13 +28,13 @@ function setup(selected: string[], matches: (kind: ShapeKind) => boolean) {
 
 describe('makeShapePatcher', () => {
   it('patches only the selected elements of its own kind', () => {
-    // Both selected, but this setter is the rating's: the pie must be untouched
+    // Both selected, but this setter is the line chart's: the pie must be untouched
     // even though it is in the selection.
-    const { patch, commits } = setup(['r1', 'p1'], (k) => k === 'rating');
-    patch({ rating: 4 }, 'Rating');
+    const { patch, commits } = setup(['r1', 'p1'], (k) => k === 'line-chart');
+    patch({ chartAxis: true }, 'ChartAxis');
     const out = commits[0]!;
-    expect(out.find((e) => e.id === 'r1')).toMatchObject({ rating: 4 });
-    expect(out.find((e) => e.id === 'p1')).not.toHaveProperty('rating');
+    expect(out.find((e) => e.id === 'r1')).toMatchObject({ chartAxis: true });
+    expect(out.find((e) => e.id === 'p1')).not.toHaveProperty('chartAxis');
   });
 
   it('does nothing at all when the selection is empty', () => {
@@ -42,15 +42,15 @@ describe('makeShapePatcher', () => {
     // leave no trace, not an undo step and a dashboard row.
     trackMock.mockClear();
     const { patch, commits } = setup([], () => true);
-    patch({ rating: 4 }, 'Rating');
+    patch({ chartAxis: true }, 'ChartAxis');
     expect(commits).toHaveLength(0);
     expect(trackMock).not.toHaveBeenCalled();
   });
 
   it('reports the change once the patch lands', () => {
     trackMock.mockClear();
-    const { patch } = setup(['r1'], (k) => k === 'rating');
-    patch({ rating: 2 }, 'Rating');
-    expect(trackMock).toHaveBeenCalledWith('Element', 'Changed', 'Rating');
+    const { patch } = setup(['r1'], (k) => k === 'line-chart');
+    patch({ chartAxis: true }, 'ChartAxis');
+    expect(trackMock).toHaveBeenCalledWith('Element', 'Changed', 'ChartAxis');
   });
 });

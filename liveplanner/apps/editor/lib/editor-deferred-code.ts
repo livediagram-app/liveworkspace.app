@@ -1,8 +1,7 @@
 // The editor's code that loads on demand (docs/specs/016-platform/web-performance.md), in one place so each
 // surface's dynamic import and the prefetch below name the same module.
 //
-// - Content a board may draw as soon as it opens (tables,
-//   facilitation panels): fetched as the editor mounts, alongside the project request, so a board that has
+// - Content a board may draw as soon as it opens (tables): fetched as the editor mounts, alongside the project request, so a board that has
 //   one finds its code already in. A board without one pays nothing on the critical path.
 // - Surfaces someone opens (the Explorer, search): fetched
 //   once the opened project has rendered and the page is idle, so a first open does not wait.
@@ -12,8 +11,6 @@ import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import { FillTabPending } from '@/components/plan/FillTabPending';
 
 const loadTableView = () => import('@/components/canvas/TableView').then((m) => m.TableView);
-export const loadCollabFaceRouter = () =>
-  import('@/components/canvas/collab/CollabFaceRouter').then((m) => m.CollabFaceRouter);
 
 export const loadExplorerPanel = () => import('@/components/panels/Explorer');
 export const loadEditorSearchPanel = () =>
@@ -38,7 +35,7 @@ export const PlanBoardView = lazyPanel(
   { onFail: 'throw', fallback: FillTabPending },
 );
 
-export const PROJECT_CONTENT_CODE = [loadTableView, loadCollabFaceRouter] as const;
+export const PROJECT_CONTENT_CODE = [loadTableView] as const;
 
 export const EDITOR_SURFACE_CODE = [
   loadExplorerPanel,

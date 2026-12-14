@@ -127,9 +127,6 @@ export type CanvasProps = {
     // Remove Once Drawn's Reset (docs/specs/012-collaboration/picker.md): every drawn name back.
     reset: () => void;
   };
-  // The collaboration elements (docs/specs/012-collaboration/temperature-check.md): the viewer's identity and
-  // the writes they may make — one prop for their faces.
-  collab?: import('@/components/canvas/collab/CollabFaceRouter').CollabApi;
   // Map of elementId -> remote participants currently focused on that
   // element. Drives a small badge ring on each element so participants
   // can see in real time what others are working on.
@@ -173,10 +170,7 @@ export type CanvasProps = {
   // hover card can name the tab/element a link points at (docs/specs/008-canvas/canvas-and-palette.md). Kept
   // minimal + memoised by the caller so element edits don't churn it.
   tabSummaries: { id: string; name: string }[];
-  // Portals (docs/specs/009-elements/portal-element.md) link ACROSS tabs, so the canvas needs every tab's
-  // elements to resolve where one leads, plus which tab is showing. Optional so
-  // read-only / embed mounts that never travel can omit them.
-  portalTabs?: import('@liveplanner/project').Tab[];
+  // Which tab is showing. Optional so read-only / embed mounts can omit it.
   activeTabId?: string;
   // False while the active tab's content is still on its way (a tab never opened before): its elements arrive with
   // the board once it lands, not as additions. Omitted, the tab is loaded.
@@ -284,10 +278,6 @@ export type CanvasProps = {
   // selected table from the bottom / right plus.
   onAddTableRow: () => void;
   onAddTableColumn: () => void;
-  // The Page masthead (docs/specs/009-elements/page-element.md): its heading and subtitle are their own
-  // fields, so they commit through here rather than the label editor.
-  onSetPageHeading: (elementId: string, field: 'pageTitle' | 'pageSubtitle', value: string) => void;
-  onAppendWebRow?: (elementId: string) => void;
   // Default chart slice colours derived from the active theme (docs/specs/009-elements/pie-chart.md), used
   // by pie charts for slices without an explicit colour.
   chartPalette: readonly string[];
@@ -311,9 +301,6 @@ export type CanvasProps = {
   // Open the link picker for a link-card element (docs/specs/009-elements/link-cards.md), on double-click.
   // Omitted for read-only viewers.
   onEditLink?: (id: string) => void;
-  // Open an element's own edit dialog on double-click: a code block's code (docs/specs/009-elements/code-block.md),
-  // a sequence diagram's rows (docs/specs/009-elements/sequence-diagram.md). Omitted for read-only viewers.
-  onOpenEditDialog?: (id: string) => void;
   // Touch-friendly fallback for right-click: a SelectionPopover
   // ellipsis button opens the same context menu under the cursor.
   onOpenElementContextMenu?: (elementId: string, screenX: number, screenY: number) => void;

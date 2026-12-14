@@ -96,56 +96,6 @@ describe('drawBoxed', () => {
     expect(seen.moveTo[1]).toBe(2);
   });
 
-  // docs/specs/009-elements/lane.md "A title wraps in its gutter" (Work Tracker 824): the PNG holds a lane title to
-  // three whole-word lines in its gutter, as the SVG does.
-  describe('a lane title across its gutter', () => {
-    const texts = (el: BoxedElement) => {
-      const drawn: string[] = [];
-      const ctx = new Proxy<Record<string, unknown>>(
-        {},
-        {
-          get(target, key) {
-            if (key === 'fillText') return (s: string) => drawn.push(s);
-            if (key === 'measureText') return (s: string) => ({ width: s.length * 7 });
-            if (key in target) return target[key as string];
-            return () => undefined;
-          },
-          set(target, key, value) {
-            target[key as string] = value;
-            return true;
-          },
-        },
-      ) as unknown as CanvasRenderingContext2D;
-      drawBoxed(ctx, el, undefined, 1);
-      return drawn;
-    };
-    const long = 'Quarterly marketing programme review and sign off with every regional lead';
-    const lane = (o: Record<string, unknown>) =>
-      ({
-        ...createShape('lane', 0, 0),
-        width: 400,
-        height: 200,
-        textAlignX: 'left',
-        label: long,
-        ...o,
-      }) as unknown as BoxedElement;
-
-    it('wraps a plain title onto three whole-word lines, the last ending in an ellipsis', () => {
-      const lines = texts(lane({}));
-      expect(lines).toHaveLength(3);
-      expect(lines[2]).toMatch(/…$/);
-      for (const line of lines.slice(0, 2)) expect(long).toContain(line);
-    });
-
-    it('clamps a formatted title to three lines the same way', () => {
-      const rich = lane({
-        richText: [{ text: 'Quarterly', bold: true }, { text: long.slice('Quarterly'.length) }],
-      });
-      const drawn = texts(rich);
-      expect(drawn[0]).toBe('Quarterly');
-      expect(drawn.at(-1)).toMatch(/…$/);
-    });
-  });
   // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG underlines and strikes a label as the canvas does.
   it('draws the label’s underline and strikethrough under and through its words', () => {
     const rects: { y: number; w: number }[] = [];
@@ -193,7 +143,7 @@ describe('drawBoxed', () => {
   });
   // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG rounds a box's corners as the canvas and the
   // SVG export do.
-  it('rounds a sticky and a mind node as the SVG export and the canvas do', () => {
+  it('rounds a sticky as the SVG export and the canvas do', () => {
     const corner = (el: BoxedElement) => {
       let png = -1;
       const ctx = new Proxy<Record<string, unknown>>(
@@ -221,11 +171,6 @@ describe('drawBoxed', () => {
     expect(corner({ ...createSticky(0, 0), width: 200, height: 100 })).toEqual({
       png: 0,
       svg: 0,
-    });
-    // A mind node's default corner is rounder than a box's (MIND_NODE_RADIUS_PX), inset by half its border.
-    expect(corner({ ...createShape('mind-node', 0, 0), width: 200, height: 100 })).toEqual({
-      png: 11,
-      svg: 11,
     });
   });
   // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG sets a box's one-line label in the canvas's

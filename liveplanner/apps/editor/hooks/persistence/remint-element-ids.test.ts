@@ -20,18 +20,23 @@ const shape = (id: string, extra: Partial<ShapeElement> = {}): Element => ({
 });
 
 describe('remintElementIds', () => {
-  it('re-parents mind-map nodes and re-pairs portals onto the new ids', () => {
+  it('re-pins an arrow onto the new ids of the boxes it joins', () => {
     const out = remintElementIds([
-      shape('root'),
-      shape('child', { mindParentId: 'root' }),
-      shape('p1', { portalTarget: 'p2' }),
-      shape('p2', { portalTarget: 'p1' }),
-    ]) as ShapeElement[];
-    const [root, child, p1, p2] = out;
-    expect(root!.id).not.toBe('root');
-    expect(child!.mindParentId).toBe(root!.id);
-    expect(p1!.portalTarget).toBe(p2!.id);
-    expect(p2!.portalTarget).toBe(p1!.id);
+      shape('a'),
+      shape('b'),
+      {
+        id: 'x',
+        type: 'arrow',
+        from: { kind: 'pinned', elementId: 'a', anchor: 'e' },
+        to: { kind: 'pinned', elementId: 'b', anchor: 'w' },
+      },
+    ]);
+    const [a, b, arrow] = out;
+    expect(a!.id).not.toBe('a');
+    expect(arrow).toMatchObject({
+      from: { kind: 'pinned', elementId: a!.id },
+      to: { kind: 'pinned', elementId: b!.id },
+    });
   });
 
   it('keeps element order, which is stacking order', () => {

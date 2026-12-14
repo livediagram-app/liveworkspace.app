@@ -111,10 +111,6 @@ export type BoxedElementViewProps = {
     // Remove Once Drawn's Reset (docs/specs/012-collaboration/picker.md): every drawn name back.
     reset: () => void;
   };
-  // The collaboration elements (docs/specs/012-collaboration/temperature-check.md, decision-record.md): who the
-  // viewer is and the writes they may make. One prop for the faces — see CollabFaceRouter. Absent on a surface
-  // with no session behind it, which renders them readable but inert.
-  collab?: import('@/components/canvas/collab/CollabFaceRouter').CollabApi;
   // Open the element's assigned-action popover (docs/specs/012-collaboration/assigned-actions.md). The badge only
   // renders while the element carries an OPEN action; everyone (including
   // view-role visitors) may open the popover, so this is not optional the
@@ -127,11 +123,6 @@ export type BoxedElementViewProps = {
   // Open the link picker for a link-card element (docs/specs/009-elements/link-cards.md), on double-click.
   // Omitted for read-only viewers.
   onEditLink?: (id: string) => void;
-  // Open an element's own edit dialog on double-click: a code block's code (docs/specs/009-elements/code-block.md),
-  // a sequence diagram's rows (docs/specs/009-elements/sequence-diagram.md). Omitted for read-only viewers.
-  onOpenEditDialog?: (id: string) => void;
-  // The Page masthead (docs/specs/009-elements/page-element.md), and the banner / callout lines (docs/specs/009-elements/web-components-and-no-groups.md).
-  onSetPageHeading: (elementId: string, field: 'pageTitle' | 'pageSubtitle', value: string) => void;
   // Live dot-vote (docs/specs/012-collaboration/session-tools.md). `vote` is the active tab's vote session
   // (undefined when none). `selfId` is the local participant (for "my
   // dots"); `voteMax` is the highest dot count on the tab (for the

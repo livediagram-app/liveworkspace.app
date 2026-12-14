@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createShape, type BoxedElement, type Element } from '@liveplanner/project';
+import {
+  createAnnotation,
+  createShape,
+  type BoxedElement,
+  type Element,
+} from '@liveplanner/project';
 import { MultiPlacementSections } from './MultiPlacementSections';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 
@@ -31,17 +36,17 @@ function menu(sel: Element[]) {
 }
 
 const note = (id: string, rotation?: number) =>
-  ({ ...createShape('pointer-note', 0, 0), id, ...(rotation ? { rotation } : {}) }) as Element;
+  ({ ...createAnnotation(0, 0), id, ...(rotation ? { rotation } : {}) }) as Element;
 const square = (id: string, rotation: number) =>
   ({ ...createShape('square', 0, 0), id, rotation }) as Element;
 
 describe('the multi-selection Rotation', () => {
-  it('is not offered for a selection of only pointer notes', () => {
+  it('is not offered for a selection of only annotation markers', () => {
     menu([note('a', 45), note('b')]);
     expect(screen.queryByText('Rotation')).toBeNull();
   });
 
-  it("marks the angle of a member that turns, never a pointer note's stored turn", () => {
+  it("marks the angle of a member that turns, never an annotation marker's stored turn", () => {
     menu([note('a', 45), square('s', 90)]);
     expect(screen.getByText('Rotation')).toBeTruthy();
     expect(screen.getByText('90°').closest('button')!.getAttribute('aria-pressed')).toBe('true');

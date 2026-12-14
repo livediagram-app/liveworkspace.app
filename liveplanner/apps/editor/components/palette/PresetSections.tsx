@@ -9,7 +9,6 @@
 
 import {
   takesChartPalette,
-  isCodeBlockShape,
   planColorPresets,
   STICKY_PRESETS,
   supportsColours,
@@ -24,7 +23,6 @@ import { PresetsMenuGlyph } from '@liveworkspace/workbench/components/palette/co
 import {
   ArrowPresets,
   ChartPalettePresets,
-  CodeThemePresets,
   ShapePresets,
   TablePresets,
 } from '@/components/palette/StylePresets';
@@ -178,36 +176,12 @@ export function ArrowPresetsSection({
   );
 }
 
-// Code-block schemes (docs/specs/009-elements/code-block.md). A code block paints its own card and takes no
-// element colours, so its Presets grid is the colour SCHEME rather than the
-// shape looks: same accordion, same hover-preview, different vocabulary.
-function CodeThemePresetsSection({
-  current,
-  props,
-  accordion,
-}: {
-  current: string | undefined;
-  props: EditorContextMenuProps;
-  accordion: AccordionProps;
-}) {
-  return (
-    <MenuAccordionSection title="Presets" icon={<PresetsMenuGlyph />} {...accordion}>
-      <CodeThemePresets
-        current={current}
-        onApply={props.onApplyCodeTheme}
-        onPreview={props.onPreviewCodeTheme}
-        onPreviewEnd={props.onPreviewStyleEnd}
-      />
-    </MenuAccordionSection>
-  );
-}
-
 /** Whether `TargetPresetsSection` would render anything for this element. */
 export function hasStylePresets(el: Element): boolean {
   // The code-block test leads for the same reason it does in the component:
   // `shapeSupportsPresets` narrows shapes away when it fails.
   return (
-    (el.type === 'shape' && (isCodeBlockShape(el.shape) || takesChartPalette(el.shape))) ||
+    (el.type === 'shape' && takesChartPalette(el.shape)) ||
     shapeSupportsPresets(el) ||
     el.type === 'table' ||
     el.type === 'sticky' ||
@@ -292,14 +266,6 @@ export function TargetPresetsSection({
   accordion: AccordionProps;
   onClose: () => void;
 }) {
-  // Checked before the shape branch: `shapeSupportsPresets` is a type
-  // predicate, so a failing call narrows every shape out of `target` and a
-  // later `type === 'shape'` test would be unreachable.
-  if (target.type === 'shape' && isCodeBlockShape(target.shape)) {
-    return (
-      <CodeThemePresetsSection current={target.codeTheme} props={props} accordion={accordion} />
-    );
-  }
   // Charts style per slice, so the grid is their palette rather than a look.
   if (target.type === 'shape' && takesChartPalette(target.shape)) {
     return (

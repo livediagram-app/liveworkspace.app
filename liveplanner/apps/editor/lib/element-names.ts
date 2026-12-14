@@ -87,7 +87,7 @@ export function describeOne(el: Element): string {
 
 // What a selection announcement names one element by (docs/specs/004-interface-design/canvas-accessibility.md
 // "Live announcements"): describeOne, and for an arrow pinned to labelled elements what it joins, "an Arrow from
-// 'Travel' to 'Hotel'", so walking a mind map's or a flowchart's connectors says where each one runs. An end
+// 'Travel' to 'Hotel'", so walking a plan's connectors says where each one runs. An end
 // left free, or on an element with no label, is left out.
 export function describeSelected(el: Element, elements: readonly Element[]): string {
   const one = describeOne(el);
@@ -136,19 +136,13 @@ export function elementAriaLabel(el: Element): string {
   return label ? `${kind} "${label}"` : kind;
 }
 
-// The kinds whose face carries controls of its own: a timer's Start, a checklist's ticks, a temperature check's
-// readings, a picker's draw, a decision record's settings, a comment pin's reply field, an action card's Add Action, a
-// page's title and subtitle lines. A stored tab window (docs/specs/009-elements/tab-window.md, retired) is a still
-// frame, so a picture.
+// The kinds whose face carries controls of its own: a timer's Start, a picker's draw, a comment pin's reply field,
+// an action card's Add Action.
 const CONTROL_FACE_SHAPES: ReadonlySet<string> = new Set<ShapeKind>([
   'session-button',
-  'checklist',
-  'temperature',
   'picker',
-  'decision',
   'comment-pin',
   'action-card',
-  'page',
 ]);
 
 /** The wrapper's role (docs/specs/004-interface-design/canvas-accessibility.md "Names on elements"): a picture

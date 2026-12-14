@@ -19,14 +19,7 @@ import {
   isBoxed,
   isChartShape,
   positionsInlineIcon,
-  isLaneBand,
-  laneEdgeOfElement,
-  isChecklistShape,
-  isCodeBlockShape,
-  isLegendShape,
   isLineShape,
-  isProgressShape,
-  isRatingShape,
   supportsMarkers,
   supportsTextAlign,
   supportsBorderControls,
@@ -53,7 +46,6 @@ import {
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitives/MenuFlyoutSection';
-import { MenuToggleRow } from '@/components/palette/context-menu-input-rows';
 import { TypographySections } from './TypographySections';
 import { presetPxFor } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 
@@ -121,22 +113,13 @@ export function ElementAppearanceSections({
   // shape is its own glyph and excluded.
   const hasInlineIcon =
     target.type === 'shape' && target.shape !== 'icon' && target.iconId !== undefined;
-  const isProgress = target.type === 'shape' && isProgressShape(target.shape);
-  const isRating = target.type === 'shape' && isRatingShape(target.shape);
   const isChart = target.type === 'shape' && isChartShape(target.shape);
   const isLine = target.type === 'shape' && isLineShape(target.shape);
-  const isCodeBlock = target.type === 'shape' && isCodeBlockShape(target.shape);
-  const isLegend = target.type === 'shape' && isLegendShape(target.shape);
-  const isChecklist = target.type === 'shape' && isChecklistShape(target.shape);
-  // Portal (docs/specs/009-elements/portal-element.md): its one setting is which portal it leads to.
-  const isPortal = target.type === 'shape' && target.shape === 'portal';
   // The other Behaviour kinds with settings (docs/specs/012-collaboration/session-button.md, picker.md).
   // No handler, no section.
   const isSessionButton =
     target.type === 'shape' && target.shape === 'session-button' && !!props.onSetSession;
   const isPicker = target.type === 'shape' && target.shape === 'picker';
-  // The collaboration element that carries settings (docs/specs/012-collaboration/decision-record.md).
-  const isDecision = target.type === 'shape' && target.shape === 'decision';
   // The Text band (docs/specs/008-canvas/canvas-and-palette.md): Markers + Alignment. Markers are regular-shape
   // only (self-drawing shapes have no label slot); Alignment applies to any
   // boxed element with a text slot.
@@ -154,7 +137,7 @@ export function ElementAppearanceSections({
     target.type !== 'image' &&
     !(target.type === 'shape' && !supportsTextAlign(target.shape)) &&
     hasText;
-  // The shape-only sections below (Marker / Progress / Rail / Rating / Data)
+  // The shape-only sections below (Marker / Data)
   // all render under a `target.type === 'shape'` guard, so this is non-null
   // wherever they read it — `shapeTarget?.field ?? default` reads the shape
   // fields without an `as ShapeElement` assertion at each site.
@@ -165,16 +148,12 @@ export function ElementAppearanceSections({
   // The Style flyout shows when any of its children would: presets
   // (shapes with looks / arrow line looks), Colours, or Border — the
   // same gates the sections carry inside.
-  // A code block takes no element colours (docs/specs/009-elements/code-block.md) but it does pick a colour
-  // SCHEME, so the band opens for it carrying only Presets: Colours and Border
-  // gate themselves off it already.
   // A Plan board has no Style of its own: its tab's theme dresses it (docs/specs/026-plan/plan-board.md "The board
   // set-up"; the old board presets are themes now).
   const isPlanBoard = target.type === 'shape' && target.shape === 'plan-board';
   const showStyle =
     !isPlanBoard &&
-    (isCodeBlock ||
-      hasStylePresets(target) ||
+    (hasStylePresets(target) ||
       target.type === 'sticky' ||
       target.type === 'arrow' ||
       (boxed && supportsColours(target) && !isChart) ||
@@ -187,17 +166,10 @@ export function ElementAppearanceSections({
     <ElementDataSections
       props={props}
       target={target}
-      isProgress={isProgress}
-      isRating={isRating}
       isChart={isChart}
       isLine={isLine}
-      isCodeBlock={isCodeBlock}
-      isLegend={isLegend}
-      isChecklist={isChecklist}
-      isPortal={isPortal}
       isSessionButton={isSessionButton}
       isPicker={isPicker}
-      isDecision={isDecision}
       sectionProps={sectionProps}
       flyoutProps={flyoutProps}
       surface={toolsOnly ? 'dialog' : 'menu'}
@@ -386,18 +358,6 @@ export function ElementAppearanceSections({
                       onPreviewEnd={props.onPreviewStyleEnd}
                     />
                   </div>
-                  {/* A lane whose title runs down a side can read it upright
-                      (docs/specs/009-elements/lane.md "Upright titles"); a band always reads across. */}
-                  {shapeTarget?.shape === 'lane' && !isLaneBand(laneEdgeOfElement(shapeTarget)) ? (
-                    <MenuToggleRow
-                      label="Upright Title"
-                      description="Read bottom to top in a thin strip"
-                      checked={shapeTarget.titleOrientation === 'upright'}
-                      onToggle={() =>
-                        props.onSetLaneUprightTitle(shapeTarget.titleOrientation !== 'upright')
-                      }
-                    />
-                  ) : null}
                 </MenuAccordionSection>
               ) : null}
               {showMarkers ? (

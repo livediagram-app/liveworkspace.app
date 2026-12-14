@@ -8,9 +8,7 @@ import {
   elementIndexFor,
   endpointPosition,
   isBoxed,
-  isDefaultMindConnectorLook,
   queryElementGrid,
-  resolveFinish,
   routeBehindHoles,
   routeBehindQueryRect,
   type ArrowElement,
@@ -40,17 +38,8 @@ export const { buildArrowLinks, affectedArrows, movedBoxesGrid, previewArrowGeom
     routeBehindHoles,
     buildElementGrid,
     queryElementGrid,
-    frameOf: (arrow, index, tabFinish) =>
-      deriveArrowViewFrame(arrow, index, resolveFinish(arrow.finish, tabFinish)),
+    frameOf: (arrow, index) => deriveArrowViewFrame(arrow, index),
   });
-
-// A mind map's connector: a finish may route it from the map's shape (mind-connector-route.ts), so what it draws reads
-// more than its neighbours.
-const mindRoutable = (el: Element): boolean =>
-  el.type === 'arrow' &&
-  el.from.kind === 'pinned' &&
-  el.to.kind === 'pinned' &&
-  isDefaultMindConnectorLook(el);
 
 // The element layer's arrow geometry, carried over for the arrows a change cannot reach (canvas-performance.md "A drop
 // redraws what it reached"). One per layer.
@@ -59,5 +48,6 @@ export const arrowGeometryCache = () =>
     isArrow: (el) => el.type === 'arrow',
     ends: (arrow) => [(arrow as ArrowElement).from, (arrow as ArrowElement).to],
     reach: ({ frame }) => routeBehindQueryRect(frame.from, frame.to),
-    structural: mindRoutable,
+    // No arrow draws from more than its own ends.
+    structural: () => false,
   });

@@ -8,11 +8,11 @@
 // that would drift the moment a new element kind lands.
 //
 // The tokens must match what the from-scratch paths emit, or the same
-// element splits across two dashboard rows: `CodeBlock` (not the
-// title-cased `Code-Block`), `TechIcon` for a brand mark, `Highlighter`
+// element splits across two dashboard rows: `SessionButton` (not the
+// title-cased `Session-button`), `TechIcon` for a brand mark, `Highlighter`
 // for the highlighter pen.
 
-import { RETIRED_SHAPE_KINDS, type ComponentKind, type Element } from '@liveplanner/project';
+import type { Element } from '@liveplanner/project';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { titleCaseType, track } from '@/lib/telemetry';
 
@@ -48,20 +48,18 @@ export function trackDuplicated(created: Element[], gestureType?: string): void 
 }
 
 // A kind no surface adds any more, kept only so stored ones load: a copy of one is no element kind on the dashboard,
-// whose census counts what people can place. The shared retired kinds (a tab window, docs/specs/009-elements/tab-window.md)
-// and liveplanner's Comment panel (docs/specs/012-collaboration/comment-pin.md, retired; docs/specs/017-telemetry/
-// telemetry.md "Comment panel"), whose stored ones can still be duplicated or pasted.
-export const TELEMETRY_RETIRED_KINDS: ReadonlySet<string> = new Set([
-  ...RETIRED_SHAPE_KINDS,
-  'comment-pin',
-]);
+// whose census counts what people can place. liveplanner's Comment panel (docs/specs/012-collaboration/comment-pin.md,
+// retired; docs/specs/017-telemetry/telemetry.md "Comment panel"), whose stored ones can still be duplicated or
+// pasted. The diagram-era kinds Plan never offered are dropped on load (docs/specs/009-elements/README.md), so no copy
+// of one exists to count.
+export const TELEMETRY_RETIRED_KINDS: ReadonlySet<string> = new Set(['comment-pin']);
 const isRetiredKind = (element: Element) =>
   element.type === 'shape' && TELEMETRY_RETIRED_KINDS.has(element.shape);
 
 // Hyphenated shape kinds whose token is spelled out rather than left to
-// titleCaseType, which only upper-cases the first character: 'code-block'
-// would report as 'Code-block' while every other event for that feature says
-// 'CodeBlock', splitting one feature across two tokens on the dashboard.
+// titleCaseType, which only upper-cases the first character: 'session-button'
+// would report as 'Session-button' while every other event for that feature says
+// 'SessionButton', splitting one feature across two tokens on the dashboard.
 //
 // Four of these were missing and the events really were going nowhere: a
 // session button, reaction pad, comment pin or done check reported as
@@ -73,38 +71,11 @@ const isRetiredKind = (element: Element) =>
 // deliberately, and the catalogue agrees; this map is for kinds whose OTHER
 // events already chose the camel-case spelling.
 const SHAPE_TOKENS: Record<string, string> = {
-  'code-block': 'CodeBlock',
   'mode-button': 'ModeButton',
-  'mind-node': 'MindNode',
   'session-button': 'SessionButton',
   'reaction-pad': 'ReactionPad',
   'action-card': 'ActionPanel',
   'done-check': 'DoneCheck',
-  // The web components (docs/specs/009-elements/web-components-and-no-groups.md) report as their palette component, so a
-  // copied stat row lands in the same dashboard row as a dropped one.
-  banner: 'Banner',
-  callout: 'Callout',
-  // The card (docs/specs/009-elements/card.md); a Callout placed from its tile reports as a Card.
-  card: 'Card',
-  // Badge and Step number (docs/specs/009-elements/badge.md).
-  badge: 'Badge',
-  step: 'Step',
-  'pointer-note': 'PointerNote',
-  'diagram-key': 'DiagramKey',
-  stack: 'Stack',
-  sequence: 'Sequence',
-  // Boundary (docs/specs/009-elements/boundary.md).
-  boundary: 'Boundary',
-  // Concept graphics (docs/specs/009-elements/concept-graphics.md).
-  'layer-stack': 'LayerStack',
-  pyramid: 'Pyramid',
-  cycle: 'Cycle',
-  hub: 'Hub',
-  onion: 'Onion',
-  chevrons: 'Chevrons',
-  'stat-row': 'StatRow',
-  process: 'ProcessSteps',
-  'site-header': 'Header',
   // Plan board and Plan card (docs/specs/026-plan/plan-mode.md "Telemetry").
   'plan-board': 'PlanBoard',
   'plan-card': 'PlanCard',
@@ -151,27 +122,7 @@ export function elementTelemetryType(element: Element): string {
       // A brand mark reports as TechIcon rather than by its shape, matching
       // both the click-to-add and drag-to-draw paths.
       if (element.iconId && isTechIconId(element.iconId)) return 'TechIcon';
-      // A person node is the org chart's (docs/specs/009-elements/org-chart.md), counted apart from mind nodes.
-      if (element.shape === 'mind-node' && element.mindLook === 'person') return 'OrgChart';
       return shapeTelemetryToken(element.shape);
     }
   }
 }
-
-// The palette's component tokens (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md), reported straight from
-// the draw path, which knows the ComponentKind it armed. They agree with what
-// elementTelemetryType says for the element that path builds (see
-// SHAPE_TOKENS), so a dropped and a copied stat row count together. Kept here
-// beside the element tokens because they answer the same question: keeping
-// one in the drawing hook is how `Video` came to be missing from the
-// dashboard catalogue, unseen by the test that walks this file.
-export const COMPONENT_TELEMETRY: Record<ComponentKind, string> = {
-  banner: 'Banner',
-  hero: 'Hero',
-  header: 'Header',
-  callout: 'Callout',
-  stat: 'StatRow',
-  process: 'ProcessSteps',
-  avatar: 'Avatar',
-  flowchart: 'Flowchart',
-};

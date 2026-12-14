@@ -4,7 +4,6 @@ import { useSheetDeleteGuard } from '@/hooks/sheets/useSheetDeleteGuard';
 import { useEffect, useCallback, useMemo } from 'react';
 import type { Tab } from '@liveplanner/project';
 import { useBehaviourElements } from '@/hooks/canvas/useBehaviourElements';
-import { useCollabElements } from '@/hooks/canvas/useCollabElements';
 import { useCellLinkPicker } from '@/hooks/canvas/useCellLinkPicker';
 import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBurstCheckpoint';
 import { track } from '@/lib/telemetry';
@@ -55,15 +54,8 @@ export function useEditorTabTools(
     voteSelfId,
   } = projectSlice;
   const { setCanvasTool } = dialogsSlice;
-  const {
-    applyElementDelta,
-    confirm,
-    isStructureReadOnly,
-    livePresence,
-    realtime,
-    roomRef,
-    toast,
-  } = collaborationSlice;
+  const { confirm, isStructureReadOnly, livePresence, realtime, roomRef, toast } =
+    collaborationSlice;
   const { tabsRef } = persistenceSlice;
   const { activeTab, itemTypes, loadAllTabs, planItems, sheets } = planDataSlice;
   const { commit, createBlocked, editsBlocked, runsBlocked, structureBlocked, styleMemory } =
@@ -183,20 +175,6 @@ export function useEditorTabTools(
     startVote,
   });
 
-  // The collaboration elements (docs/specs/012-collaboration/participant-responses.md). Sibling of the
-  // behaviour hook above: these write to the project through `tickTabs`,
-  // which does NOT push undo history, so one person's Ctrl+Z can never
-  // retract another person's answer (docs/specs/012-collaboration/collab-race-hardening.md).
-  const collabElements = useCollabElements({
-    activeId,
-    tickTabs,
-    applyElementDelta,
-    activeElements: activeTab.elements,
-    editsBlocked,
-    selfParticipant,
-  });
-  // A checklist tick is a room press like an answer (docs/specs/012-collaboration/collab-race-hardening.md).
-  const { toggleChecklistItem } = collabElements;
   // Per-element note popover (single plain-text paragraph; see
   // packages/project BoxedElement.note). State + handlers in
   // useEditorNotes.
@@ -300,7 +278,6 @@ export function useEditorTabTools(
     clearTimer,
     clearVote,
     closeNote,
-    collabElements,
     deleteTabWithCards,
     dropIconElementOnShape,
     dropPaletteItem,
@@ -336,7 +313,6 @@ export function useEditorTabTools(
     setVoteReviewIndex,
     startTimer,
     startVote,
-    toggleChecklistItem,
   };
 }
 

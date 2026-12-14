@@ -3,7 +3,6 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createAnnotation,
-  createComponent,
   createFreehand,
   createImage,
   createLinkCard,
@@ -35,8 +34,6 @@ vi.mock('@liveworkspace/workbench/components/label-editor/plain-text-hug-measure
 // through the whole drag machine: every boxed kind, every tab kind, and Shift pressed or released
 // mid-drag taking effect on the next pointer move.
 
-const COLOURS = { accent: '#0284c7', surface: '#ffffff', ink: '#0f172a' };
-
 // One of every boxed kind, each resized from its own start size.
 const KINDS: [string, () => Element][] = [
   ['square', () => createShape('square', 0, 0)],
@@ -63,8 +60,6 @@ const KINDS: [string, () => Element][] = [
         false,
       ),
   ],
-  ['banner component', () => createComponent('banner', 200, 100, COLOURS)],
-  ['avatar component', () => createComponent('avatar', 200, 100, COLOURS)],
 ];
 
 function harness(element: Element, kind: TabKind = 'diagram') {

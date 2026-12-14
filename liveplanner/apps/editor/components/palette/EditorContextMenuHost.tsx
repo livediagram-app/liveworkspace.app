@@ -4,12 +4,10 @@ import { useCallback } from 'react';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
 import dynamic from 'next/dynamic';
-import { resolveLayerId, tagColoursOf } from '@liveplanner/project';
-import { track } from '@/lib/telemetry';
+import { resolveLayerId } from '@liveplanner/project';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useColourPalette } from '@/hooks/ui/useColourPalette';
 import { getTheme, shapeColorPresets, tableColorPresets, themeChartPalette } from '@/lib/themes';
-import { canEditSequence } from '@/lib/sequence-edit';
 import { panelEnabled } from '@/lib/user-preferences';
 
 // Lazy like the other heavy editor chrome: the menu's chunk loads on the
@@ -36,7 +34,6 @@ export function EditorContextMenuHost() {
     userPreferences,
     activeTab,
     isReadOnly,
-    setTagColour,
     editingId,
     closeContextMenu,
     setContextMenu,
@@ -63,8 +60,6 @@ export function EditorContextMenuHost() {
     previewTextColor,
     commitTextColor,
     previewFillColor,
-    commitCodeTheme,
-    previewCodeTheme,
     commitTablePreset,
     previewTablePreset,
     commitChartPalette,
@@ -98,10 +93,6 @@ export function EditorContextMenuHost() {
     previewMarker,
     commitMarkerSize,
     previewMarkerSize,
-    setRatingSelected,
-    setRatingAnimSelected,
-    setRatingAnimSpeedSelected,
-    setRatingAnimRepeatSelected,
     setPieDataSelected,
     setPieAnimSelected,
     setPieAnimSpeedSelected,
@@ -114,21 +105,9 @@ export function EditorContextMenuHost() {
     setChartTypeSelected,
     unlinkChartSelected,
     setLineDataOpenForId,
-    setCodeEditOpenForId,
     setRowsEditorOpenFor,
     setResourcesOpenForId,
-    setLegendItemsSelected,
-    setSequenceOpenForId,
-    can,
-    setChecklistItemsSelected,
-    toggleChecklistItem,
     setHeroCaptionSelected,
-    setDecisionStatusSelected,
-    setDecisionDateSelected,
-    setDecisionDriversSelected,
-    setPortalTargetSelected,
-    setPortalNameSelected,
-    createLinkedPortal,
     setSessionConfigSelected,
     setPickerSourceSelected,
     setPickerOptionsSelected,
@@ -143,17 +122,12 @@ export function EditorContextMenuHost() {
     previewElementStyle,
     commitElementStyle,
     burstSelectedStyle,
-    commitElements,
     resetArrowStyleSelected,
     commitArrowFlow,
     commitIconAnimation,
     previewArrowFlow,
     previewIconAnimation,
     setIconAnimationSpeedSelected,
-    setProgressSelected,
-    setProgressAnimSelected,
-    setProgressAnimSpeedSelected,
-    setProgressAnimRepeatSelected,
     setFlowSpeedSelected,
     setIconAnimationRepeatSelected,
     setFlowRepeatSelected,
@@ -170,7 +144,6 @@ export function EditorContextMenuHost() {
     setArrowStrokeStyleSelected,
     setArrowRouteBehindSelected,
     setArrowExactStartSelected,
-    setLaneUprightTitleSelected,
     setArrowEndsSelected,
     setArrowheadSizeSelected,
     setArrowheadShapeSelected,
@@ -248,7 +221,6 @@ export function EditorContextMenuHost() {
       onPreviewIconWeight={previewIconWeight}
       onSetTextAlign={commitTextAlign}
       onPreviewTextAlign={previewTextAlign}
-      onSetLaneUprightTitle={setLaneUprightTitleSelected}
       onBringToFront={bringSelectedToFront}
       onSendToBack={sendSelectedToBack}
       layers={layers}
@@ -295,10 +267,6 @@ export function EditorContextMenuHost() {
       onPreviewMarker={previewMarker}
       onSetMarkerSize={commitMarkerSize}
       onPreviewMarkerSize={previewMarkerSize}
-      onSetRating={setRatingSelected}
-      onSetRatingAnim={setRatingAnimSelected}
-      onSetRatingAnimSpeed={setRatingAnimSpeedSelected}
-      onSetRatingAnimRepeat={setRatingAnimRepeatSelected}
       onSetPieData={setPieDataSelected}
       onSetPieAnim={setPieAnimSelected}
       onSetPieAnimSpeed={setPieAnimSpeedSelected}
@@ -311,7 +279,6 @@ export function EditorContextMenuHost() {
       onSetChartType={setChartTypeSelected}
       onUnlinkChart={unlinkChartSelected}
       onEditLineData={setLineDataOpenForId}
-      onEditCodeBlock={setCodeEditOpenForId}
       // A locked element's rows dialogs close as they open (EditorElementDialogs), so none is offered.
       onEditRows={
         rowsLocked
@@ -321,24 +288,8 @@ export function EditorContextMenuHost() {
               setRowsEditorOpenFor({ id, kind });
             }
       }
-      onSetLegendItems={setLegendItemsSelected}
-      onEditSequence={
-        ctxSelectedEl?.type === 'shape' &&
-        ctxSelectedEl.shape === 'sequence' &&
-        canEditSequence(can, ctxSelectedEl)
-          ? setSequenceOpenForId
-          : undefined
-      }
       chartThemeRamp={themeChartPalette(getTheme(activeTab.theme))}
-      onSetChecklistItems={setChecklistItemsSelected}
-      onToggleChecklistItem={toggleChecklistItem}
       onSetHeroCaption={setHeroCaptionSelected}
-      onSetDecisionStatus={setDecisionStatusSelected}
-      onSetDecisionDate={setDecisionDateSelected}
-      onSetDecisionDrivers={setDecisionDriversSelected}
-      onSetPortalTarget={setPortalTargetSelected}
-      onSetPortalName={setPortalNameSelected}
-      onCreateLinkedPortal={createLinkedPortal}
       onSetSession={setSessionConfigSelected}
       onSetPickerSource={setPickerSourceSelected}
       onSetPickerOptions={setPickerOptionsSelected}
@@ -357,13 +308,7 @@ export function EditorContextMenuHost() {
         end: clearStylePreview,
         commit: (map, telemetryType) => commitElementStyle(map, telemetryType),
         burst: burstSelectedStyle,
-        commitTab: (map, telemetryType) => {
-          commitElements(map);
-          track('Element', 'Changed', telemetryType);
-        },
       }}
-      onApplyCodeTheme={commitCodeTheme}
-      onPreviewCodeTheme={previewCodeTheme}
       tableColorPresets={tableColorPresets(getTheme(activeTab.theme))}
       onApplyTablePreset={commitTablePreset}
       onPreviewTablePreset={previewTablePreset}
@@ -376,10 +321,6 @@ export function EditorContextMenuHost() {
       onPreviewIconAnimation={previewIconAnimation}
       onAnimationPreviewEnd={clearStylePreview}
       onSetIconAnimationSpeed={setIconAnimationSpeedSelected}
-      onSetProgress={setProgressSelected}
-      onSetProgressAnim={setProgressAnimSelected}
-      onSetProgressAnimSpeed={setProgressAnimSpeedSelected}
-      onSetProgressAnimRepeat={setProgressAnimRepeatSelected}
       onSetFlowSpeed={setFlowSpeedSelected}
       onSetIconAnimationRepeat={setIconAnimationRepeatSelected}
       onSetFlowRepeat={setFlowRepeatSelected}
@@ -407,8 +348,6 @@ export function EditorContextMenuHost() {
       onResetAspectRatio={resetAspectRatioSelected}
       onSetSize={setSizeSelected}
       colourPalette={swatches}
-      tagColours={tagColoursOf(activeTab)}
-      onSetTagColour={setTagColour}
       onToggleTableHeaderRow={setTableHeaderRowSelected}
       onToggleTableHeaderColumn={setTableHeaderColumnSelected}
       onToggleTableZebra={setTableZebraSelected}

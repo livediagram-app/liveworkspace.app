@@ -56,9 +56,6 @@ const NOT_COPIED = [
   'actions',
   'note',
   'noteRich',
-  'mindParentId',
-  'mindFlow',
-  'mindSpacing',
 ] as const;
 
 // A slot's copy of a chart: the same type, range, columns and look, reading the same cells, as an element of its own.

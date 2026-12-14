@@ -4,10 +4,12 @@ import { renderHook } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import {
   createArrow,
+  createImage,
   createShape,
   createTable,
   DEFAULT_ANIMATION_SPEED,
   type Element,
+  type ImageElement,
   type Tab,
 } from '@liveplanner/project';
 import { useElementStyle } from './useElementStyle';
@@ -134,30 +136,16 @@ describe('useElementStyle shape markers (docs/specs/009-elements/shape-markers.m
   });
 });
 
-describe('useElementStyle rating (docs/specs/009-elements/rating.md)', () => {
-  it('sets the star score (clamped 0..5) on the rating shape', () => {
-    const a = createShape('rating', 0, 0);
-    const { style, result } = harness([a], new Set([a.id]));
-    style.setRatingSelected(4);
-    expect((result()[0] as { rating?: number }).rating).toBe(4);
-    style.setRatingSelected(99);
-    expect((result()[0] as { rating?: number }).rating).toBe(5);
-  });
-
-  it('sets and clears the rating animation', () => {
-    const a = createShape('rating', 0, 0);
-    const { style, result } = harness([a], new Set([a.id]));
-    style.setRatingAnimSelected('twinkle');
-    expect((result()[0] as { ratingAnim?: string }).ratingAnim).toBe('twinkle');
-    style.setRatingAnimSelected(null);
-    expect((result()[0] as { ratingAnim?: string }).ratingAnim).toBeUndefined();
-  });
-
-  it('leaves non-rating shapes untouched', () => {
-    const a = createShape('square', 0, 0);
-    const { style, result } = harness([a], new Set([a.id]));
-    style.setRatingSelected(4);
-    expect((result()[0] as { rating?: number }).rating).toBeUndefined();
+describe('useElementStyle Caption Card (docs/specs/009-elements/web-components-and-no-groups.md)', () => {
+  it('adds and removes a caption card on any image', () => {
+    const img = createImage(0, 0);
+    const { style, result } = harness([img], new Set([img.id]));
+    style.setHeroCaptionSelected(true);
+    expect((result()[0] as ImageElement).heroCaption?.title).toBe('Hero title');
+    style.setHeroCaptionSelected(true);
+    expect((result()[0] as ImageElement).heroCaption?.title).toBe('Hero title');
+    style.setHeroCaptionSelected(false);
+    expect('heroCaption' in (result()[0] as ImageElement)).toBe(false);
   });
 });
 
