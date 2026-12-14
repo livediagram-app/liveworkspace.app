@@ -65,7 +65,6 @@
     "./components/canvas/PageContentsPanel": "./src/components/canvas/PageContentsPanel.tsx",
     "./components/canvas/PageContentsSidebar": "./src/components/canvas/PageContentsSidebar.tsx",
     "./components/canvas/ContentsOptions": "./src/components/canvas/ContentsOptions.tsx",
-    "./components/canvas/PageLockButton": "./src/components/canvas/PageLockButton.tsx",
     "./components/canvas/AppearanceRowList": "./src/components/canvas/AppearanceRowList.tsx",
     "./components/canvas/PageLabelCard": "./src/components/canvas/PageLabelCard.tsx",
     "./components/canvas/PageTitleBar": "./src/components/canvas/PageTitleBar.tsx",

@@ -5,7 +5,10 @@
 // page, named Locked beside it on a desktop.
 import { lucideLock, lucideLockOpen } from '@liveworkspace/icons/lucide';
 import { lucideGlyph, Tooltip } from '@liveworkspace/ui';
-import { TITLE_BAR_BUTTON, titleBarButtonClass } from './PageTitleBar';
+import {
+  TITLE_BAR_BUTTON,
+  titleBarButtonClass,
+} from '@liveworkspace/workbench/components/canvas/PageTitleBar';
 
 const LockIcon = lucideGlyph(lucideLock, 14);
 const OpenIcon = lucideGlyph(lucideLockOpen, 14);
