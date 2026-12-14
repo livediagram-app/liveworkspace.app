@@ -173,20 +173,21 @@ const ORIGIN: Point = { x: 0, y: 0 };
 
 export function endpointPosition(endpoint: Endpoint, elements: Element[] | ElementIndex): Point {
   if (endpoint.kind === 'free') return { x: endpoint.x, y: endpoint.y };
-  let index: ElementIndex;
-  let memo: Map<ElementId, ArrowEnds>;
-  if (isElementIndex(elements)) {
-    index = elements;
+  const prebuilt = isElementIndex(elements);
+  const index = prebuilt ? elements : elementIndexFor(elements);
+  // A pinned end reads its box alone: no walk to set up on the hot path (every arrow on every render).
+  if (endpoint.kind !== 'on-arrow') return resolveEnd(endpoint, index, NO_WALK);
+  let memo = prebuilt ? undefined : resolvedEndsCache.get(index);
+  if (!memo) {
     memo = new Map<ElementId, ArrowEnds>();
-  } else {
-    index = elementIndexFor(elements);
-    memo = resolvedEndsCache.get(index) ?? new Map<ElementId, ArrowEnds>();
-    resolvedEndsCache.set(index, memo);
+    if (!prebuilt) resolvedEndsCache.set(index, memo);
   }
   return resolveEnd(endpoint, index, { memo, open: new Set<ElementId>(), looped: false });
 }
 
 type EndWalk = { memo: Map<ElementId, ArrowEnds>; open: Set<ElementId>; looped: boolean };
+// Only an `on-arrow` end walks; a pinned one never reads this.
+const NO_WALK: EndWalk = { memo: new Map(), open: new Set(), looped: false };
 
 function resolveEnd(endpoint: Endpoint, index: ElementIndex, walk: EndWalk): Point {
   if (endpoint.kind === 'free') return { x: endpoint.x, y: endpoint.y };
