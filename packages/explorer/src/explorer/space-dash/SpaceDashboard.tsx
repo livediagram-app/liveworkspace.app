@@ -74,7 +74,6 @@ import { WidgetEditBar } from '../home/WidgetEditBar';
 import type { DashSpace } from './more-cards-model';
 import { widgetName } from '../home/HomeDashboard';
 import type { AddStep, ExtraOffer } from '../home/AddWidgetDialog';
-import type { DashEmptyKind } from '../home/DashEmpty';
 import { AddWidgetIcon, LayoutIcon, ResetIcon } from '../home/home-icons';
 
 // The widgets added on 2026-12-13, each only when a layout holds it: one chunk, loaded on demand.
@@ -557,13 +556,14 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       </div>
     );
   };
-  // Add Widget offers this space's own cards it left out (and can show here), then Home's Folder and Ask Knowledge.
+  // Add Widget offers every card this space can show here (those on it marked Added), then Home's Folder and Ask
+  // Knowledge.
   const placed = new Set(columns.flat());
-  const extra: ExtraOffer[] = SPACE_CARDS.filter((id) => can[id] && !placed.has(id)).map((id) => ({
+  const extra: ExtraOffer[] = SPACE_CARDS.filter((id) => can[id]).map((id) => ({
     id,
     name: CARD_NAMES[id],
     line: CARD_LINES[id],
-    art: CARD_ART[id],
+    added: placed.has(id),
   }));
   // Add Widget speaks Home's layout: this one's three columns, seen as one list.
   const asHome = { main: [] as HomeWidgetId[], side: columns.flat() as HomeWidgetId[] };
@@ -720,25 +720,6 @@ const CARD_LINES: Record<SpaceCardId, string> = {
   used: 'What you open most here over two weeks.',
   pro: 'What Pro adds here, and how to upgrade.',
 };
-const CARD_ART: Record<SpaceCardId, DashEmptyKind> = {
-  changed: 'recent',
-  links: 'pinned',
-  images: 'used',
-  storage: 'folder',
-  people: 'live',
-  trash: 'gone',
-  activity: 'live',
-  live: 'live',
-  waiting: 'inbox',
-  due: 'cards',
-  calls: 'live',
-  pinned: 'pinned',
-  forms: 'inbox',
-  automations: 'inbox',
-  used: 'used',
-  pro: 'used',
-};
-
 const NONE_RECENT: never[] = [];
 const NONE_LIVE: never[] = [];
 const NONE_CALLS: never[] = [];

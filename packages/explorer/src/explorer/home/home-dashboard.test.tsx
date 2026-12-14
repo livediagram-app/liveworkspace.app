@@ -634,8 +634,8 @@ describe('widgets you add', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
     // Ask Knowledge is offered only where the page reaches liveknowledge.
-    expect(dialog.querySelector('[data-add-widget="knowledge"]')).toBeNull();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Add My Cards' }));
+    expect(dialog.querySelector('[data-picker-tile="knowledge"]')).toBeNull();
+    fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="cards"]')!);
     await waitFor(() => expect(columns().side?.[0]).toBe('cards'));
     const widget = await waitFor(() => {
       const el = section('my-cards');
@@ -654,7 +654,9 @@ describe('widgets you add', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const again = await screen.findByRole('dialog', { name: 'Add Widget' });
-    expect(again.querySelector('[data-add-widget="cards"] [data-added]')).toBeTruthy();
+    const added = again.querySelector<HTMLButtonElement>('[data-picker-tile="cards"]')!;
+    expect(added.querySelector('[data-picker-state="added"]')?.textContent).toBe('Added');
+    expect(added.disabled).toBe(true);
   });
 
   it('adds a Folder through its picker, shows its items, and removes it', async () => {
@@ -677,7 +679,7 @@ describe('widgets you add', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Add Folder' }));
+    fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="folder"]')!);
     const picker = await screen.findByRole('dialog', { name: 'Add a Folder' });
     fireEvent.click(await within(picker).findByText('Launch'));
     fireEvent.click(within(picker).getByRole('button', { name: 'Use This Folder' }));
