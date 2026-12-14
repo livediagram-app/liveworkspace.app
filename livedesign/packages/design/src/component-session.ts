@@ -13,6 +13,7 @@ import {
   type InstanceElement,
 } from './components';
 import { instanceScale, resolveInstance } from './component-resolve';
+import { applyComponentPatch, diffComponent } from './component-patch';
 import { isPointerTip } from '@liveworkspace/element-model/pointer-note';
 import { stepFontPx } from '@liveworkspace/element-model/chip';
 
@@ -201,4 +202,18 @@ export function finishComponentEdit(elements: Element[], instanceId: string): El
     out.push(el);
   }
   return out;
+}
+
+/** The main to save after a derive: only what the session changed since it last derived (`since`, the main it was
+ *  started from at first), laid over the main as it is now. Saving the whole derived main put back the session's old
+ *  copy of every element, so a peer's or an agent's change to an element the session never touched was reverted and
+ *  an element they added was removed. Null when the session changed nothing. */
+export function sessionChangeOnto(
+  current: DesignComponent,
+  since: DesignComponent,
+  derived: DesignComponent,
+  now: number,
+): DesignComponent | null {
+  const patch = diffComponent(since, derived);
+  return patch ? applyComponentPatch(current, patch, now) : null;
 }

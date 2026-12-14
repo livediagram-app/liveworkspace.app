@@ -5,9 +5,7 @@
 import { useCallback } from 'react';
 import {
   clampComponentName,
-  deriveComponentFromSession,
   detachInstance,
-  diffComponent,
   finishComponentEdit,
   isInstance,
   makeComponent,
@@ -24,7 +22,7 @@ import {
 } from '@livedesign/design';
 import { track } from '@/lib/telemetry';
 import type { ComponentLibraryState } from './useComponentLibrary';
-import type { OwnedComponentSessions } from './useComponentSession';
+import { saveSessionDerive, type OwnedComponentSessions } from './useComponentSession';
 
 /** Ids `<seed>-1`, `<seed>-2`, ... afresh on each run, so a change run twice mints the same ids. */
 function counter(seed: string): () => string {
@@ -202,12 +200,9 @@ export function useComponentActions(opts: {
     const inst = elements.find((e) => e.id === instanceId);
     const main =
       isInstance(inst) && inst.componentEditBy === selfId ? lookup(inst.componentId) : undefined;
-    const derived = main ? deriveComponentFromSession(elements, instanceId, main, now()) : null;
-    if (main && derived && diffComponent(main, derived)) {
-      library.changeComponent(derived);
-      return derived;
-    }
-    return main;
+    return main
+      ? saveSessionDerive(elements, instanceId, main, library.changeComponent, now(), true)
+      : main;
   };
 
   const startEdit = (instanceId: string) => {

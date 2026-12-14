@@ -125,6 +125,9 @@ never reads past the main's elements.
   to members re-target their `elementId`, to anything else become free; the frame is kept. A badge (sized by its
   text) maps back by its centre at its own size; a step's `textSize` is `stepFontPx` of its disc in the main. Returns
   `null` with no members.
+- `sessionChangeOnto(current, since, derived, now)`: what a derive saves, live and on Done (`saveSessionDerive`):
+  `diffComponent(since, derived)` applied to the main as it now is, `since` being the last derive this screen made
+  (the main at first), so a peer's or an agent's change to an element the session never touched is kept.
 - `finishComponentEdit(elements, instanceId)`: removes members, clears `componentEditBy`. With no members left it
   removes the instance too.
 - `endEmptiedSessions(prev, next)`: a session whose members were in `prev` and are all gone from `next` loses its

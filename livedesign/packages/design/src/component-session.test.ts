@@ -7,8 +7,10 @@ import {
   isEditedInstance,
   sessionMembers,
   startComponentEdit,
+  sessionChangeOnto,
   stampSessionMembers,
 } from './component-session';
+import { applyComponentPatch } from './component-patch';
 import { arrow, box, instanceOf, navMain } from './components.test.fixtures';
 import {
   createShape,
@@ -205,5 +207,25 @@ describe('the edit session', () => {
     const started = startComponentEdit(before, 'inst', chips, 'me');
     const derived = deriveComponentFromSession(settleChips(before, started), 'inst', chips, 2)!;
     expect(derived.elements).toEqual(chips.elements);
+  });
+
+  // "Two people changing different elements of one main both keep their change": a live derive lays only the
+  // session's own change over the main as it now is, never its old copy of an element a peer changed.
+  it("keeps a peer's change to an element the session never touched", () => {
+    const session = startComponentEdit([instanceOf(main)], 'inst', main, 'me');
+    const first = main.elements[0] as ShapeElement;
+    const fromPeer = applyComponentPatch(main, { upsert: [{ ...first, fillColor: '#ff0000' }] }, 5);
+    // Nothing changed in the session: nothing to save.
+    const same = deriveComponentFromSession(session, 'inst', fromPeer, 6)!;
+    expect(sessionChangeOnto(fromPeer, main, same, 6)).toBeNull();
+    // The session moves another element: that move lands, the peer's colour stays.
+    const second = main.elements[1]!;
+    const moved = session.map((e) =>
+      e.componentMember?.elementId === second.id ? { ...e, x: (e as ShapeElement).x + 10 } : e,
+    );
+    const derived = deriveComponentFromSession(moved, 'inst', fromPeer, 7)!;
+    const saved = sessionChangeOnto(fromPeer, main, derived, 7)!;
+    expect((saved.elements[0] as ShapeElement).fillColor).toBe('#ff0000');
+    expect((saved.elements[1] as ShapeElement).x).toBe((second as ShapeElement).x + 10);
   });
 });
