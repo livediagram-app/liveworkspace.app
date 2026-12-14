@@ -8,7 +8,7 @@ import { pv } from '@liveworkspace/template-previews/motion';
 export function templatePreviewGroup3(kind: TemplateKind): ReactElement | null {
   switch (kind) {
     case 'live-card':
-      // The group card opened flat: a pink cover page (title, photo slot,
+      // The group card opened flat: a pink cover page (title, the team's photo,
       // a party sticker) beside a cream message wall of pastel notes, each
       // with its initials badge, and a dashed slot waiting for yours.
       return (
@@ -24,17 +24,18 @@ export function templatePreviewGroup3(kind: TemplateKind): ReactElement | null {
             strokeWidth="0.6"
           />
           <rect x="8" y="7" width="18" height="2.6" rx="0.6" fill="rgb(15 23 42)" />
-          <rect
-            x="7"
-            y="12"
-            width="20"
-            height="20"
-            rx="1.5"
-            fill="rgb(241 245 249)"
-            stroke="rgb(148 163 184)"
-            strokeWidth="0.5"
-            strokeDasharray="1.5 1"
-          />
+          <rect x="7" y="12" width="20" height="20" rx="1.5" fill="rgb(91 141 239)" />
+          {[
+            [10.5, 'rgb(253 230 138)'],
+            [15, 'rgb(251 207 232)'],
+            [19.5, 'rgb(191 219 254)'],
+            [24, 'rgb(187 247 208)'],
+          ].map(([cx, fill]) => (
+            <g key={cx as number} fill={fill as string}>
+              <circle cx={cx as number} cy="23" r="1.6" />
+              <rect x={(cx as number) - 2} y="25.4" width="4" height="4.2" rx="1.6" />
+            </g>
+          ))}
           <circle cx="8" cy="41" r="3.4" fill="white" stroke="rgb(226 232 240)" strokeWidth="0.4" />
           <circle cx="8" cy="41" r="2" fill="rgb(244 114 182)" />
           <rect
