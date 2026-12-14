@@ -960,7 +960,8 @@ change them together.
   selected**, then its actions, each a button with a tooltip, then **Clear Selection** (a cross) at its end. Each action changes every selected card as **one write
   and one undo step**, reaching collaborators as one change:
   - **Move To**: a menu of the board's columns; the cards go to the end of that column, in the order they sit on the
-    board.
+    board. An All Cards board's one column names no state, so there it lists every state a board of the plan names;
+    an Archive board has no Move To (its cards come back with **Restore**).
   - **Assign**: the people a card can be assigned to (as the Assignee picker lists them), and **Unassign**.
   - **Priority**: Urgent, High, Medium, Low and **No Priority**.
   - **Labels**: the plan's labels, each adding it to every selected card that lacks it; under **Remove**, the labels

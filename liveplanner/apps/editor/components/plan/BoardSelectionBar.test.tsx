@@ -122,6 +122,32 @@ describe('BoardSelectionBar', () => {
     expect(plan.announce).toHaveBeenCalledWith('2 cards moved to Done');
   });
 
+  it("offers an All Cards board the plan's states, never its own column's, and an Archive board no Move To", () => {
+    const plan = { ...planOf(false), statusNames: new Map([['doing', 'Doing']]) } as ReturnType<
+      typeof planOf
+    >;
+    const allCards = {
+      columns: [{ id: 'all', status: 'all', name: 'All Cards' }],
+      allCards: true,
+    } as unknown as PlanBoardSetup;
+    const props = { plan, ordered: ['a', 'b'], palette: planPalette('light'), onClear: vi.fn() };
+    const { unmount } = render(<BoardSelectionBar {...props} setup={allCards} />);
+    pick('Move To');
+    expect(within(dialog()).queryByRole('button', { name: 'All Cards' })).toBeNull();
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Doing' }));
+    expect(plan.moveItems.mock.calls[0]![0]).toEqual([
+      { id: 'a', move: { status: 'doing', before: null } },
+      { id: 'b', move: { status: 'doing', after: 'a' } },
+    ]);
+    unmount();
+    const archive = {
+      columns: [{ id: 'archived', status: 'archived', name: 'Archived' }],
+      archive: true,
+    } as unknown as PlanBoardSetup;
+    render(<BoardSelectionBar {...props} setup={archive} />);
+    expect(screen.queryByRole('button', { name: 'Move To' })).toBeNull();
+  });
+
   it('says so when the cards are already in that column', () => {
     const plan = planOf(false);
     bar(plan);
