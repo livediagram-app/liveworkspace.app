@@ -117,11 +117,14 @@ export async function clearInviteLink(
 
 async function linkedTeam(db: D1Database, token: unknown, now: number) {
   if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null;
+  // The organisation line is the organisation's name, as every other team read has it (teams/reads.ts): a team made
+  // in an organisation keeps no typed line of its own.
   return db
     .prepare(
-      `SELECT t.id, t.name, t.organisation,
+      `SELECT t.id, t.name, COALESCE(o.name, t.organisation) AS organisation,
               (SELECT COUNT(*) FROM team_member c WHERE c.teamId = t.id AND c.status = 'joined') AS memberCount
-       FROM team t WHERE t.inviteLinkHash = ? AND t.inviteLinkExpiresAt > ? AND t.deletedAt IS NULL`,
+       FROM team t LEFT JOIN organisation o ON o.id = t.organisationId
+       WHERE t.inviteLinkHash = ? AND t.inviteLinkExpiresAt > ? AND t.deletedAt IS NULL`,
     )
     .bind(await sha256(token), now)
     .first<{ id: string; name: string; organisation: string | null; memberCount: number }>();

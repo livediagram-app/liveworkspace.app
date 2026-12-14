@@ -45,7 +45,9 @@ export async function handleAutomationRoutes(ctx: DocumentRouteContext): Promise
         callerId: owner,
         // Only someone the gate lets through is named: their rules and runs carry their name.
         person: () => authorOf(ctx, owner!),
-        reader: grantOn(ctx, id) !== null,
+        // A link to one tab reads no rule: a summary names the item's tabs, the ones it may not see included
+        // (docs/specs/013-workspace/automations.md "Share roles").
+        reader: grantOn(ctx, id)?.tabScope === null,
         // Describe a Rule on the caller's own key, or the item's team's (ai-keys.md "In the apps").
         aiKey: () => personAiKey(accountCredentials(env), ctx, existing.teamId),
       });

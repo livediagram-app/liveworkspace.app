@@ -13,13 +13,13 @@ of its own: the addresses a rule posts to are **Connections**, a tab of the Auto
 
 ## Share roles
 
-| Role                                        | Automations                                                                               |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **Editor** of the whole document, signed in | Everything: rules, Run Rule, Test Rule, the Audit Trail, Connections                      |
-| Editor through a link to one tab            | No Automations row; the routes answer 403 `automations_need_editor`                       |
-| **Participant**, **Viewer**                 | No Automations row; a rule's changes read "Automation · <rule>"                           |
-| A guest (an Editor link, signed out)        | The row opens to **Sign In**                                                              |
-| An API token of an Editor                   | Lists, adds, changes, tests and runs rules; no secrets, connections or Revert to Snapshot |
+| Role                                        | Automations                                                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Editor** of the whole document, signed in | Everything: rules, Run Rule, Test Rule, the Audit Trail, Connections                                                |
+| Editor through a link to one tab            | No Automations row; the routes answer 403 `automations_need_editor`, a rule's summary too (it names the other tabs) |
+| **Participant**, **Viewer**                 | No Automations row; a rule's changes read "Automation · <rule>"                                                     |
+| A guest (an Editor link, signed out)        | The row opens to **Sign In**                                                                                        |
+| An API token of an Editor                   | Lists, adds, changes, tests and runs rules; no secrets, connections or Revert to Snapshot                           |
 
 A document kept **Offline** offers **Sync Document** first: it has no rules until it is stored. The row wears
 **Sign In** or **Sync Document** beside its name while either stands. An embed and a workbench frame show no row.

@@ -225,7 +225,6 @@ describe("a rule's summary", () => {
     const readers: Who[] = [
       { id: BEN, level: 'view' },
       { id: BEN, level: 'participate' },
-      { id: BEN, level: 'edit', tab: 't1' },
       { id: 'guest_1', guest: true, level: 'view' },
       { token: { readOnly: true } },
     ];
@@ -245,6 +244,19 @@ describe("a rule's summary", () => {
     }
     const byName = await w.send('GET', `${BASE}/summary?name=tell%20people`, undefined, readers[0]);
     expect(byName.status).toBe(200);
+  });
+
+  it('is refused to a link to one tab, since it names the tabs that link cannot see', async () => {
+    const w = await started();
+    const rule = await w.rule({});
+    for (const level of ['view', 'edit'] as const) {
+      const scoped = await w.send('GET', `${BASE}/summary?rule=${rule.id}`, undefined, {
+        id: BEN,
+        level,
+        tab: 't1',
+      });
+      expect(scoped.status, level).toBe(403);
+    }
   });
 
   it('is refused to someone with no grant, and a rule that is gone is 404', async () => {

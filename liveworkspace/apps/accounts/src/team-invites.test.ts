@@ -184,6 +184,17 @@ describe('the organisation line', () => {
     const made = await createTeam(db, ADA, 'Design', T0);
     expect(made).toMatchObject({ ok: true, value: { organisation: 'Design' } });
   });
+
+  it("is the join link's line too: the organisation's name, not the team's old typed line", async () => {
+    const made = await createTeam(db, ADA, 'Design', T0, 'Northwind');
+    if (!made.ok) throw new Error(made.error);
+    const link = await makeInviteLink(db, ADA, made.value.id, SECRET, BASE, T0);
+    if (!link.ok) throw new Error(link.error);
+    expect(await previewInviteLink(db, tokenOf(link.value.url), null, T0)).toMatchObject({
+      teamName: 'Design',
+      organisation: 'Northwind',
+    });
+  });
 });
 
 describe('declining from the email', () => {
