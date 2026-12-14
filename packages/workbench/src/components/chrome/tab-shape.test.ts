@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   TAB_ADD_CLASS,
   TAB_BAR_CLASS,
+  TAB_CONNECT_CLASS,
   TAB_DASHED_CLASS,
+  TAB_MENU_BUTTON_CLASS,
   TAB_SCROLL_BUTTON_CLASS,
   TAB_STRIP_CLASS,
   tabShapeClass,
@@ -119,9 +121,19 @@ describe('the strip and bar', () => {
     );
   });
 
-  it('gives Add tab a 44px tap area and the tabs’ wash', () => {
+  it('gives Add tab a 44px tap area standing on the strip’s foot, and the tabs’ wash', () => {
     expect(classes(TAB_ADD_CLASS)).toEqual(
-      expect.arrayContaining(['touch-target', 'hover:bg-slate-400/[0.16]']),
+      expect.arrayContaining(['relative', 'touch-target-foot', 'hover:bg-slate-400/[0.16]']),
+    );
+  });
+
+  // liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md.
+  it('stands the Tab menu’s and Connect a File’s pads on the strip’s foot, Connect a File 16px off Add tab', () => {
+    expect(classes(TAB_MENU_BUTTON_CLASS)).toEqual(
+      expect.arrayContaining(['relative', 'h-6', 'w-6', 'touch-target-foot']),
+    );
+    expect(classes(TAB_CONNECT_CLASS)).toEqual(
+      expect.arrayContaining(['relative', 'touch-target-foot', 'pointer-coarse:ml-4']),
     );
   });
 });

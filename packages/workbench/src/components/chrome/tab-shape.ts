@@ -106,12 +106,21 @@ export const TAB_CARET_CLASS =
 export const TAB_DASHED_CLASS =
   'flex h-10 shrink-0 items-center gap-1 rounded-t-[10px] border-x border-t border-dashed border-slate-300 px-3.5 text-[13.5px] font-medium text-slate-500 dark:border-slate-600 dark:text-slate-400';
 
-// Add tab: a quiet `+` after the last tab, with the tabs' inset wash on hover.
+// Add tab: a quiet `+` after the last tab, with the tabs' inset wash on hover. On a touch screen its 44px pad stands on
+// the strip's foot (`touch-target-foot`), so the strip's clip takes none of it
+// (liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md).
 export const TAB_ADD_CLASS =
-  'relative mb-1.5 ml-1 flex size-7 shrink-0 cursor-pointer touch-target items-center justify-center rounded-lg text-lg leading-none text-slate-500 transition-colors duration-150 hover:bg-slate-400/[0.16] hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-slate-400/[0.08] dark:hover:text-slate-100 motion-reduce:transition-none';
+  'relative mb-1.5 ml-1 flex size-7 shrink-0 cursor-pointer touch-target-foot items-center justify-center rounded-lg text-lg leading-none text-slate-500 transition-colors duration-150 hover:bg-slate-400/[0.16] hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-slate-400/[0.08] dark:hover:text-slate-100 motion-reduce:transition-none';
 
 // Connect a File, right of Add tab (liveworkspace/docs/specs/004-index/connected-tabs.md "From the tab bar"): Add tab's
 // size and wash around the liveworkspace logo. A desktop's only: gone below `md` and on a phone, where Connect File
-// stays on the start screen.
+// stays on the start screen. A touch screen wide enough to show it (a tablet) stands it 16px off Add tab, so their pads
+// never meet.
 export const TAB_CONNECT_CLASS =
-  'relative mb-1.5 ml-0.5 flex size-7 shrink-0 cursor-pointer touch-target items-center justify-center rounded-lg transition-colors duration-150 hover:bg-slate-400/[0.16] focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-400/[0.08] motion-reduce:transition-none max-md:hidden phone:hidden';
+  'relative mb-1.5 ml-0.5 pointer-coarse:ml-4 flex size-7 shrink-0 cursor-pointer touch-target-foot items-center justify-center rounded-lg transition-colors duration-150 hover:bg-slate-400/[0.16] focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-400/[0.08] motion-reduce:transition-none max-md:hidden phone:hidden';
+
+// The open tab's menu button (`⋯`), one for every editor's tab: a 24px square, its 44px pad standing on the strip's foot
+// on a touch screen (`touch-target-foot`). TabFrame's menu slot gives it 10px either side there, so the pad reaches
+// neither the avatars before it nor the next tab (tab-bar-touch-targets.md).
+export const TAB_MENU_BUTTON_CLASS =
+  'relative flex h-6 w-6 touch-target-foot items-center justify-center rounded text-current/70 transition hover:bg-white/40 hover:text-current';

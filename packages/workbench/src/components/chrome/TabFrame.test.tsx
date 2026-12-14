@@ -94,6 +94,17 @@ describe('TabFrame', () => {
     expect(screen.getByRole('button', { name: 'Tab menu' })).toBeTruthy();
   });
 
+  // liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md "The Tab menu stands clear".
+  it('stands the menu 10px clear each side on a touch screen, the reach of its pad', () => {
+    render(
+      <TabFrame {...props({ active: true, menu: <button type="button">Tab menu</button> })} />,
+    );
+    const slot = screen.getByRole('button', { name: 'Tab menu' }).parentElement!;
+    expect(slot.className.split(' ')).toEqual(
+      expect.arrayContaining(['pl-1', 'pointer-coarse:pl-2.5', 'pointer-coarse:pr-2.5']),
+    );
+  });
+
   it('draws the drag caret on the side the tab will land, and dims the dragged tab', () => {
     const { container, rerender } = render(<TabFrame {...props({ caret: 'before' })} />);
     expect(container.querySelector('[aria-hidden].-left-\\[2px\\]')).toBeTruthy();
