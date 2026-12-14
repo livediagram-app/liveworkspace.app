@@ -421,7 +421,7 @@ describe('resolveActiveLayerId — the fallback must be usable', () => {
   });
 });
 
-// docs/specs/006-document/layers.md "Visibility": what snapping lines up with.
+// docs/specs/006-design/layers.md "Visibility": what snapping lines up with.
 describe('layerSnapTargets', () => {
   const layers = [
     { id: 'gone', name: 'Hidden', visible: false },
