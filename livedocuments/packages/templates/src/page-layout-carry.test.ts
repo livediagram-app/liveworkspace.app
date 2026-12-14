@@ -121,19 +121,46 @@ describe('carryPageContent', () => {
     ];
     const out = labels(carryPageContent(prev, placed));
     expect(out[0]).toBe('42%');
-    // The headline found no title, so it took the body place.
-    expect(out[1]).toBe('Headline words');
+    // The headline found no title place, so it is kept below rather than set as an item.
+    expect(out.slice(1)).toEqual(['slot', 'Headline words']);
   });
 
-  it('sends leftover words to the nearest role with room, body never into the title', () => {
+  it('fills the items in order, never the title or the lead, and keeps the rest', () => {
     const prev = [text(0, 'One'), text(100, 'Two'), text(200, 'Three')];
     const placed = [
       text(0, 'Title slot', { textSize: 'lg', textScale: 2, height: 100 }),
       text(100, 'Lead slot', { textSize: 'lg' }),
       text(200, 'body slot'),
     ];
-    // Body first into body, then the lead; the title keeps its own words, and Three is kept below.
-    expect(labels(carryPageContent(prev, placed))).toEqual(['Title slot', 'Two', 'One', 'Three']);
+    expect(labels(carryPageContent(prev, placed))).toEqual([
+      'Title slot',
+      'Lead slot',
+      'One',
+      'Two\nThree',
+    ]);
+  });
+
+  it('pairs headings with headings and details with details, each in order', () => {
+    const item = (y: number, head: string, detail: string) => [
+      text(y, head, { textBold: true, height: 40 }),
+      text(y + 40, detail, { height: 40 }),
+    ];
+    const prev = [...item(0, 'Head A', 'Detail A'), ...item(100, 'Head B', 'Detail B')];
+    // The new layout's items side by side: each a heading over its detail.
+    const card = (x: number, head: string, detail: string) => [
+      text(0, head, { textBold: true, x, width: 280, height: 40 }),
+      text(40, detail, { x, width: 280, height: 40 }),
+    ];
+    const placed = [
+      ...card(320, 'Second head', 'Second detail'),
+      ...card(0, 'First head', 'First detail'),
+    ];
+    expect(labels(carryPageContent(prev, placed))).toEqual([
+      'Head B',
+      'Detail B',
+      'Head A',
+      'Detail A',
+    ]);
   });
 
   it('keeps words with no place in one plain text box under the layout; a picture with no place stays behind', () => {
@@ -149,9 +176,11 @@ describe('carryPageContent', () => {
       type: 'text',
       label: 'First\nWords',
       x: 0,
-      y: 108,
+      y: 124,
       width: 600,
       textSize: 'md',
+      textAlignX: 'left',
+      textAlignY: 'top',
     });
     expect(kept.textScale).toBeUndefined();
     expect(kept.id).not.toBe(square.id);
@@ -278,8 +307,9 @@ describe('carryPageContent', () => {
       'HOW WE WORK',
       'A point of mine',
     ]);
-    // A label with no label place left falls into body.
+    // A label with no label place left is kept below, never set as an item.
     expect(labels(carryPageContent(prev.slice(0, 1), [text(0, 'Body slot')]))).toEqual([
+      'Body slot',
       'OUR WORK',
     ]);
   });

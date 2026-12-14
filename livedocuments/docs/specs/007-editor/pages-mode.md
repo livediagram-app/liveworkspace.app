@@ -1109,18 +1109,26 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
   - **Only what was written carries.** Placeholder words from any layout ("Your big headline"), an
     empty image placeholder, or a chart, stat row or icon left as a layout made it, stay behind:
     switching between untouched layouts shows each one's own placeholders.
-  - **Words go by role.** The page's text sorts into its **title** (its most prominent words, at
-    least the large text size), its **lead** lines (a subtitle, a lead, a statement: type at least
-    as large as the large text size), its **body** (points, list items, paragraphs: the rest), its
-    **labels** (an eyebrow or kicker over a title, a column's heading, a field's name: type smaller
-    than 19 px, or set in capitals or letter-spaced and smaller than the large size) and its
-    **figures** ("73%", "12k", "$4.2M", "2026"), each in reading order (top to bottom, then left to
-    right). The title lands in the new title, the lead in the lead, list items in the body places in
-    order, labels in labels and figures in figures.
-    - **Nothing lands in a label unless it was one**: a label place (Contents' small capitals over
-      its title, a field's name) takes only words that were a label, and figures land only in figures.
-    - Words left over once their role is full take the nearest role that still has room: a title
-      then a lead then body; a lead then body then the title; body then a lead; a label then body.
+  - **Words go by role, items in order** (Work Tracker 1763). A page is read as its blocks: side-by-side
+    columns first, each top to bottom, else stacked rows, each left to right (boxes touching or under
+    4 px apart read as one block, so a heading stays on its detail). In that order its text sorts into
+    its **title** (its most prominent words, at least the large text size), the title's **kicker** (a
+    single line just over it, at most 60% of its size: a label), its **lead** (the first words after
+    the title, at least 60% as wide: a subtitle or standfirst), its **labels** (an eyebrow, a column's
+    heading, a field's name: type smaller than 19 px, or set in capitals or letter-spaced and smaller
+    than the large size), its **figures** ("73%", "12k", "$4.2M", "2026"), and its **items**: each
+    item's **heading** (bold words) and its **detail** (the rest).
+    - The title lands in the new title (shrinking as far as the large size rather than leave it),
+      the lead in the lead, labels in labels and figures in figures, each in order.
+    - **Items keep their order and their pairs**: headings land in the new layout's headings and
+      details in its details, each in reading order, so the third point and its reason land in the
+      third card's name and line. Items left over once their own kind is full fill the item places
+      still free after them, in order; a heading never goes back to a place before one already
+      filled.
+    - **Nothing lands in a label, the title or the lead unless it was one**: a label place
+      (Contents' small capitals over its title, a field's name) takes only words that were a label,
+      an item never becomes the title or a page's lead, and figures land only in figures. A title,
+      lead or label with no place of its own is kept (below).
     - A text that is only a mark, with no letter or digit (Quote Card's huge quote mark), is the layout's
       ornament, not a place for words: it keeps its mark and takes no role, so a carried title never lands
       in it.
@@ -1133,13 +1141,14 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     words waits for the next one that holds words, and one with data too leaves its words behind.
   - **Words fit their new place, never shrunk to unreadable**: carried words keep the place's type,
     shrinking (never growing) only when they would overflow it, and never below 60% of the place's
-    own size nor under 14 px. Words that would need more than that pass the place by for the next
-    free one of their role (then the roles they fall back to): a paragraph never fills a one-line
-    name card (Structure's Field) in tiny type.
+    own size (a title: the large size) nor under 14 px. Words that would need more than that pass
+    the place by for the next free one of their kind that holds them, the place passed by keeping its
+    own words; with none they are kept (below): a paragraph never fills a one-line name card
+    (Structure's Field) in tiny type.
   - **Words are never lost.** Every word the person wrote that finds no place (words, figures and a
     shape's words alike) lands in one plain text box at the foot of the page's content box: body
-    type, the content box's width, each piece on its own line in reading order, as tall as its lines.
-    It sits under the layout where there is room for it there, else over the layout's foot, so the
+    type set left and top, the content box's width, each piece on its own line in reading order, as
+    tall as its lines. It sits 24 px under the layout where there is room for it there, else over the layout's foot, so the
     words show at once, readable and editable, to move or delete. Pictures and data that find no
     place go with the rest of the page's content (Undo brings it back).
   - An agent's `layout` change (the MCP tools) stays a plain replace: an agent writes its own
