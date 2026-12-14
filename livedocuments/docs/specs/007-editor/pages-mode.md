@@ -1109,21 +1109,16 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
   - **Only what was written carries.** Placeholder words from any layout ("Your big headline"), an
     empty image placeholder, or a chart, stat row or icon left as a layout made it, stay behind:
     switching between untouched layouts shows each one's own placeholders.
-  - **Words go by role.** The page's text sorts into its **title** (its most prominent words, at
-    least the large text size), its **lead** lines (a subtitle, a lead, a statement: type at least
-    as large as the large text size), its **body** (points, list items, paragraphs: the rest), its
-    **labels** (an eyebrow or kicker over a title, a column's heading, a field's name: type smaller
-    than 19 px, or set in capitals or letter-spaced and smaller than the large size) and its
-    **figures** ("73%", "12k", "$4.2M", "2026"), each in reading order (top to bottom, then left to
-    right). The title lands in the new title, the lead in the lead, list items in the body places in
-    order, labels in labels and figures in figures.
-    - **Nothing lands in a label unless it was one**: a label place (Contents' small capitals over
-      its title, a field's name) takes only words that were a label, and figures land only in figures.
-    - Words left over once their role is full take the nearest role that still has room: a title
-      then a lead then body; a lead then body then the title; body then a lead; a label then body.
-    - A text that is only a mark, with no letter or digit (Quote Card's huge quote mark), is the layout's
-      ornament, not a place for words: it keeps its mark and takes no role, so a carried title never lands
-      in it.
+  - **Words go by role.** The page's text sorts into its **title** (its most prominent words), its
+    **large** lines (a subtitle, a lead, a statement: type at least as large as the large text
+    size) and its **body** (the rest), each in reading order (top to bottom, then left to right).
+    The title lands in the new title, the first large line in the first large line, and so on.
+    **Figures** ("73%", "12k", "$4.2M", "2026") are a role of their own and land only in figures.
+    Words left over once their role is full take the nearest role that still has room (a title
+    then large then body; large then body then title; body then large then title).
+    A text that is only a mark, with no letter or digit (Quote Card's huge quote mark), is the layout's
+    ornament, not a place for words: it keeps its mark and takes no role, so a carried title never lands
+    in it.
   - **Pictures go to pictures**, the largest first into the largest place, taking that place's fit: filling it
     (cropped), or shown whole where the place shows its picture whole (Product Shot's frame, `objectFit: 'contain'`).
   - **The same element carries its data**: a stat row's stats, a chart's figures, a callout's
@@ -1131,17 +1126,9 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
     labelled box), never onto a plain one of the same kind such as a word-less card: a shape with only
     words waits for the next one that holds words, and one with data too leaves its words behind.
-  - **Words fit their new place, never shrunk to unreadable**: carried words keep the place's type,
-    shrinking (never growing) only when they would overflow it, and never below 60% of the place's
-    own size nor under 14 px. Words that would need more than that pass the place by for the next
-    free one of their role (then the roles they fall back to): a paragraph never fills a one-line
-    name card (Structure's Field) in tiny type.
-  - **Words are never lost.** Every word the person wrote that finds no place (words, figures and a
-    shape's words alike) lands in one plain text box at the foot of the page's content box: body
-    type, the content box's width, each piece on its own line in reading order, as tall as its lines.
-    It sits under the layout where there is room for it there, else over the layout's foot, so the
-    words show at once, readable and editable, to move or delete. Pictures and data that find no
-    place go with the rest of the page's content (Undo brings it back).
+  - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
+    only when they would overflow it, and never below 40% of the place's own size.
+  - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
   - An agent's `layout` change (the MCP tools) stays a plain replace: an agent writes its own
     words afterwards, by element id.
 - Placed elements are ordinary elements. The selection is cleared (nothing replaced stays
