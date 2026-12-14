@@ -570,6 +570,26 @@ describe('agents’ comments', () => {
     );
   });
 
+  it('refuses an edit of a claimed room-credited comment, and still lets its claimer delete it', async () => {
+    seed([
+      shape('a', {
+        commentThread: {
+          resolved: false,
+          comments: [comment('claimed', { authorId: ME, roomCredited: true, text: 'ship it' })],
+        },
+      }),
+    ]);
+    const res = await call({
+      method: 'PUT',
+      path: '/tabs/t1/comments/claimed',
+      body: { text: 'do not ship' },
+    });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: 'room_credited' });
+    expect((await threadOf('a'))!.comments[0]!.text).toBe('ship it');
+    expect((await call({ method: 'DELETE', path: '/tabs/t1/comments/claimed' })).status).toBe(204);
+  });
+
   it('lets a token edit and delete only the comments an agent wrote, never its person’s own', async () => {
     seed([
       shape('a', {

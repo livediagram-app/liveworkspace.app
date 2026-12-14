@@ -203,6 +203,15 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
   shows ([Who may do what](#who-may-do-what)): a picture held only by cards outside the tab answers `404`, as an id
   the plan never held does, so it shows nothing about cards the link can't reach. The same picture on a card the tab
   shows and on one it doesn't is served, since the visitor already sees it.
+- <a id="what-a-tab-scoped-writer-places"></a>**What a tab-scoped writer places**: a picture is served through any
+  card field holding its id, so a card write from a tab-scoped Editor or Participant (a create, a patch, a move, many
+  patches or moves at once) may name, in any field (an Image field, a Several Images list, an Attachments entry, or a
+  text value), only a picture its tab already shows or one the writer uploaded (the media service names them its
+  owner). Any other picture the plan holds a grant for (one only cards outside the tab hold) refuses the write
+  (`400 field_value_invalid`, naming the field), so naming another tab's picture never makes it this tab's. An id the
+  plan holds no grant for serves nothing and passes; a value the card already held passes, so a write that leaves
+  the field alone never asks. A whole-plan grant's writes are not checked. Known limit: putting back (undo) a picture
+  the writer removed from the tab's only card holding it, uploaded by someone else, is refused like any other.
 - **The Trash and deleting for good**: a trashed card keeps its pictures (Restore brings them back as they were). A
   card deleted for good no longer places them, and they leave storage as a removed picture does ("Removed
   pictures", below). A plan purged reports that it places none ("Images in use", below), and the service's daily

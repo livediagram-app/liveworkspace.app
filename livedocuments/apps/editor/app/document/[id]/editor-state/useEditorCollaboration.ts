@@ -149,6 +149,7 @@ export function useEditorCollaboration({
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
+    savedRevOf: persistenceSlice.tabRevisions.savedRevOf,
     setDocumentName,
     lastSavedNameRef,
   });

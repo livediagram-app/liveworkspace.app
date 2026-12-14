@@ -663,6 +663,59 @@ describe('who may do what', () => {
     ).toBe(404);
   });
 
+  // docs/specs/026-plan/items.md "What a tab-scoped writer places": a picture is served through any card field holding
+  // its id, so a scoped write may not name one only another tab's cards hold.
+  it("refuses a tab-scoped write naming a picture its tab doesn't show", async () => {
+    const bug = (
+      await call<ItemResponse>({
+        path: '/items',
+        body: { type: 'task', fields: { title: 'Bug', status: 'new', labels: ['bug'] } },
+      })
+    ).body.item;
+    // The plan holds grants for both pictures; only the bug (on the tab's board) holds `img-shown`, and only a card
+    // outside the tab's reach would hold `img-foreign`, which no card holds yet.
+    for (const id of ['img-foreign', 'img-shown']) {
+      sql.sql
+        .prepare(
+          `INSERT INTO card_image_grants (plan_id, image_id, created_at) VALUES ('d1', ?, 1)`,
+        )
+        .run(id);
+    }
+    await call({ path: `/items/${bug.id}`, body: { set: { labels: ['bug', 'img-shown'] } } });
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    const scoped = (path: string, body: unknown) =>
+      call({ path: `${path}?tabId=t1`, owner: 'v', code: 'TAB1', body });
+    // An Attachments entry, a text value and a list entry: each is how the plan serves a picture.
+    for (const set of [
+      { attachments: [{ id: 'img-foreign', name: 'a.png', size: 1, type: 'image/png' }] },
+      { title: 'img-foreign' },
+      { labels: ['bug', 'img-foreign'] },
+    ]) {
+      const res = await scoped(`/items/${bug.id}`, { set });
+      expect(res.status, JSON.stringify(set)).toBe(400);
+      expect(res.body).toMatchObject({ error: 'field_value_invalid' });
+    }
+    // Many at once, and a new card from the board, are refused the same way.
+    expect(
+      (await scoped('/items/patches', { items: [{ id: bug.id, set: { title: 'img-foreign' } }] }))
+        .body,
+    ).toMatchObject({ error: 'field_value_invalid', id: bug.id, field: 'title' });
+    expect(
+      (await scoped('/items', { type: 'task', fields: { title: 'img-foreign' } })).status,
+    ).toBe(400);
+    // A picture the tab already shows, or an id the plan holds no grant for, passes.
+    expect((await scoped(`/items/${bug.id}`, { set: { title: 'img-shown' } })).status).toBe(200);
+    expect((await scoped(`/items/${bug.id}`, { set: { title: 'img-nowhere' } })).status).toBe(200);
+    // The owner's whole-plan write is never asked.
+    expect(
+      (await call({ path: `/items/${bug.id}`, body: { set: { title: 'img-foreign' } } })).status,
+    ).toBe(200);
+    // And a scoped write leaving that value as it was passes.
+    expect((await scoped(`/items/${bug.id}`, { set: { labels: ['bug', 'later'] } })).status).toBe(
+      200,
+    );
+  });
+
   // A card id on another tab never shows through a create's `item_exists`: from a tab that shows only some cards a
   // create is refused before any id is looked at, the same answer whether the id is taken elsewhere or free.
   it('answers a tab-scoped create naming a card out of reach as it answers a free id', async () => {

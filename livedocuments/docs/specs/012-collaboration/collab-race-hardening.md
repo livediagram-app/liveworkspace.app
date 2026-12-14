@@ -172,7 +172,9 @@ left out the same way (Work Tracker #717).
   identity, so `rewriteCommentAuthors` credits a comment the ledger knows with the name the room saw it posted under,
   leaves its author id empty, and lets the author's own save (the only copy carrying their id) claim it. A claim
   takes the author id only: the words and the time stay as the room credited them, since the id on a saved copy is
-  the saver's to write and a claim proves nothing more. A comment that already has an author id is never re-claimed. Comment names are the sender's own choice.
+  the saver's to write and a claim proves nothing more. A claimed comment stays `roomCredited`, so its words stay locked after the claim too: no
+  later save, and no edit-own over REST (`403 room_credited`), changes them. A comment that already has an author id
+  is never re-claimed. Comment names are the sender's own choice.
 - **Ops sent while the socket is down are held, not dropped.** The room client keeps an outbox of document ops
   (bounded at 500) and flushes it, in order, right after the reconnect's hello and sync. Cursors, selections and other
   presence ops are not held.

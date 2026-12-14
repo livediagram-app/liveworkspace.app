@@ -175,6 +175,51 @@ describe('making, discarding and stripping a draft', () => {
     expect(withDraftSaved(tab).elements.map((e) => e.id)).toEqual(['kept', 'draft-only', 'box']);
   });
 
+  it('keeps a note with a conversation whose saved words went under the draft, on Save and on Discard', () => {
+    // page-comments.md "Detached": a note started on saved words, holding a comment, whose words an agent's
+    // write_article (or a restore) took from the saved page while the draft was open.
+    const marked: ArticleBlock = {
+      id: 'c',
+      type: 'paragraph',
+      runs: [{ text: 'on-call', note: 'held' }],
+    };
+    const thread = {
+      resolved: false,
+      comments: [
+        { id: 'k1', text: 'Who covers this?', createdAt: 1, authorName: 'A', authorColor: '#000' },
+      ],
+    };
+    const held = {
+      id: 'held',
+      type: 'article-note',
+      kind: 'comment',
+      x: 0,
+      y: 0,
+      commentThread: thread,
+    };
+    const started = { ...held, id: 'started' };
+    const plain = page([...saved, marked], {
+      elements: [held, started] as unknown as Tab['elements'],
+    });
+    const drafted = withDraftMade(
+      plain,
+      flowOf(...saved, marked, {
+        id: 'd',
+        type: 'paragraph',
+        runs: [{ text: 'new', note: 'started' }],
+      }),
+      'Priya',
+      7,
+    );
+    const agentWrote = {
+      ...drafted,
+      articles: { ...drafted.articles, 'art-1': flowOf(...saved, para('c', 'on-call')) },
+    } as Tab;
+    expect(withDraftSaved(agentWrote).elements.map((e) => e.id)).toEqual(['held', 'started']);
+    // Discarded, the note started on the draft's own words goes with them (editing.md "Cancel"); the other stays.
+    expect(withDraftDiscarded(agentWrote).elements.map((e) => e.id)).toEqual(['held']);
+  });
+
   it('says whether the draft differs from the saved page', () => {
     expect(draftDiffers(page(saved))).toBe(false);
     expect(draftDiffers(withDraftMade(page(saved), flowOf(...saved), 'P', 1))).toBe(false);

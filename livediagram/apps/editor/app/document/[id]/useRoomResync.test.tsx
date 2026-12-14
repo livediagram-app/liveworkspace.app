@@ -50,6 +50,7 @@ function setUp(
       lastSavedTabsRef: lastSaved,
       setTabLoadErrors: () => {},
       noteChangesetSeen: () => {},
+      savedRevOf: () => undefined,
       setDocumentName: (next) => {
         shownName = typeof next === 'function' ? next(shownName) : next;
       },

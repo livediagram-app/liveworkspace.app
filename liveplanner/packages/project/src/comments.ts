@@ -37,6 +37,9 @@ export type Comment = {
   // Teammates this comment @-tags (docs/specs/012-collaboration/comment-mentions.md). The handles also sit in
   // `text` as typed; this is who they resolve to. Absent when none.
   mentions?: CommentMention[];
+  // Credited from the room (posted live, stored by someone else's save first), so its author id, when it has one,
+  // came from a claim that proves nothing: its words stay locked for good (collab-race-hardening.md). Server-stamped.
+  roomCredited?: true;
   // The API token a comment was posted with, for the audit trail (docs/specs/024-agents/agent-presence.md
   // "Attribution"). Server-stamped, kept by every later save, seen only by its author; never sent to a room.
   tokenId?: string;

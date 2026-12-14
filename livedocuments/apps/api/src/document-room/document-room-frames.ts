@@ -1,6 +1,7 @@
 // One inbound frame on a room socket (document-room.ts webSocketMessage) and what it asks of the room: hello, identity,
 // grant, sync (catch-up), the selection lock, a follow, and a relayed op. Each takes the room.
 import { DOCUMENT_FORMAT, isRoomOpRef, parseBuildId } from '@livedocuments/api-schema';
+import { imageIdsNamedByOp, namesForeignImage } from '@liveworkspace/api-kit/image-refs';
 import { opForTheWire, stampCommentAuthor } from '@livedocuments/document';
 import { selectionFromOp } from '../room-selections';
 import type { ClientMessage } from '../types';
@@ -140,6 +141,7 @@ export function webSocketMessage(
       else void room.participantWrites.applyArticleOp(writer, msg.op, msg.ref);
       return;
     }
+    if (namesForeignPicture(room, session.tabScope ?? null, sender.role, msg.op)) return;
     // An Editor's element op the validator refuses goes nowhere; its sender alone hears why
     // (docs/specs/012-collaboration/realtime-conflict-resolution.md "An invalid element").
     if (!gate.presence && refusesElementOp(room, ws, msg)) return;
@@ -244,4 +246,22 @@ function refusesElementOp(
   const refused = room.elementGate(msg.op, msg.ref);
   if (refused) sendTo(room, ws, refused);
   return refused !== null;
+}
+
+// A tab-scoped Editor's op naming a picture the document already knows (placed on another tab, or granted) that its tab
+// does not place (docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures"): dropped, so
+// no unscoped peer applies it and saves it into the tab, which would make the picture the tab's and serve it to the
+// scoped link. The room knows no person, so it cannot tell the sender's own upload: an id the document does not know
+// yet relays, and the sender's own save keeps it only if it is theirs (tab-put-route.ts). One indexed read, only for
+// a scoped Editor's op that names a picture. A Participant's placement is left as it is.
+function namesForeignPicture(
+  room: DocumentRoom,
+  tabScope: string | null,
+  role: unknown,
+  op: unknown,
+): boolean {
+  if (tabScope === null || role !== 'edit') return false;
+  const ids = imageIdsNamedByOp(op);
+  if (ids.length === 0 || !room.storedSchema()) return false;
+  return namesForeignImage(room.state.storage.sql, tabScope, ids);
 }

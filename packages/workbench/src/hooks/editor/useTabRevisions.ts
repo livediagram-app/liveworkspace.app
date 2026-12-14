@@ -11,10 +11,13 @@ export function useTabRevisions(seen: ReadonlyMap<string, number>) {
     const saved = savedRef.current;
     if ((saved.get(tabId) ?? -1) < rev) saved.set(tabId, rev);
   }, []);
+  // The latest revision this editor's own saves wrote, read by a resync (olderThanOwnSave): a fetched copy older
+  // than it predates an edit the baseline may already hold. Stable; read when called.
+  const savedRevOf = useCallback((tabId: string) => savedRef.current.get(tabId), []);
   // Read when a message is built, never during render.
   const revOf = useCallback(
     (tabId: string) => Math.max(seen.get(tabId) ?? 0, savedRef.current.get(tabId) ?? 0),
     [seen],
   );
-  return { revOf, noteSaved };
+  return { revOf, noteSaved, savedRevOf };
 }

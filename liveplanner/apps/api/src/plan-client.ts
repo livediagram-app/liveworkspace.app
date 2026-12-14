@@ -97,6 +97,9 @@ type PlanRoomClient = {
   servesImage(imageId: string, tabScope: string | null): Promise<boolean>;
   // Which of these pictures the plan holds a grant for: the ones an agent may place on its cards.
   grantedImages(imageIds: readonly string[]): Promise<string[]>;
+  // Which of these pictures the plan serves to a reader confined to `tabScope` (items.md "What a tab-scoped writer
+  // places").
+  imagesShownOnTab(imageIds: readonly string[], tabScope: string): Promise<string[]>;
   // An agent's upload URL (plan-room/image-upload-tickets.ts): minted, then taken once by its PUT.
   mintUploadTicket(hash: string, ticket: UploadTicket): Promise<'minted' | 'full'>;
   takeUploadTicket(hash: string): Promise<UploadTicket | null>;
@@ -202,6 +205,7 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
     grantImage: (imageId) => room.grantImage(planId, imageId),
     servesImage: (imageId, tabScope) => room.servesImage(planId, imageId, tabScope),
     grantedImages: (imageIds) => room.grantedImages(planId, imageIds),
+    imagesShownOnTab: (imageIds, tabScope) => room.imagesShownOnTab(planId, imageIds, tabScope),
     mintUploadTicket: (hash, ticket) => room.mintUploadTicket(planId, hash, ticket),
     takeUploadTicket: (hash) => room.takeUploadTicket(planId, hash),
     exportCopy: (onlyTabId, copier, copyId) =>
@@ -272,6 +276,11 @@ type PlanRoomRpc = {
   grantImage(planId: string, imageId: string): Promise<void>;
   servesImage(planId: string, imageId: string, tabScope: string | null): Promise<boolean>;
   grantedImages(planId: string, imageIds: readonly string[]): Promise<string[]>;
+  imagesShownOnTab(
+    planId: string,
+    imageIds: readonly string[],
+    tabScope: string,
+  ): Promise<string[]>;
   mintUploadTicket(planId: string, hash: string, ticket: UploadTicket): Promise<'minted' | 'full'>;
   takeUploadTicket(planId: string, hash: string): Promise<UploadTicket | null>;
   exportCopy(
