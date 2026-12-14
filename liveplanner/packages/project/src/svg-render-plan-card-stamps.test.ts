@@ -31,9 +31,8 @@ const card = (extra: Partial<Item> = {}): Item => ({
   updatedBy: ALI,
   ...extra,
 });
-// A board's old field list leaves them out: the type's Display alone decides, as for Age.
-const face = (c: Item) =>
-  planCardFace(c, 0, 0, 300, { palette, types, boardFields: ['key', 'due'] }).svg;
+// The type's Display alone decides, as for Age.
+const face = (c: Item) => planCardFace(c, 0, 0, 300, { palette, types }).svg;
 
 describe('stamps on an exported card', () => {
   it('draws when it was made and last edited, and who by', () => {

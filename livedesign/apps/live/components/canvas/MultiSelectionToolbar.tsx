@@ -3,6 +3,8 @@ import { SendToButton } from '@liveworkspace/workbench/components/send-to/SendTo
 import { DuplicateIcon, EllipsisIcon, LockIcon, TrashIcon, HoverCard, Glyph } from '@livedesign/ui';
 import type { CombineOp } from '@/lib/combine/combine';
 import { CombineMenuButton } from '@/components/canvas/CombineMenu';
+import { AlignMenuButton } from '@liveworkspace/workbench/components/canvas/AlignMenu';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import { SaveToLibraryButton } from '@liveworkspace/workbench/components/library/SaveToLibraryButton';
 import type { LibrarySaveDraft } from '@liveworkspace/workbench/components/library/LibraryProvider';
 import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/SelectionFilterMenu';
@@ -25,6 +27,9 @@ type MultiSelectionToolbarProps = {
   // Combine (docs/specs/007-editor/logo-pages.md "Combine"): shown only while the selection can be
   // combined.
   onCombine?: (op: CombineOp) => void;
+  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Where it is"): an Editor's. Distribute is
+  // offered with three or more selected.
+  onAlign?: (action: AlignAction) => void;
   onDelete: () => void;
   onToggleLock: () => void;
   // Narrows the selection to one kind (Filter Selection menu). Omitted for
@@ -46,6 +51,7 @@ export function MultiSelectionToolbar({
   onDuplicate,
   onSaveToLibrary,
   onCombine,
+  onAlign,
   onDelete,
   onToggleLock,
   onFilter,
@@ -84,6 +90,9 @@ export function MultiSelectionToolbar({
               selection — the divider marks that boundary. */}
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
+      ) : null}
+      {onAlign ? (
+        <AlignMenuButton onAlign={onAlign} distribute={selectedElements.length >= 3} />
       ) : null}
       <HoverCard title="Duplicate" description="Duplicate the selection, arrows included.">
         <button

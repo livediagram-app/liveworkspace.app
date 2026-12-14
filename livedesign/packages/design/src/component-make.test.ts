@@ -216,3 +216,28 @@ describe('detachInstance', () => {
     expect(detachInstance(els, 'nope', navMain(), newId)).toBe(els);
   });
 });
+
+// docs/specs/009-elements/components.md "Screen links": a link made into a main stays on its element there, and Detach
+// gives it back to the plain element.
+describe('screen links through Make Component and Detach', () => {
+  const home = { kind: 'page', pageId: 'page-home' } as const;
+  it('keeps each element link in the main, and gives it back on detach', () => {
+    const els: Element[] = [
+      box('signIn', 100, 50, 80, 30, { link: home }),
+      box('google', 100, 90, 80, 30, { link: { ...home, transition: 'slide' } }),
+      box('plain', 0, 0),
+    ];
+    const r = makeComponent(els, new Set(['signIn', 'google']), opts);
+    if (!r.ok) throw new Error('refused');
+    expect(r.component.elements.map((e) => e.link)).toEqual([
+      home,
+      { ...home, transition: 'slide' },
+    ]);
+    // The instance has no link of its own: its members play theirs.
+    expect(r.instance).not.toHaveProperty('link');
+    const back = detachInstance(r.elements, r.instance.id, r.component, newId);
+    const linked = back.filter((e) => e.link);
+    expect(linked.map((e) => e.link)).toEqual([home, { ...home, transition: 'slide' }]);
+    expect(linked.map((e) => (e as ShapeElement).y)).toEqual([50, 90]);
+  });
+});

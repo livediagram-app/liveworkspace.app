@@ -24,7 +24,6 @@ export function tileSignature(tile: PaletteTileDef): string | null {
     case 'component':
       return null;
     case 'image':
-    case 'link-card':
       return a.type;
     default:
       return null;

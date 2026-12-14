@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FakeGoogle } from '@liveworkspace/fake-google';
+import { FakeGoogle } from '../fake-google';
 import { sentForm, sentUrl } from '@liveworkspace/vitest-config/sent-request';
 import { GOOGLE_CALL_TIMEOUT_MS } from '../constants';
 import { googleApiBase, googleOAuthBase, type GoogleConfig } from './google';

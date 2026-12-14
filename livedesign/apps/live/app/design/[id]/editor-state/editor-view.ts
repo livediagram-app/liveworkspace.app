@@ -100,6 +100,8 @@ export function editorView({
     insertLibraryItem: inputSlice.insertLibraryItem,
     dropBoardFile: inputSlice.dropBoardFile,
     hasClipboard: inputSlice.hasClipboard,
+    // Align and Distribute on the selection (docs/specs/008-canvas/align-and-distribute.md).
+    alignSelection: inputSlice.alignSelection,
     ...toolsSlice.panelLayout,
     ...toolsSlice.dialogs,
     ...selectionSlice.uiState,

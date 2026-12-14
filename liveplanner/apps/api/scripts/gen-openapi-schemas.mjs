@@ -21,7 +21,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const apiSchemaDir = resolve(here, '../../../packages/api-schema');
 const OUTPUT = resolve(here, '../src/openapi/schemas.generated.ts');
 
-// The DTOs the route manifest references by `$ref`. Transitive dependencies
+// The DTOs the route manifest references by `$ref`, or names in its prose (the views' JSON, `RefErrorBody`, an
+// import part's 202 `ItemsImportStaged`). Transitive dependencies
 // (e.g. Element / Anchor under Tab) are pulled in automatically by the
 // generator, so this lists only the roots the manifest names. A manifest entry
 // that references a type missing here fails the drift test's reference check;
@@ -42,7 +43,6 @@ export const ROOT_TYPES = [
   'FormResponseBody',
   'FormResponseAccepted',
   'FormReportBody',
-  'ActivityFormResponses',
   'SheetsResponse',
   'SheetResponse',
   'SheetCreateRequest',
@@ -96,7 +96,6 @@ export const ROOT_TYPES = [
   'CommunityPostInput',
   'CommunityMineResponse',
   'CommunityShareInfo',
-  'ApiToken',
   'WorkbenchTicketRequest',
   'WorkbenchTicketResponse',
   'WorkbenchWorkspaceTicketResponse',
@@ -108,20 +107,11 @@ export const ROOT_TYPES = [
   'WorkbenchPairingRequestView',
   'WorkbenchPairing',
   'WorkbenchPairingsResponse',
-  'ActivityAction',
-  'ActivityThread',
-  'ActivityCard',
-  'ActivityCardThread',
-  'SharedWithItem',
   'ParticipantRecord',
   'Team',
   'TeamListItem',
   'TeamMember',
   'TeamRole',
-  'TeamInvite',
-  'TeamInviteLink',
-  'TeamInviteLinkInfo',
-  'TeamInviteDecline',
   'CapabilitiesResponse',
   'CurrentTokenResponse',
   'ProjectCommentThread',

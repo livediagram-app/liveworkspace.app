@@ -500,7 +500,8 @@ exporting. Linking the element again, or clearing its link, mends it.
 - Pressing a linked element (a **hotspot**) follows its link with its transition: a screen link goes to its screen,
   a back link to the screen shown before (nothing on the first screen shown). A broken link is no hotspot. A
   hotspot is the element's drawn box, cut to the screen; a press on the topmost hotspot under the pointer wins. The
-  pointer is a hand over a hotspot.
+  pointer is a hand over a hotspot. A link made inside a component plays from each instance, a hotspot over each
+  linked element where the instance draws it ([Components](../009-elements/components.md) "Screen links").
 - A press anywhere else on the stage **flashes the hotspots** on the screen: each lights in the brand colour (a
   soft fill and an outline), holds half a second and fades, so a person can see what is clickable.
 - **Transitions** take 250 ms: Slide moves the new screen in from the right over the old one, which shifts a third
@@ -550,7 +551,8 @@ so a team sees every path through the screens at once while it edits them.
   palette offers it too (**Show Flow View** / **Hide Flow View**). It stays on in this browser tab until turned off,
   never remembered past a reload and never sent to anyone; on a tab that is not a wireframe tab, and in Zen, nothing
   is drawn, and the arrows come back on returning while it is on.
-- **What it draws**: each linked element's box (cut to its screen) outlined in the brand colour over a soft fill, and:
+- **What it draws** (a component's linked elements counting as linked elements where each instance draws them,
+  [Components](../009-elements/components.md) "Screen links"): each linked element's box (cut to its screen) outlined in the brand colour over a soft fill, and:
   - a **screen link** to the screen beside it (no screen between them): a curve from the side of the box facing that
     screen across the gap, entering the screen's near edge at the element's height (kept 24 px inside the screen's
     top and bottom), an arrowhead at the screen;

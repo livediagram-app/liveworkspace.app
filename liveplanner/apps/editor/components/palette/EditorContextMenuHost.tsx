@@ -11,6 +11,7 @@ import { useColourPalette } from '@/hooks/ui/useColourPalette';
 import { getTheme, shapeColorPresets, tableColorPresets, themeChartPalette } from '@/lib/themes';
 import { canEditSequence } from '@/lib/sequence-edit';
 import { panelEnabled } from '@/lib/user-preferences';
+import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
 
 // Lazy like the other heavy editor chrome: the menu's chunk loads on the
 // first right-click, not with the page.
@@ -33,6 +34,7 @@ const ReadOnlyElementMenuHost = dynamic(
 export function EditorContextMenuHost() {
   const {
     contextMenu,
+    alignSelection,
     userPreferences,
     activeTab,
     isReadOnly,
@@ -208,6 +210,10 @@ export function EditorContextMenuHost() {
   const rowsLocked = ctxSelectedEl?.locked === true;
   const ctxMemberIds =
     multiSelectedIds.size > 0 ? [...multiSelectedIds] : ctxSelectedEl ? [ctxSelectedEl.id] : [];
+
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): two or more
+  // selected; Distribute with three or more.
+  const align = alignChoices(isReadOnly ? 0 : ctxMemberIds.length);
 
   // The selection's layer for the Layer section's move-to dropdown
   // (docs/specs/006-project/layers.md): the single resolved layer every member shares, or null
@@ -418,6 +424,8 @@ export function EditorContextMenuHost() {
         closeContextMenu();
         setResourcesOpenForId(id);
       }}
+      onAlign={align.align ? (action) => void alignSelection(action) : undefined}
+      alignDistribute={align.distribute}
       selectionElements={ctxMemberIds
         .map((id) => activeTab.elements.find((e) => e.id === id))
         .filter((e): e is NonNullable<typeof e> => e != null)}

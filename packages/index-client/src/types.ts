@@ -430,17 +430,6 @@ export type GrantClaims = {
   jti: string;
 };
 
-// A guest token, minted by liveworkspace accounts.
-export type GuestTokenClaims = {
-  iss: string;
-  // The client's API resource.
-  aud: string;
-  sub: `guest_${string}`;
-  kind: 'guest';
-  iat: number;
-  exp: number;
-};
-
 export type GrantResponse = {
   grant: string;
   level: Level;
@@ -670,5 +659,3 @@ export type TeamAuditPage = Page<TeamAuditEvent, 'events'>;
 
 // A CSV file of the log: its text, and where the next file starts when more rows matched than one holds.
 export type TeamAuditCsv = { csv: string; nextCursor: string | null };
-
-export type MergeRequest = { guestId: string; userId: string };

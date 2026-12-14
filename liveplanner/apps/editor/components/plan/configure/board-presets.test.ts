@@ -190,7 +190,7 @@ describe('boardPresets', () => {
       title: 'By Stage',
       detail: 'A row for each Stage, from Lead to Won.',
       reason: '3 of 5 cards have a Stage',
-      art: 'lanes',
+      art: 'field-lanes',
     });
     const laned = stage.apply(setup);
     expect(laned).toMatchObject({ swimlaneBy: 'field', swimlaneField: 'f-stage' });

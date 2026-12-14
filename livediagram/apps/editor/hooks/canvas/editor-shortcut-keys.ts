@@ -10,6 +10,7 @@ import type { CanvasTool } from '@/components/palette/palette.types';
 import type { WhiteboardPenId } from '@/lib/whiteboard-prefs';
 import type { WhiteboardShapeId } from '@/lib/whiteboard-tool';
 import { requestToolbarSearch } from '@liveworkspace/workbench/lib/toolbar-search-request';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { QuickConnectDirection } from '@/lib/canvas';
 
 // Shape kinds that have a single-key palette shortcut: the common
@@ -135,6 +136,9 @@ export type EditorKeyboardShortcutsDeps = {
   // Shift) and which keys map to which axis; editor-page owns the
   // actual element transform + undo coalescing.
   onNudgeSelection: (dx: number, dy: number) => void;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): Alt with a letter
+  // (alignActionForKey). True when the selection took it; false when it offers none, so the key goes on as before.
+  onAlignSelection?: (action: AlignAction) => boolean;
   // Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels): a printable key on a single selected
   // element opens its label editor seeded with that character. Returns
   // true when it took over (so the listener swallows the key) and false

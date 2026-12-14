@@ -9,6 +9,7 @@ import { useClipboard } from '@/hooks/canvas/useClipboard';
 import { useSvgImport } from '@/hooks/canvas/useSvgImport';
 import { useCanvasA11y } from '@/hooks/canvas/useCanvasA11y';
 import { useNudgeSelection } from '@/hooks/canvas/useNudgeSelection';
+import { useAlignSelection } from '@/hooks/canvas/useAlignSelection';
 import { MAKE_COMPONENT_REFUSAL } from '../useComponentActions';
 import { track } from '@/lib/telemetry';
 import { useEditorDrag } from '@/hooks/canvas/useEditorDrag';
@@ -221,6 +222,17 @@ export function useEditorInput({
     autoRebindArrowsRef,
   });
 
+  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md): one commit, one undo step, every entry
+  // point's (the Align menu, the selection menus, the command palette, the keys).
+  const alignSelection = useAlignSelection({
+    isReadOnly,
+    readSelection,
+    activeTab,
+    pages: pagesMode.pages,
+    commit,
+    autoRebindArrowsRef,
+  });
+
   // Drag state machine + its global pointer-move / pointer-up
   // listeners live in useEditorDrag (see apps/live/hooks/useEditorDrag.ts).
   // The hook owns the drag state and the four `begin*` dispatchers.
@@ -386,6 +398,7 @@ export function useEditorInput({
     onBeginShapePen: beginShapePen,
     onBeginEditSelected: beginEdit,
     onNudgeSelection: nudgeSelection,
+    onAlignSelection: alignSelection.run,
     onStepPage: (dir) => {
       const to = pageStep(pagesMode.pages, currentPageIdNow(), dir);
       if (to) pagesMode.focusPage(to);
@@ -497,6 +510,7 @@ export function useEditorInput({
       importSvg(text, 'dialog', { placePicture: placePictureFile, file }),
     hasClipboard,
     toggleZenMode,
+    alignSelection: alignSelection.run,
   };
 }
 

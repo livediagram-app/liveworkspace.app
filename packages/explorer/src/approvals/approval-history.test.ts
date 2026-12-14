@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemEvent, TeamAuditEvent } from '@liveworkspace/index-client';
 import { auditDetail, auditSentence } from '../explorer/audit/rows';
-import { CATEGORY_LABELS, eventCategory, eventLabel, eventTone } from '../library/history-model';
+import { eventLabel, eventTone } from '../library/history-model';
 import { eventWords } from '../library/history-render';
 
 const item = (type: ItemEvent['type'], detail: Record<string, string | null> = {}): ItemEvent => ({
@@ -42,8 +42,6 @@ describe('approvals in History', () => {
     expect(eventLabel(item('approval_cancelled', { replaced: 'true' }))).toBe(
       'Approval Asked Again',
     );
-    expect(eventCategory('approval_approved')).toBe('approvals');
-    expect(CATEGORY_LABELS.approvals).toBe('Approvals');
     expect(eventTone('approval_approved')).toBe('create');
   });
 

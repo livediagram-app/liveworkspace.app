@@ -53,8 +53,8 @@ describe('useShapeDrawing arming', () => {
   it('is replaced by the next tile picked, like any one-shot arm', () => {
     const { result } = setup();
     act(() => result.current.drawing.beginRoomWalls());
-    act(() => result.current.drawing.beginDraw({ type: 'link-card' }));
-    expect(result.current.drawing.pendingDraw).toEqual({ type: 'link-card' });
+    act(() => result.current.drawing.beginDraw({ type: 'image' }));
+    expect(result.current.drawing.pendingDraw).toEqual({ type: 'image' });
   });
 
   it('commits nothing for a room-walls intent reaching the draw commit', () => {
@@ -189,14 +189,6 @@ describe('useShapeDrawing Room Builder', () => {
   it('keeps a tapped lone piece a single selection', () => {
     const { result, commit, selection } = roomSetup(false);
     act(() => result.current.commitDraw({ type: 'shape', kind: 'plant' }, 500, 400, 500, 400));
-    const added = commit.mock.calls[0]![0]([]);
-    expect(added).toHaveLength(1);
-    expect(selection.get()).toEqual({ selectedId: added[0]!.id, multiSelectedIds: new Set() });
-  });
-
-  it('keeps a tapped link card a single selection', () => {
-    const { result, commit, selection } = roomSetup(false);
-    act(() => result.current.commitDraw({ type: 'link-card' }, 500, 400, 500, 400));
     const added = commit.mock.calls[0]![0]([]);
     expect(added).toHaveLength(1);
     expect(selection.get()).toEqual({ selectedId: added[0]!.id, multiSelectedIds: new Set() });

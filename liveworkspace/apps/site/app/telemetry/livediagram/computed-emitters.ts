@@ -564,6 +564,13 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     ],
   },
   // The Sequence dialog's writes (apps/editor/hooks/canvas/useSequenceSetters.ts): which part of it changed.
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Telemetry"): ALIGN_TELEMETRY.
+  'apps/editor/hooks/canvas/useAlignSelection.ts Element·Changed': {
+    values: [
+      ...['AlignLeft', 'AlignCentre', 'AlignRight', 'AlignTop', 'AlignMiddle', 'AlignBottom'],
+      ...['DistributeHorizontally', 'DistributeVertically'],
+    ],
+  },
   'apps/editor/hooks/canvas/useSequenceSetters.ts Element·Changed': {
     values: ['SequenceParticipants', 'SequenceMessages', 'SequenceText'],
   },

@@ -12,7 +12,7 @@ import {
   VideoDialog,
   formatRelativeTime,
 } from '@liveworkspace/ui';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Loaded } from '../usePlayer';
 import { formatClock } from '../timeline';
 import { SHARE_DESCRIPTION, SHARE_TITLE, walkthroughShareUrl } from './share-link';
@@ -31,8 +31,8 @@ export function VideoPlayer({
 }) {
   const w = current ?? loaded.walkthrough;
   const [now] = useState(() => Date.now());
-  const shareRef = useRef<HTMLButtonElement>(null);
-  const [sharing, setSharing] = useState(false);
+  // The public link popover's anchor while it is open: the Share button that opened it.
+  const [shareAnchor, setShareAnchor] = useState<HTMLElement | null>(null);
   const by = w.mine ? 'You' : (w.author ?? 'Someone');
   return (
     <>
@@ -45,10 +45,9 @@ export function VideoPlayer({
         actions={
           w.canDelete ? (
             <Button
-              ref={shareRef}
               variant={w.shareCode ? 'secondary' : 'primary'}
               size="sm"
-              onClick={() => setSharing(true)}
+              onClick={(event) => setShareAnchor(event.currentTarget)}
             >
               <span className="inline-flex items-center gap-1.5">
                 <LinkIcon size={13} />
@@ -59,13 +58,13 @@ export function VideoPlayer({
         }
       />
       <PublicLinkPopover
-        open={sharing}
-        anchor={shareRef.current}
+        open={shareAnchor !== null}
+        anchor={shareAnchor}
         url={w.shareCode ? walkthroughShareUrl(w.shareCode) : null}
         title={SHARE_TITLE}
         description={SHARE_DESCRIPTION}
         onShare={async (on) => (await onShare(on)) !== null}
-        onClose={() => setSharing(false)}
+        onClose={() => setShareAnchor(null)}
       />
     </>
   );
