@@ -87,7 +87,8 @@ function setup() {
       result.current.context.openNewItem(id);
     });
   };
-  const settle = () => act(async () => {});
+  // The discard waits a task for the panel's fields to save what is still being typed.
+  const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))));
   return { result, items, steps, writeQuiet, dropUndo, add, settle };
 }
 
@@ -125,6 +126,32 @@ describe('a card just made, closed untouched', () => {
     await s.settle();
     expect(s.writeQuiet).not.toHaveBeenCalled();
     expect(s.dropUndo).not.toHaveBeenCalled();
+  });
+
+  it('stays when its title is still saving as it closes (typed, then Escape at once)', async () => {
+    const s = setup();
+    await s.add('n1');
+    // Escape closes the panel first; the title field saves its typing as it unmounts, after the close, and the
+    // store has not raised the card's rev yet.
+    act(() => {
+      s.result.current.closeItem();
+      void s.result.current.context.patchItem('n1', { set: { title: 'Launch plan' } });
+    });
+    await s.settle();
+    expect(s.writeQuiet).not.toHaveBeenCalled();
+    expect(s.dropUndo).not.toHaveBeenCalled();
+  });
+
+  it('stays when its title saves just after the close, in the next task', async () => {
+    const s = setup();
+    await s.add('n1');
+    act(() => s.result.current.closeItem());
+    await act(async () => {
+      await Promise.resolve();
+      void s.result.current.context.patchItem('n1', { set: { title: 'Launch plan' } });
+    });
+    await s.settle();
+    expect(s.writeQuiet).not.toHaveBeenCalled();
   });
 
   it('stays when a collaborator touched it before it closed', async () => {
