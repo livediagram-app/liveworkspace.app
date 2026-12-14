@@ -291,9 +291,9 @@ URL for an agent, an imported file's pictures, and every check with Pro off. An 
 is the 25 MB ceiling with Pro on (`IMAGE_UPLOAD_CEILING_BYTES`): the server's answer, not the browser, says what the
 person's limit is.
 
-**In the editors.** The server's refusal is drawn by one shared notice (`ImageLimitNotice`, `@liveworkspace/workbench`):
-"This Image Is Over 5 MB" over "Free takes images up to 5 MB. Pro takes 25 MB." with **See Pro**, and "Image Storage
-Is Full" over "Your images are all safe. Delete some to upload more, or get 25 GB with Pro." with **Upgrade to Pro**
+**In the editors.** The server's refusal is drawn by one shared notice (`ImageLimitNotice`,
+`@liveworkspace/subscription-ui`): "This Image Is Over 25 MB" over "Free takes images up to 25 MB." with **Choose
+Another** and no offer (every tier takes the same), and "Image Storage Is Full" over "Your images are all safe. Delete some to upload more, or get 25 GB with Pro." with **Upgrade to Pro**
 and **Manage Images**. The offer is only for someone who may upgrade the owner named; anyone else reads the limit and
 nothing more. With Pro off the editors' messages are as they were.
 

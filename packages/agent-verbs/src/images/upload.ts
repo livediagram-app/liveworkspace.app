@@ -50,7 +50,7 @@ const tooLarge = (size: string, limit = `${MAX_IMAGE_MB} MB`): never =>
   );
 
 // The limit the api's 413 names (liveworkspace/docs/specs/006-media/media.md "With Pro on": `limit`, the uploader's
-// tier's, 5 MB on Free; `limitBytes` from a server with Pro off), in words; undefined when it names none. A tier's
+// tier's, 25 MB on every tier; `limitBytes` from a server with Pro off), in words; undefined when it names none. A tier's
 // limit is in decimal megabytes, as every page words it; the legacy cap is the binary 10 MB.
 export function refusedLimitWords(body: string): string | undefined {
   let named: { limit?: unknown; limitBytes?: unknown } | null;
