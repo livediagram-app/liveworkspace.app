@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RETIRED_KINDS as PROJECT_RETIRED_KINDS } from '@liveplanner/project';
 import { ELEMENT_FIELD_NAMES } from '@liveplanner/project';
 import { estimateTokens } from '@liveplanner/project-views';
 import {
@@ -7,7 +8,16 @@ import {
   elementKindsText,
   SCHEMA_KIND_MAX_TOKENS,
 } from './element-format';
-import { PLAN_COMMON_FIELDS, PLAN_KIND_FIELDS, PLAN_VIEW_FORMAT } from './plan-elements';
+import {
+  isPlanElementKind,
+  PLAN_COMMON_FIELDS,
+  PLAN_ELEMENT_KINDS,
+  PLAN_KIND_FIELDS,
+  PLAN_VIEW_FORMAT,
+} from './plan-elements';
+
+// The diagram kinds Plan has no (docs/specs/009-elements/README.md), as a stored tab may still name them.
+const RETIRED_KINDS = [...PROJECT_RETIRED_KINDS];
 import { parseEditOperations } from './parse';
 
 describe('the element format', () => {
@@ -24,9 +34,16 @@ describe('the element format', () => {
     for (const kind of addableKinds()) expect(text).toContain(`  ${kind}: `);
     for (const word of ['sticky', 'arrow', 'sankey', 'square', 'connect'])
       expect(text).not.toContain(word);
-    // docs/specs/009-elements/tab-window.md: retired, so neither offered nor described.
-    expect(text).not.toContain('tab-window');
-    expect(elementFormatText('tab-window')).toBeNull();
+  });
+
+  it('offers, describes and takes no retired diagram kind', () => {
+    const text = elementKindsText();
+    for (const kind of RETIRED_KINDS) {
+      expect(PLAN_ELEMENT_KINDS, kind).not.toContain(kind);
+      expect(isPlanElementKind(kind), kind).toBe(false);
+      expect(elementFormatText(kind), kind).toBeNull();
+      expect(text, kind).not.toMatch(new RegExp(`^  ${kind}:`, 'm'));
+    }
   });
 
   it('keeps every kind within its budget', () => {

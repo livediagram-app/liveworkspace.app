@@ -23,7 +23,10 @@ describe('outlineView on the checkout tab (R8)', () => {
       'utf8',
     );
     const block = research.split('### 4.1 Rendered\n\n```text\n')[1]!.split('\n```')[0]!;
-    const [header, ...rest] = block.split('\n');
+    // The research's Order entity is a plain box here: Plan has no entities (docs/specs/009-elements/README.md).
+    const [header, ...rest] = block
+      .replace(/^entity cb02 "Order" \{.*\}$/m, 'square cb02 "Order"')
+      .split('\n');
     expect(outlineView(checkout()).text).toBe([`${header} · rev 41`, ...rest].join('\n'));
   });
 
@@ -66,7 +69,7 @@ describe('outlineView on the checkout tab (R8)', () => {
 
 describe('outline budgets (R20, R21)', () => {
   it('steps down the ladder: notes, attributes, containers, then the root', () => {
-    const states = [400, 380, 300, 200, 60].map(
+    const states = [400, 360, 300, 200, 60].map(
       (budget) => outlineView(checkout(), { budget }).state,
     );
     expect(states).toEqual([
@@ -79,7 +82,7 @@ describe('outline budgets (R20, R21)', () => {
   });
 
   it('fits within the budget whenever anything is left to drop', () => {
-    for (const budget of [380, 300, 200]) {
+    for (const budget of [360, 300, 200]) {
       expect(estimateTokens(outlineView(checkout(), { budget }).text)).toBeLessThanOrEqual(budget);
     }
   });
@@ -98,7 +101,7 @@ describe('outline budgets (R20, R21)', () => {
   });
 
   it('points to the full budget when nothing collapsed', () => {
-    const { text, fullTokens } = outlineView(checkout(), { budget: 380 });
+    const { text, fullTokens } = outlineView(checkout(), { budget: 360 });
     expect(text.split('\n').at(-1)).toBe(`… notes hidden: view --budget ${fullTokens}`);
   });
 
@@ -126,10 +129,10 @@ describe('outline budgets (R20, R21)', () => {
 });
 
 describe('outline budgets over nested containers', () => {
-  // Two equal frames, the first holding a lane; each holds strokes and boxes.
+  // Two equal frames, the first holding a smaller one; each holds strokes and boxes.
   const elements: Element[] = [
     shapeAt('frame', 'left', 0, 0, 1000, 1000),
-    shapeAt('lane', 'lane', 0, 500, 1000, 400),
+    shapeAt('frame', 'lane', 0, 500, 1000, 400),
     shapeAt('square', 'in-lane-1', 10, 550, 100, 50, { label: 'A long label '.repeat(4) }),
     shapeAt('square', 'in-lane-3', 600, 550, 100, 50, { label: 'Another long label '.repeat(3) }),
     shapeAt('square', 'in-lane-2', 300, 550),

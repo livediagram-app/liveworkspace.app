@@ -30,7 +30,7 @@ describe('the task bank', () => {
       'Q6',
       'Q7',
     ]);
-    expect(selectTasks('forms,D1,Q1').map((t) => t.id)).toEqual([
+    expect(selectTasks('forms,P1,Q1').map((t) => t.id)).toEqual([
       'Q1',
       'Q2',
       'Q3',
@@ -38,7 +38,7 @@ describe('the task bank', () => {
       'Q5',
       'Q6',
       'Q7',
-      'D1',
+      'P1',
     ]);
     expect(() => selectTasks('Z9')).toThrow('No task Z9');
   });
