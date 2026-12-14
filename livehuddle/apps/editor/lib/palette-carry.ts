@@ -5,7 +5,7 @@ import { createPaletteCarry, type CarryDrop as SharedCarryDrop } from '@/lib/pal
 import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
 
 // Carrying a palette tile onto the canvas by the pointer (docs/specs/009-elements/furniture-facing.md "Turning while
-// placing"), so Space can turn a piece on its way: @liveworkspace/workbench's carry, over this product's turning
+// placing"), so Space can turn a piece on its way: the carry (palette-carry-factory.ts), over this product's turning
 // pieces, their default sizes and its palette drag preview (palette-drag-preview.ts, `carried`). A touch keeps the
 // browser's drag.
 

@@ -20,7 +20,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ automations-ui           the Automations screen and builder every app mounts (liveworkspace/docs/specs/018-automations): Rules, Templates, Audit Trail and Connections, the pickers, Insert a Value, Describe a Rule and Test Rule, drawn from an app's kit (its kinds, panels, pictures and words)
 │  ├─ brand                    every app's logo drawn once: the Living Prism and wordmark, as React and as SVG strings
 │  ├─ capture                  a browser's microphone and camera: the constraints, the device list and picker, the level meter, for livehuddle's calls and the walkthroughs
-│  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures, the npm update check; each product binds its names
+│  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures; each product binds its names
 │  ├─ help-registry            the one help centre's catalogue (every app's articles, with the apps each applies to), its scopes, links, search and telemetry ids; each product's @<product>/help-registry is its app's slice
 │  ├─ explorer                 the One Explorer UI over the index, rendered at every app's /explorer
 │  ├─ icons                    the line-art, Technology and sticker catalogues, the vendored Lucide glyphs, and their SVG markup
@@ -45,7 +45,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ media                    the media contract: apps, upload limits, wire shapes, a client, the Library
 │  ├─ migration                the move from the historical livediagram.app: the payload contract and the splitter
 │  ├─ next-config              the Next.js settings every Next app spreads (liveworkspaceNextConfig), and the dev entry every app's dev script runs (scripts/next-dev.mjs, which refuses a busy port)
-│  ├─ office-files             Word and PowerPoint files read and written, for livedocuments and liveknowledge: the zip and XML readers, the opened package, a slide's shapes, the PowerPoint writer and the package both writers share
+│  ├─ office-files             Word and PowerPoint files read and written, for livedocuments and liveknowledge: the zip and XML readers, the opened package, and the package both writers share
 │  ├─ oxlint-config            the lint rules every workspace runs, with the liveworkspace plugin
 │  ├─ page-background          a colour background (fill, gradient, pattern, motion) and its parser, and an animated background's moving parts, and a page's background edit: pages and form covers, and a page painted with a picture (`page-image`)
 │  ├─ prettier-config          the formatting settings, for the root and every product
@@ -59,7 +59,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ source-ast               parses the repo's own TypeScript, for the static guards that read code
 │  ├─ style-guards             the motion tokens and the motion, optical, touch-target and source-scan guards
 │  ├─ tailwind-config          the Tailwind theme every app paints with, sky by default; each other product re-declares its ramps
-│  ├─ template-previews        the template previews' hover motion, fan, story parts and written-page parts, the template search and catalogue, the templates' inks, and the analysis templates' data, for every editor
+│  ├─ template-previews        the template previews' hover motion, fan, story parts and written-page parts, the template search and catalogue, and the analysis templates' data, for every editor
 │  ├─ telemetry                the telemetry contract: apps, batch format, dashboard summary
 │  ├─ telemetry-client         the browser side of telemetry, which each product binds to its app
 │  ├─ trusted-types            the Trusted Types policies, boot script, header and HTML sanitiser every app's pages share
@@ -91,6 +91,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ packages/app-doors       the platform's calls on each app's internal doors (export, import, link), for the Drive mirror and the data export
 │  ├─ packages/help-site       the one help centre's pages, components, styles, SEO and catalogue checks (liveworkspace/apps/help binds it per scope)
 │  ├─ packages/local-workers   local dev only: runs liveworkspace's eight services in one wrangler dev for dev:workspace, each on its own port
+│  ├─ packages/platform-kit    @liveworkspace/platform-kit, what two or more of the platform's apps share and no product needs: the services' Worker HTTP pieces, CSV, the onboarding setting, the services' D1 stand-ins for tests
 │  └─ packages/status          @liveworkspace/status, which only the site and the status Worker use: the one list of services, how an answer is judged, the history's wire shapes
 ├─ livediagram/                imported with full history; Diagram, Draw, Workshop
 │  ├─ apps/                    editor, api, mcp and cli (packages the one MCP and the one CLI run, not Workers or published packages), marketing, router (its help is liveworkspace/apps/help's livediagram scope)
@@ -708,6 +709,40 @@ Each step is its own PR, and both products build and pass their tests after ever
    relay and batching both rooms use and takes a product's own sample tracks), and the help centres' pixel character
    (from `@liveworkspace/help-site`). The reaction bursts, which livediagram's Reaction Pad still throws, went to
    `@liveworkspace/model-core/reaction-bursts`.
+
+7. **Modules with one user go to it** (2026-12-14, the owner's decision). A module in `packages/` that exactly one
+   product imports, or only liveworkspace/, moved to that user with its tests, its subpath export went, and the
+   shared package dropped what it no longer needed. What a test of the module itself imports does not count as a
+   use; a module another package in `packages/` imports is shared and stayed.
+   - To livediagram: `element-model`'s `exact-start` and `model-core`'s `markdown-heading` (into
+     `@livediagram/document`), `template-previews`' `template-inks` (into `@livediagram/templates`),
+     `marketing-site`'s `lib/hero-motion` (its marketing app), and to its editor `vitest-config`'s
+     `stub-resize-observer` (`test/`), Make Plan Cards' hero art, and the workbench's `PlayIcon`, the image import's
+     report, `useStoredOpen`, the sent-knowledge indicator, the Technology tab's factory, `useAfterApiWrite` and then
+     the api write signal it reads.
+   - To liveknowledge's editor: the workbench's `SendWordsToDiagramButton`, `article-received` and `ResourcesFlyout`
+     (the first two tests split out of the workbench's suites), and `e2e-kit`'s `rounded-size` (`e2e/`).
+   - To livehuddle's editor: the workbench's `useViewportTransform`, `ItemAppMark` and the palette carry's factory.
+   - To liveplanner: `automations-ui`'s snapshot kit and `RuleSummarySheet`, then the rule summary's hero art, and
+     View as Diagram's hero art (its editor), `community-ui`'s editor state (`lib/community-editor`), and `email`'s
+     inbound reader (its api's `email-intake/inbound`, while it is the one app that takes mail).
+   - To livedocuments' editor: `office-files`' `pptx-shapes` and `text-fit` (`lib/office-import`), and the PowerPoint
+     writer (`pptx-write`, `pptx-parts`, `pptx-slide-xml`, then `pptx-types` and `ooxml-theme`, `lib/office-export`).
+   - To livedesign's editor: the workbench's `PageLockButton`.
+   - To liveworkspace/: `@liveworkspace/platform-kit` (`liveworkspace/packages/platform-kit`, new) takes `index-app`'s
+     `worker-http`, `api-kit`'s `csv` and `testing/service-d1` and `testing/unavailable-d1`, and `settings`'
+     `onboarding`; the one CLI takes `cli-kit`'s `bin` (`src/bin-runner.ts`) and then its update check; the help
+     centre takes `vitest-config`'s `workspace-manifests` (`lib/testing/`); liveworkspace.app takes the Drive switch's
+     and the Report dialog's hero art.
+   - Stayed, and why: entry barrels over internals the package's other entries share (`account-menu`'s `menu-parts`,
+     `ask`'s `ui`, `explorer`'s `new-team`, `settings-ui`'s `token-list` and `welcome`, `model-core`'s root index);
+     modules built on several unexported internals that other modules share (`brand`'s `static`, `vector-export`'s
+     `outline-svg`, `drive`'s `server`, whose Drive client types the shared `plan/` code reads); `mcp-kit`'s
+     `server-json`, which the package's own listing tests check descriptors with; `element-model`'s
+     `testing/flowchart` and `testing/mind`, test kits of the package's own suites; `model-core`'s
+     `person-entry-lock`, which every product's share-roles spec names as the one rule their write paths are due to
+     take; and `help-registry`'s per-app slices, one set of six bindings over the catalogue the help centre reads.
+     No whole package was left with a single user.
 
 ## One home
 
