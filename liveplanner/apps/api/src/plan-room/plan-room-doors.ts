@@ -62,10 +62,14 @@ import { ensureSchema, noteWrite } from './plan-room-content';
 import { closeSessionsOfChangedLink } from './plan-room-sockets';
 import { clearAgentsFor } from './plan-room-presence';
 import { admitAfterPurge } from './plan-room-purged';
-import { notFound, PUT_AWAY_ANSWERS } from '../responses';
+import { json, notFound, PUT_AWAY_ANSWERS } from '../responses';
 
 // What the export door answers a drawing as.
 const SVG_CONTENT_TYPE = 'image/svg+xml; charset=utf-8';
+
+// A public form link's door (routes/forms.ts): `/api/forms/<code>` and everything under it.
+const isFormLinkRequest = (request: Request) =>
+  new URL(request.url).pathname.startsWith('/api/forms/');
 
 export async function route(
   room: PlanRoom,
@@ -85,6 +89,10 @@ export async function route(
     const away = putAwayGate(await room.takeGrantStanding(identity.grant), PUT_AWAY_ANSWERS);
     if (away) return away;
   }
+  // A form link on a plan in the Trash or archived is a miss like any other (docs/specs/030-forms/forms.md "Abuse and
+  // limits"): its form, pictures, responses and reports all answer form_not_found until the plan is back.
+  if (room.standing.putAway && isFormLinkRequest(request))
+    return json({ error: 'form_not_found' }, { status: 404 });
   const community = await communityOf(room, planId);
   const writesBefore = room.writes;
   const response = await answerPlanRequest(
