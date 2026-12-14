@@ -261,6 +261,20 @@ describe('pages/:tab/reading', () => {
     },
   );
 
+  it('gives a signed-in Editor through a link to one page no say over Required Reading, nor its names', async () => {
+    // required-reading.md "Share roles": a signed-in link visitor is asked and confirms, and nothing more.
+    const changed = await require('page-editor', { audience: 'everyone' }, 'rollbacks');
+    expect([changed.status, await errorOf(changed)]).toEqual([403, 'forbidden']);
+    await require('editor', { audience: 'everyone' }, 'rollbacks');
+    const seen = await read('page-editor', 'rollbacks');
+    expect(seen).toMatchObject({ sees: false, manages: false });
+    expect(seen.people).toBeUndefined();
+    for (const action of ['again', 'remind'] as const) {
+      const res = await act('page-editor', action, 'rollbacks');
+      expect([res.status, await errorOf(res)]).toEqual([403, 'forbidden']);
+    }
+  });
+
   it('refuses a confirmation, an ask and a reminder on a page that is not required', async () => {
     for (const res of [
       await act('viewer', 'confirm'),
