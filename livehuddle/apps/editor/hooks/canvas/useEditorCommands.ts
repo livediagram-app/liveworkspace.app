@@ -14,6 +14,7 @@ import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/se
 import { useCallback, useMemo } from 'react';
 import { isBoxed } from '@livehuddle/document';
 import { turnsAQuarter } from '@/lib/quarter-turn';
+import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
@@ -33,6 +34,7 @@ const INERT_HANDLERS: CommandHandlers = {
   deleteSelection: noop,
   duplicateSelection: noop,
   turn: noop,
+  align: noop,
   clearAnimation: noop,
   setMarker: noop,
   createTab: noop,
@@ -74,6 +76,7 @@ export function useEditorCommands(open: boolean): {
     duplicateSelected,
     duplicateMultiSelected,
     turnSelected,
+    alignSelection,
     clearAnimationsSelected,
     setMarkerSelected,
     addTab,
@@ -114,6 +117,8 @@ export function useEditorCommands(open: boolean): {
     activeTab.elements.some(
       (el) => (isMulti ? multiSelectedIds.has(el.id) : el.id === selectedId) && turnsAQuarter(el),
     );
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute").
+  const align = alignChoices(selectionCount);
   const marker = single?.type === 'shape' ? (single.marker ?? null) : null;
   const hasAnimation =
     !!single &&
@@ -129,6 +134,8 @@ export function useEditorCommands(open: boolean): {
       canRedo,
       selectionCount,
       selectionTurns,
+      canAlign: align.align,
+      canDistribute: align.distribute,
       singleIsShape,
       hasAnimation,
       marker,
@@ -143,6 +150,8 @@ export function useEditorCommands(open: boolean): {
       canRedo,
       selectionCount,
       selectionTurns,
+      align.align,
+      align.distribute,
       singleIsShape,
       hasAnimation,
       marker,
@@ -158,6 +167,7 @@ export function useEditorCommands(open: boolean): {
     deleteSelection: () => (isMulti ? deleteMultiSelected() : deleteSelected()),
     duplicateSelection: () => (isMulti ? duplicateMultiSelected() : duplicateSelected()),
     turn: turnSelected,
+    align: (action) => void alignSelection(action),
     clearAnimation: () => clearAnimationsSelected(),
     setMarker: setMarkerSelected,
     createTab: addTab,

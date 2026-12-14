@@ -8,6 +8,7 @@ function handlers(): CommandHandlers {
     deleteSelection: vi.fn(),
     duplicateSelection: vi.fn(),
     turn: vi.fn(),
+    align: vi.fn(),
     clearAnimation: vi.fn(),
     setMarker: vi.fn(),
     createTab: vi.fn(),
@@ -358,5 +359,39 @@ describe('buildEditorCommands: an editor', () => {
     expect(ids(base)).toContain('tool:avatar');
     expect(ids({ ...base, isReadOnly: true })).toContain('tool:avatar');
     expect(ids({ ...base, canvasTool: 'avatar' })).not.toContain('tool:avatar');
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute": the palette names the menus' rows.
+describe('buildEditorCommands, Align and Distribute', () => {
+  it('offers the six aligns with two selected and Distribute with three', () => {
+    const two = ids({ ...base, selectionCount: 2, canAlign: true });
+    expect(two).toEqual(
+      expect.arrayContaining([
+        'align-left',
+        'align-centre',
+        'align-right',
+        'align-top',
+        'align-middle',
+        'align-bottom',
+      ]),
+    );
+    expect(two).not.toContain('distribute-horizontal');
+    const three = ids({ ...base, selectionCount: 3, canAlign: true, canDistribute: true });
+    expect(three).toEqual(expect.arrayContaining(['distribute-horizontal', 'distribute-vertical']));
+    expect(ids({ ...base, selectionCount: 2 })).not.toContain('align-left');
+  });
+
+  it('runs the align handler with the action, and offers none to a read-only session', () => {
+    const h = handlers();
+    const cmds = buildEditorCommands(
+      { ...base, selectionCount: 3, canAlign: true, canDistribute: true },
+      h,
+    );
+    cmds.find((c) => c.id === 'distribute-vertical')!.run();
+    expect(h.align).toHaveBeenCalledWith({ kind: 'distribute', axis: 'vertical' });
+    expect(ids({ ...base, selectionCount: 2, canAlign: true, isReadOnly: true })).not.toContain(
+      'align-left',
+    );
   });
 });

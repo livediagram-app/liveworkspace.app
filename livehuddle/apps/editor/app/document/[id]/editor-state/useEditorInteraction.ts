@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { useClipboard } from '@/hooks/canvas/useClipboard';
 import { useCanvasA11y } from '@/hooks/canvas/useCanvasA11y';
 import { useNudgeSelection } from '@/hooks/canvas/useNudgeSelection';
+import { useAlignSelection } from '@/hooks/canvas/useAlignSelection';
 import { useEditorDrag } from '@/hooks/canvas/useEditorDrag';
 import { useElementLinks } from '@/hooks/canvas/useElementLinks';
 import { useSelectionEditing } from '../useSelectionEditing';
@@ -154,6 +155,16 @@ export function useEditorInteraction({
     tick,
   });
 
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): one commit, one undo
+  // step, every entry point's (the Align menu, the selection menu, the command palette, the keys).
+  const alignSelection = useAlignSelection({
+    isReadOnly,
+    readSelection,
+    activeTab,
+    commit,
+    lockedByOther,
+  });
+
   // Drag state machine + its global pointer-move / pointer-up
   // listeners live in useEditorDrag (see apps/editor/hooks/useEditorDrag.ts).
   // The hook owns the drag state and the four `begin*` dispatchers.
@@ -212,8 +223,11 @@ export function useEditorInteraction({
     beginEdit,
     copySelection,
     nudgeSelection,
+    alignSelection: alignSelection.run,
     typeIntoSelected,
     view: {
+      // Align and Distribute on the selection (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute").
+      alignSelection: alignSelection.run,
       // Clipboard copy, plus paste + its enabled flag for the canvas menu's Paste row.
       copySelection,
       pasteFromClipboard,

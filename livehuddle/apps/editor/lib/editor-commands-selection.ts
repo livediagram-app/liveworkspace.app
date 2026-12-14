@@ -1,4 +1,5 @@
 import { SHAPE_MARKERS, type ShapeMarker } from '@livehuddle/document';
+import { alignCommands } from '@liveworkspace/workbench/lib/align-actions';
 import type { CommandContext, CommandHandlers, EditorCommand } from './editor-commands';
 
 // COMMANDS THAT ACT ON WHAT IS SELECTED (docs/specs/007-editor/command-palette.md's search palette).
@@ -6,7 +7,7 @@ import type { CommandContext, CommandHandlers, EditorCommand } from './editor-co
 // Split out of buildEditorCommands, which was one 250-line function assembling
 // every command in the editor. This is the block that depends on the
 // SELECTION rather than on the document, the tab or the history: duplicate,
-// delete, turn, animation, and the status markers. Notes and
+// delete, turn, align, animation, and the status markers. Notes and
 // comments left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md
 // "Comments, actions, links and notes").
 //
@@ -61,6 +62,12 @@ export function selectionCommands(ctx: CommandContext, h: CommandHandlers): Edit
       keywords: 'rotate turn face facing furniture clockwise right quarter',
       run: () => h.turn(1),
     });
+  }
+
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): the menus' rows, by the
+  // same names.
+  for (const c of alignCommands({ align: ctx.canAlign, distribute: ctx.canDistribute })) {
+    out.push({ id: c.id, name: c.name, keywords: c.keywords, run: () => h.align(c.action) });
   }
 
   // Clear animation works for any single animated element — a boxed

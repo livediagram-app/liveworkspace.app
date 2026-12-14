@@ -1,3 +1,4 @@
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { Element } from '@livehuddle/document';
 
 export type EditorContextMenuState =
@@ -105,4 +106,8 @@ export type EditorContextMenuProps = {
   // The selected elements (multi-selection members), so the 'multi' menu can offer Size and the piece Type that
   // match them. Duplicate / Export / Delete are NOT here: the selection toolbar carries those.
   selectionElements: Element[];
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): present while two or
+  // more are selected. Distribute (`alignDistribute`) with three or more.
+  onAlign?: (action: AlignAction) => void;
+  alignDistribute?: boolean;
 };

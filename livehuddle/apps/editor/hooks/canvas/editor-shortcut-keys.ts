@@ -5,6 +5,7 @@
 // wiring; the unit test asserts the key -> action mapping against
 // these tables directly.
 
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { requestToolbarSearch } from '@liveworkspace/workbench/lib/toolbar-search-request';
@@ -82,6 +83,9 @@ export type EditorKeyboardShortcutsDeps = {
   // furniture-facing.md "A turn"). Returns whether anything turned: a selection with no piece that turns leaves the
   // key to type-to-edit. Optional: a host without turning leaves R alone.
   onTurnSelection?: (quarters: -1 | 1) => boolean;
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): Alt with a letter
+  // (alignActionForKey). True when the selection took it; false when it offers none, so the key goes on as before.
+  onAlignSelection?: (action: AlignAction) => boolean;
   // Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels): a printable key on a single selected
   // element opens its label editor seeded with that character. Returns
   // true when it took over (so the listener swallows the key) and false

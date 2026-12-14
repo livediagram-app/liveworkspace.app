@@ -394,6 +394,35 @@ describe('R turns the selection', () => {
   });
 });
 
+// docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute": Alt with the letter, matched on its position.
+describe('the Align and Distribute keys', () => {
+  it('aligns with Alt and distributes with Alt and Shift, claiming the key when the selection took it', () => {
+    const onAlignSelection = vi.fn(() => true);
+    const { bag } = deps({ multiSelectedIds: new Set(['a', 'b', 'c']), onAlignSelection });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('å', { code: 'KeyA', altKey: true }).defaultPrevented).toBe(true);
+    expect(press('Ó', { code: 'KeyH', altKey: true, shiftKey: true }).defaultPrevented).toBe(true);
+    expect(onAlignSelection.mock.calls).toEqual([
+      [{ kind: 'align', edge: 'left' }],
+      [{ kind: 'distribute', axis: 'horizontal' }],
+    ]);
+  });
+
+  it('lets the key go on when the selection offers nothing, and offers nothing read-only', () => {
+    const declined = vi.fn(() => false);
+    const { bag } = deps({ onAlignSelection: declined });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('å', { code: 'KeyA', altKey: true }).defaultPrevented).toBe(false);
+    expect(declined).toHaveBeenCalledTimes(1);
+    cleanup();
+    const onAlignSelection = vi.fn(() => true);
+    const viewer = deps({ isReadOnly: true, onAlignSelection });
+    renderHook(() => useEditorKeyboardShortcuts(viewer.bag));
+    press('å', { code: 'KeyA', altKey: true });
+    expect(onAlignSelection).not.toHaveBeenCalled();
+  });
+});
+
 describe('Alt with a plain key (docs/specs/008-canvas/canvas-and-palette.md "Navigate & select")', () => {
   it('runs no plain-key shortcut and types nothing, but a character Alt composes still types', () => {
     const { bag, spies } = deps({ selectedId: null });

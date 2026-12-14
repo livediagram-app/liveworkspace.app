@@ -4,6 +4,8 @@ import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/Sele
 import { TOOLBAR_BTN } from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
 import { lucideRotateCcw, lucideRotateCw } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
+import { AlignMenuButton } from '@liveworkspace/workbench/components/canvas/AlignMenu';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 
 const TurnLeftIcon = lucideGlyph(lucideRotateCcw, 16);
 const TurnRightIcon = lucideGlyph(lucideRotateCw, 16);
@@ -22,6 +24,9 @@ type MultiSelectionToolbarProps = {
   // A quarter turn of every piece in the selection that turns (docs/specs/009-elements/furniture-facing.md "A turn"):
   // shown while it holds one; the rest stay as they are.
   onTurn?: (quarters: -1 | 1) => void;
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): an Editor's. Distribute
+  // is offered with three or more selected.
+  onAlign?: (action: AlignAction) => void;
   // Opens the selection-wide context menu (anchored under the ⋯ button).
   // Omitted for view-role, where there's no context menu.
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
@@ -37,6 +42,7 @@ export function MultiSelectionToolbar({
   onFilter,
   onExport,
   onTurn,
+  onAlign,
   onOpenContextMenu,
 }: MultiSelectionToolbarProps) {
   // SelectionFilterMenu renders nothing for a single-kind selection, so its
@@ -52,6 +58,9 @@ export function MultiSelectionToolbar({
               selection — the divider marks that boundary. */}
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
+      ) : null}
+      {onAlign ? (
+        <AlignMenuButton onAlign={onAlign} distribute={selectedElements.length >= 3} />
       ) : null}
       {onTurn ? (
         <>

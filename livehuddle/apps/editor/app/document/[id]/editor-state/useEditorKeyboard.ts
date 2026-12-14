@@ -60,7 +60,8 @@ export function useEditorKeyboard({
     duplicateSelected,
     pendingDraw,
   } = fromCreation;
-  const { beginEdit, copySelection, nudgeSelection, typeIntoSelected } = fromInteraction;
+  const { beginEdit, copySelection, nudgeSelection, alignSelection, typeIntoSelected } =
+    fromInteraction;
   // Global keyboard shortcuts (Escape cancels modes / deselects, Delete /
   // Backspace wipes selection, Cmd-Z / Cmd-Shift-Z undo / redo, Cmd-X / -C
   // / -V cut / copy / paste, Cmd-D duplicate, V / H / K canvas-tool switch,
@@ -113,6 +114,7 @@ export function useEditorKeyboard({
       }
     },
     onTurnSelection: fromStyle.turnSelected,
+    onAlignSelection: alignSelection,
     onFitToScreen: fitToScreen,
     onDeselect: () => {
       setSelectedId(null);
