@@ -37,6 +37,10 @@ floor at 24px; the editor aims past it, because a page editor is used with a thu
   header buttons (`MovablePanelHeader`), the dialog close in both shapes
   (`DialogCloseButton`), search clear and dismiss buttons, and Add tab. Resize handles have their
   own 16px pad on a coarse pointer (canvas element parts).
+- **The footer tab bar** (every control on it: the avatars, the Tab menu, Add tab, Get Started, Tools, Settings) is
+  44 x 44 to a finger with no two pads overlapping, once for every app in the shared parts: `touch-target-foot` pads
+  that stand on the strip's foot, 10px either side of the Tab menu and 16px between the right-hand controls on a touch
+  screen ([Tab bar touch targets](../../../liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md)).
 - **The editor never pulls to refresh.** The editor app's root (`<html>` and `<body>` in `apps/live/app/layout.tsx`)
   sets `overscroll-behavior: none` (`overscroll-none`) and the canvas takes every touch itself (`touch-none`), so a
   drag that starts on the canvas, the strip (a logo page's Draw tools included) or beside it never reloads the
@@ -47,10 +51,9 @@ floor at 24px; the editor aims past it, because a page editor is used with a thu
   the selection toolbars' square buttons (`SelectionPopover`'s 32px, the shared `FloatingToolbar`'s 28px and 32px)
   carry `touch-target-packed`, each toolbar its own stacking context (Work Tracker 1424: Send to Plan there was 32px
   wide to a finger); a tab's name, the tour card's buttons and a page's lock and cog get `touch-target-y`.
-- **A tab's presence avatars** (`TabPresenceStack`) draw at 16px and overlap under a mouse. On a touch screen they
-  stop overlapping and each one, the `+N` badge too, is 24px wide (4px either side of the face, WCAG 2.5.8's AA
-  floor) and padded to 44px tall with `touch-target-y`, so a thumb opens the Collaborators modal on the person it
-  meant. Wider would push the tab's name out of a phone's strip.
+- **A tab's presence avatars** (`TabPresenceStack`) draw at 16px and overlap, under a mouse and on a touch screen
+  alike. A mouse picks a face; on a touch screen the whole stack is one target at least 44 x 44 that opens the
+  Collaborators modal (on the one person there, or on everyone), since two faces can't be told apart under a thumb.
   The empty-tab card's close takes the full `touch-target`.
 - **A phone sheet's grab handle** (BottomSheet, Dialog's `phoneSheet`, the start panels) is one shared strip,
   `SheetHandle`: the sheet's full width and 32px tall (`SHEET_HANDLE_PX`), its pill 48 by 6px, so a thumb finds it
