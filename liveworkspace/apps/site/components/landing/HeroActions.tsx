@@ -12,6 +12,9 @@ export const HERO_SECONDARY =
 // Our Apps. Until the page knows, it shows the signed-out pair, which is right for most visitors. Both pairs sit in
 // boxes of one fixed width from `sm` (full width on a phone), so the swap moves nothing.
 const EXPLORER_HREF = '/explorer';
+// The shared button classes size to their words from `sm`; here that width is fixed instead.
+const PRIMARY = HERO_PRIMARY.replace('sm:w-auto', 'sm:w-60');
+const SECONDARY = HERO_SECONDARY.replace('sm:w-auto', 'sm:w-44');
 
 export function HeroActions() {
   const session = useSession();
@@ -22,13 +25,10 @@ export function HeroActions() {
       data-hero-actions={inside ? 'signed-in' : 'signed-out'}
       className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:justify-start"
     >
-      <a
-        href={inside ? EXPLORER_HREF : '/sign-up?return=%2F'}
-        className={`${HERO_PRIMARY} sm:w-60`}
-      >
+      <a href={inside ? EXPLORER_HREF : '/sign-up?return=%2F'} className={PRIMARY}>
         {inside ? 'Open Explorer' : 'Create Your Free Account'}
       </a>
-      <a href="#apps" className={`${HERO_SECONDARY} sm:w-44`}>
+      <a href="#apps" className={SECONDARY}>
         {inside ? 'Our Apps' : 'Explore the Apps'}
       </a>
     </div>

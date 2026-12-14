@@ -47,5 +47,8 @@ describe('the hero actions', () => {
     cleanup();
     session = { state: 'in', name: 'Ada', fullName: null, colour: null, picture: null };
     expect(buttons().map((b) => b.cls)).toEqual(out);
+    expect(out[0]).toContain('sm:w-60');
+    expect(out[0]).not.toContain('sm:w-auto');
+    expect(out[1]).toContain('sm:w-44');
   });
 });
