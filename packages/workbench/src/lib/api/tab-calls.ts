@@ -369,8 +369,9 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       }
       return;
     }
+    // Null when nothing can be sent (a signed-in session whose token lapsed): the drafts below are still kept, so the
+    // edits come back on the next load once signed in again, rather than going with the page.
     const base = config.unloadHeaders(args.ownerId, args.itemId, args.shareCode);
-    if (!base) return;
     const jsonHeaders = { ...base, 'Content-Type': 'application/json' };
     // Browsers refuse keepalive bodies past 64 KB in all (per page). Keepalive while the bodies fit; past that, a
     // plain request, which still lands when the page lives on.
@@ -417,6 +418,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
           removed: delta?.removed ?? null,
         });
       }
+      if (!base) continue;
       const startedAt = drafts?.saveStarted() ?? 0;
       const landed = () => drafts?.saveLanded(args.ownerId, args.itemId, t.id, startedAt);
       const whole = () => {
@@ -449,6 +451,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       }
       whole();
     }
+    if (!base) return;
     for (const tabId of args.deletedIds) {
       void core
         .apiFetch(
