@@ -309,6 +309,8 @@ table_info` before its `ALTER`, as V15 does. Every site there before reads NULL:
 - **P19** A refresh that throws answers the snapshot as it stands (logged `[publishing] refresh_failed`); the next
   read tries again.
 - **P20** A registry record whose knowledgebase holds no site (unpublished from elsewhere, deleted) reads `404`.
+- **P20a** A knowledgebase put away (in the Trash or archived, as its room heard from the index's standing call) reads
+  `404` on every public read, pictures included, before the snapshot is touched; its site comes back with a restore.
 - **P21** The purge after Publish, an update and Unpublish is best effort: a failed `cache.delete` is logged and the
   60 second lifetime bounds the rest. It names every page's pictures too (`/kb/<site>/media/<id>`).
 

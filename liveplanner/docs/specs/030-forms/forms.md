@@ -814,7 +814,8 @@ time the button shows it in a page load), `Started` `FormTour` (a press), `View`
   deleted link is kept, closed and marked, so its number is remembered and its code never answers again. Two
   responses at once never pass the Response Limit between them.
 - **Open**: the form accepts responses while it is open, its Close On time has not passed, its Response Limit is not
-  reached, and its project is not in the Trash. Otherwise it is **closed**, and the form link shows the closed page.
+  reached. Otherwise it is **closed**, and the form link shows the closed page. A project in the Trash or archived
+  shows no form at all: its link answers as a missing one (below) until the project is back.
   Closing and reopening keep the link and the response number.
 - **Live**: the form link always shows the form as its Form tab holds it now. A question added, reworded or removed
   takes effect for the next person to open the link; a respondent already filling it in submits against what they
@@ -1190,8 +1191,9 @@ session can add content elsewhere, never to a form.
 - **A form link** reads the form as it stands, never from a cache (`Cache-Control: no-store`): an edit, a close or a
   delete shows at once. A read is three small rows (the link, the project, the tab), cheap at any rate the limiter
   lets through.
-- Every miss (an unknown, deleted or suspended code, a project in the Trash, a tab gone or no longer a Form tab)
-  answers the same `404 form_not_found`.
+- Every miss (an unknown, deleted or suspended code, a project in the Trash or archived, a tab gone or no longer a
+  Form tab) answers the same `404 form_not_found`: the form, its pictures, a response and a report alike. The plan's
+  room decides a project put away from where the index last told it the project stands.
 - No respondent identity is kept: no address, no account, no cookie. A response's card carries the answers alone.
 
 ### Tiers

@@ -161,6 +161,10 @@ reach them").
 - **Keeping up:** a save of a published page, a rename, a move, a Style change or an approval decision reaches the
   public site with the next read of it (the snapshot of each changed page is rewritten then), and within a minute
   everywhere (the edge's copy, below). A page that becomes Pending Approval leaves the site the same way.
+- **Put away:** while the knowledgebase is in the Trash or archived, its public site answers the same not-found as
+  any other miss (every page, the search, the sitemap and every picture), within a minute everywhere (the edge's
+  copy). Its snapshot and addresses are kept, so restoring it, or moving it out of Archived, brings the same site
+  back. Putting a knowledgebase away never leaves it readable by anyone who has its link.
 
 ## Pictures on the public site
 
