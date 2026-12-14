@@ -219,6 +219,28 @@ describe('parseMermaid: state diagrams', () => {
     expect(r.graph.edges).toEqual([{ from: 'inner', to: 'B' }]);
   });
 
+  // docs/specs/020-import-export/mermaid.md "State diagram coverage": a described composite drew its members twice.
+  it('gives a drawn composite a fresh id beside a state written out under its id', () => {
+    for (const text of [
+      `stateDiagram-v2\n  state outer {\n    state inner {\n      B --> C\n    }\n  }\n  inner : Inner state`,
+      `stateDiagram-v2\n  state outer {\n    state inner {\n      B --> C\n    }\n  }\n  state "Inner state" as inner`,
+      `stateDiagram-v2\n  state "Long name" as A\n  state A {\n    B --> C\n  }\n  X --> A`,
+    ]) {
+      const r = parseMermaid(text);
+      if (!r.ok) throw new Error(r.error);
+      const elements = layoutGraph(r.graph, { wholeLabels: true });
+      expect(isValidTab({ id: 't', name: 'T', elements })).toBe(true);
+      const ids = elements.map((e) => e.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      // The composite still draws, under a fresh id, round its members.
+      const frames = r.graph.clusters!.map((c) => c.id);
+      expect(frames.some((id) => id.endsWith('_composite'))).toBe(true);
+      // The state keeps the id the transitions name.
+      const named = r.graph.nodes.find((n) => n.id === 'inner' || n.id === 'A');
+      expect(named?.label).toMatch(/Inner state|Long name/);
+    }
+  });
+
   it('keeps the box when the outer composite holds nothing else, so the transition keeps a target', () => {
     const r = parseMermaid(`stateDiagram-v2
   state outer {

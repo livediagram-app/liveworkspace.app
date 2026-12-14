@@ -101,7 +101,8 @@ only the sweep direction differs).
   An empty subgraph draws no frame; an edge to it keeps a box of its own, labelled with the subgraph's title.
   A subgraph opened again by the same id carries on the first one (one frame, the members of both). A node written
   out with a subgraph's id (`a[Real node]` beside `subgraph a`) keeps the id, so edges naming it reach the node, and
-  the frame takes a fresh one (`a_subgraph`): neither is lost under the other's element id.
+  the frame takes a fresh one (`a_subgraph`): neither is lost under the other's element id. State diagrams share the
+  rule (`framesBesideNodes` in `mermaid-shared.ts`).
   Nested subgraphs import as nested frames, up to three deep (`GROUP_NEST_MAX`): each frame inside its parent's, as
   graph input's nested groups ([MCP server](../015-api/mcp-server.md) §4.7 `groups`). A subgraph deeper than that
   folds into its third-level ancestor; through the MCP the reply says so (`notes`: "1 subgraph nested deeper than
@@ -157,7 +158,11 @@ LR` line sets the layout direction (TB default).
   third-level ancestor. Transitions may reference a composite's id (pins to the frame); one naming a folded composite points at
   the frame it folded into, rather than a stray box of the id (a state written out under that id stays a state, and
   so does the box when the outer composite holds nothing else, since no frame is drawn). Flowcharts share the rule
-  (`foldedEdgeEnds` in `mermaid-shared.ts`).
+  (`foldedEdgeEnds` in `mermaid-shared.ts`). A state written out under a drawn composite's id (`Active : Working
+hours` or `state "Working hours" as Active` beside `state Active { … }`) keeps the id, so transitions naming it
+  reach the state, and the frame takes a fresh one (`Active_composite`), as a flowchart's node beside a subgraph of
+  its id does (`framesBesideNodes`): sharing the id, the layout drew the composite's members twice and the tab
+  held two elements of one id, which the server refuses to save.
 - A class on a state (`Crash:::badBadEvent --> [*]`, `[*] --> Still:::notMoving`, as Mermaid's own documentation
   writes them) is styling and skipped: the transition lands and the class never reads as a label. State ids take
   letters and digits in any script (`开始 --> 结束`), as flowchart ids do.
