@@ -58,6 +58,17 @@ export async function uploadBlobs(
 ): Promise<void> {
   if (entries.length === 0) return;
   if (await isOfflineId(s.designId)) return offlinePutBlobs(entries);
+  return cloudUploadBlobs(s, tabId, entries);
+}
+
+/** One batch stored for the tab on the server, whatever this browser holds the design as: Sync Design sends
+ * an Offline Mode design's blobs while its id still reads as offline. */
+export async function cloudUploadBlobs(
+  s: PhotoBlobScope,
+  tabId: string,
+  entries: readonly PhotoBlobEntry[],
+): Promise<void> {
+  if (entries.length === 0) return;
   const body = encodeBlobBatch(entries) as Uint8Array<ArrayBuffer>;
   const headers = new Headers(await apiHeaders(s.ownerId, { share: s.shareCode }));
   headers.set('Content-Type', 'application/octet-stream');
@@ -89,6 +100,15 @@ export async function fetchBlob(
   id: string,
 ): Promise<Blob | null> {
   if (await isOfflineId(s.designId)) return offlineGetBlob(id);
+  return cloudFetchBlob(s, tabId, id);
+}
+
+/** A blob's bytes from the server, or null when it holds none for this tab (Take Offline's download). */
+export async function cloudFetchBlob(
+  s: PhotoBlobScope,
+  tabId: string,
+  id: string,
+): Promise<Blob | null> {
   const res = await apiFetch(`${base(s, tabId)}/photo-blobs/${encodeURIComponent(id)}`, {
     headers: await apiHeaders(s.ownerId, { share: s.shareCode }),
   });

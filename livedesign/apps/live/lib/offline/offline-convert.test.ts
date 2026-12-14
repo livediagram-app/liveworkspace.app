@@ -71,6 +71,16 @@ vi.mock('./offline-images', () => ({
     t.elements.flatMap((el) => (el.type === 'image' && el.imageId ? [el.imageId] : [])),
 }));
 
+// Photo and model blobs cross with the design (docs/specs/031-photo/photo-store.md "Offline Mode designs").
+// The tests below name them in the call order; elsewhere they stay out of it.
+vi.mock('./offline-blob-moves', () => ({
+  downloadTabBlobs: vi.fn(async () => []),
+  uploadTabBlobs: vi.fn(async () => {}),
+}));
+vi.mock('../photo-editor/offline-blobs', () => ({
+  offlinePutBlobs: vi.fn(async () => {}),
+}));
+
 // The successive states the record is in when a sync goes to remove it (a write landing during
 // the upload); once used up, it is the record the sync read.
 const states: unknown[] = [];
@@ -99,6 +109,8 @@ const core = await import('@/lib/api/core');
 const images = await import('./offline-images');
 const store = await import('./offline-store');
 const componentsApi = await import('@/lib/api/components');
+const blobMoves = await import('./offline-blob-moves');
+const offlineBlobs = await import('../photo-editor/offline-blobs');
 const { indexClient } = await import('@liveworkspace/workbench/lib/index-client');
 const {
   ConversionInProgressError,
@@ -444,5 +456,47 @@ describe('syncFailureMessage', () => {
     expect(syncFailureMessage(new core.ApiError('sync', 500, null))).toMatch(/connection/i);
     expect(syncFailureMessage(new Error('offline'))).toMatch(/connection/i);
     expect(syncFailureMessage(undefined)).toMatch(/connection/i);
+  });
+});
+
+describe('photo and model blobs move with the design', () => {
+  // docs/specs/031-photo/photo-store.md "Offline Mode designs": Sync Design uploads every blob its photos name
+  // before the local copy goes; Take Offline downloads them before the server copy goes. Either refuses when a
+  // blob cannot be moved.
+  beforeEach(() => {
+    vi.mocked(blobMoves.uploadTabBlobs).mockImplementation(async () => {
+      calls.push('uploadTabBlobs');
+    });
+    vi.mocked(blobMoves.downloadTabBlobs).mockImplementation(async () => {
+      calls.push('downloadTabBlobs');
+      return [];
+    });
+    vi.mocked(offlineBlobs.offlinePutBlobs).mockImplementation(async () => {
+      calls.push('offlinePutBlobs');
+    });
+  });
+
+  it('uploads the blobs to the cloud copy before the local one goes', async () => {
+    await saveOfflineToCloud('d1', 'owner');
+    expect(calls).toEqual(['apiCreateDesign', 'uploadTabBlobs', 'offlineDeleteDesign']);
+  });
+
+  it('takes the cloud copy back, keeping the local one, when a blob fails to go up', async () => {
+    vi.mocked(blobMoves.uploadTabBlobs).mockRejectedValueOnce(new Error('blob upload'));
+    await expect(saveOfflineToCloud('d1', 'owner')).rejects.toThrow('blob upload');
+    expect(calls).toEqual(['apiCreateDesign', 'apiDelete']);
+    expect(store.offlineDeleteIfUnchanged).not.toHaveBeenCalled();
+  });
+
+  it('keeps the blobs in this browser before the server copy goes', async () => {
+    await takeCloudOffline('d1', 'owner');
+    expect(calls).toEqual(['downloadTabBlobs', 'offlinePutBlobs', 'offlinePutRecord', 'apiDelete']);
+  });
+
+  it('leaves the server copy alone when a blob fails to come down', async () => {
+    vi.mocked(blobMoves.downloadTabBlobs).mockRejectedValueOnce(new Error('blob download'));
+    await expect(takeCloudOffline('d1', 'owner')).rejects.toThrow('blob download');
+    expect(calls).not.toContain('offlinePutRecord');
+    expect(calls).not.toContain('apiDelete');
   });
 });
