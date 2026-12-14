@@ -59,15 +59,3 @@ export function withPhoto<T extends PhotosTab & Pick<Tab, 'elements'>>(
     pages.map((p) => (p.id === pageId ? resized : p)),
   );
 }
-
-/** The tab with a photo page's picture gone (its page stays). */
-export function withoutPhoto<T extends PhotosTab>(tab: T, pageId: string): T {
-  const raw = tab.photos as Record<string, unknown> | undefined;
-  if (!raw || !(pageId in raw)) return tab;
-  const { [pageId]: _drop, ...rest } = raw;
-  void _drop;
-  const out = { ...tab } as T & { photos?: unknown };
-  if (Object.keys(rest).length > 0) out.photos = rest;
-  else delete out.photos;
-  return out;
-}

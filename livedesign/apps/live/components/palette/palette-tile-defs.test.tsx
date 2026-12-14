@@ -5,7 +5,6 @@ import {
   PALETTE_TILES,
   TILE_GLYPH_PX,
   TOOL_GROUPS,
-  tileCategoryId,
   tilesForCategory,
   tilesInSection,
   tilesInToolGroup,
@@ -161,15 +160,5 @@ describe('palette tile glyph size', () => {
 
   it.each(glyphTiles)('%s renders at the tile step', (_id, svg) => {
     expect(Number(/width="([\d.]+)"/.exec(svg)![1])).toBe(TILE_GLYPH_PX);
-  });
-});
-
-describe('tileCategoryId', () => {
-  it('names the category every tile is drawn in, the inverse of tilesForCategory', () => {
-    for (const category of PALETTE_CATEGORIES) {
-      for (const tile of tilesForCategory(category.id)) {
-        expect(tileCategoryId(tile), tile.id).toBe(category.id);
-      }
-    }
   });
 });

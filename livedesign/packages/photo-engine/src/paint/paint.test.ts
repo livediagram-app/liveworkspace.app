@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createMask } from '../raster/mask';
+import { createMask, maskBounds } from '../raster/mask';
 import { createRaster, pixelAt, setPixel, solidRaster, type Raster } from '../raster/raster';
 import { TiledRaster } from '../raster/tiles';
 import { rectMask } from '../select/shapes';
 import { DabToolEngine, toneCurve, toneWeight } from './dab-tools';
-import { blendOnto, bucketFill, colourRaster, gradientFill } from './fill';
+import { blendOnto, bucketRegion, colourRaster, gradientFill, type BucketOptions } from './fill';
 import {
   fillGradientLine,
   gradientT,
@@ -371,19 +371,38 @@ describe('dab tools', () => {
   });
 });
 
+// The Paint Bucket as the editor's tool runs it (apps/live/lib/photo-editor/tools/fill-tools.ts): the like area,
+// its bounds, and the colour blended through it.
+function bucketFill(
+  layer: Raster,
+  sample: Raster,
+  p: { x: number; y: number },
+  colour: readonly number[],
+  { opacity = 1, ...rest }: BucketOptions = {},
+) {
+  const region = bucketRegion(sample, p, rest);
+  const b = maskBounds(region);
+  if (!b) return null;
+  blendOnto(layer, { x: 0, y: 0 }, colourRaster(b, colour), b, 'normal', opacity, region);
+  return b;
+}
+
 describe('fills, gradients and shapes', () => {
   it('buckets a like area and gradients a selection', () => {
     const pic = solidRaster(20, 20, [255, 255, 255, 255]);
     for (let y = 0; y < 20; y++) setPixel(pic, 10, y, [0, 0, 0, 255]);
     const layer = solidRaster(20, 20, [255, 255, 255, 255]);
     // Only the like area's bounds are touched, and answered.
-    expect(
-      bucketFill(layer, { x: 0, y: 0 }, pic, { x: 2, y: 2 }, [255, 0, 0], { antiAlias: false }),
-    ).toEqual({ x: 0, y: 0, width: 10, height: 20 });
+    expect(bucketFill(layer, pic, { x: 2, y: 2 }, [255, 0, 0], { antiAlias: false })).toEqual({
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 20,
+    });
     expect(pixelAt(layer, 2, 2)).toEqual([255, 0, 0, 255]);
     expect(pixelAt(layer, 15, 2)).toEqual([255, 255, 255, 255]);
     const half = solidRaster(20, 20, [255, 255, 255, 255]);
-    bucketFill(half, { x: 0, y: 0 }, pic, { x: 2, y: 2 }, [0, 0, 255], {
+    bucketFill(half, pic, { x: 2, y: 2 }, [0, 0, 255], {
       selection: rectMask(0, 0, 5, 20, false),
       opacity: 1,
     });
@@ -391,7 +410,7 @@ describe('fills, gradients and shapes', () => {
     expect(pixelAt(half, 7, 2)).toEqual([255, 255, 255, 255]);
     // A press outside the selection fills nothing.
     expect(
-      bucketFill(half, { x: 0, y: 0 }, pic, { x: 15, y: 2 }, [0, 0, 255], {
+      bucketFill(half, pic, { x: 15, y: 2 }, [0, 0, 255], {
         selection: rectMask(0, 0, 5, 20, false),
       }),
     ).toBeNull();

@@ -44,7 +44,6 @@ export const COMPONENT_OVERRIDE_FIELDS = [
   'textColor',
   'iconId',
 ] as const satisfies readonly (keyof ComponentOverride)[];
-export type ComponentOverrideField = (typeof COMPONENT_OVERRIDE_FIELDS)[number];
 
 /** An element of an open edit session: the instance it is editing and the main element it stands for. */
 export type ComponentMember = { instanceId: string; elementId: string };

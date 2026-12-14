@@ -1,12 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { fakeAccounts, type FakeAccounts } from '../test-accounts';
 import type { Env } from '../types';
-import {
-  claimAccountMilestone,
-  emailOf,
-  emailsOf,
-  recordAccountSighting,
-} from './people';
+import { emailOf, emailsOf, recordAccountSighting } from './people';
 import { getNotificationPrefs } from './settings';
 
 // What the liveworkspace accounts Worker keeps of a signed-in person for livedesign
@@ -28,29 +23,18 @@ afterEach(() => {
   warn.mockRestore();
 });
 
-describe('sightings and milestones', () => {
+describe('sightings', () => {
   it('is a sign-up the first time only', async () => {
     expect(await recordAccountSighting(env, 'user_ann')).toBe(true);
     expect(await recordAccountSighting(env, 'user_ann')).toBe(false);
   });
 
-  it('claims a milestone once, and only for an account livedesign has seen', async () => {
-    expect(await claimAccountMilestone(env, 'user_ann', 'milestone')).toBe(false);
-    await recordAccountSighting(env, 'user_ann');
-    expect(await claimAccountMilestone(env, 'user_ann', 'milestone')).toBe(true);
-    expect(await claimAccountMilestone(env, 'user_ann', 'milestone')).toBe(false);
-    expect(await claimAccountMilestone(env, 'user_ann', 'firstShare')).toBe(true);
-  });
-
   it('asks nothing for a guest or without an accounts Worker, and answers no when it is down', async () => {
     expect(await recordAccountSighting(env, 'guest')).toBeNull();
-    expect(await claimAccountMilestone(env, 'guest', 'milestone')).toBe(false);
     expect(await recordAccountSighting({} as Env, 'user_ann')).toBeNull();
     expect(accounts.calls).toHaveLength(0);
     accounts.failing.set('sightings', 500);
-    accounts.failing.set('milestones/claim', 500);
     expect(await recordAccountSighting(env, 'user_ann')).toBeNull();
-    expect(await claimAccountMilestone(env, 'user_ann', 'milestone')).toBe(false);
   });
 });
 

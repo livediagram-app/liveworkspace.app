@@ -382,9 +382,6 @@ importers:
       '@liveworkspace/workbench':
         specifier: workspace:*
         version: link:../../../packages/workbench
-      manifold-3d:
-        specifier: 4.0.0
-        version: 4.0.0
       next:
         specifier: ^16.5.1
         version: 16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -845,9 +842,6 @@ importers:
       '@livedesign/design':
         specifier: workspace:*
         version: link:../design
-      '@livedesign/model-engine':
-        specifier: workspace:^
-        version: link:../model-engine
       '@livedesign/photo-engine':
         specifier: workspace:*
         version: link:../photo-engine
@@ -1114,15 +1108,9 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@livedesign/tailwind-config':
-        specifier: workspace:*
-        version: link:../tailwind-config
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
-      '@liveworkspace/style-guards':
-        specifier: workspace:*
-        version: link:../../../packages/style-guards
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
@@ -1181,9 +1169,6 @@ importers:
       '@livedesign/design':
         specifier: workspace:*
         version: link:../design
-      '@livedesign/tailwind-config':
-        specifier: workspace:*
-        version: link:../tailwind-config
       '@livedesign/telemetry-client':
         specifier: workspace:*
         version: link:../telemetry-client

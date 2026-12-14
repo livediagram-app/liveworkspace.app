@@ -104,10 +104,8 @@ describe('photo page edits', () => {
       withPageKindChosen,
       photoOfPage,
       withPhoto,
-      withoutPhoto,
       roomForPhotoPage,
       blankPhoto,
-      photosOf,
       newPhotoPage,
     } = await import('./index');
     // A photo tab: every page of a tab is one kind (docs/specs/007-editor/pages-mode.md).
@@ -142,9 +140,6 @@ describe('photo page edits', () => {
     expect(withPhoto(logos, 'l', blankPhoto())).toBe(logos);
     expect(pageAdded(logos, 'photo', 'n')).toEqual({ refused: 'kind_not_offered' });
     expect(withPhoto(copy.tab, 'p1', photoOfPage(copy.tab, 'p1')).pages).toBe(copy.tab.pages);
-    expect(Object.keys(photosOf(withoutPhoto(copy.tab, 'p1')))).toEqual(['p2']);
-    expect(withoutPhoto(withoutPhoto(copy.tab, 'p1'), 'p2')).not.toHaveProperty('photos');
-    expect(withoutPhoto(base, 'p0')).toBe(base);
     const fresh = {
       elements: [],
       pages: [{ id: 'q', orientation: 'portrait' as const, name: 'Mine' }],

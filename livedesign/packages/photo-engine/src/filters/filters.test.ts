@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRaster, pixelAt, setPixel, solidRaster, type Raster } from '../raster/raster';
-import { FILTER_CATEGORIES, FILTER_LIST, FILTERS, filterDefaults, filtersIn } from './catalogue';
+import { FILTER_LIST, FILTERS, filterDefaults } from './catalogue';
 import { fractalNoise, medianFilter, minMaxFilter, rng, valueNoise } from './helpers';
 import { boxesForGauss, gaussianBlurPlane, gaussianKernel, planeFrom } from './kernel';
 import { FilterCancelled, paramValue, readParams, type FilterContext } from './types';
@@ -45,7 +45,7 @@ describe('the catalogue', () => {
   it('lists forty-four filters in nine categories, each runnable at its defaults', () => {
     expect(FILTER_LIST.length).toBe(44);
     expect(new Set(FILTER_LIST.map((f) => f.id)).size).toBe(44);
-    for (const c of FILTER_CATEGORIES) expect(filtersIn(c).length).toBeGreaterThan(0);
+    expect(new Set(FILTER_LIST.map((f) => f.category)).size).toBe(9);
     const src = picture();
     for (const f of FILTER_LIST) {
       const out = f.run(src, filterDefaults(f), ctx());

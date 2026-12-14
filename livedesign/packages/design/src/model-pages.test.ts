@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MODEL_MAX_PAGES, type Model } from '@livedesign/model-engine';
-import { roomForModelPage, withModel, withoutModel } from './model-pages';
+import { roomForModelPage, withModel } from './model-pages';
 import {
   ONE_PAGE_KINDS,
   lastPageOfTabKind,
@@ -11,7 +11,6 @@ import {
   pageLabel,
   pageMargin,
   pagesOf,
-  withPages,
   type Page,
 } from './page';
 import {
@@ -110,16 +109,12 @@ describe('model pages', () => {
     expect(Object.keys(removed.tab.models ?? {})).toEqual(['m2']);
   });
 
-  it('sets and clears a page’s model', () => {
+  it('sets a page’s model', () => {
     const tab = tabOf([newModelPage('m'), { id: 'x', orientation: 'portrait' }]);
     expect(withModel(tab, 'x', model)).toBe(tab);
     expect(withModel(tab, 'gone', model)).toBe(tab);
     const set = withModel(tab, 'm', model);
     expect(set.models).toEqual({ m: model });
-    expect(withoutModel(set, 'm').models).toBeUndefined();
-    expect(withoutModel(tab, 'm')).toBe(tab);
-    const two = withModel(withPages(set, [newModelPage('m'), newModelPage('n')]), 'n', model);
-    expect(Object.keys(withoutModel(two, 'm').models!)).toEqual(['n']);
   });
 
   it('merges a save over the stored tab model by model', () => {

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createPath,
-  createShape,
-  cubicAt,
-  pathSegments,
-  type PathAnchor,
-} from '@livedesign/design';
+import { createPath, cubicAt, pathSegments, type PathAnchor } from '@livedesign/design';
 import {
   PATH_NODE_HIT_PX,
   bendAt,
@@ -13,7 +7,6 @@ import {
   deleteNodes,
   dragNodes,
   insertNodeAt,
-  isPathEditing,
   moveHandle,
   moveNodes,
   nodesInBox,
@@ -36,18 +29,6 @@ const smooth = (x: number, y: number, dx: number, dy = 0): PathAnchor => ({
   mode: 'mirrored',
   handleIn: { x: x - dx, y: y - dy },
   handleOut: { x: x + dx, y: y + dy },
-});
-
-const path = createPath([corner(0, 0), corner(50, 0)], false);
-
-describe('isPathEditing', () => {
-  it('is open only while a path is the element being edited', () => {
-    const square = createShape('square', 0, 0);
-    expect(isPathEditing([path, square], path.id)).toBe(true);
-    expect(isPathEditing([path, square], square.id)).toBe(false);
-    expect(isPathEditing([path], null)).toBe(false);
-    expect(isPathEditing([], path.id)).toBe(false);
-  });
 });
 
 describe('visibleHandles', () => {
