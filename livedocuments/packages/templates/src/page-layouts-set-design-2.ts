@@ -122,10 +122,25 @@ export const CANVAS_SLACK = [1, 1.05, 1.1];
 const DRAWN = new Map<string, string[]>();
 const DRAWN_MAX = 20_000;
 
+// A text's wrap hangs on what it says, its type and its width, not on where it sits or what it is called: the key the
+// measurements below are kept under.
+const wrapKey = (el: TextElement) => {
+  const { id: _id, x: _x, y: _y, ...look } = el;
+  return JSON.stringify(look);
+};
+
+// Per kit (one layout build, with its canvas measure): the canvas's lines and each text's balanced width, once.
+const faced = new WeakMap<Kit, Map<string, string[]>>();
+const balanced = new WeakMap<Kit, Map<string, number>>();
+const keptFor = <V>(store: WeakMap<Kit, Map<string, V>>, k: Kit) => {
+  let m = store.get(k);
+  if (!m) store.set(k, (m = new Map<string, V>()));
+  return m;
+};
+
 /** The lines a text breaks into where it is drawn: the export's own word wrap, read off its rendering. */
 export function drawnLines(el: TextElement): string[] {
-  const { id: _id, x: _x, y: _y, ...look } = el;
-  const key = JSON.stringify(look);
+  const key = wrapKey(el);
   const known = DRAWN.get(key);
   if (known) return known;
   const svg = renderElementsToSvg({ id: 'measure', name: 'measure', elements: [el] }, {});
@@ -139,6 +154,16 @@ export function drawnLines(el: TextElement): string[] {
  *  pixel's reserve, as the canvas does, measured with the canvas's own measure (`k.face`) where the layout is placed in
  *  the editor, else with Inter's advances, the face the canvas sets them in. */
 export function faceLines(k: Kit, el: TextElement, lw: number): string[] {
+  const kept = keptFor(faced, k);
+  const key = `${lw}|${wrapKey(el)}`;
+  const known = kept.get(key);
+  if (known) return known;
+  const lines = measureFaceLines(k, el, lw);
+  kept.set(key, lines);
+  return lines;
+}
+
+function measureFaceLines(k: Kit, el: TextElement, lw: number): string[] {
   const face = k.face;
   const px = labelFontPx(readTextSize(el.textSize)) * (el.textScale ?? 1);
   const weight = labelWeight(el);
@@ -184,6 +209,22 @@ export function balancedWidth(
   keepLines = false,
 ) {
   if (label.split(/\s+/).length < 3) return w;
+  const kept = keptFor(balanced, k);
+  const key = `${w}|${keepLines}|${label}|${JSON.stringify(props)}`;
+  const known = kept.get(key);
+  if (known !== undefined) return known;
+  const at = searchBalancedWidth(k, w, label, props, keepLines);
+  kept.set(key, at);
+  return at;
+}
+
+function searchBalancedWidth(
+  k: Kit,
+  w: number,
+  label: string,
+  props: Partial<TextElement>,
+  keepLines: boolean,
+) {
   const lines = (lw: number) => {
     const el = k.text(0, 0, lw, 1, label, props);
     return Math.max(drawnLines(el).length, faceLines(k, el, lw).length);
@@ -523,15 +564,28 @@ function venn(k: Kit, x: number, y: number, w: number, h: number): Element[] {
   // A size and width at which every quality and line sits in its region, and, where one is found, none ends on a word
   // alone (in the export's wrap or the canvas's): across the whole wrap range first, then nearer as drawn, then as
   // drawn, else the largest that fits.
-  const fits = (reach: number, share: number, a: number, slack: readonly number[]) => {
+  // Each try's pairs, placed once: where they sit hangs on the reach, width and size, not on the wrap range asked.
+  const placedAt = new Map<string, TextElement[][] | null>();
+  const pairsAt = (reach: number, share: number, a: number) => {
+    const key = `${reach}|${share}|${a}`;
+    if (placedAt.has(key)) return placedAt.get(key)!;
     const spots = spotsAt(reach);
-    const lw = r * share;
-    return SWEET.circles.every(([name, line], i) => {
+    const pairs: TextElement[][] = [];
+    const sits = SWEET.circles.every(([name, line], i) => {
       const [sx, sy] = spots[i]!;
-      const [named, said] = centredPair(k, sx, sy, lw, name, line, a).els as TextElement[];
-      if (!inRegion(i, named!) || !inRegion(i, said!) || !wordsFitSafely(named!)) return false;
-      return [named!, said!].every((t) => slack.every((f) => !endsAlone(t, t.width * f, k)));
+      const [named, said] = centredPair(k, sx, sy, r * share, name, line, a).els as TextElement[];
+      pairs.push([named!, said!]);
+      return inRegion(i, named!) && inRegion(i, said!) && wordsFitSafely(named!);
     });
+    placedAt.set(key, sits ? pairs : null);
+    return sits ? pairs : null;
+  };
+  const fits = (reach: number, share: number, a: number, slack: readonly number[]) => {
+    const pairs = pairsAt(reach, share, a);
+    return (
+      pairs !== null &&
+      pairs.every((pair) => pair.every((t) => slack.every((f) => !endsAlone(t, t.width * f, k))))
+    );
   };
   let best = { reach: LABEL_REACHES[0]!, share: LABEL_WIDTHS[0]!, units: 0 };
   for (const slack of [WRAP_SLACK, NEAR_SLACK, [1], []]) {
