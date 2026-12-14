@@ -119,9 +119,9 @@ However you gathered it, a multi-selection behaves as one. Press any part of it 
 </AppNote>
 
 <AppNote app="livedesign">
-  The toolbar also has **Save to Library**, **Combine** (when the shapes can be merged into one, as
-  on a [logo page](/help/pages/logo-pages/)) and **Lock** (**Unlock** once all of them are locked).
-  The toolbar is for Editors: Viewers and Participants don't get it.
+  The toolbar also has **Align**, **Save to Library**, **Combine** (when the shapes can be merged
+  into one, as on a [logo page](/help/pages/logo-pages/)) and **Lock** (**Unlock** once all of them
+  are locked). The toolbar is for Editors: Viewers and Participants don't get it.
 </AppNote>
 
 <AppNote app="livedocuments">
@@ -159,6 +159,14 @@ However you gathered it, a multi-selection behaves as one. Press any part of it 
 </Figure>
 
 You can also copy and paste the selection, delete it with Delete or Backspace, nudge it with the arrow keys (hold Shift for 10 pixels at a time), or open the right-click menu to restyle the lot at once.<NotFor app="livehuddle"> Locked members are kept when you delete. To give them all one element's look, use the [format painter](/help/selection-modes/format-painter/), which paints one element per click.</NotFor>
+
+<AppNote app="livedesign">
+
+**Align and Distribute.** The toolbar's **Align** button (also **Align** in the right-click menu, and the command palette) lines the selection up on its **Left**, **Centre** or **Right** edge, or its **Top**, **Middle** or **Bottom**. With three or more selected, **Distribute Horizontally** and **Distribute Vertically** space them so the gaps between them are equal, the first and last staying put. The keys are `⌥A`, `⌥H`, `⌥D`, `⌥W`, `⌥V` and `⌥S`, and `⌥⇧H` and `⌥⇧V` to distribute (Alt on Windows and Linux).
+
+A rotated element lines up by the box round it as you see it. A locked element (or one on a locked layer or page) stays where it is while the rest line up on the selection around it, so lock one to align the others to it. A frame brings what it holds; elements a stack lays out keep their places, so align the stack itself. With **one** element on a page selected, its right-click menu's **Align to Page** lines it up on the page (a wireframe's screen). Each is one step: `⌘Z` puts everything back, and everyone on the design sees it at once.
+
+</AppNote>
 
 <Tip>
   Clicking an empty patch of canvas clears the current selection (a right-click there does too, as
