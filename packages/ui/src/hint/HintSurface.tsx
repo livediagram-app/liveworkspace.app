@@ -73,6 +73,7 @@ export function HintSurface({
   anchor,
   surfaceProps,
   order,
+  passThrough = kind === 'tooltip',
   children,
 }: {
   kind: HintKind;
@@ -80,6 +81,9 @@ export function HintSurface({
   surfaceProps: HintSurfaceProps;
   /** The sides tried, in turn (placeHint's own order when absent). */
   order?: readonly HintPlacement[] | undefined;
+  /** The pointer goes through it to whatever lies beneath: a tooltip, and a hover card with nothing to press (its
+   *  words only), so a card left over a neighbouring control never takes that control's click (Work Tracker 1797). */
+  passThrough?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -151,8 +155,8 @@ export function HintSurface({
       id={id}
       role="tooltip"
       data-hint={kind}
-      {...(kind === 'tooltip' ? {} : surfaceProps)}
-      className={`${kind === 'tooltip' ? 'pointer-events-none' : 'pointer-events-auto'} fixed z-[var(--z-toast)] animate-fade-in motion-reduce:animate-none ${look.surface}`}
+      {...(passThrough ? {} : surfaceProps)}
+      className={`${passThrough ? 'pointer-events-none' : 'pointer-events-auto'} fixed z-[var(--z-toast)] animate-fade-in motion-reduce:animate-none ${look.surface}`}
       style={
         layout
           ? { left: layout.left, top: layout.top }
