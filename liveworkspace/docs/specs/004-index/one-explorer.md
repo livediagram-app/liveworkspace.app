@@ -566,13 +566,50 @@ set to show, whatever the sections above already hold, and takes nothing from th
     liveknowledge's). A knowledgebase gone or out of reach says so, with **Change Knowledgebase** and **Remove**.
   - Offered signed in, wherever the page reaches liveknowledge's API that way (so not on livehuddle).
 
-**Add Widget** sits in the bar over the widgets while editing, beside Reset. It opens a wide centred dialog with its own
-header art: a gallery of widgets, three across on a wide screen (two, then one, as it narrows), each a tile with its
-picture on top, its name, one line of what it shows, and **Add** at its foot (owner, 2026-12-12: the set will grow).
-Past eight widgets a **Search widgets** field filters the gallery by name and line. A widget already added is
-marked **Added** (Folder and Ask Knowledge stay addable for another folder or knowledgebase). Adding one that needs a
-choice goes straight to its picker; the widget then lands at the top of the side column (the main column when the
-side column is hidden), slides in, and is announced. Done saves it with the rest; Cancel and Escape drop it.
+**Add Widget** sits in the bar over the widgets while editing, beside Reset. It opens a categorised gallery, the same
+dialog as the rule builder's Add an Action (owner, 2026-12-13: "turn the Add Widget screen into a categorised gallery,
+like when we add an action in an automation"), built on the one gallery picker both share
+(`@liveworkspace/ui/tile-picker`, which the editors' pickers open in their modal-guarded dialog): its own header art,
+a **Find a widget** search, a rail of the categories from sm (chips on a phone, where the dialog rises as a sheet) and
+the widgets in their categories, three across on a wide screen (two, then one, as it narrows).
+
+- **The categories**, in this order, each listing only the widgets the place offers:
+
+  | Category            | Widgets                                                                      |
+  | ------------------- | ---------------------------------------------------------------------------- |
+  | Your Work           | My Cards, Waiting on Me, Due Soon, Form Responses, Automations               |
+  | Files and Knowledge | Folder, Ask Knowledge, Recently Changed, Pinned, Most Used, Most Used Images |
+  | People and Activity | Live Now, Activity, Calls, People                                            |
+  | Sharing and Storage | Shared by Link, Trash, Image Storage, Upgrade to Pro                         |
+
+  A category with nothing offered in a place drops out.
+
+- **Which widgets each place offers.** **Home**: My Cards (signed in, wherever the Explorer reads the Inbox), Waiting
+  on Me, Due Soon, Form Responses, Automations, Folder, Ask Knowledge (where the page reaches liveknowledge), Recently
+  Changed, Activity, Calls, Shared by Link and Trash. **My Work's Dashboard**: its own cards (Recently Changed,
+  Shared by Link, Most Used Images and Image Storage where it keeps images, Trash, Activity, Live Now, Waiting on Me,
+  Due Soon, Calls, Pinned, Form Responses, Automations, Most Used, and Upgrade to Pro on a Free space with Pro on),
+  then Folder and Ask Knowledge. **A team's Dashboard**: the same, and People.
+- **A tile** is a button: a picture of what the widget shows (drawn in its category's colour on the pickers' stage,
+  `home/widget-gallery.tsx`, one distinct picture per widget), the widget's icon, its name, one line of what it shows
+  and, under them, its state:
+  - **Added** (a tick, green): a widget a place holds one of is on it already. The tile is dimmed, its words still
+    legible, and can't be picked; on a space's Dashboard a card it shows is listed Added rather than left out.
+  - **4 of 4 added** (amber): Folder or Ask Knowledge at their limit (four each), dimmed and not picked.
+  - **1 of 4 on Home** ("on this Dashboard"): how many are in while more may be.
+  - **Choose a folder** / **Choose a knowledgebase** (a chevron): picking it asks that choice next, in the folder
+    picker or the knowledgebase list (Back returns to the gallery).
+- **The search** narrows every category at once by a widget's name or line; a category left empty drops out, and
+  none left says **No widgets match** with **Clear Search**. Enter adds the first widget that can be added; Down moves
+  to the tiles.
+- **Keys and screen readers.** Each category is a section labelled by its heading; the rail is a navigation of the
+  categories ("Widget groups"). The arrow keys walk the tiles in reading order, past those that can't be picked, and Up
+  from the first row returns to the search. A tile's name, line and state are its accessible name.
+- **Picking** adds the widget (or asks its choice first); it then lands at the top of the side column (the main
+  column when the side column is hidden; the last column on a space's Dashboard), slides in, and is announced. Done
+  saves it with the rest; Cancel and Escape drop it.
+- **Cost.** The dialog stays a lazy chunk of the Explorer, loaded on the first Add Widget, so the Explorer's first load
+  does not grow.
 
 ##### Empty panels
 
@@ -1000,9 +1037,10 @@ the rows on the page, the counts staying every app's.
   space's, as no read spans every space's gallery.
 - **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)): from two columns, a bar over the
   widgets with Edit Layout; editing gives each widget a bar naming its column with Move Up, Move Down, Move Left,
-  Move Right and Remove, all real buttons, each announced; A Free space's **Upgrade to Pro** card is one of the widgets: on by default at the top of the last column, removable like the rest, and offered again by Add Widget (owner, 2026-12-12); on Pro, or with Pro off, it is neither shown nor offered. **Add Widget** lists the space's own cards it left out
-  (Live Now among them: off by default, it lists the space's items edited in the past hour, read with the Dashboard,
-  owner 2026-12-13), then Folder and Ask Knowledge, landing at the top of the right column; **Reset** puts the default back; **Done**
+  Move Right and Remove, all real buttons, each announced; A Free space's **Upgrade to Pro** card is one of the widgets: on by default at the top of the last column, removable like the rest, and offered again by Add Widget (owner, 2026-12-12); on Pro, or with Pro off, it is neither shown nor offered. **Add Widget** (the categorised gallery, [Widgets you add](#widgets-you-add)) lists every card the space can
+  show, those on it marked Added (Live Now among them: off by default, it lists the space's items edited in the past
+  hour, read with the Dashboard, owner 2026-12-13), then Folder and Ask Knowledge, landing at the top of the right
+  column; **Reset** puts the default back; **Done**
   saves; **Cancel** or Escape drops the changes. Upgrade to Pro moves and goes like any other widget. Each widget's bar has a grip to drag it by, as on Home: it follows the pointer, the columns make room, and the move is announced. The grip is the only move control on Home and the space dashboards alike (owner, 2026-12-12: no arrow buttons); focused, its arrow keys move the widget (Up and Down in its column, Left and Right across), and Remove stays beside it.
 - **The default** is the Dashboard as it always was: My Work's Recently Changed and Shared by Link, Most Used Images
   and Image Storage, Trash and Activity; a team's the same with Live Now at the top of its right column (owner, 2026-12-13), People over its Trash and Activity under Image

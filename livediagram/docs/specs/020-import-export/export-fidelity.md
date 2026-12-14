@@ -73,6 +73,15 @@ it out of the label's width and sets a side, top or bottom label in from it, so 
 words in a picture as on the canvas (a Flowchart process box with an icon wrapped "Back-order item" on the
 canvas and printed it on one line). `labelRoom`, which label fit and the lint read, stays the padding box and
 keeps that pixel or two as slack.
+**A picture drawn with no canvas breaks words where the canvas does** (Work Tracker 1800). A Worker's render (the
+Explorer's previews, the panel's current-canvas card, share and live images) has no canvas to measure with, so it
+wraps by the even estimate (`estimatedLabelMeasure`, 0.55em a character). That estimate runs wide on thin letters, and
+a word the canvas keeps whole ("Offline" in "Offline / two") read as too wide and was cut inside it ("Offlin / e
+two"). So with an estimate, whether a word is too wide for its line, and where a truly too-wide one is cut, is judged
+letter by letter (`glyphMeasure`: thin, narrow, wide, capital and figure shapes of a UI sans at the label's weight),
+from running sums made once per word, so a long word stays one pass. Line breaks between words keep the even
+estimate, which label fit and the lint share. A preview scales the whole drawing into its card (object-fit contain),
+so it reads as the canvas at a smaller size; a word wider than its box on the canvas is cut there too, close to the letter the canvas cuts it at.
 The label is also set at the canvas's weight: a box's one-line label is in the medium weight (500,
 `labelTypographyClass`) and a sticky's writing in the regular one, so the export paints and measures a plain
 label at that weight (`ExportLabel.weight`, `LABEL_MEDIUM_WEIGHT`), bold staying 600; measured at 400 it came
