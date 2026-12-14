@@ -68,6 +68,16 @@ describe('rewriteMarkdown', () => {
     expect(out.split('\n').slice(0, 8)).toEqual(source.split('\n').slice(0, 8));
   });
 
+  it('takes link words holding escaped brackets, as an export writes a title with brackets', () => {
+    expect(scan('See [Q3 \\[draft\\]](q3-draft.md) and [a\\]b](c.md).')).toEqual({
+      out: 'See <1> and <2>.',
+      tokens: [
+        { kind: 'link', text: 'Q3 \\[draft\\]', target: 'q3-draft.md' },
+        { kind: 'link', text: 'a\\]b', target: 'c.md' },
+      ],
+    });
+  });
+
   it('leaves an escaped bracket and broken links as written', () => {
     for (const source of [
       '\\[not](a.md)',
