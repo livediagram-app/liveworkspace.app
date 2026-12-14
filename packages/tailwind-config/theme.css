@@ -520,6 +520,66 @@
   }
 }
 
+/*
+ * Staggered entrance, shared by every app and the site. An item in a list or grid that should arrive one beat
+ * after the one before it: pair with an animation and set `--stagger-i` to the item's index. `.stagger-children`
+ * does the same for every child of a list, numbering them by place (a windowed list's rows carry no index), the
+ * eleventh and later at 10, which the cap reaches first anyway. The beat and its cap are the shared cascade tokens,
+ * so however long the list, the whole cascade settles within the 250ms motion budget
+ * (docs/specs/004-interface-design/motion.md); a row may set its own `--motion-cascade-step` (liveplanner's board
+ * header, 25ms). `backwards` fill keeps a delayed item at its keyframe start (invisible) until its turn, instead of
+ * showing it and then re-hiding it. Reduced motion zeroes the delay as well as the duration, so nothing waits on a
+ * beat it will never see.
+ */
+.stagger-enter,
+.stagger-children > * {
+  animation-delay: min(
+    calc(var(--stagger-i, 0) * var(--motion-cascade-step)),
+    var(--motion-cascade-cap)
+  );
+  animation-fill-mode: backwards;
+}
+.stagger-children > :nth-child(2) {
+  --stagger-i: 1;
+}
+.stagger-children > :nth-child(3) {
+  --stagger-i: 2;
+}
+.stagger-children > :nth-child(4) {
+  --stagger-i: 3;
+}
+.stagger-children > :nth-child(5) {
+  --stagger-i: 4;
+}
+.stagger-children > :nth-child(6) {
+  --stagger-i: 5;
+}
+.stagger-children > :nth-child(7) {
+  --stagger-i: 6;
+}
+.stagger-children > :nth-child(8) {
+  --stagger-i: 7;
+}
+.stagger-children > :nth-child(9) {
+  --stagger-i: 8;
+}
+.stagger-children > :nth-child(10) {
+  --stagger-i: 9;
+}
+.stagger-children > :nth-child(n + 11) {
+  --stagger-i: 10;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger-enter,
+  .stagger-children > * {
+    animation-delay: 0s !important;
+  }
+}
+:root.reduce-motion .stagger-enter,
+:root.reduce-motion .stagger-children > * {
+  animation-delay: 0s !important;
+}
+
 /* Stacking ladder for floating UI. Until this, overlays piled onto a bare
  * `z-50` with no agreed order and reached for `z-[60]` escape hatches when
  * something had to sit higher. These name the rungs (canvas < panel <
