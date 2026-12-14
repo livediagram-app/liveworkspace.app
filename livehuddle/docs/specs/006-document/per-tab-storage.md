@@ -207,6 +207,10 @@ So it gets its own `unauthenticated` save status (`saveFailureStatus` in
   again."
 - The autosave keeps retrying on the next edit, unlike `forbidden`: the
   session can come back, and when it does the next save lands.
+- Leaving the page while it holds unsent changes asks first, as while saves fail
+  ([Load recovery](../007-editor/load-recovery.md) "Leaving with unsaved changes asks first"): signing in again
+  leaves the page, and the last-chance flush has no session to send with (it keeps its
+  [drafts](delta-saves.md#drafts-of-unsaved-changes) all the same).
 
 Every failed save also reaches error telemetry exactly once
 (`reportSaveFailure`): a failure the api client already reported

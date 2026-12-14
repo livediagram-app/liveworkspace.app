@@ -12,7 +12,7 @@ import {
 import { debugLog } from '../../lib/debug-log';
 import { tabListChanges } from '../../lib/peer-tab-list';
 import { metaTabEntries } from '../../lib/api/tab-calls';
-import { noteSaveFailing, noteTabTooLarge } from '../../lib/save-health';
+import { noteSaveFailing, noteSignInLapsed, noteTabTooLarge } from '../../lib/save-health';
 
 // Per-tab autosave (each product's docs/specs/006-*/per-tab-storage.md). Two effects: a debounced (600ms) save and
 // the unload flush (the product's useUnloadFlush), so a fast edit then reload doesn't lose changes. Both diff via
@@ -317,9 +317,11 @@ export function useAutosaveCore<
     writesForbiddenRef.current = false;
     noteSaveFailing(false);
     noteTabTooLarge(false);
+    noteSignInLapsed(false);
     return () => {
       noteSaveFailing(false);
       noteTabTooLarge(false);
+      noteSignInLapsed(false);
     };
   }, [itemId]);
 
@@ -556,6 +558,7 @@ export function useAutosaveCore<
           setSaveStatus('saved' as S);
           noteSaveFailing(false);
           noteTabTooLarge(false);
+          noteSignInLapsed(false);
           if (deps.sampleSaveTiming()) timing.end();
           else timing.cancel();
           retryAttemptsRef.current = 0;
@@ -578,6 +581,7 @@ export function useAutosaveCore<
           // A failure the retry may fix keeps the banner up and the leave prompt armed (lib/save-health.ts).
           noteSaveFailing(status === 'error');
           noteTabTooLarge(status === 'tooLarge');
+          noteSignInLapsed(status === 'unauthenticated');
           if (status === 'error' && retryTimerRef.current === null) {
             const delay = saveRetryDelayMs(retryAttemptsRef.current++);
             retryTimerRef.current = window.setTimeout(() => {
