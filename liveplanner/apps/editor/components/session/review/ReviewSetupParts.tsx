@@ -3,7 +3,7 @@
 // Set Up Sprint Review's own parts (docs/specs/026-plan/session-tabs.md "Sprint Review"): the Done Range in the set-up's
 // Cards and the Presenter in its Outcomes. The range is kept as dates, so a running session's queue holds still.
 import { useState } from 'react';
-import { DAY_MS, doneRangeFrom, type ReviewRangePreset } from '@liveplanner/items';
+import { doneRangeFrom, type ReviewRangePreset } from '@liveplanner/items';
 import type { SessionSetup } from '@liveplanner/project';
 import { ChoicePills } from '@/components/primitives/ChoicePills';
 
@@ -30,6 +30,11 @@ export const dateValue = (ms: number | undefined): string => {
 export const dayStart = (value: string): number | undefined => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime() : undefined;
+};
+// The day's last millisecond: the next day's start less one, since a day a clock change touches is 23 or 25 hours.
+export const dayEnd = (value: string): number | undefined => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1).getTime() - 1 : undefined;
 };
 
 // The range the set-up keeps: `since` and `until` set, or each dropped when undefined.
@@ -100,10 +105,8 @@ export function DoneRangePart({
             className={DATE}
             value={dateValue(setup.until)}
             onChange={(e) => {
-              const start = dayStart(e.target.value);
-              onChange((s) =>
-                withRange(s, s.since, start === undefined ? undefined : start + DAY_MS - 1),
-              );
+              const end = dayEnd(e.target.value);
+              onChange((s) => withRange(s, s.since, end));
             }}
           />
         </label>

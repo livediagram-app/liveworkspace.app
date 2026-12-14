@@ -21,7 +21,14 @@ import { DemoStrip, demoLinks, demoPictures } from './DemoStrip';
 import { FeedbackStrip } from './FeedbackStrip';
 import { FollowUpDialog } from './FollowUpDialog';
 import { ReviewFeedbackMark } from './ReviewFeedbackMark';
-import { DoneRangePart, PresenterPart, dateValue, dayStart, withRange } from './ReviewSetupParts';
+import {
+  DoneRangePart,
+  PresenterPart,
+  dateValue,
+  dayEnd,
+  dayStart,
+  withRange,
+} from './ReviewSetupParts';
 import { ReviewSummary } from './ReviewSummary';
 import { feedbackThreadOf, feedbackWords, latestFeedback } from './review-feedback';
 import { reviewedAt } from './review-range';
@@ -423,5 +430,18 @@ describe('DoneRangePart and PresenterPart', () => {
     expect(withRange(base, 10, 5)).not.toHaveProperty('until');
     expect(withRange(base, undefined, 5)).toMatchObject({ until: 5 });
     expect(withRange(base, undefined, undefined)).not.toHaveProperty('since');
+  });
+
+  it('ends To on its own day when a clock change makes that day 23 or 25 hours long', () => {
+    vi.stubEnv('TZ', 'America/Los_Angeles');
+    try {
+      // Sunday 8 March 2026 is 23 hours long in Los Angeles, Sunday 1 November 25.
+      expect(dateValue(dayEnd('2026-03-08'))).toBe('2026-03-08');
+      expect(dayEnd('2026-03-08')).toBe(new Date(2026, 2, 9).getTime() - 1);
+      expect(dayEnd('2026-11-01')).toBe(new Date(2026, 10, 2).getTime() - 1);
+      expect(dayEnd('nope')).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
