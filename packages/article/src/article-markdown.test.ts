@@ -328,3 +328,15 @@ describe('links with a title', () => {
     expect(cpuMsOf(() => parseInline(text))).toBeLessThan(cpuBudgetMs(200));
   });
 });
+
+describe('setext headings', () => {
+  it('reads a paragraph underlined with = or - as a heading', () => {
+    expect(shape('Title\n=====\n\nSub\n---\nBody\n\n---\n\nAfter')).toEqual([
+      { type: 'paragraph', style: 'h1', runs: [{ text: 'Title' }] },
+      { type: 'paragraph', style: 'h2', runs: [{ text: 'Sub' }] },
+      { type: 'paragraph', runs: [{ text: 'Body' }] },
+      { type: 'divider' },
+      { type: 'paragraph', runs: [{ text: 'After' }] },
+    ]);
+  });
+});

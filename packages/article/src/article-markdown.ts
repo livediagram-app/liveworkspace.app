@@ -376,6 +376,7 @@ export function escapeClosingHashes(markdown: string): string {
   return at === -1 ? markdown : `${markdown.slice(0, at)}\\${markdown.slice(at)}`;
 }
 
+const SETEXT_LINE = /^ {0,3}(=+|-+)[ \t]*$/;
 const DIVIDER_LINE = /^\s*(-{3,}|\*{3,}|_{3,})\s*$/;
 const TODO_LINE = /^(\s*)[-*+]\s+\[( |x|X)\]\s+(.*)$/;
 const BULLET_LINE = /^(\s*)[-*+]\s+(.*)$/;
@@ -435,9 +436,10 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
   const all = text.replace(/\r\n?/g, '\n').split('\n');
   const { lines, notes } = given ? { lines: all, notes: given } : takeFootnoteDefinitions(all);
   let para: { text: string; brk: HardBreak }[] = [];
-  const flush = () => {
+  const flush = (style?: 'h1' | 'h2') => {
     if (para.length === 0) return;
-    blocks.push({ id: id(), type: 'paragraph', runs: parseInline(joinParagraph(para), {}, notes) });
+    const runs = parseInline(joinParagraph(para), {}, notes);
+    blocks.push({ id: id(), type: 'paragraph', ...(style ? { style } : {}), runs });
     para = [];
   };
   // The current list's step a level (listStep), found at its first item; 0 outside a list.
@@ -496,6 +498,13 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
         style,
         runs: parseInline(withoutClosingHashes(heading[2]!), {}, notes),
       });
+      continue;
+    }
+    // A setext underline (`Title` over `===`, or over `---`) makes the paragraph above it a heading, as CommonMark
+    // reads it: it read as the paragraph "Title ===", or a paragraph and a divider.
+    const setext = para.length > 0 ? SETEXT_LINE.exec(line) : null;
+    if (setext) {
+      flush(setext[1]![0] === '=' ? 'h1' : 'h2');
       continue;
     }
     if (DIVIDER_LINE.test(line)) {
