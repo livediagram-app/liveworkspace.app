@@ -9,8 +9,8 @@
 //   - a tinted side column bleeding off the right and bottom edges with skills as chips,
 //     education, languages and one human line about interests.
 //
-// The colours are the résumé's own and locked against the theme; the photo is an empty image
-// placeholder (imageId: null), so the template ships no bytes. The words live in
+// The colours are the résumé's own and locked against the theme; the photo is the sample
+// portrait (template-sample-portrait.ts), so the template ships no bytes. The words live in
 // template-resume-data.ts.
 //
 // Pure: () -> Element[], placed on the résumé's page (resumePages) whatever centre is passed.
@@ -30,6 +30,7 @@ import {
   ROLES,
   SKILLS,
 } from './template-resume-data';
+import { samplePortrait } from './template-sample-portrait';
 
 const NAVY = '#1e293b';
 const ACCENT = '#4f46e5';
@@ -72,11 +73,7 @@ function header(k: Kit, bleed: number): Element[] {
     panel(k, -bleed, -bleed, W + bleed * 2, u * HEADER_BOTTOM + bleed, NAVY, {
       borderRadius: 'none',
     }),
-    {
-      ...k.image(0, u * 1, d, d),
-      borderRadius: 'full',
-      aspectLocked: true,
-    },
+    ...samplePortrait({ ...k.image(0, u * 1, d, d), borderRadius: 'full' }),
     { ...k.title(textX, 0, W - textX, u * 9, NAME), textColor: PAPER },
     k.text(textX, u * 9.5, W - textX, u * 5, ROLE, { textScale: 1.1, textColor: SOFT_ACCENT }),
     ...CONTACTS.flatMap((c, i) => {

@@ -77,9 +77,11 @@ Team leads with back-to-back meetings, who keep their notes in Lumen but never h
         height: 240,
         fields: {
           lineCategories: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+          // Projects delivered so far, month by month: two lines rising side by side show output held steady, where the
+          // monthly counts (three or four a month) crossed back and forth like noise (template-quality.md).
           lineSeries: [
-            { name: 'Projects, 2025', values: [3, 4, 3, 4, 3, 3] },
-            { name: 'Projects, 2026 trial', values: [4, 3, 4, 3, 4, 3] },
+            { name: 'Projects so far, 2025', values: [3, 7, 10, 14, 17, 20] },
+            { name: 'Projects so far, 2026 trial', values: [4, 7, 11, 14, 18, 21] },
           ],
           chartLegend: true,
           chartLegendPosition: 'bottom',
@@ -174,6 +176,12 @@ After two years away, Winter Blend is back on 1 December: a heavy, chocolatey co
 
 > "We roast it a little darker than our summer coffees, so it stands up to milk. It tastes like a mince pie without the pastry." Leo Marsh, head roaster
 
+# What is on
+
+- **Latte art night**, Thursday 4 December, 7pm at the café: free, bring a friend
+- **Roastery tour**, Saturday 13 December, 10am: £12, with a bag to take home
+- **Christmas opening**: closed on 25 and 26 December, open as usual from the 27th
+
 # New on the shelf
 
 | Coffee | From | Tastes like |
@@ -181,12 +189,6 @@ After two years away, Winter Blend is back on 1 December: a heavy, chocolatey co
 | Winter Blend | Brazil and Ethiopia | Dark chocolate, orange peel, spice |
 | La Esperanza | Colombia | Red apple, caramel, almond |
 | Kiambu AA | Kenya | Blackcurrant, grapefruit, brown sugar |
-
-# What is on
-
-- **Latte art night**, Thursday 4 December, 7pm at the café: free, bring a friend
-- **Roastery tour**, Saturday 13 December, 10am: £12, with a bag to take home
-- **Christmas opening**: closed on 25 and 26 December, open as usual from the 27th
 
 # One last thing
 
@@ -207,17 +209,22 @@ Thank you for reading, and for every cup. Reply to this email and tell us what y
       [0.4, 0.2, 0.2, 0.2],
     ],
     charts: {
+      // Six bars, the quarter before in grey and the quarter after in green: two near-flat lines a third of the way up
+      // a line chart from zero hid the jump the study is about (template-quality.md).
       orders: {
-        shape: 'line-chart',
-        height: 240,
+        shape: 'bar-chart',
+        height: 220,
         fields: {
-          lineCategories: ['Jan', 'Feb', 'Mar'],
-          lineSeries: [
-            { name: '2025, before', values: [2100, 2150, 2200] },
-            { name: '2026, after', values: [3300, 3550, 3740] },
+          pieSlices: [
+            { label: 'Jan 25', value: 2100, color: '#94a3b8' },
+            { label: 'Feb 25', value: 2150, color: '#94a3b8' },
+            { label: 'Mar 25', value: 2200, color: '#94a3b8' },
+            { label: 'Jan 26', value: 3300, color: '#10b981' },
+            { label: 'Feb 26', value: 3550, color: '#10b981' },
+            { label: 'Mar 26', value: 3740, color: '#10b981' },
           ],
-          chartLegend: true,
-          chartLegendPosition: 'bottom',
+          chartLegend: false,
+          chartValues: true,
         },
       },
     },
@@ -230,17 +237,6 @@ Thank you for reading, and for every cup. Reply to this email and tell us what y
 | --- | --- | --- | --- |
 | Field Bakery, Bristol | Food and drink | A new online shop | Ten weeks, autumn 2025 |
 
-# The challenge
-
-Field Bakery sold bread, cakes and a weekly bread subscription from a website built for its first shop. By 2025 online orders were a third of its sales, but the site was slow on a phone and the subscription was hard to find. Four in ten people who started a checkout gave up before paying.
-
-# What we did
-
-1. **Listened:** we interviewed twelve customers and watched six of them order
-2. **Redesigned the shop** around the weekly order, with the subscription one tap from every loaf
-3. **Rebuilt checkout** in two steps, with Apple Pay and Google Pay
-4. **Launched in stages:** subscribers first, then everyone a fortnight later
-
 # The results
 
 In the first quarter after launch, against the same quarter a year before:[^1]
@@ -251,9 +247,20 @@ In the first quarter after launch, against the same quarter a year before:[^1]
 | Checkouts completed | 58% | 81% | +23 points |
 | Bread subscribers | 410 | 960 | +134% |
 
-**Online orders a month.** The lift came in the first month and held.
+**Online orders a month, before and after.** The lift came in the first month and held.
 
 {chart:orders}
+
+# The challenge
+
+Field Bakery sold bread, cakes and a weekly bread subscription from a website built for its first shop. By 2025 online orders were a third of its sales, but the site was slow on a phone and the subscription was hard to find. Four in ten people who started a checkout gave up before paying.
+
+# What we did
+
+1. **Listened:** we interviewed twelve customers and watched six of them order
+2. **Redesigned the shop** around the weekly order, with the subscription one tap from every loaf
+3. **Rebuilt checkout** in two steps, with Apple Pay and Google Pay
+4. **Launched in stages:** subscribers first, then everyone a fortnight later
 
 > "Our regulars order on the bus now, not on a Sunday evening. The new shop pays for itself every month." Hannah Reid, founder of Field Bakery
 
@@ -274,7 +281,7 @@ Northwind Studio designs and builds online shops for independent food and drink 
     flow: 'art-handbook',
     style: {
       look: 'clean',
-      header: { left: '{name}', right: 'Harbour Studio' },
+      header: { left: 'Onboarding handbook', right: 'Harbour Studio' },
       footer: { left: 'Updated by the People team', right: 'Page {page} of {pages}' },
     },
     columns: [

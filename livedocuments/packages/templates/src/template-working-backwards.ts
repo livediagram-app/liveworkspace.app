@@ -1,7 +1,8 @@
 // The Working Backwards template (docs/specs/008-canvas/canvas-and-palette.md "Templates"): Amazon's PR/FAQ, written
 // for a FreshBox launch (the Business Model Canvas's meal-kit business) before anything is built. An article tab that
-// opens in Pages: the press release, the Customer FAQ and, after a page break, the Internal FAQ, closing on a
-// to-do list for the review. Written as Markdown and read by the article's own Markdown reader, so the words stay easy
+// opens in Pages: the press release on one page, as Amazon's rule has it (paragraphs, one list and two quotes, no
+// section headings), then after a page break the Customer FAQ and the Internal FAQ, closing on a to-do list for the
+// review. Written as Markdown and read by the article's own Markdown reader, so the words stay easy
 // to edit here; the first two lines become the title and subtitle, and the one divider the page break.
 // Pure data: the tab's pages and writing, merged in by templateCanvasOverrides.
 import type { Tab } from '@livedocuments/document';
@@ -11,21 +12,17 @@ import { markdownArticleBlocks } from './article-markdown-blocks';
 const FLOW_ID = 'art-prfaq';
 
 const PRFAQ = `
-# FreshBox Tonight: dinner for two, delivered in two hours, on the table in twenty minutes
+# FreshBox Tonight: dinner for two, on the table in twenty minutes
 
-# No subscription and no planning: choose by 5pm, cook by 7.
+# Order by 5pm, cook by 7. No subscription and no planning.
 
-**LEEDS, 3 March 2027.** FreshBox today launched **FreshBox Tonight**, a meal kit you order on the day. Pick one of six dinners by 5pm and a courier brings it by 7, every ingredient weighed out for two and ready to cook in twenty minutes. There is no subscription and no box to skip: you order when you want dinner, and pay £14 for the two of you.
+**LEEDS, 3 March 2027.** FreshBox today launched **FreshBox Tonight**, a meal kit you order on the day. Pick one of six dinners by 5pm and a courier brings it by 7, weighed out for two and ready to cook in twenty minutes. There is no subscription and no box to skip: £14 for the two of you.
 
-# The problem
+Most weeknights start at 6pm with the same question: what are we eating? Couples tell us they plan on Sunday and throw out a third of the shop by Friday. Weekly kits help the planners, but 61% of the people who try one leave because their week does not stay still.
 
-Most weeknights start at 6pm with the same question: what are we eating? Busy couples tell us they plan on Sunday, shop on Monday and throw out a third of it by Friday, and the rest of the week is a takeaway they did not want to pay for. A weekly kit helps the planners, but 61% of the people who try one leave because their week does not stay still.
+FreshBox Tonight takes the plan out of dinner. Open the app after lunch, pick from tonight's six dinners and choose a delivery hour. Our Leeds kitchen packs it fresh and a courier brings it in a cold bag. Every recipe takes one pan and twenty minutes.
 
-# The solution
-
-FreshBox Tonight takes the plan out of dinner. Open the app after lunch, pick from tonight's six dinners and choose a delivery hour. Our Leeds kitchen packs it fresh, and a courier brings it in a cold bag. Every recipe takes twenty minutes and one pan, with nothing left over.
-
-> "We built FreshBox for people who want to cook but never have the week to plan it. Tonight is FreshBox for the evenings that just happen." Priya Shah, founder of FreshBox
+> "We built FreshBox for people who want to cook but never have the week to plan it." Priya Shah, founder of FreshBox
 
 # How it works
 
@@ -33,11 +30,9 @@ FreshBox Tonight takes the plan out of dinner. Open the app after lunch, pick fr
 2. Pick a one-hour delivery slot between 5pm and 8pm
 3. Cook it in twenty minutes from a card with a photo of every step
 
-> "I order it on the train home and it is at the door before I have found my keys. It is the first thing that has actually stopped us ordering pizza." Sam, a nurse in Headingley
+> "I order it on the train home and it is at the door before I have found my keys." Sam, a nurse in Headingley
 
-# Getting started
-
-FreshBox Tonight is available today across Leeds, from £14 for two. Download the FreshBox app or visit freshbox.example/tonight. Subscribers get their first Tonight dinner free.
+FreshBox Tonight is available today across Leeds, from £14 for two, in the FreshBox app or at freshbox.example/tonight. Subscribers get their first Tonight dinner free.
 
 ---
 

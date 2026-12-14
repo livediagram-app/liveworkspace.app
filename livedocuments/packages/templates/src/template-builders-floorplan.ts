@@ -35,11 +35,11 @@ import {
   scaleBar,
 } from './template-floorplan-drafting';
 
-// One metre of floor, in canvas pixels. 80 keeps a 0.8 m toilet at a
-// still-clickable 64px while the whole 10.2 x 7.4 m flat (816 x 592px)
-// stays inside a laptop viewport at 100% zoom, so the plan lands
-// readable without anyone reaching for the zoom control.
-const PX_PER_M = 80;
+// One metre of floor, in canvas pixels. 100 keeps a 0.8 m toilet at a
+// clickable 80px, and the whole 10.2 x 7.4 m flat (1020 x 740px) with its
+// key fills four fifths of the A3 sheet it is drawn on: at 80 it filled
+// two thirds, a small drawing on a big page (template-quality.md).
+const PX_PER_M = 100;
 
 // The flat's outer dimensions. Every room below tiles this rectangle
 // edge to edge (shared walls, no gaps), so the plan reads as one
@@ -261,7 +261,8 @@ const CAPTION_INSET = 0.15;
 const CAPTION_H = 0.32;
 
 export function buildFloorPlan(cx: number, cy: number): Element[] {
-  const px = (metres: number) => metres * PX_PER_M;
+  // Rounded to a thousandth of a pixel, so 10.2 m is 1020 px exactly rather than 1019.9999.
+  const px = (metres: number) => Math.round(metres * PX_PER_M * 1000) / 1000;
   // The flat is centred on the canvas point, so the plan lands where
   // the user clicked rather than hanging off one corner of it.
   const left = cx - (px(FLAT_W) + KEY_GAP + KEY_W) / 2;
@@ -272,7 +273,7 @@ export function buildFloorPlan(cx: number, cy: number): Element[] {
   const elements: Element[] = [];
 
   // Title above the plan, scale caption below it. The scale line is the
-  // template's contract with the user: keep adding at 80px per metre and
+  // template's contract with the user: keep adding at 100px per metre and
   // everything stays in proportion.
   elements.push({
     ...createText(X(0), Y(0) - 104),
@@ -329,6 +330,8 @@ export function buildFloorPlan(cx: number, cy: number): Element[] {
       height: px(CAPTION_H),
       label: `${room.name} · ${(room.w * room.h).toFixed(1)} m²`,
       textSize: 'sm',
+      // A little over the small size, so a room's name reads at the sheet's fitted zoom.
+      textScale: 1.2,
       textAlignX: 'left',
       layerId: TEMPLATE_SCAFFOLD_LAYER_ID,
     });
@@ -385,7 +388,7 @@ export function buildFloorPlan(cx: number, cy: number): Element[] {
   elements.push(...dimensionChain(false, X(0), Y(0), down, PX_PER_M));
 
   // Scale bar and caption under the plan: the template's contract with the
-  // user. Keep adding at 80px per metre and everything stays in proportion.
+  // user. Keep adding at 100px per metre and everything stays in proportion.
   elements.push(
     ...scaleBar(
       X(0),
