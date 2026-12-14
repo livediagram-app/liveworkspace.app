@@ -1,8 +1,8 @@
 # Collaboration race hardening
 
 A room of people pressing the same cards at once must not lose, duplicate or
-retract anybody's action. The dot-vote ([Session tools (timer + voting)](session-tools.md), "Casting a dot"), the temperature
-check, the checklist and comment threads share the same hazards, and the transport underneath all of them. This spec
+retract anybody's action. The dot-vote ([Session tools (timer + voting)](session-tools.md), "Casting a dot"), per-participant
+answers and comment threads share the same hazards, and the transport underneath all of them. This spec
 names the hazards and the design that answers each.
 
 ## How a press can be lost
@@ -61,10 +61,9 @@ applied by the sender and every receiver through the same pure
 `applyElementDelta` (`packages/project/src/element-deltas.ts`):
 
 - `response`: one participant's answer set, or withdrawn with `null`, keyed
-  by `participantKey` (the temperature check).
-- `check`: one checklist row ticked or unticked. Rows have no ids, so the
-  row is named by index AND text; a peer who moved or retitled rows gets the
-  row with that text, or nothing. A tick is not undoable.
+  by `participantKey`.
+- `check` is gone: it ticked a checklist row, and Plan has no checklist element
+  ([Diagram kinds Plan has no](../009-elements/retired-kinds.md)). A `check` delta that still arrives changes nothing.
 - `comment-add` / `comment-remove` / `comment-rekey` / `comment-resolve`:
   one change to a thread, by comment id, so a replay is a no-op. An add and a
   resolve may name a Sheet cell (`cell`), for that cell's thread
@@ -79,8 +78,8 @@ Two rules keep the whole-element path from undoing it:
 
 - **Receivers keep their own copy of these fields.** An `el` add/update or
   an element inside a whole `tab` op is merged over the local element
-  (`mergeIncomingElement`): everything else is taken, but answers,
-  checklist ticks and the comment thread stay ours, because every change to
+  (`mergeIncomingElement`): everything else is taken, but answers
+  and the comment thread stay ours, because every change to
   them reached us as a delta. The sender's copy is a snapshot from their
   last save and can be missing somebody.
 - **Senders don't restate them.** The autosave drops an `el` update whose
@@ -90,7 +89,7 @@ Two rules keep the whole-element path from undoing it:
 Clear (Reset Answers). Answer deltas carry it; one naming another round is dropped, so a press from before
 a clear can't land in the next round or re-open it. A whole-element update
 with a DIFFERENT round replaces the answers (that is how a clear
-reaches everyone). Undo re-grafts `collabRound` and the checklist ticks with
+reaches everyone). Undo re-grafts `collabRound` with
 the other live fields.
 
 Checklist rows are matched by index and text rather than given ids, so no schema change is needed.
@@ -108,12 +107,11 @@ the DO only stores it):
 
 - answers: each participant's LATEST cast or withdraw in the element's
   current round;
-- checklist ticks: each row's latest state, by index and text;
 - dots: the round's votes map, rebuilt from its deltas (a round always
   starts empty, so the deltas are the whole map).
 
-A delta for a new round replaces that element's answers (ticks
-carry over, since rows have no round) and retires the round it replaced; a
+A delta for a new round replaces that element's answers (comments
+carry over, since they have no round) and retires the round it replaced; a
 `vote` op for a new vote round does the same to the dots. The entry keeps the
 last `RETIRED_ROUNDS_MAX` (16) retired rounds, and an op naming one is late
 and dropped: before, a late answer, dot or even a withdraw from the
@@ -131,7 +129,7 @@ only the entries sequenced after that cursor (`fetchRoomLedger` + `applyRoomLedg
 A save with no cursor (the unload beacon, an API token, the MCP server), or a
 cursor from another epoch, isn't merged. Each ledger entry is re-applied through `applyElementDelta`, so
 the merge is exactly what a peer receiving those deltas would do: answers
-are re-set or withdrawn, ticks re-set, and votes replaced for the same round. A ledger for another round
+are re-set or withdrawn, and votes replaced for the same round. A ledger for another round
 than the incoming element's is ignored: the save carries a clear the
 ledger hasn't seen a delta for yet.
 
@@ -213,7 +211,7 @@ and the next save from anybody repairs it.
   and flushes it, in order, right after the reconnect's hello and sync.
   Cursors, selections and other presence ops are not held.
 - **Sent before the room client exists, held too.** A shared project can be on screen a moment before its room
-  client is made (the project is still being confirmed as saved on the server), and a dot or an element edit (an answer, a checklist tick, a comment change) sent then once reached
+  client is made (the project is still being confirmed as saved on the server), and a dot or an element edit (an answer, a comment change) sent then once reached
   nobody. Such a send is held for the project it was made on (`@liveworkspace/workbench/lib/pre-room-outbox`, at most 100) and handed to the client the moment it is made, whose outbox carries it over the hello. The hold is emptied as
   it is handed over, so each send reaches the room once whatever reopens it; leaving the project drops what it holds,
   and so does age: a send more than 30 seconds old when the room is made is dropped, since the save has carried the
@@ -263,7 +261,7 @@ So the set-up moves the way the other multi-writer fields do:
 - **A column move keeps a concurrent add.** The order names the columns the sender had; a column
   only the receiver has (added meanwhile by someone else) stays beside the column it followed.
 - **Receivers keep their own set-up through a peer's whole-element copy** (`mergeIncomingElement`),
-  as they keep answers and ticks, and the sender drops an element update whose only change was
+  as they keep answers, and the sender drops an element update whose only change was
   the set-up (`elementChangeIsDeltaOnly`). An agent's changeset is the exception: it is a writer
   with no deltas, so its copy of the set-up is taken.
 - **The ledger records it.** For each board, the latest value of every top-level field and every

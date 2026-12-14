@@ -1269,8 +1269,7 @@ A shape can carry an inline **text label**.
 - Type to set or change the label.
 - **Enter** inserts a newline (labels are multi-line). **Commit** by clicking outside / blurring, or with **Escape**.
 - **Escape keeps what you typed.** Escape is how people finish typing on a canvas, so it commits and leaves, as a
-  click away does, on every canvas text editor: shape, text and sticky labels, connector labels, table cells and
-  entity fields (as a mind node already did, [Mind node](../009-elements/mind-node.md#escape-keeps-what-you-typed)).
+  click away does, on every canvas text editor: shape, text and sticky labels, connector labels and table cells.
   Undo takes the text back. An empty text box that hugs its text still goes, as on a click away. Inputs outside the
   canvas (the project title, tab renames, dialogs) keep Escape as cancel.
 - The label's size is its **Text Size** ([Fonts](../004-interface-design/fonts.md#text-size)): an exact px, seeded from the tab's default size (Small on a new project), or **Scale**. At a px the label wraps at the shape's width and keeps its size, so a label longer than the shape has room for runs past its edges and is clipped there (a word too long for one line breaks between letters). **Scale** fits it instead: the text is rendered inside an SVG whose `viewBox` is set to the text's measured bounds, with `preserveAspectRatio="xMidYMid meet"`, so it scales uniformly to fill the shape: bigger shapes get bigger text, longer labels shrink to fit.

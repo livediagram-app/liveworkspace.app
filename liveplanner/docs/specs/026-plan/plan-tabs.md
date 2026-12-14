@@ -51,7 +51,9 @@ Planning happens on tabs of three **kinds**: a **Board tab** (one board, always 
 - A Board, Sheet or Dashboard tab shows no palette, as nothing in Plan does ([No palette](plan-mode.md#no-palette)); a
   Sheet tab's toolbar sits in the top row beside the menu box, in a card of its own
   ([Sheet](../029-sheets/sheet.md#sheet-tab)).
-- Anything else added to a Board or Sheet tab (a paste, an agent) is hidden under the element, as for Fill Tab.
+- Anything else added to a Board or Sheet tab (a paste, an agent) is hidden under the element, as for Fill Tab. A
+  stored element of a diagram kind Plan has no is dropped on load
+  ([Diagram kinds Plan has no](../009-elements/retired-kinds.md)).
 - **Import and Export** in a Board or Sheet tab's tab menu are the same two rows as every tab's: **Import…** (the
   [Import dialog](#the-import-dialog), whose Into This Tab row is the tab's CSV) and **Export** (the Export dialog,
   with only the formats that suit the kind, its CSV among them: [Export](#export)), in that order. There is no

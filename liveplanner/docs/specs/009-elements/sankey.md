@@ -21,6 +21,7 @@ stays in `packages/` for the products that use it; liveplanner imports none of i
 
 A tab that holds an element of kind `sankey` still loads. Wherever stored elements come in (the api's tab read and
 thumbnail render, the offline store, a file import, a peer's tab, a paste) the stored-element migrations drop it
-first (`dropRetiredSankeys`, `packages/project/src/retired-sankey.ts`), before validation reads the tab. An arrow end
+first (`dropRetiredKinds`, `packages/project/src/retired-kinds.ts`, with every other
+[diagram kind Plan has no](retired-kinds.md)), before validation reads the tab. An arrow end
 pinned to the dropped diagram is freed where it was drawn, so the arrow stays put rather than naming an element that is
 gone; its other end is left as it was. A tab with no Sankey passes through unchanged (the same array).

@@ -40,7 +40,7 @@ The toast stack, the selection store and other editor parts every product shares
 
 - `canvas/`: drag, marquee, element style setters, keyboard shortcuts.
 - `collab/`: the room connection and presence.
-- `editor/`: editor-wide hooks that belong to no one surface (the default tool, custom colours, tag colours, the tour square).
+- `editor/`: editor-wide hooks that belong to no one surface (the default tool, custom colours, the tour square).
 - `forms/`: the Form tab's state.
 - `persistence/`: the project, its tabs, capabilities and share links.
 - `plan/`: the item store client, boards, card types and Dashboards.

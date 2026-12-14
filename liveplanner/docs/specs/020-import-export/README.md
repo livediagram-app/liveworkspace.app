@@ -8,7 +8,7 @@ its own JSON export back, and a Board or Sheet tab a CSV. A board from Trello, A
 Every import goes through the one [Import dialog](../026-plan/plan-tabs.md#the-import-dialog) ([Importing from another
 tool](../026-plan/tracker-import.md)).
 
-- ./mermaid.md - when working on the sequence model (`mermaid-sequence.ts`), the sequence text the layout tests read, or the sequence look and limits
+- ./mermaid.md - when asked whether liveplanner takes Mermaid or sequence text: it takes neither, and keeps no sequence model
 - ./export-fidelity.md - when working on Export fidelity: An exported image is a picture of the project: whatever the canvas draws, every export draws. Three renderers for the same content (canvas, SVG emitters, PNG canvas-2D drawers) had each drifted, so labels exported two thirds of their size and twenty-two kinds exported as an empty labelled box. Held by one definition per decision in @liveplanner/project, imported by both sides, plus the list of kinds the PNG path must rasterise
 
 ## The dialogs' header

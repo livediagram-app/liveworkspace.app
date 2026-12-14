@@ -87,11 +87,10 @@ only small per-browser state, under `liveplanner:*` keys:
 
 ## Next
 
-- **The diagram model code.** The element routers carry only Plan's kinds. The diagram kinds' model code in
-  `packages/project` (flowcharts, mind maps, the concept graphics, code blocks, portals, a stored tab window's frame) stays where
-  exports, validation, the MCP and the CLI use it, and its specs in [Canvas](../008-canvas/README.md),
-  [Elements](../009-elements/README.md) and [Palette](../010-palette/README.md) describe it from that use. Code no Plan
-  path reaches (flowchart and mind-map growth, Tidy Up, the element-tour dialog handles) is a candidate to remove.
+- **The diagram model code.** Done: the diagram kinds (flowcharts, mind maps, the concept graphics, code blocks,
+  portals, tab windows and the rest) are retired from the model, the editor, the agents and the exports, and a stored
+  one is dropped on load ([Diagram kinds Plan has no](../009-elements/retired-kinds.md)). Code no Plan path reaches
+  that other products share stays in `packages/`.
 - **The help centre** around the Plan category, and the brand's remaining sky hexes.
 - **Run and verify**: walk every Plan flow on the local stack, and measure the project page's first-load JS against
   livediagram's.

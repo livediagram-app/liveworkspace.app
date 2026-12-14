@@ -361,7 +361,8 @@ elements a liveplanner tab holds: the six Plan kinds (§4.7a), the fields common
 closed values those fields take. The schema is presented once, declaratively, rather than baked verbatim into every
 tool description; the same essentials are summarised in the MCP server `instructions` and the tools' input-schema
 field descriptions, so a client that ignores resources still gets enough. The text derives from the edit-operation
-engine's own kind list (`PLAN_ELEMENT_KINDS`), so it cannot drift.
+engine's own kind list (`PLAN_ELEMENT_KINDS`), so it cannot drift. It names no diagram kind
+([Diagram kinds Plan has no](../009-elements/retired-kinds.md)).
 
 ### 4.7 No graph or Mermaid input
 
