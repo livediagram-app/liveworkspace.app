@@ -10,7 +10,7 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 | `packages/agent-verbs/src/verbs/link.ts`         | `linkReview` (new): the `link.review` verb, local and offline; its input, output, text and JSON      |
 | `packages/agent-verbs/src/catalogue.ts`          | `VERBS` gains `linkReview`                                                                           |
 | `../packages/cli-kit/src/png.ts`                 | `writePicture` takes an optional `PictureSize` (`scale`, `maxSide`), passed to `renderPng` (new)     |
-| `../packages/cli-kit/src/bin.ts`                 | `runBin` sends `console.log`/`info` to stderr and drops `console.debug`, so stdout carries data only |
+| `liveworkspace/apps/cli/src/bin-runner.ts`       | `runBin` sends `console.log`/`info` to stderr and drops `console.debug`, so stdout carries data only |
 | `apps/cli/src/render/png.ts`                     | Passes the size through                                                                              |
 | `apps/cli/src/link/constants.ts`                 | The `REVIEW_*` constants (new)                                                                       |
 | `apps/cli/src/link/review-git.ts`                | `reviewRange`, `changedMirrorPaths`, `fileAt` (new): the git `link review` asks                      |
@@ -211,7 +211,7 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 | Comment shape, marker, link, caps, listing, not drawn, no changes              | `apps/cli/src/link/review-comment.test.ts`                                     |
 | No token, no request; pictures written and named by hash; `--image-url`        | `apps/cli/src/commands/review.test.ts` (real PNGs, empty fetch log)            |
 | `writePicture` scale and max side                                              | `review.test.ts` (a 224×124 drawing written 448×248)                           |
-| Console lines kept off stdout                                                  | `../packages/cli-kit/src/bin.test.ts`                                          |
+| Console lines kept off stdout                                                  | `liveworkspace/apps/cli/src/bin-runner.test.ts`                                |
 | The Action: post once, edit in place, nothing changed, fork artifact           | Run by hand against a fixture repository and a recording `gh` (PR description) |
 | Cleanup on close: removes only `pr-<n>/`, no-ops, refuses a non-numeric number | `apps/cli/src/link/review-action.test.ts` (real git, a bare origin)            |
 | `action.yml`, `review.sh` and the example workflow parse and lint              | `.github/workflows/action-lint.yml` (actionlint, shellcheck; path-filtered)    |

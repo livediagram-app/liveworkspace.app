@@ -77,6 +77,8 @@ export type TabMenuProps = {
   connectedRows?: ReactNode;
   only?: ReactNode;
   toolbar?: 'grouped' | 'spread';
+  // The tab's name, heading a phone's sheet so it says which tab its verbs act on (the tab bar is under the sheet).
+  title?: string | undefined;
 };
 
 // The props an editor's tab bar passes straight through its binding (each editor's components/chrome/TabMenu.tsx);
@@ -140,6 +142,7 @@ export function TabMenu({
   connectedRows,
   only,
   toolbar = 'grouped',
+  title,
 }: TabMenuProps) {
   const words = tabMenuWords(appWords);
   // The menu lists the verbs; the two organise pickers open as centred modals in place of the anchored box, so they
@@ -266,6 +269,7 @@ export function TabMenu({
           onDelete={deleteTab}
           onClose={onClose}
           deleteRowRef={setDeleteRow}
+          labelled={phone}
         />
         {/* Separator under the toolbar, isolating the quick verbs from the rows below. */}
         <MenuGroupSeparator />
@@ -319,7 +323,18 @@ export function TabMenu({
           onContextMenu={(e) => e.preventDefault()}
           onClose={onClose}
           zClassName="z-[var(--z-modal)]"
+          // It stands for the whole tab, as the other phone sheets stand for a panel: the canvas dims behind it, and a
+          // tap there closes it (Work Tracker 1799).
+          scrim
         >
+          {title ? (
+            <p
+              aria-hidden
+              className="truncate px-4 pb-1.5 pt-0.5 text-[15px] font-semibold text-slate-900 dark:text-slate-50"
+            >
+              {title}
+            </p>
+          ) : null}
           <MenuTreeContext.Provider value={tree}>{body}</MenuTreeContext.Provider>
         </BottomSheet>
         {confirm ? <Portal>{confirm}</Portal> : null}

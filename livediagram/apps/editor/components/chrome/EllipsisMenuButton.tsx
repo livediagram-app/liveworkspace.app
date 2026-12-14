@@ -18,6 +18,7 @@ export function EllipsisMenuButton({
   canDelete,
   canClearContent,
   locked,
+  title,
   otherDocuments,
   folders,
   currentFolder,
@@ -47,6 +48,8 @@ export function EllipsisMenuButton({
   canDelete: boolean;
   canClearContent: boolean;
   locked: boolean;
+  // The tab's name, heading the menu's phone sheet.
+  title?: string;
   // Viewer identity, forwarded to the menu's Add to Document thumbnails.
   selfId: string;
   otherDocuments: { id: string; name: string; savedAt?: number }[];
@@ -99,6 +102,7 @@ export function EllipsisMenuButton({
             onCopyTo={onCopyTo}
             onToggleLock={onToggleLock}
             locked={locked}
+            title={title}
             selfId={selfId}
             otherDocuments={otherDocuments}
             folders={folders}

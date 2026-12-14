@@ -78,22 +78,6 @@ export function Box({
   );
 }
 
-/** A connector between two points on the canvas, with a small arrowhead at the end. */
-export function Connector({ d, head }: { d: string; head: string }) {
-  return (
-    <g
-      className="stroke-(--art-arrow)"
-      fill="none"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-      <path d={head} />
-    </g>
-  );
-}
-
 /** An editor panel: a rounded face floating over the canvas. */
 export function Panel({
   x,

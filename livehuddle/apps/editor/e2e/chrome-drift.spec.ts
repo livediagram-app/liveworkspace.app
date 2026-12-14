@@ -22,7 +22,7 @@ test('editing a label at the bottom edge leaves the corner chrome where it is', 
   const before = await cluster.boundingBox();
 
   // A chair at the bottom edge, then type its label (written under it): the editor sits below the edge.
-  await (await paletteTile(page, 'Add Chair')).click();
+  await (await paletteTile(page, 'Chair')).click();
   // The canvas ends above the tab bar along the bottom of the window, so the chair goes at the canvas's own bottom
   // edge, not the window's.
   const canvas = (await page.locator('main').first().boundingBox())!;

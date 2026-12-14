@@ -9,7 +9,7 @@ import {
   type CommunityMineResponse,
   type CommunityPostResponse,
 } from '@liveworkspace/community';
-import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
+import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import { testDb, type TestDb } from './test-sqlite-d1';

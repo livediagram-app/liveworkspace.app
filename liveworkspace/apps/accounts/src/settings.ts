@@ -3,7 +3,7 @@
 // one app's site id, shown only there. Writes patch keys one by one, so two apps writing different
 // keys never undo each other.
 import { RESERVED_ALL_KEYS, resetSettingsBlob } from '@liveworkspace/settings';
-import { ONBOARDING_KEY, ONBOARDING_SEED } from '@liveworkspace/settings/onboarding';
+import { ONBOARDING_KEY, ONBOARDING_SEED } from '@liveworkspace/platform-kit/onboarding';
 import { REGISTERED_APP_SITES, type SiteId } from '@liveworkspace/sites';
 import { GUEST_ID, USER_ID } from './ids.ts';
 

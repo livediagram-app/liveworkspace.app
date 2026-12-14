@@ -102,7 +102,6 @@ rewrites it; prettier then lines up its columns).
 | Layout                | Name                  | Slots                                       |
 | --------------------- | --------------------- | ------------------------------------------- |
 | `title`               | Title Page            | title, subtitle, body ×8                    |
-| `team`                | Team                  | title, subtitle, body ×12                   |
 | `section-divider`     | Section Divider       | title, subtitle, body ×7, figures ×9        |
 | `report-cover`        | Report Cover          | title, subtitle, body ×6, figures ×4        |
 | `magazine-cover`      | Magazine Cover        | title, body ×9, figures ×1                  |
@@ -168,7 +167,6 @@ rewrites it; prettier then lines up its columns).
 | `hub-spokes`          | Hub and Spokes        | title, subtitle, body ×20, figures ×2       |
 | `pillars`             | Pillars               | title, subtitle, body ×15                   |
 | `pyramid`             | Pyramid               | title, subtitle, body ×14                   |
-| `meet-the-speakers`   | Meet the Speakers     | title, subtitle, body ×13, figures ×4       |
 | `carousel-cover`      | Carousel Cover        | title, body ×7, figures ×1                  |
 | `pricing-tiers`       | Pricing Plans         | title, subtitle, body ×19, figures ×3       |
 | `feature-matrix`      | Feature Matrix        | title, subtitle, body ×4, table             |
@@ -177,3 +175,10 @@ rewrites it; prettier then lines up its columns).
 | `persona`             | Persona               | title, subtitle, body ×15, figures ×3       |
 | `spec-sheet`          | Spec Sheet            | title, subtitle, body ×19, figures ×2       |
 | `pros-cons`           | Pros and Cons         | title, subtitle, body ×21                   |
+| `in-summary`          | In Summary            | title, subtitle, body ×10, figures ×3       |
+| `next-steps`          | Next Steps            | title, subtitle, body ×17                   |
+| `call-to-action`      | Call to Action        | title, subtitle, body ×11, figures ×3       |
+| `thank-you`           | Thank You             | title, body ×16, figures ×3                 |
+| `contact`             | Get in Touch          | title, subtitle, body ×16, figures ×2       |
+| `resources`           | Resources             | title, subtitle, body ×20                   |
+| `team`                | Team                  | title, subtitle, body ×27                   |

@@ -103,8 +103,8 @@ refuses answers 429 `ai_credits_used` and the summary is dropped; the service re
   `op: 'write'` through `route()` as the person (no `automation`), the picture uploaded first.
 - `apps/api/src/routes/knowledge-agent-routes.ts`: `PUT pages/<tab>` passes `after`; `sentFrom` on create and write
   adds the Sent From line and records the send through the index's app route.
-- Editor: `components/canvas/article/article-view-mount.ts` mounts the workbench's `knowledgeReceivedPlugin`
-  (`send-to-knowledge/article-received.ts`), which draws the chip after a paragraph linking to a received place.
+- Editor: `components/canvas/article/article-view-mount.ts` mounts its `knowledgeReceivedPlugin`
+  (`components/send-to-knowledge/article-received.ts`), which draws the chip after a paragraph linking to a received place.
 
 ## The editors (packages/workbench src/components/send-to-knowledge)
 
@@ -113,8 +113,8 @@ refuses answers 429 `ai_credits_used` and the summary is dropped; the service re
 | `send-to-knowledge-entry.ts`  | The relay: `setKnowledgeSummariser`, `canSendKnowledgeHere`, `sendToKnowledge(request)`; words: `canSendWordsToKnowledgeHere`, `sendWordsToKnowledge` |
 | `knowledge-send-store.ts`     | The open item's sends, by element: read on open and after a send                                                                                      |
 | `knowledge-received-store.ts` | A knowledgebase's received sends, by place link, for the page's chips                                                                                 |
-| `article-received.ts`         | The ProseMirror plugin drawing the Sent From chip                                                                                                     |
-| `sent-knowledge-indicator.ts` | The canvas indicator's glyph and hook                                                                                                                 |
+| `article-received.ts`         | The ProseMirror plugin drawing the Sent From chip (liveknowledge's alone, so in `liveknowledge/apps/editor/components/send-to-knowledge/`)            |
+| `sent-knowledge-indicator.ts` | The canvas indicator's glyph and hook (livediagram's alone, so in `livediagram/apps/editor/components/send-to-knowledge/`)                            |
 | `KnowledgeWhere.tsx`          | Knowledgebase list, Existing Page (tree, search, Where) or New Page (title, parent)                                                                   |
 | `KnowledgePreview.tsx`        | The preview: heading, summary rendered (or a text area under Edit), picture, Sent From                                                                |
 | `SendToKnowledgeDialog.tsx`   | The picker (a selection's `capture`, or an answer's `words`); loaded on its first open                                                                |

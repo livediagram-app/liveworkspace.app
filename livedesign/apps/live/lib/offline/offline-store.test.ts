@@ -18,7 +18,6 @@ import {
   offlineLoadTab,
   offlineSaveDesignMeta,
   offlineSaveTab,
-  offlineSetDesignFolder,
   OFFLINE_OWNER_ID,
   recordToDesign,
   removeTab,
@@ -132,20 +131,6 @@ describe('offline store ops (in-memory backend)', () => {
 
     await offlineDeleteTab('d1', 't1', 170);
     expect(await offlineLoadTab('d1', 't1')).toBeNull();
-  });
-
-  it('setDesignFolder updates the personal-tree placement', async () => {
-    __setOfflineBackend(memBackend());
-    await offlineCreateDesign({ id: 'd1', name: 'Doc', tabs: [] }, 100);
-    await offlineSetDesignFolder('d1', 'f1', 200);
-    expect((await offlineListDesigns())[0]?.folderId).toBe('f1');
-    // No creation intent is recorded in the browser (docs/specs/013-workspace/default-folders.md).
-    expect((await offlineListDesigns())[0]).toMatchObject({
-      opensIn: null,
-      tabKind: null,
-    });
-    await offlineSetDesignFolder('d1', null, 300);
-    expect((await offlineListDesigns())[0]?.folderId).toBeNull();
   });
 
   it('saveDesignMeta renames without touching tabs', async () => {

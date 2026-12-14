@@ -104,8 +104,6 @@ export const LOGO_PAGE_SIZE_IDS: readonly PageSizeId[] = ['logo'];
 export const WIREFRAME_PAGE_SIZE_IDS: readonly PageSizeId[] = ['device'];
 // A photo page is its picture's size (docs/specs/031-photo/photo-pages.md "A photo page").
 export const PHOTO_PAGE_SIZE_IDS: readonly PageSizeId[] = ['photo'];
-// A model page is its viewport (docs/specs/032-model/model-pages.md "A model page").
-export const MODEL_PAGE_SIZE_IDS: readonly PageSizeId[] = ['model'];
 // A page not chosen yet is a plain sheet until it is.
 export const UNCHOSEN_PAGE_SIZE_IDS: readonly PageSizeId[] = ['a4'];
 

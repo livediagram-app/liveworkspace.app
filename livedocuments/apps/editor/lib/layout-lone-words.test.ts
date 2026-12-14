@@ -15,8 +15,9 @@ import {
 import { buildPageLayout, PAGE_LAYOUTS } from '@livedocuments/templates';
 import { BOLD_EM, textAdvanceEm } from '@liveworkspace/model-core/text-advance';
 
-// docs/specs/007-editor/pages-mode.md "Design infographics" and "Detail infographics" (Work Tracker 1747, 1748): no
-// title, lead or caption ends on a word alone, in the export's wrap or in the editor's. The editor wraps with the
+// docs/specs/007-editor/pages-mode.md "Design infographics", "Detail infographics" and "Closing infographics" (Work
+// Tracker 1747 to 1749): no title, lead or caption ends on a word alone, in the export's wrap or in the editor's.
+// The editor wraps with the
 // canvas's 2D measure (layoutTextFace); this stands in Inter's own advances for it, the face the canvas sets them in,
 // and wraps as the canvas does: greedily, in the box less its padding and a pixel's reserve. The browser sets Inter's
 // display sizes tighter than its advances: Hub and Spokes' "Drop-offs in the" fits a 169px A4 spoke line in the editor,
@@ -94,6 +95,26 @@ const CAPTIONS = new Set([
   'people we advised last year found work in their sweet spot within six months',
   'on one charge, in eco mode',
   'Secretary, Calder Town FC under-12s',
+  // Closing (page-layouts-set-closing-2.ts to -4.ts): In Summary's takeaway lines, Call to Action's step lines and
+  // deadline, Thank You's figure captions and line, Get in Touch's notes and urgent line, Resources' first line.
+  'Reading ages rose seven months on average',
+  'The gap to girls closed from nine months to three',
+  'Two in three now read at home most nights',
+  'Five minutes, no experience needed',
+  'Free sessions every Saturday in July',
+  'The same hour, the same day each week',
+  'Places close on 31 July · 40 schools are waiting',
+  'raised for food and fuel',
+  'meals cooked and served',
+  'volunteers on the rota',
+  'To the 214 people and nine local firms who gave this winter. Here is what you made possible.',
+  'Monday to Friday 8am to 6pm, Saturday 9am to 1pm',
+  'We reply within one working day',
+  'Report a repair at any time',
+  'Tuesday and Thursday, 10am to 4pm',
+  'For quick questions',
+  '0800 111 999 for a gas leak or a flood, at any hour',
+  'Fill it in before you write a word of the bid.',
 ]);
 
 const SHAPES = [
@@ -125,11 +146,11 @@ function checked(els: readonly Element[]): TextElement[] {
   return [title, ...(lead ? [lead] : []), ...texts.filter((t) => CAPTIONS.has(t.label ?? ''))];
 }
 
-describe('Design and Detail titles, leads and captions never end on a word alone', () => {
-  const layouts = PAGE_LAYOUTS.filter((l) => l.category === 'design' || l.category === 'detail');
+describe('Design, Detail and Closing titles, leads and captions never end on a word alone', () => {
+  const layouts = PAGE_LAYOUTS.filter((l) => ['design', 'detail', 'closing'].includes(l.category));
 
-  it('covers both sets', () => {
-    expect(layouts).toHaveLength(14);
+  it('covers the three sets', () => {
+    expect(layouts).toHaveLength(21);
   });
 
   it("sets each Pillars name on one line, in the editor's wrap and the export's, on every shape", () => {
@@ -167,6 +188,24 @@ describe('Design and Detail titles, leads and captions never end on a word alone
       expect(endsAlone(editorLines(el))).toBe(false);
       expect(CANVAS_RANGE.some((f) => endsAlone(editorLines(el, f)))).toBe(true);
     }
+  });
+
+  it('keeps a Closing number (a phone number, an amount) on one line, in both wraps, on every shape', () => {
+    // A line ending in digits with the next starting in digits has broken a number such as "0800 111 / 999".
+    const splits = (lines: readonly string[]) =>
+      lines.some((l, i) => i > 0 && /\d$/.test(lines[i - 1]!.trim()) && /^\d/.test(l.trim()));
+    const found: string[] = [];
+    for (const [name, spec] of SHAPES) {
+      const [page] = layOutPages([spec as unknown as Page]);
+      for (const face of [interFace, undefined])
+        for (const l of layouts.filter((x) => x.category === 'closing'))
+          for (const el of buildPageLayout(l.id, page as never, face)) {
+            if (el.type !== 'text' || !/\d \d/.test(el.label ?? '')) continue;
+            if (splits(exportLines(el)) || CANVAS_RANGE.some((f) => splits(editorLines(el, f))))
+              found.push(`${name} ${l.id}: ${el.label}`);
+          }
+    }
+    expect(found).toEqual([]);
   });
 
   for (const [name, spec] of SHAPES) {

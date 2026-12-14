@@ -71,7 +71,7 @@ async function openBlank(page: Page) {
 // beside the Contents sidebar, docked from the first page (docs/specs/007-editor/pages-mode.md "Contents").
 async function addSquare(page: Page) {
   const placed = await squares(page).count();
-  await (await paletteTile(page, 'Add Square')).click();
+  await (await paletteTile(page, 'Square')).click();
   await page.locator(CANVAS).click({ position: await onPage(page, 0.3 + placed * 0.2, 0.5) });
   await expect(squares(page)).toHaveCount(placed + 1);
 }

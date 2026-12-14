@@ -4,7 +4,7 @@
 
 import type { ExportThread } from '@liveworkspace/index-app';
 import type { App } from '@liveworkspace/index-client';
-import { toCsv } from '@liveworkspace/api-kit/csv';
+import { toCsv } from '@liveworkspace/platform-kit/csv';
 
 export { toCsv };
 

@@ -2,7 +2,7 @@
 // and every app, on the addresses they answer on in this environment. In development any page on this machine counts,
 // as it does for the Community.
 
-import { isLocalhostOrigin } from '@liveworkspace/index-app/worker-http';
+import { isLocalhostOrigin } from '@liveworkspace/platform-kit/worker-http';
 import { appOrigins, REGISTERED_APP_SITES, type AppSiteId } from '@liveworkspace/sites';
 import { RETURN_TO_MAX } from './config';
 import { environmentOf, siteOrigin, type Env, type Environment } from './env';

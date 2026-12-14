@@ -5,7 +5,6 @@
 import { compositePhoto, type PixelsLookup, type TextRasterizer } from '../composite/composite';
 import { hasEffects } from '../composite/effects';
 import { newLayerId } from '../model/ids';
-import { PHOTO_TILE } from '../model/limits';
 import { maskOffsetOf, normaliseStack } from '../model/stack';
 import type { GroupLayer, Photo, PhotoLayer, PixelLayer } from '../model/types';
 import { alphaBounds, cropRaster, type Raster } from '../raster/raster';
@@ -257,9 +256,4 @@ function isUnder(layers: readonly PhotoLayer[], l: PhotoLayer, groups: Set<strin
   const byId = new Map(layers.map((x) => [x.id, x]));
   for (let at = l.parent; at; at = byId.get(at)?.parent) if (groups.has(at)) return true;
   return false;
-}
-
-/** The tiles a layer of the given picture size spans, for budgeting. */
-export function tilesFor(width: number, height: number): number {
-  return Math.ceil(width / PHOTO_TILE) * Math.ceil(height / PHOTO_TILE);
 }

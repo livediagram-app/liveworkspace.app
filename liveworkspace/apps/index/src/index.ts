@@ -57,7 +57,7 @@ import { handleSpacePreviews } from './space-previews';
 import { handleSheetList, handleSheetRange } from './sheet-sources';
 import { handlePlanData } from './live-data';
 import { handlePlanRecords } from './plan-records';
-import { under } from '@liveworkspace/index-app/worker-http';
+import { under } from '@liveworkspace/platform-kit/worker-http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
 

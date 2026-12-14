@@ -17,7 +17,7 @@ import { useCommentBadges } from '@liveworkspace/workbench/components/canvas/Com
 import { useMindOutlineBadge } from '@/components/canvas/MindOutlineContext';
 import { inlineIconGap, inlineIconMetrics } from '@/components/canvas/shape-inline-icon-layout';
 import { useSentCardIndicator } from '@liveworkspace/workbench/components/send-to-plan/sent-card-indicator';
-import { useSentKnowledgeIndicator } from '@liveworkspace/workbench/components/send-to-knowledge/sent-knowledge-indicator';
+import { useSentKnowledgeIndicator } from '@/components/send-to-knowledge/sent-knowledge-indicator';
 import { useDataLinkIndicator } from '@/components/data-links/data-link-indicator';
 import {
   buildIndicatorItems,

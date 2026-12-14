@@ -154,7 +154,7 @@ export function ToolbarCategoryFlyout() {
           strokeWidth={0.75}
         />
         <Label x={fx + 10} y={fy + 188} size={9} tone="muted">
-          Click to add one, or drag it onto the canvas.
+          Click one, then click to drop or drag to draw it. Or drag it straight onto the canvas.
         </Label>
       </Card>
     </Scene>

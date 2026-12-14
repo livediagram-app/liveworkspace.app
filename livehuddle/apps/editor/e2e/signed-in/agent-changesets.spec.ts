@@ -69,7 +69,7 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
 
   // The person adds a chair: their autosave keeps the agent's element.
   await page.mouse.click(1000, 600);
-  await (await paletteTile(page, 'Add Chair')).click();
+  await (await paletteTile(page, 'Chair')).click();
   await page.mouse.click(970, 540);
   await page.keyboard.press('Escape');
   await expect.poll(() => storedIds(page, s), { timeout: 10_000 }).toHaveLength(3);

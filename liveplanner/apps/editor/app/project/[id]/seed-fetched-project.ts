@@ -9,7 +9,7 @@ import type {
 } from '@liveworkspace/workbench/lib/api/last-seen-copies';
 import { keptWarmTab } from '@liveworkspace/workbench/lib/warm-open';
 import { apiLoadTabRevisioned } from '@/lib/api-client';
-import { setCommunityState } from '@liveworkspace/community-ui/editor';
+import { setCommunityState } from '@/lib/community-editor';
 import { track } from '@/lib/telemetry';
 import { firstTabToLoad, isTabOutOfScope } from '@liveworkspace/workbench/lib/tab-scope';
 import { placeholdersFromSummaries } from './editor-page-helpers';

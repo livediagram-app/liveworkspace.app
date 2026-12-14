@@ -2,7 +2,7 @@
 // without the Durable Object's `cloudflare:workers`.
 
 import { DRIVE_API_PATH } from '@liveworkspace/drive';
-import { under } from '@liveworkspace/index-app/worker-http';
+import { under } from '@liveworkspace/platform-kit/worker-http';
 import { handleApp, handlePush } from './app-routes';
 import type { Env } from './env';
 import { json } from './http';

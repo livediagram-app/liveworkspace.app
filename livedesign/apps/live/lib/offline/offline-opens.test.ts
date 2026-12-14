@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { __setOfflineBackend, offlineGetRecord, offlinePutRecord } from './offline-store';
-import { localOpensOf, nextLocalOpens, offlineListOpens, offlineRecordOpen } from './offline-opens';
+import { localOpensOf, nextLocalOpens, offlineRecordOpen } from './offline-opens';
 import { memBackend, testRecord as rec } from './offline-test-utils';
 
 // This browser's own opens of the designs stored only here
@@ -130,31 +130,5 @@ describe('offlineRecordOpen', () => {
     });
     await expect(offlineRecordOpen('d1', T0)).resolves.toBeUndefined();
     expect(console.warn).toHaveBeenCalledWith('[home] local-open-failed', expect.any(Error));
-  });
-});
-
-describe('offlineListOpens', () => {
-  afterEach(() => __setOfflineBackend(null));
-
-  it('lists live opened records with their summaries, in the current shape', async () => {
-    __setOfflineBackend(memBackend());
-    const opens = nextLocalOpens(undefined, T0);
-    await offlinePutRecord(rec({ id: 'opened', name: 'Opened', opens }));
-    await offlinePutRecord(rec({ id: 'never' }));
-    await offlinePutRecord(rec({ id: 'binned', opens, trashedAt: 2 }));
-    await offlinePutRecord(
-      rec({
-        id: 'earlier',
-        opens: { openDays: 1, lastOpenDay: '2026-09-29', lastOpenedAt: T0, frecencyKey: 1 },
-      }),
-    );
-    const listed = await offlineListOpens();
-    expect(listed.map((l) => l.design.id).sort()).toEqual(['earlier', 'opened']);
-    expect(listed.find((l) => l.design.id === 'opened')!.opens).toEqual(opens);
-    expect(listed.find((l) => l.design.id === 'earlier')!.opens).toEqual({
-      days: ['2026-09-29'],
-      lastOpenedAt: T0,
-    });
-    expect(listed[0]!.design).toMatchObject({ ownerId: 'offline' });
   });
 });

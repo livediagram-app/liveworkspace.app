@@ -246,8 +246,8 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
   in place through `ToolViewContext.nest`, the Spaces' names from one `listCallSpaces()` read for an account, pages of
   `MEETINGS_PAGE` (50) rows added as a sentinel nears the scroller's foot, and the Start New Meeting footer, which runs
   `useItemCallAction()` with the button as the popover's anchor), `meeting-words.ts` (`meetingWhen`, `meetingDay`,
-  `meetingTime`, `meetingLength`, `meetingWho`, `liveFor`) and `ItemAppMark.tsx` (an item's app by its logo, shared
-  with livehuddle's Open Item).
+  `meetingTime`, `meetingLength`, `meetingWho`, `liveFor`) and livehuddle's Open Item draws an item's app by its logo
+  (`livehuddle/apps/editor/components/item-call/ItemAppMark.tsx`).
 - Each app passes `call={<ItemCallButton />}` to its corner card and mounts `ItemCallHost` beside `SendToPlanHost`.
   The button and host are the only call code in the item's tab; Meetings' screen loads on its first open.
 - The item's tab names itself `itemTabName(itemId)` while the host is mounted, so Open Item in the call finds it.

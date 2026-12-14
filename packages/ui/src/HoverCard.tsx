@@ -30,7 +30,8 @@ export type HoverCardProps = {
   // A touch long press opens the card even though the control shows text (useHint `pressWithText`).
   pressWithText?: boolean;
   // One control under the words, for a card that explains why something is off and offers the way on ("Sync
-  // Knowledgebase"). The card stays while the pointer is on it, so the control can be reached and pressed.
+  // Knowledgebase"). The card stays while the pointer is on it, so the control can be reached and pressed; a card
+  // without one lets the pointer through to whatever it covers.
   action?: ReactNode;
   children: ReactNode;
 };
@@ -85,7 +86,15 @@ export function HoverCard({
         ) : null}
       </span>
       {open && !disabled ? (
-        <HintSurface kind="hover-card" anchor={anchor} surfaceProps={surfaceProps}>
+        <HintSurface
+          kind="hover-card"
+          anchor={anchor}
+          surfaceProps={surfaceProps}
+          // Words alone let the pointer through, as a tooltip does: the card can sit over a neighbouring control
+          // (the footer's Settings card over the zoom cluster) and must never take its click. A card with an action
+          // stays hoverable, so its control can be reached.
+          passThrough={!action}
+        >
           <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{title}</p>
           {description ? (
             <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">

@@ -64,7 +64,7 @@ const drops = new WeakMap<Page, number>();
 async function addSquare(page: Page) {
   const n = drops.get(page) ?? 0;
   drops.set(page, n + 1);
-  await (await paletteTile(page, 'Add Square')).click();
+  await (await paletteTile(page, 'Square')).click();
   await page.locator(CANVAS).click({ position: await onPage(page, 0.2 + (n % 4) * 0.2, 0.3) });
 }
 

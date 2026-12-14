@@ -18,18 +18,6 @@ export const PART_SHAPES = [
 ] as const;
 export type PartShape = (typeof PART_SHAPES)[number];
 
-/** The shapes the Shapes group drops, in its order. */
-export const SOLID_SHAPES = [
-  'box',
-  'cylinder',
-  'sphere',
-  'cone',
-  'pyramid',
-  'wedge',
-  'torus',
-  'tube',
-] as const satisfies readonly PartShape[];
-
 export type Vec3 = [number, number, number];
 
 /** A flat outline: closed contours of [x, y] points, in the part's own unit square (0 to 1 on each side, y up),

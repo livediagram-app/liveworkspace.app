@@ -104,9 +104,12 @@ export function TabMenuToolbar({
   onDelete,
   onClose,
   deleteRowRef,
+  labelled = false,
 }: {
   words: TabMenuStrings;
   spread: boolean;
+  // Each button named under its glyph, the row shared evenly: a phone's sheet (Work Tracker 1799).
+  labelled?: boolean;
   // Paste as a toolbar icon: only from a tab's ⋯ (the canvas right-click has its labelled row instead).
   paste: TabMenuCanvas | null;
   sideBySide: { closing: boolean; run: () => void } | null;
@@ -124,12 +127,14 @@ export function TabMenuToolbar({
       <MenuToolButton
         icon={<RenameGlyph />}
         label="Rename"
+        labelled={labelled}
         description={words.rename}
         onClick={onRename}
       />
       <MenuToolButton
         icon={<DuplicateIcon />}
         label="Duplicate"
+        labelled={labelled}
         description={words.duplicate}
         onClick={onDuplicate}
       />
@@ -138,6 +143,7 @@ export function TabMenuToolbar({
         <MenuToolButton
           icon={<PasteMenuIcon />}
           label="Paste"
+          labelled={labelled}
           description={paste.canPaste ? words.paste : 'Nothing to paste yet.'}
           onClick={() => {
             paste.onPaste();
@@ -152,6 +158,7 @@ export function TabMenuToolbar({
         <MenuToolButton
           icon={<SideBySideIcon />}
           label={sideBySide.closing ? 'Close Side by Side' : 'Side by Side'}
+          labelled={labelled}
           description={sideBySide.closing ? words.sideBySideClose : words.sideBySideOpen}
           onClick={() => {
             sideBySide.run();
@@ -166,6 +173,7 @@ export function TabMenuToolbar({
     <MenuToolButton
       icon={<LockGlyph />}
       label={locked ? words.unlock : words.lock}
+      labelled={labelled}
       description={locked ? words.unlockDescription : words.lockDescription}
       onClick={onToggleLock}
       active={locked}
@@ -175,6 +183,7 @@ export function TabMenuToolbar({
     <MenuToolButton
       icon={<DeleteGlyph />}
       label="Delete"
+      labelled={labelled}
       description={locked ? words.deleteLocked : words.delete}
       onClick={onDelete}
       disabled={!canDelete || locked}
@@ -182,8 +191,11 @@ export function TabMenuToolbar({
   );
   return (
     <MenuToolbar>
-      {spread ? (
-        <div ref={deleteRowRef} className="flex w-full items-center justify-between">
+      {spread || labelled ? (
+        <div
+          ref={deleteRowRef}
+          className={`flex w-full ${labelled ? 'items-stretch gap-1' : 'items-center justify-between'}`}
+        >
           {everyday}
           {lockButton}
           {deleteButton}

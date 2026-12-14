@@ -42,12 +42,6 @@ export function composeLuts(first: ChannelLut, second: ChannelLut): ChannelLut {
   return out;
 }
 
-export function isIdentityLut(lut: ChannelLut): boolean {
-  for (let c = 0; c < 4; c++)
-    for (let i = 0; i < 256; i++) if (lut[c * 256 + i] !== i) return false;
-  return true;
-}
-
 export function applyLut(r: Raster, lut: ChannelLut): void {
   const d = r.data;
   for (let i = 0; i < d.length; i += 4) {

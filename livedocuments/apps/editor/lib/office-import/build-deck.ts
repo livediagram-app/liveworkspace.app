@@ -18,7 +18,7 @@ import {
 } from '@livedocuments/document';
 import { pictureElement } from './build-article';
 import { EMU_PER_PT } from '@liveworkspace/office-files/limits';
-import { fitTextBox } from '@liveworkspace/office-files/text-fit';
+import { fitTextBox } from '@/lib/office-import/text-fit';
 import type { PptxRead, SlideItem } from './pptx';
 import type { PictureOutcome } from './store-images';
 import { zipKey } from '@liveworkspace/office-files/zip';

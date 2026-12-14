@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expectAtLeastPx } from '@liveworkspace/e2e-kit/rounded-size';
+import { expectAtLeastPx } from './rounded-size';
 import { expect, expectNoPageErrors, test } from './fixtures';
 import { newKnowledgebase, writeLines, writing } from './knowledgebase';
 

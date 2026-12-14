@@ -45,8 +45,8 @@ picture is the "first page" (D5). The categories are livedesign's own (`COMMUNIT
 - The router's `COMMUNITY_URL` var, where its Community step reads the service (local
   `http://localhost:3000/api/community`, staging `https://staging.liveworkspace.app/api/community`, production the
   default).
-- `COMMUNITY_HOME_PATH` (`/community`), `communityPostPath(id)`, `communityImagePath(id)` and
-  `COMMUNITY_KEY_STORAGE` from `@livedesign/api-schema` (`community-paths.ts`, which loads none of the categories or
+- `COMMUNITY_HOME_PATH` (`/community`), `communityPostPath(id)` and `communityImagePath(id)` from
+  `@livedesign/api-schema` (`community-paths.ts`, which loads none of the categories or
   validation).
 - The api Worker: `COMMUNITY_KEY` (a secret, the service's `COMMUNITY_KEY_LIVEDESIGN`), `COMMUNITY_URL` (a hosted var,
   `apps/api/hosted-vars.json`, production's and staging's), `COMMUNITY_ENABLED` (the off switch). Local values are in

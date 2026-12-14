@@ -49,7 +49,7 @@ test.describe('Toolbar strip drag', () => {
       category: 'Shapes',
       query: undefined,
       group: 'More Shapes',
-      tile: 'Add Speech Bubble',
+      tile: 'Bubble',
       placedAs: /speech bubble/i,
       open: openStartBlank,
     },
@@ -57,6 +57,7 @@ test.describe('Toolbar strip drag', () => {
       category: 'Icons',
       query: 'speech',
       group: undefined,
+      // An icon tile adds at once on a press, so it keeps its "Add" name (IconPickerTab).
       tile: 'Add Message',
       placedAs: /^Icon$/,
       open: openStartBlank,
@@ -95,7 +96,7 @@ test.describe('Toolbar strip drag', () => {
   }) => {
     await openStartBlank(page);
     await openMore(page, 'Shapes');
-    await dragTileOntoCanvas(page, 'Add Square', { x: 300, y: 500 });
+    await dragTileOntoCanvas(page, 'Square', { x: 300, y: 500 });
     await expect(editor(page)).toHaveCount(1);
     await expect(more(page)).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -114,7 +115,7 @@ test.describe('Toolbar strip drag', () => {
   }) => {
     await openStartBlank(page);
     await openMore(page, 'Shapes');
-    await dragTileOntoCanvas(page, 'Add Square', { x: 300, y: 500 });
+    await dragTileOntoCanvas(page, 'Square', { x: 300, y: 500 });
     await expect(editor(page)).toHaveCount(1);
     await page.keyboard.type('Hi');
     await page.keyboard.press('Escape');

@@ -166,13 +166,13 @@ describe('hover intent', () => {
     fireEvent.pointerEnter(button('Shapes'), mouse);
     wait(HOVER_OPEN_MS);
     const body = flyout()!.firstElementChild!;
-    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Add Square' }), {
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Square' }), {
       dataTransfer: { setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: '' },
     });
     fireEvent.pointerLeave(body, mouse);
     wait(HOVER_CLOSE_MS * 2);
     expect(flyout()).not.toBeNull();
-    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Add Square' }));
+    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Square' }));
     expect(flyout()).toBeNull();
   });
 
@@ -193,7 +193,7 @@ describe('tile captions (docs/specs/007-editor/toolbar-layout.md)', () => {
   it('shows a picture tile’s caption under its icon, and a card its name', () => {
     show('diagram');
     fireEvent.click(button('Shapes'), { detail: 1 });
-    const square = within(flyout()!).getByRole('button', { name: 'Add Square' });
+    const square = within(flyout()!).getByRole('button', { name: 'Square' });
     expect(square.textContent).toContain('Square');
     fireEvent.click(button('Diagrams'), { detail: 1 });
     expect(
@@ -224,26 +224,27 @@ describe('the keyboard', () => {
     expect(heading()).toBe('Shapes');
     fireEvent.keyDown(button('Shapes'), { key: 'ArrowRight' });
     expect(heading()).toBe('Text');
-    fireEvent.click(button('Text'), { detail: 0 });
+    // The bar's own button: the open Text flyout holds a Text tile of the same name.
+    fireEvent.click(document.querySelector('[data-category-bar-button][aria-label="Text"]')!, {
+      detail: 0,
+    });
     expect(flyout()).toBeNull();
   });
 
   it('walks the tiles with the arrows', () => {
     show();
     fireEvent.click(button('Shapes'), { detail: 0 });
-    const square = within(flyout()!).getByRole('button', { name: 'Add Square' });
+    const square = within(flyout()!).getByRole('button', { name: 'Square' });
     expect(document.activeElement).toBe(square);
     fireEvent.keyDown(square, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(
-      within(flyout()!).getByRole('button', { name: 'Add Circle' }),
-    );
+    expect(document.activeElement).toBe(within(flyout()!).getByRole('button', { name: 'Circle' }));
     // Diagram mode's Shapes ends with the BPMN section (docs/specs/009-elements/bpmn.md "The palette"): closed, its
     // header is the last stop; open, its last tile is.
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
     expect(document.activeElement?.getAttribute('data-optional-group')).toBe('BPMN');
     fireEvent.click(document.activeElement!);
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add BPMN Association');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Association');
   });
 
   it('keeps the BPMN section closed by default, and remembers it open and closed across a remount', () => {
@@ -253,7 +254,7 @@ describe('the keyboard', () => {
     const section = () =>
       flyout()!.querySelector<HTMLButtonElement>('[data-optional-group="BPMN"]')!;
     const tileHidden = () =>
-      !!flyout()!.querySelector('[aria-label="Add BPMN Task"]')!.closest('[inert][aria-hidden]');
+      !!flyout()!.querySelector('[aria-label="Task"]')!.closest('[inert][aria-hidden]');
     show();
     fireEvent.click(button('Shapes'), { detail: 0 });
     expect(section().textContent).toContain('BPMN');
@@ -312,7 +313,7 @@ describe('a tile’s side panel', () => {
   it('opens Card’s presets beside the flyout, keeping the flyout open', () => {
     const h = show();
     fireEvent.click(button('Containers'), { detail: 1 });
-    const card = within(flyout()!).getByRole('button', { name: 'Add Card' });
+    const card = within(flyout()!).getByRole('button', { name: 'Card' });
     expect(card.getAttribute('draggable')).toBeNull();
     fireEvent.click(card);
     expect(side()).not.toBeNull();
@@ -330,11 +331,11 @@ describe('a tile’s side panel', () => {
   it('opens on a rest, closes on a rest on another tile, and a second press closes it', () => {
     show();
     fireEvent.click(button('Containers'), { detail: 1 });
-    const card = within(flyout()!).getByRole('button', { name: 'Add Card' });
+    const card = within(flyout()!).getByRole('button', { name: 'Card' });
     fireEvent.pointerEnter(card);
     wait(200);
     expect(side()).not.toBeNull();
-    fireEvent.pointerEnter(within(flyout()!).getByRole('button', { name: 'Add Frame' }));
+    fireEvent.pointerEnter(within(flyout()!).getByRole('button', { name: 'Frame' }));
     wait(HOVER_CLOSE_MS);
     expect(side()).toBeNull();
     fireEvent.click(card);
@@ -346,7 +347,7 @@ describe('a tile’s side panel', () => {
   it('drops the side panel when the flyout moves to another category', () => {
     show();
     fireEvent.click(button('Containers'), { detail: 1 });
-    fireEvent.click(within(flyout()!).getByRole('button', { name: 'Add Badge' }));
+    fireEvent.click(within(flyout()!).getByRole('button', { name: 'Badge' }));
     expect(side()).not.toBeNull();
     fireEvent.pointerEnter(button('Shapes'), mouse);
     expect(side()).toBeNull();

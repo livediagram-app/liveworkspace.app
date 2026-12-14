@@ -3,7 +3,7 @@
 // the design's blob store under the id a mesh part names. The bytes: an 8-byte magic, the vertex and triangle counts
 // (little-endian u32), the vertices (x, y, z as f32, each from -0.5 to 0.5) and the triangles (three u32 vertex
 // indices each).
-import type { Model, Part, Vec3 } from './model';
+import type { Model, Vec3 } from './model';
 import { modelsOf } from './parse';
 
 /** The content type a mesh is stored under. */
@@ -140,6 +140,3 @@ export function modelBlobIdsOf(tab: { models?: unknown } | undefined): Set<strin
   for (const m of Object.values(modelsOf(tab))) for (const id of meshIdsOf(m)) out.add(id);
   return out;
 }
-
-/** Whether a part is an imported mesh. */
-export const isMeshPart = (p: Pick<Part, 'shape'>): boolean => p.shape === 'mesh';

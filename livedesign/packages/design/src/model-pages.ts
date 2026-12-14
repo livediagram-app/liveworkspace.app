@@ -27,15 +27,3 @@ export function withModel<T extends ModelsTab>(tab: T, pageId: string, model: Mo
   >;
   return { ...tab, models: { ...raw, [pageId]: model } };
 }
-
-/** The tab with a model page's model gone (its page stays). */
-export function withoutModel<T extends ModelsTab>(tab: T, pageId: string): T {
-  const raw = tab.models as Record<string, unknown> | undefined;
-  if (!raw || !(pageId in raw)) return tab;
-  const { [pageId]: _drop, ...rest } = raw;
-  void _drop;
-  const out = { ...tab } as T & { models?: unknown };
-  if (Object.keys(rest).length > 0) out.models = rest;
-  else delete out.models;
-  return out;
-}

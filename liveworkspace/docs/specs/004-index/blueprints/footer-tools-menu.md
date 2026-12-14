@@ -135,7 +135,8 @@ closed account the grey person glyph.
 FM12. Settings beside Tools (Work Tracker 1674). `ChromeSettingsButton({ onOpen, label, description, className,
 children })` (`packages/workbench/src/components/chrome/ChromeSettingsButton.tsx`): a `<button>` named `label` (the
 host's `settingsLabel`), its icon its only content, wrapped in the shared `HoverCard` titled "Settings" with the host's
-`settingsDescription`. Every editor's `ChromeControls` draws it with the cluster's button class (`CHROME_BTN`, plus
+`settingsDescription`. The card is words alone, so it takes no pointer events (`HintSurface` `passThrough`); Settings'
+focus trap hands focus back through `placeFocus`, so the card stays shut on it (Work Tracker 1797). Every editor's `ChromeControls` draws it with the cluster's button class (`CHROME_BTN`, plus
 `CHROME_BTN_LABELLED` while Button Labels is on, as the bell takes), so its padding matches its neighbours'. The
 Explorer's `ExplorerBottomBar` (liveworkspace/apps/site) keeps its own button inside its `HoverCard`, with no name
 beside the icon.

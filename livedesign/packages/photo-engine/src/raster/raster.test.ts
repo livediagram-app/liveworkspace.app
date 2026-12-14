@@ -17,7 +17,6 @@ import {
   copyInto,
   createRaster,
   cropRaster,
-  intersectRects,
   isTransparent,
   pixelAt,
   setPixel,
@@ -58,11 +57,9 @@ describe('raster', () => {
     expect(isTransparent(r.data)).toBe(false);
   });
 
-  it('intersects and unites rects', () => {
+  it('unites rects', () => {
     const a = { x: 0, y: 0, width: 10, height: 10 };
     const b = { x: 5, y: 5, width: 10, height: 10 };
-    expect(intersectRects(a, b)).toEqual({ x: 5, y: 5, width: 5, height: 5 });
-    expect(intersectRects(a, { x: 20, y: 0, width: 1, height: 1 })).toBeNull();
     expect(unionRects(a, b)).toEqual({ x: 0, y: 0, width: 15, height: 15 });
     expect(unionRects(null, b)).toBe(b);
     expect(unionRects(a, null)).toBe(a);

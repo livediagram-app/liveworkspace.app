@@ -2,8 +2,8 @@
 
 Derived from [email-to-board.md](../email-to-board.md) (Work Tracker 874): the plan's addresses table and the code
 directory, the managing routes, the Worker's `email()` door, the delivery inside the plan's room, the card it makes,
-and the editor's Email to Board dialog. The message itself is read by the platform's reader
-(`@liveworkspace/email/inbound`, [its blueprint](../../../../../liveworkspace/docs/specs/003-accounts/blueprints/inbound-email.md)).
+and the editor's Email to Board dialog. The message itself is read by the platform's inbound reader, which lives here as the one app that takes mail
+(`apps/api/src/email-intake/inbound/`, [its blueprint](../../../../../liveworkspace/docs/specs/003-accounts/blueprints/inbound-email.md)).
 
 ## Domain and naming
 

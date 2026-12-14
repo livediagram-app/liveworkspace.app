@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { workspaceManifests } from '@liveworkspace/vitest-config/workspace-manifests';
+import { workspaceManifests } from '@/lib/testing/workspace-manifests';
 
 // One TypeScript (docs/development/engineering-notes.md#typescript): every workspace that type-checks
 // lists the root manifest's `typescript`, TypeScript 7, and nothing aliases another TypeScript under

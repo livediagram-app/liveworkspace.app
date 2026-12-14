@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createText, type Element, type Tab } from '@livedocuments/document';
 import { applyPageChanges } from './page-changes';
 
-// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content, Highlights, Media, Data, Steps, Design and
-// Detail (Work Tracker 1739 to 1745, 1747, 1748): the Book Cover, Case Study and Newsletter infographics, then the
+// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content, Highlights, Media, Data, Steps, Design, Detail
+// and Closing (Work Tracker 1739 to 1745, 1747 to 1749): the Book Cover, Case Study and Newsletter infographics, then the
 // Workshop and Webinar ones, then seven Content ones, then seven Highlights ones, then five Media ones, then five Data
-// ones, then two Steps ones, three Design ones and six Detail ones, left the catalogue. A layout only places elements,
+// ones, then two Steps ones, three Design ones, six Detail ones and Meet the Speakers, left the catalogue. A layout only places elements,
 // so a page placed from one keeps them as they are, and an agent asking for one by id is refused, told the layouts
 // that remain.
 const counter = (prefix: string) => {
@@ -313,6 +313,33 @@ describe('a page placed from a removed Detail layout', () => {
         for (const id of ['pricing-tiers', 'versus', 'spec-sheet']) {
           expect(out.refusal.message, gone).toContain(id);
         }
+      }
+    }
+  });
+});
+
+describe('a page placed from a removed Closing layout', () => {
+  it('keeps its elements as they are when the document changes around it', () => {
+    const out = applyPageChanges(
+      tab(),
+      [{ op: 'add', kind: 'infographic', layout: 'thank-you' }],
+      ids(),
+    );
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    const kept = out.tab.elements.filter((el) => el.id === 'author' || el.id === 'title');
+    expect(kept).toEqual(bookCover());
+  });
+
+  it('is refused by id, naming the Closing layouts that remain', () => {
+    const out = applyPageChanges(
+      tab(),
+      [{ op: 'add', kind: 'infographic', layout: 'meet-the-speakers' }],
+      ids(),
+    );
+    expect('refusal' in out && out.refusal.code).toBe('layout_unknown');
+    if ('refusal' in out) {
+      for (const id of ['in-summary', 'thank-you', 'team']) {
+        expect(out.refusal.message).toContain(id);
       }
     }
   });

@@ -9,7 +9,9 @@ import {
   type CommunityShareInfo,
   type ProjectResponse,
 } from '@liveplanner/api-schema';
-import { readCommunityShareInfo } from '@liveworkspace/community-ui/editor';
+// The file, not the community-editor barrel: this module reaches the root layout (a Server Component), and the
+// barrel's state store uses a React hook.
+import { readCommunityShareInfo } from '@/lib/community-editor/share-info';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
 import { shareGateOf } from '@liveworkspace/workbench/lib/share-restriction';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';

@@ -4,7 +4,6 @@ import {
   explorerRouteOfFrame,
   framePathOfAppHref,
   isNewDesignHref,
-  placeView,
   workspaceFramePath,
   workspacePlaceOf,
   type WorkspacePlace,
@@ -127,17 +126,13 @@ describe('isNewDesignHref', () => {
   });
 });
 
-describe('appHrefOfPlace and placeView', () => {
-  it('opens the same place in a full tab, and names it for the workbench', () => {
+describe('appHrefOfPlace', () => {
+  it('opens the same place in a full tab', () => {
     expect(appHrefOfPlace({ kind: 'explorer', node: { kind: 'folder', id: 'f1' } })).toBe(
       '/explorer/folder?id=f1',
     );
     expect(
       appHrefOfPlace({ kind: 'design', designId: 'd1', tabId: 't1', shareCode: 'CODE2345' }),
     ).toBe('/design/d1?s=CODE2345');
-    expect(placeView({ kind: 'explorer', node: { kind: 'recent' } })).toBe('recent');
-    expect(placeView({ kind: 'design', designId: 'd1', tabId: null, shareCode: null })).toBe(
-      'design',
-    );
   });
 });

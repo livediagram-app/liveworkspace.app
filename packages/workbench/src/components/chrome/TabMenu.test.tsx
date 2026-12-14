@@ -368,6 +368,23 @@ describe('where it opens', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  // Work Tracker 1799: the phone sheet dims the canvas, says which tab it is for, and names its quick verbs.
+  it('dims the canvas on a phone, heads the sheet with the tab’s name and labels its quick verbs', () => {
+    viewport.phone = true;
+    render(<TabMenu {...props({ title: 'Flowchart', onToggleLock: noop })} />);
+    expect(document.querySelector('[data-bottom-sheet-scrim]')).toBeTruthy();
+    expect(screen.getByText('Flowchart')).toBeTruthy();
+    for (const name of ['Rename', 'Duplicate', 'Lock Tab', 'Delete'])
+      expect(screen.getByRole('button', { name }).textContent).toBe(name);
+  });
+
+  it('keeps the desktop box as it was: no scrim, no heading, icon-only quick verbs', () => {
+    render(<TabMenu {...props({ title: 'Flowchart' })} />);
+    expect(document.querySelector('[data-bottom-sheet-scrim]')).toBeNull();
+    expect(screen.queryByText('Flowchart')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Rename' }).textContent).toBe('');
+  });
+
   it('blocks the browser’s own menu on the anchored box too', () => {
     render(<TabMenu {...props()} />);
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
