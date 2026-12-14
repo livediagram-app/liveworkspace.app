@@ -43,3 +43,47 @@ export function ringClearRadius(ring: readonly RingNode[], gap: number): number 
   }
   return r;
 }
+
+/** A box already placed, by its centre relative to the ring's origin. */
+export type PlacedRingBox = { x: number; y: number; w: number; h: number };
+
+/**
+ * The least radius, `r` or more, at which no box of `ring` overlaps a box of `inner` (the ring inside it, the hub
+ * included), with `gap` between them on at least one axis. A ring cleared only by its radial distance (the
+ * largest box's half on each side plus a gap) still put square boxes on top of each other on a diagonal, where
+ * a box reaches furthest. Each pair overlaps over one interval of radii; the ring steps past each interval it sits
+ * in until it sits in none, and only ever outward, so a pair once cleared stays cleared.
+ */
+export function ringClearOfInner(
+  ring: readonly RingNode[],
+  inner: readonly PlacedRingBox[],
+  r: number,
+  gap: number,
+): number {
+  if (ring.length === 0 || inner.length === 0) return r;
+  // Along one axis: the open interval of radii where the ring box's centre (at `dir` per unit of radius) is
+  // within `half` of `at`; the whole line when the axis does not move with the radius and they already overlap.
+  const along = (dir: number, at: number, half: number): [number, number] | null => {
+    if (Math.abs(dir) < 1e-12) return Math.abs(at) < half ? [-Infinity, Infinity] : null;
+    const a = (at - half) / dir;
+    const b = (at + half) / dir;
+    return a < b ? [a, b] : [b, a];
+  };
+  const spans: [number, number][] = [];
+  for (const q of ring) {
+    const c = Math.cos(q.angle);
+    const s = Math.sin(q.angle);
+    for (const p of inner) {
+      const x = along(c, p.x, (p.w + q.w) / 2 + gap);
+      const y = x && along(s, p.y, (p.h + q.h) / 2 + gap);
+      if (!x || !y) continue;
+      const lo = Math.max(x[0], y[0]);
+      const hi = Math.min(x[1], y[1]);
+      if (lo < hi && hi > r) spans.push([lo, hi]);
+    }
+  }
+  // Sorted by where they start, one sweep steps past every interval the radius lands in.
+  spans.sort((a, b) => a[0] - b[0]);
+  for (const [lo, hi] of spans) if (lo < r && r < hi) r = hi;
+  return r;
+}

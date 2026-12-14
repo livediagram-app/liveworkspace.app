@@ -159,7 +159,8 @@ away from its own parent. Trees are handled top-down and each displaced tree
 becomes an obstacle itself, so one shove cascades through a column instead of
 moving the pile-up one place down. The obstacles are every node the growth
 added or moved: just the new node in free placement, and the re-laid-out nodes
-in tidy growth.
+in tidy growth. A tree that slides comes to rest clear of every obstacle and of every
+node of the grown map, so it never lands on a sibling below the new node.
 
 Dropping the child below everything instead would keep it clear and put it
 nowhere near its parent, with its connector raking back across the map.
@@ -369,7 +370,8 @@ Map** menu of a selected node's menu (see "The Mind Map menu"):
   side and running clockwise, so a lone first branch points east. Weighting
   them by leaf count would swing every other branch round the dial each time
   one of them grew a leaf. Every deeper level splits its parent's wedge by leaf count,
-  and each ring grows until the nodes on it clear each other. In free
+  and each ring grows until the nodes on it clear each other and the nodes on the
+  ring inside it (square nodes reach furthest on a diagonal). In free
   placement each new child takes the next free angle either side of the
   direction the branch already runs in.
 
@@ -568,6 +570,10 @@ is read forgivingly, so a list pasted from elsewhere works:
 - Bold (`**bold**` or `__bold__`), italic (`_italic_` or `*italic*`) and underline
   (`<u>underline</u>`) become the node's formatting. Other inline Markdown is stripped, keeping
   its text: `` `code` ``, links and task boxes (`[ ]`, `[x]`).
+- A node's text that starts like a marker (`1. Goals`, `- draft`, `# 1`, a lone `-`) is written with that marker
+  escaped as Markdown escapes it (`1\. Goals`, `\- draft`, `\# 1`), on its first line and on every further line, and
+  an escaped marker at the start of a line reads as its text. So the root line keeps its words whole and a further
+  line is never read as a new node.
 - An outline whose root row is empty can't be saved: Save is disabled, with "Write the root first".
 
 **Saving** applies the whole outline to the map, as one change (one undo step):

@@ -140,16 +140,25 @@ export function webSocketMessage(
     });
     if (gate.kind === 'drop') return;
     if (gate.kind === 'participant-content') {
-      void room.participantWrites.applyContentOp(
-        {
-          ws,
-          presenceId: sender.id,
-          projectId: session.projectId ?? null,
-          adderKey: session.adderKey ?? null,
-        },
-        msg.op,
-        msg.ref,
-      );
+      const apply = () =>
+        void room.participantWrites.applyContentOp(
+          {
+            ws,
+            presenceId: sender.id,
+            projectId: session.projectId ?? null,
+            adderKey: session.adderKey ?? null,
+          },
+          msg.op,
+          msg.ref,
+        );
+      // A tab-scoped Participant's op names no picture beyond its tab either (docs/specs/030-forms/forms.md "A
+      // tab-scoped Editor's pictures"): the room writes it straight into the tab. Its structure is the content
+      // rule's to keep.
+      if (session.tabScope) {
+        room.scopedStructure.admit(msg.op, session.tabScope, session.projectId ?? null, apply, {
+          structure: false,
+        });
+      } else apply();
       return;
     }
     // An Editor's element op the validator refuses goes nowhere; its sender alone hears why

@@ -73,7 +73,8 @@ This is the one part of the feature that is not free. Tab bodies live in their o
   link or a Community post) carries the deck with its slides re-pointed at the copy's fresh tab ids, as Import a
   copy of the item's file already did (`@liveworkspace/api-kit/copied-deck`). A copy that left it behind opened with
   no slides and none of the speaker notes. A slide on a tab the copy does not take is left out, and a tab-scoped
-  visitor's copy, which never saw the deck, carries none. An unreadable deck is dropped rather than carried broken.
+  visitor's copy, which never saw the deck, carries none. A copy through a Community post carries the deck as its viewer shows it: every slide without
+  its speaker notes (and note cards). An unreadable deck is dropped rather than carried broken.
 
 ## Entry and the Slide Deck panel
 

@@ -6,31 +6,65 @@ import { structureAgainst, structureFirst } from './room-structure-gate';
 import type { StructuredTab } from './tab-structure';
 import { getTab, getTabRev } from './db';
 import type { PlanEnv } from './types';
+import { tabImageIds } from './tab-image-ids';
 
 type StoredTabReader = (projectId: string, tabId: string) => Promise<StructuredTab | null>;
+
+// Whether `ids`, named by an op of a session scoped to `scope`, holds a picture beyond that tab
+// (docs/specs/030-forms/forms.md "A tab-scoped Editor's pictures"; plan-room-doors.ts namesForeignPicture).
+type ForeignPictureCheck = (
+  projectId: string,
+  scope: string,
+  ids: readonly string[],
+) => Promise<boolean>;
+
+// The ops that can place a picture on a tab: an element's, a whole tab's, and a tab-meta patch (a form's cover and
+// Picture blocks). Any `imageId` they hold counts: over-reading only asks about more ids.
+const PICTURE_OP_KINDS = new Set(['el', 'tab', 'tab-meta']);
+
+function picturesOf(op: unknown): string[] {
+  const kind = (op as { kind?: unknown } | null)?.kind;
+  return typeof kind === 'string' && PICTURE_OP_KINDS.has(kind) ? [...tabImageIds(op)] : [];
+}
 
 export class RoomScopedStructure {
   private chain: Promise<void> = Promise.resolve();
   private waiting = 0;
 
   private readonly readStored: StoredTabReader;
+  private readonly namesForeign: ForeignPictureCheck | null;
 
-  constructor(readStored: StoredTabReader) {
+  constructor(readStored: StoredTabReader, namesForeign: ForeignPictureCheck | null = null) {
     this.readStored = readStored;
+    this.namesForeign = namesForeign;
   }
 
-  /** Runs `relay` for an op that keeps its tab's structure, now or once its check lands; drops any other. */
-  admit(op: unknown, scope: string, projectId: string | null, relay: () => void): void {
-    const verdict = structureFirst(op, scope);
+  /**
+   * Runs `relay` for an op that keeps its tab's structure and names no picture beyond it, now or once its checks
+   * land; drops any other. `structure: false` checks the pictures alone (a Participant's op, held to its own rule).
+   */
+  admit(
+    op: unknown,
+    scope: string,
+    projectId: string | null,
+    relay: () => void,
+    opts: { structure?: boolean } = {},
+  ): void {
+    const verdict = opts.structure === false ? 'relay' : structureFirst(op, scope);
     if (verdict === 'drop') return dropped(op);
-    if (verdict === 'relay' && this.waiting === 0) return relay();
+    const pictures = this.namesForeign && projectId !== null ? picturesOf(op) : [];
+    if (verdict === 'relay' && pictures.length === 0 && this.waiting === 0) return relay();
     this.waiting += 1;
     this.chain = this.chain
       .then(async () => {
-        if (verdict === 'relay') return relay();
-        const stored = projectId === null ? null : await this.readStored(projectId, scope);
-        if (structureAgainst(op, stored, scope)) relay();
-        else dropped(op);
+        if (verdict === 'stored') {
+          const stored = projectId === null ? null : await this.readStored(projectId, scope);
+          if (!structureAgainst(op, stored, scope)) return dropped(op);
+        }
+        if (pictures.length > 0 && (await this.namesForeign!(projectId!, scope, pictures))) {
+          return dropped(op, 'picture');
+        }
+        relay();
       })
       .catch((err: unknown) => {
         // A failed read relays nothing: the op is refused rather than let through unchecked.
@@ -78,8 +112,8 @@ export function cachedStoredTab(env: PlanEnv | undefined): StoredTabReader {
   };
 }
 
-function dropped(op: unknown): void {
-  console.info('[room] scoped.structure.dropped', {
+function dropped(op: unknown, why: 'structure' | 'picture' = 'structure'): void {
+  console.info(`[room] scoped.${why}.dropped`, {
     kind: (op as { kind?: unknown } | null)?.kind,
   });
 }
