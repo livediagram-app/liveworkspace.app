@@ -5,7 +5,7 @@
 import { Plugin, PluginKey, type EditorState } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import type { Node as PMNode } from 'prosemirror-model';
-import { findTextAt } from './article-find-pos';
+import { findTextAt } from '@liveworkspace/article/article-find-pos';
 import {
   getFindHighlights,
   subscribeFindHighlights,

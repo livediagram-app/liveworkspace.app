@@ -21,7 +21,7 @@ import { isSafeArticleHref } from '@liveknowledge/document';
 import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
 import { blockTagger } from '@/lib/article/article-pdf-tags';
-import { findTextAt } from '@/lib/article/article-find-pos';
+import { findTextAt } from '@liveworkspace/article/article-find-pos';
 import { pressedPos } from '@/lib/article/article-press-pos';
 import { snapshotWriting } from '@/lib/article/article-snapshot';
 

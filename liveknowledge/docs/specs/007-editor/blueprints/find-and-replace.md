@@ -114,7 +114,7 @@ are.` when any held (`1 match ... was left as it is.`).
   (`'held'` only while the Replace row is open; an element takes its strongest mark). `clearFindHighlights()` on close.
 - `findHighlightPlugin(flow)`: plugin state is a `DecorationSet`; `init` and a transaction carrying its meta rebuild it
   from the store (block offsets by one `doc.forEach`; a text's start by `findTextAt(node, offset, cell)`
-  (`lib/article/article-find-pos.ts`: `offset + 1` for a block, the cell's content start for a table cell); positions
+  (`@liveworkspace/article/article-find-pos`: `offset + 1` for a block, the cell's content start for a table cell); positions
   `start + from`, skipped past the text's size);
   any other doc change maps it. Its `view()` subscribes to the store and dispatches the meta (`addToHistory: false`).
   Classes `find-match`, `find-match-current`, `find-match-held` (`app/article-pages.css`).

@@ -1,6 +1,7 @@
-// Where one of Find's searched texts sits in the writing's editor document (docs/specs/007-editor/find-and-replace.md
-// "What is searched"; blueprint "Highlights"): a top-level block's text, or one cell of a table block, found by its
-// row's and column's ids. Its characters and line breaks are one position each, so a match's offsets map 1:1.
+// Where one of Find's searched texts sits in an article editor's document (livedocuments' and liveknowledge's
+// docs/specs/007-editor/find-and-replace.md "What is searched"; blueprint "Highlights"): a top-level block's text, or
+// one cell of a table block, found by its row's and column's ids. Its characters and line breaks are one position
+// each, so a match's offsets map 1:1.
 import type { Node as PMNode } from 'prosemirror-model';
 
 export type FindCellAt = { row: string; col: string };

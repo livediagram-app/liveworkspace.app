@@ -20,7 +20,7 @@ import { isSafeArticleHref } from '@livedocuments/document';
 import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
 import { blockTagger } from '@/lib/article/article-pdf-tags';
-import { findTextAt } from '@/lib/article/article-find-pos';
+import { findTextAt } from '@liveworkspace/article/article-find-pos';
 import { snapshotBars, snapshotWriting, type ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { emptyArticleCaret, typeIntoWriting } from '@/lib/article/article-type-in';
 
