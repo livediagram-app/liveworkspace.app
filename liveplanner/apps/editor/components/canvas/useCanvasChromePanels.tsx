@@ -12,6 +12,7 @@ import { LazyExplorer } from '@/components/panels/LazyExplorer';
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import type { RenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/useRenameCurrentRequest';
 import type { CanvasChromeProps } from './CanvasChrome';
+import { useCloseEmptiedTrash } from './TrashClusterButton';
 import { stripSegmentGone, type SessionStripTools } from './SessionClusterStrip';
 import { useWithheldExplorerCloses } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
 
@@ -186,6 +187,9 @@ export function useCanvasChromePanels({
   // loses edit rights with it open sees it close with its button (item-types.md "The Card Types panel").
   const cardTypesOpen = activeDockPanel === 'card-types' && !readOnly;
   const trashOpen = activeDockPanel === 'plan-trash';
+  // The Trash button shows only while the Trash holds a card (items.md "Trash"): emptied, or its last card
+  // restored, the panel closes with its button, and focus moves to Card Types beside it.
+  useCloseEmptiedTrash(trashOpen, closeDockPanel);
   // No AI (ai-keys.md "No AI"): an open Plan AI panel closes with its button.
   const aiEnabled = useAiEnabled();
   const planAiOpen = activeDockPanel === 'plan-ai' && aiEnabled;
