@@ -29,7 +29,7 @@ floor at 24px; the editor aims past it, because a diagram editor is used with a 
 - **The footer tab bar** (every control on it: the avatars, the Tab menu, Add tab, Get Started, Tools, Settings) is
   44 x 44 to a finger with no two pads overlapping, once for every app in the shared parts: `touch-target-foot` pads
   that stand on the strip's foot, 10px either side of the Tab menu and 16px between the right-hand controls on a touch
-  screen ([Tab bar touch targets](../../../liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md)).
+  screen ([Tab bar touch targets](../../../../liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md)).
 - **Every canvas toolbar pads its items.** The Palette strip and the menu button's own card (`ToolbarExplorerButton`) both carry `PHONE_TOOLBAR_ITEMS`;
   the selection toolbars' square buttons (`SelectionPopover`'s 32px, the shared `FloatingToolbar`'s 28px and 32px)
   carry `touch-target-packed`, each toolbar its own stacking context (Work Tracker 1424: Send to Plan there was 32px

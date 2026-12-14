@@ -40,7 +40,7 @@ floor at 24px; the editor aims past it, because a page editor is used with a thu
 - **The footer tab bar** (every control on it: the avatars, the Tab menu, Add tab, Get Started, Tools, Settings) is
   44 x 44 to a finger with no two pads overlapping, once for every app in the shared parts: `touch-target-foot` pads
   that stand on the strip's foot, 10px either side of the Tab menu and 16px between the right-hand controls on a touch
-  screen ([Tab bar touch targets](../../../liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md)).
+  screen ([Tab bar touch targets](../../../../liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md)).
 - **The editor never pulls to refresh.** The editor app's root (`<html>` and `<body>` in `apps/live/app/layout.tsx`)
   sets `overscroll-behavior: none` (`overscroll-none`) and the canvas takes every touch itself (`touch-none`), so a
   drag that starts on the canvas, the strip (a logo page's Draw tools included) or beside it never reloads the
