@@ -206,8 +206,8 @@ export function AddWidgetDialog({
       title="Add Widget"
       line={
         where === 'Home'
-          ? 'Put more on Home. It lands at the top of the side column, ready to move.'
-          : `Put more on ${where}. It lands at the top of the last column, ready to move.`
+          ? 'Add more to Home. It lands at the top of the side column.'
+          : `Add more to ${where}. It lands at the top of the last column.`
       }
       art={addWidgetHeroArt}
       noun="widget"

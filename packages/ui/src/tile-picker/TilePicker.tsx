@@ -333,7 +333,9 @@ export function TilePicker<K extends string>({
                 .find((t) => !t.disabled)
                 ?.focus()
             }
-            className="w-44 shrink-0 border-r border-slate-100 p-3 dark:border-slate-800"
+            // As wide as its longest category's name (Add a Question's "Ratings and Numbers" was cut short at a fixed 11rem),
+            // between 11rem and 13rem; a longer name wraps to a second line.
+            className="w-max min-w-44 max-w-52 shrink-0 border-r border-slate-100 p-3 dark:border-slate-800"
           />
         )}
         <div

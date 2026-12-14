@@ -6,7 +6,7 @@
 // chosen one washed in the brand colour and `aria-current`; each may show its count. Up and Down move between them
 // (Home and End to the ends) and Enter or Space chooses, as any button; Right hands the keyboard to what the rail
 // stands beside (`onRight`). Disabled (a search is typed and the rail has nothing to choose) it dims and takes no
-// press, and marks none chosen.
+// press, and marks none chosen. A name too long for the rail wraps to a second line rather than being cut.
 
 import type { KeyboardEvent } from 'react';
 
@@ -73,7 +73,7 @@ export function CategoryRail({
             onClick={() => onChoose(c.id)}
             className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 disabled:cursor-default disabled:opacity-50 ${on ? ON : OFF}`}
           >
-            <span className="min-w-0 truncate">{c.label}</span>
+            <span className="min-w-0 line-clamp-2 break-words">{c.label}</span>
             {c.count === undefined ? null : (
               <span
                 className={`shrink-0 text-[11px] font-normal tabular-nums ${on ? 'text-brand-700 dark:text-brand-200' : 'text-slate-500 dark:text-slate-400'}`}
