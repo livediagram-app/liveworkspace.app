@@ -17,7 +17,7 @@ is the polite way in that a sign makes possible.
 
 ## A piece's room
 
-Both pieces belong to one **call area**: a Room or an Office Pod (`roomZones`, call-geometry.ts).
+Both pieces belong to one **call area**: a Room or an Office Pod (`roomZones`, call-geometry.ts), never a Phone Booth (its call is its sitter's alone).
 
 - A piece **inside** a room's floor belongs to it (the innermost one, so a Screen in a pod in a room is the pod's).
 - A piece **outside every room** (a sign beside the door, on the corridor side) belongs to the nearest room or pod
