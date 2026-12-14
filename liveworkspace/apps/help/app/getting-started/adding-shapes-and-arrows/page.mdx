@@ -14,7 +14,12 @@ export const metadata = helpMetadata({
 
 Shapes, joined by arrows, are the building blocks of a lot of work. <AppName /> makes both fast: shapes come from the **Palette**, and arrows snap between shapes with quick-connect. This article covers the basics; for the full catalogue see [Shapes](/help/palette/shapes/) and [Arrows](/help/palette/arrows/).
 
-<Per livediagram="Almost every diagram is shapes joined by arrows." livedocuments="A lot of what goes on a page is shapes, often joined by arrows: a process on an infographic, a flow on a slide, a diagram in an article." livedesign="A lot of what goes on a page is shapes, often joined by arrows: the circles and stars a mark is built from, a box on a wireframe, a flow between screens." all="" />
+<Per
+  livediagram="Almost every diagram is shapes joined by arrows."
+  livedocuments="A lot of what goes on a page is shapes, often joined by arrows: a process on an infographic, a flow on a slide, a diagram in an article."
+  livedesign="A lot of what goes on a page is shapes, often joined by arrows: the circles and stars a mark is built from, a box on a wireframe, a flow between screens."
+  all=""
+/>
 
 ## Adding Shapes
 
@@ -57,13 +62,13 @@ The categories sit in groups along the strip, a thin line between each.
 <AppNote app="livediagram">
   In Diagram mode **Shapes**, **Text** (text, notes and comments) and **Pen** (the pencil,
   highlighter and arrows) come first; then **Diagrams** (mind maps, org charts, flowcharts and
-  sequence diagrams, then pyramids, funnels, cycles and the Sankey) and **Containers** (frames, lanes,
-  tables, cards, and pictures: an image or an avatar); then **Icons** and **Tech** (the full-colour
-  cloud and infrastructure marks, see [Technology icons](/help/palette/technology/)). Stickers (the
-  Icons category's Stickers side), the **Data** charts and the workshop elements (**Ask** and
-  **Session**) are in [Workshop mode](/help/canvas/workshop-mode/)'s palette. The wireframing kit
-  (**Components** and the device frames: browser, phone and laptop) is on no palette strip: add it
-  from the [Search panel](/help/search-panel/the-search-panel/search-add-to-canvas/).
+  sequence diagrams, then pyramids, funnels, cycles and the Sankey) and **Containers** (frames,
+  lanes, tables, cards, and pictures: an image or an avatar); then **Icons** and **Tech** (the
+  full-colour cloud and infrastructure marks, see [Technology icons](/help/palette/technology/)).
+  Stickers (the Icons category's Stickers side), the **Data** charts and the workshop elements
+  (**Ask** and **Session**) are in [Workshop mode](/help/canvas/workshop-mode/)'s palette. The
+  wireframing kit (**Components** and the device frames: browser, phone and laptop) is on no palette
+  strip: add it from the [Search panel](/help/search-panel/the-search-panel/search-add-to-canvas/).
 </AppNote>
 
 <NotFor app="livediagram">
@@ -95,16 +100,31 @@ The options are <ForApps app="livediagram">**Next Step**, </ForApps>**Duplicate*
 
 <Step n={3}>To draw a free connector instead, press `A` and drag between any two points.</Step>
 
-<AppNote app="livediagram">
-  You can also pick **Add Arrow** (in the **Pen** category) to start the same connector.
+<AppNote app="livediagram,livedocuments">
+  You can also pick **Add Arrow** (in the{' '}
+  <Per
+    livediagram={
+      <>
+        <strong>Pen</strong> category
+      </>
+    }
+    livedocuments={
+      <>
+        <strong>Shapes</strong> category, under <strong>Connectors</strong>
+      </>
+    }
+    all="palette"
+  />
+  ) to start the same connector.
 </AppNote>
 
-<AppNote app="livedocuments">
-  You can also pick **Add Arrow** (in the **Shapes** category, under **Connectors**) to start the
-  same connector.
-</AppNote>
-
-<ForApps app="livediagram">**Next Step**, first in the options of a shape or sticky note, adds a copy of it on that side joined by an arrow, ready for you to type its name. </ForApps>**Duplicate** in the same options drops a copy of the shape beside it, with no arrow between them, so you can wire it up however you like. Turn on **Quick-Add on Hover** in Settings and the options open as soon as you hover a **+**. See [Quick-Add on Hover](/help/palette/quick-add-on-hover/).
+<ForApps app="livediagram">
+  **Next Step**, first in the options of a shape or sticky note, adds a copy of it on that side
+  joined by an arrow, ready for you to type its name.{' '}
+</ForApps>
+**Duplicate** in the same options drops a copy of the shape beside it, with no arrow between them,
+so you can wire it up however you like. Turn on **Quick-Add on Hover** in Settings and the options
+open as soon as you hover a **+**. See [Quick-Add on Hover](/help/palette/quick-add-on-hover/).
 
 ## Styling Arrows
 
@@ -119,9 +139,9 @@ Drag an arrow's line to bend it where you grabbed it, and use the handles on cur
 
 <AppNote app="livediagram">
   **Build a flow from the keyboard.** Select a shape and press `Tab`: the next step appears to its
-  right (or onward along the arrow that leads into it), joined by an arrow, with its label open. Type
-  its name and press `Tab` again for the one after. `⌘` with an arrow key adds the next step on that
-  side.
+  right (or onward along the arrow that leads into it), joined by an arrow, with its label open.
+  Type its name and press `Tab` again for the one after. `⌘` with an arrow key adds the next step on
+  that side.
 </AppNote>
 
 <Tip>

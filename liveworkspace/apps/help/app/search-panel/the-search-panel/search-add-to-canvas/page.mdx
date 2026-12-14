@@ -70,25 +70,27 @@ The group only appears once you have typed something (an empty box never dumps t
 
 The palette groups its contents into categories, which is great for browsing but slower when you already know what you want. Searching by name skips the browsing, and you place it.
 
-<AppNote app="livedesign">
-  The categories include Shapes, Components, Icons and Media. Type "cylinder", "table", "pie" or an
-  icon's name.
-</AppNote>
-
-<AppNote app="livedocuments">
-  The categories include Shapes, Components, Icons, Tech and Media. Type "cylinder", "table", "pie",
-  "arrow", an icon's name or a cloud service name.
+<AppNote app="livedesign,livedocuments">
+  The categories include Shapes, Components, Icons
+  <Per livedocuments=", Tech" all="" /> and Media. Type "cylinder", "table", "pie"
+  <Per
+    livedocuments={`, "arrow", an icon's name or a cloud service name`}
+    all=" or an icon's name"
+  />
+  .
 </AppNote>
 
 <AppNote app="livediagram">
-  Diagram mode's categories include Shapes, Diagrams, Containers, Icons and Tech (typing an old name such as Concepts or Layout still finds their elements); search also finds the
-  Components and Devices tiles that its strip leaves out. Type "cylinder", "table", "arrow", or a
-  cloud service name.
+  Diagram mode's categories include Shapes, Diagrams, Containers, Icons and Tech (typing an old name
+  such as Concepts or Layout still finds their elements); search also finds the Components and
+  Devices tiles that its strip leaves out. Type "cylinder", "table", "arrow", or a cloud service
+  name.
 </AppNote>
 
 <AppNote app="livehuddle">
-  The categories are Rooms, Office, Home, Gym, Bar, Garden, Venues, Fun, Meet and Travel; stickers have no category,
-  so search is the way to them. Type "sofa", "plant", "confetti", or a sticker's name.
+  The categories are Rooms, Office, Home, Gym, Bar, Garden, Venues, Fun, Meet and Travel; stickers
+  have no category, so search is the way to them. Type "sofa", "plant", "confetti", or a sticker's
+  name.
 </AppNote>
 
 For the palette and its categories, see [The Palette](/help/palette/)<ForApps app="livediagram,livedocuments"> and [Technology Icons](/help/palette/technology/)</ForApps>.
