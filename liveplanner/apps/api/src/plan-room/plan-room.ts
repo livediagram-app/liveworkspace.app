@@ -82,6 +82,7 @@ import {
   addConnectedTab,
   removeConnectedTab,
   servesImage,
+  imagesShownOnTab,
   grantedImages,
   mintUploadTicket,
   takeUploadTicket,
@@ -455,6 +456,15 @@ export class PlanRoom extends DurableObject<Env> {
 
   servesImage(planId: string, imageId: string, tabScope: string | null = null): Promise<boolean> {
     return servesImage(this, planId, imageId, tabScope);
+  }
+
+  // Which of these pictures the plan serves to a reader confined to `tabScope` (a tab-scoped writer's placements).
+  imagesShownOnTab(
+    planId: string,
+    imageIds: readonly string[],
+    tabScope: string,
+  ): Promise<string[]> {
+    return imagesShownOnTab(this, planId, imageIds, tabScope);
   }
 
   // Which of these pictures were uploaded for this plan: the ones an agent may place on its cards.

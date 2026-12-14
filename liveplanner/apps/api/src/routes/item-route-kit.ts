@@ -33,6 +33,7 @@ import { redactItemsForCommunity } from '../community-redact';
 import { forbidden, json, notFound } from '../responses';
 import { relayItems } from '../room-client';
 import { noteAssistant } from './item-assistants-route';
+import { foreignImageField, type ScopedImageWrite } from './scoped-images';
 import {
   deniedOnTab,
   gateEdit,
@@ -291,6 +292,21 @@ async function reachOf(
     scopeTakesNew: tabShowsEveryCard(tab.elements),
     items,
   };
+}
+
+// A tab-scoped caller's write naming a picture its tab does not show and it did not upload (docs/specs/026-plan/items.md
+// "What a tab-scoped writer places"): the card and field to refuse, or null. A whole-plan caller is never asked.
+export async function scopedForeignImage(
+  ctx: PlanRouteContext,
+  caller: ItemCaller,
+  writes: readonly ScopedImageWrite[],
+): Promise<{ id: string; field: string } | null> {
+  if (!caller.scope) return null;
+  // A scope is only ever read from a named tab (reachOf); were it missing, no tab shows anything.
+  const tabId = ctx.url.searchParams.get('tabId') ?? '';
+  const found = await foreignImageField(ctx.env, caller.projectId, tabId, caller.owner, writes);
+  if (found) console.info('[items] scoped write named a foreign picture', { field: found.field });
+  return found;
 }
 
 export async function writer(ctx: PlanRouteContext, owner: string): Promise<ItemPerson> {
