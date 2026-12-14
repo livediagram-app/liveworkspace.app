@@ -211,6 +211,39 @@ describe('accepting a suggestion', () => {
     expect(await pending()).toHaveLength(status === 200 ? 0 : 1);
   });
 
+  it("keeps the page's other links on their pages: a title with brackets, and a page in the Trash", async () => {
+    const linkOf = async () => {
+      type Block = { id: string; runs?: { text: string; page?: string }[] };
+      const res = await kit.call('editor', 'GET', '/api/documents/kb/tabs/deploys');
+      const { tab } = await res.json<{ tab: { articles: { f1: { blocks: Block[] } } } }>();
+      return tab.articles.f1.blocks.flatMap((b) => b.runs ?? []).find((r) => r.page);
+    };
+    const rename = (name: string) =>
+      kit.call('editor', 'PUT', '/api/documents/kb/tabs/rollbacks', {
+        id: 'rollbacks',
+        name,
+        elements: [],
+        parent: 'deploys',
+        articles: {
+          f1: {
+            blocks: [
+              { id: 'b1', type: 'paragraph', style: 'title', runs: [{ text: name }] },
+              { id: 'b2', type: 'paragraph', runs: [{ text: 'Roll back with one command.' }] },
+            ],
+          },
+        },
+      });
+    expect((await rename('[Draft] Rollbacks')).status).toBeLessThan(300);
+    expect((await accept('editor', (await made()).id)).status).toBe(200);
+    expect(await linkOf()).toMatchObject({ page: 'rollbacks' });
+    // In the Trash, the link reads "Deleted Page" and comes back to life on a restore.
+    const deleted = await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/rollbacks');
+    expect(deleted.status).toBe(204);
+    const again = await made('agent-stored', { reason: 'Back.', before: AFTER, after: BEFORE });
+    expect((await accept('editor', again.id)).status).toBe(200);
+    expect(await linkOf()).toMatchObject({ page: 'rollbacks' });
+  });
+
   it('tells an agent with write that a person accepts, and leaves a verified page as it was', async () => {
     expect(
       (await kit.call('editor', 'POST', '/api/documents/kb/pages/deploys/verify')).status,

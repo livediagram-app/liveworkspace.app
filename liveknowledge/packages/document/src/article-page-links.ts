@@ -23,7 +23,8 @@ export const MAX_PAGE_LINK_TITLE = 200;
 export type LinkablePage = TreePage & { name: string };
 
 /** A page link as Markdown (written by @liveworkspace/article's article-markdown-io). */
-export { pageLinkMarkdown } from '@liveworkspace/article/article-markdown-io';
+import { pageLinkMarkdown } from '@liveworkspace/article/article-markdown-io';
+export { pageLinkMarkdown };
 
 // Every run of the writing through `change`, which answers the run or runs that take its place. Blocks and rows the
 // change leaves alone keep their identity, so a reader that memoises on them does not redo its work.
@@ -234,6 +235,28 @@ export function pageByTitleIn(
     const key = titleKey(page.name);
     if (key && !byTitle.has(key)) byTitle.set(key, page.id);
   }
+  return (title) => byTitle.get(titleKey(title));
+}
+
+/**
+ * The pages `blocks` already link, by the title their Markdown writes for each (`pageLinkMarkdown` of its current
+ * title, "Deleted Page" for one gone), letter case ignored; the first link of a title wins. Writing read back as
+ * Markdown resolves through it before `pageByTitleIn` (links-and-embeds.md "Page links"), so a link the writing kept
+ * stays on its page: one of two pages of one title, a title with brackets, a page in the Trash.
+ */
+export function linkedPageByTitle(
+  blocks: readonly ArticleBlock[],
+  titleOf: (tab: string) => string | undefined,
+): (title: string) => string | undefined {
+  const byTitle = new Map<string, string>();
+  mapRuns(blocks, (run) => {
+    const page = pageOfRun(run);
+    if (page) {
+      const key = titleKey(pageLinkMarkdown(titleOf(page) ?? DELETED_PAGE_LABEL).slice(2, -2));
+      if (key && !byTitle.has(key)) byTitle.set(key, page);
+    }
+    return run;
+  });
   return (title) => byTitle.get(titleKey(title));
 }
 
