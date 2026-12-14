@@ -37,6 +37,11 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     pageArrangement: imported.pageArrangement ?? receiving.pageArrangement,
     customColours: imported.customColours ?? receiving.customColours,
     tagColours: imported.tagColours ?? receiving.tagColours,
+    // The page's surface rides it as well (page-surface.md "The cover", "The page icon", "Page labels"): without
+    // these a page exported to JSON came back bare, its icon gone from the tree.
+    icon: imported.icon ?? receiving.icon,
+    cover: imported.cover ?? receiving.cover,
+    labels: imported.labels ?? receiving.labels,
     templateChosen: true,
   };
 }
