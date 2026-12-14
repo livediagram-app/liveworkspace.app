@@ -7,7 +7,7 @@
 import { snapshotActions, type ItemWord } from '@liveworkspace/automations/item';
 import type { ComponentType } from 'react';
 import type { ActionKind, ActionPanelProps, KindGroup } from '../kit';
-import { TONES, TileStage } from '../tile-picker/tile-scene';
+import { TONES, TileStage } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { ITEM_ACTION_GLYPHS } from './glyphs';
 import { RevertSnapshotPanel, TakeSnapshotPanel } from './panels/snapshot-panels';
 import { ACTION_SCENES } from './scenes/action-scenes';

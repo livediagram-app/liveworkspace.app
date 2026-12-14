@@ -24,7 +24,7 @@ import {
   lucideX,
   lucideZap,
 } from '@liveworkspace/icons/lucide';
-import { after, at, type ToneClasses } from './tile-picker/tile-scene';
+import { after, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 // The tiles' tones and moving-part helpers live with the shared picker (tile-scene.tsx), for the form builder's
 // gallery too; re-exported here for the scenes.
@@ -35,7 +35,7 @@ export {
   at,
   type SceneTone,
   type ToneClasses,
-} from './tile-picker/tile-scene';
+} from '@liveworkspace/ui/tile-picker/tile-scene';
 
 export const CheckGlyph = lucideGlyph(lucideCheck, 8);
 export const FlagGlyph = lucideGlyph(lucideFlag, 9);

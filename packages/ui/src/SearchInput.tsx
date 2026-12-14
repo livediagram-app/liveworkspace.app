@@ -1,6 +1,8 @@
 'use client';
 
-import { HoverCard, Glyph, SearchIcon } from '@liveworkspace/ui';
+import { HoverCard } from './HoverCard';
+import { Glyph } from './icons/Glyph';
+import { SearchIcon } from './icons/navigation';
 
 // The box's sizes: `md` the compact panel field it always was; `row` a wide screen's filter row field (32px tall with
 // 13px text, a leading search mark and the brand focus ring, level with the 32px Selects beside it); `lg` a thumb's
@@ -14,7 +16,9 @@ const FIELD = {
 
 // The shared search box: a bordered text input with an inline clear (×)
 // button. Used by the Icons + Technology pickers, the palette's Tools tab,
-// the Settings dialog and Plan's Cards panel.
+// the Settings dialog, Plan's Cards panel and the gallery pickers (TilePicker: Add an Action, Add Widget).
+// It moved from @liveworkspace/workbench to here when the Explorer's Add Widget (which can't reach the
+// workbench) took the gallery picker; the workbench's primitives/SearchInput re-exports it.
 //
 // It lived in components/palette as PaletteSearchInput until Settings needed
 // one too. Nothing about it was ever palette-specific: the caller supplies

@@ -13,7 +13,7 @@ import {
   lucideWebhook,
 } from '@liveworkspace/icons/lucide';
 import { Avatar, Bubble, Chip, MailGlyph, Pill, SparklesGlyph, ZapGlyph } from '../../scene-parts';
-import { PANEL, after, at, type ToneClasses } from '../../tile-picker/tile-scene';
+import { PANEL, after, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 import type { ItemVignette } from '../types';
 import {
   Board,

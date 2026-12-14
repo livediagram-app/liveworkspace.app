@@ -86,7 +86,6 @@
     "./tier/AiStepCredits": "./src/tier/AiStepCredits.tsx",
     "./tier/automations-tier": "./src/tier/automations-tier.tsx",
     "./tier/tier-words": "./src/tier/tier-words.ts",
-    "./tile-picker/tile-scene": "./src/tile-picker/tile-scene.tsx",
     "./tile-picker/TilePicker": "./src/tile-picker/TilePicker.tsx",
     "./types": "./src/types.ts",
     "./use-automations": "./src/use-automations.ts",

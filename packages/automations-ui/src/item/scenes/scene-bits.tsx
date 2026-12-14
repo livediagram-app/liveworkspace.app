@@ -7,7 +7,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { ZapGlyph } from '../../scene-parts';
-import { PANEL, at, type ToneClasses } from '../../tile-picker/tile-scene';
+import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 /** The camera, as History draws it. */
 export function CameraGlyph({ size = 14, ...rest }: { size?: number; 'aria-hidden'?: boolean }) {

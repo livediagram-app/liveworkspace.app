@@ -1,18 +1,39 @@
 'use client';
 
 // The gallery pickers' one dialog: the rule builder's Add an Action and Pick a Trigger (docs/specs/026-plan/
-// automations.md "The rule builder") and the form builder's Add a Question (docs/specs/030-forms/forms.md "The form
-// card, top to bottom"). The dialog hero header with the picker's art, a search that narrows the tiles across the
-// groups, a rail that scrolls to a group from sm (the shared CategoryRail; chips on a phone), and the grouped tiles: each a picture that plays
-// on hover (TileStage), the tile's icon, its name and a line on what it does. The arrow keys walk the tiles; Enter
-// picks.
+// automations.md "The rule builder"), the form builder's Add a Question (docs/specs/030-forms/forms.md "The form
+// card, top to bottom") and the Explorer's Add Widget (liveworkspace/docs/specs/004-index/one-explorer.md "Widgets you
+// add"). The dialog hero header with the picker's art, a search that narrows the tiles across the groups, a rail that
+// scrolls to a group from sm (the shared CategoryRail; chips on a phone), and the grouped tiles: each a picture that plays on hover (TileStage),
+// the tile's icon, its name, a line on what it does and, where it has one, its state (Added, at its limit, how many
+// are in, or the choice it asks for next). The arrow keys walk the tiles; Enter picks.
+//
+// Here in @liveworkspace/ui so the Explorer (which can't reach the workbench) draws the same gallery as the editors'
+// pickers. An editor passes its modal-guarded dialog (`dialog`; @liveworkspace/automations-ui/tile-picker/TilePicker
+// binds it), so the editor's shortcuts go quiet behind it.
 
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, Chip, useMediaQuery, isComposingKey } from '@liveworkspace/ui';
-import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
-import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { SearchInput } from '@liveworkspace/workbench/components/primitives/SearchInput';
-import { CategoryRail } from '@liveworkspace/workbench/components/primitives/CategoryRail';
+import {
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { Button } from '../Button';
+import { Chip } from '../optical/Chip';
+import { useMediaQuery } from '../useMediaQuery';
+import { isComposingKey } from '../composing-key';
+import { Dialog as DialogShell, type DialogProps } from '../dialog/Dialog';
+import { HeroDialogHeader, type HeroArt } from '../dialog/hero';
+import { SearchInput } from '../SearchInput';
+import { CategoryRail } from '../CategoryRail';
+
+/** What a tile says of itself under its line: `added` (one of it is in, a tick, green), `limit` (as many as may be
+ *  are in, amber), `count` (some are in and more may be, quiet) or `next` (picking it asks a choice first, a
+ *  chevron). */
+export type PickerTileState = { tone: 'added' | 'limit' | 'count' | 'next'; label: string };
 
 export type PickerTile<K extends string> = {
   key: K;
@@ -22,6 +43,11 @@ export type PickerTile<K extends string> = {
   scene: ReactNode;
   // A mark after the name (the Pro badge on an action the owner's tier does not include).
   badge?: ReactNode;
+  // The tile's states, in a row under its words (Add Widget's Added, "4 of 4 added", "1 of 4 on Home", "Choose a
+  // folder").
+  states?: readonly PickerTileState[];
+  // Can't be picked now (a widget already added): dimmed, and the arrow keys walk past it.
+  disabled?: boolean;
 };
 
 export type PickerSection<K extends string> = {
@@ -45,7 +71,50 @@ const CHIP_ON =
 const CHIP_OFF =
   'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600';
 const TILE =
-  'flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left outline-none transition duration-micro hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_12px_28px_-12px_rgba(76,29,149,0.28),0_2px_6px_rgba(15,23,42,0.06)] focus-visible:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-400/50 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:border-slate-200 disabled:hover:shadow-none motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-500/60 dark:disabled:hover:border-slate-700';
+  'flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left outline-none transition duration-micro hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_12px_28px_-12px_rgba(76,29,149,0.28),0_2px_6px_rgba(15,23,42,0.06)] focus-visible:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-400/50 active:translate-y-0 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:border-slate-200 disabled:hover:shadow-none motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-500/60 dark:disabled:hover:border-slate-700';
+
+const STATE: Record<PickerTileState['tone'], string> = {
+  added: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300',
+  limit: 'bg-amber-50 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200',
+  count: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  next: 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200',
+};
+
+/** A tile's state chip: a tick before Added, a chevron after a choice still to make. */
+function TileState({ state }: { state: PickerTileState }) {
+  return (
+    <span
+      data-picker-state={state.tone}
+      className={`inline-flex min-h-5 max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] leading-4 font-semibold ${STATE[state.tone]}`}
+    >
+      {state.tone === 'added' ? (
+        <svg
+          viewBox="0 0 12 12"
+          className="size-3"
+          aria-hidden
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+        >
+          <path d="m2.5 6.2 2.3 2.3 4.7-5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : null}
+      <span className="text-optical-centre">{state.label}</span>
+      {state.tone === 'next' ? (
+        <svg
+          viewBox="0 0 12 12"
+          className="size-3"
+          aria-hidden
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+        >
+          <path d="m4.5 2.5 3.5 3.5-3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : null}
+    </span>
+  );
+}
 
 const fold = (s: string) => s.toLocaleLowerCase();
 
@@ -74,6 +143,7 @@ export function TilePicker<K extends string>({
   current,
   onPick,
   onClose,
+  dialog: Dialog = DialogShell,
 }: {
   title: string;
   // The header's line under the title (for screen readers alone on a phone).
@@ -89,6 +159,8 @@ export function TilePicker<K extends string>({
   current?: K | undefined;
   onPick: (key: K) => void;
   onClose: () => void;
+  // The dialog it opens in: an editor's modal-guarded one, else the shared shell.
+  dialog?: ComponentType<DialogProps>;
 }) {
   const titleId = useId();
   const phone = useMediaQuery('(max-width: 639.98px)');
@@ -146,9 +218,12 @@ export function TilePicker<K extends string>({
     if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      tiles()[0]?.focus();
+      // A tile that can't be picked takes no focus: the first that can.
+      tiles()
+        .find((t) => !t.disabled)
+        ?.focus();
     } else if (e.key === 'Enter') {
-      const first = shown.find((s) => !s.full)?.tiles[0];
+      const first = shown.flatMap((s) => (s.full ? [] : s.tiles)).find((t) => !t.disabled);
       if (first) {
         e.preventDefault();
         onPick(first.key);
@@ -318,12 +393,18 @@ export function TilePicker<K extends string>({
                         <button
                           type="button"
                           data-picker-tile={t.key}
-                          disabled={Boolean(s.full)}
+                          disabled={Boolean(s.full) || Boolean(t.disabled)}
                           aria-current={t.key === current ? 'true' : undefined}
                           onClick={() => onPick(t.key)}
-                          className={TILE}
+                          // A full group dims whole; a tile already added keeps its words legible and quiets only its
+                          // picture, so its state reads.
+                          className={`${TILE} ${s.full ? 'disabled:opacity-50' : ''}`}
                         >
-                          {t.scene}
+                          {t.disabled && !s.full ? (
+                            <span className="flex flex-col opacity-50 saturate-50">{t.scene}</span>
+                          ) : (
+                            t.scene
+                          )}
                           <span className="flex items-start gap-2.5 px-3 pb-3 pt-2.5">
                             {t.icon}
                             <span className="flex min-w-0 flex-col gap-0.5">
@@ -341,6 +422,13 @@ export function TilePicker<K extends string>({
                               </span>
                             </span>
                           </span>
+                          {t.states?.length ? (
+                            <span className="-mt-1 flex flex-wrap gap-1 px-3 pb-3">
+                              {t.states.map((st) => (
+                                <TileState key={st.tone} state={st} />
+                              ))}
+                            </span>
+                          ) : null}
                         </button>
                       </li>
                     ))}

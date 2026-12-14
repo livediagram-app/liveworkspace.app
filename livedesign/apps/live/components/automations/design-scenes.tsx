@@ -13,7 +13,7 @@ import { lucidePackage } from '@liveworkspace/icons/lucide';
 import type { ItemVignette } from '@liveworkspace/automations-ui/item';
 import { Fire } from '@liveworkspace/automations-ui/item';
 import { Cursor, SparklesGlyph } from '@liveworkspace/automations-ui/scene-parts';
-import { PANEL, at, type ToneClasses } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 // A main component's mark: the palette's components band draws its mains with the same package (component-tiles.tsx).
 const MainGlyph = lucideGlyph(lucidePackage, 7);
