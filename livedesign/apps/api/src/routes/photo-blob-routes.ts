@@ -11,6 +11,7 @@ import {
   PHOTO_BATCH_BYTES,
   PHOTO_HAS_MAX_IDS,
 } from '@livedesign/photo-engine';
+import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { levelAtLeast } from '@liveworkspace/index-client';
 import { designRoom } from '../design-client';
 import { designHasTab } from '../db/tabs';
@@ -123,8 +124,11 @@ export async function handlePhotoBlobRoutes(ctx: DesignRouteContext): Promise<Re
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > PHOTO_BATCH_BYTES)
     return refuse('too_many', 413, where);
-  const raw = new Uint8Array(await request.arrayBuffer());
-  if (raw.length > PHOTO_BATCH_BYTES) return refuse('too_many', 413, where);
+  // Read through a byte counter: a chunked body declares no length, so the gate above never sees it.
+  const raw = request.body
+    ? await readCappedBody(request.body as ReadableStream<Uint8Array>, PHOTO_BATCH_BYTES)
+    : new Uint8Array();
+  if (!raw) return refuse('too_many', 413, where);
   const entries = decodeBlobBatch(raw);
   if (entries === 'bad_batch') return refuse('bad_batch', 400, where);
   for (const e of entries) {
