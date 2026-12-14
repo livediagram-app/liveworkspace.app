@@ -616,6 +616,7 @@
     "./lib/idle-prefetch": "./src/lib/idle-prefetch.ts",
     "./lib/image-display": "./src/lib/image-display.ts",
     "./lib/image-search/read-capped": "./src/lib/image-search/read-capped.ts",
+    "./lib/import-images/browser-codec": "./src/lib/import-images/browser-codec.ts",
     "./lib/import-images/constants": "./src/lib/import-images/constants.ts",
     "./lib/import-undo-view": "./src/lib/import-undo-view.ts",
     "./lib/import-images/webp": "./src/lib/import-images/webp.ts",
