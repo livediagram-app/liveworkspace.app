@@ -146,8 +146,9 @@ Writes an article's text from **Markdown**.
   stays one line (its break written as a space), as CommonMark has it. Inline code reads and
   is written as CommonMark has it: a fence of any number of backticks, escapes literal inside it, one edge space
   stripped, so code holding a backtick survives the round trip; it keeps its link, bold, italic and strikethrough
-  around it. A code block's fence is three or more backticks and only a line of backticks alone, at least as many,
-  closes it; code is written with one backtick more than its own longest fence-like line, so code holding a
+  around it. A code block’s fence is three or more backticks (or tildes) opening a line, and only a line of that character alone, at
+  least as many, closes it; a line whose backticks are followed by more text holding a backtick is no fence (as
+  CommonMark has it), so a paragraph opening with inline code fenced by three or more backticks reads back as written; code is written with one backtick more than its own longest fence-like line, so code holding a
   ` ``` ` line stays one block. A link's parentheses and backslashes are escaped in its address, so an address
   such as `…/Mercury_(planet)` reads back whole, and a space or other white space in it is percent-encoded
   (`%20`), since a link's address in Markdown ends at white space. Read, an address may hold unescaped parentheses

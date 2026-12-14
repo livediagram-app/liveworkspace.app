@@ -243,6 +243,25 @@ describe('a line break in a quote or a list item', () => {
 });
 
 describe('a written article read back', () => {
+  // Code holding two backticks is fenced with three; opening a paragraph, its line read as a code block's fence, and
+  // the writing after it went into the code.
+  it('keeps a paragraph that opens with code fenced by three backticks', () => {
+    const blocks = [
+      {
+        id: 'p',
+        type: 'paragraph' as const,
+        runs: [{ text: 'a``b', code: true as const }, { text: ' then' }],
+      },
+      { id: 'h', type: 'paragraph' as const, style: 'h2' as const, runs: [{ text: 'Next' }] },
+    ];
+    const md = articleToMarkdown({ blocks });
+    expect(md.startsWith('```a``b```')).toBe(true);
+    const back = articleFromMarkdown(md);
+    expect('blocks' in back && back.blocks.map(({ id: _, ...b }) => b)).toEqual(
+      blocks.map(({ id: _, ...b }) => b),
+    );
+  });
+
   it('keeps text that is bold and italic at once', () => {
     const runs = [
       { text: 'a ' },

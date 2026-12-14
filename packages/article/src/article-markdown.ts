@@ -282,10 +282,14 @@ function readInline(text: string, base: Omit<ArticleRun, 'text'>): ArticleRun[] 
 // was read as no fence, its code as paragraphs, headings and lists. The writer fences code with one more backtick than
 // its own longest such line (articleToMarkdown).
 /** The fence `line` opens: its backticks as a positive count, its tildes as a negative one, or 0 when it opens none. */
+// A backtick fence's info string holds no backtick (CommonMark): a line such as "``` `` ```" is a paragraph opening
+// with inline code, which the writer makes of code holding two backticks, and read as a fence it swallowed the
+// writing after it into a code block.
 export function fenceOpening(line: string): number {
   const m = /^\s*(`{3,}|~{3,})/.exec(line);
   if (!m) return 0;
-  return m[1]![0] === '`' ? m[1]!.length : -m[1]!.length;
+  if (m[1]![0] !== '`') return -m[1]!.length;
+  return line.includes('`', m[0].length) ? 0 : m[1]!.length;
 }
 /** The language an opening fence names (```js → js): its info string's first word, when a valid one. */
 export function fenceLanguage(line: string): string | undefined {
