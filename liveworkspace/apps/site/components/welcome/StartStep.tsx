@@ -13,6 +13,7 @@ import {
   workKindQuery,
   type WorkKind,
 } from '@liveworkspace/explorer/work-kinds';
+import { possessive } from '@liveworkspace/sites';
 import { safeDestination } from './destinations';
 import { useArtItems, useStep } from './flow-context';
 import { START_KINDS } from './art';
@@ -166,7 +167,7 @@ export function StartStep({
       WELCOME_APPS.map((a) => [
         a,
         {
-          label: a === filter ? `Show every app's templates` : `Show ${a}'s templates`,
+          label: a === filter ? `Show every app's templates` : `Show ${possessive(a)} templates`,
           pressed: a === filter,
           run: () => choose(a === filter ? null : a),
         },
