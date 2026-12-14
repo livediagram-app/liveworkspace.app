@@ -1,6 +1,6 @@
-// Assembles the palette catalogue (shapes + line-art icons + technology icons
-// + stickers) into the flat, keyword-tagged list the global search surfaces as
-// "Add to canvas" results (docs/specs/008-canvas/canvas-and-palette.md). Built here, not in lib/search.ts, so the
+// Assembles what the palette on screen offers (its tiles, and the icon, sticker and technology catalogues it offers)
+// into the flat, keyword-tagged list the global search surfaces as "Add to canvas" results
+// (docs/specs/008-canvas/canvas-and-palette.md "Search panel"). Built here, not in lib/search.ts, so the
 // search matcher stays catalogue-agnostic and the Explorer (which never adds
 // elements) doesn't pull the icon data into its bundle.
 
@@ -8,11 +8,8 @@ import type { ShapeKind } from '@livedocuments/document';
 
 import { tileKeywords } from '@/lib/palette-tile-keywords';
 import type { PaletteSearchItem } from '@/lib/search';
-import {
-  PALETTE_TILES,
-  tileDisplayName,
-  type PaletteTileDef,
-} from '@/components/palette/palette-tile-defs';
+import { tileDisplayName, type PaletteTileDef } from '@/components/palette/palette-tile-defs';
+import type { PaletteCatalogueId, PaletteOffer } from '@/components/palette/palette-layouts';
 import {
   getLoadedIconCatalog,
   getLoadedStickerCatalog,
@@ -20,23 +17,15 @@ import {
 } from '@liveworkspace/workbench/lib/icon-registry';
 import { isLegacyEmojiIconId } from '@liveworkspace/icons';
 
-// The shape-placing tiles, in palette order. Derived from the shared
-// catalogue (palette-tile-defs) rather than restated, which is what keeps search from
-// drifting behind the palette again. Icon / sticker / tech tiles are excluded
-// deliberately: those catalogues are enumerated in full below, so including
-// their single "open the picker" tile would add a duplicate result.
-// A parent row (the Devices row) only opens its elements, which are tiles of their own here.
-const SHAPE_TILES = PALETTE_TILES.filter(
-  (t) =>
-    !t.parentOf &&
-    t.action.type === 'shape' &&
-    t.action.kind !== 'icon' &&
-    t.action.kind !== 'sticker',
-);
+// What the Search panel can add is what the palette on screen offers (paletteOffer, palette-layouts.ts): the
+// current page's kind's layout, never the whole catalogue, so the two can never drift apart. The shape-placing tiles
+// first, in palette order. Icon / sticker tiles are excluded deliberately: those catalogues are enumerated in full
+// below, so including their single "open the picker" tile would add a duplicate result.
+function isShapeTile(t: PaletteTileDef): boolean {
+  return t.action.type === 'shape' && t.action.kind !== 'icon' && t.action.kind !== 'sticker';
+}
 
-// One shape tile as a search item. Also read by the whiteboard's More shapes
-// search (lib/whiteboard-shape-catalogue.ts), so both searches find a shape by
-// the same words.
+// One shape tile as a search item.
 function shapeTileSearchItem(tile: PaletteTileDef) {
   const action = tile.action as {
     type: 'shape';
@@ -65,24 +54,26 @@ function shapeTileSearchItem(tile: PaletteTileDef) {
   } satisfies PaletteSearchItem;
 }
 
-// Every tile that is NOT a shape: Text, Arrow, Sticky note, Table, Image, the
-// pens, embeds, web components. Search used to offer
-// shapes only, so none of these could be added from it. They are keyed on
-// the tile id and run through the tile's own handler (tileHandler), which is
-// what keeps a search add identical to clicking the tile. Dynamic icon /
-// sticker tiles are left to the catalogue enumeration below.
-const OTHER_TILES = PALETTE_TILES.filter(
-  (t) => t.action.type !== 'shape' && t.action.type !== 'icon' && t.action.type !== 'sticker',
-);
-
-// Every non-shape tile, as a search item; image tiles only when the editor takes images.
-function otherTileItems(hasImage: boolean): PaletteSearchItem[] {
-  return OTHER_TILES.filter((t) => !t.needsImage || hasImage).map((tile) => ({
-    id: `tile:${tile.id}`,
-    name: tileDisplayName(tile),
-    keywords: tileKeywords(tile),
-    add: { type: 'tile' as const, tileId: tile.id },
-  }));
+// Every offered tile that is NOT a shape: Text, Arrow, Sticky note, Table, Image, embeds, web components. They are
+// keyed on the tile id and run through the tile's own handler (tileHandler), which is what keeps a search add
+// identical to clicking the tile. Dynamic icon / sticker / technology tiles are left to the catalogue enumeration
+// below. Image tiles only when the editor takes images.
+function otherTileItems(tiles: readonly PaletteTileDef[], hasImage: boolean): PaletteSearchItem[] {
+  return tiles
+    .filter(
+      (t) =>
+        t.action.type !== 'shape' &&
+        t.action.type !== 'icon' &&
+        t.action.type !== 'tech-icon' &&
+        t.action.type !== 'sticker' &&
+        (!t.needsImage || hasImage),
+    )
+    .map((tile) => ({
+      id: `tile:${tile.id}`,
+      name: tileDisplayName(tile),
+      keywords: tileKeywords(tile),
+      add: { type: 'tile' as const, tileId: tile.id },
+    }));
 }
 
 // A function, not a module-load constant: the icon catalogues load as an
@@ -93,25 +84,32 @@ function otherTileItems(hasImage: boolean): PaletteSearchItem[] {
 // on load (a re-render alone would not: the React Compiler memoises the call on
 // its arguments); the build is a few hundred tiny objects, cheap enough to run
 // per open-panel render without memoisation.
-// `hasImage` hides the tiles that need image uploads (Image, Avatar, Hero)
-// when the editor has none, as the palette's own grids do (visibleTiles).
+// `offer` is the palette on screen's (paletteOffer): only its tiles, and only the catalogues it offers (Icons, the
+// Icons category's Stickers side, Technology). `hasImage` hides the tiles that need image uploads (Image, Avatar,
+// Hero) when the editor has none, as the palette's own grids do (visibleTiles).
 export function buildPaletteSearchItems({
+  offer,
   hasImage = true,
   catalogues = true,
 }: {
+  offer: PaletteOffer;
   hasImage?: boolean;
   // Whether the icon catalogues have loaded (useIconCatalogs): a component passes the subscription's value so the
   // React Compiler re-runs this when they land. Before then they hold nothing to add.
   catalogues?: boolean;
-} = {}): PaletteSearchItem[] {
-  if (!catalogues) return [...SHAPE_TILES.map(shapeTileSearchItem), ...otherTileItems(hasImage)];
+}): PaletteSearchItem[] {
+  const tiles = [
+    ...offer.tiles.filter(isShapeTile).map(shapeTileSearchItem),
+    ...otherTileItems(offer.tiles, hasImage),
+  ];
+  if (!catalogues) return tiles;
+  const offers = (id: PaletteCatalogueId) => offer.catalogues.has(id);
   return [
-    ...SHAPE_TILES.map(shapeTileSearchItem),
-    ...otherTileItems(hasImage),
+    ...tiles,
     // Line art only. The catalogue still carries the legacy emoji entries so
     // elements from before docs/specs/010-palette/stickers.md keep rendering, but offering them here would add
     // a second way to place something that is a sticker now.
-    ...getLoadedIconCatalog()
+    ...(offers('icons') ? getLoadedIconCatalog() : [])
       .filter((i) => !isLegacyEmojiIconId(i.id))
       .map((i) => ({
         id: `icon:${i.id}`,
@@ -121,13 +119,14 @@ export function buildPaletteSearchItems({
       })),
     // Stickers (docs/specs/010-palette/stickers.md), added through their own path. A badge also
     // matches on the word on its pill, so "blocked" finds BLOCKED.
-    ...getLoadedStickerCatalog().map((s) => ({
+    ...(offers('stickers') ? getLoadedStickerCatalog() : []).map((s) => ({
       id: `sticker:${s.id}`,
       name: s.label,
       keywords: `sticker ${s.kind === 'badge' ? `${s.text.toLowerCase()} badge ` : 'emoji '}${s.keywords}`,
       add: { type: 'sticker' as const, stickerId: s.id },
     })),
-    ...getLoadedTechIconCatalog().map((t) => ({
+    // Technology marks (docs/specs/010-palette/technology-icons.md), where the palette has a Technology category.
+    ...(offers('technology') ? getLoadedTechIconCatalog() : []).map((t) => ({
       id: `tech:${t.id}`,
       name: t.label,
       keywords: `technology ${t.keywords}`,

@@ -87,12 +87,13 @@ describe('tool blurbs', () => {
 // description and decide whether it still describes what is in the tab.
 //
 // Categories filled from a catalogue rather than from tiles (Icons, with its
-// stickers) hold none, and are pinned at 0 so that stays true by intent
+// stickers, and Technology) hold none, and are pinned at 0 so that stays true by intent
 // rather than by accident.
 const TILES_PER_CATEGORY: Record<string, number> = {
   shapes: 13,
   write: 8,
   icons: 0,
+  technology: 0,
   // The Library's body is the person's saved items (liveworkspace/docs/specs/006-media/libraries.md), no tiles.
   library: 0,
   media: 11,

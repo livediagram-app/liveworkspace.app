@@ -157,11 +157,6 @@ const SLIDE_DECK_PANEL_EVENTS = new Set([
   'UI|View|PagesTourStepSlideShowSettings',
 ]);
 
-// The palette's Technology tab (removed 2026-12-14, livedocuments docs/specs/010-palette/technology-icons.md "In
-// Pages: no Technology tab"): a category opened inside it and its search. No page kind's palette offered it; a
-// technology icon is still added from the editor's Search. The Icons and Stickers sides carry on.
-const TECH_TAB_UI = new Set(['Opened|TechGroup', 'Searched|TechSearch']);
-
 // The in-page layout card (removed with Work Tracker #172, livedocuments docs/specs/007-editor/pages-mode.md "Layouts";
 // retired here by #242): hiding the Start From a Layout card on an empty page, and Choose a Layout on a page too small
 // on screen for it. Their explanation sentences went too. livediagram and livedesign still send both.
@@ -212,7 +207,6 @@ export function isRetiredEvent(category: string, action: string, type: string | 
   if (category === 'Document' && action === 'Reverted') return true;
   if (isRetiredAiAssistant(category, action, type)) return true;
   if (isRetiredCustomTheme(category, action, type)) return true;
-  if (category === 'UI' && TECH_TAB_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && PALETTE_FAVOURITES_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && EXPERIMENTAL_SETTINGS_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && LOCATION_STEP_AND_QUICK_START_UI.has(`${action}|${type ?? ''}`))
