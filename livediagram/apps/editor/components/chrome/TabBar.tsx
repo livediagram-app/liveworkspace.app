@@ -226,6 +226,8 @@ export function TabBar({
   // per surface — the ellipsis closes via setMenuFor, the canvas menu via
   // onCloseCanvasMenu — so each caller passes its own.
   const tabMenuProps = (tab: Tab, close: () => void) => ({
+    // The tab's name heads a phone's sheet (TabMenu `title`).
+    title: tab.name,
     // A connected tab gets its own short menu (TabMenu): Remove Tab, its folder, Connect Again when it is broken.
     connected:
       connectionOf(tab) && onConnectAgain

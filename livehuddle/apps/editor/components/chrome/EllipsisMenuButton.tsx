@@ -35,6 +35,7 @@ export function EllipsisMenuButton({
   onOpenAttendance,
   onOpenSpaceSettings,
   attendanceOnly,
+  title,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -61,6 +62,8 @@ export function EllipsisMenuButton({
   onExport: () => void;
   onCopyTo: (targetDocumentId: string) => void;
   onDelete: () => void;
+  // The tab's name, heading the menu's phone sheet.
+  title?: string;
   // A connected tab: its own short menu (TabMenu).
   connected?: ConnectedTabMenu | undefined;
   // A tab's Attendance (docs/specs/012-collaboration/tab-attendance.md), and whether it is the menu's one row.
@@ -98,6 +101,7 @@ export function EllipsisMenuButton({
             onExport={onExport}
             onCopyTo={onCopyTo}
             selfId={selfId}
+            title={title}
             otherDocuments={otherDocuments}
             folders={folders}
             currentFolder={currentFolder}
