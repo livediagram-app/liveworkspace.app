@@ -551,3 +551,56 @@ describe('a save merged over the stored tab by id', () => {
     });
   });
 });
+
+// docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures": an image id only another
+// tab places, written into a scoped save, is dropped, so the tab never references it and the byte read never
+// serves it to the link. Its tab's own images and the writer's own uploads stay.
+describe("a tab-scoped save's images", () => {
+  it('drops an image id its tab did not place and the writer did not upload', async () => {
+    const MINE = 'a1b2c3d4-0000-4000-8000-00000000000a';
+    const THEIRS = 'a1b2c3d4-0000-4000-8000-00000000000b';
+    const ON_TAB = 'a1b2c3d4-0000-4000-8000-00000000000c';
+    const image = (id: string, imageId: string) =>
+      ({ id, type: 'image', x: 0, y: 0, width: 10, height: 10, imageId }) as unknown as Element;
+    const db = await designWith([image('k', ON_TAB)]);
+    db.sql
+      .prepare('INSERT INTO image_owners (image_id, owner_id) VALUES (?, ?), (?, ?), (?, ?)')
+      .run(MINE, 'user_v', THEIRS, OWNER, ON_TAB, OWNER);
+    const res = await handleDesigns(
+      makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+        env: db.env,
+        owner: 'user_v',
+        accountUserId: 'user_v',
+        verifiedUserId: 'user_v',
+        body: {
+          id: 't1',
+          name: 'Board',
+          elements: [image('k', ON_TAB), image('m', MINE), image('x', THEIRS)],
+        },
+        grant: {
+          item: 'D',
+          level: 'edit',
+          tab: 't1',
+          sub: 'user_v',
+          team: null,
+          exp: 2_000_000_000,
+          shareCode: 'abc',
+          token: 'g',
+        },
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'm']);
+    const refs = db.sql
+      .prepare("SELECT image_id FROM image_refs WHERE tab_id = 't1' ORDER BY image_id")
+      .all()
+      .map((r) => r.image_id);
+    expect(refs).toEqual([MINE, ON_TAB]);
+    // The owner's own save places any image.
+    const own = await call(db, 'PUT', '/api/designs/D/tabs/t1', {
+      body: { id: 't1', name: 'Board', elements: [image('k', ON_TAB), image('x', THEIRS)] },
+    });
+    expect(own.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'x']);
+  });
+});

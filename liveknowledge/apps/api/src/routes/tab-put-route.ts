@@ -4,6 +4,9 @@
 // seen and with the room's collaboration ledger, then written at the revision it read.
 
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
+import { foreignImageIds, withoutImageIds } from '@liveworkspace/api-kit/image-refs';
+import { imageOwners } from '../db/image-grants';
+import { mediaOwner } from '../media';
 import { knowledgePagesMax, pageTreeConflict } from '../knowledge/tier-limits';
 import { relinkTrashedTab } from '../document-room/page-trash';
 import { SOMEONE, asTabWriter } from '@liveworkspace/automations/room';
@@ -202,6 +205,18 @@ export async function writeTabSave(
       body.name = existingTab.name;
       if (existingTab.parent === undefined) delete body.parent;
       else body.parent = existingTab.parent;
+    }
+    // A tab-scoped editor places only images its tab already places or that it uploaded
+    // (docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures"): another tab's image id
+    // written here would make it this tab's, and the byte read would then serve it to the link.
+    if (scoped && existingTab) {
+      const drop = await foreignImageIds({
+        body,
+        stored: existingTab,
+        ownersOf: (ids) => imageOwners(env, ids),
+        writer: () => mediaOwner(owner),
+      });
+      if (drop.size > 0) Object.assign(body, withoutImageIds(body, drop));
     }
     // Data-loss backstop (docs/specs/006-document/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set

@@ -84,3 +84,69 @@ export function imageRefIdsFromData(data: string): string[] {
   const body = parsed as { elements?: unknown; pages?: unknown; cover?: unknown };
   return imageRefIds(body.elements, body.pages, body.cover);
 }
+
+// ---------- A tab-scoped writer's placements ----------------------------------------------------------------------
+// Each product's docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures": the byte read
+// serves a tab-scoped link the images its tab places, so a scoped save that names an image only another tab places
+// would make it its tab's. Its save keeps an image its tab already places or one the writer uploaded; the rest go.
+
+type ImageBody = { elements: unknown; pages?: unknown; cover?: unknown };
+
+/**
+ * The image ids a tab-scoped writer's save names that it may not place: not in the stored tab (`stored`), and not the
+ * writer's own upload. Owners are asked (`ownersOf`, the product's `image_owners` cache over the media service) only
+ * for ids new to the tab, so a save placing nothing new costs no read.
+ */
+export async function foreignImageIds(args: {
+  body: ImageBody;
+  stored: ImageBody | null;
+  ownersOf: (ids: readonly string[]) => Promise<Map<string, string>>;
+  writer: () => Promise<string>;
+}): Promise<Set<string>> {
+  const held = new Set(
+    args.stored ? imageRefIds(args.stored.elements, args.stored.pages, args.stored.cover) : [],
+  );
+  const fresh = imageRefIds(args.body.elements, args.body.pages, args.body.cover).filter(
+    (id) => !held.has(id),
+  );
+  if (fresh.length === 0) return new Set();
+  const [owners, writer] = await Promise.all([args.ownersOf(fresh), args.writer()]);
+  return new Set(fresh.filter((id) => (owners.get(id) ?? '') !== writer || writer === ''));
+}
+
+/**
+ * A body without the images in `drop`: an image element naming one goes; a shape's photo, a cut-out's original, a
+ * page's picture fill and the cover lose the field. Anything else is kept as it is.
+ */
+export function withoutImageIds<B extends ImageBody>(body: B, drop: ReadonlySet<string>): B {
+  if (drop.size === 0) return body;
+  const out: B = { ...body };
+  if (Array.isArray(body.elements)) {
+    out.elements = body.elements.flatMap((el: unknown) => {
+      if (typeof el !== 'object' || el === null) return [el];
+      const { type, imageId, originalImageId } = el as Record<string, unknown>;
+      if (type === 'image' && typeof imageId === 'string' && drop.has(imageId)) return [];
+      const next = { ...(el as Record<string, unknown>) };
+      if (type === 'shape' && typeof imageId === 'string' && drop.has(imageId)) delete next.imageId;
+      if (type === 'image' && typeof originalImageId === 'string' && drop.has(originalImageId)) {
+        delete next.originalImageId;
+      }
+      return [next];
+    });
+  }
+  if (Array.isArray(body.pages)) {
+    out.pages = body.pages.map((page: unknown) => {
+      const imageId = pageImageId(page);
+      if (typeof imageId !== 'string' || !drop.has(imageId)) return page;
+      const p = page as { background: Record<string, unknown> };
+      const { fill: _fill, ...background } = p.background;
+      void _fill;
+      return { ...p, background };
+    });
+  }
+  if (typeof body.cover === 'object' && body.cover !== null) {
+    const { imageId } = body.cover as { imageId?: unknown };
+    if (typeof imageId === 'string' && drop.has(imageId)) delete out.cover;
+  }
+  return out;
+}
