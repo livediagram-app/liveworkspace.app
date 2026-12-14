@@ -385,7 +385,11 @@ export function EditorView() {
                 itemId={ctx.authLoaded && hydrated ? designId : null}
                 tabId={activeId}
                 title={ctx.designName?.trim() || 'Untitled design'}
-                share={sessionShareCode ? { code: sessionShareCode } : null}
+                share={
+                  sessionShareCode
+                    ? { code: sessionShareCode, password: getSessionSharePassword() }
+                    : null
+                }
                 // Send To (liveworkspace/docs/specs/004-index/send-to.md): its dialog, for every session with the app's
                 // chrome; signed out or offline, its tiles say why.
                 sendTo={

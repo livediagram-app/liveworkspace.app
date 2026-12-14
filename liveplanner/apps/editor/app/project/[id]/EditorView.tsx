@@ -361,7 +361,11 @@ export function EditorView() {
                     itemId={ctx.authLoaded && hydrated ? ctx.projectId : null}
                     tabId={activeId}
                     title={projectName?.trim() || 'Untitled plan'}
-                    share={sessionShareCode ? { code: sessionShareCode } : null}
+                    share={
+                      sessionShareCode
+                        ? { code: sessionShareCode, password: getSessionSharePassword() }
+                        : null
+                    }
                     enabled={canSendToPlan({
                       signedIn: !!accountUserId,
                       offline: isOffline,
