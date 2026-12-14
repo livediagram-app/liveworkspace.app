@@ -116,4 +116,39 @@ describe('drawBoxed', () => {
     expect(seen.radius).toBe(22);
     expect(seen.moveTo[1]).toBe(2);
   });
+  // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG underlines and strikes a label as the canvas does.
+  it('draws the label’s underline and strikethrough under and through its words', () => {
+    const rects: { y: number; w: number }[] = [];
+    const ctx = new Proxy<Record<string, unknown>>(
+      {},
+      {
+        get(target, key) {
+          if (key === 'fillRect') return (_x: number, y: number, w: number) => rects.push({ y, w });
+          if (key === 'measureText') return (s: string) => ({ width: s.length * 7 });
+          if (key in target) return target[key as string];
+          return () => undefined;
+        },
+        set(target, key, value) {
+          target[key as string] = value;
+          return true;
+        },
+      },
+    ) as unknown as CanvasRenderingContext2D;
+    const plain = { ...createSticky(0, 0), label: 'Hi' } as unknown as BoxedElement;
+    drawBoxed(ctx, plain);
+    expect(rects).toEqual([]);
+    drawBoxed(ctx, { ...plain, textUnderline: true, textStrikethrough: true });
+    expect(rects.map((r) => r.w)).toEqual([14, 14]);
+    // The underline sits below the strike line.
+    expect(rects[0]!.y).toBeGreaterThan(rects[1]!.y);
+    rects.length = 0;
+    const rich = {
+      ...plain,
+      label: 'Hi there',
+      richText: [{ text: 'Hi', bold: true }, { text: ' there' }],
+      textUnderline: true,
+    } as unknown as BoxedElement;
+    drawBoxed(ctx, rich);
+    expect(rects.map((r) => r.w)).toEqual([14, 42]);
+  });
 });

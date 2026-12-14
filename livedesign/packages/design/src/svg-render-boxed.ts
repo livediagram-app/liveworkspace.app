@@ -49,7 +49,7 @@ import {
   svgRichWrappedLabel,
   svgWrappedLabel,
 } from '@liveworkspace/element-model/svg-render-labels';
-import { svgWordmarkLabel } from './svg-render-wordmark';
+import { svgWordmarkLabel, withLabelDecoration } from './svg-render-wordmark';
 import { hasWordmarkType } from '@liveworkspace/element-model/wordmark';
 import type { BoxedElement } from './index';
 import { shadowFilterId, supportsShadow } from '@liveworkspace/element-model/shadow';
@@ -368,5 +368,5 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               label.valign,
               label.fontFamily,
             );
-  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr}</g>`;
+  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr ? withLabelDecoration(labelStr, el) : ''}</g>`;
 }
