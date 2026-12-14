@@ -20,7 +20,7 @@ import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { Canvas } from '@/components/canvas/Canvas';
 import { useStableObject } from '@liveworkspace/workbench/hooks/ui/useStableObject';
-import { presentedImageContext } from '@/lib/presented-image-context';
+import { presentedImageContext } from '@liveworkspace/workbench/lib/presented-image-context';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useSessionTools } from '@/components/chrome/useSessionTools';
 import { useShapeLibraries } from '@/components/primitives/ShapeLibraryProvider';

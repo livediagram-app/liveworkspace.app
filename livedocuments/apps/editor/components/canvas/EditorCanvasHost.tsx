@@ -26,7 +26,7 @@ import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { Canvas } from '@/components/canvas/Canvas';
-import { presentedImageContext } from '@/lib/presented-image-context';
+import { presentedImageContext } from '@liveworkspace/workbench/lib/presented-image-context';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import { useTemplateStartOpen } from '@/components/start/useTemplateStartShown';
