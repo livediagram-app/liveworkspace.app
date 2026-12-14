@@ -69,18 +69,9 @@ const READABLE_PX = 14;
 // least this much.
 const LABEL_MAX_PX = 19;
 const LABEL_TRACKING = 0.08;
-// The words left with no place: one plain text box, in the body size, set left, this far under
-// the layout.
+// The words left with no place: one plain text box, in the body size, this far under the layout.
 const LEFTOVER_SIZE = 'md';
-const LEFTOVER_GAP = 24;
-// A lead runs under the title at least this share of the title's width (a subtitle, a standfirst),
-// never one of a row of items side by side.
-const LEAD_WIDTH_SHARE = 0.6;
-// A kicker over the title: one line, at most this share of the title's size.
-const KICKER_SHARE = 0.6;
-// Boxes less than this far apart (px), touching or overlapping, read as one block (a heading on
-// its detail) when the page is cut into its blocks for reading order.
-const CUT_GAP = 4;
+const LEFTOVER_GAP = 8;
 // The fit's estimate of a glyph's mean advance (a share of the type size; bold is wider) and of a
 // line's height.
 const GLYPH_WIDTH = 0.55;
@@ -92,9 +83,18 @@ const REFERENCE_BOXES = [
   { x: 0, y: 0, width: 1700, height: 956 },
 ];
 
-/** A text's part on its page: the title, the lead under it, a label, a figure, and the items'
- *  words, each item's heading (bold) and its detail. */
-export type CarryRole = 'title' | 'lead' | 'head' | 'detail' | 'label' | 'figure';
+type Role = 'title' | 'lead' | 'body' | 'label' | 'figure';
+const ROLES: readonly Role[] = ['title', 'lead', 'body', 'label', 'figure'];
+
+// Where leftover words look next once their own role is full. Nothing falls into a label, and
+// figures stay figures.
+const ROLE_FALLBACK: Record<Role, readonly Role[]> = {
+  title: ['lead', 'body'],
+  lead: ['body', 'title'],
+  body: ['lead'],
+  label: ['body'],
+  figure: [],
+};
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -117,55 +117,40 @@ export function carryPageContent(
   // Written words with no place, kept for the leftover box.
   const unplaced: { y: number; x: number; label: string }[] = [];
 
-  // Words, by role: a page's texts are read as their blocks (columns, then rows), so items keep
-  // their order and each item's heading stays with its detail.
-  const texts = (els: readonly Element[]) =>
-    els.filter((el): el is TextElement => el.type === 'text' && !isMark(labelOf(el)));
-  const fromRoles = textRoles(texts(previous));
-  const slotRoles = textRoles(texts(placed));
-  const written = (role: CarryRole) =>
-    [...fromRoles]
-      .filter(([el, r]) => r === role && !marks.labels.has(labelOf(el)))
-      .map(([el]) => el);
-  const places = (role: CarryRole) =>
-    [...slotRoles].filter(([, r]) => r === role).map(([el]) => el);
-  // Each word into the next place of `free` it fits, in order: places it passes by keep their own
-  // words (a later word never goes back to one, so the order holds), and a word no place left fits
-  // is kept below, taking none.
-  const fill = (words: readonly TextElement[], free: TextElement[]) => {
-    const left: TextElement[] = [];
-    for (const el of words) {
-      const title = (slot: TextElement) => slotRoles.get(slot) === 'title';
-      const i = free.findIndex((slot) => fitShrink(slot, el.label ?? '', title(slot)) !== null);
-      if (i < 0) {
-        left.push(el);
-        continue;
-      }
-      const slot = free.splice(0, i + 1)[i]!;
-      put(withWords(slot, el, fitShrink(slot, el.label ?? '', title(slot))!));
-    }
-    return left;
-  };
-  const keep = (els: readonly TextElement[]) => {
-    for (const el of els) unplaced.push(spot(el, labelOf(el)));
-  };
-  // The title, the lead, the labels and the figures each into their own places alone.
-  for (const role of ['title', 'lead', 'label', 'figure'] as const) {
-    keep(fill(written(role), places(role)));
-  }
-  // The items: headings into headings and details into details, each in order; what is left over
-  // then fills the places left after them, in order.
-  const heads = places('head');
-  const details = places('detail');
-  const order = [...fromRoles.keys()];
-  const slotOrder = [...slotRoles.keys()];
-  const rest = [...fill(written('head'), heads), ...fill(written('detail'), details)];
-  keep(
-    fill(
-      rest.sort((x, y) => order.indexOf(x) - order.indexOf(y)),
-      [...heads, ...details].sort((x, y) => slotOrder.indexOf(x) - slotOrder.indexOf(y)),
+  // Words, by role.
+  const written = readingOrder(
+    previous.filter(
+      (el): el is TextElement => el.type === 'text' && !marks.labels.has(labelOf(el)),
     ),
   );
+  // A text that is only a mark (Quote Card's huge quote mark) is an ornament, not a place for words.
+  const slots = readingOrder(
+    placed.filter((el): el is TextElement => el.type === 'text' && !isMark(labelOf(el))),
+  );
+  const from = byRole(
+    previous.filter((el): el is TextElement => el.type === 'text'),
+    written,
+  );
+  const free = byRole(slots, slots);
+  // The first free place of the role the words fit, taken; false when none.
+  const land = (role: Role, el: TextElement): boolean => {
+    const list = free[role];
+    for (let i = 0; i < list.length; i += 1) {
+      const shrink = fitShrink(list[i]!, el.label ?? '');
+      if (shrink === null) continue;
+      put(withWords(list[i]!, el, shrink));
+      list.splice(i, 1);
+      return true;
+    }
+    return false;
+  };
+  const leftover: [Role, TextElement][] = [];
+  for (const role of ROLES) {
+    for (const el of from[role]) if (!land(role, el)) leftover.push([role, el]);
+  }
+  for (const [role, el] of leftover) {
+    if (!ROLE_FALLBACK[role].some((r) => land(r, el))) unplaced.push(spot(el, labelOf(el)));
+  }
 
   // Pictures, the largest first into the largest place.
   const pictures = bySize(
@@ -252,8 +237,6 @@ function leftoverBox(
     height,
     label,
     textSize: LEFTOVER_SIZE,
-    textAlignX: 'left',
-    textAlignY: 'top',
   };
 }
 
@@ -316,66 +299,43 @@ function typedInCapitals(label: string): boolean {
   return /\s/.test(label) && /\p{Lu}.*\p{Lu}.*\p{Lu}/u.test(label) && !/\p{Ll}/u.test(label);
 }
 
-/** A page's texts (with words) in reading order, each with its part (`CarryRole`). The title is
- *  the most prominent words that are neither a figure nor a label, at least the large size, the
- *  first in reading order on a tie; a short line just over it is its kicker (a label); the first
- *  words after it, near as wide, are its lead; every other text is an item's heading (bold) or its
- *  detail. */
-export function textRoles(all: readonly TextElement[]): Map<TextElement, CarryRole> {
-  const order = xyOrder(all.filter((el) => labelOf(el)));
-  const roles = new Map<TextElement, CarryRole>();
-  for (const el of order) {
-    roles.set(el, isFigure(labelOf(el)) ? 'figure' : isLabelText(el) ? 'label' : 'detail');
-  }
-  const words = order.filter((el) => roles.get(el) === 'detail');
-  const title = words.reduce<TextElement | undefined>(
+// A page's texts sorted into roles. `all` decides which is the title (the most prominent words
+// that are not a label, topmost on a tie), so a placeholder title left in place still holds the
+// title's role; `kept` (in reading order) are the ones sorted.
+function byRole(
+  all: readonly TextElement[],
+  kept: readonly TextElement[],
+): Record<Role, TextElement[]> {
+  const words = readingOrder(
+    all.filter((el) => labelOf(el) && !isFigure(labelOf(el)) && !isLabelText(el)),
+  );
+  const top = words.reduce<TextElement | undefined>(
     (best, el) => (!best || typePx(el) > typePx(best) ? el : best),
     undefined,
   );
-  if (title && typePx(title) >= LARGE_PX) {
-    roles.set(title, 'title');
-    const at = order.indexOf(title);
-    const before = order[at - 1];
-    if (
-      before &&
-      roles.get(before) === 'detail' &&
-      typePx(before) <= typePx(title) * KICKER_SHARE &&
-      before.height <= typePx(before) * LINE_HEIGHT * 2
-    )
-      roles.set(before, 'label');
-    const after = order.slice(at + 1).find((el) => roles.get(el) === 'detail');
-    if (after && after.width >= title.width * LEAD_WIDTH_SHARE) roles.set(after, 'lead');
-  }
-  for (const el of order) {
-    if (roles.get(el) === 'detail' && el.textBold) roles.set(el, 'head');
+  const title = top && typePx(top) >= LARGE_PX ? top : undefined;
+  const roles: Record<Role, TextElement[]> = {
+    title: [],
+    lead: [],
+    body: [],
+    label: [],
+    figure: [],
+  };
+  for (const el of kept) {
+    const label = labelOf(el);
+    if (!label) continue;
+    const role: Role = isFigure(label)
+      ? 'figure'
+      : isLabelText(el)
+        ? 'label'
+        : el === title
+          ? 'title'
+          : typePx(el) >= LARGE_PX
+            ? 'lead'
+            : 'body';
+    roles[role].push(el);
   }
   return roles;
-}
-
-// Boxes in reading order, cut into blocks: side-by-side columns first (each read top to bottom),
-// else stacked rows (each read left to right), each block cut again; a block that cuts no further
-// reads top to bottom, then left to right.
-function xyOrder<T extends TextElement>(items: readonly T[]): T[] {
-  if (items.length <= 1) return [...items];
-  for (const axis of ['x', 'y'] as const) {
-    const groups = cut(items, axis);
-    if (groups.length > 1) return groups.flatMap((g) => xyOrder(g));
-  }
-  return readingOrder(items);
-}
-
-// The items split where nothing spans a gap along `axis`, in order along it.
-function cut<T extends TextElement>(items: readonly T[], axis: 'x' | 'y'): T[][] {
-  const size = axis === 'x' ? 'width' : 'height';
-  const sorted = [...items].sort((a, b) => a[axis] - b[axis]);
-  const groups: T[][] = [];
-  let end = -Infinity;
-  for (const el of sorted) {
-    if (el[axis] >= end + CUT_GAP) groups.push([el]);
-    else groups.at(-1)!.push(el);
-    end = Math.max(end, el[axis] + el[size]);
-  }
-  return groups;
 }
 
 // The slot with the words carried in, shrunk by `shrink` (fitShrink's) when they would overflow it.
@@ -402,14 +362,12 @@ function wrappedHeight(label: string, px: number, glyph: number, width: number):
 // How far the slot's type shrinks so the label fits its box: 1 when it fits as it is, else the
 // largest factor that fits down to the readable floor (MIN_SHRINK of its size, never under
 // READABLE_PX); null when even the floor would not hold it, so the words look for another place.
-function fitShrink(slot: TextElement, label: string, title = false): number | null {
+function fitShrink(slot: TextElement, label: string): number | null {
   const px = typePx(slot);
   const glyph = slot.textBold ? BOLD_GLYPH_WIDTH : GLYPH_WIDTH;
   const height = (p: number) => wrappedHeight(label, p, glyph, slot.width);
   if (height(px) <= slot.height) return 1;
-  // A title keeps its place down to the large size, still a title, rather than leave it.
-  const least = title ? Math.min(MIN_SHRINK, LARGE_PX / px) : MIN_SHRINK;
-  const floor = Math.min(1, Math.max(least, READABLE_PX / px));
+  const floor = Math.min(1, Math.max(MIN_SHRINK, READABLE_PX / px));
   if (height(px * floor) > slot.height) return null;
   let lo = floor;
   let hi = 1;

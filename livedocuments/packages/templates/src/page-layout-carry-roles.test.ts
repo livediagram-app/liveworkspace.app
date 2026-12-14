@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { labelFontPx, type Element, type TextElement } from '@livedocuments/document';
 import { pageLayoutById } from './layout-catalogue';
 import { LAYOUT_CATEGORIES } from './layout-categories';
-import { carryPageContent, isLabelText, textRoles } from './page-layout-carry';
+import { carryPageContent, isLabelText } from './page-layout-carry';
 import { PAGE_LAYOUTS, type PageLayoutId } from './page-layouts';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 
@@ -48,37 +48,16 @@ function checkCarry(page: Element[], to: PageLayoutId, box: typeof TALL) {
     if (!/~\d+$/.test(label)) continue;
     expect(lines.has(label), `${where}: "${label}" (from ${el.id})`).toBe(true);
   }
-  const slotRoles = textRoles(placed.filter(isText));
-  const fromRoles = textRoles(page.filter(isText));
-  // In order: the items' headings land in the headings in reading order, and their details in the
-  // details, so an item's heading stays with its detail.
-  const fromOrder = [...fromRoles.keys()];
-  const byId = new Map(out.map((el) => [el.id, el]));
-  for (const role of ['head', 'detail'] as const) {
-    const landed = [...slotRoles]
-      .filter(([, r]) => r === role)
-      .map(([slot]) => byId.get(slot.id) as TextElement)
-      .map((now) =>
-        fromOrder.findIndex(
-          (el) =>
-            el.label === now.label && fromRoles.get(el) === role && /~\d+$/.test(now.label ?? ''),
-        ),
-      )
-      .filter((i) => i >= 0);
-    expect(landed, `${where}: ${role}s out of order`).toEqual([...landed].sort((a, b) => a - b));
-  }
   placed.forEach((slot, i) => {
     const now = out[i]!;
     if (!isText(slot) || !isText(now)) return;
     const from = written.get(now.label ?? '');
     if (!from || !/~\d+$/.test(now.label ?? '')) return;
     // Nothing lands in a label unless it was one.
-    if (slotRoles.get(slot) === 'label')
-      expect(fromRoles.get(from), `${where}: "${now.label}" in a label`).toBe('label');
-    // Never shrunk to unreadable: 60% of the place's size at the least (a title, down to the large
-    // size), and 14 px.
-    const least = slotRoles.get(slot) === 'title' ? Math.min(0.6 * px(slot), 32) : 0.6 * px(slot);
-    const floor = Math.min(px(slot), Math.max(least, 14));
+    if (isLabelPlace(slot))
+      expect(isLabelText(from), `${where}: "${now.label}" in a label`).toBe(true);
+    // Never shrunk to unreadable: 60% of the place's size at the least, and 14 px.
+    const floor = Math.min(px(slot), Math.max(0.6 * px(slot), 14));
     expect(px(now), `${where}: "${now.label}" set at ${px(now)} px`).toBeGreaterThanOrEqual(
       floor - 0.01,
     );
@@ -104,62 +83,6 @@ describe('carrying words between layouts of every category', () => {
       }
     });
   }
-});
-
-const ordered = (page: Element[], to: PageLayoutId, box: typeof TALL, role: 'head' | 'detail') => {
-  const placed = pageLayoutById(to).build(box);
-  const out = carryPageContent(page, placed, box);
-  const byId = new Map(out.map((el) => [el.id, el as TextElement]));
-  return [...textRoles(placed.filter(isText))]
-    .filter(([, r]) => r === role)
-    .map(([slot]) => byId.get(slot.id)!.label ?? '');
-};
-
-describe('items keep their order between layouts (the browser check, 14 December)', () => {
-  it('carries Key Points into Structure: the title, then the points and their reasons in order', () => {
-    const page = filled('slide-key-points', WIDE);
-    const roles = textRoles(page.filter(isText));
-    const of = (role: string) => [...roles].filter(([, r]) => r === role).map(([el]) => el.label);
-    const placed = pageLayoutById('slide-structure').build(WIDE);
-    const out = carryPageContent(page, placed, WIDE);
-    const titleSlot = [...textRoles(placed.filter(isText))].find(([, r]) => r === 'title')![0];
-    expect((out.find((el) => el.id === titleSlot.id) as TextElement).label).toBe(of('title')[0]);
-    expect(of('head')).toHaveLength(4);
-    expect(ordered(page, 'slide-structure', WIDE, 'head').slice(0, 4)).toEqual(of('head'));
-    expect(ordered(page, 'slide-structure', WIDE, 'detail').slice(0, 4)).toEqual(of('detail'));
-  });
-
-  it('carries a Meeting Agenda title and three items into Contents: the title, then rows one to three', () => {
-    const built = pageLayoutById('meeting-agenda').build(TALL);
-    const roles = textRoles(built.filter(isText));
-    const title = [...roles].find(([, r]) => r === 'title')![0];
-    const items = [...roles]
-      .filter(([el, r]) => r === 'head' && el.width > 300)
-      .slice(0, 3)
-      .map(([el]) => el);
-    const typed = new Map([title, ...items].map((el, i) => [el.id, `Typed ${i} ~${i}`]));
-    const page = built.map((el) => (typed.has(el.id) ? { ...el, label: typed.get(el.id)! } : el));
-    const placed = pageLayoutById('contents').build(TALL);
-    const out = carryPageContent(page, placed, TALL);
-    const slotRoles = textRoles(placed.filter(isText));
-    const labelOfSlot = (slot: TextElement) =>
-      (out.find((el) => el.id === slot.id) as TextElement).label;
-    expect(labelOfSlot([...slotRoles].find(([, r]) => r === 'title')![0])).toBe('Typed 0 ~0');
-    // The lead under Contents keeps its own words: nothing typed was a lead.
-    expect(labelOfSlot([...slotRoles].find(([, r]) => r === 'lead')![0])).not.toMatch(/Typed/);
-    expect(ordered(page, 'contents', TALL, 'head').slice(0, 3)).toEqual([
-      'Typed 1 ~1',
-      'Typed 2 ~2',
-      'Typed 3 ~3',
-    ]);
-    expect(out).toHaveLength(placed.length);
-  });
-
-  it('keeps the order the other way too: Structure into Key Points, Contents into Meeting Agenda', () => {
-    checkCarry(filled('slide-structure', WIDE), 'slide-key-points', WIDE);
-    checkCarry(filled('contents', TALL), 'meeting-agenda', TALL);
-    checkCarry(filled('meeting-agenda', TALL), 'contents', TALL);
-  });
 });
 
 describe('the cases the browser checks saw (12 December)', () => {
