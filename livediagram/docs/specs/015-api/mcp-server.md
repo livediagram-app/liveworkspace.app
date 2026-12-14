@@ -1593,11 +1593,16 @@ as they can be without saying less.
   answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (132,000; 125,000 until export, history and import added four tools); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 159,893 before
   the element format moved and output schemas went shallow (2026-11-21), 117,419 after. 130,405 with the four tools of [§4.9g](#49g-export-history-and-import) (2026-12-02), 130,670 once import_document read draw.io, 130,869 with #2425 merged.
-- **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document` and the tools that load a tab the same
-  way), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
-  (`../packages/mcp-kit/src/tab-named.ts`). A caller that made the tabs knows them by name, and an unknown id was
+- **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document`, the tools that load a tab the same way,
+  and `rename_document` for a tab), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
+  (`../packages/mcp-kit/src/tab-named.ts`, over `../packages/agent-verbs/src/tab-named.ts`, which the verbs
+  both doors run share). A caller that made the tabs knows them by name, and an unknown id was
   already refused with every tab's name beside its id: a call spent to learn what the name said. A name two tabs
-  share, or none has, is refused as before, naming the tabs. Renaming and deleting a tab still take its id.
+  share, or none has, is refused as before, naming the tabs. A tool whose api route takes the tab in its path
+  (renaming a tab, a Pages call, a version restore) tries what it was given first and reads the tabs only when the
+  route answers that no tab has that id, so an id costs nothing more. The CLI's verbs took a tab by name all along;
+  these tools refused one while listing it ("No tab \"Logos\" ... Tabs: Logos (…)"). Deleting a tab still takes
+  its id.
 
 - **A read-only token** that writes is told so: the api's `read_only_token` is answered "this connection is
   read-only: its token can find and read, never create or change ...", on every tool

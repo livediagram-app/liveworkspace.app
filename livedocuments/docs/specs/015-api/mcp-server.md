@@ -985,11 +985,16 @@ as they can be without saying less.
   answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (108,000 since `change_pages` names the eleven layout categories and `list_layouts` answers one category's layouts, in place of every layout's whenToUse line, so a new layout or category no longer grows it, at 107,090 bytes where it was 127,147, Work Tracker 1767; 128,000 since the Detail slides came in, seven where there were three, at 127,650 bytes, Work Tracker 1737; 127,500 since the Design slides came in, seven in a category that had none, at 127,223 bytes, Work Tracker 1736; 127,000 since the Agenda infographics came in, seven where there were four, at 126,567 bytes after their whenToUse lines were cut to about 90 characters each, Work Tracker 1740; 126,500 since the Time slides came in, seven where there were five, Work Tracker 1735; 126,000 since the Steps slides came in, seven where there were four, Work Tracker 1734; 125,500 since the Highlights slides say when to use each, when not and what to fill in, Work Tracker 1731; 124,000 since the Agenda slides came in, seven where there were four, Work Tracker 1729, and the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 136,821 before
   the element format moved and output schemas went shallow (2026-11-21), 96,528 after.
-- **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document` and the tools that load a tab the same
-  way), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
-  (`../packages/mcp-kit/src/tab-named.ts`). A caller that made the tabs knows them by name, and an unknown id was
+- **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document`, the tools that load a tab the same way,
+  `change_pages`, `write_article`, `list_versions`, `restore_version` and `rename_document` for a tab), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
+  (`../packages/mcp-kit/src/tab-named.ts`, over `../packages/agent-verbs/src/tab-named.ts`, which the verbs
+  both doors run share). A caller that made the tabs knows them by name, and an unknown id was
   already refused with every tab's name beside its id: a call spent to learn what the name said. A name two tabs
-  share, or none has, is refused as before, naming the tabs. Renaming and deleting a tab still take its id.
+  share, or none has, is refused as before, naming the tabs. A tool whose api route takes the tab in its path
+  (renaming a tab, a Pages call, a version restore) tries what it was given first and reads the tabs only when the
+  route answers that no tab has that id, so an id costs nothing more. The CLI's verbs took a tab by name all along;
+  these tools refused one while listing it ("No tab \"Logos\" ... Tabs: Logos (…)"). Deleting a tab still takes
+  its id.
 
 - **A read-only token** that writes is told so: the api's `read_only_token` is answered "this connection is
   read-only: its token can find and read, never create or change ...", on every tool
