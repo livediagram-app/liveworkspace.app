@@ -803,7 +803,8 @@ whole Sheet.
   column of text or dates labels the categories (numbered 1, 2, … without one); every other column is a series
   ("Column B" when unnamed). A pie, doughnut, column or bar chart shows the first series (a pie or doughnut never
   below zero); a line, area or scatter chart shows them all. A scatter chart whose first column holds numbers takes
-  that column as its x. Rows a filter hides are left out. At most 500 categories and 12 series are read.
+  that column as its x. Rows a filter hides are left out; a range left with no rows draws an empty chart, never the
+  sample numbers a new chart drops with. At most 500 categories and 12 series are read.
 - The chart is an ordinary chart element whose `chartSource` names the sheet and the range by stable row and
   column ids, and, when only some of its columns were picked, those columns (`cols`), so it grows with rows inserted
   inside the range and follows moves. A sort keeps it over the same rows on screen, as it keeps a formula's range

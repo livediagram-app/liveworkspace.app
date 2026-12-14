@@ -309,9 +309,9 @@ export function svgLineChart(
   const textColor = chartTextInk(labelColor, ground);
   const { colorAt, area, legend } = chartFrame(el, palette, ground);
   const tickPx = chartTickPx(el);
-  const categories =
-    el.lineCategories && el.lineCategories.length > 0 ? el.lineCategories : LINE_DEFAULT_CATEGORIES;
-  const series = el.lineSeries && el.lineSeries.length > 0 ? el.lineSeries : LINE_DEFAULT_SERIES;
+  // The sample only for a chart with no data of its own, as chartFrame's slices (an empty read draws nothing).
+  const categories = el.lineCategories ?? LINE_DEFAULT_CATEGORIES;
+  const series = el.lineSeries ?? LINE_DEFAULT_SERIES;
   const m = lineMarks(
     area,
     categories,

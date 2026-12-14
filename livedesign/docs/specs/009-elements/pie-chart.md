@@ -310,6 +310,8 @@ the bounds; this design's side is the shared workbench copy above.
   undo step.
 - **Tables.** A table's Data section offers the same **From a Plan…**. Linked, its cells are the read (a header row,
   then a row per category), not typed into, and its look stays the Editor's; Unlink keeps the cells.
+- **An empty read.** A read that holds nothing (a board counted by label where no card has one, a range a filter
+  empties) draws an empty chart, never the sample numbers a new chart drops with.
 - **Readers without the plan** see the snapshot, never the live source; exports, thumbnails, Offline and Community
   copies draw the snapshot and carry no link.
 - **Who may.** From a Plan, Update, Freeze, Unfreeze, Change and Unlink are an Editor's; a Participant and a Viewer see
