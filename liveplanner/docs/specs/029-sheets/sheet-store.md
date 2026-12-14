@@ -205,7 +205,8 @@ hold; …` with the same advice). A new plan holds no sheets, so a Sheet given a
   A `set` of `planSheet` that leaves no `sheetId` is refused the same way. A Sheet the tab already holds, unchanged,
   is never checked, so a tab that holds an orphan from before (written before this check) still takes every other
   change, and still loads: it is never a load failure. The editor drops such an orphan when it converts the tab
-  ([Plan tabs](../026-plan/plan-tabs.md#converting-old-plan-tabs)).
+  ([Plan tabs](../026-plan/plan-tabs.md#converting-old-plan-tabs)); on a tab already a Sheet tab, it offers an editor
+  **Start Blank Sheet** ([Sheet](sheet.md) "Loading").
 
 - **Shaping a sheet**: `change_sheet` also resizes columns and rows (`resize`: px, or `fit` to what the cells show),
   merges and unmerges cells, draws borders (`border`: all, outer, inner, a side, or none), turns the filter on over a

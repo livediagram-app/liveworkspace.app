@@ -12,10 +12,16 @@ import { placeSheetChart, sheetChartsFollow, sheetChartsRemoval } from './sheet-
 import { OPEN_TAB_TO_CHART, useSheetCharts } from './sheet-charts-context';
 import { Button } from '@liveplanner/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ShapeElement } from '@liveplanner/project';
+import { newPlanSheetId, type ShapeElement } from '@liveplanner/project';
+import { BLANK_SHEET_START } from '@liveplanner/sheets';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { usePlan } from '@/components/plan/PlanContext';
-import { planBandTint, planOwnColours, planPalette } from '@/components/plan/plan-palette';
+import {
+  planBandTint,
+  planOwnColours,
+  planPalette,
+  type PlanPalette,
+} from '@/components/plan/plan-palette';
 import { MaximisableSlot } from '@/components/plan/MaximisedPlanLayer';
 import { useBoardMaximised } from '@/hooks/plan/useBoardMaximised';
 import { useSheetsBridgeContext } from '@/hooks/sheets/useSheetsBridge';
@@ -90,6 +96,43 @@ export function PlanSheetView({
   );
 }
 
+const ORPHAN_SHEET_MESSAGE = 'This Sheet has no sheet yet';
+
+// A Sheet with no sheet (an orphan an agent could once write, sheet-store.md "Agents"): an editor starts a blank one in
+// it, made through the template-start path (useSheetModel), in one undo step.
+function OrphanSheetFace({ element, palette }: { element: ShapeElement; palette: PlanPalette }) {
+  const bridge = useSheetsBridgeContext()!;
+  return (
+    <SheetFace
+      palette={palette}
+      title="Sheet"
+      message={ORPHAN_SHEET_MESSAGE}
+      action={
+        bridge.canEdit && bridge.canShape
+          ? {
+              label: 'Start Blank Sheet',
+              run: () =>
+                bridge.commitElements((els) =>
+                  els.map((el) =>
+                    el.id === element.id && el.type === 'shape'
+                      ? {
+                          ...el,
+                          planSheet: {
+                            ...el.planSheet,
+                            sheetId: newPlanSheetId(),
+                            start: BLANK_SHEET_START,
+                          },
+                        }
+                      : el,
+                  ),
+                ),
+            }
+          : undefined
+      }
+    />
+  );
+}
+
 function SheetBody({
   element,
   fontFamily,
@@ -108,6 +151,9 @@ function SheetBody({
   if (!model.sheet) {
     // A copy, or a template's Sheet (sheet-store.md "Template starts"), not made yet is on its way, never gone.
     const pending = !!element.planSheet?.copyOf || !!element.planSheet?.start;
+    // A Sheet that never named a sheet (sheet.md "Loading"): it has none yet, rather than one gone.
+    if (!pending && !element.planSheet?.sheetId)
+      return <OrphanSheetFace element={element} palette={palette} />;
     const loading = model.status === 'loading' || model.status === undefined;
     return (
       <SheetFace

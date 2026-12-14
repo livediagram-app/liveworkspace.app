@@ -803,7 +803,9 @@ next time the project is opened:
   make), an orphan an agent could once write ([Sheet store](../029-sheets/sheet-store.md#agents)), is dropped by the
   conversion, never moved to a tab of its own: it would only show **This sheet is no longer in this plan**. What is
   left converts as above (an orphan beside one Sheet makes a Sheet tab of that Sheet), and a tab that held only
-  orphans is left empty, of the general kind, for Start Planning.
+  orphans is left empty, of the general kind, for Start Planning. An orphan on a tab that is already a Sheet tab
+  (the conversion never reaches it) shows "This Sheet has no sheet yet" with **Start Blank Sheet**
+  ([Sheet](../029-sheets/sheet.md) "Loading").
 - A tab with anything else on it (a shape, a note, a free card) is left as it is. A Viewer or Participant sees an old
   tab as it is; it converts when an Editor opens it.
 
