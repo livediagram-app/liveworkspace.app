@@ -201,9 +201,14 @@ export function webSocketMessage(
       // the author's owner id, a guest's credential. And a posted comment
       // carries the name of the session that sent it, the one on its
       // cursor, not whatever the frame claimed (docs/specs/012-collaboration/collab-race-hardening.md).
-      // A scoped session's whole tab relays without its name (room-scope.ts): the name is structure.
+      // A scoped session's whole tab relays without its name and under its stored parent, and its tab-meta without a
+      // parent (room-scope.ts): the name and the tree are structure.
       const op = stampCommentAuthor(
-        opForTheWire(opFromScopedSender(msg.op, session.tabScope ?? null)),
+        opForTheWire(
+          opFromScopedSender(msg.op, session.tabScope ?? null, (tabId) =>
+            storedPageOf(room, session.documentId ?? null, tabId),
+          ),
+        ),
         sender,
         session.reactionPerson ?? null,
       );
@@ -253,6 +258,23 @@ function refusesElementOp(
   const refused = room.elementGate(msg.op, msg.ref);
   if (refused) sendTo(room, ws, refused);
   return refused !== null;
+}
+
+// A page as the room's store holds it, for a scoped session's whole tab (room-scope.ts opFromScopedSender): null when
+// the store has no such page or no schema yet.
+function storedPageOf(
+  room: DocumentRoom,
+  documentId: string | null,
+  tabId: string,
+): StoredPage | null {
+  const id = documentId ?? room.documentId;
+  const sql = room.state.storage.sql;
+  if (!id || !sql) return null;
+  try {
+    return readStoredPagesSync(sql, id).find((page) => page.id === tabId) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 // An Editor's op that would break the page tree (page-tree-store.ts): over the page limit, below the deepest level,

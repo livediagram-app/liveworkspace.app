@@ -103,6 +103,7 @@ export function broadcastPresence(room: PlanRoom, except?: WebSocket): void {
       presence: session?.presence ?? null,
       personTag: session?.personTag ?? null,
       account: session?.account === true,
+      tabScope: session?.tabScope ?? null,
     });
   }
   // Agent entries past their expiry never reach a frame; the store drops them on its next sweep (PR30).

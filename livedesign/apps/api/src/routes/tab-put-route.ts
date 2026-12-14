@@ -13,17 +13,28 @@ import {
   parseChangesetSeen,
   readTabSaveChanges,
 } from '@livedesign/api-schema';
-import { isValidTab, mergeSaveOverStored, migrateIncomingTab, type Tab } from '@livedesign/design';
+import {
+  componentRefIds,
+  isInstance,
+  isValidTab,
+  mergeSaveOverStored,
+  migrateIncomingTab,
+  type Tab,
+} from '@livedesign/design';
 import {
   confirmTabConnection,
   connectionToKeep,
   sameConnection,
   tabConnectionOf,
 } from '@liveworkspace/index-app';
+import { foreignImageIds, withoutImageIds } from '@liveworkspace/api-kit/image-refs';
+import { imageOwners } from '../db/image-grants';
+import { mediaOwner } from '../media';
 import { indexAppClient } from '../index-service';
 import { mergeChangesetsIntoSave } from '../changesets/plans';
 import { newCommentsBy, rewriteCommentAuthors } from '../comments';
 import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
+import { componentIdsUsedBy } from '../db/components';
 import { getParticipant } from '../accounts/profiles';
 import { emailEnabled } from '../email/client';
 import { notifyMentions, notifyNewComment } from '../email/notifications';
@@ -157,6 +168,21 @@ export async function writeTabSave(
       // Nor a connected tab's file name kept beside its own (connected-tabs.md "A tab's own name").
       if (existingTab.targetName === undefined) delete body.targetName;
       else body.targetName = existingTab.targetName;
+      // Nor an instance of a main its tab did not already use (docs/specs/009-elements/components.md "Reads"):
+      // placing one would make the main its tab's, and so served to it.
+      body.elements = await withoutForeignInstances(env, tabId, body.elements);
+    }
+    // A tab-scoped editor places only images its tab already places or that it uploaded
+    // (docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures"): another tab's image id
+    // written here would make it this tab's, and the byte read would then serve it to the link.
+    if (scoped && existingTab) {
+      const drop = await foreignImageIds({
+        body,
+        stored: existingTab,
+        ownersOf: (ids) => imageOwners(env, ids),
+        writer: () => mediaOwner(owner),
+      });
+      if (drop.size > 0) Object.assign(body, withoutImageIds(body, drop));
     }
     // Data-loss backstop (docs/specs/006-design/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set
@@ -291,6 +317,27 @@ export async function writeTabSave(
     };
   }
   return conflict('tab_busy');
+}
+
+// A tab-scoped save's elements without the instances of mains its tab does not use (`component_refs`): the main
+// another tab draws, one only the library holds, or one another design holds that this one does not. The refs of a
+// new main the writer made are its tab's from the make (component-routes.ts), so its own instances stay. No read when
+// the save holds no instance.
+async function withoutForeignInstances(
+  env: DesignRouteContext['env'],
+  tabId: string,
+  elements: Tab['elements'],
+): Promise<Tab['elements']> {
+  const named = componentRefIds(elements);
+  if (named.length === 0) return elements;
+  const used = await componentIdsUsedBy(env, tabId, named);
+  if (used.size === named.length) return elements;
+  const kept = elements.filter((el) => !isInstance(el) || used.has(el.componentId));
+  console.warn('[tab-save] scoped-foreign-instances-dropped', {
+    tabId,
+    dropped: elements.length - kept.length,
+  });
+  return kept;
 }
 
 type MergeOutcome = { tab: Tab; records: number; merged: number; superseded: number };

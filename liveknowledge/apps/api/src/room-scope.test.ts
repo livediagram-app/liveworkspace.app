@@ -129,3 +129,48 @@ describe('opFromScopedSender (a scoped whole-tab op keeps no name)', () => {
     expect(opFromScopedSender(nameless, SCOPE)).toBe(nameless);
   });
 });
+
+// The page tree is structure (docs/specs/030-knowledgebase/links-and-embeds.md "Share roles"): a receiving editor takes
+// a tab's parent from what reaches it, and its next save stores it, so a scoped session's never moves its page.
+describe('opFromScopedSender (a scoped op keeps its page where it is stored)', () => {
+  it('relays a scoped whole tab under the stored parent, sent, changed or left out', () => {
+    const under = () => ({ parent: 'top' });
+    const moved = { kind: 'tab', tabId: SCOPE, tab: { id: SCOPE, parent: 'other', elements: [] } };
+    expect(opFromScopedSender(moved, SCOPE, under)).toEqual({
+      kind: 'tab',
+      tabId: SCOPE,
+      tab: { id: SCOPE, parent: 'top', elements: [] },
+    });
+    const lifted = { kind: 'tab', tabId: SCOPE, tab: { id: SCOPE, elements: [] } };
+    expect(opFromScopedSender(lifted, SCOPE, under)).toEqual({
+      kind: 'tab',
+      tabId: SCOPE,
+      tab: { id: SCOPE, parent: 'top', elements: [] },
+    });
+    // A stored top-level page stays at the top level.
+    expect(opFromScopedSender(moved, SCOPE, () => ({}))).toEqual({
+      kind: 'tab',
+      tabId: SCOPE,
+      tab: { id: SCOPE, elements: [] },
+    });
+  });
+
+  it('relays a scoped tab-meta without its parent, set or cleared, and the rest of it', () => {
+    const meta = { kind: 'tab-meta', tabId: SCOPE, patch: { parent: 'other', theme: 'dark' } };
+    expect(opFromScopedSender(meta, SCOPE)).toEqual({
+      kind: 'tab-meta',
+      tabId: SCOPE,
+      patch: { theme: 'dark' },
+    });
+    const cleared = { kind: 'tab-meta', tabId: SCOPE, patch: {}, clear: ['parent', 'icon'] };
+    expect(opFromScopedSender(cleared, SCOPE)).toEqual({
+      kind: 'tab-meta',
+      tabId: SCOPE,
+      patch: {},
+      clear: ['icon'],
+    });
+    const plain = { kind: 'tab-meta', tabId: SCOPE, patch: { theme: 'dark' } };
+    expect(opFromScopedSender(plain, SCOPE)).toBe(plain);
+    expect(opFromScopedSender(meta, null)).toBe(meta);
+  });
+});

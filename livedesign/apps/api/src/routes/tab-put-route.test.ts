@@ -243,6 +243,76 @@ describe('the tab PUT', () => {
     });
   });
 
+  // A tab-scoped Editor's save places only mains its tab already uses (docs/specs/009-elements/components.md
+  // "Reads"): an instance naming another tab's main (or one another design holds) is dropped, so the main never
+  // becomes its tab's and is never served to it.
+  it("drops a tab-scoped editor's instance of a main its tab did not use", async () => {
+    const instance = (id: string, componentId: string): Element => ({
+      id,
+      type: 'shape',
+      shape: 'instance',
+      componentId,
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+    });
+    const db = sqliteD1();
+    const made = await call(db, 'POST', '/api/designs', {
+      body: {
+        id: 'D',
+        name: 'Board',
+        tabs: [
+          { id: 't1', name: 'Board', elements: [instance('i1', 'c1')] },
+          { id: 't2', name: 'Secret', elements: [instance('i2', 'c2')] },
+        ],
+      },
+    });
+    expect(made.status).toBe(201);
+    const scopedSave = (elements: Element[]) =>
+      handleDesigns(
+        makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+          env: db.env,
+          owner: 'user_v',
+          accountUserId: 'user_v',
+          verifiedUserId: 'user_v',
+          grant: {
+            item: 'D',
+            level: 'edit',
+            tab: 't1',
+            sub: 'user_v',
+            team: null,
+            exp: 2_000_000_000,
+            shareCode: 'code1',
+            token: 'g',
+          },
+          body: { id: 't1', name: 'Board', elements },
+        }),
+      );
+    const res = await scopedSave([
+      instance('i1', 'c1'),
+      box('a'),
+      instance('i3', 'c2'),
+      instance('i4', 'c_other_design'),
+    ]);
+    expect(res.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['i1', 'a']);
+    const refs = db.sql
+      .prepare("SELECT component_id FROM component_refs WHERE tab_id = 't1' ORDER BY component_id")
+      .all();
+    expect(refs).toEqual([{ component_id: 'c1' }]);
+    // A main its own tab made (its ref recorded at the make) is placed.
+    db.sql.prepare("INSERT INTO component_refs (tab_id, component_id) VALUES ('t1', 'c7')").run();
+    expect((await scopedSave([instance('i1', 'c1'), instance('i5', 'c7')])).status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['i1', 'i5']);
+    // The owner's save places any main.
+    const own = await call(db, 'PUT', '/api/designs/D/tabs/t1', {
+      body: { id: 't1', name: 'Board', elements: [instance('i1', 'c1'), instance('i6', 'c2')] },
+    });
+    expect(own.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['i1', 'i6']);
+  });
+
   // A tab-scoped editor's save never makes a tab (docs/specs/013-workspace/tab-scoped-share-links.md): its tab
   // deleted while the editor was open reads as missing rather than coming back.
   it("never recreates a tab-scoped editor's deleted tab", async () => {
@@ -479,5 +549,58 @@ describe('a save merged over the stored tab by id', () => {
       tabId: 't1',
       length: 8,
     });
+  });
+});
+
+// docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures": an image id only another
+// tab places, written into a scoped save, is dropped, so the tab never references it and the byte read never
+// serves it to the link. Its tab's own images and the writer's own uploads stay.
+describe("a tab-scoped save's images", () => {
+  it('drops an image id its tab did not place and the writer did not upload', async () => {
+    const MINE = 'a1b2c3d4-0000-4000-8000-00000000000a';
+    const THEIRS = 'a1b2c3d4-0000-4000-8000-00000000000b';
+    const ON_TAB = 'a1b2c3d4-0000-4000-8000-00000000000c';
+    const image = (id: string, imageId: string) =>
+      ({ id, type: 'image', x: 0, y: 0, width: 10, height: 10, imageId }) as unknown as Element;
+    const db = await designWith([image('k', ON_TAB)]);
+    db.sql
+      .prepare('INSERT INTO image_owners (image_id, owner_id) VALUES (?, ?), (?, ?), (?, ?)')
+      .run(MINE, 'user_v', THEIRS, OWNER, ON_TAB, OWNER);
+    const res = await handleDesigns(
+      makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+        env: db.env,
+        owner: 'user_v',
+        accountUserId: 'user_v',
+        verifiedUserId: 'user_v',
+        body: {
+          id: 't1',
+          name: 'Board',
+          elements: [image('k', ON_TAB), image('m', MINE), image('x', THEIRS)],
+        },
+        grant: {
+          item: 'D',
+          level: 'edit',
+          tab: 't1',
+          sub: 'user_v',
+          team: null,
+          exp: 2_000_000_000,
+          shareCode: 'abc',
+          token: 'g',
+        },
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'm']);
+    const refs = db.sql
+      .prepare("SELECT image_id FROM image_refs WHERE tab_id = 't1' ORDER BY image_id")
+      .all()
+      .map((r) => r.image_id);
+    expect(refs).toEqual([MINE, ON_TAB]);
+    // The owner's own save places any image.
+    const own = await call(db, 'PUT', '/api/designs/D/tabs/t1', {
+      body: { id: 't1', name: 'Board', elements: [image('k', ON_TAB), image('x', THEIRS)] },
+    });
+    expect(own.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'x']);
   });
 });

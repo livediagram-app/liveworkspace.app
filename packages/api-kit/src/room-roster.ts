@@ -31,6 +31,10 @@ export type RosterEntry<P extends RosterPresence = RosterPresence, S = WebSocket
   personTag: string | null;
   // A verified account holds this socket: only such a recipient is sent others' pictures.
   account?: boolean;
+  // The one tab a tab-scoped share link confines this socket to (each product's tab-scoped-share-links.md), null or
+  // absent for everyone else: such a recipient is sent only the agents working on its tab, since an agent's status
+  // line and focus say what is happening on a tab it cannot read.
+  tabScope?: string | null;
 };
 
 /** One socket's serialised presence frame. */
@@ -71,17 +75,26 @@ export function* rosterFrames<P extends RosterPresence, S = WebSocket>(
   // its own session left out of `joins`); everyone else is sent one shared array, serialised once.
   const agentPeople = new Set(agentEntries.map((e) => e.personTag));
   let sharedAgents: string | undefined;
-  const agentsFor = (self: P | null, personTag: string | null): string => {
+  // A tab-scoped recipient's agents: those on its tab alone, serialised once per tab for the recipients who share it.
+  const scopedAgents = new Map<string, string>();
+  const agentsFor = (self: P | null, personTag: string | null, scope: string | null): string => {
     if (agentEntries.length === 0) return NO_AGENTS;
+    const onScope = scope === null ? agentEntries : agentEntries.filter((e) => e.tabId === scope);
+    if (onScope.length === 0) return NO_AGENTS;
     if (self && personTag !== null && agentPeople.has(personTag))
-      return JSON.stringify(
-        agentRosterFor({ presenceId: self.id, personTag }, sessions, agentEntries),
-      );
-    return (sharedAgents ??= JSON.stringify(agentRosterFor(null, sessions, agentEntries)));
+      return JSON.stringify(agentRosterFor({ presenceId: self.id, personTag }, sessions, onScope));
+    if (scope === null)
+      return (sharedAgents ??= JSON.stringify(agentRosterFor(null, sessions, onScope)));
+    let shared = scopedAgents.get(scope);
+    if (shared === undefined) {
+      shared = JSON.stringify(agentRosterFor(null, sessions, onScope));
+      scopedAgents.set(scope, shared);
+    }
+    return shared;
   };
   const parts: string[] = [];
   for (let i = 0; i < entries.length; i++) {
-    const { ws, presence: self, personTag, account } = entries[i]!;
+    const { ws, presence: self, personTag, account, tabScope } = entries[i]!;
     const seen = account ? withPicture : withoutPicture;
     parts.length = 0;
     for (let j = 0; j < seen.length; j++) {
@@ -90,7 +103,7 @@ export function* rosterFrames<P extends RosterPresence, S = WebSocket>(
     }
     yield {
       ws,
-      frame: `${FRAME_HEAD}${parts.join(',')}],"agents":${agentsFor(self, personTag)}}`,
+      frame: `${FRAME_HEAD}${parts.join(',')}],"agents":${agentsFor(self, personTag, tabScope ?? null)}}`,
     };
   }
 }

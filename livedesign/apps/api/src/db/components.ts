@@ -90,18 +90,36 @@ export async function componentTabIds(env: DesignEnv, componentId: string): Prom
   return results.map((r) => r.tab_id);
 }
 
-/** Whether any tab but `tabId` uses a main: a tab-scoped Editor may change only a main no other tab draws. */
-export async function componentUsedOutside(
+/** Where a main is used, from one tab's side: whether that tab uses it, and whether any other tab does. What a
+ *  tab-scoped Editor may write is a main its own tab uses and no other tab does. */
+export async function componentTabUse(
   env: DesignEnv,
   componentId: string,
   tabId: string,
-): Promise<boolean> {
+): Promise<{ here: boolean; elsewhere: boolean }> {
   const row = await env.DESIGN_DB.prepare(
-    'SELECT 1 AS used FROM component_refs WHERE component_id = ? AND tab_id <> ? LIMIT 1',
+    `SELECT EXISTS (SELECT 1 FROM component_refs WHERE component_id = ?1 AND tab_id = ?2) AS here,
+            EXISTS (SELECT 1 FROM component_refs WHERE component_id = ?1 AND tab_id <> ?2) AS elsewhere`,
   )
     .bind(componentId, tabId)
-    .first<{ used: number }>();
-  return row !== null;
+    .first<{ here: number; elsewhere: number }>();
+  return { here: row?.here === 1, elsewhere: row?.elsewhere === 1 };
+}
+
+/** Of these main ids, the ones a tab already uses (its `component_refs`): all a tab-scoped Editor's save may place. */
+export async function componentIdsUsedBy(
+  env: DesignEnv,
+  tabId: string,
+  ids: readonly string[],
+): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const { results } = await env.DESIGN_DB.prepare(
+    `SELECT component_id FROM component_refs
+      WHERE tab_id = ?1 AND component_id IN (SELECT value FROM json_each(?2))`,
+  )
+    .bind(tabId, JSON.stringify(ids))
+    .all<{ component_id: string }>();
+  return new Set(results.map((r) => r.component_id));
 }
 
 /** Create or replace a main, within MAX_COMPONENTS: false (nothing written) when it is new and the library is full. */

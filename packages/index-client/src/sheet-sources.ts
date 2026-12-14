@@ -40,6 +40,10 @@ export type SheetRangeAsk = {
   range?: SheetAxisRange;
   a1?: string;
   cols?: string[];
+  // The one tab a tab-scoped reader is confined to, the index's to set from the reader's access (never the
+  // reader's own word): a formula reading the plan's cards then reads only the cards that tab shows, as the reader's
+  // own editor works it out (sheet-sources.md "Tab-scoped readers").
+  scope?: string;
 };
 
 // What a range holds, as a chart reads it: one category per row, one series per value column.
@@ -112,10 +116,12 @@ export function readSheetRangeAsk(raw: unknown): SheetRangeAsk | null {
     return null;
   }
   if (cols !== undefined && !isCols(cols)) return null;
+  if (raw.scope !== undefined && !isSheetId(raw.scope)) return null;
   return {
     sheetId: raw.sheetId,
     ...(hasRange ? { range: pickRange(range as SheetAxisRange) } : { a1: (a1 as string).trim() }),
     ...(cols ? { cols: [...cols] } : {}),
+    ...(raw.scope !== undefined ? { scope: raw.scope as string } : {}),
   };
 }
 

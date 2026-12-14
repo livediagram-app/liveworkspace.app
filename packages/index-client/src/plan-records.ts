@@ -5,7 +5,9 @@
 
 import { isSheetId } from './sheet-sources';
 
-export type PlanRecordsAsk = { kind: 'rows'; sheetId: string } | { kind: 'cards'; boardId: string };
+// `scope` (rows): the one tab a tab-scoped reader is confined to, as SheetRangeAsk's, the index's to set.
+export type PlanRecordsAsk =
+  { kind: 'rows'; sheetId: string; scope?: string } | { kind: 'cards'; boardId: string };
 
 // One row or card: its stable id, its place as people say it (a row's number, a card's "WI-12") and one value per
 // field, as text.
@@ -50,7 +52,10 @@ const isText = (v: unknown, max: number): v is string => typeof v === 'string' &
 // An ask from a request body, or null for a malformed one. Fields besides these are ignored.
 export function readPlanRecordsAsk(raw: unknown): PlanRecordsAsk | null {
   if (!isRecord(raw)) return null;
-  if (raw.kind === 'rows' && isSheetId(raw.sheetId)) return { kind: 'rows', sheetId: raw.sheetId };
+  if (raw.kind === 'rows' && isSheetId(raw.sheetId)) {
+    if (raw.scope === undefined) return { kind: 'rows', sheetId: raw.sheetId };
+    return isSheetId(raw.scope) ? { kind: 'rows', sheetId: raw.sheetId, scope: raw.scope } : null;
+  }
   if (raw.kind === 'cards' && isSheetId(raw.boardId))
     return { kind: 'cards', boardId: raw.boardId };
   return null;

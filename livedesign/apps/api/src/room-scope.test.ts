@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { opForScope, opFromScopedSender, scopedSenderMayRelay } from './room-scope';
+import {
+  componentIdsNamedBy,
+  opForScope,
+  opFromScopedSender,
+  scopedSenderMayRelay,
+} from './room-scope';
 
 // docs/specs/013-workspace/tab-scoped-share-links.md, Realtime. A session admitted on a link scoped to one
 // tab must receive nothing about another tab and must not be able to change
@@ -161,5 +166,41 @@ describe('opFromScopedSender (a scoped whole-tab op keeps no name)', () => {
     expect(opFromScopedSender(el, SCOPE)).toBe(el);
     const nameless = { kind: 'tab', tabId: SCOPE, tab: { id: SCOPE, elements: [] } };
     expect(opFromScopedSender(nameless, SCOPE)).toBe(nameless);
+  });
+});
+
+describe('componentIdsNamedBy (the mains a scoped op places)', () => {
+  it('reads an el add, update and patch, and a whole tab op, and nothing else', () => {
+    const el = (componentId: unknown) => ({
+      id: 'i',
+      type: 'shape',
+      shape: 'instance',
+      componentId,
+    });
+    expect(
+      componentIdsNamedBy({ kind: 'el', tabId: 't', op: { kind: 'add', at: 0, element: el('a') } }),
+    ).toEqual(['a']);
+    expect(
+      componentIdsNamedBy({ kind: 'el', tabId: 't', op: { kind: 'update', element: el('b') } }),
+    ).toEqual(['b']);
+    expect(
+      componentIdsNamedBy({
+        kind: 'el',
+        tabId: 't',
+        op: { kind: 'patch', id: 'i', set: { componentId: 'c' } },
+      }),
+    ).toEqual(['c']);
+    expect(
+      componentIdsNamedBy({
+        kind: 'tab',
+        tabId: 't',
+        tab: { elements: [el('d'), el('d'), el(7), null] },
+      }),
+    ).toEqual(['d']);
+    expect(
+      componentIdsNamedBy({ kind: 'el', tabId: 't', op: { kind: 'remove', id: 'i' } }),
+    ).toEqual([]);
+    expect(componentIdsNamedBy({ kind: 'cursor', x: 1 })).toEqual([]);
+    expect(componentIdsNamedBy(null)).toEqual([]);
   });
 });

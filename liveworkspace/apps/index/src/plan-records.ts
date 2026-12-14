@@ -6,7 +6,11 @@
 //                                  the plan to tell it when that Sheet, or its cards, change
 
 import { DoorError } from '@liveworkspace/app-doors';
-import { readPlanRecordsAsk, type PlanRecordsRead } from '@liveworkspace/index-client';
+import {
+  readPlanRecordsAsk,
+  type PlanRecordsAsk,
+  type PlanRecordsRead,
+} from '@liveworkspace/index-client';
 import type { RouteContext } from './context';
 import { badRequest, fail, json, notFound, readObject } from './http';
 import { doorsFor, ownSource, watcherOf } from './sheet-sources';
@@ -45,7 +49,12 @@ export async function handlePlanRecords(ctx: RouteContext, id: string): Promise<
             );
       if (!onTab) return notFound();
     }
-    read = await doors.readPlanRecords(loaded.row.app, id, { ...ask, watcher });
+    // The scope is the reader's access, never its body's: a formula on a Sheet reads only its tab's cards.
+    const scoped: PlanRecordsAsk =
+      ask.kind === 'rows'
+        ? { kind: 'rows', sheetId: ask.sheetId, ...(tab ? { scope: tab } : {}) }
+        : ask;
+    read = await doors.readPlanRecords(loaded.row.app, id, { ...scoped, watcher });
   } catch (err) {
     return doorRefusal(err);
   }

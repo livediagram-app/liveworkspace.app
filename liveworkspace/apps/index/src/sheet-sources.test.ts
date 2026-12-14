@@ -143,6 +143,21 @@ describe('reading a range', () => {
     expect(list.sheets.map((s) => s.id)).toEqual(['s2']);
   });
 
+  // A formula on the sheet reading the plan's cards reads only the cards the reader's tab shows: the index names the
+  // tab to the door from the reader's access, and never takes a scope the reader sent.
+  it("names a tab-scoped reader's tab to the door, and no scope a reader sent", async () => {
+    const { ada, plan } = await setup();
+    const code = await shareLink(ada.auth, plan.id, { level: 'view', tabId: 'tab-1' });
+    const bo = await person('user_bo');
+    await call(`/share/${code}`, { auth: bo.auth, headers: { 'X-Share-Code': code } });
+    expect((await readRange(bo.auth, plan.id)).status).toBe(200);
+    expect(doorCalls()[0]!.body).toEqual({ sheetId: 's1', a1: 'A1:D9', scope: 'tab-1' });
+    h.appCalls = [];
+    const asked = { sheetId: 's1', a1: 'A1:D9', scope: 'tab-2' };
+    expect((await readRange(ada.auth, plan.id, asked)).status).toBe(200);
+    expect(doorCalls()[0]!.body).toEqual({ sheetId: 's1', a1: 'A1:D9' });
+  });
+
   it('refuses a malformed ask before reading anything', async () => {
     const { ada, plan } = await setup();
     const res = await readRange(ada.auth, plan.id, { sheetId: 's1' });
