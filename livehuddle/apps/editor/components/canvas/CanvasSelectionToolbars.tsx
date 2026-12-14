@@ -26,7 +26,6 @@ import { editorSettingsAbilities, hasElementSettings } from '@/components/palett
 import { SelectionPopover } from '@/components/canvas/SelectionPopover';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import { useDuplicateOrigin } from '@/lib/duplicate-origin';
-import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import {
   useSpace3DShowing,
   useSpace3DTurn,
@@ -66,8 +65,6 @@ export function CanvasSelectionToolbars({
   const { selected, selectionBounds, showPopover, multiToolbarBounds, showMultiToolbar } =
     useCanvasSelectionView(selectionInput, props.activeTabId ?? '');
   const multiSelectedIds = useSelectionOf(multiOf);
-  // Align and Distribute's one write (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute").
-  const editor = useOptionalEditorContext();
   // The toolbars mirror the canvas transform, so they follow the view, but only while they show:
   // with nothing selected a zoom renders none of this (docs/specs/008-canvas/blueprints/viewport-store.md).
   const showing = selected !== null || showMultiToolbar;
@@ -270,9 +267,7 @@ export function CanvasSelectionToolbars({
               onExport={props.onExportMultiSelected}
               onTurn={multiTurns ? onTurnSelected : undefined}
               // Align and Distribute (canvas-and-palette.md "Align and Distribute"): an Editor's.
-              onAlign={
-                !readOnly && editor ? (action) => void editor.alignSelection(action) : undefined
-              }
+              onAlign={readOnly ? undefined : props.onAlignSelected}
               onOpenContextMenu={readOnly ? undefined : onOpenMultiContextMenu}
             />
           </FloatingToolbar>
