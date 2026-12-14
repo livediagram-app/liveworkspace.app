@@ -18,7 +18,8 @@ const rail = () => screen.getByRole('navigation', { name: 'Layout categories' })
 const category = (name: RegExp) => within(rail()).getByRole('button', { name });
 const chosen = () =>
   rail().querySelector('[aria-current="true"]')?.getAttribute('data-rail-category');
-const inCategory = (id: string) => SLIDE_LAYOUTS.filter((l) => l.category === id).map((l) => l.id);
+const inCategory = (id: string): string[] =>
+  SLIDE_LAYOUTS.filter((l) => l.category === id).map((l) => l.id);
 const search = (value: string) =>
   fireEvent.change(screen.getByRole('textbox', { name: 'Search layouts' }), {
     target: { value },

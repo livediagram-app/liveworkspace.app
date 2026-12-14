@@ -102,10 +102,10 @@ describe('the cases the browser checks saw (12 December)', () => {
   });
 
   it('never shrinks words carried into Structure’s Field card to tiny type', () => {
-    const page = filled('slide-key-points' as PageLayoutId, WIDE);
-    const placed = pageLayoutById('slide-structure' as PageLayoutId).build(WIDE);
+    const page = filled('slide-key-points', WIDE);
+    const placed = pageLayoutById('slide-structure').build(WIDE);
     const out = carryPageContent(page, placed, WIDE);
     for (const el of out.filter(isText)) expect(px(el), el.label).toBeGreaterThanOrEqual(14);
-    checkCarry(page, 'slide-structure' as PageLayoutId, WIDE);
+    checkCarry(page, 'slide-structure', WIDE);
   });
 });

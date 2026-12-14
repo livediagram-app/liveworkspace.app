@@ -40,16 +40,22 @@ export function CategoryRail({
     );
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
-    let next = at;
-    if (e.key === 'ArrowDown') next = Math.min(buttons.length - 1, at + 1);
-    else if (e.key === 'ArrowUp') next = Math.max(0, at - 1);
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = buttons.length - 1;
-    else if (e.key === 'ArrowRight' && onRight) {
+    if (e.key === 'ArrowRight' && onRight) {
       e.preventDefault();
       onRight();
       return;
-    } else return;
+    }
+    const next =
+      e.key === 'ArrowDown'
+        ? Math.min(buttons.length - 1, at + 1)
+        : e.key === 'ArrowUp'
+          ? Math.max(0, at - 1)
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? buttons.length - 1
+              : null;
+    if (next === null) return;
     e.preventDefault();
     buttons[next]?.focus();
   };

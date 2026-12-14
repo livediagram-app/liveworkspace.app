@@ -197,12 +197,16 @@ describe('a hovered layout is what a press lands', () => {
     render(
       <PageLayoutsButton
         page={page!}
+        pageAt={0}
+        pageCount={1}
         labelled
         onApply={(layout) => void h.edits().applyLayout('page-1', layout)}
         onPreview={(layout, how) => h.edits().previewLayout('page-1', layout, how)}
       />,
     );
     fireEvent.click(document.querySelector('button[aria-label="Layout"]')!);
+    // Big Number is a Data layout; the gallery opens on Intro for the tab's first page.
+    fireEvent.click(document.querySelector('[data-rail-category="data"]')!);
     const tile = await vi.waitFor(() => {
       const el = document.querySelector('[data-layout-tile="big-number"]');
       if (!el) throw new Error('no tile yet');
