@@ -45,8 +45,8 @@ point, and stays attached as the trunk moves.
   endpoints with a depth guard so a pathological cycle can't loop forever.
 - `arrowSnapPoints(arrow, elements)` and `snapToArrowPoint(cursor, elements,
 threshold, excludeId)` (`geometry-snapping.ts`) compute the dots + the nearest
-  connection; `snapToArrowPoint` skips the dragged arrow and any arrow already
-  attached to it (no two-arrow cycle).
+  connection; `snapToArrowPoint` skips the dragged arrow and every arrow hanging off
+  it, directly or through other arrows (no loop, which no end could resolve).
 - Cascade rules mirror pinned: duplicating remaps the connection to the copied
   target when present (`factories.ts`); deleting a target arrow cascade-deletes
   the arrows attached to it, and those hung off THEM in turn, so deleting a box
