@@ -11,6 +11,7 @@
 import type { Element, Layer } from './index';
 import { resolveLayerId, tabLayers } from './layers';
 import { isCollabPanelShape } from './collab-shapes';
+import { dotsOn } from '@liveworkspace/model-core/vote-rules';
 
 // --- Timer -----------------------------------------------------------------
 
@@ -165,7 +166,6 @@ export {
   voteHidesTallies,
   votesSpentBy,
 } from '@liveworkspace/model-core/vote-rules';
-import { dotsOn } from '@liveworkspace/model-core/vote-rules';
 
 // Which element kinds a dot-vote can land on (docs/specs/012-collaboration/session-tools.md): stickies, images,
 // and shapes — but NOT a `frame` (it's a section backdrop, not content),

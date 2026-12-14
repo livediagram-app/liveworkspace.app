@@ -78,14 +78,11 @@ function judgeTab(tab: Rec, rules: RoomElementRules): RoomOpRefusal | null {
   return null;
 }
 
-// A patch (some fields of one element) is the room's alone: it makes one from a Participant's change, out of the
-// stored element it has just written, and no editor sends one. So one from a socket is refused whatever it holds,
-// and judging it needs no element state.
 const NAMELESS: RoomOpRefusal = { reason: 'invalid-tab', field: 'name' };
 
 // A tab's own fields, as every tab save judges them: a name that is text (the whole tab must carry one; a patch may
 // leave it out, never clear it), then the product's own rule. Without this, one op left every peer holding a tab
-// none of them could save (docs/specs/012-collaboration/realtime-conflict-resolution.md "A tab keeps its name").
+// none of them could save (each product's realtime-conflict-resolution.md "A tab keeps its name as text").
 function judgeTabFields(
   fields: Rec,
   tabId: unknown,
@@ -97,6 +94,9 @@ function judgeTabFields(
   return found ? { reason: 'invalid-tab', field: found.field } : null;
 }
 
+// A patch (some fields of one element) is the room's alone: it makes one from a Participant's change, out of the
+// stored element it has just written, and no editor sends one. So one from a socket is refused whatever it holds,
+// and judging it needs no element state.
 function roomMadeOp(inner: Rec): RoomOpRefusal {
   const id = typeof inner.id === 'string' && inner.id.length > 0 ? inner.id : undefined;
   return id === undefined
