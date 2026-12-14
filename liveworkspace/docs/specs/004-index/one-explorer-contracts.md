@@ -403,8 +403,9 @@ index nothing while it runs).
   at the index can reach every isolate's copy. So the item's room, the one place every request about the item meets
   whichever isolate it came through, checks each grant it is handed against its standing: while the item is put away,
   a grant signed before the stored `at` (its `iatMs`, else `iat`) is refused, `409 archived` for an archived item and
-  the app's trashed answer (`410 <noun>_trashed`) for one in the Trash, on every REST and MCP call and on a room
-  ticket the worker mints from a grant it fetched. A grant signed after `at` is never refused (none is signed for an
+  the app's trashed answer (`410 <noun>_trashed`) for one in the Trash, on every REST and MCP call, on a room
+  ticket the worker mints from a grant it fetched, and on the room's WebSocket upgrade, whatever grant its ticket
+  holds (a session the put away closed cannot rejoin on the grant it had). A grant signed after `at` is never refused (none is signed for an
   archived item, and a trashed one carries `trashed`), and a standing that is not put away refuses nothing, so a move
   out or a restore opens the item again on the next call. The refusal carries `X-Item-Put-Away: archived|trashed`;
   the worker then drops the grant it holds for that caller and item, so the next call asks the index again, which
