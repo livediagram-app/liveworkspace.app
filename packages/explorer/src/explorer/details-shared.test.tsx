@@ -85,6 +85,25 @@ describe('Shared With Me', () => {
     await waitFor(() => expect(index.count('removeShared')).toBe(1));
   });
 
+  it('counts one fewer on its sidebar row once an item is dismissed', async () => {
+    const index = createFakeIndex({
+      items: [
+        makeItem(1, { sharedVia: 'c1', ownerId: 'user_ann' }),
+        makeItem(2, { sharedVia: 'c2', ownerId: 'user_bo' }),
+      ],
+    });
+    page(index, { kind: 'shared' });
+    expect(
+      await screen.findByRole('treeitem', { name: 'Shared With Me (2 shared with you)' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss Item 1 from Shared With Me' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(index.count('removeShared')).toBe(1));
+    expect(
+      await screen.findByRole('treeitem', { name: 'Shared With Me (1 shared with you)' }),
+    ).toBeTruthy();
+  });
+
   it('keeps aria-rowcount off its list, where the role does not allow it', async () => {
     const index = createFakeIndex({
       items: [makeItem(1, { sharedVia: 'c1', ownerId: 'user_ann' })],

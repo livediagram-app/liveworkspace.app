@@ -271,13 +271,18 @@ export function createItemActions({
         return null;
       }
     },
-    dismissShared: (item) =>
-      optimistic(
+    dismissShared: async (item) => {
+      const ok = await optimistic(
         item,
         { gone: true },
         () => client.removeShared(item.id),
         `Couldn’t remove ${named(item)} from Shared With Me.`,
-      ),
+      );
+      // The Shared With Me row's count is a read of the Shared list (useSharedCount), taken again when the lists
+      // reload: without it the row kept counting what was just dismissed.
+      if (ok) reloadLists();
+      return ok;
+    },
     emptyTrash: async ({ teamId }) => {
       try {
         const query: { team?: string } = {};
