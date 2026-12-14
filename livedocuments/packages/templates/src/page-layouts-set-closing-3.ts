@@ -162,7 +162,8 @@ function stackedFigure(k: Kit, i: number, y: number, w: number, units: number, b
   const fw = w * 0.46;
   const f = figure(k, 0, y + u * 1.8, fw, value, units);
   const c = muted(textAt(k, bal, fw + u * 3, 0, w - fw - u * 3, caption, type(k, units * 0.42)));
-  const cy = f.y - k.box.y + (f.height - c.height) / 2;
+  // Level with the figure, but never above its top: a two-line caption centred on it rides up to the hairline.
+  const cy = Math.max(f.y - k.box.y + (f.height - c.height) / 2, y + u * 2.6);
   return {
     els: [hairline(k, 0, y, w), f, { ...c, y: Math.round(k.box.y + cy) }] as Element[],
     end: Math.max(below(k, f), cy + c.height),

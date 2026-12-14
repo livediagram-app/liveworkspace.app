@@ -295,9 +295,9 @@ function person(k: Kit, i: number, x: number, y: number, w: number, units: numbe
   };
 }
 
-/** Team: a header line, the title (what the team does) and a lead, six people two by three (three by two on a square and a landscape page
- *  and a landscape page), each a round photo beside their name, role and what to ask them, spread down the page, and
- *  where to find them at the foot. */
+/** Team: a header line, the title (what the team does) and a lead, six people two by three (three by two on a landscape
+ *  page), each a round photo beside their name, role and what to ask them, spread down the page, and where to find them
+ *  at the foot. */
 export function teamPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -306,8 +306,9 @@ export function teamPage(k: Kit): Element[] {
   const tall = shape === 'tall';
   const head = detailIntro(k, tall ? W : W * 0.7, TEAM.title, TEAM.lead);
   const foot = footLine(k, 0, W, TEAM.foot);
-  const cols = tall ? 2 : 3;
-  const gap = u * (tall ? 5 : 4);
+  // Three across only on a landscape page: a square's third is too narrow for a name, a role and what to ask.
+  const cols = shape === 'wide' ? 3 : 2;
+  const gap = u * (shape === 'wide' ? 4 : 5);
   const cw = (W - gap * (cols - 1)) / cols;
   const max = tall ? (H / u >= 140 ? 3.8 : 3.5) : 3.2;
   const rows = spreadRows(
