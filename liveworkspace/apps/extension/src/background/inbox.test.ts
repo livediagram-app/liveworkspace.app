@@ -91,6 +91,34 @@ describe('inboxRows', () => {
     expect(rows.find((r) => r.elementId === 'e2')?.unread).toBe(false);
   });
 
+  it('marks a card the viewer assigned themselves as their own move', () => {
+    const action = {
+      app: 'liveplanner',
+      itemId: 'p1',
+      itemTitle: 'Q1 Launch',
+      tabId: 'b1',
+      elementId: 'c1',
+      actionId: 'a1',
+      status: 'open',
+      assigneeId: 'u1',
+      assignerId: 'u1',
+      assignerName: 'Me',
+      name: 'Write copy',
+      elementLabel: 'Card',
+      description: '',
+      card: null,
+      updatedAt: 1_000,
+    };
+    const rows = inboxRows(
+      data({ actions: [action, { ...action, actionId: 'a2', assignerId: 'u2' }] as never }),
+      'u1',
+    );
+    expect(rows.map((r) => [r.key.endsWith('a1'), r.own === true])).toEqual([
+      [true, true],
+      [false, false],
+    ]);
+  });
+
   it('reads a row marked read as read', () => {
     const t = thread();
     const key = threadKey(t as never);

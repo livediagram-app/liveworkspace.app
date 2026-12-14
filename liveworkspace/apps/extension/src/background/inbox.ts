@@ -77,6 +77,8 @@ export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowV
       url: inboxRowUrl(a.app, key),
       canReply: false,
       live: false,
+      // A card they handed themselves is in their Inbox and its count, but is not news (inbox-notices.md).
+      ...(viewer && a.assignerId === viewer ? { own: true } : {}),
     });
   }
   for (const c of data.calls ?? []) {
