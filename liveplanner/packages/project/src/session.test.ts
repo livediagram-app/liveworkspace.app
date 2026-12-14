@@ -105,7 +105,6 @@ describe('isVotable', () => {
       'pie-chart',
       'bar-chart',
       'line-chart',
-      'sankey',
       'legend',
       'diagram-key',
       'checklist',

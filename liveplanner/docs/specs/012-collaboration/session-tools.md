@@ -219,7 +219,7 @@ Ending a vote persists the host's final state. Server-side merge of the map is
   arrow / annotation. Nor the controls: the Behaviour elements and the
   collaboration panels (temperature, decision, comment and action panels), whose own presses answer them, so a dot would give
   one tap two meanings.
-  Nor the readouts (stat row, pie, bar and line charts, Sankey, progress bar and
+  Nor the readouts (stat row, pie, bar and line charts, progress bar and
   ring, legend, diagram key) or a checklist: a readout shows what the board says
   and a checklist is a to-do list, like the action panel, so neither is an idea
   to rank. A template's numbers and checklists can then sit on the Stickies layer

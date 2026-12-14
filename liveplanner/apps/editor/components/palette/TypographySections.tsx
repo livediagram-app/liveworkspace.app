@@ -30,7 +30,7 @@ const TEXT_PADDING_OPTIONS: { key: Padding; label: string }[] = [
 
 // A key's Text Size (docs/specs/009-elements/pie-chart.md): the one Text Size control with no Scale,
 // since a key has no label to fit, for a menu section that owns a text size but not a label (a
-// chart's key, a Legend card, a Sankey's labels). Its presets read the legend's own scale.
+// chart's key, a Legend card). Its presets read the legend's own scale.
 export function LegendTextSize(props: Omit<Parameters<typeof TextSizeControl>[0], 'withScale'>) {
   return <TextSizeControl {...props} presetPx={props.presetPx ?? legendFontPx} withScale={false} />;
 }

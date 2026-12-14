@@ -121,9 +121,6 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   // Legend (docs/specs/009-elements/pie-chart.md): narrower than a checklist, because a key is a swatch and
   // a word, and short enough to sit in a corner beside the thing it explains.
   legend: { width: 180, height: 132 },
-  // Sankey (docs/specs/009-elements/sankey.md): wide, because a Sankey reads left to right across its
-  // columns, and the starter budget has four of them, each with a label beside its bar.
-  sankey: { width: 560, height: 300 },
   // Portal (docs/specs/009-elements/portal-element.md): portal-shaped: taller than it is wide, like a portal.
   portal: { width: 72, height: 112 },
   // Tab window (docs/specs/009-elements/tab-window.md, retired): 16:9, TAB_WINDOW_SIZE, for a stored one's kind swap.

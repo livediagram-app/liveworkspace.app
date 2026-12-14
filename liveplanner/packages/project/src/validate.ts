@@ -164,7 +164,6 @@ export const SHAPE_KINDS = new Set<string>([
   'code-block',
   'checklist',
   'legend',
-  'sankey',
   'icon',
   'sticker',
   // Plan board and Plan card (docs/specs/026-plan/plan-board.md).

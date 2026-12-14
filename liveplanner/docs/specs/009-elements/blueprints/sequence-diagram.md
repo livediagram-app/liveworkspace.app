@@ -12,7 +12,7 @@ Derived from [The sequence diagram](../sequence-diagram.md). Defaults in [DEFAUL
 | `apps/editor/components/dialogs/SequenceDialog.tsx`                         | The dialog: tabs, draft, preview, footer                  |
 | `../packages/workbench/src/components/dialogs/SequenceParticipantStrip.tsx` | Participant chips and the open chip's editor              |
 | `../packages/workbench/src/components/dialogs/SequenceMessageList.tsx`      | Numbered message rows, Add Message                        |
-| `../packages/workbench/src/components/dialogs/DialogTabs.tsx`               | The tab bar, shared with the Sankey Flows dialog          |
+| `../packages/workbench/src/components/dialogs/DialogTabs.tsx`               | The tab bar                                               |
 | `apps/editor/hooks/canvas/useSequenceSetters.ts`                            | The dialog's writes, one commit each                      |
 | `apps/editor/lib/sequence-edit.ts`                                          | `canEditSequence`: an Editor, on an unlocked diagram      |
 

@@ -24,7 +24,6 @@ records nothing.
 | [Card type editor](../026-plan/item-types.md#editing-a-type)      | The editor's title row                           | Whoever can open the editor (an Editor)      |
 | [Share dialog](editor-app.md#share-dialog)                        | The dialog's title row (not on the offline gate) | The owner (only the owner can open it)       |
 | [Dashboard Settings](../026-plan/plan-tabs.md#dashboard-settings) | The settings panel's title row                   | An Editor (only an Editor sees the settings) |
-| [Sankey Flows dialog](../009-elements/sankey.md#show-me)          | The dialog's title row                           | An Editor (only an Editor opens the dialog)  |
 
 A new Show Me surface is added to this table, and its own spec says its steps.
 
@@ -72,7 +71,7 @@ points only at controls that person can use. Each surface's spec names who that 
 
 Each surface sends three literal events under its own token `<Surface>Tour`: `UI` · `Started` · `<Surface>Tour`
 when the button is pressed, and `UI` · `Ended` · `<Surface>TourCompleted` or `<Surface>TourSkipped`. The tokens:
-`CardTypeTour`, `ShareTour`, `DashboardTour`, `SankeyFlowsTour` (with the Sankey element's code, which no Plan tab places). Each has its stack (Started,
+`CardTypeTour`, `ShareTour`, `DashboardTour`. Each has its stack (Started,
 Completed, Skipped) on the telemetry dashboard beside the card type tour's, and its explanations.
 
 ## Code

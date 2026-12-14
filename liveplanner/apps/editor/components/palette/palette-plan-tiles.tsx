@@ -6,7 +6,7 @@ import { PLAN_BOARD_PRESETS, type PlanBoardPresetId } from '@liveplanner/items';
 import { PlanBoardTileArt } from '@/components/plan/plan-tile-art';
 import type { PaletteTileDef } from './palette-tile-defs';
 import { PLAN_VIEW_TILES } from './palette-plan-view-tiles';
-import { DASHBOARD_CARD_TILES, DASHBOARD_LAYOUT_TILES } from './palette-dashboard-tiles';
+import { DASHBOARD_CARD_TILES, DASHBOARD_EMBED_TILE } from './palette-dashboard-tiles';
 import { PLAN_SHEET_TILES } from './palette-plan-sheet-tiles';
 
 const GLYPH_PX = 18;
@@ -85,6 +85,6 @@ export const PLAN_TILES: PaletteTileDef[] = [
   // Metrics and visualisations (docs/specs/026-plan/plan-views.md): plan views placed on the canvas.
   ...PLAN_VIEW_TILES,
   ...PLAN_SHEET_TILES,
-  ...DASHBOARD_LAYOUT_TILES,
+  DASHBOARD_EMBED_TILE,
   ...DASHBOARD_CARD_TILES,
 ];

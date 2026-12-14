@@ -91,7 +91,7 @@ element leaves unset, plus how a line is drawn (Sketch, Marker).
 - **Sequence diagrams** draw their participants' boxes and their message lines by hand too, since they are the
   same boxes and arrows the canvas draws ([The sequence diagram](../009-elements/sequence-diagram.md) "Look").
 - **Every other face is drawn by hand too.** Whatever an element draws beyond its sketched body is split into two
-  layers: charts, legends, progress, rating, checklists, code blocks, concept graphics, Sankey,
+  layers: charts, legends, progress, rating, checklists, code blocks, concept graphics,
   badges, steps, cards, pointer notes, stacks, boundaries, diagram keys, people, web components, Plan boards,
   cards, views and sheets, collaboration panels, buttons, pickers, portals, a stored tab window's frame, link cards, a video's frame, annotation markers, a table's grid, a lane's gutter, a record's
   rows, a page's fold, a browser's chrome and an inline icon beside a label.
@@ -159,8 +159,7 @@ Sketch is a pencil's wandering double line, Marker is one bold stroke per edge, 
     card (40 px tall, every card on a phone) included, on the canvas and in a Board's image, export and thumbnail
     alike. The face's own box (a panel's, a banner's, a timer's), whichever
     part paints it, is coloured in as a shape's body is.
-  - A **shape** (a concept graphic's band, tier, disc, ring or arc, a chart's bar, slice or ring, a Sankey's
-    node) is coloured in and outlined in marker in its own colour: the outline in its stroke, or its fill when it
+  - A **shape** (a concept graphic's band, tier, disc, ring or arc, a chart's bar, slice or ring) is coloured in and outlined in marker in its own colour: the outline in its stroke, or its fill when it
     has none, the colouring in streaks over its solid fill. A ring or arc drawn as a line is one bold marker
     stroke along it.
   - **Small parts** (chips, pills, badges, inputs, buttons, check boxes, glyphs, axes, grid lines, anything under

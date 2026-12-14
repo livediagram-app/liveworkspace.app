@@ -1,9 +1,8 @@
-// A Dashboard's Layout tiles (docs/specs/026-plan/plan-tabs.md "Dashboard tab"), named for what they hold: a Metrics
-// Row (four short slots), a Chart Row (two), a Board Row (one tall slot across the page) and a Slot. Dragged onto the
-// page they land in the zone under the pointer (a row between rows, a slot at a gap in a row, or a row of its own);
-// pressed, a row goes at the end and a slot in the last row with room. They ride the plan view action with a
-// `layout:` choice, which only a Dashboard takes (hooks/plan/dashboard-drop.ts); the category shows on a Dashboard tab
-// alone. Each tile's picture is the row it makes.
+// A Dashboard's own tiles (docs/specs/026-plan/plan-tabs.md "Dashboard tab"), which a slot's Add to Slot offers: the
+// Embed File, the written cards (Title, Status, Checklist, Key Date, Links), the figures and chart from a Sheet, the
+// Form Metrics, and a tile per Board or Sheet tab. Each rides the plan view action with a choice only a Dashboard
+// takes (hooks/plan/dashboard-drop.ts). A Dashboard's rows and slots are added on the page itself (AddSlotSides), never
+// from a tile.
 import type { ReactNode } from 'react';
 import { Glyph, PlanIcon, lucideGlyph } from '@liveplanner/ui';
 import {
@@ -35,93 +34,19 @@ import type { PlanTabEntry } from '@/hooks/plan/plan-tab-list-store';
 import type { PaletteTileDef } from './palette-tile-defs';
 import { LiveEmbedTileArt } from '@liveworkspace/workbench/components/palette/embed-tile-art';
 
-// A row drawn small: `slots` slots across, at `h` of the 20-unit glyph's height; a Slot is one slot with a plus.
-function LayoutGlyph({ slots, h, plus = false }: { slots: number; h: number; plus?: boolean }) {
-  const gap = 1.5;
-  const w = (17 - gap * (slots - 1)) / slots;
-  const y = 10 - h / 2;
-  return (
-    <Glyph size={18} units={20}>
-      {Array.from({ length: slots }, (_, i) => (
-        <rect
-          key={i}
-          x={1.5 + i * (w + gap)}
-          y={y}
-          width={w}
-          height={h}
-          rx={1.6}
-          fill="currentColor"
-          fillOpacity={0.18}
-        />
-      ))}
-      {plus ? <path d="M10 7.5v5M7.5 10h5" /> : null}
-    </Glyph>
-  );
-}
-
-// The rows the Layout tiles add (their height and slots are dashboard-drop DASHBOARD_LAYOUT_ROWS').
-const DASHBOARD_ROW_TILES = [
-  {
-    id: 'row-metrics',
-    caption: 'Metrics Row',
-    slots: 4,
-    glyphH: 6,
-    description: 'Four short slots side by side, for metrics: counts, completion, due soon.',
-  },
-  {
-    id: 'row-charts',
-    caption: 'Chart Row',
-    slots: 2,
-    glyphH: 10,
-    description: 'Two slots side by side, for charts, a small board or sheet, or notes.',
-  },
-  {
-    id: 'row-board',
-    caption: 'Board Row',
-    slots: 1,
-    glyphH: 15,
-    description: 'One tall slot across the page, for a board or sheet to work in.',
-  },
-] as const;
-
-export const DASHBOARD_LAYOUT_TILES: PaletteTileDef[] = [
-  ...DASHBOARD_ROW_TILES.map((r): PaletteTileDef => ({
-    id: `dashboard:${r.id}`,
-    section: 'dashboard-layout',
-    label: `Add ${r.caption}`,
-    caption: r.caption,
-    description: r.description,
-    noTint: true,
-    action: { type: 'shape', kind: 'plan-view', plan: `layout:${r.id}` },
-    icon: <LayoutGlyph slots={r.slots} h={r.glyphH} />,
-  })),
-  {
-    id: 'dashboard:slot',
-    section: 'dashboard-layout',
-    label: 'Add Slot',
-    caption: 'Slot',
-    description:
-      'One more slot: drop it at either end of a row or between two slots, or between rows for a row of its own.',
-    noTint: true,
-    action: { type: 'shape', kind: 'plan-view', plan: 'layout:slot' },
-    icon: <LayoutGlyph slots={1} h={12} plus />,
-  },
-  // Embed File (docs/specs/013-workspace/embeds.md "Embed File on a Dashboard", Work Tracker 1375): another app's file
-  // in a slot, live and read-only. Also under Add to Slot's Utilities.
-  {
-    id: 'dashboard:embed-file',
-    section: 'dashboard-layout',
-    label: 'Add Embed File',
-    caption: 'Embed File',
-    description:
-      'A file from any of our apps (a canvas, another plan, a page, a design or a knowledgebase), live and read-only. Placing it asks the role for the file’s tab; everyone sees it with their own access.',
-    noTint: true,
-    action: { type: 'shape', kind: 'plan-view', plan: EMBED_FILE_CHOICE },
-    icon: <LiveEmbedTileArt />,
-  },
-];
-
-export const DASHBOARD_EMBED_TILE = DASHBOARD_LAYOUT_TILES.at(-1)!;
+// Embed File (docs/specs/013-workspace/embeds.md "Embed File on a Dashboard"): another app's file in a slot, live
+// and read-only, under Add to Slot's Utilities.
+export const DASHBOARD_EMBED_TILE: PaletteTileDef = {
+  id: 'dashboard:embed-file',
+  section: 'dashboard-layout',
+  label: 'Add Embed File',
+  caption: 'Embed File',
+  description:
+    'A file from any of our apps (a canvas, another plan, a page, a design or a knowledgebase), live and read-only. Placing it asks the role for the file’s tab; everyone sees it with their own access.',
+  noTint: true,
+  action: { type: 'shape', kind: 'plan-view', plan: EMBED_FILE_CHOICE },
+  icon: <LiveEmbedTileArt />,
+};
 
 // A Title drawn small: a heavy heading line over two light lines of description.
 function TitleGlyph() {

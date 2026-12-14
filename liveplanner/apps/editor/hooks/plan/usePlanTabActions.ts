@@ -6,13 +6,9 @@
 import { useCallback, useMemo } from 'react';
 import {
   DASHBOARD_ROW_H_DEFAULT,
-  DASHBOARD_SLOTS_MAX,
   addDashboardRow,
-  addDashboardSlot,
   dashboardElementIds,
   dashboardFromPreset,
-  insertDashboardRow,
-  insertDashboardSlot,
   placeDashboardDuplicate,
   isDefaultTabName,
   newDashboardCard,
@@ -74,10 +70,8 @@ export type PlanTabActions = {
   // An Embed File's redrawn snapshot (live-embeds.md "Kept fresh"), outside undo history; nothing when the slot holds
   // no embed or already shows that picture.
   refreshEmbedPoster: (slotId: string, poster: string) => void;
-  // Something from the palette, dropped on `at` (or pressed: null slot and row). A plan view, a new Board or Sheet tab
-  // (after this one) or a note fills the slot dropped on, or the first empty slot (a new row's when every slot is
-  // full). A row goes under the row dropped on (at the end when pressed); a slot joins the row dropped on (the last
-  // row with room when pressed, or a new row).
+  // Something from Add to Slot, placed in the slot `zone` names (or, with no zone, the first empty slot, a new row's
+  // when every slot is full): a plan view, a card, a new Board or Sheet tab (after this one), a tab or a note.
   placeItem: (item: DashboardItem, zone: DashboardZone | null) => void;
   // A slot removed with whatever element it held, one step (the row too when it was the row's last slot).
   removeSlot: (rowId: string, slotId: string) => void;
@@ -328,42 +322,8 @@ export function usePlanTabActions({
     },
     [tickTabs, activeId],
   );
-  // A Layout tile: a row, or a slot.
-  // A Layout tile: a row (at the gap dropped on, else the end), or a slot (at the gap in the row dropped on, a row of its
-  // own at a gap between rows, else pressed: the last row with room, or a new row).
-  const changeLayout = useCallback(
-    (item: Extract<DashboardItem, { kind: 'row' | 'slot' }>, zone: DashboardZone | null) => {
-      if (item.kind === 'row') {
-        changeDashboard(
-          (l) =>
-            insertDashboardRow(
-              l,
-              zone?.kind === 'row-gap' ? zone.index : l.rows.length,
-              item.height,
-              item.slots,
-              newId,
-            ),
-          'DashboardRow',
-        );
-        return;
-      }
-      changeDashboard((l) => {
-        if (zone?.kind === 'slot-gap') return insertDashboardSlot(l, zone.rowId, zone.index, newId);
-        if (zone?.kind === 'row-gap')
-          return insertDashboardRow(l, zone.index, DASHBOARD_ROW_H_DEFAULT, 1, newId);
-        const roomy = [...l.rows].reverse().find((r) => r.slots.length < DASHBOARD_SLOTS_MAX);
-        const added = roomy ? addDashboardSlot(l, roomy.id, newId) : l;
-        return added !== l ? added : addDashboardRow(l, newId);
-      }, 'DashboardSlot');
-    },
-    [changeDashboard],
-  );
   const placeItem = useCallback<PlanTabActions['placeItem']>(
     (item, zone) => {
-      if (item.kind === 'row' || item.kind === 'slot') {
-        changeLayout(item, zone);
-        return;
-      }
       const slotId = zone?.kind === 'slot' ? zone.slotId : null;
       // The element or tab is made once, outside the update (React may run an updater twice).
       // A plan view is an element of the dashboard itself (plan-tabs.md "Slot content"); a new board or Sheet is a
@@ -466,7 +426,7 @@ export function usePlanTabActions({
       }
       track('Plan', 'Changed', 'DashboardContent');
     },
-    [commitTabs, activeId, changeLayout, tabHooks],
+    [commitTabs, activeId, tabHooks],
   );
   const removeSlot = useCallback<PlanTabActions['removeSlot']>(
     (rowId, slotId) => {

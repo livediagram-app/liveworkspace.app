@@ -41,7 +41,7 @@ The picture wears the element's own look, so it follows the tab's theme like any
 
 ## Editing
 
-A sequence is too much to edit in a menu, so it has its own dialog, as the [Sankey](sankey.md) has its Flows dialog.
+A sequence is too much to edit in a menu, so it has its own dialog.
 
 ### The menu
 

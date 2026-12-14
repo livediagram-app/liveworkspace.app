@@ -300,7 +300,7 @@ export function TargetPresetsSection({
       <CodeThemePresetsSection current={target.codeTheme} props={props} accordion={accordion} />
     );
   }
-  // Charts style per slice and a Sankey per node, so the grid is their palette rather than a look.
+  // Charts style per slice, so the grid is their palette rather than a look.
   if (target.type === 'shape' && takesChartPalette(target.shape)) {
     return (
       <ChartPalettePresetsSection

@@ -73,11 +73,6 @@ import { ChartPalettePresets } from './StylePresets';
 
 // Plan's UI loads only when it is drawn (docs/specs/026-plan/plan-mode.md "Cost"), so a project without
 // Plan pays nothing for it.
-// A Sankey's sections (docs/specs/009-elements/sankey.md "The menu") load only when a Sankey's menu opens.
-const SankeyMenuSections = dynamic(
-  () => import('./SankeyMenuSection').then((m) => m.SankeyMenuSections),
-  { ssr: false },
-);
 const PlanBoardMenuSections = dynamic(
   () => import('./PlanBoardMenuSection').then((m) => m.PlanBoardMenuSections),
   { ssr: false },
@@ -116,8 +111,6 @@ type ElementDataSectionsProps = {
   isCodeBlock: boolean;
   isChecklist: boolean;
   isLegend: boolean;
-  // Sankey diagram (docs/specs/009-elements/sankey.md): its Sankey and Display sections.
-  isSankey: boolean;
   isPortal: boolean;
   isSessionButton: boolean;
   isPicker: boolean;
@@ -144,7 +137,6 @@ export function ElementDataSections({
   isCodeBlock,
   isChecklist,
   isLegend,
-  isSankey,
   isPortal,
   isSessionButton,
   isPicker,
@@ -187,7 +179,6 @@ export function ElementDataSections({
     isCodeBlock ||
     (isChecklist && rowsOffered) ||
     isLegend ||
-    isSankey ||
     isPortal ||
     isSessionButton ||
     isPicker ||
@@ -447,19 +438,6 @@ export function ElementDataSections({
                 onReset={() => props.onApplyChartPalette(null)}
               />
             </MenuAccordionSection>
-          ) : null}
-          {/* Sankey (docs/specs/009-elements/sankey.md): its flows and node colours, then how it draws. Only
-            for someone who may edit it (an Editor, on an unlocked diagram). */}
-          {isSankey && shapeTarget && props.sankey ? (
-            <SankeyMenuSections
-              target={shapeTarget}
-              handlers={props.sankey}
-              sectionProps={sectionProps}
-              onOpen={props.onOpenTools}
-              inline={surface === 'dialog'}
-              onPreviewTextSize={props.onPreviewTextSize}
-              onPreviewEnd={props.onPreviewStyleEnd}
-            />
           ) : null}
           {/* Portal (docs/specs/009-elements/portal-element.md) — its name, where it leads (any tab), and a
             shortcut to create the far end. See PortalMenuSection. */}

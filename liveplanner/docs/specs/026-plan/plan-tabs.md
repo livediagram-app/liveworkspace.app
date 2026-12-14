@@ -354,7 +354,9 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
     so it survives moving, swapping, Duplicate, a JSON export and import, and every edit to the card. The image export
     draws the fill, border and inks (no shadow).
 - **Filling a slot**: from its **Add to Slot** (below). Plan has no palette ([No palette](plan-mode.md#no-palette)),
-  so everything a slot holds is picked there.
+  so everything a slot holds is picked there. Rows and slots themselves come from a preset layout, a slot's **Add a
+  Slot** sides and Dashboard Settings' **Add Row**, never from a tile: there are no Layout tiles (no Metrics Row,
+  Chart Row, Board Row or Slot).
 - **A new board or Sheet is a tab of its own**: picking one under **New Board** or **New Sheet** makes a Board tab or
   a Sheet tab for it, as Start Planning makes one (its kind, opening in Plan, a board drawing its cards Detailed, a
   board bringing its preset's card types), named as Start Planning names it (the board's title, such as "Kanban"; the
@@ -425,8 +427,8 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
   - **Note**: a heading and short text, typed in place (each field one step when left).
   - **Embed File** (Work Tracker 1375): a file from any of our apps (a canvas, another plan, a page, a design or
     a knowledgebase) shown live and read-only in the slot, each reader with their own access
-    ([Embed File on a Dashboard](../013-workspace/embeds.md#embed-file-on-a-dashboard)). Placed from the palette's
-    Layout or Add to Slot's Utilities, it opens Embed File at once; empty, the slot says "Choose a file" and an
+    ([Embed File on a Dashboard](../013-workspace/embeds.md#embed-file-on-a-dashboard)). Placed from Add to Slot's
+    Utilities, it opens Embed File at once; empty, the slot says "Choose a file" and an
     Editor's press (or a double-click) opens it again, as **Change File** in its Slot Settings does once one is chosen.
 - Elements on a Dashboard tab are only ever in a slot: never moved, resized, rotated, layered or animated; a slot's
   element is removed with the slot's Clear.

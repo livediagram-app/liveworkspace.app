@@ -427,8 +427,6 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Progress-ring',
     'Rating',
     'Legend',
-    // Sankey diagram (docs/specs/009-elements/sankey.md): a Build element; its kind has no hyphen to keep.
-    'Sankey',
   ],
   // The Collaborate category (docs/specs/012-collaboration/temperature-check.md, decision-record.md) — its own
   // bucket rather than more entries under `tools`, because the palette gave it its own category and the
