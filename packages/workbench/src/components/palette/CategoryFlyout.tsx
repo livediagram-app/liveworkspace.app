@@ -138,7 +138,6 @@ export function FlyoutHeader({
   tagline,
   count,
   aside,
-  wrap = false,
 }: {
   icon: ReactNode;
   title: ReactNode;
@@ -146,9 +145,6 @@ export function FlyoutHeader({
   count?: number | undefined;
   // Something at its end in place of the count (a photo tool's Reset).
   aside?: ReactNode;
-  // The line runs to two lines rather than cutting off (a photo tool's, which says how to use it). On a phone every
-  // line may: the flyout is the screen's width there, and one line cut most of them mid-word.
-  wrap?: boolean;
 }) {
   return (
     <header className="flex items-center gap-3 border-b border-slate-100 px-3.5 pb-3 pt-3.5 dark:border-slate-800">
@@ -163,7 +159,9 @@ export function FlyoutHeader({
           {title}
         </h3>
         <p
-          className={`${wrap ? 'line-clamp-2' : 'truncate phone:line-clamp-2 phone:whitespace-normal'} text-[12px] leading-snug text-slate-500 dark:text-slate-400`}
+          // Wraps in full, never cut off: the one sentence that says what the category holds (Work Tracker 1798). Each
+          // tagline is kept to two lines at the narrowest flyout.
+          className="text-pretty text-[12px] leading-snug text-slate-500 dark:text-slate-400"
         >
           {tagline}
         </p>

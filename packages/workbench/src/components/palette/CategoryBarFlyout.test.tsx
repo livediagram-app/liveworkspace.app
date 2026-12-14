@@ -6,6 +6,7 @@ import { configureWorkbench, resetWorkbenchForTests } from '../../bindings';
 import { testBindings } from '../../lib/testing/bindings';
 import { CategoryBarButtons, HOVER_CLOSE_MS, HOVER_OPEN_MS, useCategoryBar } from './CategoryBar';
 import { CategoryBarFlyout } from './CategoryBarFlyout';
+import { DEFAULT_HINT } from './category-flyout-items';
 import { flyoutCategoryWidthPx, type FlyoutKit } from './category-flyout-kit';
 import {
   CATEGORIES,
@@ -154,7 +155,7 @@ describe('the flyout', () => {
   it('says what the pointed-at tile does in its footer, or the hint', () => {
     show();
     open('Build');
-    expect(footer(flyout())).toContain('Click to add one, or drag it onto the canvas.');
+    expect(footer(flyout())).toContain(DEFAULT_HINT);
     fireEvent.pointerEnter(tileIn(flyout(), 'Card'));
     expect(footer(flyout())).toContain('Choose a preset to start from.');
     fireEvent.pointerEnter(tileIn(flyout(), 'Devices'));
@@ -246,7 +247,7 @@ describe('a tile’s side panel', () => {
     open('Build');
     fireEvent.click(tileIn(flyout(), 'Devices'));
     expect(side()!.textContent).toContain('Frames to set a screen design in.');
-    expect(footer(side())).toContain('Click to add one');
+    expect(footer(side())).toContain('Click one, then click to drop');
     fireEvent.pointerEnter(tileIn(side(), 'Phone'));
     expect(footer(side())).toContain('Phone');
     fireEvent.click(tileIn(side(), 'Phone'));

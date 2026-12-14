@@ -97,7 +97,6 @@ export function PhotoPhoneOptionsSheet({ photo }: { photo: PhotoEditorView }) {
           icon={<Icon />}
           title={name}
           tagline={transform ? 'Set the box’s numbers, then Commit.' : (TOOL_BLURBS[tool!] ?? '')}
-          wrap
           aside={
             tool && !transform ? (
               <button
