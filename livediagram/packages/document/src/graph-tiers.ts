@@ -30,17 +30,10 @@ const SPLIT_MIN = 6;
 const SPLIT_MAX_NODES = 32;
 
 /**
- * The graph in tiers, or null when it is not a system diagram the tiers suit (too few services and pieces of
- * infrastructure, a line to a group itself, or too large). `axis` TB runs the tiers down the page, LR across it.
+ * The `keep` best tier layouts by their straight-line score (graph-tiers-arrange.ts), best first; null when the graph
+ * is not a system diagram the tiers suit (too few services and pieces of infrastructure, a line to a group itself, or
+ * too large). `axis` TB runs the tiers down the page, LR across it.
  */
-export function layoutTiers(
-  graph: DiagramGraph,
-  opts: { axis: 'TB' | 'LR'; look?: GraphLook; makeEdgeId?: () => string },
-): Element[] | null {
-  return tierOptions(graph, opts, 1)?.[0] ?? null;
-}
-
-/** The `keep` best tier layouts by their straight-line score (graph-tiers-arrange.ts), best first; null as above. */
 export function tierOptions(
   graph: DiagramGraph,
   opts: { axis: 'TB' | 'LR'; look?: GraphLook; makeEdgeId?: () => string },

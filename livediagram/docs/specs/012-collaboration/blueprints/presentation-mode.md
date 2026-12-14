@@ -81,7 +81,6 @@ export type TemplateSlideSpec = {
 };
 export const TEMPLATE_SLIDES: Partial<Record<TemplateKind, readonly TemplateSlideSpec[]>>;
 // packages/templates/src/template-slides.ts
-export function isPresentedTemplate(kind: TemplateKind): boolean;
 export function templateSlides(kind: TemplateKind, tab: Tab, newId: () => string): Slide[];
 export function withAppendedSlides(
   presentation: string | null,

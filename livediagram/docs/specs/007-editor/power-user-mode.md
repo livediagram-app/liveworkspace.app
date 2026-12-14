@@ -42,7 +42,7 @@ Everyone now gets the same interface, today's default.
 ## Help
 
 The help article (User Interface › Power user mode) is retired: its address lands on Settings (the router's
-`LEGACY_HELP_ARTICLES` and a moved stub in the help app, `powerUserModeMoved` in help-site), and the Settings, Quick
+`LEGACY_HELP_ARTICLES` and the help app's `HELP_REDIRECTS`), and the Settings, Quick
 Controls, Title Bar, Toolbar, Dark Mode, Explorer panel, Multi-select and Search panel articles no longer mention the
 mode.
 

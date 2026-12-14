@@ -247,8 +247,6 @@ export function applyBpmnVariant<E extends { shape: string }>(
 // ---------------------------------------------------------------------------------------------------------------
 
 export type BpmnFlow = 'message' | 'association';
-export const BPMN_FLOWS: readonly BpmnFlow[] = ['message', 'association'];
-export const isBpmnFlow = (v: unknown): v is BpmnFlow => v === 'message' || v === 'association';
 
 /** The two non-default flows as arrow fields (docs/specs/009-elements/bpmn.md "Lines"); a sequence flow is the
  *  default arrow. */

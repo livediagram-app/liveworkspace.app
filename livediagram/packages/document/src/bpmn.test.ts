@@ -4,7 +4,6 @@ import {
   BPMN_DATA_OBJECT_GEOMETRY,
   BPMN_FAMILY_SYMBOLS,
   BPMN_FLOW_LOOKS,
-  BPMN_FLOWS,
   BPMN_POOL_FIELDS,
   BPMN_SYMBOL_LABELS,
   BPMN_SYMBOLS,
@@ -16,7 +15,6 @@ import {
   bpmnNameSitsUnder,
   bpmnSize,
   bpmnSymbolOf,
-  isBpmnFlow,
   isBpmnSymbol,
   withBpmnSymbol,
 } from './bpmn';
@@ -128,8 +126,6 @@ describe('the palette variants', () => {
 
 describe('the flows', () => {
   it('has a look per flow', () => {
-    expect(BPMN_FLOWS.every(isBpmnFlow)).toBe(true);
-    expect(isBpmnFlow('sequence')).toBe(false);
     expect(BPMN_FLOW_LOOKS.message).toMatchObject({ strokeStyle: 'dashed', arrowEnds: 'both' });
     expect(BPMN_FLOW_LOOKS.association).toMatchObject({ strokeStyle: 'dotted', arrowEnds: 'none' });
   });

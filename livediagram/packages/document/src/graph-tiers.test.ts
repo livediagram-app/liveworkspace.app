@@ -7,7 +7,7 @@ import {
   straightCrossings,
 } from './graph-crossings';
 import { layoutGraph, type GraphInput } from './graph-input';
-import { framesOverlap, layoutTiers, TIERS_MAX_NODES } from './graph-tiers';
+import { framesOverlap, tierOptions, TIERS_MAX_NODES } from './graph-tiers';
 import { inlineQueues } from './graph-tiers-arrange';
 import { flowOrder, ROW_MAX, splitWideRows, type Row } from './graph-tiers-order';
 import { sharedDepth } from './graph-tiers-place';
@@ -55,6 +55,11 @@ const shop = {
 };
 let k = 0;
 const ids = () => `e${++k}`;
+// The best tier layout, or null when the tiers do not suit the graph.
+const layoutTiers = (
+  graph: Parameters<typeof tierOptions>[0],
+  opts: Parameters<typeof tierOptions>[1],
+) => tierOptions(graph, opts, 1)?.[0] ?? null;
 const box = (els: readonly Element[], id: string) => els.find((e) => e.id === id) as BoxedElement;
 const midX = (b: BoxedElement) => b.x + b.width / 2;
 

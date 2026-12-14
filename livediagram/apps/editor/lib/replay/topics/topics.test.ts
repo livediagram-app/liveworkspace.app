@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Tab } from '@livediagram/document';
 import { ALL_TOPIC_CARDS, CURRICULUM } from '../curriculum';
-import { topicMs, type Topic } from '../topic';
+import type { Topic } from '../topic';
 import { OPENABLES } from '@/components/tour/replay-dom';
 import { TOPICS } from '.';
 
@@ -17,6 +17,9 @@ const tab = {
   backgroundColor: '#ffffff',
 } as unknown as Tab;
 const env = { centre: { x: 400, y: 300 }, size: { width: 1440, height: 820 }, tab };
+// A topic's whole length, in ms.
+const topicMs = (topic: Topic) => topic.chapters.reduce((sum, c) => sum + c.ms, 0);
+
 const phone = { ...env, size: { width: 390, height: 700 } };
 
 describe.each(ALL_TOPIC_CARDS.map((c) => [c.id, c] as const))('%s', (id, card) => {
