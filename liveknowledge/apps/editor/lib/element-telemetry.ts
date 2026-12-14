@@ -12,7 +12,7 @@
 // title-cased `Code-Block`), `TechIcon` for a brand mark, `Highlighter`
 // for the highlighter pen.
 
-import { RETIRED_SHAPE_KINDS, type ComponentKind, type Element } from '@liveknowledge/document';
+import { RETIRED_SHAPE_KINDS, type Element } from '@liveknowledge/document';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { titleCaseType, track } from '@/lib/telemetry';
 
@@ -131,26 +131,4 @@ export function elementTelemetryType(element: Element): string {
       return shapeTelemetryToken(element.shape);
     }
   }
-}
-
-// The palette's component tokens (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md), reported straight from
-// the draw path, which knows the ComponentKind it armed. They agree with what
-// elementTelemetryType says for the element that path builds (see
-// SHAPE_TOKENS), so a dropped and a copied stat row count together. Kept here
-// beside the element tokens because they answer the same question: keeping
-// one in the drawing hook is how `Video` came to be missing from the
-// dashboard catalogue, unseen by the test that walks this file.
-export const COMPONENT_TELEMETRY: Record<ComponentKind, string> = {
-  banner: 'Banner',
-  hero: 'Hero',
-  header: 'Header',
-  callout: 'Callout',
-  stat: 'StatRow',
-  process: 'ProcessSteps',
-  avatar: 'Avatar',
-  'logo-strip': 'LogoStrip',
-};
-
-export function componentTelemetryType(kind: ComponentKind): string {
-  return COMPONENT_TELEMETRY[kind];
 }

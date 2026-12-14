@@ -32,6 +32,7 @@ import {
   passesSearchChords,
 } from '@liveworkspace/workbench/lib/typing-target';
 import { altGraphHeld, composedWithAlt } from '@liveworkspace/workbench/lib/composed-key';
+import { alignActionForKey } from '@liveworkspace/workbench/lib/align-actions';
 import { modalTakesHistory } from './panel-history';
 
 // Re-exported so existing importers (the unit test) keep resolving.
@@ -217,6 +218,14 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       if (e.shiftKey && e.code === 'Digit1') {
         e.preventDefault();
         live.onFitToScreen();
+        return;
+      }
+
+      // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): an Editor's
+      // Alt+letter, taken only when the selection offers the action; otherwise the key goes on as before.
+      const alignAction = live.isReadOnly ? null : alignActionForKey(e);
+      if (alignAction && live.onAlignSelection?.(alignAction)) {
+        e.preventDefault();
         return;
       }
 

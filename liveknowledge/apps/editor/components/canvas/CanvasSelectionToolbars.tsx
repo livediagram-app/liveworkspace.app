@@ -84,6 +84,7 @@ export function CanvasSelectionToolbars({
                   ? undefined
                   : () => libraryDraftOf(elements.filter((el) => multiSelectedIds.has(el.id)))
               }
+              onAlign={readOnly ? undefined : props.onAlignMultiSelected}
               onDelete={props.onDeleteMultiSelected}
               onToggleLock={props.onToggleLockMultiSelected}
               onFilter={readOnly ? undefined : props.onFilterMultiSelected}

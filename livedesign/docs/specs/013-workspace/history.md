@@ -61,9 +61,6 @@ at a time with `itemHistory(itemId, { limit, cursor })`.
   turning back is its mark, in place of the item's thumbnail (the row it opened from shows that).
 - **At a glance.** A strip under the header: how many events are loaded ("30+" while older ones remain), how many
   people took part (their avatars, up to three), when it was made and when it last changed.
-- **Filter.** One chip per kind of event present in what is loaded (Edits, Renames, Sharing, Organisation,
-  Comments, ...), with **All** first; shown only when two or more kinds are present. One chip at a time, each a
-  toggle button (`aria-pressed`). With nothing matching, the list says so and offers Show older events and Show all.
 - **The rail.** Events newest first on a vertical rail, one ordered list per day under a sticky day heading:
   **Today**, **Yesterday**, the weekday within the last week, then the date ("Tue, 5 Aug", with its year when not
   this year's). Each heading and time is a `<time datetime>`.
@@ -83,15 +80,15 @@ at a time with `itemHistory(itemId, { limit, cursor })`.
 - **Fit.** A centred panel up to 36 rem wide on a desktop, its body scrolling under the fixed header; edge to edge
   and full height on a phone. Light and dark. Hover transitions are `duration-micro`; a run dealt out fades in, not
   under reduced motion. Escape closes and focus returns to the menu's row.
-- **Speed.** The dialog's code loads when it is first opened. The days, runs, chips and summary are worked out once
-  per loaded page and filter (memoised); 1,000 loaded events group in well under a frame (a test keeps a budget).
+- **Speed.** The dialog's code loads when it is first opened. The days, runs and summary are worked out once
+  per loaded page (memoised); 1,000 loaded events group in well under a frame (a test keeps a budget).
 - **In an editor's Tools, with Snapshots in it** (owner, 2026-11-17; [The footer's Tools
   menu](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md) "History, with Snapshots in it"). The
   editor's History opens inside Tools. For someone who may take snapshots, **Take Snapshot** sits under the header and
   each snapshot is an entry on the rail at the time it was taken: a camera on the brand's wash in place of the
   event's disc, labelled Snapshot, with Revert and Delete confirmed in place
   ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "In History"). A day's heading counts
-  them ("4 events · 1 snapshot"); a filter chip leaves them out, **All** brings them back; snapshots on an item with no
+  them ("4 events · 1 snapshot"); snapshots on an item with no
   events yet show in place of the empty state.
 
 ## 4. Connections and the Audit Log

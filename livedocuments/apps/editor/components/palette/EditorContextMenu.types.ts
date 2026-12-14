@@ -1,5 +1,6 @@
 import type { ElementStyleOps } from '@/lib/element-style-ops';
 import type { RowsEditorKind } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type {
   AnimationSpeed,
   ArrowEnds,
@@ -339,6 +340,12 @@ export type EditorContextMenuProps = {
   // The quick bar's Delete, at its right (docs/specs/008-canvas/element-menu-quick-bar.md): deletes the selection,
   // which the right-click that opened the menu made this element.
   onDeleteElement?: () => void;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): present while
+  // two or more are selected, or one on a page (`alignToPage`, its menu's Align to Page); Distribute (`alignDistribute`)
+  // with three or more.
+  onAlign?: (action: AlignAction) => void;
+  alignDistribute?: boolean;
+  alignToPage?: boolean;
   // The selected elements (multi-selection / group members), so the 'multi'
   // menu can surface the formatting categories that match their types (Colours
   // / Text / Border for boxed, Line + Pointer for arrows). The format setters

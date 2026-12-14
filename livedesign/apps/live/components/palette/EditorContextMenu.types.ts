@@ -1,5 +1,6 @@
 import type { ElementStyleOps } from '@/lib/element-style-ops';
 import type { RowsEditorKind } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { CombineOp } from '@/lib/combine/combine';
 import type { WordmarkPatch } from '@/lib/style-presets';
 import type {
@@ -288,6 +289,12 @@ export type EditorContextMenuProps = {
   // Mirror Copy (docs/specs/007-editor/logo-pages.md "Mirror"): present only while the selection
   // has an element on a logo page to reflect.
   onMirrorCopy?: () => void;
+  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Where it is"): present while the selection
+  // may be aligned, two or more elements, or one on a page (`alignToPage`, its menu's Align to Page). Distribute
+  // (`alignDistribute`) with three or more.
+  onAlign?: (action: AlignAction) => void;
+  alignDistribute?: boolean;
+  alignToPage?: boolean;
   onSetWordmark?: (patch: WordmarkPatch) => void;
   onPreviewWordmark?: (patch: WordmarkPatch) => void;
   // Text Style (docs/specs/008-canvas/canvas-and-palette.md "Text styles"): restyles every text in the selection as a

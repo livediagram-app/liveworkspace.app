@@ -183,3 +183,102 @@ describe('FormStatusBar, Summary', () => {
     );
   });
 });
+
+// docs/specs/030-forms/forms.md "Hearing about responses" (Work Tracker 1805): on a phone an Editor's bar is two rows,
+// so nothing is cut off at 390 or 320 px and every action is in reach.
+describe('FormStatusBar on a phone', () => {
+  const phone = (
+    over: Partial<Parameters<typeof FormStatusBar>[0]['phoneActions'] & object> = {},
+  ) => ({
+    preview: false,
+    togglePreview: vi.fn(),
+    published: true,
+    onShare: vi.fn(),
+    ...over,
+  });
+
+  it('puts the state and count on one row and Summary, Preview, Share Form and Settings on the next', () => {
+    const actions = phone();
+    const toggle = vi.fn();
+    render(
+      <FormStatusBar
+        link={state({ link: { code: 'c', open: true, createdAt: 0 }, responses: 1 })}
+        problem={null}
+        canEdit
+        onFix={() => {}}
+        summary={{ on: false, toggle }}
+        controls={<button type="button">Settings</button>}
+        phoneActions={actions}
+      />,
+    );
+    const bar = document.querySelector('[data-form-status]')!;
+    expect(bar.className).toContain('flex-col');
+    const row = bar.querySelector('[data-form-phone-actions]')!;
+    // The first row wraps rather than swiping or cutting off, and holds no action.
+    const first = bar.firstElementChild!;
+    expect(first.className).toContain('flex-wrap');
+    expect(first.className).not.toContain('overflow-x-auto');
+    expect(first.textContent).toContain('Accepting Responses');
+    expect(first.textContent).toContain('1 response');
+    expect(first.querySelector('button[aria-pressed]')).toBeNull();
+    // Every action, in order, in the second row, each named whole.
+    const names = Array.from(row.querySelectorAll('button')).map(
+      (b) => b.getAttribute('aria-label') ?? b.textContent,
+    );
+    expect(names).toEqual(['Summary', 'Preview', 'Share Form', 'Settings']);
+    fireEvent.click(screen.getByRole('button', { name: 'Summary' }));
+    expect(toggle).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    expect(actions.togglePreview).toHaveBeenCalledTimes(1);
+    const share = screen.getByRole('button', { name: 'Share Form' });
+    expect(share.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(share);
+    expect(actions.onShare).toHaveBeenCalledTimes(1);
+    // Below 380 px the glyphs stand alone, their words kept for screen readers; never clipped, so no descender is cut.
+    const words = row.querySelectorAll('span.whitespace-nowrap');
+    expect(words.length).toBe(3);
+    for (const word of words) {
+      expect(word.className).toContain('max-[379px]:sr-only');
+      expect(word.className).not.toContain('truncate');
+    }
+    // Equal quarters: a grid, not padded flex items beside an unpadded cog wrapper.
+    expect(row.className).toContain('auto-cols-fr');
+  });
+
+  it('reads Edit Form while previewing, pressed, with no Settings', () => {
+    const actions = phone({ preview: true, published: false });
+    render(
+      <FormStatusBar
+        link={state(null)}
+        problem={null}
+        canEdit
+        onFix={() => {}}
+        phoneActions={actions}
+      />,
+    );
+    const edit = screen.getByRole('button', { name: 'Edit Form' });
+    expect(edit.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Share Form' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+    expect(screen.queryByRole('button', { name: 'Summary' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Settings/ })).toBeNull();
+  });
+
+  it('keeps one row on a desktop, or for someone who may not edit', () => {
+    render(
+      <FormStatusBar
+        link={state({})}
+        problem={null}
+        canEdit={false}
+        onFix={() => {}}
+        summary={{ on: false, toggle: vi.fn() }}
+      />,
+    );
+    const bar = document.querySelector('[data-form-status]')!;
+    expect(bar.className).not.toContain('flex-col');
+    expect(bar.querySelector('[data-form-phone-actions]')).toBeNull();
+    expect(bar.firstElementChild!.className).toContain('overflow-x-auto');
+    expect(screen.getByRole('button', { name: 'Summary' })).toBeTruthy();
+  });
+});

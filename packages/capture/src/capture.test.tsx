@@ -228,8 +228,8 @@ describe('the picker', () => {
 
   it('lists the two kinds the same way', () => {
     render(<DevicePicker {...props} devices={devices} />);
-    const mic = screen.getByLabelText('Microphone') as HTMLSelectElement;
-    const cam = screen.getByLabelText('Which Camera') as HTMLSelectElement;
+    const mic = screen.getByLabelText<HTMLSelectElement>('Microphone');
+    const cam = screen.getByLabelText<HTMLSelectElement>('Which Camera');
     expect(options(mic)).toEqual(['Default', 'Desk Mic']);
     expect(options(cam)).toEqual(['Default', 'FaceTime']);
     expect(mic.disabled).toBe(cam.disabled);
@@ -239,8 +239,8 @@ describe('the picker', () => {
     const { rerender } = render(
       <DevicePicker {...props} devices={devices} microphone="m1" camera="c1" />,
     );
-    expect((screen.getByLabelText('Which Camera') as HTMLSelectElement).value).toBe('c1');
-    expect((screen.getByLabelText('Microphone') as HTMLSelectElement).value).toBe('m1');
+    expect(screen.getByLabelText<HTMLSelectElement>('Which Camera').value).toBe('c1');
+    expect(screen.getByLabelText<HTMLSelectElement>('Microphone').value).toBe('m1');
     rerender(<DevicePicker {...props} devices={devices} camera={NO_CAMERA} cameraOn={false} />);
     expect(screen.getByRole('switch', { name: 'Camera' }).getAttribute('aria-checked')).toBe(
       'false',
@@ -249,13 +249,13 @@ describe('the picker', () => {
     expect(screen.getByText('Off, sound only')).toBeTruthy();
     // A camera id of none (an older choice) reads as the default once the switch is on.
     rerender(<DevicePicker {...props} devices={devices} camera={NO_CAMERA} />);
-    expect((screen.getByLabelText('Which Camera') as HTMLSelectElement).value).toBe('');
+    expect(screen.getByLabelText<HTMLSelectElement>('Which Camera').value).toBe('');
   });
 
   it('says No Microphone Found and No Camera Found alike, and can leave the camera out', () => {
     const { rerender } = render(<DevicePicker {...props} devices={NO_DEVICES} />);
-    const mic = screen.getByLabelText('Microphone') as HTMLSelectElement;
-    const cam = screen.getByLabelText('Which Camera') as HTMLSelectElement;
+    const mic = screen.getByLabelText<HTMLSelectElement>('Microphone');
+    const cam = screen.getByLabelText<HTMLSelectElement>('Which Camera');
     expect(options(mic)).toEqual(['No Microphone Found']);
     expect(options(cam)).toEqual(['No Camera Found']);
     expect(mic.disabled).toBe(true);

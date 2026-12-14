@@ -61,7 +61,7 @@ export function useEditorTools({
   // Keyboard-shortcut catalog modal + per-device disable toggle.
   // The toggle gates EVERY shortcut in useEditorKeyboardShortcuts
   // below; the modal opens from a button in the TabBar.
-  const { enabled: shortcutsEnabled, setEnabled: setShortcutsEnabled } = useShortcutsEnabled();
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled();
   return {
     canvasTool,
     enterWalking,
@@ -74,7 +74,6 @@ export function useEditorTools({
       exitAvatarTool,
       setCanvasTool: pickCanvasTool,
       pressModeButton,
-      setShortcutsEnabled,
       shortcutsEnabled,
     },
   };

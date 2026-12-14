@@ -26,7 +26,6 @@ export function usePaletteCatalogue({
   onExitAvatarMode,
   onAddShape,
   onAddSticker,
-  onAddLinkCard,
   onAddAvatar,
   onAddImage,
   onCancelDraw,
@@ -47,7 +46,6 @@ export function usePaletteCatalogue({
     armed(() => onAddShape(kind, opts))();
   // Stickers arm the draw gesture too (they ride the shape intent carrying the sticker id).
   const addSticker = (stickerId: string) => armed(() => onAddSticker(stickerId))();
-  const addLinkCard = armed(onAddLinkCard);
   // Components arm the draw gesture (tap-or-drag) and close a popover
   // palette so the canvas is clear to draw on.
   const beginRoomWalls = armed(() => onBeginRoomWalls?.());
@@ -75,7 +73,6 @@ export function usePaletteCatalogue({
       beginRoomWalls,
       beginWallLine,
       addImage,
-      addLinkCard,
       addSticker,
       addComponent,
       cancelDraw: onCancelDraw,

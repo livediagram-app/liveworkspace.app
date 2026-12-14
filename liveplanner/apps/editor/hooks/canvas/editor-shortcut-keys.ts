@@ -6,6 +6,7 @@
 // these tables directly.
 
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import { isSheetCovering } from '@/hooks/plan/plan-cover-store';
 import { setSheetZoom, stepSheetZoom } from '@/hooks/sheets/sheet-zoom';
 
@@ -71,6 +72,9 @@ export type EditorKeyboardShortcutsDeps = {
   // Shift) and which keys map to which axis; editor-page owns the
   // actual element transform + undo coalescing.
   onNudgeSelection: (dx: number, dy: number) => void;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): Alt with a letter
+  // (alignActionForKey). True when the selection took it; false when it offers none, so the key types as it would have.
+  onAlignSelection?: (action: AlignAction) => boolean;
   // Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels): a printable key on a single selected
   // element opens its label editor seeded with that character. Returns
   // true when it took over (so the listener swallows the key) and false

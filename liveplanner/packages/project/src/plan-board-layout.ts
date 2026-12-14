@@ -124,6 +124,18 @@ export function planBoardLayout(
       });
       y = laneTop + height + PLAN_CARD_GAP;
     }
+    // When some cards do not fit, the columns' feet carry their "+n more" lines: a lane whose name row would sit in
+    // that room gives way (its cards counted in the line), so the name never runs over it.
+    const placed = cardsBy.reduce((n, c) => n + c.length, 0);
+    const total = projection.columns.reduce(
+      (n, col) => n + col.lanes.reduce((m, l) => m + l.items.length, 0),
+      0,
+    );
+    if (placed < total)
+      while (lanes.length && lanes[lanes.length - 1]!.y + PLAN_LANE_HEAD_H > bottom - PLAN_MORE_H) {
+        const cut = lanes.pop()!.y;
+        cardsBy.forEach((cards, i) => (cardsBy[i] = cards.filter((c) => c.y < cut)));
+      }
   }
   // A column whose cards did not all fit gives up its last ones until its "+n more" line has room.
   const columns = projection.columns.map((col, i): PlanColumnSlot => {

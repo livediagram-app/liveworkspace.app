@@ -437,8 +437,20 @@ which a form's destination and an address both read.
   one undo step).
 - An ordinary board leaves archived items out altogether: not in its columns, its counts, its widgets or its
   "not on this board" list.
-- An **Archive board** (the Boards category's Archive tile) shows only archived items, every one in its single
-  **Archived** column, in Detailed cards. It takes no new cards (no Add Card, and palette cards are refused).
+- An **Archive board** shows only archived items, every one in its single **Archived** column, in Detailed cards. It
+  takes no new cards (no Add Card, and palette cards are refused). It is made the way any board is: Start Planning's
+  **Boards** category offers its **Archive** tile ("Every archived card, out of the way of the other boards, ready to
+  restore.", chip **Archived Cards**) just before All Cards, on any empty tab ([Plan mode](plan-mode.md)), and a
+  search there for "archived" or "restore" finds it.
+- **Where an archived card is found** (so one archived by mistake is never lost once Undo is out of reach): an Editor
+  finds it in two ways, both from a fresh plan.
+  - **Search** (⌘K, [Finding a card](#finding-a-card)) lists archived cards too, after every live card it finds and
+    each marked **Archived**, so they never crowd out the cards people search for. Picking one opens it in its panel,
+    on the first tab holding an Archive board when there is one (else where the person is), and the panel's ⋯ menu
+    holds **Restore**.
+  - An **Archive board**, made on a new tab as above, lists every archived card; its card menu and drag restore one.
+- A Participant or Viewer finds an archived card the same ways and opens it read-only: Restore, like Archive, is an
+  Editor's.
 - Archive and Restore send `Plan · Moved · Archive` and `Plan · Restored · Card`.
 
 ## Flags
@@ -1021,7 +1033,8 @@ card and read one card at a time).
 ## Finding a card
 
 The editor's **Search** (in the footer's Tools, and ⌘K) finds a card by its number (`12`, `#12`, `WI-12`), title or description, as it finds
-tabs and elements. The **Cards** button and its Find a Card panel are gone (owner, 2026-11-16), and with them the
+tabs and elements. It finds archived cards too, listed after every live one and marked **Archived**, so one archived
+by mistake can be opened and restored ([Archive](#archive)); a card in the Trash it leaves to the Trash. The **Cards** button and its Find a Card panel are gone (owner, 2026-11-16), and with them the
 plan strip's Find row on a phone; the strip holds the Trash and Card Types.
 
 ## Handing a card to an AI assistant

@@ -348,3 +348,27 @@ describe('Alt with a plain key (docs/specs/008-canvas/canvas-and-palette.md "Nav
     expect(onTypeIntoSelected).toHaveBeenCalledWith('a', '£');
   });
 });
+
+// docs/specs/008-canvas/align-and-distribute.md "Keys": an Editor's Alt+letter, taken only when the selection offers it.
+describe('the Align keys', () => {
+  it('run the action and take the key when the selection offers it', () => {
+    const onAlignSelection = vi.fn(() => true);
+    const { bag } = deps({ multiSelectedIds: new Set(['a', 'b']), onAlignSelection });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    const e = press('å', { code: 'KeyA', altKey: true });
+    expect(onAlignSelection).toHaveBeenCalledWith({ kind: 'align', edge: 'left' });
+    expect(e.defaultPrevented).toBe(true);
+  });
+
+  it('let the key go on when nothing is offered, and never for a Viewer', () => {
+    const onAlignSelection = vi.fn(() => false);
+    const { bag } = deps({ onAlignSelection });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('a', { code: 'KeyA', altKey: true }).defaultPrevented).toBe(false);
+    cleanup();
+    const viewer = deps({ isReadOnly: true, onAlignSelection: vi.fn(() => true) });
+    renderHook(() => useEditorKeyboardShortcuts(viewer.bag));
+    press('a', { code: 'KeyA', altKey: true });
+    expect(viewer.bag.onAlignSelection).not.toHaveBeenCalled();
+  });
+});

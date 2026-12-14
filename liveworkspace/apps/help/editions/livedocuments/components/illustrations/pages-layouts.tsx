@@ -19,19 +19,6 @@ import { Sheet } from './pages-parts';
 
 // --- The Layouts browser -----------------------------------------------------------------------
 
-// The eight infographic categories in the order the browser shows them, with how many each holds
-// and the name's width at 10 units semibold (measured), so a card centres its name and count.
-const LAYOUT_CATEGORIES: [string, number, number][] = [
-  ['Covers', 12, 35],
-  ['Posters', 11, 38.5],
-  ['Data', 12, 23.5],
-  ['Steps and Time', 12, 78],
-  ['Compare', 12, 45.5],
-  ['People and Ideas', 12, 86],
-  ['Social', 12, 30.5],
-  ['Explainers', 9, 52.5],
-];
-
 // A category card's front tile is a landscape page (the scene's page is A4 landscape).
 const THUMB_W = 52;
 const THUMB_H = 37;
@@ -205,9 +192,25 @@ function MiniLayout({ x, y, motif }: { x: number; y: number; motif: number }) {
   );
 }
 
+// The gallery's categories down its side, as the layout gallery lists them, with how many each holds.
+const GALLERY_CATEGORIES: [string, number][] = [
+  ['Intro', 9],
+  ['Agenda', 7],
+  ['Content', 7],
+  ['Highlights', 7],
+  ['Media', 9],
+  ['Data', 7],
+  ['Steps', 7],
+  ['Time', 7],
+  ['Design', 7],
+  ['Detail', 7],
+  ['Closing', 2],
+];
+
 /** An infographic page's title bar with its Layout button pressed, and the Layout popover open
- *  under it on the layout gallery: Layouts, the search beside Surprise Me, the category chips with
- *  All on, and a row of tiles, one under the pointer (ringed, its Use pill). */
+ *  under it on the layout gallery: Layouts, the search beside Surprise Me, the categories down the
+ *  side with Intro chosen (the tab's first page), and Intro's tiles beside them, one under the
+ *  pointer (ringed, its Use pill). */
 export function LayoutGalleryScene() {
   // The page: A4 landscape, its only page, so its label is its size alone.
   const pageX = 20;
@@ -225,32 +228,34 @@ export function LayoutGalleryScene() {
     [{ Glyph: PadlockGlyph }, { Glyph: CogGlyph }],
   ];
   const layoutX = titleBarLayout(right, groups, 22).items[0]!.x;
-  // The popover, left-aligned under the Layout button: the gallery, four tiles across.
-  const cols = 4;
+  // The popover, left-aligned under the Layout button: the categories down the side, three tiles
+  // across beside them in two rows.
+  const cols = 3;
+  const railW = 74;
+  const rowH = 13.5;
   const tw = THUMB_W * 2;
   const th = THUMB_H * 2;
   const gap = 10;
   const pad = 12;
   const popX = layoutX;
   const popY = barY + 16;
-  const popW = pad * 2 + cols * tw + (cols - 1) * gap;
+  const gridX = popX + pad + railW + gap;
+  const popW = pad * 2 + railW + gap + cols * tw + (cols - 1) * gap;
   const searchY = popY + 40;
-  const chipY = searchY + 30;
-  const tileY = chipY + 18;
-  const popH = tileY - popY + th + 34 + pad;
+  const railY = searchY + 22;
+  const tileY = railY;
+  const tileRowH = th + 30;
+  const popH = Math.max(GALLERY_CATEGORIES.length * rowH, tileRowH * 2) + railY - popY + pad;
   const surpriseW = 86;
-  // The chips in one row: All (on), then the first categories; the rest scroll in from the right.
-  let chipX = popX + pad;
-  const chips = [['All', 92] as [string, number], ...LAYOUT_CATEGORIES.slice(0, 4)].map(
-    ([name, count], i) => {
-      const w = name.length * 5.6 + (count > 9 ? 30 : 26);
-      const chip = { name, count, x: chipX, w, on: i === 0 };
-      chipX += w + 6;
-      return chip;
-    },
-  );
-  // One from each of the first categories, drawn in its category's look.
-  const TILES = ['Title Page', 'Poster', 'Chart Story', 'Timeline'];
+  // Intro's first layouts, drawn in their looks.
+  const TILES = [
+    'Title Page',
+    'Section Divider',
+    'Report Cover',
+    'Magazine Cover',
+    'Proposal Cover',
+    'Big Question',
+  ];
   return (
     <Scene w={popX + popW + 12} h={popY + popH + 14}>
       {/* The title bar */}
@@ -295,7 +300,7 @@ export function LayoutGalleryScene() {
         strokeWidth={1}
       />
       <Label x={popX + pad + 10} y={searchY} size={9.5} tone="muted">
-        Search 92 layouts
+        Search 76 layouts
       </Label>
       <rect
         x={popX + popW - pad - surpriseW}
@@ -316,44 +321,65 @@ export function LayoutGalleryScene() {
       >
         Surprise Me
       </Label>
-      {/* The category chips, All on */}
-      {chips.map((c) => (
-        <g key={c.name}>
-          <rect
-            x={c.x}
-            y={chipY - 8}
-            width={c.w}
-            height={16}
-            rx={8}
-            className={c.on ? 'fill-brand-600' : 'fill-slate-100'}
-          />
-          <text
-            x={c.x + 9}
-            y={chipY + 3.2}
-            fontSize={9}
-            fontWeight={600}
-            className={c.on ? 'fill-white' : 'fill-slate-700'}
-          >
-            {c.name}
-            <tspan dx={4} fontWeight={500} className={c.on ? 'fill-white/80' : 'fill-slate-500'}>
-              {c.count}
-            </tspan>
-          </text>
-        </g>
-      ))}
+      {/* The categories down the side, Intro chosen, a hairline between them and the tiles */}
+      <line
+        x1={gridX - gap / 2}
+        y1={railY - 4}
+        x2={gridX - gap / 2}
+        y2={popY + popH - pad}
+        className="stroke-slate-100"
+        strokeWidth={1}
+      />
+      {GALLERY_CATEGORIES.map(([name, count], i) => {
+        const y = railY + i * rowH;
+        const on = i === 0;
+        return (
+          <g key={name}>
+            {on ? (
+              <rect
+                x={popX + pad - 2}
+                y={y - 4}
+                width={railW - 4}
+                height={rowH - 1}
+                rx={4}
+                className="fill-brand-50"
+              />
+            ) : null}
+            <text
+              x={popX + pad + 4}
+              y={y + 5.5}
+              fontSize={8.5}
+              fontWeight={600}
+              className={on ? 'fill-brand-700' : 'fill-slate-600'}
+            >
+              {name}
+            </text>
+            <text
+              x={popX + pad + railW - 10}
+              y={y + 5.5}
+              textAnchor="end"
+              fontSize={7.5}
+              className={on ? 'fill-brand-700' : 'fill-slate-500'}
+            >
+              {count}
+            </text>
+          </g>
+        );
+      })}
       {TILES.map((name, i) => {
-        const x = popX + pad + i * (tw + gap);
+        const x = gridX + (i % cols) * (tw + gap);
+        const y = tileY + Math.floor(i / cols) * tileRowH;
         const hovered = i === 1;
         return (
           <g key={name}>
-            <g transform={`translate(${x} ${tileY}) scale(2)`}>
-              <MiniLayout x={0} y={0} motif={i} />
+            <g transform={`translate(${x} ${y}) scale(2)`}>
+              <MiniLayout x={0} y={0} motif={[0, 7, 2, 1, 4, 5][i]!} />
             </g>
             {hovered ? (
               <g>
                 <rect
                   x={x - 1}
-                  y={tileY - 1}
+                  y={y - 1}
                   width={tw + 2}
                   height={th + 2}
                   rx={4}
@@ -363,7 +389,7 @@ export function LayoutGalleryScene() {
                 />
                 <rect
                   x={x + tw - 30}
-                  y={tileY + th - 18}
+                  y={y + th - 18}
                   width={24}
                   height={12}
                   rx={6}
@@ -371,7 +397,7 @@ export function LayoutGalleryScene() {
                 />
                 <text
                   x={x + tw - 18}
-                  y={tileY + th - 9.5}
+                  y={y + th - 9.5}
                   textAnchor="middle"
                   fontSize={7.5}
                   fontWeight={700}
@@ -381,10 +407,10 @@ export function LayoutGalleryScene() {
                 </text>
               </g>
             ) : null}
-            <Label x={x + 2} y={tileY + th + 13} size={9.5} weight={700} tone="strong">
+            <Label x={x + 2} y={y + th + 13} size={9.5} weight={700} tone="strong">
               {name}
             </Label>
-            <TextBar x={x + 2} y={tileY + th + 21} w={tw - 20} h={3} tone="faint" />
+            <TextBar x={x + 2} y={y + th + 21} w={tw - 20} h={3} tone="faint" />
           </g>
         );
       })}

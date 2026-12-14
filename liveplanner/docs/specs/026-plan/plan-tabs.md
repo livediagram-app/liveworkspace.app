@@ -476,7 +476,7 @@ its canvas is empty: every picture and outline of it would come out blank, so on
 offered.
 
 - **Images** (PNG, SVG, PDF) of a **Board tab** draw its board alone (header, columns, counts and card faces, from the
-  project's items) at the board's size, in the viewer's appearance; of a **Sheet tab**, its Sheet alone with its
+  project's items, each face carrying what the live face does: [Both elements everywhere](plan-board.md#both-elements-everywhere)) at the board's size, in the viewer's appearance; of a **Sheet tab**, its Sheet alone with its
   charts at their anchors in its grid (as the Sheet shows them, not at their own canvas places), the Sheet grown to
   take in its charts (growing up to 4000 px a side; a Sheet already larger keeps its size), and the cells that fit
   worked out from the sheet store (as [Sheet](../029-sheets/sheet.md#exports-and-images) says). Anything else hidden under the board or Sheet stays out.
@@ -799,6 +799,13 @@ next time the project is opened:
   right after this tab in its order; this tab becomes a Dashboard whose rows hold, in the elements' reading order
   (top to bottom, then left to right), the new tabs two to a row (480 px), then the metrics four to a row (160 px),
   a Gantt alone (440 px), then the other visualisations two to a row (360 px), at most 12 rows.
+- A Sheet that frames no sheet (no `planSheet`, or an empty `sheetId`, and not a template start or a copy still to
+  make), an orphan an agent could once write ([Sheet store](../029-sheets/sheet-store.md#agents)), is dropped by the
+  conversion, never moved to a tab of its own: it would only show **This sheet is no longer in this plan**. What is
+  left converts as above (an orphan beside one Sheet makes a Sheet tab of that Sheet), and a tab that held only
+  orphans is left empty, of the general kind, for Start Planning. An orphan on a tab that is already a Sheet tab
+  (the conversion never reaches it) shows "This Sheet has no sheet yet" with **Start Blank Sheet**
+  ([Sheet](../029-sheets/sheet.md) "Loading").
 - A tab with anything else on it (a shape, a note, a free card) is left as it is. A Viewer or Participant sees an old
   tab as it is; it converts when an Editor opens it.
 

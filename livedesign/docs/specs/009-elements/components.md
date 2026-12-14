@@ -71,6 +71,29 @@ to an Editor when one or more unlocked elements are selected and every one may g
 - A main that is gone, or not yet loaded, draws as a dashed frame reading "Missing component" or "Loading component…".
 - Resolving every instance on a tab is linear in the tab's elements plus the elements of the mains it shows.
 
+## Screen links
+
+A screen link ([Wireframe pages](../007-editor/wireframe-pages.md) "Clickable prototypes") on an element made into a
+component keeps working:
+
+- **Make Component keeps each link on its element in the main.** The instance gets no link of its own, so two buttons
+  that go to different screens stay two links.
+- **An instance plays its main's links**: in Prototype mode each linked element of the main is a **hotspot** over
+  where the instance draws it (placed, scaled and turned with the instance, cut to the screen), painted over the
+  instance, so a press on the button follows the button's link. The **Flow view** draws an arrow from each of them
+  as it does from a plain element.
+- **The instance's link marker** shows what it plays: "Goes to Home" when its links all go to one place, "Goes to
+  Home, and 1 more" when they go to several, its press bringing the first one's screen into view. A link the
+  instance has of its own (set on the instance, as on any shape) wins over its main's for the marker, and is a
+  hotspot over the whole instance, under its members' hotspots.
+- **A main used on other tabs or designs** names screens by page id, and an instance resolves them against the
+  screens of the tab it sits on: a page id that tab does not have is a broken link there, which is no hotspot and a
+  dashed Broken tag in the Flow view, as today. Page ids are minted unique (`page-` and 8 random hex characters), so
+  a link never lands on another tab's different screen by accident. A broken link the main plays is the main's to
+  fix: its marker's press opens nothing (Edit Main, then relink the element).
+- **While the main is being edited** its members are on the tab with their links, and play as plain elements do.
+- **Detach** gives each link back to its plain element.
+
 ## Overrides
 
 An instance changes the main's **text**, **colours** and **icon** without detaching, per main element:

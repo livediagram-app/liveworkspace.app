@@ -523,6 +523,13 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['Banner', 'Callout', 'Image', 'Video', 'LinkCard'],
     open: 'a drawn component or media kind',
   },
+  // Align and Distribute (livedesign docs/specs/008-canvas/align-and-distribute.md "Telemetry"): ALIGN_TELEMETRY.
+  'apps/live/hooks/canvas/useAlignSelection.ts Element·Changed': {
+    values: [
+      ...['AlignLeft', 'AlignCentre', 'AlignRight', 'AlignTop', 'AlignMiddle', 'AlignBottom'],
+      ...['DistributeHorizontally', 'DistributeVertically'],
+    ],
+  },
   'apps/live/hooks/canvas/useTabCanvas.ts Tab·Aligned': {
     values: ['Smart', 'FlowchartDown', 'FlowchartRight', 'Tree', 'Mindmap'],
   },

@@ -15,8 +15,9 @@ filters live in the search. The box always reads as the whole query.
 
 ## Where it is used
 
-- The page layout gallery's search ([Pages mode](../007-editor/pages-mode.md)), whose category chips sit under the
-  box as a choice of section rather than a filter of the words.
+- The page layout gallery's search ([Pages mode](../007-editor/pages-mode.md)), whose categories sit down the side
+  (chips under the box on a phone) as a choice of section rather than a filter of the words: a search looks in every
+  category.
 - A surface whose filters are not a search's (a view of filters alone) keeps its filter bar.
 
 ## Building it

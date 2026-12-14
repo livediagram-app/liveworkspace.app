@@ -6,6 +6,7 @@
 // never every element on the canvas.
 import {
   createContext,
+  use,
   useCallback,
   useContext,
   useEffect,
@@ -15,12 +16,16 @@ import {
 } from 'react';
 import {
   describeScreenLink,
+  instanceScreenLinks,
+  isInstance,
   isScreenLink,
   resolveScreenLink,
   type Element,
   type Page,
+  type ScreenLink,
 } from '@livedesign/design';
 import { useIsImageCropping } from '@liveworkspace/workbench/lib/image-crop-store';
+import { ComponentFaceContext } from './component/component-face-context';
 
 type PagesStoreFields = {
   pages: readonly Page[];
@@ -89,15 +94,32 @@ export type ScreenLinkMarker = {
   press: () => void;
 };
 
+/** The line a marker reads for the links an instance plays (docs/specs/009-elements/components.md "Screen links"):
+ *  the first link's, and how many more go elsewhere. */
+export function playedLinksLine(
+  links: readonly ScreenLink[],
+  pages: readonly Page[],
+): string | null {
+  const lines = [...new Set(links.map((l) => describeScreenLink(l, pages)))];
+  if (lines.length === 0) return null;
+  return lines.length === 1 ? lines[0]! : `${lines[0]}, and ${lines.length - 1} more`;
+}
+
 /** An element's link marker, or null when its link is not a screen link (or no pages are on hand), or while the
  *  element is the image being cropped: the marker stands down with the selection chrome
- *  (docs/specs/009-elements/picture-crop-and-mask.md "Cropping in the editor") and comes back when the crop ends. */
+ *  (docs/specs/009-elements/picture-crop-and-mask.md "Cropping in the editor") and comes back when the crop ends.
+ *  An instance with no link of its own shows the links its main's elements play (components.md "Screen links"). */
 export function useScreenLinkMarker(element: Element): ScreenLinkMarker | null {
   const store = useContext(ScreenLinkPagesContext);
   // A boolean per element, so only the image being cropped re-renders when a crop starts or ends.
   const cropping = useIsImageCropping(element.id);
-  const link = element.link;
-  const screen = isScreenLink(link) ? link : null;
+  const own = isScreenLink(element.link) ? element.link : null;
+  // Only an instance reads the library (`use` may be conditional), so a library change re-renders the instances and
+  // never every element on the canvas.
+  const lookup =
+    !own && store && isInstance(element) ? use(ComponentFaceContext)?.lookup : undefined;
+  const played = lookup ? instanceScreenLinks(element, lookup) : [];
+  const screen = own ?? played[0] ?? null;
   const listens = !!store && !!screen;
   const subscribe = useCallback(
     (listener: () => void) => {
@@ -110,7 +132,12 @@ export function useScreenLinkMarker(element: Element): ScreenLinkMarker | null {
   // A string snapshot (stable by value), so an unchanged line renders nothing.
   const description = useSyncExternalStore(
     listens ? subscribe : noSubscribe,
-    () => (store && screen ? describeScreenLink(screen, store.pages) : null),
+    () =>
+      store && screen
+        ? own
+          ? describeScreenLink(screen, store.pages)
+          : playedLinksLine(played, store.pages)
+        : null,
     () => null,
   );
   if (!store || !screen || description === null || cropping) return null;
@@ -121,7 +148,8 @@ export function useScreenLinkMarker(element: Element): ScreenLinkMarker | null {
     press: () => {
       const now = resolveScreenLink(screen, store.pages);
       if (now.state === 'page') store.focusPage?.(now.page.id);
-      else if (now.state === 'broken' && store.canLink?.(element)) store.pick?.(element.id);
+      // A broken link of the element's own opens its Screen mode; one its main plays is the main's to fix.
+      else if (now.state === 'broken' && own && store.canLink?.(element)) store.pick?.(element.id);
     },
   };
 }

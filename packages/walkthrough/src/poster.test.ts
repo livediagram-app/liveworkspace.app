@@ -93,7 +93,7 @@ describe('grabPoster', () => {
     stubCanvas(jpeg());
     const created: HTMLVideoElement[] = [];
     const make = document.createElement.bind(document);
-    vi.spyOn(document, 'createElement').mockImplementation(((tag: string) => {
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
       const node = make(tag);
       if (tag === 'video') {
         created.push(node as HTMLVideoElement);
@@ -102,7 +102,7 @@ describe('grabPoster', () => {
         queueMicrotask(() => node.dispatchEvent(new Event('loadeddata')));
       }
       return node;
-    }) as typeof document.createElement);
+    });
     const blob = await grabPoster(display());
     expect(blob?.type).toBe('image/jpeg');
     expect(created[0]!.muted).toBe(true);
@@ -113,7 +113,7 @@ describe('grabPoster', () => {
     stubCanvas(jpeg());
     HTMLMediaElement.prototype.play = vi.fn(() => Promise.reject(new Error('autoplay')));
     const make = document.createElement.bind(document);
-    vi.spyOn(document, 'createElement').mockImplementation(((tag: string) => {
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
       const node = make(tag);
       if (tag === 'video') {
         Object.defineProperty(node, 'readyState', { value: 4 });
@@ -121,7 +121,7 @@ describe('grabPoster', () => {
         Object.defineProperty(node, 'videoHeight', { value: 36 });
       }
       return node;
-    }) as typeof document.createElement);
+    });
     expect((await grabPoster(display()))?.type).toBe('image/jpeg');
   });
 
@@ -130,11 +130,11 @@ describe('grabPoster', () => {
     expect(await grabPoster(display('ended'))).toBeNull();
     const make = document.createElement.bind(document);
     let fire: 'error' | null = 'error';
-    vi.spyOn(document, 'createElement').mockImplementation(((tag: string) => {
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
       const node = make(tag);
       if (tag === 'video' && fire) queueMicrotask(() => node.dispatchEvent(new Event(fire!)));
       return node;
-    }) as typeof document.createElement);
+    });
     expect(await grabPoster(display())).toBeNull();
     fire = null;
     vi.useFakeTimers();

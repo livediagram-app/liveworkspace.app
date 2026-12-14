@@ -517,6 +517,12 @@ export function SearchPanel({
                             on {item.tabName}
                           </span>
                         ) : null}
+                        {/* An archived card (items.md "Archive"): found so it can be opened and restored. */}
+                        {item.kind === 'card' && item.archived ? (
+                          <span className="shrink-0 rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            Archived
+                          </span>
+                        ) : null}
                         {item.kind === 'card' && item.tab ? (
                           <span className="shrink-0 text-[10px] text-slate-500 dark:text-slate-400">
                             on {item.tab.name}

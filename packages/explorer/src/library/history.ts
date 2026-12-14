@@ -1,17 +1,10 @@
 // History's pure rules (livediagram/docs/specs/013-workspace/history.md "The dialog"): the day headings, the
-// runs of one kind by one person that fold into one entry, the kinds a filter chip offers, the summary strip, and a
-// person's avatar colour. No React here, so each is tested on its own.
+// runs of one kind by one person that fold into one entry, the summary strip, and a person's avatar colour. No React here, so each is tested on its own.
 
 import type { ItemEvent } from '@liveworkspace/index-client';
 import { automaticPresenceColour } from '@liveworkspace/settings/presence';
 import { WEEKDAY } from '@liveworkspace/ui/date-format';
-import {
-  dateKey,
-  eventCategory,
-  formatDay,
-  sortCategories,
-  type EventCategory,
-} from './history-model';
+import { dateKey, formatDay } from './history-model';
 
 export { HISTORY_PAGE } from '@liveworkspace/index-client';
 
@@ -111,28 +104,6 @@ export function pinHistory<P extends HistoryPinAt>(
   const result = [...out.values()];
   for (const day of result) if (holdsPins.has(day.key)) day.entries.sort((a, b) => at(b) - at(a));
   return result.sort((a, b) => (a.key < b.key ? 1 : a.key > b.key ? -1 : 0));
-}
-
-export function historyCategories(
-  events: readonly ItemEvent[],
-): { category: EventCategory; count: number }[] {
-  const counts = new Map<EventCategory, number>();
-  for (const event of events) {
-    const category = eventCategory(event.type);
-    counts.set(category, (counts.get(category) ?? 0) + 1);
-  }
-  return sortCategories(counts.keys()).map((category) => ({
-    category,
-    count: counts.get(category)!,
-  }));
-}
-
-export function filterHistory(
-  events: readonly ItemEvent[],
-  categories: readonly EventCategory[],
-): readonly ItemEvent[] {
-  if (categories.length === 0) return events;
-  return events.filter((e) => categories.includes(eventCategory(e.type)));
 }
 
 type HistorySummary = {

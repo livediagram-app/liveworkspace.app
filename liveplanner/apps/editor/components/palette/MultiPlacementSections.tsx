@@ -30,6 +30,7 @@ import { COMMON_SHAPES, ROTATION_ANGLES } from './context-menu-constants';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { Switch } from '@liveplanner/ui';
+import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
@@ -61,6 +62,19 @@ export function MultiPlacementSections({
   const turnable = boxedSel.filter(supportsRotation);
   return (
     <>
+      {/* Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): the
+          selection bar's Align menu, here as the placement band's first category. */}
+      {props.onAlign ? (
+        <MenuAccordionSection title="Align" icon={<AlignLeftGlyph />} {...sectionProps('m-align')}>
+          <AlignRows
+            distribute={!!props.alignDistribute}
+            onAlign={(action) => {
+              onClose();
+              props.onAlign!(action);
+            }}
+          />
+        </MenuAccordionSection>
+      ) : null}
       {/* Layer — front/back, opacity and (for boxed members) the
                   aspect-ratio lock, selection-wide, mirroring the single
                   menu's pinned-first Layer section. */}

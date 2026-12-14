@@ -70,6 +70,7 @@ import { ResourcesMenuGlyph } from '@liveworkspace/workbench/components/palette/
 import { MenuDialogSection } from '@liveworkspace/workbench/components/primitives/MenuDialogSection';
 import { ElementAppearanceSections } from './ElementAppearanceSections';
 import { MirrorCopyGlyph } from '@/components/canvas/logo-glyphs';
+import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
 
 import { shapeKindLabel } from '@/lib/element-names';
@@ -292,6 +293,21 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
                 </SizeButton>
               ))}
             </div>
+          </MenuAccordionSection>
+        ) : null}
+        {/* Align to Page (docs/specs/008-canvas/align-and-distribute.md "One element"): one unlocked element on a
+            page lines up on the page's edges or centre. */}
+        {props.alignToPage && props.onAlign ? (
+          <MenuAccordionSection
+            title="Align to Page"
+            icon={<AlignLeftGlyph />}
+            {...sectionProps('align')}
+          >
+            <AlignRows
+              toPage
+              distribute={false}
+              onAlign={(action) => runAndClose(() => props.onAlign!(action))()}
+            />
           </MenuAccordionSection>
         ) : null}
         {/* Mirror Copy on a logo page (docs/specs/007-editor/logo-pages.md "Mirror"). */}

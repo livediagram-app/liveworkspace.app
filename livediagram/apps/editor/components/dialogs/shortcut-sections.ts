@@ -17,6 +17,7 @@ import {
   IN_EVERY_APP_SECTION,
   type ShortcutSection,
 } from '@liveworkspace/workbench/lib/shortcut-sections';
+import { ALIGN_SHORTCUT_SECTION } from '@liveworkspace/workbench/lib/align-actions';
 import { EDITOR_MODES, editorModeLabel } from '@livediagram/document';
 
 // The mode key's row names the modes it moves through, from the mode catalogue so a new mode cannot go missing.
@@ -41,6 +42,9 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌘', '⇧', '['], label: 'Send to Back' },
     ],
   },
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): from the one list the
+  // menus read.
+  ALIGN_SHORTCUT_SECTION,
   {
     heading: 'Tools',
     rows: [

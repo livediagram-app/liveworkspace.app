@@ -28,6 +28,7 @@ export function useEditorSelection({ fromDocument }: { fromDocument: EditorDocum
     setSelectedId,
     editingId,
     setEditingId,
+    editCursorAtEnd,
     setEditCursorAtEnd,
     setMultiSelectedIds,
     identityPromptOpen,
@@ -51,7 +52,15 @@ export function useEditorSelection({ fromDocument }: { fromDocument: EditorDocum
       // Tab-scoped share session (docs/specs/013-workspace/tab-scoped-share-links.md).
       sessionTabScope,
       isOutOfScope,
-      ...uiState,
+      // What the canvas, panels and dialogs read of the UI state (editor-ui-state.ts).
+      activeId,
+      setActiveId,
+      selectionStore,
+      setSelectedId,
+      setMultiSelectedIds,
+      editingId,
+      setEditingId,
+      editCursorAtEnd,
     },
   };
 }

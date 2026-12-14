@@ -4,7 +4,7 @@
 
 import type { CommunityApp } from './apps';
 import type { CommunityAuthor } from './authors';
-import type { CommunityMineResponse, CommunityOwnPost, CommunityPostInput } from './post';
+import type { CommunityOwnPost, CommunityPostInput } from './post';
 
 // The service's API on liveworkspace.app. Every app's pages and Workers call it here.
 export const COMMUNITY_API_PATH = '/api/community';
@@ -79,25 +79,6 @@ export type CommunityAppSync = {
   documents: { document: string; state: CommunityDocumentState }[];
   gone: string[];
 };
-
-// `GET /app/hidden?since=<ms>`: the app's posts hidden after reports at or after `since`, so the app
-// can close their community links. Hidden is final, so the list only grows.
-export type CommunityAppHiddenResponse = { hidden: { document: string; hiddenAt: number }[] };
-
-// `GET /app/mine?owner=<owner>&…`: My Shares, for an owner the app has signed in. The same as the
-// public list's query; `documentId` on each post is the app's document.
-export type CommunityAppMineResponse = CommunityMineResponse;
-
-// `POST /app/copies`: someone copied a post's document through its community link. `copier` is a
-// one-way hash of who (never a guest's owner id, which is a credential); `ip` names their network,
-// stored only as a hash salted with the post.
-export type CommunityAppCopy = { document: string; copier: string; ip: string };
-
-// `POST /app/copiers/forget` (an account was deleted) and `/app/copiers/merge` (a guest's work moved
-// to their new account): copies are counted per person, so the person's copies follow them. A forget naming the
-// `owner` also removes every post that account made in the app ("What lives where").
-export type CommunityAppForget = { copier: string; owner?: string };
-export type CommunityAppMerge = { from: string; to: string };
 
 // The most a sync carries: a bigger backlog goes over several.
 export const COMMUNITY_SYNC_MAX = 500;

@@ -87,7 +87,36 @@ export function PresentationOverlay({
   // A slide with no script cannot have its notes open: advancing onto one
   // would otherwise leave an empty card sitting over the slide.
   const slideHasNotes = (step?.slide.notes ?? '').trim().length > 0;
-  const notesVisible = notesOpen && slideHasNotes;
+  // One HUD popover at a time (presentation-mode.md "One HUD popover at a time"): the jump list puts the notes aside
+  // while it shows, without forgetting them, so they come back once it closes.
+  const notesVisible = notesOpen && slideHasNotes && !jumpOpen;
+  // The jump list, Settings and the notes all hang from the HUD's corner: opening one puts the others away.
+  const toggleJump = () => {
+    setSettingsOpen(false);
+    setJumpOpen((v) => !v);
+  };
+  const toggleSettings = () => {
+    setNotesOpen(false);
+    setJumpOpen(false);
+    setSettingsOpen((v) => {
+      if (!v) track('UI', 'Opened', 'PresentationSettings');
+      return !v;
+    });
+  };
+  const toggleNotes = () => {
+    setSettingsOpen(false);
+    // Over the jump list the notes are hidden, never closed: the press shows them, closing the list.
+    if (jumpOpen) {
+      setJumpOpen(false);
+      if (!notesOpen) track('UI', 'Opened', 'PresenterNotes');
+      setNotesOpen(true);
+      return;
+    }
+    setNotesOpen((v) => {
+      if (!v) track('UI', 'Opened', 'PresenterNotes');
+      return !v;
+    });
+  };
 
   const idle =
     usePointerIdle(true, notesVisible || settingsOpen || jumpOpen || detail !== null) &&
@@ -305,7 +334,7 @@ export function PresentationOverlay({
     }
     if (key === 'g' || key === 'G') {
       handled();
-      setJumpOpen((v) => !v);
+      toggleJump();
       return;
     }
     // Enter and Space on a keyboard-focused control of the deck (a row of the jump list, a setting, Close)
@@ -336,10 +365,7 @@ export function PresentationOverlay({
       // Same rule as the button: a slide with no script has nothing to open,
       // so the key is inert rather than raising an empty card.
       if (!step?.slide.notes?.trim()) return;
-      setNotesOpen((v) => {
-        if (!v) track('UI', 'Opened', 'PresenterNotes');
-        return !v;
-      });
+      toggleNotes();
     }
   });
   useEffect(() => {
@@ -430,25 +456,13 @@ export function PresentationOverlay({
           name={presentedSlideName(step.slide, step.tab, step.index)}
           notes={step.slide.notes}
           notesOpen={notesVisible}
-          onToggleNotes={() => {
-            setSettingsOpen(false);
-            setNotesOpen((v) => {
-              if (!v) track('UI', 'Opened', 'PresenterNotes');
-              return !v;
-            });
-          }}
+          onToggleNotes={toggleNotes}
           settingsOpen={settingsOpen}
-          onToggleSettings={() => {
-            setNotesOpen(false);
-            setSettingsOpen((v) => {
-              if (!v) track('UI', 'Opened', 'PresentationSettings');
-              return !v;
-            });
-          }}
+          onToggleSettings={toggleSettings}
           showPosition={config.showPosition}
           slides={jumpSlides}
           jumpOpen={jumpOpen}
-          onToggleJump={() => setJumpOpen((v) => !v)}
+          onToggleJump={toggleJump}
           onJump={(i) => {
             setJumpOpen(false);
             go(i);

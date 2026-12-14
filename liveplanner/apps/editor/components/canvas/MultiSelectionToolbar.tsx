@@ -12,6 +12,8 @@ import {
   TOOLBAR_BTN,
   TOOLBAR_BTN_ON,
 } from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
+import { AlignMenuButton } from '@liveworkspace/workbench/components/canvas/AlignMenu';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 
 type MultiSelectionToolbarProps = {
   // True when EVERY member is locked. The Lock button reads as Unlock only then, since a click unlocks only a
@@ -22,6 +24,9 @@ type MultiSelectionToolbarProps = {
   // per-kind buckets.
   selectedElements: Element[];
   onDuplicate: () => void;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): an Editor's.
+  // Distribute is offered with three or more selected.
+  onAlign?: (action: AlignAction) => void;
   onDelete: () => void;
   onToggleLock: () => void;
   // Narrows the selection to one kind (Filter Selection menu). Omitted for
@@ -41,6 +46,7 @@ export function MultiSelectionToolbar({
   allLocked,
   selectedElements,
   onDuplicate,
+  onAlign,
   onDelete,
   onToggleLock,
   onFilter,
@@ -79,6 +85,9 @@ export function MultiSelectionToolbar({
               selection — the divider marks that boundary. */}
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
+      ) : null}
+      {onAlign ? (
+        <AlignMenuButton onAlign={onAlign} distribute={selectedElements.length >= 3} />
       ) : null}
       <HoverCard title="Duplicate" description="Duplicate the selection, arrows included.">
         <button

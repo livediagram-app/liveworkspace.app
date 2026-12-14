@@ -83,16 +83,11 @@ describe('planCardFace', () => {
     expect(measured.height).toBe(planCardFace(it0, 0, 0, 240, { palette, types }).height);
   });
 
-  it("gates a built-in field by the board's card fields", () => {
+  it("draws a built-in field its type's Display places, and none with no votes", () => {
     const voted = item('a', { title: 'Idea', votes: { p: 2 } }, { type: 'idea' });
-    const on = planCardFace(voted, 0, 0, 240, {
-      palette,
-      boardFields: ['votes'],
-      size: 'detailed',
-    });
-    const off = planCardFace(voted, 0, 0, 240, { palette, boardFields: [], size: 'detailed' });
-    expect(off.svg).not.toContain('▲');
-    expect(on.svg).toContain('▲ 2');
+    expect(planCardFace(voted, 0, 0, 240, { palette, size: 'detailed' }).svg).toContain('▲ 2');
+    const quiet = item('a', { title: 'Idea' }, { type: 'idea' });
+    expect(planCardFace(quiet, 0, 0, 240, { palette, size: 'detailed' }).svg).not.toContain('▲');
   });
 
   // docs/specs/026-plan/item-types.md "Comments and Votes fields".

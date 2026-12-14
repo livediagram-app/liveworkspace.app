@@ -6,6 +6,7 @@ import { useLibraryShapeInsert } from '@/hooks/canvas/useLibraryShapeInsert';
 import { useClipboard } from '@/hooks/canvas/useClipboard';
 import { useCanvasA11y } from '@/hooks/canvas/useCanvasA11y';
 import { useNudgeSelection } from '@/hooks/canvas/useNudgeSelection';
+import { useAlignSelection } from '@/hooks/canvas/useAlignSelection';
 import { useEditorDrag } from '@/hooks/canvas/useEditorDrag';
 import { useElementLinks } from '@/hooks/canvas/useElementLinks';
 import { useVoteReview } from '@/hooks/canvas/useVoteReview';
@@ -241,6 +242,16 @@ export function useEditorInteraction({
     autoRebindArrowsRef,
   });
 
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): one commit, one undo step,
+  // every entry point's (the Align menu, the selection menu, the command palette, the keys).
+  const alignSelection = useAlignSelection({
+    isReadOnly,
+    readSelection,
+    activeTab,
+    commit,
+    autoRebindArrowsRef,
+  });
+
   // Drag state machine + its global pointer-move / pointer-up
   // listeners live in useEditorDrag (see apps/editor/hooks/useEditorDrag.ts).
   // The hook owns the drag state and the four `begin*` dispatchers.
@@ -375,6 +386,7 @@ export function useEditorInteraction({
     beginEdit,
     copySelection,
     nudgeSelection,
+    alignSelection: alignSelection.run,
     typeIntoSelected,
     takesTyping,
     landing,
@@ -385,6 +397,8 @@ export function useEditorInteraction({
       pasteFromClipboard,
       dropBoardFile,
       hasClipboard,
+      // Align and Distribute on the selection (liveworkspace/docs/specs/011-workbench/align-and-distribute.md).
+      alignSelection: alignSelection.run,
       boardSceneInsert,
       insertLibraryShape,
       beginAnchorDrag,

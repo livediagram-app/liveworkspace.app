@@ -17,6 +17,7 @@ import { personTagFor } from '../person-tag';
 import { readRoomSelections, type RoomSelection } from '../room-client';
 import type { ProjectDTO, PlanEnv } from '../types';
 import { makeTemplateSheets } from './template-sheets';
+import { unboundSheetFrameIssue } from './sheet-frames';
 import { afterChangeset } from './after';
 import { checkBase, type BaseOutcome } from './plans';
 import type { FrontDoor } from './front-door';
@@ -84,6 +85,17 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
     }
     const compiled = compile(args, stored, selections);
     if ('errors' in compiled) return rejected(args, stored, compiled.errors, where);
+    // A Sheet always names a sheet the plan holds (sheet-store.md "A Sheet element always names its sheet").
+    const unbound = await unboundSheetFrameIssue(
+      env,
+      project.id,
+      compiled.tab.elements,
+      stored?.tab.elements ?? [],
+    );
+    if (unbound) {
+      changesetLog('info', '[changeset] unbound-sheet', where);
+      return refusal(422, 'invalid_value', unbound);
+    }
     if (args.scope) {
       const why = structureChange(stored ? stored.tab : null, compiled.tab, args.scope);
       if (why) return structureRefusal(why, where);

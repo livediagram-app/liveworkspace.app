@@ -3,7 +3,7 @@
 // The board picker's pictures (docs/specs/026-plan/plan-mode.md "Starting a board"): each board drawn as what sets it
 // apart, so no two read alike: a Kanban board's WIP limit and Done ticks, a to-do list's checklist, a sprint's rows
 // per person with estimates, a retro's coloured columns of face-down notes and votes, a roadmap's project bars, bug
-// triage's priority rows, a week's days, All Cards' status rows, and Blank's empty board waiting to be set up. In the
+// triage's priority rows, a week's days, All Cards' status rows, the Archive's put-away cards beside their box, and Blank's empty board waiting to be set up. In the
 // tab's own light or dark look. Decorative: the tile's name and line say what it is.
 import type { ReactNode } from 'react';
 import type { PlanPalette } from './plan-palette';
@@ -355,6 +355,61 @@ function AllCards({ palette }: P) {
   );
 }
 
+// Archive: the one Archived column, its cards put away (faded, each with its restore arrow), beside the box they
+// are kept in, its lid lifted.
+function Archive({ palette }: P) {
+  const stripes = [BLUE, VIOLET, AMBER];
+  return (
+    <Frame palette={palette}>
+      <Column palette={palette} head={palette.muted}>
+        {stripes.map((stripe, k) => (
+          <Card key={k} palette={palette} stripe={stripe}>
+            <Line palette={palette} w={['w-3/5', 'w-2/5', 'w-1/2'][k]} />
+            <svg
+              viewBox="0 0 10 10"
+              className="ml-auto h-[7px] w-[7px] shrink-0"
+              fill="none"
+              stroke={TEAL}
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2.5 4.5A3 3 0 1 1 3.4 7.4M2.5 1.8V4.5H5.2" />
+            </svg>
+          </Card>
+        ))}
+      </Column>
+      <div
+        className="flex min-w-0 flex-1 items-center justify-center rounded"
+        style={{ backgroundColor: palette.column }}
+      >
+        <svg viewBox="0 0 24 24" className="h-7 w-7 sm:h-10 sm:w-10" strokeLinejoin="round">
+          <rect
+            x="3"
+            y="9"
+            width="18"
+            height="12"
+            rx="2"
+            fill={`${AMBER}33`}
+            stroke={AMBER}
+            strokeWidth={1.5}
+          />
+          <rect
+            x="2"
+            y="3.5"
+            width="20"
+            height="4.5"
+            rx="1.2"
+            fill={AMBER}
+            transform="rotate(-6 12 6)"
+          />
+          <path d="M9.5 13h5" stroke={AMBER} strokeWidth={1.8} strokeLinecap="round" />
+        </svg>
+      </div>
+    </Frame>
+  );
+}
+
 // Blank: an empty board, dashed, waiting for Setup Board.
 function Blank({ palette }: P) {
   return (
@@ -389,4 +444,5 @@ export const BOARD_PREVIEWS: Partial<Record<string, (p: P) => ReactNode>> = {
   'bug-triage': BugTriage,
   weekly: Weekly,
   'all-cards': AllCards,
+  archive: Archive,
 };

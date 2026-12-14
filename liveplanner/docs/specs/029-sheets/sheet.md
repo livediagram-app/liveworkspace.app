@@ -212,7 +212,11 @@ rule under it, gridlines off), **Plain** (no fills, colours or borders; bold and
   same "You" cursor and timing as DiagramBuildAnimation, typing numbers into a small table, a bar growing beside each,
   then a total), **Opening Sheet** and the progress sweep. Reduced motion shows the finished table, still. A sheet
   that cannot load says "Couldn't load this sheet" (**Try Again**); one no longer in the project says so (**Remove**,
-  for an editor), both over skeleton grid lines.
+  for an editor), both over skeleton grid lines. A Sheet that frames no sheet at all (no sheet id, and not a copy or a
+  template start still to make: an orphan an agent could once write, [Sheet store](sheet-store.md#agents)) never says
+  its sheet is gone, as it never had one: it says "This Sheet has no sheet yet", over the same skeleton grid lines,
+  and an editor's **Start Blank Sheet** gives it a fresh sheet id marked with the blank template start, so it is made
+  as a template's blank Sheet is (one undo step); anyone else sees the message alone.
 
 ### Header
 
