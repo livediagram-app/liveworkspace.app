@@ -146,6 +146,7 @@ function CanvasChromeView(props: CanvasChromeProps) {
   // also publishes the snap the ghost + drop read, so all three agree.
   const paletteDrag = usePaletteDragGuides({
     elements,
+    layers: props.tabLayers,
     pages: props.pagesMode?.pages,
     readZoom,
     wrapperRef,

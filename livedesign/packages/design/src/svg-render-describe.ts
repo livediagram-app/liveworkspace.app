@@ -35,7 +35,11 @@ import { fontSizeFor, labelMaxWidth } from '@liveworkspace/element-model/svg-ren
 import { labelTextScale } from './label-text-scale';
 import { isSelfDrawingShape } from '@liveworkspace/element-model/data-shapes';
 import { isWebComponentShape } from '@liveworkspace/element-model/web-components';
-import type { ExportLabel, ExportRun } from '@liveworkspace/element-model/svg-render-labels';
+import {
+  exportRunDecoration,
+  type ExportLabel,
+  type ExportRun,
+} from '@liveworkspace/element-model/svg-render-labels';
 import { PADDING_PX } from './index';
 import { pageBodyTop } from '@liveworkspace/element-model/svg-render-page';
 import { borderOf } from '@liveworkspace/element-model/svg-render-border';
@@ -301,6 +305,8 @@ export function describeBoxedExport(
         size: run.size ? runFontPx(run.size, multiline) * textScale : baseSize,
         bold: run.bold ?? !!el.textBold,
         italic: run.italic ?? !!el.textItalic,
+        // Underlined and struck through as the canvas sets the run: its own, else the label's.
+        ...exportRunDecoration(run, el),
         ...(run.muted ? { muted: true } : {}),
       }))
     : undefined;

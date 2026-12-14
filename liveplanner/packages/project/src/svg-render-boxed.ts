@@ -392,7 +392,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
             label.weight && !label.bold ? { weight: label.weight } : undefined,
           );
   // An upright lane title turns about its frame's corner (docs/specs/009-elements/lane.md).
-  const decorated = labelStr ? withLabelDecoration(labelStr, el) : '';
+  const decorated = labelStr && !label?.runs ? withLabelDecoration(labelStr, el) : labelStr;
   const turned =
     decorated && label?.turnAbout
       ? `<g transform="rotate(-90 ${r2(label.turnAbout.x)} ${r2(label.turnAbout.y)})">${decorated}</g>`

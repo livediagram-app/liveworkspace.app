@@ -148,7 +148,11 @@ export function EditorCanvasHost() {
   // The name a {name} field in an article's header or footer shows.
   useLayoutEffect(() => setBandDocumentName(documentName), [documentName]);
   // A pointer note's tip handle (docs/specs/009-elements/pointer-note.md).
-  const { setPointerTip } = usePointerNoteSetters(commitElements, activeTab.elements);
+  const { setPointerTip } = usePointerNoteSetters(
+    commitElements,
+    activeTab.elements,
+    activeTab.layers,
+  );
   // Open, or about to open (its code still loading): either way the tab's first page waits. Closed for an explicit
   // blank, it is not open, and the page is drawn to ask its kind.
   const templateStartOpen = useTemplateStartOpen();

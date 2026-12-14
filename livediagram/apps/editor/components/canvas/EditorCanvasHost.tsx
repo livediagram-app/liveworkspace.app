@@ -107,6 +107,7 @@ export function EditorCanvasHost() {
     commitElements,
     activeTab.elements,
     snapGuideStore,
+    activeTab.layers,
   );
   // The viewer's editor mode (docs/specs/007-editor/editor-modes.md): Draw brings the dock and its
   // rules into focus; the board look keys on it through hasBoardLook.

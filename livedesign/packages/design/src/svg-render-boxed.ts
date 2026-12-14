@@ -370,5 +370,5 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               // A box label paints in the canvas's medium weight (ExportLabel.weight).
               label.weight && !label.bold ? { weight: label.weight } : undefined,
             );
-  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr ? withLabelDecoration(labelStr, el) : ''}</g>`;
+  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr && !label?.runs ? withLabelDecoration(labelStr, el) : labelStr}</g>`;
 }

@@ -55,6 +55,9 @@ other. The layouts count their lines with the same weights and font (`labelCssFo
 the stack agree. A rich label's runs carry the same weights (`ExportRun.weight`): a bold run at 700, any other at
 the label's own; a product that sets none (livediagram, bold staying 600) exports as before.
 
+**Underline and strikethrough carry over.** A label, an arrow's caption or a table cell the canvas underlines or
+strikes through (the Format panel's Text) carries the same lines in every export, a rich label run by run (`ExportRun.underline` / `strikethrough`: the run's own, else the label's, as the canvas sets each run, so a run set to not underlined stays plain under an underlined label).
+
 The canvas re-exports each from the module its views already import, so a view
 keeps its existing import and there is still only one table.
 

@@ -37,7 +37,11 @@ import { labelTextScale } from './label-text-scale';
 import { LABEL_BOLD_WEIGHT, labelWeight } from '@liveworkspace/element-model/label-weight';
 import { isSelfDrawingShape } from '@liveworkspace/element-model/data-shapes';
 import { isWebComponentShape } from './web-components';
-import type { ExportLabel, ExportRun } from '@liveworkspace/element-model/svg-render-labels';
+import {
+  exportRunDecoration,
+  type ExportLabel,
+  type ExportRun,
+} from '@liveworkspace/element-model/svg-render-labels';
 import { PADDING_PX } from './index';
 import { chipColours, chipLookOf, isChipShape } from '@liveworkspace/element-model/chip';
 import type { BoxedElement, TextRun } from './index';
@@ -297,6 +301,8 @@ export function describeBoxedExport(
         size: run.size ? runFontPx(run.size, multiline) * textScale : baseSize,
         bold: run.bold ?? !!el.textBold,
         italic: run.italic ?? !!el.textItalic,
+        // Underlined and struck through as the canvas sets the run: its own, else the label's.
+        ...exportRunDecoration(run, el),
         // At the canvas's weight: a bold run at 700, any other at the label's own (its wordmark weight, else the
         // medium a box sets, the regular a sticky sets) (export-fidelity.md "A label is set at the canvas's weight").
         weight:
