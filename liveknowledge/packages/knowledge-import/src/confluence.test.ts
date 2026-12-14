@@ -169,6 +169,26 @@ describe('Confluence', () => {
     );
   });
 
+  it('escapes a table cell’s bars, not its backslashes: text and code each read back as one cell, unchanged', async () => {
+    const plan = await planImport(
+      'confluence',
+      archiveOf({
+        'Paths_8.html': page(
+          `<table><tbody><tr><th>Path</th><th>Pattern</th></tr><tr><td>C:\\ | x</td><td><code>a\\|b</code></td></tr></tbody></table>`,
+        ),
+      }),
+    );
+    const row = plan.pages[0]!.markdown.split('\n')[2]!;
+    // Text's backslash is escaped by escapeText, then its bar; a code span's backslash stays one, its bar escaped.
+    expect(row).toBe('| C:\\\\ \\| x | `a\\\\|b` |');
+    // The article reader (tableCells) splits only on bars no backslash escapes, and reads `\|` as a bar.
+    const cells = row
+      .slice(1, -1)
+      .split(/(?<!\\)\|/)
+      .map((cell) => cell.trim().replace(/\\\|/g, '|'));
+    expect(cells).toEqual(['C:\\\\ | x', '`a\\|b`']);
+  });
+
   it('runs nothing from a hostile page, and keeps none of its script or handlers', async () => {
     const plan = await planImport(
       'confluence',

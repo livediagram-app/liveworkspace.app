@@ -140,11 +140,15 @@ function list(el: Element, depth: number): string[] {
   return lines;
 }
 
+// A cell's Markdown with its bars escaped, as the article writer does (`cellMarkdown` in packages/article): the
+// reader takes every `\|` as a literal bar and splits only on the others. A backslash is never escaped here:
+// text's backslashes are escaped already (escapeText), and a code span's are literal and must stay one.
+const cellMarkdown = (markdown: string): string => markdown.split('|').join('\\|');
+
 function table(el: Element): string {
   const rows = [...el.querySelectorAll('tr')]
     .filter((row) => row.closest('table') === el)
-    // Text is escaped already (escapeText): a bar is the one character left.
-    .map((row) => [...row.children].map((cell) => squash(inline(cell)).replace(/\|/g, '\\|')));
+    .map((row) => [...row.children].map((cell) => cellMarkdown(squash(inline(cell)))));
   const width = Math.max(0, ...rows.map((row) => row.length));
   if (width === 0) return '';
   const line = (row: string[]): string =>
