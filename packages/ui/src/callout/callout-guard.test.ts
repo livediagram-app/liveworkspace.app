@@ -39,7 +39,6 @@ const ALLOWED: Readonly<Record<string, string>> = {
     "the key-saved state card that takes the key form's place",
   'packages/explorer/src/approvals/ApprovalBanner.tsx': 'a banner and its badge',
   'packages/explorer/src/approvals/ApprovalPanel.tsx': 'a badge and a confirm strip',
-  'packages/explorer/src/dialogs/share/ActivePass.tsx': 'a chip',
   'packages/explorer/src/explorer/SharedList.tsx': 'a chip',
   'packages/workbench/src/components/chrome/auth-cards.tsx': 'sign-in notices, their own family',
   'packages/workbench/src/components/request-access/RequestAccessButton.tsx': 'a chip',

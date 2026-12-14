@@ -5,7 +5,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { SPACE_ACTIONS, SPACE_TRIGGERS } from '@livehuddle/document/automations';
-import { TONES } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { TONES } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { DESCRIBE_EXAMPLES, DESCRIBE_PLACEHOLDER, SPACE_AUTOMATIONS_KIT } from './space-kit';
 import { SPACE_ACTION_GLYPHS, SPACE_ACTION_SCENES, SPACE_TRIGGER_SCENES } from './space-scenes';
 

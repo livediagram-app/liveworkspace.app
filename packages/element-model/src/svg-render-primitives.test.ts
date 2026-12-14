@@ -6,6 +6,7 @@ import {
   wholeWordFontPx,
   estimatedLabelMeasure,
   fontSizeFor,
+  glyphMeasure,
   graphemes,
   labelMaxWidth,
   labelMeasure,
@@ -225,5 +226,31 @@ describe('the lane-title measure', () => {
     expect(LANE_TITLE_RESERVE_PX).toBe(1);
     expect(laneTitleRoom(120)).toBe(119);
     expect(laneTitleRoom(0)).toBe(0);
+  });
+});
+
+describe('wrapLabel with no canvas to measure by (Work Tracker 1800)', () => {
+  it('keeps a word whole that the canvas keeps whole: "Offline two" reads Offline / two', () => {
+    // The even estimate made "Offline" 53.9px at 14px and cut it ("Offlin" / "e two"); letter by letter it is 43px.
+    const lines = wrapLabel('Offline two', 48, estimatedLabelMeasure(14), true);
+    expect(lines).toEqual(['Offline', 'two']);
+  });
+
+  it('still breaks a word wider than its line, at the letters the estimate fits', () => {
+    const lines = wrapLabel('Supercalifragilistic', 48, estimatedLabelMeasure(14), true);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.join('')).toBe('Supercalifragilistic');
+    const byLetter = glyphMeasure(14);
+    for (const line of lines) expect(byLetter(line)).toBeLessThanOrEqual(48);
+  });
+
+  it('leaves a real measure as it was', () => {
+    expect(wrapLabel('smartwatch', 8, chars, true)).toEqual(['smartwat', 'ch']);
+  });
+
+  it('cuts a very long word in one pass of its letters', () => {
+    const word = 'a'.repeat(20_000);
+    const ms = cpuMsOf(() => wrapLabel(word, 48, estimatedLabelMeasure(14), true));
+    expect(ms).toBeLessThan(cpuBudgetMs(400));
   });
 });

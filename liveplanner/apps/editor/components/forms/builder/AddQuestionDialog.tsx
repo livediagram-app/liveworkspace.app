@@ -10,7 +10,7 @@ import {
   TilePicker,
   type PickerSection,
 } from '@liveworkspace/automations-ui/tile-picker/TilePicker';
-import { TONES, type SceneTone } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { TONES, type SceneTone } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { addQuestionHeroArt } from './AddQuestionHeroArt';
 import { CONTENT_BLOCK_ICONS, QUESTION_TYPE_ICONS } from './question-icons';
 import { QUESTION_GROUPS, QUESTION_LINES, contentKind, type AddKind } from './question-groups';
