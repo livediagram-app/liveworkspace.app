@@ -817,6 +817,7 @@
     "./lib/canvas-gesture": "./src/lib/canvas-gesture.ts",
     "./lib/tour-active": "./src/lib/tour-active.ts",
     "./lib/tour-tracks": "./src/lib/tour-tracks.ts",
+    "./lib/api/preferences": "./src/lib/api/preferences.ts",
     "./components/dialogs/settings/settings-icons": "./src/components/dialogs/settings/settings-icons.tsx",
     "./components/dialogs/settings/SettingsIdentityRow": "./src/components/dialogs/settings/SettingsIdentityRow.tsx",
     "./components/dialogs/settings/SettingsSignInLink": "./src/components/dialogs/settings/SettingsSignInLink.tsx",
