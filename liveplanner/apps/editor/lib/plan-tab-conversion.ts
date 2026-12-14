@@ -35,13 +35,29 @@ const titleOf = (el: Element): string | null => {
   return null;
 };
 
+// A Sheet that frames no sheet (docs/specs/026-plan/plan-tabs.md "Converting old Plan tabs"): no sheet id, and not a
+// template start or a copy still to make. An agent could once write one; moved to a tab of its own it would only say
+// the sheet is no longer in this plan, so the conversion drops it.
+function isOrphanSheet(el: Element): boolean {
+  if (shapeOf(el) !== 'plan-sheet') return false;
+  const ref = (el as { planSheet?: { sheetId?: unknown; start?: unknown; copyOf?: unknown } })
+    .planSheet;
+  return (
+    !ref || ((typeof ref.sheetId !== 'string' || ref.sheetId === '') && !ref.start && !ref.copyOf)
+  );
+}
+
 // `tab` converted: the tabs to put in its place (itself first, then any new ones), or null when it does not convert.
 export function convertPlanTab(
-  tab: Tab,
+  given: Tab,
   createTab: (name: string) => Tab,
   newId: () => string,
 ): Tab[] | null {
-  if (!isConvertiblePlanTab(tab)) return null;
+  if (!isConvertiblePlanTab(given)) return null;
+  const kept = given.elements.filter((el) => !isOrphanSheet(el));
+  const tab = kept.length === given.elements.length ? given : { ...given, elements: kept };
+  // Nothing but orphans: the tab is left empty, of the general kind, for Start Planning.
+  if (kept.length === 0) return [tab];
   const work = tab.elements.filter(
     (el) => shapeOf(el) === 'plan-board' || shapeOf(el) === 'plan-sheet',
   );
