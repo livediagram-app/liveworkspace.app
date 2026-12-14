@@ -20,6 +20,7 @@ import { isSafeArticleHref } from '@livedocuments/document';
 import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
 import { blockTagger } from '@/lib/article/article-pdf-tags';
+import { findTextAt } from '@/lib/article/article-find-pos';
 import { snapshotBars, snapshotWriting, type ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { emptyArticleCaret, typeIntoWriting } from '@/lib/article/article-type-in';
 
@@ -282,19 +283,18 @@ export function createArticleHandle({
         return null;
       }
     },
-    rangeRect: (blockId, from, to) => {
-      let offset = -1;
-      let size = 0;
-      view.state.doc.forEach((node, at) => {
-        if (offset < 0 && node.attrs.id === blockId) {
-          offset = at;
-          size = node.content.size;
-        }
-      });
-      if (offset < 0 || to > size || from > to) return null;
+    rangeRect: (blockId, from, to, cell) => {
+      const doc = view.state.doc;
+      let found: { start: number; size: number } | null = null;
+      for (let i = 0, at = 0; i < doc.childCount; at += doc.child(i).nodeSize, i++) {
+        if (doc.child(i).attrs.id !== blockId) continue;
+        found = findTextAt(doc.child(i), at, cell);
+        break;
+      }
+      if (!found || to > found.size || from > to) return null;
       try {
-        const a = view.coordsAtPos(offset + 1 + from, 1);
-        const b = view.coordsAtPos(offset + 1 + to, -1);
+        const a = view.coordsAtPos(found.start + from, 1);
+        const b = view.coordsAtPos(found.start + to, -1);
         const toPoint = toCanvas(scale());
         const start = toPoint(a.left, a.top);
         const end = toPoint(b.left, b.bottom);

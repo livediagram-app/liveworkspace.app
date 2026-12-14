@@ -5,6 +5,7 @@
 import { Plugin, PluginKey, type EditorState } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import type { Node as PMNode } from 'prosemirror-model';
+import { findTextAt } from './article-find-pos';
 import {
   getFindHighlights,
   subscribeFindHighlights,
@@ -19,21 +20,22 @@ const CLASS = {
   held: 'find-match-held',
 } as const;
 
-/** The decorations of `marks` on the writing: each stretch at its block's text offsets (a block's text is its
- *  characters and line breaks, one position each), dropped when the block is gone or now shorter. */
+/** The decorations of `marks` on the writing: each stretch at its block's (or its table cell's) text offsets (a
+ *  text is its characters and line breaks, one position each), dropped when the block or cell is gone or now
+ *  shorter. */
 export function findDecorations(doc: PMNode, marks: readonly FindBlockMark[]): DecorationSet {
   if (marks.length === 0) return DecorationSet.empty;
-  const at = new Map<string, { offset: number; size: number }>();
+  const at = new Map<string, { node: PMNode; offset: number }>();
   doc.forEach((node, offset) => {
-    at.set(node.attrs.id as string, { offset, size: node.content.size });
+    at.set(node.attrs.id as string, { node, offset });
   });
   const decos: Decoration[] = [];
   for (const m of marks) {
     const block = at.get(m.blockId);
-    if (!block || m.to > block.size || m.from >= m.to) continue;
-    const from = block.offset + 1 + m.from;
+    const text = block && findTextAt(block.node, block.offset, m.cell);
+    if (!text || m.to > text.size || m.from >= m.to) continue;
     decos.push(
-      Decoration.inline(from, block.offset + 1 + m.to, {
+      Decoration.inline(text.start + m.from, text.start + m.to, {
         class: CLASS[m.mark],
         'data-find-mark': m.mark,
       }),
