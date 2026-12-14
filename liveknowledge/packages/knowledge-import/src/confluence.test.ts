@@ -57,7 +57,9 @@ const exported = () =>
           <a href="attachments/1/spec.pdf">spec.pdf</a> <a href="attachments/1/diagram%20one.png">diagram one.png</a>
           <a href="attachments/1/missing.pdf">missing.pdf</a> <a href="https://example.com/attachments/x.pdf">far</a></div></div></body>`,
     ),
-    'Release-Process_98765.html': page('<p>Back <a href="Home_1.html">home</a>.</p>'),
+    'Release-Process_98765.html': page(
+      '<p>Back <a href="Home_1.html">home</a>, the <a href="Home_1.html">[draft] home</a>.</p>',
+    ),
     'Deep_3.html': page('<p>Deep.</p>'),
     'Orphan_4.html': page(
       '<p>Orphan.</p>',
@@ -138,7 +140,10 @@ describe('Confluence', () => {
     expect(plan.pages[0]!.warnings).toEqual([
       { kind: 'missing-picture', detail: 'attachments/1/gone.png' },
     ]);
-    expect(plan.pages[1]!.markdown).toBe('Back [home](knowledgebase-page:p1).');
+    // Brackets in a link's words stay words: escaped, never stripped to stray backslashes.
+    expect(plan.pages[1]!.markdown).toBe(
+      'Back [home](knowledgebase-page:p1), the [\\[draft\\] home](knowledgebase-page:p1).',
+    );
     expect(plan.pages[4]!.markdown).toBe('No main content.');
   });
 
