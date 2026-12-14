@@ -2,9 +2,9 @@
 // the background, then each item in paint order as a `p:sp` (a text box or a preset shape with its text) or a
 // `p:pic`. Pure string building over a slide already in the file's units.
 
-import { xmlText, XML_DECL } from './ooxml';
-import { solidFillXml, type OoxmlColour } from './ooxml-colour';
-import { pitchFamilyOf } from './ooxml-fonts';
+import { xmlText, XML_DECL } from '@liveworkspace/office-files/ooxml';
+import { solidFillXml, type OoxmlColour } from '@liveworkspace/office-files/ooxml-colour';
+import { pitchFamilyOf } from '@liveworkspace/office-files/ooxml-fonts';
 import type {
   EmuRect,
   PptxBackground,
@@ -15,7 +15,7 @@ import type {
   PptxSlide,
   PptxTextBody,
   PptxTextShadow,
-} from './pptx-types';
+} from '@liveworkspace/office-files/pptx-types';
 
 export const PML_NS =
   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"' +

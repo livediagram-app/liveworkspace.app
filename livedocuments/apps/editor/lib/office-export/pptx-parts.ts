@@ -2,7 +2,7 @@
 // fixed parts"): the presentation, one slide master and its one Blank layout, the notes master, and the
 // presentation, view and table-style properties PowerPoint expects to find. Pure string building.
 
-import { XML_DECL } from './ooxml';
+import { XML_DECL } from '@liveworkspace/office-files/ooxml';
 import { PML_NS, SP_TREE_HEAD } from './pptx-slide-xml';
 
 const PML = 'application/vnd.openxmlformats-officedocument.presentationml';

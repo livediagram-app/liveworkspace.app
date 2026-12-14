@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bodyFitOf } from './pptx-shapes';
-import { parseXml } from './xml';
+import { parseXml } from '@liveworkspace/office-files/xml';
 
 const shape = (bodyPr: string) =>
   parseXml(`<p:sp xmlns:p="p" xmlns:a="a"><p:txBody>${bodyPr}</p:txBody></p:sp>`);

@@ -9,25 +9,25 @@ false`. Dependencies: `@liveworkspace/model-core` (`basics`, `css-colour`; `font
 `@liveworkspace/workbench` (`lib/zip-writer`). Used by `@livedocuments/editor` and `@liveknowledge/editor`, under
 their `lib/office-import/`, `lib/office-export/` and, in liveknowledge, `lib/knowledge-import/`.
 
-| File (`packages/office-files/src/`)  | Holds                                                                                     |
-| ------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `limits.ts`                          | Every number an import uses, named; OOXML's units (`EMU_PER_PX`, `EMU_PER_PT`)            |
-| `errors.ts`                          | `FileImportFormat`, `OfficeImportFailure`, `OfficeImportError` (`failure`, `count`)       |
-| `zip.ts`                             | `openZip`, `openZipFile`, `ZipOptions`, `ZipArchive`, `zipKey`, `inflateCapped`           |
-| `xml.ts`                             | `parseXml` and the tree readers over `XmlElement`                                         |
-| `package.ts`                         | `openOfficePackage`, `OfficePackage`, `OfficeRel`, `resolvePartPath`                      |
-| `tally.ts`                           | `SKIP_KINDS`, `SkipTally`, `addSkip`                                                      |
-| `pptx-shapes.ts`                     | A slide's placeholders, transforms and text bodies as items; `bodyFitOf`                  |
-| `text-fit.ts`                        | `fitTextBox`: a no-wrap box widened, an autofit box grown to its text (estimated, linear) |
-| `ooxml.ts`                           | `writeOoxmlPackage`, `relsXml`, `corePropsXml(title, when, app)`, `appPropsXml(app)`      |
-| `ooxml-colour.ts`                    | `ooxmlColour`, `NO_PAINT`, `fontFaceName`                                                 |
-| `ooxml-fonts.ts`                     | `officeFace`, `fontTableXml`, `pitchFamilyOf`                                             |
-| `ooxml-theme.ts`                     | `themeFontsOf`, `themeXml(fonts, name)`                                                   |
-| `pptx-types.ts`                      | `PptxDeck` (`title`, `app`, `cx`, `cy`, `slides`) and what a slide holds                  |
-| `pptx-slide-xml.ts`, `pptx-parts.ts` | A slide's and its notes' XML; the presentation, master, layout, notes master, properties  |
-| `pptx-write.ts`                      | `writePptx(deck, when)`, `MediaStore`, `PPTX_MIME`                                        |
-| `progress.ts`                        | `ExportProgress`, `ExportCancelled`, `throwIfCancelled`, `yieldToBrowser`                 |
-| `test-fixtures.ts`                   | `makeZip`, `makeDocx`, `makePptx` and the sample packages, for tests only                 |
+| File (`packages/office-files/src/`) | Holds                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `limits.ts`                         | Every number an import uses, named; OOXML's units (`EMU_PER_PX`, `EMU_PER_PT`)       |
+| `errors.ts`                         | `FileImportFormat`, `OfficeImportFailure`, `OfficeImportError` (`failure`, `count`)  |
+| `zip.ts`                            | `openZip`, `openZipFile`, `ZipOptions`, `ZipArchive`, `zipKey`, `inflateCapped`      |
+| `xml.ts`                            | `parseXml` and the tree readers over `XmlElement`                                    |
+| `package.ts`                        | `openOfficePackage`, `OfficePackage`, `OfficeRel`, `resolvePartPath`                 |
+| `tally.ts`                          | `SKIP_KINDS`, `SkipTally`, `addSkip`                                                 |
+| `ooxml.ts`                          | `writeOoxmlPackage`, `relsXml`, `corePropsXml(title, when, app)`, `appPropsXml(app)` |
+| `ooxml-colour.ts`                   | `ooxmlColour`, `NO_PAINT`, `fontFaceName`                                            |
+| `ooxml-fonts.ts`                    | `officeFace`, `fontTableXml`, `pitchFamilyOf`                                        |
+| `ooxml-theme.ts`                    | `themeFontsOf`, `themeXml(fonts, name)`                                              |
+| `pptx-types.ts`                     | `PptxDeck` (`title`, `app`, `cx`, `cy`, `slides`) and what a slide holds             |
+| `progress.ts`                       | `ExportProgress`, `ExportCancelled`, `throwIfCancelled`, `yieldToBrowser`            |
+| `test-fixtures.ts`                  | `makeZip`, `makeDocx`, `makePptx` and the sample packages, for tests only            |
+
+Only livedocuments reads a slide's shapes, fits an imported text box and writes a deck, so those modules live in its
+editor: `livedocuments/apps/editor/lib/office-import/pptx-shapes.ts` and `text-fit.ts`, and
+`livedocuments/apps/editor/lib/office-export/pptx-write.ts`, `pptx-parts.ts` and `pptx-slide-xml.ts`.
 
 ## Interfaces and contracts
 
@@ -49,12 +49,12 @@ no DTD, the XML depth and element caps, the zip entry cap, every unpacked byte c
 ## Performance and limits
 
 Nothing here runs on a render or pointer path: an import or an export is one lazy chunk a person asks for. The
-modules are imported by subpath, so each editor's chunks hold what they held before the move. `text-fit.test.ts`
+modules are imported by subpath, so each editor's chunks hold what they held before the move. livedocuments' `text-fit.test.ts`
 holds `fitTextBox` to a CPU budget (`cpuMsOf`).
 
 ## Testing
 
-`xml.test.ts`, `zip.test.ts`, `package.test.ts`, `pptx-shapes.test.ts`, `text-fit.test.ts` and `ooxml-fonts.test.ts`
-run in the package (Node). The PowerPoint writer is tested where a deck is built from a tab: each product's
-`apps/editor/lib/office-export/pptx.test.ts` and `office-export.perf.test.ts`; the readers again through each
+`xml.test.ts`, `zip.test.ts`, `package.test.ts` and `ooxml-fonts.test.ts` run in the package (Node); `pptx-shapes.test.ts`
+and `text-fit.test.ts` in livedocuments' editor. The PowerPoint writer is tested where a deck is built from a tab:
+livedocuments' `apps/editor/lib/office-export/pptx.test.ts` and `office-export.perf.test.ts`; the readers again through each
 product's `apps/editor/lib/office-import/` tests, which build their files with `test-fixtures.ts`.

@@ -11,7 +11,7 @@ import { buildDocx } from './docx-build';
 import { DOCX_MIME, writeDocx } from './docx-write';
 import { DrawRefused, pageDrawer } from './page-drawer';
 import { buildDeck } from './pptx-build';
-import { PPTX_MIME, writePptx } from '@liveworkspace/office-files/pptx-write';
+import { PPTX_MIME, writePptx } from '@/lib/office-export/pptx-write';
 import { ExportCancelled, type ExportProgress } from '@liveworkspace/office-files/progress';
 
 type OfficeExportFormat = 'pptx' | 'docx';

@@ -4,7 +4,15 @@
 // Pure over parsed parts.
 
 import type { TextAlignX, TextAlignY } from '@liveworkspace/model-core/basics';
-import { child, find, intAttr, kids, path, textOf, type XmlElement } from './xml';
+import {
+  child,
+  find,
+  intAttr,
+  kids,
+  path,
+  textOf,
+  type XmlElement,
+} from '@liveworkspace/office-files/xml';
 
 /** A box in EMU; `rot` its clockwise turn about its centre in degrees (0..360), absent when unturned. */
 export type EmuBox = { x: number; y: number; cx: number; cy: number; rot?: number };

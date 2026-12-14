@@ -34,7 +34,7 @@ import {
   type EmuBox,
   type GroupMap,
   type Inheritance,
-} from '@liveworkspace/office-files/pptx-shapes';
+} from '@/lib/office-import/pptx-shapes';
 import { addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
 import {
   child,
