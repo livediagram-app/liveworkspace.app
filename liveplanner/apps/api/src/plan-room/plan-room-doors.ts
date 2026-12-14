@@ -13,6 +13,7 @@ import {
   itemAgentOf,
 } from '@liveworkspace/index-app';
 import { getTab, planHasTab } from '../db/tabs';
+import { RoomScopedStructure, cachedStoredTab } from '../room-scoped-structure';
 import { itemIdsShownOnTab, tabShowsEveryCard } from '@liveplanner/items';
 import { drawPlan } from '../thumbnail';
 import { planShares, type ShareAnswer, type ShareMessage } from './tab-shares';
@@ -339,6 +340,13 @@ export async function scopedNamesForeignImage(
   room.bindPlan(planId);
   ensureSchema(room);
   return namesForeignPicture(room.requireEnv(), room.state.storage.sql, planId, tabScope, imageIds);
+}
+
+// The room's gate for a scoped session's ops (room-scoped-structure.ts): its tab's structure, then its pictures.
+export function roomScopedStructure(room: PlanRoom): RoomScopedStructure {
+  return new RoomScopedStructure(cachedStoredTab(room.roomEnv), (planId, scope, ids) =>
+    scopedNamesForeignImage(room, planId, scope, ids),
+  );
 }
 
 // The check itself, over the plan's SQL: the grant (a key lookup), then what the tab shows, then, for the rest only,
