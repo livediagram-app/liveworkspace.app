@@ -95,7 +95,7 @@ function api(name: string): Fetcher {
         checked.push(`${name} ${token}`);
         return revoked.has(token)
           ? Response.json({ error: 'invalid_token' }, { status: 401 })
-          : Response.json({ tokenId: 'tok_1', role: 'full' });
+          : Response.json({ accountId: 'user_held', tokenId: 'tok_1', role: 'full' });
       }
       return Response.json({ error: 'not_found' }, { status: 404 });
     },
