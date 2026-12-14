@@ -61,7 +61,6 @@ livediagram/packages/document-views/src/__fixtures__/golden-path.ts	livedocument
 livediagram/packages/document/src/svg-render-temperature.ts	liveplanner/packages/project/src/svg-render-temperature.ts
 livediagram/packages/licences/src/apps.ts	livedocuments/packages/licences/src/apps.ts	liveknowledge/packages/licences/src/apps.ts	liveplanner/packages/licences/src/apps.ts
 livediagram/packages/template-previews/src/index.ts	livehuddle/packages/template-previews/src/index.ts
-livediagram/scripts/stroke-points-bench.ts	livehuddle/scripts/stroke-points-bench.ts
 livedocuments/apps/api/src/db/account.ts	liveknowledge/apps/api/src/db/account.ts
 livedocuments/apps/api/src/db/index.ts	liveknowledge/apps/api/src/db/index.ts
 livedocuments/apps/api/src/db/tab-save-document.ts	liveknowledge/apps/api/src/db/tab-save-document.ts
