@@ -1848,7 +1848,9 @@ measure where the editor places the layout, else Inter's advances, the face it s
 as the browser sets display sizes tighter than any measure says (a line the measure set 9% too wide for its box fitted
 whole in the editor): its box narrows until the last line keeps two (a lead or caption into no more lines, so what
 sits around it keeps its place), a title a step smaller (to 75%) where narrowing alone cannot, and Sweet Spot's circles
-take the largest words that keep two on each last line. A guard in the editor's tests (`layout-lone-words.test.ts`) checks every Design and Detail title, lead and caption on A4, a
+take the largest words that keep two on each last line. Where no width or size clears even the width as drawn, a text
+takes the one it tried that strands a word in the fewest wraps (each wrap that does counts one, the export's and the
+canvas's as drawn ten), the widest or largest of equals: never its full width or first size merely for being first. A guard in the editor's tests (`layout-lone-words.test.ts`) checks every Design and Detail title, lead and caption on A4, a
 square and A4 landscape, in both wraps. It spreads what is left of the page between its parts. Picked from three designs each
 ([design options](https://claude.ai/artifact/17BHXhg61HNSbYSEUUPZWm)); each scored 8/10 or more in the real renderer,
 light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape.
@@ -1896,7 +1898,9 @@ light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscap
 - **Pillars** (`pillars`, new). _Purpose_: a strategy: the aim, the few pillars that hold it up and the ground they
   stand on. _Leads the eye_: the roof, a pediment and band solid in the accent with the aim set large in near white.
   _Parts_: a header line; the title and a quiet lead; the roof (the aim's kicker in tracked capitals and the aim);
-  three tinted pillars, each its name in bold at the top and two points over hairlines spread evenly down its shaft; the
+  three tinted pillars, each its name in bold at the top (its box room for two lines where the pillars hold that at some
+  size, so a longer name written in through the MCP wraps rather than shrinks; one on a landscape page's short pillars)
+  and two points over hairlines spread evenly down its shaft; the
   foundation on an outlined band (its label in tracked capitals over what it all rests on, in bold). A square drops
   the lead, the roof's kicker and each pillar's second point; a landscape page sets the title and lead down the left
   and the building beside them. _When_: an aim and the few things that carry it; a list of ideas with no aim is Key
