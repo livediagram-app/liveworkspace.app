@@ -7,6 +7,7 @@ import { APPS, type App } from '@liveworkspace/index-client';
 import { ResponsivePopover } from '@liveworkspace/ui';
 import { siteOf } from '../words';
 import { useExplorer } from './context';
+import { LOGO_BOX } from '../ui/classes';
 
 const ALL_APPS = 'All Apps';
 
@@ -82,7 +83,7 @@ function ScopeRow({
         onChange={onChange}
         className="size-4 shrink-0 accent-brand-600"
       />
-      <span className="flex size-5 shrink-0 items-center justify-center" aria-hidden>
+      <span className={`flex size-5 shrink-0 items-center justify-center ${LOGO_BOX}`} aria-hidden>
         {logo}
       </span>
       <span className="flex min-w-0 flex-col">

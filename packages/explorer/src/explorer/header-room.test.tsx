@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { Explorer } from './Explorer';
+import { LOGO_BOX } from '../ui/classes';
 
 // The header's room (liveworkspace/docs/specs/010-site/site.md "The Explorer", The header; Work Tracker 1786). On a
 // phone the search square lay over liveworkspace.app's Product menu: fixed widths (360px, 375px) decided when it
@@ -10,6 +11,9 @@ import { Explorer } from './Explorer';
 // and the switch has a compact form a crowded host header turns on.
 
 afterEach(() => window.history.replaceState(null, '', '/'));
+
+// A host's mark as the site's is: an SVG with a viewBox and no size of its own (BrandMark).
+const mark = () => <svg viewBox="0 0 24 24" data-host-mark="" />;
 
 function renderAt(search: string) {
   window.history.replaceState(null, '', `/${search}`);
@@ -23,6 +27,7 @@ function renderAt(search: string) {
       itemHref={(item) => `https://${item.app}.app/open/${item.id}`}
       onCreate={vi.fn()}
       onOpenSearch={vi.fn()}
+      renderAppLogo={mark}
     />,
   );
 }
@@ -58,6 +63,29 @@ describe('the Explorer header’s room', () => {
     expect(first!.className.split(' ')).toContain('flex');
     expect(first!.className).not.toContain(WIDE_ONLY);
     for (const disc of rest) expect(disc.className).toContain(WIDE_ONLY);
+  });
+
+  // Work Tracker 1832: Safari lays an unsized SVG out at 300px, so on an iPhone the switch's logo stood over the
+  // header, the hero's Help and its close. Every box a host's logo lands in sizes it to the box.
+  it('sizes the host’s logo to its disc, in the switch and in its panel', async () => {
+    renderAt('?apps=livediagram,liveplanner');
+    await waitFor(() => expect(whichApps().getAttribute('aria-label')).toBe('Which apps: 2 Apps'));
+    const sized = (svg: Element) =>
+      expect(svg.parentElement!.className.split(' ')).toEqual(
+        expect.arrayContaining(LOGO_BOX.split(' ')),
+      );
+    const inSwitch = [...whichApps().querySelectorAll('svg[data-host-mark]')];
+    expect(inSwitch).toHaveLength(2);
+    inSwitch.forEach(sized);
+    fireEvent.click(whichApps());
+    const allApps = await screen.findByRole('checkbox', { name: /All Apps/ });
+    const rows = [
+      ...allApps
+        .closest('[role="dialog"], [data-popover]')!
+        .querySelectorAll('svg[data-host-mark]'),
+    ];
+    expect(rows.length).toBeGreaterThan(1);
+    rows.forEach(sized);
   });
 
   it('has no count up to three apps', async () => {
