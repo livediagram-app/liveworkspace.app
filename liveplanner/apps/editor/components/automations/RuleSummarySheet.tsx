@@ -10,7 +10,7 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import type { AutomationRuleSummary, AutomationSummaryLine } from '@liveworkspace/automations';
 import { Button, Chip, CompactEmptyState, formatRelativeTimeShort } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { ruleSummaryHeroArt } from '@liveworkspace/ui/dialog-hero-art/rule-summary';
+import { ruleSummaryHeroArt } from '@/components/automations/RuleSummaryHeroArt';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import {
   AutomationRefusal,

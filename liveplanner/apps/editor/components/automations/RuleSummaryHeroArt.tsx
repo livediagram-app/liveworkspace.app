@@ -5,7 +5,13 @@
 // spreading twice, motion allowing. No centre piece. The title mark is an eye whose pupil is the bolt.
 // The sheet is @liveworkspace/automations-ui's, every app's, so it lives here
 // (@liveworkspace/ui/dialog-hero-art/rule-summary).
-import { HERO_MOTION, HERO_PLACE, HERO_SVG, heroTexture, type HeroArt } from '../hero-art';
+import {
+  HERO_MOTION,
+  HERO_PLACE,
+  HERO_SVG,
+  heroTexture,
+  type HeroArt,
+} from '@liveworkspace/ui/dialog-hero';
 
 const LINE = {
   fill: 'none',
