@@ -38,6 +38,33 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('Element', 'Added', 'ActionPanel')).toBe(false);
   });
 
+  it('retires adding and editing the diagram kinds Plan has no, keeping the Plan kinds', () => {
+    for (const type of [
+      'MindNode',
+      'Mind-node',
+      'Flowchart',
+      'Sequence',
+      'Card',
+      'Checklist',
+      'Pyramid',
+    ])
+      expect(isRetiredEvent('Element', 'Added', type)).toBe(true);
+    for (const type of [
+      'SequenceText',
+      'StackGap',
+      'TagColour',
+      'TagColourCleared',
+      'Temperature',
+      'Decision',
+    ])
+      expect(isRetiredEvent('Element', 'Changed', type)).toBe(true);
+    expect(isRetiredEvent('Element', 'Added', 'PlanBoard')).toBe(false);
+    expect(isRetiredEvent('Element', 'Added', 'Hero')).toBe(false);
+    expect(isRetiredEvent('Element', 'Changed', 'ChartType')).toBe(false);
+    expect(isRetiredEvent('Element', 'Changed', 'Picker')).toBe(false);
+    expect(isRetiredEvent('Plan', 'Added', 'Card')).toBe(false);
+  });
+
   it('retires the diagram lint view, keeping the other agent views', () => {
     expect(isRetiredEvent('Agent', 'Viewed', 'Lint')).toBe(true);
     expect(isRetiredEvent('Cli', 'Used', 'TabLint')).toBe(true);
@@ -224,7 +251,7 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('UI', 'View', 'WorkshopTourStepOutro')).toBe(true);
     expect(isRetiredEvent('Tab', 'Started', 'Vote')).toBe(false);
     expect(isRetiredEvent('Tab', 'Started', 'CountdownTimer')).toBe(false);
-    expect(isRetiredEvent('Element', 'Added', 'Temperature')).toBe(false);
+    expect(isRetiredEvent('Element', 'Added', 'ActionPanel')).toBe(false);
     expect(isRetiredEvent('Element', 'Added', 'Picker')).toBe(false);
     expect(isRetiredEvent('UI', 'Opened', 'SessionVote')).toBe(false);
   });
