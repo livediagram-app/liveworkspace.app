@@ -29,11 +29,12 @@ const REVEAL =
 
 // The unlocked padlock, shown only on hover or focus, takes no width while it is out of sight, so the name and meta
 // line run to the eye (Work Tracker 1796: "36 elements · Hidd..." with an unseen padlock's 40px to spare). It opens
-// to its 32px leftward on hover, on keyboard focus anywhere in the row, and always where there is no hover (touch),
+// to its 32px leftward on hover, on keyboard focus anywhere in the row (not a click's focus, which would hold it open
+// after the eye is clicked and the pointer leaves), and always where there is no hover (touch),
 // so the eye after it never moves under a pointer; still in the Tab order while closed, so focus reaches it and opens
 // it.
 const COLLAPSED =
-  'w-0 opacity-0 group-hover:w-8 group-hover:opacity-100 group-focus-within:w-8 group-focus-within:opacity-100 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100';
+  'w-0 opacity-0 group-hover:w-8 group-hover:opacity-100 group-has-[:focus-visible]:w-8 group-has-[:focus-visible]:opacity-100 [@media(hover:none)]:w-8 [@media(hover:none)]:opacity-100';
 
 // The meta line under a layer's name: how much is on it, then any state that changes how it
 // renders or behaves. Exported for its test.

@@ -90,7 +90,7 @@ describe('LayerRow', () => {
     renderRow({ layer: { id: 'l', name: 'Notes', visible: false } });
     const lock = screen.getByRole('button', { name: 'Lock Notes' }).className.split(' ');
     expect(lock).toEqual(
-      expect.arrayContaining(['w-0', 'group-hover:w-8', 'group-focus-within:w-8']),
+      expect.arrayContaining(['w-0', 'group-hover:w-8', 'group-has-[:focus-visible]:w-8']),
     );
     expect(lock).toContain('[@media(hover:none)]:w-8');
     // The eye and the options keep their place, so nothing moves under a pointer entering the row.
