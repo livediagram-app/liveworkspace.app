@@ -6,6 +6,7 @@
 // never every element on the canvas.
 import {
   createContext,
+  use,
   useCallback,
   useContext,
   useEffect,
@@ -16,6 +17,7 @@ import {
 import {
   describeScreenLink,
   instanceScreenLinks,
+  isInstance,
   isScreenLink,
   resolveScreenLink,
   type Element,
@@ -23,7 +25,7 @@ import {
   type ScreenLink,
 } from '@livedesign/design';
 import { useIsImageCropping } from '@liveworkspace/workbench/lib/image-crop-store';
-import { useComponentFaces } from './component/component-face-context';
+import { ComponentFaceContext } from './component/component-face-context';
 
 type PagesStoreFields = {
   pages: readonly Page[];
@@ -109,11 +111,14 @@ export function playedLinksLine(
  *  An instance with no link of its own shows the links its main's elements play (components.md "Screen links"). */
 export function useScreenLinkMarker(element: Element): ScreenLinkMarker | null {
   const store = useContext(ScreenLinkPagesContext);
-  const faces = useComponentFaces();
   // A boolean per element, so only the image being cropped re-renders when a crop starts or ends.
   const cropping = useIsImageCropping(element.id);
   const own = isScreenLink(element.link) ? element.link : null;
-  const played = own || !store ? [] : instanceScreenLinks(element, faces?.lookup);
+  // Only an instance reads the library (`use` may be conditional), so a library change re-renders the instances and
+  // never every element on the canvas.
+  const lookup =
+    !own && store && isInstance(element) ? use(ComponentFaceContext)?.lookup : undefined;
+  const played = lookup ? instanceScreenLinks(element, lookup) : [];
   const screen = own ?? played[0] ?? null;
   const listens = !!store && !!screen;
   const subscribe = useCallback(
