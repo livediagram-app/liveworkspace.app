@@ -135,7 +135,7 @@ stored colours, face and fields are not drawn. The layout is `retiredPlaceholder
 > deleted; only the Mode button, Portal, Reaction pad, chair and Page still export so.
 
 The Behaviour and Collaborate cards moved onto one modern look (flat, lit by
-the tab theme's accent, [Participant responses](../012-collaboration/participant-responses.md)), and their exports
+the tab theme's accent, [Participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md)), and their exports
 carry its **marks**, not just their text: the Temperature check's five faces,
 the Estimate card's face-up cards and its scale chooser while it has no scale,
 the Roll call's people as initial discs on their own colour (it stores their

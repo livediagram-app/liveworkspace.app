@@ -37,7 +37,7 @@ hidden: view --budget <full>`). The cut is measured from prefix sums, linear in 
 
 Derived from [Document views](../document-views.md), with the selector vocabulary and rejection codes of
 [Edit operations](../edit-operations.md), the tab revision of [Agent changesets](../agent-changesets.md), the findings
-of [Diagram lint](../diagram-lint.md), the route row of [API](../../015-api/api.md) ("Agents"), `read_document` of
+of [Diagram lint](../../../../../livediagram/docs/specs/024-agents/diagram-lint.md), the route row of [API](../../015-api/api.md) ("Agents"), `read_document` of
 [MCP server](../../../../../livediagram/docs/specs/015-api/mcp-server.md) §4.2, the anonymous events of [Telemetry](../../017-telemetry/telemetry.md)
 and the terms of [Domain language](../../003-system-architecture/domain-language.md#agents). The spec decides; this
 file only adds engineering precision. Defaults applied where the spec is silent are ledgered in
@@ -353,16 +353,16 @@ dispatches by `request.view`, answering `{ ok: true, view, text, json, fit, elem
 Each tab view is a function of the model (`outlineView(model, options)`, …) answering `{ text, json, fit }`; `fit`
 is the full view's estimate and the step it took (a ladder state, or `lines-dropped`), for the `[views] budget` log.
 
-| View       | Function                                | Served by        | Lines after the header                                                           |
-| ---------- | --------------------------------------- | ---------------- | -------------------------------------------------------------------------------- |
-| `outline`  | `outlineView(model, options)`           | api, CLI offline | The grammar above, in reading order, own-line arrows at the end                  |
-| `graph`    | `graphView`                             | api, CLI offline | Nodes, a blank line, arrows (below)                                              |
-| `layout`   | `layoutView`                            | api, CLI offline | Exact geometry, or coarse rows with `coarse`                                     |
-| `comments` | `commentsView`                          | api, CLI offline | Open threads, every comment in full; `all` adds resolved ones                    |
-| `show`     | `showView` (`ref`), `showSelectedView`  | api, CLI offline | One element in full                                                              |
-| `find`     | `findView` (`q` required)               | api, CLI offline | Matches, each on its outline line                                                |
-| `lint`     | `@livehuddle/diagram-lint` (not built)  | api, CLI offline | The lint's own output ([Diagram lint](../diagram-lint.md)) under the same header |
-| `overview` | `overviewView(document, tabs, options)` | api, CLI offline | One line per tab                                                                 |
+| View       | Function                                | Served by        | Lines after the header                                                                                                         |
+| ---------- | --------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `outline`  | `outlineView(model, options)`           | api, CLI offline | The grammar above, in reading order, own-line arrows at the end                                                                |
+| `graph`    | `graphView`                             | api, CLI offline | Nodes, a blank line, arrows (below)                                                                                            |
+| `layout`   | `layoutView`                            | api, CLI offline | Exact geometry, or coarse rows with `coarse`                                                                                   |
+| `comments` | `commentsView`                          | api, CLI offline | Open threads, every comment in full; `all` adds resolved ones                                                                  |
+| `show`     | `showView` (`ref`), `showSelectedView`  | api, CLI offline | One element in full                                                                                                            |
+| `find`     | `findView` (`q` required)               | api, CLI offline | Matches, each on its outline line                                                                                              |
+| `lint`     | `@livehuddle/diagram-lint` (not built)  | api, CLI offline | The lint's own output ([Diagram lint](../../../../../livediagram/docs/specs/024-agents/diagram-lint.md)) under the same header |
+| `overview` | `overviewView(document, tabs, options)` | api, CLI offline | One line per tab                                                                                                               |
 
 `renderView` dispatches `lint` to the diagram-lint package's renderer; this package owns only its header and the
 query plumbing (`VW58`). livehuddle has no `diff` view (Work Tracker 652): `parseViewQuery` refuses `view=diff` as an

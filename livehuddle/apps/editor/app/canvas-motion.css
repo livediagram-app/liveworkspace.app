@@ -663,7 +663,7 @@
     var(--lvd-icon-anim-iter, infinite);
 }
 
-/* Progress elements (docs/specs/009-elements/progress.md): animate HOW the fill behaves. 'fill' grows it
+/* Progress elements (livediagram/docs/specs/009-elements/progress.md): animate HOW the fill behaves. 'fill' grows it
  * from 0 to the set value on a loop (bar: scaleX; ring: a stroke-dashoffset
  * draw keyed off --lvd-progress), 'pulse' breathes opacity, 'stripes' runs a
  * barber-pole / marching pattern over the fill. */
@@ -725,7 +725,7 @@
     stroke-dashoffset: 0;
   }
 }
-/* The bar's split percentage label (docs/specs/009-elements/progress.md "The percentage stays
+/* The bar's split percentage label (livediagram/docs/specs/009-elements/progress.md "The percentage stays
  * legible"): each copy's clip grows with the fill, from the empty / full clip to its resting
  * inline clip-path, on the fill's own timing, so the ink changes where the fill's edge is. */
 @keyframes lvd-prog-ink-fill {
@@ -760,7 +760,7 @@
     var(--lvd-prog-iter, infinite);
 }
 
-/* Rating stars (docs/specs/009-elements/rating.md): pop / rock play once as an entrance (iter 1 from the
+/* Rating stars (livediagram/docs/specs/009-elements/rating.md): pop / rock play once as an entrance (iter 1 from the
  * element); twinkle / pulse loop. Speed + iteration come from the inline
  * --lvd-rating-* custom properties; pop/twinkle also carry a per-star delay. */
 @keyframes lvd-rating-pop {
@@ -823,7 +823,7 @@
     var(--lvd-rating-iter, 1);
 }
 
-/* Pie chart slices (docs/specs/009-elements/pie-chart.md): grow / pop play once as an entrance; spin /
+/* Pie chart slices (livediagram/docs/specs/009-elements/pie-chart.md): grow / pop play once as an entrance; spin /
  * pulse loop. Speed + iteration from the inline --lvd-pie-* custom properties;
  * the group's transform-origin is set to the pie centre inline. */
 @keyframes lvd-pie-grow {
@@ -873,7 +873,7 @@
     var(--lvd-pie-iter, infinite);
 }
 
-/* Concept graphics (docs/specs/009-elements/timeline.md "Animation"): each row carries its place in
+/* Concept graphics (livediagram/docs/specs/009-elements/timeline-rail.md "Animation"): each row carries its place in
  * reading order as --lvd-cg-i (a plain value, never animated) and the face its row count as --lvd-cg-n, speed
  * and iteration as --lvd-concept-*. Build brings the rows in one after another, once; with Repeat it builds,
  * holds and clears on a steady cycle (every row the same length, so the stagger survives each loop). Pulse
@@ -937,7 +937,7 @@
     calc(var(--lvd-cg-i, 0) * 0.6s * var(--lvd-concept-speed, 1)) var(--lvd-concept-iter, infinite)
     both;
 }
-/* A pointer note's tip under Pulse (docs/specs/009-elements/pointer-note.md "Animation"): a ring grows from the dot
+/* A pointer note's tip under Pulse (livediagram/docs/specs/009-elements/pointer-note.md "Animation"): a ring grows from the dot
  * and fades, drawing the eye to the spot the note is about. Transform and opacity only. */
 @keyframes lvd-pointer-tip-pulse {
   0% {

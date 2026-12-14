@@ -38,7 +38,7 @@ export function useElementCreation(opts: {
     },
   ) => void;
   beginDraw: (intent: PendingDraw) => void;
-  // Style memory (docs/specs/008-canvas/quick-style-panel.md) for the user-drawn adds made here: a palette
+  // Style memory (livediagram/docs/specs/008-canvas/quick-style-panel.md) for the user-drawn adds made here: a palette
   // drop.
   styleNewElement: <T extends Element>(el: T) => T;
 }) {

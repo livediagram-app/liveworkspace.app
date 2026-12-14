@@ -12,7 +12,7 @@ import { MIN_TEXT_CONTRAST, contrastRatio, unpaintedShapeInk } from './colors';
 import { DEFAULT_SCHEME_DARK, DEFAULT_SCHEME_LIGHT, THEMES } from './themes-data';
 import type { ThemeDefinition } from './themes';
 
-// docs/specs/008-canvas/quick-style-panel.md "Colours".
+// livediagram/docs/specs/008-canvas/quick-style-panel.md "Colours".
 
 const theme = (id: string): ThemeDefinition => THEMES.find((t) => t.id === id)!;
 const SINGLE_ACCENT = [...THEMES, DEFAULT_SCHEME_DARK].filter((t) => !t.palette);

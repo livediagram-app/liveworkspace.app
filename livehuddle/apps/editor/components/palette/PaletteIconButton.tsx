@@ -17,7 +17,7 @@ import type { PaletteTileDef } from './palette-tile-defs';
 // applied via the `palette-tile-filled` rule in globals.css. Both are
 // undefined for the Default theme, where the palette keeps its default look.
 //
-// `shapeColors` carries a per-shape-kind override (docs/specs/011-theme/canvas-and-theme-dialog.md Formal / UML):
+// `shapeColors` carries a per-shape-kind override (livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md Formal / UML):
 // a tile whose `dragKind` has an entry previews
 // THAT kind's colour instead of the base — so a UML diamond tile shows
 // amber, a cylinder purple, etc., matching what the shape becomes when

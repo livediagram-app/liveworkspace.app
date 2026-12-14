@@ -7,7 +7,7 @@ first. It answers "who came to the stand-up in the Team Pod?" after the meeting 
 > "Who may see a tab's join and leave history, and should it wait for #683?" Answered "B": Editors and Participants
 > see it, built now with its own store (the owner, 2026-11-11, Work Tracker #691).
 
-This overturns the old line that a Space never remembers who was in (Roll call, [roll-call.md](roll-call.md), left
+This overturns the old line that a Space never remembers who was in (Roll call, [roll-call.md](../../../../livediagram/docs/specs/012-collaboration/roll-call.md), left
 with Work Tracker #423; the photo wall's "a wall that remembers who was in" stays out of scope,
 [team-pieces.md](../009-elements/team-pieces.md#not-in-scope)): attendance is a record kept by the room, not a piece
 on the canvas.

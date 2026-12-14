@@ -10,7 +10,7 @@ import { THEMES } from './themes-data';
 import type { RetiredArrowElement, ShapeElement, TextElement } from './index';
 import type { ThemeDefinition } from './themes';
 
-// docs/specs/008-canvas/quick-style-panel.md "Colours": a bound colour follows a theme change.
+// livediagram/docs/specs/008-canvas/quick-style-panel.md "Colours": a bound colour follows a theme change.
 
 const theme = (id: string): ThemeDefinition => THEMES.find((t) => t.id === id)!;
 const forest = theme('forest');

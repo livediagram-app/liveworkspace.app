@@ -73,7 +73,7 @@ describe('boxed-element factories', () => {
     });
   });
 
-  it('createLinkCard is a 280x120 boxed bookmark with no link/meta yet (docs/specs/009-elements/link-cards.md)', () => {
+  it('createLinkCard is a 280x120 boxed bookmark with no link/meta yet (livediagram/docs/specs/009-elements/link-cards.md)', () => {
     const c = createLinkCard(3, 4);
     expect(c).toMatchObject({ type: 'link-card', x: 3, y: 4, width: 280, height: 120 });
     expect(c.link).toBeUndefined();
@@ -231,7 +231,7 @@ describe('duplicateElements', () => {
     expect(idMap.has('arrow')).toBe(false);
   });
 
-  it('remaps an on-arrow endpoint to the duplicate when the target arrow copies too (docs/specs/008-canvas/arrow-to-arrow.md)', () => {
+  it('remaps an on-arrow endpoint to the duplicate when the target arrow copies too (livediagram/docs/specs/008-canvas/arrow-to-arrow.md)', () => {
     const a = shape('a');
     const lifeline: RetiredArrowElement = {
       id: 'lifeline',

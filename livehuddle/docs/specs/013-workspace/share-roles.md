@@ -160,7 +160,7 @@ true for both, false for an Editor alone.
 
 ## The collab key
 
-A person's **collab key** is the public id the room pins on their session, the one their [comment reactions](../012-collaboration/comment-reactions.md) were recorded under. livehuddle records nothing under it now: comment reactions left with comments ([Comments, actions, links and notes](../002-project-scope/not-in-livehuddle.md#comments-actions-links-and-notes)), and there are no dots or responses (an older client's `vote` is dropped as a retired op, and a comment delta at the op gate). The server derives it; the browser never
+A person's **collab key** is the public id the room pins on their session, the one their [comment reactions](../../../../livediagram/docs/specs/012-collaboration/comment-reactions.md) were recorded under. livehuddle records nothing under it now: comment reactions left with comments ([Comments, actions, links and notes](../002-project-scope/not-in-livehuddle.md#comments-actions-links-and-notes)), and there are no dots or responses (an older client's `vote` is dropped as a retired op, and a comment delta at the op gate). The server derives it; the browser never
 chooses it.
 
 - **From who you are.** `collabKeyFor(person)` (`@liveworkspace/api-kit/collab-key`) is the first 32 hex characters

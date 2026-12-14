@@ -62,7 +62,7 @@ export function useColorStyleSetters(deps: {
     );
   };
 
-  // Hand-editing any colour breaks a shape's colour-preset binding (docs/specs/010-palette/style-presets.md):
+  // Hand-editing any colour breaks a shape's colour-preset binding (livediagram/docs/specs/010-palette/style-presets.md):
   // the user has diverged from the preset, so a later theme change must NOT
   // pull the shape back onto the preset's variant. Clearing `colorPreset` on a
   // shape (a no-op field on other types) keeps that invariant in one place.

@@ -60,7 +60,7 @@ type ExportTabDialogProps = {
 export type Format = 'file' | 'markdown' | 'png' | 'svg' | 'pdf';
 
 // The two text formats each open a view/edit/copy panel; the three image
-// formats each open an options-and-download panel (docs/specs/010-palette/style-presets.md / 73).
+// formats each open an options-and-download panel (livediagram/docs/specs/010-palette/style-presets.md / 73).
 type TextFormat = 'file' | 'markdown';
 type ImageFormat = 'png' | 'svg' | 'pdf';
 const isTextFormat = (f: Format): f is TextFormat => f === 'file' || f === 'markdown';
@@ -176,7 +176,7 @@ export function ExportTabDialog({
     [tab, previewImages],
   );
 
-  // Render + download an image format with the chosen options (docs/specs/010-palette/style-presets.md).
+  // Render + download an image format with the chosen options (livediagram/docs/specs/010-palette/style-presets.md).
   const runImageExport = async (format: ImageFormat, opts: { pattern: boolean }) => {
     if (busy) return;
     setBusy(true);

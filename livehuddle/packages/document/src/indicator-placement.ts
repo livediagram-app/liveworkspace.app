@@ -1,4 +1,4 @@
-// Where an element's indicators sit (docs/specs/008-canvas/element-indicators.md): inside its
+// Where an element's indicators sit (livediagram/docs/specs/008-canvas/element-indicators.md): inside its
 // outline, never across it. Every kept kind's outline is its rounded box: the round and pointed diagram shapes, whose
 // indicators centred on them, left with the element engine's part 5 (docs/specs/002-project-scope/not-in-livehuddle.md
 // "The element engine"). A cluster starts tight in its corner and slides inward until it fits, or reports that it

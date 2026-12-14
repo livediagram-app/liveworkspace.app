@@ -21,14 +21,14 @@ An **animation set** is the catalogue of animations offered for one family of el
 belongs to exactly one **body set**, which animates the element itself. An element that carries words also takes the
 **Text set**, which animates its words. The two compose: a box can pulse while its label types itself in.
 
-| Set       | Menu section | Members                                                                                            | Field           |
-| --------- | ------------ | -------------------------------------------------------------------------------------------------- | --------------- |
-| Shape     | Shape        | shapes (every shape kind without a set of its own below), annotations, link cards                  | `animation`     |
-| Container | Shape        | boundaries ([The boundary](../009-elements/boundary.md)): the Shape set without its moving motions | `animation`     |
-| Sticky    | Sticky       | sticky notes                                                                                       | `animation`     |
-| Drawing   | Drawing      | freehand strokes, paths                                                                            | `animation`     |
-| Media     | Media        | images                                                                                             | `animation`     |
-| Text      | Text         | the words of a text element, a shape's label, a sticky note's text                                 | `textAnimation` |
+| Set       | Menu section | Members                                                                                                                            | Field           |
+| --------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Shape     | Shape        | shapes (every shape kind without a set of its own below), annotations, link cards                                                  | `animation`     |
+| Container | Shape        | boundaries ([The boundary](../../../../livediagram/docs/specs/009-elements/boundary.md)): the Shape set without its moving motions | `animation`     |
+| Sticky    | Sticky       | sticky notes                                                                                                                       | `animation`     |
+| Drawing   | Drawing      | freehand strokes, paths                                                                                                            | `animation`     |
+| Media     | Media        | images                                                                                                                             | `animation`     |
+| Text      | Text         | the words of a text element, a shape's label, a sticky note's text                                                                 | `textAnimation` |
 
 A standalone **text element** has no body set: its words are the whole element, so it shows only Text Animation.
 

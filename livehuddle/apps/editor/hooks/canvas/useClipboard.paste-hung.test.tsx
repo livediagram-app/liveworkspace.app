@@ -6,7 +6,7 @@ import { useClipboard } from './useClipboard';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) => s }));
 
-// docs/specs/008-canvas/arrow-to-arrow.md: a pasted arrow ends on an arrow that is on the tab, never on one that
+// livediagram/docs/specs/008-canvas/arrow-to-arrow.md: a pasted arrow ends on an arrow that is on the tab, never on one that
 // stayed on the clipboard. A connector copied without its boxes cannot land on another tab, and an arrow hung off it
 // used to land anyway, its end naming the connector's clipboard id (drawn at the canvas origin, and saved).
 

@@ -44,7 +44,7 @@ describe('PALETTE_TILES catalogue', () => {
 // category picker, and several of those blurbs list the elements the category
 // holds. Adding a tile does not update the blurb, and nothing failed when it
 // went stale: Behaviour named five of its eight elements for three releases,
-// and Collaborate dropped the comment pin (docs/specs/012-collaboration/comment-pin.md) the day it shipped.
+// and Collaborate dropped the comment pin (livediagram/docs/specs/012-collaboration/comment-pin.md) the day it shipped.
 //
 // Text cannot be checked mechanically here — some blurbs enumerate ("estimate
 // cards, temperature checks, ...") while others are deliberately illustrative

@@ -20,8 +20,8 @@ each be sized on their own (see "The setting"):
   Collaborate cluster popover).
   That covers the Explorer, AI, Collaborate
   and the session and tool panels.
-- **The Quick Style panel** ([Quick style panel](../008-canvas/quick-style-panel.md)).
-- **The Tab Style panel** ([Tab Style dialog](../011-theme/canvas-and-theme-dialog.md)), flown out of the Theme &
+- **The Quick Style panel** ([Quick style panel](../../../../livediagram/docs/specs/008-canvas/quick-style-panel.md)).
+- **The Tab Style panel** ([Tab Style dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md)), flown out of the Theme &
   Canvas button or centred, its anchored offsets converted to its own px.
 
 **Toolbar** (`toolbar`):

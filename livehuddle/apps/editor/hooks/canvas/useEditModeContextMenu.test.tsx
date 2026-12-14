@@ -73,7 +73,7 @@ describe('useEditModeContextMenu', () => {
   });
 });
 
-describe('a path in its edit mode (docs/specs/023-draw-mode/path-tool.md "Editing")', () => {
+describe('a path in its edit mode (livediagram/docs/specs/023-draw-mode/path-tool.md "Editing")', () => {
   it('never opens the element menu: its edit mode is its points, with its own toolbar', () => {
     const path = {
       id: 'p1',

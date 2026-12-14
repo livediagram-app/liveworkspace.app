@@ -94,7 +94,7 @@ function fadedFloorTile(
   return faded;
 }
 
-// ── The backdrop as an SVG tile, for the image export (docs/specs/010-palette/style-presets.md) ─────
+// ── The backdrop as an SVG tile, for the image export (livediagram/docs/specs/010-palette/style-presets.md) ─────
 //
 // The editor paints the backdrop as a CSS background-image; an export can't capture that, so this returns the SAME
 // tile as raw SVG (raw `#` colours) for the export to drop into an SVG `<pattern>` (and to rasterise onto the

@@ -191,14 +191,14 @@ tools plus Frame). The **User / actor** tile was deleted outright; see below.
 **The category dropdown gets bands**, the way the canvas-tool dropdown got them
 ([Tile grids for the palette dropdowns](../004-interface-design/dropdown-tile-grid.md)):
 
-| Band            | Categories                                                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| _(no heading)_  | Popular, full width                                                                                                     |
-| **Common**      | Shapes, Write, Draw (My shapes left with [shape libraries](../013-workspace/shape-libraries.md))                        |
-| **Structure**   | Layout (with the [Timeline](../009-elements/timeline.md)); Components is in the catalogue but on no strip (Search only) |
-| **Decorate**    | Icons, Stickers, Media                                                                                                  |
-| **Dynamic**     | Data                                                                                                                    |
-| **Collaborate** | Ask, Tools, Record, React, Selection Mode, Navigate ([Workshop](../012-collaboration/workshop-mode.md#the-palette))     |
+| Band            | Categories                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| _(no heading)_  | Popular, full width                                                                                                                                          |
+| **Common**      | Shapes, Write, Draw (My shapes left with [shape libraries](../../../../livediagram/docs/specs/013-workspace/shape-libraries.md))                             |
+| **Structure**   | Layout (with the [Timeline](../../../../livediagram/docs/specs/009-elements/timeline-rail.md)); Components is in the catalogue but on no strip (Search only) |
+| **Decorate**    | Icons, Stickers, Media                                                                                                                                       |
+| **Dynamic**     | Data                                                                                                                                                         |
+| **Collaborate** | Ask, Tools, Record, React, Selection Mode, Navigate ([Workshop](../012-collaboration/workshop-mode.md#the-palette))                                          |
 
 ## Why flatten
 
@@ -208,7 +208,7 @@ the right cost for "which of the twenty tools is the polygon one" and the wrong
 cost for a set you go to deliberately.
 
 It hurt Behaviour most. Selection Mode buttons, Portals, Session buttons,
-Reveal zones and Pickers ([Selection Mode button](../009-elements/mode-button.md) to [Picker](../012-collaboration/picker.md)) are the palette's newest
+Reveal zones and Pickers ([Selection Mode button](../009-elements/mode-button.md) to [Picker](../../../../livediagram/docs/specs/012-collaboration/picker.md)) are the palette's newest
 elements and the ones a user is least likely to know exist. Burying them two
 levels down is where a new feature goes to hide.
 
@@ -310,7 +310,7 @@ name is not repeated one level down.
 
 **One category, one test**: **does this element's content arrive at runtime rather than being drawn by the
 author?** Pressing something that acts on your session and the canvas collecting an answer from everybody are
-both what you reach for while running a session, so they are one category ([The Done check](../012-collaboration/done-check.md)
+both what you reach for while running a session, so they are one category ([The Done check](../../../../livediagram/docs/specs/012-collaboration/done-check.md)
 is filed with the estimate card, not apart from it).
 
 | Group                                                                   | Holds                                                                               |
@@ -324,7 +324,7 @@ is filed with the estimate card, not apart from it).
 asking the room, so they sit with the estimate card and the temperature check, where somebody wanting to put a
 question to everybody looks; a timer is facilitation, so it sits with the Reveal, the Done check and the Picker.
 
-They remain one shape kind with a `session` config ([Session button](../012-collaboration/session-button.md)):
+They remain one shape kind with a `session` config ([Session button](../../../../livediagram/docs/specs/012-collaboration/session-button.md)):
 this is a palette grouping, not a model change.
 
 The **Comment panel** is in **Record**: a comment thread is a thing you leave behind on the canvas for somebody to
@@ -346,7 +346,7 @@ retitle. A link card is neither composite nor decoration, so it read as filler
 in that category and as an obvious member of this one.
 
 Three kinds were split into a tile per variant at the same time, on the
-[More than YouTube](../009-elements/embed-providers.md) pattern: selection modes, session tools, reactions, and estimate
+[More than YouTube](../../../../livediagram/docs/specs/009-elements/embed-providers.md) pattern: selection modes, session tools, reactions, and estimate
 scales. In every case the variant IS the decision: you know which mode, which
 tool, which scale before you reach for the palette, so placing a default and
 then reconfiguring it was two steps for something already settled. They remain

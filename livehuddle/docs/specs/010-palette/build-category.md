@@ -18,7 +18,7 @@ livediagram's Build also held the Mind Node, the Flowchart and the Sankey; they 
 ## In Workshop: Layout
 
 Workshop offers the containers and labels as **Layout** ([Editor modes](../007-editor/editor-modes.md#the-palette)):
-Lane, Frame, Stack, Boundary, the Timeline ([Timeline](../009-elements/timeline.md)), then Diagram key, Card, Badge,
+Lane, Frame, Stack, Boundary, the Timeline ([Timeline](../../../../livediagram/docs/specs/009-elements/timeline-rail.md)), then Diagram key, Card, Badge,
 Step number. Tile ids are unchanged.
 
 ## No mode offers Build

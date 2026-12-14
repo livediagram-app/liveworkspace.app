@@ -53,9 +53,9 @@ interchangeable. These are design decisions, taken before any feature that uses 
 
 ## Diagram elements
 
-The words for the diagram-building elements ([The card](../009-elements/card.md), [The badge](../009-elements/badge.md),
-[The step number](../009-elements/step-number.md), [The boundary](../009-elements/boundary.md),
-[Timeline](../009-elements/timeline.md)).
+The words for the diagram-building elements ([The card](../../../../livediagram/docs/specs/009-elements/card.md), [The badge](../../../../livediagram/docs/specs/009-elements/badge.md),
+[The step number](../../../../livediagram/docs/specs/009-elements/step-number.md), [The boundary](../../../../livediagram/docs/specs/009-elements/boundary.md),
+[Timeline](../../../../livediagram/docs/specs/009-elements/timeline-rail.md)).
 
 | Term                | Means                                                                                   | Never called                              |
 | ------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |

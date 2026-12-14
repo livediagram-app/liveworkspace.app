@@ -40,7 +40,7 @@ export type EditorContextMenuProps = {
   // A Poster's picture (docs/specs/009-elements/poster.md "Choosing its picture"): the same picker and clear, offered
   // only to an Editor. Absent, a poster's menu has no Picture section.
   onChoosePosterPicture?: (elementId: string) => void;
-  // Clear the link off the selected element (docs/specs/009-elements/link-cards.md link-card "Remove Link").
+  // Clear the link off the selected element (livediagram/docs/specs/009-elements/link-cards.md link-card "Remove Link").
   onRemoveLink: () => void;
   // Toggle aspect-ratio lock + set opacity on the clicked element (boxed
   // only). Read the current values off the target below.

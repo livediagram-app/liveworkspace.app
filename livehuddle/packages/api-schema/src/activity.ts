@@ -1,11 +1,11 @@
-// Inbox wire format (docs/specs/013-workspace/inbox.md): the cross-document list of what
+// Inbox wire format (livediagram/docs/specs/013-workspace/inbox.md): the cross-document list of what
 // is outstanding for one reader — open actions assigned to them, open
 // actions they assigned to others, and unresolved comment threads they
 // are in.
 //
 // The api worker builds these from the collaboration index
 // (`collab_actions` / `collab_threads`, a projection of the element
-// JSON that stays the source of truth, docs/specs/012-collaboration/assigned-actions.md §1); the editor app's
+// JSON that stays the source of truth, livediagram/docs/specs/012-collaboration/assigned-actions.md §1); the editor app's
 // Activity pane renders them. Present-tense by design: an item's History
 // (docs/specs/013-workspace/history.md) records that an action WAS assigned, this says whether it
 // is still open.
@@ -28,9 +28,9 @@ export type ActivityPlace = {
   elementLabel: string;
 };
 
-// An open action (docs/specs/012-collaboration/assigned-actions.md) the reader assigned or was assigned. The two
+// An open action (livediagram/docs/specs/012-collaboration/assigned-actions.md) the reader assigned or was assigned. The two
 // flags are resolved server-side against the reader's identity AND the
-// identities it used to be (docs/specs/013-workspace/inbox.md §2.2), so a self-assignment made as
+// identities it used to be (livediagram/docs/specs/013-workspace/inbox.md §2.2), so a self-assignment made as
 // a guest still reads as "mine" after signing up.
 export type ActivityAction = ActivityPlace & {
   id: string;
@@ -53,7 +53,7 @@ export type ActivityThread = ActivityPlace & {
   firstAt: number;
   youCommented: boolean;
   onYourDocument: boolean;
-  // The reader is @-mentioned in the thread (docs/specs/012-collaboration/comment-mentions.md).
+  // The reader is @-mentioned in the thread (livediagram/docs/specs/012-collaboration/comment-mentions.md).
   mentionsYou: boolean;
 };
 

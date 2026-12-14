@@ -23,7 +23,7 @@ export type Participant = {
   id: string;
   // The id this person writes into the DOCUMENT for anything recorded
   // per participant — a done check's mark, an estimate, a temperature
-  // (docs/specs/012-collaboration/participant-responses.md). Separate from `id` because `id` cannot do that job: for
+  // (livediagram/docs/specs/012-collaboration/participant-responses.md). Separate from `id` because `id` cannot do that job: for
   // ourselves it is the owner id, which must never be published, and for
   // a peer it is the room's per-socket presence id, which changes on
   // every reconnect and matches nothing that was saved.
@@ -63,7 +63,7 @@ export type Participant = {
   picture?: string;
 };
 
-// How this participant is recorded in the document (docs/specs/012-collaboration/participant-responses.md). Falls back
+// How this participant is recorded in the document (livediagram/docs/specs/012-collaboration/participant-responses.md). Falls back
 // to `id` for a peer whose client is too old to publish a key: they then
 // match no saved answer, which is no worse than before the key existed and
 // is a great deal better than crashing the join on an undefined.

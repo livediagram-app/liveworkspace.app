@@ -57,7 +57,7 @@ export type { ElementValidationIssue } from '@liveworkspace/model-core/validate-
 
 // Bounds. Generous vs any real document, tight vs an abuse payload.
 export const MAX_ELEMENTS_PER_TAB = 10_000;
-// A Shift-resized text box's scale on its label (docs/specs/023-draw-mode/draw-mode.md "Text boxes"):
+// A Shift-resized text box's scale on its label (livediagram/docs/specs/023-draw-mode/draw-mode.md "Text boxes"):
 // a 14 px label reads from 1.4 px to 560 px, past any real board, short of an abuse payload.
 export const TEXT_SCALE_MIN = 0.1;
 export const TEXT_SCALE_MAX = 40;
@@ -85,13 +85,13 @@ export { SHAPE_KINDS };
 const COMMON_FIELD_CHECKS: readonly FieldCheck[] = [
   // A label is text: every renderer reads it as a string.
   { field: 'label', valid: (v) => typeof v === 'string', rule: 'a string' },
-  // Quick-swatch bindings (docs/specs/008-canvas/quick-style-panel.md): a slot 1-6 or absent. A junk
+  // Quick-swatch bindings (livediagram/docs/specs/008-canvas/quick-style-panel.md): a slot 1-6 or absent. A junk
   // slot has no business being written into a document, though the re-derive would ignore it.
   { field: 'strokeSwatch', valid: isQuickSwatchSlot, rule: 'a quick-swatch slot 1 to 6' },
   { field: 'fillSwatch', valid: isQuickSwatchSlot, rule: 'a quick-swatch slot 1 to 6' },
   { field: 'textSwatch', valid: isQuickSwatchSlot, rule: 'a quick-swatch slot 1 to 6' },
   // A marker's named colour, and a text's or label's stock colour
-  // (docs/specs/023-draw-mode/draw-mode.md "The colour picker", "Imported and pasted content").
+  // (livediagram/docs/specs/023-draw-mode/draw-mode.md "The colour picker", "Imported and pasted content").
   { field: 'penColour', valid: isPenColourName, rule: 'a pen colour name' },
   { field: 'penTextColour', valid: isPenColourName, rule: 'a pen colour name' },
   // Catalogue keys (docs/specs/010-palette/technology-icons.md): looked up as text everywhere.

@@ -18,7 +18,7 @@ const FALSE_CLAIMS: { pattern: RegExp; why: string }[] = [
   },
   {
     pattern: /markdown[^.]*on a new tab/i,
-    why: 'Markdown import replaces the current tab (docs/specs/020-import-export/markdown-import.md)',
+    why: 'Markdown import replaces the current tab (livediagram/docs/specs/020-import-export/markdown-import.md)',
   },
   {
     pattern: /no Figma integration/i,

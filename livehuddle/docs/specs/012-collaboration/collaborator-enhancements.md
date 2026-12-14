@@ -36,7 +36,7 @@ result for a click whose obvious meaning is "tell me about this person".
   same text the avatar hover card uses.
 - **One person, one entry.** The room mints an id per connection, so without care the same
   browser open in two tabs would show up twice. Every tab in a browser shares one collab key
-  ([Per-participant responses](participant-responses.md)), so presence collapses on it: your
+  ([Per-participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md)), so presence collapses on it: your
   own other tabs are left out, and a peer connected more than once appears
   once, on the tab of their most recently active connection. This applies to
   the tab-bar stacks too, since both read the same per-tab map. Two different

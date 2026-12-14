@@ -7,7 +7,7 @@ import type { CollabDeepLink } from '@/lib/collab-deep-link';
 import { useCollabDeepLink, useCollabDeepLinkCapture } from './useCollabDeepLink';
 import type { TabLoadState } from './editor-page-helpers';
 
-// Arriving from an element deep link (docs/specs/013-workspace/inbox.md §1): the element, selected and in view. Its
+// Arriving from an element deep link (livediagram/docs/specs/013-workspace/inbox.md §1): the element, selected and in view. Its
 // `open=` opens nothing (docs/specs/002-project-scope/not-in-livehuddle.md "Comments, actions, links and notes").
 // Consumed once, and only on the right tab.
 

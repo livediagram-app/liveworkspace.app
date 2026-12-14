@@ -1,4 +1,4 @@
-// /api/shape-libraries: a person's named sets of reusable shapes (docs/specs/013-workspace/shape-libraries.md), kept
+// /api/shape-libraries: a person's named sets of reusable shapes (livediagram/docs/specs/013-workspace/shape-libraries.md), kept
 // in their own Durable Object (person-client.ts), READ-ONLY since Work Tracker #515 (docs/specs/002-project-scope/
 // not-in-livehuddle.md "Shape libraries: kept read-only"): the list and the previews, and nothing that writes. A
 // write is refused for every caller before the store is reached, so the read path pays nothing for it. Account
