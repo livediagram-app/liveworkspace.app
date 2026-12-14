@@ -3,16 +3,16 @@
 // Studio, looking back on 2026, that opens in Pages ready to export and send round.
 //
 //   1. Cover: a deep teal-to-navy sheet with the year set huge, the report's title, a one-line
-//      summary and a team-photo slot.
+//      summary and a photo of the studio at work.
 //   2. Numbers: six headline numbers on pastel cards, each with its glyph, over a bar chart of
 //      projects shipped each quarter.
 //   3. Timeline: seven moments down a rail, a coloured month pill and a dot on the rail for each,
 //      the moment and a line about it on a card beside it.
-//   4. Thanks: a warm sheet with the thank-you, a quote from the studio lead, a team-photo slot
+//   4. Thanks: a warm sheet with the thank-you, a quote from the studio lead, a team photo
 //      and everyone's names.
 //
-// The report's colours are its own and locked against the theme; the photos are empty image
-// placeholders (imageId: null), so the template ships no bytes. The words live in
+// The report's colours are its own and locked against the theme; the photos and the portrait are
+// drawn from shapes (template-sample-pictures.ts, template-sample-portrait.ts), so the template ships no bytes. The words live in
 // template-year-review-data.ts.
 //
 // Pure: () -> Element[], placed on the report's pages (yearInReviewPages) whatever centre is
@@ -24,6 +24,8 @@ import { CARD_SHADOW, glyph, iconDisc, lockedFill, panel } from './template-page
 import { pageKits, templatePage } from './template-page-kit';
 import { MOMENTS, STATS, TEAM, YEAR, STUDIO, QUARTERS } from './template-year-review-data';
 import { themeGradientBackground } from './template-backgrounds';
+import { samplePortrait } from './template-sample-portrait';
+import { samplePicture } from './template-sample-pictures';
 
 const INK = '#0f172a';
 const MUTED = '#475569';
@@ -89,7 +91,7 @@ function cover(k: Kit): Element[] {
       'Forty-two projects, our first app, two new faces and a lot of good coffee. This is the year we had.',
       { textScale: 1.2, textColor: '#cbd5e1' },
     ),
-    k.image(0, photoTop, W, H - photoTop - u * 10),
+    ...samplePicture(k.image(0, photoTop, W, H - photoTop - u * 10), 'studio'),
     k.text(
       0,
       H - u * 5,
@@ -136,8 +138,9 @@ function numbers(k: Kit): Element[] {
     }),
     k.shape('bar-chart', 0, chartTop + u * 5, W, H - chartTop - u * 11, {
       pieSlices: QUARTERS.map(([label, value], i) => ({ label, value, color: QUARTER_TEALS[i] })),
-      chartLegend: true,
-      chartLegendPosition: 'bottom',
+      // The bars carry their own names under them and their values over them: a legend would only repeat the names.
+      chartLegend: false,
+      chartValues: true,
     }),
   );
   return els;
@@ -224,11 +227,10 @@ function thanks(k: Kit): Element[] {
       'Our best work this year began with someone asking: what if we tried?',
       { textSize: 'lg', textItalic: true, textColor: INK },
     ),
-    {
+    ...samplePortrait({
       ...k.image(u * 6, quoteTop + quoteH - avatar - u * 4, avatar, avatar),
       borderRadius: 'full',
-      aspectLocked: true,
-    },
+    }),
     k.text(u * 19, quoteTop + quoteH - avatar - u * 3, W * 0.6, u * 4.5, 'Ines Duarte', {
       textBold: true,
       textColor: INK,
@@ -238,7 +240,7 @@ function thanks(k: Kit): Element[] {
       textScale: 1.15,
       textColor: MUTED,
     }),
-    k.image(0, photoTop, W, photoH),
+    ...samplePicture(k.image(0, photoTop, W, photoH), 'group'),
     k.shape('sticker', W - u * 14, photoTop - u * 6, u * 15, u * 15, {
       stickerId: 'emoji-clinking-glasses',
       rotation: 8,

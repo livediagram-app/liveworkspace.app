@@ -176,11 +176,9 @@ describe('templateCanvasOverrides', () => {
       flow.blocks.filter((b) => b.type === 'paragraph' && b.style === style).map(text);
     expect(flow.blocks[0]).toMatchObject({ type: 'paragraph', style: 'title' });
     expect(flow.blocks[1]).toMatchObject({ type: 'paragraph', style: 'subtitle' });
+    // The press release keeps to one page with one heading, as Amazon's rule has it.
     expect(styled('h1')).toEqual([
-      'The problem',
-      'The solution',
       'How it works',
-      'Getting started',
       'Customer FAQ',
       'Internal FAQ',
       'Before the review',
@@ -271,7 +269,7 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // Frames: the footer (deck name + page number) of the five content slides; the slides
     // themselves are pages. Content: the title slide's nine pieces, each other
     // slide's kicker + headline, and its body (pains 9, steps 5, traction 3, team 12, ask 5).
-    'slide-deck': { names: ['Frames', 'Content'], scaffold: 10, content: 63 },
+    'slide-deck': { names: ['Frames', 'Content'], scaffold: 10, content: 71 },
     // Frames: six panel cards, their number chips and the how-to.
     storyboard: { names: ['Frames', 'Content'], scaffold: 13, content: 41 },
     // Shell: title + outer wall + 7 rooms, their 7 zone washes, 7 captions

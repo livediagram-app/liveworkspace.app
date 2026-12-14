@@ -30,24 +30,27 @@ const STYLES: Partial<Record<TemplateKind, TemplateStyle>> = {
   'workshop-kickoff': { design: deck('dots'), font: 'nunito', finish: 'sketch' },
   'class-lesson': { design: deck('torn-paper'), font: 'nunito', finish: 'flexible' },
   // Flashcards
-  'talk-flashcards': { design: d('paper-grain'), font: 'inter', finish: 'flexible' },
-  'wedding-toast': { design: d('linen'), font: 'lora', finish: 'flexible' },
+  'talk-flashcards': { design: d('edge-bands'), font: 'inter', finish: 'flexible' },
+  'wedding-toast': { design: d('radial-glow'), font: 'lora', finish: 'flexible' },
   'pitch-flashcards': { design: d('soft-mesh'), font: 'poppins', finish: 'flexible' },
-  'class-presentation': { design: d('dots'), font: 'nunito', finish: 'flexible' },
-  // Written documents: quiet designs that leave the words room.
+  'class-presentation': { design: d('waves'), font: 'nunito', finish: 'flexible' },
+  // Written documents: quiet designs that leave the words room, drawn only at the page's edges (a rail or a band), so
+  // none runs behind the writing: a grain, a weave, a grid's filled cells or soft blobs behind words and tables read as
+  // smudges (template-quality.md).
   article: { design: d('side-rail'), font: 'inter', finish: 'professional' },
-  'working-backwards': { design: d('paper-grain'), font: 'inter', finish: 'professional' },
-  'meeting-notes': { design: d('noise'), font: 'inter', finish: 'flexible' },
-  'lesson-plan': { design: d('corner-accents'), font: 'nunito', finish: 'flexible' },
-  'business-proposal': { design: d('corner-accents'), font: 'inter', finish: 'professional' },
-  'design-doc': { design: d('grid'), font: 'inter', finish: 'professional' },
+  'working-backwards': { design: d('side-rail'), font: 'inter', finish: 'professional' },
+  'meeting-notes': { design: d('edge-bands'), font: 'inter', finish: 'flexible' },
+  'lesson-plan': { design: d('side-rail'), font: 'nunito', finish: 'flexible' },
+  'business-proposal': { design: d('side-rail'), font: 'inter', finish: 'professional' },
+  'design-doc': { design: d('edge-bands'), font: 'inter', finish: 'professional' },
   'status-report': { design: d('edge-bands'), font: 'inter', finish: 'professional' },
-  'cover-letter': { design: d('linen'), font: 'lora', finish: 'professional' },
-  'product-one-pager': { design: d('soft-shadows'), font: 'poppins', finish: 'flexible' },
-  'research-report': { design: d('paper-grain'), font: 'lora', finish: 'professional' },
+  // A letter is plain paper: bands or a rail made it read as a newsletter.
+  'cover-letter': { font: 'lora', finish: 'professional' },
+  'product-one-pager': { design: d('side-rail'), font: 'poppins', finish: 'flexible' },
+  'research-report': { design: d('side-rail'), font: 'lora', finish: 'professional' },
   newsletter: { design: d('edge-bands'), font: 'poppins', finish: 'flexible' },
   'case-study': { design: d('side-rail'), font: 'inter', finish: 'professional' },
-  'onboarding-handbook': { design: d('soft-shadows'), font: 'nunito', finish: 'flexible' },
+  'onboarding-handbook': { design: d('side-rail'), font: 'nunito', finish: 'flexible' },
   // Infographic documents built from layouts: a finish and type that suit them, art left to their own pages.
   'data-story': { font: 'space-grotesk', finish: 'professional' },
   'how-it-works': { font: 'poppins', finish: 'flexible' },

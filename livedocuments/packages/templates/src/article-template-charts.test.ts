@@ -96,7 +96,7 @@ describe('the written templates with charts', () => {
   it.each([
     ['status-report', 'bar-chart'],
     ['research-report', 'line-chart'],
-    ['case-study', 'line-chart'],
+    ['case-study', 'bar-chart'],
   ] as const)('%s carries its %s in a zone of its writing', (kind, shape) => {
     const tab = tabOf(kind);
     const [flow, doc] = Object.entries(articlesOf(tab))[0]!;

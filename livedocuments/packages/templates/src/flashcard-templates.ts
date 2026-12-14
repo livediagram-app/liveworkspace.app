@@ -215,7 +215,12 @@ export function flashcardTemplateOverrides(kind: FlashcardTemplateKind): Partial
   CARDS[kind].forEach((card, i) => {
     const flow = `card-${i + 1}`;
     pages.push(newFlashcardPage(`page-${i + 1}`, flow));
-    articles[flow] = { blocks: cardBlocks(kind, i, card), style: { margins: 'narrow' } };
+    // The Large text, its paragraphs set wide apart: a cue card is read at arm's length mid-sentence, and at the
+    // Normal size a card's two lines sat in its top third (template-quality.md).
+    articles[flow] = {
+      blocks: cardBlocks(kind, i, card),
+      style: { margins: 'narrow', textSize: 'large', paragraphSpacing: 'wide' },
+    };
   });
   return { pages, articles };
 }

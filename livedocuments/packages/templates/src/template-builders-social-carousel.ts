@@ -12,8 +12,8 @@
 // Every slide wears the same chrome so the set reads as one brand: the avatar, name and handle
 // along the top, the slide number ("2/5") on a pill, progress dots at the foot and, on all but
 // the last, a "Swipe" cue with an arrow. The colours are the carousel's own and locked against
-// the theme; the avatar is an empty image placeholder (imageId: null), so the template ships no
-// bytes.
+// the theme; the avatar is the sample portrait (template-sample-portrait.ts), so the template ships
+// no bytes.
 //
 // Pure: () -> Element[], placed on the carousel's pages (socialCarouselPages) whatever centre is
 // passed.
@@ -23,6 +23,7 @@ import type { Kit } from './page-layout-kit';
 import { CARD_SHADOW, glyph, iconDisc, lockedFill, panel } from './template-page-design';
 import { pageKits, templatePage } from './template-page-kit';
 import { themeGradientBackground } from './template-backgrounds';
+import { samplePortrait } from './template-sample-portrait';
 
 const VIOLET = '#7c3aed';
 const DEEP = '#2e1065';
@@ -86,11 +87,7 @@ function chrome(k: Kit, n: number, dark: boolean): Element[] {
   const soft = dark ? LILAC : VIOLET;
   const dot = u * 1.8;
   const els: Element[] = [
-    {
-      ...k.image(0, 0, avatar, avatar),
-      borderRadius: 'full',
-      aspectLocked: true,
-    },
+    ...samplePortrait({ ...k.image(0, 0, avatar, avatar), borderRadius: 'full' }),
     k.text(avatar + u * 2.5, u * 0.4, W * 0.5, u * 4.5, NAME, {
       textBold: true,
       textScale: 1.15,
@@ -174,7 +171,10 @@ function tip(k: Kit, i: number): Element[] {
   return [
     ...chrome(k, i + 2, false),
     { ...k.title(0, u * 13, W * 0.5, u * 26, `0${i + 1}`), textColor: VIOLET },
-    ...iconDisc(k, t.iconId, W - d, u * 18, d, VIOLET, PAPER),
+    // The tip's glyph drawn thick: at the thin weight it faded into its violet disc.
+    ...iconDisc(k, t.iconId, W - d, u * 18, d, VIOLET, PAPER).map((el) =>
+      el.type === 'shape' && el.shape === 'icon' ? { ...el, strokeWidth: 'thick' as const } : el,
+    ),
     k.text(0, u * 40, W, u * 9, t.tip, {
       textBold: true,
       textScale: 2.5,

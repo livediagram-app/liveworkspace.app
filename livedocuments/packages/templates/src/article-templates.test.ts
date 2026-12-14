@@ -108,7 +108,7 @@ describe('the written templates', () => {
 
   it('carry the header, footer and look a document of their kind would', () => {
     expect(flowOf('meeting-notes').style).toMatchObject({
-      header: { left: '{name}', right: '{date}' },
+      header: { left: 'Product team · Weekly notes', right: '{date}' },
       pageNumbers: true,
     });
     expect(flowOf('lesson-plan').style).toMatchObject({
@@ -116,7 +116,7 @@ describe('the written templates', () => {
       footer: { right: 'Page {page}' },
     });
     expect(flowOf('status-report').style?.footer?.right).toBe('Page {page} of {pages}');
-    expect(flowOf('cover-letter').style).toEqual({ look: 'classic', margins: 'wide' });
+    expect(flowOf('cover-letter').style).toEqual({ look: 'classic' });
     // Actions as a to-do list.
     expect(
       flowOf('meeting-notes').blocks.filter((b) => b.type === 'list' && b.list === 'todo').length,
@@ -158,7 +158,10 @@ describe('the written templates', () => {
 
   it('write the Project Brief and Working Backwards as documents that are passed round', () => {
     const brief = articleTemplateOverrides().articles!['art-brief']!;
-    expect(brief.style).toEqual({ header: { left: '{name}', right: 'Draft' }, pageNumbers: true });
+    expect(brief.style).toEqual({
+      header: { left: 'Self-Serve Returns', right: 'Draft' },
+      pageNumbers: true,
+    });
     expect(tables(brief.blocks)).toHaveLength(1);
     expect(brief.blocks.filter((b) => b.type === 'list' && b.list === 'todo')).toHaveLength(2);
     expect(brief.blocks.some((b) => 'runs' in b && b.runs.some((r) => r.fn))).toBe(true);

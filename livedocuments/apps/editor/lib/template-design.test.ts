@@ -58,7 +58,8 @@ describe('slide deck template', () => {
 
 describe('storyboard template', () => {
   const els = buildTemplate('storyboard', 0, 0);
-  const panels = shapesOf(els, 'square').filter((s) => s.width === 360);
+  // A 360 x 202 panel, drawn at the board's 1.25 scale.
+  const panels = shapesOf(els, 'square').filter((s) => s.width === 450);
 
   it('draws six 16:9 panels, each with a number chip and a shot + timing chip', () => {
     expect(panels).toHaveLength(6);

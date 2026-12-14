@@ -52,7 +52,12 @@ Returns are the most common reason people write to us: one support email in four
 `;
 
 // A real brief is passed round: a header with its name, page numbers at the foot.
-const BRIEF_STYLE: ArticleStyle = { header: { left: '{name}', right: 'Draft' }, pageNumbers: true };
+// The header names the brief in words rather than with {name}: a new document's name is "Untitled Project Brief" until
+// someone names it, and a header reading "Untitled" was the first line the template showed (template-quality.md).
+const BRIEF_STYLE: ArticleStyle = {
+  header: { left: 'Self-Serve Returns', right: 'Draft' },
+  pageNumbers: true,
+};
 
 /** An article tab's one page: A4 portrait, holding the flow (docs/specs/007-editor/article-pages.md "An article"). */
 export function articlePage(flow: string): Page {
