@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { anchorPosition, elementBounds, elementIndexFor, endpointPosition } from './geometry';
+import {
+  anchorPosition,
+  boardPart,
+  elementBounds,
+  elementIndexFor,
+  endpointPosition,
+} from './geometry';
 import { bringManyToFront, bringToFront, sendManyToBack, sendToBack } from './layer-order';
 import { isBoxed, type ArrowElement, type Element, type ShapeElement } from './element';
 import { snapToAnchor } from './geometry-snapping';
@@ -251,6 +257,24 @@ describe('endpointPosition', () => {
     expect(got.x).toBeCloseTo(want.x, 3);
     expect(got.y).toBeCloseTo(want.y, 3);
     expect(spent).toBeLessThan(cpuBudgetMs(50));
+  });
+});
+
+// What snapping lines up with is a part of the board (docs/specs/006-document/layers.md "Visibility").
+describe('boardPart', () => {
+  it('resolves ids in the part against the whole board', () => {
+    const hidden = shape('hidden', { x: 0, y: 0, width: 100, height: 100 });
+    const link: ArrowElement = {
+      id: 'link',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'hidden', anchor: 'e' },
+      to: { kind: 'free', x: 300, y: 50 },
+    };
+    const board: Element[] = [hidden, link];
+    const part = boardPart(board, [link]);
+    expect(part).toEqual([link]);
+    expect(endpointPosition(link.from, part)).toEqual({ x: 100, y: 50 });
+    expect(boardPart(board, board)).toBe(board);
   });
 });
 

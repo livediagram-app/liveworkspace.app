@@ -148,6 +148,17 @@ export function elementIndexFor<E extends Element>(elements: readonly E[]): Elem
   return index as unknown as ElementIndex<E>;
 }
 
+// A part of a board that still resolves ids against the whole board: what snapping may line up with (the board
+// minus hidden layers, docs/specs/006-document/layers.md "Visibility") is walked for targets, while an arrow in it
+// pinned to a box left out resolves its ends where they are drawn, not at the canvas origin. `part` takes the
+// board's id index (and with it the board's resolved arrow ends); like the board, it is never mutated in place.
+export function boardPart<E extends Element>(board: readonly E[], part: E[]): E[] {
+  if (part === board) return part;
+  elementIndexFor(board);
+  indexCache.set(part, indexCache.get(board)!);
+  return part;
+}
+
 // An `on-arrow` end resolves through the target arrow's own ends, which can sit on arrows in turn: a chain of
 // Shift-forks, a message on a lifeline that hangs off another line. Every depth resolves (a fixed hop limit drew
 // a sixth-level end, and saved it, at the canvas origin), each arrow once per board: its resolved ends are memoised
