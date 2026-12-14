@@ -7,9 +7,8 @@ import type { ComponentKind, ShapeKind } from '@livedesign/design';
 // tiles reads as one set.
 export const TILE_GLYPH_PX = 18;
 
-// 'icons' and 'technology' exist only on DYNAMIC tiles (individual catalogue
-// icons on the Toolbar strip, palette-dynamic-tiles.tsx) — no PALETTE_TILES entry carries
-// them, so tilesInSection never returns them.
+// 'icons' exists only on DYNAMIC tiles (individual catalogue icons on the Toolbar strip,
+// palette-dynamic-tiles.tsx): no PALETTE_TILES entry carries it, so tilesInSection never returns them.
 export type PaletteTileSection =
   | 'shapes'
   // Structure (docs/specs/010-palette/build-category.md): the elements you lay a diagram OUT with rather than
@@ -29,8 +28,7 @@ export type PaletteTileSection =
   | 'concepts'
   | 'devices'
   | 'stickers'
-  | 'icons'
-  | 'technology';
+  | 'icons';
 
 // What clicking (or drag-dropping) the tile does. 'shape' descriptors also
 // drive the tile's drag-to-place payload + pending-draw highlight; the
@@ -44,8 +42,6 @@ type PaletteTileAction =
     }
   // A Write text style (docs/specs/008-canvas/canvas-and-palette.md "Text styles").
   | { type: 'text'; preset?: import('@livedesign/design').TextPresetId }
-  // An opener (palette-openers): stands for a category, or one group of a catalogue, and opens it; places nothing.
-  | { type: 'open'; category: string; group?: string }
   | { type: 'freehand' }
   // The recognising pen (docs/specs/008-canvas/two-pens.md) and the click-to-place vertex tool
   // (docs/specs/008-canvas/polygon-tool.md) are separate action types, so each tile maps to its own arm-handler and
@@ -65,10 +61,8 @@ type PaletteTileAction =
   | { type: 'image' }
   | { type: 'link-card' }
   | { type: 'component'; kind: ComponentKind }
-  // Dynamic icon tiles (palette-dynamic-tiles.tsx): a single line-art /
-  // Technology catalogue entry as a tile.
+  // Dynamic icon tiles (palette-dynamic-tiles.tsx): a single line-art catalogue entry as a tile.
   | { type: 'icon'; iconId: string }
-  | { type: 'tech-icon'; iconId: string }
   // One of the markers (docs/specs/023-draw-mode/drawing-tools.md "Markers"), offered by a logo
   // page's Draw and the Toolbar strip's Search (palette-marker-tiles.tsx), in its colour and width. Never in PALETTE_TILES: a marker's colour and width are
   // the person's own, read when the Search opens.

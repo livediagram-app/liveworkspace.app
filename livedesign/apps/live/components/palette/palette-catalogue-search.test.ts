@@ -1,4 +1,4 @@
-// The Toolbar strip's Search over Icons, Stickers and Technology
+// The Toolbar strip's Search over Icons and Stickers
 // (docs/specs/007-editor/toolbar-layout.md "Search: every element type").
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Element } from '@livedesign/design';
@@ -20,7 +20,7 @@ const el = (e: Record<string, unknown>) =>
   ({ id: 'x', x: 0, y: 0, width: 1, height: 1, type: 'shape', ...e }) as unknown as Element;
 
 describe('searchCatalogueTiles', () => {
-  it('finds icons and stickers, and leaves out Technology, which Pages does not offer', () => {
+  it('finds icons and stickers, and no Technology marks, which no palette offers', () => {
     const pages = searchCatalogueTiles({ query: 'database', mode: 'pages' });
     expect(from(pages, 'icon:').length).toBeGreaterThan(0);
     expect(from(pages, 'tech:')).toEqual([]);
@@ -61,6 +61,7 @@ describe('searchCatalogueTiles', () => {
       mode: 'pages',
       tabElements: [
         el({ shape: 'icon', iconId: icon.id }),
+        // A Technology mark already on the tab: no catalogue the palette offers holds it.
         el({ shape: 'icon', iconId: 'aws-s3' }),
         el({ shape: 'sticker', stickerId: sticker.id }),
         el({ shape: 'square' }),

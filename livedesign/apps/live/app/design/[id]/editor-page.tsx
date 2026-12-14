@@ -76,8 +76,8 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // Prefetch the async icon-catalogue chunk (~60 kB of glyph data kept out of
   // the first-load JS, see @liveworkspace/workbench/lib/icon-registry.ts) as soon as the editor
   // mounts, so it downloads in parallel with the design fetch / hydration.
-  // By the time a design's icons render — or the user opens the Icons /
-  // Technology palette tab — the data is almost always already in, keeping
+  // By the time a design's icons render (or the user opens the Icons
+  // palette category) the data is almost always already in, keeping
   // the placeholder window to a first-paint blink at worst. Fire-and-forget:
   // ensureIconCatalogs never rejects (a failure logs and retries on the next
   // consumer mount), and every icon surface still self-loads via

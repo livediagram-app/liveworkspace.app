@@ -29,7 +29,7 @@ function itemId(t: PaletteTileDef): string | null {
     if (a.kind === 'icon' || a.kind === 'sticker') return null;
     return a.variant ? `shape:${a.kind}:${a.variant}` : `shape:${a.kind}`;
   }
-  if (['icon', 'tech-icon', 'sticker', 'open'].includes(a.type)) return null;
+  if (['icon', 'sticker'].includes(a.type)) return null;
   return `tile:${t.id}`;
 }
 

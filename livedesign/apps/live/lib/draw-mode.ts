@@ -24,7 +24,7 @@ import {
 // element type from the same gesture.
 export type PendingDraw =
   // `iconId` (+ seed `label`) ride the shape intent for the `icon` kind, so a
-  // palette icon / tech icon draws to size exactly like a shape (tap to drop,
+  // palette icon draws to size exactly like a shape (tap to drop,
   // drag to size) instead of dropping at a fixed size.
   // `stickerId` rides the same intent for the `sticker` kind (docs/specs/010-palette/stickers.md), the
   // way `iconId` does for `icon`.

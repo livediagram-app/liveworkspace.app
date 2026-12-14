@@ -57,7 +57,7 @@ export function useInlineIconMutators({
       ),
     );
     // A tech icon reports as `TechIcon`, the same type every other way of
-    // adding one uses (useElementCreation's addTechIcon / palette drop), so
+    // adding one uses (a paste, a duplicate), so
     // architecture-icon usage doesn't vanish into the line-art `Icon` count.
     track('Element', 'Added', isTechIconId(iconId) ? 'TechIcon' : 'Icon');
   };

@@ -48,7 +48,6 @@ export function EditorSearchPanel() {
     addShape,
     addIcon,
     addSticker,
-    addTechIcon,
     addImage,
     setSearchOpen,
     openSettingsAt,
@@ -59,7 +58,7 @@ export function EditorSearchPanel() {
   // The icon catalogues load async (@liveworkspace/workbench/lib/icon-registry.ts); subscribing here
   // re-renders the panel — and rebuilds the palette items below — the moment
   // they land, so "Add to canvas" results go from shapes-only to the full
-  // shapes + icons + tech list without a reopen. (In practice the editor page
+  // shapes + icons + stickers list without a reopen. (In practice the editor page
   // kicked the load at mount, so by the time anyone opens search the data is
   // almost always already in.)
   const cataloguesLoaded = useIconCatalogs();
@@ -126,10 +125,10 @@ export function EditorSearchPanel() {
               if (add.type === 'shape') addShape(add.shapeKind, { variant: add.variant });
               else if (add.type === 'icon') addIcon(add.iconId);
               else if (add.type === 'sticker') addSticker(add.stickerId);
-              else if (add.type === 'tile') {
+              else {
                 const def = offer.tiles.find((t) => t.id === add.tileId);
                 if (def) tileHandler(def, tileActions)();
-              } else addTechIcon(add.iconId);
+              }
             }
       }
       commandItems={commandItems}

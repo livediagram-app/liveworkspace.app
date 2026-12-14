@@ -34,9 +34,9 @@ describe('stripTilesFor', () => {
   });
 
   it('always offers More for the categories whose body is more than tiles', () => {
-    // The two searchable catalogues can only be fully
+    // The searchable catalogue and the Library can only be fully
     // reached through More.
-    for (const id of ['icons', 'technology', 'library']) {
+    for (const id of ['icons', 'library']) {
       expect(stripTilesFor(id, NONE).hasMore, id).toBe(true);
     }
   });

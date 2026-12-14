@@ -1,4 +1,3 @@
-import { requestPaletteCategory } from '@/lib/palette-category-request';
 import {
   DEFAULT_TEXT_PRESET,
   type ComponentKind,
@@ -35,10 +34,9 @@ export type PaletteTileActions = {
   addVideo: (provider?: EmbedProvider) => void;
   addSticker: (stickerId: string) => void;
   addComponent: (kind: ComponentKind) => void;
-  // Dynamic icon tiles (palette-dynamic-tiles, the Toolbar strip): drop a single line-art /
-  // Technology catalogue icon, same handlers the Icons / Technology tabs use.
+  // Dynamic icon tiles (palette-dynamic-tiles, the Toolbar strip): drop a single line-art
+  // catalogue icon, the same handler the Icons tab uses.
   addIcon: (iconId: string) => void;
-  addTechIcon: (iconId: string) => void;
   // Picks up one of the markers (a logo page's Draw, the Toolbar strip's Search, palette-marker-tiles).
   beginMarker: (penId: WhiteboardPenId, once?: boolean) => void;
   // Picks up the Fill tool in a colour (a logo page's Draw in the category flyout); absent outside an
@@ -103,13 +101,8 @@ export function tileHandler(
       return () => actions.addComponent(a.kind);
     case 'icon':
       return () => actions.addIcon(a.iconId);
-    case 'tech-icon':
-      return () => actions.addTechIcon(a.iconId);
     case 'marker':
       return () => (a.once ? actions.beginMarker(a.penId, true) : actions.beginMarker(a.penId));
-    case 'open':
-      // Off the strip (which opens its popover itself) an opener moves the palette to its category.
-      return () => requestPaletteCategory(a.category);
   }
 }
 
@@ -157,7 +150,6 @@ export function tileActive(
     // nothing the mode banner and cursor don't already say.
     case 'sticker':
     case 'icon':
-    case 'tech-icon':
       return false;
     // A marker in hand: the whiteboard pen intent in this pen's colour and width.
     case 'marker':

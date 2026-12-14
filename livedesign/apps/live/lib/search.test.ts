@@ -345,17 +345,17 @@ describe('buildSearchResults — team library (docs/specs/013-workspace/team-sha
         add: { type: 'shape' as const, shapeKind: 'cylinder' as const },
       },
       {
-        id: 'tech:aws-s3',
-        name: 'S3',
-        keywords: 'technology amazon storage bucket',
-        add: { type: 'tech' as const, iconId: 'aws-s3' },
+        id: 'icon:bucket',
+        name: 'Bucket',
+        keywords: 'icon storage pail',
+        add: { type: 'icon' as const, iconId: 'bucket' },
       },
     ];
     const out = buildSearchResults({ query: 'storage', designs: [], folders: [], paletteItems });
     const palette = out.find((g) => g.key === 'palette')!;
     expect(palette.items.map((i) => (i.kind === 'palette' ? i.id : null))).toEqual([
       'shape:cylinder',
-      'tech:aws-s3',
+      'icon:bucket',
     ]);
   });
 

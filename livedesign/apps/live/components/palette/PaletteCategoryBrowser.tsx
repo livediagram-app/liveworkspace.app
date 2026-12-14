@@ -14,25 +14,25 @@ import { PaletteCategoryRail } from '@liveworkspace/workbench/components/palette
 // The palette's drill-in browse pattern, once (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories",
 // docs/specs/010-palette/palette-category-browse.md).
 //
-// Three tabs hold a catalogue too big for one screen — Tools (~25 tiles),
-// Icons (183 glyphs), Technology (brand marks) — and all three answer the
-// same question the same way: a grid of category tiles, click one to see its
-// contents, breadcrumb back, and a search box that cuts across every category
-// at once. Tools grew that navigation first; Icons and Technology were still
+// The tabs that hold a catalogue too big for one screen, Icons (183 glyphs)
+// and its Stickers side, answer the same question the same way: a grid of
+// category tiles, click one to see its contents, breadcrumb back, and a search
+// box that cuts across every category at once. Tools grew that navigation
+// first; Icons was still
 // on a flat scrolling grid behind a filter dropdown, which hid the catalogue's
 // shape behind a control you had to open to read.
 //
-// So the navigation lives here rather than three times over. The tabs supply
+// So the navigation lives here rather than once per tab. The tabs supply
 // their catalogue and their tile rendering; nothing about a glyph, a tool
 // tile or a brand mark leaks in.
 
-// The group a browse opens on, when its host opened it from one: the Toolbar strip's group tiles for Icons, Stickers
-// and Technology (docs/specs/007-editor/toolbar-layout.md "More"). Null opens the group grid. Read as the browse mounts,
+// The group a browse opens on, when its host opened it from one: the Toolbar strip's group tiles for Icons and
+// Stickers (docs/specs/007-editor/toolbar-layout.md "More"). Null opens the group grid. Read as the browse mounts,
 // so a host shows another group by remounting it. `bare` shows the group's entries alone, without the search or the
 // breadcrumb: the strip's group popover, where the strip itself is the way between groups.
 export const BrowseStartGroup = createContext<{ id: string; bare: boolean } | null>(null);
 
-// The group each browse last had open, by its root ("Icons", "Tech"), for a host that unmounts the browse between
+// The group each browse last had open, by its root ("Icons", "Stickers"), for a host that unmounts the browse between
 // visits (the Toolbar strip's popovers): going back to Icons reopens the group you left it on, rather than the grid.
 // The host keeps it for the page load; no host means every visit starts on the grid. A query is not kept.
 type BrowseMemory = {
