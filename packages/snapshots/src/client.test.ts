@@ -55,6 +55,29 @@ describe('createSnapshotFence', () => {
     expect(reverted).not.toHaveBeenCalled();
   });
 
+  it("never learns a revert's generation from the snapshot routes: the reverting page still holds the old content", () => {
+    // A save this page still owed (in flight, retrying, or sent by the unload flush as the page reloads) holds the
+    // item from before the revert, so it must stay fenced; only a read of the item after the reload teaches the new one.
+    const fence = createSnapshotFence('documents', vi.fn());
+    fence.note(response('https://x/api/documents/d', 200, { [SNAPSHOT_GENERATION_HEADER]: '0' }));
+    fence.note(
+      response('https://x/api/documents/d/snapshots/s_1/revert', 200, {
+        [SNAPSHOT_GENERATION_HEADER]: '1',
+      }),
+    );
+    fence.note(
+      response('https://x/api/documents/d/snapshots', 200, { [SNAPSHOT_GENERATION_HEADER]: '1' }),
+    );
+    expect(fence.generationOf('d')).toBe(0);
+    const stamped = fence.stamp('/api/documents/d/tabs/t', { method: 'PUT' });
+    expect(new Headers(stamped?.headers).get(SNAPSHOT_GENERATION_HEADER)).toBe('0');
+    // Any other answer about the item still teaches it.
+    fence.note(
+      response('https://x/api/documents/d/tabs/t', 200, { [SNAPSHOT_GENERATION_HEADER]: '1' }),
+    );
+    expect(fence.generationOf('d')).toBe(1);
+  });
+
   it('reloads on the fence refusal alone, not on any other 409', () => {
     const reverted = vi.fn();
     const fence = createSnapshotFence('documents', reverted);
