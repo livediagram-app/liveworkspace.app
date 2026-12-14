@@ -132,7 +132,9 @@ moves between them, and the one account that joins them.
    live in one workspace", then one sentence, never a paragraph naming the apps: "Six real-time apps on one free
    account. Every link opens straight into the work, with everyone already in it." (the count in words from the
    listed apps). No badge above the headline. Two calls to action: **Create your free account** (`/sign-up`, back
-   here after) and **Explore the apps**; signed in, they are hidden. Under them, one row: three ticked promises
+   here after) and **Explore the apps**; signed in, the same two places show **Open Explorer** (primary, `/explorer`) and
+   **Our Apps** (secondary, `#apps`) instead, in boxes of the same size and position (a fixed width from `sm`, full
+   width on a phone), so nothing moves when the session resolves. Under them, one row: three ticked promises
    (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
    tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in five minutes", that leads down
    to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
