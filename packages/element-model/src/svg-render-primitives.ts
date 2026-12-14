@@ -59,6 +59,7 @@ export function wrapLabel(
   breakWords = false,
 ): string[] {
   const out: string[] = [];
+  const byWord = wordMeasureFor(measure);
   for (const para of text.split('\n')) {
     const words = para.split(/\s+/).filter(Boolean);
     if (words.length === 0) {
@@ -76,22 +77,26 @@ export function wrapLabel(
       // Too wide on its own line: peel off what fits, a character at a time. Characters as a reader sees them, so
       // an emoji (two UTF-16 units, or several joined) is never cut in half into two broken glyphs.
       // Segmented once per too-wide word; the cuts are string slices at its characters' offsets.
-      if (breakWords && measure(cur) > maxWidth) {
+      // With no canvas to measure by (a Worker's render: the Explorer's previews, share images), the even estimate
+      // runs wide on narrow letters, so whether a word overflows, and where it is cut, is judged letter by letter
+      // (`glyphMeasure`): "Offline" stays whole in a box the canvas keeps it whole in (Work Tracker 1800).
+      if (breakWords && measure(cur) > maxWidth && byWord(cur) > maxWidth) {
         const ends: number[] = [];
         let at = 0;
         // Text with nothing past the Latin letters (no emoji, no combining mark) is one character per unit.
         if (SIMPLE_TEXT.test(cur)) for (let i = 1; i <= cur.length; i++) ends.push(i);
         else for (const g of graphemes(cur)) ends.push((at += g.length));
+        const span = spanWidth(cur, ends, measure, byWord);
         let first = 0;
         let from = 0;
-        while (ends.length - first > 1 && measure(cur.slice(from)) > maxWidth) {
+        while (ends.length - first > 1 && span(first, ends.length) > maxWidth) {
           // The most characters that fit (at least one), found by halving: a prefix only grows wider, and walking
           // back from the end one character at a time was quadratic in a long word (minutes for 20,000 characters).
           let n = first + 1;
           let hi = ends.length - 1;
           while (n < hi) {
             const mid = (n + hi + 1) >> 1;
-            if (measure(cur.slice(from, ends[mid - 1])) <= maxWidth) n = mid;
+            if (span(first, mid) <= maxWidth) n = mid;
             else hi = mid - 1;
           }
           const to = ends[n - 1]!;
@@ -191,7 +196,63 @@ export function wholeWordFontPx(
 // it, so the lint judges the text an agent's preview shows.
 export const LABEL_ESTIMATE_CHAR_EM = 0.55;
 export function estimatedLabelMeasure(size: number): (s: string) => number {
-  return (s) => s.length * size * LABEL_ESTIMATE_CHAR_EM;
+  const measure = (s: string) => s.length * size * LABEL_ESTIMATE_CHAR_EM;
+  ESTIMATED_AT.set(measure, size);
+  return measure;
+}
+
+// Each estimate's font size, so the wrap can judge a word by its letters (wordMeasureFor).
+const ESTIMATED_AT = new WeakMap<(s: string) => number, number>();
+
+// A letter's advance in a UI sans at a label's medium weight, in ems, by its shape: the thin ones, the narrow ones,
+// the wide ones, capitals, figures, the rest of the lower case. Anything past Latin keeps the even estimate.
+const THIN = new Set("il.,:;|!'`");
+const NARROW = new Set('jtfrI()[]{}"/-');
+const WIDE = new Set('mw');
+const WIDE_CAPS = new Set('MW');
+function glyphEm(ch: string): number {
+  if (ch === ' ') return 0.27;
+  if (THIN.has(ch)) return 0.28;
+  if (NARROW.has(ch)) return 0.36;
+  if (WIDE.has(ch)) return 0.84;
+  if (WIDE_CAPS.has(ch)) return 0.94;
+  if (ch >= 'A' && ch <= 'Z') return 0.68;
+  if (ch >= '0' && ch <= '9') return 0.58;
+  if (ch >= 'a' && ch <= 'z') return 0.55;
+  return LABEL_ESTIMATE_CHAR_EM * ch.length;
+}
+
+/** A width estimated letter by letter at `size`: closer to the canvas than the even estimate, for deciding where a
+ *  word too wide for its line breaks. */
+export function glyphMeasure(size: number): (s: string) => number {
+  return (s) => {
+    let em = 0;
+    for (const ch of s) em += glyphEm(ch);
+    return em * size;
+  };
+}
+
+/** The width of a too-wide word's characters from the `a`th cut to the `b`th (`ends` are the cuts' offsets, the
+ *  0th the word's start). Letter by letter for an estimate, from running sums made once, so a word thousands of
+ *  characters long costs one pass, not one per cut. */
+function spanWidth(
+  word: string,
+  ends: readonly number[],
+  measure: (s: string) => number,
+  byWord: (s: string) => number,
+): (a: number, b: number) => number {
+  const cut = (k: number) => (k === 0 ? 0 : ends[k - 1]!);
+  if (byWord === measure) return (a, b) => measure(word.slice(cut(a), cut(b)));
+  const sums = [0];
+  for (let k = 1; k <= ends.length; k++)
+    sums.push(sums[k - 1]! + byWord(word.slice(cut(k - 1), cut(k))));
+  return (a, b) => sums[b]! - sums[a]!;
+}
+
+/** What judges a single word's width in the wrap: a real measure as it is; the even estimate letter by letter. */
+function wordMeasureFor(measure: (s: string) => number): (s: string) => number {
+  const at = ESTIMATED_AT.get(measure);
+  return at === undefined ? measure : glyphMeasure(at);
 }
 
 // A reusable measuring 2D context for the SVG path. Null in non-DOM

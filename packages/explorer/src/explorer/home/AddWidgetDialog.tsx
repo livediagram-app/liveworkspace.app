@@ -1,13 +1,20 @@
 'use client';
 
-// Add Widget (one-explorer.md "Widgets you add"): a centred dialog with its own header art, a card per widget (its
-// picture, name, one line of what it shows, and Add). My Cards already added is marked Added; Folder and Ask Knowledge
-// stay addable, each for another folder or knowledgebase, up to their limit. One that needs a choice goes straight to
-// its picker, which Change Folder and Change Knowledgebase open on their own.
+// Add Widget (one-explorer.md "Widgets you add"): a categorised gallery on the gallery pickers' dialog
+// (@liveworkspace/ui/tile-picker, Add an Action's), with its own header art, a search across every category and a
+// tile per widget (its picture, icon, name, one line of what it shows, and its state). A widget already added is
+// marked Added; Folder and Ask Knowledge stay addable, each for another folder or knowledgebase, up to their limit.
+// One that needs a choice goes straight to its picker, which Change Folder and Change Knowledgebase open on their own.
 
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import {
+  TilePicker,
+  type PickerSection,
+  type PickerTile,
+  type PickerTileState,
+} from '@liveworkspace/ui/tile-picker';
 import { addWidgetHeroArt } from '@liveworkspace/ui/dialog-hero-art/add-widget';
 import { defaultFoldersHeroArt } from '@liveworkspace/ui/dialog-hero-art/default-folders';
 import {
@@ -32,7 +39,16 @@ import { Dialog, DialogFooter } from '../../ui/Dialog';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { useExplorer } from '../context';
 import { addWidget, placeOf, replaceWidget } from './dashboard';
-import { DashArt, DashEmpty, type DashEmptyKind } from './DashEmpty';
+import { DashEmpty } from './DashEmpty';
+import {
+  galleryOrder,
+  isGalleryWidget,
+  WIDGET_GROUPS,
+  WIDGET_LOOK,
+  WidgetIcon,
+  WidgetScene,
+  type GalleryWidget,
+} from './widget-gallery';
 import { useChanged } from '../../ui/useChanged';
 
 export type AddStep = 'choose' | 'folder' | 'knowledge';
@@ -65,24 +81,8 @@ const ABOUT: Record<HomeAddedKind, { name: string; line: string }> = {
   automations: { name: 'Automations', line: 'What your Automations told you lately.' },
 };
 
-/** Each kind's picture in the list. */
-const ART_OF: Record<HomeAddedKind, DashEmptyKind> = {
-  cards: 'cards',
-  folder: 'folder',
-  knowledge: 'knowledge',
-  changed: 'recent',
-  links: 'pinned',
-  trash: 'gone',
-  activity: 'live',
-  waiting: 'inbox',
-  due: 'cards',
-  calls: 'live',
-  forms: 'inbox',
-  automations: 'inbox',
-};
-
-/** A widget a space's Dashboard offers beyond Home's kinds (one it left out of its layout), added as it is. */
-export type ExtraOffer = { id: string; name: string; line: string; art: DashEmptyKind };
+/** A widget a space's Dashboard offers beyond Home's kinds, added as it is: `added` once its layout holds it. */
+export type ExtraOffer = { id: string; name: string; line: string; added?: boolean };
 
 /** The person's knowledgebases, most recently opened first, then the newest. */
 export function knowledgebasesInOrder(items: readonly Item[]): Item[] {
@@ -176,15 +176,9 @@ export function AddWidgetDialog({
     onAdded(to, `${offer.name} added.`);
   };
   const [step, setStep] = useState<AddStep>(start);
-  const [query, setQuery] = useState('');
-  const words = query.trim().toLowerCase();
-  const matches = (name: string, line: string) =>
-    !words || `${name} ${line}`.toLowerCase().includes(words);
-  const anyMatch =
-    extra.some((o) => matches(o.name, o.line)) ||
-    offers.some(({ kind }) => matches(ABOUT[kind].name, ABOUT[kind].line));
   const titleId = useId();
   const changing = start !== 'choose';
+  const sections = useMemo(() => gallerySections(offers, extra, where), [offers, extra, where]);
   if (step === 'folder')
     return (
       <FolderStep
@@ -208,123 +202,85 @@ export function AddWidgetDialog({
       />
     );
   return (
-    <Dialog onClose={onClose} ariaLabel="Add Widget" titleId={titleId} size="3xl">
-      <HeroDialogHeader
-        art={addWidgetHeroArt}
-        titleId={titleId}
-        title="Add Widget"
-        subtitle={
-          where === 'Home'
-            ? 'Put more on Home. It lands at the top of the side column, ready to move.'
-            : `Put more on ${where}. It lands at the top of the last column, ready to move.`
-        }
-        onClose={onClose}
-      />
-      <div className="flex max-h-[70dvh] flex-col gap-4 overflow-y-auto px-6 py-5">
-        {/* A search once the gallery is long enough to need one. */}
-        {extra.length + offers.length > SEARCH_FROM ? (
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search widgets"
-            aria-label="Search widgets"
-            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-          />
-        ) : null}
-        <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {extra
-            .filter((o) => matches(o.name, o.line))
-            .map((offer) => (
-              <GalleryTile
-                key={offer.id}
-                id={offer.id}
-                art={offer.art}
-                name={offer.name}
-                line={offer.line}
-                action={
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="w-full"
-                    aria-label={`Add ${offer.name}`}
-                    onClick={() => addExtra(offer)}
-                  >
-                    Add
-                  </Button>
-                }
-              />
-            ))}
-          {offers
-            .filter(({ kind }) => matches(ABOUT[kind].name, ABOUT[kind].line))
-            .map(({ kind, count }) => {
-              const full = count >= HOME_ADDED_MAX[kind];
-              const about = ABOUT[kind];
-              return (
-                <GalleryTile
-                  key={kind}
-                  id={kind}
-                  art={ART_OF[kind]}
-                  name={about.name}
-                  line={about.line}
-                  note={
-                    HOME_ADDED_MAX[kind] > 1 && count > 0
-                      ? `${count} of ${HOME_ADDED_MAX[kind]} on ${where}`
-                      : null
-                  }
-                  action={
-                    full ? (
-                      <span
-                        data-added=""
-                        className="inline-flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-emerald-50 text-[12.5px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300"
-                      >
-                        <svg
-                          viewBox="0 0 12 12"
-                          className="size-3"
-                          aria-hidden
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={1.8}
-                        >
-                          <path
-                            d="m2.5 6.2 2.3 2.3 4.7-5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                        <span className="text-optical-centre">Added</span>
-                      </span>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="w-full"
-                        aria-label={`Add ${about.name}`}
-                        onClick={() =>
-                          kind === 'folder' || kind === 'knowledge'
-                            ? setStep(kind)
-                            : onAdd(kind, null)
-                        }
-                      >
-                        Add
-                      </Button>
-                    )
-                  }
-                />
-              );
-            })}
-        </ul>
-        {extra.length + offers.length > 0 && !anyMatch ? (
-          <p className={`m-0 py-6 text-center text-sm ${MUTED}`}>No widgets match “{query}”.</p>
-        ) : null}
-      </div>
-      <DialogFooter>
-        <Button variant="secondary" size="sm" onClick={onClose}>
-          Close
-        </Button>
-      </DialogFooter>
-    </Dialog>
+    <TilePicker
+      title="Add Widget"
+      line={
+        where === 'Home'
+          ? 'Add more to Home. It lands at the top of the side column.'
+          : `Add more to ${where}. It lands at the top of the last column.`
+      }
+      art={addWidgetHeroArt}
+      noun="widget"
+      emptyHint="Try another word, such as “cards” or “trash”."
+      sections={sections}
+      onPick={(key) => {
+        const offer = extra.find((o) => o.id === key);
+        if (offer) return addExtra(offer);
+        const kind = key as HomeAddedKind;
+        if (kind === 'folder' || kind === 'knowledge') setStep(kind);
+        else onAdd(kind, null);
+      }}
+      onClose={onClose}
+    />
   );
+}
+
+/** The gallery's sections (one-explorer.md "Widgets you add"): what this place offers, sorted into the categories,
+ *  each tile with its picture, icon and state. Categories with nothing offered here drop out. */
+export function gallerySections(
+  offers: readonly AddOffer[],
+  extra: readonly ExtraOffer[],
+  where: string,
+): PickerSection<string>[] {
+  type Entry = { id: GalleryWidget; name: string; line: string; tile: Partial<PickerTile<string>> };
+  const entries: Entry[] = [];
+  for (const o of extra)
+    if (isGalleryWidget(o.id))
+      entries.push({
+        id: o.id,
+        name: o.name,
+        line: o.line,
+        tile: o.added ? { disabled: true, states: [{ tone: 'added', label: 'Added' }] } : {},
+      });
+  for (const { kind, count } of offers) {
+    const max = HOME_ADDED_MAX[kind];
+    const states: PickerTileState[] = [];
+    if (count >= max)
+      states.push(
+        max === 1
+          ? { tone: 'added', label: 'Added' }
+          : { tone: 'limit', label: `${count} of ${max} added` },
+      );
+    else {
+      if (count > 0) states.push({ tone: 'count', label: `${count} of ${max} on ${where}` });
+      if (kind === 'folder') states.push({ tone: 'next', label: 'Pick a Folder' });
+      if (kind === 'knowledge') states.push({ tone: 'next', label: 'Pick a Knowledgebase' });
+    }
+    entries.push({
+      id: kind,
+      name: ABOUT[kind].name,
+      line: ABOUT[kind].line,
+      tile: { states, ...(count >= max ? { disabled: true } : {}) },
+    });
+  }
+  const order = galleryOrder(entries.map((e) => e.id));
+  return WIDGET_GROUPS.map((g) => ({
+    id: g.id,
+    name: g.name,
+    tiles: order
+      .filter((id) => WIDGET_LOOK[id].group === g.id)
+      .map((id) => {
+        const e = entries.find((x) => x.id === id)!;
+        return {
+          key: id,
+          name: e.name,
+          line: e.line,
+          icon: <WidgetIcon id={id} />,
+          scene: <WidgetScene id={id} />,
+          ...e.tile,
+        };
+      }),
+  })).filter((g) => g.tiles.length > 0);
 }
 
 function StepFooter({
@@ -578,42 +534,5 @@ function KnowledgeStep({
         </Button>
       </StepFooter>
     </Dialog>
-  );
-}
-
-/** How many widgets the gallery holds before it offers a search. */
-const SEARCH_FROM = 8;
-
-/** One widget in the gallery: its picture on top, its name and line, and its Add (or Added) at the foot. */
-function GalleryTile({
-  id,
-  art,
-  name,
-  line,
-  note = null,
-  action,
-}: {
-  id: string;
-  art: Parameters<typeof DashArt>[0]['kind'];
-  name: string;
-  line: string;
-  note?: string | null;
-  action: ReactNode;
-}) {
-  return (
-    <li
-      data-add-widget={id}
-      className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-md dark:border-slate-700 dark:bg-slate-800/60"
-    >
-      <span className="flex aspect-[16/9] items-center justify-center bg-slate-50 dark:bg-slate-900/60">
-        <DashArt kind={art} className="block h-24 w-40" />
-      </span>
-      <span className="flex flex-1 flex-col gap-1 px-4 pt-3">
-        <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{name}</span>
-        <span className={`text-[12.5px] leading-[18px] ${MUTED}`}>{line}</span>
-        {note ? <span className={`text-[11.5px] leading-4 ${MUTED}`}>{note}</span> : null}
-      </span>
-      <span className="px-4 pt-3 pb-4">{action}</span>
-    </li>
   );
 }

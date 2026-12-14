@@ -29,7 +29,7 @@ import type {
   TriggerPanelProps,
 } from '../kit';
 import { ScheduledPanel } from '../step-panels/ScheduledPanel';
-import { TONES, TileStage, type SceneTone } from '../tile-picker/tile-scene';
+import { TONES, TileStage, type SceneTone } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { isCrossAppKind } from '@liveworkspace/automations/cross-app';
 import { crossAppKitActions } from '../cross-app/cross-app-kit';
 import { ITEM_ACTION_GLYPHS } from './glyphs';

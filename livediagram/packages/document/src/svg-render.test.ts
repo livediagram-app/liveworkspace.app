@@ -1297,3 +1297,28 @@ describe('arrows as the canvas draws them (docs/specs/008-canvas/arrow-route-beh
     expect(arrowAt).toBeLessThan(boxAt);
   });
 });
+
+describe('a preview drawn with no canvas (Work Tracker 1800)', () => {
+  // The Explorer's previews and share images are drawn in a Worker, where labels are measured by estimate. A label
+  // the canvas wraps between its words ("Offline" / "two") must break there too, never inside "Offline".
+  const lines = (width: number) =>
+    [
+      ...renderElementsToSvg(
+        tab([shape('a', { width, height: 80, label: 'Offline two' })]),
+      ).matchAll(/>([^<>]+)<\/tspan>|>([^<>]+)<\/text>/g),
+    ]
+      .map((m) => m[1] ?? m[2])
+      .filter(Boolean);
+
+  it('breaks "Offline two" at the word, as the canvas does', () => {
+    expect(lines(90)).toEqual(['Offline', 'two']);
+  });
+
+  it('never cuts the word in a box wide enough to hold it whole', () => {
+    for (let width = 84; width <= 120; width += 4) {
+      const drawn = lines(width);
+      expect(drawn.join(' ')).toBe('Offline two');
+      expect(drawn).not.toContain('Offlin');
+    }
+  });
+});

@@ -5,7 +5,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DOCUMENT_ACTIONS, DOCUMENT_TRIGGERS } from '@livedocuments/document/automations';
-import { TONES } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { TONES } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { DESCRIBE_EXAMPLES, DESCRIBE_PLACEHOLDER, DOCUMENT_AUTOMATIONS_KIT } from './document-kit';
 import {
   DOCUMENT_ACTION_GLYPHS,

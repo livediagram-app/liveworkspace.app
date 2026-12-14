@@ -14,12 +14,7 @@ import type { GlyphType } from '@liveworkspace/automations-ui/kit';
 import type { ItemVignette } from '@liveworkspace/automations-ui/item';
 import { Fire } from '@liveworkspace/automations-ui/item';
 import { Avatar, Chip, Count, Pill } from '@liveworkspace/automations-ui/scene-parts';
-import {
-  PANEL,
-  at,
-  after,
-  type ToneClasses,
-} from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { PANEL, at, after, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 const ClockGlyph = lucideGlyph(lucideClock, 8);
 const BrushGlyph = lucideGlyph(lucideBrushCleaning, 8);
