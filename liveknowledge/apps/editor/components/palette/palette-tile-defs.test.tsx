@@ -1,15 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PALETTE_CATEGORIES } from './palette-categories';
-import {
-  PALETTE_TILES,
-  TILE_GLYPH_PX,
-  TOOL_GROUPS,
-  tileCategoryId,
-  tilesForCategory,
-  tilesInSection,
-  tilesInToolGroup,
-} from './palette-tile-defs';
+import { PALETTE_TILES, TILE_GLYPH_PX, TOOL_GROUPS, tilesForCategory } from './palette-tile-defs';
+
+const toolsSection = () => PALETTE_TILES.filter((t) => t.section === 'tools');
 
 // The shared tile catalogue feeds the category tabs, the palette layouts
 // (which address tiles by id), the search panel, and — since
@@ -26,7 +20,7 @@ describe('PALETTE_TILES catalogue', () => {
 
   it('every tools-section tile carries a toolGroup that exists in TOOL_GROUPS', () => {
     const groupIds = new Set(TOOL_GROUPS.map((g) => g.id));
-    for (const tile of tilesInSection('tools')) {
+    for (const tile of toolsSection()) {
       expect(tile.toolGroup, `${tile.id} must carry a toolGroup`).toBeDefined();
       expect(groupIds.has(tile.toolGroup!), `${tile.id} group "${tile.toolGroup}"`).toBe(true);
     }
@@ -43,15 +37,9 @@ describe('tool blurbs', () => {
   // Most categories render a row per tile with a one-line explanation under
   // the name (see PaletteToolRows) — every one whose glyph cannot say what the
   // thing does. A tile without a blurb leaves a bare row, so this is the same
-  // kind of registration rule the help centre has. Only Shapes, Icons and
-  // Technology are exempt: there the picture IS the explanation.
-  const toolTiles = [
-    ...tilesInSection('tools'),
-    ...tilesInSection('data'),
-    ...tilesInSection('components'),
-    ...tilesInSection('media'),
-    ...tilesInSection('devices'),
-  ];
+  // kind of registration rule the help centre has. Only Shapes and Icons
+  // are exempt: there the picture IS the explanation.
+  const toolTiles = toolsSection();
 
   it('gives every row-rendered tile a blurb', () => {
     const missing = toolTiles.filter((t) => !t.blurb?.trim()).map((t) => t.id);
@@ -86,23 +74,15 @@ describe('tool blurbs', () => {
 // fails this test, and the failure is the prompt to re-read that category's
 // description and decide whether it still describes what is in the tab.
 //
-// Categories filled from a catalogue rather than from tiles (Icons, with its
-// stickers, and Technology) hold none, and are pinned at 0 so that stays true by intent
+// The category filled from a catalogue rather than from tiles (Icons, with its
+// stickers) holds none, and is pinned at 0 so that stays true by intent
 // rather than by accident.
 const TILES_PER_CATEGORY: Record<string, number> = {
   shapes: 13,
-  build: 3,
   write: 8,
-  draw: 3,
   icons: 0,
-  technology: 0,
-  // The Library's body is the person's saved items (liveworkspace/docs/specs/006-media/libraries.md), no tiles.
-  library: 0,
-  media: 11,
-  // With the Devices row (DEVICES_ROW_TILE), which opens the seven frames.
-  components: 14,
-  concepts: 8,
-  data: 8,
+  // The concept graphics, the Timeline and the Sankey.
+  concepts: 9,
 };
 
 describe('PALETTE_CATEGORIES', () => {
@@ -133,13 +113,13 @@ describe('TOOL_GROUPS', () => {
 
   it('every group is non-empty (an empty group would render a heading over nothing)', () => {
     for (const g of TOOL_GROUPS) {
-      expect(tilesInToolGroup(g.id).length, g.id).toBeGreaterThan(0);
+      expect(tilesForCategory(g.id).length, g.id).toBeGreaterThan(0);
     }
   });
 
   it('the groups partition the whole tools section (no tile silently dropped from the Tools tab)', () => {
-    const grouped = TOOL_GROUPS.flatMap((g) => tilesInToolGroup(g.id).map((t) => t.id)).sort();
-    const all = tilesInSection('tools')
+    const grouped = TOOL_GROUPS.flatMap((g) => tilesForCategory(g.id).map((t) => t.id)).sort();
+    const all = toolsSection()
       .map((t) => t.id)
       .sort();
     expect(grouped).toEqual(all);
@@ -158,12 +138,9 @@ describe('palette tile glyph size', () => {
   });
 });
 
-describe('tileCategoryId', () => {
-  it('names the category every tile is drawn in, the inverse of tilesForCategory', () => {
-    for (const category of PALETTE_CATEGORIES) {
-      for (const tile of tilesForCategory(category.id)) {
-        expect(tileCategoryId(tile), tile.id).toBe(category.id);
-      }
-    }
+describe('the categories', () => {
+  it('file every tile in exactly one category, so none is left unreachable', () => {
+    const filed = PALETTE_CATEGORIES.flatMap((c) => tilesForCategory(c.id).map((t) => t.id)).sort();
+    expect(filed).toEqual(PALETTE_TILES.map((t) => t.id).sort());
   });
 });

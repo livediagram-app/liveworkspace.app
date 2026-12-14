@@ -1,10 +1,4 @@
-import {
-  DEFAULT_TEXT_PRESET,
-  type ComponentKind,
-  type ShapeKind,
-  type TextPresetId,
-} from '@liveknowledge/document';
-import type { EmbedProvider } from '@liveknowledge/document';
+import { DEFAULT_TEXT_PRESET, type ShapeKind, type TextPresetId } from '@liveknowledge/document';
 import type { AddShapeOptions, PendingDraw } from '@/lib/draw-mode';
 import { tileCaption } from '@liveworkspace/workbench/components/palette/tile-caption';
 import { IconButton } from '@/components/palette/palette-controls';
@@ -21,25 +15,12 @@ import { tileDragStart } from './palette-tile-drag';
 export type PaletteTileActions = {
   addShape: (kind: ShapeKind, opts?: AddShapeOptions) => void;
   addText: (preset?: TextPresetId) => void;
-  beginPolygon: () => void;
-  addArrow: (ends?: import('@liveknowledge/document').ArrowEnds) => void;
   addSticky: () => void;
-  addTable: () => void;
-  addImage: () => void;
-  addLinkCard: () => void;
-  addVideo: (provider?: EmbedProvider) => void;
   addSticker: (stickerId: string) => void;
-  addComponent: (kind: ComponentKind) => void;
-  // Dynamic icon tiles (palette-dynamic-tiles, the Toolbar strip): drop a single line-art /
-  // Technology catalogue icon, same handlers the Icons / Technology tabs use.
+  // A single line-art catalogue icon, the Icons category's handler.
   addIcon: (iconId: string) => void;
-  addTechIcon: (iconId: string) => void;
   // Puts the armed tool down (its tile pressed again).
   cancelDraw?: () => void;
-  // Whether image uploads are available (the editor supplied onAddImage);
-  // gates the `needsImage` tiles exactly as the Tools / Components tabs
-  // always have.
-  hasImage: boolean;
 };
 
 // A tile pressed: places or arms its tool; pressed again while armed (`pendingDraw`), puts it down
@@ -64,29 +45,12 @@ export function tileHandler(
     case 'text':
       // The style rides the intent, so a Heading tile places a heading.
       return () => actions.addText(a.preset);
-    case 'polygon':
-      return actions.beginPolygon;
-    case 'arrow':
-      // The Arrow tile's pointer, or the Line tile's none (canvas-and-palette.md "Arrows and lines").
-      return () => actions.addArrow(a.ends);
     case 'sticky':
       return () => actions.addSticky();
-    case 'table':
-      return actions.addTable;
-    case 'image':
-      return actions.addImage;
-    case 'link-card':
-      return actions.addLinkCard;
-    case 'video':
-      return () => actions.addVideo(a.provider);
     case 'sticker':
       return () => actions.addSticker(a.stickerId);
-    case 'component':
-      return () => actions.addComponent(a.kind);
     case 'icon':
       return () => actions.addIcon(a.iconId);
-    case 'tech-icon':
-      return () => actions.addTechIcon(a.iconId);
   }
 }
 
@@ -107,13 +71,6 @@ export function tileActive(
         pendingDraw.kind === a.kind &&
         pendingDraw.variant === a.variant
       );
-    case 'component':
-      return pendingDraw.type === 'component' && pendingDraw.kind === a.kind;
-    // The Media tab has a tile per service and they all arm one `video`
-    // intent, so match on the provider too or picking Loom would light up
-    // Vimeo alongside it (the same trap the shape branch above avoids).
-    case 'video':
-      return pendingDraw.type === 'video' && pendingDraw.provider === a.provider;
     case 'sticky':
       return pendingDraw.type === 'sticky';
     // Every text style arms one `text` intent: matched on the style, or all seven would light up together.
@@ -128,15 +85,8 @@ export function tileActive(
     // nothing the mode banner and cursor don't already say.
     case 'sticker':
     case 'icon':
-    case 'tech-icon':
       return false;
-    default:
-      return pendingDraw.type === a.type;
   }
-}
-
-export function visibleTiles(defs: PaletteTileDef[], hasImage: boolean): PaletteTileDef[] {
-  return defs.filter((d) => !d.needsImage || hasImage);
 }
 
 // One catalogue tile, rendered exactly as its home tab renders it.
@@ -201,7 +151,6 @@ export function PaletteTileGrid({
   actions: PaletteTileActions;
   pendingDraw: PendingDraw | null | undefined;
 }) {
-  const defs = visibleTiles(tiles, actions.hasImage);
   return (
     // 3-column grid of fixed tiles (matching the Icons catalogue) so tiles
     // pack into even rows; overflow-x-hidden absorbs the few-px slack when
@@ -222,7 +171,7 @@ export function PaletteTileGrid({
     // width to the two gaps, which are whole pixels in every host this grid
     // renders in (the palette body, the dock popover, the strip's More).
     <div className="grid grid-cols-[repeat(3,76px)] justify-between gap-y-1 overflow-x-hidden py-px">
-      {defs.map((def) => (
+      {tiles.map((def) => (
         <PaletteTile key={def.id} def={def} actions={actions} pendingDraw={pendingDraw} />
       ))}
     </div>

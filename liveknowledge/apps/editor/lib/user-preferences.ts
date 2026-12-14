@@ -162,10 +162,8 @@ export type UserPreferences = {
   // picked with + in the document, kept with its tabs, not a per-user list. Nothing reads or writes this any
   // more; it stays in the type because it is already stored for existing users.
   customSwatches?: string[];
-  // The Quick Style bar's custom swatches (docs/specs/008-canvas/quick-style-panel.md "Custom
-  // swatches"): per theme, which of a row's six slots you replaced with a
-  // colour of your own. Read and written through lib/swatch-overrides, which
-  // validates it and keeps it inside its share of the 4 KB cap.
+  // The retired Quick Style bar's custom swatches (docs/specs/008-canvas/quick-style-panel.md). Nothing reads it any
+  // more; it stays in the type because it is already stored for existing users.
   quickSwatchOverrides?: SwatchOverrideStore;
   // A canvas pattern from livediagram's Draw mode. Nothing reads it any more; preferences-sync drops it first
   // when the blob does not fit.

@@ -89,17 +89,14 @@ their own.
 
 ## Palette
 
-**Components**: Card and Callout.
-
-The Card tile drops a card with a tile, a title, a meta line, a body and two tags, so the first one shows what the
-slots are; switching a slot off is quicker than discovering one exists.
+Not in liveknowledge's palette, which offers Shapes, Write, Concepts and Icons
+([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)). The Callout card is placed from the writing's Insert menu; any other card arrives in a
+livedocuments JSON import or from an agent.
 
 ## Card presets
 
-A card has many possible shapes, so the palette offers a few to start close to what you want. On the Toolbar strip the
-Card tile is drawn as an opener (its glyph with a caret, as the Icons groups are) and pressing it opens a popover below
-it of the presets, two to a row: each places or drags exactly as a tile does,
-and using one closes the popover.
+A card has many possible shapes, so a card can start from a preset close to what is wanted: the Callout from the
+writing's Insert menu, the others named by an agent or carried in an import.
 
 | Preset  | Variant   | Slots                                                                      | Size      |
 | ------- | --------- | -------------------------------------------------------------------------- | --------- |
@@ -110,8 +107,7 @@ and using one closes the popover.
 | Accent  | `accent`  | A left accent edge, title and body; no media, meta line or tags            | 260 × 110 |
 | Callout | `callout` | The Callout (below)                                                        | 380 × 116 |
 
-Every preset is an ordinary card, so any slot can be switched back on afterwards. Elsewhere (the rows view, Search) the Card
-tile places the Service preset as before. Telemetry: the placement's type
+Every preset is an ordinary card, so any slot can be switched back on afterwards. Telemetry: the placement's type
 carries the variant, as the Callout's and the Funnel's do.
 
 ## Editing the slots

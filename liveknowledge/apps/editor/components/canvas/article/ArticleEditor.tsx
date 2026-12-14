@@ -102,8 +102,6 @@ export default function ArticleEditor(props: ArticleEditorProps) {
   const notesRef = useRef<FootnoteNotes | null>(null);
   const footLimits = useRef<ReadonlyMap<number, number>>(new Map());
   const footTries = useRef(0);
-  // Whether this writing's layout has been announced to the pictures drawn from it (the Map).
-  const announced = useRef(false);
   // Set while an undo or redo from the writing is under way: the change it brings back takes the
   // caret.
   // An undo or redo from the writing in hand: the writing it brings back takes the caret. Set as
@@ -240,7 +238,6 @@ export default function ArticleEditor(props: ArticleEditorProps) {
       notesRef,
       footTries,
       lastLocal,
-      announced,
       scheduleMeasure,
       setCutOff,
     });
@@ -329,7 +326,6 @@ export default function ArticleEditor(props: ArticleEditorProps) {
       lastLocal,
       measureFrame,
       notesRef,
-      announced,
       blurTimer,
       slashLive,
       pickSlashRef,

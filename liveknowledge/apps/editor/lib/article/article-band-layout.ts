@@ -3,7 +3,6 @@
 // its top-left corner. Read by the page on the canvas (PageBands) and by an export (pageWriting), so both
 // draw them alike. And the document's name, for a `{name}` field: set by the editor's host as the
 // document is named, read as a page draws.
-import { useSyncExternalStore } from 'react';
 import {
   articleBandsFor,
   articleMarginPx,
@@ -15,7 +14,6 @@ import {
   type LaidOutPage,
   type PageBand,
 } from '@liveknowledge/document';
-import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 /** A header's or footer's line: the middle of its 12 px type, and its parts. */
 export type BandLine = { y: number; parts: PageBand };
@@ -81,18 +79,11 @@ function todayForBands(): string {
 }
 
 let documentName = '';
-const nameListeners = createListeners();
 
 /** The document's name as a `{name}` field shows it. */
 export function setBandDocumentName(name: string): void {
   if (name === documentName) return;
   documentName = name;
-  nameListeners.notify();
 }
 
 export const bandDocumentName = (): string => documentName;
-
-/** The document's name, followed as it changes. */
-export function useBandDocumentName(): string {
-  return useSyncExternalStore(nameListeners.subscribe, bandDocumentName, () => '');
-}

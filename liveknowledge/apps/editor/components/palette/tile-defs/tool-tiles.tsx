@@ -1,7 +1,5 @@
 import {
-  lucideMoveRight,
   lucideStickyNote,
-  lucideTable,
   lucideType,
   lucideLetterText,
   lucideHeading1,
@@ -10,10 +8,9 @@ import {
   lucideQuote,
 } from '@liveworkspace/icons/lucide';
 import { Glyph, Prims } from '@liveknowledge/ui';
-import { CodeBlockTileArt } from '@liveworkspace/workbench/components/palette/embed-tile-art';
 import { TILE_GLYPH_PX, type PaletteTileDef } from './types';
 
-// The Tools tiles (Write, Draw and the Build elements filed beside them): one section of the palette tile catalogue,
+// The Write tiles (the text styles and the Sticky Note): one section of the palette tile catalogue,
 // joined into PALETTE_TILES by palette-tile-defs.tsx in catalogue order.
 
 // Lucide's sticky-note as its two paths: the note body takes the paper fill, the corner fold does not.
@@ -114,58 +111,6 @@ export const TOOL_TILES: PaletteTileDef[] = [
     ),
   },
   {
-    id: 'tools:polygon',
-    blurb: 'Straight edges, point by point',
-    section: 'tools',
-    toolGroup: 'draw',
-    label: 'Polygon',
-    description: 'Click to place points. Click the start to close, double-click to finish a line.',
-    dividerAfter: true,
-    action: { type: 'polygon' },
-    icon: (
-      <Glyph size={TILE_GLYPH_PX} units={18}>
-        {/* Irregular polygon with visible vertex dots: reads as
-            "place points", distinct from the fixed shape tiles. */}
-        <path d="M4 14 L5.5 6 L12.5 4 L15 10 L10 15 Z" />
-        <circle cx="5.5" cy="6" r="1.4" fill="currentColor" stroke="none" />
-        <circle cx="12.5" cy="4" r="1.4" fill="currentColor" stroke="none" />
-        <circle cx="10" cy="15" r="1.4" fill="currentColor" stroke="none" />
-      </Glyph>
-    ),
-  },
-  {
-    id: 'tools:arrow',
-    blurb: 'A connector you place by hand',
-    section: 'tools',
-    toolGroup: 'draw',
-    label: 'Add Arrow',
-    description:
-      'A connector with a pointer at its end. Change its pointers in the Pointer accordion.',
-    shortcut: 'A',
-    action: { type: 'arrow' },
-    icon: (
-      <Glyph size={TILE_GLYPH_PX} units={24}>
-        <Prims prims={lucideMoveRight} />
-      </Glyph>
-    ),
-  },
-  // The Line: the arrow tool without its heads (docs/specs/008-canvas/canvas-and-palette.md
-  // "Arrows and lines"), the same element, connector and gesture.
-  {
-    id: 'tools:line',
-    blurb: 'A plain line, no pointers',
-    section: 'tools',
-    toolGroup: 'draw',
-    label: 'Line',
-    description: 'A line you place by hand, with no pointers. Add them in the Pointer accordion.',
-    action: { type: 'arrow', ends: 'none' },
-    icon: (
-      <Glyph size={TILE_GLYPH_PX} units={24}>
-        <path d="M5 19 19 5" />
-      </Glyph>
-    ),
-  },
-  {
     id: 'tools:sticky',
     blurb: 'A coloured note card',
     section: 'tools',
@@ -183,30 +128,5 @@ export const TOOL_TILES: PaletteTileDef[] = [
         <path d={lucideStickyNotePaths.fold} />
       </Glyph>
     ),
-  },
-  {
-    id: 'tools:table',
-    blurb: 'An editable grid of cells',
-    section: 'build',
-    label: 'Add Table',
-    description: 'Editable grid. Double-click a cell to type.',
-    dividerAfter: true,
-    action: { type: 'table' },
-    icon: (
-      <Glyph size={TILE_GLYPH_PX} units={24}>
-        <Prims prims={lucideTable} />
-      </Glyph>
-    ),
-  },
-  {
-    id: 'tools:code-block',
-    blurb: 'Syntax-highlighted code card',
-    section: 'components',
-    label: 'Add Code Block',
-    caption: 'Code',
-    description: 'Monospace code snippet with syntax highlighting. Double-click to edit.',
-    noTint: true,
-    action: { type: 'shape', kind: 'code-block' },
-    icon: <CodeBlockTileArt />,
   },
 ];

@@ -125,8 +125,7 @@ folder the browser cannot see yet (its list still loading) opens the
 overview, and the level once the folder arrives.
 
 That option is the **New Team tile**, last on the overview after the
-team cards: the same dashed inline-name tile as New Folder (one
-`InlineCreateTile`, two skins), reading "New Team · Create a New Team". Type a
+team cards: the same dashed inline-name tile as New Folder, reading "New Team · Create a New Team". Type a
 name and the team is created (`POST /api/teams`, [Teams](../013-workspace/teams.md)), joins the
 overview, and the browser enters it with its root selected, because the
 point of making a team here is to file this document in it. **Signed-in

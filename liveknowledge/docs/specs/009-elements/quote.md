@@ -80,8 +80,8 @@ it like any shape.
 
 ## Palette
 
-**Components**: **Quote** (Card look, an initial, a name and a role) and **Pull Quote** (Plain look, no portrait,
-just a name). Each places by tap or drag like every component, at 460 × 220 and 520 × 180.
+Not in liveknowledge's palette, which offers Shapes, Write, Concepts and Icons
+([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)). A quote card arrives in a livedocuments JSON import or from an agent.
 
 ## Editing the slots
 

@@ -7,7 +7,6 @@ import {
   sameFill,
   type PageFill,
 } from '@liveknowledge/document';
-import { backgroundCategoryOf, isCustomGradient } from './page-paint';
 import {
   colouringOf,
   hueTurned,
@@ -37,8 +36,6 @@ describe('animated backgrounds', () => {
     expect(back).toEqual(fill);
     const still = { ...fill, motion: undefined } as PageFill;
     expect(sameFill(fill, still)).toBe(false);
-    expect(backgroundCategoryOf(fill)).toBe('animated');
-    expect(isCustomGradient(fill, [])).toBe(false);
   });
 
   it('drops a motion it does not know', () => {

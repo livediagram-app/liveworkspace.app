@@ -2,7 +2,6 @@ import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { type Dispatch, type SetStateAction } from 'react';
 import {
   acceptsInlineIcon,
-  type EmbedProvider,
   applyShapeVariant,
   withInlineIcon,
   createShape,
@@ -15,7 +14,6 @@ import {
   type TextPresetId,
   withVariantColours,
 } from '@liveknowledge/document';
-import { getTechIcon, isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { buildDrawnBoxed, chartDropOn, presetTextAt, slideAt } from '@/lib/draw-commit';
 import { getSticker, stickerDropSize } from '@liveworkspace/workbench/lib/stickers';
 import { track, titleCaseType } from '@/lib/telemetry';
@@ -142,50 +140,6 @@ export function useElementCreation(opts: {
     beginDraw({ type: 'shape', kind: 'sticker', stickerId });
   };
 
-  // Technology (brand) icon (docs/specs/010-palette/technology-icons.md). Reuses the 'icon' shape kind but is
-  // ALWAYS a standalone element — never dropped inside a selected shape as
-  // an inline icon (a coloured brand tile beside a shape's text is not
-  // meaningful, and the inline-icon renderer only knows line-art prims). The
-  // distinct 'TechIcon' telemetry type separates architecture-icon usage
-  // from line-art icons while reusing the closed Element/Added pair.
-  const addTechIcon = (iconId: string) => {
-    if (editsBlocked) return;
-    // Seed the label with the catalogue name (e.g. "S3", "EKS") so the icon
-    // lands self-describing; the user can clear / rename it like any label.
-    // Arm a draw-to-size gesture (tap to drop, drag to size) like a shape;
-    // telemetry fires on commit (see useShapeDrawing.commitDraw).
-    const label = getTechIcon(iconId)?.label ?? '';
-    beginDraw({ type: 'shape', kind: 'icon', iconId, label });
-  };
-
-  // A 3x3 table, drawn to size like a shape. It used to drop at the viewport
-  // centre on the reasoning that "the grid sizes itself" — but the grid
-  // divides whatever box it is given, so the box was always the user's to
-  // choose and they were made to resize it afterwards instead.
-  // Telemetry fires on commit (see useShapeDrawing.commitDraw).
-  const addTable = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'table' });
-  };
-
-  // A link-card / bookmark (docs/specs/009-elements/link-cards.md), drawn to size. The card starts empty
-  // ("double-click to add a link"); double-clicking opens the link picker,
-  // and setting a URL unfurls a preview.
-  const addLinkCard = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'link-card' });
-  };
-
-  // An embed (docs/specs/009-elements/youtube-video.md, docs/specs/009-elements/embed-providers.md), drawn to size and empty. Same shape as the
-  // link card above, and deliberately so: both keep their URL in `link`, and
-  // double-clicking either opens the one link picker. The provider rides the
-  // intent so the tile the user pressed is the service they get; the 16:9
-  // lock means the drag picks the scale, not the ratio (see draw-commit).
-  const addVideo = (provider?: EmbedProvider) => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'video', ...(provider ? { provider } : {}) });
-  };
-
   // An empty image placeholder (docs/specs/009-elements/images.md), drawn to size. Lives here rather
   // than in useEditorImages (which owns the picker, the gallery, and the
   // fill/clear mutators) because arming a draw needs `beginDraw`, and that
@@ -196,47 +150,6 @@ export function useElementCreation(opts: {
   const addImage = () => {
     if (editsBlocked || imagesBlocked) return;
     beginDraw({ type: 'image' });
-  };
-
-  // Components (docs/specs/008-canvas/canvas-and-palette.md) arm the combined tap-or-drag draw gesture, exactly
-  // like shapes: a tap drops the composite at its natural size on the tap
-  // point, a drag scales the whole group to the dragged box. The build (theme
-  // colours, group assembly, scaling) + telemetry happen on commit in
-  // useShapeDrawing.commitDraw, so these are thin "arm the intent" wrappers.
-  // Avatar rides the same gesture though it lives in the Tools tab (it's a
-  // single circular image, not a composite — see addAvatar / the palette).
-  const addBanner = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'component', kind: 'banner' });
-  };
-  const addHero = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'component', kind: 'hero' });
-  };
-  const addHeader = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'component', kind: 'header' });
-  };
-  const addCallout = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'component', kind: 'callout' });
-  };
-  const addStatRow = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'component', kind: 'stat' });
-  };
-  const addProcess = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'component', kind: 'process' });
-  };
-  const addAvatar = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'component', kind: 'avatar' });
-  };
-  // The logo strip (docs/specs/009-elements/logo-strip.md): a stack and its logos, placed by the draw commit.
-  const addLogoStrip = () => {
-    if (editsBlocked) return;
-    beginDraw({ type: 'component', kind: 'logo-strip' });
   };
 
   // A Write text style (docs/specs/008-canvas/canvas-and-palette.md "Text styles"); T arms a Paragraph.
@@ -320,13 +233,6 @@ export function useElementCreation(opts: {
               ...(defaultIconAnimation(iconId)
                 ? { iconAnimation: defaultIconAnimation(iconId) }
                 : {}),
-              // Tech icons land self-describing (S3, EKS, ...) on drag too,
-              // matching the click-to-add addTechIcon path — and unlocked:
-              // the mark renders at a fixed size (docs/specs/010-palette/technology-icons.md), so the aspect
-              // lock would only fight resizing the caption room.
-              ...(isTechIconId(iconId)
-                ? { label: getTechIcon(iconId)?.label ?? '', aspectLocked: false }
-                : {}),
             }
           : {
               // A creation-time variant (the Callout card, a Funnel) applies to its own kind only.
@@ -347,13 +253,8 @@ export function useElementCreation(opts: {
         },
       },
     );
-    // A tech-icon id maps to its own telemetry type (see addTechIcon);
-    // line-art icons + shapes use the kind.
-    track(
-      'Element',
-      'Added',
-      iconId && isTechIconId(iconId) ? 'TechIcon' : titleCaseType(iconId ? 'icon' : kind),
-    );
+    // Line-art icons + shapes use the kind.
+    track('Element', 'Added', titleCaseType(iconId ? 'icon' : kind));
   };
 
   const handleCanvasDoubleClick = (x: number, y: number) => {
@@ -406,19 +307,7 @@ export function useElementCreation(opts: {
     addShape,
     addIcon,
     addSticker,
-    addTechIcon,
-    addTable,
-    addLinkCard,
-    addVideo,
     addImage,
-    addBanner,
-    addHero,
-    addHeader,
-    addCallout,
-    addStatRow,
-    addProcess,
-    addAvatar,
-    addLogoStrip,
     dropPaletteItem,
     addText,
     addSticky,

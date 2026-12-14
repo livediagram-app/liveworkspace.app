@@ -1,10 +1,7 @@
-import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
-import type { EmbedProvider } from '@liveknowledge/document';
 import { useState } from 'react';
 import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
-import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import type { PaletteProps } from './palette.types';
 import { paletteCategoryTabs } from './palette-category-tabs';
@@ -13,8 +10,8 @@ import { paletteCategoriesFor } from './palette-layouts';
 import type { AddShapeOptions } from '@/lib/draw-mode';
 
 // Everything a palette SURFACE needs that isn't how it is drawn: the tile
-// add-handler bundle, the category catalogue with each category's body, the
-// and the three searchable catalogues' state.
+// add-handler bundle, the category catalogue with each category's body, and the
+// Icons catalogue's search state.
 // The strip (docs/specs/007-editor/toolbar-layout.md), its category flyouts and its Search all read
 // from this one catalogue, so they never drift apart.
 //
@@ -27,25 +24,9 @@ export function usePaletteCatalogue({
   onAddShape,
   onAddIcon,
   onAddSticker,
-  onAddTechIcon,
-  onInsertLibraryItem,
   onAddText,
   onAddSticky,
-  onAddTable,
-  onAddLinkCard,
-  onAddVideo,
-  onAddBanner,
-  onAddHero,
-  onAddHeader,
-  onAddCallout,
-  onAddStatRow,
-  onAddProcess,
-  onAddAvatar,
-  onAddLogoStrip,
-  onAddImage,
-  onAddArrow,
   onCancelDraw,
-  onBeginPolygon,
   pendingDraw,
   onTileUsed,
 }: Deps) {
@@ -59,60 +40,23 @@ export function usePaletteCatalogue({
   };
   const addShape = (kind: import('@liveknowledge/document').ShapeKind, opts?: AddShapeOptions) =>
     armed(() => onAddShape(kind, opts))();
-  // Icons, stickers and tech icons arm the draw gesture too (they ride the
+  // Icons and stickers arm the draw gesture too (they ride the
   // shape intent carrying the glyph id).
   const addIcon = (iconId: string) => armed(() => onAddIcon(iconId))();
   const addSticker = (stickerId: string) => armed(() => onAddSticker(stickerId))();
-  const addTechIcon = (iconId: string) => armed(() => onAddTechIcon(iconId))();
-  // An item from the Library (liveworkspace/docs/specs/006-media/libraries.md) lands at once, like a paste.
-  const insertLibraryItem = (item: LibraryInsertItem<unknown>) =>
-    armed(() => onInsertLibraryItem(item))();
   const addText = (preset?: import('@liveknowledge/document').TextPresetId) =>
     armed(() => onAddText(preset))();
   const addSticky = armed(onAddSticky);
-  const addTable = armed(onAddTable);
-  const addLinkCard = armed(onAddLinkCard);
-  const addVideo = (provider?: EmbedProvider) => armed(() => onAddVideo(provider))();
-  // Components arm the draw gesture (tap-or-drag) and close a popover
-  // palette so the canvas is clear to draw on.
-  const addArrow = (ends?: import('@liveknowledge/document').ArrowEnds) =>
-    armed(() => onAddArrow(ends))();
-  const beginPolygon = armed(onBeginPolygon);
-  const addImage = armed(() => onAddImage?.());
-  // One handler per composite-component kind, so the tile catalogue can
-  // address them by kind (see PaletteTileGrid).
-  const addComponent = (kind: import('@liveknowledge/document').ComponentKind) => {
-    const byKind = {
-      avatar: onAddAvatar,
-      'logo-strip': onAddLogoStrip,
-      banner: onAddBanner,
-      hero: onAddHero,
-      header: onAddHeader,
-      callout: onAddCallout,
-      stat: onAddStatRow,
-      process: onAddProcess,
-    } as const;
-    armed(byKind[kind])();
-  };
   // The add-handler bundle every catalogue-driven tile grid consumes
   // (palette-tile-defs). All handlers above already wrap the mobile-close /
   // draw-armed behaviour, so a tile behaves the same from any tab.
   const tileActions: PaletteTileActions = {
     addShape,
     addText,
-    beginPolygon,
-    addArrow,
     addSticky,
-    addTable,
-    addImage,
-    addLinkCard,
-    addVideo,
     addSticker,
-    addComponent,
     addIcon,
-    addTechIcon,
     cancelDraw: onCancelDraw,
-    hasImage: !!onAddImage,
   };
   // Icon-picker search query (Icons tab). Filters the catalogue
   // by label / keyword as the user types.
@@ -137,17 +81,11 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
-  // Technology tab (docs/specs/010-palette/technology-icons.md): full-colour brand icons. Mirrors the Icons
-  // tab — a search box over provider categories.
-  const [techQuery, setTechQuery] = useState('');
-  const techResults = searchTechIcons(techQuery, 'all');
-
   // Ordered by band (docs/specs/010-palette/palette-top-level-categories.md): the category bar draws a divider
   // where the band changes, so the array IS the bar's order.
-  // The one layout (palette-layouts.ts); the Library is not in liveknowledge.
+  // The one layout (palette-layouts.ts).
   const categories = paletteCategoriesFor();
   const tabs = paletteCategoryTabs({
-    insertLibraryItem,
     categories,
     pendingDraw,
     tileActions,
@@ -158,10 +96,6 @@ export function usePaletteCatalogue({
     loading: !iconCatalogsLoaded,
     addSticker,
     stickerResults,
-    addTechIcon,
-    techQuery,
-    setTechQuery,
-    techResults,
   });
 
   return {

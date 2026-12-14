@@ -1,7 +1,7 @@
 'use client';
 
 // Palette drag-drop onto the canvas, lifted out of Canvas. Accepts drops
-// carrying a palette shape / line-art icon / tech-icon / sticker MIME,
+// carrying a palette shape / line-art icon / sticker MIME,
 // converts the drop point to world-space canvas coords, and dispatches
 // onDropPalette (and dropped files to onDropFile). Returns the
 // onDragOver / onDrop handlers to spread onto the
@@ -10,12 +10,7 @@
 import type { DragEvent as ReactDragEvent, RefObject } from 'react';
 import type { ShapeKind } from '@liveknowledge/document';
 import { pointerToCanvas } from '@/lib/canvas';
-import {
-  ICON_DND_MIME,
-  PALETTE_DND_MIME,
-  STICKER_DND_MIME,
-  TECH_ICON_DND_MIME,
-} from '@/lib/dnd-mime';
+import { ICON_DND_MIME, PALETTE_DND_MIME, STICKER_DND_MIME } from '@/lib/dnd-mime';
 import { getPaletteDragSnap, setPaletteDragSnap } from '@/lib/palette-drag-preview';
 import { overFloatingPanel } from '@liveworkspace/workbench/lib/canvas-pointer';
 import {
@@ -77,7 +72,6 @@ export function usePaletteDrop({
     if (
       e.dataTransfer.types.includes(PALETTE_DND_MIME) ||
       e.dataTransfer.types.includes(ICON_DND_MIME) ||
-      e.dataTransfer.types.includes(TECH_ICON_DND_MIME) ||
       e.dataTransfer.types.includes(STICKER_DND_MIME) ||
       (onDropLibraryItem && e.dataTransfer.types.includes(LIBRARY_ITEM_DND_MIME))
     ) {
@@ -114,10 +108,8 @@ export function usePaletteDrop({
     }
     const payload = e.dataTransfer.getData(PALETTE_DND_MIME);
     const [shapeKind, dragChoice] = payload.split('|');
-    // A line-art icon and a tech (brand) icon both drop as an 'icon' shape
-    // carrying the id; dropPaletteItem picks the telemetry type.
-    const iconId =
-      e.dataTransfer.getData(ICON_DND_MIME) || e.dataTransfer.getData(TECH_ICON_DND_MIME);
+    // A line-art icon drops as an 'icon' shape carrying the id.
+    const iconId = e.dataTransfer.getData(ICON_DND_MIME);
     // A sticker carries its OWN mime (docs/specs/010-palette/stickers.md) precisely so it can't be
     // mistaken for an icon: an icon dropped on a shape folds into that
     // shape's label, and a sticker must never do that.

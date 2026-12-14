@@ -12,7 +12,11 @@ import {
   type ThemeDefinition,
 } from '@liveknowledge/document';
 import { safeJson } from '@liveworkspace/workbench/lib/local-storage-safe';
-import { isQuickStyleTarget } from './quick-style';
+
+// An element style memory records: an unlocked shape, arrow or text.
+function isQuickStyleTarget(el: Element): boolean {
+  return (el.type === 'shape' || el.type === 'arrow' || el.type === 'text') && el.locked !== true;
+}
 
 // `shape:<ShapeKind>` for a shape, `arrow` for every arrow, `text` for every
 // text element.

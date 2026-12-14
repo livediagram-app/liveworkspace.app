@@ -23,7 +23,6 @@ import {
   lucideSettings,
   lucideSparkle,
   lucideSparkles,
-  lucideSquare,
   lucideThumbsDown,
   lucideThumbsUp,
   lucideTrash2,
@@ -39,7 +38,6 @@ export const InsightsViewIcon = lucideGlyph(lucideSparkles, 16);
 export const ConnectViewIcon = lucideGlyph(lucidePlug, 16);
 
 export const SendIcon = lucideGlyph(lucideArrowUp, 16);
-export const StopIcon = lucideGlyph(lucideSquare, 14);
 export const NewQuestionIcon = lucideGlyph(lucidePlus, 16);
 export const QuestionIcon = lucideGlyph(lucideCircleHelp, 16);
 export const RecentIcon = lucideGlyph(lucideClock, 16);

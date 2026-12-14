@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { PACKED_TOOLBAR_ITEMS } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { PaletteTintProvider } from './palette-controls';
-import { PaletteGroupProvider } from '@liveworkspace/workbench/components/palette/palette-group-state';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { usePaletteCatalogue } from './usePaletteCatalogue';
@@ -75,35 +74,33 @@ export function ToolbarPalette(props: Props) {
       }}
     >
       <BrowseMemoryContext.Provider value={browseMemory}>
-        <PaletteGroupProvider>
-          <PaletteTintProvider tint={themeTint}>
-            <div
-              data-tour-id="palette"
-              // Chrome, not canvas: a paste, a drop or a drag ghost over the strip treats it like any panel
-              // (@liveworkspace/workbench/lib/canvas-pointer.ts, PaletteDragGhost, usePaletteDrop).
-              data-floating-panel=""
-              // In the row, not a card of its own: the categories scroll sideways where the row is narrow.
-              className={`flex min-w-0 items-center gap-0.5 ${PACKED_TOOLBAR_ITEMS}`}
-            >
-              <CategoryBarButtons
-                bar={bar}
-                categories={barCategories}
-                labels
-                shown={undefined}
-                scrollable
-                trailing={null}
-              />
-            </div>
-            <CategoryBarFlyout
+        <PaletteTintProvider tint={themeTint}>
+          <div
+            data-tour-id="palette"
+            // Chrome, not canvas: a paste, a drop or a drag ghost over the strip treats it like any panel
+            // (@liveworkspace/workbench/lib/canvas-pointer.ts, PaletteDragGhost, usePaletteDrop).
+            data-floating-panel=""
+            // In the row, not a card of its own: the categories scroll sideways where the row is narrow.
+            className={`flex min-w-0 items-center gap-0.5 ${PACKED_TOOLBAR_ITEMS}`}
+          >
+            <CategoryBarButtons
               bar={bar}
               categories={barCategories}
-              actions={tileActions}
-              pendingDraw={pendingDraw ?? null}
-              isMobile={isMobile}
-              scale={scale}
+              labels
+              shown={undefined}
+              scrollable
+              trailing={null}
             />
-          </PaletteTintProvider>
-        </PaletteGroupProvider>
+          </div>
+          <CategoryBarFlyout
+            bar={bar}
+            categories={barCategories}
+            actions={tileActions}
+            pendingDraw={pendingDraw ?? null}
+            isMobile={isMobile}
+            scale={scale}
+          />
+        </PaletteTintProvider>
       </BrowseMemoryContext.Provider>
     </div>
   );

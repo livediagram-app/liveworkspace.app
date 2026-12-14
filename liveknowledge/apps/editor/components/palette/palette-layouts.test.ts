@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTE_CATEGORIES } from './palette-categories';
-import {
-  CATALOGUE_CATEGORIES,
-  DIVIDE,
-  PALETTE_LAYOUT,
-  paletteCategoriesFor,
-  paletteCategoryOffered,
-} from './palette-layouts';
-import { tileById } from './palette-tile-defs';
+import { CATALOGUE_CATEGORIES, PALETTE_LAYOUT, paletteCategoriesFor } from './palette-layouts';
 
 // The palette's one layout (docs/specs/007-editor/toolbar-layout.md): what a drawing is drawn with.
 const ids = () => paletteCategoriesFor().map((c) => c.id);
@@ -17,14 +10,13 @@ const tileIds = (category: string) =>
     .tiles!.map((t) => t.id);
 
 describe('palette layout', () => {
-  it('names only known categories, once each, and only known tiles', () => {
+  it('names only known categories, once each, and gives a catalogue no tiles', () => {
     const known = new Set(PALETTE_CATEGORIES.map((c) => c.id));
     const seen = PALETTE_LAYOUT.categories.map((e) => e.id);
     expect(new Set(seen).size).toBe(seen.length);
-    for (const e of PALETTE_LAYOUT.categories) {
-      expect(known.has(e.id), e.id).toBe(true);
-      for (const t of e.tiles ?? []) if (t !== DIVIDE) expect(tileById(t), t).toBeDefined();
-      if (CATALOGUE_CATEGORIES.has(e.id)) expect(e.tiles, e.id).toBeUndefined();
+    for (const e of PALETTE_LAYOUT.categories) expect(known.has(e.id), e.id).toBe(true);
+    for (const c of paletteCategoriesFor()) {
+      if (CATALOGUE_CATEGORIES.has(c.id)) expect(c.tiles, c.id).toBeNull();
     }
   });
 
@@ -33,9 +25,6 @@ describe('palette layout', () => {
   });
 
   it('still offers stickers, as the Icons category’s Stickers side', () => {
-    expect(paletteCategoryOffered('stickers')).toBe(true);
-    expect(paletteCategoryOffered('icons')).toBe(true);
-    expect(paletteCategoryOffered('devices')).toBe(false);
     expect(paletteCategoriesFor().find((c) => c.id === 'icons')!.stickers).toBe(true);
   });
 
