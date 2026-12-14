@@ -84,6 +84,27 @@ describe('makeComponent', () => {
     expect(r.elements).toHaveLength(1);
   });
 
+  // "An arrow outside the selection pinned to an element inside it is re-pinned to the instance": a selected
+  // instance is such an element, so its connector moves to the new instance rather than coming loose.
+  it('re-pins what is outside and tied to a selected instance onto the new instance', () => {
+    const main = navMain();
+    const els: Element[] = [
+      box('out', 0, 300),
+      instanceOf(main),
+      box('x', 400, 50),
+      arrow(
+        'a',
+        { kind: 'pinned', elementId: 'out', anchor: 'e' },
+        { kind: 'pinned', elementId: 'inst', anchor: 'w' },
+      ),
+    ];
+    const r = makeComponent(els, new Set(['inst', 'x']), { ...opts, lookup: () => main, newId });
+    if (!r.ok) throw new Error('refused');
+    const a = r.elements.find((e) => e.id === 'a') as ArrowElement;
+    expect(a.to).toEqual({ kind: 'pinned', elementId: 'i1', anchor: 'w' });
+    expect(a.from).toEqual({ kind: 'pinned', elementId: 'out', anchor: 'e' });
+  });
+
   it('refuses what it cannot make', () => {
     const els: Element[] = [
       box('a', 0, 0, 1, 1, { locked: true }),

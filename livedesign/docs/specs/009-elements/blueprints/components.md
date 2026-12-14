@@ -98,7 +98,8 @@ when it holds no instance. Linear: one pass, one map lookup per instance.
 `resolveInstance(instance, main, { rotate: true })` with ids from `newId()` (mapping arrow ends), `locked` cleared,
 `layerId` kept. An arrow end pinned to the instance becomes `free` at its resolved point. A chip or pointer note
 attached to the instance is let go in place (`detachChip`), so the settle that follows the commit never deletes it
-with its host. The `detach` edit
+with its host. `opts.keepLinksOf(el)` keeps an element's links to the instance as they are: Make Component passes
+what stays outside its selection, and re-pins those ends and chips onto its new instance. The `detach` edit
 operation (agents) refuses by name a main whose arrow is attached to an element the main no longer holds (a patch's
 `remove` can leave one): `<instance>: its main's arrow <id> is attached to <gone>, which the main no longer holds`. It
 mints one id a main element, and a plain one for any further call (a badge's host the main no longer holds), so it
@@ -203,6 +204,7 @@ export function detachInstance(
   instanceId: string,
   main: DesignComponent,
   newId: () => string,
+  opts?: { keepLinksOf?: (el: Element) => boolean },
 ): Element[];
 export function componentRefIds(elements: readonly Element[]): string[];
 export function componentRefIdsFromData(data: string): string[];

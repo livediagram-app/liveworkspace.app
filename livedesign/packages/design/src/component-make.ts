@@ -111,14 +111,21 @@ export function makeComponent(
   const refusal = makeComponentRefusal(elements, selectedIds, opts.lookup);
   if (refusal) return { ok: false, reason: refusal };
   // Instances in the selection are detached first, their elements joining the selection.
+  // What stays outside and was pinned or attached to such an instance keeps that link, to be moved onto the new
+  // instance below (as for any selected element), not let go as a plain detach would.
   let working = elements;
   const selected = new Set(selectedIds);
+  const detached = new Set<string>();
+  const outside = (e: Element) => !selectedIds.has(e.id);
   for (const el of elements) {
     if (!selectedIds.has(el.id) || !isInstance(el)) continue;
     const main = opts.lookup!(el.componentId)!;
     const before = new Set(working.map((e) => e.id));
-    working = detachInstance(working, el.id, main, opts.newId ?? (() => crypto.randomUUID()));
+    working = detachInstance(working, el.id, main, opts.newId ?? (() => crypto.randomUUID()), {
+      keepLinksOf: outside,
+    });
     selected.delete(el.id);
+    detached.add(el.id);
     for (const e of working) if (!before.has(e.id)) selected.add(e.id);
   }
   const picked = working.filter((e) => selected.has(e.id));
@@ -162,7 +169,7 @@ export function makeComponent(
     ...(first.layerId ? { layerId: first.layerId } : {}),
   };
   const repin = (end: Endpoint): Endpoint =>
-    end.kind === 'pinned' && selected.has(end.elementId)
+    end.kind === 'pinned' && (selected.has(end.elementId) || detached.has(end.elementId))
       ? { kind: 'pinned', elementId: instance.id, anchor: end.anchor }
       : end.kind === 'on-arrow' && selected.has(end.arrowId)
         ? freeAt(end)
@@ -180,7 +187,7 @@ export function makeComponent(
     // A badge or pointer note left outside attaches to the instance its host went into.
     const host = (el as { attachedTo?: unknown }).attachedTo;
     out.push(
-      typeof host === 'string' && selected.has(host)
+      typeof host === 'string' && (selected.has(host) || detached.has(host))
         ? ({ ...el, attachedTo: instance.id } as Element)
         : el,
     );
@@ -195,6 +202,8 @@ export function detachInstance(
   instanceId: string,
   main: DesignComponent,
   newId: () => string,
+  // Elements whose links to the instance are kept as they are (Make Component re-points them at its new instance).
+  opts: { keepLinksOf?: (el: Element) => boolean } = {},
 ): Element[] {
   const at = elements.findIndex((e) => e.id === instanceId);
   const instance = elements[at];
@@ -219,6 +228,10 @@ export function detachInstance(
   elements.forEach((el, i) => {
     if (i === at) {
       out.push(...placed);
+      return;
+    }
+    if (opts.keepLinksOf?.(el)) {
+      out.push(el);
       return;
     }
     if (el.type === 'arrow') {
