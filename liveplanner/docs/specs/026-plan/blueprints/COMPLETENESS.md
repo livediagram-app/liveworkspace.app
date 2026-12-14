@@ -218,3 +218,20 @@
 - [x] Testing
 - [x] Constants and configuration
 - [x] Defaults ledger
+
+## card-from-photo
+
+Derived from a spec under review; checked off once re-derived from the approved spec.
+
+- [ ] Domain and naming
+- [ ] Behaviour and state
+- [ ] Interfaces and contracts
+- [ ] Errors and edge cases
+- [ ] Security and trust
+- [ ] Performance and limits
+- [ ] Presentation and UX
+- [ ] Accessibility
+- [ ] Web Experience
+- [ ] Observability
+- [ ] Testing
+- [ ] Constants and configuration
