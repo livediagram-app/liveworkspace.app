@@ -45,6 +45,7 @@ import { runFontPx } from '@liveworkspace/model-core/label-font';
 import { resolveStockColours } from '@liveworkspace/element-model/stock-colours';
 import { DEFAULT_BACKGROUND_COLOR } from '@liveworkspace/model-core/canvas-colors';
 import { labelBodyInset } from '@liveworkspace/element-model/label-body';
+import { LABEL_MEDIUM_WEIGHT } from '@liveworkspace/element-model/label-weight';
 
 export const EXPORT_PADDING = 32;
 // A tab that stores no canvas colour is on the Default theme: its light canvas.
@@ -285,6 +286,9 @@ export function describeBoxedExport(
   // smaller at every preset. The canvas decides that the same way (its
   // `multiline` flag is `type === 'sticky'`).
   const multiline = el.type === 'sticky';
+  // ...and sets a one-line label in its medium weight (labelTypographyClass), a sticky's writing at the regular one,
+  // so the export paints and wraps at the weight the canvas measured (export-fidelity.md "The rule").
+  const weight = multiline ? undefined : LABEL_MEDIUM_WEIGHT;
   // A Shift-resized text box, and a text or shape a page re-fit scaled, draws its words scaled
   // (docs/specs/007-editor/pages-mode.md "Sizes").
   const textScale = labelTextScale(el);
@@ -340,6 +344,7 @@ export function describeBoxedExport(
         italic: !!el.textItalic,
         fontFamily,
         runs,
+        ...(weight ? { weight } : {}),
       }
     : null;
   return { opacity, shape, label };

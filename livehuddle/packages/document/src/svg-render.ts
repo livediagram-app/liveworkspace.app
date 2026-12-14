@@ -327,7 +327,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               wrapLabel(
                 label.text,
                 label.maxWidth,
-                labelMeasure(label.size, label.bold, label.italic, label.fontFamily),
+                labelMeasure(label.size, label.bold, label.italic, label.fontFamily, label.weight),
                 !(el.type === 'shape' && el.shape === 'icon'),
               ),
               label.x,
@@ -339,6 +339,8 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               label.italic,
               label.valign,
               label.fontFamily,
+              // A box label paints in the canvas's medium weight (ExportLabel.weight).
+              label.weight && !label.bold ? { weight: label.weight } : undefined,
             );
   // An upright lane title turns about its frame's corner (docs/specs/009-elements/lane.md).
   const decorated = labelStr ? withLabelDecoration(labelStr, el) : '';

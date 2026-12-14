@@ -2,7 +2,13 @@
 // The PNG export's boxed element painter (docs/specs/020-import-export): a rich-text label keeps the element's opacity.
 
 import { describe, expect, it } from 'vitest';
-import { createShape, createSticky, svgBoxed, type BoxedElement } from '@liveplanner/project';
+import {
+  createShape,
+  createSticky,
+  createText,
+  svgBoxed,
+  type BoxedElement,
+} from '@liveplanner/project';
 import { drawBoxed } from './export-tab-canvas-draw';
 
 function recordingContext() {
@@ -211,5 +217,31 @@ describe('drawBoxed', () => {
       png: 11,
       svg: 11,
     });
+  });
+  // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG sets a box's one-line label in the canvas's
+  // medium weight, as the SVG export does, and a sticky's writing at the regular one.
+  it('paints a label at the weight the canvas sets it in', () => {
+    const fontOf = (el: BoxedElement) => {
+      let font = '';
+      const ctx = new Proxy<Record<string, unknown>>(
+        {},
+        {
+          get(target, key) {
+            if (key === 'fillText') return () => (font = target.font as string);
+            if (key === 'measureText') return (s: string) => ({ width: s.length * 7 });
+            if (key in target) return target[key as string];
+            return () => undefined;
+          },
+          set(target, key, value) {
+            target[key as string] = value;
+            return true;
+          },
+        },
+      ) as unknown as CanvasRenderingContext2D;
+      drawBoxed(ctx, el);
+      return font.split(' ')[0];
+    };
+    expect(fontOf({ ...createSticky(0, 0), label: 'Note' })).toBe('400');
+    expect(fontOf({ ...createText(0, 0), label: 'Box' })).toBe('500');
   });
 });
