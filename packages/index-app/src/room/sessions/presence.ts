@@ -229,6 +229,7 @@ export function broadcastPresence(host: PresenceHost, except?: WebSocket): void 
       presence: session?.presence ?? null,
       personTag: session?.personTag ?? null,
       account: session?.account === true,
+      tabScope: session?.tabScope ?? null,
     });
   }
   const now = Date.now();
