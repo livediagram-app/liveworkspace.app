@@ -82,6 +82,13 @@ hover and focus alike, so a tooltip left on a labelled control by mistake still 
   reader hears what the card says; the title is the name the control already carries.
 - **White card** on light pages, with a border, a soft shadow and a pointer.
 - Hover cards are not part of the tooltip warm-up; they have no delay to skip.
+- **Words alone let the pointer through.** A card with only its title and description takes no pointer events, as a
+  tooltip does: a click where it sits lands on the control beneath. A footer card can sit over its neighbours (the
+  Settings card over the zoom cluster), and must never eat their click. A card with an action under its words (a
+  "Sync Knowledgebase" button) stays hoverable, so the action can be reached.
+- **Not on focus handed back.** A dialog or popover that closes (Escape, its close button, a click outside) hands
+  focus back to the control that opened it. That focus is placed by code, not chosen, so the control's card stays
+  shut; Tab onto it again and it opens (Work Tracker 1797).
 - **Quiet while the control's own popover is open** (the Explorer, a cluster button, a palette group), since it
   would sit over what it names: the card is `disabled`, never unwrapped. Unwrapping re-parented the control, which
   remounted it and dropped a keyboard user's focus to the page as the popover opened.
@@ -109,7 +116,8 @@ These meet WCAG 2.2 AA, including 1.4.13 Content on Hover or Focus.
 - **Dismissible.** Escape closes an open hint without moving the pointer or focus. The keypress is not
   consumed: a menu or dialog listening for Escape closes on the same press. A dismissed hint stays
   closed until the pointer leaves and returns, or focus leaves and returns.
-- **Hoverable.** The pointer can move from the control onto the hint without it closing. A short grace
+- **Hoverable.** The pointer can move from the control onto a hover card with an action, or a preview, without it
+  closing. A short grace
   period covers the gap between the two. Leaving both closes it.
 - **Persistent.** A hint stays open while the pointer is over the control or the hint, or while the
   control has keyboard focus. It has no timeout.

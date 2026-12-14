@@ -323,6 +323,14 @@ after the exit, which ends on `transitionend` or a timeout should that never com
 closing (unsaved changes) asks first and springs back, so nothing slides away under the question.
 Outside taps and Escape close it as before. A section's flyout opens in place inside it.
 
+**The tab menu's sheet dims what is behind it.** The tab menu stands for the whole tab, as Layers, Tools or Share
+stand for a panel, so its sheet has the same dim scrim over the canvas as every phone drawer (`BottomSheet`
+`scrim`): a tap on the scrim slides the sheet out and closes it, and the canvas under it never sees the press. Its
+sheet is headed by the tab's name (the tab bar is under it), and its quick verbs (Rename, Duplicate, Paste, Lock,
+Delete) are tiles that name themselves under their glyphs, sharing the row evenly: a phone has no hover to name an
+icon. A row that opens a dialog (Import, Export) takes the scrim away with the sheet. An element's menu sheet keeps
+no scrim: its element stays in plain view above it (below). The desktop menu is unchanged (Work Tracker 1799).
+
 **A menu sheet keeps its element in view.** A sheet rising over the canvas covered the element its
 menu was about, so an Animation or Style preview played, and an edit landed, out of sight. While an
 element's or a selection's menu is open as a sheet on a phone, the canvas glides so the element sits in
