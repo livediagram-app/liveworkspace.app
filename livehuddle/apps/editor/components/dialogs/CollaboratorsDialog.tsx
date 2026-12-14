@@ -157,12 +157,12 @@ export function CollaboratorsDialog({
                   <li
                     key={p.id}
                     ref={p.id === focusId ? focusRef : undefined}
-                    className={`flex items-center gap-3 rounded-lg px-2 py-2 ${
+                    className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-2 py-2 ${
                       p.id === focusId ? 'bg-brand-50 dark:bg-brand-500/10' : ''
                     }`}
                   >
                     <ParticipantAvatar participant={p} size={28} />
-                    <div className="min-w-0 flex-1 pl-1">
+                    <div className="min-w-0 grow basis-32 pl-1">
                       <div className="flex flex-wrap items-center gap-1">
                         <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
                           {p.name}
@@ -189,7 +189,7 @@ export function CollaboratorsDialog({
                         the person doing it is the honest place. */}
                     {/* An agent's row has no socket to follow and cannot hold the baton. */}
                     {p.agent ? null : (
-                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                      <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                         <FacilitatorButton
                           isSelf={isSelf}
                           name={p.name}
