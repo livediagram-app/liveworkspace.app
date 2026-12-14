@@ -50,6 +50,8 @@ let indexGrantAnswer: { status: number; body: Record<string, unknown> };
 
 // The plan's room: what it was told and what it answers, its Community post's link included (none by default).
 let granted: string[];
+// The pictures a scoped tab's cards (or Form tab) show.
+let shownOnTab: string[];
 let serves: boolean;
 let post: { code: string; open: boolean } | null;
 // The plan rooms' upload tickets (an agent's upload URL), by plan and hash, each taken once; `ticketsFull` refuses a mint.
@@ -71,6 +73,9 @@ const room = {
   grantedImages: vi.fn(async (_plan: string, ids: readonly string[]) =>
     ids.filter((id) => granted.includes(id)),
   ),
+  imagesShownOnTab: vi.fn(async (_plan: string, ids: readonly string[], _tab: string) =>
+    ids.filter((id) => shownOnTab.includes(id)),
+  ),
   community: vi.fn(async () => post),
 };
 
@@ -83,6 +88,7 @@ beforeEach(() => {
   indexGrantAsks = [];
   indexGrantAnswer = { status: 404, body: { error: 'not_found' } };
   granted = [];
+  shownOnTab = [];
   serves = true;
   post = null;
   tickets = new Map();
@@ -91,6 +97,7 @@ beforeEach(() => {
   room.grantImage.mockClear();
   room.servesImage.mockClear();
   room.grantedImages.mockClear();
+  room.imagesShownOnTab.mockClear();
   clearMediaOwnersForTests();
   setGrantVerifierForTests(async (token: string) =>
     token.startsWith('G.') ? (JSON.parse(atob(token.slice(2))) as GrantClaims) : null,
@@ -693,6 +700,33 @@ describe('POST /api/images/grants?p=', () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const res = await check({ ids: ['img-gone'] }, { grant: grantOf('alice', 'edit') });
     expect(await res.json()).toEqual({ images: [] });
+  });
+
+  // docs/specs/026-plan/items.md "What a tab-scoped writer places": a scoped caller hears only of its tab's pictures
+  // and its own uploads, never of a picture only another tab's cards hold.
+  it("answers a tab-scoped caller only its tab's pictures and its own uploads", async () => {
+    const own = await uploaded('bob');
+    const shown = await uploaded('alice');
+    const foreign = await upload(
+      { person: 'alice', grant: grantOf('alice', 'edit') },
+      new Uint8Array([...PNG, 9]),
+    );
+    const foreignId = (await foreign.json<{ image: { id: string } }>()).image.id;
+    shownOnTab = [shown];
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    const ids = [own, shown, foreignId];
+    for (const level of ['participate', 'edit']) {
+      const res = await check({ ids }, { person: 'bob', grant: grantOf('bob', level, PLAN, 't1') });
+      expect(res.status).toBe(200);
+      const answer = await res.json<{ images: { id: string }[] }>();
+      expect(answer.images.map((i) => i.id)).toEqual([own, shown]);
+    }
+    expect(room.imagesShownOnTab).toHaveBeenLastCalledWith(PLAN, ids, 't1');
+    // A whole-plan grant hears of all three, and the tab is never asked.
+    room.imagesShownOnTab.mockClear();
+    const whole = await check({ ids }, { person: 'bob', grant: grantOf('bob', 'edit') });
+    expect((await whole.json<{ images: unknown[] }>()).images).toHaveLength(3);
+    expect(room.imagesShownOnTab).not.toHaveBeenCalled();
   });
 
   describe('who may check (docs/specs/013-workspace/share-roles.md)', () => {

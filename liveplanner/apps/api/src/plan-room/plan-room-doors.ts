@@ -272,21 +272,58 @@ export async function servesImage(
   imageId: string,
   tabScope: string | null = null,
 ): Promise<boolean> {
-  const sql = room.state.storage.sql;
   if (room.holdsNothing()) return false;
   room.bindPlan(planId);
   ensureSchema(room);
-  let onlyCards: string[] | null = null;
-  if (tabScope !== null) {
-    const tab = await getTab(room.requireEnv(), planId, tabScope);
-    if (!tab) return false;
-    if (!tabShowsEveryCard(tab.elements)) onlyCards = [...itemIdsShownOnTab(tab.elements, [])];
-  }
-  // A card's picture first (the common read); only then a Form tab's cover or picture block
-  // (docs/specs/030-forms/forms.md "Pictures"), within the scope's tab when scoped, so card reads never scan tab data.
+  const onlyCards = await cardsServedTo(room, planId, tabScope);
+  return onlyCards !== false && servedThrough(room, planId, imageId, tabScope, onlyCards);
+}
+
+// The cards a reader confined to `tabScope` reads pictures through: null for every card (no scope, or a tab with a
+// board or plan view), the ids its Plan cards point at otherwise, and false for a tab the plan doesn't hold.
+async function cardsServedTo(
+  room: PlanRoom,
+  planId: string,
+  tabScope: string | null,
+): Promise<string[] | null | false> {
+  if (tabScope === null) return null;
+  const tab = await getTab(room.requireEnv(), planId, tabScope);
+  if (!tab) return false;
+  return tabShowsEveryCard(tab.elements) ? null : [...itemIdsShownOnTab(tab.elements, [])];
+}
+
+// A card's picture first (the common read); only then a Form tab's cover or picture block
+// (docs/specs/030-forms/forms.md "Pictures"), within the scope's tab when scoped, so card reads never scan tab data.
+function servedThrough(
+  room: PlanRoom,
+  planId: string,
+  imageId: string,
+  tabScope: string | null,
+  onlyCards: readonly string[] | null,
+): boolean {
+  const sql = room.state.storage.sql;
   return (
     planServesImage(sql, planId, imageId, onlyCards) ||
     formServesImage(sql, planId, imageId, tabScope)
+  );
+}
+
+// Which of `imageIds` the plan serves to a reader confined to `tabScope` now (items.md "What a tab-scoped writer
+// places"): what such a writer may place again, and what the grant check answers it. The tab is read once; each id is
+// servesImage's two indexed reads, for at most IMAGE_GRANT_CHECK_MAX ids.
+export async function imagesShownOnTab(
+  room: PlanRoom,
+  planId: string,
+  imageIds: readonly string[],
+  tabScope: string,
+): Promise<string[]> {
+  if (room.holdsNothing() || imageIds.length === 0) return [];
+  room.bindPlan(planId);
+  ensureSchema(room);
+  const onlyCards = await cardsServedTo(room, planId, tabScope);
+  if (onlyCards === false) return [];
+  return [...new Set(imageIds)].filter((id) =>
+    servedThrough(room, planId, id, tabScope, onlyCards),
   );
 }
 
