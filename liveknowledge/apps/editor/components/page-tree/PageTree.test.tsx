@@ -322,6 +322,44 @@ describe('the row menu', () => {
     expect(onSetOpen).toHaveBeenCalledWith('a', true);
   });
 
+  it('disables a row’s + at the depth limit with the menu’s reason, and a press adds nothing', async () => {
+    const deep = Array.from({ length: 8 }, (_, i) =>
+      tab(`p${i}`, `L${i}`, i ? `p${i - 1}` : undefined),
+    );
+    const { actions: a } = mount({
+      tabs: deep,
+      activeId: 'p7',
+      opened: new Set(deep.map((t) => t.id)),
+    });
+    const add = (name: string) =>
+      within(row(name)).getByRole('button', { name: `Add Subpage to ${name}` });
+    hover('L7');
+    const blocked = add('L7');
+    expect(blocked.getAttribute('aria-disabled')).toBe('true');
+    // Its hover card's words are its description, the same text the row menu gives.
+    expect(document.getElementById(blocked.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'Pages nest 8 levels deep at most.',
+    );
+    fireEvent.click(blocked);
+    expect(a.onAdd).not.toHaveBeenCalled();
+    // A shallower row still adds.
+    hover('L6');
+    expect(add('L6').getAttribute('aria-disabled')).toBeNull();
+    fireEvent.click(add('L6'));
+    await waitFor(() => expect(a.onAdd).toHaveBeenCalledWith('p6'));
+  });
+
+  it('disables every row’s + at the page limit', () => {
+    const full = Array.from({ length: MAX_KNOWLEDGEBASE_PAGES }, (_, i) => tab(`t${i}`, `P${i}`));
+    mount({ tabs: full, activeId: 't0', opened: new Set() });
+    hover('P3');
+    const blocked = within(row('P3')).getByRole('button', { name: 'Add Subpage to P3' });
+    expect(blocked.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(blocked.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'A knowledgebase holds 500 pages at most.',
+    );
+  });
+
   it('says why a verb cannot run', () => {
     expect(pageMenuRefusals(TABS, 'a')).toEqual({
       up: 'This is the first page here.',
