@@ -180,7 +180,9 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
 
 - **What it keeps.** A page in the Trash keeps everything the knowledgebase holds of it: its writing, its place
   (its parent and its place among its siblings), its cover and icon, its owner and verification, its approval, its
-  comment threads and its versions. A connected file's row under it is not a page and is removed with it, as Remove
+  comment threads and its versions. Its pictures (its own and its versions') still count as the knowledgebase's in
+  its media report, as a knowledgebase in the platform's Trash keeps its references, so the media sweep never takes a
+  picture a restored page shows. A connected file's row under it is not a page and is removed with it, as Remove
   from Sidebar removes one; it is connected again after a restore. A page shared in from another knowledgebase
   leaves as it does today, with no Trash.
 - **Where it is.** A **Trash** row with a trash icon is the last item in the page list, after the last page and

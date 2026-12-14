@@ -328,9 +328,10 @@ export function ChromeToolsMenu({
     const timer = setTimeout(toList, TOOL_ARRIVAL_MS);
     return () => clearTimeout(timer);
   }, [waiting, toList]);
-  // The row went while its tool was open (Clear Example Content once cleared): back to the list, adjusted as it
-  // renders (its slot closes with the slot effect below).
-  if (view && !active) {
+  // The row went while its tool was open (Clear Example Content once cleared), or it no longer has a view to draw
+  // (Walkthroughs turning into its sign-in gate as its list answers): back to the list, adjusted as it renders (its
+  // slot closes with the slot effect below).
+  if (view && (!active || (view.slot == null && !active.view))) {
     setView(null);
     setSaid('Tools');
   }

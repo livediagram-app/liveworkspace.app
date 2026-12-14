@@ -21,9 +21,24 @@ type Props = {
   bare?: boolean;
   /** Mark All Read is the host's (the new tab puts it in its panel's header). */
   hostMarksRead?: boolean;
+  /** How a row opens its address: the popup's way (a tab, then the popup closes) unless the host says. */
+  openRow?: (url: string) => void;
 };
 
-export function InboxList({ inbox, limit = 4, bare = false, hostMarksRead = false }: Props) {
+/** The popup's way to open a row: a tab beside the page, then the popup closes. Only the popup may close itself: in
+ *  the side panel `window.close()` closes the panel, and on the new tab the tab itself. */
+export function openFromPopup(url: string): void {
+  void rpc.open({ url });
+  window.close();
+}
+
+export function InboxList({
+  inbox,
+  limit = 4,
+  bare = false,
+  hostMarksRead = false,
+  openRow = openFromPopup,
+}: Props) {
   const [replying, setReplying] = useState<string | null>(null);
   const rows = inbox.data?.rows ?? [];
   const count = inbox.data?.count ?? 0;
@@ -73,6 +88,7 @@ export function InboxList({ inbox, limit = 4, bare = false, hostMarksRead = fals
               setReplying(null);
               inbox.reload();
             }}
+            onOpen={openRow}
           />
         ))}
       </ul>
@@ -85,11 +101,13 @@ export function InboxRow({
   replying,
   onReply,
   onDone,
+  onOpen = openFromPopup,
 }: {
   row: InboxRowView;
   replying: boolean;
   onReply: () => void;
   onDone: () => void;
+  onOpen?: (url: string) => void;
 }) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
@@ -97,8 +115,7 @@ export function InboxRow({
 
   const open = () => {
     void rpc.markRead({ key: row.key, at: row.at });
-    void rpc.open({ url: row.url });
-    window.close();
+    onOpen(row.url);
   };
   const send = async () => {
     if (!text.trim()) return;

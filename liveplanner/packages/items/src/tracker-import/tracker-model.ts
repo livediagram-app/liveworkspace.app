@@ -23,6 +23,9 @@ export function isTrackerSource(v: unknown): v is TrackerSource {
 export const TRACKER_FILE_MAX_BYTES = 20 * 1024 * 1024;
 // A file of more cards than a plan holds is refused outright: an import is never made in part.
 export const TRACKER_CARDS_MAX = ITEMS_MAX;
+// The most columns a CSV export is read to: Jira's "all fields" exports run past a sheet's 200, with their Comment and
+// Labels columns late.
+export const TRACKER_CSV_COLS_MAX = 2_000;
 // Comments one import carries in all (ten a card at the cap), and on one card (project THREAD_COMMENTS_MAX).
 export const TRACKER_COMMENTS_MAX = 20_000;
 export const TRACKER_CARD_COMMENTS_MAX = 200;

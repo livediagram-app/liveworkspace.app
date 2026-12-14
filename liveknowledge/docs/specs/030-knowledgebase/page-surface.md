@@ -208,7 +208,7 @@ speed }` (a motion id such as `aurora`; a colouring `deep`, `night`, `vivid`, `b
   is `deep` when left out, its speed 1), or `null` to remove it; with or without `markdown`. An agent's cover write is strict: a cover it cannot take is refused, by name, and nothing is
   written. A cover alone is not a rewrite of the writing, so it is taken on a verified page too; it needs the
   `write` scope as any write does. The CLI has no cover option yet.
-- **Exports.** A copy of the knowledgebase, its Drive file and a snapshot carry the cover. The PDF, Word and Markdown
+- **Exports.** A copy of the knowledgebase, its Drive file, a snapshot and a page's JSON export (imported back as it was) carry the cover. The PDF, Word and Markdown
   exports of a page leave it out: they are the writing.
 - **Offline.** A knowledgebase kept Offline keeps its covers in this browser, as its other pictures are kept.
 - **Cost.** A page with no cover draws nothing for it. A picture is fetched once per page open, its shown copy made as
@@ -256,7 +256,7 @@ should be to the right of Add Cover under the title."
   Everyone with the knowledgebase open sees it change, in the page and in their tree.
 - **Agents.** `read_page` (and the api's page read) answers the icon as `{ kind: "emoji", emoji }` or `{ kind:
 "icon", iconId }`. Agents cannot set it yet.
-- **Exports.** A copy of the knowledgebase, its Drive file and a snapshot carry the icon. The PDF, Word and Markdown
+- **Exports.** A copy of the knowledgebase, its Drive file, a snapshot and a page's JSON export (imported back as it was) carry the icon. The PDF, Word and Markdown
   exports leave it out: they are the writing.
 - **Cost.** A page with no icon draws nothing for it. An emoji is text: nothing is fetched. An icon uses the line-art
   catalogue, which loads once (an async chunk) only when a page with an icon of the catalogue, or the picker's Icons
@@ -332,7 +332,7 @@ Owner, 2026-11-21 (Work Tracker 1343): "The page tree gives one way to organise 
 - **Ask and agents** can be told to answer from the pages of a label only ([Search and Ask](search-and-ask.md)).
   `read_page` and `list_pages` carry each page's labels by name, and agents make labels and put them on pages with
   the rules above ([Knowledgebase for agents](../024-agents/knowledgebase-for-agents.md#labels-for-agents)).
-- **Exports.** A copy of the knowledgebase, its Drive file and a snapshot carry the labels and which pages carry
+- **Exports.** A copy of the knowledgebase, its Drive file, a snapshot and a page's JSON export (imported back as it was) carry the labels and which pages carry
   them. The PDF, Word and Markdown exports leave them out: they are the writing.
 - **Offline.** A knowledgebase kept Offline keeps its labels in this browser, and labels, filters and searches the
   same way.

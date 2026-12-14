@@ -547,6 +547,28 @@ describe('Multiple Choice and Rating fields', () => {
   });
 });
 
+describe('Number fields', () => {
+  it('reads a number grouped by commas as a spreadsheet writes it', () => {
+    const sized: ItemTypeDef = {
+      ...note,
+      id: 'sized',
+      label: 'Sized',
+      fields: ['title', 'status', 'f-size'],
+      custom: [{ id: 'f-size', label: 'Size', kind: 'number' }],
+    };
+    const sizedSetup: PlanBoardSetup = { ...setup, addTypes: ['sized'] };
+    const header = boardCsvRows(sizedSetup, mapOf([]), [sized])[0]!;
+    const row = (title: string, size: string) =>
+      header.map((h) => (h === 'Title' ? title : h === 'Size' ? size : ''));
+    const { creates } = boardCsvImport(
+      [header, row('a', '1,234'), row('b', '-12,345.5'), row('c', '12,34'), row('d', '7')],
+      { setup: sizedSetup, types: [sized], people: [], room: 100 },
+    );
+    // "1,234" read as no number, and the card came in without it.
+    expect(creates.map((c) => c.fields['f-size'])).toEqual([1234, -12345.5, undefined, 7]);
+  });
+});
+
 describe('Currency and Email fields', () => {
   const deal: ItemTypeDef = {
     ...note,

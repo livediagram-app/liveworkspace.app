@@ -14,6 +14,7 @@ function transport(over: Partial<UploadTransport> = {}) {
   const uploaded: string[][] = [];
   const t: UploadTransport = {
     held: vi.fn(async () => new Set<string>()),
+    adopt: vi.fn(async () => {}),
     upload: vi.fn(async (_tab: string, entries: readonly PhotoBlobEntry[]) => {
       uploaded.push(entries.map((e) => e.id));
     }),
@@ -87,5 +88,51 @@ describe('the upload queue', () => {
     const big = [blob(1, 20 * 1024 * 1024), blob(2, 20 * 1024 * 1024)];
     expect(batchesOf(big).map((b) => b.length)).toEqual([1, 1]);
     expect(batchesOf([])).toEqual([]);
+  });
+});
+
+// A Duplicate's blobs (docs/specs/031-photo/photo-store.md "Copies, duplicates and links"): adopted from the
+// source tab before the copy's first save, which waits for them as for an upload.
+describe('adopting a duplicated tab\u2019s blobs', () => {
+  it('adopts from the source tab, holds the save until done, then uploads nothing it adopted', async () => {
+    const q = new PhotoUploadQueue(noWait);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const adopted: [string, string, string[]][] = [];
+    const { t } = transport({
+      adopt: vi.fn(async (tab: string, from: string, ids: readonly string[]) => {
+        await gate;
+        adopted.push([tab, from, [...ids]]);
+      }),
+    });
+    q.setTransport(t);
+    q.adopt('copy', 'src', [blob(1).id, blob(2).id]);
+    expect(q.pending('copy')).toBe(true);
+    let saved = false;
+    const save = q.whenSettled('copy').then(() => (saved = true));
+    await Promise.resolve();
+    expect(saved).toBe(false);
+    release();
+    await save;
+    expect(adopted).toEqual([['copy', 'src', [blob(1).id, blob(2).id]]]);
+    expect(q.pending('copy')).toBe(false);
+    expect(t.upload).not.toHaveBeenCalled();
+    q.adopt('copy', 'src', []);
+    expect(q.pending('copy')).toBe(false);
+  });
+
+  it('retries an adoption that fails, as an upload is retried', async () => {
+    const q = new PhotoUploadQueue(noWait);
+    let fails = 2;
+    const { t } = transport({
+      adopt: vi.fn(async () => {
+        if (fails-- > 0) throw new Error('offline');
+      }),
+    });
+    q.setTransport(t);
+    q.adopt('copy', 'src', [blob(5).id]);
+    await q.whenSettled('copy');
+    expect(t.adopt).toHaveBeenCalledTimes(3);
+    expect(q.stateOf('copy')).toBe('idle');
   });
 });

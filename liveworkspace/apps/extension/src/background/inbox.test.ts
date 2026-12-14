@@ -193,8 +193,11 @@ describe('createInbox', () => {
     const { inbox, index } = setup();
     await inbox.markAllRead();
     expect(index.markInbox).toHaveBeenCalledWith({ all: true });
-    await inbox.markRead({ key: 'k', at: 1 });
+    const view = await inbox.markRead({ key: 'k', at: 1 });
     expect(index.markInbox).toHaveBeenCalledWith({ read: [{ key: 'k', at: 1 }] });
+    // Read again after one row, so the toolbar badge's count follows it.
+    expect(view).toBe(inbox.last());
+    expect(view.count).toBe(1);
   });
 
   it('replies through the thread’s own app with the workspace token', async () => {

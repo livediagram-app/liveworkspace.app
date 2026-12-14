@@ -7,6 +7,7 @@ import { ARTICLE_FOOTNOTE_REF, cleanFootnoteText } from './article-footnotes';
 import {
   isArticleCodeLang,
   isSafeArticleHref,
+  MAX_ARTICLE_BLOCK_TEXT,
   nextArticleBlockId,
   normaliseRuns,
   type ArticleBlock,
@@ -143,25 +144,79 @@ const TOC_LINE = /^\[TOC(?: ([12]))?\]$/;
 // and closes before none. Emphasis nests as CommonMark has it: bold may hold an italic of its own character
 // (`**bold *italic* bold**`) and italic a bold (`*italic **bold** italic*`), read again inside (readInline). The inner
 // pair opens on a single marker followed by no marker, so a group never crosses a `**` and each `*` is tried once.
+// A link may carry a title after its address (`[docs](https://x.com "The Docs")`), dropped, as an article's link has
+// none: with it the whole link stayed literal text. The address holds no space, so the title's run never overlaps it.
 const INLINE =
-  /(\*\*\*([^*]+)\*\*\*|(?<![\p{L}\p{N}_])___([^_]+)___(?![\p{L}\p{N}_])|\*\*((?:[^*]|\*[^*]+\*)+)\*\*|(?<![\p{L}\p{N}_])__((?:[^_]|_[^_]+_)+)__(?![\p{L}\p{N}_])|~~([^~]+)~~|(?<!`)(`+)(?!`)([\s\S]*?[^`])\7(?!`)|\[([^\][]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\*([^*\s](?:[^*]|\*\*[^*]+\*\*)*)\*|(?<![\p{L}\p{N}_])_([^_\s](?:[^_]|__[^_]+__)*)_(?![\p{L}\p{N}_]))/u;
+  /(\*\*\*([^*]+)\*\*\*|(?<![\p{L}\p{N}_])___([^_]+)___(?![\p{L}\p{N}_])|\*\*((?:[^*]|\*[^*]+\*)+)\*\*|(?<![\p{L}\p{N}_])__((?:[^_]|_[^_]+_)+)__(?![\p{L}\p{N}_])|~~([^~]+)~~|(?<!`)(`+)(?!`)([\s\S]*?[^`])\7(?!`)|\[([^\][]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\)|\*([^*\s](?:[^*]|\*\*[^*]+\*\*)*)\*|(?<![\p{L}\p{N}_])_([^_\s](?:[^_]|__[^_]+__)*)_(?![\p{L}\p{N}_]))/u;
 
 // Markdown's backslash escapes (`\\*` is a literal `*`): held as private-use characters while the
 // marks are read, so an escaped character never opens or closes one, then put back as the character.
+// Any ASCII punctuation may be escaped, as CommonMark has it: Pandoc's and Google Docs' Markdown write `\$`, `\|`, `\<`
+// routinely, and those kept their backslash. The rest of the punctuation is held from 0xE100, past the other holds.
 const ESCAPABLE = '\\`*_~[]#>+-.!()&';
 const HELD = 0xe000;
-const holdEscapes = (text: string) =>
-  text.replace(/\\([\\`*_~[\]#>+\-.!()&])/g, (_, c: string) =>
-    String.fromCharCode(HELD + ESCAPABLE.indexOf(c)),
-  );
-const releaseEscapes = (text: string) =>
-  text.replace(/[\ue000-\ue00f]/g, (c) => ESCAPABLE[c.charCodeAt(0) - HELD]!);
+const ESCAPABLE_MORE = '"$%\',/:;<=?@^{|}';
+const HELD_MORE = 0xe100;
+const heldOf = (c: string): string | null => {
+  const at = ESCAPABLE.indexOf(c);
+  if (at >= 0) return String.fromCharCode(HELD + at);
+  const more = ESCAPABLE_MORE.indexOf(c);
+  return more >= 0 ? String.fromCharCode(HELD_MORE + more) : null;
+};
+const HELD_CHAR = /[\ue000-\ue00f\ue100-\ue10f]/g;
+const releasedOf = (c: string): string => {
+  const code = c.charCodeAt(0);
+  return code >= HELD_MORE ? ESCAPABLE_MORE[code - HELD_MORE]! : ESCAPABLE[code - HELD]!;
+};
+// Code spans are skipped, as CommonMark reads no escape inside one: `\` is a backslash in code, and held, its closing
+// backtick read as escaped, the span broke and the backslash was lost. A backtick run opens a span only when a run as
+// long closes it; one that does not is text, and the scan goes on after it. Linear: each run's closer is looked for
+// once a length (CommonMark's own trick), and none is found again for a length already missed.
+function holdEscapes(text: string): string {
+  let out = '';
+  let i = 0;
+  const missed = new Set<number>();
+  while (i < text.length) {
+    const c = text[i]!;
+    const held = c === '\\' && i + 1 < text.length ? heldOf(text[i + 1]!) : null;
+    if (held) {
+      out += held;
+      i += 2;
+      continue;
+    }
+    if (c !== '`') {
+      out += c;
+      i++;
+      continue;
+    }
+    let end = i;
+    while (text[end] === '`') end++;
+    const run = end - i;
+    const close = missed.has(run) ? -1 : closingRun(text, end, run);
+    if (close < 0) missed.add(run);
+    const to = close < 0 ? end : close + run;
+    out += text.slice(i, to);
+    i = to;
+  }
+  return out;
+}
+
+/** Where a run of exactly `run` backticks starts at or after `from`, or -1. */
+function closingRun(text: string, from: number, run: number): number {
+  for (let at = text.indexOf('`', from); at >= 0; at = text.indexOf('`', at)) {
+    let end = at;
+    while (text[end] === '`') end++;
+    if (end - at === run) return at;
+    at = end;
+  }
+  return -1;
+}
+const releaseEscapes = (text: string) => text.replace(HELD_CHAR, releasedOf);
 
 // A code span's text as CommonMark reads it: escapes stay literal (a held escape goes back to its
 // backslash and character), and one space is stripped from each end when both ends have one and the
 // text is not all spaces.
-const releaseLiteral = (text: string) =>
-  text.replace(/[\ue000-\ue00f]/g, (c) => '\\' + ESCAPABLE[c.charCodeAt(0) - HELD]!);
+const releaseLiteral = (text: string) => text.replace(HELD_CHAR, (c) => '\\' + releasedOf(c));
 // A space at both ends round text that is not all spaces: the pair CommonMark strips from a code span. Checked by
 // hand, not a regex: `^ .*[^ ].* $` backtracks quadratically on a long run of spaces.
 export const spaceWrapped = (text: string): boolean =>
@@ -221,27 +276,29 @@ function readInline(text: string, base: Omit<ArticleRun, 'text'>): ArticleRun[] 
   return runs;
 }
 
-// A code fence as CommonMark reads one: a line opening with three or more backticks opens it, and only a line of
-// backticks alone, at least as many, closes it. Any line starting with three closed it, so code holding a line such
-// as "```js" (a Markdown how-to) split into code, a paragraph and more code. The writer fences code with one more
-// backtick than its own longest such line (articleToMarkdown).
-/** The backticks opening a fence on `line`, or 0 when it opens none. */
+// A code fence as CommonMark reads one: a line opening with three or more backticks, or three or more tildes, opens
+// it, and only a line of that character alone, at least as many, closes it. Any line starting with three closed it, so
+// code holding a line such as "```js" (a Markdown how-to) split into code, a paragraph and more code; and a `~~~` fence
+// was read as no fence, its code as paragraphs, headings and lists. The writer fences code with one more backtick than
+// its own longest such line (articleToMarkdown).
+/** The fence `line` opens: its backticks as a positive count, its tildes as a negative one, or 0 when it opens none. */
 export function fenceOpening(line: string): number {
-  const m = /^\s*(`{3,})/.exec(line);
-  return m ? m[1]!.length : 0;
+  const m = /^\s*(`{3,}|~{3,})/.exec(line);
+  if (!m) return 0;
+  return m[1]![0] === '`' ? m[1]!.length : -m[1]!.length;
 }
 /** The language an opening fence names (```js → js): its info string's first word, when a valid one. */
 export function fenceLanguage(line: string): string | undefined {
-  const start = line.indexOf('`');
-  let end = start;
-  while (line[end] === '`') end++;
+  let end = line.search(/[`~]/);
+  const mark = line[end];
+  while (line[end] === mark) end++;
   const word = line.slice(end).trim().split(/\s/, 1)[0];
   return isArticleCodeLang(word) ? word : undefined;
 }
-/** True when `line` closes a fence opened with `fence` backticks. */
+/** True when `line` closes a fence `fenceOpening` read (backticks positive, tildes negative). */
 export function closesFence(line: string, fence: number): boolean {
   const bare = line.trim();
-  return bare.length >= fence && /^`+$/.test(bare);
+  return bare.length >= Math.abs(fence) && (fence > 0 ? /^`+$/ : /^~+$/).test(bare);
 }
 
 // CommonMark's hard line break: a paragraph's, a list item's or a quote's line ending in two or more spaces, or in an odd number of backslashes
@@ -271,7 +328,29 @@ function joinParagraph(lines: readonly { text: string; brk: HardBreak }[]): stri
   return out;
 }
 
-const levelOf = (indent: string) => Math.min(4, Math.floor(indent.replace(/\t/g, '  ').length / 2));
+const indentWidth = (indent: string) => indent.replace(/\t/g, '  ').length;
+const listItemIndent = (line: string): number | null => {
+  const m = BULLET_LINE.exec(line) ?? NUMBERED_LINE.exec(line);
+  return m ? indentWidth(m[1]!) : null;
+};
+
+/** The spaces one level of a list steps in, from the list that starts at `from`: its least indent past none, over its
+ *  items up to the first unindented line that is neither an item nor blank (2 when nothing is indented). The writer steps 2 a
+ *  level; Notion, Confluence and many READMEs step 4, a numbered list 3, which read at 2 a level skipped levels. */
+function listStep(lines: readonly string[], from: number): number {
+  let step = 0;
+  for (let i = from; i < lines.length; i++) {
+    if (!lines[i]!.trim()) continue;
+    const indent = listItemIndent(lines[i]!);
+    // An indented line that is no item carries an item on: the list goes on past it.
+    if (indent === null && /^\s/.test(lines[i]!)) continue;
+    if (indent === null) break;
+    if (indent > 0 && (step === 0 || indent < step)) step = indent;
+  }
+  return Math.max(2, step || 2);
+}
+const levelOf = (indent: string, step: number) =>
+  Math.min(4, Math.floor(indentWidth(indent) / step));
 
 const HEADING_LINE = /^(#{1,6})\s+(.*)$/;
 
@@ -299,6 +378,7 @@ export function escapeClosingHashes(markdown: string): string {
   return at === -1 ? markdown : `${markdown.slice(0, at)}\\${markdown.slice(at)}`;
 }
 
+const SETEXT_LINE = /^ {0,3}(=+|-+)[ \t]*$/;
 const DIVIDER_LINE = /^\s*(-{3,}|\*{3,}|_{3,})\s*$/;
 const TODO_LINE = /^(\s*)[-*+]\s+\[( |x|X)\]\s+(.*)$/;
 const BULLET_LINE = /^(\s*)[-*+]\s+(.*)$/;
@@ -311,7 +391,7 @@ function opensBlock(line: string, next: string): boolean {
   const bare = line.trim();
   return (
     !bare ||
-    fenceOpening(line) > 0 ||
+    fenceOpening(line) !== 0 ||
     (isTableRow(line) && isTableRule(next)) ||
     TOC_LINE.test(bare) ||
     HEADING_LINE.test(line) ||
@@ -320,6 +400,29 @@ function opensBlock(line: string, next: string): boolean {
     NUMBERED_LINE.test(line) ||
     QUOTE_LINE.test(line)
   );
+}
+
+/** A fence's lines as the code blocks that hold them: one, or for code longer than a block holds, several, each cut at
+ *  a line end (a line longer than a block alone is cut within it), so every line is kept and none is cut when the
+ *  article is stored. */
+function codeChunks(lines: readonly string[]): string[] {
+  const chunks: string[] = [];
+  let chunk = '';
+  let open = false;
+  const add = (line: string) => {
+    if (open && chunk.length + 1 + line.length <= MAX_ARTICLE_BLOCK_TEXT) {
+      chunk += `\n${line}`;
+      return;
+    }
+    if (open) chunks.push(chunk);
+    chunk = line;
+    open = true;
+  };
+  for (const line of lines)
+    for (let at = 0; at === 0 || at < line.length; at += MAX_ARTICLE_BLOCK_TEXT)
+      add(line.slice(at, at + MAX_ARTICLE_BLOCK_TEXT));
+  chunks.push(chunk);
+  return chunks;
 }
 
 /** Markdown as blocks. Its footnote definitions are taken out and its references to them read as footnotes; or, with
@@ -335,20 +438,25 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
   const all = text.replace(/\r\n?/g, '\n').split('\n');
   const { lines, notes } = given ? { lines: all, notes: given } : takeFootnoteDefinitions(all);
   let para: { text: string; brk: HardBreak }[] = [];
-  const flush = () => {
+  const flush = (style?: 'h1' | 'h2') => {
     if (para.length === 0) return;
-    blocks.push({ id: id(), type: 'paragraph', runs: parseInline(joinParagraph(para), {}, notes) });
+    const runs = parseInline(joinParagraph(para), {}, notes);
+    blocks.push({ id: id(), type: 'paragraph', ...(style ? { style } : {}), runs });
     para = [];
   };
+  // The current list's step a level (listStep), found at its first item; 0 outside a list.
+  let step = 0;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
+    if (line.trim() && listItemIndent(line) === null) step = 0;
     const fence = fenceOpening(line);
     if (fence) {
       flush();
       const body: string[] = [];
       for (i++; i < lines.length && !closesFence(lines[i]!, fence); i++) body.push(lines[i]!);
       const lang = fenceLanguage(line);
-      blocks.push({ id: id(), type: 'code', text: body.join('\n'), ...(lang ? { lang } : {}) });
+      for (const text of codeChunks(body))
+        blocks.push({ id: id(), type: 'code', text, ...(lang ? { lang } : {}) });
       continue;
     }
     if (!line.trim()) {
@@ -394,6 +502,13 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
       });
       continue;
     }
+    // A setext underline (`Title` over `===`, or over `---`) makes the paragraph above it a heading, as CommonMark
+    // reads it: it read as the paragraph "Title ===", or a paragraph and a divider.
+    const setext = para.length > 0 ? SETEXT_LINE.exec(line) : null;
+    if (setext) {
+      flush(setext[1]![0] === '=' ? 'h1' : 'h2');
+      continue;
+    }
     if (DIVIDER_LINE.test(line)) {
       flush();
       blocks.push({ id: id(), type: 'divider' });
@@ -406,12 +521,18 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     if (item) {
       flush();
       const list: ArticleListKind = todo ? 'todo' : bullet ? 'bullet' : 'numbered';
-      const level = levelOf(item[1]!);
+      step ||= listStep(lines, i);
+      const level = levelOf(item[1]!, step);
       // A hard break at the line's end carries the item on to the next line (indented under it, as the writer puts
-      // it), unless that line opens a block of its own.
+      // it), unless that line opens a block of its own; so does a line indented past the item's marker without one
+      // (a wrapped README item), joined by a space. Read as a paragraph of its own, it broke the list in two.
       const text = [hardBreakOf(todo ? todo[3]! : item[2]!)];
-      while (text[text.length - 1]!.brk && i + 1 < lines.length) {
-        if (opensBlock(lines[i + 1]!, lines[i + 2] ?? '')) break;
+      const indent = indentWidth(item[1]!);
+      while (i + 1 < lines.length) {
+        const next = lines[i + 1]!;
+        const wrapped = indentWidth(/^\s*/.exec(next)![0]) > indent;
+        if (!text[text.length - 1]!.brk && !wrapped) break;
+        if (opensBlock(next, lines[i + 2] ?? '')) break;
         text.push(hardBreakOf(lines[++i]!));
       }
       blocks.push({

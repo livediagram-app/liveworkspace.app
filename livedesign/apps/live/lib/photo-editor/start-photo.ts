@@ -13,6 +13,7 @@ import {
   PHOTO_MAX_LAYERS,
   photoFromPsd,
   PsdError,
+  psdSize,
   readPsd,
   resizeRaster,
   TiledRaster,
@@ -63,11 +64,12 @@ const isPsd = (b: Uint8Array) =>
 export async function readPicture(file: Blob): Promise<ReadPicture> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (isPsd(bytes)) {
+    // Past the cap is refused from the header, before any layer is decoded.
+    const size = psdSize(bytes);
+    if (size && size.width > 0 && size.height > 0 && fitToCap(size.width, size.height).scaled)
+      return { kind: 'refused', reason: `This PSD is larger than ${pixelCap()} px a side.` };
     try {
       const doc = readPsd(bytes);
-      const fit = fitToCap(doc.width, doc.height);
-      if (fit.scaled)
-        return { kind: 'refused', reason: `This PSD is larger than ${pixelCap()} px a side.` };
       const { photo, pixels } = photoFromPsd(doc);
       if (photo.layers.length > PHOTO_MAX_LAYERS)
         return { kind: 'refused', reason: `This PSD has more than ${PHOTO_MAX_LAYERS} layers.` };

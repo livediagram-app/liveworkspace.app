@@ -43,6 +43,7 @@ import { getParticipant } from '../person/profiles';
 import { withNoteQuotes } from './note-row-labels';
 import { pageSuggestionsOf } from '../knowledge/suggestions-inbox';
 import { readSourceSettings } from '../knowledge/source-settings';
+import { trashedPageImageIds } from './page-trash';
 
 // A stored page's elements, its page owner (who its suggestions wait on) and its body, for a note's words.
 function parseTabBody(data: string): {
@@ -142,6 +143,8 @@ export function drainOutbox(
         return [
           ...(await keptVersionImageIds(env, documentId)),
           ...(await keptSnapshotImageIds(env, documentId)),
+          // And the pages in the page Trash, so a restored page meets no swept picture (page-trash.ts).
+          ...(await trashedPageImageIds(env, documentId)),
         ];
       },
     },

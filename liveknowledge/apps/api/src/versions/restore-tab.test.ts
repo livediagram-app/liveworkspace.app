@@ -70,6 +70,40 @@ describe('restoredTab', () => {
     expect(next.elements[0]).not.toHaveProperty('action');
   });
 
+  it('keeps the page where it is in the tree now, never where it stood when the version was kept', () => {
+    // Moved under another page since: the restore puts back the writing, not the old place.
+    expect(restoredTab(tab({ parent: 'p2' }), { elements: [box('a')], parent: 'p1' }).parent).toBe(
+      'p2',
+    );
+    // Moved to the top level since (its old parent may be gone): it stays there.
+    expect(restoredTab(tab(), { elements: [box('a')], parent: 'p1' })).not.toHaveProperty('parent');
+  });
+
+  it('keeps a draft open on the page: a restore writes the saved page, as an agent’s write does', () => {
+    const draft = { by: 'Priya', at: 1, base: {} };
+    const writing = {
+      blocks: [{ id: 'b1', type: 'paragraph', runs: [{ text: 'Unsaved draft' }] }],
+    };
+    const stored = tab({
+      draft,
+      articles: {
+        f1: { blocks: [{ id: 'b1', type: 'paragraph', runs: [{ text: 'Saved now' }] }] },
+        draft: writing,
+      },
+    } as unknown as Partial<Tab>);
+    const body = {
+      elements: [box('a')],
+      articles: { f1: { blocks: [{ id: 'b1', type: 'paragraph', runs: [{ text: 'Old' }] }] } },
+    } as unknown as Parameters<typeof restoredTab>[1];
+    const next = restoredTab(stored, body);
+    expect(next.draft).toEqual(draft);
+    expect(next.articles?.draft).toEqual(writing);
+    expect(JSON.stringify(next.articles?.f1)).toContain('Old');
+    // Nothing of the draft reaches the room as a change: it stayed as it was.
+    for (const op of restoreRoomOps(stored, next))
+      expect(JSON.stringify(op)).not.toContain('Unsaved draft');
+  });
+
   it('leaves an unlocked tab unlocked', () => {
     const next = restoredTab(tab(), { elements: [box('a')], locked: true });
     expect(next.locked).toBeFalsy();

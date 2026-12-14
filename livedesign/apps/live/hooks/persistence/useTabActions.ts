@@ -32,6 +32,9 @@ import {
   renamedConnectedTab,
 } from '@liveworkspace/workbench/components/connect/tab-connection';
 import { newTabSeed } from '@/lib/new-tab-seed';
+import { photoUploads } from '@/lib/photo-editor/upload-queue';
+import { photoBlobIdsOf } from '@livedesign/photo-engine';
+import { modelBlobIdsOf } from '@livedesign/model-engine';
 import { track } from '@/lib/telemetry';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
 import { resetTabUndoable } from '@liveworkspace/workbench/lib/tab-reset-undo';
@@ -236,6 +239,9 @@ export function useTabActions(deps: TabActionsDeps) {
       id: crypto.randomUUID(),
       name: copyName(src.name, ' copy'),
     };
+    // Its photos' and models' blobs adopted into the copy before its first save (photo-store.md "Copies, duplicates
+    // and links"): without refs the copy's pixels read as missing, and went for good once the source tab was deleted.
+    photoUploads.adopt(copy.id, src.id, [...photoBlobIdsOf(src), ...modelBlobIdsOf(src)]);
     const srcIndex = tabs.findIndex((t) => t.id === id);
     commitTabs((ts) => {
       const next = [...ts];

@@ -168,7 +168,10 @@ A version opens **read-only**. Nobody edits a version; they restore it, copy it,
 “<name>”` for a named one). What the elements do not carry (the pages, the article writing, the theme and
   background) rides the same write and reaches the room as the `tab-meta` and `article` ops an agent's page change
   sends.
-- **What stays.** The tab's name, lock, folder and connection are the tab's, not its content, and stay as they are.
+- **What stays.** The tab's name, lock, folder and connection are the tab's, not its content, and stay as they are,
+  and so does the page's place in the tree (its parent): a version kept before a move never moves the page back. A
+  draft open on the page stays open too: a restore writes the saved page, as an agent's write does
+  ([Editing](../030-knowledgebase/editing.md) "Agents"), and the people editing Save on top of it.
   So does the conversation: an element both have keeps its current comment thread and assigned action, so a restore
   never deletes a comment on something it keeps.
 - **Before it lands**, the content it replaces is kept as a `restore` version, so the restore can be undone even

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Tab, tabToJsonText } from '@liveknowledge/document';
+import { COVER_GRADIENT_IDS, type Tab, tabToJsonText } from '@liveknowledge/document';
 import { parseImportedTab } from './import-tab';
 import { mergeImportedTab } from './import-merge';
 
@@ -49,5 +49,33 @@ describe('export -> import round trip', () => {
     const merged = mergeImportedTab(plainTab(), parsed.tab);
     for (const key of ['pageArrangement', 'customColours', 'tagColours'] as const)
       expect(merged[key], key).toEqual(styled[key]);
+  });
+
+  it('keeps the page’s icon, cover and labels, which the export carries', () => {
+    const page = {
+      ...board(),
+      icon: { emoji: '🚀' },
+      cover: { gradient: COVER_GRADIENT_IDS[0] },
+      labels: ['engineering', 'q3'],
+    } as unknown as Tab;
+    const parsed = parseImportedTab(tabToJsonText(page));
+    if (!parsed.ok) throw new Error('parse failed');
+    const merged = mergeImportedTab(plainTab(), parsed.tab);
+    for (const key of ['icon', 'cover', 'labels'] as const)
+      expect(merged[key], key).toEqual(page[key]);
+  });
+
+  it('keeps the receiving page’s icon, cover and labels when the file has none', () => {
+    const receiving = {
+      ...plainTab(),
+      icon: { emoji: '📘' },
+      cover: { gradient: COVER_GRADIENT_IDS[1] },
+      labels: ['team'],
+    } as unknown as Tab;
+    const parsed = parseImportedTab(tabToJsonText(board()));
+    if (!parsed.ok) throw new Error('parse failed');
+    const merged = mergeImportedTab(receiving, parsed.tab);
+    for (const key of ['icon', 'cover', 'labels'] as const)
+      expect(merged[key], key).toEqual(receiving[key]);
   });
 });

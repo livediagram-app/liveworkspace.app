@@ -20,7 +20,8 @@ export function useWelcomeHistory({
   leaving,
 }: {
   opening: Screen;
-  /** The screen shown now, read when the browser moves. */
+  /** Where the flow stands now (the screen shown, or the one a move has saved it at), read when the browser moves
+   *  and remembered. */
   here: RefObject<Screen>;
   /** A move to a screen without a new history entry (the browser made it). */
   go: (to: Screen) => void;
@@ -46,6 +47,8 @@ export function useWelcomeHistory({
   useEffect(() => {
     if (!account || leaving) return;
     if (screen === 'finish') return forgetWelcome();
-    rememberWelcome({ account, screen, startApp, state: progress });
-  }, [account, screen, startApp, progress, leaving]);
+    // Where the flow stands (`here`), which can be ahead of the screen drawn: Get Pro saves it at Start while Pro
+    // stays on screen until the checkout opens, and the checkout's return must open at Start.
+    rememberWelcome({ account, screen: here.current, startApp, state: progress });
+  }, [account, screen, here, startApp, progress, leaving]);
 }

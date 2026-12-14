@@ -20,6 +20,8 @@ export const PROJECT_CELLS_MAX = 200_000;
 export const INPUT_MAX = 10_000;
 export const FORMULA_MAX = 8_000;
 export const FORMULA_DEPTH_MAX = 64;
+// The most binary and % operators one formula holds: bounds the left-deep tree the evaluator recurses on.
+export const FORMULA_OPERATORS_MAX = 1_000;
 
 export const SHEET_TITLE_MAX = 60;
 // The most rows and columns a freeze keeps in place (more would leave no room to scroll in a Sheet's frame).
