@@ -66,10 +66,16 @@ export function startComponentEdit(
 }
 
 /** Marks every element `next` adds over `prev` (allowed in a main, not already marked) as a member of the one
- *  session open on the tab, so what is drawn during a session joins it. Returns `next` when nothing joins, or when
- *  no session, or more than one, is open. */
-export function stampSessionMembers(prev: readonly Element[], next: Element[]): Element[] {
-  const sessions = activeComponentSessions(next);
+ *  session `by` has open on the tab, so what its person draws during the session joins it. What anyone else adds
+ *  (a Participant's sticky, a second Editor's shape) stays theirs: stamped, a Participant's add was refused by the
+ *  room and an Editor's was folded into someone else's main. Returns `next` when nothing joins, or when `by` has no
+ *  session, or more than one, open. */
+export function stampSessionMembers(
+  prev: readonly Element[],
+  next: Element[],
+  by: string,
+): Element[] {
+  const sessions = activeComponentSessions(next).filter((s) => s.componentEditBy === by);
   if (sessions.length !== 1) return next;
   const instanceId = sessions[0]!.id;
   const before = new Set(prev.map((e) => e.id));

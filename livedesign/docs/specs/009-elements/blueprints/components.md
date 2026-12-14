@@ -111,9 +111,11 @@ never reads past the main's elements.
   are the main, and the derive copies their opacity back into it), with ids `${instanceId}-${e.id}` (made unique against the
   tab), `locked` cleared, each marked `componentMember: { instanceId, elementId: e.id }`.
 - `activeComponentSessions(elements)`: instances with `componentEditBy`.
-- `stampSessionMembers(prev, next, instanceId)`: every element in `next` absent from `prev`, allowed in a component
-  and unmarked, gets `componentMember: { instanceId, elementId: its id }`. Runs at the commit choke point
-  (`commitTabs`) on the active tab while it has one session.
+- `stampSessionMembers(prev, next, by)`: every element in `next` absent from `prev`, allowed in a component
+  and unmarked, gets `componentMember: { instanceId, elementId: its id }` of the session `by` (this screen's
+  participant id, `componentSelfIdRef`) has open. Runs at the commit choke point (`commitTabs`) on the active tab
+  while that person has one session there; what anyone else adds is never stamped (a Participant's marked add was
+  refused by the room, a second Editor's was folded into another person's main).
 - Copies: `componentMember` and `componentEditBy` are in `ORIGINAL_ONLY_FIELDS` (`duplicate.ts`), so a duplicate,
   an arrow's copy and the clipboard (`stripIdentity`) drop both; `stampSessionMembers` then marks a copy made during
   the session as a new member under its own id.
@@ -258,8 +260,8 @@ CREATE INDEX IF NOT EXISTS component_refs_component ON component_refs (component
   arrive one element op at a time, so that screen never derives live (`owned` holds only the sessions this screen's
   `startEdit` opened); `finishEdit` derives once from the members as they stand when this person presses Done there.
 - A library op older than one already seen for that main (ops can pass each other): dropped (`noteStored`).
-- Two sessions on one tab: each instance's own; `stampSessionMembers` stamps only while exactly one is open on the
-  tab (D196). One person never holds two: `startEdit` first finishes this person's open session on the tab (its main
+- Two sessions on one tab: each instance's own; `stampSessionMembers` stamps only while the committer has exactly one
+  open on the tab (D196). One person never holds two: `startEdit` first finishes this person's open session on the tab (its main
   derived, its members folded away) in the same commit as the new start, and a new session of the same main starts
   from that derived main.
 - Deleting a session's instance (it is hidden, but an undo can do it): its members stay as plain elements.

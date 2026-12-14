@@ -45,7 +45,7 @@ describe('freshCopyFields', () => {
     }
     // The member alone copied (Cmd+D in the session) joins it under its own id.
     const copy = duplicateElements(tab, new Set(['inst-m1']), 10, 10).newElements[0]!;
-    const next = stampSessionMembers(tab, [...tab, copy]);
+    const next = stampSessionMembers(tab, [...tab, copy], 'me');
     expect(next.at(-1)!.componentMember).toEqual({ instanceId: 'inst', elementId: copy.id });
     const ids = sessionMembers(next, 'inst').map((m) => m.componentMember!.elementId);
     expect(new Set(ids).size).toBe(ids.length);

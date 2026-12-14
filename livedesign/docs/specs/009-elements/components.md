@@ -105,8 +105,8 @@ type ComponentOverride = {
 2. The main's elements are put on the tab as plain elements at the instance's place and scale, each marked
    `componentMember: { instanceId, elementId }`. The instance's overrides and its opacity do not apply to them: this
    is the main, so a faded instance never fades the main it is edited from.
-3. They are edited with every ordinary tool: move, restyle, retype, delete, draw new ones. An element added on that
-   tab during the session joins it (it is marked as it lands). One edit, one undo step, as always. A copy of a
+3. They are edited with every ordinary tool: move, restyle, retype, delete, draw new ones. An element the session's person
+   adds on that tab during the session joins it (it is marked as it lands); what anyone else adds stays theirs. One edit, one undo step, as always. A copy of a
    member (Duplicate, or Copy and Paste) never carries its mark: made during the session it joins as a new member
    (a new element of the main), and made after it is a plain element. A copy of the hidden instance is shown.
 4. **Live**: after each change the main is derived from the members (positions back into the frame's space, at the

@@ -64,15 +64,17 @@ describe('the edit session', () => {
       box('new', 0, 0),
       { id: 'img', type: 'image', x: 0, y: 0, width: 1, height: 1, imageId: null } as Element,
     ];
-    const out = stampSessionMembers(started, added);
+    const out = stampSessionMembers(started, added, 'me');
     expect(out.find((e) => e.id === 'new')!.componentMember).toEqual({
       instanceId: 'inst',
       elementId: 'new',
     });
     expect(out.find((e) => e.id === 'img')!.componentMember).toBeUndefined();
-    expect(stampSessionMembers(started, started)).toBe(started);
+    expect(stampSessionMembers(started, started, 'me')).toBe(started);
+    // Someone else's add during it stays theirs (a Participant's would be refused by the room, marked).
+    expect(stampSessionMembers(started, added, 'other')).toBe(added);
     const none = [box('a', 0, 0)];
-    expect(stampSessionMembers([], none)).toBe(none);
+    expect(stampSessionMembers([], none, 'me')).toBe(none);
   });
 
   it('derives the main from its members, back in the frame at the instance scale', () => {
