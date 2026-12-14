@@ -167,7 +167,7 @@ document-changing op's envelope before applying it (`roomOpIsWellFormed`, `room-
 tab with its elements, an `el` an element op (an add or update an element with an id and a type, a remove an id, a
 reorder a list, a patch an id and its fields), an `el-delta` an element id and a delta, a `changeset` a list of
 element ops if any, a `vote` an element and a voter, a `tab-meta` a patch, an `article` a flow, a `document-meta`
-a name and a list of tabs with ids and names; each but `document-meta` names its tab. One that does not is dropped
+a name and a list of tabs with ids (never empty) and names; each but `document-meta` names its tab. One that does not is dropped
 and logged (`[room] malformed op dropped`), so it cannot stop every editor in the room, or each one that
 reconnects, from rendering. What an element or a patch holds is the stored-element migrations' to settle; a kind
 this build does not apply passes, to be ignored as before.

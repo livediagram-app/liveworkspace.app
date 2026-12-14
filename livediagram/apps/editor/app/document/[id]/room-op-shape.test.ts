@@ -83,6 +83,10 @@ describe('roomOpIsWellFormed', () => {
     ['a tab-saved without its digest', { kind: 'tab-saved', tabId: 't1', rev: 1 }],
     ['a tab-saved without its tab', { kind: 'tab-saved', rev: 1, digest: 'a'.repeat(64) }],
     ['a document-meta without its tab list', { kind: 'document-meta', name: 'n' }],
+    [
+      'a document-meta naming a tab with an empty id',
+      { kind: 'document-meta', name: 'n', tabs: [{ id: '', name: 'T', orderIndex: 0 }] },
+    ],
     ['a document-meta tab without an id', { kind: 'document-meta', name: 'n', tabs: [null] }],
     ['no kind at all', { tabId: 't1' }],
     ['not an object', 'el'],
