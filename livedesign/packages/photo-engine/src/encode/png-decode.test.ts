@@ -1,5 +1,5 @@
 import { deflateSync } from 'node:zlib';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRaster } from '../raster/raster';
 import { decodePng } from './png-decode';
 import { encodePngStream } from './png-stream';
@@ -113,5 +113,74 @@ describe('decodePng', () => {
     const palette = png(1, 1, 2, 3, [1, 2, 3], [0]);
     palette[8 + 8 + 9] = 3; // colour type 3
     expect(await decodePng(palette)).toBeNull();
+  });
+});
+
+describe('decodePng against a hostile file', () => {
+  // A tile is any collaborator's upload and a source is any file a person opens: the decoder must not let a
+  // small file claim gigabytes (docs/specs/031-photo/photo-store.md "Limits", decoding).
+  const RealStream = globalThis.DecompressionStream;
+  let inflated = 0;
+  beforeEach(() => {
+    inflated = 0;
+    class Counting {
+      readonly writable: WritableStream<BufferSource>;
+      readonly readable: ReadableStream<Uint8Array>;
+      constructor(format: CompressionFormat) {
+        const ds = new RealStream(format);
+        this.writable = ds.writable;
+        this.readable = ds.readable.pipeThrough(
+          new TransformStream<Uint8Array, Uint8Array>({
+            transform(c, ctl) {
+              inflated += c.length;
+              ctl.enqueue(c);
+            },
+          }),
+        );
+      }
+    }
+    vi.stubGlobal('DecompressionStream', Counting);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** A PNG of width x height RGBA whose one IDAT inflates to `rawBytes` zeros, whatever its header needs. */
+  function bomb(width: number, height: number, rawBytes: number): Uint8Array {
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(width, 0);
+    ihdr.writeUInt32BE(height, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 6;
+    const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    return new Uint8Array(
+      Buffer.concat([
+        sig,
+        chunk('IHDR', ihdr),
+        chunk('IDAT', deflateSync(Buffer.alloc(rawBytes), { level: 9 })),
+        chunk('IEND', new Uint8Array()),
+      ]),
+    );
+  }
+
+  it('inflates no further than its header needs: a deflate bomb is not held whole', async () => {
+    const file = bomb(2, 2, 48 * 1024 * 1024);
+    expect(file.length).toBeLessThan(100_000);
+    const out = await decodePng(file);
+    expect(out?.width).toBe(2);
+    expect([...out!.data]).toEqual(Array.from({ length: 16 }, () => 0));
+    expect(inflated).toBeLessThan(2 * 1024 * 1024);
+  });
+
+  it('leaves a picture past the most pixels a photo holds to the platform, inflating nothing', async () => {
+    expect(await decodePng(bomb(100_000, 100_000, 1024))).toBeNull();
+    expect(inflated).toBe(0);
+  });
+
+  it('answers null for a broken deflate stream, with no stray rejection', async () => {
+    const file = png(1, 1, 6, 4, [1, 2, 3, 4], [0]);
+    // Corrupt the IDAT's deflate data past its zlib header.
+    const at = 8 + 25 + 8 + 4;
+    file[at] = file[at]! ^ 0xff;
+    file[at + 1] = file[at + 1]! ^ 0xff;
+    expect(await decodePng(file)).toBeNull();
   });
 });
