@@ -8,9 +8,9 @@
 // that commits after it never leaves the wrapper behind.
 
 import { useCallback, useLayoutEffect, type Ref, type RefObject } from 'react';
-import { useLatest } from '../ui/useLatest';
-import { useViewportStore } from './useViewportStore';
-import type { View } from '../../lib/viewport-store';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
+import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 
 // Translate is in canvas coordinates (applied first); scale is centred on the wrapper, so a zoom keeps
 // the view's centre still.

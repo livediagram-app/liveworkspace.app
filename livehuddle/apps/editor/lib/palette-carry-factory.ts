@@ -1,8 +1,8 @@
 'use client';
 
 import type React from 'react';
-import { overFloatingPanel } from './canvas-pointer';
-import { createListeners } from './listeners';
+import { overFloatingPanel } from '@liveworkspace/workbench/lib/canvas-pointer';
+import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 // Carrying a palette tile onto the canvas by the pointer (each product's docs/specs/009-elements/furniture-facing.md
 // "Turning while placing"). A browser's own drag hears no keys (the HTML drag-and-drop model suppresses them until the

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createPaletteCarry } from './palette-carry';
+import { createPaletteCarry } from './palette-carry-factory';
 
 // Carrying a palette tile onto the canvas by the pointer (each product's docs/specs/009-elements/furniture-facing.md
 // "Turning while placing"), over a product's own pieces: here a 'sofa' is carried and a 'square' is not.

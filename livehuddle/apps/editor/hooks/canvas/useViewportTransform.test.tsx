@@ -3,8 +3,11 @@
 import { act, render } from '@testing-library/react';
 import { useRef, type Ref } from 'react';
 import { describe, expect, it } from 'vitest';
-import { createViewportStore, type View } from '../../lib/viewport-store';
-import { ViewportStoreProvider, useViewportOf } from './useViewportStore';
+import { createViewportStore, type View } from '@liveworkspace/workbench/lib/viewport-store';
+import {
+  ViewportStoreProvider,
+  useViewportOf,
+} from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { useViewportTransform, viewportTransform } from './useViewportTransform';
 
 const positionOf = (v: View) => `${v.offset.x * v.zoom}px ${v.offset.y * v.zoom}px`;

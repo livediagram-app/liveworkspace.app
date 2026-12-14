@@ -1,10 +1,7 @@
 'use client';
 
 import { SHAPE_DEFAULT_SIZE, turnsWithFacing, type ShapeKind } from '@livehuddle/document';
-import {
-  createPaletteCarry,
-  type CarryDrop as SharedCarryDrop,
-} from '@liveworkspace/workbench/lib/palette-carry';
+import { createPaletteCarry, type CarryDrop as SharedCarryDrop } from '@/lib/palette-carry-factory';
 import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
 
 // Carrying a palette tile onto the canvas by the pointer (docs/specs/009-elements/furniture-facing.md "Turning while
