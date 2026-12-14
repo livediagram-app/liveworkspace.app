@@ -155,7 +155,10 @@ moves between them, and the one account that joins them.
    The orbit carries no tour. **Height** (Work Tracker 1669, Thomas: the quieter hero "doesn't need to be quite as
    tall", still spacious, with "at least part of the next section" on the screen): from `sm` it fills the first
    screen under the 64px header less a 9rem peek (`--hero-tall-peek`), so the tour band shows below it at 1280x720,
-   1440x900 and 1920x1080; capped at 72rem and never shorter than its content, the words and the prism centred in it
+   1440x900 and 1920x1080; capped at 40rem (`--hero-tall-cap`; Work Tracker 1827, Thomas: "slightly less tall so it
+   doesn't leave too much empty space", the shared 72rem cap left a desktop's hero mostly empty bands, 172px above
+   and below the words at 1920x1080 and 312px at 2560x1440) and never shorter than its content, the words and the
+   prism centred in it with at most a few rem over the padding on any screen
    (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`, the header's height handed over
    as `--hero-tall-header`). From `lg` the orbit is 520px wide on a tall screen and shrinks with a short one (the
    screen's height less 16rem, never under 400px), so a laptop's hero ends above the fold; the padding round the

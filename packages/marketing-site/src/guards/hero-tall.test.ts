@@ -49,10 +49,11 @@ describe('the landing heroes fill the first screen', () => {
     );
   });
 
-  // The site's quieter hero holds back room for the tour band under it (site.md "The front door", Height).
-  it('lets the site hold back a peek of the next section', () => {
-    expect(read('liveworkspace/apps/site/app/page.tsx')).toMatch(
-      /<section className="[^"]*\bhero-tall\b[^"]*\[--hero-tall-peek:9rem\]/,
-    );
+  // The site's quieter hero holds back room for the tour band under it, and stops at 40rem so a big screen's hero
+  // is its words and orbit rather than empty bands (site.md "The front door", Height; Work Tracker 1827).
+  it('lets the site hold back a peek of the next section, under its own lower cap', () => {
+    const page = read('liveworkspace/apps/site/app/page.tsx');
+    expect(page).toMatch(/<section className="[^"]*\bhero-tall\b[^"]*\[--hero-tall-peek:9rem\]/);
+    expect(page).toMatch(/<section className="[^"]*\bhero-tall\b[^"]*\[--hero-tall-cap:40rem\]/);
   });
 });
