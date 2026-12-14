@@ -97,13 +97,15 @@ that cannot write WebP (Safari) stores the card copy as JPEG.
 
 - `CardPhotoButton`: in `PlanBoardGrid`'s Add Card row (beside `AddCardButton`, shown on the row's hover and focus,
   always on a coarse pointer) and a slot column's head (always), gated by the same `mayAdd` as Add Card; dimmed on an
-  Offline plan or offline. The dialog loads on the first press (`next/dynamic`).
-- `useCellPhotoDrop`: a file drop on a cell's background; only an image rings and opens the dialog. A card's own drop
-  (`card-file-drop.ts`) stops the event first.
+  Offline plan or offline. `PlanBoardView` holds which cell the dialog is open for; `CardPhotoHost` loads the dialog
+  on the first press (`next/dynamic`).
+- `useCellPhotoDrop` (`use-cell-photo-drop.ts`) and `CellPhotoDrop`, the cell's wrapper: a file drop on a cell's
+  background; only an image rings and opens the dialog. A drop on a card (`[data-plan-card]`) is the card's own.
 - `CardPhotoDialog` (lazy), its state in `useCardPhotoRun` (`capture` → `reading` → `review` → `capture` with the
   run): `PhotoBand` (the header: drop zone, photo, scan line, pills), `PhotoChecklist` (the rows), `PhotoRunStrip`,
-  `PhotoPhoneSheet`; `card-photo-copies.ts` makes the AI copy and the card copy through `createBrowserImageCodec` and
-  `prepareImportImage`; `card-photo-client.ts` posts the read; `card-photo-review.ts` holds the pure review model
+  `photo-icons.tsx`; the phone's full-screen photo and sheets are the dialog's own `PhoneBody`;
+  `card-photo-copies.ts` makes the AI copy and the card copy through `createBrowserImageCodec`, each drawn afresh so
+  no EXIF survives; `card-photo-client.ts` posts the read; `card-photo-review.ts` holds the pure review model
   (rows from a reply, tick, change, switch type, the fields to write).
 - `addCardFromPhoto` (`card-photo-add.ts`): on Add Card, uploads the card copy (`apiUploadImage`), turns on
   Attachments for the type for an Editor when needed (`saveCatalogue`, its own undo step), then makes the card in one
@@ -114,5 +116,7 @@ that cannot write WebP (Safari) stores the card copy as JPEG.
 
 As the spec's [Tests](../card-from-photo.md#tests), each rule to one test: `card-photo.test.ts` (pure),
 `card-photo.test.ts` (api route), `built-in-client.test.ts` and `keyed-runner.test.ts` (pictures),
-`automation-ai.test.ts` (the vision model), `card-photo-review.test.ts`, `CardPhotoDialog.test.tsx`,
-`CardPhotoButton.test.tsx` and `card-photo-add.test.ts` (editor, roles included).
+`automation-ai.test.ts` (the vision model), and in the editor `card-photo-review.test.ts`, `card-photo-copies.test.ts`,
+`card-photo-add.test.ts`, `card-photo-client.test.ts`, `useCardPhotoRun.test.tsx` (every state, mocked AI),
+`PhotoChecklist.test.tsx`, `CardPhotoDialog.test.tsx` (desktop, phone, No AI, guest, Participant) and
+`PlanBoardView.card-photo.test.tsx` (the button by role, the cell drop, Offline).

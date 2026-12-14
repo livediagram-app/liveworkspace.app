@@ -422,7 +422,7 @@ Thomas's answers, 2026-12-14 (the card's threads on WI-1825 record them):
 6. **What the AI may fill: A.** Title, description, labels, and a field only where the photo plainly shows it; never
    Assignee, Priority, Estimate, planning dates, Status or the plan's own fields.
 7. **The card type: A.** The column's default type, switchable in the review.
-8. **Agents: A.** No new MCP or CLI tool; the help documents the recipe.
+8. **Agents: A.** No new MCP or CLI tool; the help article explains the recipe.
 9. **Cost of a read: A.** Each read is one of Ask's 30 built-in questions a day, and 1 AI credit with Pro on.
 10. **A desktop's camera: A.** Pick, drop or paste in the dialog; no webcam.
 
