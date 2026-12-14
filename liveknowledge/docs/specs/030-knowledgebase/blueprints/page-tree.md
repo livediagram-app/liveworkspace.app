@@ -38,7 +38,8 @@ tab summaries and the api's rows can all be read by the same functions.
   there, or with an id already there (`unknown_page`). `pageAddRefusal(pages, parent?)` answers the same without
   adding, for a control to disable itself with the reason.
 - **Move:** `withPageMoved(pages, id, { parent?, before? })` moves a page with its subpages under `parent`, before its
-  subpage `before` (last when absent or not a subpage of the target). `pageMoveRefusal` says why not: `own_subtree`
+  subpage `before` (last when absent or not a subpage of the target; `before` the page itself, under its own parent,
+  is where it stands). `pageMoveRefusal` says why not: `own_subtree`
   (under itself or one of its own subpages), `depth_limit` (its deepest subpage would pass 8 levels),
   `unknown_page`. Null when it is already there.
 - **Move Up, Move Down:** `withPageStepped(pages, id, -1 | 1)`, among siblings; null at the first and the last.

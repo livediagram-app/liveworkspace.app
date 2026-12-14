@@ -10,7 +10,10 @@ import {
   type Tab,
   DRAFT_FLOW,
   draftOf,
+  pageFlowOf,
+  pageTitleOf,
   withHeldNotesKept,
+  withPageTitle,
   withoutDraft,
 } from '@liveknowledge/document';
 
@@ -75,16 +78,22 @@ export function restoredTab(stored: Tab, body: VersionBody): Tab {
   // The page stays where it is in the tree: a version kept before a move named the old parent, which may be gone.
   delete next.parent;
   if (stored.parent !== undefined) next.parent = stored.parent;
+  // The name stays, so the Title says it too (knowledgebases-and-pages.md "Name": the two are one thing): a version
+  // kept before a rename held the old Title, and the page then showed one name and was listed by another.
+  const titled =
+    pageFlowOf(stored) && pageTitleOf(next) !== stored.name
+      ? withPageTitle(next, stored.name)
+      : next;
   // A draft open on the page stays open (editing.md "Agents"): a restore writes the saved page, as an agent's write
   // does, and the people editing Save on top of it. Without this the version's draft-free body wiped their writing.
   const draft = draftOf(stored);
   if (draft) {
-    next.draft = draft.record;
-    next.articles = { ...next.articles, [DRAFT_FLOW]: draft.flow };
+    titled.draft = draft.record;
+    titled.articles = { ...titled.articles, [DRAFT_FLOW]: draft.flow };
   }
   // A note made since the version, holding a comment or an action, is kept: detached unless the version's writing
   // carries its mark (docs/specs/030-knowledgebase/page-comments.md "Versions").
-  return migrateIncomingTab(withHeldNotesKept(next, stored)) as Tab;
+  return migrateIncomingTab(withHeldNotesKept(titled, stored)) as Tab;
 }
 
 // Whether two tabs hold the same content: what a restore would change, apart from the tab's own fields.

@@ -388,25 +388,40 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
             label.italic,
             label.valign,
             label.fontFamily,
+            // A box label paints in the canvas's medium weight (ExportLabel.weight).
+            label.weight && !label.bold ? { weight: label.weight } : undefined,
           );
   // An upright lane title turns about its frame's corner (docs/specs/009-elements/lane.md).
+  const decorated = labelStr ? withLabelDecoration(labelStr, el) : '';
   const turned =
-    labelStr && label?.turnAbout
-      ? `<g transform="rotate(-90 ${r2(label.turnAbout.x)} ${r2(label.turnAbout.y)})">${labelStr}</g>`
-      : labelStr;
+    decorated && label?.turnAbout
+      ? `<g transform="rotate(-90 ${r2(label.turnAbout.x)} ${r2(label.turnAbout.y)})">${decorated}</g>`
+      : decorated;
   return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${turned}</g>`;
+}
+
+/** A label's SVG with the element's underline and strikethrough on its text, as the canvas draws them
+ *  (docs/specs/020-import-export/export-fidelity.md "The rule"): every export drew the words plain. Wordmark
+ *  text carries its own. */
+function withLabelDecoration(
+  svg: string,
+  el: { textUnderline?: boolean; textStrikethrough?: boolean },
+): string {
+  const parts = [el.textUnderline ? 'underline' : '', el.textStrikethrough ? 'line-through' : '']
+    .filter(Boolean)
+    .join(' ');
+  return parts && !svg.includes(' text-decoration=')
+    ? svg.replace('<text ', `<text text-decoration="${parts}" `)
+    : svg;
 }
 
 // A label's lines as the canvas wraps them. One held to `maxLines` (a lane title in its gutter, docs/specs/009-elements/
 // lane.md "A title wraps in its gutter") reads in whole words (fitWholeWordLines).
 function wrappedLines(label: ExportLabel, breakWords: boolean): string[] {
   // A lane title measures as the canvas does (laneTitleMeasure, Work Tracker 910), so both cut a word at the same letter.
-  const measure = (label.maxLines ? laneTitleMeasure : labelMeasure)(
-    label.size,
-    label.bold,
-    label.italic,
-    label.fontFamily,
-  );
+  const measure = label.maxLines
+    ? laneTitleMeasure(label.size, label.bold, label.italic, label.fontFamily)
+    : labelMeasure(label.size, label.bold, label.italic, label.fontFamily, label.weight);
   return label.maxLines
     ? fitWholeWordLines(label.text, label.maxWidth, label.maxLines, measure)
     : wrapLabel(label.text, label.maxWidth, measure, breakWords);

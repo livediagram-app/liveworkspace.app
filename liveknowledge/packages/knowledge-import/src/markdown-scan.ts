@@ -47,8 +47,25 @@ function closeOfTarget(line: string, open: number): number {
   return -1;
 }
 
+/** Whether the character at `at` is escaped: an odd number of backslashes before it. */
+function escaped(line: string, at: number): boolean {
+  let n = 0;
+  while (at - n - 1 >= 0 && line[at - n - 1] === '\\') n++;
+  return n % 2 === 1;
+}
+
 function scanLine(line: string, visit: MarkdownVisitor): string {
   const nextBracket = finder(line, ']');
+  // The next `]` that closes link words: an escaped one is a word (an export writes a title's brackets so,
+  // `[Q3 \[draft\]](q3.md)`). Remembered as `finder` is, so a line of brackets is still read once.
+  let closeFound = -2;
+  const nextClose = (from: number): number => {
+    if (closeFound === -1 || closeFound >= from) return closeFound;
+    let at = nextBracket(from);
+    while (at !== -1 && escaped(line, at)) at = nextBracket(at + 1);
+    closeFound = at;
+    return at;
+  };
   const nextTitleEnd = finder(line, ']]');
   const nextParen = finder(line, ')');
   const tickFinders = new Map<number, (from: number) => number>();
@@ -105,9 +122,13 @@ function scanLine(line: string, visit: MarkdownVisitor): string {
         continue;
       }
     }
-    const close = nextBracket(open + 1);
+    const close = nextClose(open + 1);
     const text = close === -1 ? '[' : line.slice(open + 1, close);
-    if (!text.includes('[') && line[close + 1] === '(' && nextParen(close + 2) !== -1) {
+    if (
+      !text.replace(/\\[\s\S]/g, '').includes('[') &&
+      line[close + 1] === '(' &&
+      nextParen(close + 2) !== -1
+    ) {
       const end = closeOfTarget(line, close + 1);
       if (end !== -1) {
         const target = targetOf(line.slice(close + 2, end));

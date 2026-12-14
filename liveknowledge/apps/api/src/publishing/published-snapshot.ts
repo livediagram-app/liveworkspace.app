@@ -22,8 +22,10 @@ import {
 import {
   DEFAULT_KNOWLEDGE_STYLE,
   ensureMapGeometry,
+  pageTitleIn,
   parseTabIcon,
   savedArticlesOf,
+  withPageLinkTitles,
   type KnowledgeStyle,
   type Tab,
 } from '@liveknowledge/document';
@@ -249,9 +251,15 @@ function draw(
   savedAt: number,
   figures: PageFigures,
   embeds: ReadonlyMap<string, number>,
+  titleOf: (tabId: string) => string | undefined,
 ): Drawn {
   const flow = pageFlowOf(tab);
-  const blocks = flow ? (savedArticlesOf(tab)[flow]?.blocks ?? []) : [];
+  // A link to a published page shows its current title, as the editor does (links-and-embeds.md "Page links"): its
+  // stored words are the title when the link was made. A link to a page the site does not publish keeps its words,
+  // so the site never names a private page (a pending one's title).
+  const saved = flow ? (savedArticlesOf(tab)[flow]?.blocks ?? []) : [];
+  const shown = (tabId: string) => (hrefOf(tabId) === null ? undefined : titleOf(tabId));
+  const blocks = withPageLinkTitles({ blocks: saved }, shown, 'keep').blocks;
   const links: Links = {};
   const writing = publishedWriting(
     blocks,
@@ -348,6 +356,7 @@ export async function refreshPublished(
     style: meta?.knowledgeStyle ?? DEFAULT_KNOWLEDGE_STYLE,
     host: embedLinkHost(env),
     pictures: noEmbedPictures(),
+    titleOf: pageTitleIn(outline.tabs.filter((t) => !t.connection)),
   };
   const tabs = scopePagesOf(outline);
   const scope = publishableScope(tabs, site.root) ?? { pages: [], leftOut: [] };
@@ -507,7 +516,14 @@ export async function refreshPublished(
 
 // The site's address and the knowledgebase's style, which a page's figures and cover are drawn in, the host an
 // embed's Open link is built for (P42), and the embeds' pictures drawn so far in this refresh (P43).
-type DrawLook = { site: string; style: KnowledgeStyle; host: string; pictures: EmbedPictures };
+type DrawLook = {
+  site: string;
+  style: KnowledgeStyle;
+  host: string;
+  pictures: EmbedPictures;
+  /** Each page's current title, which its links show. */
+  titleOf: (tabId: string) => string | undefined;
+};
 
 const TEXT_CHECK_BATCH = 4;
 
@@ -588,6 +604,7 @@ async function drawPages(
           saved.get(tab.id) ?? objects.updatedAt,
           pageFigures(objects, figureLook, servable),
           scopes.failed ? new Map() : embeds,
+          look.titleOf,
         ),
       );
     }

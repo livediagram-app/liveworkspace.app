@@ -83,7 +83,9 @@ function inline(node: Node): string {
     return `![${alt.replace(/[[\]]/g, '')}](${encodeTarget(address)})`;
   }
   if (tag === 'A') {
-    const text = squash(inner()).replace(/[[\]]/g, '');
+    // The words' own brackets are escaped (escapeText) and stay, as the scan reads them; only markup's (a picture
+    // inside the link) would end the words early.
+    const text = squash(inner()).replace(/(?<!\\)[[\]]/g, '');
     const address = node.getAttribute('href');
     const mention =
       node.classList.contains('user-mention') || node.classList.contains('confluence-userlink');
