@@ -243,13 +243,14 @@ export function moveTeamStatements(
          WHERE id = ? AND deletedAt IS NULL AND ${ORGANISATION_TEAMS} < ?`,
       )
       .bind(into.id, now, team.id, into.id, MAX_TEAMS_PER_ORGANISATION),
-    // Requests about the team in the organisation it left are answered by its leaving.
+    // Requests about the team in the organisation it left are answered by its leaving: only once it has left, so a move
+    // refused for the cap closes none.
     db
       .prepare(
         `UPDATE organisation_request SET status = 'refused', answeredAt = ?, answeredBy = NULL
-         WHERE teamId = ? AND status = 'open' AND organisationId != ?`,
+         WHERE teamId = ? AND status = 'open' AND organisationId != ? AND ${moved.sql}`,
       )
-      .bind(now, team.id, into.id),
+      .bind(now, team.id, into.id, ...moved.args),
     organisationEvent(
       db,
       {
@@ -528,9 +529,17 @@ export async function answerOrganisationRequest(
       await db.batch([answered, logged, ...told]);
       return ok({ id: requestId, status });
     }
+    // Accepted only once the team is in: a move refused for the cap leaves the request open, unlogged and untold.
+    const answeredIfMoved = db
+      .prepare(
+        `UPDATE organisation_request SET status = ?, answeredAt = ?, answeredBy = ?
+         WHERE id = ? AND status = 'open'
+           AND EXISTS (SELECT 1 FROM team WHERE id = ? AND organisationId = ?)`,
+      )
+      .bind(status, now, actor.id, requestId, team.id, organisationId);
     const [, moved] = await db.batch([
       ...moveTeamStatements(db, team, { id: organisationId, name: standing.name }, actor, now),
-      answered,
+      answeredIfMoved,
       logged,
       ...told,
     ]);

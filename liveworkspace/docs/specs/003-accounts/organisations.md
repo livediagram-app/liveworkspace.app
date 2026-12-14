@@ -327,7 +327,8 @@ unique").
 
 An organisation holds at most 200 teams (`409 organisation_team_limit`), so its pages and the index's answer stay
 bounded; the 50-teams-a-person cap counts teams joined, never those entered. Names are cut to 80 characters, as a
-team's are.
+team's are. A move the cap refuses changes nothing: an approved request stays open (not accepted, logged or told) and
+the team's requests in the organisation it was leaving stay open too.
 
 ## The API
 
