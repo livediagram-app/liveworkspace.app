@@ -8,7 +8,7 @@ Scope, by file:
 | File                                                    | Role                                                                          |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `packages/data-export/src/`                             | The contract: keys, states, wire shapes, constants, the link's message        |
-| `packages/app-doors/src/doors.ts`                       | `createAppDoors`: file, svg, csv, comments and import calls, the item's URL   |
+| `liveworkspace/packages/app-doors/src/doors.ts`         | `createAppDoors`: file, svg, csv, comments and import calls, the item's URL   |
 | `packages/index-app/src/data-export-door.ts`            | The apps' side: the `csv` and `comments` formats and `DATA_EXPORT_KEY`        |
 | `liveworkspace/apps/export/src/index.ts`                | The Worker: the internal routes, the key check, the object's class            |
 | `liveworkspace/apps/export/src/job/durable-object.ts`   | `DataExport`: start, status, file, delete, and the alarm that runs chunks     |
@@ -126,7 +126,7 @@ for the numbers. Memory is bounded by one part (`EXPORT_PART_BYTES`) plus one it
 
 ## Testing
 
-`packages/data-export` (the link message, views), `packages/app-doors` (every call and status), the service's zip
+`packages/data-export` (the link message, views), `liveworkspace/packages/app-doors` (every call and status), the service's zip
 writer (unzipped by an independent reader in the test), store, steps (a fake index, media, doors and R2), routes;
 accounts' routes, link and email; the index's export delegate; media's export caller; the Settings category's states.
 

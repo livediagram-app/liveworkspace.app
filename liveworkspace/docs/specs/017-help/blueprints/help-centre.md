@@ -149,7 +149,7 @@ Written once for the one centre (`@liveworkspace/help-site` owns the code, `apps
 - **Hero band.** `packages/ui/hero-band.css` (shared with marketing) draws the canvas wash; `HelpHero` uses it.
 - **Scenes.** One file per category in `components/category-art/<slug>.tsx`, mapped by `components/category-art/index.tsx`
   (an unknown slug renders nothing). The stage is 400 by 220 with the dotted ground extended past its edges. Scenes
-  the same in several apps are drawn once in `packages/help-site/src/art/scenes/<slug>.tsx` and take the app's content
+  the same in several apps are drawn once in `liveworkspace/packages/help-site/src/art/scenes/<slug>.tsx` and take the app's content
   as props, the app file binding them; Tabs, Developers and Supported Devices (the same in livediagram and livehuddle)
   live in `src/art/diagram/<slug>.tsx`. Scenes use `brand-*` classes and `var(--color-brand-*)`.
 - **Art kit and figures.** `src/art/primitives.tsx` (`Scene`, `Shape`, `Arrow`, `SelectionBox`, `Cursor`, `Avatar`,

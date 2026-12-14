@@ -12,7 +12,6 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ api-client               a product's api as its MCP and CLI call it (fetch, timeouts, ApiError)
 │  ├─ ask                      Ask AI in every app but liveknowledge (liveworkspace/docs/specs/020-ask/ask.md): the passages, the request and the answer's reader (shared with liveknowledge's Ask), the `/api/ask` route, built-in AI's daily count and its AI credits with Pro on, the tool in the footer's Tools
 │  ├─ attribution              where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the first-touch cookie, its boot script for the marketing sites, editors and the site, and the closed list of sign-up channels
-│  ├─ app-doors                the platform's calls on each app's internal doors (export, import, link), for the Drive mirror and the data export
 │  ├─ api-kit                  the api Workers' plumbing and the protocol helpers their MCPs and CLIs share: responses and CORS, a write body's byte cap, rate-limit keys, link unfurls, refusal logs, the realtime room's element-op gate, a Durable Object alarm's one-second floor, the server renders' image embedder (`embedImages`), the answer to a request that threw (a storage outage 503, else a 500) for every Worker that owns storage, bearer and loopback reads, base64, the API-token shape, OAuth device codes and PKCE, and D1's compound-SELECT limit (`unionAll`, and the test databases' guard)
 │  ├─ api-schema               the wire shapes every product's api, MCP and CLI agree on: access levels, presence, API tokens, build ids
 │  ├─ article                  an article's writing, for livedocuments and liveknowledge: blocks and runs, footnotes (and the editors' ProseMirror footnotes, `article-footnote-editor`), tables, headers and footers, the table of contents, and Markdown read (paste) and written (agents, the Markdown export)
@@ -23,7 +22,6 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ capture                  a browser's microphone and camera: the constraints, the device list and picker, the level meter, for livehuddle's calls and the walkthroughs
 │  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures, the npm update check; each product binds its names
 │  ├─ help-registry            the one help centre's catalogue (every app's articles, with the apps each applies to), its scopes, links, search and telemetry ids; each product's @<product>/help-registry is its app's slice
-│  ├─ help-site                the one help centre's pages, components, styles, SEO and catalogue checks (liveworkspace/apps/help binds it per scope)
 │  ├─ explorer                 the One Explorer UI over the index, rendered at every app's /explorer
 │  ├─ icons                    the line-art, Technology and sticker catalogues, the vendored Lucide glyphs, and their SVG markup
 │  ├─ index-client             the One Explorer index contract: types, a client, the grant check
@@ -43,7 +41,6 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ fake-google              an in-memory Google (Drive v3 and OAuth) for the Drive mirror's tests
 │  ├─ model-core               what every product's model shares and needs nothing of its element union (the Reaction Pad's five bursts among it); each re-exports it
 │  ├─ licences                 the /licences generator, its contract and the one pool of licence texts; each product binds its tables
-│  ├─ local-workers            local dev only: runs liveworkspace's eight services in one wrangler dev for dev:workspace, each on its own port
 │  ├─ marketing-site           the marketing pages every product shares (hero, Build with AI, FAQ, licences)
 │  ├─ mcp-kit                  the app MCPs' shared parts and liveworkspace's one MCP's app: the Streamable-HTTP transport and CORS, the OAuth 2.1 server with the device grant, request and tool scopes, preview fonts, tool results and fixable errors; each product hands in its server and OAuth config; and the MCP benchmark's client, report and shared diagram tasks
 │  ├─ media                    the media contract: apps, upload limits, wire shapes, a client, the Library
@@ -92,6 +89,9 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ apps/redirect            the bare liveworkspace.app: a page load's one 301 to www., everything else to the site
 │  ├─ apps/migrate             the one-off move from the historical livediagram.app, run from a laptop, never deployed
 │  ├─ docs/specs               the platform's specs and blueprints, one category per service
+│  ├─ packages/app-doors       the platform's calls on each app's internal doors (export, import, link), for the Drive mirror and the data export
+│  ├─ packages/help-site       the one help centre's pages, components, styles, SEO and catalogue checks (liveworkspace/apps/help binds it per scope)
+│  ├─ packages/local-workers   local dev only: runs liveworkspace's eight services in one wrangler dev for dev:workspace, each on its own port
 │  └─ packages/status          @liveworkspace/status, which only the site and the status Worker use: the one list of services, how an answer is judged, the history's wire shapes
 ├─ livediagram/                imported with full history; Diagram, Draw, Workshop
 │  ├─ apps/                    editor, api, mcp and cli (packages the one MCP and the one CLI run, not Workers or published packages), marketing, router (its help is liveworkspace/apps/help's livediagram scope)
@@ -164,7 +164,6 @@ liveworkspace/
 │  ├─ api-client, telemetry-client, render-png, source-ast, icons
 │  ├─ document, document-views, edit-operations, agent-verbs, api-schema
 │  ├─ templates, template-previews
-│  ├─ help-site                    the help centre's pages, components and checks around each product's articles
 │  ├─ marketing-site               the marketing pages every product shares (hero, Build with AI, FAQ, licences)
 │  ├─ ui                           design system: buttons, menus, dialogs, tokens, the one toast
 │  ├─ workbench                    NEW: the editor shell lifted out of apps/editor:

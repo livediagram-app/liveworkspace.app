@@ -58,7 +58,7 @@ No site in livehuddle wraps a node only to get a ref. A confirm popover anchors 
 (`MenuActionRow` hands its click on).
 
 Stay, carrying more than a ref: `../packages/ui/src/Tooltip.tsx` (React pointer and focus handlers, capture-phase
-ones among them) and `../packages/help-site/src/components/ArticleShell.tsx` (reads `textContent`).
+ones among them) and `../liveworkspace/packages/help-site/src/components/ArticleShell.tsx` (reads `textContent`).
 
 ### The React Compiler's reach
 

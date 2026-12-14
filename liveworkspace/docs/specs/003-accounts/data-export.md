@@ -10,7 +10,7 @@ of lock-in that stops a team adopting a new tool.
 liveworkspace/apps/accounts    the doors: Settings asks here, the admin check, the profile, the link, the email
 liveworkspace/apps/export      the service Worker (@liveworkspace/export-service): one Durable Object per export
                                that builds the zip in chunks and writes it to R2
-packages/app-doors             @liveworkspace/app-doors: the calls the platform makes on each app's internal doors
+liveworkspace/packages/app-doors             @liveworkspace/app-doors: the calls the platform makes on each app's internal doors
                                (the Drive mirror's and the export's), built once
 ```
 

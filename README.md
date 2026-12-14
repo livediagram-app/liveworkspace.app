@@ -38,7 +38,7 @@ corepack pnpm dev:drive          # the Google Drive mirror alone on :3011
 corepack pnpm typecheck          # everything; or inside a product folder, just that product
 ```
 
-`dev:workspace` runs liveworkspace's eight services in one `wrangler dev` (`packages/local-workers`), each Worker on its usual port, in less memory than one process per
+`dev:workspace` runs liveworkspace's eight services in one `wrangler dev` (`liveworkspace/packages/local-workers`), each Worker on its usual port, in less memory than one process per
 Worker (liveworkspace's services peak at 1.3 GB instead of 3.5 GB). Locally, tests take a quarter of the cores per run and turbo runs two workspaces at a time.
 
 Each product folder keeps its own scripts (`cd livediagram && corepack pnpm test` runs only

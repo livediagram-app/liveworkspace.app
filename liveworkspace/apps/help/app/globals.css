@@ -7,6 +7,6 @@
  * already. */
 @source '../../../../packages/ui/src';
 @source '../../../../packages/brand/src';
-@source '../../../../packages/help-site/src';
+@source '../../../packages/help-site/src';
 
 @import '@liveworkspace/help-site/help.css';

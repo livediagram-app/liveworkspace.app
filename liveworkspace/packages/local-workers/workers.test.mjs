@@ -68,7 +68,7 @@ test('the gateway binds every Worker and routes each port to it', () => {
 });
 
 test('every Worker of the workspace group runs without --env and has a port of its own', () => {
-  const repo = fileURLToPath(new URL('../..', import.meta.url));
+  const repo = fileURLToPath(new URL('../../..', import.meta.url));
   const ports = GROUPS.workspace.workers.map((dir) => {
     const dev = JSON.parse(readFileSync(path.join(repo, dir, 'package.json'), 'utf8')).scripts.dev;
     const { flags } = parseDevScript(dev);

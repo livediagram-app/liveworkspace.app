@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     // Server side only: Drive's and the export service's Workers calling the apps' doors.
     "lib": ["ES2023"],

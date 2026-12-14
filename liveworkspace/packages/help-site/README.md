@@ -75,7 +75,7 @@ There is no barrel, so a page pulls in only what it imports.
 ## Styles
 
 An app's `app/globals.css` imports Tailwind, its theme and its hero band. It scans this package with
-`@source '../../../../packages/help-site/src'`, then imports `@liveworkspace/help-site/help.css`. It sets
+`@source '../../../packages/help-site/src'`, then imports `@liveworkspace/help-site/help.css`. It sets
 `--help-print-link` and `--help-print-section`, the fixed colours a printed article uses. Every other tint is
 mixed from `--color-brand-500`.
 

@@ -2,7 +2,7 @@
 // for all of them, where each used to start its own (liveworkspace's eight Workers peaked at 3.5 GB that way, 1.3 GB this way).
 // Each Worker keeps its own port, `.dev.vars`, migrations and local data. Local only: deploys and CI never run this.
 //
-//   node packages/local-workers/start.mjs workspace      (`dev:workspace` runs it through turbo with LOCAL_WORKERS set)
+//   node liveworkspace/packages/local-workers/start.mjs workspace      (`dev:workspace` runs it through turbo with LOCAL_WORKERS set)
 //
 // 1. Each Worker's own pre-dev steps, as its `dev` script runs them (`.dev.vars`, local D1 migrations, seeds), after
 //    its `.wrangler/state` is linked to the group's shared state (./state.mjs).
@@ -20,7 +20,7 @@ import { shareState } from './state.mjs';
 import { gatewayConfig, prepareWorker } from './workers.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.resolve(HERE, '../..');
+const REPO = path.resolve(HERE, '../../..');
 
 // The group: an argument, or LOCAL_WORKERS from a root `dev:*` script. A bare `turbo run dev` names none, and runs
 // every Worker's own `wrangler dev` instead, so there is nothing to do here.
@@ -28,7 +28,9 @@ const name = process.argv[2] ?? process.env.LOCAL_WORKERS;
 if (!name) process.exit(0);
 const group = GROUPS[name];
 if (!group) {
-  console.error(`Usage: node packages/local-workers/start.mjs <${Object.keys(GROUPS).join('|')}>`);
+  console.error(
+    `Usage: node liveworkspace/packages/local-workers/start.mjs <${Object.keys(GROUPS).join('|')}>`,
+  );
   process.exit(1);
 }
 

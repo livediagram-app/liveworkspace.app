@@ -9,7 +9,7 @@ named here is as [sheet-sources.md](sheet-sources.md).
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `packages/index-client/src/live-data.ts`                 | The contract: `PlanDataAsk`, `BOARD_COUNT_BYS`, `PLAN_DATA_CARDS`, the listing and reads, `readPlanDataAsk`, guards   |
 | `packages/index-client/src/client.ts`                    | `listPlanData(itemId)`, `readPlanData(itemId, ask, {grant?, watch?})`                                                 |
-| `packages/app-doors/src/doors.ts`                        | `listPlanData(app, itemId)`, `readPlanData(app, itemId, ask)`                                                         |
+| `liveworkspace/packages/app-doors/src/doors.ts`          | `listPlanData(app, itemId)`, `readPlanData(app, itemId, ask)`                                                         |
 | `packages/index-app/src/sheet-source-doors.ts`           | The `plan-data` door (GET list, POST read) beside the sheet doors; handlers `planDataList`, `planData`                |
 | `liveworkspace/apps/index/src/live-data.ts`              | `GET` and `POST /items/:id/plan-data`, on `ownSource` and `watcherOf` from `sheet-sources.ts`                         |
 | `liveplanner/apps/api/src/plan-room/plan-data-source.ts` | The door handlers: the plan's boards, metrics and filter values; a board's counts; a metric's rows                    |

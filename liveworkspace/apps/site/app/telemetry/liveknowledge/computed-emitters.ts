@@ -236,8 +236,11 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   },
 
   // The help centre.
-  'packages/help-site/src/components/ArticleShell.tsx Help·View': { values: SLUGS, open: SLUG_WHY },
-  'packages/help-site/src/components/AppSwitch.tsx Help·Changed': {
+  'liveworkspace/packages/help-site/src/components/ArticleShell.tsx Help·View': {
+    values: SLUGS,
+    open: SLUG_WHY,
+  },
+  'liveworkspace/packages/help-site/src/components/AppSwitch.tsx Help·Changed': {
     values: [
       'Scope.livediagram',
       'Scope.liveplanner',
@@ -246,8 +249,11 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
       'Scope.all',
     ],
   },
-  'packages/help-site/src/lib/use-article-vote.ts Help·Helpful': { values: SLUGS, open: SLUG_WHY },
-  'packages/help-site/src/lib/use-article-vote.ts Help·Unhelpful': {
+  'liveworkspace/packages/help-site/src/lib/use-article-vote.ts Help·Helpful': {
+    values: SLUGS,
+    open: SLUG_WHY,
+  },
+  'liveworkspace/packages/help-site/src/lib/use-article-vote.ts Help·Unhelpful': {
     values: SLUGS,
     open: SLUG_WHY,
   },

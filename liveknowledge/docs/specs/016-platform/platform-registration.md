@@ -77,7 +77,7 @@ Code locations as on the registration branch.
     `files.ts` (its folder, its extension, the README's lists).
 12. **The Explorer and the editors' shared chrome.** `packages/explorer` (the kind's words, the hero's four kinds, the
     **Tree** backdrop), `packages/workbench` (the start header's tree band and title mark, Connect File's fan of
-    logos, the Delete Account dialog's list), `packages/help-site` (the art's app and sample names).
+    logos, the Delete Account dialog's list), `liveworkspace/packages/help-site` (the art's app and sample names).
 13. **liveworkspace.app.** `liveworkspace/apps/site`: the front door (its section and **Team Handbook** window, its
     place in the hub's hexagon, its Explorer card), the privacy policy and terms, the manifest and description, the
     Explorer's and the Community's colours, its appearance key, its signed-in hint, its welcome and its telemetry

@@ -10,7 +10,7 @@ watches and the change signal are as [sheet-sources.md](sheet-sources.md); the d
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `packages/index-client/src/plan-records.ts`                 | The contract: `PlanRecordsAsk`, the door read and the index read, `readPlanRecordsAsk`, guard |
 | `packages/index-client/src/client.ts`                       | `readPlanRecords(itemId, ask, {grant?, watch?, signal?})`                                     |
-| `packages/app-doors/src/doors.ts`                           | `readPlanRecords(app, itemId, ask & {watcher?})`                                              |
+| `liveworkspace/packages/app-doors/src/doors.ts`             | `readPlanRecords(app, itemId, ask & {watcher?})`                                              |
 | `packages/index-app/src/sheet-source-doors.ts`              | The `plan-records` door (POST) beside the sheet doors; handler `planRecords`                  |
 | `liveworkspace/apps/index/src/plan-records.ts`              | `POST /items/:id/plan-records`, on `ownSource` and `watcherOf` from `sheet-sources.ts`        |
 | `liveplanner/apps/api/src/plan-room/plan-records-source.ts` | The door handler: a Sheet's rows, a Board's cards, their fields and choices                   |
