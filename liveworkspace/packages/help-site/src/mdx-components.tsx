@@ -8,6 +8,7 @@ import { AllLabel, AppName, Cli, Noun, Per, TabWord, type PerProps } from './com
 import { ForApps, NotFor } from './components/ForApps';
 import { Figure, figureShowsIn } from './components/Figure';
 import { FEATURE_FALLBACK_HEX, FEATURE_TILE_CLASS, featureTileStyle } from './lib/feature-tile';
+import { allAppsHref } from './lib/all-apps-href';
 import { headingId } from './lib/heading-id';
 import type { HelpSite } from './site';
 
@@ -240,7 +241,9 @@ export function createUseMdxComponents(
     ),
     a: ({ href, children }: ComponentProps<'a'>) => (
       <a
-        href={href}
+        // On All Apps an app's own page (/new, /offline, /home) is the Explorer's: liveworkspace.app serves no such
+        // page, and the link was a 404 there.
+        href={site.scope === 'all' && href ? allAppsHref(href) : href}
         className="text-brand-700 underline underline-offset-2 transition-colors hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200"
       >
         {children}
