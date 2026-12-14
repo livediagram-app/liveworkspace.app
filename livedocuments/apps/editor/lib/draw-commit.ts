@@ -1,3 +1,4 @@
+import { layerSnapTargets } from '@livedocuments/document';
 import {
   chartDropInBox,
   createLogoStrip,
@@ -33,7 +34,7 @@ import {
   type TextPresetId,
 } from '@livedocuments/document';
 import { deriveNewBoxedColours } from '@/lib/themes';
-import type { ThemeDefinition } from '@livedocuments/document';
+import type { Layer, ThemeDefinition } from '@livedocuments/document';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { getSticker, stickerDropSize } from '@liveworkspace/workbench/lib/stickers';
 import type { PendingDraw } from '@/lib/draw-mode';
@@ -146,11 +147,13 @@ export function buildDressedDrawnArrow(
   startY: number,
   endX: number,
   endY: number,
-  board: { elements: Element[]; theme: ThemeDefinition },
+  board: { elements: Element[]; layers?: Layer[]; theme: ThemeDefinition },
   styleNewElement: <T extends Element>(el: T) => T,
 ): ArrowElement {
+  // Its ends pin only to what can be seen: never onto a hidden layer, a locked one included.
+  const targets = layerSnapTargets(board.elements, board.layers);
   return styleNewElement(
-    buildDrawnArrow(startX, startY, endX, endY, board.elements, board.theme, { ends: intent.ends }),
+    buildDrawnArrow(startX, startY, endX, endY, targets, board.theme, { ends: intent.ends }),
   );
 }
 

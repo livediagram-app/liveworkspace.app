@@ -4,6 +4,7 @@
 // returns its cleanup, so every listener closes over the same values it did inline. The
 // gesture's release lives in editor-drag-release.ts.
 
+import { layerSnapTargets } from '@livedesign/design';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { isBoxed, rebindArrowAnchorsAfterMove, type Element } from '@livedesign/design';
 import { track } from '@/lib/telemetry';
@@ -168,7 +169,8 @@ export function attachDragListeners({
         // resolveBoxedMove; this handler applies the resolved
         // translation and the rebind pass.
         const move = resolveBoxedMove({
-          elements: activeTab.elements,
+          // Guides and snaps line up with what can be seen: never a hidden layer, a locked one included.
+          elements: layerSnapTargets(activeTab.elements, activeTab.layers),
           startBounds: drag.startBounds,
           primaryId: drag.primaryId,
           dx,
@@ -235,7 +237,7 @@ export function attachDragListeners({
         // the frame doesn't own the guide state (multi-resize never
         // scheduled it).
         const resize = resolveBoxedResize({
-          elements: activeTab.elements,
+          elements: layerSnapTargets(activeTab.elements, activeTab.layers),
           startBounds: drag.startBounds,
           primaryId: drag.primaryId,
           mode: drag.mode,
@@ -296,7 +298,8 @@ export function attachDragListeners({
       dy,
       noSnap,
       shiftHeld: e.shiftKey,
-      elements: activeTab.elements,
+      // Snapping lines up with what can be seen: never a hidden layer, a locked one included.
+      elements: layerSnapTargets(activeTab.elements, activeTab.layers),
       guidesOn: depsRef.current.alignmentGuidesRef.current ?? true,
       pages: depsRef.current.pagesMode,
       tick,
