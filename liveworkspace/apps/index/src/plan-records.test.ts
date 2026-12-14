@@ -155,6 +155,18 @@ describe('reading plan records', () => {
     expect((await readRecords(bo.auth, plan.id, CARDS)).status).toBe(200);
   });
 
+  // A formula on the Sheet reading the plan's cards reads only the cards the reader's tab shows: the index names the
+  // tab to the door from the reader's access, and never takes a scope the reader sent.
+  it("names a tab-scoped reader's tab to the door for a Sheet's rows, and no scope a reader sent", async () => {
+    const { ada, plan } = await setup();
+    const { bo } = await linkVisitor(ada.auth, plan.id, { level: 'view', tabId: 'tab-1' });
+    expect((await readRecords(bo.auth, plan.id)).status).toBe(200);
+    expect(doorCalls()[0]!.body).toEqual({ ...ROWS, scope: 'tab-1' });
+    h.appCalls = [];
+    expect((await readRecords(ada.auth, plan.id, { ...ROWS, scope: 'tab-2' })).status).toBe(200);
+    expect(doorCalls()[0]!.body).toEqual(ROWS);
+  });
+
   it('checks the tab before a watch is asked for, so a refused read leaves no watch', async () => {
     const { ada, plan, diagram } = await setup();
     const { bo } = await linkVisitor(ada.auth, plan.id, { level: 'view', tabId: 'tab-2' });
