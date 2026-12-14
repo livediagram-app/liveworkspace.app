@@ -171,9 +171,9 @@ function tip(k: Kit, i: number): Element[] {
   return [
     ...chrome(k, i + 2, false),
     { ...k.title(0, u * 13, W * 0.5, u * 26, `0${i + 1}`), textColor: VIOLET },
-    // The tip's glyph drawn thick: at the thin weight it faded into its violet disc.
+    // The tip's glyph at the bold weight: at the regular one it faded into its violet disc.
     ...iconDisc(k, t.iconId, W - d, u * 18, d, VIOLET, PAPER).map((el) =>
-      el.type === 'shape' && el.shape === 'icon' ? { ...el, strokeWidth: 'thick' as const } : el,
+      el.type === 'shape' && el.shape === 'icon' ? { ...el, iconWeight: 'bold' as const } : el,
     ),
     k.text(0, u * 40, W, u * 9, t.tip, {
       textBold: true,

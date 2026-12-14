@@ -23,6 +23,9 @@ import { samplePortrait } from './template-sample-portrait';
 // "Content". Element colours stay theme-owned.
 type Slide = { name: string; kicker: string; headline: string };
 
+// The glyphs' ink on the light slides: a deep blue that reads on the pale mesh whatever the theme's line colour.
+const ICON_INK = '#0369a1';
+
 const SLIDES: Slide[] = [
   {
     name: 'Title',
@@ -125,7 +128,13 @@ const SLIDE_BODIES: ((k: Kit, top: number, bottom: number) => Element[])[] = [
     // The headline set large over two lines, so the promise is the first thing the room reads.
     const headlineH = u * 26;
     return [
-      k.shape('icon', 0, 0, u * 9, u * 9, { iconId: 'refresh-cw', strokeWidth: 'thick' }),
+      // The logo in white, as the words beside it read: the title slide is always on the dark gradient, where the
+      // theme's ink left the glyph a shadow.
+      k.shape('icon', 0, 0, u * 9, u * 9, {
+        iconId: 'refresh-cw',
+        iconWeight: 'bold',
+        strokeColor: '#ffffff',
+      }),
       k.text(u * 12, 0, u * 40, u * 9, 'Relay', {
         ...slideType(k, 5),
         textBold: true,
@@ -182,8 +191,12 @@ const SLIDE_BODIES: ((k: Kit, top: number, bottom: number) => Element[])[] = [
     ] as const;
     return [
       ...pains.flatMap(([iconId, line], r) => [
-        // A thick stroke: at the theme's thin weight the glyph faded into the light mesh.
-        k.shape('icon', 0, top + r * rowH, u * 9, u * 9, { iconId, strokeWidth: 'thick' }),
+        // The bold weight in the deck's deep blue: in the theme's pale line colour the glyph faded into the light mesh.
+        k.shape('icon', 0, top + r * rowH, u * 9, u * 9, {
+          iconId,
+          iconWeight: 'bold',
+          strokeColor: ICON_INK,
+        }),
         k.text(u * 14, top + r * rowH, leftW - u * 14, u * 9, line, {
           ...slideType(k, BODY_UNITS),
           textAlignY: 'middle',
@@ -346,7 +359,8 @@ const SLIDE_BODIES: ((k: Kit, top: number, bottom: number) => Element[])[] = [
           return [
             k.shape('icon', W * 0.71, y, mark, mark, {
               iconId: 'check-circle',
-              strokeWidth: 'thick',
+              iconWeight: 'bold',
+              strokeColor: ICON_INK,
             }),
             k.text(W * 0.71 + mark + u * 3, y - u * 1.5, W * 0.29 - mark - u * 3, u * 9, line, {
               ...slideType(k, DETAIL_UNITS),
