@@ -1548,8 +1548,16 @@ theme, with the page answering throughout.
   project's items, without the interactive controls.
   - Each card face follows its type's Display at the board's card size, as the canvas does
     ([Item types](item-types.md) "Card display"): Minimal one line, Detailed a header,
-    the title on up to three lines, what sits under it and a footer. A built-in field shows only when the board's card
-    fields list it; a custom field shows as its name and value ("Severity: S1"). A field with no value is left out.
+    the title on up to three lines, what sits under it and a footer. What shows is the type's Display alone, as on the
+    canvas: the board's own stored card fields (an older board's list) narrow neither, so an exported face carries the
+    same fields the live face does: the description (two lines), due and start dates, the estimate, the checklist,
+    comments, votes, attachments (a paperclip and the count), labels, the assignee and the stamps. The priority draws
+    as the board's signal bars in its colour (Low one, Medium two, High and Urgent three), with its name in a Detailed
+    header, never as a dot. A custom field shows as its name and value ("Severity: S1"). A field with no value is left
+    out. Left out on purpose, as they are live states an image cannot keep true: a card's cover image (an image is
+    drawn without fetching files), its New response mark, its Repeat and pull request marks.
+  - The same rule draws a board everywhere a picture of it is made: a Board tab's PNG, SVG and PDF, a Dashboard slot
+    holding the board, thumbnails and api or MCP images, all from one face (`planCardFace`).
   - Each card is as tall as its face needs, so cards in a column stack at their own heights. A column whose cards do
     not all fit the board's height ends in a muted "+3 more" line, never dropping them silently.
   - Every bit of a card face stays inside the card: a pill too wide for the room left ends in an ellipsis.

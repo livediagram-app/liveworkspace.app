@@ -476,7 +476,7 @@ its canvas is empty: every picture and outline of it would come out blank, so on
 offered.
 
 - **Images** (PNG, SVG, PDF) of a **Board tab** draw its board alone (header, columns, counts and card faces, from the
-  project's items) at the board's size, in the viewer's appearance; of a **Sheet tab**, its Sheet alone with its
+  project's items, each face carrying what the live face does: [Both elements everywhere](plan-board.md#both-elements-everywhere)) at the board's size, in the viewer's appearance; of a **Sheet tab**, its Sheet alone with its
   charts at their anchors in its grid (as the Sheet shows them, not at their own canvas places), the Sheet grown to
   take in its charts (growing up to 4000 px a side; a Sheet already larger keeps its size), and the cells that fit
   worked out from the sheet store (as [Sheet](../029-sheets/sheet.md#exports-and-images) says). Anything else hidden under the board or Sheet stays out.

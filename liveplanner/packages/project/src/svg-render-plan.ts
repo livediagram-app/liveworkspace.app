@@ -73,7 +73,9 @@ function blockingFor(
   return { blocking: blockingIndexOf(items.values(), types, isDone) };
 }
 
-// A board's card faces: each card as tall as its type's Display needs at the board's card size.
+// A board's card faces: each card as tall as its type's Display needs at the board's card size, showing what the
+// live board's faces show (its type's Display alone: the board's stored card fields narrow nothing, as on the canvas;
+// docs/specs/026-plan/plan-board.md "Both elements everywhere").
 function boardFaceCtx(
   el: Shape,
   items: ReadonlyMap<string, Item> | undefined,
@@ -88,7 +90,6 @@ function boardFaceCtx(
     types,
     ...(setupOf
       ? {
-          boardFields: setupOf.cardFields,
           size: setupOf.cardSize ?? 'detailed',
           // Its own done columns, for a Calculated field's Children Done.
           isDone: ownDone,
