@@ -1580,7 +1580,7 @@ theme, with the page answering throughout.
     same fields the live face does: the description (two lines), due and start dates, the estimate, the checklist,
     comments, votes, attachments (a paperclip and the count), labels, the assignee and the stamps. The priority draws
     as the board's signal bars in its colour (Low one, Medium two, High and Urgent three), with its name in a Detailed
-    header, never as a dot. A custom field shows as its name and value ("Severity: S1"). A field with no value is left
+    header ending at the card's right inset whatever the word, never as a dot. A custom field shows as its name and value ("Severity: S1"). A field with no value is left
     out. Left out on purpose, as they are live states an image cannot keep true: a card's cover image (an image is
     drawn without fetching files), its New response mark, its Repeat and pull request marks.
   - The same rule draws a board everywhere a picture of it is made: a Board tab's PNG, SVG and PDF, a Dashboard slot
@@ -1589,6 +1589,7 @@ theme, with the page answering throughout.
     not all fit the board's height ends in a muted "+3 more" line, never dropping them silently.
   - Every bit of a card face stays inside the card: a pill too wide for the room left ends in an ellipsis.
   - A swimlane board draws its lanes as rows across every column, each with its name (and colour dot) above its
-    cards, each lane as tall as its fullest column.
+    cards, each lane as tall as its fullest column. When cards do not all fit, a lane whose name row would sit in the
+    columns' "+n more" room gives way, its cards counted in that line, so a name never runs over it.
   - A Plan card element draws the same face, Detailed, inside its own bounds.
 - Read-only visitors see the board and open items read-only; they cannot drag, add or change set-up.

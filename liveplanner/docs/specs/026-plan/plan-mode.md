@@ -106,7 +106,8 @@ Every Project is a Plan project, so what Plan reads is read from the first load:
     - **Boards** ("Columns of cards for the work to move through."): every board type in `PLAN_BOARD_TILES`' order,
       Blank first, then the Archive board just before All Cards last (the Archive tile is how a plan gets the board
       its archived cards are restored from: [Items → Archive](items.md#archive)); a search for "archived" or "restore"
-      finds it.
+      finds it. Its picture is its one Archived column of put-away cards, each with a teal restore arrow, beside an
+      amber box with its lid lifted.
     - **Spreadsheets** ("Cells, formulas and charts, beside your boards."): **Empty Sheet** ("A blank grid, ready to
       type into.": a blank grid at once, with no Setup Sheet), **Card Table** ("Your cards of a type as rows, linked
       both ways. Pick which next.", only while the project has cards; Setup Sheet opens on its Cards step, Plan Cards

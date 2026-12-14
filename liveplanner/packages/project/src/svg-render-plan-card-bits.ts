@@ -96,6 +96,9 @@ const BLOCKED_GLYPH = 12;
 const SIGNAL_BARS = [4, 7, 10] as const;
 const SIGNAL_W = 13;
 const SIGNAL_GAP = 4;
+// A priority's name runs wider than the bits' plain estimate ("Medium"'s M): room enough that it never reaches the
+// bars, its end set at the bit's right edge.
+const LABEL_ROOM = 1.15;
 // A picture glyph's size, and the room either side inside its pill.
 const PICTURE_GLYPH = 11;
 
@@ -107,7 +110,7 @@ export const bitWidth = (b: Bit): number =>
   b.kind === 'blocked'
     ? BLOCKED_GLYPH + 3 + charsWidth(String(b.count))
     : b.kind === 'priority'
-      ? SIGNAL_W + (b.label ? SIGNAL_GAP + charsWidth(b.label) : 0)
+      ? SIGNAL_W + (b.label ? SIGNAL_GAP + charsWidth(b.label) * LABEL_ROOM : 0)
       : b.kind === 'pictures'
         ? 14 + PICTURE_GLYPH + 4 + charsWidth(String(b.count))
         : b.kind === 'person'
@@ -346,7 +349,7 @@ export function drawBit(
     return personDisc(x + 10, y + 10, 10, b.color, { initials: initialsOf(b.name), fill: b.color });
   if (b.kind === 'percent') return drawPercentBit(b, x, y, w, border);
   if (b.kind === 'blocked') return drawBlockedBit(b.count, x, y);
-  if (b.kind === 'priority') return drawPriorityBit(b, x, y);
+  if (b.kind === 'priority') return drawPriorityBit(b, x, y, w);
   if (b.kind === 'pictures') return drawPicturesBit(b, x, y, w, border);
   const parts: string[] = [];
   let tx = x;
@@ -387,8 +390,15 @@ function drawBlockedBit(count: number, x: number, y: number): string {
   );
 }
 
-// The priority's signal bars, bottom-aligned on the row's middle, the unlit ones faint; its name after them.
-function drawPriorityBit(b: Extract<Bit, { kind: 'priority' }>, x: number, y: number): string {
+// The priority's signal bars, bottom-aligned on the row's middle, the unlit ones faint; its name after them, its end
+// at the bit's right edge (`w` wide), so a word's true width never moves it off the card's right inset (the width is
+// only an estimate: "Medium" runs wider than it).
+function drawPriorityBit(
+  b: Extract<Bit, { kind: 'priority' }>,
+  x: number,
+  y: number,
+  w: number,
+): string {
   const base = y + 15;
   const bars = SIGNAL_BARS.map(
     (h, i) =>
@@ -397,7 +407,11 @@ function drawPriorityBit(b: Extract<Bit, { kind: 'priority' }>, x: number, y: nu
   return (
     bars +
     (b.label
-      ? faceText(x + SIGNAL_W + SIGNAL_GAP, y + 14, b.label, { size: BIT_PX, color: b.color })
+      ? faceText(x + Math.max(w, SIGNAL_W + SIGNAL_GAP), y + 14, b.label, {
+          size: BIT_PX,
+          color: b.color,
+          anchor: 'end',
+        })
       : '')
   );
 }

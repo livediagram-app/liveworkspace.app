@@ -4,8 +4,8 @@
 // canvas (StartPlanning). Boards offers the board types,
 // as a new infographic page offers its layouts. Each is a picture of the board
 // itself, drawn as what sets it apart (board-previews.tsx) over its name and what it is
-// for, in the tab's own light or dark look. Blank comes first; the Archive board, never a first board, is
-// left to the palette. Choosing one places that board, empty, in the
+// for, in the tab's own light or dark look. Blank comes first, the Archive board just before All Cards last (a fresh
+// plan's way back to its archived cards). Choosing one places that board, empty, in the
 // middle of the view. Gone once the tab has a board; never shown to someone who may only view.
 import type { StarterId } from '@liveplanner/forms';
 import { useEffect } from 'react';
