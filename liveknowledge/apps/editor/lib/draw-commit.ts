@@ -1,7 +1,6 @@
 import { layerSnapTargets } from '@liveknowledge/document';
 import {
   chartDropInBox,
-  createLogoStrip,
   isFixedSizeShape,
   layOutPages,
   pageAt,
@@ -11,9 +10,7 @@ import {
 } from '@liveknowledge/document';
 import { ARROW_SNAP_THRESHOLD_PX, inheritedSizeFor } from '@/lib/canvas';
 import {
-  createComponent,
   createImage,
-  createLinkCard,
   applyShapeVariant,
   createShape,
   createSticky,
@@ -26,7 +23,6 @@ import {
   snapToArrowPoint,
   type ArrowElement,
   type ArrowEnds,
-  type ComponentKind,
   type Element,
   type Endpoint,
   type Tab,
@@ -157,54 +153,6 @@ export function buildDressedDrawnArrow(
   );
 }
 
-// Component branch (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md): build the component at the theme's
-// colours, then a tap drops it at its natural size centred on the tap, while
-// a drag sizes it to the dragged box like any shape. A component is one
-// element that lays itself out, so it re-flows into the box rather than
-// zooming; an aspect-locked one (the Avatar) keeps its square, fitted into
-// the box.
-export function buildDrawnComponent(
-  kind: ComponentKind,
-  startX: number,
-  startY: number,
-  endX: number,
-  endY: number,
-  theme: ThemeDefinition,
-): Element {
-  const colors = {
-    accent: theme.elementStroke ?? '#0284c7',
-    surface: theme.elementFill ?? '#ffffff',
-    ink: theme.elementText ?? '#0f172a',
-    pageInk: theme.elementText,
-  };
-  if (isDrawTap(startX, startY, endX, endY)) return createComponent(kind, startX, startY, colors);
-  const made = createComponent(kind, (startX + endX) / 2, (startY + endY) / 2, colors);
-  if (made.type === 'arrow') return made;
-  const box = drawnDragBox({ type: 'component', kind }, startX, startY, endX, endY);
-  const side = Math.min(box.width, box.height);
-  const size = made.aspectLocked ? { width: side, height: side } : box;
-  return {
-    ...made,
-    ...size,
-    x: box.x + (box.width - size.width) / 2,
-    y: box.y + (box.height - size.height) / 2,
-  };
-}
-
-// The logo strip (docs/specs/009-elements/logo-strip.md): its stack and logos together. A tap centres the natural
-// strip on the tap; a drag shares the dragged box among the logos.
-export function buildDrawnLogoStrip(
-  startX: number,
-  startY: number,
-  endX: number,
-  endY: number,
-): Element[] {
-  if (isDrawTap(startX, startY, endX, endY)) return createLogoStrip({ cx: startX, cy: startY });
-  return createLogoStrip(
-    drawnDragBox({ type: 'component', kind: 'logo-strip' }, startX, startY, endX, endY),
-  );
-}
-
 // A text style on a slide spans this share of the slide's width, centred (canvas-and-palette.md "On a slide, a style
 // spans the slide").
 export const SLIDE_TEXT_SPAN = 0.8;
@@ -271,16 +219,13 @@ function buildDrawnText(
   return { ...tapped, x: box.x, y: box.y, width: box.width, sizing: 'wrap' };
 }
 
-// Boxed branch (shape / text / sticky / image / table / link card / embed).
+// Boxed branch (shape / text / sticky / image / table / embed).
 // A tap drops the element centred on the tap at its inherited size (the
 // armed-time selection's size, else the factory default; circle/diamond stay
 // square); a real drag sizes it to the dragged box (16px floor). Mirrors the
 // arrow branch's stray-click handling.
 export function buildDrawnBoxed(
-  intent: Extract<
-    PendingDraw,
-    { type: 'shape' | 'text' | 'sticky' | 'image' | 'table' | 'link-card' | 'video' }
-  >,
+  intent: Extract<PendingDraw, { type: 'shape' | 'text' | 'sticky' | 'image' | 'table' | 'video' }>,
   startX: number,
   startY: number,
   endX: number,
@@ -315,14 +260,12 @@ export function buildDrawnBoxed(
         ? createSticky(startX, startY)
         : intent.type === 'table'
           ? createTable(startX, startY)
-          : intent.type === 'link-card'
-            ? createLinkCard(startX, startY)
-            : intent.type === 'video'
-              ? // The Media tab has a tile per service (docs/specs/009-elements/embed-providers.md), so the
-                // choice arrives on the intent and lands on the element
-                // here rather than leaving a bare embed to re-point.
-                createVideo(startX, startY, intent.provider)
-              : createImage(startX, startY);
+          : intent.type === 'video'
+            ? // The Media tab has a tile per service (docs/specs/009-elements/embed-providers.md), so the
+              // choice arrives on the intent and lands on the element
+              // here rather than leaving a bare embed to re-point.
+              createVideo(startX, startY, intent.provider)
+            : createImage(startX, startY);
   const tapSize = inheritedSizeFor(base, inheritFrom);
   // A fixed-size kind (docs/specs/009-elements/badge.md) ignores the drag entirely: dragging one out
   // still places it, at the one size it is meant to be.

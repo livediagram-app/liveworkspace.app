@@ -511,6 +511,10 @@ press sets it (`Tab · Changed · PageBackgroundAnimated`).
 
 ### Image backgrounds
 
+Retired with "The page panel" above: liveknowledge offers no way to choose, adjust or remove a picture background.
+A picture a page already carries (a livedocuments import, an agent's change) still loads, draws and exports as
+described here; the choosing below is the fork's and no longer shipped.
+
 An infographic, slide or article page can be painted with a picture:
 `PageFill` `{ kind: 'image', imageId, tone?, overlay?, position?, credit? }`.
 

@@ -1,18 +1,9 @@
-import type {
-  ArrowElement,
-  Element,
-  ShapeElement,
-  Tab,
-  ThemeDefinition,
-} from '@liveknowledge/document';
-import { COMPONENT_SIZE } from '@liveknowledge/document';
+import type { ArrowElement, Element, Tab, ThemeDefinition } from '@liveknowledge/document';
 import { describe, expect, it } from 'vitest';
 import {
   buildDrawnArrow,
   buildDressedDrawnArrow,
   buildDrawnBoxed,
-  buildDrawnComponent,
-  buildDrawnLogoStrip,
   NEW_ARROW_THEME_STROKE_FALLBACK,
 } from './draw-commit';
 
@@ -118,26 +109,6 @@ describe('buildDrawnArrow', () => {
       expect(out.to.arrowId).toBe('ex');
       expect(out.to.t).toBeCloseTo(0.5, 1);
     }
-  });
-});
-
-describe('buildDrawnComponent', () => {
-  it('drops one element at its natural size, centred on a tap', () => {
-    const out = buildDrawnComponent('callout', 500, 300, 503, 302, themed);
-    if (out.type === 'arrow') throw new Error('expected a boxed element');
-    expect(out).toMatchObject(COMPONENT_SIZE.callout);
-    expect(out.x + out.width / 2).toBe(500);
-    expect(out.y + out.height / 2).toBe(300);
-  });
-
-  it('sizes to the dragged box, per axis, so the layout re-flows (docs/specs/009-elements/web-components-and-no-groups.md)', () => {
-    const out = buildDrawnComponent('stat', 10, 20, 910, 220, themed);
-    expect(out).toMatchObject({ x: 10, y: 20, width: 900, height: 200 });
-  });
-
-  it('keeps an aspect-locked avatar square, centred in the dragged box', () => {
-    const out = buildDrawnComponent('avatar', 0, 0, 300, 100, themed);
-    expect(out).toMatchObject({ x: 100, y: 0, width: 100, height: 100 });
   });
 });
 
@@ -250,11 +221,6 @@ describe('buildDrawnBoxed', () => {
     expect(drawn.type === 'table' && drawn.cells).toHaveLength(3);
   });
 
-  it('draws a link card to the dragged box (docs/specs/009-elements/link-cards.md)', () => {
-    const out = buildDrawnBoxed({ type: 'link-card' }, 10, 10, 210, 110, null, tab());
-    expect(out).toMatchObject({ type: 'link-card', x: 10, y: 10, width: 200, height: 100 });
-  });
-
   it('carries the embed provider through the gesture, so the tile you pressed is what lands', () => {
     const out = buildDrawnBoxed({ type: 'video', provider: 'figma' }, 0, 0, 3, 3, null, tab());
     expect(out).toMatchObject({ type: 'video', embedProvider: 'figma' });
@@ -287,22 +253,5 @@ describe('buildDrawnBoxed', () => {
       width: 200,
       height: 100,
     });
-  });
-});
-
-// docs/specs/009-elements/logo-strip.md "Placing one": a tap centres the strip at its natural size; a drag sizes it.
-describe('buildDrawnLogoStrip', () => {
-  it('centres a tapped strip on the tap', () => {
-    const [stack, ...logos] = buildDrawnLogoStrip(500, 300, 500, 300) as ShapeElement[];
-    expect(stack!.x + stack!.width / 2).toBeCloseTo(500);
-    expect(stack!.y + stack!.height / 2).toBeCloseTo(300);
-    expect(logos).toHaveLength(5);
-  });
-
-  it('shares a dragged width among the five logos', () => {
-    const [stack, ...logos] = buildDrawnLogoStrip(0, 0, 1000, 120) as ShapeElement[];
-    expect(stack!.width).toBeCloseTo(1000, -1);
-    const widths = new Set(logos.map((l) => l.width));
-    expect(widths.size).toBe(1);
   });
 });
