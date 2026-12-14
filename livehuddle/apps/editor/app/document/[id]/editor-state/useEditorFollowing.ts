@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useEffectEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent } from 'react';
+import { useAimedTabSwitch } from '@/hooks/canvas/useTabChangeView';
 import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import { useNudges } from '@/hooks/collab/useNudges';
 import { useShowFollowersMyView } from '@liveworkspace/workbench/hooks/collab/useShowFollowersMyView';
@@ -65,9 +66,12 @@ export function useEditorFollowing({
     fitTabToScreen,
     fitToBounds,
     isCentredOn,
+    skipTabFitRef,
     viewport,
     zoomAnchor,
   } = fromViewport;
+  // A tab entered already aimed (a follow, a nudge's jump): neither tab fit frames it (useTabChangeView).
+  const switchAimed = useAimedTabSwitch(skipTabFitRef, setActiveId);
   // Publish where WE are looking, on change (docs/specs/012-collaboration/follow-me-viewport.md). Unsolicited by design
   // — see the RoomOp comment — and throttled to ~10 Hz inside the broadcaster,
   // so an idle participant sends nothing at all.
@@ -98,7 +102,8 @@ export function useEditorFollowing({
     livePresenceIds: livePresence.map((p) => p.id),
     activeId,
     viewport,
-    onFollowTab: setActiveId,
+    // Their tab is entered on their view: framing it would end the follow (useTabChangeView).
+    onFollowTab: switchAimed,
     onNotice: (message) => toast.info(message),
     followerIds,
     nameOf: (id) => livePresence.find((p) => p.id === id)?.name ?? 'Someone',
@@ -123,7 +128,8 @@ export function useEditorFollowing({
     peerMotion,
     remoteTabFocus,
     activeId,
-    setActiveId,
+    // The jump centres on the person: the tab is entered aimed, never framed over it.
+    setActiveId: switchAimed,
     centreOn,
     documentName,
     ownerId: selfParticipant.id,
@@ -132,7 +138,6 @@ export function useEditorFollowing({
   // A tab we are about to land on already aimed, so the tab-entry
   // fit-to-screen below leaves it alone (it runs a frame later and would
   // otherwise snap the view straight back off the element).
-  const skipTabFitRef = useRef<string | null>(null);
   // Travel to another tab (a Portal, an Elevator, the Directory's Go) lands already aimed: the tab-entry fit leaves it
   // alone, and the walk's camera centres the character (avatar-mode.md "Changing tab").
   const travelKeepingWalk = (tabId: string) => {
