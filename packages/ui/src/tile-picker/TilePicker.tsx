@@ -133,6 +133,14 @@ function searchSections<K extends string>(
     .filter((s) => s.tiles.length > 0);
 }
 
+// Where a group's heading sits in the scrolling list, as the scrollTop that brings it to the list's top (below the
+// list's own top padding). Measured on screen: the list is \`relative\`, so a heading's offsetTop already counts from
+// it, and taking the list's own offsetTop off as well landed a rail jump a header's height short of the group.
+function headingTop(el: HTMLElement, box: HTMLElement): number {
+  const pad = parseFloat(getComputedStyle(box).paddingTop) || 0;
+  return el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - pad;
+}
+
 export function TilePicker<K extends string>({
   title,
   line,
@@ -236,7 +244,8 @@ export function TilePicker<K extends string>({
     const box = scroller.current;
     if (!box) return;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const top = id === 'all' ? 0 : (refs.current.get(id)?.offsetTop ?? 0) - box.offsetTop;
+    const el = refs.current.get(id);
+    const top = id === 'all' || !el ? 0 : headingTop(el, box);
     box.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
   };
   // The rail follows the scroll: the last group whose heading has reached the top.
@@ -247,7 +256,7 @@ export function TilePicker<K extends string>({
     let at = 'all';
     for (const s of shown) {
       const el = refs.current.get(s.id);
-      if (el && el.offsetTop - box.offsetTop <= box.scrollTop + 24) at = s.id;
+      if (el && headingTop(el, box) <= box.scrollTop + 24) at = s.id;
     }
     setActive(at);
   };
