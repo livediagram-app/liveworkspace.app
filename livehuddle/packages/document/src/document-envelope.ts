@@ -8,7 +8,11 @@
 
 import { remapTabLinks } from './duplicate';
 import type { Tab } from './index';
-import type { StoredPresentation } from './slide-deck';
+
+// The one part of a stored slide deck livehuddle still reads: each slide's tab, so a copy's deck follows the copy's
+// tabs. livehuddle has no decks (docs/specs/012-collaboration/presentation-mode.md); it carries a stored one for
+// livediagram, which presents it.
+type StoredDeckTabs = { decks?: { slides?: { tabId: string }[] }[] };
 
 export const DOCUMENT_ENVELOPE_KIND = 'livehuddle.document';
 export const DOCUMENT_SCHEMA_VERSION = 1;
@@ -134,7 +138,7 @@ export function copyDocumentEnvelope(envelope: DocumentEnvelope): {
   let presentation = envelope.document.presentation;
   if (presentation) {
     try {
-      const deck = JSON.parse(presentation) as StoredPresentation;
+      const deck = JSON.parse(presentation) as StoredDeckTabs;
       for (const d of deck.decks ?? []) {
         for (const slide of d.slides ?? []) slide.tabId = idMap.get(slide.tabId) ?? slide.tabId;
       }
