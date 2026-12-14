@@ -23,6 +23,10 @@ embed, placed from the slash menu, which is not the card described below: the bl
   else it reads as "Deleted Page". Restored, the link is live again.
 - Markdown in and out: `[[Title]]` on import resolves to a page of that title in the knowledgebase (first match in tree order;
   no match stays plain text), and export writes `[Title](relative/path.md)`.
+- A page's writing written back whole as Markdown (an accepted suggestion, an agent's `read_page` then
+  `write_article`) keeps its links: a `[[Title]]` the page already links, as its Markdown writes it, is that link's
+  page first, so a link to one of two pages of one title, to a page with brackets in its title, or to a page in the
+  Trash ("Deleted Page") stays on its page.
 
 ## Backlinks
 

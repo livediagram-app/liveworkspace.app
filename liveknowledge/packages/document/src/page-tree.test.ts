@@ -200,6 +200,12 @@ describe('moving a page', () => {
     expect(withPageMoved(TREE, 'team', {})).toBeNull();
     expect(withPageMoved(TREE, 'faq', { parent: 'start' })).toBeNull();
     expect(withPageMoved(TREE, 'faq', { parent: 'start', before: 'faq' })).toBeNull();
+    // Before itself is where it stands (a drop on the lower edge of the sibling above it): no move, never last.
+    expect(withPageMoved(TREE, 'guide', { parent: 'start', before: 'guide' })).toBeNull();
+    expect(withPageMoved(TREE, 'install', { parent: 'guide', before: 'install' })).toBeNull();
+    expect(moved(withPageMoved(TREE, 'install', { parent: 'start', before: 'install' }))).toBe(
+      'start guide>start upgrade>guide faq>start install>start team',
+    );
     expect(pageMoveRefusal(TREE, 'nope', {})).toBe('unknown_page');
     expect(pageMoveRefusal(TREE, '', {})).toBe('unknown_page');
     expect(pageMoveRefusal(TREE, 'faq', { parent: 'nope' })).toBe('unknown_page');

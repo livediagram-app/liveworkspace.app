@@ -388,11 +388,27 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               label.weight && !label.bold ? { weight: label.weight } : undefined,
             );
   // An upright lane title turns about its frame's corner (docs/specs/009-elements/lane.md).
+  const decorated = labelStr ? withLabelDecoration(labelStr, el) : '';
   const turned =
-    labelStr && label?.turnAbout
-      ? `<g transform="rotate(-90 ${r2(label.turnAbout.x)} ${r2(label.turnAbout.y)})">${labelStr}</g>`
-      : labelStr;
+    decorated && label?.turnAbout
+      ? `<g transform="rotate(-90 ${r2(label.turnAbout.x)} ${r2(label.turnAbout.y)})">${decorated}</g>`
+      : decorated;
   return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${turned}</g>`;
+}
+
+/** A label's SVG with the element's underline and strikethrough on its text, as the canvas draws them
+ *  (docs/specs/020-import-export/export-fidelity.md "The rule"): every export drew the words plain. Wordmark
+ *  text carries its own. */
+function withLabelDecoration(
+  svg: string,
+  el: { textUnderline?: boolean; textStrikethrough?: boolean },
+): string {
+  const parts = [el.textUnderline ? 'underline' : '', el.textStrikethrough ? 'line-through' : '']
+    .filter(Boolean)
+    .join(' ');
+  return parts && !svg.includes(' text-decoration=')
+    ? svg.replace('<text ', `<text text-decoration="${parts}" `)
+    : svg;
 }
 
 // A label's lines as the canvas wraps them. One held to `maxLines` (a lane title in its gutter) reads in whole
