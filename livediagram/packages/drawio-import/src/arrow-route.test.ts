@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arrowPathPolyline, type BoxedElement } from '@livediagram/document';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   DRAWIO_CURVE_TOLERANCE_PX,
   axisOf,
@@ -253,4 +254,28 @@ describe('routeShape', () => {
     // draw.io draws one quadratic per corner; a handful of points per quadratic keeps it workable.
     expect(shape.curvePoints?.length ?? 0).toBeLessThanOrEqual(4 * (route.length - 2));
   });
+
+  // Every step measured every sample against the whole of both curves: a curved edge with 100 waypoints took 9.5
+  // seconds to import, one with 200 over a minute. Each span is now measured against its neighbours only.
+  it('samples a curve of a hundred corners in time near its length, still within the tolerance', () => {
+    const route = Array.from({ length: 100 }, (_, i) => ({ x: i * 10, y: i % 2 ? 0 : 50 }));
+    let shape: ReturnType<typeof routeShape> | undefined;
+    const ms = cpuMsOf(() => (shape = routeShape(route, true)));
+    expect(ms).toBeLessThan(cpuBudgetMs(1000));
+    const from = route[0]!;
+    const to = route[route.length - 1]!;
+    const free = (p: P) => ({ kind: 'free' as const, ...p });
+    const drawn = arrowPathPolyline(
+      'curved',
+      from,
+      to,
+      free(from),
+      free(to),
+      undefined,
+      undefined,
+      shape!.curvePoints,
+    );
+    expect(deviation(drawioCurve(route), drawn)).toBeLessThanOrEqual(DRAWIO_CURVE_TOLERANCE_PX);
+    expect(deviation(drawn, drawioCurve(route))).toBeLessThanOrEqual(DRAWIO_CURVE_TOLERANCE_PX);
+  }, 20_000);
 });

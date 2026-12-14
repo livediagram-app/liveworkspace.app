@@ -149,16 +149,18 @@ function drawioCurve(points: Pt[], perPiece: number): Pt[] {
   return out;
 }
 
-// The renderer's curve through points (a uniform Catmull-Rom spline, catmullRomPathD), sampled.
-function catmullRom(points: Pt[], perSegment = 16): Pt[] {
+// The renderer's curve through points (a uniform Catmull-Rom spline, catmullRomPathD), sampled
+// CURVE_PER_SEGMENT points on each segment: segment j runs from `out[j * CURVE_PER_SEGMENT]` on.
+const CURVE_PER_SEGMENT = 16;
+function catmullRom(points: Pt[]): Pt[] {
   const out: Pt[] = [points[0]!];
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[i - 1] ?? points[i]!;
     const p1 = points[i]!;
     const p2 = points[i + 1]!;
     const p3 = points[i + 2] ?? p2;
-    for (let s = 1; s <= perSegment; s++) {
-      const t = s / perSegment;
+    for (let s = 1; s <= CURVE_PER_SEGMENT; s++) {
+      const t = s / CURVE_PER_SEGMENT;
       const t2 = t * t;
       const t3 = t2 * t;
       const at = (a: number, b: number, c: number, d: number) =>
@@ -178,34 +180,68 @@ const segmentDistance = (p: Pt, a: Pt, b: Pt) => {
   return Math.hypot(p.x - a.x - vx * t, p.y - a.y - vy * t);
 };
 
-// How far `p` lies from the polyline `line`.
-const offLine = (p: Pt, line: Pt[]) =>
-  Math.min(...line.slice(1).map((q, i) => segmentDistance(p, line[i]!, q)));
+// How far `p` lies from the polyline `line[from..to]`.
+function offLine(p: Pt, line: Pt[], from: number, to: number): number {
+  let min = Infinity;
+  for (let i = from; i < to; i++) min = Math.min(min, segmentDistance(p, line[i]!, line[i + 1]!));
+  return min;
+}
+
+type SpanCheck = { worst: number; worstD: number; strays: number };
 
 /** The fewest points on draw.io's curve that the renderer's curve through them keeps within
  *  `DRAWIO_CURVE_TOLERANCE_PX` of draw.io's (blueprint step 12.9), both ends included: starting
  *  from the ends, the sample of draw.io's curve farthest from the renderer's joins the points until
- *  none is farther than the tolerance, and no point of the renderer's curve strays farther either. */
+ *  none is farther than the tolerance, and no point of the renderer's curve strays farther either.
+ *  Each span between kept points is measured against its own and its neighbours' stretch of the
+ *  other curve, and a new point re-measures only the spans its curve moves, so a route of hundreds
+ *  of corners costs about its samples, not their cube. */
 function curveThrough(points: Pt[]): Pt[] {
   const truth = drawioCurve(points, DRAWIO_CURVE_SAMPLES_PER_PIECE);
-  const kept = new Set([0, truth.length - 1]);
+  const kept = [0, truth.length - 1];
+  const checks: (SpanCheck | undefined)[] = [undefined];
   for (;;) {
-    const through = [...kept].sort((x, y) => x - y).map((i) => truth[i]!);
-    const drawn = catmullRom(through);
+    const drawn = catmullRom(kept.map((i) => truth[i]!));
+    const last = kept.length - 2;
     let worst = -1;
     let worstD = 0;
-    truth.forEach((p, i) => {
-      const d = offLine(p, drawn);
-      if (!kept.has(i) && d > worstD) {
-        worstD = d;
-        worst = i;
+    let strays = 0;
+    let worstSpan = -1;
+    for (let j = 0; j <= last; j++) {
+      let check = checks[j];
+      if (!check) {
+        const lo = Math.max(0, j - 1);
+        const hi = Math.min(last, j + 1);
+        check = { worst: -1, worstD: 0, strays: 0 };
+        for (let i = kept[j]! + 1; i < kept[j + 1]!; i++) {
+          const d = offLine(truth[i]!, drawn, lo * CURVE_PER_SEGMENT, (hi + 1) * CURVE_PER_SEGMENT);
+          if (d > check.worstD) {
+            check.worstD = d;
+            check.worst = i;
+          }
+        }
+        for (let s = j * CURVE_PER_SEGMENT; s <= (j + 1) * CURVE_PER_SEGMENT; s++)
+          check.strays = Math.max(
+            check.strays,
+            offLine(drawn[s]!, truth, kept[lo]!, kept[hi + 1]!),
+          );
+        checks[j] = check;
       }
-    });
-    const strays = Math.max(...drawn.map((p) => offLine(p, truth)));
-    if (worst < 0 || (worstD <= DRAWIO_CURVE_TOLERANCE_PX && strays <= DRAWIO_CURVE_TOLERANCE_PX)) {
-      return through;
+      if (check.worst >= 0 && check.worstD > worstD) {
+        worstD = check.worstD;
+        worst = check.worst;
+        worstSpan = j;
+      }
+      strays = Math.max(strays, check.strays);
     }
-    kept.add(worst);
+    if (worst < 0 || (worstD <= DRAWIO_CURVE_TOLERANCE_PX && strays <= DRAWIO_CURVE_TOLERANCE_PX)) {
+      return kept.map((i) => truth[i]!);
+    }
+    // Span worstSpan splits in two; a span's check reads the kept points two either side of it.
+    kept.splice(worstSpan + 1, 0, worst);
+    checks.splice(worstSpan, 1, undefined, undefined);
+    for (let j = Math.max(0, worstSpan - 2); j <= Math.min(kept.length - 2, worstSpan + 3); j++)
+      checks[j] = undefined;
   }
 }
 
