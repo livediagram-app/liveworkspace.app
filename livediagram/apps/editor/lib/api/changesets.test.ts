@@ -52,12 +52,25 @@ describe('apiListChangesets', () => {
     await apiListChangesets('owner-1', 'd1', null, { tab: 't 1' });
     expect(calls[1]).toMatch(/\/documents\/d1\/changesets\?tab=t%201$/);
   });
+
+  // A link visitor with no identity (an Embed in a frame) sends only its share code, which the api reads a tab with and
+  // nothing more: the history is not asked for, so no 400 lands in the console.
+  it('asks for nothing from a link visitor with no identity', async () => {
+    const fetch = vi.fn(() => Promise.resolve(Response.json({ changesets: [] })));
+    vi.stubGlobal('fetch', fetch);
+    expect(await apiListChangesets('owner-1', 'd1', 'share-code')).toEqual([]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });
 
 describe('apiChangesetBefore', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setTokenProvider(null);
+  });
 
   it("reads a changeset's tab before it (CV9)", async () => {
+    setTokenProvider(async () => 'jwt');
     const calls: string[] = [];
     vi.stubGlobal(
       'fetch',
@@ -73,12 +86,14 @@ describe('apiChangesetBefore', () => {
     expect(calls[0]).toMatch(/\/documents\/d1\/changesets\/cs_0000000001\/before$/);
   });
 
-  // A link visitor with no identity (an Embed in a frame) sends only its share code, which the api reads a tab with and
-  // nothing more: the history is not asked for, so no 400 lands in the console.
-  it('asks for nothing from a link visitor with no identity', async () => {
-    const fetch = vi.fn(() => Promise.resolve(Response.json({ changesets: [] })));
+  it('sends no read of a tab before a change with no identity, and fails it as unauthorised', async () => {
+    const fetch = vi.fn(() => Promise.resolve(Response.json({})));
     vi.stubGlobal('fetch', fetch);
-    expect(await apiListChangesets('owner-1', 'd1', 'share-code')).toEqual([]);
+    await expect(
+      apiChangesetBefore('owner-1', 'd1', 'cs_0000000001', 'share-code'),
+    ).rejects.toMatchObject({
+      status: 401,
+    });
     expect(fetch).not.toHaveBeenCalled();
   });
 });

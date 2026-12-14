@@ -55,9 +55,14 @@ export async function apiChangesetBefore(
   changesetId: string,
   shareCode: string | null,
 ): Promise<ChangesetBeforeResponse> {
+  const headers = await apiHeaders(ownerId, { share: shareCode });
+  // A link visitor with no identity has no caller to read as (the api would answer 400): refused unsent, as the api would.
+  if (!hasCaller(headers)) {
+    throw Object.assign(new Error('read the tab before a change: no caller'), { status: 401 });
+  }
   const res = await apiFetch(
     `${API_BASE}/documents/${documentId}/changesets/${encodeURIComponent(changesetId)}/before`,
-    { headers: await apiHeaders(ownerId, { share: shareCode }) },
+    { headers },
   );
   return expectOk<ChangesetBeforeResponse>(res, 'read the tab before a change');
 }
