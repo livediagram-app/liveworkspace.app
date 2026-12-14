@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PlanRoom } from './plan-room/plan-room';
+import { DocumentRoom } from './document-room/document-room';
 
-// A frame nested past the room's depth cap (docs/specs/015-api/api.md "every inbound frame"). It parses, but the room
-// could not write it back out: the sender's socket used to throw, and an Editor's op sat in the catch-up log, so every
-// later catch-up threw and nobody who reconnected or joined was caught up again.
+// Hostile frames the room must drop or survive (docs/specs/015-api/api.md "every inbound frame"). A frame nested past
+// the depth cap parses, but the room could not write it back out: the sender's socket used to throw, and an Editor's
+// op sat in the catch-up log, so every later catch-up threw and nobody who reconnected or joined was caught up again.
 
 type Socket = { sent: string[]; attachment: unknown };
 
@@ -24,11 +24,11 @@ function newRoom() {
     blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
     waitUntil: () => {},
   };
-  const room = new PlanRoom(state as unknown as DurableObjectState, {} as never);
-  const join = (id: string, role: 'edit' | 'view') => {
+  const room = new DocumentRoom(state as unknown as DurableObjectState, {} as never);
+  const join = (id: string, role: 'edit' | 'view', tabScope: string | null = null) => {
     const s: Socket = {
       sent: [],
-      attachment: { presenceId: id, verifiedRole: role, presence: null },
+      attachment: { presenceId: id, verifiedRole: role, presence: null, tabScope },
     };
     sockets.push(s);
     room.webSocketMessage(
@@ -90,5 +90,50 @@ describe('a frame nested past the depth cap', () => {
     for (const raw of ['null', '5', '[]']) {
       expect(() => room.webSocketMessage(wsOf(editor), raw)).not.toThrow();
     }
+  });
+
+  it('an op frame whose op is no object is dropped without a throw', () => {
+    const { room, join } = newRoom();
+    const editor = join('a', 'edit');
+    const viewer = join('b', 'view');
+    for (const ws of [editor, viewer]) {
+      for (const raw of [
+        '{"kind":"op"}',
+        '{"kind":"op","op":null}',
+        '{"kind":"op","op":7}',
+        '{"kind":"op","op":[]}',
+      ]) {
+        expect(() => room.webSocketMessage(wsOf(ws), raw), raw).not.toThrow();
+      }
+    }
+    expect(room.opLog).toHaveLength(0);
+  });
+});
+
+// A tab list whose entries are not tabs: the room redacts it for a tab-scoped session, and read each entry's id, so the
+// op threw on its way to the scoped socket after it was logged, and every later catch-up of a scoped session threw too.
+describe('a document-meta op whose tab list holds no tabs', () => {
+  it('reaches nobody scoped, and leaves the scoped catch-up working', () => {
+    const { room, join } = newRoom();
+    const editor = join('a', 'edit');
+    const scoped = join('s', 'edit', 't1');
+    const op = {
+      kind: 'document-meta',
+      name: 'D',
+      tabs: [null, 7, { id: 't1', name: 'T', orderIndex: 0 }],
+    };
+    expect(() =>
+      room.webSocketMessage(wsOf(editor), JSON.stringify({ kind: 'op', op })),
+    ).not.toThrow();
+    vi.advanceTimersByTime(1000);
+    expect(kinds(scoped)).not.toContain('op');
+    scoped.sent.length = 0;
+    expect(() =>
+      room.webSocketMessage(
+        wsOf(scoped),
+        JSON.stringify({ kind: 'sync', epoch: null, lastSeq: 0 }),
+      ),
+    ).not.toThrow();
+    expect(kinds(scoped)).toEqual(['catchup']);
   });
 });
