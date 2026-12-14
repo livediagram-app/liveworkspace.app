@@ -9761,6 +9761,9 @@ importers:
 
   packages/mcp-kit:
     dependencies:
+      '@liveworkspace/agent-verbs':
+        specifier: workspace:*
+        version: link:../agent-verbs
       '@liveworkspace/api-client':
         specifier: workspace:*
         version: link:../api-client

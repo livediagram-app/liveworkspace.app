@@ -83,6 +83,18 @@ describe('list_versions', () => {
     ]);
   });
 
+  // A tab by its name (docs/specs/015-api/mcp-server.md "A tab by its name").
+  it('reads the tab a name one tab alone has, in any case', async () => {
+    const { calls, tool } = harness((_m, path) =>
+      Response.json(path.endsWith('/versions') ? { versions: [] } : DOC),
+    );
+    const out = result(
+      await tool('list_versions').handler({ documentId: 'd1', tabId: 'second' }, AUTHED),
+    );
+    expect(out).toMatchObject({ tabId: 't2', tabName: 'Second' });
+    expect(calls).toContain('GET /api/documents/d1/tabs/t2/versions');
+  });
+
   it('names the tabs there are when the one named is not', async () => {
     const { tool } = harness(() => Response.json(DOC));
     const out = (await tool('list_versions').handler(
@@ -103,6 +115,22 @@ describe('restore_version', () => {
     const out = result(await tool('restore_version').handler(args, AUTHED));
     expect(calls).toEqual(['POST /api/documents/d1/tabs/t1/versions/v1/restore']);
     expect(out).toMatchObject({ restored: true, rev: 5, undoVersionId: 'v9' });
+  });
+
+  it('restores on the tab a name names, and names the tabs for a tab there is not', async () => {
+    const restored = { tabId: 't1', rev: 5, changesetId: 'cs_1', undoVersionId: 'v9' };
+    const { calls, tool } = harness((_m, path) => {
+      if (path === '/api/documents/d1') return Response.json(DOC);
+      if (path.includes('/tabs/t1/')) return Response.json({ restored });
+      return Response.json({ error: 'not_found' }, { status: 404 });
+    });
+    const out = result(await tool('restore_version').handler({ ...args, tabId: 'First' }, AUTHED));
+    expect(out).toMatchObject({ restored: true, tabId: 't1' });
+    expect(calls).toContain('POST /api/documents/d1/tabs/t1/versions/v1/restore');
+    const missing = await tool('restore_version').handler({ ...args, tabId: 'nope' }, AUTHED);
+    expect(text(missing)).toContain(
+      'No tab "nope" in this document. Tabs: Second (t2), First (t1).',
+    );
   });
 
   it('says when the version is already the content', async () => {

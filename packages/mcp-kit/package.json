@@ -49,6 +49,7 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/agent-verbs": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",
