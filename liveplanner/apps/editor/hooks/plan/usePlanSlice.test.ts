@@ -363,6 +363,74 @@ describe('a canvas Plan card dropped on a board', () => {
     expect(commit).toHaveBeenCalledOnce();
   });
 
+  it('lands by the board’s own rule: an Archive board archives the card, keeping its status', async () => {
+    const canvasDrop = vi.fn(() => ({ kind: 'archive' as const }));
+    const target = {
+      accepts: () => true,
+      refusal: () => '',
+      refuseAt: () => null,
+      canvasDrop,
+    } as unknown as PlanBoardTarget;
+    const off = registerPlanBoardTarget('board-1', target);
+    const { result, write, commit } = slice('doing');
+    await act(async () => {
+      result.current.dropPlanCardOnBoard(cardEl as unknown as Element, 'archived', 'board-1', 'l1');
+    });
+    expect(canvasDrop).toHaveBeenCalledWith('i1', {
+      status: 'archived',
+      laneKey: 'l1',
+      beforeId: null,
+    });
+    expect(write).toHaveBeenCalledWith({
+      kind: 'patch',
+      id: 'i1',
+      patch: { set: { archived: true } },
+    });
+    expect(commit).toHaveBeenCalledOnce();
+    off();
+  });
+
+  it('writes the board’s landing, never the All Cards column’s own status', async () => {
+    const move = { status: 'doing', before: null, set: { priority: 'high' } };
+    const target = {
+      accepts: () => true,
+      refusal: () => '',
+      refuseAt: () => null,
+      canvasDrop: () => ({ kind: 'move' as const, move }),
+    } as unknown as PlanBoardTarget;
+    const off = registerPlanBoardTarget('board-1', target);
+    const { result, write } = slice('doing');
+    await act(async () => {
+      result.current.dropPlanCardOnBoard(cardEl as unknown as Element, 'all', 'board-1', 'l2');
+    });
+    expect(write).toHaveBeenCalledWith({ kind: 'move', id: 'i1', move });
+    off();
+  });
+
+  it('refuses what the board refuses for that cell', () => {
+    const target = {
+      accepts: () => true,
+      refusal: () => '',
+      refuseAt: () => "Task cards can't be Done",
+      canvasDrop: () => ({ kind: 'move' as const, move: { status: 'done', before: null } }),
+    } as unknown as PlanBoardTarget;
+    const off = registerPlanBoardTarget('board-1', target);
+    const { result, write, notify } = slice('todo');
+    let answer: string | undefined;
+    act(() => {
+      answer = result.current.dropPlanCardOnBoard(
+        cardEl as unknown as Element,
+        'all',
+        'board-1',
+        'l1',
+      );
+    });
+    expect(answer).toBe('refused');
+    expect(write).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledWith("Task cards can't be Done");
+    off();
+  });
+
   it('keeps the canvas card when the move fails', async () => {
     const { result, write, commit } = slice('todo', false);
     await act(async () =>

@@ -35,6 +35,7 @@ export function hostInputOf(
       ? {
           items: plan.items,
           types: plan.types,
+          statusNames: plan.statusNames,
           addItems: plan.addItems,
           moveItems: plan.moveItems,
           patchItems: plan.patchItems,

@@ -1,5 +1,5 @@
 // A Plan card dragged on the canvas and released over a board's column (docs/specs/026-plan/plan-board.md
-// "Working on a board"): the column, and the board holding it, are read from the board's own DOM under the
+// "Working on a board"): the cell (its column and row), and the board holding it, are read from the board's own DOM under the
 // pointer. Null for a press that did not travel, a dragged element that is not a Plan card, or a release over
 // no column.
 import type { Element } from '@liveplanner/project';
@@ -7,7 +7,7 @@ import type { Element } from '@liveplanner/project';
 // How far the pointer travels before a release counts as a drop rather than a click.
 const PLAN_CARD_DROP_TRAVEL_PX = 4;
 
-type PlanCardCanvasDrop = { card: Element; status: string; boardId?: string };
+type PlanCardCanvasDrop = { card: Element; status: string; laneKey: string; boardId?: string };
 
 export function planCardCanvasDropAt(
   elements: readonly Element[],
@@ -28,5 +28,7 @@ export function planCardCanvasDropAt(
   if (!status) return null;
   // The board too, so its card types and the status are checked before anything moves.
   const boardId = cell.closest<HTMLElement>('[data-plan-board]')?.dataset.planBoard;
-  return { card, status, ...(boardId ? { boardId } : {}) };
+  // The row too, so the card takes its field and an All Cards board's status row its status (plan-board-moves.ts).
+  const laneKey = cell.dataset.planLane ?? '';
+  return { card, status, laneKey, ...(boardId ? { boardId } : {}) };
 }

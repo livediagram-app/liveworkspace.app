@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_TYPES, presetSetup, projectBoard, type Item } from '@liveplanner/items';
-import { boardMoveFor, groupDropMoves, sortedSlot } from './plan-board-moves';
+import {
+  boardMoveFor,
+  canvasDropWrite,
+  groupDropMoves,
+  newCardStatus,
+  sortedSlot,
+} from './plan-board-moves';
 
 let n = 0;
 const item = (status: string, rank: string, extra: Item['fields'] = {}, type = 'task'): Item => {
@@ -218,5 +224,146 @@ describe('groupDropMoves', () => {
         move: { status: 'doing', before: null, set: { assignee: sam }, clear: ['archived'] },
       },
     ]);
+  });
+});
+
+// docs/specs/026-plan/plan-board.md "All Cards": its one column names no state, so a drop only ever gives a card a
+// status row's status; any other row leaves the card's status as it is.
+describe('an All Cards board', () => {
+  const sam = { id: 's', name: 'Sam', color: '#0ea5e9' };
+  const column = () => presetSetup('all-cards').columns[0]!.status;
+
+  it("keeps each card's status when a group lands in the No status row", () => {
+    const a = item('todo', 'a');
+    const b = item('doing', 'b');
+    const loose = item('todo', 'c');
+    delete loose.fields['status'];
+    const setup = presetSetup('all-cards');
+    const p = projectBoard(setup, mapOf(a, b, loose));
+    const noStatus = p.lanes.find((l) => l.value === null)!;
+    const { moves } = groupDropMoves(
+      setup,
+      p,
+      mapOf(a, b),
+      [a.id, b.id],
+      { status: column(), laneKey: noStatus.key, beforeId: null },
+      () => false,
+    );
+    expect(moves.map((m) => m.move.status)).toEqual(['todo', 'doing']);
+  });
+
+  it("gives a row's field and keeps the status, for one card and for a group", () => {
+    const a = item('todo', 'a');
+    const b = item('doing', 'b');
+    const setup = { ...presetSetup('all-cards'), swimlaneBy: 'assignee' as const };
+    const p = projectBoard(setup, mapOf(a, b, item('done', 'c', { assignee: sam })));
+    const samRow = p.lanes.find((l) => l.value !== null)!;
+    const slot = { status: column(), laneKey: samRow.key, beforeId: null };
+    expect(boardMoveFor(setup, p, a, a.id, slot)).toEqual({
+      status: 'todo',
+      before: null,
+      set: { assignee: sam },
+    });
+    const { moves } = groupDropMoves(setup, p, mapOf(a, b), [a.id, b.id], slot, () => false);
+    expect(moves.map((m) => [m.move.status, m.move.set?.['assignee']])).toEqual([
+      ['todo', sam],
+      ['doing', sam],
+    ]);
+  });
+
+  it('never gives a card without a status the column’s own', () => {
+    const none = item('todo', 'a');
+    delete none.fields['status'];
+    const setup = { ...presetSetup('all-cards'), swimlaneBy: 'assignee' as const };
+    const p = projectBoard(setup, mapOf(none, item('done', 'c', { assignee: sam })));
+    const samRow = p.lanes.find((l) => l.value !== null)!;
+    const move = boardMoveFor(setup, p, none, none.id, {
+      status: column(),
+      laneKey: samRow.key,
+      beforeId: null,
+    });
+    expect(move).toEqual({ before: null, set: { assignee: sam } });
+  });
+
+  it('makes a new card in a status row with that status, and in any other row with none', () => {
+    const sam = { id: 's', name: 'Sam', color: '#0ea5e9' };
+    const setup = presetSetup('all-cards');
+    const loose = item('todo', 'a');
+    delete loose.fields['status'];
+    const p = projectBoard(setup, mapOf(item('doing', 'b'), loose));
+    const doing = p.lanes.find((l) => l.value === 'doing');
+    const none = p.lanes.find((l) => l.value === null);
+    expect(newCardStatus(setup, column(), doing)).toBe('doing');
+    expect(newCardStatus(setup, column(), none)).toBe('');
+    const byPerson = { ...setup, swimlaneBy: 'assignee' as const };
+    const q = projectBoard(byPerson, mapOf(item('done', 'c', { assignee: sam })));
+    expect(newCardStatus(byPerson, column(), q.lanes[0])).toBe('');
+    expect(newCardStatus(threeColumns(), 'doing', undefined)).toBe('doing');
+  });
+});
+
+// docs/specs/026-plan/plan-board.md "Working on a board": a canvas Plan card dropped on a board lands as a board's card
+// does, never taking an All Cards or Archive column's own status.
+describe('canvasDropWrite', () => {
+  const sam = { id: 's', name: 'Sam', color: '#0ea5e9' };
+
+  it("keeps the card's own status on an All Cards board outside a status row, and gives the row's field", () => {
+    const a = item('doing', 'a');
+    const setup = { ...presetSetup('all-cards'), swimlaneBy: 'assignee' as const };
+    const p = projectBoard(setup, mapOf(a, item('done', 'c', { assignee: sam })));
+    const samRow = p.lanes.find((l) => l.value !== null)!;
+    const column = setup.columns[0]!.status;
+    expect(
+      canvasDropWrite(setup, p, a, { status: column, laneKey: samRow.key, beforeId: null }),
+    ).toEqual({
+      kind: 'move',
+      move: { status: 'doing', before: null, set: { assignee: sam } },
+    });
+  });
+
+  it("takes a status row's status on an All Cards board, never the column's own", () => {
+    const a = item('todo', 'a');
+    const setup = presetSetup('all-cards');
+    const p = projectBoard(setup, mapOf(a, item('done', 'b')));
+    const done = p.lanes.find((l) => l.value === 'done')!;
+    const write = canvasDropWrite(setup, p, a, {
+      status: setup.columns[0]!.status,
+      laneKey: done.key,
+      beforeId: null,
+    });
+    expect(write).toEqual({ kind: 'move', move: { status: 'done', before: null } });
+    // Already where it lands (the end of its own cell): still never the column's status.
+    const noStatus = projectBoard(setup, mapOf(a));
+    const own = noStatus.lanes.find((l) => l.value === 'todo')!;
+    expect(
+      canvasDropWrite(setup, noStatus, a, {
+        status: setup.columns[0]!.status,
+        laneKey: own.key,
+        beforeId: null,
+      }),
+    ).toEqual({ kind: 'move', move: { status: 'todo', before: null } });
+  });
+
+  it('archives a card dropped on an Archive board, writing no status', () => {
+    const a = item('doing', 'a');
+    const setup = presetSetup('archive');
+    const p = projectBoard(setup, mapOf(a));
+    const slot = {
+      status: setup.columns[0]!.status,
+      laneKey: p.lanes[0]?.key ?? '',
+      beforeId: null,
+    };
+    expect(canvasDropWrite(setup, p, a, slot)).toEqual({ kind: 'archive' });
+  });
+
+  it('moves to the end of an ordinary column, restoring an archived card', () => {
+    const a = item('todo', 'a', { archived: true });
+    const setup = threeColumns();
+    const p = projectBoard(setup, mapOf(a, item('doing', 'b')));
+    const write = canvasDropWrite(setup, p, a, { status: 'doing', laneKey: '', beforeId: 'x' });
+    expect(write).toEqual({
+      kind: 'move',
+      move: { status: 'doing', before: null, clear: ['archived'] },
+    });
   });
 });

@@ -32,7 +32,7 @@ import { moveStatusRefusal, cardsStayedMessage } from '@/hooks/plan/status-refus
 import type { PlanContextValue } from './PlanContext';
 import type { PlanPalette } from './plan-palette';
 import { PlanBoardTileArt } from './plan-tile-art';
-import { selectionCountLabel } from './board-selection';
+import { moveToColumns, selectionCountLabel } from './board-selection';
 import {
   archivePatches,
   assignPatches,
@@ -112,6 +112,8 @@ export function BoardSelectionBar({
     plan.announce(done);
   };
   const cards = (k: number) => (k === 1 ? '1 card' : `${k} cards`);
+  // An All Cards board offers the plan's states, an Archive board none (moveToColumns).
+  const moveColumns = moveToColumns(setup, plan.statusNames);
 
   const moveTo = (status: string) => {
     setOpen(null);
@@ -189,7 +191,9 @@ export function BoardSelectionBar({
         >
           {selectionCountLabel(n)}
         </span>
-        {button('Move To', <MoveIcon />, toggle('move'), { menu: 'move' })}
+        {moveColumns.length
+          ? button('Move To', <MoveIcon />, toggle('move'), { menu: 'move' })
+          : null}
         {someOffer(selected, types, 'assignee')
           ? button('Assign', <AssignIcon />, toggle('assign'), { menu: 'assign' })
           : null}
@@ -241,7 +245,7 @@ export function BoardSelectionBar({
           onClose={() => setOpen(null)}
         >
           {open.menu === 'move' ? (
-            <MoveToMenu columns={setup.columns} onPick={moveTo} />
+            <MoveToMenu columns={moveColumns} onPick={moveTo} />
           ) : open.menu === 'assign' ? (
             <AssignMenu
               people={plan.people}

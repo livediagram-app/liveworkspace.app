@@ -6,6 +6,7 @@ import type { LockHolder } from '@liveworkspace/workbench/components/canvas/Lock
 import type { CardHoldState } from '@/lib/card-lock';
 import { useCardHold } from './useCardHold';
 import type { Element, Tab } from '@liveplanner/project';
+import { ARCHIVED_FIELD } from '@liveplanner/items';
 import type {
   FieldRetypeTarget,
   ItemPerson,
@@ -281,30 +282,45 @@ export function usePlanSlice(opts: {
   const notifyRef = useLatest(opts.notify);
   const notify = useCallback((message: string) => notifyRef.current?.(message), [notifyRef]);
   const dropPlanCardOnBoard = useCallback(
-    (card: Element, status: string, boardId?: string): 'refused' | undefined => {
+    (card: Element, status: string, boardId?: string, laneKey = ''): 'refused' | undefined => {
       const itemId = card.type === 'shape' ? card.planCard?.itemId : undefined;
       const item = itemId ? planItems.items.get(itemId) : undefined;
       if (!itemId || !item) return undefined;
       const target = boardId ? planBoardTarget(boardId) : undefined;
+      // The board's own landing (plan-board.md "Working on a board"): an All Cards or Archive column's status is
+      // never written to the card; an Archive board archives it.
+      const slot = { status, laneKey, beforeId: null };
+      const landing = target?.canvasDrop?.(itemId, slot) ?? null;
       const refused =
         target && !target.accepts(itemId)
           ? target.refusal()
-          : moveStatusRefusal(
-              itemTypes.types,
-              item,
-              { status },
-              (s) => statusNamesRef.current.get(s) ?? s,
-            );
+          : landing
+            ? target!.refuseAt(item, slot)
+            : moveStatusRefusal(
+                itemTypes.types,
+                item,
+                { status },
+                (s) => statusNamesRef.current.get(s) ?? s,
+              );
       if (refused) {
         announce(refused);
         notifyRef.current?.(refused);
         return 'refused';
       }
-      track('Plan', 'Moved', 'Board');
-      void write({ kind: 'move', id: itemId, move: { status, before: null } }).then((ok) => {
+      const archive = landing?.kind === 'archive';
+      track('Plan', 'Moved', archive ? 'Archive' : 'Board');
+      void write(
+        archive
+          ? { kind: 'patch', id: itemId, patch: { set: { [ARCHIVED_FIELD]: true } } }
+          : {
+              kind: 'move',
+              id: itemId,
+              move: landing?.kind === 'move' ? landing.move : { status, before: null },
+            },
+      ).then((ok) => {
         if (!ok) return;
         removeCard(card.id);
-        announce('Card filed on the board');
+        announce(archive ? 'Card archived' : 'Card filed on the board');
       });
       return undefined;
     },

@@ -38,6 +38,7 @@ import {
   type CardTypeChange,
   type ItemTypeCatalogue,
 } from '@liveplanner/items';
+import { moveToColumns } from '@/components/plan/board-selection';
 import { forPeople, type PlanAiApplied, type PlanAiLine } from './plan-ai-lines';
 
 export type BoardActions = {
@@ -79,13 +80,22 @@ export async function applyBoardChanges(input: {
   setup: PlanBoardSetup;
   items: ReadonlyMap<string, Item>;
   types: readonly ItemTypeDef[];
+  // The plan's states, in order (usePlanStatusNames): the columns an All Cards board's adds and moves name.
+  statusNames?: ReadonlyMap<string, string> | undefined;
   changes: readonly PlanAiChange[];
   actions: BoardActions;
 }): Promise<PlanAiApplied> {
   const { setup, changes, actions } = input;
   let types = input.types;
   const live = [...input.items.values()].filter((i) => !isTrashed(i));
-  const statuses = setup.columns.map((c) => ({ status: c.status, name: c.name }));
+  // An All Cards or Archive board's one column names no state, so it is never written to a card (plan-ai.md "On a
+  // board"): an All Cards board names the plan's states, an Archive board none.
+  const columns = moveToColumns(setup, input.statusNames ?? new Map());
+  const statuses = columns.map((c) => ({ status: c.status, name: c.name }));
+  const noArchive = () => {
+    if (setup.archive)
+      throw new Stop('An Archive board takes no new or moved cards: archive a card from its menu.');
+  };
   const naming = { statuses, items: live };
   // The board's types as the turn's card type changes leave them.
   const taken = () => boardAddTypes(setup, types);
@@ -164,6 +174,7 @@ export async function applyBoardChanges(input: {
   const resolve = (c: PlanAiChange): string => {
     switch (c.op) {
       case 'add': {
+        noArchive();
         const named = str(c['type']);
         const asked = named ? must(resolveType(named, taken())).type : taken()[0];
         if (!asked) throw new Stop('This board takes no card type yet: add one in Card Types.');
@@ -172,9 +183,11 @@ export async function applyBoardChanges(input: {
         const wanted = str(c['status']);
         const status = wanted
           ? must(resolveStatus(wanted, statuses)).status
-          : (setup.columns.find((col) => typeAllowsStatus(type, col.status))?.status ??
-            setup.columns[0]?.status);
-        if (!status) throw new Stop('This board has no column to put a card in.');
+          : (columns.find((col) => typeAllowsStatus(type, col.status))?.status ??
+            columns[0]?.status);
+        // An All Cards board with no state to name makes the card with none (its No status row).
+        if (!status && !setup.allCards)
+          throw new Stop('This board has no column to put a card in.');
         const { fields } = given;
         const title = str(c['title']) ?? str(fields['title']) ?? type.newTitle ?? 'New card';
         const all: ItemFields = { ...(fields as ItemFields), title };
@@ -182,7 +195,11 @@ export async function applyBoardChanges(input: {
         if (!valid.ok) throw new Stop(unfit(type, valid.field));
         const missing = missingRequiredFields(type, valid.fields);
         if (missing.length) throw new Stop(`${requiredFieldsMessage(type, missing)}.`);
-        creates.push({ type: type.id, fields: valid.fields, place: { status } });
+        creates.push({
+          type: type.id,
+          fields: valid.fields,
+          ...(status ? { place: { status } } : {}),
+        });
         return `Added “${title}”`;
       }
       case 'set': {
@@ -211,6 +228,7 @@ export async function applyBoardChanges(input: {
         return `Changed ${refOf(item)}`;
       }
       case 'move': {
+        noArchive();
         const { item } = must(resolveItem(text(c['item']), live));
         const { status, name } = must(resolveStatus(text(c['status']), statuses));
         moves.push({ id: item.id, move: { status } });

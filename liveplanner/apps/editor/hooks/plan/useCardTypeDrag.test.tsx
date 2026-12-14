@@ -39,6 +39,7 @@ beforeEach(() => {
     addCard: vi.fn(),
     refuseAt: vi.fn(() => null),
     place: vi.fn(),
+    canvasDrop: vi.fn(() => null),
   };
   unregister = registerPlanBoardTarget('b1', target as unknown as PlanBoardTarget);
 });
