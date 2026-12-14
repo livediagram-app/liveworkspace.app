@@ -272,6 +272,38 @@ share):
 A phone and a window narrower than `sm` are unchanged: the sidebar is the drawer and the pane is the screen less its
 16 px sides.
 
+#### The first load fans in
+
+The first time the Explorer shows its content in a page session, what it shows fans in from the top (owner,
+2026-12-14, Work Tracker 1830: "like a fan down like cards have in liveplanner"), with liveplanner's board header
+entrance ([plan-board.md](../../../../liveplanner/docs/specs/026-plan/plan-board.md) "The header arrives laid out,
+then fans in"):
+
+- **The motion.** Each piece fades up from 6 px low at 97% scale (the shared `dialog-in` keyframe) over the `micro`
+  motion token (150 ms), eased `cubic-bezier(0.16, 1, 0.3, 1)`, one beat after the piece before it. Transform and
+  opacity only, so nothing moves the layout and nothing is measured off its place.
+- **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: Home's top
+  row (Continue and Pinned, or their placeholders) as one piece, the Edit Layout row, then the widgets row by row
+  across the columns (Home: main then side; a space: left to right), and a space's stats row first. It plays as the
+  dashboard is first drawn, its panels with their loading looks if the read is still out: what fills them later
+  simply appears in them.
+- **Files: the folder and file tiles.** On the shared 10 ms cascade beat, folders then files in the order they are
+  drawn: the Cards grid left to right and down, the List and Details rows (and Shared With Me's) top to bottom. It
+  plays when the list first arrives, never on its loading placeholders.
+- **The cap.** The delay stops at the shared cascade cap (`--motion-cascade-cap`, 100 ms), so however big the folder,
+  the last tile lands by 250 ms; everything past the cap arrives together with it.
+- **Only once.** The first view the Explorer opens on claims it, when its content first draws; nothing fans in after:
+  switching to another view or a space's tab (Dashboard, Files, Assets, Trash, Usage), opening a folder, Back, a sort,
+  a filter or Which apps, a view's layout switched, a list read again after an edit, and items that arrive later
+  (another tab, the next page, a scroll) all show at once. A first view with nothing to fan (the Inbox, an empty
+  folder) still uses it up. Leaving the Explorer for an item and coming back in the same page session plays nothing;
+  a reload is a new page session.
+- **Reduced motion** (the system setting or the in-app Reduce motion): nothing fans in; everything is there at once.
+- **Built once**: `useFirstLoadFanIn` (`ui/first-load.ts`) marks the view's root `data-fan-in` for 600 ms from its
+  first draw, without a render; `explorer.css` gives the marked pieces the animation, and the shared stagger utilities
+  in `@liveworkspace/tailwind-config` (`.stagger-enter` with `--stagger-i`, and `.stagger-children` for a list's
+  children) give the beat and the cap, as in every app and the site.
+
 #### Home's layout
 
 Home is a dashboard under its hero (owner, 2026-12-01, the approved Home redesign; it replaced the week-at-a-glance
