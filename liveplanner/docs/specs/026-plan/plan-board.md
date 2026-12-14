@@ -1021,8 +1021,7 @@ own keys move between them. In the Setup Board and Setup Sheet dialogs it wears 
 
 Left as they are: the board preset gallery (PlanBoardPicker: large visual previews to compare), the glyph palette
 (GlyphPicker: an icon grid, where a row each would be far too long) and a type's Display size switch (ItemTypeDisplay:
-a two-way segmented control, not a list of options), and the palette's Plan tiles (cards and views to drag onto the
-canvas, part of the palette's catalogue, not a setting).
+a two-way segmented control, not a list of options).
 
 ## Focus
 
@@ -1032,8 +1031,7 @@ canvas, part of the palette's catalogue, not a setting).
   fit-to-screen margin, zooming in no further than 150%. Pressed again while the view already fits it, it glides out
   to fit everything on the tab. The view is the person's own, never saved or sent. Anything else moving the view
   while it glides (a wheel, a pinch, a pan, another fit) takes over: the glide stops where it is.
-- A board, visualisation or Sheet this person adds (placed from the palette, dropped, drawn to size, picked in Start
-  Planning) glides into view the same way (on a phone too, in place of the scroll that reveals other new elements).
+- A board, visualisation or Sheet this person adds (picked in Start Planning, or dropped) glides into view the same way (on a phone too, in place of the scroll that reveals other new elements).
   A peer's add, an undo or a tab switch does not move the view.
 - Telemetry: `Plan · Toggled · BoardFocused` / `SheetFocused`.
 
@@ -1049,12 +1047,11 @@ A board can be maximised to work on it without the rest of the canvas around it.
 - In Plan mode, the board's header ends with **Maximise Board** (a maximise icon, with a tooltip) at its top
   right.
 - Maximised, the board fills the canvas area: it is drawn over the canvas and everything on it, while the
-  editor's chrome stays as the person has it (the header, the tab bar and footer, and the palette as a toolbar or
-  panels, per their setting); zen mode is not switched on (a zen mode the person had on stays on). It starts clear
+  editor's chrome stays as the person has it (the header, the tab bar and footer); zen mode is not switched on (a zen mode the person had on stays on). It starts clear
   of the chrome laid over the canvas, measured from that chrome as it is (never a fixed number): below the Toolbar
-  layout's top row (the menu button and mode menu at the top left, the palette toolbar at the top centre), and
-  beside the layout's own panels (the Explorer, the Palette as panels: a panel nearer the left edge pushes the left
-  side in, one nearer the right the right side). It runs down to the canvas's foot: the bottom-right controls (undo, the dock, zoom) float over it,
+  layout's top row (the menu button and mode menu at the top left), and beside any panel that is part of the layout
+  (a panel nearer the left edge pushes the left side in, one nearer the right the right side; Plan has none today, the
+  Explorer being a popover). It runs down to the canvas's foot: the bottom-right controls (undo, the dock, zoom) float over it,
   still clickable, and its last cards are reached by scrolling. The Map is hidden while a board is maximised or fills
   its tab (there is no canvas to map) and comes back when it is restored. Around the board, the whole canvas area is
   painted with the canvas's own background (its colour and pattern, an animated pattern moving there as on the canvas),
@@ -1069,28 +1066,25 @@ A board can be maximised to work on it without the rest of the canvas around it.
   open and add, and widgets filter. The header does not move the board while it is maximised.
 - **The header holds the top row**: maximised (or filling its tab), a board, view or Sheet does not start below the
   Toolbar layout's top row; it starts at the top of the canvas area, and its header grows to that row's height
-  (`HeaderBand`), so the menu button, the mode menu and the palette toolbar float inside the header instead of over
-  a strip of canvas above it. The palette leaves the centre for the header's right end, 12 px before its controls,
-  so the middle of the header is the title's and widgets'. Its controls (the view's own, Maximise or Restore, the cog)
-  sit together at its right end straight on the header, with no card of their own, its buttons the palette's tile size
-  (36 px); the last one stands as far in from the element's right edge as the menu's first does from its left. In the
-  band the menu box and the palette (a mode's strip, or a board's cards) drop their cards too (no border, no fill, no
-  shadow, no hue), so the top row reads as the board's,
+  (`HeaderBand`), so the menu button and the mode menu float inside the header instead of over a strip of canvas
+  above it. Its controls (the view's own, Maximise or Restore, the cog)
+  sit together at its right end straight on the header, with no card of their own, its buttons 36 px; the last one stands as far in from the element's right edge as the menu's first does from its left. In the
+  band the menu box drops its card too (no border, no fill, no shadow, no hue), so the top row reads as the board's,
   view's or sheet's own header: the menu and name at the left, the controls at the right, and a hairline under it all
   (a board's header draws one there, as a Sheet's and a view's always have). The bottom-right buttons (Undo, the Plan strip, Theme, Zoom) move inside its frame while it covers the canvas: 16
   px further in and 20 px further up than on a canvas, clear of its edge and its scrollbar (not on a Dashboard's
   page). A board's **widgets** ride with the controls at the band's right, before the cog behind a hairline, so the right
   of the top row is one run of widgets and controls. The controls and a Sheet's toolbar are the menu box's height on screen (46 px at a 100% toolbar UI scale, its
   controls and inset scaling with it, its hairline not; `--plan-band-card-h`). The header's own content keeps clear of them: its title, count and widgets
-  start after the mode menu and stop short of the palette (truncating, or the widgets scrolling, as they do when
-  narrow). It is laid out this way only when there is room: at least 140 px between the mode menu and the palette
-  with the palette at the right (a desktop or a wide tablet). On a phone (a window under 640 px) it still holds the
+  start after the mode menu and stop short of the controls (truncating, or the widgets scrolling, as they do when
+  narrow). It is laid out this way only when there is room: at least 140 px after the mode menu (a desktop or a wide
+  tablet). On a phone (a window under 640 px) it still holds the
   top row, more simply: its header is centred on the menu box (inside the element's border, down to a hairline under
   it, so its title, widgets and buttons stand level with the menu box and the corner card), its content starting
   4 px after the box, the name staying in the header and the controls as they are. The menu box takes the element's surface there too. The header follows the row
-  as it changes (the palette's category switching its width, the window resizing). With no palette in the row (it is
-  hidden, below, or the person may not edit) the header holds the menu alone, its content running on to its controls.
-  The menu box and the palette in the band wear the element's hue: a 10% mix of it into the chrome's own light or
+  as it changes (the window resizing). Plan shows [no palette](plan-mode.md#no-palette), so the header holds the menu
+  alone, its content running on to its controls.
+  The menu box in the band wears the element's hue: a 10% mix of it into the chrome's own light or
   dark card, and a 40% mix for their border, so their ink reads as ever. The hue is the element's board or sheet
   preset's (Style presets "Boards and sheets"), else its own border colour; an element in the theme's neutral colours
   leaves the chrome as it is.
