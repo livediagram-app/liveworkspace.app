@@ -190,8 +190,9 @@ Written once for the one centre (`@liveworkspace/help-site` owns the code, `apps
   follows `apps`), `meta-descriptions.test.ts` (50 to 160 characters, unique titles), `article-route.test.ts`.
 - **Header.** `SiteHeader` (`@liveworkspace/ui`) with `wide`, no ShareRail, a fixed 72px (`h-18`) at every breakpoint,
   the app's `ctaSurface="Help"` pair in an app's scope, Start Blank hidden below `md`.
-- **Moved stubs.** Terms and Privacy stubs under `/help/policies/...` bind `@liveworkspace/help-site/lib/moved`
-  (thin `noindex` client redirects), listed with the other retired paths in `HELP_REDIRECTS`.
+- **Moved stubs.** Retired paths answer through `HELP_REDIRECTS`. The one stub page left, liveplanner's
+  `app/tabs/add-to-project/page.tsx`, binds `addToPlanMoved` from `@liveworkspace/help-site/lib/moved` (a thin
+  `noindex` client redirect); the marketing sites' `/terms` stubs bind its `termsMoved`.
 - **Retired articles.** `lib/retired-articles.test.ts` pins every redirect target to a live page and keeps live
   articles and categories from being redirected away; a retired category's whole subtree maps to the help home.
 - **Repair tool.** `BrowserRepairTool` renders the shared `BrowserRepairPanel` plus the browser checks on the

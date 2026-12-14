@@ -18,9 +18,6 @@ import { AUTOMATION_RUNS_PER_DAY } from '@liveworkspace/automations';
 
 // --- Automation Runs ---
 
-/** The item's fixed 1,000 runs a day are spent (on every tier, and with Pro off): no tier named, nothing offered. */
-export const RUNS_SPENT = 'Daily limit reached: rules run again tomorrow.';
-
 /** The owner's month of runs is used: "This month's automation runs are used. Rules run again on 1 December." and,
  *  for someone who may upgrade, "Pro has 5,000 a month." */
 export function runsUsedWords(voice: TierVoice, now: number, locale?: string): TierWords {

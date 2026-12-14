@@ -141,5 +141,3 @@ export function itemDriver(input: ItemDriverInput) {
       ).map((r) => ({ ...(JSON.parse(r.body) as { ruleId: string }), result: r.result })),
   };
 }
-
-export type ItemDriver = ReturnType<typeof itemDriver>;

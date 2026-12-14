@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem, type FakeIndex } from '../test/fakeClient';
 import { Explorer } from '../explorer/Explorer';
-import { explorerPath, teamOfView, viewFromLocation, type ExplorerView } from '../views';
+import { explorerPath, viewFromLocation, type ExplorerView } from '../views';
 import { spaceHostsOf } from './context';
 import { appLibraryHosts, everyAppLibraryHosts } from './http';
 import { itemsByFolder } from './SpaceLibraryItems';
@@ -101,12 +101,8 @@ describe('addresses', () => {
       const [path, search = ''] = explorerPath(theirs).split('?');
       expect(viewFromLocation(explorerPath(mine))).toEqual(mine);
       expect(viewFromLocation(path!, search)).toEqual(theirs);
-      expect(teamOfView(theirs)).toBe('t 1');
-      expect(teamOfView(mine)).toBeNull();
     }
     expect(explorerPath({ kind: 'gallery', team: 't1' })).toBe('/explorer/images?team=t1');
-    expect(teamOfView({ kind: 'team', id: 't2' })).toBe('t2');
-    expect(teamOfView({ kind: 'all' })).toBeNull();
   });
 
   it("gives each space's Trash its own address, My Work's the one Trash's old one", () => {
@@ -124,8 +120,6 @@ describe('addresses', () => {
       const [path, search = ''] = explorerPath(v).split('?');
       expect(viewFromLocation(path!, search)).toEqual(v);
     }
-    expect(teamOfView({ kind: 'trash', team: 't 1' })).toBe('t 1');
-    expect(teamOfView({ kind: 'trash' })).toBeNull();
   });
 });
 

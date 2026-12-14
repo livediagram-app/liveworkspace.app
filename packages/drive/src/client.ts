@@ -119,8 +119,6 @@ export type DriveClient = ReturnType<typeof createDriveClient>;
 
 /** The page every Connect leaves for (liveworkspace/docs/specs/005-drive/drive.md "Connecting"). */
 export const DRIVE_CONNECT_PATH = '/drive/connect';
-export const DRIVE_CONNECTED_PATH = '/drive/connected';
-export const DRIVE_OPEN_PATH = '/drive/open';
 /** The help article on Google Drive sync (the one help centre's, every app's and All Apps'), on whichever address
  *  links it. */
 export const DRIVE_HELP_PATH = '/help/account-and-data/google-drive/';

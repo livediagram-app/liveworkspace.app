@@ -9,7 +9,7 @@ Defaults are cited as `PAn` ([DEFAULTS.md](DEFAULTS.md)). Paths are relative to 
 | `packages/workbench/src/lib/peer-reveals.ts`                          | `peerRevealItemsOf(op)`: a room op to the elements it added, changed, removed |
 | `packages/workbench/src/hooks/collab/usePeerEditReveals.ts`           | The editor's half: who sent it, the setting, ghosts, the drag skip            |
 | `packages/workbench/src/components/canvas/ChangesetRevealOverlay.tsx` | The one overlay: rings, name tags, ghosts, the off-screen chips               |
-| `packages/workbench/src/styles/peer-reveal.css`                       | The reveal keyframes, imported by each editor's `app/globals.css`             |
+| `packages/workbench/src/styles/peer-activity.css`                     | The reveal keyframes, imported by each editor's `app/globals.css`             |
 | `packages/workbench/src/lib/cursor-glide.ts`                          | The glide's maths: `glideStep`, `GLIDE_MS`, `CURSOR_REST_MS`                  |
 | `packages/workbench/src/components/canvas/RemoteCursor.tsx`           | Each cursor glides by transform and rests after `CURSOR_REST_MS`              |
 | `packages/workbench/src/lib/drawn-cursors.ts`                         | Whose cursors this screen draws now, for the name tag's "One name per person" |

@@ -44,11 +44,6 @@ export async function rekeyedLegacyGuestOwner(oldGuestId: string, secret: string
   return `guest_${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-/** Whether an old owner id is an account's (a Clerk id) rather than a guest's. */
-export function isOldAccountId(ownerId: string): boolean {
-  return ownerId.startsWith('user_');
-}
-
 // ---- The apps' migration door --------------------------------------------------------------------------------------
 //
 // `PUT /api/internal/items/:id/migration` on each app's api, with `Authorization: Bearer <MIGRATION_KEY>` (the bulk

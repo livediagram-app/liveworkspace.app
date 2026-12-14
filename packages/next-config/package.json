@@ -12,8 +12,7 @@
     ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
-    },
-    "./asset-size-gate": "./asset-size-gate.js"
+    }
   },
   "scripts": {
     "test": "vitest run",

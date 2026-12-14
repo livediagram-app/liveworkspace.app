@@ -239,5 +239,3 @@ export function createTabDrafts<T extends { id: string }>(store: TabDraftStore) 
 
   return { write, saveStarted, saveLanded, read, settle, takeReplay, discard, subscribe };
 }
-
-export type TabDrafts<T extends { id: string }> = ReturnType<typeof createTabDrafts<T>>;

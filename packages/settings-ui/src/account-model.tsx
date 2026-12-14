@@ -131,7 +131,6 @@ export const ACCOUNT_CATEGORY_IDS = [
   'accessibility',
   'calls',
   'ai',
-  'brand',
   'data',
   'extension',
   'tokens',
@@ -146,7 +145,7 @@ export function accountCategoryTile(id: AccountCategoryId): ReactNode {
 }
 
 /** The account's categories, by their own ids (the panel prefixes them `account:`), in the order they are listed:
- *  Profile, Subscription (with Pro on), Notifications, Privacy, Accessibility, Calls (with a host that lists Spaces), AI, Brand Kit, Your Data and
+ *  Profile, Subscription (with Pro on), Notifications, Privacy, Accessibility, Calls (with a host that lists Spaces), AI, Your Data and
  *  Browser Extension (the rail’s Account), then API Tokens (its Developers). */
 export function accountCategories(section: AccountSection): SettingsCategory[] {
   const {

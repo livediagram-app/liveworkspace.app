@@ -117,14 +117,6 @@ const TYPES = PLATFORM_OWN_TELEMETRY_EVENTS as Record<string, readonly (string |
 // batch's app is the scope. `View`, `Helpful` and `Unhelpful` carry the article's telemetry id, a bounded token;
 // `Searched` the outcome ('Results' | 'NoResults'), never the query; `Changed` the app switch's move
 // ('Scope.<scope>').
-export const PLATFORM_HELP_TELEMETRY_ACTIONS = [
-  'View',
-  'Searched',
-  'Helpful',
-  'Unhelpful',
-  'Changed',
-] as const;
-
 const HELP_SEARCH_TYPES: readonly string[] = ['Results', 'NoResults'];
 const HELP_SCOPE_TYPE =
   /^Scope\.(all|livediagram|liveplanner|livedocuments|livedesign|livehuddle)$/;

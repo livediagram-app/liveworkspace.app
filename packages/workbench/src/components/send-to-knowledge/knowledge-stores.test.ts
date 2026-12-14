@@ -2,6 +2,7 @@
 // Send to Knowledge Base's chips (liveworkspace/docs/specs/004-index/send-to-knowledge.md "The chips"): the source's
 // sends by element, the knowledgebase's received sends by link, and the page's Sent From chip drawn after the line
 // that links back. Never polled; a failed read keeps what was there.
+import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../lib/index-client', () => ({ indexClient: {} }));
@@ -9,7 +10,7 @@ vi.mock('../../lib/index-client', () => ({ indexClient: {} }));
 import type { KnowledgeReceived, KnowledgeSend } from '@liveworkspace/index-client';
 import {
   addKnowledgeSend,
-  elementKnowledgeSends,
+  useKnowledgeSends,
   sentPageWords,
   setKnowledgeSendSource,
 } from './knowledge-send-store';
@@ -52,10 +53,11 @@ describe('the source’s sends', () => {
     const reader = { knowledgeSends: vi.fn().mockResolvedValue({ sends: [send()] }) };
     setKnowledgeSendSource('D', null, reader);
     await flush();
-    expect(elementKnowledgeSends('a').map((s) => s.id)).toEqual(['ks_1']);
+    const sendsOf = (id: string) => renderHook(() => useKnowledgeSends(id)).result.current;
+    expect(sendsOf('a').map((s) => s.id)).toEqual(['ks_1']);
     addKnowledgeSend(send({ id: 'ks_2', elementIds: ['a'] }));
-    expect(elementKnowledgeSends('a').map((s) => s.id)).toEqual(['ks_2', 'ks_1']);
-    expect(elementKnowledgeSends('b').map((s) => s.id)).toEqual(['ks_1']);
+    expect(sendsOf('a').map((s) => s.id)).toEqual(['ks_2', 'ks_1']);
+    expect(sendsOf('b').map((s) => s.id)).toEqual(['ks_1']);
     expect(sentPageWords(send())).toBe('On Onboarding · Team Wiki');
     // The same item again reads nothing more.
     setKnowledgeSendSource('D', null, reader);

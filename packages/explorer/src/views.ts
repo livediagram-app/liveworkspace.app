@@ -309,29 +309,6 @@ function spaced(
   return team ? { kind, team } : { kind };
 }
 
-/** The team whose space a view is in (a team's view, or a team's Assets kind or Trash); null for My Work's and the
- *  rest. */
-export function teamOfView(view: ExplorerView): string | null {
-  if (view.kind === 'team') return view.id;
-  if (isSpaceLibraryView(view)) return view.team ?? null;
-  return null;
-}
-
-/** A space's Assets kind or its Trash: a tab of the space's page that is a view of its own. */
-export type SpaceLibraryView = Extract<
-  ExplorerView,
-  { kind: 'gallery' | 'shape-libraries' | 'walkthroughs' | 'trash' }
->;
-
-export function isSpaceLibraryView(view: ExplorerView): view is SpaceLibraryView {
-  return (
-    view.kind === 'gallery' ||
-    view.kind === 'shape-libraries' ||
-    view.kind === 'walkthroughs' ||
-    view.kind === 'trash'
-  );
-}
-
 /** Whether two views show the same place, whatever their lens (the sidebar's highlight). */
 export function sameView(a: ExplorerView, b: ExplorerView): boolean {
   return explorerPath(placeOf(a)) === explorerPath(placeOf(b));

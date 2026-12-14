@@ -7,11 +7,8 @@ const track = vi.hoisted(() => vi.fn());
 vi.mock('../../bindings', () => ({ workbench: { track } }));
 vi.mock('../../lib/index-client', () => ({ indexClient: {} }));
 
-import { createElement } from 'react';
-import { renderHook } from '@testing-library/react';
 import {
   addDiagramSend,
-  useElementDiagramSends,
   elementDiagramSends,
   onDiagramSendsChanged,
   refreshDiagramSends,
@@ -89,27 +86,6 @@ describe('the diagram send store at its edges', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(elementDiagramSends('b1')).toEqual([]);
     expect(elementDiagramSends('')).toEqual([]);
-  });
-
-  it('gives an element its sends live, and none without an element', async () => {
-    setDiagramSendSource('kb', null, { diagramSends: vi.fn().mockResolvedValue({ sends: [] }) });
-    await Promise.resolve();
-    const initial: { id: string | null } = { id: 'b1' };
-    const { result, rerender } = renderHook((props) => useElementDiagramSends(props.id), {
-      initialProps: initial,
-    });
-    expect(result.current).toEqual([]);
-    addDiagramSend(send('1', 'b1'));
-    rerender({ id: 'b1' });
-    expect(result.current.map((s) => s.id)).toEqual(['1']);
-    rerender({ id: null });
-    expect(result.current).toEqual([]);
-  });
-
-  it('shows no sends on a server', async () => {
-    const { renderToString } = await import('react-dom/server');
-    const Probe = () => String(useElementDiagramSends('b1').length);
-    expect(renderToString(createElement(Probe))).toBe('0');
   });
 });
 

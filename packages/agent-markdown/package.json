@@ -6,8 +6,7 @@
   "sideEffects": false,
   "exports": {
     "./negotiate": "./src/negotiate.ts",
-    "./convert": "./src/convert.ts",
-    "./build": "./src/build.ts"
+    "./convert": "./src/convert.ts"
   },
   "scripts": {
     "lint": "oxlint",

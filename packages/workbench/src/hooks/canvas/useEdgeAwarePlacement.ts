@@ -72,11 +72,6 @@ function chromeBoxes(self: Element): Box[] {
   return boxes;
 }
 
-// Whether a box overlaps any floating chrome over the canvas, other than one it sits in.
-export function overlapsChrome(r: DOMRect, self: Element): boolean {
-  return chromeBoxes(self).some((b) => overlaps(r, b));
-}
-
 /** How far to slide `r` sideways, in screen px, so it covers none of `chrome` and stays `EDGE` inside `area`: the
  *  shorter way past an obstacle it sits on, or 0 when it sits on none, or no slide clears them all. Used once the
  *  above/below flip has had its turn and the box still covers chrome (an element under a panel at the canvas's left

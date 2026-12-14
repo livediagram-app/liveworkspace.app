@@ -39,10 +39,3 @@ export function chainStop(chain: CrossAppChain, key: string): CrossAppRefusal | 
   if (chain.hops >= CROSS_APP_HOPS_MAX) return 'chain_long';
   return null;
 }
-
-/** The chain a target's write carries on: one hop more, the rule that sent it added. */
-export const nextChain = (chain: CrossAppChain, key: string): CrossAppChain => ({
-  id: chain.id,
-  hops: chain.hops + 1,
-  rules: [...chain.rules, key].slice(-CROSS_APP_CHAIN_RULES_MAX),
-});

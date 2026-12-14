@@ -72,6 +72,3 @@ export function onSendToDiagram(listener: (request: DiagramSendRequest) => void)
     listeners.delete(listener);
   };
 }
-
-/** The drafter the host was given, for its dialog. */
-export const currentDrafter = (): DiagramDrafter | null => drafter;

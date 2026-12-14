@@ -33,11 +33,6 @@ export const BARE_WWW_TRANSITION = {
 
 const DOMAINS: ReadonlySet<string> = new Set(BARE_WWW_TRANSITION.domains);
 
-/** The bare and www. origins of a domain in the transition. */
-export function bareAndWwwOrigins(domain: string): [bare: string, www: string] {
-  return [`https://${domain}`, `https://www.${domain}`];
-}
-
 // `https://` then the host, up to the end, a path, a query or a fragment. No port, no other scheme: staging, local and
 // workers.dev addresses have no twin.
 const HTTPS_HOST = /^https:\/\/([^/?#:@]+)(?=$|[/?#])/i;

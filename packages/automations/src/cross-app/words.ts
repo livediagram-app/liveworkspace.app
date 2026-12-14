@@ -29,7 +29,6 @@ export const targetWords = (target: CrossAppTarget, none: string): string =>
 
 export const CROSS_APP_LOOP = 'Skipped: would loop back to this rule';
 export const CROSS_APP_CHAIN_LONG = `Stopped after ${CROSS_APP_HOPS_MAX} hops across apps`;
-export const CROSS_APP_CHAIN_RULE = `One chain may not fire the same rule twice, and stops after ${CROSS_APP_HOPS_MAX} hops across apps.`;
 export const CROSS_APP_RULE_CAPPED = `This rule ran ${CROSS_APP_RULE_DAY_MAX} times with steps in other apps today; they run again tomorrow`;
 export const CROSS_APP_AUTHOR_CAPPED = `Your rules have run their ${CROSS_APP_AUTHOR_DAY_MAX} steps in other apps today; they run again tomorrow`;
 export const CROSS_APP_NOT_SET_UP = "Steps in other apps aren't set up here";

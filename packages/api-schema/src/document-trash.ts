@@ -2,15 +2,12 @@
 // (./trash), and what carries the noun (each product's docs/specs/013-workspace/trash.md). A product binds it as its
 // api-schema's `trash` module.
 
-import { DAY_MS } from './within-reach';
-
 export * from './trash';
 
 // How long a document must sit empty and unsaved before the daily clean-up
 // moves it to the Trash (docs/specs/013-workspace/empty-document-cleanup.md).
 // Operator decision; the help article promises it.
 export const EMPTY_DOCUMENT_STALE_DAYS = 30;
-export const EMPTY_DOCUMENT_STALE_MS = EMPTY_DOCUMENT_STALE_DAYS * DAY_MS;
 
 // The error every door answers for a document that is in the Trash, to a
 // caller who could have opened it (HTTP 410).

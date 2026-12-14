@@ -6,7 +6,6 @@ import {
   modalClosed,
   modalOpened,
   openModalCount,
-  useAnyModalOpen,
   useOpenModalCount,
 } from './modal-guard';
 
@@ -33,10 +32,8 @@ describe('modal-guard', () => {
 
   it('re-renders its subscribers as dialogs open and close', () => {
     const count = renderHook(() => useOpenModalCount());
-    const any = renderHook(() => useAnyModalOpen());
     act(() => modalOpened());
     expect(count.result.current).toBe(1);
-    expect(any.result.current).toBe(true);
     act(() => modalOpened());
     expect(count.result.current).toBe(2);
     act(() => {
@@ -44,6 +41,5 @@ describe('modal-guard', () => {
       modalClosed();
     });
     expect(count.result.current).toBe(0);
-    expect(any.result.current).toBe(false);
   });
 });

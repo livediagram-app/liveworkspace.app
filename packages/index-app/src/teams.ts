@@ -29,8 +29,6 @@ const CACHE_MAX = 1000;
 export const teamIdsOf = (teams: readonly TeamClaim[] | null | undefined): string[] =>
   (teams ?? []).map((t) => t.id);
 
-export type TeamAccess = ReturnType<typeof createTeamAccess>;
-
 // How the teams someone is in now are read: an app with its client credentials (`accountsTeamReader`), the
 // index with the key it shares with accounts.
 export type TeamReader = (userId: string) => Promise<TeamClaim[]>;

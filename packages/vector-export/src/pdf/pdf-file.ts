@@ -97,11 +97,6 @@ export class PdfFile {
   }
 }
 
-/** A PDF literal string of printable ASCII: backslash and parentheses escaped. */
-export function pdfLiteral(s: string): string {
-  return `(${s.replace(/[\\()]/g, (c) => `\\${c}`)})`;
-}
-
 /** Text as a PDF text string: UTF-16BE with its byte-order mark, in hex, so any character survives. */
 export function pdfTextString(s: string): string {
   let hex = 'FEFF';

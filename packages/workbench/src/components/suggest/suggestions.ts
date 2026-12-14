@@ -34,5 +34,3 @@ export const SUGGEST_IDLE_MS = 1_500;
 export const SUGGEST_CHECK_MS = 5_000;
 /** Item decisions this browser keeps, newest first; older ones may suggest again. */
 export const SUGGEST_DECIDED_MAX = 300;
-/** The shared Settings key of the one switch (the `all` scope); anything but false is on. */
-export const SUGGEST_SETTING = 'suggestNextApp';
