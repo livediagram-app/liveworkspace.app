@@ -7,6 +7,7 @@ import { ARTICLE_FOOTNOTE_REF, cleanFootnoteText } from './article-footnotes';
 import {
   isArticleCodeLang,
   isSafeArticleHref,
+  MAX_ARTICLE_BLOCK_TEXT,
   nextArticleBlockId,
   normaliseRuns,
   type ArticleBlock,
@@ -221,27 +222,29 @@ function readInline(text: string, base: Omit<ArticleRun, 'text'>): ArticleRun[] 
   return runs;
 }
 
-// A code fence as CommonMark reads one: a line opening with three or more backticks opens it, and only a line of
-// backticks alone, at least as many, closes it. Any line starting with three closed it, so code holding a line such
-// as "```js" (a Markdown how-to) split into code, a paragraph and more code. The writer fences code with one more
-// backtick than its own longest such line (articleToMarkdown).
-/** The backticks opening a fence on `line`, or 0 when it opens none. */
+// A code fence as CommonMark reads one: a line opening with three or more backticks, or three or more tildes, opens
+// it, and only a line of that character alone, at least as many, closes it. Any line starting with three closed it, so
+// code holding a line such as "```js" (a Markdown how-to) split into code, a paragraph and more code; and a `~~~` fence
+// was read as no fence, its code as paragraphs, headings and lists. The writer fences code with one more backtick than
+// its own longest such line (articleToMarkdown).
+/** The fence `line` opens: its backticks as a positive count, its tildes as a negative one, or 0 when it opens none. */
 export function fenceOpening(line: string): number {
-  const m = /^\s*(`{3,})/.exec(line);
-  return m ? m[1]!.length : 0;
+  const m = /^\s*(`{3,}|~{3,})/.exec(line);
+  if (!m) return 0;
+  return m[1]![0] === '`' ? m[1]!.length : -m[1]!.length;
 }
 /** The language an opening fence names (```js → js): its info string's first word, when a valid one. */
 export function fenceLanguage(line: string): string | undefined {
-  const start = line.indexOf('`');
-  let end = start;
-  while (line[end] === '`') end++;
+  let end = line.search(/[`~]/);
+  const mark = line[end];
+  while (line[end] === mark) end++;
   const word = line.slice(end).trim().split(/\s/, 1)[0];
   return isArticleCodeLang(word) ? word : undefined;
 }
-/** True when `line` closes a fence opened with `fence` backticks. */
+/** True when `line` closes a fence `fenceOpening` read (backticks positive, tildes negative). */
 export function closesFence(line: string, fence: number): boolean {
   const bare = line.trim();
-  return bare.length >= fence && /^`+$/.test(bare);
+  return bare.length >= Math.abs(fence) && (fence > 0 ? /^`+$/ : /^~+$/).test(bare);
 }
 
 // CommonMark's hard line break: a paragraph's, a list item's or a quote's line ending in two or more spaces, or in an odd number of backslashes
@@ -311,7 +314,7 @@ function opensBlock(line: string, next: string): boolean {
   const bare = line.trim();
   return (
     !bare ||
-    fenceOpening(line) > 0 ||
+    fenceOpening(line) !== 0 ||
     (isTableRow(line) && isTableRule(next)) ||
     TOC_LINE.test(bare) ||
     HEADING_LINE.test(line) ||
@@ -320,6 +323,29 @@ function opensBlock(line: string, next: string): boolean {
     NUMBERED_LINE.test(line) ||
     QUOTE_LINE.test(line)
   );
+}
+
+/** A fence's lines as the code blocks that hold them: one, or for code longer than a block holds, several, each cut at
+ *  a line end (a line longer than a block alone is cut within it), so every line is kept and none is cut when the
+ *  article is stored. */
+function codeChunks(lines: readonly string[]): string[] {
+  const chunks: string[] = [];
+  let chunk = '';
+  let open = false;
+  const add = (line: string) => {
+    if (open && chunk.length + 1 + line.length <= MAX_ARTICLE_BLOCK_TEXT) {
+      chunk += `\n${line}`;
+      return;
+    }
+    if (open) chunks.push(chunk);
+    chunk = line;
+    open = true;
+  };
+  for (const line of lines)
+    for (let at = 0; at === 0 || at < line.length; at += MAX_ARTICLE_BLOCK_TEXT)
+      add(line.slice(at, at + MAX_ARTICLE_BLOCK_TEXT));
+  chunks.push(chunk);
+  return chunks;
 }
 
 /** Markdown as blocks. Its footnote definitions are taken out and its references to them read as footnotes; or, with
@@ -348,7 +374,8 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
       const body: string[] = [];
       for (i++; i < lines.length && !closesFence(lines[i]!, fence); i++) body.push(lines[i]!);
       const lang = fenceLanguage(line);
-      blocks.push({ id: id(), type: 'code', text: body.join('\n'), ...(lang ? { lang } : {}) });
+      for (const text of codeChunks(body))
+        blocks.push({ id: id(), type: 'code', text, ...(lang ? { lang } : {}) });
       continue;
     }
     if (!line.trim()) {
