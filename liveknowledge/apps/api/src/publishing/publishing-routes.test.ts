@@ -409,6 +409,21 @@ describe('the site follows the knowledgebase', () => {
     expect((await read(kit, '/kb/handbook/holidays')).res.status).toBe(200);
   });
 
+  it('shows a linked page by its current title once it is renamed', async () => {
+    const kit = await knowledgeKit();
+    await publish(kit);
+    const para = (text: string) => ({ id: 'p', type: 'paragraph', runs: [{ text }] });
+    await savePage(
+      kit,
+      page('rollbacks', 'Rolling Back', [para('Roll back with one command.')], {
+        parent: 'deploys',
+      }),
+    );
+    const front = await read(kit, '/kb/handbook');
+    expect(front.text).toContain('<a href="/kb/handbook/rolling-back">Rolling Back</a>');
+    expect(front.text).not.toContain('See Rollbacks');
+  });
+
   it('moves the site to a new address and redirects the old one', async () => {
     const kit = await knowledgeKit();
     await publish(kit);
