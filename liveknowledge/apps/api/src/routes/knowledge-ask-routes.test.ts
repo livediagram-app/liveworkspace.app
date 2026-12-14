@@ -768,6 +768,40 @@ describe('pages that disagree', () => {
     expect(claude.sent).toHaveLength(1);
   });
 
+  it('sends no passage to a model while the knowledgebase’s team has AI off, or its answer does not come', async () => {
+    const claude = fakeClaude(VERDICT);
+    const asked: unknown[] = [];
+    let answer: () => Response = () => Response.json({ off: true, by: 'organisation' });
+    const accounts = {
+      ACCOUNTS_URL: 'https://accounts.test',
+      ACCOUNTS_CLIENT_ID: 'liveknowledge',
+      ACCOUNTS_CLIENT_SECRET: 'client-secret',
+      ACCOUNTS: {
+        fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+          // Only the No AI door: every other account call (names, profiles) finds nothing.
+          if (!String(input).endsWith('/internal/ai-off'))
+            return new Response(null, { status: 404 });
+          asked.push(JSON.parse(String(init?.body)));
+          return answer();
+        },
+      },
+    };
+    vi.stubGlobal('fetch', claude.fetch);
+    const kit = await knowledgeKit({ ...withSecret, ...accounts } as never);
+    await setKey(kit);
+    await kit.call('editor', 'PUT', '/api/documents/kb/tabs/releases', CONTRARY);
+    kit.db.sql.prepare("UPDATE document SET team_id = 'team_1' WHERE id = 'kb'").run();
+    const work = { kind: 'conflict' as const, key: 'releases', dueAt: 0, payload: '[]' };
+    expect(await runConflictCheck(kit.db.env, 'kb', work, Date.now())).toBeNull();
+    expect(asked).toEqual([{ teamId: 'team_1' }]);
+    answer = () => new Response('down', { status: 503 });
+    expect(await runConflictCheck(kit.db.env, 'kb', work, Date.now())).toBeNull();
+    expect(claude.sent).toEqual([]);
+    answer = () => Response.json({ off: false, by: null });
+    expect(await runConflictCheck(kit.db.env, 'kb', work, Date.now())).toBeNull();
+    expect(claude.sent).toHaveLength(1);
+  });
+
   it('owes no check for a page indexed with nothing before it to compare', async () => {
     const kit = await knowledgeKit(withSecret, PAGES);
     const sql = nodeItemSql(kit.db.sql);

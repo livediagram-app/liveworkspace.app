@@ -31,6 +31,8 @@ import {
 import { ModelCallError, callModel, type ModelCaller } from '@liveworkspace/ai';
 import type { DocumentEnv } from '../types';
 import { readDocumentMeta } from '../document-room/document-content';
+import { teamAiOffFor } from '@liveworkspace/auth-client/ai-key';
+import { accountCredentials } from '../auth/accounts';
 import { openAi } from './ai-settings';
 import { modelDoorFor } from './model-door';
 import { builtInAi } from './setup-built-in-ai';
@@ -82,6 +84,13 @@ const headingsOf = (stored: string): string[] => {
     return [];
   }
 };
+
+async function teamAiOff(env: DocumentEnv, teamId: string): Promise<boolean> {
+  const credentials = accountCredentials(env);
+  // A deployment with no accounts to ask (self-hosted) has no team settings either.
+  if (!credentials) return false;
+  return (await teamAiOffFor(credentials, teamId)) !== 'on';
+}
 
 /** One owed check. Answers when to try again (the page was checked under 10 minutes ago), or null when done. */
 export async function runConflictCheck(
@@ -137,6 +146,13 @@ export async function runConflictCheck(
   // and team who pays for a check on built-in AI.
   const meta = await readDocumentMeta(env, documentId);
   if (!meta) return null;
+  // A team's knowledgebase whose admins, or whose organisation's, turned AI off (liveworkspace/docs/specs/003-accounts/
+  // ai-keys.md "No AI for a team or an organisation"): no passage goes to a model. Asked with the team alone, as no
+  // person's request is behind a check; an answer that does not come counts as off.
+  if (meta.teamId && (await teamAiOff(env, meta.teamId))) {
+    console.info('[knowledge] conflict check skipped', { documentId, tab, reason: 'ai-off' });
+    return null;
+  }
   if (caller.provider === 'built-in') {
     // With Pro on, one of the owner's AI credits a check (tiers.md). Used for the month: skipped quietly, and owed
     // again after the next edit.

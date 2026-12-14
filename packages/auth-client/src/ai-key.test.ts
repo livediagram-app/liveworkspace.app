@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AI_KEY_TIMEOUT_MS, aiKeyFor, aiOffFor, personAiKey } from './ai-key';
+import { AI_KEY_TIMEOUT_MS, aiKeyFor, aiOffFor, personAiKey, teamAiOffFor } from './ai-key';
 import type { ClientCredentials } from './oauth';
 
 const KEY = 'sk-ant-api03-planted-secret-key-4f2a';
@@ -232,5 +232,42 @@ describe('No AI for an account served without its own token', () => {
       () => Promise.reject(new Error('down')),
     ])
       expect(await aiOffFor(creds, 'user_ada', answering(response))).toBe('unavailable');
+  });
+
+  it('asks a team alone for a run no person is behind, and never throws', async () => {
+    const sent: { url: string; init?: RequestInit }[] = [];
+    const creds: ClientCredentials = {
+      accountsUrl: 'https://www.liveworkspace.app',
+      clientId: 'liveknowledge',
+      clientSecret: 'client-secret',
+    };
+    const answering = (response: () => Response | Promise<Response>) =>
+      (async (input: RequestInfo | URL, init?: RequestInit) => {
+        sent.push({ url: String(input), init });
+        return response();
+      }) as typeof fetch;
+    expect(
+      await teamAiOffFor(
+        creds,
+        'team_1',
+        answering(() => Response.json({ off: true, by: 'organisation' })),
+      ),
+    ).toBe('off');
+    expect(sent[0]!.url).toBe('https://www.liveworkspace.app/api/account/internal/ai-off');
+    expect(JSON.parse(sent[0]!.init!.body as string)).toEqual({ teamId: 'team_1' });
+    expect(
+      await teamAiOffFor(
+        creds,
+        'team_1',
+        answering(() => Response.json({ off: false, by: null })),
+      ),
+    ).toBe('on');
+    expect(
+      await teamAiOffFor(
+        creds,
+        'team_1',
+        answering(() => Promise.reject(new Error('down'))),
+      ),
+    ).toBe('unavailable');
   });
 });
