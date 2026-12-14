@@ -21,6 +21,17 @@ export type VoteRulesVote = {
   onlyWithText?: boolean;
 };
 
+// The dots on one vote key: the key's own list, never something every object has. An element id is any text, so a
+// key may be spelled `toString`, `constructor` or `__proto__`; read through, those reached a built-in that is no list,
+// and a Participant's one dot on one threw in every editor in the room (session-tools.md "A key holds only its own
+// dots").
+const NO_DOTS: readonly string[] = [];
+export function dotsOn(votes: VoteRulesVote['votes'], key: string): readonly string[] {
+  if (!Object.hasOwn(votes, key)) return NO_DOTS;
+  const dots = votes[key];
+  return Array.isArray(dots) ? dots : NO_DOTS;
+}
+
 // Should other people's dots be withheld right now? Until the results are
 // REVEALED, which spans both the open-casting and the ended-but-unrevealed
 // phases: "Show results" is the existing gate this switch defers to.
@@ -53,6 +64,6 @@ export function canCastVote(
   if (!vote.active) return false;
   if (vote.onlyWithText && !hasText) return false;
   if (votesSpentBy(vote, participantId) >= vote.votesPerPerson) return false;
-  if (vote.onePerElement && (vote.votes[elementId] ?? []).includes(participantId)) return false;
+  if (vote.onePerElement && dotsOn(vote.votes, elementId).includes(participantId)) return false;
   return true;
 }

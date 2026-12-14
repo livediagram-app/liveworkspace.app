@@ -34,7 +34,11 @@ The implementation of [Realtime conflict resolution](../../012-collaboration/rea
 2. `tab` whose `tab.elements` is an array: more than `rules.maxElements` elements is `too-many-elements`. Else the tab
    is migrated (`rules.migrateTab`); the migrated elements (the sent ones when migration hands back no array) are
    judged in order, and an id seen before is `duplicate-element` with that id.
-3. Anything else (another kind, a tab with no element list): `null`. The envelope is the receivers' (`room-op-shape.ts`).
+3. Before either of those, a `tab` whose `tab` is an object and has no text `name` is `invalid-tab`, field `name`;
+   a `tab-meta` whose `patch` has its own `name` that is not text, or whose `clear` lists `name`, is the same. Then
+   `rules.tabFieldIssue`, when the product has one, judges the tab or the patch with the op's `tabId`; an issue is
+   `invalid-tab` with the issue's field.
+4. Anything else (another kind, a tab with no element list): `null`. The envelope is the receivers' (`room-op-shape.ts`).
 
 Judging one element:
 
@@ -62,9 +66,10 @@ Hibernation resets it, which only re-opens a window.
 
 - `RoomElementRules`: `knowsType(type: string): boolean`, `migrateElement(element: Record<string, unknown>): unknown`,
   `migrateTab(tab: unknown): unknown`, `issue(element: unknown): { field: string; rule: string } | null`,
-  `maxElements: number`.
+  `maxElements: number`, and optionally `tabFieldIssue(fields: Record<string, unknown>, tabId: unknown):
+{ field: string; rule: string } | null` for a product's own tab fields.
 - `OpRefusedMessage`: `{ kind: 'op-refused'; op: string; reason: 'invalid-element' | 'duplicate-element' |
-'too-many-elements' | 'room-made-op'; tabId?: string; elementId?: string; field?: string; ref?: number }`.
+'too-many-elements' | 'room-made-op' | 'invalid-tab'; tabId?: string; elementId?: string; field?: string; ref?: number }`.
 - `ROOM_ELEMENT_RULES` binds `ELEMENT_TYPES.has`, `migrateIncomingElements([el])[0]`, `migrateIncomingTab`,
   `elementValidationIssue` and `MAX_ELEMENTS_PER_TAB` from this product's model package.
 
@@ -75,7 +80,8 @@ Hibernation resets it, which only re-opens a window.
 - An element of an unknown type inside a tab still counts toward the bound and the duplicate check.
 - An older client's former element shape is migrated before judging, so it is never refused for a shape the
   migrations upgrade.
-- An unknown op kind, `tab-meta`, `el-delta`, `remove` and `reorder` pass unjudged. A `patch` from a socket is
+- An unknown op kind, `el-delta`, `remove` and `reorder` pass unjudged; a `tab-meta` is judged for its name (and
+  `tabFieldIssue`) only. A `patch` from a socket is
   refused whatever it holds; the room's own patches (participant content) never pass the gate.
 - The room holds no element state, so an `update` is judged alone, never against the element it replaces, and a
   `remove` or `reorder` naming an id the tab lacks relays as a no-op (the spec's "What the room still cannot judge").

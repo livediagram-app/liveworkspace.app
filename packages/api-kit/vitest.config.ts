@@ -4,7 +4,8 @@ import { defineProject } from '@liveworkspace/vitest-config';
 // here deletes a picture someone placed (each product's docs/specs/009-elements/images.md "Reference index"). The D1
 // compound helpers are held there too: every service's test database leans on the guard to stand in for production.
 // So is the write body's byte cap: a gap lets a chunked body of any size reach a route. So is the request-failure guard: every Worker that owns storage answers its throws through it. And the room's element
-// gate: every product's room judges an Editor's element ops through it before relaying them. And the presence
+// gate: every product's room judges an Editor's element ops through it before relaying them. And the room's frame
+// reader: a gap there lets one frame throw on every later catch-up. And the presence
 // roster: a gap sends a guest someone's picture, or a socket its own entry. And sealing: a gap there
 // leaks a refresh token or a webhook's URL. And typed text: a gap lets a name turn the words around it backwards. And CSV: a gap
 // runs a typed name as a formula in an admin's spreadsheet. And the tab swap: a gap there loses a Participant's write or answers it wrongly.
@@ -49,6 +50,7 @@ export default defineProject({
         'src/room-access-client.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/room-client.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/room-element-ops.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/room-frame.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/tab-delta-door.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/tab-order.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/tab-swap.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },

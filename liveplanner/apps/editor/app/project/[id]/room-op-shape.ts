@@ -64,7 +64,8 @@ export function roomOpIsWellFormed(op: unknown): op is RoomOp {
       return (
         isText(op.name) &&
         Array.isArray(op.tabs) &&
-        op.tabs.every((t) => isRecord(t) && isText(t.id) && isText(t.name))
+        // A tab with an empty id would join the list as a tab no save or fetch can name.
+        op.tabs.every((t) => isRecord(t) && isText(t.id) && t.id !== '' && isText(t.name))
       );
     default:
       return true;

@@ -124,13 +124,58 @@ describe('judgeRoomElementOp', () => {
       { kind: 'el', tabId: 't', op: { kind: 'reorder', ids: ['a'] } },
       { kind: 'el', tabId: 't', op: null },
       { kind: 'tab', tabId: 't', tab: null },
-      { kind: 'tab', tabId: 't', tab: { id: 't' } },
+      { kind: 'tab', tabId: 't', tab: { id: 't', name: 'T' } },
+      { kind: 'tab-meta', tabId: 't', patch: null },
+      { kind: 'tab-meta', tabId: 't', patch: { colour: 1 }, clear: 'name' },
       { kind: 'tab-meta', tabId: 't', patch: { name: 'x' } },
       { kind: 'el-delta', tabId: 't', elementId: 'a', delta: { kind: 'tick' } },
       { kind: 'hologram-op', element: { id: 'a', type: 'box', w: 'x' } },
     ]) {
       expect(judgeRoomElementOp(op, rules)).toBeNull();
     }
+  });
+
+  // Every tab save refuses a tab whose name is not text (docs/specs/012-collaboration/realtime-conflict-resolution.md
+  // "A tab keeps its name as text"): relayed, one such op left every peer holding a tab none of them could save.
+  it('refuses a tab op or tab-meta that would leave its tab without a text name', () => {
+    const named = { reason: 'invalid-tab', field: 'name' };
+    for (const name of [undefined, null, 7, {}, ['T']]) {
+      const sent = { id: 't', elements: [], ...(name === undefined ? {} : { name }) };
+      expect(judgeRoomElementOp({ kind: 'tab', tabId: 't', tab: sent }, rules)).toEqual(named);
+      if (name !== undefined) {
+        const meta = { kind: 'tab-meta', tabId: 't', patch: { name } };
+        expect(judgeRoomElementOp(meta, rules)).toEqual(named);
+      }
+    }
+    const cleared = { kind: 'tab-meta', tabId: 't', patch: {}, clear: ['colour', 'name'] };
+    expect(judgeRoomElementOp(cleared, rules)).toEqual(named);
+    const renamed = { kind: 'tab-meta', tabId: 't', patch: { name: 'New' }, clear: ['colour'] };
+    expect(judgeRoomElementOp(renamed, rules)).toBeNull();
+  });
+
+  it("judges a product's own tab fields, on a tab op's tab and a tab-meta patch, with the op's tab id", () => {
+    const seen: unknown[] = [];
+    const own: RoomElementRules = {
+      ...rules,
+      tabFieldIssue: (fields, tabId) => {
+        seen.push(tabId);
+        return fields.parent === tabId ? { field: 'parent', rule: 'another tab' } : null;
+      },
+    };
+    const parented = { reason: 'invalid-tab', field: 'parent' };
+    const selfTab = {
+      kind: 'tab',
+      tabId: 't',
+      tab: { id: 't', name: 'T', parent: 't', elements: [] },
+    };
+    expect(judgeRoomElementOp(selfTab, own)).toEqual(parented);
+    const selfMeta = { kind: 'tab-meta', tabId: 't', patch: { parent: 't' } };
+    expect(judgeRoomElementOp(selfMeta, own)).toEqual(parented);
+    expect(judgeRoomElementOp({ ...selfMeta, patch: { parent: 'u' } }, own)).toBeNull();
+    expect(
+      judgeRoomElementOp({ ...selfTab, tab: { ...selfTab.tab, parent: 'u' } }, own),
+    ).toBeNull();
+    expect(seen).toEqual(['t', 't', 't', 't']);
   });
 
   // Only the room makes a patch (from a Participant's change), so one from a socket is refused whatever it holds.
@@ -235,7 +280,10 @@ describe('createRoomElementGate', () => {
   it('leaves out what it cannot echo: a bad ref, a missing tab id, a refusal with no element or field', () => {
     const warn = vi.fn();
     const gate = createRoomElementGate(rules, { warn, now: () => 0 });
-    const many = { kind: 'tab', tab: { elements: [box('a'), box('b'), box('c'), box('d')] } };
+    const many = {
+      kind: 'tab',
+      tab: { name: 'T', elements: [box('a'), box('b'), box('c'), box('d')] },
+    };
     for (const ref of [undefined, 0, -1, 1.5, '2']) {
       expect(gate(many, ref)).toEqual({
         kind: 'op-refused',

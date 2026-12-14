@@ -56,7 +56,7 @@ submit to another tab answers 404 too, as the whole-tab save does; one below Edi
 The room confines a scoped session to its tab (`apps/api/src/room-scope.ts`), both directions failing closed:
 
 - **Outbound**: no op carrying another `tabId` reaches it (element, tab, cursor, selection, avatar, reaction,
-  viewport, focus, Q&A), nor a `select` without a `tabId`; `document-meta` is redacted as the REST canvas is.
+  viewport, focus, Q&A), nor a `select` without a `tabId`; `document-meta` is redacted as the REST canvas is, and one whose tab list holds anything but tabs is withheld.
   Catch-up replay applies the same filter. Tab-less session tools (polls), the share and Trash notices, and a nudge
   addressed to it (it names a person, never a tab) still reach it.
 - **Inbound**: the room drops any op from it that carries another `tabId`, a `select` with no `tabId`, and

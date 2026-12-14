@@ -11,6 +11,7 @@
 import type { Element, Layer } from './index';
 import { resolveLayerId, tabLayers } from './layers';
 import { isCollabPanelShape } from './collab-shapes';
+import { dotsOn } from '@liveworkspace/model-core/vote-rules';
 
 // --- Timer -----------------------------------------------------------------
 
@@ -159,7 +160,12 @@ export function voteHidesCursors(vote: TabVote | null | undefined): boolean {
 
 // The rules a vote's tallies and casting follow are shared (@liveworkspace/model-core/vote-rules), so the vote
 // overlay every product's canvas mounts reads the same rules as the cast handler.
-export { canCastVote, voteHidesTallies, votesSpentBy } from '@liveworkspace/model-core/vote-rules';
+export {
+  canCastVote,
+  dotsOn,
+  voteHidesTallies,
+  votesSpentBy,
+} from '@liveworkspace/model-core/vote-rules';
 
 // Which element kinds a dot-vote can land on (docs/specs/012-collaboration/session-tools.md): stickies, images,
 // and shapes — but NOT a `frame` (it's a section backdrop, not content),
@@ -286,7 +292,7 @@ export function applyVoteDelta(
   voter: string,
   delta: 1 | -1,
 ): TabVote {
-  const existing = vote.votes[elementId] ?? [];
+  const existing = dotsOn(vote.votes, elementId);
   if (delta === 1) {
     return { ...vote, votes: { ...vote.votes, [elementId]: [...existing, voter] } };
   }
@@ -345,7 +351,7 @@ export function voteResultsOf(
   const out: { id: string; votes: number }[] = [];
   const seen = new Set<string>();
   const take = (key: string) => {
-    const n = vote.votes[key]?.length ?? 0;
+    const n = dotsOn(vote.votes, key).length;
     if (n > 0 && !seen.has(key)) out.push({ id: key, votes: n });
     seen.add(key);
   };
