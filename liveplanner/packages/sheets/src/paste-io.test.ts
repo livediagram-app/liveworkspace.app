@@ -9,6 +9,7 @@ import { columnValueCounts, conditionMatches, filteredOutRows } from './filter';
 import { renderWindow } from './engine/render';
 import { inputAsText, readTypedInput } from './typed-input';
 import { cellKey } from './sheet';
+import { Workbook } from './engine/workbook';
 
 const ctx = { now: 1, by: { id: '', name: '', color: '#000000' } };
 function apply(b: ReturnType<typeof book>, sheetId: string, w: SheetWrite) {
@@ -400,6 +401,38 @@ describe('find, filter and render', () => {
     expect(replaceAll(b.wb, 'nope', 'x', 'y').count).toBe(0);
     expect(replaceAll(b.wb, id, 'CONCAT', 'CONCAT(', { inFormulas: true }).count).toBe(0);
   });
+  // formulas.md "What a typed input becomes": separators are read in the typist's locale, so the text a number is
+  // edited from (and replaced in) is written in it too; read back unchanged it is the same number.
+  it('writes a number in the locale it is read back in, so an edit or a replace keeps it', () => {
+    const b = book({ A1: '1.234', A2: '1.5', A3: '0.0000001', A4: '-2.5' });
+    const id = b.sheets[0]!.id;
+    const de = new Workbook({ sheets: b.sheets, locale: 'de-DE' });
+    const ctx = de.ctxFor(id);
+    const inputs = [0, 1, 2, 3].map(
+      (r) =>
+        b.sheets[0]!.cells.get(cellKey(b.sheets[0]!.layout.rows[r]!, b.sheets[0]!.layout.cols[0]!))!
+          .input,
+    );
+    expect(inputs.map((i) => inputAsText(i, ctx, 'de-DE'))).toEqual([
+      '1,234',
+      '1,5',
+      '1E-7',
+      '-2,5',
+    ]);
+    for (const i of inputs)
+      for (const locale of ['de-DE', 'fr-FR', 'en-US', 'en-GB'])
+        expect(readTypedInput(inputAsText(i, ctx, locale), locale, ctx)).toEqual({
+          kind: 'value',
+          input: i,
+        });
+    // Without a locale (an agent's read, always en-GB) it stays as before.
+    expect(inputAsText(inputs[1], ctx)).toBe('1.5');
+    expect(replaceAll(de, id, '5', '7').cells).toEqual([
+      { r: b.sheets[0]!.layout.rows[1]!, c: b.sheets[0]!.layout.cols[0]!, i: { n: 1.7 } },
+      { r: b.sheets[0]!.layout.rows[3]!, c: b.sheets[0]!.layout.cols[0]!, i: { n: -2.7 } },
+    ]);
+  });
+
   it('filters rows by values and conditions', () => {
     const b = book({
       A1: 'Name',

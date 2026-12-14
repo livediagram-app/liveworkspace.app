@@ -67,7 +67,8 @@ as what it means, never as the text typed, so everyone reads it the same whateve
   its format. `=TODAY()` drew as `46314` before this.
 - A cell already formatted as **Plain Text** keeps whatever is typed as text.
 - Separators are read in the typist's locale (`1.234,5` is a number to someone whose locale writes it so).
-- The formula bar shows a stored number unformatted (`0.12`, or the date in the locale's short form).
+- The formula bar shows a stored number unformatted (`0.12`, or the date in the locale's short form), with the
+  locale's decimal mark (`0,12` in de), so an edit saved unchanged keeps the number; Replace reads a number so too.
 
 ## References
 
