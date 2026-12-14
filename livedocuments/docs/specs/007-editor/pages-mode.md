@@ -2108,7 +2108,7 @@ scored 8/10 or more in the real renderer, light and dark, on A4, a square and A4
   way, a card solid in the accent: an icon and a kicker (Call us), the number in display type and the hours, in near
   white. _Parts_: a header line; the title (what they can talk to you about) and a quiet lead; the main card; four more
   ways down the page, each over a hairline an icon on a tinted disc, a kicker (Email, Online, Visit, Text), the value in
-  bold and a line (quieter, to the right of the value on a tall page, under it beside the card); the urgent line in bold over a hairline at the foot. A landscape page sets the title, lead
+  bold and a line (quieter, to the right of the value on a tall page, under it beside the card); the urgent line in bold over a hairline at the foot, its number first so no line breaks inside it. A landscape page sets the title, lead
   and main card down the left and the four ways and foot down the right; a square sets the main card down the left and
   the four ways down the right. _When_: the back page of a leaflet, a service guide or a report; the people to ask are
   Team.
@@ -2127,8 +2127,9 @@ scored 8/10 or more in the real renderer, light and dark, on A4, a square and A4
   to; the one person a product is for is a Persona (Detail), one person thanked a Spotlight (Highlights).
 
 Every text sits in a box as tall as its words, and each sample fits its box on every tall page, a square and a
-landscape page, with no text over another or over a picture frame. No title, lead or line in display type (the bottom
-line, the ask) ends on a word alone, in the export's wrap or the editor's: a display line steps a size smaller where
+landscape page, with no text over another or over a picture frame. No title, lead, line in display type (the bottom
+line, the ask) or caption (a figure's, a step's) ends on a word alone, and no number (a phone number, an amount) is
+broken across lines, in the export's wrap or the editor's: a display line steps a size smaller where
 only that keeps two words on its last line.
 
 They replace the Closing infographics that scored under 8 out of 10 in the real renderer: Team (6: six faces centred in

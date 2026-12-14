@@ -112,8 +112,8 @@ export const THANKS = {
   line: 'To the 214 people and nine local firms who gave this winter. Here is what you made possible.',
   figures: [
     ['£12,480', 'raised for food and fuel'],
-    ['3,100', 'meals on local tables'],
-    ['41', 'volunteers every week'],
+    ['3,100', 'meals cooked and served'],
+    ['41', 'volunteers on the rota'],
   ] as const,
   special: 'With special thanks to',
   names: [
