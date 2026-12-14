@@ -21,6 +21,7 @@ import { restingTool } from '@liveworkspace/workbench/hooks/editor/useModeDefaul
 import { isInMenuSurface, isPressableControl } from '@livedesign/ui';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import {
+  alignActionForKey,
   EDIT_KEYS,
   runModShortcut,
   coveredKeyRole,
@@ -267,6 +268,14 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       if (e.shiftKey && e.code === 'Digit1') {
         e.preventDefault();
         live.onFitToScreen();
+        return;
+      }
+
+      // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Keys"): an Editor's Alt+letter, taken
+      // only when the selection offers the action; otherwise the key goes on as before (a composed character types).
+      const alignAction = live.isReadOnly ? null : alignActionForKey(e);
+      if (alignAction && live.onAlignSelection?.(alignAction)) {
+        e.preventDefault();
         return;
       }
 

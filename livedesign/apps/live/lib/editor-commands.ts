@@ -9,6 +9,7 @@
 // drift between entry points.
 
 import type { CombineOp } from './combine/combine';
+import type { AlignAction } from './align-selection';
 import {
   AUTO_LAYOUT_CHOICES,
   AUTO_LAYOUT_STYLE_IDS,
@@ -51,6 +52,11 @@ export type CommandContext = {
   canCombine?: boolean;
   // True when the selection has an element on a logo page to reflect (Mirror Copy).
   canMirrorCopy?: boolean;
+  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md): Align with two or more selected, or one on
+  // a page (`alignToPage`, named "to Page"); Distribute with three or more.
+  canAlign?: boolean;
+  canDistribute?: boolean;
+  alignToPage?: boolean;
   // True when the single selection is a plain shape (markers are shape-only).
   singleIsShape: boolean;
   // True when the single selection already carries a looping animation
@@ -101,6 +107,7 @@ export type CommandHandlers = {
   rotate: (deg: number) => void;
   combine: (op: CombineOp) => void;
   mirrorCopy: () => void;
+  align: (action: AlignAction) => void;
   clearAnimation: () => void;
   setMarker: (marker: ShapeMarker | null) => void;
   addComment: () => void;

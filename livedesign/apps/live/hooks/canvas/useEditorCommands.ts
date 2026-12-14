@@ -24,6 +24,7 @@ import {
 } from '@/lib/editor-commands';
 import type { CommandSearchItem } from '@/lib/search';
 import { track } from '@/lib/telemetry';
+import { alignChoices, alignPageTarget } from '@/lib/align-selection';
 import { toggleFlowView, useFlowView } from '@/lib/flow-view-store';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
@@ -39,6 +40,7 @@ const INERT_HANDLERS: CommandHandlers = {
   rotate: noop,
   combine: noop,
   mirrorCopy: noop,
+  align: noop,
   clearAnimation: noop,
   renumberSteps: noop,
   setMarker: noop,
@@ -124,6 +126,7 @@ export function useEditorCommands(open: boolean): {
     canCombine,
     combineSelected,
     pagesMode,
+    alignSelection,
   } = ctx;
 
   // Offline designs (docs/specs/006-design/offline-mode.md) have nothing on the server to share, so the
@@ -144,6 +147,10 @@ export function useEditorCommands(open: boolean): {
   const singleRotates = single ? supportsRotation(single) : false;
   const combinable = isMulti && canCombine();
   const mirrorable = selectionCount > 0 && !!pagesMode?.logo?.canMirrorCopy();
+  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md): one unlocked element aligns to its page.
+  const singleOnPage =
+    !!single && single.locked !== true && alignPageTarget(single, pagesMode?.pages ?? []) !== null;
+  const align = alignChoices(selectionCount, singleOnPage);
   const marker = single?.type === 'shape' ? (single.marker ?? null) : null;
   const hasAnimation = single
     ? single.type === 'arrow'
@@ -171,6 +178,9 @@ export function useEditorCommands(open: boolean): {
       singleRotates,
       canCombine: combinable,
       canMirrorCopy: mirrorable,
+      canAlign: align.align,
+      canDistribute: align.distribute,
+      alignToPage: align.toPage,
       singleIsShape,
       hasAnimation,
       tabHasSteps,
@@ -198,6 +208,9 @@ export function useEditorCommands(open: boolean): {
       singleRotates,
       combinable,
       mirrorable,
+      align.align,
+      align.distribute,
+      align.toPage,
       singleIsShape,
       hasAnimation,
       tabHasSteps,
@@ -226,6 +239,7 @@ export function useEditorCommands(open: boolean): {
     rotate: setRotationSelected,
     combine: (op) => void combineSelected(op),
     mirrorCopy: () => pagesMode?.logo?.mirrorCopy(),
+    align: (action) => void alignSelection(action),
     clearAnimation: () =>
       single?.type === 'arrow' ? setArrowFlowSelected(null) : clearAnimationsSelected(),
     setMarker: setMarkerSelected,

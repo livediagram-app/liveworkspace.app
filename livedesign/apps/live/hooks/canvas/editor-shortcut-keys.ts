@@ -8,6 +8,8 @@
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { requestToolbarSearch } from '@liveworkspace/workbench/lib/toolbar-search-request';
+import { altGraphHeld } from '@liveworkspace/workbench/lib/composed-key';
+import { ALIGN_ITEMS, type AlignAction } from '@/lib/align-selection';
 
 // Shape kinds that have a single-key palette shortcut: the common
 // flowchart set. The rest of the ShapeKind union (stadium, design,
@@ -121,6 +123,9 @@ export type EditorKeyboardShortcutsDeps = {
   // Shift) and which keys map to which axis; editor-page owns the
   // actual element transform + undo coalescing.
   onNudgeSelection: (dx: number, dy: number) => void;
+  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Keys"): Alt with a letter (ALIGN_ITEMS).
+  // True when the selection took it; false when it offers none, so the key types as it would have.
+  onAlignSelection?: (action: AlignAction) => boolean;
   // Pages mode (docs/specs/007-editor/pages-mode.md "Getting around the pages"): with nothing
   // selected, an arrow goes to the next (1) or previous (-1) page; true when there was one.
   onStepPage?: (dir: 1 | -1) => boolean;
@@ -214,6 +219,18 @@ export const PARTICIPANT_KEYS: Record<string, ShortcutAction> = {
   '8': (l) => l.addText(),
   '9': (l) => l.onAddImage?.(),
 };
+
+/** The Align or Distribute action a key asks for: Alt (never AltGr, Cmd or Ctrl) with an action's letter, and Shift
+ *  for the two Distribute actions (ALIGN_ITEMS, docs/specs/008-canvas/align-and-distribute.md "Keys"). Matched on
+ *  `code`, as Alt (Option) turns the letter into another character on a Mac. */
+export function alignActionForKey(
+  e: Pick<KeyboardEvent, 'code' | 'altKey' | 'shiftKey' | 'metaKey' | 'ctrlKey'> & {
+    getModifierState?: (key: 'AltGraph') => boolean;
+  },
+): AlignAction | null {
+  if (!e.altKey || e.metaKey || e.ctrlKey || altGraphHeld({ ...e, key: '' })) return null;
+  return ALIGN_ITEMS.find((i) => i.code === e.code && i.shift === e.shiftKey)?.action ?? null;
+}
 
 // Cmd / Ctrl modified shortcuts. Returns true when it consumed the event.
 //

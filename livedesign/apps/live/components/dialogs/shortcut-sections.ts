@@ -13,6 +13,7 @@
 // word (liveworkspace/docs/specs/022-interface-design/action-parity.md "Shortcuts"); only this editor's own keys
 // follow it.
 
+import { ALIGN_ITEMS, alignKeys } from '@/lib/align-selection';
 import {
   IN_EVERY_APP_SECTION,
   type ShortcutSection,
@@ -36,6 +37,11 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌥', '⌘', 'K'], label: 'Make Component' },
       { keys: ['⌥', '⌘', 'B'], label: 'Detach Instance' },
     ],
+  },
+  {
+    // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Keys"): from the one list the menus read.
+    heading: 'Align & distribute',
+    rows: ALIGN_ITEMS.map((item) => ({ keys: alignKeys(item), label: item.label })),
   },
   {
     heading: 'Tools',

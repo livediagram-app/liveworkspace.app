@@ -6,6 +6,7 @@ import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/se
 import dynamic from 'next/dynamic';
 import { logoPageAt, tagColoursOf, type TextPresetId } from '@livedesign/design';
 import { restyleTextAs } from '@/lib/text-style';
+import { alignChoices, alignPageTarget } from '@/lib/align-selection';
 import { measureDrawnText } from '@liveworkspace/workbench/components/label-editor/plain-text-hug-measure';
 import { track } from '@/lib/telemetry';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
@@ -161,6 +162,7 @@ export function EditorContextMenuHost() {
     pagesMode,
     canCombine,
     combineSelected,
+    alignSelection,
     commitFont,
     previewFont,
     commitPadding,
@@ -231,6 +233,13 @@ export function EditorContextMenuHost() {
       x: ctxSelectedEl.x + ctxSelectedEl.width / 2,
       y: ctxSelectedEl.y + ctxSelectedEl.height / 2,
     });
+
+  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Where it is"): two or more selected, or one
+  // unlocked element on a page (Align to Page).
+  const align = alignChoices(
+    ctxMemberIds.length,
+    !rowsLocked && alignPageTarget(ctxSelectedEl ?? undefined, pagesMode?.pages ?? []) !== null,
+  );
 
   // Text Style (docs/specs/008-canvas/canvas-and-palette.md "Text styles"): the style, then the box hugged to the
   // words at it, measured in the tab's font.
@@ -410,6 +419,9 @@ export function EditorContextMenuHost() {
       wordmarkOffered={wordmarkOffered}
       onCombine={canCombine() ? (op) => void combineSelected(op) : undefined}
       onMirrorCopy={pagesMode?.logo?.canMirrorCopy() ? pagesMode.logo.mirrorCopy : undefined}
+      onAlign={align.align ? (action) => void alignSelection(action) : undefined}
+      alignDistribute={align.distribute}
+      alignToPage={align.toPage}
       onSetWordmark={commitWordmark}
       onPreviewWordmark={previewWordmark}
       onSetTextStyle={(id) => commitElementStyle(restyleAs(id), 'TextStyle')}

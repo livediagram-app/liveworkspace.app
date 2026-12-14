@@ -1,5 +1,6 @@
 import { CombineOpGlyph, CombineTiles } from '@/components/canvas/CombineMenu';
 import { MirrorCopyGlyph } from '@/components/canvas/logo-glyphs';
+import { AlignLeftGlyph, AlignRows } from '@/components/canvas/AlignMenu';
 import {
   rotationOf,
   supportsRotation,
@@ -63,6 +64,19 @@ export function MultiPlacementSections({
   const turnable = boxedSel.filter(supportsRotation);
   return (
     <>
+      {/* Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Where it is"): the selection bar's
+          Align menu, here as the placement band's first category. */}
+      {props.onAlign ? (
+        <MenuAccordionSection title="Align" icon={<AlignLeftGlyph />} {...sectionProps('m-align')}>
+          <AlignRows
+            distribute={!!props.alignDistribute}
+            onAlign={(action) => {
+              onClose();
+              props.onAlign!(action);
+            }}
+          />
+        </MenuAccordionSection>
+      ) : null}
       {/* Combine (docs/specs/007-editor/logo-pages.md "Combine"): shapes on a logo page into one. */}
       {props.onCombine ? (
         <MenuAccordionSection
