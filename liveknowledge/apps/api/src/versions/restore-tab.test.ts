@@ -49,6 +49,32 @@ describe('parseVersionBody', () => {
 });
 
 describe('restoredTab', () => {
+  it("keeps the page's Title its current name: a version kept before a rename renames nothing", () => {
+    const writing = (title: string) => ({
+      f1: {
+        blocks: [
+          { id: 't', type: 'paragraph', style: 'title', runs: [{ text: title }] },
+          { id: 'b', type: 'paragraph', runs: [{ text: `Body of ${title}` }] },
+        ],
+      },
+    });
+    const stored = tab({
+      name: 'Deploy Guide',
+      elements: [],
+      articles: writing('Deploy Guide'),
+    } as Partial<Tab>);
+    const body = { elements: [], articles: writing('Deploys') } as unknown as Omit<
+      Tab,
+      'id' | 'name'
+    >;
+    const out = restoredTab(stored, body);
+    expect(out.name).toBe('Deploy Guide');
+    const blocks = (out.articles as Record<string, { blocks: { runs: { text: string }[] }[] }>).f1!
+      .blocks;
+    expect(blocks[0]!.runs.map((r) => r.text).join('')).toBe('Deploy Guide');
+    expect(blocks[1]!.runs[0]!.text).toBe('Body of Deploys');
+  });
+
   it("keeps the tab's own fields and the current conversation on shared elements", () => {
     const thread = { id: 'th', comments: [] };
     const stored = tab({

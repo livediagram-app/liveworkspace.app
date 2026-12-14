@@ -13,7 +13,10 @@ import {
 import {
   diffToElementOps,
   coverGradientLabel,
+  linkedPageByTitle,
   pageByTitleIn,
+  pageTitleIn,
+  savedArticlesOf,
   plural,
   type TabCover,
   type Tab,
@@ -78,17 +81,23 @@ const coverLine = (cover: TabCover | null): string =>
         ? `The page’s cover is now the ${coverGradientLabel(cover.gradient)} gradient.`
         : `The page’s cover is now the ${cover.motion} animated background, in ${cover.colouring}.`;
 
-const pageLinksOf = (document: DocumentDTO) => ({
-  pageByTitle: pageByTitleIn(
-    document.tabs.map((t) => ({
-      id: t.id,
-      name: t.name,
-      parent: (t as { parent?: string }).parent,
-      // A connected row is no page: `[[Title]]` never links to one (pageByTitleIn).
-      ...(t.connection ? { connection: t.connection } : {}),
-    })),
-  ),
-});
+const pageLinksOf = (document: DocumentDTO, stored: Tab) => {
+  const pages = document.tabs.map((t) => ({
+    id: t.id,
+    name: t.name,
+    parent: (t as { parent?: string }).parent,
+    // A connected row is no page: `[[Title]]` never links to one (pageByTitleIn).
+    ...(t.connection ? { connection: t.connection } : {}),
+  }));
+  const byTree = pageByTitleIn(pages);
+  // A link the page already holds keeps its page (links-and-embeds.md "Page links"): its writing read back whole
+  // (an accepted suggestion, read_page then write_article) names it by title alone.
+  const kept = linkedPageByTitle(
+    Object.values(savedArticlesOf(stored)).flatMap((flow) => flow.blocks),
+    pageTitleIn(pages.filter((p) => !p.connection)),
+  );
+  return { pageByTitle: (title: string) => kept(title) ?? byTree(title) };
+};
 
 export async function submitPages(args: PagesArgs): Promise<PagesResult> {
   const { env, document, tabId, request } = args;
@@ -122,7 +131,7 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
         stored.tab,
         request.article,
         {},
-        pageLinksOf(document),
+        pageLinksOf(document, stored.tab),
         found.sizes,
       );
       out = w;
