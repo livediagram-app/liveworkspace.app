@@ -7,7 +7,14 @@ import { createListeners } from '../listeners';
 
 export type FindMark = 'match' | 'current' | 'held';
 
-export type FindBlockMark = { blockId: string; from: number; to: number; mark: FindMark };
+// A stretch of a block's text, or (with `cell`) of one cell of a table block, by its row's and column's ids.
+export type FindBlockMark = {
+  blockId: string;
+  cell?: { row: string; col: string };
+  from: number;
+  to: number;
+  mark: FindMark;
+};
 
 type FindHighlights = {
   // Each article's marked stretches, by flow.

@@ -223,8 +223,12 @@ export function useFindReplace(deps: FindDeps): FindView {
     let rect: { x: number; y: number; w: number; h: number } | null = null;
     if (target.ref.kind === 'block') {
       rect =
-        articleHandleOf(target.ref.flow)?.rangeRect(target.ref.blockId, match.start, match.end) ??
-        null;
+        articleHandleOf(target.ref.flow)?.rangeRect(
+          target.ref.blockId,
+          match.start,
+          match.end,
+          target.ref.cell,
+        ) ?? null;
     } else {
       const id = target.ref.id;
       const el = d.activeTab.elements.find((e) => e.id === id);
@@ -274,7 +278,13 @@ export function useFindReplace(deps: FindDeps): FindView {
       if (ref.kind === 'block') {
         let list = flows.get(ref.flow);
         if (!list) flows.set(ref.flow, (list = []));
-        list.push({ blockId: ref.blockId, from: m.start, to: m.end, mark });
+        list.push({
+          blockId: ref.blockId,
+          ...(ref.cell ? { cell: ref.cell } : {}),
+          from: m.start,
+          to: m.end,
+          mark,
+        });
       } else {
         const was = elements.get(ref.id);
         if (!was || rank[mark] > rank[was]) elements.set(ref.id, mark);

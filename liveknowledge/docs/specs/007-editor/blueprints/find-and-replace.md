@@ -6,19 +6,19 @@ painters: a ProseMirror plugin in the writing and a ring overlay on the canvas. 
 
 ## Domain and naming
 
-| Term            | Identifier                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Find bar        | `FindBar` (`apps/editor/components/find/FindBar.tsx`), mounted by `FindHost` (`components/find/FindHost.tsx`), which holds the find state  |
-| query, options  | `query: string`, `FindOptions = { matchCase: boolean; wholeWord: boolean }` (`packages/workbench/src/lib/find/find-text.ts`)               |
-| searched text   | `FindTarget` (`lib/find/find-targets.ts`): `{ key, pageId, text, held, ref }`                                                              |
-| where a text is | `FindRef`: `block` (flow, blockId), `field` (element id, `label`/`pageTitle`/`pageSubtitle`/`code`), `cell` (id, r, c), `item` (id, index) |
-| match           | `FindMatch = { target: number; start: number; end: number }` (`lib/find/find-matches.ts`)                                                  |
-| current match   | `FindView.index` from `useFindReplace` (`apps/editor/hooks/editor/useFindReplace.ts`)                                                      |
-| held match      | `FindTarget.held: 'role' \| 'locked' \| null`                                                                                              |
-| replace scope   | `EditorCapabilities.replace: ReplaceScope` = `'any' \| 'text' \| false` (`lib/editor-capabilities.ts`)                                     |
-| highlights      | `find-highlight-store.ts` (`lib/find/`): `publishFindHighlights`, `getFindHighlights`, `useFindElementMarks`                               |
-| writing painter | `findHighlightPlugin(flow)` (`packages/workbench/src/lib/article/article-find-plugin.ts`)                                                  |
-| element painter | `FindHighlightOverlay` (`components/find/FindHighlightOverlay.tsx`)                                                                        |
+| Term            | Identifier                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Find bar        | `FindBar` (`apps/editor/components/find/FindBar.tsx`), mounted by `FindHost` (`components/find/FindHost.tsx`), which holds the find state                                                      |
+| query, options  | `query: string`, `FindOptions = { matchCase: boolean; wholeWord: boolean }` (`packages/workbench/src/lib/find/find-text.ts`)                                                                   |
+| searched text   | `FindTarget` (`lib/find/find-targets.ts`): `{ key, pageId, text, held, ref }`                                                                                                                  |
+| where a text is | `FindRef`: `block` (flow, blockId, `cell?: { row, col }` ids for a table block's cell), `field` (element id, `label`/`pageTitle`/`pageSubtitle`/`code`), `cell` (id, r, c), `item` (id, index) |
+| match           | `FindMatch = { target: number; start: number; end: number }` (`lib/find/find-matches.ts`)                                                                                                      |
+| current match   | `FindView.index` from `useFindReplace` (`apps/editor/hooks/editor/useFindReplace.ts`)                                                                                                          |
+| held match      | `FindTarget.held: 'role' \| 'locked' \| null`                                                                                                                                                  |
+| replace scope   | `EditorCapabilities.replace: ReplaceScope` = `'any' \| 'text' \| false` (`lib/editor-capabilities.ts`)                                                                                         |
+| highlights      | `find-highlight-store.ts` (`lib/find/`): `publishFindHighlights`, `getFindHighlights`, `useFindElementMarks`                                                                                   |
+| writing painter | `findHighlightPlugin(flow)` (`packages/workbench/src/lib/article/article-find-plugin.ts`)                                                                                                      |
+| element painter | `FindHighlightOverlay` (`components/find/FindHighlightOverlay.tsx`)                                                                                                                            |
 
 ## Constants and configuration
 
@@ -41,14 +41,16 @@ painters: a ProseMirror plugin in the writing and a ring overlay on the canvas. 
   `elementsByPage`, `apps/editor/lib/elements-by-page.ts`). An element on no page is skipped.
 - Per page in row order: the blocks of `tab.articles[page.flow]` whose page is this one (`blockPage(flow, blockId)`,
   read from the mounted editor's `blocksByPage()`; absent, every block is its flow's first page's), in block order,
-  `paragraph` and `list` text = runs joined, `code` = its text; other blocks skipped. Then the page's elements sorted
+  `blockSearchTexts(block)`: `paragraph` and `list` text = runs joined (a footnote reference read as `\ufffc`), `code` =
+  its text, a `table` one text per cell (runs joined the same way) row by row, each row in `cols` order, its ref
+  carrying `cell`; empty texts and other blocks skipped. Then the page's elements sorted
   by anchor (y, then x), each giving, in order: `label`, `pageTitle`, `pageSubtitle`, `code` (strings, non-empty),
   each cell row by row (`cells`), each checklist item's `text` (`checklistItems`).
 - `held`: `'locked'` when `tab.locked`, the element is locked or on a locked layer (`isLayerLocked`), the page is
   locked (`page.locked`), or the article has a locked page (`articleLocked`); else `'role'` when `scope` is `false`,
   or `'text'` and the field is not the element kind's (`participantTextFields(type)`: `cells` for a cell,
   `checklistItems` for an item; a block is always writable); else `null`.
-- `key`: `b:<flow>:<blockId>`, `f:<id>:<field>`, `c:<id>:<r>:<c>`, `i:<id>:<index>`, stable across edits.
+- `key`: `b:<flow>:<blockId>` (`b:<flow>:<blockId>:<rowId>:<colId>` for a table cell), `f:<id>:<field>`, `c:<id>:<r>:<c>`, `i:<id>:<index>`, stable across edits.
 
 ### Matching (`findInText`, `findMatches`)
 
@@ -72,7 +74,7 @@ painters: a ProseMirror plugin in the writing and a ring overlay on the canvas. 
   order, else 0, and an effect `goTo`s it once per `seq`. Once a step or a Replace sets `hand`, and on a tab change: the match with the same `key` and `start`, else the first
   after that place, else wrap to 0.
 - `step(±1)`: `(index ± 1) mod n`, then `goTo`.
-- `goTo(match)`: the match's canvas rect, for a block `handle.rangeRect(blockId, start, end)` (null when no editor is
+- `goTo(match)`: the match's canvas rect, for a block `handle.rangeRect(blockId, start, end, cell)` (null when no editor is
   mounted), for an element `elementBounds`. Its page (`rowPageAt` of the rect's centre, else the target's page): when it
   is not the page in view, `pagesMode.focusPage(page)` (frames it); else `scrollIntoView(rect)`.
 - Shortcuts: one `keydown` listener on `window` while the document is open. Cmd/Ctrl+F (no Alt) when no modal is open
@@ -89,7 +91,8 @@ painters: a ProseMirror plugin in the writing and a ring overlay on the canvas. 
 
 - Pure: groups the matches by target; skips held targets; for each changed target writes the new text through its
   ref: a block's runs by `replaceInRuns` (each range's new text takes the attributes of the run its start falls in;
-  `normaliseRuns`), a code block's text; an element field (`label` with `richText` also rewritten by `replaceInRuns`
+  `normaliseRuns`), a table cell's runs the same way (by its row and column ids, `normaliseRuns` with the cell caps;
+  only rows holding a match are new objects, so the write is cell ops), a code block's text; an element field (`label` with `richText` also rewritten by `replaceInRuns`
   over `TextRun`s and `normalizeRuns`, keeping `label === runsPlainText(richText)`), a cell, an item. `refit(el)` is
   applied to every changed element (the hook passes the text-hug refit: `hugsText` → `hugTextSize`). Answers
   `{ tab, count, held }`; the same tab object when nothing changed.
@@ -107,15 +110,17 @@ are.` when any held (`1 match ... was left as it is.`).
 ### Highlights (`find-highlight-store.ts`)
 
 - `publishFindHighlights({ flows, elements })` after every recompute and step: `flows: Map<flow,
-{ blockId, from, to, mark }[]>`, `elements: Map<id, mark>` where `mark` is `'match' | 'current' | 'held'`
+{ blockId, cell?, from, to, mark }[]>`, `elements: Map<id, mark>` where `mark` is `'match' | 'current' | 'held'`
   (`'held'` only while the Replace row is open; an element takes its strongest mark). `clearFindHighlights()` on close.
 - `findHighlightPlugin(flow)`: plugin state is a `DecorationSet`; `init` and a transaction carrying its meta rebuild it
-  from the store (block offsets by one `doc.forEach`; positions `offset + 1 + from`, skipped past the node's content);
+  from the store (block offsets by one `doc.forEach`; a text's start by `findTextAt(node, offset, cell)`
+  (`@liveworkspace/article/article-find-pos`: `offset + 1` for a block, the cell's content start for a table cell); positions
+  `start + from`, skipped past the text's size);
   any other doc change maps it. Its `view()` subscribes to the store and dispatches the meta (`addToHistory: false`).
   Classes `find-match`, `find-match-current`, `find-match-held` (`app/article-pages.css`).
 - `FindHighlightOverlay` (canvas space, in `CanvasElementsLayer` beside the agent focus rings): reads the element marks
   through `useSyncExternalStore`, draws a ring per marked element (`elementBounds`).
-- `ArticleEditorHandle.rangeRect(blockId, from, to)`: the canvas rect from `coordsAtPos` of both ends (the first
+- `ArticleEditorHandle.rangeRect(blockId, from, to, cell?)`: the canvas rect from `coordsAtPos` of both ends (the first
   line's when they fall on two lines).
 
 ## Interfaces and contracts

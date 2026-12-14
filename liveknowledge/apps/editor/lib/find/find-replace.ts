@@ -2,6 +2,8 @@
 // words, written back where each text lives, the formatting kept. Pure: one tab in, one tab out, so a Replace All is
 // a single edit (one undo step) whatever it touches. Held matches (a role or a lock) are passed over.
 import {
+  MAX_ARTICLE_CELL_RUNS,
+  MAX_ARTICLE_CELL_TEXT,
   normaliseRuns,
   normalizeRuns,
   runsPlainText,
@@ -12,7 +14,7 @@ import {
   type TextRun,
 } from '@liveknowledge/document';
 import type { FindMatch } from './find-matches';
-import type { FindTarget } from './find-targets';
+import type { FindCell, FindTarget } from './find-targets';
 
 type Range = readonly [number, number];
 
@@ -64,7 +66,35 @@ export function replaceInString(text: string, ranges: readonly Range[], by: stri
   return out + text.slice(at);
 }
 
-function replaceInBlock(block: ArticleBlock, ranges: readonly Range[], by: string): ArticleBlock {
+// The ranges to swap in one block: its one text's, or each table cell's (by `cellKey`).
+type BlockEdit = { whole?: readonly Range[]; cells?: Map<string, readonly Range[]> };
+
+const cellKey = (cell: FindCell) => `${cell.row}\u0000${cell.col}`;
+
+function replaceInBlock(block: ArticleBlock, edit: BlockEdit, by: string): ArticleBlock {
+  const ranges = edit.whole;
+  if (block.type === 'table') {
+    const cells = edit.cells;
+    if (!cells) return block;
+    // Only the rows holding a match are new, each cell's words swapped in its runs, its formatting kept.
+    const rows = block.rows.map((row) => {
+      let changed = false;
+      const next = row.cells.map((runs, c) => {
+        const col = block.cols[c];
+        const at = col && cells.get(cellKey({ row: row.id, col: col.id }));
+        if (!at) return runs;
+        changed = true;
+        return normaliseRuns(
+          replaceInRuns(runs, at, by),
+          MAX_ARTICLE_CELL_TEXT,
+          MAX_ARTICLE_CELL_RUNS,
+        );
+      });
+      return changed ? { ...row, cells: next } : row;
+    });
+    return { ...block, rows };
+  }
+  if (!ranges) return block;
   if (block.type === 'paragraph' || block.type === 'list')
     return { ...block, runs: normaliseRuns(replaceInRuns(block.runs, ranges, by)) };
   if (block.type === 'code') return { ...block, text: replaceInString(block.text, ranges, by) };
@@ -137,7 +167,7 @@ export function replaceInTab(
   }
   if (byTarget.size === 0) return { tab, count: 0, held };
   let count = 0;
-  const blockEdits = new Map<string, Map<string, readonly Range[]>>();
+  const blockEdits = new Map<string, Map<string, BlockEdit>>();
   const elementEdits = new Map<string, { target: FindTarget; ranges: readonly Range[] }[]>();
   for (const [t, ranges] of byTarget) {
     const target = targets[t]!;
@@ -145,8 +175,11 @@ export function replaceInTab(
     const ref = target.ref;
     if (ref.kind === 'block') {
       let flow = blockEdits.get(ref.flow);
-      if (!flow) blockEdits.set(ref.flow, (flow = new Map<string, readonly Range[]>()));
-      flow.set(ref.blockId, ranges);
+      if (!flow) blockEdits.set(ref.flow, (flow = new Map<string, BlockEdit>()));
+      let edit = flow.get(ref.blockId);
+      if (!edit) flow.set(ref.blockId, (edit = {}));
+      if (ref.cell) (edit.cells ??= new Map()).set(cellKey(ref.cell), ranges);
+      else edit.whole = ranges;
     } else {
       let list = elementEdits.get(ref.id);
       if (!list) elementEdits.set(ref.id, (list = []));
@@ -171,8 +204,8 @@ export function replaceInTab(
       nextArticles[flow] = {
         ...doc,
         blocks: doc.blocks.map((b) => {
-          const ranges = edits.get(b.id);
-          return ranges ? replaceInBlock(b, ranges, by) : b;
+          const edit = edits.get(b.id);
+          return edit ? replaceInBlock(b, edit, by) : b;
         }),
       };
     }

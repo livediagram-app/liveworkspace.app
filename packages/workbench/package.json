@@ -35,6 +35,7 @@
     "./lib/image-crop-math": "./src/lib/image-crop-math.ts",
     "./lib/image-crop-store": "./src/lib/image-crop-store.ts",
     "./lib/image-greyscale": "./src/lib/image-greyscale.ts",
+    "./lib/presented-image-context": "./src/lib/presented-image-context.ts",
     "./lib/page-image-blur": "./src/lib/page-image-blur.ts",
     "./components/canvas/AnimationLayer": "./src/components/canvas/AnimationLayer.tsx",
     "./components/canvas/CanvasArrivalContext": "./src/components/canvas/CanvasArrivalContext.tsx",
