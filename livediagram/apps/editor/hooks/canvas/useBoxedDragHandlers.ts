@@ -6,6 +6,7 @@ import {
   anchorPosition,
   fieldEndPosition,
   isBoxed,
+  lockedLayerElementIds,
   nearestOfferedAnchor,
   startsAtExactAnchor,
   withMindSubtrees,
@@ -88,10 +89,10 @@ export function useBoxedDragHandlers({
     // the drag handle). A bare single-element drag falls through to the
     // singleton set.
     // A locked member stays put (docs/specs/008-canvas/canvas-and-palette.md "Locking"): the rest of the
-    // selection moves without it, and so does a frame or lane without a locked element it holds.
-    const lockedIds = new Set(
-      d.activeTab.elements.filter((el) => el.locked === true).map((el) => el.id),
-    );
+    // selection moves without it, and so does a frame or lane without a locked element it holds. An element on a
+    // locked layer is held the same way (docs/specs/006-document/layers.md).
+    const lockedIds = lockedLayerElementIds(d.activeTab.elements, d.activeTab.layers);
+    for (const el of d.activeTab.elements) if (el.locked === true) lockedIds.add(el.id);
     const unlocked = (set: ReadonlySet<string>) =>
       lockedIds.size === 0 ? set : new Set([...set].filter((id) => !lockedIds.has(id)));
     const baseIds = multiSelectedIds.has(elementId)

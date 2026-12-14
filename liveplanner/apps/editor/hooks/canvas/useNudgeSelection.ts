@@ -26,6 +26,7 @@ import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useEffect, useRef, type RefObject } from 'react';
 import {
   containerContents,
+  lockedLayerElementIds,
   isBoxed,
   rebindArrowAnchorsAfterMove,
   withSheetCharts,
@@ -81,9 +82,10 @@ export function useNudgeSelection(deps: NudgeDeps): (dx: number, dy: number) => 
     if (!picked || picked.size === 0) return;
     // A locked element stays where it is (docs/specs/008-canvas/canvas-and-palette.md "Locking"): selectable, never moved,
     // whether it is selected alone or swept up by Select All.
-    const locked = new Set(
-      deps.activeTab.elements.filter((el) => el.locked === true).map((el) => el.id),
-    );
+    // An element on a locked layer is held the same way (each product's layers spec), a container moved over it
+    // included.
+    const locked = lockedLayerElementIds(deps.activeTab.elements, deps.activeTab.layers);
+    for (const el of deps.activeTab.elements) if (el.locked === true) locked.add(el.id);
     const unlocked = (set: ReadonlySet<string>) =>
       locked.size === 0 ? set : new Set([...set].filter((id) => !locked.has(id)));
     // What a drag-move carries, a nudge carries too (useBoxedDragHandlers): a frame or lane what it holds

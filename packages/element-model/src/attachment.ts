@@ -6,8 +6,8 @@
 import { badgeSize, isChip, nextStepNumber, stepFontPx } from './chip';
 import { isPointerNote, pointerTipOf } from './pointer-note';
 import type { Point, Rect } from '@liveworkspace/model-core/geometry-primitives';
-import type { Anchor, BoxedElement, Element, ElementId, ShapeElement } from './element';
-import { anchorPosition } from './geometry';
+import type { Anchor, BoxedElement, Element, ElementId, Endpoint, ShapeElement } from './element';
+import { anchorPosition, endpointPosition } from './geometry';
 import { offeredAnchors } from './anchors';
 import { ALL_ANCHORS } from './arrow-types';
 
@@ -171,6 +171,8 @@ function settleChipsOf(
   let hosts: Boxed[] | null = null;
   const hostList = () => (hosts ??= next.filter((el): el is Boxed => canHost(el)));
   let changed = false;
+  // What this settle takes away (a chip or note deleted with its host), for the arrow ends attached to it.
+  const removed = new Set<ElementId>();
   const out: Element[] = [];
   // The number the next new unnumbered step takes, counted on as each is numbered, so several new in one write (an
   // agent's create) are 1, 2, 3 rather than all one number.
@@ -185,6 +187,7 @@ function settleChipsOf(
       const settled = notes.get(el.id)!;
       if (settled === null) {
         changed = true;
+        removed.add(el.id);
         continue;
       }
       if (settled !== el) changed = true;
@@ -225,6 +228,7 @@ function settleChipsOf(
         if (chip.attachedTo && prevById.has(chip.attachedTo) && !host) {
           // Deleted with its host.
           changed = true;
+          removed.add(el.id);
           continue;
         }
         chip = detached(chip);
@@ -251,7 +255,32 @@ function settleChipsOf(
     if (chip !== el) changed = true;
     out.push(chip);
   }
-  return changed ? out : next;
+  if (!changed) return next;
+  return removed.size > 0 ? freeEndsOn(out, removed, next) : out;
+}
+
+// An arrow end attached to an element this settle removed, freed where it was drawn over `drawnOn` (the elements
+// before the removal). Left attached, it named an element that was gone, and was drawn (and saved) at the canvas
+// origin. In place: `elements` is this settle's own array.
+function freeEndsOn(
+  elements: Element[],
+  removed: ReadonlySet<ElementId>,
+  drawnOn: readonly Element[],
+): Element[] {
+  const free = (end: Endpoint): Endpoint => {
+    const target =
+      end.kind === 'pinned' ? end.elementId : end.kind === 'on-arrow' ? end.arrowId : null;
+    if (target === null || !removed.has(target)) return end;
+    const { x, y } = endpointPosition(end, drawnOn as Element[]);
+    return { kind: 'free', x, y };
+  };
+  elements.forEach((el, i) => {
+    if (el.type !== 'arrow') return;
+    const from = free(el.from);
+    const to = free(el.to);
+    if (from !== el.from || to !== el.to) elements[i] = { ...el, from, to };
+  });
+  return elements;
 }
 
 /** The middle of the host's side facing the box `r` (its centre against the host's, scaled to the host's shape), as an

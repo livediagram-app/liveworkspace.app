@@ -32,12 +32,12 @@ const BOARD = (): Element[] => [
   { ...createArrow(120, 120, 200, 140), id: 'loose' },
 ];
 
-function harness(elements: Element[]) {
+function harness(elements: Element[], layers?: Tab['layers']) {
   let current = elements;
   const history: Element[][] = [];
   const deps = {
     get activeTab() {
-      return { id: 't', name: 'Tab', elements: current } as Tab;
+      return { id: 't', name: 'Tab', elements: current, layers } as Tab;
     },
     zoomRef: { current: 1 },
     setSelectedId: vi.fn(),
@@ -146,6 +146,23 @@ describe('useEditorDrag — a frame leaves a locked member put', () => {
   it('moves the frame and its other members, never the locked one', () => {
     const before = BOARD().map((el) => (el.id === 'inside' ? { ...el, locked: true } : el));
     const h = harness(before);
+    dragFrame(h, 50, 0);
+    const after = h.elements();
+    expect(xOf(after, 'frame')! - xOf(before, 'frame')!).toBe(50);
+    expect(xOf(after, 'straddling')! - xOf(before, 'straddling')!).toBe(50);
+    expect(xOf(after, 'inside')).toBe(xOf(before, 'inside'));
+  });
+});
+
+// docs/specs/006-document/layers.md: an element on a locked layer is protected exactly as a locked one, so a frame on
+// an open layer leaves it put (as the agents' move refuses to carry it).
+describe('useEditorDrag — a frame leaves a member on a locked layer put', () => {
+  it('moves the frame and its other members, never the one on the locked layer', () => {
+    const before = BOARD().map((el) => ({ ...el, layerId: el.id === 'inside' ? 'shut' : 'open' }));
+    const h = harness(before, [
+      { id: 'shut', name: 'Scaffold', locked: true },
+      { id: 'open', name: 'Content' },
+    ]);
     dragFrame(h, 50, 0);
     const after = h.elements();
     expect(xOf(after, 'frame')! - xOf(before, 'frame')!).toBe(50);
