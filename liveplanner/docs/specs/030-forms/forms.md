@@ -153,6 +153,14 @@ and Settings stay editable. The Form tab shows the form as respondents will see 
 palette does, centred in the top row at the menu box's height (12 px down, at the toolbar's UI scale), drawn as the
 shared toolbar card (hairline border, soft shadow, 36 px controls, hairlines between its groups, as livehuddle's
 palette is); on a phone it heads the form's column. It ends with the form's **Settings** (the cog, named). It has no help link.
+On a phone (Work Tracker 1805) nothing in it is cut off, at 390 px or at 320: for an Editor it is two rows, the first
+the form's state and its response count (the count wrapping onto a line of its own when both do not fit, never cut
+short), and under a hairline the second its actions spread evenly across the width, **Summary** (where there is one),
+**Preview** (**Edit Form** while previewing), **Share Form** (its word "Share" on the button, its name whole) and
+**Settings**, each its glyph and word, the glyph alone below 360 px (still named by its tooltip and accessible name).
+Preview and Share Form sit there because the corner card that holds them on a desktop is not drawn on a phone (they
+stay in the phone's Apps drawer too). Someone who may not edit has the one row, its Summary at the end; it swipes
+sideways when it must. The desktop bar is unchanged.
 On a desktop the bottom-right cluster (Style, Layers, zoom) sits 20 px further in and 12 px further up over a Form tab,
 clear of the page's own scrollbar down its right edge; a phone's scrollbars float over the page and take no room.
 

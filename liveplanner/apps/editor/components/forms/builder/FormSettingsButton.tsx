@@ -29,6 +29,7 @@ export function FormSettingsButton({
   open,
   onOpen,
   onClose,
+  nameClassName,
 }: {
   tabs: readonly Tab[];
   link: FormLinkState;
@@ -36,6 +37,8 @@ export function FormSettingsButton({
   open: FormSettingsSection | null | false;
   onOpen: (section: FormSettingsSection | null) => void;
   onClose: () => void;
+  // Its name's own classes: a phone's row hides it below 360 px (FormPhoneActions), the glyph still named.
+  nameClassName?: string;
 }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   return (
@@ -56,8 +59,8 @@ export function FormSettingsButton({
             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
         }`}
       >
-        <CogIcon aria-hidden />
-        Settings
+        <CogIcon aria-hidden className="shrink-0" />
+        {nameClassName ? <span className={nameClassName}>Settings</span> : 'Settings'}
       </button>
       {open !== false && anchor ? (
         <FormSheet anchor={anchor} name="Form Settings" width={PANEL_W} titled onClose={onClose}>
