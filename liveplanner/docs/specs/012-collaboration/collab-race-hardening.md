@@ -386,3 +386,15 @@ saved yet (`keepUnsavedTabChanges`, judged against the save baseline as it was b
 not yet saved stays, after the tab it followed, and a tab deleted here and not yet saved stays deleted. Replacing the
 screen with the list would drop a new tab before its first save, and bring a deleted one back as an empty tab
 whose next save empties the real tab for everyone. The baseline takes the list as it is.
+
+A list that is already saved can still cross another. When one editor adds or deletes a tab while another renames or
+moves one, each `project-meta` op leaves before the other arrives, and each lists the tabs as its sender had them, so the
+later one used to drop the new tab from the screens that had it, or bring the deleted one back as an empty
+placeholder, and the screens no longer agreed on which tabs there were. So an editor's list op also names the tabs its
+save added and deleted (`added`, `removed`, from the save baseline), and a receiver changes which tabs it holds by
+those alone (`settlePeerTabList`, `@liveworkspace/workbench/lib/peer-tab-list`, applied in `applyRoomOpToTabs` to
+the screen and the baseline alike): a tab the list names that is not held here comes in only when the sender added
+it, and a tab held here that the list leaves out goes only when the sender removed it, kept after the tab before it.
+Every screen then ends with the same tabs. Their order still follows each screen's last list, so two moves that cross
+can leave two screens in a different order until the next list. A list without both fields (an older editor, a list
+the room or a resync makes from the stored document) is taken as it is (`room-op-apply.tab-list.test.ts`).
