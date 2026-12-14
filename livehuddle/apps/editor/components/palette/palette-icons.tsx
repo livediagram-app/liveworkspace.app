@@ -24,17 +24,11 @@ export {
   ItalicIcon,
   StrikethroughIcon,
   UnderlineIcon,
-  ScaleIcon,
 } from '@liveworkspace/workbench/components/palette/text-style-icons';
 
 export function SelectIcon({ size = 14 }: IconSizeProps = {}) {
   return <ModeGlyphIcon mode="select" size={size} />;
 }
-
-// The bottom-dock "Theme & canvas" button (docs/specs/011-theme/canvas-and-theme-dialog.md): a paintbrush on the
-// 20-unit dock grid (matching LayersStackIcon's stroke weight) that opens
-// the CanvasThemeDialog: it styles the whole tab.
-export { ThemeLookIcon } from '@livehuddle/ui';
 
 // Avatar mode (docs/specs/008-canvas/avatar-mode.md): footprints, so the picker entry reads as "a
 // character that walks" rather than a person / profile photo (which is what the

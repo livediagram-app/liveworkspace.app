@@ -46,10 +46,6 @@ const FIXTURES: Record<string, unknown[][]> = {
     ['Al', 'P', 'p1', 't', 'card1/thr2'],
     ['Al', 'P', 'p1', 't', 'card1'],
   ],
-  commentNotificationEmail: [
-    ['N\nline <x>', 'i d', 'C & D'],
-    ['', 'x', null],
-  ],
   milestoneEmail: [[10], [250]],
   firstShareEmail: [[]],
   callsBudgetEmail: [
@@ -65,7 +61,6 @@ const EXPECTED: Record<string, string> = {
   accountDeletedEmail: 'be280ad9d2030912e275eb18daa3be536650c180d2b4a5a6a382290f0268a37d',
   actionAssignedEmail: '4b0e1703f6e836b6e86aebca77e41e1665e612fce2e44683ca6d0f0aa3155015',
   callsBudgetEmail: 'fd3baf5c60a12764b3ddbf89b1cebe95586b0f5e90643d8c25f52fe0a3c485a3',
-  commentNotificationEmail: '4d5c95d4863c0fefa9abb9ae3cc0fd8ee8c0aaab1329f4ff613b17b3a60dd163',
   documentJoinedEmail: 'd6869259fc2a455ea6c9ee1bbe3cdea593331dec95e4cd612295aa1d78764c68',
   firstShareEmail: '75250c23815d831dd8a88ffb5d1c1ab8a101b66c2cb340c19b5e581c2c4cbe9b',
   mentionQuote: '8d3f68955246da293e50ef5ebbe33ecdd4a4b7e9d61945db180b8771a547ead9',

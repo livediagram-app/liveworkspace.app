@@ -1,8 +1,8 @@
 // docs/specs/014-identity/profile-and-email-notifications.md: the opt-out transactional notifications layered on top
-// of the docs/specs/014-identity/transactional-email.md email feature: a new comment, someone joining a shared
-// canvas, an action assigned, a mention, and the two milestones (the tenth canvas and the first share link).
-// Every app sends the last five the same way, so they are @liveworkspace/index-app's createNotifier with this app's
-// templates and accounts; the new-comment email, throttled in the canvas's own storage, is this app's.
+// of the docs/specs/014-identity/transactional-email.md email feature: someone joining a shared canvas, an access
+// request and grant, and the two milestones (the tenth canvas and the first share link). Every app sends them the same
+// way, so they are @liveworkspace/index-app's createNotifier with this app's templates and accounts. livehuddle sends
+// no new-comment email (docs/specs/002-project-scope/not-in-livehuddle.md "Nothing is sent about them").
 //
 // Like every docs/specs/014-identity/transactional-email.md send these never throw — sendEmail swallows failures — so
 // a notification problem can't break the request that triggered it.
@@ -12,7 +12,6 @@ import type { AccessGrantedNotice, AccessRequestedNotice } from '@liveworkspace/
 import { accountAddresses } from '@liveworkspace/auth-client';
 import { accountCredentials } from '../auth/accounts';
 import { isAccountIdShape } from '@livehuddle/api-schema';
-import { claimCommentNotify } from '../document-room/document-content';
 import { claimMilestone } from '../liveworkspace/emails';
 import { canvasesMadeBy, notifyRecipients, type NotifySetting } from '../liveworkspace/notify';
 import { getParticipant } from '../liveworkspace/profiles';
@@ -24,45 +23,12 @@ import {
   accessGrantedEmail,
   accessRequestedEmail,
   actionAssignedEmail,
-  commentNotificationEmail,
   documentJoinedEmail,
   firstShareEmail,
   mentionedEmail,
   milestoneEmail,
   type RenderedEmail,
 } from './templates';
-
-// At most one "new comment" email per canvas per this window (docs/specs/014-identity/transactional-email.md #1), so
-// a burst of comments doesn't spam the owner.
-const COMMENT_NOTIFY_THROTTLE_MS = 15 * 60 * 1000;
-
-// One person's address for `setting`: their verified one unless they turned it off.
-async function recipient(env: Env, id: string, setting: NotifySetting): Promise<string | null> {
-  return (await notifyRecipients(env, [id], setting)).get(id) ?? null;
-}
-
-// Someone OTHER than the owner left a comment on a canvas the owner owns
-// (docs/specs/014-identity/transactional-email.md #1). Immediate, opt-out (notifyComments). Best-effort; never blocks
-// the comment write. The comment text is deliberately NOT included.
-export async function notifyNewComment(
-  env: DocumentEnv,
-  liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
-  commenterName: string | null,
-  ai = false,
-): Promise<void> {
-  if (!emailEnabled(env) || !isAccountIdShape(liveDoc.ownerId)) return;
-  // Only while the owner may still read it: a team item's maker who left its team hears nothing.
-  if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
-  const to = await recipient(env, liveDoc.ownerId, 'notifyComments');
-  if (!to) return;
-  // Throttle so a burst of comments is one email, not one per comment.
-  const now = Date.now();
-  if (!(await claimCommentNotify(env, liveDoc.id, now, now - COMMENT_NOTIFY_THROTTLE_MS))) return;
-  await sendEmail(env, {
-    to,
-    ...commentNotificationEmail(env, liveDoc.name, liveDoc.id, commenterName, ai),
-  });
-}
 
 // ---------- Milestones, joins, actions and mentions: the kit's, with this app's wording -----------------------------
 

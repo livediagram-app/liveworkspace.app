@@ -200,13 +200,13 @@ does; the add's route answers 201 too, as the OpenAPI manifest says. Resolve and
 
 Side effects, all in `waitUntil` (PR24, PR25):
 
-| Verb    | Timeline                                                            | Email                                               |
-| ------- | ------------------------------------------------------------------- | --------------------------------------------------- |
-| add     | from the canvas's comment threads, pushed to the index with the tab | `notifyNewComment` when the caller is not the owner |
-| reply   | as add                                                              | as add                                              |
-| resolve | as add                                                              | none                                                |
-| reopen  | none                                                                | none                                                |
-| delete  | none                                                                | none                                                |
+| Verb    | Timeline                                                            | Email                                    |
+| ------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| add     | from the canvas's comment threads, pushed to the index with the tab | none (livehuddle sends no comment email) |
+| reply   | as add                                                              | as add                                   |
+| resolve | as add                                                              | none                                     |
+| reopen  | none                                                                | none                                     |
+| delete  | none                                                                | none                                     |
 
 `DocumentCommentThread`:
 

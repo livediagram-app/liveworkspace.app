@@ -6,7 +6,6 @@ import { useDocumentActions } from '@/hooks/canvas/useDocumentActions';
 import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBurstCheckpoint';
 import { track } from '@/lib/telemetry';
 import { useApplyStyleToAllTabs } from '@liveworkspace/workbench/hooks/editor/useApplyStyleToAllTabs';
-import { withStyleOfTab } from '@/lib/tab-theme-apply';
 import { spaceSettingsCopyMessage } from '@/lib/space-settings';
 import { useTabActions } from '@/hooks/persistence/useTabActions';
 import { useTabFolders } from '@/hooks/persistence/useTabFolders';
@@ -221,49 +220,20 @@ export function useEditorTabs({
   // (useElementStyle). See useBurstCheckpoint.
   const checkpointBurst = useBurstCheckpoint(markCheckpoint);
 
-  // Tab-level appearance + layout actions (theme switch, background
-  // pattern / colour / opacity / pattern-colour, reset-to-theme,
-  // auto-align). All mutate the active tab; see useTabCanvas.
-  const {
-    autoAlignTab,
-    setTabFinish,
-    applyTabLook,
-    setTabFont,
-    setTabDefaultTextSize,
-    setBackgroundPattern,
-    setTheme,
-    setBackgroundColor,
-    setBackgroundOpacity,
-    setPatternColor,
-    setBackgroundPatternScale,
-    setWallColor,
-    setTabWeather,
-    setDayNightCycle,
-    setTabTimeOfDay,
-  } = useTabCanvas({
-    notify: (message) => toast.info(message),
-    editsBlocked: structureBlocked,
-    activeId,
-    activeTab,
-    commit,
-    commitTabs,
-    tickTabs,
-    checkpointBurst,
-  });
-
-  // Apply to All Tabs (docs/specs/011-theme/canvas-and-theme-dialog.md): the open tab's style on every tab, as one
-  // undo step, an Editor's of the whole document only.
-  const { applyToAllTabs: applyStyleToAllTabs, applying: applyingStyleToAllTabs } =
-    useApplyStyleToAllTabs<Tab>({
-      canApply: !structureBlocked && !isStructureReadOnly,
-      activeId,
-      loadAllTabs,
-      isTabLoaded: (id) => loadedTabIdsRef.current.has(id),
-      commitTabs,
-      restyle: withStyleOfTab,
+  // Tab-level actions (Space Settings' floor, weather and night and day; auto-align). All mutate the active tab; see
+  // useTabCanvas.
+  const { autoAlignTab, setBackgroundPattern, setTabWeather, setDayNightCycle, setTabTimeOfDay } =
+    useTabCanvas({
       notify: (message) => toast.info(message),
-      onApplied: () => track('Tab', 'Changed', 'AllTabs'),
+      editsBlocked: structureBlocked,
+      activeId,
+      activeTab,
+      commit,
+      commitTabs,
+      tickTabs,
+      checkpointBurst,
     });
+
   // Space Settings (docs/specs/011-theme/space-settings.md): whether the screen is up (EditorView mounts it for an
   // Editor), and Copy to All Tabs, this tab's floor, weather and night and day on every tab as one undo step.
   const [spaceSettingsOpen, setSpaceSettingsOpen] = useState(false);
@@ -287,10 +257,6 @@ export function useEditorTabs({
       connectedTabs,
       addTab,
       autoAlignTab,
-      setTabFinish,
-      applyTabLook,
-      applyStyleToAllTabs,
-      applyingStyleToAllTabs,
       spaceSettingsOpen,
       setSpaceSettingsOpen,
       copySpaceSettingsToAllTabs,
@@ -315,15 +281,7 @@ export function useEditorTabs({
       removeTabFromFolder,
       setFolderColour,
       reorderTabs,
-      setBackgroundColor,
-      setBackgroundOpacity,
-      setBackgroundPatternScale,
-      setWallColor,
       setBackgroundPattern,
-      setTabFont,
-      setTabDefaultTextSize,
-      setPatternColor,
-      setTheme,
       confirmIdentity,
       cancelIdentity,
       nameDocument,

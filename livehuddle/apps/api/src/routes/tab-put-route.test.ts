@@ -8,15 +8,10 @@ import type { ItemGrant } from '../index-service';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocuments } from './documents';
 import { pushNewComments } from '../liveworkspace/push';
-import { notifyNewComment } from '../email/notifications';
 
 vi.mock('../liveworkspace/push', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../liveworkspace/push')>()),
   pushNewComments: vi.fn(async () => {}),
-}));
-vi.mock('../email/notifications', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../email/notifications')>()),
-  notifyNewComment: vi.fn(async () => {}),
 }));
 
 // The editor's whole-tab save (docs/specs/024-agents/blueprints/agent-changesets.md "The tab PUT"):
@@ -202,7 +197,6 @@ describe('the tab PUT', () => {
     );
     expect(res.status).toBe(200);
     expect(pushNewComments).not.toHaveBeenCalled();
-    expect(notifyNewComment).not.toHaveBeenCalled();
   });
 
   it('merges a changeset the saver had not seen, and logs it', async () => {

@@ -387,8 +387,10 @@ is. `svgChecklistShape` and `svgLegendShape` letter in the element's face.
 - `lib/style-presets.ts`: `applyFinishToEl` was deleted with the menu's Finish section; nothing in livehuddle sets an element's own finish.
 - `useStylePreview`: `previewFinish`, `commitFinish` (`'Finish'` telemetry type), plumbed through `useEditorState`,
   `EditorContextMenuHost` and `EditorContextMenu.types.ts` as `onPreviewFinish` / `onCommitFinish`.
-- Not in livehuddle (its Tab Style dialog is gone, [Tab style](../../002-project-scope/not-in-livehuddle.md#tab-style)); in the shared dialog the shared `FinishPanel` (`packages/workbench/src/components/dialogs/tab-style/FinishPanel.tsx`: four tiles, two columns, four from `sm`) with help link `choosingAFinish` (`canvas/finish`); `useTabCanvas.setTabFinish` commits
-  `withTabFinish` (`lib/tab-style-transforms.ts`): the tab's finish, every element's own cleared, one `commit`.
+- Not in livehuddle (its Tab Style dialog is gone, [Tab style](../../002-project-scope/not-in-livehuddle.md#tab-style)), and
+  neither is a tab finish setter: the shared dialog's `FinishPanel`
+  (`packages/workbench/src/components/dialogs/tab-style/FinishPanel.tsx`) serves the other products. A stored tab
+  finish still draws.
 
 ### Agents
 

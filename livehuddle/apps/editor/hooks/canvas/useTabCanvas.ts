@@ -1,11 +1,8 @@
-// Tab-level appearance + layout actions, lifted out of
-// editor-page.tsx: theme switching, the background controls (pattern /
-// colour / opacity / pattern-colour), reset-elements-to-theme, and
-// auto-align. They all mutate the *active tab* rather than a selected
-// element. Structural one-shot edits (theme, pattern, reset) commit one
-// undo step each, while the high-frequency slider edits (background
-// colour / opacity / pattern colour) take one step per burst through
-// `checkpointBurst` (see useBurstCheckpoint).
+// Tab-level actions, lifted out of editor-page.tsx: Space Settings' floor, weather and night and day
+// (docs/specs/011-theme/space-settings.md), and auto-align. They all mutate the *active tab* rather than a selected
+// element. A pick commits one undo step, while the Time of Day slider takes one step per burst through
+// `checkpointBurst` (see useBurstCheckpoint). Nothing in livehuddle changes a tab's theme, finish, font or canvas
+// colours (docs/specs/002-project-scope/not-in-livehuddle.md "Tab style").
 
 import {
   tabTimeOfDayOf,
@@ -13,22 +10,12 @@ import {
   withTabTimeOfDay,
   withTabWeather,
   type BackgroundPattern,
-  type Finish,
   type Element,
   type Tab,
   type TabWeather,
-  type TextSize,
 } from '@livehuddle/document';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { withTidyEngine, type TidyEngine } from '@/lib/tidy-engine';
-import { useTabTheme } from './useTabTheme';
-import { tabLookById, withLookApplied, type TabLook } from '@/lib/tab-looks';
-import {
-  withTabFinish,
-  withTabFont,
-  withTabPattern,
-  withTabTextSize,
-} from '@/lib/tab-style-transforms';
 import { useDebouncedCanvasTelemetry } from '@liveworkspace/workbench/hooks/canvas/useDebouncedCanvasTelemetry';
 
 type TabCanvasDeps = {
@@ -98,102 +85,13 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     });
   };
 
-  // Tab default font (docs/specs/004-interface-design/fonts.md): every text element without its own
-  // `font` renders in this. null clears it back to the editor default.
-  const setTabFont = (font: string | null) => {
-    if (editsBlocked) return;
-    commitTabs((ts) => ts.map((t) => (t.id === activeId ? withTabFont(t, font) : t)));
-    track('Tab', 'Changed', 'Font');
-  };
-
-  // The tab's finish (docs/specs/008-canvas/finish.md): how every element without its own is drawn. Flexible
-  // is stored when picked, like any other value; one undo step.
-  const setTabFinish = (finish: Finish) => {
-    if (editsBlocked) return;
-    commitTabs((ts) => ts.map((t) => (t.id === activeId ? withTabFinish(t, finish) : t)));
-    track('Tab', 'Changed', 'Finish');
-  };
-
-  // A look (docs/specs/011-theme/canvas-and-theme-dialog.md "Looks"): the tab's theme, finish, font and pattern at
-  // once, as one undo step. The theme lands exactly as picking it does (withThemeApplied).
-  // A named look comes by id; the Mashup card's random look (lib/look-mashup.ts) comes whole.
-  const applyTabLook = (lookOrId: string | TabLook) => {
-    if (editsBlocked) return;
-    const look = typeof lookOrId === 'string' ? tabLookById(lookOrId) : lookOrId;
-    if (!look) return;
-    track(
-      'Tab',
-      'Changed',
-      look.id === 'mashup' ? 'Mashup' : look.season ? 'SeasonalLook' : 'Look',
-    );
-    commitTabs((ts) => ts.map((t) => (t.id === activeId ? withLookApplied(t, look) : t)));
-  };
-
-  // Tab default text size (docs/specs/004-interface-design/fonts.md): seeded onto NEW palette elements.
-  const setTabDefaultTextSize = (size: TextSize) => {
-    if (editsBlocked) return;
-    commitTabs((ts) => ts.map((t) => (t.id === activeId ? withTabTextSize(t, size) : t)));
-    track('Tab', 'Changed', 'DefaultTextSize');
-  };
-
   const setBackgroundPattern = (pattern: BackgroundPattern) => {
     if (editsBlocked) return;
-    commitTabs((ts) => ts.map((t) => (t.id === activeId ? withTabPattern(t, pattern) : t)));
+    commitTabs((ts) =>
+      ts.map((t) => (t.id === activeId ? { ...t, backgroundPattern: pattern } : t)),
+    );
     // Telemetry (docs/specs/017-telemetry/telemetry.md): `type` is the pattern preset, never content.
     track('Canvas', 'Changed', titleCaseType(pattern));
-  };
-
-  // Theme switching — see useTabTheme (mounted here so the caller's
-  // return shape is unchanged).
-  const { setTheme } = useTabTheme({
-    editsBlocked,
-    activeId,
-    activeTab,
-    commitTabs,
-  });
-
-  const setBackgroundColor = (color: string) => {
-    if (editsBlocked) return;
-    patchActiveTabDebounced('backgroundColor', (t) => ({
-      ...t,
-      backgroundColor: color,
-    }));
-    scheduleCanvasTelemetry('backgroundColor', 'BackgroundColor');
-  };
-
-  const setBackgroundOpacity = (opacity: number) => {
-    if (editsBlocked) return;
-    patchActiveTabDebounced('backgroundOpacity', (t) => ({ ...t, backgroundOpacity: opacity }));
-    scheduleCanvasTelemetry('backgroundOpacity', 'BackgroundOpacity');
-  };
-
-  const setPatternColor = (color: string) => {
-    if (editsBlocked) return;
-    patchActiveTabDebounced('patternColor', (t) => ({
-      ...t,
-      patternColor: color,
-    }));
-    scheduleCanvasTelemetry('patternColor', 'PatternColor');
-  };
-
-  const setBackgroundPatternScale = (scale: number) => {
-    if (editsBlocked) return;
-    patchActiveTabDebounced('backgroundPatternScale', (t) => ({
-      ...t,
-      backgroundPatternScale: scale,
-    }));
-    scheduleCanvasTelemetry('backgroundPatternScale', 'BackgroundPatternScale');
-  };
-
-  // The 3D view's walls (docs/specs/008-canvas/3d-view.md "Themes"): a colour, or undefined for the plaster.
-  const setWallColor = (color: string | undefined) => {
-    if (editsBlocked) return;
-    patchActiveTabDebounced('wallColor', (t) => {
-      const next = { ...t, wallColor: color };
-      if (color === undefined) delete next.wallColor;
-      return next;
-    });
-    scheduleCanvasTelemetry('wallColor', 'WallColor');
   };
 
   // Space Settings (docs/specs/011-theme/space-settings.md): the tab's weather and its night and day. A pick and a
@@ -225,16 +123,6 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     setDayNightCycle,
     setTabTimeOfDay,
     autoAlignTab,
-    setTabFont,
-    setTabDefaultTextSize,
-    setTabFinish,
-    applyTabLook,
     setBackgroundPattern,
-    setTheme,
-    setBackgroundColor,
-    setBackgroundOpacity,
-    setPatternColor,
-    setBackgroundPatternScale,
-    setWallColor,
   };
 }

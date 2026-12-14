@@ -1,8 +1,9 @@
 # Tab Style dialog
 
-> **Leaving livehuddle** ([Tab style](../002-project-scope/not-in-livehuddle.md#tab-style), owner 2026-11-27): livehuddle no
-> longer opens this dialog: no dock button, no Open Theme or Open Canvas Options command. Stored styles still draw.
-> Read it for the other products; change nothing here for livehuddle.
+> **Gone from livehuddle** ([Tab style](../002-project-scope/not-in-livehuddle.md#tab-style), owner 2026-11-27): livehuddle no
+> longer opens this dialog: no dock button, no Open Theme or Open Canvas Options command, and its setters, Looks,
+> seasonal looks and Mashup code are deleted. Stored styles still draw. Read it for the other products; change nothing
+> here for livehuddle.
 
 A focused modal for changing how the active tab looks (its **theme**, **finish**, **text** and **canvas**), reached from the Theme & canvas dock button. It opens on a home of ready-made **Looks** and a **Fine-tune** list of the four settings. The same controls live in the canvas's context menus too ([Canvas and palette](../008-canvas/canvas-and-palette.md)); this dialog is a larger entry point that brings them front-and-centre when the user explicitly asks to change the canvas or theme.
 

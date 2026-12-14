@@ -2,7 +2,6 @@
 
 import { contentAddBlocked } from '@/lib/editor-capabilities';
 import { useImportUndoView } from '@liveworkspace/workbench/hooks/canvas/useImportUndoView';
-import { useTourSquare } from '@/hooks/editor/useTourSquare';
 import { type Element, type Tab } from '@livehuddle/document';
 import { useStyleMemory } from '@/hooks/canvas/useStyleMemory';
 import { getTheme } from '@/lib/themes';
@@ -165,8 +164,6 @@ export function useEditorEditing({
   // As structureBlocked, for the creation hooks: shut to a Participant.
   const structureCreateBlocked = editsBlocked || isReadOnly;
 
-  const tourSquare = useTourSquare({ activeId, tickTabs });
-
   // An import's undo puts the view back where it was before the import, and its redo frames it again
   // (docs/specs/008-canvas/canvas-and-palette.md "Undoing an import brings its view back").
   const importUndoView = useImportUndoView({ tabs, activeId, viewport, land: requestFit });
@@ -225,7 +222,6 @@ export function useEditorEditing({
     tick,
     undo,
     view: {
-      tourSquare,
       activeTabConnected,
       // The whole creation gate: a view-only session or a tab still loading.
       createBlocked: editsBlocked,
