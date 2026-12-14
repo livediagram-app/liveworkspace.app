@@ -335,13 +335,15 @@ const listItemIndent = (line: string): number | null => {
 };
 
 /** The spaces one level of a list steps in, from the list that starts at `from`: its least indent past none, over its
- *  items up to the first line that is neither an item nor blank (2 when nothing is indented). The writer steps 2 a
+ *  items up to the first unindented line that is neither an item nor blank (2 when nothing is indented). The writer steps 2 a
  *  level; Notion, Confluence and many READMEs step 4, a numbered list 3, which read at 2 a level skipped levels. */
 function listStep(lines: readonly string[], from: number): number {
   let step = 0;
   for (let i = from; i < lines.length; i++) {
     if (!lines[i]!.trim()) continue;
     const indent = listItemIndent(lines[i]!);
+    // An indented line that is no item carries an item on: the list goes on past it.
+    if (indent === null && /^\s/.test(lines[i]!)) continue;
     if (indent === null) break;
     if (indent > 0 && (step === 0 || indent < step)) step = indent;
   }
@@ -522,10 +524,15 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
       step ||= listStep(lines, i);
       const level = levelOf(item[1]!, step);
       // A hard break at the line's end carries the item on to the next line (indented under it, as the writer puts
-      // it), unless that line opens a block of its own.
+      // it), unless that line opens a block of its own; so does a line indented past the item's marker without one
+      // (a wrapped README item), joined by a space. Read as a paragraph of its own, it broke the list in two.
       const text = [hardBreakOf(todo ? todo[3]! : item[2]!)];
-      while (text[text.length - 1]!.brk && i + 1 < lines.length) {
-        if (opensBlock(lines[i + 1]!, lines[i + 2] ?? '')) break;
+      const indent = indentWidth(item[1]!);
+      while (i + 1 < lines.length) {
+        const next = lines[i + 1]!;
+        const wrapped = indentWidth(/^\s*/.exec(next)![0]) > indent;
+        if (!text[text.length - 1]!.brk && !wrapped) break;
+        if (opensBlock(next, lines[i + 2] ?? '')) break;
         text.push(hardBreakOf(lines[++i]!));
       }
       blocks.push({

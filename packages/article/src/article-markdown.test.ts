@@ -340,3 +340,17 @@ describe('setext headings', () => {
     ]);
   });
 });
+
+describe('list items over several lines', () => {
+  it('carries an item on over a wrapped, indented line', () => {
+    // The wrapped line read as a paragraph of its own, between two lists.
+    expect(
+      shape('- item one\n  continues here\n- item two\n    - nested\n      wraps too\nAfter'),
+    ).toEqual([
+      { type: 'list', list: 'bullet', runs: [{ text: 'item one continues here' }] },
+      { type: 'list', list: 'bullet', runs: [{ text: 'item two' }] },
+      { type: 'list', list: 'bullet', level: 1, runs: [{ text: 'nested wraps too' }] },
+      { type: 'paragraph', runs: [{ text: 'After' }] },
+    ]);
+  });
+});
