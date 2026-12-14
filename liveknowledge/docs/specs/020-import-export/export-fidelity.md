@@ -53,6 +53,9 @@ measure, and the PNG and PDF drawer's font. Measured at 400 and 600 it came out 
 on other words than the canvas. A rich label's runs carry the same weights (`ExportRun.weight`): a bold run at 700,
 any other at the label's own.
 
+**Underline and strikethrough carry over.** A label, an arrow's caption or a table cell the canvas underlines or
+strikes through (the Format panel's Text) carries the same lines in every export, a rich label run by run (`ExportRun.underline` / `strikethrough`: the run's own, else the label's, as the canvas sets each run, so a run set to not underlined stays plain under an underlined label).
+
 The canvas re-exports each from the module its views already import, so a view
 keeps its existing import and there is still only one table.
 
