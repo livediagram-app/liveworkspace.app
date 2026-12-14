@@ -103,4 +103,19 @@ describe('ROOM_ELEMENT_RULES', () => {
     expect(large).toBeLessThan(cpuBudgetMs(100));
     expect(whole).toBeLessThan(cpuBudgetMs(500));
   });
+  // A page's parent (docs/specs/012-collaboration/realtime-conflict-resolution.md "A tab keeps its name as text"):
+  // another page's id, as the tab save reads it, never the page itself.
+  it('refuses a tab or tab-meta whose page parent the tab save would refuse', () => {
+    const parented = { reason: 'invalid-tab', field: 'parent' };
+    for (const parent of ['t', null, 7, '', {}, 'x'.repeat(500)]) {
+      expect(judge({ kind: 'tab-meta', tabId: 't', patch: { parent } }), String(parent)).toEqual(
+        parented,
+      );
+      const whole = { kind: 'tab', tabId: 't', tab: { id: 't', name: 'T', parent, elements: [] } };
+      expect(judge(whole), String(parent)).toEqual(parented);
+    }
+    expect(judge({ kind: 'tab-meta', tabId: 't', patch: { parent: 'u' } })).toBeNull();
+    expect(judge({ kind: 'tab-meta', tabId: 't', patch: {}, clear: ['parent'] })).toBeNull();
+    expect(judge(tab([shape('a')]))).toBeNull();
+  });
 });

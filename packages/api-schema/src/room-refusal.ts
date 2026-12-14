@@ -12,6 +12,8 @@ export const ROOM_OP_REFUSAL_REASONS = [
   'too-many-elements',
   // An op only the room makes (an `el` patch, from a Participant's change) arrived on a socket.
   'room-made-op',
+  // A `tab` or `tab-meta` op that would leave its tab with a field every tab save refuses (a name that is no text).
+  'invalid-tab',
 ] as const;
 
 export type RoomOpRefusalReason = (typeof ROOM_OP_REFUSAL_REASONS)[number];

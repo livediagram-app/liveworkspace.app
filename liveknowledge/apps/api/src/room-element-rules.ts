@@ -7,6 +7,7 @@ import {
   MAX_ELEMENTS_PER_TAB,
   migrateIncomingElements,
   migrateIncomingTab,
+  parseTabParent,
 } from '@liveknowledge/document';
 import type { RoomElementRules } from '@liveworkspace/api-kit/room-element-ops';
 
@@ -16,4 +17,10 @@ export const ROOM_ELEMENT_RULES: RoomElementRules = {
   migrateTab: migrateIncomingTab,
   issue: elementValidationIssue,
   maxElements: MAX_ELEMENTS_PER_TAB,
+  // A page's parent as the tab save reads it (isValidTab): another page's id, never the page itself.
+  tabFieldIssue: (fields, tabId) =>
+    Object.hasOwn(fields, 'parent') &&
+    (parseTabParent(fields.parent) === undefined || fields.parent === tabId)
+      ? { field: 'parent', rule: "another page's id" }
+      : null,
 };
