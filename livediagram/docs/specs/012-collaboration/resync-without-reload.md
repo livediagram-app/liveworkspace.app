@@ -80,6 +80,15 @@ Three details it has to get right:
 - **Total fetch failure is a no-op.** If every request fails it's almost
   certainly the same outage that broke the socket, so local state is the better
   copy; `usePerTabLoad`'s retry path owns recovery from there.
+- **A copy older than this editor's own save is not applied.** A save from here
+  can land between a tab's fetch and the apply. The baseline then already holds
+  the edit, so the fetched pre-save copy looks unedited: it would replace the
+  edit on screen and in the baseline, and the next save would write it back over
+  the stored one. Each tab save's revision is noted (`useTabRevisions`), and a
+  fetched copy older than it is fetched once more (`loadResyncTabs` in
+  `@liveworkspace/workbench`); a copy still older at the apply, checked in the
+  same synchronous block, is left out as a failed fetch is: the tab keeps what
+  is on screen and its baseline.
 
 Only tabs already in the loaded set are refetched: an unvisited placeholder
 has nothing to correct and would just race its own lazy load.

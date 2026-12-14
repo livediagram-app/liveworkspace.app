@@ -3,6 +3,7 @@
 import { onProfileSaved, participantWithProfile } from '@liveworkspace/settings-ui/profile-events';
 import { useLastSeenFollow } from '@liveworkspace/workbench/hooks/persistence/useLastSeenFollow';
 import { lastSeenCopies } from '@/lib/last-seen';
+import { useTabRevisions } from '@liveworkspace/workbench/hooks/editor/useTabRevisions';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { useEditorPreferences } from '@/hooks/persistence/useEditorPreferences';
 import { writeUserPreferences } from '@/lib/user-preferences';
@@ -161,6 +162,9 @@ export function useEditorPersistence({
     name: documentName,
     tabs,
   });
+  // The revision each tab's own saves wrote, for a resync to tell a fetched copy that predates one
+  // (docs/specs/012-collaboration/resync-without-reload.md).
+  const tabRevisions = useTabRevisions(realtime.changesetSeen.seen);
   const { hasUnsavedChanges } = useAutosave({
     hydrated,
     onSaveLanded: lastSeen.onSaveLanded,
@@ -187,6 +191,7 @@ export function useEditorPersistence({
     setSavedAt,
     onDocumentTrashed: () => documentTrashed.setDocumentTrashed(true),
     changesetSeen: realtime.changesetSeen.seen,
+    noteTabRevision: tabRevisions.noteSaved,
   });
   // Sync Space from the Share dialog, with no reload (docs/specs/006-document/offline-mode.md "Syncing
   // in place").
@@ -326,6 +331,7 @@ export function useEditorPersistence({
     setDocumentName,
     setImportError,
     setUserPreferences,
+    tabRevisions,
     tabsRef,
     userPreferences,
     view: {
