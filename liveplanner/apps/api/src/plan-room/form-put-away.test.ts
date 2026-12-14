@@ -76,7 +76,7 @@ const RESPONDENT: RouteIdentity = {
   teams: null,
   bearer: null,
   grant: null,
-} as never;
+};
 
 const ask = (method: string, path: string, body?: unknown) =>
   w.plans.get('A')!.room.route(
