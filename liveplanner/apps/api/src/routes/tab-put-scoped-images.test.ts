@@ -134,6 +134,36 @@ describe("a tab-scoped Editor's save and another tab's pictures", () => {
     expect(tab.form.sections[0]!.questions[0]).toMatchObject({ imageId: 'img_nobody' });
   });
 
+  it('holds on every kind of tab: an image element on a canvas tab is served the same way', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await plan();
+    const add = await as(db, 'owner', 'PUT', '/api/projects/D/tabs/t3', {
+      id: 't3',
+      name: 'Wall',
+      elements: [],
+    });
+    expect(add.status).toBe(200);
+    db.sql.exec(
+      `INSERT INTO test_share_links (code, project_id, role, tab_id, created_at) VALUES ('TAB3', 'D', 'edit', 't3', 1)`,
+    );
+    const res = await handleProjects(
+      makeTestRouteContext('PUT', '/api/projects/D/tabs/t3', {
+        env: db.env,
+        owner: 'v',
+        verifiedUserId: 'v',
+        accountUserId: 'v',
+        token: null,
+        headers: { 'X-Share-Code': 'TAB3' },
+        body: { id: 't3', name: 'Wall', elements: [imageEl('img_other')] },
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect((storedTab(db, 't3').elements[0] as { imageId: unknown }).imageId).toBeNull();
+    expect(
+      await shownToTab(db.env, nodeItemSql(db.sql), 'D', ['img_other'], 't3').then((x) => x.length),
+    ).toBe(0);
+  });
+
   it("leaves a whole-plan Editor's save as sent", async () => {
     const db = await plan();
     const sent = {
