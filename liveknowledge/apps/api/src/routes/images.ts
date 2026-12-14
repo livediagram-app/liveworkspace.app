@@ -8,6 +8,7 @@ import {
   imageSourceOf,
   imageTooLargeBody,
   ORIGINAL_NAME_MAX,
+  notPictureHeaders,
 } from '@liveworkspace/media';
 import { imageUploadAllowance, readImageUpload } from '@liveworkspace/api-kit/image-upload';
 import { documentRoom } from '../document-client';
@@ -223,6 +224,10 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     headers.set('Cache-Control', 'private, max-age=31536000, immutable');
     // The stored type is the sniffed one; never let a browser re-guess it.
     headers.set('X-Content-Type-Options', 'nosniff');
+    // A file that is not a picture (a PDF an email brought) is a sandboxed download, never this origin's page
+    // (liveworkspace/docs/specs/006-media/media.md "PDFs").
+    for (const [name, value] of Object.entries(notPictureHeaders(object.contentType)))
+      headers.set(name, value);
     return new Response(object.body, { headers });
   }
 

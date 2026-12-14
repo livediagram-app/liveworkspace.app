@@ -311,8 +311,9 @@ below. Each file:
   traced where it is opaque, or, with no see-through part, where it is dark on light. An SVG is drawn as a picture, so
   nothing in it runs.
 - **Limits**: a model at most 300,000 triangles (a larger one is refused with "Simplify it in your slicer or modelling
-  app"), a model file at most 100 MB, a drawing at most 20 MB. A file of another kind is refused, naming what Import
-  takes.
+  app"), a model file at most 100 MB, a drawing at most 20 MB. A 3MF's part is counted as it unpacks, whatever size
+  the zip declares, and one past 200 MB unpacked is refused as too large, so a small file that inflates to gigabytes
+  never holds the tab. A file of another kind is refused, naming what Import takes.
 - **Storage**: the triangles, fitted to their unit box, go to the design's blob store ([Photo
   store](../031-photo/photo-store.md)) as one blob of type `model/x-livedesign-mesh` (magic `LDMESH1\n`, then counts,
   vertices and triangles), its id the hash of its bytes, under the tab's cap; the part names it (`Part.mesh`). It is
