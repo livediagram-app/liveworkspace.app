@@ -153,16 +153,6 @@ export async function runConflictCheck(
     console.info('[knowledge] conflict check skipped', { documentId, tab, reason: 'ai-off' });
     return null;
   }
-  if (caller.provider === 'built-in') {
-    // With Pro on, one of the owner's AI credits a check (tiers.md). Used for the month: skipped quietly, and owed
-    // again after the next edit.
-    const credit = await spendBuiltInCredit(env, meta, 'knowledgeConflictCheck', 'edit');
-    if (!credit.ok) {
-      console.info('[knowledge] conflict check skipped', { documentId, tab, reason: 'ai-credits' });
-      return null;
-    }
-  }
-  await runAll(env, [noteConflictCheck(tab, now), bumpCounter(CONFLICT_CHECK_SCOPE, dayOf(now))]);
   const every = meta.knowledgeSettings.reviewEvery;
   const lookups = [];
   for (const probe of probes) {
@@ -174,7 +164,23 @@ export async function runConflictCheck(
     (await rowsOf<{ id: string }>(env, knownConflictIds(tab))).map((r) => r.id),
   );
   const candidates = chooseConflictCandidates(lookups, known);
-  if (candidates.length === 0) return null;
+  // Nothing to put to the model: the page is checked (its interval holds), and no credit or day's place is spent,
+  // since only a check the model reads costs one (liveworkspace/docs/specs/019-subscription/subscription.md "A
+  // refused spend costs nothing").
+  if (candidates.length === 0) {
+    await runAll(env, [noteConflictCheck(tab, now)]);
+    return null;
+  }
+  if (caller.provider === 'built-in') {
+    // With Pro on, one of the owner's AI credits a check (tiers.md). Used for the month: skipped quietly, and owed
+    // again after the next edit.
+    const credit = await spendBuiltInCredit(env, meta, 'knowledgeConflictCheck', 'edit');
+    if (!credit.ok) {
+      console.info('[knowledge] conflict check skipped', { documentId, tab, reason: 'ai-credits' });
+      return null;
+    }
+  }
+  await runAll(env, [noteConflictCheck(tab, now), bumpCounter(CONFLICT_CHECK_SCOPE, dayOf(now))]);
   try {
     const reply = await callModel({ ...caller, request: conflictRequest({ candidates }) });
     const conflicts = parseConflictVerdicts(reply.text, candidates);
