@@ -490,7 +490,10 @@ id), so a field added to a type (a Project's **Customer**) can set the rows stra
   a board names has a row, empty or not. Cards with no status sit under "No status".
 - With no cards and no statuses yet it shows a single "No status" row, never a nameless one; with every row shut,
   the spare height goes to an empty row after them.
-- Dragging a card to another row gives it that row's status; Add Card in a row adds a card with that status.
+- Dragging a card to another row gives it that row's status; Add Card in a row adds a card with that status. Its
+  one column names no state of its own, so a card (or a group) dropped in the No status row, or in a row of another
+  field when its rows are grouped by one (Assignee, Priority...), keeps the status it has (none for a card with none)
+  and takes that row's value.
 - A card never moves into a status its type leaves out ([Item types](item-types.md#an-item-type)): on any board a
   column with such a status shows the red refused zone while the card is dragged over it ("Task cards can't be
   Done"), and a drop or a Shift+Arrow move there is refused. A new card (Add Card, a palette card) is still made in

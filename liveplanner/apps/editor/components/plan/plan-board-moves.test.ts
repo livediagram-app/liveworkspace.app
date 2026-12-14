@@ -220,3 +220,62 @@ describe('groupDropMoves', () => {
     ]);
   });
 });
+
+// docs/specs/026-plan/plan-board.md "All Cards": its one column names no state, so a drop only ever gives a card a
+// status row's status; any other row leaves the card's status as it is.
+describe('an All Cards board', () => {
+  const sam = { id: 's', name: 'Sam', color: '#0ea5e9' };
+  const column = () => presetSetup('all-cards').columns[0]!.status;
+
+  it("keeps each card's status when a group lands in the No status row", () => {
+    const a = item('todo', 'a');
+    const b = item('doing', 'b');
+    const loose = item('todo', 'c');
+    delete loose.fields['status'];
+    const setup = presetSetup('all-cards');
+    const p = projectBoard(setup, mapOf(a, b, loose));
+    const noStatus = p.lanes.find((l) => l.value === null)!;
+    const { moves } = groupDropMoves(
+      setup,
+      p,
+      mapOf(a, b),
+      [a.id, b.id],
+      { status: column(), laneKey: noStatus.key, beforeId: null },
+      () => false,
+    );
+    expect(moves.map((m) => m.move.status)).toEqual(['todo', 'doing']);
+  });
+
+  it("gives a row's field and keeps the status, for one card and for a group", () => {
+    const a = item('todo', 'a');
+    const b = item('doing', 'b');
+    const setup = { ...presetSetup('all-cards'), swimlaneBy: 'assignee' as const };
+    const p = projectBoard(setup, mapOf(a, b, item('done', 'c', { assignee: sam })));
+    const samRow = p.lanes.find((l) => l.value !== null)!;
+    const slot = { status: column(), laneKey: samRow.key, beforeId: null };
+    expect(boardMoveFor(setup, p, a, a.id, slot)).toEqual({
+      status: 'todo',
+      before: null,
+      set: { assignee: sam },
+    });
+    const { moves } = groupDropMoves(setup, p, mapOf(a, b), [a.id, b.id], slot, () => false);
+    expect(moves.map((m) => [m.move.status, m.move.set?.['assignee']])).toEqual([
+      ['todo', sam],
+      ['doing', sam],
+    ]);
+  });
+
+  it('never gives a card without a status the column’s own', () => {
+    const none = item('todo', 'a');
+    delete none.fields['status'];
+    const setup = { ...presetSetup('all-cards'), swimlaneBy: 'assignee' as const };
+    const p = projectBoard(setup, mapOf(none, item('done', 'c', { assignee: sam })));
+    const samRow = p.lanes.find((l) => l.value !== null)!;
+    const move = boardMoveFor(setup, p, none, none.id, {
+      status: column(),
+      laneKey: samRow.key,
+      beforeId: null,
+    });
+    expect(move).toEqual({ before: null, set: { assignee: sam } });
+  });
+});

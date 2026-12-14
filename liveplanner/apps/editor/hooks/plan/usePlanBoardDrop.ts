@@ -23,6 +23,7 @@ import {
   boardMoveFor,
   cellStatus,
   groupDropMoves,
+  landingStatus,
   laneMove,
   sortedSlot,
 } from '@/components/plan/plan-board-moves';
@@ -215,10 +216,12 @@ export function usePlanBoardDrop(opts: {
       if (!plan || !setup || !projection || setup.archive) return null;
       const lane = projection.lanes.find((l) => l.key === slot.laneKey);
       const laneType = projection.swimlanes ? laneMove(lane, item).type : undefined;
+      // An All Cards board's row that is not a status's keeps the card's own status (landingStatus).
+      const status = landingStatus(setup, slot.status, lane, item);
       return moveStatusRefusal(
         plan.types,
         item,
-        { status: cellStatus(setup, slot.status, lane), ...(laneType ? { type: laneType } : {}) },
+        { status, ...(laneType ? { type: laneType } : {}) },
         (s) => setup.columns.find((c) => c.status === s)?.name ?? plan.statusNames.get(s) ?? s,
       );
     },

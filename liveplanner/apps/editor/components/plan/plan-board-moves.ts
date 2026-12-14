@@ -30,6 +30,21 @@ export function cellStatus(
     : columnStatus;
 }
 
+// The status a card dropped in a cell lands with: the cell's (cellStatus), except on an All Cards board in a row that
+// is not a status's (No status, or a row of another field), which leaves the card's own status as it is, or none for a
+// card that has none. The one column's own status names no state, so it is never written to a card.
+export function landingStatus(
+  setup: PlanBoardSetup,
+  columnStatus: string,
+  lane: LaneHead | undefined,
+  item: Pick<Item, 'fields'> | undefined,
+): string | undefined {
+  const status = cellStatus(setup, columnStatus, lane);
+  if (!setup.allCards || status !== columnStatus) return status;
+  const own = item?.fields['status'];
+  return typeof own === 'string' ? own : undefined;
+}
+
 // What a drop into a row sets on the card (or on a new card, `item` absent): the shared rule in
 // @liveplanner/items. A status row moves the card by its status, which the move itself carries. `from` is the row
 // the card left, so a field holding several swaps that row's value for this one's (item-types.md "Holds Several").
@@ -85,18 +100,16 @@ export function boardMoveFor(
   const lane = projection.lanes.find((l) => l.key === slot.laneKey);
   const currentLane = laneOfItem(projection, itemId, fromLane);
   const shown = currentLane !== undefined;
-  const status = cellStatus(setup, slot.status, lane);
+  // An All Cards board with no status row under the drop leaves the card's status as it is (landingStatus); a row of
+  // another field still gives the card its value.
+  const status = landingStatus(setup, slot.status, lane, item);
   const sameCell =
     shown && item?.fields['status'] === status && (!withLanes || currentLane === slot.laneKey);
   if (sameCell && slot.beforeId === nextInCell(projection, itemId, currentLane)) return null;
   // A sorted board is not reordered by hand: a card let go in its own cell stays where the sort puts it.
   if (sameCell && projection.sorted) return null;
-  // An All Cards board with no status row under the drop leaves the card's status as it is.
-  if (setup.allCards && status === slot.status && typeof item?.fields['status'] === 'string') {
-    return { status: item.fields['status'], before: slot.beforeId };
-  }
   return {
-    status,
+    ...(status !== undefined ? { status } : {}),
     before: slot.beforeId,
     ...(withLanes && currentLane !== slot.laneKey
       ? laneMove(
@@ -175,12 +188,30 @@ export function groupDropMoves(
   };
   const landing: string[] = [];
   let stayed = 0;
+  // On an All Cards board a row that is not a status's leaves each card its own status (landingStatus), so the cards
+  // may be in different states: each lands before the same card, in its own state, one after another in order.
+  const ownStatus = setup.allCards && status === slot.status;
   for (const id of ids) {
     const item = items.get(id);
     if (!item) continue;
     const patch = perCard(id);
-    if (refused(item, { status, ...(patch.type ? { type: patch.type } : {}) })) stayed += 1;
+    const lands = ownStatus ? landingStatus(setup, slot.status, lane, item) : status;
+    const move: ItemMove = {
+      ...(lands !== undefined ? { status: lands } : {}),
+      ...(patch.type ? { type: patch.type } : {}),
+    };
+    if (lands !== undefined && refused(item, move)) stayed += 1;
     else landing.push(id);
+  }
+  if (ownStatus) {
+    const moves = landing.map((id) => {
+      const lands = landingStatus(setup, slot.status, lane, items.get(id));
+      return {
+        id,
+        move: { ...(lands !== undefined ? { status: lands } : {}), before, ...perCard(id) },
+      };
+    });
+    return { moves, stayed };
   }
   return { moves: groupMoves(landing, { status, before }, perCard), stayed };
 }
