@@ -4,16 +4,19 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ToastActionSpec } from '@/hooks/ui/useToast';
 import { miniKnock, resetMiniKnock } from '@/lib/mini-view/mini-view-knock';
 import { receiveKnockOp } from './knock-inbox';
+import { podDoorFront } from '@livehuddle/avatar/pod';
 import { meetingLive } from './meeting-live';
 import { useMeetingPieces, type MeetingPiecesDeps } from './useMeetingPieces';
 
 // docs/specs/012-collaboration/knock.md "Being knocked".
 
 const actions: ToastActionSpec[] = [];
+const infos: { message: string; important?: boolean }[] = [];
 const toast = {
   action: (spec: ToastActionSpec) => actions.push(spec),
   dismissAction: () => {},
-  info: () => {},
+  info: (message: string, options?: { important?: boolean }) =>
+    infos.push({ message, important: options?.important }),
 };
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('./knock-inbox', async (load) => ({
@@ -152,5 +155,52 @@ describe('a Phone Booth inside a Room', () => {
     });
     const live = meetingLive('sign');
     expect(live && 'count' in live ? live.count : -1).toBe(0);
+  });
+});
+
+// knock.md "Knocking", "Being knocked": the closed pod's Knock and the answers are a person's, shown with In-Editor
+// Notifications off, as the knock itself is.
+describe('with In-Editor Notifications off', () => {
+  it('still offers Knock at a closed pod’s door', () => {
+    actions.length = 0;
+    const podEl = {
+      id: 'p1',
+      type: 'shape',
+      shape: 'office-pod',
+      x: 0,
+      y: 0,
+      width: 176,
+      height: 144,
+    } as unknown as MeetingPiecesDeps['elements'][number];
+    const front = podDoorFront(podEl as never);
+    const sitter = (id: string) =>
+      ({
+        id,
+        name: id,
+        avatar: { x: 80, y: 80, seatedOn: 'p1' },
+      }) as unknown as MeetingPiecesDeps['walkers'][number];
+    renderHook((d: MeetingPiecesDeps) => useMeetingPieces(d), {
+      initialProps: deps({
+        elements: [podEl],
+        zones: [],
+        walkers: [sitter('a'), sitter('b')],
+        self: { x: front.x + front.width / 2, y: front.y + front.height / 2 },
+      }),
+    });
+    expect(actions.at(-1)?.message).toBe('This Office Pod is closed');
+    expect(actions.at(-1)?.important).toBe(true);
+  });
+
+  it('still tells the knocker the answer', () => {
+    infos.length = 0;
+    renderHook((d: MeetingPiecesDeps) => useMeetingPieces(d), { initialProps: deps({}) });
+    receiveKnockOp('sam', {
+      kind: 'avatar-knock-answer',
+      tabId: 't',
+      roomId: 'pod',
+      targetId: 'me',
+      answer: 'in',
+    });
+    expect(infos.at(-1)).toEqual({ message: 'Someone let you in', important: true });
   });
 });

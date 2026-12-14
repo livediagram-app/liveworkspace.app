@@ -251,7 +251,10 @@ export function useMeetingPieces(deps: MeetingPiecesDeps): void {
       const nameOf = (id: string) => d.walkers.find((w) => w.id === id)?.name ?? 'Someone';
       if (event.type === 'answer') {
         const name = nameOf(event.from);
-        toast.info(event.op.answer === 'in' ? `${name} let you in` : `${name} says Not Now`);
+        // A person answering you, shown with In-Editor Notifications off as the knock was (knock.md "Being knocked").
+        toast.info(event.op.answer === 'in' ? `${name} let you in` : `${name} says Not Now`, {
+          important: true,
+        });
         return;
       }
       const { roomId } = event.op;
@@ -309,6 +312,8 @@ export function useMeetingPieces(deps: MeetingPiecesDeps): void {
     toast.action({
       key,
       message: 'This Office Pod is closed',
+      // The one way to knock at a pod with no Room Sign, answering your own walk up: shown with notifications off.
+      important: true,
       actions: [
         {
           label: 'Knock',
