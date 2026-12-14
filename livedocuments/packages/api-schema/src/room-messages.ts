@@ -338,6 +338,11 @@ export type RoomOp =
   | {
       kind: 'document-meta';
       name: string;
+      // The tabs the sender's save added and deleted (collab-race-hardening.md "Tab lists"): with both, a receiver
+      // changes which tabs it holds only by these, so two list changes that cross both land. Absent from an older
+      // peer and from a list the room makes: the list is then taken as it is.
+      added?: string[];
+      removed?: string[];
       // `folder` (docs/specs/006-document/tab-folders.md) is the per-document folder name, optional so
       // an older peer that omits it is treated as loose — no parse break.
       // `outOfScope` marks a tab outside a tab-scoped session's scope
