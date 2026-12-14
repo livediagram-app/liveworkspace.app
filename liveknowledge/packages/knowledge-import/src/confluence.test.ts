@@ -150,7 +150,8 @@ describe('Confluence', () => {
       archiveOf({
         'Notes_7.html': page(
           `<p>2. Second option is better</p><p># of users</p><p>- not a list</p><p>__init__ method in C:\\src</p>
-           <p>Status:<strong> Done</strong> and <em>very </em>good</p><p>Run <code>a\`b</code> now</p>`,
+           <p>Status:<strong> Done</strong> and <em>very </em>good</p><p>Run <code>a\`b</code> now</p>
+           <p>Tick <code>\`x</code> a<strong> </strong>b<em></em>c <code> </code>d</p>`,
         ),
       }),
     );
@@ -162,6 +163,8 @@ describe('Confluence', () => {
         '\\_\\_init\\_\\_ method in C:\\\\src',
         'Status: **Done** and *very* good',
         'Run ``a`b`` now',
+        // A code span opening on a backtick is padded; an empty mark or code span leaves only its space.
+        'Tick `` `x `` a bc d',
       ].join('\n\n'),
     );
   });
