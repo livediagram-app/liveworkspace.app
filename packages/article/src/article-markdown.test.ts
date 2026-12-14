@@ -309,3 +309,22 @@ describe('backslash escapes', () => {
     expect(parseInline('C:\\Users\\docs')).toEqual([{ text: 'C:\\Users\\docs' }]);
   });
 });
+
+describe('links with a title', () => {
+  it('reads a link whose address carries a title, the title dropped', () => {
+    expect(
+      parseInline('See [docs](https://x.com/a "The Docs") and [b](https://y.com \'t\').'),
+    ).toEqual([
+      { text: 'See ' },
+      { text: 'docs', href: 'https://x.com/a' },
+      { text: ' and ' },
+      { text: 'b', href: 'https://y.com' },
+      { text: '.' },
+    ]);
+  });
+
+  it('stays linear on links left open after a run of spaces', () => {
+    const text = `[a](b${' '.repeat(20_000)}x `.repeat(20);
+    expect(cpuMsOf(() => parseInline(text))).toBeLessThan(cpuBudgetMs(200));
+  });
+});

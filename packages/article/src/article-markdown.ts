@@ -144,8 +144,10 @@ const TOC_LINE = /^\[TOC(?: ([12]))?\]$/;
 // and closes before none. Emphasis nests as CommonMark has it: bold may hold an italic of its own character
 // (`**bold *italic* bold**`) and italic a bold (`*italic **bold** italic*`), read again inside (readInline). The inner
 // pair opens on a single marker followed by no marker, so a group never crosses a `**` and each `*` is tried once.
+// A link may carry a title after its address (`[docs](https://x.com "The Docs")`), dropped, as an article's link has
+// none: with it the whole link stayed literal text. The address holds no space, so the title's run never overlaps it.
 const INLINE =
-  /(\*\*\*([^*]+)\*\*\*|(?<![\p{L}\p{N}_])___([^_]+)___(?![\p{L}\p{N}_])|\*\*((?:[^*]|\*[^*]+\*)+)\*\*|(?<![\p{L}\p{N}_])__((?:[^_]|_[^_]+_)+)__(?![\p{L}\p{N}_])|~~([^~]+)~~|(?<!`)(`+)(?!`)([\s\S]*?[^`])\7(?!`)|\[([^\][]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\*([^*\s](?:[^*]|\*\*[^*]+\*\*)*)\*|(?<![\p{L}\p{N}_])_([^_\s](?:[^_]|__[^_]+__)*)_(?![\p{L}\p{N}_]))/u;
+  /(\*\*\*([^*]+)\*\*\*|(?<![\p{L}\p{N}_])___([^_]+)___(?![\p{L}\p{N}_])|\*\*((?:[^*]|\*[^*]+\*)+)\*\*|(?<![\p{L}\p{N}_])__((?:[^_]|_[^_]+_)+)__(?![\p{L}\p{N}_])|~~([^~]+)~~|(?<!`)(`+)(?!`)([\s\S]*?[^`])\7(?!`)|\[([^\][]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\)|\*([^*\s](?:[^*]|\*\*[^*]+\*\*)*)\*|(?<![\p{L}\p{N}_])_([^_\s](?:[^_]|__[^_]+__)*)_(?![\p{L}\p{N}_]))/u;
 
 // Markdown's backslash escapes (`\\*` is a literal `*`): held as private-use characters while the
 // marks are read, so an escaped character never opens or closes one, then put back as the character.
