@@ -1109,16 +1109,21 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
   - **Only what was written carries.** Placeholder words from any layout ("Your big headline"), an
     empty image placeholder, or a chart, stat row or icon left as a layout made it, stay behind:
     switching between untouched layouts shows each one's own placeholders.
-  - **Words go by role.** The page's text sorts into its **title** (its most prominent words), its
-    **large** lines (a subtitle, a lead, a statement: type at least as large as the large text
-    size) and its **body** (the rest), each in reading order (top to bottom, then left to right).
-    The title lands in the new title, the first large line in the first large line, and so on.
-    **Figures** ("73%", "12k", "$4.2M", "2026") are a role of their own and land only in figures.
-    Words left over once their role is full take the nearest role that still has room (a title
-    then large then body; large then body then title; body then large then title).
-    A text that is only a mark, with no letter or digit (Quote Card's huge quote mark), is the layout's
-    ornament, not a place for words: it keeps its mark and takes no role, so a carried title never lands
-    in it.
+  - **Words go by role.** The page's text sorts into its **title** (its most prominent words, at
+    least the large text size), its **lead** lines (a subtitle, a lead, a statement: type at least
+    as large as the large text size), its **body** (points, list items, paragraphs: the rest), its
+    **labels** (an eyebrow or kicker over a title, a column's heading, a field's name: type smaller
+    than 19 px, or set in capitals or letter-spaced and smaller than the large size) and its
+    **figures** ("73%", "12k", "$4.2M", "2026"), each in reading order (top to bottom, then left to
+    right). The title lands in the new title, the lead in the lead, list items in the body places in
+    order, labels in labels and figures in figures.
+    - **Nothing lands in a label unless it was one**: a label place (Contents' small capitals over
+      its title, a field's name) takes only words that were a label, and figures land only in figures.
+    - Words left over once their role is full take the nearest role that still has room: a title
+      then a lead then body; a lead then body then the title; body then a lead; a label then body.
+    - A text that is only a mark, with no letter or digit (Quote Card's huge quote mark), is the layout's
+      ornament, not a place for words: it keeps its mark and takes no role, so a carried title never lands
+      in it.
   - **Pictures go to pictures**, the largest first into the largest place, taking that place's fit: filling it
     (cropped), or shown whole where the place shows its picture whole (Product Shot's frame, `objectFit: 'contain'`).
   - **The same element carries its data**: a stat row's stats, a chart's figures, a callout's
@@ -1126,21 +1131,52 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
     labelled box), never onto a plain one of the same kind such as a word-less card: a shape with only
     words waits for the next one that holds words, and one with data too leaves its words behind.
-  - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
-    only when they would overflow it, and never below 40% of the place's own size.
-  - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
+  - **Words fit their new place, never shrunk to unreadable**: carried words keep the place's type,
+    shrinking (never growing) only when they would overflow it, and never below 60% of the place's
+    own size nor under 14 px. Words that would need more than that pass the place by for the next
+    free one of their role (then the roles they fall back to): a paragraph never fills a one-line
+    name card (Structure's Field) in tiny type.
+  - **Words are never lost.** Every word the person wrote that finds no place (words, figures and a
+    shape's words alike) lands in one plain text box at the foot of the page's content box: body
+    type, the content box's width, each piece on its own line in reading order, as tall as its lines.
+    It sits under the layout where there is room for it there, else over the layout's foot, so the
+    words show at once, readable and editable, to move or delete. Pictures and data that find no
+    place go with the rest of the page's content (Undo brings it back).
   - An agent's `layout` change (the MCP tools) stays a plain replace: an agent writes its own
     words afterwards, by element id.
 - Placed elements are ordinary elements. The selection is cleared (nothing replaced stays
   selected) and the panel closes, so the finished page reads clean.
-- **The layout gallery** is how every picker offers a page's layouts (the title bar's Layout popover), all of it at once:
-  - Along the top, a **search** ("Search n layouts") and **Surprise Me**. The search narrows every
-    category at once: each word typed must appear in a layout's name, its description or its
-    category's name. Nothing matches: "No layouts match" with Clear Search.
-  - Under them, **category chips** in one row that scrolls sideways (a mouse wheel scrolls it too, and an edge with more chips past it fades out, so none is hidden without a sign): **All** first, then each
-    category, each with its count. All (the default) shows every layout in sections, one per
-    category, its heading (the category's name and count) held at the top while its layouts scroll
-    past; a chip shows that category's layouts alone. A chip and the search combine.
+- **The layout gallery** is how every picker offers a page's layouts (the title bar's Layout popover), one
+  category at a time, as the automation builder's Add an Action offers its actions
+  (`liveplanner/docs/specs/026-plan/automations.md` "The rule builder"), Work Tracker 1801:
+  - Along the top, a **search** ("Search n layouts") and **Surprise Me**.
+  - **The categories down the side**, in a list beside the tiles: each category's name and its count, in
+    the catalogue's order (an empty category left out), the chosen one marked with a brand wash
+    (`aria-current`). Beside the list, **the chosen category's layouts alone**. There is no All: every
+    layout is one category away, and the gallery opens on the category the page most likely wants
+    (below). Pressing a category shows its layouts from the top.
+  - **The category it opens on** follows the page's place among its tab's pages, the first rule that
+    matches winning: the tab's **first page opens on Intro**; its **last page** (in a tab of two or more
+    pages) **on Closing**; its **second page on Agenda**; **every other page on Content**. So a one-page
+    tab opens on Intro, a two-page tab's second page on Closing, and a three-page tab's middle page on
+    Agenda. The same rules hold for slide decks and infographics, which share the eleven categories. Nothing
+    is remembered: a category the person chose last time does not carry over, and each opening follows the
+    rules again. A rule whose category the catalogue holds no layout in falls to Content, then to the first
+    category it has.
+  - **The search looks in every category at once**: each word typed must appear in a layout's name, its
+    description or its category's name. While words are typed the matches show in sections, one per
+    category in the catalogue's order, each headed by the category's name and its count of matches, the
+    heading held at the top while its layouts scroll past; the side list steps back (dimmed, not pressable)
+    until the search is cleared, which brings back the chosen category. Nothing matches: "No layouts match"
+    with Clear Search.
+  - **The keyboard and a screen reader** move through both: the side list is a navigation landmark named
+    "Layout categories", its categories buttons; Up and Down move between them (Home and End to its ends)
+    and Enter or Space chooses one; Right moves into the tiles. In the tiles the arrow keys walk the grid,
+    Left from a row's first tile goes back to the chosen category, and Up from the top row goes to the
+    search. Focusing a tile previews it on the page as hovering does.
+  - **On a phone** the side list would take the tiles' width, so it becomes a row of category chips
+    across the top under the search, one chosen, that scrolls sideways (a mouse wheel scrolls it too, and
+    an edge with more chips past it fades out, so none is hidden without a sign).
   - The layouts in **large tiles**, as many columns as the gallery's width holds at 156 px each (a
     tall page's at 112 px), never fewer than two: each tile is the layout's preview, its name and,
     where the gallery is wide (the card from 520 px, the popover and the dialog), its one-line
@@ -1162,7 +1198,8 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
       keeps the same states on the dark surface, the wash and glow fainter.
   - Tiles cascade in as a view opens, and draw their preview once they scroll near view (a soft placeholder of
     the page's shape until then), so dozens of layouts open without drawing them all.
-  - **Surprise Me** places a random layout from those shown (never the one it last landed on while
+  - **Surprise Me** places a random layout from those shown, the chosen category's or the search's
+    matches (never the one it last landed on while
     there is another), and its dice tumble. In the Layout popover it keeps the popover open, so
     pressing it again rolls again with the page changing behind it; elsewhere it places and
     closes as a press does. Tracked as `Tab / Changed / PageLayoutSurprise`.
@@ -1172,7 +1209,7 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
 - **The Layout button**: an infographic or slide page's title bar always holds a **Layout**
   button (an icon and its name on a desktop, the icon alone on a phone, tooltip **Layout**) before
   its Background button, for an Editor, on any page that is not locked, empty or not. It opens the
-  page's layout gallery (a slide page's the slide layouts) in a popover anchored to it (580 px,
+  page's layout gallery (a slide page's the slide layouts) in a popover anchored to it (680 px, wide enough for three slide tiles beside the categories,
   headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet, its
   search and category chips fixed at the top and the tiles alone scrolling below them (one scroll, never the sheet's
   and the gallery's at once), filling the sheet as it is dragged taller.
