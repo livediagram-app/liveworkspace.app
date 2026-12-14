@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Element, Tab } from '@livedocuments/document';
+import {
+  layOutPages,
+  pagesOf,
+  type Element,
+  type LaidOutPage,
+  type Tab,
+} from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
 import { useAlignSelection } from './useAlignSelection';
 
@@ -26,6 +32,7 @@ function harness(opts: {
   readOnly?: boolean;
   rebind?: boolean;
   layers?: Tab['layers'];
+  pages?: LaidOutPage[];
 }) {
   let elements = opts.elements;
   const commit = vi.fn((map: (els: Element[]) => Element[]) => {
@@ -41,6 +48,7 @@ function harness(opts: {
       get activeTab() {
         return { id: 't', name: 'T', elements, layers: opts.layers } as Tab;
       },
+      pages: opts.pages ?? [],
       commit,
       autoRebindArrowsRef: { current: opts.rebind ?? false },
     }),
@@ -102,6 +110,24 @@ describe('useAlignSelection', () => {
     });
     h.run({ kind: 'align', edge: 'top' });
     expect([h.at('a').y, h.at('b').y]).toEqual([0, 300]);
+  });
+
+  it('aligns one element to the page under it, and holds what is on a locked page', () => {
+    const [page] = layOutPages(pagesOf({ pages: [{ id: 'p1', orientation: 'landscape' }] }));
+    const r = page!.rect;
+    const h = harness({ elements: [sq('a', r.x + 10, r.y + 10)], selected: 'a', pages: [page!] });
+    expect(h.run({ kind: 'align', edge: 'right' })).toBe(true);
+    expect(h.at('a').x).toBe(r.x + r.width - 100);
+    const lockedPage = { ...page!, locked: true as const };
+    const held = harness({
+      elements: [sq('a', r.x + 10, r.y + 10), sq('b', r.x + 300, r.y + 300)],
+      multi: ['a', 'b'],
+      pages: [lockedPage],
+    });
+    held.run({ kind: 'align', edge: 'left' });
+    expect(held.at('b').x).toBe(r.x + 300);
+    const off = harness({ elements: [sq('a', -9000, -9000)], selected: 'a', pages: [page!] });
+    expect(off.run({ kind: 'align', edge: 'left' })).toBe(false);
   });
 
   it('refuses what the selection does not offer, and a Viewer', () => {

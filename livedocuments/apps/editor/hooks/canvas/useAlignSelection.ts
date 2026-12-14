@@ -1,11 +1,12 @@
 // Align and Distribute for a document's canvas (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): the
 // shared write (@liveworkspace/workbench/hooks/canvas/useAlignSelection) bound to livedocuments: what holds still here
-// (locked elements and layers, a stack's members) and the arrow rebind after a move when that preference is on.
+// (locked elements, layers and pages, a stack's members), the page one element aligns to, and the arrow rebind after a
+// move when that preference is on.
 import type { RefObject } from 'react';
 import {
   rebindArrowAnchorsAfterMove,
-  stackedElementIds,
   type Element,
+  type LaidOutPage,
   type Tab,
 } from '@livedocuments/document';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
@@ -13,13 +14,15 @@ import {
   useAlignSelection as useSharedAlignSelection,
   type AlignSelection,
 } from '@liveworkspace/workbench/hooks/canvas/useAlignSelection';
-import { lockedElementIds } from '@/lib/locked-element-ids';
+import { alignHeldIds, alignPageTarget } from '@/lib/align-selection';
 import { track } from '@/lib/telemetry';
 
 type AlignDeps = {
   isReadOnly: boolean;
   readSelection: () => Selection;
   activeTab: Tab;
+  // The laid-out pages: what holds (a locked page) and what one element aligns to.
+  pages: readonly LaidOutPage[];
   // The editor's element commit: one history step over the live elements, refused when edits are blocked.
   commit: (map: (els: Element[]) => Element[]) => void;
   autoRebindArrowsRef: RefObject<boolean>;
@@ -28,17 +31,14 @@ type AlignDeps = {
 export type { AlignSelection };
 
 export function useAlignSelection(deps: AlignDeps): AlignSelection {
-  const { activeTab } = deps;
+  const { activeTab, pages } = deps;
   return useSharedAlignSelection<Element>({
     isReadOnly: deps.isReadOnly,
     readSelection: deps.readSelection,
     elements: activeTab.elements,
     commit: deps.commit,
-    heldIds: (els) => {
-      const held = lockedElementIds(els, activeTab.layers);
-      for (const id of stackedElementIds(els)) held.add(id);
-      return held;
-    },
+    heldIds: (els) => alignHeldIds(els, activeTab.layers, pages),
+    pageTarget: (el) => alignPageTarget(el, pages),
     afterMove: (els, movedIds) =>
       deps.autoRebindArrowsRef.current ? rebindArrowAnchorsAfterMove(els, movedIds) : els,
     track: (type) => track('Element', 'Changed', type),

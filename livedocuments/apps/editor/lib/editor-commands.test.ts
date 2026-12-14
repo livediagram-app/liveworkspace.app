@@ -440,4 +440,13 @@ describe('buildEditorCommands: Align and Distribute', () => {
       'align-left',
     );
   });
+
+  it('names one element on a page aligning to it "… to Page", with no Distribute', () => {
+    const cmds = buildEditorCommands(
+      { ...base, selectionCount: 1, canAlign: true, alignToPage: true },
+      handlers(),
+    );
+    expect(cmds.find((c) => c.id === 'align-centre')?.name).toBe('Align Centre to Page');
+    expect(cmds.some((c) => c.id.startsWith('distribute-'))).toBe(false);
+  });
 });

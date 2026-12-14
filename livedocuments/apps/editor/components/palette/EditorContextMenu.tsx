@@ -73,6 +73,7 @@ import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
 import { shapeKindLabel } from '@/lib/element-names';
 import { COMMON_SHAPES, ROTATION_ANGLES } from './context-menu-constants';
 import { useViewportHeight } from '@liveworkspace/workbench/hooks/ui/useViewportHeight';
+import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 
 // Cursor position + which menu to show. `element` carries the clicked
 // element id; `canvas` is the empty-canvas right-click. Exported so
@@ -286,6 +287,24 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
                 </SizeButton>
               ))}
             </div>
+          </MenuAccordionSection>
+        ) : null}
+        {/* Align to Page (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): one unlocked
+            element on a slide or infographic page lines up on the page's edges or centre. */}
+        {props.alignToPage && props.onAlign ? (
+          <MenuAccordionSection
+            title="Align to Page"
+            icon={<AlignLeftGlyph />}
+            {...sectionProps('align')}
+          >
+            <AlignRows
+              toPage
+              distribute={false}
+              onAlign={(action) => {
+                onClose();
+                props.onAlign!(action);
+              }}
+            />
           </MenuAccordionSection>
         ) : null}
         {/* ── Appearance group: Presets / Progress / Animation / Colours / Border ── */}

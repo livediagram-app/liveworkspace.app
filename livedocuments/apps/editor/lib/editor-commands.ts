@@ -50,6 +50,8 @@ export type CommandContext = {
   // selected, Distribute with three or more.
   canAlign?: boolean;
   canDistribute?: boolean;
+  // One element on a page aligns to it: the commands are named "… to Page".
+  alignToPage?: boolean;
   // True when the single selection is a plain shape (markers are shape-only).
   singleIsShape: boolean;
   // True when the single selection already carries a looping animation

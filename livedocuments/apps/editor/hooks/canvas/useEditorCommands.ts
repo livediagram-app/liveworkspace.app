@@ -10,6 +10,7 @@
 // mutating command withheld inside the pure builder.
 
 import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
+import { alignPageTarget } from '@/lib/align-selection';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useCallback, useMemo } from 'react';
@@ -120,6 +121,7 @@ export function useEditorCommands(open: boolean): {
     workbenchMode,
     find,
     alignSelection,
+    pagesMode,
   } = ctx;
   const canReplace = find.canReplace;
 
@@ -139,8 +141,11 @@ export function useEditorCommands(open: boolean): {
   const singleIsBoxed = single ? isBoxed(single) : false;
   const singleIsShape = single?.type === 'shape';
   const singleRotates = single ? supportsRotation(single) : false;
-  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): two or more selected.
-  const align = alignChoices(selectionCount);
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): two or more selected, or
+  // one unlocked element on a page (Align to Page).
+  const singleOnPage =
+    !!single && single.locked !== true && alignPageTarget(single, pagesMode?.pages ?? []) !== null;
+  const align = alignChoices(selectionCount, singleOnPage);
   const marker = single?.type === 'shape' ? (single.marker ?? null) : null;
   const hasAnimation = single
     ? single.type === 'arrow'
@@ -165,6 +170,7 @@ export function useEditorCommands(open: boolean): {
       singleRotates,
       canAlign: align.align,
       canDistribute: align.distribute,
+      alignToPage: align.toPage,
       singleIsShape,
       hasAnimation,
       tabHasSteps,
@@ -191,6 +197,7 @@ export function useEditorCommands(open: boolean): {
       singleRotates,
       align.align,
       align.distribute,
+      align.toPage,
       singleIsShape,
       hasAnimation,
       tabHasSteps,

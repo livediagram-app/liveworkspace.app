@@ -65,7 +65,11 @@ export function selectionCommands(ctx: CommandContext, h: CommandHandlers): Edit
 
   // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): the menus' rows, by the
   // same names.
-  for (const c of alignCommands({ align: ctx.canAlign, distribute: ctx.canDistribute })) {
+  for (const c of alignCommands({
+    align: ctx.canAlign,
+    distribute: ctx.canDistribute,
+    toPage: ctx.alignToPage,
+  })) {
     out.push({ id: c.id, name: c.name, keywords: c.keywords, run: () => h.align(c.action) });
   }
 

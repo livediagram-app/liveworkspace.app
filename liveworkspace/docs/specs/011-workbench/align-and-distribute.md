@@ -8,13 +8,13 @@ elements, built once in `@liveworkspace/workbench` on the geometry in `@livework
 (owner's standing rule: an editor capability ships in every editor that has what it acts on). Blueprint:
 [align-and-distribute](blueprints/align-and-distribute.md).
 
-| App           | What it lines up                                                                 | Its canvas spec                                                                                 |
-| ------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| livedesign    | A design's elements; one element also aligns to its page                         | [align-and-distribute.md](../../../../livedesign/docs/specs/008-canvas/align-and-distribute.md) |
-| livediagram   | A diagram's, a drawing's or a workshop board's elements                          | [canvas-and-palette.md](../../../../livediagram/docs/specs/008-canvas/canvas-and-palette.md)    |
-| livedocuments | A slide's, an infographic's or a document canvas's elements                      | [canvas-and-palette.md](../../../../livedocuments/docs/specs/008-canvas/canvas-and-palette.md)  |
-| liveknowledge | A knowledgebase page canvas's elements                                           | [canvas-and-palette.md](../../../../liveknowledge/docs/specs/008-canvas/canvas-and-palette.md)  |
-| liveplanner   | A diagram tab's elements (Board, Sheet, Dashboard and Form tabs place none free) | [canvas-and-palette.md](../../../../liveplanner/docs/specs/008-canvas/canvas-and-palette.md)    |
+| App           | What it lines up                                                                                 | Its canvas spec                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| livedesign    | A design's elements; one element also aligns to its page                                         | [align-and-distribute.md](../../../../livedesign/docs/specs/008-canvas/align-and-distribute.md) |
+| livediagram   | A diagram's, a drawing's or a workshop board's elements                                          | [canvas-and-palette.md](../../../../livediagram/docs/specs/008-canvas/canvas-and-palette.md)    |
+| livedocuments | A slide's, an infographic's or a document canvas's elements; one element also aligns to its page | [canvas-and-palette.md](../../../../livedocuments/docs/specs/008-canvas/canvas-and-palette.md)  |
+| liveknowledge | A knowledgebase page canvas's elements                                                           | [canvas-and-palette.md](../../../../liveknowledge/docs/specs/008-canvas/canvas-and-palette.md)  |
+| liveplanner   | A diagram tab's elements (Board, Sheet, Dashboard and Form tabs place none free)                 | [canvas-and-palette.md](../../../../liveplanner/docs/specs/008-canvas/canvas-and-palette.md)    |
 
 livehuddle is not in the list yet: a space's rooms carry their doors and windows and are kept inside the floor, a
 move the shared geometry does not make (follow-up).
@@ -32,7 +32,10 @@ move the shared geometry does not make (follow-up).
 | **Distribute Horizontally** | gap to the next member across equals every other | ⌥⇧H |
 | **Distribute Vertically**   | gap to the next member down equals every other   | ⌥⇧V |
 
-- **Align** is offered with **two or more** elements selected (and, in livedesign, one element on a page).
+- **Align** is offered with **two or more** elements selected, and in the editors with pages (livedesign,
+  livedocuments) with **one** element on a page: **Align to Page**, against the page under the element's centre (a
+  wireframe's screen in livedesign; a slide's, an infographic's or an article page's sheet in livedocuments). Off
+  every page, or locked, one element offers none. Distribute is never offered for one.
 - **Distribute** is offered with **three or more**. The members are ordered by their centres along the axis; the
   first and the last stay where they are, and the rest move so every gap between one member's far edge and the next
   one's near edge is the same.
@@ -47,8 +50,8 @@ move the shared geometry does not make (follow-up).
   numbers and pointer notes; a selected element inside a selected frame rides with the frame. An arrow with a pinned
   end follows what it is pinned to; arrows pinned to what moved are rebound as after a drag when "Auto-rebind arrows"
   is on.
-- **Held** (never moved): a locked element, anything on a locked layer (and a locked page, where an editor has
-  pages), what a stack lays out, and a badge or note whose host is not selected. For Align a held member still counts
+- **Held** (never moved): a locked element, anything on a locked layer (and a locked page, in livedesign and
+  livedocuments), what a stack lays out, and a badge or note whose host is not selected. For Align a held member still counts
   towards the box; for Distribute it takes no part.
 
 ## Where it is
@@ -60,7 +63,9 @@ The same in every editor in the list:
   selected a rule and the two Distribute rows. Each row shows its key at the right (hidden on touch).
 - **The selection menu** (right-click or the bar's More): an **Align** category, first in the placement band, with
   the same rows.
-- **The command palette**: one command per row, by the same names.
+- **One element's menu** (an editor with pages): **Align to Page**, after Rotation, with the six align rows named by
+  their edge alone.
+- **The command palette**: one command per row, by the same names ("Align Centre to Page" for one element).
 - **The keys** above, matched on the key's position so Option's characters on a Mac (å, ˙, ∂) do not get in the way,
   and only when the selection offers the action (otherwise the key does what it did before). Settings > Keyboard
   lists them under **Align & distribute** (not in liveplanner, whose list holds only the keys its Board, Sheet,

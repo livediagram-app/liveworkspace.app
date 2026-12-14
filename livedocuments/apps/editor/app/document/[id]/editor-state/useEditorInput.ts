@@ -223,6 +223,7 @@ export function useEditorInput({
     isReadOnly,
     readSelection,
     activeTab,
+    pages: pagesMode.pages,
     commit,
     autoRebindArrowsRef,
   });

@@ -341,9 +341,11 @@ export type EditorContextMenuProps = {
   // which the right-click that opened the menu made this element.
   onDeleteElement?: () => void;
   // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): present while
-  // two or more are selected; Distribute (`alignDistribute`) with three or more.
+  // two or more are selected, or one on a page (`alignToPage`, its menu's Align to Page); Distribute (`alignDistribute`)
+  // with three or more.
   onAlign?: (action: AlignAction) => void;
   alignDistribute?: boolean;
+  alignToPage?: boolean;
   // The selected elements (multi-selection / group members), so the 'multi'
   // menu can surface the formatting categories that match their types (Colours
   // / Text / Border for boxed, Line + Pointer for arrows). The format setters
