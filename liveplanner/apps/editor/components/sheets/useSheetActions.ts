@@ -11,6 +11,7 @@ import {
   appendAxis,
   borderRange,
   callsOf,
+  FUNCTIONS,
   clearRanges,
   resetSheetWrite,
   colWidth,
@@ -114,7 +115,9 @@ function firstUse(text: string): void {
   if (!text.startsWith('=')) return;
   const parsed = parseFormula(text);
   if (!parsed.ok) return;
-  for (const name of callsOf(parsed.ast)) track('Sheet', 'Used', name);
+  // Only a name on the closed function list: the parser takes any word before `(` as a call (#NAME? when unknown), and
+  // a word the person typed is never telemetry's (sheet.md "Telemetry").
+  for (const name of callsOf(parsed.ast)) if (FUNCTIONS[name]) track('Sheet', 'Used', name);
 }
 
 export function useSheetActions() {

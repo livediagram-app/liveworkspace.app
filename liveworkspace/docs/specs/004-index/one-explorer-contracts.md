@@ -1207,8 +1207,9 @@ it does not know, or another app's, is left out. Read only.
 
 `POST /app/items/:id/embed-scopes` takes `{ids}` (1 to 100 item ids of any app, `ITEM_SCOPES_MAX`) with the app's key,
 `:id` an item of the calling app (another app's is 403 `wrong_app`, an unknown one 404), and answers
-`{items: [{id, updatedAt}]}`: those of the ids that stand in `:id`'s own scope, out of the Trash: the same team when
-`:id` is a team's, else a personal item of the same owner, each with its last change. Nothing else of them is told (no
+`{items: [{id, updatedAt}]}`: those of the ids that stand in `:id`'s own scope, out of the Trash and out of Archived
+(an archived file opens for nobody else, so its picture shows nowhere public): the same team when `:id` is a team's,
+else a personal item of the same owner, each with its last change. Nothing else of them is told (no
 owner, team or app), and an id it does not know is left out, as is `:id` itself. Read only. It is how a published
 knowledgebase decides which embedded files' pictures its public pages may show, and when a shown one changed
 ([live-embeds.md "Snapshots"](live-embeds.md#snapshots-exports-copies-and-community)).
