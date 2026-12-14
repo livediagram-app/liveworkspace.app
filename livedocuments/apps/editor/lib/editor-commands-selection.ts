@@ -1,5 +1,6 @@
 import { SHAPE_MARKERS, type ShapeMarker } from '@livedocuments/document';
 import type { CommandContext, CommandHandlers, EditorCommand } from './editor-commands';
+import { alignCommands } from '@liveworkspace/workbench/lib/align-actions';
 
 // COMMANDS THAT ACT ON WHAT IS SELECTED (docs/specs/007-editor/command-palette.md's search palette).
 //
@@ -60,6 +61,12 @@ export function selectionCommands(ctx: CommandContext, h: CommandHandlers): Edit
       keywords: 'back backward bottom lower order layer z-index arrange',
       run: h.sendToBack,
     });
+  }
+
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): the menus' rows, by the
+  // same names.
+  for (const c of alignCommands({ align: ctx.canAlign, distribute: ctx.canDistribute })) {
+    out.push({ id: c.id, name: c.name, keywords: c.keywords, run: () => h.align(c.action) });
   }
 
   // Rotation is for a single element that can turn (a margin note cannot).

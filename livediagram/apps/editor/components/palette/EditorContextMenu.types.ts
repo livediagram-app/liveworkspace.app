@@ -1,6 +1,7 @@
 import type { ElementStyleOps } from '@/lib/element-style-ops';
 import type { RowsEditorKind } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
 import type { EventStormingNoteKind } from '@livediagram/document';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type {
   AnimationSpeed,
   ArrowEnds,
@@ -377,6 +378,10 @@ export type EditorContextMenuProps = {
   // Combine Shapes: how many of the selection would merge into one, and the combine. Absent when not offered.
   combineCount?: number;
   onCombineShapes?: () => void;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): present while
+  // two or more are selected. Distribute (`alignDistribute`) with three or more.
+  onAlign?: (action: AlignAction) => void;
+  alignDistribute?: boolean;
   // Set the selection's exact size in canvas pixels (docs/specs/008-canvas/element-size.md). Either
   // dimension alone is allowed: the omitted one is left as-is, or carried by
   // the aspect lock when that is on.

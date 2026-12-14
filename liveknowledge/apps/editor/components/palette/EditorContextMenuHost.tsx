@@ -6,6 +6,7 @@ import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/se
 import dynamic from 'next/dynamic';
 import { tagColoursOf } from '@liveknowledge/document';
 import { track } from '@/lib/telemetry';
+import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
 import { useEditorChrome, useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useColourPalette } from '@/hooks/ui/useColourPalette';
 import { getTheme, shapeColorPresets, tableColorPresets, themeChartPalette } from '@/lib/themes';
@@ -192,6 +193,7 @@ function OpenEditorContextMenu() {
     openComments,
     openAssignAction,
     deleteSelected,
+    alignSelection,
   } = useEditorContext();
   // The selection the menu acts on, read from the store while a menu is open: a closed menu never
   // renders for a selection change (docs/specs/008-canvas/blueprints/selection-store.md).
@@ -215,6 +217,10 @@ function OpenEditorContextMenu() {
     : null;
   const ctxMemberIds =
     multiSelectedIds.size > 0 ? [...multiSelectedIds] : ctxSelectedEl ? [ctxSelectedEl.id] : [];
+
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): two or more
+  // selected.
+  const align = alignChoices(ctxMemberIds.length);
 
   // A Sankey's menu sections (docs/specs/009-elements/sankey.md "The menu"), for someone who may edit it.
   const sankeyMenu =
@@ -265,6 +271,8 @@ function OpenEditorContextMenu() {
       onPreviewTextAlign={previewTextAlign}
       onBringToFront={bringSelectedToFront}
       onSendToBack={sendSelectedToBack}
+      onAlign={align.align ? (action) => void alignSelection(action) : undefined}
+      alignDistribute={align.distribute}
       onToggleAspectLock={toggleAspectLockSelected}
       onSetOpacity={setOpacitySelected}
       onSetTextColor={setTextColorSelected}

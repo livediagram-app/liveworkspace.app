@@ -408,6 +408,13 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['Banner', 'Callout', 'Image', 'Video', 'LinkCard'],
     open: 'a drawn component or media kind',
   },
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Telemetry"): ALIGN_TELEMETRY.
+  'apps/editor/hooks/canvas/useAlignSelection.ts Element·Changed': {
+    values: [
+      ...['AlignLeft', 'AlignCentre', 'AlignRight', 'AlignTop', 'AlignMiddle', 'AlignBottom'],
+      ...['DistributeHorizontally', 'DistributeVertically'],
+    ],
+  },
   'apps/editor/hooks/canvas/useTabCanvas.ts Tab·Aligned': {
     values: ['Smart', 'FlowchartDown', 'FlowchartRight', 'Tree', 'Mindmap'],
   },

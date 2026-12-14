@@ -5,6 +5,7 @@ import {
   type Element,
   type ShapeElement,
 } from '@livediagram/document';
+import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 import { ContextMenuDivider } from '@liveworkspace/workbench/components/palette/ContextMenu';
 import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hover-preview';
 import { SizeButton } from '@liveworkspace/workbench/components/palette/palette-buttons';
@@ -63,6 +64,19 @@ export function MultiPlacementSections({
   const turnable = boxedSel.filter(supportsRotation);
   return (
     <>
+      {/* Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): the
+          selection bar's Align menu, here as the placement band's first category. */}
+      {props.onAlign ? (
+        <MenuAccordionSection title="Align" icon={<AlignLeftGlyph />} {...sectionProps('m-align')}>
+          <AlignRows
+            distribute={!!props.alignDistribute}
+            onAlign={(action) => {
+              onClose();
+              props.onAlign!(action);
+            }}
+          />
+        </MenuAccordionSection>
+      ) : null}
       {/* Layer — front/back, opacity and (for boxed members) the
                   aspect-ratio lock, selection-wide, mirroring the single
                   menu's pinned-first Layer section. */}

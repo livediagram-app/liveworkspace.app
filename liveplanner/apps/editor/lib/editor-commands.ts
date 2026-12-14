@@ -9,6 +9,7 @@
 // drift between entry points.
 
 import type { CommandSearchItem } from './search';
+import { alignCommands, type AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import { itemCommandNames } from '@liveworkspace/workbench/lib/item-command-names';
 
 // Share, Rename and Delete in this app's noun, named as every editor names them
@@ -24,7 +25,8 @@ type EditorCommand = CommandSearchItem & { run: () => void };
 //
 // Every command here does something on a Board, Sheet, Dashboard or Form tab. The diagram editor's canvas verbs
 // (selection, tools, Fit to Screen, canvas options, layout cleanup, step numbers) are not offered: a Plan tab's
-// content covers the canvas, so they would do nothing.
+// content covers the canvas, so they would do nothing. Align and Distribute is the one exception: offered only while
+// two or more elements are selected, which happens only on a tab whose canvas shows (an imported or older canvas tab).
 export type CommandContext = {
   // View-only session (docs/specs/007-editor/command-palette.md): only the view-safe subset (zen / export /
   // collaborators) is offered; every mutating command is withheld.
@@ -43,6 +45,10 @@ export type CommandContext = {
   // The editor in a workbench (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table):
   // no ownership powers, so neither Share nor Delete project.
   workbench?: boolean;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): Align with two or more
+  // selected; Distribute with three or more.
+  canAlign?: boolean;
+  canDistribute?: boolean;
 };
 
 // The handlers the commands call. Injected by useEditorCommands; each is the
@@ -63,6 +69,7 @@ export type CommandHandlers = {
   openImport: () => void;
   openSettings: () => void;
   openShortcuts: () => void;
+  align: (action: AlignAction) => void;
 };
 
 export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): EditorCommand[] {
@@ -115,6 +122,12 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
       keywords: 'redo repeat forward history',
       run: h.redo,
     });
+  }
+
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): the menus' rows, by the
+  // same names, while the selection offers them.
+  for (const c of alignCommands({ align: ctx.canAlign, distribute: ctx.canDistribute })) {
+    out.push({ id: c.id, name: c.name, keywords: c.keywords, run: () => h.align(c.action) });
   }
 
   // --- Project / tab commands. Always available in-project (independent of

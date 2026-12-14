@@ -24,6 +24,7 @@ import type { PendingDraw } from '@/lib/draw-mode';
 import type { UserPreferences } from '@/lib/user-preferences';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import type { WorkspaceFrameHooks } from '@/components/providers/workbench-session-context';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 
 // The snap marker CanvasChrome draws (@liveworkspace/workbench/lib/canvas-snap.ts), re-exported so importers keep
 // resolving.
@@ -121,6 +122,9 @@ export type CanvasProps = {
     target?: EventTarget | null,
   ) => void;
   onDuplicateMultiSelected: () => void;
+  // Align and Distribute on the multi-selection (liveworkspace/docs/specs/011-workbench/align-and-distribute.md
+  // "Where it is"): the toolbar's Align menu. Omitted read-only.
+  onAlignMultiSelected?: (action: AlignAction) => void;
   onDeleteMultiSelected: () => void;
   onToggleLockMultiSelected: () => void;
   // Narrows the multi-selection to just `ids` (Filter Selection menu).
