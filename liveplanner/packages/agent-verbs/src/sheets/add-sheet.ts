@@ -4,6 +4,7 @@
 // places a board, in one changeset (live to anyone with the tab open). The first cells are checked against the
 // store's caps before the sheet is made, and a sheet whose filling or placing then fails is deleted, so a failed
 // call leaves no unplaced sheet holding cells of the project's budget and a retry starts clean.
+import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import {
   CLIENT_HEADER,
@@ -167,8 +168,10 @@ export async function addSheet(
     const tabs = [...project.tabs].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
     // The tab named, else the first tab holding a sheet, else the first tab.
     const all = input.tabId ? null : await readSheets(api, projectId);
-    const tabId =
-      input.tabId ?? tabs.find((t) => all?.some((s) => s.tabId === t.id))?.id ?? tabs[0]?.id;
+    // A tab by its id, or by a name one tab alone has (@liveworkspace/agent-verbs/tab-named).
+    const tabId = input.tabId
+      ? (tabIdNamed(tabs, input.tabId) ?? input.tabId)
+      : (tabs.find((t) => all?.some((s) => s.tabId === t.id))?.id ?? tabs[0]?.id);
     if (!tabId) return { ok: false, code: 'tab_not_found', message: 'That plan has no tabs.' };
     if (!tabs.some((t) => t.id === tabId))
       return {

@@ -17,6 +17,7 @@ import {
 } from '@liveworkspace/subscription-ui';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import {
+  joinRequestErrorMessage,
   teamErrorMessage,
   type OrganisationPage as Page,
   type OrganisationTeam,
@@ -490,7 +491,10 @@ function OrganisationView({
                 accept,
               );
               if (!result) return;
-              if (!result.ok) return fail(result.error);
+              if (!result.ok)
+                return toast.error(
+                  `${organisation.name}: ${joinRequestErrorMessage(result.error, request.name ?? request.email ?? null)}`,
+                );
               toast.show(accept ? 'Approved.' : 'Declined.', { tone: 'success' });
               changed();
             }}

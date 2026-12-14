@@ -12,6 +12,7 @@ import {
   type TabResponse,
 } from '@livedocuments/api-schema';
 import { withPictureUrlsUploaded } from '@liveworkspace/agent-verbs/images/picture-urls';
+import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import {
   articleMarkdownWithPictures,
   articlesOf,
@@ -66,23 +67,28 @@ export async function pagesTabOf(
     // to name its tabs, as read_document and update_document do.
     if (tabId !== undefined && err instanceof ApiError && err.status === 404) {
       const missing = await missingTab(api, documentId, tabId);
+      // A name one tab alone has: that tab, by its id.
+      if (missing && 'named' in missing) return pagesTabOf(api, documentId, missing.named);
       if (missing) return missing;
     }
     return refusedBy(err);
   }
 }
 
-// The refusal for a tab id the document does not hold, naming its tabs; null when the document cannot be read
+// The tab a name one tab alone has (@liveworkspace/agent-verbs/tab-named), else the refusal for a tab id the document does
+// not hold, naming its tabs; null when the document cannot be read
 // either (then the document is what is missing) or does hold the tab.
 async function missingTab(
   api: ApiClient,
   documentId: string,
   tabId: string,
-): Promise<PagesRefused | null> {
+): Promise<PagesRefused | { named: string } | null> {
   try {
     const { document } = await api.json<DocumentResponse>(documentPath(documentId));
     const tabs = document.tabs.filter((t) => !t.outOfScope);
     if (tabs.some((t) => t.id === tabId)) return null;
+    const named = tabIdNamed(tabs, tabId);
+    if (named !== undefined) return { named };
     return {
       ok: false,
       code: 'unknown_tab',

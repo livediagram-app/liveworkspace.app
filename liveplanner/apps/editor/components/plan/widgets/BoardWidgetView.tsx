@@ -11,7 +11,7 @@ import {
   setColumnDone,
   quickNarrows,
 } from '@liveplanner/items';
-import { percentDone } from '@liveplanner/plan-art';
+import { boardItems, percentDone } from '@liveplanner/plan-art';
 import { HoverCard } from '@liveplanner/ui';
 import { completionWords } from './widget-hints';
 import { BoardFilterField } from './BoardFilterField';
@@ -54,11 +54,9 @@ export function BoardWidgetView({
   const pill = { borderColor: palette.border, color: palette.muted };
   switch (kind) {
     case 'count': {
-      // While anything narrows the board it reads "3 of 14", and pressing it shows everything again.
-      const shown = projection.columns.reduce(
-        (n, c) => n + c.lanes.reduce((m, l) => m + l.items.length, 0),
-        0,
-      );
+      // While anything narrows the board it reads "3 of 14", and pressing it shows everything again. A card drawn in
+      // several rows (a field that holds several) is one card.
+      const shown = boardItems(projection).length;
       // A Viewer reads the count without Show all: the board's filter is not theirs to clear.
       if (quickNarrows(ctx.quick) && filterLocked(ctx))
         return (

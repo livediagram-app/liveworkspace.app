@@ -558,7 +558,11 @@ describe('POST pages/<tab>/move', () => {
   it('refuses a page under its own subpage, an unknown parent and a bad body', async () => {
     const own = await move('editor', 'deploys', { parent: 'rollbacks' });
     expect(own.status).toBe(409);
-    expect((await own.json<{ error: string }>()).error).toBe('own_subtree');
+    // In words an agent can act on, as every knowledge refusal is (the MCP says the api's message).
+    expect(await own.json<{ error: string; message: string }>()).toEqual({
+      error: 'own_subtree',
+      message: expect.stringMatching(/cannot move under itself or one of its own subpages/),
+    });
     expect((await move('editor', 'deploys', { parent: 'nope' })).status).toBe(409);
     expect((await move('editor', 'deploys', { parent: 7 })).status).toBe(400);
     expect((await move('editor', 'deploys', { before: 7 })).status).toBe(400);

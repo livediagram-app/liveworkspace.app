@@ -39,6 +39,32 @@ function budget() {
   return { sheet: sheet!, wb: new Workbook({ sheets: [sheet!], locale: 'en-GB' }) };
 }
 
+// plan-tabs.md "Figures from a Sheet": a Column Summary leaves out the rows a filter hides.
+describe('a column under a filter', () => {
+  it('leaves out the rows the filter hides', () => {
+    const { sheet, wb } = budget();
+    const { rows, cols } = sheet.layout;
+    const filtered: Sheet = {
+      ...sheet,
+      layout: {
+        ...sheet.layout,
+        filter: {
+          r1: rows[0]!,
+          c1: cols[0]!,
+          r2: rows[3]!,
+          c2: cols[1]!,
+          conds: { [cols[1]!]: { op: 'gt', a: '100' } },
+        },
+      },
+    };
+    wb.updateSheet(filtered);
+    const col = sheetColumn(wb, filtered, cols[1]!)!;
+    expect(col.values).toEqual([1200, 350]);
+    expect(summarise(col.values, 'sum')).toBe(1550);
+    expect(numberColumns(wb, filtered).find((x) => x.c === cols[1])!.values).toEqual([1200, 350]);
+  });
+});
+
 describe('a figure from a Sheet', () => {
   it('reads a cell by its ids, labelled by the text to its left, and follows its address', () => {
     const { sheet, wb } = budget();

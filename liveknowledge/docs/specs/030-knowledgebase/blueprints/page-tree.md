@@ -108,7 +108,10 @@ judged: a page saved where it already sits is never refused, even in a tree that
 
 Reasons are `PageTreeRefusal`: `page_limit` (a 501st page), `depth_limit` (a page, or the deepest page of a moved
 subtree, below level 8), `own_subtree` (a page under itself or one of its own subpages: a cycle), `unknown_page` (a
-parent that is no page of this knowledgebase, such as a tab of another document, or no id at all). Only a `tab`,
+parent that is no page of this knowledgebase, such as a tab of another document, or no id at all). Every 409 of
+these carries a `message` beside the reason, in words an agent acts on (`pageTreeConflict`,
+`apps/api/src/knowledge/tier-limits.ts`): an agent's `move_page` and `create_page` say it, where they used to say only
+"The api refused it (own_subtree).". Only a `tab`,
 `tab-meta` or `document-meta` op reads the stored tree, so a typing stream costs no read.
 
 A new page whose parent is also new is saved after it: the autosave writes changed pages side by side, so

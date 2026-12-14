@@ -639,7 +639,7 @@ describe('core verbs', () => {
     );
   });
 
-  it('create_item passes a doc’s and a diagram’s style and font on, and no other kind’s', async () => {
+  it('create_item passes a doc’s and a diagram’s style and font on, and refuses them for any other kind', async () => {
     await tool('create_item', {
       kind: 'article',
       name: 'Board report',
@@ -652,12 +652,13 @@ describe('core verbs', () => {
       style: 'architecture',
       font: 'inter',
     });
-    await tool('create_item', {
+    const plan = await tool('create_item', {
       kind: 'plan',
       name: 'Redesign',
       style: 'formal-report',
       font: 'lora',
     });
+    expect(plan.isError).toBe(true);
     expect(calls.filter((c) => c.method === 'tools/call').map((c) => c.args)).toEqual([
       {
         name: 'Board report',
@@ -666,7 +667,6 @@ describe('core verbs', () => {
         font: 'lora',
       },
       { name: 'Platform', tabs: [{ elements: [] }], style: 'architecture', font: 'inter' },
-      { name: 'Redesign', tabs: [{ template: 'kanban' }] },
     ]);
   });
 
@@ -782,6 +782,65 @@ describe('core verbs', () => {
     const result = await tool('read_item', { ref: 'D1' });
     expect(result.isError).toBe(true);
     expect(calls).toEqual([]);
+  });
+
+  // An unknown key was dropped: style_item given tabId (its field is tab) restyled every tab (mcp.md "Unknown
+  // arguments refused").
+  it.each([
+    ['style_item', { ref: 'diagram:D1', theme: 'forest', tabId: 'T1' }, 'tabId', 'tab'],
+    ['read_item', { ref: 'plan:P1', tab: 'T1' }, 'tab', 'tabId'],
+    ['find_items', { query: 'Roadmap', kinds: 'plan' }, 'kinds', 'kind'],
+    ['share_item', { ref: 'doc:L1', roel: 'view' }, 'roel', 'role'],
+    ['rename_item', { ref: 'doc:L1', nmae: 'New' }, 'nmae', 'name'],
+    ['trash_item', { ref: 'diagram:D1', tabId: 'T1' }, 'tabId', null],
+  ] as const)(
+    '%s refuses %j, naming the key it meant, without calling the app',
+    async (name, args, key, meant) => {
+      const result = await tool(name, args);
+      expect(result.isError).toBe(true);
+      const text = result.content[0]!.text;
+      expect(text).toContain(`"${key}" is not an argument of this tool, so nothing was done`);
+      if (meant) expect(text).toContain(`did you mean "${meant}"?`);
+      expect(text).toMatch(/It takes: ref|It takes: query/);
+      expect(calls.filter((c) => c.method === 'tools/call')).toEqual([]);
+    },
+  );
+
+  it.each([
+    [{ kind: 'plan', name: 'Roadmap', style: 'keynote' }, /"style" is a doc’s or a diagram’s only/],
+    [{ kind: 'design', name: 'Logo', font: 'lora' }, /"font" is a doc’s or a diagram’s only/],
+    [{ kind: 'knowledgebase', name: 'Handbook', theme: 'forest' }, /made without a theme/],
+  ] as const)(
+    'create_item refuses %j rather than making it without the look',
+    async (args, refusal) => {
+      const result = await tool('create_item', args);
+      expect(result.isError).toBe(true);
+      expect(result.content[0]!.text).toMatch(refusal);
+      expect(calls.filter((c) => c.method === 'tools/call')).toEqual([]);
+    },
+  );
+
+  it('read_item refuses a page of a knowledgebase rather than reading the whole tree', async () => {
+    const result = await tool('read_item', { ref: 'knowledgebase:K1', tabId: 'T1' });
+    expect(result.isError).toBe(true);
+    expect(result.content[0]!.text).toContain('read_knowledge_page');
+    expect(calls.filter((c) => c.method === 'tools/call')).toEqual([]);
+  });
+
+  it('an editing tool’s arguments sent as JSON text are read; any other non-object is refused', async () => {
+    await tool('change_with_app_tool', {
+      tool: 'update_diagram',
+      arguments: JSON.stringify({ documentId: 'D1', elements: [] }),
+    });
+    expect(calls.find((c) => c.method === 'tools/call')!.args).toEqual({
+      documentId: 'D1',
+      elements: [],
+    });
+    calls = [];
+    const refused = await tool('change_with_app_tool', { tool: 'update_diagram', arguments: 'D1' });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0]!.text).toContain('arguments must be an object');
+    expect(calls.filter((c) => c.method === 'tools/call')).toEqual([]);
   });
 
   it('list_app_tools lists a kind’s tools in a line each, then in full', async () => {

@@ -181,12 +181,14 @@ The body is the file's raw bytes. Headers: `Content-Type`, `Content-Length`, `X-
    sends this header only for the owner's own editor or a guest: for an API token or a workbench session
    a bare hash would let them probe the gallery, so they upload the body and still dedupe on its real
    hash.
-4. A full gallery: `403 gallery_full` with `reason` `bytes`, `limit` and `current`. The cap is per person
+4. Missing or invalid dimensions for a picture: `400 invalid_dimensions`. A PDF has none: it is stored 0 by 0.
+5. Bytes whose first bytes aren't the declared format: `415 unsupported_type`. The declared type is never
+   trusted alone: a PDF's bytes start `%PDF-`.
+6. A file the owner already has, by the hash of its body, answers with that image: it adds nothing, so a full
+   gallery never refuses it, whether or not its hash was sent.
+7. A full gallery: `403 gallery_full` with `reason` `bytes`, `limit` and `current`. The cap is per person
    across every app (`IMAGE_MAX_BYTES_PER_OWNER`; 1 GB in production and staging). Images are never capped by
    how many: only their bytes count (owner, 2026-12-06; a 500-image count cap was removed).
-5. Missing or invalid dimensions for a picture: `400 invalid_dimensions`. A PDF has none: it is stored 0 by 0.
-6. Bytes whose first bytes aren't the declared format: `415 unsupported_type`. The declared type is never
-   trusted alone: a PDF's bytes start `%PDF-`.
 
 The same owner uploading the same bytes, in any app, gets the one image back (`deduped: true`), keyed on
 the hash of the file as picked. A JPEG loses its APPn and comment segments (Exif with its GPS and camera serial,
@@ -289,9 +291,9 @@ URL for an agent, an imported file's pictures, and every check with Pro off. An 
 is the 25 MB ceiling with Pro on (`IMAGE_UPLOAD_CEILING_BYTES`): the server's answer, not the browser, says what the
 person's limit is.
 
-**In the editors.** The server's refusal is drawn by one shared notice (`ImageLimitNotice`, `@liveworkspace/workbench`):
-"This Image Is Over 5 MB" over "Free takes images up to 5 MB. Pro takes 25 MB." with **See Pro**, and "Image Storage
-Is Full" over "Your images are all safe. Delete some to upload more, or get 25 GB with Pro." with **Upgrade to Pro**
+**In the editors.** The server's refusal is drawn by one shared notice (`ImageLimitNotice`,
+`@liveworkspace/subscription-ui`): "This Image Is Over 25 MB" over "Free takes images up to 25 MB." with **Choose
+Another** and no offer (every tier takes the same), and "Image Storage Is Full" over "Your images are all safe. Delete some to upload more, or get 25 GB with Pro." with **Upgrade to Pro**
 and **Manage Images**. The offer is only for someone who may upgrade the owner named; anyone else reads the limit and
 nothing more. With Pro off the editors' messages are as they were.
 

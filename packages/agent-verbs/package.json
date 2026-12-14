@@ -32,6 +32,7 @@
     "./refs": "./src/refs.ts",
     "./rules": "./src/rules/index.ts",
     "./tab-folders": "./src/tab-folders.ts",
+    "./tab-named": "./src/tab-named.ts",
     "./testing/fake-api": "./src/testing/fake-api.ts",
     "./tab-theme": "./src/tab-theme.ts",
     "./trash": "./src/trash.ts",

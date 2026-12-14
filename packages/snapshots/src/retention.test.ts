@@ -7,6 +7,7 @@ import {
   keptWhileUnknown,
   RETENTION_UNKNOWN,
   retentionOf,
+  ruleSnapshotKeep,
   snapshotRetention,
   type SnapshotRetention,
 } from './retention';
@@ -302,5 +303,39 @@ describe('snapshotRetention', () => {
       retentionOf(7, null),
     );
     expect(asked).toEqual([]);
+  });
+
+  it('gives a rule’s take the owner’s tier, as a person’s: a Pro item keeps its fifty, not five', async () => {
+    const { db } = testDb();
+    await seed(db, [9, 8, 7, 6, 5, 4, 3, 2]);
+    const pro = owner();
+    const keep = await ruleSnapshotKeep(
+      env({ [pro]: 'pro' }),
+      'livediagram.app',
+      db,
+      'p1',
+      pro,
+      [],
+    );
+    expect(keep).toEqual({ keep: SNAPSHOTS_KEPT_PAID });
+    await takeSnapshot(db, {
+      itemId: 'p1',
+      text: 'now',
+      name: 'By a rule',
+      kind: 'manual',
+      author: null,
+      ...keep,
+    });
+    expect(await listSnapshots(db, 'p1')).toHaveLength(9);
+    // Free keeps five; an owner the room cannot name drops nothing a paid tier left; Pro off leaves it to the store.
+    expect(await ruleSnapshotKeep(env({}), 'livediagram.app', db, 'p1', owner(), [])).toEqual({
+      keep: SNAPSHOTS_KEPT,
+    });
+    expect(await ruleSnapshotKeep(env({}), 'livediagram.app', db, 'p1', undefined, [])).toEqual({
+      keep: SNAPSHOTS_KEPT_PAID,
+    });
+    expect(
+      await ruleSnapshotKeep({ PRO_ENABLED: 'false' }, 'livediagram.app', db, 'p1', pro, []),
+    ).toEqual({});
   });
 });

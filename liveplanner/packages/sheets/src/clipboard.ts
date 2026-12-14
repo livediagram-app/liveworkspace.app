@@ -3,6 +3,7 @@
 // text, never put in a DOM; only a few inline styles are read.
 import { formatRange, type GridRange } from './address';
 import { displayValue } from './number-format';
+import { isError, scalarOf } from './formula/values';
 import { cellKey, type Cell, type CellFormat } from './sheet';
 import { parseCsv, type ParsedCsv } from './csv';
 import { SHEET_ROWS_MAX } from './limits';
@@ -15,8 +16,12 @@ export type SheetClip = {
   rows: number;
   cols: number;
   cells: (Cell | null)[][];
-  // What the cells show, for the text and HTML forms (and Paste Values Only).
+  // What the cells show, for the text and HTML forms.
   values: string[][];
+  // What the cells hold (a formula's result, an error as it shows), for Paste Values Only: the value itself, not
+  // what its format shows (=1/3 at two decimals pastes 0.333…, text 00123 stays text). A clip without it (copied
+  // before this was added) pastes what `values` shows, read as typed.
+  raw?: (number | string | boolean | null)[][];
   // Where it came from: a paste of the sheet's own cells shifts formulas by the distance moved.
   from: { sheetId: string; r: number; c: number; range: string };
   cut?: true;
@@ -32,18 +37,26 @@ export function clipFromRange(
   if (!sheet) return null;
   const cells: (Cell | null)[][] = [];
   const values: string[][] = [];
+  const raw: (number | string | boolean | null)[][] = [];
   for (let r = range.r1; r <= range.r2; r++) {
     const rowCells: (Cell | null)[] = [];
     const rowValues: string[] = [];
+    const rowRaw: (number | string | boolean | null)[] = [];
     for (let c = range.c1; c <= range.c2; c++) {
       const rowId = sheet.layout.rows[r];
       const colId = sheet.layout.cols[c];
       const cell = rowId && colId ? (sheet.cells.get(cellKey(rowId, colId)) ?? null) : null;
+      const value = scalarOf(wb.value(sheetId, r, c));
+      const shown = displayValue(value, cell?.format, wb.locale).text;
       rowCells.push(cell);
-      rowValues.push(displayValue(wb.value(sheetId, r, c), cell?.format, wb.locale).text);
+      rowValues.push(shown);
+      rowRaw.push(
+        isError(value) || (typeof value === 'number' && !Number.isFinite(value)) ? shown : value,
+      );
     }
     cells.push(rowCells);
     values.push(rowValues);
+    raw.push(rowRaw);
   }
   return {
     v: 1,
@@ -51,6 +64,7 @@ export function clipFromRange(
     cols: range.c2 - range.c1 + 1,
     cells,
     values,
+    raw,
     from: { sheetId, r: range.r1, c: range.c1, range: formatRange(range) },
     ...(cut ? { cut: true as const } : {}),
   };

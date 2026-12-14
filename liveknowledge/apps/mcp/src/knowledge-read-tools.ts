@@ -82,11 +82,17 @@ export function registerKnowledgeReadTools(server: McpServer, env: Env): void {
     );
     let rows = pages;
     if (args.under !== undefined) {
-      // A page and the rows under it: the tree is in order, so they follow it until the depth comes back up.
-      const top = pageRowNamed(pages, args.under);
-      const at = pages.indexOf(top);
-      const end = pages.findIndex((p, i) => i > at && p.depth <= top.depth);
-      rows = pages.slice(at, end < 0 ? pages.length : end);
+      // A page and the rows under it: the tree is in order, so they follow it until the depth comes back up. A
+      // label-scoped list leaves out the pages between, so the subtree is read off the whole tree and the labelled
+      // rows kept from it (the page named need not carry the labels itself).
+      const tree = args.labels?.length
+        ? (await api.json<KnowledgePagesResponse>(knowledgePath(args.documentId, 'pages'))).pages
+        : pages;
+      const top = pageRowNamed(tree, args.under);
+      const at = tree.indexOf(top);
+      const end = tree.findIndex((p, i) => i > at && p.depth <= top.depth);
+      const subtree = new Set(tree.slice(at, end < 0 ? tree.length : end).map((p) => p.tab));
+      rows = pages.filter((p) => subtree.has(p.tab));
     }
     const offset = args.offset ?? 0;
     const shown = rows.slice(offset, offset + (args.limit ?? LIST_PAGES_DEFAULT_LIMIT));

@@ -10,6 +10,7 @@ import type {
   VersionRestoreResponse,
 } from '@livedocuments/api-schema';
 import { mcpListVersions, mcpRestoreVersion } from '@livedocuments/agent-verbs/mcp';
+import { callOnTabNamed, tabIdNamed } from '@liveworkspace/mcp-kit/tab-named';
 import { ApiError, apiJson } from './api';
 import { changesetErrorText } from './changeset-client';
 import { registerTool } from './tool-annotations';
@@ -29,7 +30,9 @@ export function registerVersionTools(server: McpServer, env: Env): void {
     const tabs = document.tabs
       .filter((t) => !t.outOfScope)
       .sort((a, b) => a.orderIndex - b.orderIndex);
-    const tab = args.tabId === undefined ? tabs[0] : tabs.find((t) => t.id === args.tabId);
+    // A tab by its id, or by a name one tab alone has (@liveworkspace/mcp-kit/tab-named).
+    const tab =
+      args.tabId === undefined ? tabs[0] : tabs.find((t) => t.id === tabIdNamed(tabs, args.tabId!));
     if (!tab) {
       throw new ToolInputError(
         `No tab "${args.tabId ?? ''}" in this document. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
@@ -58,10 +61,31 @@ export function registerVersionTools(server: McpServer, env: Env): void {
 
   registerTool(server, env, mcpRestoreVersion, async (args, extra) => {
     const token = requireToken(extra);
-    const path = `${tabPath(args.documentId, args.tabId)}/${encodeURIComponent(args.versionId)}/restore`;
     let answer: VersionRestoreResponse;
+    let tabId: string;
     try {
-      answer = await apiJson<VersionRestoreResponse>(env, token, path, { method: 'POST' });
+      // A tab by its id, or by a name one tab alone has: the route knows only ids, so a name is tried again with the
+      // id it names after the route's 404, and a tab there is not is named with the tabs there are.
+      ({ tabId, result: answer } = await callOnTabNamed(
+        args.tabId,
+        (id) =>
+          apiJson<VersionRestoreResponse>(
+            env,
+            token,
+            `${tabPath(args.documentId, id)}/${encodeURIComponent(args.versionId)}/restore`,
+            { method: 'POST' },
+          ),
+        async () =>
+          (
+            await apiJson<DocumentResponse>(
+              env,
+              token,
+              `/documents/${encodeURIComponent(args.documentId)}`,
+            )
+          ).document.tabs.filter((t) => !t.outOfScope),
+        'document',
+        (err) => err instanceof ApiError && err.status === 404,
+      ));
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
         throw new ToolInputError(
@@ -73,7 +97,7 @@ export function registerVersionTools(server: McpServer, env: Env): void {
       throw err;
     }
     const url = deepLink(env, args.documentId);
-    if (!answer.restored) return textResult({ restored: false, tabId: args.tabId, url });
+    if (!answer.restored) return textResult({ restored: false, tabId, url });
     return textResult({
       restored: true,
       tabId: answer.restored.tabId,

@@ -351,6 +351,19 @@ const savePage = (kit: Kit, tab: object) =>
   kit.call('editor', 'PUT', `/api/documents/kb/tabs/${(tab as { id: string }).id}`, tab);
 
 describe('the site follows the knowledgebase', () => {
+  it("gives a page renamed from a title ending in a number the new title's address", async () => {
+    const kit = await knowledgeKit();
+    const para = (text: string) => ({ id: 'p', type: 'paragraph', runs: [{ text }] });
+    await savePage(kit, page('holidays', 'Holidays 2026', [para('August, all of it.')]));
+    await publish(kit);
+    expect((await read(kit, '/kb/handbook/holidays-2026')).text).toContain('August, all of it.');
+    await savePage(kit, page('holidays', 'Holidays', [para('August, all of it.')]));
+    expect((await read(kit, '/kb/handbook/holidays')).text).toContain('August, all of it.');
+    expect((await read(kit, '/kb/handbook/holidays-2026')).res.headers.get('Location')).toBe(
+      '/kb/handbook/holidays',
+    );
+  });
+
   it('shows a save on the next read, keeps renamed pages at their old address and drops a removed page', async () => {
     const kit = await knowledgeKit();
     await publish(kit);
@@ -428,6 +441,18 @@ describe('the site follows the knowledgebase', () => {
     const nothing = await publish(kit, { address: 'lone' });
     expect(nothing.status).toBe(409);
     expect(await nothing.json()).toMatchObject({ error: 'nothing_to_publish' });
+  });
+
+  it('refuses a site whose pages hold no writing yet, rather than publishing one that is not found', async () => {
+    // A new knowledgebase: Start Here, never written in (P4, "a scope with no page left").
+    const kit = await knowledgeKit({}, [{ id: 'start', name: 'Start Here', elements: [] }]);
+    const res = await publish(kit, { address: 'blank-kb' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: 'nothing_to_publish' });
+    expect(await stateOf(await kit.call('editor', 'GET', PUBLISHING))).toMatchObject({
+      published: false,
+    });
+    expect((await read(kit, '/kb/blank-kb')).res.status).toBe(404);
   });
 
   it('takes the site down on Unpublish and lets the address go', async () => {

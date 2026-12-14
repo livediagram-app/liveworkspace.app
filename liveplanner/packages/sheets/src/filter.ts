@@ -196,3 +196,18 @@ export function columnValueCounts(
           : a.text.localeCompare(b.text, 'en', { numeric: true }),
     );
 }
+
+// The rows each sheet's filter hides, worked out once per recalculation: a filter reads its whole range, and every
+// chart on the sheet (twice each, in two locales) and every Column Summary on a Dashboard reads it after each change.
+const FILTERED = new WeakMap<Workbook, { version: number; bySheet: Map<string, Set<string>> }>();
+
+export function filteredRowsOf(wb: Workbook, sheetId: string): Set<string> {
+  let cache = FILTERED.get(wb);
+  if (!cache || cache.version !== wb.version) {
+    cache = { version: wb.version, bySheet: new Map() };
+    FILTERED.set(wb, cache);
+  }
+  let rows = cache.bySheet.get(sheetId);
+  if (!rows) cache.bySheet.set(sheetId, (rows = filteredOutRows(wb, sheetId)));
+  return rows;
+}

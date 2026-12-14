@@ -26,7 +26,8 @@ export type FormatHint = { nf: NumberFormatKind; cur?: string; ifAutomatic?: tru
 
 type LiteralRead = { kind: 'clear' } | { kind: 'value'; input: CellInput; hint?: FormatHint };
 
-type Separators = { group: string; decimal: string };
+// `lakh`: the locale groups in twos above the thousands (en-IN 12,34,567), as it shows numbers.
+type Separators = { group: string; decimal: string; lakh?: true };
 const SEPARATORS = new Map<string, Separators>();
 
 export function localeSeparators(locale: string): Separators {
@@ -35,9 +36,11 @@ export function localeSeparators(locale: string): Separators {
     v = { group: ',', decimal: '.' };
     try {
       const parts = new Intl.NumberFormat(locale).formatToParts(1234567.5);
+      const ints = parts.filter((p) => p.type === 'integer').map((p) => p.value.length);
       v = {
         group: parts.find((p) => p.type === 'group')?.value ?? ',',
         decimal: parts.find((p) => p.type === 'decimal')?.value ?? '.',
+        ...(ints.join() === '2,2,3' ? { lakh: true as const } : {}),
       };
     } catch {
       // An unknown locale reads as en.
@@ -53,14 +56,16 @@ export function escapeRegExp(s: string): string {
 }
 
 // A number typed in a locale ("1,234.5", "1.234,5", "1.2e3", "-3"), or null. Group separators must sit in
-// threes, so "1,2" in en is not a number (it reads as text, as Sheets does).
+// threes, so "1,2" in en is not a number (it reads as text, as Sheets does); a locale that groups in twos above the
+// thousands (en-IN) reads them as it shows them too ("12,34,567").
 export function parseLocaleNumber(text: string, locale: string): number | null {
-  const { group, decimal } = localeSeparators(locale);
+  const { group, decimal, lakh } = localeSeparators(locale);
   // A no-break space group (fr) also accepts a plain space.
   const g = group === ' ' || group === ' ' ? '[\\s  ]' : escapeRegExp(group);
   const d = escapeRegExp(decimal);
+  const twos = lakh ? `|\\d{1,2}(?:${g}\\d{2})+${g}\\d{3}` : '';
   const re = new RegExp(
-    `^([+-]?)(\\d{1,3}(?:${g}\\d{3})+|\\d+)?(?:${d}(\\d+))?(?:[eE]([+-]?\\d+))?$`,
+    `^([+-]?)(\\d{1,3}(?:${g}\\d{3})+${twos}|\\d+)?(?:${d}(\\d+))?(?:[eE]([+-]?\\d+))?$`,
   );
   const m = re.exec(text);
   if (!m || (m[2] === undefined && m[3] === undefined)) return null;
@@ -79,7 +84,8 @@ export function parsePlainNumber(text: string): number | null {
 }
 
 function readNumberish(text: string, locale: string): LiteralRead | null {
-  let t = text;
+  // A minus sign (U+2212) is how some locales show a negative number (sv, nb, fi): read as `-`.
+  let t = text.startsWith('\u2212') ? `-${text.slice(1)}` : text;
   let sign = '';
   if (t.startsWith('-') || t.startsWith('+')) {
     sign = t[0]!;

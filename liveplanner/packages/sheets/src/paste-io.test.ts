@@ -9,6 +9,7 @@ import { columnValueCounts, conditionMatches, filteredOutRows } from './filter';
 import { renderWindow } from './engine/render';
 import { inputAsText, readTypedInput } from './typed-input';
 import { cellKey } from './sheet';
+import { Workbook } from './engine/workbook';
 
 const ctx = { now: 1, by: { id: '', name: '', color: '#000000' } };
 function apply(b: ReturnType<typeof book>, sheetId: string, w: SheetWrite) {
@@ -80,6 +81,55 @@ describe('copy and paste', () => {
     expect(clipFromRange(b.wb, 'nope', { r1: 0, c1: 0, r2: 0, c2: 0 })).toBeNull();
     expect(pasteClip(b.wb, 'nope', { r1: 0, c1: 0, r2: 0, c2: 0 }, clip, 'all')).toBeNull();
   });
+  // sheet.md "Clipboard": Paste Values Only pastes the values, not what their formats show.
+  it('pastes values only as the cells hold them, never rounded or retyped by their format', () => {
+    const b = book({
+      A1: '=1/3',
+      A2: "'00123",
+      A3: '£1234.56',
+      A4: '=1/0',
+      A5: "'TRUE",
+      A6: 'TRUE',
+    });
+    const id = b.sheets[0]!.id;
+    const { rows, cols } = b.sheets[0]!.layout;
+    apply(b, id, {
+      kind: 'cells',
+      cells: [
+        { r: rows[0]!, c: cols[0]!, f: { nf: 'number', dp: 2 } },
+        { r: rows[2]!, c: cols[0]!, f: { nf: 'currency', cur: '£', dp: 0 } },
+      ],
+    });
+    const clip = clipFromRange(b.wb, id, { r1: 0, c1: 0, r2: 6, c2: 0 })!;
+    expect(clip.values.map((r) => r[0])).toEqual([
+      '0.33',
+      '00123',
+      '£1,235',
+      '#DIV/0!',
+      'TRUE',
+      'TRUE',
+      '',
+    ]);
+    // Through the clipboard's JSON, as the editor carries it.
+    const carried = JSON.parse(JSON.stringify(clip)) as typeof clip;
+    const p = pasteClip(b.wb, id, { r1: 0, c1: 2, r2: 0, c2: 2 }, carried, 'values')!;
+    apply(b, id, p.edits[0]!.write);
+    expect(['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'].map((a) => b.v(a))).toEqual([
+      1 / 3,
+      '00123',
+      1234.56,
+      '#DIV/0!',
+      'TRUE',
+      true,
+      null,
+    ]);
+    // A clip copied before it carried values pastes what it showed, read as typed.
+    const { raw: _raw, ...old } = carried;
+    const q = pasteClip(b.wb, id, { r1: 0, c1: 3, r2: 0, c2: 3 }, old, 'values')!;
+    apply(b, id, q.edits[0]!.write);
+    expect(b.v('D1')).toBe(0.33);
+  });
+
   it('tiles to fill a selection that is a whole multiple, and grows the grid', () => {
     const b = book({ A1: '7' }, { rows: 3, cols: 2 });
     const id = b.sheets[0]!.id;
@@ -351,6 +401,38 @@ describe('find, filter and render', () => {
     expect(replaceAll(b.wb, 'nope', 'x', 'y').count).toBe(0);
     expect(replaceAll(b.wb, id, 'CONCAT', 'CONCAT(', { inFormulas: true }).count).toBe(0);
   });
+  // formulas.md "What a typed input becomes": separators are read in the typist's locale, so the text a number is
+  // edited from (and replaced in) is written in it too; read back unchanged it is the same number.
+  it('writes a number in the locale it is read back in, so an edit or a replace keeps it', () => {
+    const b = book({ A1: '1.234', A2: '1.5', A3: '0.0000001', A4: '-2.5' });
+    const id = b.sheets[0]!.id;
+    const de = new Workbook({ sheets: b.sheets, locale: 'de-DE' });
+    const ctx = de.ctxFor(id);
+    const inputs = [0, 1, 2, 3].map(
+      (r) =>
+        b.sheets[0]!.cells.get(cellKey(b.sheets[0]!.layout.rows[r]!, b.sheets[0]!.layout.cols[0]!))!
+          .input,
+    );
+    expect(inputs.map((i) => inputAsText(i, ctx, 'de-DE'))).toEqual([
+      '1,234',
+      '1,5',
+      '1E-7',
+      '-2,5',
+    ]);
+    for (const i of inputs)
+      for (const locale of ['de-DE', 'fr-FR', 'en-US', 'en-GB'])
+        expect(readTypedInput(inputAsText(i, ctx, locale), locale, ctx)).toEqual({
+          kind: 'value',
+          input: i,
+        });
+    // Without a locale (an agent's read, always en-GB) it stays as before.
+    expect(inputAsText(inputs[1], ctx)).toBe('1.5');
+    expect(replaceAll(de, id, '5', '7').cells).toEqual([
+      { r: b.sheets[0]!.layout.rows[1]!, c: b.sheets[0]!.layout.cols[0]!, i: { n: 1.7 } },
+      { r: b.sheets[0]!.layout.rows[3]!, c: b.sheets[0]!.layout.cols[0]!, i: { n: -2.7 } },
+    ]);
+  });
+
   it('filters rows by values and conditions', () => {
     const b = book({
       A1: 'Name',

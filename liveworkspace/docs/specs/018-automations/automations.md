@@ -429,7 +429,7 @@ apps so far, and each rule that ran in it (`<app>:<item>:<rule>`).
   item's AI asks a day (100), on the item's own key where it has one. At the cap **only the AI steps wait until
   tomorrow**: the rest of the rule runs (`{{summary}}` reads empty) and the run is Skipped. With Pro on, where the
   item's owner's AI credits pay, the credits are the limit and the 100 asks and 20 drafts a day are abuse ceilings of
-  5,000 ([subscription.md](../019-subscription/subscription.md) "Credits first, ceilings behind").
+  2,500 ([subscription.md](../019-subscription/subscription.md) "Credits first, ceilings behind").
 - The side panel's **Limits** shows the rule's runs today against 100, and the account's against 500.
 
 ### Where it shows

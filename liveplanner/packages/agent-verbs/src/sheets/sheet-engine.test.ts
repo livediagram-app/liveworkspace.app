@@ -698,6 +698,15 @@ describe('adding a sheet', () => {
     });
   });
 
+  // A tab by its name (docs/specs/015-api/mcp-server.md "A tab by its name"), as read_project takes one.
+  it('takes the tab by a name one tab alone has, in any case', async () => {
+    const { api } = setup();
+    expect(await addSheet(api, DOC_A, { tabId: 'details', rows: [] }, 'mcp')).toMatchObject({
+      ok: true,
+      tabId: TWO,
+    });
+  });
+
   it('takes the first tab holding a sheet, tabs with no order kept as listed', async () => {
     const { api, server } = setup();
     server.routes[`/projects/${DOC_A}`] = {

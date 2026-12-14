@@ -962,6 +962,11 @@ describe('addBoard', () => {
       ok: true,
       tabId: 't2',
     });
+    // A tab by its name (docs/specs/015-api/mcp-server.md "A tab by its name").
+    expect(await addBoard(a, D, { tabId: 'other', preset: 'todo' }, 'mcp')).toMatchObject({
+      ok: true,
+      tabId: 't2',
+    });
     expect(await addBoard(a, D, { tabId: 'nope' }, 'mcp')).toMatchObject({
       ok: false,
       code: 'tab_unknown',
