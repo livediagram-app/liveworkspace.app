@@ -92,6 +92,8 @@ const DEPS: AutosaveDeps<
   useUnloadFlush: useUnloadFlushFor,
   startEditorTiming: (name) => startEditorTiming(name),
   sampleSaveTiming: () => sampleSaveTiming(),
+  // A save's revision is told to the caller (noteTabRevision), for a resync to tell a copy older than it.
+  notesRevisions: true,
 };
 
 // Per-tab autosave (docs/specs/006-document/per-tab-storage.md), lifted out of editor-page.tsx. Two effects:
@@ -130,6 +132,8 @@ export function useAutosave(opts: {
   // The changeset revision each tab holds, committed with the `tabs` of this render
   // (useChangesetSeen): sent with each save so the api merges only what the save lacks.
   changesetSeen: ReadonlyMap<string, number>;
+  // Told the revision each tab save wrote (useTabRevisions), for a resync to tell a copy older than it.
+  noteTabRevision?: (tabId: string, rev: number) => void;
   // A Participant (docs/specs/013-workspace/share-roles.md): its saves are element ops to the room, never a
   // tab PUT, a tab delete or the document's metadata.
   participant?: boolean;

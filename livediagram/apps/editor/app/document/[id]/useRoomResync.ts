@@ -5,6 +5,7 @@ import { track } from '@/lib/telemetry';
 import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';
 import { startClosedKeys } from '@/components/start/start-closed-key';
 import { rebaseLocalEdits } from './rebase-local-edits';
+import { loadResyncTabs, olderThanOwnSave } from '@liveworkspace/workbench/lib/resync-own-saves';
 import {
   applyTabList,
   applyTabListOnScreen,
@@ -40,6 +41,9 @@ export function useRoomResync(opts: {
   setTabLoadErrors: Dispatch<SetStateAction<Set<string>>>;
   // Moves with the refetched content (useChangesetSeen). Stable.
   noteChangesetSeen: (tabId: string, rev: number) => void;
+  // The latest revision this editor's own saves wrote for a tab (useTabRevisions): a fetched copy older than it
+  // predates a save that landed mid-resync and is not applied (resync-without-reload.md). Stable.
+  savedRevOf: (tabId: string) => number | undefined;
   // The document's own name, on screen and in the save baseline: a peer's rename is a lost
   // `document-meta` op too, so the stored name comes back with the list.
   setDocumentName: Dispatch<SetStateAction<string>>;
@@ -58,6 +62,7 @@ export function useRoomResync(opts: {
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen,
+    savedRevOf,
     setDocumentName,
     lastSavedNameRef,
     receiveStoredDeck,
@@ -77,16 +82,21 @@ export function useRoomResync(opts: {
         .map((t) => t.id)
         .filter((id) => loadedTabIdsRef.current.has(id))
         .filter((id) => !scope?.tabIds || scope.tabIds.includes(id));
-      const [head, ...fetched] = await Promise.all([
+      const [head, fetched] = await Promise.all([
         // The tab list and deck, on a full resync only: a narrowed refetch is about content alone.
         scope?.tabIds ? null : loadDocumentHead(selfId, documentId, sessionShareCode),
-        ...targets.map(async (id) => {
-          try {
-            return await apiLoadTabRevisioned(selfId, documentId, id, sessionShareCode);
-          } catch {
-            return null;
-          }
-        }),
+        // A copy that a save from here overtook on the wire is fetched once more (loadResyncTabs).
+        loadResyncTabs(
+          targets,
+          async (id) => {
+            try {
+              return await apiLoadTabRevisioned(selfId, documentId, id, sessionShareCode);
+            } catch {
+              return null;
+            }
+          },
+          savedRevOf,
+        ),
       ]);
       const list = head?.list ?? null;
       // The deck stands apart from the tabs: taken in whatever the tab fetches did.
@@ -94,7 +104,9 @@ export function useRoomResync(opts: {
       const byId = new Map<string, Tab>();
       const revs = new Map<string, number>();
       for (const loaded of fetched) {
-        if (!loaded) continue;
+        // Older than a save from here that landed since (olderThanOwnSave): the baseline may already hold its
+        // edit, so this copy would wipe it. Left out as a failed fetch is; checked with no await before the apply.
+        if (!loaded || olderThanOwnSave(loaded, savedRevOf)) continue;
         byId.set(loaded.tab.id, loaded.tab);
         revs.set(loaded.tab.id, loaded.rev);
       }
@@ -163,6 +175,7 @@ export function useRoomResync(opts: {
       lastSavedTabsRef,
       setTabLoadErrors,
       noteChangesetSeen,
+      savedRevOf,
       setDocumentName,
       lastSavedNameRef,
       receiveStoredDeck,
