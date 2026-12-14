@@ -204,8 +204,8 @@ describe('link from-code --update', () => {
       'Shop',
       '--update',
     ]);
-    expect(code).not.toBe(0);
-    expect(err).toContain('forbidden');
+    expect(code).toBe(4);
+    expect(err).toContain('You can only view this document');
     expect(sent).toHaveLength(1);
   });
 
