@@ -67,7 +67,7 @@ export function useTabImport({
   // edit state is cleared so nothing dangles over the new content.
   const replaceActiveTabContent = (raw: Tab) => {
     setImportError(null);
-    // Only what the api will save lands (docs/specs/020-import-export/board-import.md "What lands"): an
+    // Only what the api will save lands (livediagram/docs/specs/020-import-export/board-import.md "What lands"): an
     // element the validator refuses would make every later save of this tab fail.
     const { elements, dropped } = savableElements(raw.elements);
     if (dropped > 0) debugLog('[import] dropped unsavable elements', { dropped });

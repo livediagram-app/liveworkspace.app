@@ -69,7 +69,7 @@ export type PaletteTileDef = {
   // `section === 'tools'` (a test pins this); meaningless elsewhere.
   toolGroup?: ToolGroupId;
   // Collapses this tile into a named group inside its category, rather than
-  // showing it as a top-level row (docs/specs/009-elements/embed-providers.md). 'embed' = the Media tab's embed
+  // showing it as a top-level row (livediagram/docs/specs/009-elements/embed-providers.md). 'embed' = the Media tab's embed
   // providers; 'web' = the Components tab's website composites; and a
   // SpaceTileGroup the Space category the piece belongs in (space-categories.tsx).
   tileGroup?: 'embed' | 'web' | SpaceTileGroup;
@@ -98,7 +98,7 @@ export type PaletteTileDef = {
   // strip, between it and the next tile shown (docs/specs/007-editor/toolbar-layout.md "Fixed
   // dividers"). Never more than two per category.
   dividerAfter?: true;
-  // Presets of this tile's element (docs/specs/009-elements/card.md "Card presets"): on the Toolbar strip the tile is
+  // Presets of this tile's element (livediagram/docs/specs/009-elements/card.md "Card presets"): on the Toolbar strip the tile is
   // drawn as an opener (its glyph with a caret) whose popover offers them; elsewhere the tile places its own element.
   variants?: readonly PaletteTileDef[];
   // The line under the presets popover's title: what can still change after one is placed.

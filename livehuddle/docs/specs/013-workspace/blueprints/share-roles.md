@@ -3,7 +3,7 @@
 Derived from [Share roles](../share-roles.md), with the room of
 [Realtime conflict resolution](../../012-collaboration/realtime-conflict-resolution.md) and
 [Collab race hardening](../../012-collaboration/collab-race-hardening.md), the queued tab write of the
-[Q&A board](../../012-collaboration/qa-board.md), the baton of [Facilitator](../../012-collaboration/facilitator.md),
+[Q&A board](../../../../../livediagram/docs/specs/012-collaboration/qa-board.md), the baton of [Facilitator](../../012-collaboration/facilitator.md),
 the pass and pill of [Editor app](../../007-editor/editor-app.md#share-dialog), [Embeds](../embeds.md), and the share
 types of [Telemetry](../../017-telemetry/telemetry.md). The code sites it answers are catalogued in
 `docs/research/access-levels/current-abilities.md`. The spec decides; this file only adds engineering precision.

@@ -25,7 +25,7 @@ Each app's spec says its trigger in full (`<app>/docs/specs/013-workspace/sugges
 | **Bring In Your Diagrams and Docs** | liveknowledge | A new knowledgebase: nothing connected yet and at most 3 pages                                          | **Connect Them**: connects the person's 3 most recent diagrams and 3 most recent documents, for Ask  |
 
 **Gone: livehuddle's Send to a Plan.** It offered a call's stickies to a plan when the call ended; stickies left a
-Space (owner, 2026-11-27, livehuddle's [Suggestions](../../../livehuddle/docs/specs/013-workspace/suggestions.md)), so
+Space (owner, 2026-11-27, livehuddle's [Suggestions](../../../livediagram/docs/specs/013-workspace/suggestions.md)), so
 livehuddle offers no suggestion.
 
 **Left out: a livedesign brand board offering to style decks.** There is no brand kit decks can use (livedocuments

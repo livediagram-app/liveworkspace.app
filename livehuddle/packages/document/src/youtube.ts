@@ -1,4 +1,4 @@
-// Embeds (docs/specs/009-elements/youtube-video.md, website-embed.md): the URL rules live in
+// Embeds (livediagram/docs/specs/009-elements/youtube-video.md, website-embed.md): the URL rules live in
 // @liveworkspace/model-core; livehuddle binds the one thing that is its own, the host Figma is told.
 import { createEmbedTargetFor } from '@liveworkspace/model-core/youtube';
 

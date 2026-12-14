@@ -2,7 +2,6 @@
 
 Follow the references below only as needed; never upfront.
 
-- ./annotations.md - when implementing or changing the annotation marker, its hover preview or its note
 - ./furniture-facing.md - when implementing or changing turning furniture: the facing arithmetic, the drawings per view, seats and footprints per facing, the Rotate buttons, Space while placing and the palette carry
 - ./chair.md - when implementing or changing the chair, desk or sofa, their facing, seating or the Stand press
 - ./office.md - when implementing or changing the office pieces: their drawings, a room's walls and doorway, footprints, the meeting table's seats, drinks and the held cup
@@ -28,7 +27,6 @@ Follow the references below only as needed; never upfront.
 - ./link-cards.md - when implementing or changing link cards, the unfurl endpoint or its SSRF guard
 - ./mode-button.md - when implementing or changing the Selection Mode button, its press, Leave or its palette tiles
 - ./portal-element.md - when implementing or changing portals, their links, names or travel
-- ./reveal-zone.md - when implementing or changing the reveal zone, its cover, private lift or room-wide reveal
 - ./rich-text-notes.md - when implementing or changing rich-text notes, the note popover or the block-type picker
 - ./shape-markers.md - when implementing or changing shape status markers, their menu or render
 - ./web-components.md - when implementing or changing web components, their rows, or legacy group migration

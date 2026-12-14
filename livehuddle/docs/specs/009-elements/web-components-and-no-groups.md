@@ -29,7 +29,7 @@ class box: make it one element.
 
 ## The elements
 
-The Callout has since become a preset of the Card ([The card](card.md)): its row below describes the stored
+The Callout has since become a preset of the Card ([The card](../../../../livediagram/docs/specs/009-elements/card.md)): its row below describes the stored
 `callout` kind that the read migration turns into a card with `cardMedia: 'badge'`.
 
 Each is a `ShapeElement` kind except the Hero, which is an image (see below). All of them keep
@@ -48,7 +48,7 @@ shadow, comments, links, copy / paste, undo.
 **The label is the main text wherever there is one**, so double-click edits it with the normal
 label editor (rich text, alignment, size, bold) exactly like any shape. The masthead lines
 (`pageTitle` / `pageSubtitle`) are the same single-line plain strings the Page element uses
-([The Page element](page-element.md)), reusing its field names, bound and setter rather than inventing a parallel pair.
+([The Page element](../../../../livediagram/docs/specs/009-elements/page-element.md)), reusing its field names, bound and setter rather than inventing a parallel pair.
 
 **Every other piece of text edits in place** once the element is selected: click a stat's value,
 a step's caption or a nav link and type. Enter commits, Escape restores. Before the element is
@@ -120,5 +120,5 @@ The editor has none of these:
 - Group quick-connect and `pinned-group` endpoints (except the load-time migration above).
 - The Eraser Panel's "whole group" toggle ([Eraser Panel](../008-canvas/eraser-panel.md)).
 - Group membership in Excalidraw files: import does not map `groupIds` (grouped Excalidraw
-  elements import as separate elements), and export writes an empty `groupIds` ([Excalidraw import & export](../020-import-export/excalidraw-import-export.md)).
+  elements import as separate elements), and export writes an empty `groupIds` ([Excalidraw import & export](../../../../livediagram/docs/specs/020-import-export/excalidraw-import-export.md)).
 - A help article on groups.

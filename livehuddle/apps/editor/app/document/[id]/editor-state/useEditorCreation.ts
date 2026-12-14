@@ -209,7 +209,7 @@ export function useEditorCreation({
     lockedByOther,
   });
 
-  // The quick bar's custom swatches (docs/specs/008-canvas/quick-style-panel.md), for the Quick Style view.
+  // The quick bar's custom swatches (livediagram/docs/specs/008-canvas/quick-style-panel.md), for the Quick Style view.
   const swatchOverrides = useSwatchOverrides({
     themeId: activeTab.theme ?? DEFAULT_SCHEME_ID,
     userPreferences,

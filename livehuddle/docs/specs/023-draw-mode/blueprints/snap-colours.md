@@ -1,6 +1,6 @@
 # Snap colours: blueprint
 
-Derived from [Draw mode](../draw-mode.md) "Snap colours" (and the Settings bullet of "What a
+Derived from [Draw mode](../../../../../livediagram/docs/specs/023-draw-mode/draw-mode.md) "Snap colours" (and the Settings bullet of "What a
 whiteboard shows"). Defaults applied where the spec is silent are ledgered in
 [DEFAULTS.md](DEFAULTS.md) as `Sn`.
 
@@ -67,7 +67,7 @@ no theme; the colours are stock colours), "default colour" for Ink in code (it i
 | `arrow` (its label)                                        | `textColor`   | `penTextColour` | none           |
 
 A filled shape's label and a sticky note's text are not rows: text on a fill that does not adapt
-keeps its exact colour (the board scene's own rule, docs/specs/020-import-export/board-scene.md
+keeps its exact colour (the board scene's own rule, livediagram/docs/specs/020-import-export/board-scene.md
 "Colours"). A kind gaining a named colour adds one row; nothing else changes.
 
 ### Editor (`useSnapColours`)

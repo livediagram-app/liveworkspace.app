@@ -16,7 +16,7 @@ and doors that go anywhere on any wall decide how people walk between rooms rath
 Both in the palette's **Rooms** group, beside the Room, the Corridor, the Rug and the Fence: the **Room Builder** tool
 tile and the **Door** tile, with the [Wall](#wall) tool tile after the Room Builder and the [Window](#window) tile after
 the Door. The Door tile opens its [door types](#door-types) as presets, the way the Card tile opens
-its ([Card presets](card.md#card-presets)). Editors only (see [Share roles](#share-roles)).
+its ([Card presets](../../../../livediagram/docs/specs/009-elements/card.md#card-presets)). Editors only (see [Share roles](#share-roles)).
 
 ## The Room Builder tool
 

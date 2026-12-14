@@ -4,7 +4,7 @@ import { seedTabs } from '../db/tabs';
 import { exportDocumentCopy } from './document-content';
 import { sqliteD1, testCopyDocument } from '../test-sqlite-d1';
 
-// A copy keeps the slide deck (docs/specs/012-collaboration/presentation-mode.md "Persistence"): its slides follow
+// A copy keeps the slide deck (livediagram/docs/specs/012-collaboration/presentation-mode.md "Persistence"): its slides follow
 // the copy's fresh tab ids, speaker notes and all. A copy that left it behind opened with nothing to present.
 type Deck = { decks: [{ slides: unknown[] }] };
 

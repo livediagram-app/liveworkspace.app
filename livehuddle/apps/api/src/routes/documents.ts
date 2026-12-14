@@ -440,7 +440,7 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
         name?: string;
         tabIds?: unknown;
         tabs?: unknown;
-        // Slide deck (docs/specs/012-collaboration/presentation-mode.md): serialised StoredPresentation, or null to
+        // Slide deck (livediagram/docs/specs/012-collaboration/presentation-mode.md): serialised StoredPresentation, or null to
         // clear. Absent leaves the stored deck alone, so an ordinary rename can never wipe it.
         presentation?: string | null;
       };

@@ -36,7 +36,7 @@ export type PendingDraw =
       name?: string;
     }
   | { type: 'image' }
-  // A link card (docs/specs/009-elements/link-cards.md) is its own element type rather than a ShapeKind, so it needs
+  // A link card (livediagram/docs/specs/009-elements/link-cards.md) is its own element type rather than a ShapeKind, so it needs
   // its own intent to ride the same gesture. It used to drop at the viewport centre
   // for want of one, which made "draws or drops?" a property of how the
   // element was modelled instead of whether it has a size worth choosing.

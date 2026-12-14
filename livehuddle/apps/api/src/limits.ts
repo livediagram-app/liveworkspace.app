@@ -63,7 +63,7 @@ export class TabTooLargeError extends Error {
   }
 }
 
-// A document's slide deck (docs/specs/012-collaboration/presentation-mode.md). Slides hold element REFERENCES, never
+// A document's slide deck (livediagram/docs/specs/012-collaboration/presentation-mode.md). Slides hold element REFERENCES, never
 // element copies, so a deck stays tiny however large the document is: a few
 // hundred bytes per slide. 256KB is roughly a thousand slides and exists to
 // bound a hostile payload, not to constrain any real deck.

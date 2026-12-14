@@ -327,7 +327,7 @@ describe('canvas tool commands', () => {
     expect(ids(base)).not.toContain('tool:slide-deck');
   });
 
-  // docs/specs/008-canvas/highlighter.md "Not a selection mode": the marker is a Draw tile.
+  // livediagram/docs/specs/008-canvas/highlighter.md "Not a selection mode": the marker is a Draw tile.
   it('never offers the highlighter as a tool', () => {
     expect(ids(base)).not.toContain('tool:highlighter');
   });

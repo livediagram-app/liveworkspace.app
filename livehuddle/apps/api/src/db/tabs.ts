@@ -59,7 +59,7 @@ export const {
 } = itemTabReads<DocumentEnv, TabRow, TabDTO>({ db, tables, rowToTab, drawnCount });
 
 // The writes. Action panel lists are bounded at the one place every tab write meets
-// (docs/specs/012-collaboration/action-panel.md "The data"). The image reference index
+// (livediagram/docs/specs/012-collaboration/action-panel.md "The data"). The image reference index
 // (docs/specs/009-elements/images.md, "Reference index") is replaced with every write: a reference a transaction
 // missed is an image the media service may sweep (src/media.ts); its placement grants follow from the outbox
 // (document-room/document-outbox.ts). A delete takes the tab's stats, image references, changesets and the documents

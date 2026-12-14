@@ -46,7 +46,7 @@ export function acceptSession(
   // none mints one for this socket.
   collabKey: string | null = null,
   // The person stamped on its reactions (X-Verified-Reaction-Person,
-  // docs/specs/012-collaboration/comment-reactions.md).
+  // livediagram/docs/specs/012-collaboration/comment-reactions.md).
   reactionPerson: string | null = null,
   // The person's presence name, their profile's (X-Verified-Name, docs/specs/014-identity/
   // auth-and-guest-access.md "Presence names"): none for a session with no identity.

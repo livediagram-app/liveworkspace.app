@@ -84,7 +84,7 @@ describe('buildDrawnBoxed', () => {
     expect(out).toMatchObject({ iconId: 'aws-s3', label: 'S3', aspectLocked: false });
   });
 
-  it('draws a link card to the dragged box (docs/specs/009-elements/link-cards.md)', () => {
+  it('draws a link card to the dragged box (livediagram/docs/specs/009-elements/link-cards.md)', () => {
     const out = buildDrawnBoxed({ type: 'link-card' }, 10, 10, 210, 110, null, tab());
     expect(out).toMatchObject({ type: 'link-card', x: 10, y: 10, width: 200, height: 100 });
   });

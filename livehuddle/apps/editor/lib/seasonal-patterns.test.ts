@@ -4,7 +4,7 @@ import { SEASONAL_BACKGROUND_PATTERNS } from '@livehuddle/document';
 import { backgroundPatternTile, tabBackgroundStyle } from './canvas-backgrounds';
 import { seasonalPatternTile } from '@liveworkspace/workbench/lib/seasonal-patterns';
 
-// The seasonal canvas patterns (docs/specs/011-theme/canvas-and-theme-dialog.md "Seasonal looks").
+// The seasonal canvas patterns (livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md "Seasonal looks").
 describe('seasonal patterns', () => {
   it('draws a tile for every seasonal pattern, and none for the rest', () => {
     for (const p of SEASONAL_BACKGROUND_PATTERNS) {

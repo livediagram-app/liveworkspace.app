@@ -46,7 +46,7 @@ type ShapeDrawingDeps = {
   // One write of the whole selection: a Room's pieces land selected in one store notify.
   setSelection: (next: Selection) => void;
   setEditingId: (id: string | null) => void;
-  // Style memory (docs/specs/008-canvas/quick-style-panel.md): dresses every user-drawn shape in
+  // Style memory (livediagram/docs/specs/008-canvas/quick-style-panel.md): dresses every user-drawn shape in
   // the remembered style of its kind. Identity for anything memory does not know.
   styleNewElement: <T extends Element>(el: T) => T;
 };

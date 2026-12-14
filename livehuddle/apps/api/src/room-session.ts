@@ -54,7 +54,7 @@ export type SessionAttachment = {
   //     api relays (`/presence-name`). The hello's name is never read. Absent with no identity, or no profile.
   verifiedName?: string;
   //   - `reactionPerson`: the person's public id the room stamps on each reaction this session leaves
-  //     (docs/specs/012-collaboration/comment-reactions.md), from X-Verified-Reaction-Person. Absent with no identity.
+  //     (livediagram/docs/specs/012-collaboration/comment-reactions.md), from X-Verified-Reaction-Person. Absent with no identity.
   reactionPerson?: string;
   //   - `isOwner`: whether the api resolved this upgrade as the document's
   //     OWNER (docs/specs/012-collaboration/facilitator.md). A boolean, never an id: it is the one thing the

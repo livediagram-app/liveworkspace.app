@@ -1,6 +1,6 @@
 # Link cards: blueprint
 
-Derived from [Link cards](../link-cards.md). The spec decides; this file only adds engineering
+Derived from [Link cards](../../../../../livediagram/docs/specs/009-elements/link-cards.md). The spec decides; this file only adds engineering
 precision. Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and
 cited as `Dn`.
 

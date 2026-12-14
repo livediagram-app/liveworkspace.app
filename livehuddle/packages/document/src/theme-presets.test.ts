@@ -30,7 +30,7 @@ describe('STICKY_PRESETS', () => {
 });
 
 describe('shapeColorPresets', () => {
-  // docs/specs/010-palette/style-presets.md: every preset's label reads on its fill, in both halves of every
+  // livediagram/docs/specs/010-palette/style-presets.md: every preset's label reads on its fill, in both halves of every
   // theme. Bold's dark half once put white on a mid-tone fill (2.9:1 on Pine), Solid white on the brand sky blue.
   it('gives every preset a label that meets the text floor, in both halves of every theme', () => {
     for (const theme of THEMES) {

@@ -29,7 +29,7 @@ import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 const V1 = `
 CREATE TABLE IF NOT EXISTS document (
   id                  TEXT    PRIMARY KEY,
-  -- The slide deck (docs/specs/012-collaboration/presentation-mode.md), serialised JSON, or NULL for none.
+  -- The slide deck (livediagram/docs/specs/012-collaboration/presentation-mode.md), serialised JSON, or NULL for none.
   presentation        TEXT    NULL,
   saved_at            INTEGER NOT NULL,
   -- 0 until the document is started: made by a create, or on its first open with a grant (document-content.ts
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS agent_changeset_parts (
   PRIMARY KEY (changeset_id, part)
 );
 
--- An older room's store may hold a guest_voters table (a guest's Q&A upvotes, docs/specs/012-collaboration/vote-integrity.md):
+-- An older room's store may hold a guest_voters table (a guest's Q&A upvotes, livediagram/docs/specs/012-collaboration/vote-integrity.md):
 -- nothing reads or writes it since the Q&A board left (Work Tracker #423, part 4), and a new room no longer makes it
 -- (Work Tracker #514). It is left where it is, never dropped or migrated.
 

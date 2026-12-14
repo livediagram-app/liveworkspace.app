@@ -99,7 +99,7 @@ type TechIconDef = {
 
 - **AWS:** S3, EC2, Lambda, RDS, DynamoDB, API Gateway, CloudFront, Route 53,
   VPC, SQS, SNS, ECS, EKS, CloudWatch, IAM, Lake Formation (data lakes) and MSK, the last two
-  added for diagrams imported from draw.io ([draw.io import](../020-import-export/drawio-import.md)), and Elastic Load
+  added for diagrams imported from draw.io ([draw.io import](../../../../livediagram/docs/specs/020-import-export/drawio-import.md)), and Elastic Load
   Balancing, ElastiCache, Fargate, Cognito, Kinesis, Step Functions and Secrets Manager, the services an agent's
   architecture diagrams reached for and found missing (livediagram's [MCP server](../../../../livediagram/docs/specs/015-api/mcp-server.md) §4.5a).
 - **Azure:** Virtual Machine, Blob Storage, App Service, Functions, SQL
@@ -230,7 +230,7 @@ be much larger than the visible chip, arrow anchors on a Technology icon are
 computed on the mark's rectangle (`techIconMarkBounds`, the same geometry the
 renderers use): pinned endpoints touch the chip's edge, and the side choice
 (`exitSideTowards` / `anchorAimPoint` in `../packages/element-model/src/anchor-choice.ts`,
-[Arrow anchors and auto-rebind](../008-canvas/arrow-anchors.md)) answers for the chip, so an arrow to an
+[Arrow anchors and auto-rebind](../../../../livediagram/docs/specs/008-canvas/arrow-anchors.md)) answers for the chip, so an arrow to an
 element below leaves the mark's bottom centre instead of a box edge floating
 in whitespace. **Exception: the caption's side.** The caption sits between
 the mark and the element edge on its side, so the anchors on that side push

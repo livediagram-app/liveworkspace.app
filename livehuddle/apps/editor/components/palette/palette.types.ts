@@ -30,7 +30,7 @@ export type PaletteProps = {
   // Sticker (docs/specs/010-palette/stickers.md): its own element kind, so its own handler; it never folds into the
   // selected shape. No icon handlers: livehuddle adds no icon (docs/specs/002-project-scope/not-in-livehuddle.md "Icons").
   onAddSticker: (stickerId: string) => void;
-  // Drop a link-card / bookmark at the viewport centre. See docs/specs/009-elements/link-cards.md.
+  // Drop a link-card / bookmark at the viewport centre. See livediagram/docs/specs/009-elements/link-cards.md.
   onAddLinkCard: () => void;
   // Composite "Components" (docs/specs/008-canvas/canvas-and-palette.md): each arms the tap-or-drag draw gesture.
   // Callout needs no image and always shows; Hero (and the Tools-tab Avatar) carry an image, so they're gated on

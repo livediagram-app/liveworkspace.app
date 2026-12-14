@@ -1,6 +1,6 @@
 // On-element adornments for BoxedElementView: the remote-selector avatar
 // strip (who else has this element selected). The link / note / action /
-// comment indicators are ElementIndicators (docs/specs/008-canvas/element-indicators.md).
+// comment indicators are ElementIndicators (livediagram/docs/specs/008-canvas/element-indicators.md).
 //
 // Adornments scale WITH the canvas zoom (they render in canvas units, no
 // counter-scaling): they used to hold their on-screen size, which at low

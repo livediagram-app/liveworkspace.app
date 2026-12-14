@@ -1,4 +1,4 @@
-// A person's Durable Object (docs/specs/013-workspace/shape-libraries.md "Storage"): one SQLite-backed instance per
+// A person's Durable Object (livediagram/docs/specs/013-workspace/shape-libraries.md "Storage"): one SQLite-backed instance per
 // person id (an account or a guest), holding what livehuddle keeps for the person rather than for one canvas.
 // Today that is their shape libraries. The worker reaches it through person-client.ts; every RPC names the person,
 // so a library reports its owner without the store having to remember its own name.

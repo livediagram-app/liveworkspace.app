@@ -262,7 +262,7 @@ export function isBoxed(element: Element): element is BoxedElement {
 // (progress / rail / rating / charts), which the inline editor refuses;
 // text and sticky edit `label` too. A link-card is
 // deliberately OUT: its view renders link metadata, never `label`, and its
-// double-click opens the link picker (docs/specs/009-elements/link-cards.md) — an Add-text button there
+// double-click opens the link picker (livediagram/docs/specs/009-elements/link-cards.md), an Add-text button there
 // entered an edit state with no editor on screen.
 // Drives the read-only element menu's Edit Text row (an Editor's only); the
 // selection toolbar has no text button (docs/specs/002-project-scope/
@@ -309,7 +309,7 @@ export * from '@liveworkspace/element-model/comment-thread';
 export * from './document-envelope';
 export * from './export-tab-text';
 export * from '@liveworkspace/model-core/comment-mentions';
-// Comment reactions (docs/specs/012-collaboration/comment-reactions.md): the six, the stored shape and the toggle.
+// Comment reactions (livediagram/docs/specs/012-collaboration/comment-reactions.md): the six, the stored shape and the toggle.
 export * from '@liveworkspace/model-core/comment-reactions';
 // The shared plain-object guard for untrusted JSON.
 export * from '@liveworkspace/model-core/is-record';
@@ -319,7 +319,7 @@ export * from '@liveworkspace/model-core/string-hash';
 export * from '@liveworkspace/model-core/seeded-random';
 // The shared count-with-noun wording.
 export * from '@liveworkspace/model-core/plural';
-// Per-element assigned actions (docs/specs/012-collaboration/assigned-actions.md).
+// Per-element assigned actions (livediagram/docs/specs/012-collaboration/assigned-actions.md).
 export * from '@liveworkspace/element-model/element-action';
 export * from './data-shapes';
 // The chair's facings and which kinds draw their own face (docs/specs/009-elements/chair.md). A leaf module, for the

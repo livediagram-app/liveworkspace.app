@@ -98,7 +98,7 @@ export function useEditorEditing({
   // that write the tab's structure, or write without passing commit's guard, take this instead of editsBlocked.
   const structureBlocked = editsBlocked || isReadOnly;
 
-  // An element deep link opened this document at one element (docs/specs/013-workspace/inbox.md §1): once the pinned
+  // An element deep link opened this document at one element (livediagram/docs/specs/013-workspace/inbox.md §1): once the pinned
   // tab is ready, select it and bring it into view. See useCollabDeepLink.
   useCollabDeepLink({
     link: collabDeepLink,
@@ -141,7 +141,7 @@ export function useEditorEditing({
     commitTabs(activeElementsCommit(activeId, mapElements));
   };
 
-  // Style memory (docs/specs/008-canvas/quick-style-panel.md): what the panel or the context menu last
+  // Style memory (livediagram/docs/specs/008-canvas/quick-style-panel.md): what the panel or the context menu last
   // chose per element kind, applied to the next element the user draws. The
   // style hooks below get `commit` / `tickTabs` wrapped to record into it.
   const activeTheme = getTheme(activeTab.theme);

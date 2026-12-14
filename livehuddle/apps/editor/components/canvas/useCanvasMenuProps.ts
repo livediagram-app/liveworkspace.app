@@ -1,4 +1,4 @@
-// The canvas's menu doors (docs/specs/008-canvas/element-menu-quick-bar.md): a right-click on an element, a group or
+// The canvas's menu doors (livediagram/docs/specs/008-canvas/element-menu-quick-bar.md): a right-click on an element, a group or
 // the canvas, an element's or the selection's ⋯ and a Behaviours element's settings, each opening the one context
 // menu at its anchor; on an element somebody else holds, the facilitator's LockedElementMenu instead
 // (docs/specs/012-collaboration/facilitator.md). Split from EditorCanvasHost, which spreads these into the Canvas
@@ -72,7 +72,7 @@ export function useCanvasMenuProps(
       // element, so it can't be selected, dragged, or edited, don't
       // pop a dead context menu on it either. Same gate as
       // selectElement. A Participant or a Viewer still opens its own menu there
-      // (comments, a link), less Edit Text (docs/specs/008-canvas/element-menu-quick-bar.md).
+      // (comments, a link), less Edit Text (livediagram/docs/specs/008-canvas/element-menu-quick-bar.md).
       //
       // The one exception is whoever is running the session
       // (docs/specs/012-collaboration/facilitator.md): for them a locked element has exactly one

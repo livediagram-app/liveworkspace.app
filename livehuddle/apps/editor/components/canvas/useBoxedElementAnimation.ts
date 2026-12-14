@@ -200,7 +200,7 @@ export function useBoxedElementAnimation(element: BoxedElement, textColor: strin
         // toward the accent (the box version blends the fill, which a
         // text element doesn't have); see .lvd-anim-text-gradient.
         ...(isTextNativeAnim && animation === 'gradient' ? { '--lvd-anim-text': textColor } : {}),
-        // Play in Order (docs/specs/009-elements/step-number.md "Animation"): step n starts n - 1 beats after
+        // Play in Order (livediagram/docs/specs/009-elements/step-number.md "Animation"): step n starts n - 1 beats after
         // step 1, the beat scaled like the animation's own duration, so a pulse walks the numbers in turn.
       } as React.CSSProperties)
     : {};

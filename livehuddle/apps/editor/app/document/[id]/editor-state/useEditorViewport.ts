@@ -78,7 +78,7 @@ export function useEditorViewport({
   // is invoked further down, once `activeTab` is in scope; it
   // also owns `getViewportCenter` and `fitToScreen`.
 
-  // Open or collapse a comment panel (docs/specs/012-collaboration/comment-pin.md). Persisted rather than local,
+  // Open or collapse a comment panel (livediagram/docs/specs/012-collaboration/comment-pin.md). Persisted rather than local,
   // so a facilitator opening the thread they want discussed opens it for the
   // room instead of only for themselves.
   // Same trick for selfParticipant — the WS effect intentionally

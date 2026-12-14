@@ -125,17 +125,17 @@ export type ShapeElement = {
   finish?: Finish;
   fillColor?: string;
   strokeColor?: string;
-  // A whiteboard marker's named colour (docs/specs/023-draw-mode/draw-mode.md "The colour picker"):
+  // A whiteboard marker's named colour (livediagram/docs/specs/023-draw-mode/draw-mode.md "The colour picker"):
   // drawn in the version tuned for the viewer's board (penColourHex) when `strokeColor` is unset.
   penColour?: PenColourName;
   textColor?: string;
-  // A whiteboard stock colour for the label's text (docs/specs/023-draw-mode/draw-mode.md
+  // A whiteboard stock colour for the label's text (livediagram/docs/specs/023-draw-mode/draw-mode.md
   // "Imported and pasted content"): drawn in the version tuned for the viewer's board when
   // `textColor` is unset.
   penTextColour?: PenColourName;
   // Fill for an element's HEADING area, where it has one distinct from its
   // body: a table's header row (docs/specs/008-canvas/canvas-and-palette.md) and a lane's title gutter
-  // (docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
+  // (livediagram/docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
   // tint of the grid stroke for a table and a 10% wash of the lane's stroke
   // for a lane, so an unset heading looks exactly as it always did.
   //
@@ -166,7 +166,7 @@ export type ShapeElement = {
   strokeWidth?: BorderStroke;
   strokeStyle?: BorderStyle;
   borderRadius?: BorderRadius;
-  // Colour-preset binding (docs/specs/010-palette/style-presets.md). When a one-click colour preset is applied
+  // Colour-preset binding (livediagram/docs/specs/010-palette/style-presets.md). When a one-click colour preset is applied
   // to a shape, we store the preset's stable id (e.g. 'bold', 'soft',
   // 'branch-0') alongside the concrete fill / stroke / text it wrote. This lets
   // a later theme change RE-DERIVE the preset for the new theme (the Bold look
@@ -175,7 +175,7 @@ export type ShapeElement = {
   // moment the user hand-edits a colour or resets to theme, since the binding
   // no longer holds. Only meaningful on shapes.
   colorPreset?: string;
-  // Quick-swatch bindings (docs/specs/008-canvas/quick-style-panel.md): the slot (1-6) a stroke or
+  // Quick-swatch bindings (livediagram/docs/specs/008-canvas/quick-style-panel.md): the slot (1-6) a stroke or
   // background colour was picked from in the quick style panel, stored beside
   // the concrete colour so a theme change re-derives it from the new theme's
   // same slot. Cleared the moment that colour is set any other way.
@@ -291,10 +291,10 @@ export type ShapeElement = {
   textAnimationRepeat?: boolean;
   link?: ElementLink;
   commentThread?: CommentThread;
-  // Assigned action (docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
+  // Assigned action (livediagram/docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
   // the comment thread. See element-action.ts.
   action?: ElementAction;
-  // An Action panel's list (docs/specs/012-collaboration/action-panel.md "The data"): the card holds many
+  // An Action panel's list (livediagram/docs/specs/012-collaboration/action-panel.md "The data"): the card holds many
   // actions where an ordinary element holds one. Read through elementActions.
   actions?: ElementAction[];
   // Optional note. Distinct from `commentThread`: one note per
@@ -303,7 +303,7 @@ export type ShapeElement = {
   // capture private context. Empty string strips the field on commit
   // (see `setNote` in useEditorNotes.ts) so persisted JSON stays clean.
   note?: string;
-  // Per-range note formatting (docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
+  // Per-range note formatting (livediagram/docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
   // underline / heading / link deltas. `note` stays the plain-text mirror,
   // always === runsPlainText(noteRich). Absent = an unformatted note, which
   // renders exactly as it always did.
@@ -354,16 +354,16 @@ export type TextElement = {
   fillColor?: string;
   strokeColor?: string;
   textColor?: string;
-  // A whiteboard stock colour for the text (docs/specs/023-draw-mode/draw-mode.md "Imported and
+  // A whiteboard stock colour for the text (livediagram/docs/specs/023-draw-mode/draw-mode.md "Imported and
   // pasted content"): drawn in the version tuned for the viewer's board when `textColor` is unset.
   penTextColour?: PenColourName;
-  // Quick-swatch binding (docs/specs/008-canvas/quick-style-panel.md): the slot (1-6) the text
+  // Quick-swatch binding (livediagram/docs/specs/008-canvas/quick-style-panel.md): the slot (1-6) the text
   // colour was picked from in the quick style panel's Text colour row, so a
   // theme change re-derives it. Cleared the moment the colour is set any other way.
   textSwatch?: QuickSwatchSlot;
   // Fill for an element's HEADING area, where it has one distinct from its
   // body: a table's header row (docs/specs/008-canvas/canvas-and-palette.md) and a lane's title gutter
-  // (docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
+  // (livediagram/docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
   // tint of the grid stroke for a table and a 10% wash of the lane's stroke
   // for a lane, so an unset heading looks exactly as it always did.
   //
@@ -393,7 +393,7 @@ export type TextElement = {
   textAnimationRepeat?: boolean;
   link?: ElementLink;
   commentThread?: CommentThread;
-  // Assigned action (docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
+  // Assigned action (livediagram/docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
   // the comment thread. See element-action.ts.
   action?: ElementAction;
   // Optional note. Distinct from `commentThread`: one note per
@@ -402,7 +402,7 @@ export type TextElement = {
   // capture private context. Empty string strips the field on commit
   // (see `setNote` in useEditorNotes.ts) so persisted JSON stays clean.
   note?: string;
-  // Per-range note formatting (docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
+  // Per-range note formatting (livediagram/docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
   // underline / heading / link deltas. `note` stays the plain-text mirror,
   // always === runsPlainText(noteRich). Absent = an unformatted note, which
   // renders exactly as it always did.
@@ -417,7 +417,7 @@ export type TextElement = {
   // editor modes and for everyone.
   sizing?: TextSizing;
   // Multiplier on the label size, set by a Shift resize of a whiteboard text box
-  // (docs/specs/023-draw-mode/draw-mode.md "Text boxes"). Absent = 1.
+  // (livediagram/docs/specs/023-draw-mode/draw-mode.md "Text boxes"). Absent = 1.
   textScale?: number;
   // Wordmark type (docs/specs/007-editor/editor-modes.md "Pages moved to livedocuments"), drawn wherever the text
   // is. Tracking: em added between letters, -0.2 to 1; absent is none.
@@ -465,12 +465,12 @@ export type StickyElement = {
   fillColor?: string;
   strokeColor?: string;
   textColor?: string;
-  // A whiteboard stock colour for the note's text (docs/specs/023-draw-mode/draw-mode.md
+  // A whiteboard stock colour for the note's text (livediagram/docs/specs/023-draw-mode/draw-mode.md
   // "Imported and pasted content"), drawn in its board's version when `textColor` is unset.
   penTextColour?: PenColourName;
   // Fill for an element's HEADING area, where it has one distinct from its
   // body: a table's header row (docs/specs/008-canvas/canvas-and-palette.md) and a lane's title gutter
-  // (docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
+  // (livediagram/docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
   // tint of the grid stroke for a table and a 10% wash of the lane's stroke
   // for a lane, so an unset heading looks exactly as it always did.
   //
@@ -502,7 +502,7 @@ export type StickyElement = {
   textAnimationRepeat?: boolean;
   link?: ElementLink;
   commentThread?: CommentThread;
-  // Assigned action (docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
+  // Assigned action (livediagram/docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
   // the comment thread. See element-action.ts.
   action?: ElementAction;
   // Optional note. Distinct from `commentThread`: one note per
@@ -511,7 +511,7 @@ export type StickyElement = {
   // capture private context. Empty string strips the field on commit
   // (see `setNote` in useEditorNotes.ts) so persisted JSON stays clean.
   note?: string;
-  // Per-range note formatting (docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
+  // Per-range note formatting (livediagram/docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
   // underline / heading / link deltas. `note` stays the plain-text mirror,
   // always === runsPlainText(noteRich). Absent = an unformatted note, which
   // renders exactly as it always did.
@@ -614,11 +614,11 @@ export type ImageElement = {
   animationRepeat?: boolean;
   link?: ElementLink;
   commentThread?: CommentThread;
-  // Assigned action (docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
+  // Assigned action (livediagram/docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
   // the comment thread. See element-action.ts.
   action?: ElementAction;
   note?: string;
-  // Per-range note formatting (docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
+  // Per-range note formatting (livediagram/docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
   // underline / heading / link deltas. `note` stays the plain-text mirror,
   // always === runsPlainText(noteRich). Absent = an unformatted note, which
   // renders exactly as it always did.
@@ -627,7 +627,7 @@ export type ImageElement = {
 
 // --- Link cards ------------------------------------------------------------
 
-// See docs/specs/009-elements/link-cards.md. A rectangular bookmark element: the user sets
+// See livediagram/docs/specs/009-elements/link-cards.md. A rectangular bookmark element: the user sets
 // its URL via the normal element-link UI (`link` with `{ kind: 'url' }`),
 // and the editor fetches a preview (title / site / favicon / image) through
 // the api worker's `/api/unfurl` endpoint and caches it in `meta`. The
@@ -663,7 +663,7 @@ export type LinkCardElement = {
   textColor?: string;
   // Fill for an element's HEADING area, where it has one distinct from its
   // body: a table's header row (docs/specs/008-canvas/canvas-and-palette.md) and a lane's title gutter
-  // (docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
+  // (livediagram/docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
   // tint of the grid stroke for a table and a 10% wash of the lane's stroke
   // for a lane, so an unset heading looks exactly as it always did.
   //
@@ -689,11 +689,11 @@ export type LinkCardElement = {
   animationRepeat?: boolean;
   aspectLocked?: boolean;
   commentThread?: CommentThread;
-  // Assigned action (docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
+  // Assigned action (livediagram/docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
   // the comment thread. See element-action.ts.
   action?: ElementAction;
   note?: string;
-  // Per-range note formatting (docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
+  // Per-range note formatting (livediagram/docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
   // underline / heading / link deltas. `note` stays the plain-text mirror,
   // always === runsPlainText(noteRich). Absent = an unformatted note, which
   // renders exactly as it always did.
@@ -731,7 +731,7 @@ export type RetiredTypeElement = {
   textColor?: string;
   // Fill for an element's HEADING area, where it has one distinct from its
   // body: a table's header row (docs/specs/008-canvas/canvas-and-palette.md) and a lane's title gutter
-  // (docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
+  // (livediagram/docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
   // tint of the grid stroke for a table and a 10% wash of the lane's stroke
   // for a lane, so an unset heading looks exactly as it always did.
   //
@@ -757,11 +757,11 @@ export type RetiredTypeElement = {
   animationRepeat?: boolean;
   aspectLocked?: boolean;
   commentThread?: CommentThread;
-  // Assigned action (docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
+  // Assigned action (livediagram/docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
   // the comment thread. See element-action.ts.
   action?: ElementAction;
   note?: string;
-  // Per-range note formatting (docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
+  // Per-range note formatting (livediagram/docs/specs/009-elements/rich-text-notes.md): runs carrying bold / italic /
   // underline / heading / link deltas. `note` stays the plain-text mirror,
   // always === runsPlainText(noteRich). Absent = an unformatted note, which
   // renders exactly as it always did.

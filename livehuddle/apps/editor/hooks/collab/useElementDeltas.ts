@@ -16,7 +16,7 @@ import { applyDeltaToTabs } from '@/app/document/[id]/room-op-apply';
 // the way out (room.ts); our own copy keeps it, for our delete button.
 //
 // Through `tickTabs`, never a history commit: these are the room's answers,
-// and one person's Ctrl+Z must not take them back (docs/specs/012-collaboration/participant-responses.md).
+// and one person's Ctrl+Z must not take them back (livediagram/docs/specs/012-collaboration/participant-responses.md).
 type ApplyElementDelta = (elementId: string, delta: ElementDelta, tabId?: string) => void;
 
 export function useElementDeltas(deps: {
