@@ -50,7 +50,6 @@ Scope, by file:
 ```ts
 assessCleanup(elements, kind, layers?): CleanupVerdict; // 'unsuited' first for a mindmap that does not fit
 cleanupVerdict(before, after, { lanes?: boolean }): CleanupVerdict; // lanes: false for Auto-align
-verdictLine(v): string | null; // the choice's line; null for 'ok'
 verdictNotice(name, v): string | null; // the palette's notice; null for 'ok'
 useTabCanvas({ notify?: (message: string) => void, ... }); // autoAlignTab / autoLayoutTab take { judged?: boolean }
 ```

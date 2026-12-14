@@ -1,51 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ActivityPlace } from '@livedesign/api-schema';
-import { collabDeepLinkHref, parseCollabDeepLink } from './collab-deep-link';
+import { parseCollabDeepLink } from './collab-deep-link';
 
-// Both halves of the element deep link (docs/specs/013-workspace/inbox.md §1): the Explorer
-// builds it, the editor reads it, and they share this module so the
-// parameter names cannot drift. The round trip is the contract.
-
-const place: ActivityPlace = {
-  designId: 'd 1',
-  designName: 'Payments',
-  teamId: null,
-  via: 'own',
-  shareCode: null,
-  tabId: 'tab/1',
-  tabName: 'Flow',
-  elementId: 'el&1',
-  elementLabel: 'Checkout',
-};
-
-describe('collabDeepLinkHref', () => {
-  it('builds the owned-design form with an encoded fragment', () => {
-    expect(collabDeepLinkHref(place, 'action')).toBe(
-      '/design/d%201#t=tab%2F1&el=el%261&open=action',
-    );
-  });
-
-  it('uses the visitor URL for a design shared with the reader', () => {
-    expect(collabDeepLinkHref({ ...place, via: 'shared', shareCode: 'c/1' }, 'comments')).toBe(
-      '/design/d%201?s=c%2F1#t=tab%2F1&el=el%261&open=comments',
-    );
-  });
-
-  it('never appends a share code to an owned or team design', () => {
-    expect(
-      collabDeepLinkHref({ ...place, via: 'team', shareCode: 'leak' }, 'action'),
-    ).not.toContain('?s=');
-  });
-
-  it('round-trips through the parser', () => {
-    const href = collabDeepLinkHref(place, 'comments');
-    const hash = href.slice(href.indexOf('#'));
-    expect(parseCollabDeepLink(hash)).toEqual({
-      at: { tabId: 'tab/1', elementId: 'el&1' },
-      open: 'comments',
-    });
-  });
-});
+// The editor's half of the element deep link (docs/specs/013-workspace/inbox.md §1).
 
 describe('parseCollabDeepLink', () => {
   it('is null for the plain tab pin, an empty hash, or junk', () => {

@@ -6,11 +6,8 @@
 //
 // `t` is the tab pin the editor already writes on every tab switch
 // (docs/specs/006-design/per-tab-storage.md, useTabEntryEffects); `el` and `open` ride beside it and are
-// consumed once on load. Pure functions, shared by the Explorer (which
-// builds the link) and the editor (which reads it), so the two halves
-// cannot drift on the parameter names.
-
-import type { ActivityPlace } from '@livedesign/api-schema';
+// consumed once on load. The Explorer builds the link (the shared explorer's own); this is the
+// editor's parser.
 
 export type CollabPopover = 'action' | 'comments';
 
@@ -19,21 +16,6 @@ export type CollabDeepLink = {
   at: { tabId: string; elementId: string };
   open: CollabPopover | null;
 };
-
-type Reachable = Pick<ActivityPlace, 'designId' | 'via' | 'shareCode'>;
-
-function designHref(doc: Reachable, hash: string): string {
-  const query =
-    doc.via === 'shared' && doc.shareCode ? `?s=${encodeURIComponent(doc.shareCode)}` : '';
-  return `/design/${encodeURIComponent(doc.designId)}${query}#${hash}`;
-}
-
-const pin = (tabId: string, elementId: string) =>
-  `t=${encodeURIComponent(tabId)}&el=${encodeURIComponent(elementId)}`;
-
-export function collabDeepLinkHref(place: ActivityPlace, open: CollabPopover): string {
-  return designHref(place, `${pin(place.tabId, place.elementId)}&open=${open}`);
-}
 
 // Null unless the fragment names a tab AND an element: a plain
 // `#t=` pin is the ordinary refresh case and is not a deep link. An

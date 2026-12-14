@@ -7,19 +7,9 @@
 // design's own record, so it goes wherever the record goes (the local Trash, a purge, Sync
 // Design) and never leaves the browser.
 
-import type { DesignSummary } from '@livedesign/api-schema';
 import { windowStartOf, utcDay } from '@livedesign/api-schema';
-import {
-  offlineBackend,
-  offlineUpdateRecord,
-  recordToSummary,
-  serializeOfflineWrite,
-  type LocalOpens,
-} from './offline-store';
+import { offlineUpdateRecord, serializeOfflineWrite, type LocalOpens } from './offline-store';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-
-/** A local design that has been opened, as Home's Recent merges it. */
-type LocalOpenDesign = { design: DesignSummary; opens: LocalOpens };
 
 /** A record's stored opens as the current shape. The shape written before Within reach still
  *  vouches for its last open day and last open; anything unreadable is never opened. */
@@ -64,13 +54,4 @@ export async function offlineRecordOpen(id: string, now: number): Promise<void> 
   } catch (err) {
     console.warn('[home] local-open-failed', err);
   }
-}
-
-/** Every live local design that has been opened, with its opens. */
-export async function offlineListOpens(): Promise<LocalOpenDesign[]> {
-  const recs = await offlineBackend().all();
-  return recs.flatMap((rec) => {
-    const opens = rec.trashedAt === undefined ? localOpensOf(rec.opens) : undefined;
-    return opens ? [{ design: recordToSummary(rec), opens }] : [];
-  });
 }

@@ -61,13 +61,6 @@ export function tileDisplayName(def: PaletteTileDef): string {
   return tileCaption(def.label, def.caption);
 }
 
-/** The palette category a tile renders under by default: its section, or its tool group inside
- *  Tools. The inverse of tilesForCategory. */
-export function tileCategoryId(tile: PaletteTileDef): string {
-  if (tile.section !== 'tools') return tile.section;
-  return tile.toolGroup ?? 'tools';
-}
-
 /**
  * The tiles a palette CATEGORY holds by default, which is not the same thing as a
  * section id. A mode's palette layout (palette-layouts.ts) starts from these and may

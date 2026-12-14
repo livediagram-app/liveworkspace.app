@@ -49,7 +49,7 @@ Scope, by file:
 | `apps/api/src/openapi/manifest.ts`, `schemas.generated.ts`, `apps/api/scripts/gen-openapi-schemas.mjs`                                      | Six new routes, `tokenUsable` on the comment routes, the new schemas                                                                                    |
 | `apps/live/lib/api/room.ts`                                                                                                                 | `onPresence(participants, agents)`                                                                                                                      |
 | `apps/live/lib/api/tabs.ts`                                                                                                                 | `apiSetThreadResolved` (resolve or reopen)                                                                                                              |
-| `apps/live/lib/agent-presence-rows.ts` (+ test)                                                                                             | `splitPresenceFrame`, `foldAgentPresence`, `buildAgentFocusByElement`, `withoutAgentRows`                                                               |
+| `apps/live/lib/agent-presence-rows.ts` (+ test)                                                                                             | `splitPresenceFrame`, `foldAgentPresence`, `buildAgentFocusByElement`                                                                                   |
 | `apps/live/lib/identity.ts`                                                                                                                 | `Participant.statusLine`, `Participant.agent`                                                                                                           |
 | `apps/live/lib/collaborator-roster.ts`                                                                                                      | `peopleCount` and `peopleTabCount` leave agent rows out; `collaboratorRowDetail`; `participantBadges` reads the agent's level                           |
 | `apps/live/app/design/[id]/usePresenceState.ts`, `useRoomConnection.ts`                                                                     | `liveAgents` state, set from the frame                                                                                                                  |
@@ -343,7 +343,6 @@ share-link visitor (PR2), and the room pins it on the session attachment as `per
 - `buildAgentFocusByElement(agents, activeId, elementIds)` returns `Map<elementId, { name, color }[]>` for entries on
   the active tab, ids missing from the tab skipped, once per person. It reaches the canvas through `AgentFocusContext`,
   apart from `remoteSelectionsByElement`, and never reaches `isElementHeldByOther`.
-- `withoutAgentRows(rows)` drops agent rows for the roll call and the Collaborators count.
 - `apiSetThreadResolved(ownerId, designId, tabId, commentId, resolved, shareCode)`: a session that may participate
   but not edit calls it from `resolveThread` / `unresolveThread` with the thread's first comment id, as its add calls
   `apiAddComment`; a session that may edit keeps the room path. A refused call puts the thread back (PR36).

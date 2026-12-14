@@ -135,7 +135,7 @@ The workspace scope adds or changes, by file:
 | `apps/api/src/auth/workbench-session.ts`, `workbench-confinement.ts`                                                                                                 | `WorkbenchContext.scope`, `folderId`; ambient headers and the view-level share-link list by scope                                        |
 | `apps/api/src/routes/design-room-routes.ts`                                                                                                                          | A workspace session's room ticket records its design (the store's `noteSessionRoom`)                                                     |
 | `apps/api/src/routes/images.ts`                                                                                                                                      | The design scope's image rule only; a workspace session reads as its person                                                              |
-| `apps/live/lib/workbench/workspace-place.ts` (+ test)                                                                                                                | `WorkspacePlace`, `workspacePlaceOf`, `workspaceFramePath`, `framePathOfAppHref`, `appHrefOfPlace`, `placeView`                          |
+| `apps/live/lib/workbench/workspace-place.ts` (+ test)                                                                                                                | `WorkspacePlace`, `workspacePlaceOf`, `workspaceFramePath`, `framePathOfAppHref`, `appHrefOfPlace`                                       |
 | `apps/live/lib/workbench/workbench-frame-path.ts` (+ test)                                                                                                           | `WORKBENCH_FRAME_PAGE` `/embed/workbench/explorer`, `isWorkspaceFramePath`: the rewrite the live worker and the e2e stack share          |
 | `../packages/workbench/src/lib/app-location.ts` (+ test)                                                                                                             | `assignAppLocation`, `setAppNavigationInterceptor`; every `window.location.assign` the Explorer makes goes through it                    |
 | `../packages/workbench/src/hooks/navigation/useAppNavigation.ts`                                                                                                     | `push` and `replace` ask the interceptor first                                                                                           |
@@ -645,8 +645,8 @@ Explorer view, the same control at the right end of the Explorer's bottom bar li
 
 - `ready` (workspace) once, when the Explorer first mounts: `{ scope: 'workspace', role }` (`role` the session's).
 - `place` (`useWorkspacePlaceMessages`) after every move and whenever a field of the current place changes, only
-  when it differs from the last sent (WB63): Explorer views from the Explorer's state (`view` = `placeView(node)`:
-  the `SelectedNode` kind, `folderId` and `folderName` for `folder`, `designCount` =
+  when it differs from the last sent (WB63): Explorer views from the Explorer's state (`view` the `SelectedNode`
+  kind, `folderId` and `folderName` for `folder`, `designCount` =
   `designsByFolder.get(folderId)?.length ?? 0` for `folder`, the three null on every other view), once the
   Explorer's lists are in; a design from the editor (`view: 'design'`, `designId`, `designName`, `tabId`,
   `tabName`, `role` the editor's `sessionRole`, the folder fields null). Logged `[workbench] place { view }`.
