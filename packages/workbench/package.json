@@ -1145,7 +1145,11 @@
     "./lib/version-history-store": "./src/lib/version-history-store.ts",
     "./components/palette/strip-divider": "./src/components/palette/strip-divider.tsx",
     "./lib/article/article-find-plugin": "./src/lib/article/article-find-plugin.ts",
-    "./components/dialogs/settings/settings-all-apps": "./src/components/dialogs/settings/settings-all-apps.ts"
+    "./components/dialogs/settings/settings-all-apps": "./src/components/dialogs/settings/settings-all-apps.ts",
+    "./lib/article/article-carets-store": "./src/lib/article/article-carets-store.ts",
+    "./lib/article/article-holds-store": "./src/lib/article/article-holds-store.ts",
+    "./lib/article/article-holds": "./src/lib/article/article-holds.ts",
+    "./lib/article/article-peers": "./src/lib/article/article-peers.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -1164,6 +1168,7 @@
     "@liveworkspace/ai": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/article": "workspace:^",
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/community-ui": "workspace:*",

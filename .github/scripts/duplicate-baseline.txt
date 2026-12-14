@@ -104,8 +104,6 @@ livedocuments/apps/editor/hooks/collab/useReleaseSelectionLock.ts	liveknowledge/
 livedocuments/apps/editor/hooks/ui/useImageSearch.ts	liveknowledge/apps/editor/hooks/ui/useImageSearch.ts
 livedocuments/apps/editor/lib/article/article-footnote-rows.ts	liveknowledge/apps/editor/lib/article/article-footnote-rows.ts
 livedocuments/apps/editor/lib/article/article-footnote-split-look.ts	liveknowledge/apps/editor/lib/article/article-footnote-split-look.ts
-livedocuments/apps/editor/lib/article/article-holds.ts	liveknowledge/apps/editor/lib/article/article-holds.ts
-livedocuments/apps/editor/lib/article/article-peers.ts	liveknowledge/apps/editor/lib/article/article-peers.ts
 livedocuments/apps/editor/lib/article/article-table-editor.ts	liveknowledge/apps/editor/lib/article/article-table-editor.ts
 livedocuments/apps/editor/lib/article/article-table-repeat.ts	liveknowledge/apps/editor/lib/article/article-table-repeat.ts
 livedocuments/apps/editor/lib/article/article-telemetry.ts	liveknowledge/apps/editor/lib/article/article-telemetry.ts

@@ -6,7 +6,7 @@ import {
   resetArticleHoldsForTests,
   setArticleHoldsTab,
   syncArticleHolders,
-} from '@/lib/article/article-holds-store';
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { receiveRoomOp } from './room-op-receive';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
 

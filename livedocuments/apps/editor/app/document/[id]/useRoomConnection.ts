@@ -22,8 +22,14 @@ import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/roo
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { prunePeerDragPreviews } from '@/hooks/collab/peer-drag-previews';
 import { joinRefusedBecauseTrashed } from './room-refusal';
-import { resetArticlePeers, syncArticlePeople } from '@/lib/article/article-carets-store';
-import { resetArticleHolds, syncArticleHolders } from '@/lib/article/article-holds-store';
+import {
+  resetArticlePeers,
+  syncArticlePeople,
+} from '@liveworkspace/workbench/lib/article/article-carets-store';
+import {
+  resetArticleHolds,
+  syncArticleHolders,
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { receiveRoomOp } from './room-op-receive';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
 import {

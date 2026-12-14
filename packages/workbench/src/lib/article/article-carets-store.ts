@@ -6,8 +6,8 @@
 // ops, named and coloured from the room's presence list (useRoomConnection), read per article by
 // the writing that draws them, so the canvas never re-renders for a caret moving.
 import { useSyncExternalStore } from 'react';
-import type { ArticleCaret } from '@liveknowledge/api-schema';
-import type { ArticleCaretPlace } from '@liveworkspace/workbench/lib/article/article-caret';
+import type { ArticleCaret } from '@liveworkspace/api-schema/article-caret';
+import type { ArticleCaretPlace } from './article-caret';
 
 // How long a collaborator's caret shows their name after it moves.
 export const ARTICLE_PEER_FRESH_MS = 1500;

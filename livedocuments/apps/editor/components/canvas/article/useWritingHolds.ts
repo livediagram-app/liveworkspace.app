@@ -10,12 +10,12 @@ import type { ArticleFlow } from '@livedocuments/document';
 import { docToBlocks } from '@/lib/article/article-convert';
 import { heldBackBlocks } from '@/lib/article/article-hold-commit';
 import { announceArticleHeld } from '@liveworkspace/workbench/lib/article/article-hold-notice';
-import { setArticleHolds } from '@/lib/article/article-holds';
+import { setArticleHolds } from '@liveworkspace/workbench/lib/article/article-holds';
 import {
   subscribeArticleHoldAnswers,
   useArticleHolds,
   type ArticleHoldAnswer,
-} from '@/lib/article/article-holds-store';
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { replaceContent } from './article-editor-parts';
 
 export function useWritingHolds(deps: {

@@ -13,7 +13,7 @@ import {
   ARTICLE_HOLD_REFRESH_MS,
   sameHoldPlace,
   type ArticleHold,
-} from '@livedocuments/api-schema';
+} from '@liveworkspace/article/article-hold';
 
 /** Where in an article a hold is: a block, and for a table cell its row's and column's ids. */
 export type ArticleHoldSpot = { blockId: string; row?: string; col?: string };

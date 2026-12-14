@@ -13,7 +13,7 @@ import {
   type RebasingHistory,
 } from '@liveworkspace/workbench/lib/remote-op-log';
 import { keepHeldWriting, type HeldIn } from '@/lib/article/article-hold-undo';
-import { peerHeldBlocks } from '@/lib/article/article-holds-store';
+import { peerHeldBlocks } from '@liveworkspace/workbench/lib/article/article-holds-store';
 
 // Bounded undo/redo over the tabs array. See docs/specs/008-canvas/canvas-and-palette.md ("Undo / Redo").
 //

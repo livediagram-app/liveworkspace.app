@@ -344,7 +344,7 @@ export * from './placement-defaults';
 export * from '@liveworkspace/api-schema/use-window';
 export * from './drag-preview';
 export * from '@liveworkspace/api-schema/article-caret';
-export * from './article-hold';
+export * from '@liveworkspace/article/article-hold';
 // Within reach: N most used plus N recent (docs/specs/004-interface-design/within-reach.md).
 export * from '@liveworkspace/api-schema/within-reach';
 // Making a document is a use, a bulk import is not (docs/specs/013-workspace/explorer-home.md).

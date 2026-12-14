@@ -24,8 +24,8 @@ import { slashItemById, type SlashItem } from '@/lib/article/article-slash-items
 import { groupJump } from '@/lib/article/slash-menu-model';
 import { readSlashPicks, recentIds } from '@/lib/article/slash-recent';
 import { articleLookOf } from '@/lib/article/article-style-vars';
-import { setLocalArticleCaret } from '@/lib/article/article-carets-store';
-import { articlePeersPlugin, onlyPeers } from '@/lib/article/article-peers';
+import { setLocalArticleCaret } from '@liveworkspace/workbench/lib/article/article-carets-store';
+import { articlePeersPlugin, onlyPeers } from '@liveworkspace/workbench/lib/article/article-peers';
 import {
   articlePeerChangesPlugin,
   onlyPeerChanges,
@@ -35,8 +35,15 @@ import {
   onlySent,
 } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
 import { articleReceivedSpec } from '@liveworkspace/workbench/components/send-to-knowledge/article-received';
-import { articleHoldsPlugin, holdSpotOf, onlyHolds } from '@/lib/article/article-holds';
-import { noteArticleTyping, releaseArticleHold } from '@/lib/article/article-holds-store';
+import {
+  articleHoldsPlugin,
+  holdSpotOf,
+  onlyHolds,
+} from '@liveworkspace/workbench/lib/article/article-holds';
+import {
+  noteArticleTyping,
+  releaseArticleHold,
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { announceArticleHeld } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { followLivePageTitle, noteLivePageTitle, titleTextOf } from '@/lib/article/live-page-title';
 import { SLASH_MENU_ID, slashOptionId } from './SlashMenu';

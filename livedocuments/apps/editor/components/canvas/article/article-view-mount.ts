@@ -22,8 +22,8 @@ import { articleStyleVars } from '@/lib/article/article-style-vars';
 import type { ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { slashKey, slashPlugin, type SlashBridge } from '@/lib/article/article-slash';
 import { type SlashItem } from '@/lib/article/article-slash-items';
-import { setLocalArticleCaret } from '@/lib/article/article-carets-store';
-import { articlePeersPlugin, onlyPeers } from '@/lib/article/article-peers';
+import { setLocalArticleCaret } from '@liveworkspace/workbench/lib/article/article-carets-store';
+import { articlePeersPlugin, onlyPeers } from '@liveworkspace/workbench/lib/article/article-peers';
 import {
   articlePeerChangesPlugin,
   onlyPeerChanges,
@@ -32,8 +32,15 @@ import {
   articleSentSpec,
   onlySent,
 } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
-import { articleHoldsPlugin, holdSpotOf, onlyHolds } from '@/lib/article/article-holds';
-import { noteArticleTyping, releaseArticleHold } from '@/lib/article/article-holds-store';
+import {
+  articleHoldsPlugin,
+  holdSpotOf,
+  onlyHolds,
+} from '@liveworkspace/workbench/lib/article/article-holds';
+import {
+  noteArticleTyping,
+  releaseArticleHold,
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { announceArticleHeld } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { SLASH_MENU_ID, slashOptionId } from './SlashMenu';
 import { createArticleHandle, writingScale } from './article-editor-handle';

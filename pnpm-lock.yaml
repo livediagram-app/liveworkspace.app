@@ -3230,6 +3230,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../../../packages/article
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
@@ -5300,6 +5303,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../../../packages/article
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
@@ -10640,6 +10646,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../article
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../auth-client

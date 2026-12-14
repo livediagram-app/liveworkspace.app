@@ -5,7 +5,7 @@ import {
   ARTICLE_HOLD_EXPIRE_MS,
   ARTICLE_HOLD_IDLE_MS,
   ARTICLE_HOLD_REFRESH_MS,
-} from '@livedocuments/api-schema';
+} from '@liveworkspace/article/article-hold';
 import {
   answerArticleClaim,
   articleHoldsOf,

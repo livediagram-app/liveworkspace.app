@@ -11,7 +11,7 @@ import {
   subscribeArticleHoldAnswers,
   syncArticleHolders,
   type ArticleHoldAnswer,
-} from '@/lib/article/article-holds-store';
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { useArticleHoldBroadcast } from './useArticleHoldBroadcast';
 
 // docs/specs/007-editor/article-pages.md "Holding a paragraph": a claim through `sequence`, so the room's answer

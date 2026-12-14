@@ -2,7 +2,7 @@
 // block (or table cell) someone is typing in, which nobody else types in until they let go. Presence: never logged
 // or replayed, arbitrated by the room (first claim wins), answered to the claimant alone and relayed only once
 // given. A peer's op is checked field by field before anything holds by it.
-import { isArticleId } from '@liveknowledge/document';
+import { isArticleId } from './article-flow';
 
 // A hold frees after this long without typing in its block (the spec's ~8 s).
 export const ARTICLE_HOLD_IDLE_MS = 8_000;
