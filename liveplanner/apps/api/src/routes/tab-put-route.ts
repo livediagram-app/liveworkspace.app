@@ -31,6 +31,8 @@ import { applyRoomLedger, fetchRoomLedger } from '../room-client';
 import type { TabSaveProject } from '../db/tab-save-project';
 import { grantOn, readBody, type PlanRouteContext } from './context';
 import { keepStoredStructure } from '../tab-structure';
+import { withoutTabImageIds } from '../tab-image-ids';
+import { foreignTabImages } from './scoped-images';
 
 // Fields of the stored record, not of the tab body; a client echoing them back never stores them
 // (CS32).
@@ -136,6 +138,10 @@ export async function writeTabSave(
       const kept = keepStoredStructure(body, existingTab, scope);
       if (kept !== body) console.info('[tabs] tab.structure.kept', { projectId: id, tabId });
       body = kept;
+      // Nor does it name a picture beyond its tab (docs/specs/030-forms/forms.md "A tab-scoped Editor's pictures"):
+      // the plan would then serve it to the link. Such a picture is taken out; the rest of the save lands.
+      const foreign = await foreignTabImages(env, id, scope, owner, existingTab, body);
+      body = withoutTabImageIds(body, foreign);
     }
     // Data-loss backstop (docs/specs/006-project/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set

@@ -272,6 +272,23 @@ an hour). A plan's form pictures are among the pictures it reports to the media 
 data), so a picture a form still shows is never swept. A plan kept only in this browser says pictures come once it is
 synced.
 
+<a id="a-tab-scoped-editors-pictures"></a>**A tab-scoped Editor's pictures**: the plan serves a picture any of a tab's
+data names (`"imageId"`, the cover's, a Picture block's, or an element's on any kind of tab) to a link scoped to that
+tab, and to the form link. So a save from an Editor on a link to one tab (the whole-tab save, a delta save, a
+changeset, a revert, an agent's form write) may name only a picture its tab already shows (through its own data or a
+card it shows) or one the writer uploaded (the media service names them its owner), as a card write may
+([What a tab-scoped writer places](../026-plan/items.md#what-a-tab-scoped-writer-places)). Any other picture the plan
+holds a grant for (one only another tab, or a card the tab doesn't show, places) is taken out of the editor's save (a
+cover or Picture block loses its picture, an image element keeps its place empty) and refuses a changeset, a revert and
+an agent's form write (`403 foreign_image`). An id the plan holds no grant for serves nothing and passes; an id the tab
+already held passes, so a save that leaves its pictures alone never asks. The room holds the same line live, since an
+unscoped Editor on the tab saves a scoped Editor's op as its own: it drops a scoped session's op (an element, a whole
+tab, a `tab-meta` patch: wherever it names an `imageId`) naming a picture the plan holds a grant for and places
+somewhere (a card, or any tab's data) that the session's tab does not show (`scopedNamesForeignImage` in
+`apps/api/src/plan-room/plan-room-doors.ts`). The room knows no person, so a picture placed nowhere yet relays (the
+sender's fresh upload); known limit: a granted picture no tab or card places any more, named by a scoped op, still
+reaches an unscoped peer's save. A whole-plan grant's saves are not checked.
+
 ### A default answer
 
 A question that is not Required may have a **Default Answer** (`fallback`): its answer when the respondent leaves it
@@ -814,7 +831,8 @@ time the button shows it in a page load), `Started` `FormTour` (a press), `View`
   deleted link is kept, closed and marked, so its number is remembered and its code never answers again. Two
   responses at once never pass the Response Limit between them.
 - **Open**: the form accepts responses while it is open, its Close On time has not passed, its Response Limit is not
-  reached, and its project is not in the Trash. Otherwise it is **closed**, and the form link shows the closed page.
+  reached. Otherwise it is **closed**, and the form link shows the closed page. A project in the Trash or archived
+  shows no form at all: its link answers as a missing one (below) until the project is back.
   Closing and reopening keep the link and the response number.
 - **Live**: the form link always shows the form as its Form tab holds it now. A question added, reworded or removed
   takes effect for the next person to open the link; a respondent already filling it in submits against what they
@@ -1190,8 +1208,9 @@ session can add content elsewhere, never to a form.
 - **A form link** reads the form as it stands, never from a cache (`Cache-Control: no-store`): an edit, a close or a
   delete shows at once. A read is three small rows (the link, the project, the tab), cheap at any rate the limiter
   lets through.
-- Every miss (an unknown, deleted or suspended code, a project in the Trash, a tab gone or no longer a Form tab)
-  answers the same `404 form_not_found`.
+- Every miss (an unknown, deleted or suspended code, a project in the Trash or archived, a tab gone or no longer a
+  Form tab) answers the same `404 form_not_found`: the form, its pictures, a response and a report alike. The plan's
+  room decides a project put away from where the index last told it the project stands.
 - No respondent identity is kept: no address, no account, no cookie. A response's card carries the answers alone.
 
 ### Tiers

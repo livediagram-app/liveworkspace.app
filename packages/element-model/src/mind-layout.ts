@@ -23,7 +23,7 @@ import {
   type MindGaps,
 } from './mind-flow';
 import type { MindMap } from './mind-map';
-import { ringClearRadius } from './ring-clearance';
+import { ringClearOfInner, ringClearRadius } from './ring-clearance';
 import type { Element as ModelElement, ElementId } from './element';
 
 export type MindPoint = { x: number; y: number };
@@ -188,11 +188,16 @@ export function mindLayoutFor<E extends ModelElement>(
       const outer = Math.max(...ring.map(footprint));
       const clear = radius[d - 1]! + inner / 2 + outer / 2 + gaps.child;
       const around = ring.reduce((s, n) => s + footprint(n) + gaps.sibling, 0) / TAU;
-      const apart = ringClearRadius(
-        ring.map((n) => ({ angle: angle.get(n.id)!, w: n.width, h: n.height })),
-        gaps.sibling,
-      );
-      radius.push(Math.max(clear, around, apart));
+      const nodes = ring.map((n) => ({ angle: angle.get(n.id)!, w: n.width, h: n.height }));
+      const apart = ringClearRadius(nodes, gaps.sibling);
+      // The ring inside, where it sits: clearing it by its radius alone left square nodes overlapping on a diagonal.
+      const within = byDepth[d - 1]!.map((n) => ({
+        x: d === 1 ? 0 : radius[d - 1]! * Math.cos(angle.get(n.id)!),
+        y: d === 1 ? 0 : radius[d - 1]! * Math.sin(angle.get(n.id)!),
+        w: n.width,
+        h: n.height,
+      }));
+      radius.push(ringClearOfInner(nodes, within, Math.max(clear, around, apart), gaps.sibling));
     }
     const origin = centre(root);
     for (let d = 1; d < byDepth.length; d++) {

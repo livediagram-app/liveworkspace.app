@@ -9,6 +9,7 @@ import { mediaClient, mediaImageOwner, mediaOwner } from '../media';
 import { IMAGE_ID_MAX } from '../plan-room/image-grants';
 import { planRoom } from '../plan-client';
 import type { Env } from '../types';
+import { tabImageIds } from '../tab-image-ids';
 
 // Every value of a card's fields the plan's serve check could match an image id against (planServesImage): a text
 // value, a text inside a list (a Several Images field's), and an Attachments entry's id. Keyed by the field, so a
@@ -85,4 +86,40 @@ export async function foreignImageIds(
     Promise.all(rest.map((id) => mediaImageOwner(media, id))),
   ]);
   return rest.filter((_, i) => owners[i] === '' || owners[i] !== own);
+}
+
+/**
+ * The pictures a tab-scoped writer's tab write (`next`, a whole tab or its form) names that it may not place
+ * (docs/specs/030-forms/forms.md "A tab-scoped Editor's pictures"): new to the tab as stored (`stored`), granted, not
+ * shown by its tab, and not the writer's own upload. A write naming nothing new asks nothing.
+ */
+export async function foreignTabImages(
+  env: Env,
+  planId: string,
+  tabScope: string,
+  owner: string,
+  stored: unknown,
+  next: unknown,
+): Promise<Set<string>> {
+  const held = tabImageIds(stored);
+  const fresh = [...tabImageIds(next)].filter((id) => !held.has(id));
+  if (fresh.length === 0) return new Set();
+  const foreign = await foreignImageIds(env, planId, tabScope, owner, fresh);
+  if (foreign.length > 0) console.info('[tabs] scoped write named a foreign picture', { planId });
+  return new Set(foreign);
+}
+
+/** The answer to a scoped changeset, revert or agent form write naming a picture beyond its tab. */
+export function foreignImageRefusal(): {
+  status: 403;
+  body: { error: 'foreign_image'; message: string };
+} {
+  return {
+    status: 403,
+    body: {
+      error: 'foreign_image',
+      message:
+        'a link to one tab can place only a picture its tab already shows or one you uploaded, not another tab’s',
+    },
+  };
 }
