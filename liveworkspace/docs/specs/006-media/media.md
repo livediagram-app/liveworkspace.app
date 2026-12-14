@@ -206,8 +206,8 @@ keeps files beside its pictures (liveplanner's Email to Board, which attaches a 
 picture: the gallery route lists pictures alone, so no app's image picker or Image Gallery offers one, while the data
 export's read of the same route lists both, so a person's download keeps their files. Its bytes are served as any
 image's are, `nosniff`, and also `Content-Disposition: attachment` and `Content-Security-Policy: sandbox`, so it is
-never active content wherever an app passes them on; every app's byte read (`GET /api/images/<id>`) and liveknowledge's
-published pictures serve it the same way (`notPictureHeaders` in `@liveworkspace/media`: any stored type that is not an
+never active content wherever an app passes them on; every app's byte read (`GET /api/images/<id>`), a liveplanner form's pictures and
+liveknowledge's published pictures serve it the same way (`notPictureHeaders` in `@liveworkspace/media`: any stored type that is not an
 accepted picture), whoever reads it, its owner included.
 
 **Uploaded for a document.** `X-Media-Document` (the document's id, at most 200 characters; longer is
