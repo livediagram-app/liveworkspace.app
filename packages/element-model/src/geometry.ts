@@ -3,6 +3,7 @@ import { arrowStyleOf } from './arrow-style';
 import {
   isBoxed,
   type Anchor,
+  type ArrowElement,
   type BoxedElement,
   type Element,
   type ElementId,
@@ -147,23 +148,53 @@ export function elementIndexFor<E extends Element>(elements: readonly E[]): Elem
   return index as unknown as ElementIndex<E>;
 }
 
-export function endpointPosition(
-  endpoint: Endpoint,
-  elements: Element[] | ElementIndex,
-  // Internal recursion guard: an `on-arrow` endpoint resolves through the
-  // target arrow's own endpoints, which could themselves be `on-arrow`. Bail
-  // after a few hops so a pathological cycle can't recurse forever.
-  depth = 0,
-): Point {
+// A part of a board that still resolves ids against the whole board: what snapping may line up with (the board
+// minus hidden layers, docs/specs/006-document/layers.md "Visibility") is walked for targets, while an arrow in it
+// pinned to a box left out resolves its ends where they are drawn, not at the canvas origin. `part` takes the
+// board's id index (and with it the board's resolved arrow ends); like the board, it is never mutated in place.
+export function boardPart<E extends Element>(board: readonly E[], part: E[]): E[] {
+  if (part === board) return part;
+  elementIndexFor(board);
+  indexCache.set(part, indexCache.get(board)!);
+  return part;
+}
+
+// An `on-arrow` end resolves through the target arrow's own ends, which can sit on arrows in turn: a chain of
+// Shift-forks, a message on a lifeline that hangs off another line. Every depth resolves (a fixed hop limit drew
+// a sixth-level end, and saved it, at the canvas origin), each arrow once per board: its resolved ends are memoised
+// per element list (board arrays are never mutated in place, so the list's cached index keys them), which keeps a
+// render or settle that resolves every arrow linear in the arrows however deep the chains. A prebuilt index the
+// caller passes may be changed between calls (arrow-rebind updates its own as it goes), so its memo lasts one call.
+// An end that loops back to an arrow still being resolved has no position and lands at the origin; nothing that
+// loop reached is memoised, so the answer never depends on where the board was first asked.
+type ArrowEnds = { from: Point; to: Point };
+const resolvedEndsCache = new WeakMap<ElementIndex, Map<ElementId, ArrowEnds>>();
+const ORIGIN: Point = { x: 0, y: 0 };
+
+export function endpointPosition(endpoint: Endpoint, elements: Element[] | ElementIndex): Point {
   if (endpoint.kind === 'free') return { x: endpoint.x, y: endpoint.y };
-  const index = isElementIndex(elements) ? elements : elementIndexFor(elements);
-  const lookup = (id: ElementId): Element | undefined => index.get(id);
+  const prebuilt = isElementIndex(elements);
+  const index = prebuilt ? elements : elementIndexFor(elements);
+  // A pinned end reads its box alone: no walk to set up on the hot path (every arrow on every render).
+  if (endpoint.kind !== 'on-arrow') return resolveEnd(endpoint, index, NO_WALK);
+  let memo = prebuilt ? undefined : resolvedEndsCache.get(index);
+  if (!memo) {
+    memo = new Map<ElementId, ArrowEnds>();
+    if (!prebuilt) resolvedEndsCache.set(index, memo);
+  }
+  return resolveEnd(endpoint, index, { memo, open: new Set<ElementId>(), looped: false });
+}
+
+type EndWalk = { memo: Map<ElementId, ArrowEnds>; open: Set<ElementId>; looped: boolean };
+// Only an `on-arrow` end walks; a pinned one never reads this.
+const NO_WALK: EndWalk = { memo: new Map(), open: new Set(), looped: false };
+
+function resolveEnd(endpoint: Endpoint, index: ElementIndex, walk: EndWalk): Point {
+  if (endpoint.kind === 'free') return { x: endpoint.x, y: endpoint.y };
   if (endpoint.kind === 'on-arrow') {
-    if (depth > 4) return { x: 0, y: 0 };
-    const target = lookup(endpoint.arrowId);
-    if (!target || target.type !== 'arrow') return { x: 0, y: 0 };
-    const from = endpointPosition(target.from, elements, depth + 1);
-    const to = endpointPosition(target.to, elements, depth + 1);
+    const target = index.get(endpoint.arrowId);
+    if (!target || target.type !== 'arrow') return { ...ORIGIN };
+    const { from, to } = resolveArrowEnds(target, index, walk);
     return arrowLabelAnchor(
       arrowStyleOf(target),
       from,
@@ -176,13 +207,30 @@ export function endpointPosition(
       target.curvePoints,
     );
   }
-  const target = lookup(endpoint.elementId);
-  if (!target || !isBoxed(target)) return { x: 0, y: 0 };
+  const target = index.get(endpoint.elementId);
+  if (!target || !isBoxed(target)) return { ...ORIGIN };
   if (endpoint.field !== undefined) {
     const onField = fieldEndPosition(target, endpoint.anchor, endpoint.field);
     if (onField) return onField;
   }
   return anchorPosition(target, endpoint.anchor);
+}
+
+function resolveArrowEnds(arrow: ArrowElement, index: ElementIndex, walk: EndWalk): ArrowEnds {
+  const known = walk.memo.get(arrow.id);
+  if (known) return known;
+  if (walk.open.has(arrow.id)) {
+    walk.looped = true;
+    return { from: ORIGIN, to: ORIGIN };
+  }
+  walk.open.add(arrow.id);
+  const outerLooped = walk.looped;
+  walk.looped = false;
+  const ends = { from: resolveEnd(arrow.from, index, walk), to: resolveEnd(arrow.to, index, walk) };
+  walk.open.delete(arrow.id);
+  if (!walk.looped) walk.memo.set(arrow.id, ends);
+  walk.looped ||= outerLooped;
+  return ends;
 }
 
 // A field-pinned end on an entity (docs/specs/009-elements/entity.md "Field to field"): the left or right

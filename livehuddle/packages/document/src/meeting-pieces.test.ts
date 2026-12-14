@@ -53,6 +53,14 @@ describe('meetingPieceRoom (screen-and-room-sign.md "A piece\'s room")', () => {
     expect(meetingPieceRoom(piece(200, 320 + MEETING_PIECE_REACH_PX + 20), zones)).toBeNull();
     expect(meetingPieceRoom(piece(0, 0), [])).toBeNull();
   });
+
+  // A Phone Booth is a call for its sitter alone, never a piece's room: a sign or desk beside one is not the booth's.
+  it('never takes a Phone Booth', () => {
+    const withBooth = roomZones([room('booth', 600, 0, 80, 136, 'phone-booth')]);
+    expect(withBooth.some((z) => z.seat)).toBe(true);
+    expect(meetingPieceRoom(piece(610, 140), withBooth)).toBeNull();
+    expect(meetingPieceRoom(piece(630, 50), withBooth)).toBeNull();
+  });
 });
 
 describe('the Screen', () => {

@@ -15,7 +15,8 @@ whether to come in, and a closed pod (its door shut while both seats are held) h
 - **From a Room Sign**: its **Knock** button, while the room is In Use or Do Not Disturb.
 - **At a closed Office Pod's door**: walking your character up to the doorway of a pod whose door is shut (your feet
   within 48 canvas px in front of the doorway, not seated) shows you a toast, "This Office Pod is closed", with a
-  **Knock** button. It shows once each time you walk up, not again while you stand there.
+  **Knock** button. It shows once each time you walk up, not again while you stand there, and shows even with In-Editor
+  Notifications off: it is the one way to knock at a pod with no Room Sign.
 - **Who may knock**: anyone walking in Avatar mode, any share role (a Viewer walks too). Someone already inside the
   room does not knock on it.
 - **One knock per 10 seconds per person**: the button reads **Knocked** for ten seconds, and the room drops a second
@@ -32,7 +33,8 @@ whether to come in, and a closed pod (its door shut while both seats are held) h
 - **Someone on Do Not Disturb** ([Do Not Disturb](meeting-rooms-and-stage.md#do-not-disturb-part-3-built)) is not
   shown knocks.
 - A second knock from the same person replaces the first toast in place, never stacks.
-- **Not Now** tells the knocker "Sam says Not Now".
+- **Not Now** tells the knocker "Sam says Not Now". An answer shows even with In-Editor Notifications off, as the knock
+  did: it is a person answering you.
 - **Let In** tells the knocker "Sam let you in". A room's doorway is always open, so in a room that is the whole of
   it: the knocker walks in.
 - **Let In at a closed Office Pod** stands the person who pressed it up from their seat (they stay inside the pod).

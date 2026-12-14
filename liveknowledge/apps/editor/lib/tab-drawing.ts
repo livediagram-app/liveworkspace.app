@@ -89,27 +89,26 @@ export function pageElements(
         s.x <= rect.x + rect.width && s.r >= rect.x && s.y <= rect.y + rect.height && s.b >= rect.y;
       if (!over) return;
       keep.add(el.id);
-      if (el.type === 'arrow') keepEnds(el, byId, keep, 0);
+      if (el.type === 'arrow') keepEnds(el, byId, keep);
     });
     return elements.filter((el) => keep.has(el.id));
   });
 }
 
-// An arrow's ends: the element each is pinned to, or the arrow it sits on and that arrow's own ends (as
-// endpointPosition follows them, a few hops at most).
+// An arrow's ends: the element each is pinned to, or the arrow it sits on and that arrow's own ends, at every
+// depth, as endpointPosition follows them (a hop limit left a deep chain's base out of the page, and its ends drew
+// at the origin). An arrow already kept is not walked again, so a loop ends and the walk stays linear.
 function keepEnds(
   arrow: ArrowElement,
   byId: ReadonlyMap<string, Element>,
   keep: Set<string>,
-  depth: number,
 ): void {
-  if (depth > 4) return;
   for (const end of [arrow.from, arrow.to] as Endpoint[]) {
     if (end.kind === 'free') continue;
     const id = end.kind === 'on-arrow' ? end.arrowId : end.elementId;
     const target = byId.get(id);
-    if (!target) continue;
+    if (!target || keep.has(id)) continue;
     keep.add(id);
-    if (target.type === 'arrow') keepEnds(target, byId, keep, depth + 1);
+    if (target.type === 'arrow') keepEnds(target, byId, keep);
   }
 }

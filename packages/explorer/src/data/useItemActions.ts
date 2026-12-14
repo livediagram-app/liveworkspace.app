@@ -193,6 +193,9 @@ export function createItemActions({
         },
         () => client.archiveItem(item.id),
         `Couldn’t move ${named(item)} to Archived. Try again.`,
+        0,
+        // Out of its space's Files (an item at the root): the count kept for the Files tab follows, as a Trash does.
+        -1,
       );
       // The item open in the editor is closed now: the host leaves for the Explorer, which says it there.
       if (ok && !hostArchived?.(item))
@@ -271,13 +274,18 @@ export function createItemActions({
         return null;
       }
     },
-    dismissShared: (item) =>
-      optimistic(
+    dismissShared: async (item) => {
+      const ok = await optimistic(
         item,
         { gone: true },
         () => client.removeShared(item.id),
         `Couldn’t remove ${named(item)} from Shared With Me.`,
-      ),
+      );
+      // The Shared With Me row's count is a read of the Shared list (useSharedCount), taken again when the lists
+      // reload: without it the row kept counting what was just dismissed.
+      if (ok) reloadLists();
+      return ok;
+    },
     emptyTrash: async ({ teamId }) => {
       try {
         const query: { team?: string } = {};

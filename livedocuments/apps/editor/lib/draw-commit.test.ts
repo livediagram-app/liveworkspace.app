@@ -53,6 +53,35 @@ describe('buildDressedDrawnArrow', () => {
     expect(out.from).toEqual({ kind: 'free', x: 420, y: 300 });
     expect(out.to).toEqual({ kind: 'free', x: 580, y: 300 });
   });
+
+  // docs/specs/006-document/layers.md "Visibility": a hidden layer offers no line to connect onto; a locked one does.
+  it('connects its ends only to lines that can be seen, never on a hidden layer', () => {
+    const line = (id: string, y: number, layerId: string): ArrowElement => ({
+      id,
+      type: 'arrow',
+      layerId,
+      from: { kind: 'free', x: 0, y },
+      to: { kind: 'free', x: 400, y },
+    });
+    const out = buildDressedDrawnArrow(
+      { type: 'arrow' },
+      100,
+      100,
+      200,
+      400,
+      {
+        elements: [line('hidden-line', 100, 'gone'), line('lifeline', 400, 'shut')],
+        layers: [
+          { id: 'gone', name: 'Hidden', visible: false },
+          { id: 'shut', name: 'Locked', locked: true },
+        ],
+        theme: themed,
+      },
+      (el) => el,
+    );
+    expect(out.from).toEqual({ kind: 'free', x: 100, y: 100 });
+    expect(out.to).toMatchObject({ kind: 'on-arrow', arrowId: 'lifeline' });
+  });
 });
 
 describe('buildDrawnArrow', () => {
