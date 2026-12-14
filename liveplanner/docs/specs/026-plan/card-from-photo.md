@@ -348,10 +348,10 @@ button's hover card links it ([contextual-help-links.md](../018-help/contextual-
 
 ## Where it lives
 
-- `packages/items/src/card-photo.ts`: the ask (instructions, the fillable fields, the schema) and the reply's
+- A new `card-photo` module in `packages/items`: the ask (instructions, the fillable fields, the schema) and the reply's
   reader, with its constants.
 - `packages/ai/src/built-in-client.ts` (`@liveworkspace/ai`): built-in AI reading pictures (`BUILT_IN_VISION_MODEL`).
-- `apps/api/src/routes/card-photo.ts`: `POST /api/card-photo`.
+- A new `card-photo` route in `apps/api`: `POST /api/card-photo`.
 - `apps/editor/components/card-photo/`: the camera button, the cell drop, the dialog's three steps and the add.
 - Blueprint: [blueprints/card-from-photo.md](blueprints/card-from-photo.md).
 
@@ -394,7 +394,7 @@ Each is answered by its number and letter ("1A, 2B"). The spec above reads as if
    B. The AI also suggests which of the board's types fits the object (one more choice to check).
 8. **Agents.**
    A. No new MCP or CLI tool: an agent looks at the photo itself and uses `upload_plan_image` and `change_items`; the
-   help documents the recipe. **Recommended.**
+   help describes the recipe. **Recommended.**
    B. A new `add_card_from_photo` tool that runs the api's read for agents that can't read pictures.
 9. **Cost of a read.**
    A. Each read is one of Ask's 30 built-in questions a day, and 1 AI credit with Pro on; Try Again and Retake count
