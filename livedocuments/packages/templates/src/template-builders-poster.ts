@@ -136,10 +136,11 @@ function details(k: Kit): Element[] {
       }),
       k.text(textX, top + pad + d + u * 1.5, textW, u * 4, c.value, {
         textBold: true,
-        textScale: 1.45,
+        textScale: 1.4,
         textColor: INK,
       }),
       k.text(textX, top + pad + d + u * 5.5, textW, u * 3.5, c.note, {
+        textSize: 'sm',
         textColor: MUTED,
       }),
     ];
@@ -175,7 +176,7 @@ function body(k: Kit): Element[] {
         }),
         k.text(x, highlightsTop + s + u * 2, colW, u * 5, h.title, {
           textBold: true,
-          textScale: 1.45,
+          textScale: 1.35,
           textColor: INK,
         }),
         k.text(x, highlightsTop + s + u * 8, colW, u * 10, h.body, {
@@ -196,7 +197,7 @@ function footer(k: Kit, bleed: number): Element[] {
     panel(k, -bleed, top, W + bleed * 2, H - top + bleed, AMBER, { borderRadius: 'none' }),
     k.text(0, top + (H - top + bleed - u * 5) / 2, W, u * 5, FOOTER_LINE, {
       textBold: true,
-      textScale: 1.15,
+      textScale: 1.1,
       textColor: INK,
       textAlignX: 'center',
       textAlignY: 'middle',
