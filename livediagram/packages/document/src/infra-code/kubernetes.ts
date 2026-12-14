@@ -111,6 +111,8 @@ export function kubernetesPart(
   const claims = new Map<string, string>();
   for (const o of objects) {
     const id = idOf(o.kind, o.ns, o.name);
+    // An object given twice is drawn once, as its first copy says (a List of aliases can name one thousands of times).
+    if (nsOf.has(id)) continue;
     if (WORKLOADS.has(o.kind)) {
       const pod = podOf(o);
       const images = listOf(pod.spec.containers).flatMap((c) => {
@@ -152,19 +154,35 @@ export function kubernetesPart(
     nsOf.set(id, o.ns);
   }
 
+  // Each Service the cap leaves a box of its own, matched against its namespace's workloads; each Ingress's Services
+  // found by namespace and name. Thousands of Services and Pods cost their count, not its square.
+  const workloadsIn = new Map<string, typeof workloads>();
+  for (const w of workloads) {
+    const list = workloadsIn.get(w.ns);
+    if (list) list.push(w);
+    else workloadsIn.set(w.ns, [w]);
+  }
   for (const s of services) {
+    if (!b.canDraw(s.id)) continue;
     const selector = tableOf(tableOf(s.o.body.spec).selector);
     const pairs = Object.entries(selector);
     if (pairs.length === 0) continue;
-    for (const w of workloads)
-      if (w.ns === s.o.ns && pairs.every(([k, v]) => w.labels[k] === v))
+    for (const w of workloadsIn.get(s.o.ns) ?? [])
+      if (b.canDraw(w.id) && pairs.every(([k, v]) => w.labels[k] === v))
         b.edge({ from: s.id, to: w.id });
   }
-  for (const ing of ingresses)
+  const serviceAt = new Map<string, string>();
+  for (const s of services) {
+    const key = `${s.o.ns}\n${s.o.name}`;
+    if (!serviceAt.has(key)) serviceAt.set(key, s.id);
+  }
+  for (const ing of ingresses) {
+    if (!b.canDraw(ing.id)) continue;
     for (const name of ingressBackends(ing.o.body)) {
-      const to = services.find((s) => s.o.ns === ing.o.ns && s.o.name === name)?.id;
+      const to = serviceAt.get(`${ing.o.ns}\n${name}`);
       if (to !== undefined) b.edge({ from: ing.id, to });
     }
+  }
   for (const w of workloads) {
     for (const v of listOf(w.spec.volumes)) {
       const claim = asString(tableOf(tableOf(v).persistentVolumeClaim).claimName);
@@ -195,13 +213,14 @@ export function kubernetesPart(
       },
     };
   // A frame per namespace, only when there are several.
-  const namespaces = [...new Set(nsOf.values())];
-  if (namespaces.length >= 2)
-    for (const ns of namespaces)
-      b.group({
-        id: `ns-${slug(ns)}`,
-        label: `${ns} namespace`,
-        members: [...nsOf].filter(([, n]) => n === ns).map(([id]) => id),
-      });
+  const membersOf = new Map<string, string[]>();
+  for (const [id, ns] of nsOf) {
+    const members = membersOf.get(ns);
+    if (members) members.push(id);
+    else membersOf.set(ns, [id]);
+  }
+  if (membersOf.size >= 2)
+    for (const [ns, members] of membersOf)
+      b.group({ id: `ns-${slug(ns)}`, label: `${ns} namespace`, members });
   return { ok: true, part: b.done(fallbackName) };
 }

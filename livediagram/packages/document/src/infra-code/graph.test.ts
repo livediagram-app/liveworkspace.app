@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { layoutGraph } from '../graph-input';
+import { graphShapeError, layoutGraph } from '../graph-input';
 import { infraGraph, skippedLine } from './index';
 import { capNodes, groupByPrefix, MORE_NODE_ID } from './large';
 import { INFRA_GROUP_FROM, INFRA_MAX_FILES, INFRA_MAX_NODES } from './limits';
@@ -147,6 +147,37 @@ describe('infraGraph', () => {
     expect(result.graph.groups).toEqual([
       { id: 'net-front', label: 'front network', members: ['svc-web', 'svc-app'] },
     ]);
+  });
+
+  // One file frames `back` (each service on one network), the other draws it as a hexagon (a service on two): the
+  // box and the frame both took `net-back`, a graph the api refuses, so `link from-code` could not write it.
+  it('keeps a network one file frames and another draws as a hexagon apart by id', () => {
+    const framed = 'services:\n  web: { networks: [back] }\n  api: { networks: [back] }';
+    const hexagons = 'services:\n  db: { networks: [back, front] }';
+    const result = ok(
+      infraGraph([
+        { name: 'a/compose.yml', text: framed },
+        { name: 'b/compose.yml', text: hexagons },
+      ]),
+    );
+    expect(result.graph.groups).toEqual([
+      { id: 'net-back-group', label: 'back network', members: ['svc-web', 'svc-api'] },
+    ]);
+    expect(result.graph.nodes.map((n) => n.id)).toContain('net-back');
+    expect(graphShapeError(result.graph)).toBeUndefined();
+  });
+
+  it('merges one network many files frame in time linear in its services', () => {
+    const file = (p: string) =>
+      `services:\n${Array.from({ length: 6000 }, (_, i) => `  ${p}${i}: { networks: [n] }`).join('\n')}`;
+    const files = Array.from({ length: 8 }, (_, f) => ({
+      name: `${f}/compose.yml`,
+      text: file(`f${f}s`),
+    }));
+    let result: ReturnType<typeof infraGraph> | undefined;
+    const ms = cpuMsOf(() => (result = infraGraph(files)));
+    expect(ms).toBeLessThan(cpuBudgetMs(1500));
+    expect(ok(result!).leftOut).toBe(48000 - (INFRA_MAX_NODES - 1));
   });
 
   it('stops at the first file that cannot be drawn, naming it', () => {

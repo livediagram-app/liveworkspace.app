@@ -200,6 +200,55 @@ spec: { template: { metadata: { labels: { app: api } } } }
     });
   });
 
+  it('draws an object given twice once, as its first copy says', () => {
+    const part = draw(
+      [
+        'kind: Pod\nmetadata: { name: a, labels: { app: a } }',
+        'kind: Pod\nmetadata: { name: b, labels: { app: b } }',
+        'kind: Service\nmetadata: { name: s }\nspec: { selector: { app: a } }',
+        'kind: Service\nmetadata: { name: s }\nspec: { selector: { app: b } }',
+      ].join('\n---\n'),
+    );
+    if (!part.ok) throw new Error(part.error.message);
+    expect(part.part.edges).toEqual([{ from: 'k8s-service-default-s', to: 'k8s-pod-default-a' }]);
+  });
+
+  // 6,000 Services selecting the same 6,000 Pods made 36 million lines and threw (a Map holds at most 2^24); 12,000
+  // namespaces took four seconds to frame. Lines past the cap are never built, namespaces are framed in one pass.
+  it('reads thousands of Services, Pods and namespaces in time linear in their count', () => {
+    const docs: unknown[] = [];
+    for (let i = 0; i < 6000; i++)
+      docs.push(
+        { kind: 'Service', metadata: { name: `s${i}` }, spec: { selector: { app: 'a' } } },
+        { kind: 'Pod', metadata: { name: `p${i}`, labels: { app: 'a' } } },
+      );
+    for (let i = 0; i < 6000; i++)
+      docs.push({ kind: 'Pod', metadata: { name: 'p', namespace: `n${i}` } });
+    let part: ReturnType<typeof kubernetesPart> | undefined;
+    const ms = cpuMsOf(() => (part = kubernetesPart(docs, 'k8s')));
+    expect(ms).toBeLessThan(cpuBudgetMs(500));
+    if (!part?.ok) throw new Error('not drawn');
+    // The first Service (the part's first box) still joins every Pod the cap leaves a box of its own.
+    expect(part.part.edges.filter((e) => e.from === 'k8s-service-default-s0')).toHaveLength(75);
+    expect(part.part.groups).toHaveLength(6001);
+  });
+
+  // A List naming one Pod and one Service by alias 20,000 times each (about 200 KB) took a minute: every copy matched
+  // every other. Each copy after the first is now read past.
+  it('reads a List of aliased copies as the objects they copy, quickly', () => {
+    const items = Array.from({ length: 20000 }, () => '*p, *s').join(', ');
+    const text = `apiVersion: v1\nkind: List\nx: &p { kind: Pod, metadata: { name: p, labels: { app: a } } }\ny: &s { kind: Service, metadata: { name: s }, spec: { selector: { app: a } } }\nitems: [${items}]`;
+    let built: ReturnType<typeof draw> | undefined;
+    const ms = cpuMsOf(() => (built = draw(text)));
+    expect(ms).toBeLessThan(cpuBudgetMs(500));
+    if (!built?.ok) throw new Error('not drawn');
+    expect(built.part.nodes.map((n) => n.id)).toEqual([
+      'k8s-pod-default-p',
+      'k8s-service-default-s',
+    ]);
+    expect(built.part.edges).toEqual([{ from: 'k8s-service-default-s', to: 'k8s-pod-default-p' }]);
+  });
+
   it('reads 2,000 objects within its budget', () => {
     const docs: string[] = [];
     for (let i = 0; i < 1000; i++)
