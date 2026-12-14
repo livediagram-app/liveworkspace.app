@@ -196,7 +196,10 @@ make sure of it:
   one it saw on every request about that item. A write (any method but GET, HEAD and OPTIONS, other than the snapshot
   routes themselves) that names an older generation is refused with 409 `snapshot_reverted` before it reaches a
   handler, and the editor reloads on that answer. A request that names no generation (an agent's token, the CLI, an
-  editor loaded before this shipped) is not fenced.
+  editor loaded before this shipped) is not fenced. The editor never learns a generation from the snapshot routes'
+  own answers: they carry no content, so the page that reverted still holds the item from before the revert, and a
+  save it still owed (in flight, retrying, or sent by the unload flush as it reloads) is fenced like anyone else's,
+  never written over the reverted item.
 - **Revisions move forward.** A draft an editor kept of unsaved work is put back only while the stored tab is still at
   the draft's revision, and the revert moved every tab past it, so no draft is replayed over a reverted tab.
 - **Sessions end.** Closing every socket stops live operations on the old content reaching the room; the editor
