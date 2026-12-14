@@ -267,7 +267,8 @@ array     := '{' row (';' row)* '}'; row := literal (',' literal)*
 
 `ParseFailure` (closed): `unexpected_token`, `missing_close_bracket`, `missing_open_bracket`,
 `unterminated_string`, `bad_reference`, `unknown_sheet_quote`, `too_long` (> `FORMULA_MAX`), `too_deep`
-(> `FORMULA_DEPTH_MAX`), `empty`, `array_ragged`. Each has editor copy in `PARSE_FAILURE_COPY` ("There's a missing
+(> `FORMULA_DEPTH_MAX`), `too_many_operators` (> `FORMULA_OPERATORS_MAX` binary and `%` operators, which bounds the
+left-deep tree the evaluator recurses on), `empty`, `array_ragged`. Each has editor copy in `PARSE_FAILURE_COPY` ("There's a missing
 closing bracket", ...). Unknown function names parse (they evaluate to `#NAME?`).
 
 ### Stored form
@@ -327,7 +328,8 @@ example }` feeds autocomplete, the hint card and the help article; a test checks
 - **Dirty propagation**: a change marks the changed cells, then walks dependents breadth-first (each once), plus
   every volatile cell and, when cards changed, every card-function cell. Evaluation is on demand with memo; a cell
   re-entered while on the evaluation stack is a cycle: every cell on the stack from it is `#REF!` with reason
-  `cycle` (the path kept for the hover).
+  `cycle` (the path kept for the hover). A cell's evaluation counts towards the read depth by its tree's height (one a 8 levels,
+  at least one), so a chain of tall formulas restarts from its deepest cell before the call stack runs out.
 - **Spills**: a formula's array value claims the rectangle below and right; a claimed cell with its own input, or
   another formula's claim, makes the formula `#SPILL!` (reason names the blocker). Claims are tracked in a
   `SpillMap` (cell → owner); a change to a cell inside a claim re-checks its owner.
@@ -558,6 +560,7 @@ Every path is under `packages/sheets/src/`.
 | `INPUT_MAX`             | 10000                              | Spec; characters                                              |
 | `FORMULA_MAX`           | 8000                               | Spec; characters                                              |
 | `FORMULA_DEPTH_MAX`     | 64                                 | Spec; nesting                                                 |
+| `FORMULA_OPERATORS_MAX` | 1000                               | Spec; a stored formula's evaluation stays inside the stack    |
 | `SHEET_TITLE_MAX`       | 60                                 | Spec                                                          |
 | `SHEET_FREEZE_ROWS_MAX` | 100                                | Default (D16)                                                 |
 | `SHEET_FREEZE_COLS_MAX` | 26                                 | Default (D16)                                                 |
