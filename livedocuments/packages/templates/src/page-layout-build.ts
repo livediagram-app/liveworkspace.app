@@ -47,8 +47,7 @@ export function buildPageLayoutOver(
   face?: TextFace,
 ): Element[] {
   const placed = buildPageLayout(layout, page, face);
-  // Words that find no place are kept at the foot of the page's content box (page-layout-carry.ts).
-  return previous.length ? carryPageContent(previous, placed, pageContentBox(page)) : placed;
+  return previous.length ? carryPageContent(previous, placed) : placed;
 }
 
 // Add Slide reads which layout a new slide takes with the builders, in the same lazy chunk.
