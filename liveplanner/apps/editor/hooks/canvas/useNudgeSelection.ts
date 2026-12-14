@@ -30,8 +30,6 @@ import {
   isBoxed,
   rebindArrowAnchorsAfterMove,
   withSheetCharts,
-  withAttached,
-  withMindSubtrees,
   type Element,
   type Tab,
 } from '@liveplanner/project';
@@ -88,17 +86,10 @@ export function useNudgeSelection(deps: NudgeDeps): (dx: number, dy: number) => 
     for (const el of deps.activeTab.elements) if (el.locked === true) locked.add(el.id);
     const unlocked = (set: ReadonlySet<string>) =>
       locked.size === 0 ? set : new Set([...set].filter((id) => !locked.has(id)));
-    // What a drag-move carries, a nudge carries too (useBoxedDragHandlers): a frame or lane what it holds
-    // (`containerContents`), a mind node its subtree, a Sheet the charts drawn from it
-    // (docs/specs/029-sheets/sheet.md "Charts"), and a host its badges and step numbers
-    // (docs/specs/009-elements/badge.md).
+    // What a drag-move carries, a nudge carries too (useBoxedDragHandlers): a frame what it holds
+    // (`containerContents`), and a Sheet the charts drawn from it (docs/specs/029-sheets/sheet.md "Charts").
     const els = deps.activeTab.elements;
-    const ids = unlocked(
-      withAttached(
-        els,
-        withSheetCharts(els, withMindSubtrees(els, containerContents(els, unlocked(picked)))),
-      ),
-    );
+    const ids = unlocked(withSheetCharts(els, containerContents(els, unlocked(picked))));
     if (ids.size === 0) return;
     // Open a coalescing burst on the first press: checkpoint so undo
     // returns to the pre-nudge state, then only tick until idle.

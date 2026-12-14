@@ -20,7 +20,6 @@ import {
   visibleLayerElements,
   type BoxedElement,
   type ResolvePlanArt,
-  type ResolveTabWindow,
   type SheetRenderModel,
   type Tab,
 } from '@liveplanner/project';
@@ -83,9 +82,6 @@ export type ImageExportOpts = {
   // A plan view's picture (docs/specs/026-plan/plan-tabs.md "Export"), drawn by the editor, which has the charts'
   // models; without it a plan view draws as its labelled box.
   resolvePlanArt?: ResolvePlanArt;
-  // A stored tab window's frame named for its tab (docs/specs/009-elements/tab-window.md, retired); without it the
-  // frame reads "Tab Window".
-  resolveTabWindow?: ResolveTabWindow;
 };
 
 // Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md) — the bytes travel with the file.
@@ -279,7 +275,6 @@ export async function renderTabToCanvas(
         itemsDone: opts.itemsDone,
         sheets: opts.sheets,
         resolvePlanArt: opts.resolvePlanArt,
-        resolveTabWindow: opts.resolveTabWindow,
       })}</svg>`;
     try {
       rasterImages.set(el.id, { image: await svgToImage(svg), pad });
@@ -433,7 +428,6 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
             itemsDone: opts.itemsDone,
             sheets: opts.sheets,
             resolvePlanArt: opts.resolvePlanArt,
-            resolveTabWindow: opts.resolveTabWindow,
           }),
         );
     }

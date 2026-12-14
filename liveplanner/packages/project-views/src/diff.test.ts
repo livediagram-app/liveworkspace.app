@@ -47,27 +47,25 @@ describe('diffView (R17, VW36)', () => {
   it('names kind, label, note, container, summary and attribute changes', () => {
     const frame = shapeAt('frame', 'f', 0, 0, 500, 500, { label: undefined });
     const a = shapeAt('square', 'a', 10, 10, 100, 50, { label: 'A', note: 'n' });
-    const b = shapeAt('checklist', 'b', 10, 100, 100, 50, {
-      checklistItems: [{ text: 'x', done: false }],
-    });
+    const b = shapeAt('pie-chart', 'b', 10, 100, 100, 50, { pieSlices: [] });
     const c = shapeAt('square', 'c', 600, 0, 100, 50, { note: 'old' });
-    const d = shapeAt('temperature', 'd', 700, 0, 100, 50, { responses: [] });
+    const d = shapeAt('picker', 'd', 700, 0, 100, 50, {});
     expect(
       changeLines(
         [frame, a, b, c, d],
         [
           frame,
           { ...a, shape: 'circle', label: undefined, note: undefined, x: 900 },
-          { ...b, checklistItems: [{ text: 'x', done: true }] },
+          { ...b, pieSlices: [{ label: 'x', value: 1 }] },
           { ...c, note: 'new', locked: true, label: 'C' },
-          { ...d, responses: [{ participantId: 'p', value: '3', at: 0 }] },
+          { ...d, pickerResult: 'Sam' },
         ],
       ),
     ).toEqual([
       '~ circle a kind square → circle · label "A" → none · note removed · in f → canvas · moved +890,+0',
-      '~ checklist b done=0/1 → done=1/1',
+      '~ pie-chart b slices=0 → slices=1',
       '~ square c label none → "C" · note changed · locked none → on',
-      '~ temperature d votes 0 → 1',
+      '~ picker d picked none → Sam',
     ]);
     expect(
       changeLines(
@@ -101,11 +99,11 @@ describe('diffView (R17, VW36)', () => {
       '~ arrow ab from a → c · to b → free',
     ]);
     expect(changeLines([a!], [{ ...a!, opacity: 0.5 }])).toEqual(['~ square a +1 other field']);
-    expect(changeLines([a!], [{ ...a!, shape: 'code-block' }])).toEqual([
-      '~ code-block a kind square → code-block · none → lang=plain lines=0',
+    expect(changeLines([a!], [{ ...a!, shape: 'pie-chart' }])).toEqual([
+      '~ pie-chart a kind square → pie-chart · none → slices=0',
     ]);
-    expect(changeLines([{ ...a!, shape: 'code-block' }], [a!])).toEqual([
-      '~ square a kind code-block → square · lang=plain lines=0 → none',
+    expect(changeLines([{ ...a!, shape: 'pie-chart' }], [a!])).toEqual([
+      '~ square a kind pie-chart → square · slices=0 → none',
     ]);
   });
 

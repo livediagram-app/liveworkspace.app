@@ -5,7 +5,6 @@
 // so the frame lives here once. Without it each face re-types the same four
 // class strings and they drift the first time one is tweaked.
 
-import { createContext, useContext } from 'react';
 import { SHAPE_DEFAULT_SIZE, type ShapeElement } from '@liveplanner/project';
 import { tint } from '@/lib/element-tint';
 // Re-exported: every collab face already reaches for it through this module,
@@ -68,12 +67,6 @@ function CollabScale({
   );
 }
 
-// The shared settings `…` (docs/specs/008-canvas/canvas-and-palette.md "Every Behaviours element carries a
-// `…`"), handed down by ElementFaceRouter so a collaboration panel can put it
-// before its title instead of the element's top-right corner, without every
-// face threading it through. A card's own headerExtra wins over it.
-export const CollabSettingsSlot = createContext<React.ReactNode>(null);
-
 export function CollabPanel({
   element,
   title,
@@ -113,9 +106,7 @@ export function CollabPanel({
   // Extra class on the card body: a class rather than an inline style so the
   // reduced-motion override in globals.css can reach it.
   className?: string;
-  // The card's own `…` menu, which LEADS the title (the Temperature check's).
-  // A card that draws none gets the shared settings
-  // `…` there instead, from CollabSettingsSlot.
+  // The card's own `…` menu, which LEADS the title.
   headerExtra?: React.ReactNode;
   // The paper kit (docs/specs/012-collaboration/participant-responses.md): the textures that make this card a particular
   // OBJECT rather than a generic rounded rectangle. `backdrop` prints UNDER
@@ -137,8 +128,7 @@ export function CollabPanel({
   reflow?: boolean;
 }) {
   const touchScroll = useTouchScrollBody<HTMLDivElement>();
-  const slot = useContext(CollabSettingsSlot);
-  const lead = headerExtra ?? slot;
+  const lead = headerExtra;
   return (
     // Pinned with `absolute inset-0` rather than sized with `h-full w-full`,
     // and clipped to the element's own corner radius.

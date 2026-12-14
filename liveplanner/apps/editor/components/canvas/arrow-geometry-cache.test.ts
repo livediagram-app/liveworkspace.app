@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   buildElementIndex,
   elementGridFor,
-  resolveFinish,
   type ArrowElement,
   type Element,
   type Finish,
@@ -14,16 +13,10 @@ import { arrowGeometryCache } from './drag-affected-arrows';
 
 // docs/specs/008-canvas/canvas-performance.md "A drop redraws what it reached": the layer's arrow geometry carried over
 // for the arrows a change cannot reach is the geometry derived afresh, after any edit.
-const fresh = (els: Element[], finish: Finish) => {
+const fresh = (els: Element[]) => {
   const index = buildElementIndex(els);
   const grid = elementGridFor(els);
-  return (el: Element) =>
-    arrowViewGeometry(
-      el as ArrowElement,
-      index,
-      grid,
-      resolveFinish((el as ArrowElement).finish, finish),
-    );
+  return (el: Element) => arrowViewGeometry(el as ArrowElement, index, grid);
 };
 
 describe('arrowGeometryCache', () => {
@@ -35,11 +28,11 @@ describe('arrowGeometryCache', () => {
       let reused = 0;
       let total = 0;
       for (let step = 0; step < 80; step++) {
-        const before = cache.geometryFor(els, finish, fresh(els, finish));
+        const before = cache.geometryFor(els, finish, fresh(els));
         els = edit(els, rand, step);
-        const got = cache.geometryFor(els, finish, fresh(els, finish));
+        const got = cache.geometryFor(els, finish, fresh(els));
         const want = new Map<string, ReturnType<typeof arrowViewGeometry>>();
-        const derive = fresh(els, finish);
+        const derive = fresh(els);
         for (const el of els) if (el.type === 'arrow') want.set(el.id, derive(el));
         expect([...got.keys()]).toEqual([...want.keys()]);
         for (const [id, g] of want) {
@@ -59,12 +52,12 @@ describe('arrowGeometryCache', () => {
   it('derives every arrow afresh for a new key', () => {
     const cache = arrowGeometryCache();
     const els = buildReferenceBoard(3, 120);
-    const a = cache.geometryFor(els, 'flexible', fresh(els, 'flexible'));
-    const b = cache.geometryFor(els, 'sketch', fresh(els, 'sketch'));
+    const a = cache.geometryFor(els, 'flexible', fresh(els));
+    const b = cache.geometryFor(els, 'sketch', fresh(els));
     const id = [...a.keys()][0]!;
     expect(b.get(id)).not.toBe(a.get(id));
     // The same board again carries every arrow over.
-    const c = cache.geometryFor(els, 'sketch', fresh(els, 'sketch'));
+    const c = cache.geometryFor(els, 'sketch', fresh(els));
     expect([...c].every(([k, v]) => b.get(k) === v)).toBe(true);
   });
 });

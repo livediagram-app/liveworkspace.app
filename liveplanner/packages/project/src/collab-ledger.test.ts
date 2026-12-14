@@ -17,7 +17,7 @@ import {
 const card = (over: Partial<ShapeElement> = {}): ShapeElement => ({
   id: 'card',
   type: 'shape',
-  shape: 'temperature',
+  shape: 'square',
   x: 0,
   y: 0,
   width: 100,
@@ -89,25 +89,6 @@ describe('collab ledger (docs/specs/012-collaboration/collab-race-hardening.md p
     expect(who(mergeLedgerIntoTab(cleared, ledger, 0))).toEqual([]);
   });
 
-  it("re-sets a tick the saver hadn't seen", () => {
-    const list = card({
-      shape: 'checklist',
-      checklistItems: [
-        { text: 'one', done: false },
-        { text: 'two', done: false },
-      ],
-    });
-    const ledger = ledgerOf([
-      delta({ kind: 'check', index: 0, text: 'one', done: true }),
-      delta({ kind: 'check', index: 1, text: 'two', done: true }),
-    ]);
-    const merged = mergeLedgerIntoTab(tab([list]), ledger, 1);
-    expect((merged.elements[0] as ShapeElement).checklistItems?.map((i) => i.done)).toEqual([
-      false,
-      true,
-    ]);
-  });
-
   it("replaces the round's dots when some arrived after the saver's cursor", () => {
     const dot = (voter: string, round = 'r1') => ({
       kind: 'vote',
@@ -141,19 +122,6 @@ describe('collab ledger (docs/specs/012-collaboration/collab-race-hardening.md p
     // The round before any id (a card never cleared) retires as well.
     const fromNone = ledgerOf([done('a'), inRound('b', 'r1'), done('c')]);
     expect(Object.keys(fromNone.elements.card?.responses ?? {})).toEqual(['b']);
-  });
-
-  it('drops a late answer naming a retired round, keeping ticks across rounds', () => {
-    const answer = (participantId: string, round: string) =>
-      delta({ kind: 'response', participantId, value: '3', at: 1, round });
-    const ledger = ledgerOf([
-      delta({ kind: 'check', index: 0, text: 'one', done: true }),
-      answer('a', 'r1'),
-      answer('b', 'r2'),
-      answer('c', 'r1'),
-    ]);
-    expect(Object.keys(ledger.elements.card?.responses ?? {})).toEqual(['b']);
-    expect(Object.keys(ledger.elements.card?.ticks ?? {})).toHaveLength(1);
   });
 
   it('drops a late dot or withdraw naming a retired vote round', () => {
@@ -366,13 +334,6 @@ describe('mergeLedgerAnswersIntoTab (docs/specs/013-workspace/share-roles.md "In
     expect(who(merged)).toEqual(['a', 'b']);
     expect(merged.vote?.votes).toEqual({ e1: ['a'] });
     expect(mergeLedgerAnswersIntoTab(merged, ledger)).toBe(merged);
-  });
-
-  it('leaves ticks, threads and board changes to an Editor', () => {
-    const list = card({ shape: 'checklist', checklistItems: [{ text: 'one', done: false }] });
-    const ledger = ledgerOf([delta({ kind: 'check', index: 0, text: 'one', done: true })]);
-    const stored = tab([list]);
-    expect(mergeLedgerAnswersIntoTab(stored, ledger)).toBe(stored);
   });
 
   it('ignores answers from a round the stored tab has moved past', () => {

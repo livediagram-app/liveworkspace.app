@@ -120,19 +120,16 @@ would be worse than the gap:
 
 The Behaviour and Collaborate cards moved onto one modern look (flat, lit by
 the tab theme's accent, [Participant responses](../012-collaboration/participant-responses.md)), and their exports
-carry its **marks**, not just their text: the Temperature check's five faces
-and the Decision record's status badge with its glyph. What stays out is motion
+carry its **marks**, not just their text. (The Temperature check and the Decision record are
+[diagram kinds Plan has no](../009-elements/retired-kinds.md).) What stays out is motion
 (a bob, a sweep, a flip) and live clocks, as above.
 
-The cards export their **controls** too, at rest: the Temperature check's
-bars and meter; the Comment panel's grouped bubbles, Resolve chip and composer;
+The cards export their **controls** too, at rest: the Comment panel's grouped bubbles, Resolve chip and composer;
 the Action panel's rings, checks and Add Action bar.
 
 **Nothing runs off a card.** A Collaborate card's title takes one line in the
 room its aside leaves and ends in an ellipsis (`fitLine`), as the canvas's
-header truncates it; a word wider than a wrapped line is cut the same way; and a Decision record's drivers wrap
-(up to three lines each), with the ones that do not fit above the date counted
-in a "+N more" line rather than dropped. The Behaviour faces draw what the canvas
+header truncates it, and a word wider than a wrapped line is cut the same way. The Behaviour faces draw what the canvas
 draws: a timer Session button is the idle dial (ticks, "TIMER", its length); a
 Portal is its bloom, mouth and lit rim (dim when unpaired); a Picker shows its
 reel window. A Page draws its masthead inside the border, starts

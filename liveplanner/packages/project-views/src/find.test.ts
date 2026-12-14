@@ -34,18 +34,13 @@ describe('findView (R17, VW35)', () => {
     expect(findView(checkout(), 'nothing like it').text.split('\n').at(-1)).toBe('0 matches');
   });
 
-  it('searches fields, items, code and comments, reprinting a chain only when it changes', () => {
+  it('searches labels, notes, edges and comments, reprinting a chain only when it changes', () => {
     const elements = [
       shapeAt('frame', 'outer', 0, 0, 2000, 2000, { label: 'Outer' }),
       shapeAt('frame', 'inner', 0, 0, 900, 900, { label: 'Inner' }),
-      shapeAt('entity', 'ent', 10, 10, 100, 50, {
-        label: 'E',
-        entityFields: [{ name: 'needle_id', type: 'uuid' }],
-      }),
-      shapeAt('checklist', 'list', 300, 10, 100, 50, {
-        checklistItems: [{ text: 'thread the needle', done: false }],
-      }),
-      shapeAt('code-block', 'code', 1000, 1000, 100, 50, { code: 'const needle = 1;' }),
+      shapeAt('square', 'ent', 10, 10, 100, 50, { label: 'needle_id' }),
+      shapeAt('square', 'list', 300, 10, 100, 50, { label: 'L', note: 'thread the needle' }),
+      shapeAt('square', 'code', 1000, 1000, 100, 50, { label: 'const needle = 1;' }),
       shapeAt('square', 'talk', 3000, 0, 100, 50, {
         commentThread: {
           comments: [
@@ -64,14 +59,14 @@ describe('findView (R17, VW35)', () => {
     expect(lines.map((l) => /^ *\S+ ?\S*/.exec(l)![0])).toEqual([
       'frame outer',
       '  frame inner',
-      '    entity ent',
-      '    checklist list',
-      '  code-block code',
+      '    square ent',
+      '    square list',
+      '  square code',
       'square talk',
       'arrow free',
       '5 matches:',
     ]);
-    expect(lines.at(-1)).toBe('5 matches: 1 edge, 1 field, 1 item, 1 code, 1 comment');
+    expect(lines.at(-1)).toBe('5 matches: 2 labels, 1 note, 1 edge, 1 comment');
   });
 
   // Whatever the budget, the totals stay, and a cut answer always says so: never a silent truncation.

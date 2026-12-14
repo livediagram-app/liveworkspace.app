@@ -33,17 +33,9 @@ import { lucideCircleDot } from '@liveworkspace/icons/lucide';
 import { MENU_ICON_PX } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { TOOLBAR_CONTROL_REST } from '@/components/chrome/toolbar-surface';
 
-// Data-shape rows (rail / rating / pie / progress editors + AnimTiles)
-// live in context-menu-data-rows.tsx; re-exported so importers keep
-// resolving.
+// The chart rows live in context-menu-data-rows.tsx; re-exported so importers keep resolving.
 export { LineDataSummary, LinkedChartData, PieDataSummary } from './context-menu-data-editors';
-export {
-  ChartMenuGlyph,
-  PieAnimTiles,
-  ProgressRow,
-  RatingMenuGlyph,
-  RatingPickerRow,
-} from './context-menu-data-rows';
+export { ChartMenuGlyph, PieAnimTiles } from './context-menu-data-rows';
 export { ColourRow, MenuToggleRow };
 
 // The "Markers" category glyph — a small filled status dot.

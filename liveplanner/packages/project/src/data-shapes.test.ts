@@ -50,23 +50,12 @@ const kindsMatching = (guard: (k: ShapeKind) => boolean) => ALL.filter(guard).so
 
 describe('the self-drawing shape family', () => {
   it('reads the real vocabulary (guard against an empty enumeration)', () => {
-    expect(ALL.length).toBeGreaterThan(40);
+    expect(ALL.length).toBeGreaterThan(30);
   });
 
-  it('claims exactly the kinds its members claim, plus the sticker, the label-less web components and concept graphics, and the tab window', () => {
+  it('claims exactly the kinds its members claim, plus the sticker', () => {
     const fromMembers = new Set(FAMILIES.flatMap((f) => kindsMatching(f.guard)));
     fromMembers.add('sticker');
-    // docs/specs/009-elements/web-components-and-no-groups.md: their text is their rows, so there is no label to edit.
-    fromMembers.add('stat-row');
-    fromMembers.add('process');
-    // docs/specs/009-elements/concept-graphics.md: a layer stack, a pyramid, an onion and a chevron process draw all
-    // their own text.
-    fromMembers.add('layer-stack');
-    fromMembers.add('pyramid');
-    // docs/specs/009-elements/tab-window.md: a stored tab window is a frame named for its tab and takes no label.
-    fromMembers.add('tab-window');
-    fromMembers.add('onion');
-    fromMembers.add('chevrons');
     expect(kindsMatching(isSelfDrawingShape)).toEqual([...fromMembers].sort());
   });
 
@@ -82,10 +71,6 @@ describe('the self-drawing shape family', () => {
     expect(isSelfDrawingShape('circle')).toBe(false);
     expect(isSelfDrawingShape('frame')).toBe(false);
     expect(isSelfDrawingShape('icon')).toBe(false);
-    // The web components that DO carry a label keep it (docs/specs/009-elements/web-components-and-no-groups.md).
-    expect(isSelfDrawingShape('banner')).toBe(false);
-    expect(isSelfDrawingShape('callout')).toBe(false);
-    expect(isSelfDrawingShape('site-header')).toBe(false);
   });
 });
 
@@ -105,18 +90,19 @@ describe('the single-kind guards', () => {
   // Each of these names one kind. Pinning the exact set catches a guard that
   // silently widens as much as one that stops matching.
   it.each([
-    ['rail', isRailShape, ['timeline-rail']],
-    ['rating', isRatingShape, ['rating']],
+    // The diagram kinds Plan has no (docs/specs/009-elements/retired-kinds.md) match nothing here.
+    ['rail', isRailShape, []],
+    ['rating', isRatingShape, []],
     ['pie', isPieShape, ['pie-chart']],
     ['bar', isBarShape, ['bar-chart']],
     ['line', isLineShape, ['line-chart']],
-    ['code block', isCodeBlockShape, ['code-block']],
-    ['checklist', isChecklistShape, ['checklist']],
+    ['code block', isCodeBlockShape, []],
+    ['checklist', isChecklistShape, []],
   ] as const)('%s matches only its own kind', (_name, guard, expected) => {
     expect(kindsMatching(guard)).toEqual([...expected]);
   });
 
-  it('progress covers both the bar and the ring', () => {
-    expect(kindsMatching(isProgressShape)).toEqual(['progress-bar', 'progress-ring']);
+  it('progress matches no kind of liveplanner', () => {
+    expect(kindsMatching(isProgressShape)).toEqual([]);
   });
 });

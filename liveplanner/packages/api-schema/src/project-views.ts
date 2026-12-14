@@ -77,7 +77,7 @@ export type ViewHeader = {
   view: ViewName;
   tab: { id: string; ref: string; name: string; kind: TabKind };
   elements: number;
-  counts: { boxes: number; frames: number; lanes: number; arrows: number };
+  counts: { boxes: number; frames: number; arrows: number };
   hidden: number;
   unknown: number;
   threads: { open: number; total: number };
@@ -159,16 +159,7 @@ export type ShowView = {
 // `show` with `ref=selected`: each element as ShowView holds it, in tab order (VW67).
 export type ShowSelectedView = { header: ViewHeader; selected: Omit<ShowView, 'header'>[] };
 
-export const FIND_FIELDS = [
-  'label',
-  'note',
-  'edge',
-  'cell',
-  'field',
-  'item',
-  'code',
-  'comment',
-] as const;
+export const FIND_FIELDS = ['label', 'note', 'edge', 'cell', 'comment'] as const;
 export type FindField = (typeof FIND_FIELDS)[number];
 
 export type FindView = {

@@ -5,7 +5,6 @@ import {
   createPinnedArrow,
   createShape,
   isBoxed,
-  MIND_CONNECTOR_LOOK,
   type ArrowElement,
   type Element,
 } from '@liveplanner/project';
@@ -22,56 +21,8 @@ export function prng(seed: number) {
   };
 }
 
-// A mind map beside the board, whose connectors a finish may route from the map's shape: a root, three children, their
-// children and one more level, so a root's flow reaches connectors no pin of the root leads to.
-function mindMap(): Element[] {
-  const node = (id: string, x: number, y: number, parent?: string): Element => ({
-    ...createShape('mind-node', 4000 + x, y),
-    id,
-    width: 250,
-    height: 80,
-    ...(parent ? { mindParentId: parent } : {}),
-  });
-  const link = (id: string, from: string, to: string): Element => ({
-    ...createPinnedArrow(from, 'e', to, 'w'),
-    id,
-    ...MIND_CONNECTOR_LOOK,
-  });
-  const out: Element[] = [node('m-root', 0, 300)];
-  for (let i = 0; i < 3; i++) {
-    out.push(node(`m-${i}`, 314, i * 300, 'm-root'), link(`ml-${i}`, 'm-root', `m-${i}`));
-    for (let j = 0; j < 2; j++) {
-      out.push(
-        node(`m-${i}-${j}`, 628, i * 300 + j * 98, `m-${i}`),
-        link(`ml-${i}-${j}`, `m-${i}`, `m-${i}-${j}`),
-      );
-    }
-    // A third level, out of reach of a root change by its pins alone.
-    out.push(
-      node(`m-${i}-0-0`, 942, i * 300, `m-${i}-0`),
-      link(`ml-${i}-0-0`, `m-${i}-0`, `m-${i}-0-0`),
-    );
-  }
-  return out;
-}
-
 export function edit(els: Element[], rand: () => number, step: number): Element[] {
-  if (rand() < 0.15) {
-    // The mind map: a node moved, or the root's flow switched (every connector in it reroutes).
-    if (rand() < 0.5) {
-      const id = `m-${Math.floor(rand() * 3)}`;
-      return els.map((e) => (e.id === id && isBoxed(e) ? { ...e, y: e.y + 140 } : e));
-    }
-    return els.map((e) =>
-      e.id === 'm-root'
-        ? ({
-            ...e,
-            mindFlow: (e as { mindFlow?: string }).mindFlow === 'bubble' ? undefined : 'bubble',
-          } as Element)
-        : e,
-    );
-  }
-  const boxes = els.filter((e) => isBoxed(e) && e.type !== 'freehand' && !e.id.startsWith('m-'));
+  const boxes = els.filter((e) => isBoxed(e) && e.type !== 'freehand');
   const pick = <T>(xs: T[]) => xs[Math.floor(rand() * xs.length)]!;
   const kind = rand();
   if (kind < 0.45) {
@@ -129,8 +80,5 @@ export function edit(els: Element[], rand: () => number, step: number): Element[
   );
 }
 
-// The reference board with a mind map beside it.
-export const editBoard = (seed: number, size: number): Element[] => [
-  ...buildReferenceBoard(seed, size),
-  ...mindMap(),
-];
+// The reference board.
+export const editBoard = (seed: number, size: number): Element[] => buildReferenceBoard(seed, size);

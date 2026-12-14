@@ -14,7 +14,6 @@ import {
   applyBorderStrokeToEl,
   applyBorderStyleToEl,
   applyChartPaletteToEl,
-  applyCodeThemeToEl,
   applyColorPresetToEl,
   applyLabelFillToEl,
   applyTablePresetToEl,
@@ -129,10 +128,10 @@ describe('applyTablePresetToEl', () => {
 });
 
 describe('applyChartPaletteToEl', () => {
-  // docs/specs/009-elements/pie-chart.md "Legend": a legend sets its own palette, and can follow the theme again.
-  it('sets a legend palette, clears it with null, and leaves a plain shape alone', () => {
-    const legend = el('shape', { shape: 'legend' });
-    const set = applyChartPaletteToEl(legend, 'berry');
+  // docs/specs/009-elements/pie-chart.md: a chart sets its own palette, and can follow the theme again.
+  it('sets a chart palette, clears it with null, and leaves a plain shape alone', () => {
+    const chart = el('shape', { shape: 'bar-chart' });
+    const set = applyChartPaletteToEl(chart, 'berry');
     expect(set).toMatchObject({ chartPalette: 'berry' });
     expect(
       (applyChartPaletteToEl(set, null) as { chartPalette?: string }).chartPalette,
@@ -153,18 +152,6 @@ describe('applyChartPaletteToEl', () => {
   it('is a no-op on a shape that is not a chart', () => {
     const square = el('shape', { shape: 'square' });
     expect(applyChartPaletteToEl(square, 'ocean')).toBe(square);
-  });
-});
-
-describe('applyCodeThemeToEl', () => {
-  it('sets the scheme on a code block and nothing else', () => {
-    const block = el('shape', { shape: 'code-block' });
-    expect(applyCodeThemeToEl(block, 'paper')).toMatchObject({ codeTheme: 'paper' });
-  });
-
-  it('is a no-op on any other shape', () => {
-    const square = el('shape', { shape: 'square' });
-    expect(applyCodeThemeToEl(square, 'paper')).toBe(square);
   });
 });
 
@@ -195,14 +182,13 @@ describe("colour field setters clear a table's preset binding", () => {
     });
   });
 
-  it('applyHeaderFillToEl, and leaves a lane gutter untouched', () => {
+  it('applyHeaderFillToEl, and leaves a shape untouched', () => {
     expect(applyHeaderFillToEl(bound(), '#c')).toMatchObject({
       headerFill: '#c',
       tablePreset: undefined,
     });
-    expect(applyHeaderFillToEl(el('shape', { shape: 'lane' }), '#c')).toMatchObject({
-      headerFill: '#c',
-    });
+    const square = el('shape', { shape: 'square' });
+    expect(applyHeaderFillToEl(square, '#c')).toBe(square);
   });
 });
 

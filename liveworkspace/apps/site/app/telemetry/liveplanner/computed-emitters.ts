@@ -164,7 +164,7 @@ const THEMES = ['Default', 'Plum'];
 const THEME_WHY = "themeTelemetryLabel(themeId): a built-in theme's label (Default for none)";
 const TEMPLATES = ['Flowchart', 'Mindmap', 'Kanban'];
 const TEMPLATE_WHY = "titleCaseType(kind): a template's kind";
-const ELEMENT_KINDS = ['Square', 'Circle', 'Sticky', 'Icon', 'TechIcon', 'Banner', 'Video'];
+const ELEMENT_KINDS = ['Square', 'Circle', 'Sticky', 'Icon', 'TechIcon', 'Video'];
 const ELEMENT_WHY = 'an element kind, as the palette catalogue spells it';
 const API_ERRORS = [
   'Http403.LoadTab.Forbidden',
@@ -509,20 +509,8 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'titleCaseType(pattern): a background pattern',
   },
   'apps/editor/hooks/canvas/useTabTheme.ts Theme·Changed': { values: THEMES, open: THEME_WHY },
-  // The Sequence dialog's writes (apps/editor/hooks/canvas/useSequenceSetters.ts): which part of it changed.
-  'apps/editor/hooks/canvas/useSequenceSetters.ts Element·Changed': {
-    values: ['SequenceParticipants', 'SequenceMessages', 'SequenceText'],
-  },
-  // The element menu's whole-tab writes (apps/editor/lib/element-style-ops.ts `commitTab`).
-  'apps/editor/components/palette/EditorContextMenuHost.tsx Element·Changed': {
-    values: ['RenumberSteps'],
-  },
   'apps/editor/hooks/canvas/useTextStyleSetters.ts Element·Toggled': {
     values: ['Bold', 'Italic', 'Underline', 'Strikethrough'],
-  },
-  'apps/editor/hooks/canvas/useWebComponentSetters.ts Element·Changed': {
-    values: ['Banner', 'Callout', 'StatRow'],
-    open: 'elementTelemetryType of the web component a row was added to',
   },
   // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Telemetry"): ALIGN_TELEMETRY.
   'apps/editor/hooks/canvas/useAlignSelection.ts Element·Changed': {

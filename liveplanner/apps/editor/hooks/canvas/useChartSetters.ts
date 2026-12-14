@@ -1,6 +1,5 @@
 import {
   chartTypeChange,
-  clampRating,
   isChartShape,
   LINE_DEFAULT_SERIES,
   type ChartType,
@@ -10,13 +9,12 @@ import {
   type LineSeries,
   type PieAnim,
   type PieSlice,
-  type RatingAnim,
 } from '@liveplanner/project';
 import { makeShapePatcher } from '@/hooks/canvas/shape-patcher';
 import { track } from '@/lib/telemetry';
 
-// THE DATA CATEGORY'S SETTERS: the star rating (docs/specs/009-elements/rating.md) and the charts
-// (docs/specs/009-elements/pie-chart.md) — pie slices, line series, the legend and their animations.
+// THE DATA CATEGORY'S SETTERS: the charts (docs/specs/009-elements/pie-chart.md): pie slices, line series, the
+// legend and their animations.
 //
 // Split out of useDataShapeSetters, which is a catalogue of "change one field
 // on the selected elements of kind X" and had grown to cover ten kinds. These
@@ -24,7 +22,7 @@ import { track } from '@/lib/telemetry';
 // a size or a mode.
 //
 // Every setter here is selection-wide and gated to its own shape kind, which is
-// the invariant that matters: a multi-selection of a pie and a rating gets each
+// the invariant that matters: a multi-selection of a pie and a line chart gets each
 // change applied only to the elements it makes sense for.
 
 export function useChartSetters({
@@ -34,23 +32,6 @@ export function useChartSetters({
   currentSelectionIds: () => ReadonlySet<string>;
   commit: (fn: (els: Element[]) => Element[]) => void;
 }) {
-  // Rating (docs/specs/009-elements/rating.md): the star score + its optional animation, gated to rating
-  // shapes. The setters share one body (differing only in the patched field +
-  // telemetry type), mirroring the progress setters.
-  const setRatingFieldSelected = makeShapePatcher({
-    currentSelectionIds,
-    commit,
-    matches: (kind) => kind === 'rating',
-  });
-  const setRatingSelected = (value: number) =>
-    setRatingFieldSelected({ rating: clampRating(value) }, 'Rating');
-  const setRatingAnimSelected = (value: RatingAnim | null) =>
-    setRatingFieldSelected({ ratingAnim: value ?? undefined }, 'RatingAnim');
-  const setRatingAnimSpeedSelected = (value: AnimationSpeed) =>
-    setRatingFieldSelected({ ratingAnimSpeed: value }, 'RatingAnim');
-  const setRatingAnimRepeatSelected = (value: boolean) =>
-    setRatingFieldSelected({ ratingAnimRepeat: value }, 'RatingAnim');
-
   // Data charts (docs/specs/009-elements/pie-chart.md): the data + slice animation + legend toggle, gated to
   // chart shapes (pie + bar).
   const setPieFieldSelected = makeShapePatcher({
@@ -124,10 +105,6 @@ export function useChartSetters({
   return {
     setChartTypeSelected,
     unlinkChartSelected,
-    setRatingSelected,
-    setRatingAnimSelected,
-    setRatingAnimSpeedSelected,
-    setRatingAnimRepeatSelected,
     setPieDataSelected,
     setPieAnimSelected,
     setPieAnimSpeedSelected,

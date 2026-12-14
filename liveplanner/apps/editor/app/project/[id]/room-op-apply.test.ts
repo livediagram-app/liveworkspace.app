@@ -202,8 +202,9 @@ describe('applyRoomOpToTabs: a payload naming another tab', () => {
   });
 });
 
-describe('two people answering one temperature check', () => {
-  const check = (): ShapeElement => ({ ...el('card'), shape: 'temperature' }) as ShapeElement;
+// The response delta (docs/specs/012-collaboration/collab-race-hardening.md), on any card that records answers.
+describe('two people answering one card', () => {
+  const check = (): ShapeElement => ({ ...el('card'), shape: 'square' }) as ShapeElement;
   const start = (): Tab[] => [tab({ elements: [check()] })];
 
   const press = (tabs: Tab[], who: string) => {

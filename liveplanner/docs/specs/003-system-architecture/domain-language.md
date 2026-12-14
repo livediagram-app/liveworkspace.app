@@ -123,9 +123,9 @@ The words for the editor framed beside code ([Workbench embeds](../013-workspace
 
 ## Canvas element kinds
 
-The element kinds of the project model that no Plan surface places (the diagram Card, badges, flowcharts, concept
-graphics and the rest) keep their own words in their specs ([Elements](../009-elements/README.md)). Where a Plan
-card and the diagram **Card** could meet, the Plan one is always called a **Plan card**.
+The diagram kinds liveplanner was forked with (the diagram Card, badges, flowcharts, concept graphics and the rest)
+are retired: Plan has none, and a stored one is dropped on load
+([Diagram kinds Plan has no](../009-elements/retired-kinds.md)). A **card** in Plan is always a Plan card.
 
 ## Offline
 

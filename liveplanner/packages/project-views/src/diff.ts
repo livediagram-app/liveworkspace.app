@@ -30,16 +30,7 @@ const CHANGE = { one: 'change', many: 'changes' };
 const NONE = 'none';
 
 // The stored fields each kind of change speaks for; anything else that differs is an "other field".
-const SUMMARY_SOURCES = [
-  'cells',
-  'entityFields',
-  'code',
-  'codeLanguage',
-  'pieSlices',
-  'lineSeries',
-  'lineCategories',
-  'checklistItems',
-];
+const SUMMARY_SOURCES = ['cells', 'pieSlices', 'lineSeries', 'lineCategories'];
 const ATTRIBUTE_SOURCES = [
   'iconId',
   'link',
@@ -49,18 +40,9 @@ const ATTRIBUTE_SOURCES = [
   'actions',
   'esDraft',
   'responses',
-  'decisionStatus',
   'pickerResult',
   'pickerDrawn',
   'pickerRolledAt',
-  'stats',
-  'processSteps',
-  'navLinks',
-  'legendItems',
-  'rating',
-  'progress',
-  'railCount',
-  'pageTitle',
 ];
 const STYLE_FIELDS = STYLE_KEYS.map((k) => k.field);
 const ALWAYS_COVERED = ['id', 'packedPoints'];

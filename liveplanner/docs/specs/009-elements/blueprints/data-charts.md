@@ -1,4 +1,6 @@
-# Data charts (pie, bar, line and their chart types) and the legend: blueprint
+# Data charts (pie, bar, line and their chart types): blueprint
+
+Plan has no Legend element ([Diagram kinds Plan has no](../retired-kinds.md)); its rows below are gone with it.
 
 Derived from [Data charts (pie + bar + line)](../pie-chart.md). The spec decides; this file only
 adds engineering precision. Defaults applied where the spec is silent are ledgered in
@@ -21,7 +23,6 @@ Scope, by file:
 | `../packages/element-model/src/chart-drop-size.ts`                                                                                     | `chartDropInBox`: a chart dropped on a slide or infographic page, sized for it                                                                                          |
 | `../packages/model-core/src/label-font.ts`                                                                                             | `LEGEND_FONT_PX`, `legendFontPx`                                                                                                                                        |
 | `../packages/element-model/src/svg-render-charts.ts`                                                                                   | `svgPieChart`, `svgBarChart`, `svgLineChart` (each draws its kind's types from `chart-marks`)                                                                           |
-| `packages/project/src/svg-render-shapes.ts`                                                                                            | `svgLegendShape`                                                                                                                                                        |
 | `packages/project/src/svg-render.ts`                                                                                                   | Export: resolves the chart palette per tab, routes the legend                                                                                                           |
 | `packages/project/src/svg-render-body.ts`                                                                                              | `svgElementBody`: routes the three charts to their emitters with the tab ramp                                                                                           |
 | `packages/project/src/validate.ts`, `validate-shape.ts`                                                                                | `SHAPE_KINDS`, array bounds, `chartPalette`, `legendItems` checks (shared: `packages/element-model/src/shape-field-checks.ts`)                                          |
@@ -33,35 +34,31 @@ Scope, by file:
 | `../packages/workbench/src/hooks/canvas/useChartHover.ts`                                                                              | Hover key per mark                                                                                                                                                      |
 | `apps/editor/components/dialogs/LineDataDialog.tsx`                                                                                    | The line data grid modal and CSV import                                                                                                                                 |
 | `apps/editor/components/palette/ElementDataSections.tsx`                                                                               | Data, Legend and Chart sections; the chart Animation tiles                                                                                                              |
-| `apps/editor/components/palette/context-menu-data-editors.tsx`                                                                         | `PieDataEditor`, `LineDataSummary`, `LegendDataEditor`                                                                                                                  |
 | `apps/editor/components/palette/context-menu-tiles.tsx`, `packages/workbench/src/components/palette/context-menu-tiles.tsx`            | `LegendPositionTiles`                                                                                                                                                   |
 | `apps/editor/components/palette/TypographySections.tsx`                                                                                | `LegendTextSize`                                                                                                                                                        |
 | `apps/editor/components/palette/PresetSections.tsx`, `StylePresets.tsx` (`packages/workbench/src/components/palette/StylePresets.tsx`) | `ChartPalettePresetsSection`, `ChartPalettePresets`                                                                                                                     |
 | `apps/editor/lib/style-presets.ts`                                                                                                     | `applyChartPaletteToEl`                                                                                                                                                 |
 | `apps/editor/hooks/canvas/useChartSetters.ts`                                                                                          | Data, legend and animation setters                                                                                                                                      |
 | `apps/editor/hooks/canvas/useStylePreview.ts`                                                                                          | `previewChartPalette` / `commitChartPalette`                                                                                                                            |
-| `apps/editor/hooks/canvas/useDataShapeSetters.ts`                                                                                      | `setLegendItemsSelected`                                                                                                                                                |
 | `apps/editor/components/canvas/EditorCanvasHost.tsx`                                                                                   | Passes `themeChartPalette(getTheme(activeTab.theme))` to the canvas                                                                                                     |
 
 ## Domain and naming
 
-| Term             | Identifier                                              | Meaning                                                  |
-| ---------------- | ------------------------------------------------------- | -------------------------------------------------------- |
-| Chart            | `isChartShape(kind)`                                    | `'pie-chart' \| 'bar-chart' \| 'line-chart'`             |
-| Chart type       | `ChartType`, `chartTypeOf(el)`                          | Column, Bar, Line, Area, Scatter, Pie, Doughnut          |
-| Variant          | `chartVariant: ChartVariant`                            | `'horizontal' \| 'area' \| 'scatter' \| 'doughnut'`      |
-| Datum (1-D)      | `PieSlice = { label, value, color? }` in `pieSlices`    | One slice or bar                                         |
-| Category         | `lineCategories: string[]`                              | One x-axis position of a line chart                      |
-| Series           | `LineSeries = { name, color?, values }` in `lineSeries` | One line, a value per category                           |
-| Chart animation  | `pieAnim: PieAnim`                                      | `'grow' \| 'pop' \| 'spin' \| 'pulse'` on the mark group |
-| Key              | `chartLegend`, `chartLegendPosition`                    | The chart's own legend strip (on unless `false`)         |
-| Chart palette    | `chartPalette: ChartPaletteId`                          | A stored ramp id, the middle colour rung                 |
-| Theme ramp       | `themeChartPalette(theme)`                              | Categorical colours derived from the tab theme           |
-| Built-in ramp    | `PIE_PALETTE` (= the `vivid` palette)                   | The last colour rung                                     |
-| Legend (element) | `ShapeKind` `'legend'`, `isLegendShape`, `legendItems`  | A standalone key card; not a chart                       |
-| Legend row       | `LegendItem = { label, color? }`                        | One dot and one label                                    |
-| Key text size    | `textSize` read through `legendFontPx`                  | 11 / 14 / 18 px                                          |
-| Readout          | `ChartReadout`                                          | The hovered mark's `label: value` box                    |
+| Term            | Identifier                                              | Meaning                                                  |
+| --------------- | ------------------------------------------------------- | -------------------------------------------------------- |
+| Chart           | `isChartShape(kind)`                                    | `'pie-chart' \| 'bar-chart' \| 'line-chart'`             |
+| Chart type      | `ChartType`, `chartTypeOf(el)`                          | Column, Bar, Line, Area, Scatter, Pie, Doughnut          |
+| Variant         | `chartVariant: ChartVariant`                            | `'horizontal' \| 'area' \| 'scatter' \| 'doughnut'`      |
+| Datum (1-D)     | `PieSlice = { label, value, color? }` in `pieSlices`    | One slice or bar                                         |
+| Category        | `lineCategories: string[]`                              | One x-axis position of a line chart                      |
+| Series          | `LineSeries = { name, color?, values }` in `lineSeries` | One line, a value per category                           |
+| Chart animation | `pieAnim: PieAnim`                                      | `'grow' \| 'pop' \| 'spin' \| 'pulse'` on the mark group |
+| Key             | `chartLegend`, `chartLegendPosition`                    | The chart's own legend strip (on unless `false`)         |
+| Chart palette   | `chartPalette: ChartPaletteId`                          | A stored ramp id, the middle colour rung                 |
+| Theme ramp      | `themeChartPalette(theme)`                              | Categorical colours derived from the tab theme           |
+| Built-in ramp   | `PIE_PALETTE` (= the `vivid` palette)                   | The last colour rung                                     |
+| Key text size   | `textSize` read through `legendFontPx`                  | 11 / 14 / 18 px                                          |
+| Readout         | `ChartReadout`                                          | The hovered mark's `label: value` box                    |
 
 Banned synonyms: "series" for a pie datum (say datum or slice), "legend" for the chart's strip in
 code comments where the element is meant (say key vs legend element), "colour scheme" for a chart
@@ -75,7 +72,6 @@ control).
 - Pie and bar seed `pieSlices` from `PIE_DEFAULT_SLICES` (A 40, B 30, C 20); size 260 × 220.
 - Line seeds `LINE_DEFAULT_CATEGORIES` (`Jan`..`Apr`) and `LINE_DEFAULT_SERIES` (two series);
   size 300 × 240.
-- Legend seeds `LEGEND_DEFAULT_ITEMS` (First, Second, Third, no colours); size 180 × 132.
 - Palette tiles in the Data category: `data:pie`, `data:bar`, `data:line`, `data:legend`, each a
   row with a blurb.
 
@@ -94,7 +90,6 @@ for every bar unless a datum sets its own `color` (then its key shows).
 Every ladder goes through `chartRamp(chartPalette, themeRamp)` (`chart-palettes.ts`): the element's
 palette, then the theme ramp, then `PIE_PALETTE`. The legend element's is
 `item.color ?? chartRamp(chartPalette, themeRamp)[i % n]`, on the canvas (`LegendView`, fed the
-canvas ramp) and in the export (`svgLegendShape`, fed `opts.chartPalette`), so a legend matches the
 chart beside it on any theme. The menu's data-row swatches read the same ladder through
 `chartThemeRamp`.
 
@@ -169,7 +164,6 @@ independent of the key (D106).
 5. Style band: Colours and Border are hidden; **Presets** shows `ChartPalettePresets` (eight
    tiles, hover previews, click commits `'ChartPalette'`) and a Reset that clears `chartPalette`
    [GE1]. The quick style panel offers no colour row on a chart [GE18].
-6. Legend element, Tools flyout, **Legend** section: `LegendDataEditor` (rows),
    `LegendTextSize`, then a **Palette** caption over `ChartPalettePresets`, whose reset commits
    `applyChartPaletteToEl(el, null)` (back to the theme's ramp).
 
@@ -185,7 +179,6 @@ independent of the key (D106).
 | `setChartLegendSelected(v)`               | `{ chartLegend: v }`                            | `ChartLegend` |
 | `setChartLegendPositionSelected(p)`       | `{ chartLegend: true, chartLegendPosition: p }` | `ChartLegend` |
 | `setChartTypeSelected(type)`              | each chart's own `chartTypeChange(el, type)`    | `ChartType`   |
-| `setLegendItemsSelected(items)` (legend)  | `{ legendItems }` capped to 40 rows, 120 chars  | `Legend`      |
 
 The data setters match every chart kind, so a mixed pie and line selection writes both field sets
 onto both [GE2].
@@ -319,30 +312,29 @@ fallbacks are silent [GE12].
 
 ## Testing
 
-| Rule                                             | Test                                                                                                                                       | File                                                                   |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `isChartShape` is the three kinds                | is exactly the three chart kinds                                                                                                           | `packages/project/src/data-shapes.test.ts`                             |
-| Types map to kind + variant, changes move data   | chart types cases                                                                                                                          | `packages/project/src/chart-types.test.ts`                             |
-| Each type's marks, scatter x, export parity      | chart marks cases; chart types in the export                                                                                               | `packages/project/src/chart-marks.test.ts`                             |
-| Area / Scatter export of 500 × 12 within budget  | lays out 500 categories × 12 series quickly                                                                                                | `packages/project/src/chart-marks.test.ts`                             |
-| Chart Type tiles and setter                      | ChartTypeTiles; setChartTypeSelected cases                                                                                                 | `../packages/workbench/src/components/palette/ChartTypeTiles.test.tsx` |
-| Key Below by default, side strip, hidden         | chartFrame layout cases (seven)                                                                                                            | `apps/editor/lib/chart.test.ts`                                        |
-| Per-datum colour, else cycle the palette         | prefers an explicit slice colour, else cycles the palette                                                                                  | `apps/editor/lib/chart.test.ts`                                        |
-| Empty data falls back to samples                 | falls back to the default slices when the element has none                                                                                 | `apps/editor/lib/chart.test.ts`                                        |
-| Palettes: eight colours, unique, resolvable      | chart palettes cases                                                                                                                       | `packages/project/src/chart-palettes.test.ts`                          |
-| Preset writes only the palette                   | sets the palette on a chart without touching its data                                                                                      | `apps/editor/lib/style-presets.test.ts`                                |
-| Key sizes 11 / 14 / 18, export parity            | legendFontPx cases                                                                                                                         | `packages/project/src/label-font.test.ts`                              |
-| CSV parsing                                      | parseCsvLineData cases                                                                                                                     | `apps/editor/lib/csv.test.ts`                                          |
-| Data / anim / legend setters                     | pie chart setter cases                                                                                                                     | `apps/editor/hooks/canvas/useElementStyle.test.ts`                     |
-| Export draws charts unframed                     | leaves a chart unframed; draws more than a box and a label for each of them                                                                | `packages/project/src/export-consistency.test.ts`                      |
-| Menu row drafts survive a re-render, follow data | keeps a typed draft through a re-render with the same rows; follows the element when its rows change (`PieDataEditor`, `LegendDataEditor`) | `apps/editor/components/palette/context-menu-data-editors.test.tsx`    |
-| Line dialog suspends at its own boundary         | each carry their own Suspense boundary (ssr: false or a loading component)                                                                 | `apps/editor/lib/dynamic-has-boundary.test.ts`                         |
-| Every kind renders without NaN                   | never emits NaN or undefined                                                                                                               | `packages/project/src/svg-render-coverage.test.ts`                     |
-| Ladder: datum > chart palette > theme > built-in | partial (`chartFrame` only); none for `themeChartPalette` [GE11]                                                                           |                                                                        |
-| Reset clears the palette                         | none [GE1]                                                                                                                                 |                                                                        |
-| Legend matches an adjacent chart                 | exported legend takes the theme ramp                                                                                                       | `packages/project/src/chart-palettes.test.ts`                          |
-| Grow / pop once, spin / pulse loop               | none [GE11]                                                                                                                                |                                                                        |
-| Readout on hover regardless of the key           | none [GE11]                                                                                                                                |                                                                        |
+| Rule                                             | Test                                                                        | File                                                                   |
+| ------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `isChartShape` is the three kinds                | is exactly the three chart kinds                                            | `packages/project/src/data-shapes.test.ts`                             |
+| Types map to kind + variant, changes move data   | chart types cases                                                           | `packages/project/src/chart-types.test.ts`                             |
+| Each type's marks, scatter x, export parity      | chart marks cases; chart types in the export                                | `packages/project/src/chart-marks.test.ts`                             |
+| Area / Scatter export of 500 × 12 within budget  | lays out 500 categories × 12 series quickly                                 | `packages/project/src/chart-marks.test.ts`                             |
+| Chart Type tiles and setter                      | ChartTypeTiles; setChartTypeSelected cases                                  | `../packages/workbench/src/components/palette/ChartTypeTiles.test.tsx` |
+| Key Below by default, side strip, hidden         | chartFrame layout cases (seven)                                             | `apps/editor/lib/chart.test.ts`                                        |
+| Per-datum colour, else cycle the palette         | prefers an explicit slice colour, else cycles the palette                   | `apps/editor/lib/chart.test.ts`                                        |
+| Empty data falls back to samples                 | falls back to the default slices when the element has none                  | `apps/editor/lib/chart.test.ts`                                        |
+| Palettes: eight colours, unique, resolvable      | chart palettes cases                                                        | `packages/project/src/chart-palettes.test.ts`                          |
+| Preset writes only the palette                   | sets the palette on a chart without touching its data                       | `apps/editor/lib/style-presets.test.ts`                                |
+| Key sizes 11 / 14 / 18, export parity            | legendFontPx cases                                                          | `packages/project/src/label-font.test.ts`                              |
+| CSV parsing                                      | parseCsvLineData cases                                                      | `apps/editor/lib/csv.test.ts`                                          |
+| Data / anim / legend setters                     | pie chart setter cases                                                      | `apps/editor/hooks/canvas/useElementStyle.test.ts`                     |
+| Export draws charts unframed                     | leaves a chart unframed; draws more than a box and a label for each of them | `packages/project/src/export-consistency.test.ts`                      |
+| Line dialog suspends at its own boundary         | each carry their own Suspense boundary (ssr: false or a loading component)  | `apps/editor/lib/dynamic-has-boundary.test.ts`                         |
+| Every kind renders without NaN                   | never emits NaN or undefined                                                | `packages/project/src/svg-render-coverage.test.ts`                     |
+| Ladder: datum > chart palette > theme > built-in | partial (`chartFrame` only); none for `themeChartPalette` [GE11]            |                                                                        |
+| Reset clears the palette                         | none [GE1]                                                                  |                                                                        |
+| Legend matches an adjacent chart                 | exported legend takes the theme ramp                                        | `packages/project/src/chart-palettes.test.ts`                          |
+| Grow / pop once, spin / pulse loop               | none [GE11]                                                                 |                                                                        |
+| Readout on hover regardless of the key           | none [GE11]                                                                 |                                                                        |
 
 ## Constants and configuration
 

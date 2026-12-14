@@ -1,4 +1,4 @@
-import { withInlineIcon, type Element } from '@liveplanner/project';
+import type { Element } from '@liveplanner/project';
 
 interface InlineIconMutatorsDeps {
   // True while edits are blocked (read-only share role / locked tab). Every
@@ -56,7 +56,7 @@ export function useInlineIconMutators({ editsBlocked, commit, tick }: InlineIcon
           // Onto an icon: the dragged icon replaces its glyph; the target keeps its box,
           // place and style, and the dragged one is used up.
           if (e.shape === 'icon') return { ...e, iconId: glyph };
-          return withInlineIcon(e, glyph, position);
+          return { ...e, iconId: glyph, ...(position ? { iconPosition: position } : {}) };
         });
     });
     // No `Element·Added` here: the glyph is an icon that was already counted

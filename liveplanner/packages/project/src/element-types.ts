@@ -17,16 +17,8 @@ import type {
 import type { ElementShadow } from '@liveworkspace/element-model/shadow';
 import type { ShapeMarker } from '@liveworkspace/model-core/shape-marker';
 import type { AccentEdge } from '@liveworkspace/element-model/accent-edge';
-import type { CardMedia } from '@liveworkspace/element-model/card';
-import type { ChipLook } from '@liveworkspace/element-model/chip';
-import type { AttachPoint } from '@liveworkspace/element-model/attachment';
-import type { BoundaryStyle } from '@liveworkspace/element-model/boundary';
-import type { ConceptAnim, ConceptRow, PyramidVariant } from '@liveworkspace/element-model/concept';
 import type { PenColourName } from '@liveworkspace/element-model/pen-colours';
 import type { QuickSwatchSlot } from '@liveworkspace/element-model/quick-swatches';
-import type { CodeThemeId } from '@liveworkspace/model-core/code-themes';
-import type { MindFlow, MindSpacing } from '@liveworkspace/element-model/mind-flow';
-import type { FlowchartDirection } from './flowchart';
 import type { ChartPaletteId } from '@liveworkspace/element-model/chart-palettes';
 import type { ChartVariant } from '@liveworkspace/element-model/chart-types';
 import type { ChartSource, SheetAnchor } from './chart-source';
@@ -35,14 +27,9 @@ import type { IconSize } from '@liveworkspace/model-core/icon-size';
 import type { IconWeight } from '@liveworkspace/model-core/icon-weight';
 import type { EmbedProvider } from './youtube';
 import type { ParticipantResponse } from './responses';
-import type { HeroCaption, StatItem } from '@liveworkspace/element-model/web-components';
-import type { DecisionStatus } from './collab-shapes';
+import type { HeroCaption } from '@liveworkspace/element-model/web-components';
 import type {
   AnimationSpeed,
-  ChecklistItem,
-  EntityField,
-  LegendItem,
-  CodeLanguage,
   ElementId,
   ElementLink,
   IconAnimation,
@@ -51,22 +38,12 @@ import type {
   Padding,
   PieAnim,
   PieSlice,
-  ProgressAnim,
-  RatingAnim,
   ShapeKind,
   TextAlignX,
   TextAlignY,
   TextSize,
   TextSizePreset,
 } from './index';
-import type { KeyRow } from '@liveworkspace/element-model/diagram-key';
-import type { MindLook } from '@liveworkspace/element-model/person-node';
-import type {
-  SequenceElementMessage,
-  SequenceElementParticipant,
-} from '@liveworkspace/element-model/sequence-element';
-import type { StackAlign, StackDirection } from '@liveworkspace/element-model/stack';
-import type { Anchor } from '@liveworkspace/element-model/arrow-types';
 
 // Where a chart's legend sits relative to the plot (docs/specs/009-elements/pie-chart.md). 'off' is modelled
 // separately by `chartLegend: false`, so this only covers the four placements.
@@ -125,20 +102,6 @@ export type ShapeElement = {
   // 'left' when unset. Chosen by which side of the shape the icon was
   // dropped on.
   iconPosition?: IconPosition;
-  // Progress elements (docs/specs/009-elements/progress.md), only meaningful when `shape` is
-  // 'progress-bar' / 'progress-ring'. `progress` is the filled percentage
-  // (0–100, defaults to 50); `progressAnim` animates how the fill behaves.
-  // Edited from the element's context menu.
-  progress?: number;
-  progressAnim?: ProgressAnim;
-  // Loop speed for `progressAnim` (slow / normal / fast), same multiplier as
-  // the other animations. Undefined = normal.
-  progressAnimSpeed?: AnimationSpeed;
-  // Whether the animation repeats. `fill` defaults to playing ONCE and holding
-  // the filled state (so a dropped progress bar fills in and stays done, not a
-  // perpetual loop); `pulse` / `stripes` are continuous and default to looping.
-  // The context-menu toggle overrides this per element.
-  progressAnimRepeat?: boolean;
   x: number;
   y: number;
   width: number;
@@ -174,26 +137,9 @@ export type ShapeElement = {
   // "Imported and pasted content"): drawn in the version tuned for the viewer's board when
   // `textColor` is unset.
   penTextColour?: PenColourName;
-  // Fill for an element's HEADING area, where it has one distinct from its
-  // body: a table's header row (docs/specs/008-canvas/canvas-and-palette.md) and a lane's title gutter
-  // (docs/specs/009-elements/lane.md). Unset falls back to each one's own historical default, a
-  // tint of the grid stroke for a table and a 10% wash of the lane's stroke
-  // for a lane, so an unset heading looks exactly as it always did.
-  //
-  // Separate from `fillColor` because they are separate surfaces: a lane's
-  // body and its title strip are the two halves a swimlane is made of, and
-  // wanting a coloured heading over a plain body is the normal case, not an
-  // exotic one.
+  // Fill for a shape's heading area (docs/specs/008-canvas/canvas-and-palette.md). Unset falls back to its own
+  // default.
   headerFill?: string;
-  // Thickness of that heading area in element-space px: a lane's gutter is
-  // 132 wide down a side and 64 tall across the top by default, and those
-  // numbers only ever suited the titles they were measured against. Drag the
-  // seam to change it. Unset keeps the default for the lane's orientation, so
-  // an untouched lane is exactly as it was.
-  headerSize?: number;
-  // A lane's title turned a quarter to read bottom to top in its side strip
-  // (docs/specs/009-elements/lane.md "Upright titles"). Absent reads across.
-  titleOrientation?: 'upright';
   // When set, theme transforms (recolour / switch / reset) leave this
   // shape's `fillColor` alone, so an intrinsic fill survives a theme
   // change the way a sticky note keeps its amber. Used by template
@@ -234,13 +180,6 @@ export type ShapeElement = {
   // same slot. Cleared the moment that colour is set any other way.
   strokeSwatch?: QuickSwatchSlot;
   fillSwatch?: QuickSwatchSlot;
-  // Portal (docs/specs/009-elements/portal-element.md): the id of the portal this one leads to, on the same tab.
-  // Only meaningful on the 'portal' kind. Absent = an unpaired portal, which is
-  // inert and says so — a portal to nowhere shouldn't silently swallow clicks.
-  portalTarget?: ElementId;
-  // Tab window (docs/specs/009-elements/tab-window.md, retired): the id of the tab of this project a stored window
-  // showed, which names its frame. Only meaningful on the 'tab-window' kind; a tab that is gone reads "Tab Window".
-  windowTabId?: string;
   // Session button (docs/specs/012-collaboration/session-button.md): which session tool pressing this element starts
   // for the room, and its one setting. Only meaningful on 'session-button';
   // absent means a default five-minute timer, so a button authored without one
@@ -271,22 +210,6 @@ export type ShapeElement = {
   // the round after, and an element update for the SAME round leaves the
   // receiver's answers alone. Absent until the first clear.
   collabRound?: string;
-  // Decision record (docs/specs/012-collaboration/decision-record.md): the status chip, the day it was taken
-  // (`YYYY-MM-DD`, a date rather than a timestamp), and the reasons. The
-  // element's `label` is the decision STATEMENT, so it needs no extra field.
-  decisionStatus?: DecisionStatus;
-  decisionDate?: string;
-  decisionDrivers?: string[];
-  // A timeline rail saved before the Timeline (docs/specs/009-elements/concept-graphics.md "Timeline"): its point count
-  // and labels, read once to make its milestones (element-normalise railToTimeline) and never written again.
-  railCount?: number;
-  railLabels?: string[];
-  // Rating (docs/specs/009-elements/rating.md): the score in filled stars (0..RATING_MAX) + its optional
-  // animation. Only meaningful on the 'rating' kind.
-  rating?: number;
-  ratingAnim?: RatingAnim;
-  ratingAnimSpeed?: AnimationSpeed;
-  ratingAnimRepeat?: boolean;
   // Data charts (docs/specs/009-elements/pie-chart.md): the labelled data + its optional animation, shared
   // by the pie + bar chart kinds (the `pie*` names are kept for data
   // round-trip). `chartLegend` toggles the legend (default on).
@@ -310,9 +233,6 @@ export type ShapeElement = {
   // series (CSV-importable). Only meaningful on the 'line-chart' kind.
   lineCategories?: string[];
   lineSeries?: LineSeries[];
-  // Legend (docs/specs/009-elements/pie-chart.md): the colour-coded rows. Only meaningful on the 'legend'
-  // kind; bounded in validate.ts.
-  legendItems?: LegendItem[];
   // Chart palette (docs/specs/009-elements/pie-chart.md): which categorical ramp the slices / series take
   // when they carry no colour of their own. Only meaningful on the chart
   // kinds; absent = the tab theme's palette, as before.
@@ -323,111 +243,6 @@ export type ShapeElement = {
   // Where a chart drawn from a sheet sits in its Sheet (docs/specs/029-sheets/sheet.md "Charts"): the Sheet draws it
   // over its cells and the canvas does not. Only meaningful with chartSource; absent = it floats over the canvas.
   sheetAnchor?: SheetAnchor;
-  // Code block (docs/specs/009-elements/code-block.md): the snippet text + its highlight language. Only
-  // meaningful on the 'code-block' kind; bounded in validate.ts.
-  code?: string;
-  codeLanguage?: CodeLanguage;
-  // Which colour scheme the card paints in (see code-themes.ts). Absent =
-  // 'midnight', the single look the block shipped with, so older projects are
-  // untouched.
-  codeTheme?: CodeThemeId;
-  // Whether a line longer than the card wraps instead of running off it.
-  // Absent = true: a snippet you cannot read the end of is not a snippet, and
-  // the card is usually narrower than the code someone pastes into it. Set
-  // false to keep long lines on one line (and off the card).
-  codeWrap?: boolean;
-  // Record (docs/specs/009-elements/entity.md): the rows of a UML class / ER entity box. Only
-  // meaningful on the 'entity' kind; bounded in validate.ts. The element's
-  // `label` is the record's TITLE, so a record needs no extra name field.
-  entityFields?: EntityField[];
-  // Mind node (docs/specs/009-elements/mind-node.md): which node owns this one. Absent = a root.
-  //
-  // A child pointer rather than a `children[]` array: single-valued, so it
-  // cannot disagree with itself, and deleting a parent leaves a dangling id
-  // (which reads as "this is a root now") rather than a corrupt tree.
-  mindParentId?: ElementId;
-  // The shape the map grows in (docs/specs/009-elements/mind-node.md). Read off the tree's ROOT and
-  // applied to the whole tree; absent = 'tree', the one arrangement growth
-  // shipped with, so every map already drawn keeps its shape.
-  mindFlow?: MindFlow;
-  // How far apart the map's nodes sit (docs/specs/009-elements/mind-node.md "Spacing"). Read off the ROOT like
-  // `mindFlow`; absent = 'comfortable', the gaps every map had before, so no map moves.
-  mindSpacing?: MindSpacing;
-  // Flowchart (docs/specs/009-elements/flowchart.md): the chart this step or lane belongs to, minted as the
-  // id of its first step. The ONLY thing that makes a shape a step: a diamond without it is a diamond.
-  flowchartId?: string;
-  // Which way the chart flows, written to every step together so no single delete loses it. Absent =
-  // down, or right once the chart has lanes.
-  flowDirection?: FlowchartDirection;
-  // The chart's lane this step sits in. Absent, or naming a lane that is gone, reads as the first lane.
-  flowLaneId?: ElementId;
-  // Page masthead (docs/specs/009-elements/page-element.md): the fixed heading + subtitle above the body.
-  // Meaningful on the 'page' kind, and reused by two web components
-  // (docs/specs/009-elements/web-components-and-no-groups.md) for the same job — a single-line heading beside the
-  // multi-line label: a banner's subtitle (`pageSubtitle`) and a callout's
-  // heading (`pageTitle`). Bounded in validate.ts.
-  //
-  // Separate fields, not the first two lines of the body: a page's title is
-  // structure, not prose. Keeping them apart means the body can be reordered,
-  // reformatted or emptied without the heading moving or vanishing, and the
-  // masthead can be styled as a masthead rather than as whatever the first
-  // line of the rich text happens to be.
-  //
-  // Plain strings, not rich runs: a title has one look, set by the element.
-  pageTitle?: string;
-  pageSubtitle?: string;
-  // Card slots (docs/specs/009-elements/card.md): media at the top left (absent = none), the header band (stored
-  // only when on) and up to six tag chips along the bottom. Title and meta line are pageTitle / pageSubtitle.
-  cardMedia?: CardMedia;
-  cardHeader?: boolean;
-  tags?: string[];
-  // Badge and Step number (docs/specs/009-elements/badge.md): the look (absent = the kind's default), the host it is
-  // attached to and the point it sits on (both or neither).
-  chipLook?: ChipLook;
-  attachedTo?: ElementId;
-  attachAt?: AttachPoint;
-  // A pointer note's tip held on an arrow anchor of its host (pointer-note.md "Attaching the tip"); wins over attachAt.
-  pointerAnchor?: Anchor;
-  // A pointer note's tip, relative to its top-left (docs/specs/009-elements/pointer-note.md).
-  pointerTip?: { x: number; y: number };
-  // A diagram key's derived rows and the author's meaning per row id (docs/specs/009-elements/diagram-key.md).
-  keyRows?: KeyRow[];
-  keyMeanings?: Record<string, string>;
-  // A stack's arrangement (docs/specs/009-elements/stack.md); each absent = its default.
-  stackDirection?: StackDirection;
-  stackAlign?: StackAlign;
-  stackGap?: number;
-  stackPadding?: number;
-  stackColumns?: number;
-  // A sequence diagram's rows, Numbered and Play (docs/specs/009-elements/sequence-diagram.md).
-  sequenceParticipants?: SequenceElementParticipant[];
-  sequenceMessages?: SequenceElementMessage[];
-  sequenceNumbered?: boolean;
-  sequenceAnim?: 'play';
-  sequenceAnimSpeed?: AnimationSpeed;
-  sequenceAnimRepeat?: boolean;
-  // A mind node drawn as a person (docs/specs/009-elements/org-chart.md); absent = an ordinary mind node.
-  mindLook?: MindLook;
-  // A boundary's look (docs/specs/009-elements/boundary.md); absent = Tab.
-  boundaryStyle?: BoundaryStyle;
-  // Concept graphics (docs/specs/009-elements/concept-graphics.md): the rows (a layer, tier or step each, with an
-  // optional note), a pyramid's variant (absent = pyramid) and the Concept animation with its speed and repeat.
-  conceptRows?: ConceptRow[];
-  pyramidVariant?: PyramidVariant;
-  conceptAnim?: ConceptAnim;
-  conceptAnimSpeed?: AnimationSpeed;
-  conceptAnimRepeat?: boolean;
-  // A hub's spokes (docs/specs/009-elements/concept-graphics.md); absent = drawn, `false` = off.
-  hubSpokes?: boolean;
-  // Web components (docs/specs/009-elements/web-components-and-no-groups.md), bounded in validate.ts: a stat row's KPI
-  // cards, a process's step captions (one circle each, numbered by position)
-  // and a header's nav links. Each only meaningful on its own kind.
-  stats?: StatItem[];
-  processSteps?: string[];
-  navLinks?: string[];
-  // Checklist (docs/specs/009-elements/checklist.md): the checkable rows. Only meaningful on the
-  // 'checklist' kind; bounded in validate.ts.
-  checklistItems?: ChecklistItem[];
   // Plan board set-up and Plan card reference (docs/specs/026-plan/plan-board.md). Only meaningful on
   // the 'plan-board' and 'plan-card' kinds; the items they show live in the project's item store.
   planBoard?: PlanBoardSetup;
@@ -1214,8 +1029,6 @@ const UNTYPED_SHAPES = new Set<string>([
   'plan-card',
   'plan-view',
   'plan-sheet',
-  // A stored tab window is a frame named for its tab (docs/specs/009-elements/tab-window.md); nothing to write on it.
-  'tab-window',
 ]);
 
 export function takesTypedLabel(el: { type: string; shape?: string }): boolean {

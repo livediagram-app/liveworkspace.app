@@ -1,8 +1,6 @@
 import {
   SHAPE_DETAIL_STROKE_PX,
   SHAPE_KINDS,
-  isCollabPanelShape,
-  isWebComponentShape,
   shapeGeometry,
   type ShapeKind,
   type ShapePart,
@@ -36,21 +34,12 @@ export function isSvgRenderedShape(kind: ShapeKind): boolean {
   // routed to the plain HTML box path instead, so it renders a square box rather
   // than an invisible node. Valid kinds keep their existing routing.
   if (!SHAPE_KINDS.has(kind)) return false;
-  // A page (docs/specs/009-elements/page-element.md) is a plain rectangle with a fill and a border, so it
-  // belongs on the CSS box path with square — the SVG overlay has no case for
-  // it and would draw an invisible element.
-  // A portal (docs/specs/009-elements/portal-element.md) is likewise a plain filled
-  // rounded box with its own content drawn on top, so it belongs on the CSS
-  // box path too. Left on the SVG path it rendered as a TRANSPARENT box — the
-  // overlay has no case for the kind, so nothing drew the fill at all.
   return (
     kind !== 'square' &&
     kind !== 'circle' &&
     kind !== 'stadium' &&
     kind !== 'browser' &&
-    kind !== 'page' &&
     // This predicate is allow-BY-DEFAULT, so a new CSS-drawn kind left off it renders as a transparent nothing.
-    kind !== 'portal' &&
     kind !== 'session-button' &&
     kind !== 'picker' &&
     // A comment pin (docs/specs/012-collaboration/comment-pin.md) draws its own bubble; the wrapper box behind it
@@ -58,34 +47,6 @@ export function isSvgRenderedShape(kind: ShapeKind): boolean {
     kind !== 'comment-pin' &&
     // An action panel (docs/specs/012-collaboration/action-panel.md) is the same card, for an assigned action.
     kind !== 'action-card' &&
-    // A mind node (docs/specs/009-elements/mind-node.md) is a rounded filled box with a label, same as
-    // the four above. This predicate is allow-BY-DEFAULT, so a new CSS-drawn
-    // kind that isn't listed here renders as a transparent nothing.
-    kind !== 'mind-node' &&
-    // A lane (docs/specs/009-elements/lane.md) is a filled band with a gutter drawn on top — CSS box
-    // path, same as the rest of this list.
-    kind !== 'lane' &&
-    // A boundary (docs/specs/009-elements/boundary.md) is a CSS box like the lane, its face drawn on top.
-    kind !== 'boundary' &&
-    // A pointer note (docs/specs/009-elements/pointer-note.md) is a CSS box, its leader drawn by an overlay.
-    kind !== 'pointer-note' &&
-    // A diagram key (docs/specs/009-elements/diagram-key.md) is a CSS box with its rows on top.
-    kind !== 'diagram-key' &&
-    // A stack (docs/specs/009-elements/stack.md) is a CSS box (a dashed outline) behind what it holds.
-    kind !== 'stack' &&
-    // A sequence diagram (docs/specs/009-elements/sequence-diagram.md) is a CSS box with its picture on top.
-    kind !== 'sequence' &&
-    // A record (docs/specs/009-elements/entity.md) is a filled box with rows drawn on top.
-    kind !== 'entity' &&
-    // The collaboration elements (docs/specs/012-collaboration/temperature-check.md, decision-record.md) are filled rounded
-    // cards with their own face drawn on top — the CSS box path, like every
-    // kind above. Left off this list they rendered as a transparent nothing,
-    // exactly as the mind-node comment above warns.
-    !isCollabPanelShape(kind) &&
-    // The web components (docs/specs/009-elements/web-components-and-no-groups.md): a callout is a bordered card with its
-    // content on top, and the rest paint their own surfaces (they are
-    // self-painting, so the box path gives them a bare wrapper).
-    !isWebComponentShape(kind) &&
     // The Plan board, card and view (docs/specs/026-plan/plan-board.md, plan-views.md) paint their own surfaces.
     kind !== 'plan-board' &&
     kind !== 'plan-card' &&

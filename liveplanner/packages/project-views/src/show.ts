@@ -11,7 +11,6 @@ import {
   boxOf,
   isObject,
   numberField,
-  stringField,
   textField,
   threadOf,
   cellThreadsOf,
@@ -51,7 +50,7 @@ const SHOWN_ELSEWHERE = new Set([
   'from',
   'to',
 ]);
-const BLOCK_FIELDS = new Set(['cells', 'entityFields', 'commentThread', 'cellComments']);
+const BLOCK_FIELDS = new Set(['cells', 'commentThread', 'cellComments']);
 // Plain-text mirrors' runs and packed geometry: noise beside the fields they mirror.
 const MIRROR_FIELDS = ['richText', 'noteRich', 'packedPoints'];
 
@@ -216,15 +215,6 @@ function blockLines(el: Element, fields: Record<string, unknown>): ViewLine[] {
         cellText(typeof c === 'string' ? c : ''),
       );
       lines.push({ text: `    | ${cells.join(' | ')} |`, noun: LINE });
-    }
-  }
-  const entityFields = arrayField(fields, 'entityFields').filter(isObject);
-  if (entityFields.length > 0) {
-    lines.push({ text: '  fields:', noun: LINE });
-    for (const field of entityFields) {
-      const type = stringField(field, 'type');
-      const name = cellText(stringField(field, 'name') ?? '');
-      lines.push({ text: `    - ${name}${type === null ? '' : ` ${cellText(type)}`}`, noun: LINE });
     }
   }
   const thread = threadOf(el);

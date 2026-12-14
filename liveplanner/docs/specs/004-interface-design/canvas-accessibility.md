@@ -21,9 +21,8 @@ delete, undo, label edit via Space) that already work on a selection.
 - **No wrap, no trap:** Tab past the last element (or Shift+Tab before the
   first) falls through to the browser default, so keyboard focus can always
   leave the canvas. Escape keeps its existing behaviour (clear selection /
-  exit transient modes). An element that grows on Tab (a mind node, a flowchart step) gives way only when a
-  pointer or an edit selected it: one the walk itself just reached keeps Tab as traversal, or every press would
-  grow a new node and focus could never leave.
+  exit transient modes). No Plan element grows on Tab (the mind node and flowchart step that did are
+  [diagram kinds Plan has no](../009-elements/retired-kinds.md)), so Tab is always traversal.
 - **F6 moves between regions.** Tab is busy inside the canvas, walking its elements, so on a real project the
   chrome after it in the tab order (the palette strip, the bottom controls, the tab bar) sat behind dozens of
   presses. F6 moves focus to the next region and Shift+F6 to the previous, wrapping round, in screen order:
@@ -54,7 +53,7 @@ delete, undo, label edit via Space) that already work on a selection.
   `describeOne`): `Square "Login"`, `Sticky note`, `Arrow
 "yes"`. Arrows carry the same on their SVG group.
 - An element whose face holds controls of its own is a named `role="group"` instead (`elementRole`): the session
-  buttons (timer, vote), checklists, temperature checks, pickers, decision records, comment pins, action cards, pages, a table (its cells edit in place, and selected it shows its column and row options), an embed, a link card, an image still waiting for its picture, and any element showing indicator buttons (its link, note, action or comments, [Element indicators](../008-canvas/element-indicators.md)). An
+  buttons (timer, vote), pickers, comment pins, action cards, a table (its cells edit in place, and selected it shows its column and row options), an embed, a link card, an image still waiting for its picture, and any element showing indicator buttons (its link, note, action or comments, [Element indicators](../008-canvas/element-indicators.md)). An
   img's children are presentational, so as pictures their Start, tick and answer buttons could
   not be reached with a screen reader.
 - A session button is named by the tool it starts (`Timer`, `Stopwatch`, `Dot vote`), never the generic

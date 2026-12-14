@@ -24,7 +24,6 @@ import { type Element, type Tab, voteHidesCursors } from '@liveplanner/project';
 import type { ItemTypeDef } from '@liveplanner/items';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
 import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
-import { useTagColourSetter } from '@/hooks/editor/useTagColourSetter';
 import { useEditorBroadcast } from '@/hooks/collab/useEditorBroadcast';
 import { useCommentReactionScope } from '@/hooks/collab/useCommentReactionScope';
 import { useTokenTeams } from '@/lib/explorer-host';
@@ -78,7 +77,6 @@ export function useEditorPlanData(
   const { activeId, selectionStore, sessionTabScope, setActiveId, setSelectedId } = selectionSlice;
   const {
     applyRemoteOp,
-    commitTabs,
     countAppliedOp,
     hydrated,
     itemUndo,
@@ -469,8 +467,6 @@ export function useEditorPlanData(
   });
   // A colour picked with + joins the tab's custom colours, which every picker offers.
   const addCustomColour = useAddCustomColour({ activeId: activeTab.id, canEdit, tickTabs });
-  // A card tag's colour for the tab (docs/specs/009-elements/tag-colours.md).
-  const setTagColour = useTagColourSetter({ activeTab, canEdit, commitTabs });
   // Plan starts on Hand and leaves Format out (docs/specs/026-plan/plan-mode.md "The tools").
   usePlanDefaultTool(canvasTool, setCanvasTool);
   // Vote privacy (docs/specs/012-collaboration/session-tools.md): while a hide-cursors vote is open on this tab,
@@ -536,7 +532,6 @@ export function useEditorPlanData(
     pullRequests: pullRequests.statuses,
     receiveFocusRef,
     receiveCardReleasedRef,
-    setTagColour,
     sheets,
     sheetsCommitRef,
     sheetsPlaceRef,

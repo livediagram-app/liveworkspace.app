@@ -10,19 +10,12 @@ import {
   fieldsOf,
   ARROW_FIELDS,
   BOX_FIELDS,
-  CARD_FIELDS,
-  CODE_FIELDS,
-  CONCEPT_FIELDS,
   DATA_SHAPE_FIELDS,
   FREEHAND_STROKE_FIELDS,
   ICON_FIELDS,
   NOTE_FIELDS,
-  PROGRESS_FIELDS,
-  SEQUENCE_FIELDS,
-  STACK_FIELDS,
   TABLE_GRID_FIELDS,
   TEXT_STYLE_FIELDS,
-  WEB_FIELDS,
 } from '@liveworkspace/element-model/element-fields';
 import type { ArrowElement } from './arrow-types';
 import type {
@@ -38,11 +31,26 @@ import type {
 } from './element-types';
 import type { Element } from './index';
 
-// A Plan tab holds no Sankey diagram (docs/specs/009-elements/sankey.md), so its shapes take the shared data fields
-// without the Sankey's.
-type SankeyField = Extract<(typeof DATA_SHAPE_FIELDS)[number], `sankey${string}`>;
+// A Plan tab holds none of the diagram kinds Plan has no (docs/specs/009-elements/retired-kinds.md), so its shapes
+// take the shared data fields without theirs: only the charts' are left.
+const RETIRED_DATA_FIELDS = new Set([
+  'railCount',
+  'railLabels',
+  'rating',
+  'ratingAnim',
+  'ratingAnimSpeed',
+  'ratingAnimRepeat',
+  'legendItems',
+]);
+type RetiredDataField =
+  | Extract<
+      (typeof DATA_SHAPE_FIELDS)[number],
+      `sankey${string}` | `rating${string}` | `rail${string}`
+    >
+  | 'legendItems';
 const PLAN_DATA_SHAPE_FIELDS = DATA_SHAPE_FIELDS.filter(
-  (f): f is Exclude<(typeof DATA_SHAPE_FIELDS)[number], SankeyField> => !f.startsWith('sankey'),
+  (f): f is Exclude<(typeof DATA_SHAPE_FIELDS)[number], RetiredDataField> =>
+    !f.startsWith('sankey') && !RETIRED_DATA_FIELDS.has(f),
 );
 
 export const ELEMENT_FIELD_NAMES = {
@@ -52,7 +60,6 @@ export const ELEMENT_FIELD_NAMES = {
     'layerId',
     'shape',
     ...ICON_FIELDS,
-    ...PROGRESS_FIELDS,
     ...BOX_FIELDS,
     'label',
     'locked',
@@ -64,8 +71,6 @@ export const ELEMENT_FIELD_NAMES = {
     'textColor',
     'penTextColour',
     'headerFill',
-    'headerSize',
-    'titleOrientation',
     'themeLockFill',
     'fixedSize',
     'strokeWidth',
@@ -76,8 +81,6 @@ export const ELEMENT_FIELD_NAMES = {
     'colorPreset',
     'strokeSwatch',
     'fillSwatch',
-    'portalTarget',
-    'windowTabId',
     'session',
     'pickerSource',
     'pickerOptions',
@@ -87,30 +90,9 @@ export const ELEMENT_FIELD_NAMES = {
     'pickerRolledAt',
     'responses',
     'collabRound',
-    'decisionStatus',
-    'decisionDate',
-    'decisionDrivers',
     ...PLAN_DATA_SHAPE_FIELDS,
     'chartSource',
     'sheetAnchor',
-    ...CODE_FIELDS,
-    'entityFields',
-    'mindParentId',
-    'mindFlow',
-    'mindSpacing',
-    'flowchartId',
-    'flowDirection',
-    'flowLaneId',
-    ...CARD_FIELDS,
-    'pointerTip',
-    'keyRows',
-    'keyMeanings',
-    ...STACK_FIELDS,
-    'mindLook',
-    ...SEQUENCE_FIELDS,
-    'boundaryStyle',
-    ...CONCEPT_FIELDS,
-    ...WEB_FIELDS,
     'planBoard',
     'planCard',
     'planView',

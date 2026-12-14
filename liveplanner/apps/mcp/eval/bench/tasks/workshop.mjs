@@ -12,8 +12,8 @@ import {
 } from '../checks.mjs';
 
 const stickies = (snap) => shapes(snap, 'sticky').filter((s) => (s.label ?? '').trim());
-// The containers a cluster can sit in.
-const themes = (snap) => ['frame', 'lane', 'boundary'].flatMap((k) => shapes(snap, k));
+// The containers a cluster can sit in: Plan's frames (it has no lanes or boundaries).
+const themes = (snap) => shapes(snap, 'frame');
 // A note people add to a board: a sticky on the canvas, or a card on a Plan board (a retro's own way).
 const notes = (snap) => [
   ...stickies(snap).map((s) => s.label),

@@ -7,7 +7,6 @@ import {
   type BoxedElement,
   type Element,
   type Tab,
-  withVariantColours,
 } from '@liveplanner/project';
 import { track, titleCaseType } from '@/lib/telemetry';
 import {
@@ -85,13 +84,7 @@ export function useElementCreation(opts: {
       }),
       {
         edit: true,
-        // A preset's own colour is put back after the theme and the remembered style.
-        style: (el) => {
-          const styled = styleNewElement(el);
-          return (
-            styled.type === 'shape' ? withVariantColours(styled, art?.choice) : styled
-          ) as typeof el;
-        },
+        style: styleNewElement,
       },
     );
     track('Element', 'Added', titleCaseType(kind));

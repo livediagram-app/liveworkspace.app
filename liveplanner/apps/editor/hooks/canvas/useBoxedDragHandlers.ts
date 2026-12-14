@@ -3,13 +3,11 @@ import {
   containerContents,
   lockedLayerElementIds,
   withSheetCharts,
-  withAttached,
   anchorOutward,
   anchorPosition,
   fieldEndPosition,
   isBoxed,
   nearestOfferedAnchor,
-  withMindSubtrees,
   type Anchor,
   type ArrowElement,
 } from '@liveplanner/project';
@@ -81,23 +79,11 @@ export function useBoxedDragHandlers({
     // follow via the rebind pass). Resizing is deliberately excluded — a frame
     // resize re-sizes the section outline and leaves its contents put.
     //
-    // A mind node (docs/specs/009-elements/mind-node.md "Moving a branch") carries its whole subtree
-    // the same way: a branch is one idea, and its points follow its heading. A Sheet carries the charts drawn
-    // from it that sit on it.
+    // A Sheet carries the charts drawn from it that sit on it.
     const ids =
       mode === 'move'
         ? unlocked(
-            // A host's badges and step numbers ride its drag (docs/specs/009-elements/badge.md).
-            withAttached(
-              d.activeTab.elements,
-              withSheetCharts(
-                d.activeTab.elements,
-                withMindSubtrees(
-                  d.activeTab.elements,
-                  containerContents(d.activeTab.elements, baseIds),
-                ),
-              ),
-            ),
+            withSheetCharts(d.activeTab.elements, containerContents(d.activeTab.elements, baseIds)),
           )
         : baseIds;
 

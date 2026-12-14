@@ -40,7 +40,6 @@ import {
   withThreadAt,
   type CellCommentThreads,
 } from './cell-comments';
-import type { ChecklistItem } from '@liveworkspace/element-model/data-shapes';
 import {
   RESPONSES_MAX,
   RESPONSE_VALUE_MAX,
@@ -74,10 +73,6 @@ export type ElementDelta =
       at: number;
       round?: string;
     }
-  // Tick or untick one checklist row (docs/specs/009-elements/checklist.md). Rows have no ids, so the row
-  // is named by its index AND its text: a peer who reordered or retitled the
-  // rows meanwhile gets the row with that text, or nothing.
-  | { kind: 'check'; index: number; text: string; done: boolean }
   // Comment threads (docs/specs/008-canvas/canvas-and-palette.md): append, delete, the server's id replacing the
   // local one, and resolve / unresolve. `cell` names a Sheet cell's thread (docs/specs/029-sheets/sheet.md "Cell
   // comments") instead of the element's own; a remove or a rekey finds its comment in whichever thread holds it.
@@ -159,26 +154,6 @@ export function applyElementDelta(el: Element, delta: ElementDelta): Element {
         responses: setResponse(current, delta.participantId, delta.value, delta.at),
       };
     }
-    case 'check': {
-      if (el.type !== 'shape' || !el.checklistItems) return el;
-      // A malformed tick (no index, text or done) is dropped: unread it threw, or stored a row no save accepts.
-      if (
-        typeof delta.index !== 'number' ||
-        typeof delta.text !== 'string' ||
-        typeof delta.done !== 'boolean'
-      )
-        return el;
-      const items = el.checklistItems;
-      const at =
-        items[delta.index]?.text === delta.text
-          ? delta.index
-          : items.findIndex((item) => item.text === delta.text);
-      if (at === -1 || items[at]!.done === delta.done) return el;
-      return {
-        ...el,
-        checklistItems: items.map((item, i) => (i === at ? { ...item, done: delta.done } : item)),
-      };
-    }
     case 'comment-add': {
       if (!isComment(delta.comment)) return el;
       const cell = deltaCell(el, delta.cell);
@@ -256,21 +231,6 @@ export function applyElementDelta(el: Element, delta: ElementDelta): Element {
   }
 }
 
-// Carry our `done` flags onto an incoming list of checklist rows, matched by
-// position and text the same way a `check` delta finds its row. Rows the peer
-// added, removed or retitled come from them; ticks come from us, because every
-// tick arrived as a delta.
-export function keepLocalTicks(local: ChecklistItem[], incoming: ChecklistItem[]): ChecklistItem[] {
-  let changed = false;
-  const next = incoming.map((item, i) => {
-    const mine = local[i]?.text === item.text ? local[i] : local.find((l) => l.text === item.text);
-    if (!mine || mine.done === item.done) return item;
-    changed = true;
-    return { ...item, done: mine.done };
-  });
-  return changed ? next : incoming;
-}
-
 // A peer's whole-element copy (an `el` update, or an element inside a whole
 // `tab` op), folded into ours. Everything the peer changed is taken, EXCEPT the
 // delta-carried fields: those reached us one delta at a time and ours is
@@ -297,10 +257,6 @@ export function mergeIncomingElement(
     let patched = shape;
     if ((local.collabRound ?? undefined) === (shape.collabRound ?? undefined)) {
       patched = keepField(patched, 'responses', local.responses);
-    }
-    if (local.checklistItems && shape.checklistItems) {
-      const items = keepLocalTicks(local.checklistItems, shape.checklistItems);
-      if (items !== shape.checklistItems) patched = { ...patched, checklistItems: items };
     }
     if (
       opts.keepBoard !== false &&
@@ -338,10 +294,8 @@ function withoutDeltaFields(el: Element): unknown {
     ...rest
   } = el as Element & { commentThread?: CommentThread; cellComments?: CellCommentThreads };
   if (rest.type !== 'shape') return rest;
-  const { responses: _r, planBoard: _b, checklistItems, ...shape } = rest as ShapeElement;
-  return checklistItems
-    ? { ...shape, checklistItems: checklistItems.map((item) => item.text) }
-    : shape;
+  const { responses: _r, planBoard: _b, ...shape } = rest as ShapeElement;
+  return shape;
 }
 
 // Did this element change ONLY in fields that travel as deltas? Then the
@@ -352,15 +306,6 @@ export function elementChangeIsDeltaOnly(before: Element, after: Element): boole
   const board = (e: Element) => (e.type === 'shape' && e.planBoard ? 1 : 0);
   if (board(before) !== board(after)) return false;
   return JSON.stringify(withoutDeltaFields(before)) === JSON.stringify(withoutDeltaFields(after));
-}
-
-// The tick a press on row `index` sends: the row's opposite state, named by
-// index and text. Null when there is no such row.
-export function checklistDeltaFor(el: Element, index: number): ElementDelta | null {
-  if (el.type !== 'shape') return null;
-  const item = el.checklistItems?.[index];
-  if (!item) return null;
-  return { kind: 'check', index, text: item.text, done: !item.done };
 }
 
 // The response a delta would record, for a sender deciding what to send. A

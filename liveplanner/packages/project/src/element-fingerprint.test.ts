@@ -63,11 +63,5 @@ describe('elementFingerprint', () => {
       responses: [{ participantId: 'p', value: 'done', at: 1 }],
     };
     expect(elementFingerprint(live)).toBe(elementFingerprint(square));
-    const list = (done: boolean): ShapeElement => ({
-      ...square,
-      checklistItems: [{ text: 'Write it', done }],
-    });
-    expect(elementFingerprint(list(true))).toBe(elementFingerprint(list(false)));
-    expect(elementFingerprint(list(false))).not.toBe(elementFingerprint(square));
   });
 });

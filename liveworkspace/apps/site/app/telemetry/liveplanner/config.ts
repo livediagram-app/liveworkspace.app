@@ -332,7 +332,7 @@ export const LIVEPLANNER: TelemetryAppConfig = {
     aliases: PALETTE_TYPE_ALIASES,
     subtitles: {
       shapes: 'Boxes, circles, flowchart symbols and other primitives',
-      collaborate: 'Temperature checks, decisions, comment and action panels',
+      collaborate: 'Action panels',
       devices: 'Wireframe frames: browser, phone, laptop and friends',
     },
   },

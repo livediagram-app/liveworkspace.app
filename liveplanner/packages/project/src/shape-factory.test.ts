@@ -23,7 +23,7 @@ const ALL = [...SHAPE_KINDS] as ShapeKind[];
 
 describe('createShape, across the whole vocabulary', () => {
   it('walks the real kind list (guard against an empty enumeration)', () => {
-    expect(ALL.length).toBeGreaterThan(40);
+    expect(ALL.length).toBeGreaterThan(30);
   });
 
   it('produces something the validator accepts, for every kind', () => {

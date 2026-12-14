@@ -494,22 +494,12 @@ export const TOOLS_ADDED = addedFrom(
   'Text, arrows, stickies, tables, charts and other building blocks.',
 );
 
-export const COLLABORATE_ADDED = addedFrom(
-  'collaborate',
-  'Collaborate Added',
-  'Temperature checks, decisions, comment and action panels.',
-);
+export const COLLABORATE_ADDED = addedFrom('collaborate', 'Collaborate Added', 'Action panels.');
 
 export const COMPONENTS_ADDED = addedFrom(
   'components',
   'Components Added',
-  'Blocks that lay themselves out: cards, badges, step numbers, banners, callouts, stat rows, heroes.',
-);
-
-export const CONCEPTS_ADDED = addedFrom(
-  'concepts',
-  'Concepts Added',
-  'Concept graphics that lay out their own rows: layer stacks, pyramids, funnels and cycles.',
+  'Heroes: an image with a caption card.',
 );
 
 export const DEVICES_ADDED = addedFrom('devices', 'Devices Added', 'Device frames and mockups.');
@@ -522,7 +512,7 @@ export const OTHER_ELEMENTS_ADDED: Metric = {
   typeIn: (type) => !PALETTE_KINDS.has(canonicalElementType(type)) && !isTablePart(type),
   title: 'Other Elements Added',
   blurb:
-    'Kinds the palette catalogue does not list, such as pasted images. Table rows and columns are in Tables, entity fields in Data Models.',
+    'Kinds the palette catalogue does not list, such as pasted images. Table rows and columns are in Tables.',
 };
 
 export const ELEMENTS_ADDED: MetricStack = {
@@ -535,7 +525,6 @@ export const ELEMENTS_ADDED: MetricStack = {
     TOOLS_ADDED,
     COLLABORATE_ADDED,
     COMPONENTS_ADDED,
-    CONCEPTS_ADDED,
     DEVICES_ADDED,
     ICONS_ADDED,
     OTHER_ELEMENTS_ADDED,

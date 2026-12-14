@@ -9,7 +9,7 @@ import type { Element, ShapeElement, Tab } from './index';
 import type { ElementAction } from '@liveworkspace/element-model/element-action';
 import type { CommentMention } from '@liveworkspace/model-core/comment-mentions';
 import type { CommentReaction } from '@liveworkspace/model-core/comment-reactions';
-import { isComment, keepLocalTicks } from './element-deltas';
+import { isComment } from './element-deltas';
 import type { CommentLabel } from './comment-label';
 import { withLiveCustomColours } from '@liveworkspace/element-model/custom-colours';
 import { mapElementThreads, type CellCommentThreads } from './cell-comments';
@@ -261,7 +261,6 @@ export function graftLiveTabState(
     // A tab's custom colours are recorded outside history (docs/specs/004-interface-design/colour-picker.md
     // "Custom colours"): a snapshot from before a pick would otherwise take the colour away from every picker.
     const tab = withLiveCustomColours(restored, src);
-    const srcById = new Map(src.elements.map((el) => [el.id, el] as const));
     const liveFields = new Map<string, LiveFieldBag>(
       src.elements.map((el) => {
         const bag: LiveFieldBag = {};
@@ -283,21 +282,6 @@ export function graftLiveTabState(
         changed = true;
         if (next === el) next = { ...el };
         applyLiveField(next as LiveFieldBag, field, liveValue);
-      }
-      // Checklist ticks are live too (docs/specs/012-collaboration/collab-race-hardening.md), but the rows themselves are
-      // authored and undoable, so only the `done` flags carry over, row by row.
-      const liveEl = srcById.get(el.id);
-      if (
-        next.type === 'shape' &&
-        liveEl?.type === 'shape' &&
-        liveEl.checklistItems &&
-        next.checklistItems
-      ) {
-        const items = keepLocalTicks(liveEl.checklistItems, next.checklistItems);
-        if (items !== next.checklistItems) {
-          changed = true;
-          next = { ...next, checklistItems: items };
-        }
       }
       return next;
     });

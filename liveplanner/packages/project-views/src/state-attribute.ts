@@ -1,15 +1,9 @@
 // Where a live or structured element stands, in one attribute (docs/specs/024-agents/blueprints/
 // project-views.md "State attributes", VW22).
-import {
-  RATING_DEFAULT,
-  sessionButtonPlan,
-  type Element,
-  type SessionButtonConfig,
-} from '@liveplanner/project';
-import { NOTE_CUT_CHARS, PROGRESS_DEFAULT } from './constants';
-import { arrayField, flagField, numberField, stringField, textField } from './fields';
-import { attrValue, jsonString } from './text';
-import { countAttribute, flagAttribute, shapeKindOf, type ViewAttribute } from './view-attribute';
+import { sessionButtonPlan, type Element, type SessionButtonConfig } from '@liveplanner/project';
+import { arrayField, flagField, stringField } from './fields';
+import { attrValue } from './text';
+import { countAttribute, shapeKindOf, type ViewAttribute } from './view-attribute';
 
 const countOf = (el: Element, field: string) => arrayField(el, field).length;
 
@@ -31,12 +25,8 @@ function textState(
 
 export function stateAttributeOf(el: Element): ViewAttribute[] {
   switch (shapeKindOf(el)) {
-    case 'temperature':
-      return [countAttribute('votes', countOf(el, 'responses'))];
     case 'session-button':
       return [sessionState(el)];
-    case 'decision':
-      return textState('status', stringField(el, 'decisionStatus'), attrValue);
     case 'picker':
       return [
         ...textState('picked', stringField(el, 'pickerResult'), attrValue),
@@ -45,28 +35,6 @@ export function stateAttributeOf(el: Element): ViewAttribute[] {
           ? [countAttribute('drawn', countOf(el, 'pickerDrawn'))]
           : []),
       ];
-    case 'stat-row':
-      return [countAttribute('stats', countOf(el, 'stats'))];
-    case 'process':
-      return [countAttribute('steps', countOf(el, 'processSteps'))];
-    case 'site-header':
-      return [countAttribute('links', countOf(el, 'navLinks'))];
-    case 'legend':
-      return [countAttribute('items', countOf(el, 'legendItems'))];
-    case 'rating':
-      return [countAttribute('rating', `${numberField(el, 'rating') ?? RATING_DEFAULT}/5`)];
-    case 'progress-bar':
-    case 'progress-ring':
-      return [countAttribute('progress', numberField(el, 'progress') ?? PROGRESS_DEFAULT)];
-    case 'timeline-rail':
-      return [countAttribute('milestones', countOf(el, 'conceptRows'))];
-    case 'badge':
-    case 'step':
-      // Attached to a node (docs/specs/009-elements/badge.md): it moves, copies and deletes with it.
-      return stringField(el, 'attachedTo') ? [flagAttribute('attached')] : [];
-    case 'card':
-    case 'page':
-      return textState('title', textField(el, 'pageTitle'), (t) => jsonString(t, NOTE_CUT_CHARS));
     default:
       return [];
   }

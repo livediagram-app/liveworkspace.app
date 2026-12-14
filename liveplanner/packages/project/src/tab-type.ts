@@ -2,7 +2,6 @@
 // tab's own parts. Re-exported from the package root (./index). Type-only imports, so nothing here exists at runtime.
 import type { FormDefinition } from '@liveplanner/forms';
 import type { TabId, TextSize } from '@liveworkspace/model-core/basics';
-import type { TagColour } from '@liveworkspace/element-model/tag-colours';
 import type { TabKind } from './tab-kind';
 import type { DashboardLayout } from './dashboard';
 import type { TabTimer, TabVote } from './session';
@@ -39,8 +38,6 @@ export type Tab = {
   // `#rrggbb` (docs/specs/004-interface-design/colour-picker.md "Custom colours"). Read via
   // `customColoursOf`; every picker in the project offers them as Custom Colours.
   customColours?: string[];
-  // Tag colours (docs/specs/009-elements/tag-colours.md): a card tag mapped to a colour, read with `tagColoursOf`.
-  tagColours?: TagColour[];
   elements: Element[];
   backgroundPattern?: BackgroundPattern;
   backgroundColor?: string;

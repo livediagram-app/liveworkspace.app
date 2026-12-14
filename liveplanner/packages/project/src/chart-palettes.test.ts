@@ -5,8 +5,7 @@ import {
   chartRamp,
   isChartPaletteId,
 } from '@liveworkspace/element-model/chart-palettes';
-import { createShape, PIE_PALETTE } from './index';
-import { svgLegendShape } from './svg-render-shapes';
+import { PIE_PALETTE } from './index';
 
 // Palette ids are stored on elements, so they are permanent, and an absent or
 // unknown one must fall THROUGH rather than resolve to something: a chart with
@@ -56,10 +55,5 @@ describe('chartRamp', () => {
     expect(chartRamp(undefined, theme)).toBe(theme);
     expect(chartRamp(undefined, [])).toBe(PIE_PALETTE);
     expect(chartRamp(undefined, undefined)).toBe(PIE_PALETTE);
-  });
-
-  it('colours an exported legend from the theme ramp, as the chart beside it is', () => {
-    const legend = createShape('legend', 0, 0);
-    expect(svgLegendShape(legend, '#fff', '#000', '#000', theme)).toContain('#111111');
   });
 });

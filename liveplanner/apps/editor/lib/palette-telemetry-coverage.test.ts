@@ -5,11 +5,7 @@ import {
   PALETTE_TELEMETRY_TYPES,
   TELEMETRY_TYPE_PATTERN,
 } from '@liveplanner/api-schema';
-import {
-  COMPONENT_TELEMETRY,
-  TELEMETRY_RETIRED_KINDS,
-  elementTelemetryType,
-} from './element-telemetry';
+import { TELEMETRY_RETIRED_KINDS, elementTelemetryType } from './element-telemetry';
 
 // Completeness guard for the palette census (docs/specs/017-telemetry/telemetry.md, issue #30).
 //
@@ -44,7 +40,7 @@ const tokenForShapeKind = (kind: string) =>
 
 describe('palette telemetry coverage', () => {
   it('gives every shape kind a bucket in the dashboard catalogue', () => {
-    // A retired kind (a tab window) is never added, so it has no bucket (docs/specs/009-elements/tab-window.md).
+    // A retired kind (a Comment panel) is never added, so it has no bucket.
     const missing = [...SHAPE_KINDS]
       .filter((kind) => !TELEMETRY_RETIRED_KINDS.has(kind))
       .map(tokenForShapeKind)
@@ -98,7 +94,7 @@ describe('palette telemetry coverage', () => {
     expect(badCatalogue).toEqual([]);
 
     // Guard against the check going vacuous if either source stops resolving.
-    expect([...SHAPE_KINDS].length).toBeGreaterThan(40);
+    expect([...SHAPE_KINDS].length).toBeGreaterThan(30);
     expect(ALL_PALETTE_TELEMETRY_TYPES.length).toBeGreaterThan(40);
   });
 
@@ -131,20 +127,6 @@ describe('palette telemetry coverage', () => {
       )
       .filter((token) => !ALL_PALETTE_TELEMETRY_TYPES.includes(token));
     expect(missing).toEqual([]);
-  });
-
-  it('gives every composite a bucket, though none is an element', () => {
-    // The composites drop as a GROUP, so they never pass through
-    // elementTelemetryType and both checks above miss them. Their tokens are
-    // typed `Record<ComponentKind, string>`, so TypeScript makes you name one
-    // for a new composite — and then says nothing about whether the dashboard
-    // has anywhere to put it. That is the same shape as the `Video` hole: the
-    // compiler enforcing the half that is easy to enforce.
-    const missing = Object.entries(COMPONENT_TELEMETRY)
-      .filter(([, token]) => !ALL_PALETTE_TELEMETRY_TYPES.includes(token))
-      .map(([kind, token]) => `${kind} -> ${token}`);
-    expect(missing).toEqual([]);
-    expect(Object.keys(COMPONENT_TELEMETRY).length).toBeGreaterThan(5);
   });
 
   it('lists no token twice across the buckets', () => {
