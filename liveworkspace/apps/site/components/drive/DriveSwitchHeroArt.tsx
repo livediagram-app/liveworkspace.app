@@ -4,7 +4,13 @@
 // accent (its ring spreading twice), a pair of arrows trading places between them. The title mark is those two arrows.
 // liveworkspace.app's dialog; site art is shared art, so it lives here
 // (@liveworkspace/ui/dialog-hero-art/drive-switch).
-import { HERO_MOTION, HERO_PLACE, HERO_SVG, heroTexture, type HeroArt } from '../hero-art';
+import {
+  HERO_MOTION,
+  HERO_PLACE,
+  HERO_SVG,
+  heroTexture,
+  type HeroArt,
+} from '@liveworkspace/ui/dialog-hero';
 
 /** Two arrows trading places, in the accent. */
 export const DRIVE_SWITCH_GLYPH = (

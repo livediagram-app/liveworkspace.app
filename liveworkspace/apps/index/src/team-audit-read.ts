@@ -9,7 +9,7 @@
 // Each read is one index range (team_audit_time, _actor or _type, by the filters given), keyset-paged on
 // (occurred_at, id). People are named by accounts now, so a member who has left is still named.
 
-import { toCsv } from '@liveworkspace/api-kit/csv';
+import { toCsv } from '@liveworkspace/platform-kit/csv';
 import {
   isTeamAuditEventType,
   TEAM_AUDIT_CSV_MAX,

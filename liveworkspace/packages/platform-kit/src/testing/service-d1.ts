@@ -9,8 +9,8 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import { assertD1Compound } from '../d1-compound-guard';
-import { assertD1LikePatterns } from '../d1-like-guard';
+import { assertD1Compound } from '@liveworkspace/api-kit/d1-compound-guard';
+import { assertD1LikePatterns } from '@liveworkspace/api-kit/d1-like-guard';
 
 const D1_BOUND_PARAMETERS_MAX = 100;
 

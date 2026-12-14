@@ -7,7 +7,7 @@ import type {
   MediaUploadResponse,
   MediaUsageResponse,
 } from '@liveworkspace/media';
-import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
+import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import { UNUSED_SQL } from './images';

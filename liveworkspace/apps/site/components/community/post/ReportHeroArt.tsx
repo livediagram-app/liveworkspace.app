@@ -4,7 +4,13 @@
 // mark is a flag.
 // liveworkspace.app's Community dialog; site art is shared art, so it lives here
 // (@liveworkspace/ui/dialog-hero-art/report).
-import { HERO_MOTION, HERO_PLACE, HERO_SVG, heroTexture, type HeroArt } from '../hero-art';
+import {
+  HERO_MOTION,
+  HERO_PLACE,
+  HERO_SVG,
+  heroTexture,
+  type HeroArt,
+} from '@liveworkspace/ui/dialog-hero';
 
 /** A flag on its pole, in the accent. */
 export const REPORT_GLYPH = (

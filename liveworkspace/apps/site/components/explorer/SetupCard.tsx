@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
-import { stepsLeft, type OnboardingState } from '@liveworkspace/settings/onboarding';
+import { stepsLeft, type OnboardingState } from '@liveworkspace/platform-kit/onboarding';
 import { flowSteps, joinWords, STEP_LABELS } from '@/lib/onboarding';
 
 /** "4 steps left: Connect, Your AI, Team and Start." */

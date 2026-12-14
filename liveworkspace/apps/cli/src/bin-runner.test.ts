@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EXIT_GRACE_MS, EXIT_SIGPIPE, runBin } from './bin';
+import { EXIT_GRACE_MS, EXIT_SIGPIPE, runBin } from './bin-runner';
 import { UPDATE_CHECK_ARG, type BinUpdate } from './update-check';
 
 afterEach(() => vi.useRealTimers());

@@ -5,7 +5,7 @@
 // account (welcome-memory.ts), forgotten at the finish.
 import { useEffect, type RefObject } from 'react';
 import type { BrandApp } from '@liveworkspace/brand';
-import type { OnboardingState } from '@liveworkspace/settings/onboarding';
+import type { OnboardingState } from '@liveworkspace/platform-kit/onboarding';
 import type { Screen } from './flow-model';
 import { forgetWelcome, rememberWelcome, stepFromSearch, stepHref } from './welcome-memory';
 

@@ -3,7 +3,7 @@
 // /welcome part way and coming back opens where it was. And each screen's own address (`?step=`), so the browser's Back
 // and Forward move between the steps. Nothing here leaves the browser.
 import type { BrandApp } from '@liveworkspace/brand';
-import { ONBOARDING_STEPS, type OnboardingState } from '@liveworkspace/settings/onboarding';
+import { ONBOARDING_STEPS, type OnboardingState } from '@liveworkspace/platform-kit/onboarding';
 import type { Screen } from './flow-model';
 
 /** How long a left flow is remembered. */

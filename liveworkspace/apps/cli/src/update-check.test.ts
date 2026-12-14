@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { fakeIo, NOW, type FakeIoOptions, type Route } from './testing/fake-io';
+import {
+  fakeIo,
+  NOW,
+  type FakeIoOptions,
+  type Route,
+} from '@liveworkspace/cli-kit/testing/fake-io';
+import { suiteProduct } from '@liveworkspace/cli-kit/product';
 import {
   binUpdate,
   finishUpdateCheck,
@@ -240,5 +246,16 @@ describe('helpers', () => {
     expect(updateNotice(PRODUCT, '2.0.0')).toBe(
       'example 2.0.0 is out (you have 1.2.1). Update: npm i -g @example/cli',
     );
+  });
+});
+
+describe('inside the suite', () => {
+  it("turns the check off by the suite's variable too", () => {
+    const diagram = suiteProduct('livediagram', 'LIVEDIAGRAM');
+    const quiet = fakeIo(diagram, {
+      env: { LIVEWORKSPACE_NO_UPDATE_CHECK: '1' },
+      stderrIsTTY: true,
+    });
+    expect(skipReason(quiet, diagram)).toBe('opted-out');
   });
 });

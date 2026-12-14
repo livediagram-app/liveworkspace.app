@@ -1,6 +1,6 @@
 // A D1 outage (liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails"): accounts answers
 // it itself, retryable, never the runtime's bare error page, and never as someone signed out.
-import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
+import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
 import { makeSignature } from 'better-auth/crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from './env.ts';

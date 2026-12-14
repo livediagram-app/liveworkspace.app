@@ -4,11 +4,11 @@
 // named in one stderr line after a command that exits 0, at most once a day. Every failure is swallowed: the check
 // never slows or fails a command.
 
-import { debugLog } from './debug';
-import type { CliIo } from './io';
-import { configDir } from './paths';
-import { envSetting, type CliProduct } from './product';
-import { isBelow } from './version';
+import { debugLog } from '@liveworkspace/cli-kit/debug';
+import type { CliIo } from '@liveworkspace/cli-kit/io';
+import { configDir } from '@liveworkspace/cli-kit/paths';
+import { envSetting, type CliProduct } from '@liveworkspace/cli-kit/product';
+import { isBelow } from '@liveworkspace/cli-kit/version';
 
 export const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const UPDATE_CHECK_TIMEOUT_MS = 1500;

@@ -30,10 +30,6 @@
       "types": "./axe.d.ts",
       "default": "./axe.js"
     },
-    "./workspace-manifests": {
-      "types": "./workspace-manifests.d.ts",
-      "default": "./workspace-manifests.js"
-    },
     "./route-sweep": {
       "types": "./route-sweep.d.ts",
       "default": "./route-sweep.js"

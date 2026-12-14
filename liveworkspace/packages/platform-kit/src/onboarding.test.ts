@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_SETTING_KEYS, RESET_KEEPS, resetSettingsBlob } from './index';
+import { ALL_SETTING_KEYS, RESET_KEEPS, resetSettingsBlob } from '@liveworkspace/settings';
 import {
   completeStep,
   isOnboardingDue,

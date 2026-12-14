@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
-import { serviceD1 } from '@liveworkspace/api-kit/testing/service-d1';
+import { serviceD1 } from '@liveworkspace/platform-kit/testing/service-d1';
 import type { Env } from './env';
 
 // A REAL D1 for tests (@liveworkspace/api-kit testing/service-d1.ts): an in-memory SQLite database with every

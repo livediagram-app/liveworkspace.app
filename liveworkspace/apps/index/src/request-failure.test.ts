@@ -1,6 +1,6 @@
 // A D1 outage (liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails"): the index answers
 // it itself, retryable, and names the route by its words only.
-import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
+import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
 import { describe, expect, it, vi } from 'vitest';
 import { call, h, person, useHarness } from './test-support';
 
