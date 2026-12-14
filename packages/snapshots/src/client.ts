@@ -37,6 +37,12 @@ export function itemIdOf(collection: string, url: string): string | null {
   return id ? decodeURIComponent(id) : null;
 }
 
+/** Whether a URL that names an item (`itemIdOf`, so it parses) is one of its snapshot routes:
+ *  `/api/<collection>/<id>/snapshots…`. */
+function isSnapshotRoute(url: string): boolean {
+  return new URL(url, 'http://localhost').pathname.split('/')[4] === 'snapshots';
+}
+
 let reloading = false;
 
 /** SN20: reload the page once, after someone reverted the item this editor shows. */
@@ -72,7 +78,9 @@ export function createSnapshotFence(
       if (raw === null) return;
       const id = itemIdOf(collection, response.url);
       const generation = Number(raw);
-      if (id !== null && Number.isSafeInteger(generation)) {
+      // A snapshot route's answer carries no content (SN19): the page that reverted still holds the item from before,
+      // so learning the new generation from the revert's own answer would let a save it still owed pass the fence.
+      if (id !== null && Number.isSafeInteger(generation) && !isSnapshotRoute(response.url)) {
         if (generation > (known.get(id) ?? -1)) known.set(id, generation);
       }
       // A write refused by the fence: this page holds the item from before a revert.

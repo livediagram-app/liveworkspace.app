@@ -11,7 +11,8 @@ export type MarkdownToken =
 /** What to write in the token's place, or null to keep it as written. */
 type MarkdownVisitor = (token: MarkdownToken) => string | null;
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+// A backtick fence's info string holds no backtick (CommonMark): `` ```a``b``` `` opens a paragraph with inline code.
+const FENCE = /^ {0,3}(`{3,}(?!`)(?!.*`)|~{3,})/;
 
 /** `mark`'s next position at or after `from`, searched at most once per stretch of the line. */
 function finder(line: string, mark: string): (from: number) => number {

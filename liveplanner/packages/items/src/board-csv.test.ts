@@ -444,6 +444,25 @@ describe('boardCsvImport', () => {
       fields: { title: 'One', priority: 'low', due: '2026-11-02', labels: ['x'] },
     });
   });
+
+  // A download makes a field a spreadsheet would run inert with a leading ' (the Sheet's csvSafeField): read back, a
+  // card titled "- fix login" came back titled "'- fix login".
+  it('reads a cell the download made inert without its apostrophe', () => {
+    const { creates } = boardCsvImport(
+      [
+        ['Title', 'Labels', 'Description'],
+        ["'- fix login", "'-urgent, web", "'=1+1"],
+        ["'@Sam to review", '', "'+1 from me"],
+        ["'Tis the season", '', "'quoted'"],
+      ],
+      ctx,
+    );
+    expect(creates.map((c) => c.fields)).toEqual([
+      { title: '- fix login', labels: ['-urgent', 'web'], description: '=1+1' },
+      { title: '@Sam to review', description: '+1 from me' },
+      { title: "'Tis the season", description: "'quoted'" },
+    ]);
+  });
 });
 
 describe('boardCsvMessage', () => {

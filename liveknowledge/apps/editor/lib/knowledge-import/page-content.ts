@@ -66,7 +66,8 @@ const PAGE_LINK = new RegExp(`\\]\\(${PAGE_LINK_SCHEME}(p\\d+)\\)`, 'g');
 // `![alt](knowledgebase-picture:<index>)`: the alt may hold an escaped bracket.
 const PICTURE = new RegExp(`!\\[((?:\\\\.|[^\\]\\\\\\n])*)\\]\\(${PICTURE_SCHEME}(\\d+)\\)`, 'g');
 const ZONE_LINE = /^\s*\[zone [^\]\s]{1,64}\]\s*$/;
-const FENCE = /^\s*(`{3,}|~{3,})/;
+// A backtick fence's info string holds no backtick (CommonMark): `` ```a``b``` `` opens a paragraph with inline code.
+const FENCE = /^\s*(`{3,}(?!`)(?!.*`)|~{3,})/;
 
 type PlacedPicture = { zone: string; index: number; alt: string };
 

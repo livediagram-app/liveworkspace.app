@@ -82,7 +82,8 @@ export function imagesAsLinks(markdown: string): string {
   return markdown
     .split('\n')
     .map((line) => {
-      const open = /^\s*(`{3,})/.exec(line);
+      // A line whose backticks are followed by another holds inline code, never a fence (CommonMark).
+      const open = /^\s*(`{3,})(?!`)(?!.*`)/.exec(line);
       if (fence) {
         if (open && open[1]!.length >= fence && line.trim() === open[1]) fence = 0;
         return line;

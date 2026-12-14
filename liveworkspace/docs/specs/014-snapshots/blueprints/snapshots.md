@@ -174,7 +174,9 @@ the app does not serve never reaches the item's store.
 
 SN19. The editor's half (`createSnapshotFence(collection)`): `stamp(input, init)` adds the header to a request whose
 path is `/api/<collection>/<id>…` once a generation (0 included) is known for that id; `note(response)` keeps the highest
-generation each response's URL names. Each app binds it in `lib/api/core.ts` through `createApiCore`'s
+generation each response's URL names, but for an answer of the snapshot routes (`…/<id>/snapshots…`), which carries
+no content: a revert's own answer never teaches the reverting page the generation its stale saves would then pass.
+Each app binds it in `lib/api/core.ts` through `createApiCore`'s
 `fence` hook (`stamp` and `note`), so every request, the unload flush included, carries it.
 
 SN20. A 409 `snapshot_reverted`, or the room's close code 4009, reloads the page (`reloadAfterRevert`), once.
@@ -249,7 +251,7 @@ moving focus into it; no motion beyond the dialog's own.
 | A rule's snapshot is gone          | `revertToSnapshot` answers `snapshot_missing`; the rule's run fails, nothing changes          |
 | A kept snapshot is let go          | counted among the five again; removed by a later take only if older than the newest five      |
 | Two reverts at once                | each runs whole inside the object; the second wins, both safety snapshots kept within the cap |
-| A save in flight during the revert | fenced (SN16) once its editor saw the old generation                                          |
+| A save in flight during the revert | fenced (SN16) once its editor saw the old generation, the reverter's too                      |
 | An item never started              | the routes answer 404 (the app's gate finds no item)                                          |
 
 ## Security and trust
