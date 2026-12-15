@@ -10,14 +10,19 @@ import {
 } from '@/components/canvas/SessionClusterStrip';
 import { PinnedToolsStrip } from '@liveworkspace/workbench/components/chrome/PinnedToolsStrip';
 import { usePublishToolsMode } from '@liveworkspace/workbench/components/chrome/tools-bar-store';
-import { LayersThemeStrip } from '@/components/canvas/LayersThemeStrip';
-import { MagnifierClusterButton } from '@/components/canvas/MagnifierClusterButton';
+import { ThemeStrip } from '@liveworkspace/workbench/components/canvas/ThemeStrip';
+import { usePublishClusterTools } from '@liveworkspace/workbench/components/chrome/cluster-tools';
+import {
+  layersClusterTool,
+  tidyUpClusterTool,
+  useMagnifierClusterTool,
+} from '@/components/canvas/corner-tools';
 import { tidyUpOffered } from '@/components/canvas/tidy-up-actions';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
 import { atLeastInset } from '@livediagram/ui';
 import { PHONE_TOOLBAR_ITEMS } from '@/components/chrome/phone-toolbar-items';
 import { PHONE_CLUSTER_BUTTON_WIDTH } from '@/components/chrome/phone-toolbar-items';
-import { CollaborateClusterButton } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
+import { collaborateClusterTool } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
 import { kindCounts } from '@liveworkspace/workbench/components/panels/collaborate/collaborate-model';
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import type { CanvasChromeProps } from './CanvasChrome.types';
@@ -33,8 +38,9 @@ type CanvasCornerClusterProps = {
   cornerScale: number;
 };
 
-// The canvas's bottom-right cluster, split out of CanvasChrome.tsx: Undo / Redo, the Session strip,
-// Collaborate, the Layers and Theme strip and the Zoom controls, one row at the corner.
+// The canvas's bottom-right cluster, split out of CanvasChrome.tsx: Undo / Redo, the pinned bar, Style and the Zoom
+// controls, one row at the corner. Every other button it had is a tool now (liveworkspace/docs/specs/004-index/
+// footer-tools-menu.md "The corner's buttons are tools"; Work Tracker 1845), pinned by default where it showed.
 export function CanvasCornerCluster({
   props,
   stripTools,
@@ -103,11 +109,44 @@ export function CanvasCornerCluster({
         }
       : null,
   );
-  // Bottom-right cluster. Order, left to right: the Undo / Redo
-  // strip, the pinned bar (Workshop's Timer, Vote and Poll by default), the
-  // Collaborate button (only while the tab has a thread or an action), the Layers and
-  // Theme & Canvas strip, then the Zoom controls. The buttons open their panels as popovers
-  // above them (docs/specs/007-editor/editor-app.md).
+  // The corner's tools (footer-tools-menu.md "The corner's buttons are tools"), each offered, and pinned by default,
+  // exactly where and when its button showed: Collaborate while the tab has a thread or an action (a view-role visitor
+  // too: they read threads and answer them; docs/specs/012-collaboration/assigned-actions.md §5), Tidy Up in Diagram
+  // mode for an Editor (docs/specs/008-canvas/layout-cleanup.md), Layers for an Editor in every mode
+  // (docs/specs/006-document/layers.md), the Magnifier's control while the Magnifier is on
+  // (docs/specs/008-canvas/magnifier.md). Zen hides them with the rest of the bar.
+  const magnifier = useMagnifierClusterTool(
+    canvasTool === 'magnifier'
+      ? {
+          open: activeDockPanel === 'magnifier',
+          onToggle: (button) => handleDockButtonClick('magnifier', button, true),
+        }
+      : null,
+  );
+  usePublishClusterTools('corner-tools', [
+    panelsOn.collaborate &&
+      (commentRows.length > 0 || actionRows.length > 0) &&
+      collaborateClusterTool({
+        openCount: kindCounts('open', commentRows, actionRows).all,
+        open: activeDockPanel === 'collaborate',
+        onToggle: (button) => handleDockButtonClick('collaborate', button, true),
+      }),
+    tidyUpOffered({ actions: props.tidyUp, editorMode: props.editorMode, zenMode: false }) &&
+      tidyUpClusterTool({
+        open: activeDockPanel === 'tidy-up',
+        onToggle: (button) => handleDockButtonClick('tidy-up', button, true),
+      }),
+    !readOnly &&
+      panelsOn.layers &&
+      layersClusterTool({
+        open: activeDockPanel === 'layers',
+        onToggle: (button) => handleDockButtonClick('layers', button, true),
+      }),
+    magnifier,
+  ]);
+  // Bottom-right cluster. Order, left to right: the Undo / Redo strip, the pinned bar (by default Workshop's Timer,
+  // Vote and Poll, Collaborate, Diagram's Tidy Up, Layers, the Magnifier's control), Style, then the Zoom controls.
+  // The buttons open their panels as popovers above them (docs/specs/007-editor/editor-app.md).
   return (
     <div
       // Presenting hides this cluster (docs/specs/012-collaboration/presentation-mode.md): zen keeps the zoom controls
@@ -139,56 +178,17 @@ export function CanvasCornerCluster({
         <UndoRedoClusterStrip onUndo={onUndo} onRedo={onRedo} canUndo={canUndo} canRedo={canRedo} />
       ) : null}
       {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): right of Undo /
-              Redo, Workshop's Timer, Vote and Poll pinned there by default (docs/specs/012-collaboration/session-tools.md
-              "The Session strip"), and kept in Zen, as a running session is the one piece of chrome a facilitator still
-              needs there. */}
+              Redo, the corner's tools pinned there by default (Workshop's Timer, Vote and Poll,
+              docs/specs/012-collaboration/session-tools.md "The Session strip"; Collaborate, Tidy Up, Layers), the
+              session tools kept in Zen, as a running session is the one piece of chrome a facilitator still needs
+              there. */}
       <PinnedToolsStrip zen={!!zenMode} dataTourId="session-tools" />
-      {/* Collaborate (docs/specs/012-collaboration/assigned-actions.md §5): before Layers, only while
-              the tab has a comment thread or an action. A view-role visitor
-              gets it too: they read threads and answer them. */}
-      {!zenMode && panelsOn.collaborate && (commentRows.length > 0 || actionRows.length > 0) ? (
-        <CollaborateClusterButton
-          openCount={kindCounts('open', commentRows, actionRows).all}
-          popoverOpen={activeDockPanel === 'collaborate'}
-          onTogglePopover={(button) => handleDockButtonClick('collaborate', button, true)}
-        />
-      ) : null}
-      {/* Layers (docs/specs/006-document/layers.md) and the Theme & Canvas brush
-              (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point; read-only sessions
-              pass no handler), one strip in every mode: see LayersThemeStrip. */}
+      {/* Style, the Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
+              read-only sessions pass no handler, nor a whiteboard), fixed in every mode. */}
       {!zenMode ? (
-        <LayersThemeStrip
-          // Tidy Up, first in the strip (docs/specs/008-canvas/layout-cleanup.md "The Tidy Up button").
-          tidyUp={
-            tidyUpOffered({
-              actions: props.tidyUp,
-              editorMode: props.editorMode,
-              zenMode: !!zenMode,
-            })
-              ? {
-                  open: activeDockPanel === 'tidy-up',
-                  onToggle: (button) => handleDockButtonClick('tidy-up', button, true),
-                }
-              : undefined
-          }
-          layers={
-            !readOnly && panelsOn.layers
-              ? {
-                  open: activeDockPanel === 'layers',
-                  onToggle: (button) => handleDockButtonClick('layers', button, true),
-                }
-              : undefined
-          }
+        <ThemeStrip
           onOpenTheme={onOpenCanvasTheme && !whiteboard ? onOpenCanvasTheme : undefined}
-          themeOpen={!!canvasThemeOpen}
-        />
-      ) : null}
-      {/* The Magnifier's control (docs/specs/008-canvas/magnifier.md "The settings popover"): beside the zoom
-              controls while the mode is on, opening its settings above it. */}
-      {canvasTool === 'magnifier' && !zenMode ? (
-        <MagnifierClusterButton
-          open={activeDockPanel === 'magnifier'}
-          onToggle={(button) => handleDockButtonClick('magnifier', button, true)}
+          open={!!canvasThemeOpen}
         />
       ) : null}
       <ViewZoomControls
