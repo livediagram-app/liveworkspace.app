@@ -1126,7 +1126,7 @@ tab where both are edited; none when both are empty), Progress (the rings), Date
 strip), People (the assignee, who else is here, made and changed with the vote), Conversation (two wide: the open
 thread count, the newest comment, **Open Conversation**), Pull requests, Files (its files, links and Sent From; the
 pictures are the Description tile's), and a Details tile of the rows taking the last row whole, so a short row before
-it leaves no hole; tiles pack densely, and a tile with nothing to show takes no room; then the type's tabs, where everything is edited. Four tiles a row from 1024 px, two from 420 px, one below;
+it leaves no hole; tiles pack densely, and a tile with nothing to show takes no room; then the type's tabs, where everything is edited. Tiles go by the panel's own width, not the window's (a narrow panel stacks on any window): four a row from 56 rem (the usual 60 rem panel), two from 640 px, one below, the two-wide tiles spanning two once there are two;
 on a phone the Details tile is the last tab instead.
 
 **Work and Conversation**: the status track across the top; **the work** (the title, Progress and the type's tabs)

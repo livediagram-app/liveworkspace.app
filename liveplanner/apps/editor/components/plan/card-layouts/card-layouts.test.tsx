@@ -231,6 +231,22 @@ describe('Bento Hero', () => {
     );
     expect(details?.className).toContain('col-span-full');
   });
+
+  it('stacks its tiles by the panel’s own width: one column below 640 px, then two, then four', async () => {
+    open(cardOf({ due: '2099-01-01' }), 'bento-hero');
+    const dates = await screen.findByRole('region', { name: 'Dates' });
+    const scroller = document.querySelector('[data-card-layout="bento-hero"]')!;
+    expect(scroller.className).toContain('@container/bento');
+    const grid = document.querySelector('[data-bento-grid]')!;
+    const classes = grid.className.split(' ');
+    expect(classes).toContain('grid-cols-1');
+    expect(classes).toContain('@min-[640px]/bento:grid-cols-2');
+    expect(classes).toContain('@min-[56rem]/bento:grid-cols-4');
+    // No viewport breakpoint: a narrow panel on a wide window still stacks.
+    expect(classes.some((c) => /^(min-\[|sm:|md:|lg:)/.test(c))).toBe(false);
+    expect(dates.className).toContain('@min-[640px]/bento:col-span-2');
+    expect(dates.className).not.toContain('sm:col-span-2');
+  });
 });
 
 describe('Work and Conversation', () => {

@@ -40,6 +40,12 @@ const TILE =
 // A tile holding a part built for the Details column: drop that column's rule and gap above it, and take no room at
 // all when the part draws nothing (a card with no pull requests).
 const PART_TILE = `${TILE} empty:hidden [&>section]:mt-0 [&>section]:border-t-0 [&>section]:pt-0`;
+// The tiles' grid, by the panel's own width (a container query, so a narrow panel on a wide window stacks too): one
+// column below 640 px, two from there, four from 56 rem (the usual 60 rem panel). A wide tile spans two once there
+// are two.
+export const BENTO_GRID =
+  'grid grid-flow-row-dense grid-cols-1 gap-3 @min-[640px]/bento:grid-cols-2 @min-[56rem]/bento:grid-cols-4';
+const WIDE_TILE = '@min-[640px]/bento:col-span-2';
 const TILE_HEADING =
   'flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400';
 
@@ -59,7 +65,7 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
       </section>
     ) : null;
   const dates = strip ? (
-    <section aria-label="Dates" className={`${TILE} sm:col-span-2`}>
+    <section aria-label="Dates" className={`${TILE} ${WIDE_TILE}`}>
       <h3 className={TILE_HEADING}>Dates</h3>
       <DateStripView strip={strip} colour={parts.colour} />
     </section>
@@ -93,11 +99,14 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
     <>
       {parts.trailRow}
       {parts.header}
-      <div data-card-layout="bento-hero" className="min-h-0 flex-1 overflow-y-auto pb-8">
+      <div
+        data-card-layout="bento-hero"
+        className="@container/bento min-h-0 flex-1 overflow-y-auto pb-8"
+      >
         <Hero parts={parts} status={status} strip={strip} assignee={assignee} />
         <div className={`px-4 pt-4 sm:px-6 ${maximised ? 'mx-auto max-w-[72rem]' : ''}`}>
           {parts.banner}
-          <div className="grid grid-flow-row-dense grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+          <div data-bento-grid="" className={BENTO_GRID}>
             <DescriptionTile parts={parts} />
             {progress}
             {dates}
@@ -305,7 +314,7 @@ function ConversationTile({ parts }: { parts: CardParts }) {
     );
   const tab = parts.tabOf(parts.commentsField);
   return (
-    <section aria-label="Conversation" className={`${TILE} sm:col-span-2`}>
+    <section aria-label="Conversation" className={`${TILE} ${WIDE_TILE}`}>
       <h3 className={TILE_HEADING}>
         <ChatIcon aria-hidden />
         Conversation
