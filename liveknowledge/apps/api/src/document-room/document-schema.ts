@@ -41,6 +41,7 @@ import {
 import { pageAuthorsSchemaStep } from '../knowledge/page-authors';
 import { pageAuthorKindsSchemaStep } from '../knowledge/page-writer';
 import { agentSeenPersonSchemaStep, agentSeenSchemaStep } from '../knowledge/agent-seen';
+import { coursesSchemaStep } from '../knowledge/courses-store';
 import { emailMarksSchemaStep } from '../knowledge/email-marks';
 import { pageAnswersSchemaStep } from '../knowledge/page-answers';
 import { pageApprovalsSchemaStep } from '../knowledge/page-approvals';
@@ -539,6 +540,10 @@ const V51 = pageActivitySchemaStep;
 // before its ALTER; runs again harmlessly. No backfill: a row gains it on its token's next call.
 const V52 = agentSeenPersonSchemaStep;
 
+// Step 53: Courses (knowledge/courses-store.ts; docs/specs/030-knowledgebase/courses.md, Work Tracker 1715): each
+// course, its steps, questions, and each learner's answers, finished steps and start and pass. Additive.
+const V53 = coursesSchemaStep;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -584,6 +589,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V50,
   V51,
   V52,
+  V53,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

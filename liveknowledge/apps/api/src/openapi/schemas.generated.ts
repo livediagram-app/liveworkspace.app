@@ -250,6 +250,53 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "AnswerMark": {
+    "description": "How an answer was marked: right, wrong, or waiting (a Short Answer nobody has marked yet, a Sign-off not yet signed).",
+    "enum": [
+      "right",
+      "wrong",
+      "waiting"
+    ],
+    "type": "string"
+  },
+  "AnswerResult": {
+    "additionalProperties": false,
+    "description": "What the learner is told after answering.",
+    "properties": {
+      "mine": {
+        "$ref": "#/components/schemas/CourseMine"
+      },
+      "question": {
+        "$ref": "#/components/schemas/LearnerQuestion"
+      },
+      "step": {
+        "$ref": "#/components/schemas/CourseStep"
+      }
+    },
+    "required": [
+      "question",
+      "step",
+      "mine"
+    ],
+    "type": "object"
+  },
+  "AnswerSubmit": {
+    "additionalProperties": false,
+    "description": "`POST .../courses/<id>/answers`: the caller's own answer.",
+    "properties": {
+      "answer": {
+        "$ref": "#/components/schemas/QuestionAnswer"
+      },
+      "question": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "question",
+      "answer"
+    ],
+    "type": "object"
+  },
   "ArrowElement": {
     "additionalProperties": false,
     "properties": {
@@ -2567,6 +2614,51 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "BuilderQuestion": {
+    "additionalProperties": false,
+    "description": "A question as whoever builds the course sees it.",
+    "properties": {
+      "author": {
+        "$ref": "#/components/schemas/QuestionAuthor"
+      },
+      "body": {
+        "$ref": "#/components/schemas/QuestionBody"
+      },
+      "explanation": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "passage": {
+        "description": "The words on the page the question is about.",
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "status": {
+        "description": "Whether it is part of the course (`live`), or a draft waiting for an Editor to add it (`suggested`).",
+        "enum": [
+          "live",
+          "suggested"
+        ],
+        "type": "string"
+      },
+      "step": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "author",
+      "body",
+      "id",
+      "prompt",
+      "status",
+      "step"
+    ],
+    "type": "object"
+  },
   "CapabilitiesResponse": {
     "additionalProperties": false,
     "properties": {
@@ -3156,6 +3248,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "quiet"
     ],
     "type": "string"
+  },
+  "Choice": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "text"
+    ],
+    "type": "object"
   },
   "CodeLanguage": {
     "enum": [
@@ -3782,6 +3890,452 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "label"
+    ],
+    "type": "object"
+  },
+  "CourseAudience": {
+    "description": "Everyone in the team, the people an Editor chose, or every member of the organisation.",
+    "enum": [
+      "everyone",
+      "people",
+      "organisation"
+    ],
+    "type": "string"
+  },
+  "CourseChange": {
+    "additionalProperties": false,
+    "description": "`PUT .../courses/<id>`: any of these. `steps` reorders the steps (every step id, in the new order).",
+    "properties": {
+      "aiMarking": {
+        "type": "boolean"
+      },
+      "audience": {
+        "$ref": "#/components/schemas/CourseAudience"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dueAt": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "passMark": {
+        "type": "number"
+      },
+      "people": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "state": {
+        "$ref": "#/components/schemas/CourseState"
+      },
+      "steps": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "CourseCounts": {
+    "additionalProperties": false,
+    "properties": {
+      "assigned": {
+        "type": "number"
+      },
+      "passed": {
+        "type": "number"
+      },
+      "started": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "assigned",
+      "started",
+      "passed"
+    ],
+    "type": "object"
+  },
+  "CourseCreate": {
+    "additionalProperties": false,
+    "description": "`POST .../courses`: a new course, a Draft.",
+    "properties": {
+      "description": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "type": "object"
+  },
+  "CourseMine": {
+    "additionalProperties": false,
+    "properties": {
+      "assigned": {
+        "type": "boolean"
+      },
+      "done": {
+        "description": "Steps done of the steps there are (missing pages not counted).",
+        "type": "number"
+      },
+      "overdue": {
+        "type": "boolean"
+      },
+      "passed": {
+        "type": "number"
+      },
+      "score": {
+        "description": "The share of marked questions answered right, 0 to 100; absent before any.",
+        "type": "number"
+      },
+      "started": {
+        "type": "number"
+      },
+      "total": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "assigned",
+      "done",
+      "total"
+    ],
+    "type": "object"
+  },
+  "CourseResponse": {
+    "additionalProperties": false,
+    "description": "`GET .../courses/<id>`: the course with its steps and questions, as the caller may see them.",
+    "properties": {
+      "builds": {
+        "type": "boolean"
+      },
+      "course": {
+        "additionalProperties": false,
+        "properties": {
+          "aiMarking": {
+            "type": "boolean"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/CourseAudience"
+          },
+          "byAgent": {
+            "description": "An agent made it and no Editor has opened it yet.",
+            "type": "boolean"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CourseCounts"
+          },
+          "description": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mine": {
+            "$ref": "#/components/schemas/CourseMine"
+          },
+          "passMark": {
+            "type": "number"
+          },
+          "people": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CourseState"
+          },
+          "steps": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "aiMarking",
+          "audience",
+          "counts",
+          "id",
+          "mine",
+          "passMark",
+          "state",
+          "steps",
+          "title",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "questions": {
+        "description": "Learner questions, or builder questions with `?as=build` for whoever builds.",
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/LearnerQuestion"
+            },
+            {
+              "$ref": "#/components/schemas/BuilderQuestion"
+            }
+          ]
+        },
+        "type": "array"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/components/schemas/CourseStep"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "course",
+      "steps",
+      "questions",
+      "builds"
+    ],
+    "type": "object"
+  },
+  "CourseResultRow": {
+    "additionalProperties": false,
+    "description": "One learner's row in Results (an Editor's).",
+    "properties": {
+      "answers": {
+        "additionalProperties": {
+          "additionalProperties": false,
+          "properties": {
+            "mark": {
+              "$ref": "#/components/schemas/AnswerMark"
+            },
+            "text": {
+              "type": "string"
+            },
+            "tries": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "mark",
+            "tries"
+          ],
+          "type": "object"
+        },
+        "description": "Their answer to each question, by question id.",
+        "type": "object"
+      },
+      "assigned": {
+        "type": "boolean"
+      },
+      "color": {
+        "type": "string"
+      },
+      "done": {
+        "type": "number"
+      },
+      "name": {
+        "type": "string"
+      },
+      "passed": {
+        "type": "number"
+      },
+      "person": {
+        "type": "string"
+      },
+      "score": {
+        "type": "number"
+      },
+      "started": {
+        "type": "number"
+      },
+      "total": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "person",
+      "name",
+      "assigned",
+      "done",
+      "total",
+      "answers"
+    ],
+    "type": "object"
+  },
+  "CourseResultsResponse": {
+    "additionalProperties": false,
+    "description": "`GET .../courses/<id>/results`.",
+    "properties": {
+      "questions": {
+        "items": {
+          "$ref": "#/components/schemas/BuilderQuestion"
+        },
+        "type": "array"
+      },
+      "rows": {
+        "items": {
+          "$ref": "#/components/schemas/CourseResultRow"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "rows",
+      "questions"
+    ],
+    "type": "object"
+  },
+  "CourseState": {
+    "enum": [
+      "draft",
+      "open"
+    ],
+    "type": "string"
+  },
+  "CourseStep": {
+    "additionalProperties": false,
+    "properties": {
+      "check": {
+        "$ref": "#/components/schemas/StepCheck"
+      },
+      "id": {
+        "type": "string"
+      },
+      "mine": {
+        "additionalProperties": false,
+        "description": "The caller's own state: done, and when; `again` once the page changed after they finished it.",
+        "properties": {
+          "again": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "number"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "type": "object"
+      },
+      "missing": {
+        "description": "The page is in the Trash: Build marks it, Learn skips it.",
+        "type": "boolean"
+      },
+      "tab": {
+        "description": "The page's id, and its title as the tree has it now.",
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "tab",
+      "title",
+      "check"
+    ],
+    "type": "object"
+  },
+  "CourseSummary": {
+    "additionalProperties": false,
+    "properties": {
+      "audience": {
+        "$ref": "#/components/schemas/CourseAudience"
+      },
+      "byAgent": {
+        "description": "An agent made it and no Editor has opened it yet.",
+        "type": "boolean"
+      },
+      "counts": {
+        "$ref": "#/components/schemas/CourseCounts"
+      },
+      "description": {
+        "type": "string"
+      },
+      "dueAt": {
+        "type": "number"
+      },
+      "id": {
+        "type": "string"
+      },
+      "mine": {
+        "$ref": "#/components/schemas/CourseMine"
+      },
+      "passMark": {
+        "type": "number"
+      },
+      "state": {
+        "$ref": "#/components/schemas/CourseState"
+      },
+      "steps": {
+        "type": "number"
+      },
+      "title": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "state",
+      "audience",
+      "passMark",
+      "steps",
+      "counts",
+      "mine",
+      "updatedAt"
+    ],
+    "type": "object"
+  },
+  "CoursesResponse": {
+    "additionalProperties": false,
+    "description": "`GET .../courses`: the courses the caller may see, theirs first; `builds` when they may switch to Build.",
+    "properties": {
+      "builds": {
+        "type": "boolean"
+      },
+      "courses": {
+        "items": {
+          "$ref": "#/components/schemas/CourseSummary"
+        },
+        "type": "array"
+      },
+      "max": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "courses",
+      "builds",
+      "max"
     ],
     "type": "object"
   },
@@ -4492,6 +5046,91 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "stats"
     ],
     "type": "object"
+  },
+  "DraftRequest": {
+    "additionalProperties": false,
+    "description": "`POST .../courses/<id>/draft`: Draft for Me on a step.",
+    "properties": {
+      "count": {
+        "type": "number"
+      },
+      "step": {
+        "type": "string"
+      },
+      "styles": {
+        "items": {
+          "$ref": "#/components/schemas/QuestionStyle"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "step"
+    ],
+    "type": "object"
+  },
+  "DraftResult": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "const": "drafted",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/BuilderQuestion"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "outcome",
+          "questions"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "const": "no_ai",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "const": "out_of_credits",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "const": "failed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "type": "object"
+      }
+    ]
   },
   "DrawingAnimation": {
     "enum": [
@@ -8702,6 +9341,274 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "LearnerBody": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "multi": {
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "multiple_choice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "options",
+          "multi"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "const": "true_false",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "style": {
+            "const": "scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "scenario",
+          "options"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "put_in_order",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "items"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "lefts": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "rights": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "match_pairs",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "lefts",
+          "rights"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "const": "fill_the_gap",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "const": "short_answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "passages": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "spot_it",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "passages"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "const": "confirm_read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "signer": {
+            "type": "string"
+          },
+          "signerName": {
+            "type": "string"
+          },
+          "style": {
+            "const": "sign_off",
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "signer",
+          "what"
+        ],
+        "type": "object"
+      }
+    ],
+    "description": "The same body as a learner sees it before answering: no key; items shuffled."
+  },
+  "LearnerQuestion": {
+    "additionalProperties": false,
+    "description": "A question as a learner sees it, with their own answer once they gave one (then the key comes too, for the feedback).",
+    "properties": {
+      "author": {
+        "$ref": "#/components/schemas/QuestionAuthor"
+      },
+      "body": {
+        "$ref": "#/components/schemas/LearnerBody"
+      },
+      "explanation": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "mine": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/QuestionAnswer"
+          },
+          "at": {
+            "type": "number"
+          },
+          "key": {
+            "$ref": "#/components/schemas/QuestionBody"
+          },
+          "mark": {
+            "$ref": "#/components/schemas/AnswerMark"
+          },
+          "tries": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "answer",
+          "mark",
+          "tries",
+          "at"
+        ],
+        "type": "object"
+      },
+      "passage": {
+        "description": "The words on the page the question is about.",
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "status": {
+        "description": "Whether it is part of the course (`live`), or a draft waiting for an Editor to add it (`suggested`).",
+        "enum": [
+          "live",
+          "suggested"
+        ],
+        "type": "string"
+      },
+      "step": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "author",
+      "body",
+      "id",
+      "prompt",
+      "status",
+      "step"
+    ],
+    "type": "object"
+  },
   "LegendItem": {
     "additionalProperties": false,
     "properties": {
@@ -9138,6 +10045,31 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "oceania"
     ],
     "type": "string"
+  },
+  "MarkSubmit": {
+    "additionalProperties": false,
+    "description": "`PUT .../courses/<id>/marks`: an Editor marks a Short Answer; the named signer signs off.",
+    "properties": {
+      "mark": {
+        "enum": [
+          "right",
+          "wrong"
+        ],
+        "type": "string"
+      },
+      "person": {
+        "type": "string"
+      },
+      "question": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "person",
+      "question",
+      "mark"
+    ],
+    "type": "object"
   },
   "MediaAnimation": {
     "enum": [
@@ -11562,6 +12494,26 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "Pair": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "left": {
+        "type": "string"
+      },
+      "right": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "left",
+      "right"
+    ],
+    "type": "object"
+  },
   "PairingRequestStatus": {
     "enum": [
       "pending",
@@ -11852,6 +12804,495 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pyramid",
       "inverted",
       "funnel"
+    ],
+    "type": "string"
+  },
+  "QuestionAnswer": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "picked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "style": {
+            "enum": [
+              "multiple_choice",
+              "scenario"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "picked"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "const": "true_false",
+            "type": "string"
+          },
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "style",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "put_in_order",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "order"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "style": {
+            "const": "match_pairs",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "pairs"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "const": "fill_the_gap",
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "text"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "const": "short_answer",
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "text"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "picked": {
+            "type": "string"
+          },
+          "style": {
+            "const": "spot_it",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "picked"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "type": "boolean"
+          },
+          "style": {
+            "const": "confirm_read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "confirmed"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "const": true,
+            "type": "boolean"
+          },
+          "style": {
+            "const": "sign_off",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "request"
+        ],
+        "type": "object"
+      }
+    ],
+    "description": "A learner's answer, by style."
+  },
+  "QuestionAuthor": {
+    "additionalProperties": false,
+    "description": "Who wrote a question, and whether it is part of the course yet: a draft by AI or an agent waits as a suggestion.",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "person",
+          "ai",
+          "agent"
+        ],
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind"
+    ],
+    "type": "object"
+  },
+  "QuestionBody": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "multi": {
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "multiple_choice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "options",
+          "correct",
+          "multi"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "style": {
+            "const": "true_false",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "correct"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "style": {
+            "const": "scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "scenario",
+          "options",
+          "correct"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "put_in_order",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "items"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/Pair"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "match_pairs",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "pairs"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "fill_the_gap",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "accepted"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "style": {
+            "const": "short_answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "model"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "type": "string"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "type": "array"
+          },
+          "style": {
+            "const": "spot_it",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "passages",
+          "correct"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "const": "confirm_read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "style"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "signer": {
+            "type": "string"
+          },
+          "signerName": {
+            "type": "string"
+          },
+          "style": {
+            "const": "sign_off",
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "style",
+          "signer",
+          "what"
+        ],
+        "type": "object"
+      }
+    ],
+    "description": "Each style's body, its answer key included."
+  },
+  "QuestionChange": {
+    "additionalProperties": false,
+    "description": "`PUT .../courses/<id>/questions/<qid>`: any of these; `status: 'live'` adds a suggestion to the course.",
+    "properties": {
+      "body": {
+        "$ref": "#/components/schemas/QuestionBody"
+      },
+      "explanation": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "passage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "status": {
+        "const": "live",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "QuestionCreate": {
+    "additionalProperties": false,
+    "description": "`POST .../courses/<id>/questions`: a question on a step.",
+    "properties": {
+      "body": {
+        "$ref": "#/components/schemas/QuestionBody"
+      },
+      "explanation": {
+        "type": "string"
+      },
+      "passage": {
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "step": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "step",
+      "prompt",
+      "body"
+    ],
+    "type": "object"
+  },
+  "QuestionStyle": {
+    "enum": [
+      "multiple_choice",
+      "true_false",
+      "scenario",
+      "put_in_order",
+      "match_pairs",
+      "fill_the_gap",
+      "short_answer",
+      "spot_it",
+      "confirm_read",
+      "sign_off"
     ],
     "type": "string"
   },
@@ -13339,6 +14780,33 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "required": [
       "value",
       "caption"
+    ],
+    "type": "object"
+  },
+  "StepCheck": {
+    "description": "How a step checks: the learner confirms they read the page, or answers its questions.",
+    "enum": [
+      "read",
+      "questions"
+    ],
+    "type": "string"
+  },
+  "StepCreate": {
+    "additionalProperties": false,
+    "description": "`POST .../courses/<id>/steps`: a page as a step, at the end or before another step.",
+    "properties": {
+      "before": {
+        "type": "string"
+      },
+      "check": {
+        "$ref": "#/components/schemas/StepCheck"
+      },
+      "tab": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab"
     ],
     "type": "object"
   },

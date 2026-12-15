@@ -29,8 +29,11 @@
 //   GET    pages, GET pages/<tab>, GET context, POST pages, POST pages/<tab>/move
 //                                                           knowledge-agent-routes.ts
 //   GET    activity, GET for-you                            knowledge-sidebar-routes.ts
+//   courses, courses/<c>, courses/<c>/{steps,questions,draft,answers,done,results,marks}, courses/<c>/{steps,questions}/<x>
+//                                                           knowledge-course-routes.ts
 // The gate is the caller's grant (routes/context.ts): reading is every role's, a share link's visitor included; a
 // write is an Editor's. A link confined to one page reaches that page's own routes and search, nothing else.
+import { handleCourseRoutes, isCoursePath } from './knowledge-course-routes';
 import { handlePublishingRoutes } from '../publishing/publishing-routes';
 import { getDocument } from '../db';
 import { redactDocumentForScope } from '../redact-document';
@@ -201,6 +204,7 @@ async function handlePageRoutes(route: KnowledgeRoute): Promise<Response> {
 // route probe sees every one (openapi/route-parity.test.ts). Any other path under these words is not this file's:
 // it falls through to the dispatcher's own 404.
 function isKnowledgePath(segments: readonly string[]): boolean {
+  if (isCoursePath(segments)) return true;
   if (segments.length === 4)
     return (
       segments[3] === 'search' ||
@@ -301,6 +305,7 @@ export async function handleKnowledgeRoutes(ctx: DocumentRouteContext): Promise<
     (await handleSuggestionRoutes(route)) ??
     (await handleEmailRoutes(route)) ??
     (await handleOverviewRoutes(route)) ??
+    (await handleCourseRoutes(route)) ??
     notFound()
   );
 }
