@@ -3,11 +3,14 @@
 // Every view that lists items (My Work, a folder, a team, Recent, Shared With Me,
 // Search, the Trash): its header, its folder rows from the folder tree, and its items from one paged list,
 // in the chosen layout. As livediagram's: cards by default; Shared With Me is a fixed list and the Trash its
-// own grouped page, neither with the layout toggle; New Folder only where folders live.
+// own grouped page, neither with the layout toggle; New Folder only where folders live. A folder is drawn inside its
+// space's page on Files, under the space's head and tabs, with Back and its name under them (one-explorer.md "A folder keeps
+// its space's head", Work Tracker 1836).
 
 import { MoreFailed } from './MoreFailed';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
+import type { TrashSpace } from '../drag/drag';
 import { createAt } from './NewChoices';
 import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
@@ -38,6 +41,7 @@ import { ListView } from './ListView';
 import { SharedList } from './SharedList';
 import { TeamNotFound } from './TeamPane';
 import { SpacePage } from './space-tabs/SpacePage';
+import { SPACE_TAB_LABELS } from './space-tabs/space';
 import { NotFoundCard } from './NotFoundCard';
 import { PaneHeader, type Crumb } from './PaneHeader';
 import { viewTitle } from './view-title';
@@ -346,18 +350,24 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   }
 
   // My Work's root and a space's Trash are tabs of the space's page (one-explorer.md "A space's tabs"): the page's
-  // header names the space, so the pane's own title and back bar step aside. Offline's Trash is drawn elsewhere.
-  const spaceTab =
+  // header names the space, so the pane's own title and back bar step aside. Offline's Trash is drawn elsewhere. A
+  // folder is drawn on its space's Files tab, keeping its own title and Back (one-explorer.md "A
+  // folder keeps its space's head"); the same page element as the space's Files, so the head never redraws.
+  const folderSpace = folderSpaceOf(view, folders);
+  const spaceTab: { space: TrashSpace; tab: 'files' | 'trash' } | null =
     view.kind === 'all'
-      ? ({ space: { team: null }, tab: 'files' } as const)
+      ? { space: { team: null }, tab: 'files' }
       : view.kind === 'trash' && !view.offline && !teamGone
-        ? ({ space: { team: view.team ?? null }, tab: 'trash' } as const)
-        : null;
+        ? { space: { team: view.team ?? null }, tab: 'trash' }
+        : folderSpace
+          ? { space: folderSpace, tab: 'files' }
+          : null;
+  const ownTitle = !spaceTab || folderSpace !== null;
   const pane = (
     <>
       <PaneHeader
-        title={spaceTab ? undefined : title}
-        crumbs={spaceTab ? [] : crumbs}
+        title={ownTitle ? title : undefined}
+        crumbs={ownTitle ? crumbs : []}
         onCreateItem={createItem}
         onCreateFolder={createFolder}
         folderLabel={folderLabel}
@@ -420,6 +430,13 @@ export function ItemsPane({ view }: { view: ItemsView }) {
 }
 
 const NO_FOLDERS: Folder[] = [];
+
+/** The space a folder view is in (a team's, or My Work's), or null for any other view. */
+function folderSpaceOf(view: ExplorerView, folders: FolderStore): TrashSpace | null {
+  if (view.kind === 'team') return view.folderId ? { team: view.id } : null;
+  if (view.kind === 'folder') return { team: folders.byId.get(view.id)?.teamId ?? null };
+  return null;
+}
 const TEAM_VIEW_MODES = ['card', 'details'] as const;
 
 /**
@@ -503,10 +520,11 @@ function heading(
   switch (view.kind) {
     case 'folder': {
       const f = folders.byId.get(view.id);
+      // The path starts at the space's Files tab, the space itself named by its head above (one-explorer.md "A folder
+      // keeps its space's head").
       if (f?.teamId) {
-        const name = teamName(f.teamId) ?? 'Team';
         const crumbs = crumbsFor(view.id, {
-          name,
+          name: SPACE_TAB_LABELS.files,
           onClick: () => navigate(teamFilesView(f.teamId!)),
         });
         return { title, crumbs };
@@ -514,18 +532,17 @@ function heading(
       return {
         title,
         crumbs: crumbsFor(view.id, {
-          name: SIDEBAR_LABELS.myWork,
+          name: SPACE_TAB_LABELS.files,
           onClick: () => navigate({ kind: 'all' }),
         }),
       };
     }
     case 'team': {
       if (!view.folderId) return { title, crumbs: [] };
-      const name = teamName(view.id) ?? 'Team';
       return {
         title,
         crumbs: crumbsFor(view.folderId, {
-          name,
+          name: SPACE_TAB_LABELS.files,
           onClick: () => navigate(teamFilesView(view.id)),
         }),
       };

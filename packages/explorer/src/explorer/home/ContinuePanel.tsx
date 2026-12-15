@@ -43,7 +43,7 @@ function whenWords(a: Activity<Candidate>, now: number): string {
   return `${a.made ? 'Made' : 'Opened'} ${relativeSince(a.at, now)}`;
 }
 
-const CONTINUE_BUTTON = `inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white shadow-[0_8px_20px_-10px_color-mix(in_oklab,var(--color-brand-600)_80%,transparent)] transition duration-micro hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-600 ${FOCUS_RING}`;
+const CONTINUE_BUTTON = `inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white shadow-[0_8px_20px_-10px_color-mix(in_oklab,var(--color-brand-600)_80%,transparent)] transition duration-micro hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700 ${FOCUS_RING}`;
 
 export function ContinuePanel({
   continueWith,

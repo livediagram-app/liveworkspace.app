@@ -460,6 +460,16 @@ keeps an unknown count's badge room (`data-count-room`); `useDashGallery` keeps 
 scrolled and not, light and dark, kept the head and row at the same pixel in every frame, with no layout shift outside
 the Assets folder's own unfolding (which slides the tabs after it over 200 ms, as Work Tracker 1717 designed).
 
+**A folder keeps its space's head (2026-12-15, Work Tracker 1836).** A folder was its own page, the space's header and
+tabs gone, so a folder or two deep nothing on the page said which team it was in. `ItemsPane.tsx` now draws a folder
+(a team's `{ kind: 'team', folderId }`, My Work's `{ kind: 'folder' }`) inside `space-tabs/SpacePage.tsx` on Files, and
+`Explorer.tsx` draws Offline's folders inside Offline's page, each at the same place in the tree as the space's own
+Files, so React keeps the team's page (`TeamPage`, its `useTeamDetails` read and `TeamView`) mounted going in and out
+of folders: no redraw, no skeleton and no second read of the team. `space.ts` `inFolderView` tells the head it is in a
+folder: `space-tabs/SpaceTitle.tsx` draws the name as a button ("Open <space>") and the badge as a mouse-only press
+target (`OpenSpaceMark`), both opening the space (`hooks.ts` `useOpenSpace`), and the lit Files tab opens the Files
+root. Under the tabs stay Back and the folder's name, with no breadcrumb (owner, 2026-12-15).
+
 **A space's tabs replace its Library rows (2026-12-02).** Every space's page carries Files, Assets and Trash tabs
 (`packages/explorer/src/explorer/space-tabs/`), and the sidebar's Library rows (`sidebar/SpaceLibraryRows.tsx`,
 `useDragHoverOpen.ts`) are gone. The page's head and tab bar, with the Trash tab's drop target, are their own chunk

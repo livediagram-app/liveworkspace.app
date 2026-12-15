@@ -536,11 +536,10 @@ function Pane({
         </SpacePage>
       );
     case 'offline':
-      return view.folder ? (
-        <ThisBrowserPane folder={view.folder} />
-      ) : (
+      // A folder too, under Offline's head and tabs (one-explorer.md "A folder keeps its space's head").
+      return (
         <SpacePage space={OFFLINE} tab="files">
-          <ThisBrowserPane folder={null} inSpacePage />
+          <ThisBrowserPane folder={view.folder ?? null} inSpacePage />
         </SpacePage>
       );
     case 'trash':

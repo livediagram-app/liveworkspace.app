@@ -118,6 +118,14 @@ export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: Sp
   }
 }
 
+/** Whether a view is a folder inside a space (My Work's, a team's, Offline's): its page is the space's on Files, with
+ *  the space's head and tabs over the folder (one-explorer.md "A folder keeps its space's head"). */
+export function inFolderView(view: ExplorerView): boolean {
+  if (view.kind === 'folder') return true;
+  if (view.kind === 'team') return Boolean(view.folderId);
+  return view.kind === 'offline' && Boolean(view.folder);
+}
+
 /** Where a space's Assets folder opens (Work Tracker 1717): Images, else the space's first kind. */
 export function assetsViewOf(
   kinds: readonly AssetKind[],
