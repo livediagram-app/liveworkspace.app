@@ -21,7 +21,7 @@ import {
   courseFailureText,
 } from '@/lib/api/courses';
 import { track } from '@/lib/telemetry';
-import { DoneIcon, NextIcon, ReadIcon } from './course-icons';
+import { DoneIcon, NextIcon, ReadIcon, SmallTickIcon } from './course-icons';
 import { ProgressBar, StatusPill, dueText } from './course-parts';
 import { QuestionAnswer } from './QuestionAnswer';
 
@@ -29,8 +29,8 @@ const NO_TITLES = new Map<number, string>();
 const noCite = () => {};
 
 /** A page's Markdown as a lesson reads it: no front matter, no title (the card shows it). */
-export const lessonText = (markdown: string) =>
-  markdown.replace(/^---\n[\s\S]*?\n---\n+/, '').replace(/^# .*\n+/, '');
+export const lessonText = (markdown: string | undefined) =>
+  (markdown ?? '').replace(/^---\n[\s\S]*?\n---\n+/, '').replace(/^# .*\n+/, '');
 
 export function CourseLearn({ session, courseId }: { session: AskSession; courseId: string }) {
   const { who, documentId } = session;
@@ -136,10 +136,12 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
     <div className="grid gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[17rem_minmax(0,1fr)_25rem]">
       <aside className="lg:sticky lg:top-6 lg:row-span-2" aria-label="Course">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700/70 dark:bg-slate-900">
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="text-[16px] font-semibold text-slate-900 dark:text-slate-50">
-              {course.title}
-            </h2>
+          {/* The view's header names the course; the card says where I am in it. */}
+          <h2 className="sr-only">{course.title}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-semibold text-slate-900 dark:text-slate-50">
+              Your Progress
+            </span>
             {course.mine.passed ? <StatusPill status="passed" /> : null}
           </div>
           {course.description ? (
@@ -158,8 +160,9 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
             </span>
           </div>
           <p className="mt-2 text-[12px] text-slate-500 dark:text-slate-400">
-            Pass mark {course.passMark}%
-            {course.mine.score !== undefined ? ` · your score ${course.mine.score}%` : ''}
+            {course.mine.score !== undefined
+              ? `Score ${course.mine.score}%, pass at ${course.passMark}%`
+              : `Pass at ${course.passMark}%`}
             {course.dueAt ? ` · ${dueText(course.dueAt)}` : ''}
           </p>
           <ol className="mt-4 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
@@ -176,9 +179,10 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
                     <span
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${s.mine?.done ? 'bg-emerald-500 text-white' : on ? 'bg-brand-600 text-white dark:bg-brand-400 dark:text-slate-900' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}
                     >
-                      {s.mine?.done ? '✓' : i + 1}
+                      {s.mine?.done ? <SmallTickIcon /> : i + 1}
                     </span>
                     <span className="max-w-40 truncate lg:max-w-none">{s.title}</span>
+                    {s.mine?.done ? <span className="sr-only">, done</span> : null}
                     {s.mine?.again ? (
                       <span className="ml-auto rounded-full bg-amber-50 px-1.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
                         Read Again
@@ -222,8 +226,11 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
               </section>
             ) : (
               <>
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400">
+                <h2 className="flex items-baseline gap-2 text-[15px] font-semibold text-slate-900 dark:text-slate-50">
                   Check What Stuck
+                  <span className="text-[13px] font-normal text-slate-500 tabular-nums dark:text-slate-400">
+                    {questions.length === 1 ? '1 question' : `${questions.length} questions`}
+                  </span>
                 </h2>
                 {questions.map((q, i) => (
                   <QuestionAnswer

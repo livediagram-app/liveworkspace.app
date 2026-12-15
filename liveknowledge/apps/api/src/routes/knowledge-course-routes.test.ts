@@ -243,7 +243,7 @@ describe('learning', () => {
     }
   });
 
-  it('hides the key until the learner answers, then marks, finishes the step and passes', async () => {
+  it('hides the key until the learner answers right, then marks, finishes the step and passes', async () => {
     const { id, q, holidays, deploys } = await course();
     const before = await (await kit.call('viewer', 'GET', `${base}/${id}`)).json<CourseResponse>();
     const seen = before.questions.find((x) => x.id === q.id) as LearnerQuestion;
@@ -256,7 +256,9 @@ describe('learning', () => {
       })
     ).json<AnswerResult>();
     expect(wrong.question.mine?.mark).toBe('wrong');
-    expect(wrong.question.mine?.key).toMatchObject({ correct: ['b'] });
+    // Wrong, no key and no why: Try Again is a real try. The passage points back to the page.
+    expect(wrong.question.mine?.key).toBeUndefined();
+    expect(wrong.question).not.toHaveProperty('explanation');
     expect(wrong.step.mine?.done).toBe(false);
     const right = await (
       await kit.call('viewer', 'POST', `${base}/${id}/answers`, {

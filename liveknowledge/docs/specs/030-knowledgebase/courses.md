@@ -39,9 +39,11 @@ Ten, in five groups, each a tile in the Add a Question gallery:
 | On the Page    | Confirm I've Read | ticks that they read and understood            | always right once ticked                                 |
 | From a Person  | Sign-off          | asks a named person to confirm it was done     | right once that person signs it off                      |
 
-- Every question has a **prompt** (up to 300 characters) and may carry an **explanation** (up to 500), shown after
-  the learner answers, and a **passage**: the words on the page it is about, shown as a highlight when the learner
-  reads its feedback.
+- Every question has a **prompt** (up to 300 characters) and may carry an **explanation** (up to 500), shown once
+  the learner answers right, and a **passage**: the words on the page it is about, shown with any marked answer.
+- A **wrong** answer says "Not quite", points back to the passage and offers Try Again; it never shows the right
+  answer or the explanation, so the next try is a real one (Thomas, 2026-12-15, after "I got a question wrong on
+  purpose"). The api sends the key and the explanation only with a right answer.
 - **Short Answer** is marked by the knowledgebase's AI (built-in, or its own key, as [Search and Ask](search-and-ask.md))
   when the course allows, else by a person: an Editor marks it Right or Wrong in Results, and until they do it counts
   as **Waiting**. With no AI and nobody marking, it never counts against the learner (decided: a course never fails

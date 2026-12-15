@@ -1,6 +1,8 @@
 // The Courses view's glyphs (docs/specs/030-knowledgebase/courses.md), from the shared Lucide set.
 import {
   lucideArrowUpDown,
+  lucideChevronDown,
+  lucideChevronUp,
   lucideBookOpen,
   lucideCalendar,
   lucideCheck,
@@ -38,8 +40,12 @@ export const RemoveIcon = lucideGlyph(lucideTrash2, 14);
 export const CloseIcon = lucideGlyph(lucideX, 16);
 export const BackIcon = lucideGlyph(lucideChevronLeft, 16);
 export const NextIcon = lucideGlyph(lucideChevronRight, 16);
+export const ChevronIcon = lucideGlyph(lucideChevronRight, 14);
+export const UpIcon = lucideGlyph(lucideChevronUp, 14);
+export const DownIcon = lucideGlyph(lucideChevronDown, 14);
 export const DoneIcon = lucideGlyph(lucideCircleCheck, 16);
 export const TickIcon = lucideGlyph(lucideCheck, 14);
+export const SmallTickIcon = lucideGlyph(lucideCheck, 11);
 export const DraftIcon = lucideGlyph(lucideSparkles, 14);
 export const PeopleIcon = lucideGlyph(lucideUsers, 14);
 export const DueIcon = lucideGlyph(lucideCalendar, 14);

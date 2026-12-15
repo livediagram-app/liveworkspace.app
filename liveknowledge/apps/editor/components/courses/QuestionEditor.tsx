@@ -12,8 +12,8 @@ import {
   type QuestionBody,
   type QuestionStyle,
 } from '@liveknowledge/api-schema';
-import { Button } from '@liveknowledge/ui';
-import { AddIcon, CloseIcon, RemoveIcon, STYLE_ICONS } from './course-icons';
+import { Button, Switch } from '@liveknowledge/ui';
+import { AddIcon, CloseIcon, RemoveIcon, STYLE_ICONS, TickIcon } from './course-icons';
 
 export type QuestionDraft = {
   prompt: string;
@@ -54,6 +54,7 @@ export function emptyBody(style: QuestionStyle): QuestionBody {
 const INPUT =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[14px] text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
 const LABEL = 'text-[12px] font-semibold text-slate-600 dark:text-slate-300';
+const HINT = '-mb-1 text-[12.5px] text-slate-500 dark:text-slate-400';
 
 function ChoiceRows({
   items,
@@ -81,7 +82,7 @@ function ChoiceRows({
               type="button"
               role={multi ? 'checkbox' : 'radio'}
               aria-checked={correct?.includes(item.id) ?? false}
-              aria-label={`Mark answer ${i + 1} right`}
+              aria-label={`Answer ${i + 1} is right`}
               onClick={() =>
                 onCorrect(
                   multi
@@ -91,9 +92,9 @@ function ChoiceRows({
                     : [item.id],
                 )
               }
-              className={`flex h-5 w-5 shrink-0 items-center justify-center border ${multi ? 'rounded' : 'rounded-full'} ${correct?.includes(item.id) ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'}`}
+              className={`flex size-5 shrink-0 items-center justify-center border motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${multi ? 'rounded' : 'rounded-full'} ${correct?.includes(item.id) ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500' : 'border-slate-300 hover:border-emerald-500 dark:border-slate-600 dark:hover:border-emerald-400'}`}
             >
-              {correct?.includes(item.id) ? '✓' : ''}
+              {correct?.includes(item.id) ? <TickIcon /> : null}
             </button>
           ) : ordered ? (
             <span className="w-5 text-center text-[12px] font-semibold text-slate-400">
@@ -138,11 +139,14 @@ export function QuestionEditor({
   initial,
   people,
   pageTitle,
+  quote,
   busy,
   onSave,
   onCancel,
 }: {
   initial: QuestionDraft;
+  /** Words just selected on the page beside the editor, to quote as the passage. */
+  quote?: { text: string; at: number };
   people: readonly { id: string; name: string }[];
   pageTitle: string;
   busy: boolean;
@@ -151,6 +155,12 @@ export function QuestionEditor({
 }) {
   const [d, setD] = useState<QuestionDraft>(initial);
   const [tried, setTried] = useState(false);
+  // A new selection on the page lands in the passage (courses.md "Writing questions"), once each.
+  const [quoted, setQuoted] = useState(quote?.at);
+  if (quote && quote.at !== quoted) {
+    setQuoted(quote.at);
+    setD((x) => ({ ...x, passage: quote.text.slice(0, 500) }));
+  }
   const promptId = useId();
   const body = d.body;
   const setBody = (b: QuestionBody) => setD((x) => ({ ...x, body: b }));
@@ -162,6 +172,9 @@ export function QuestionEditor({
       case 'multiple_choice':
         return (
           <>
+            <p className={HINT}>
+              {body.multi ? 'Tick every right answer.' : 'Choose the right answer with the circle.'}
+            </p>
             <ChoiceRows
               items={body.options}
               correct={body.correct}
@@ -176,20 +189,23 @@ export function QuestionEditor({
               }
               onCorrect={(correct) => setBody({ ...body, correct })}
             />
-            <label className="flex items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300">
-              <input
-                type="checkbox"
+            <div className="flex items-center gap-2.5">
+              <Switch
                 checked={body.multi}
-                onChange={(e) =>
+                size="sm"
+                label="More than one answer is right"
+                onChange={(multi) =>
                   setBody({
                     ...body,
-                    multi: e.target.checked,
-                    correct: e.target.checked ? body.correct : body.correct.slice(0, 1),
+                    multi,
+                    correct: multi ? body.correct : body.correct.slice(0, 1),
                   })
                 }
               />
-              More than one answer is right
-            </label>
+              <span aria-hidden className="text-[13px] text-slate-700 dark:text-slate-200">
+                More than one answer is right
+              </span>
+            </div>
           </>
         );
       case 'scenario':
@@ -443,9 +459,11 @@ export function QuestionEditor({
       </label>
       {fields}
       <label className="flex flex-col gap-1">
-        <span className={LABEL}>Explanation, shown after answering (optional)</span>
-        <input
+        <span className={LABEL}>Why, shown after answering (optional)</span>
+        <textarea
           className={INPUT}
+          rows={2}
+          placeholder="Explain the right answer, in the page’s words."
           maxLength={500}
           value={d.explanation}
           onChange={(e) => setD({ ...d, explanation: e.target.value })}
@@ -453,9 +471,11 @@ export function QuestionEditor({
       </label>
       <label className="flex flex-col gap-1">
         <span className={LABEL}>The words on the page it’s about (optional)</span>
-        <input
+        <textarea
           className={INPUT}
+          rows={2}
           maxLength={500}
+          placeholder="Select words on the page to quote them here."
           value={d.passage}
           onChange={(e) => setD({ ...d, passage: e.target.value })}
         />

@@ -1,7 +1,8 @@
 'use client';
 
 // One question as a learner answers it (docs/specs/030-knowledgebase/courses.md "Question styles"): the control for its
-// style, Check, then what the api marked: right or wrong with the explanation and the passage it is about, or Waiting
+// style, Check, then what the api marked: right with the explanation, wrong with only the passage to look at again (the
+// api sends no key with a wrong answer, so Try Again is a real try), or Waiting
 // for a Short Answer nobody has marked yet and a Sign-off not yet signed. A wrong answer can be tried again.
 import { useMemo, useState } from 'react';
 import type { LearnerQuestion, QuestionAnswer, QuestionBody } from '@liveknowledge/api-schema';
@@ -391,11 +392,18 @@ export function QuestionAnswer({
               ? `Asked. Waiting for ${body.signerName ?? 'them'} to sign off.`
               : 'Sent. Waiting to be marked.'}
       </p>
-      {question.explanation && mine.mark !== 'waiting' ? (
+      {mine.mark === 'wrong' ? (
+        <p className="mt-1">
+          {question.passage
+            ? 'Have another look at this part of the page, then try again.'
+            : 'Have another look at the page, then try again.'}
+        </p>
+      ) : null}
+      {question.explanation && mine.mark === 'right' ? (
         <p className="mt-1">{question.explanation}</p>
       ) : null}
       {question.passage && mine.mark !== 'waiting' ? (
-        <blockquote className="mt-2 border-l-2 border-current/30 pl-3 italic opacity-90">
+        <blockquote className="mt-2 border-l border-current/30 pl-3 italic opacity-90">
           “{question.passage}”
         </blockquote>
       ) : null}
@@ -420,9 +428,12 @@ export function QuestionAnswer({
       aria-label={`Question ${number}`}
       className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700/70 dark:bg-slate-900"
     >
-      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-brand-700 dark:text-brand-300">
-        <Icon />
-        {QUESTION_STYLE_NAMES[body.style]}
+      <p className="flex items-center gap-2 text-[12.5px] text-slate-500 dark:text-slate-400">
+        <span aria-hidden className="text-brand-700 dark:text-brand-300">
+          <Icon />
+        </span>
+        <span className="sr-only">{QUESTION_STYLE_NAMES[body.style]}: </span>
+        {learnerHint(body)}
       </p>
       <h3 className="mt-2 text-[17px] font-semibold leading-snug text-slate-900 dark:text-slate-50">
         {question.prompt}
@@ -449,4 +460,30 @@ export function QuestionAnswer({
       ) : null}
     </section>
   );
+}
+
+/** What to do, in the learner's words: the style's name means little to someone answering. */
+function learnerHint(body: { style: string; multi?: boolean }): string {
+  switch (body.style) {
+    case 'multiple_choice':
+      return body.multi ? 'Choose every right answer.' : 'Choose one answer.';
+    case 'true_false':
+      return 'True or false?';
+    case 'scenario':
+      return 'Choose what you would do.';
+    case 'put_in_order':
+      return 'Put these in order.';
+    case 'match_pairs':
+      return 'Match each one to its pair.';
+    case 'fill_the_gap':
+      return 'Type the missing word.';
+    case 'short_answer':
+      return 'Answer in a sentence or two.';
+    case 'spot_it':
+      return 'Choose the passage that answers it.';
+    case 'sign_off':
+      return 'Someone confirms this with you.';
+    default:
+      return '';
+  }
 }

@@ -323,8 +323,10 @@ function learnerQuestion(
     id: q.id,
     step: q.step,
     prompt: q.prompt,
-    ...(answer && q.explanation ? { explanation: q.explanation } : {}),
-    ...(answer && q.passage ? { passage: q.passage } : {}),
+    // A wrong answer is pointed back to the page (the passage); the why waits for a right one, or it gives the
+    // answer away and makes the next try free (Thomas, 2026-12-15).
+    ...(answer?.mark === 'right' && q.explanation ? { explanation: q.explanation } : {}),
+    ...(answer && answer.mark !== 'waiting' && q.passage ? { passage: q.passage } : {}),
     status: q.status,
     author: q.author,
     body: learnerBody(q.body, `${person ?? 'guest'}:${q.id}`),
@@ -335,10 +337,9 @@ function learnerQuestion(
             mark: answer.mark,
             tries: answer.tries,
             at: answer.at,
-            // The key comes with the learner's own answer, for the feedback; never a Short Answer's model.
-            ...(answer.mark !== 'waiting' && q.body.style !== 'short_answer'
-              ? { key: q.body }
-              : {}),
+            // The key comes once they have it right, to show what they chose was right; never a Short Answer's
+            // model. A wrong answer gets no key, so Try Again is a real try.
+            ...(answer.mark === 'right' && q.body.style !== 'short_answer' ? { key: q.body } : {}),
           },
         }
       : {}),
