@@ -1,11 +1,20 @@
 // @vitest-environment jsdom
 
 // The GIF panel (docs/specs/020-import-export/animated-gif-export.md "The options", "Errors", "Telemetry").
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pagesOf, layOutPages, type Tab } from '@livedocuments/document';
 import { DEFAULT_PRESENTATION_CONFIG, type PresentationConfig } from '@/lib/presentation-config';
 import { GifExportError } from '@/lib/gif-export/gif-export-error';
+import { useEveryPageShown } from '@/lib/gif-export/every-page-shown';
 import type { PageSnapshot } from '@/lib/gif-export/page-snapshot';
 import GifExportPanel, {
   GIF_ERROR_COPY,
@@ -20,6 +29,7 @@ const h = vi.hoisted(() => ({
   track: vi.fn(),
   download: vi.fn(),
   encoder: { palette: vi.fn(), add: vi.fn(), finish: vi.fn(), cancel: vi.fn() },
+  pagesShown: vi.fn(),
 }));
 vi.mock('@/lib/telemetry', () => ({ track: h.track }));
 vi.mock('@liveworkspace/workbench/lib/download-blob', () => ({ downloadBlob: h.download }));
@@ -29,6 +39,11 @@ vi.mock('@/lib/presentation-config', async (orig) => ({
   loadPresentationConfig: () => h.config,
 }));
 vi.mock('@/lib/gif-export/page-snapshot', () => ({ snapshotPage: h.snapshot }));
+// The canvas is not drawn here: the wait for its pages resolves at once (every-page-shown.test.ts covers it).
+vi.mock('@/lib/gif-export/every-page-shown', async (orig) => ({
+  ...(await orig<typeof import('@/lib/gif-export/every-page-shown')>()),
+  whenPagesShown: h.pagesShown,
+}));
 vi.mock('@/lib/gif-export/page-frames', () => ({
   createFrameDrawer: () => ({ draw: async () => new Uint8ClampedArray(16) }),
 }));
@@ -81,6 +96,7 @@ beforeEach(() => {
   h.config = { ...DEFAULT_PRESENTATION_CONFIG };
   h.sampleBytes = 10_000;
   h.snapshot.mockReset().mockResolvedValue(still);
+  h.pagesShown.mockReset().mockResolvedValue(undefined);
   h.encoder.finish.mockReset().mockResolvedValue({ bytes: new Uint8Array([71]), written: 1 });
   h.encoder.add.mockReset();
   h.encoder.cancel.mockReset();
@@ -90,6 +106,21 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('the GIF panel', () => {
+  it('shows every page on the canvas while open, and waits for them before a snapshot', async () => {
+    const shown = () => {
+      let now = false;
+      renderHook(() => (now = useEveryPageShown()));
+      return now;
+    };
+    expect(shown()).toBe(false);
+    open();
+    expect(shown()).toBe(true);
+    await waitFor(() => expect(h.snapshot).toHaveBeenCalled());
+    expect(h.pagesShown.mock.calls[0]![0]).toEqual(expect.arrayContaining(pages.map((p) => p.id)));
+    cleanup();
+    expect(shown()).toBe(false);
+  });
+
   it('starts on All pages, a 3 second hold and Medium', () => {
     open();
     expect(screen.getByRole('button', { name: 'All pages' }).getAttribute('aria-pressed')).toBe(
