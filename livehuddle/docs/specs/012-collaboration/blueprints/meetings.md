@@ -56,11 +56,12 @@ the distance: cameras are the heard ones offering video, the page's ids first in
 id, capped at `MEETING_MAX_VIDEOS`; the screen is the heard sharer sorting first, at most one. A hidden page receives as
 before (nothing, or the mini view's four). `ProximityCall` subscribes to `onMeetingPage` and re-hears.
 
-**One screen** (`lib/meeting/meeting-groups.ts` `meetingSharer(selfId, members, peers)` and
-`ProximityCall.toggleScreen`): in a Meeting a press while another member shares is refused (the button is disabled
-anyway). `ProximityCall.hear()` checks, while your screen is on in a Meeting, whether a member whose presence id sorts
-before your own (`callKeys`' presence id) shares: then it stops yours and calls `input.onShareTaken(name)`
-(toast "Sam is already sharing").
+**One screen** (`lib/meeting/meeting-groups.ts` `meetingSharer(selfSharing, sharers)` and
+`ProximityCall.yieldScreen`): in a Meeting the Share button is disabled while another member shares. `ProximityCall`
+checks on every hear, while your screen is on in a Meeting, whether a member's screen comes from a call session whose
+id sorts before your own (every browser sees every publisher's session id on its locators): then it stops yours and
+calls `input.onShareTaken(presenceId)` (toast "Sam is already sharing"). The view shows the members' screen of the
+lowest session id, yours only when nobody else shares.
 
 **Side meetings** (`lib/meeting/meeting-invites.ts`): `sendInvites(targets, send)` uses the current meeting id when in
 one, else `sideMeetingId()` and `enterMeeting(id, 'side')`; sends one `meeting-invite` per target and remembers
@@ -73,7 +74,9 @@ Do Not Disturb, and the answers as info toasts.
 
 ## Interfaces and contracts
 
-- `AvatarPresence.meeting?: string | null` (`packages/avatar/src/wire.ts`); `leanAvatarPacket` keeps a string.
+- `AvatarPresence.meeting?: string | null` and `muted?: boolean` (`packages/avatar/src/wire.ts`); `leanAvatarPacket`
+  keeps a non-empty string and `true`. `stampMeeting(avatar)` (`hooks/collab/useEditorBroadcast.ts`) sets both from
+  the meeting store and the call, and strips them in the Space.
 - `@livehuddle/api-schema` `meeting.ts`: `MEETING_ID_MAX` (80), `parseMeetingId(v): string | null` (`/^[A-Za-z0-9_-]{1,80}$/`),
   `SPACE_MEETING_ID`, `roomMeetingId`, `MeetingInviteOp { kind: 'meeting-invite'; tabId; targetId; meetingId }`,
   `MeetingInviteAnswerOp { kind: 'meeting-invite-answer'; tabId; targetId; meetingId; answer: 'join' | 'decline' }`,
@@ -105,7 +108,7 @@ schema step.
   states on its controls; nobody is heard until the call is.
 - The room's hearing check sees a meeting id a step before a browser does: a refused subscription heals on the call's
   retry, as `not_heard` does.
-- Two sharers at once in one group: the lower presence id keeps it (above).
+- Two sharers at once in one group: the lower call session id keeps it (above).
 - A tab removed or the document closed while in a Meeting: unmount leaves it.
 
 ## Security and trust

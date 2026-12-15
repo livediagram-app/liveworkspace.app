@@ -2,7 +2,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RoomOutgoing } from '@livehuddle/api-schema';
-import { useEditorBroadcast } from './useEditorBroadcast';
+import { enterMeeting, resetMeeting } from '@/lib/meeting/meeting-store';
+import { stampMeeting, useEditorBroadcast } from './useEditorBroadcast';
 
 type Deps = Parameters<typeof useEditorBroadcast>[0];
 
@@ -229,5 +230,29 @@ describe('useEditorBroadcast viewport', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+// docs/specs/012-collaboration/meetings.md "On the wire": the meeting id and muted ride your avatar while in one.
+describe('stampMeeting', () => {
+  const avatar = { x: 1, y: 2, walking: false } as never;
+  afterEach(() => resetMeeting());
+
+  it('leaves a Space avatar alone and strips a stale meeting', () => {
+    expect(stampMeeting(avatar)).toBe(avatar);
+    expect(stampMeeting({ ...(avatar as object), meeting: 'space', muted: true } as never)).toEqual(
+      avatar,
+    );
+  });
+
+  it('stamps the meeting id, muted while the microphone is not live', () => {
+    enterMeeting('side-abc', 'side');
+    expect(stampMeeting(avatar)).toEqual({
+      x: 1,
+      y: 2,
+      walking: false,
+      meeting: 'side-abc',
+      muted: true,
+    });
   });
 });

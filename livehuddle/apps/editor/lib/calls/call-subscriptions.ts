@@ -30,6 +30,8 @@ type SubscriptionInput = {
   visible: boolean;
   // Whether the mini view's window is open: a hidden tab then receives its tiles' few small cameras.
   miniView?: boolean;
+  // The Meeting view's shown page, by presence id, while you are in a Meeting (meetings.md "Who is seen").
+  meetingPage?: readonly string[];
 };
 
 // `seen`: whose camera and whose screen show a bubble, a starting one included (it asks nothing until its locator).
@@ -82,10 +84,13 @@ export function chooseSubscriptions(input: SubscriptionInput): Subscriptions {
     allowVideo: callsModeAllows(input.mode, 'video'),
     allowScreen: callsModeAllows(input.mode, 'screen'),
     maximised,
+    ...(scene.self?.meeting ? { meeting: { page: input.meetingPage ?? [] } } : null),
   });
   for (const id of seen.video) {
     const video = peers.get(id)?.video;
-    const large = !seen.small && maximised?.id === id && maximised.media === 'video';
+    const large =
+      (!seen.small && maximised?.id === id && maximised.media === 'video') ||
+      !!seen.large?.includes(id);
     if (video) wants.push(large ? { ...video, layer: 'f' } : video);
   }
   for (const id of seen.screen) {

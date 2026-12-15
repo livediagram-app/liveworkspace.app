@@ -22,7 +22,15 @@ export const BARS_FAR_OPACITY_MIN = 0.3;
 // A walker's feet, and the seat they sit on (a Phone Booth's call is only its sitter's: call-geometry's CallPoint), and
 // how far their voice carries as a multiple of the open floor's: LECTERN_VOICE_REACH while they stand at a Podium
 // (venue-pieces.md "Speaking from the Podium"), worked out from that seat and the board (withVoiceReach), absent as 1.
-export type Point = { x: number; y: number; seatedOn?: string | null; reach?: number };
+// And the Meeting they are in (docs/specs/012-collaboration/meetings.md "Hearing in a Meeting"): its id, absent or null
+// for none.
+export type Point = {
+  x: number;
+  y: number;
+  seatedOn?: string | null;
+  reach?: number;
+  meeting?: string | null;
+};
 
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -45,12 +53,20 @@ export function withVoiceReach<P extends Point>(
 /**
  * Where a peer stands relative to you: 'room' speaks from the stage you speak from (one call, full volume), 'open'
  * shares your room or the open floor (by distance), 'apart' is walled off (or is the audience of the stage you speak
- * from), 'stage' speaks to the whole tab from a stage you are not on.
+ * from), 'stage' speaks to the whole tab from a stage you are not on, 'meeting' is in your Meeting (heard whole, at
+ * full volume, centred: meetings.md "Hearing in a Meeting").
  */
-export type Together = 'room' | 'open' | 'apart' | 'stage';
+export type Together = 'room' | 'open' | 'apart' | 'stage' | 'meeting';
 
 /** Whether `id` is in your room, with you in the open, on the other side of a wall, or on a stage. No zoning: the open. */
 export function togetherWith(id: string, zoning: CallZoning | undefined): Together {
+  // A Meeting comes first: its group hears each other whole, and nobody across its edge, either way.
+  const meeting = zoning?.meeting;
+  if (meeting) {
+    const mineM = meeting.self;
+    const theirsM = meeting.of.get(id) ?? null;
+    if (mineM !== null || theirsM !== null) return mineM === theirsM ? 'meeting' : 'apart';
+  }
   const stage = zoning?.stage;
   if (stage) {
     const onStage = stage.speakers.has(id);
@@ -81,7 +97,7 @@ export function nextHeard(
     for (const [id, at] of peers) {
       const together = togetherWith(id, zoning);
       if (together === 'apart') continue;
-      if (together === 'room' || together === 'stage') {
+      if (together === 'room' || together === 'stage' || together === 'meeting') {
         next.add(id);
         continue;
       }
@@ -99,10 +115,17 @@ export function nextHeard(
  */
 export function inEarshot(self: Point, at: Point, together: Together): boolean {
   if (together === 'apart' || together === 'stage') return false;
-  return together === 'room' || distance(self, at) <= HEARING_RADIUS_PX * reachOf(self);
+  return (
+    together === 'room' ||
+    together === 'meeting' ||
+    distance(self, at) <= HEARING_RADIUS_PX * reachOf(self)
+  );
 }
 
-/** Whether anyone hears you now (the mic indicator's Live). On a stage, everyone walking the tab does. */
+/**
+ * Whether anyone hears you now (the mic indicator's Live). On a stage, everyone walking the tab does; in a Meeting,
+ * anyone else in it.
+ */
 export function someoneHears(
   self: Point | null,
   walkers: ReadonlyMap<string, Point>,
@@ -117,14 +140,14 @@ export function someoneHears(
 /**
  * How a heard speaker is placed: by distance in your room or the open (a Podium's speaker as if a third as far: their
  * whole fade stretched by their reach), full volume beside you on a stage, panned by side either way; a stage speaker
- * you are not beside at full volume, centred.
+ * you are not beside at full volume, centred; and everyone in your Meeting the same.
  */
 export function placeFor(
   self: Point,
   at: Point,
   together: Together,
 ): { gain: number; pan: number } {
-  if (together === 'stage') return { gain: 1, pan: 0 };
+  if (together === 'stage' || together === 'meeting') return { gain: 1, pan: 0 };
   return {
     gain: together === 'room' ? 1 : gainAt(distance(self, at) / reachOf(at)),
     pan: panAt(at.x - self.x),
@@ -184,6 +207,7 @@ export function nextNear(
     const d = distance(self, at);
     if (
       together === 'room' ||
+      together === 'meeting' ||
       d <= HEARING_RADIUS_PX * reach ||
       (prev.has(id) && d <= RELEASE_RADIUS_PX * reach)
     )

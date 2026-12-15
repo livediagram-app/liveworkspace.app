@@ -164,7 +164,7 @@ Only one person in a meeting group shares a screen at a time:
 
 - While someone in your meeting group shares, your **Share Screen** reads **Sam is sharing** and is disabled, with that
   as its hover card. Back in the Space it is the ordinary button again.
-- Two people pressing at once: whoever's presence id sorts first keeps sharing; the other's share stops with a toast,
+- Two people pressing at once: whoever's call session id sorts first keeps sharing; the other's share stops with a toast,
   "Sam is already sharing". Every browser decides the same, so it settles in one step.
 - Sharing stays an Editor's, as in the Space ([Video and screen share bubbles](video-and-screen-bubbles.md) "Share
   roles"); a Participant's Share is not offered.
@@ -185,6 +185,8 @@ role. Share passes behave the same in both views.
 
 - `AvatarPresence.meeting?: string | null`: the walker's meeting id, sent only while set (a lean packet keeps it). At
   most 80 characters of `A-Z a-z 0-9 _ -`; anything else reads as no meeting.
+- `AvatarPresence.muted?: true`: in a Meeting only, while the sender's microphone is not live (muted, closed, or a
+  Viewer's), so every tile can show a struck mic. A change re-sends the packet at once, as entering or leaving does.
 - `meeting-invite { tabId, targetId, meetingId }` and `meeting-invite-answer { tabId, targetId, meetingId, answer }`
   (`answer` `'join'` or `'decline'`): presence ops in `PRESENCE_OP_KINDS`, each **addressed** to `targetId`, as a nudge
   is; never ordered, logged or replayed. The room throttles invites per sender and target.
@@ -194,7 +196,7 @@ role. Share passes behave the same in both views.
 | Event                                  | When                                                   |
 | -------------------------------------- | ------------------------------------------------------ |
 | `Canvas · Used · MeetingStart`         | A Meeting started (Start a Meeting, `/new?as=meeting`) |
-| `Canvas · Used · SpaceStart`           | Create a Space chosen on the start screen              |
+| `Canvas · Used · SpaceStart`           | A Space started on the start screen (a template, or ×) |
 | `Canvas · Used · MeetingSwitch`        | Switch to Meeting from the Space (or Opens As)         |
 | `Canvas · Used · SpaceSwitch`          | Go to Space or Leave Meeting                           |
 | `Canvas · Used · MeetingInvite`        | Invites sent (once per send)                           |
@@ -203,6 +205,13 @@ role. Share passes behave the same in both views.
 | `Canvas · Changed · OpensAs`           | Opens As set in Space Settings                         |
 
 Never who was in a Meeting, its id or anything said.
+
+## Help and marketing
+
+- Help: **Meetings** (`/help/collaboration/meetings/`), after Cameras and Screen Sharing under Collaboration: starting
+  one, the grid, switching, side meetings, the badge, and Opens As.
+- Marketing: the Meetings section keeps walking up to people as its headline; one card, **Or just meet**, after the
+  Mini View's, offers the Meeting as the plain option, linking to the help.
 
 ## The API, MCP and CLI
 

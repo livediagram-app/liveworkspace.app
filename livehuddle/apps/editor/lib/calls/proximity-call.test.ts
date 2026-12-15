@@ -35,6 +35,7 @@ import { fakePipWindow, installPip, removePip } from '@/test/fake-pip-window';
 import { LocalPreview } from './local-preview';
 import { callStages } from './stage';
 import { roomZones } from './zones';
+import { enterMeeting, resetMeeting, setMeetingPage } from '@/lib/meeting/meeting-store';
 
 const telemetry = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/lib/telemetry', () => telemetry);
@@ -153,6 +154,7 @@ function makeCall(
     miniView?: () => boolean;
     preview?: LocalPreview;
     onShareStopped?: (by: string) => void;
+    onShareTaken?: (by: string) => void;
   } = {},
 ) {
   const sent: CallSignal[] = [];
@@ -171,6 +173,7 @@ function makeCall(
     canSpeak: opts.canSpeak ?? true,
     canShare: opts.canShare ?? false,
     onShareStopped: opts.onShareStopped,
+    onShareTaken: opts.onShareTaken,
     context,
     send: (s) => (s.kind === 'call-session' ? proved : sent).push(s),
     getUserMedia,
@@ -1899,5 +1902,93 @@ describe('ProximityCall renewing a session Realtime dropped', () => {
     await settle();
     expect(sfu.instances).toHaveLength(1);
     expect(callSelf().phase).toBe('off');
+  });
+});
+
+// docs/specs/012-collaboration/meetings.md "Hearing in a Meeting", "Who is seen", "One screen at a time".
+describe('in a Meeting', () => {
+  const loc = (id: string, trackName: string) => ({
+    sessionId: `${id}s`,
+    trackName,
+    token: 'a',
+  });
+  const meetingScene = (walkers: [string, number, string | null][]) => ({
+    tabId: 't1',
+    self: { x: 0, y: 0, meeting: 'space' },
+    walkers: new Map(walkers.map(([id, x, meeting]) => [id, { x, y: 0, meeting }])),
+  });
+  afterEach(resetMeeting);
+
+  it('hears its members wherever they stand, and nobody beside you outside it', async () => {
+    const { call } = makeCall();
+    await call.start();
+    receiveCallOp('far', { kind: 'call-track', tabId: 't1', track: loc('far', 'mic') });
+    receiveCallOp('near', { kind: 'call-track', tabId: 't1', track: loc('near', 'mic') });
+    call.update(
+      meetingScene([
+        ['far', 90000, 'space'],
+        ['near', 10, null],
+      ]),
+    );
+    expect(sfu.instances[0]!.want).toHaveBeenLastCalledWith([loc('far', 'mic')]);
+    call.stop();
+  });
+
+  it("receives the page's cameras first, re-deciding when the page turns", async () => {
+    const { call } = makeCall();
+    await call.start();
+    const ids = Array.from({ length: 11 }, (_, i) => `p${String(i).padStart(2, '0')}`);
+    for (const id of ids)
+      receiveCallOp(id, { kind: 'call-track', tabId: 't1', track: null, video: loc(id, 'cam') });
+    call.update(meetingScene(ids.map((id, i) => [id, i * 5000, 'space'])));
+    const s = sfu.instances[0]!;
+    const asked = () =>
+      (s.want.mock.lastCall![0] as { sessionId: string }[]).map((w) => w.sessionId);
+    expect(asked()).not.toContain('p10s');
+    enterMeeting('space', 'space');
+    setMeetingPage(['p10', 'p09']);
+    expect(asked().slice(0, 2)).toEqual(['p10s', 'p09s']);
+    call.stop();
+  });
+
+  it("stops your share when another member's sorts first, and keeps it otherwise", async () => {
+    const onShareTaken = vi.fn();
+    const { call } = makeCall({ canShare: true, onShareTaken });
+    await speak(call);
+    await call.toggleScreen();
+    expect(callSelf().screen).toBe('on');
+    // Session 'zs' sorts after yours ('me'): yours stays.
+    receiveCallOp('z', {
+      kind: 'call-track',
+      tabId: 't1',
+      track: null,
+      screen: loc('z', 'screen'),
+    });
+    call.update(meetingScene([['z', 10, 'space']]));
+    expect(callSelf().screen).toBe('on');
+    // Someone sharing outside the Meeting does not count.
+    receiveCallOp('a', {
+      kind: 'call-track',
+      tabId: 't1',
+      track: null,
+      screen: loc('a', 'screen'),
+    });
+    call.update(
+      meetingScene([
+        ['z', 10, 'space'],
+        ['a', 10, 'side-x'],
+      ]),
+    );
+    expect(callSelf().screen).toBe('on');
+    expect(onShareTaken).not.toHaveBeenCalled();
+    call.update(
+      meetingScene([
+        ['z', 10, 'space'],
+        ['a', 10, 'space'],
+      ]),
+    );
+    expect(callSelf().screen).toBe('off');
+    expect(onShareTaken).toHaveBeenCalledExactlyOnceWith('a');
+    call.stop();
   });
 });

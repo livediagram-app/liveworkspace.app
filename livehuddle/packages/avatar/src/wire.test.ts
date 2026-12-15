@@ -109,6 +109,8 @@ describe('lean avatar packets', () => {
     expect(expandAvatarPacket(lean, costume).meeting).toBe('side-abc');
     expect('meeting' in leanAvatarPacket({ ...resting, meeting: null }, false)).toBe(false);
     expect('meeting' in leanAvatarPacket({ ...resting, meeting: '' }, false)).toBe(false);
+    expect(leanAvatarPacket({ ...resting, meeting: 'space', muted: true }, false).muted).toBe(true);
+    expect('muted' in leanAvatarPacket({ ...resting, muted: false }, false)).toBe(false);
   });
 
   it('knows a lean packet from a full one', () => {

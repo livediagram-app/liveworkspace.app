@@ -14,11 +14,14 @@ import type { PeerAvatar, PeerRowsSource } from '@/lib/peer-motion';
 import type { RemoteAvatarRow } from '@/lib/presence-rows';
 import { peerAvatarRowsOf } from './usePeerRows';
 
-/** The peers' discrete facts: who is here, on which tab, sitting where, in which room and on which stage. */
+/**
+ * The peers' discrete facts: who is here, on which tab, sitting where, in which room and on which stage, and in which
+ * Meeting (docs/specs/012-collaboration/meetings.md: a switch reaches the call at once).
+ */
 export function peerFacts(avatars: ReadonlyMap<string, PeerAvatar>, places: CallPlaces): string {
   let facts = '';
   for (const [id, { tabId, avatar }] of avatars) {
-    facts += `${id}|${tabId}|${avatar.seatedOn ?? ''}|${avatar.seat?.index ?? ''}|${placeOf(avatar, places)};`;
+    facts += `${id}|${tabId}|${avatar.seatedOn ?? ''}|${avatar.seat?.index ?? ''}|${placeOf(avatar, places)}|${avatar.meeting ?? ''};`;
   }
   return facts;
 }

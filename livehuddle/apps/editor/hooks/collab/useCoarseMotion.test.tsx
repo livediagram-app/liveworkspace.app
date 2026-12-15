@@ -64,6 +64,8 @@ describe('peerFacts and feetFacts', () => {
       facts(entry(500, { seatedOn: 'chair', seat: { index: 0, at: 0, tie: 0 } })),
     );
     expect(facts(entry(500, {}, 't2'))).not.toBe(base);
+    // Switching to a Meeting (meetings.md).
+    expect(facts(entry(500, { meeting: 'space' }))).not.toBe(base);
     // Somebody appearing or leaving.
     expect(peerFacts(new Map(), PLACES)).not.toBe(base);
   });

@@ -195,6 +195,9 @@ export type AvatarPresence = {
   // otherwise. Presence only; a receiver parses it (@livehuddle/api-schema parseMeetingId) and reads anything else as
   // no meeting, as an older client does, which ignores the field.
   meeting?: string | null;
+  // In a Meeting, `true` while their microphone is not live (muted, closed or a listener's): the grid's struck mic.
+  // Absent otherwise, and never sent outside a Meeting.
+  muted?: boolean;
 };
 
 // A character as it travels (docs/specs/008-canvas/avatar-mode.md "A busy room", "The costume rides only when it is
@@ -236,6 +239,7 @@ export function leanAvatarPacket(full: AvatarPacket, withCostume: boolean): Avat
   if (full.status) out.status = full.status;
   if (full.handUp === true) out.handUp = true;
   if (typeof full.meeting === 'string' && full.meeting) out.meeting = full.meeting;
+  if (full.muted === true) out.muted = true;
   return out;
 }
 
