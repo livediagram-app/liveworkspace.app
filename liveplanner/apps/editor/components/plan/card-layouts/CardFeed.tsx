@@ -89,7 +89,7 @@ export function CardFeed({
             <li key={e.key} className="flex flex-col gap-3">
               {heading ? (
                 <h4
-                  className={`text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 ${variant === 'story' ? '-ml-6 bg-white pl-0 dark:bg-transparent' : 'self-center'}`}
+                  className={`text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 ${variant === 'story' ? 'relative -ml-6 w-fit bg-white pr-2 dark:bg-slate-900' : 'self-center'}`}
                 >
                   {heading}
                 </h4>
@@ -243,16 +243,19 @@ function CommentEntry({
         <div
           className={`flex min-w-0 items-baseline gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 ${right ? 'flex-row-reverse' : ''}`}
         >
-          <span className="font-semibold text-slate-700 dark:text-slate-200">
+          <span className="shrink-0 whitespace-nowrap font-semibold text-slate-700 dark:text-slate-200">
             {comment.authorName}
           </span>
           {comment.ai ? (
-            <span className="inline-flex items-center gap-0.5 text-violet-700 dark:text-violet-300">
+            <span className="inline-flex shrink-0 items-center gap-0.5 text-violet-700 dark:text-violet-300">
               <SparkleIcon size={10} aria-hidden />
               AI
             </span>
           ) : null}
-          <time dateTime={new Date(comment.createdAt).toISOString()}>
+          <time
+            dateTime={new Date(comment.createdAt).toISOString()}
+            className="shrink-0 whitespace-nowrap"
+          >
             {relativeSince(comment.createdAt, now)}
           </time>
           {entry.first ? <span className="min-w-0 truncate">· {title}</span> : null}

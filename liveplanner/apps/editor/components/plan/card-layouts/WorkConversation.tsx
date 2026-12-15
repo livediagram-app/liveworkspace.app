@@ -88,14 +88,15 @@ export default function WorkConversation({ parts }: { parts: CardParts }) {
           role="tabpanel"
           aria-labelledby={`${id}-${phoneTab}`}
           data-card-layout="work-conversation"
-          className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-3"
+          className={`flex min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-3 ${phoneTab === 'chat' ? 'flex-col-reverse' : 'flex-col'}`}
         >
           {phoneTab === 'work' ? (
             work
           ) : phoneTab === 'details' ? (
             <div className="flex flex-col">{parts.detailsBody}</div>
           ) : (
-            chat
+            // A chat opens at its newest: the reversed column starts scrolled to its end.
+            <div>{chat}</div>
           )}
         </div>
         {phoneTab === 'chat' ? parts.composer('Write to the card…') : null}
@@ -112,7 +113,7 @@ export default function WorkConversation({ parts }: { parts: CardParts }) {
         {three ? (
           <aside
             aria-label={parts.detailsLabel}
-            className="m-3 mr-0 flex w-[250px] shrink-0 flex-col overflow-y-auto rounded-xl bg-slate-50 px-4 py-4 ring-1 ring-slate-200/70 dark:bg-slate-800/40 dark:ring-slate-700/60"
+            className="m-3 mr-0 flex w-[300px] shrink-0 flex-col overflow-y-auto rounded-xl bg-slate-50 px-4 py-4 ring-1 ring-slate-200/70 dark:bg-slate-800/40 dark:ring-slate-700/60"
           >
             {parts.detailsHeading}
             {parts.detailsBody}
@@ -149,7 +150,10 @@ export default function WorkConversation({ parts }: { parts: CardParts }) {
           aria-label="Chat"
           className="flex w-[340px] shrink-0 flex-col border-l border-slate-200 xl:w-[380px] dark:border-slate-700"
         >
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">{chat}</div>
+          {/* A chat opens at its newest: the reversed column starts scrolled to its end. */}
+          <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto px-4 py-3">
+            <div>{chat}</div>
+          </div>
           {parts.composer('Write to the card…')}
         </section>
       </div>

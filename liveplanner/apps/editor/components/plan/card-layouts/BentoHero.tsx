@@ -36,6 +36,9 @@ export const DESCRIPTION_THUMBS_MAX = 4;
 
 const TILE =
   'flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900';
+// A tile holding a part built for the Details column: drop that column's rule and gap above it, and take no room at
+// all when the part draws nothing (a card with no pull requests).
+const PART_TILE = `${TILE} empty:hidden [&>section]:mt-0 [&>section]:border-t-0 [&>section]:pt-0`;
 const TILE_HEADING =
   'flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400';
 
@@ -77,11 +80,11 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
       {parts.madeChanged}
     </section>
   );
-  const prs = parts.pullRequests ? <section className={TILE}>{parts.pullRequests}</section> : null;
+  const prs = parts.pullRequests ? <div className={PART_TILE}>{parts.pullRequests}</div> : null;
   const files = parts.files.length ? (
-    <section className={TILE}>
+    <div className={PART_TILE}>
       <FileChips chips={parts.files} onAttachments={parts.onAttachments} />
-    </section>
+    </div>
   ) : null;
   return (
     <>
@@ -91,7 +94,7 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
         <Hero parts={parts} status={status} strip={strip} assignee={assignee} />
         <div className={`px-4 pt-4 sm:px-6 ${maximised ? 'mx-auto max-w-[72rem]' : ''}`}>
           {parts.banner}
-          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-flow-row-dense grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
             <DescriptionTile parts={parts} />
             {progress}
             {dates}
