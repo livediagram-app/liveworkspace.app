@@ -4,29 +4,49 @@
 import { INSTALLATION_REPOSITORIES_LISTED } from './github-config';
 import {
   githubId,
+  readCheckRun,
   readCheckSuite,
   readPullRequest,
+  readReview,
+  type DeliveredCheckRun,
   type DeliveredCheckSuite,
   type DeliveredPullRequest,
+  type DeliveredReview,
 } from './github-payloads';
 
 export { githubId };
 
-/** The events a plan hears in this part; any other is accepted and ignored. */
+/** The events a plan hears; any other is accepted and ignored. */
 export type GithubEvent =
-  'pull_request' | 'check_suite' | 'installation_repositories' | 'installation';
+  | 'pull_request'
+  | 'pull_request_review'
+  | 'check_suite'
+  | 'check_run'
+  | 'installation_repositories'
+  | 'installation';
+
+/** The events about one repository: they reach only plans that chose it. */
+export const REPOSITORY_EVENTS: ReadonlySet<GithubEvent> = new Set<GithubEvent>([
+  'pull_request',
+  'pull_request_review',
+  'check_suite',
+  'check_run',
+]);
 
 export type GithubDelivery = {
   id: string;
   event: GithubEvent;
   action: string;
   installationId: number;
-  // `pull_request` and `check_suite`: the one repository; `installation_repositories`: the ones removed;
+  // A REPOSITORY_EVENTS delivery: the one repository; `installation_repositories`: the ones removed;
   // `installation`: none (every repository under it).
   repositoryIds: number[];
   // `pull_request`: the pull request as a plan keeps it; `check_suite`: the suite (part 3).
   pullRequest?: DeliveredPullRequest;
   checkSuite?: DeliveredCheckSuite;
+  // `pull_request_review`: the review; `check_run`: the run (Work Tracker 1844).
+  review?: DeliveredReview;
+  checkRun?: DeliveredCheckRun;
 };
 
 const DELIVERY_ID_MAX = 100;
@@ -70,6 +90,14 @@ export function readDelivery(
   if (event === 'check_suite') {
     const checkSuite = readCheckSuite(payload);
     return checkSuite ? { ...base, event, repositoryIds: [checkSuite.repoId], checkSuite } : null;
+  }
+  if (event === 'pull_request_review') {
+    const review = readReview(payload, action);
+    return review ? { ...base, event, repositoryIds: [review.repoId], review } : null;
+  }
+  if (event === 'check_run') {
+    const checkRun = readCheckRun(payload);
+    return checkRun ? { ...base, event, repositoryIds: [checkRun.repoId], checkRun } : null;
   }
   if (event === 'installation_repositories') {
     if (action !== 'removed') return null;

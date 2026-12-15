@@ -1,12 +1,12 @@
 // What the worker asks of a plan about GitHub (docs/specs/026-plan/github-pull-requests.md "Deliveries",
 // "Connecting a repository"; blueprint "Part 2"), the `PlanRoom.github` RPC: a connect's callback, or a verified
 // delivery. The plan's own connection is the truth: a delivery acts only when it names the plan's installation (and,
-// for a pull request or its checks, a chosen repository), and only once per delivery id. A pull request's or a check
-// suite's delivery keeps its state and queues the plan's GitHub-triggered rules (github-pulls.ts, github-runs.ts); a
+// for a pull request, its reviews or its checks, a chosen repository), and only once per delivery id. A pull request's,
+// a review's, a check suite's or a check run's delivery keeps its state and queues the plan's GitHub-triggered rules (github-pulls.ts, github-runs.ts); a
 // repository leaving the plan, or the App leaving the account, takes the states it held with it.
 import type { PullRequestsRoomOp } from '@liveplanner/api-schema';
 import { githubConfig } from '../../github/github-config';
-import type { GithubDelivery } from '../../github/github-delivery';
+import { REPOSITORY_EVENTS, type GithubDelivery } from '../../github/github-delivery';
 import { NO_LINKS, rewriteLinks } from '../../github/github-links';
 import type { PlanEnv } from '../../types';
 import { relayPullRequests } from '../../room-client';
@@ -20,7 +20,13 @@ import {
   readConnection,
   type GithubConnection,
 } from './github-store';
-import { actOnCheckSuite, actOnPullRequest, type PullDeps } from './github-pulls';
+import {
+  actOnCheckRun,
+  actOnCheckSuite,
+  actOnPullRequest,
+  actOnReview,
+  type PullDeps,
+} from './github-pulls';
 import { dropPulls } from './github-pulls-store';
 
 export type GithubRoomCall =
@@ -33,7 +39,7 @@ export type GithubRoomAnswer = 'connected' | 'failed' | 'accepted' | 'replayed' 
 // Whether the delivery is about this plan's connection.
 function names(c: GithubConnection | null, d: GithubDelivery): c is GithubConnection {
   if (!c || c.installationId !== d.installationId) return false;
-  if (d.event !== 'pull_request' && d.event !== 'check_suite') return true;
+  if (!REPOSITORY_EVENTS.has(d.event)) return true;
   return c.repositories.some((r) => r.chosen && r.id === d.repositoryIds[0]);
 }
 
@@ -116,6 +122,8 @@ async function actOn(
     const deps = roomDeps(env, planId, pending, kept?.private);
     if (d.pullRequest) await actOnPullRequest(deps, d.id, d.action, d.pullRequest, now);
     else if (d.checkSuite) await actOnCheckSuite(deps, d.id, d.checkSuite, now);
+    else if (d.checkRun) await actOnCheckRun(deps, d.id, d.checkRun, now);
+    else if (d.review) await actOnReview(deps, d.review);
     await Promise.all(pending);
   }
 }

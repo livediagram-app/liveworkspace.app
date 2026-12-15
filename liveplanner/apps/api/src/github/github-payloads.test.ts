@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MENTION_TEXT_MAX, PULL_REQUEST_TITLE_MAX } from '@liveplanner/items';
-import { githubId, readCheckSuite, readPullRequest } from './github-payloads';
-import { prPayload, suitePayload } from './test-github-payloads';
+import { CHECK_RUN_NAME_MAX, MENTION_TEXT_MAX, PULL_REQUEST_TITLE_MAX } from '@liveplanner/items';
+import {
+  githubId,
+  readCheckRun,
+  readCheckSuite,
+  readPullRequest,
+  readReview,
+} from './github-payloads';
+import { readDelivery } from './github-delivery';
+import { prPayload, reviewPayload, runPayload, suitePayload } from './test-github-payloads';
 
 // What a plan keeps of a pull request's and a check suite's delivery (blueprint "Part 3" "Reading a delivery"): read
 // as untrusted shapes, lengths capped, the address rebuilt from parsed parts.
@@ -121,5 +128,89 @@ describe('readCheckSuite', () => {
     expect(githubId(5)).toBe(5);
     for (const v of [0, -1, 1.5, '5', Number.MAX_SAFE_INTEGER + 1])
       expect(githubId(v)).toBeUndefined();
+  });
+});
+
+describe('readCheckRun (Work Tracker 1844)', () => {
+  it('reads a run’s name, commit and result, as a suite’s', () => {
+    expect(readCheckRun(runPayload({ name: ' e2e ', sha: 'ABCDEF1', private: false }))).toEqual({
+      repoId: 11,
+      runId: 100,
+      name: 'e2e',
+      headSha: 'abcdef1',
+      checks: 'passing',
+      done: true,
+      private: false,
+    });
+    expect(readCheckRun(runPayload({ status: 'in_progress', conclusion: null }))).toMatchObject({
+      checks: 'running',
+      done: false,
+    });
+    expect(readCheckRun(runPayload({ conclusion: 'skipped' }))!.checks).toBe('passing');
+    expect(readCheckRun(runPayload({ conclusion: 'timed_out' }))!.checks).toBe('failing');
+    expect(readCheckRun(runPayload({ name: 'n'.repeat(500) }))!.name).toHaveLength(
+      CHECK_RUN_NAME_MAX,
+    );
+  });
+
+  it('reads nothing without a name, an id or a commit', () => {
+    expect(readCheckRun(runPayload({ name: '' }))).toBeNull();
+    expect(readCheckRun(runPayload({ name: 7 }))).toBeNull();
+    expect(readCheckRun(runPayload({ runId: -1 }))).toBeNull();
+    expect(readCheckRun(runPayload({ sha: 'not-a-sha' }))).toBeNull();
+    expect(readCheckRun({})).toBeNull();
+  });
+});
+
+describe('readReview (Work Tracker 1844)', () => {
+  it('reads a verdict, its reviewer and the reviews still requested', () => {
+    expect(
+      readReview(reviewPayload({ state: 'APPROVED', reviewers: ['leo', 'x y'] }), 'submitted'),
+    ).toEqual({
+      repoId: 11,
+      ref: { owner: 'acme', repo: 'repo-11', number: 42 },
+      login: 'ana',
+      reviewId: 500,
+      verdict: 'approved',
+      reviewers: ['leo'],
+      updatedAt: Date.parse('2026-11-12T10:30:00Z'),
+      private: true,
+    });
+    expect(readReview(reviewPayload({ state: 'changes_requested' }), 'submitted')!.verdict).toBe(
+      'changes_requested',
+    );
+    expect(readReview(reviewPayload({ state: 'commented' }), 'edited')!.verdict).toBe('commented');
+    // A dismissal is one whatever the state says.
+    expect(readReview(reviewPayload({ state: 'approved' }), 'dismissed')!.verdict).toBe(
+      'dismissed',
+    );
+  });
+
+  it('reads nothing for an unknown state, a bad login or no pull request', () => {
+    expect(readReview(reviewPayload({ state: 'pending' }), 'submitted')).toBeNull();
+    expect(readReview(reviewPayload({ state: 7 }), 'submitted')).toBeNull();
+    expect(readReview(reviewPayload({ login: 'not a login' }), 'submitted')).toBeNull();
+    expect(readReview(reviewPayload({ number: 0 }), 'submitted')).toBeNull();
+    expect(readReview(reviewPayload({ reviewId: 1.5 }), 'submitted')).toBeNull();
+    const noTime = reviewPayload({ at: 'never' });
+    expect(readReview(noTime, 'submitted')!.updatedAt).toBeUndefined();
+  });
+
+  it('is carried by readDelivery, and an unreadable one is ignored', () => {
+    expect(readDelivery('pull_request_review', 'd1', reviewPayload())).toMatchObject({
+      event: 'pull_request_review',
+      repositoryIds: [11],
+      review: { login: 'ana' },
+    });
+    expect(readDelivery('check_run', 'd2', runPayload())).toMatchObject({
+      event: 'check_run',
+      repositoryIds: [11],
+      checkRun: { name: 'test' },
+    });
+    expect(
+      readDelivery('pull_request_review', 'd3', reviewPayload({ state: 'pending' })),
+    ).toBeNull();
+    expect(readDelivery('check_run', 'd4', runPayload({ name: '' }))).toBeNull();
+    expect(readDelivery('deployment_status', 'd5', runPayload())).toBeNull();
   });
 });

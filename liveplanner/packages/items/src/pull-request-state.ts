@@ -36,6 +36,14 @@ export type PullRequestStatus = {
   author?: string;
   // The people GitHub says a review is still requested from (their logins), absent for none.
   reviewers?: string[];
+  // Its newest commit's check runs (the latest of each name), counted by result; absent until one reports
+  // (Work Tracker 1844).
+  runs?: PullRequestSuiteCounts;
+  // The failing runs' names, at most FAILING_RUNS_NAMED; absent for none.
+  failingRuns?: string[];
+  // Who approved it, and who requested changes (their latest verdicts, logins); absent for none.
+  approvedBy?: string[];
+  changesRequestedBy?: string[];
 };
 
 /** A pull request's newest commit's check suites by result. */
@@ -72,6 +80,11 @@ export function githubLoginOf(value: unknown): string | undefined {
 export const PULL_REQUEST_TITLE_MAX = 256;
 export const PULL_REQUESTS_KEPT = 500;
 export const CHECK_SUITES_KEPT = 2000;
+// A plan's recent check runs and reviewers' verdicts, a run's name as kept, and the failing runs a card names.
+export const CHECK_RUNS_KEPT = 5000;
+export const CHECK_RUN_NAME_MAX = 100;
+export const PULL_REQUEST_REVIEWS_KEPT = 5000;
+export const FAILING_RUNS_NAMED = 3;
 export const RULE_MOVES_MAX = 50;
 
 /** Who GitHub's moves are by (spec "GitHub rules"); its history entries are tagged 'github'. */
@@ -106,6 +119,17 @@ export function checksOf(results: readonly PullRequestChecks[]): PullRequestChec
   if (results.length === 0) return undefined;
   if (results.includes('failing')) return 'failing';
   return results.includes('running') ? 'running' : 'passing';
+}
+
+/** A commit's suites and runs together: the suites alone until a run reports; then both folded, read running while
+ *  they say passing and no suite has completed (a suite ends only after its runs, so a later job may yet start). */
+export function checksOfRuns(
+  suites: readonly PullRequestChecks[],
+  runs: readonly PullRequestChecks[],
+): PullRequestChecks | undefined {
+  if (runs.length === 0) return checksOf(suites);
+  const both = checksOf([...suites, ...runs]);
+  return both === 'passing' && suites.length === 0 ? 'running' : both;
 }
 
 /** The lookups a card reads: each state by its key, and the ones naming each card. */

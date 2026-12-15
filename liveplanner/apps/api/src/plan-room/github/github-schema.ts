@@ -85,3 +85,33 @@ export function githubPullPeopleStep(
   if (!have.has('reviewers'))
     exec('ALTER TABLE github_pull_requests ADD COLUMN reviewers TEXT NULL');
 }
+
+// Step V50 (Work Tracker 1844; spec "What a delivery keeps"): each reviewer's latest verdict on a pull request and the
+// latest check run of each name on a commit, heard once the App subscribes to `pull_request_review` and `check_run`.
+//
+//   github_pull_reviews  by pull request key and reviewer login: `approved` or `changes_requested`, the review's id
+//                        (the newer review wins; a dismissal drops the verdict it dismissed), and its repository
+//   github_check_runs    by repository, commit and run name: the run's id (a re-run, a higher id, replaces it),
+//                        whether it completed, and its result (running, passing, failing)
+export const GITHUB_REVIEWS_RUNS_SCHEMA = `
+CREATE TABLE IF NOT EXISTS github_pull_reviews (
+  key       TEXT    NOT NULL,
+  login     TEXT    NOT NULL,
+  repo_id   INTEGER NOT NULL,
+  verdict   TEXT    NOT NULL,
+  review_id INTEGER NOT NULL,
+  PRIMARY KEY (key, login)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS github_pull_reviews_repo ON github_pull_reviews (repo_id);
+CREATE INDEX IF NOT EXISTS github_pull_reviews_id ON github_pull_reviews (review_id);
+CREATE TABLE IF NOT EXISTS github_check_runs (
+  repo_id  INTEGER NOT NULL,
+  head_sha TEXT    NOT NULL,
+  name     TEXT    NOT NULL,
+  run_id   INTEGER NOT NULL,
+  done     INTEGER NOT NULL,
+  checks   TEXT    NOT NULL,
+  PRIMARY KEY (repo_id, head_sha, name)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS github_check_runs_id ON github_check_runs (run_id);
+`;

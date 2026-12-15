@@ -27,7 +27,13 @@ import {
   WEBHOOK_BODY_MAX,
   type GithubConfig,
 } from './github-config';
-import { githubId, isDeliveryId, readDelivery, type GithubDelivery } from './github-delivery';
+import {
+  githubId,
+  isDeliveryId,
+  readDelivery,
+  REPOSITORY_EVENTS,
+  type GithubDelivery,
+} from './github-delivery';
 import { plansOfInstallation, plansOfRepository, repoKey } from './github-links';
 import { countRefusal, isTurnedAway, refusalNetwork } from './refused-signatures';
 import { SIGNATURE_HEADER, signatureHex, webhookSignatureOk } from './webhook-signature';
@@ -109,7 +115,7 @@ async function webhook(request: Request, env: Env, config: GithubConfig): Promis
     const outcome = s.status === 'fulfilled' ? s.value : 'threw';
     outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
     // A plan that does not connect the repository has no business in its key: a stale or forged entry goes.
-    const single = delivery.event === 'pull_request' || delivery.event === 'check_suite';
+    const single = REPOSITORY_EVENTS.has(delivery.event);
     if (outcome === 'not_connected' && single)
       disowned.push(config.links.delete(repoKey(delivery.repositoryIds[0]!, plans[i]!)));
   });

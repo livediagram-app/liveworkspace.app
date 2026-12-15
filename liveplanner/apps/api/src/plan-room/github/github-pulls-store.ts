@@ -1,10 +1,15 @@
-// Each pull request's latest state and its commits' check suites, on the plan's own SQLite (github-schema.ts V23;
+// Each pull request's latest state, its commits' check suites and runs, and its reviewers' verdicts, on the plan's own
+// SQLite (github-schema.ts V23 and V50;
 // docs/specs/026-plan/github-pull-requests.md "Pull request state on cards"; blueprint "Part 3"). Plain reads and
 // writes: an older delivery than the one kept writes nothing, and both tables are trimmed to their caps.
 import {
+  CHECK_RUNS_KEPT,
   CHECK_SUITES_KEPT,
+  FAILING_RUNS_NAMED,
+  PULL_REQUEST_REVIEWERS_MAX,
+  PULL_REQUEST_REVIEWS_KEPT,
   PULL_REQUESTS_KEPT,
-  checksOf,
+  checksOfRuns,
   githubLoginOf,
   pullRequestKey,
   suiteCountsOf,
@@ -13,7 +18,12 @@ import {
   type PullRequestState,
   type PullRequestStatus,
 } from '@liveplanner/items';
-import type { DeliveredCheckSuite, DeliveredPullRequest } from '../../github/github-payloads';
+import type {
+  DeliveredCheckRun,
+  DeliveredCheckSuite,
+  DeliveredPullRequest,
+  DeliveredReview,
+} from '../../github/github-payloads';
 
 type PullRow = {
   key: string;
@@ -25,6 +35,9 @@ type PullRow = {
   checks: string | null;
   author: string | null;
   reviewers: string | null;
+  runs: string | null;
+  failing_runs: string | null;
+  verdicts: string | null;
 };
 
 const STATES = new Set<string>(['draft', 'open', 'merged', 'closed']);
@@ -41,7 +54,8 @@ function loginsOf(text: string | null): string[] {
   }
 }
 
-function cardsOf(text: string): string[] {
+function cardsOf(text: string | null): string[] {
+  if (!text) return [];
   try {
     const v: unknown = JSON.parse(text);
     return Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string') : [];
@@ -50,22 +64,57 @@ function cardsOf(text: string): string[] {
   }
 }
 
-// Each row's head commit's suites, folded: the checks of every suite at (repo, commit), joined into one text.
+// The kept verdicts (`[[login, verdict], …]`, by login): who approved and who requested changes.
+function verdictsOf(text: string | null): { approvedBy: string[]; changesRequestedBy: string[] } {
+  const out = { approvedBy: [] as string[], changesRequestedBy: [] as string[] };
+  if (!text) return out;
+  try {
+    const v: unknown = JSON.parse(text);
+    for (const pair of Array.isArray(v) ? v : []) {
+      const login = Array.isArray(pair) ? githubLoginOf(pair[0]) : undefined;
+      const list =
+        pair?.[1] === 'approved'
+          ? out.approvedBy
+          : pair?.[1] === 'changes_requested'
+            ? out.changesRequestedBy
+            : null;
+      if (login && list && list.length < PULL_REQUEST_REVIEWERS_MAX) list.push(login);
+    }
+  } catch {
+    // A row that does not read shows no verdicts.
+  }
+  return out;
+}
+
+const resultsOf = (text: string | null): PullRequestChecks[] =>
+  (text ?? '').split(',').filter((c): c is PullRequestChecks => CHECKS.has(c));
+
+// Each row's head commit's suites and runs, folded: the checks of every suite and of every run at (repo, commit), each
+// joined into one text; the failing runs' names (JSON, by name, the first FAILING_RUNS_NAMED); and its verdicts.
 const STATUS_SELECT = `SELECT p.key, p.url, p.title, p.state, p.cards, p.updated_at, p.author, p.reviewers,
     (SELECT group_concat(s.checks) FROM github_check_suites s
-      WHERE s.repo_id = p.repo_id AND s.head_sha = p.head_sha) AS checks
+      WHERE s.repo_id = p.repo_id AND s.head_sha = p.head_sha) AS checks,
+    (SELECT group_concat(r.checks) FROM github_check_runs r
+      WHERE r.repo_id = p.repo_id AND r.head_sha = p.head_sha) AS runs,
+    (SELECT json_group_array(f.name) FROM (SELECT r.name FROM github_check_runs r
+      WHERE r.repo_id = p.repo_id AND r.head_sha = p.head_sha AND r.checks = 'failing'
+      ORDER BY r.name LIMIT ${FAILING_RUNS_NAMED}) f) AS failing_runs,
+    (SELECT json_group_array(json_array(v.login, v.verdict)) FROM (SELECT login, verdict FROM github_pull_reviews
+      WHERE key = p.key ORDER BY login) v) AS verdicts
   FROM github_pull_requests p`;
 
 function statusOf(row: PullRow): PullRequestStatus | null {
   if (!STATES.has(row.state)) return null;
-  const results = (row.checks ?? '')
-    .split(',')
-    .filter((c): c is PullRequestChecks => CHECKS.has(c));
-  const checks = checksOf(results);
+  const results = resultsOf(row.checks);
+  const runResults = resultsOf(row.runs);
+  const checks = checksOfRuns(results, runResults);
   const suites = suiteCountsOf(results);
+  const runs = suiteCountsOf(runResults);
+  const failingRuns = cardsOf(row.failing_runs);
   const cards = cardsOf(row.cards);
   const author = githubLoginOf(row.author);
   const reviewers = loginsOf(row.reviewers);
+  const { approvedBy, changesRequestedBy } = verdictsOf(row.verdicts);
   return {
     key: row.key,
     url: row.url,
@@ -77,6 +126,10 @@ function statusOf(row: PullRow): PullRequestStatus | null {
     ...(suites ? { suites } : {}),
     ...(author ? { author } : {}),
     ...(reviewers.length ? { reviewers } : {}),
+    ...(runs ? { runs } : {}),
+    ...(failingRuns.length ? { failingRuns } : {}),
+    ...(approvedBy.length ? { approvedBy } : {}),
+    ...(changesRequestedBy.length ? { changesRequestedBy } : {}),
   };
 }
 
@@ -168,6 +221,80 @@ export async function upsertSuite(db: D1Database, suite: DeliveredCheckSuite): P
   return Number(written?.meta.changes ?? 0) === 1;
 }
 
+/** The run kept, unless the plan holds a newer run of its name on its commit (a higher id: a re-run), or this run's
+ *  completion; whether it wrote. Trims to CHECK_RUNS_KEPT. */
+export async function upsertRun(db: D1Database, run: DeliveredCheckRun): Promise<boolean> {
+  const [written] = await db.batch([
+    db
+      .prepare(
+        `INSERT INTO github_check_runs (repo_id, head_sha, name, run_id, done, checks) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT (repo_id, head_sha, name) DO UPDATE SET run_id = excluded.run_id, done = excluded.done,
+           checks = excluded.checks
+         WHERE excluded.run_id > github_check_runs.run_id
+           OR (excluded.run_id = github_check_runs.run_id AND excluded.done >= github_check_runs.done)`,
+      )
+      .bind(run.repoId, run.headSha, run.name, run.runId, run.done ? 1 : 0, run.checks),
+    db
+      .prepare(
+        `DELETE FROM github_check_runs WHERE run_id NOT IN
+           (SELECT run_id FROM github_check_runs ORDER BY run_id DESC LIMIT ?)`,
+      )
+      .bind(CHECK_RUNS_KEPT),
+  ]);
+  return Number(written?.meta.changes ?? 0) === 1;
+}
+
+/** The review kept: an approval or changes requested is the reviewer's verdict unless a newer review of theirs is
+ *  held; a dismissal drops theirs unless it is newer; a comment changes no verdict. The pull request's requested
+ *  reviewers are taken from the review's delivery unless the plan holds a newer state. Whether anything changed.
+ *  Trims to PULL_REQUEST_REVIEWS_KEPT. */
+export async function upsertReview(db: D1Database, review: DeliveredReview): Promise<boolean> {
+  const key = pullRequestKey(review.ref);
+  const statements: D1PreparedStatement[] = [];
+  if (review.verdict === 'approved' || review.verdict === 'changes_requested')
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO github_pull_reviews (key, login, repo_id, verdict, review_id) VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT (key, login) DO UPDATE SET repo_id = excluded.repo_id, verdict = excluded.verdict,
+             review_id = excluded.review_id
+           WHERE excluded.review_id >= github_pull_reviews.review_id`,
+        )
+        .bind(key, review.login, review.repoId, review.verdict, review.reviewId),
+    );
+  else if (review.verdict === 'dismissed')
+    statements.push(
+      db
+        .prepare('DELETE FROM github_pull_reviews WHERE key = ? AND login = ? AND review_id <= ?')
+        .bind(key, review.login, review.reviewId),
+    );
+  if (review.updatedAt !== undefined)
+    statements.push(
+      db
+        .prepare(
+          `UPDATE github_pull_requests SET reviewers = ?
+           WHERE key = ? AND updated_at <= ? AND reviewers IS NOT ?`,
+        )
+        .bind(
+          JSON.stringify(review.reviewers),
+          key,
+          review.updatedAt,
+          JSON.stringify(review.reviewers),
+        ),
+    );
+  if (statements.length === 0) return false;
+  statements.push(
+    db
+      .prepare(
+        `DELETE FROM github_pull_reviews WHERE review_id NOT IN
+           (SELECT review_id FROM github_pull_reviews ORDER BY review_id DESC LIMIT ?)`,
+      )
+      .bind(PULL_REQUEST_REVIEWS_KEPT),
+  );
+  const done = await db.batch(statements);
+  return done.slice(0, -1).some((r) => Number(r.meta.changes ?? 0) > 0);
+}
+
 /** The states (and suites) of `repoIds`' pull requests dropped (null: every one); answers the keys that went. */
 export async function dropPulls(
   db: D1Database,
@@ -177,6 +304,8 @@ export async function dropPulls(
     const [gone] = await db.batch([
       db.prepare('DELETE FROM github_pull_requests RETURNING key'),
       db.prepare('DELETE FROM github_check_suites'),
+      db.prepare('DELETE FROM github_check_runs'),
+      db.prepare('DELETE FROM github_pull_reviews'),
     ]);
     return ((gone?.results ?? []) as { key: string }[]).map((r) => r.key);
   }
@@ -189,6 +318,12 @@ export async function dropPulls(
       .bind(ids),
     db
       .prepare('DELETE FROM github_check_suites WHERE repo_id IN (SELECT value FROM json_each(?))')
+      .bind(ids),
+    db
+      .prepare('DELETE FROM github_check_runs WHERE repo_id IN (SELECT value FROM json_each(?))')
+      .bind(ids),
+    db
+      .prepare('DELETE FROM github_pull_reviews WHERE repo_id IN (SELECT value FROM json_each(?))')
       .bind(ids),
   ]);
   return ((gone?.results ?? []) as { key: string }[]).map((r) => r.key);
