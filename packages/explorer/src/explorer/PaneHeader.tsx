@@ -6,14 +6,24 @@
 // folder alone is one button). A phone's one-row
 // toolbar (`phoneRow`, a team's Library; Work Tracker 1516): the section's actions at the left, New at the right, Help
 // left to the page (the team's ⋯ menu), `leading` on its own row under it. A list's lens chips (`chips`) lead the
-// controls' row, a title moving to its own line above it (Work Tracker 1607).
+// controls' row, a title moving to its own line above it (Work Tracker 1607). A folder inside a space (`path`) names
+// its path on one quiet line over Back and its name, each step a button to that level (one-explorer.md "A folder keeps
+// its space's head", Work Tracker 1836).
 
 import type { App } from '@liveworkspace/index-client';
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useControlsSlot } from './space-tabs/controls-slot';
 import { BackChevron, Button } from '@liveworkspace/ui';
-import { CaretDownIcon, DetailsViewIcon, GridViewIcon, ListViewIcon, PlusIcon } from '../ui/icons';
+import {
+  CaretDownIcon,
+  ChevronRightIcon,
+  DetailsViewIcon,
+  GridViewIcon,
+  ListViewIcon,
+  PlusIcon,
+} from '../ui/icons';
+import { FOCUS_RING } from '../ui/classes';
 import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
 import { CreateMenu } from './NewChoices';
@@ -42,6 +52,7 @@ export function PaneHeader({
   phoneRow = false,
   chips,
   below,
+  path = false,
 }: {
   /** The pane's heading; left out where the page has its own (a team's Library tab), `leading` taking its place. */
   title?: string;
@@ -69,6 +80,8 @@ export function PaneHeader({
   chips?: ReactNode;
   /** What stands under the row (the lens's reported issues). */
   below?: ReactNode;
+  /** Shows the crumbs above the open one as a path line over the title: a folder inside a space's page. */
+  path?: boolean;
 }) {
   const { helpHref, view } = useExplorer();
   const help = helpHref?.(view);
@@ -79,6 +92,7 @@ export function PaneHeader({
   const row = phoneRow && phone;
   // The level above the open one: Back's target, whatever lies behind in the browser.
   const up = crumbs.length >= 2 ? crumbs[crumbs.length - 2]! : null;
+  const pathLine = path && up ? <PathLine crumbs={crumbs.slice(0, -1)} /> : null;
   // Create is a menu wherever it makes an item (one-explorer.md "The New menu's rows"): the host's New (every app's in no
   // app) and New Folder where the view holds folders, then New Project. Only a folder alone (Offline) is one button.
   const both = Boolean(onCreateItem);
@@ -182,7 +196,8 @@ export function PaneHeader({
     // chips scroll sideways in their part and the controls never shrink, so a chip never runs under Create.
     return (
       <div className="mb-4" data-pane-toolbar="">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {pathLine}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-pane-row="">
           {head ? (
             <div
               className="flex min-w-0 basis-full items-center gap-2 max-sm:order-1 max-sm:flex-1 max-sm:basis-0"
@@ -217,6 +232,7 @@ export function PaneHeader({
   // shifts Help or the list under it.
   return (
     <div className="mb-4">
+      {pathLine}
       <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         {/* A `leading` control in place of the heading takes the whole line on a phone, the actions
             wrapping under it: beside Help it was squeezed until its labels ran into each other. */}
@@ -231,6 +247,33 @@ export function PaneHeader({
       </div>
       {below}
     </div>
+  );
+}
+
+/** The levels above the open folder, root first ("Files › Specs"), each a button that opens it. The open folder is
+ *  left out: it is the heading under the line. */
+function PathLine({ crumbs }: { crumbs: Crumb[] }) {
+  return (
+    <nav aria-label="Folder path" className="mb-1.5 min-w-0" data-folder-path="">
+      <ol className="m-0 flex min-w-0 list-none items-center gap-1 p-0 text-[13px] leading-5">
+        {crumbs.map((c, i) => (
+          <li key={i} className="flex min-w-0 shrink items-center gap-1 last:shrink-0">
+            {i > 0 ? (
+              <span aria-hidden className="inline-flex shrink-0 text-slate-400 dark:text-slate-500">
+                <ChevronRightIcon />
+              </span>
+            ) : null}
+            <button
+              type="button"
+              onClick={c.onClick}
+              className={`min-w-0 max-w-full cursor-pointer rounded font-medium text-slate-500 transition-colors pointer-coarse:py-1.5 hover:text-slate-900 hover:underline hover:underline-offset-2 dark:text-slate-400 dark:hover:text-slate-100 ${FOCUS_RING}`}
+            >
+              <bdi className="block truncate">{c.name}</bdi>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 

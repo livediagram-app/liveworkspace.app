@@ -18,6 +18,7 @@ import {
   assetsViewOf,
   filesCountOf,
   filesViewOf,
+  inFolderView,
   isMyWork,
   teamOfSpace,
   trashViewOf,
@@ -44,6 +45,15 @@ export function useAssetKinds(space: TrashSpace): AssetKind[] {
 export function dashboardViewOf(space: TrashSpace): ExplorerView | null {
   if ('offline' in space) return null;
   return space.team ? { kind: 'team', id: space.team } : { kind: 'dashboard' };
+}
+
+/** In a folder inside the space, what opens the space (its badge and name: its first tab, the Dashboard; Offline's
+ *  Files); null on the space's own page, where they are its heading (one-explorer.md "A folder keeps its space's
+ *  head"). */
+export function useOpenSpace(space: TrashSpace): (() => void) | null {
+  const { navigate, view } = useExplorer();
+  if (!inFolderView(view)) return null;
+  return () => navigate(dashboardViewOf(space) ?? filesViewOf(space));
 }
 
 /** Goes to one of a space's own tabs (its Dashboard, Files, Assets, Trash, My Work's Usage); false for a tab it doesn't

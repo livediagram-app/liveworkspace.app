@@ -3,14 +3,23 @@
 // The head of a space's page without a team's own header (liveworkspace/docs/specs/004-index/one-explorer.md "A
 // space's tabs"): the space's disc, name and one line, then My Work's Dashboard, its Files, Assets (where the host
 // keeps any) and Trash tabs, and My Work's Usage with Pro on. From its own chunk (lazy.ts), with the tab bar and its
-// Trash target.
+// Trash target. Inside one of the space's folders the head stays, Files lit, and the disc and name open the space
+// (one-explorer.md "A folder keeps its space's head").
 
 import type { ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
 import { MUTED } from '../../ui/classes';
-import { isMyWork, type SpaceTab } from './space';
+import { inFolderView, isMyWork, type SpaceTab } from './space';
+import { useExplorer } from '../context';
+import { OpenSpaceMark, SpaceTitle } from './SpaceTitle';
 import { SpaceTabs } from './SpaceTabs';
-import { dashboardViewOf, useAssetKinds, useFilesCount, useSpaceTabNav } from './hooks';
+import {
+  dashboardViewOf,
+  useAssetKinds,
+  useFilesCount,
+  useOpenSpace,
+  useSpaceTabNav,
+} from './hooks';
 import { useOwnUsage } from './own-usage';
 
 export const TONES = {
@@ -41,10 +50,21 @@ export function SpaceHead({
 }) {
   const kinds = useAssetKinds(space);
   const go = useSpaceTabNav(space);
+  const openSpace = useOpenSpace(space);
+  // In a folder Files is lit, and pressing it opens the space's Files root.
+  const inFolder = inFolderView(useExplorer().view);
   const files = useFilesCount(space, tab, filesCount);
   // My Work's Usage after its Trash, while usage can be shown (own-usage.ts), and while it is the open tab.
   const usage = useOwnUsage();
   const ownUsage = isMyWork(space) && ((usage !== null && usage !== 'loading') || tab === 'usage');
+  const disc = (
+    <span
+      aria-hidden
+      className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl ring-1 max-sm:size-12 [&_svg]:size-7 ${TONES[tone]}`}
+    >
+      {icon}
+    </span>
+  );
   const tabs: SpaceTab[] = [
     // My Work's first tab, the one it opens on (a team's, while accounts can't be asked); Offline has none.
     ...(dashboardViewOf(space) ? (['dashboard'] as const) : []),
@@ -57,17 +77,10 @@ export function SpaceHead({
     // At least the height of the block that stands in for it while its code lands (lazy.ts), so nothing below moves.
     <div className="flex min-h-[124px] flex-col gap-5 max-sm:min-h-[120px]" data-space-head="">
       <header className="flex min-w-0 items-center gap-4">
-        <span
-          aria-hidden
-          className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl ring-1 max-sm:size-12 [&_svg]:size-7 ${TONES[tone]}`}
-        >
-          {icon}
-        </span>
+        {openSpace ? <OpenSpaceMark onOpen={openSpace}>{disc}</OpenSpaceMark> : disc}
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1 className="m-0 min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 max-sm:text-xl dark:text-slate-100">
-              <bdi>{title}</bdi>
-            </h1>
+            <SpaceTitle name={title} onOpen={openSpace} />
             {titleAfter}
           </div>
           {line ? <p className={`m-0 truncate text-[13px] ${MUTED}`}>{line}</p> : null}
@@ -81,7 +94,7 @@ export function SpaceHead({
         // Offline counts only what its own list says: no room kept for a count that may never come.
         counts={'offline' in space && files === null ? {} : { files }}
         onTab={(next) => {
-          if (next !== tab) go(next);
+          if (next !== tab || inFolder) go(next);
         }}
       />
     </div>

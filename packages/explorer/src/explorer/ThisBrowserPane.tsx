@@ -26,6 +26,7 @@ import { useLensContext } from './SearchField';
 import { itemsByFolder, narrowLocalFolders, narrowThisBrowser } from './this-browser-lens';
 import { ChangedAgo } from './ThisBrowserItemMenu';
 import { NO_ITEMS, useThisBrowserFolders } from './this-browser-store';
+import { SPACE_TAB_LABELS } from './space-tabs/space';
 import {
   LocalRow,
   THIS_BROWSER_EMPTY,
@@ -41,7 +42,8 @@ export function ThisBrowserPane({
   inSpacePage = false,
 }: {
   folder: string | null;
-  /** Its root, drawn inside Offline's page, which names the space over its tabs. */
+  /** Drawn inside Offline's page, which names the space over its tabs: its root has no title of its own, and a folder
+   *  names its path from Files over its name (one-explorer.md "A folder keeps its space's head"). */
   inSpacePage?: boolean;
 }) {
   const { words, kind, view, app, navigate, setRenamingId } = useExplorer();
@@ -73,7 +75,10 @@ export function ThisBrowserPane({
     Boolean(host) && holdsHere && items.length === 0 && shownFolders.length === 0;
   const spaceEmpty = !host || (live.length === 0 && folders.length === 0);
   const crumbs: Crumb[] = [
-    { name: BROWSER_STORAGE_COPY.label, onClick: () => navigate({ kind: 'offline' }) },
+    {
+      name: inSpacePage ? SPACE_TAB_LABELS.files : BROWSER_STORAGE_COPY.label,
+      onClick: () => navigate({ kind: 'offline' }),
+    },
     ...path.map((f) => ({
       name: f.name,
       onClick: () => navigate({ kind: 'offline', folder: f.id }),
@@ -83,8 +88,10 @@ export function ThisBrowserPane({
     <div data-explorer-view="offline">
       <PaneHeader
         // At its root the space's page names Offline over its tabs (one-explorer.md "A space's tabs").
-        title={open?.name ?? (inSpacePage ? undefined : BROWSER_STORAGE_COPY.label)}
-        crumbs={inSpacePage ? [] : crumbs}
+        // A folder not there (deleted, another browser's link) shows the root under Offline's name.
+        title={open?.name ?? (inSpacePage && !folder ? undefined : BROWSER_STORAGE_COPY.label)}
+        crumbs={inSpacePage && !open ? [] : crumbs}
+        path={inSpacePage}
         onCreateFolder={host ? () => create(here, setRenamingId) : undefined}
         chips={host && holdsHere ? <LensBar parsed={parsed} /> : undefined}
         below={
