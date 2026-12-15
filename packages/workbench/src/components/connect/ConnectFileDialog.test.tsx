@@ -5,7 +5,7 @@
 // suggestion first; a name and template step that makes the file beside the host and connects it; and Connect an
 // Existing File, the start screen's list unchanged. Back, Escape, the arrow keys and focus on every step, and nothing
 // left behind when making fails or is cancelled.
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BESIDE_KIND_IDS,
@@ -16,6 +16,7 @@ import {
 } from '@liveworkspace/index-client';
 import { configureWorkbench, WORKBENCH_DEFAULTS } from '../../bindings';
 import { testBindings } from '../../lib/testing/bindings';
+import { EXPLAINER_FOLD_QUERY, EXPLAINER_HIDE_QUERY } from './connect-create';
 import { ConnectFileDialog, type ConnectFileDialogProps } from './ConnectFileDialog';
 
 afterEach(() => {
@@ -131,6 +132,89 @@ describe('the first step', () => {
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     await waitFor(() => expect(props.onClose).toHaveBeenCalledTimes(3));
     expect(props.onConnected).not.toHaveBeenCalled();
+  });
+});
+
+// Work Tracker 1840: What connecting does, under the doors; whole on a tall window, chips on a short one or a phone,
+// gone where only the doors fit. jsdom has no matchMedia, so each fold is a stand-in answering the queries asked.
+describe('what connecting does', () => {
+  const realMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = realMatchMedia;
+  });
+  const answering = (matched: readonly string[]) => {
+    window.matchMedia = ((query: string) => ({
+      matches: matched.includes(query),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+  };
+
+  it('shows three points under the doors, outside their group, with nothing to focus', () => {
+    setup();
+    const explainer = screen.getByRole('region', { name: 'What connecting does' });
+    expect(explainer.getAttribute('data-connect-explainer')).toBe('full');
+    expect(screen.getByRole('heading', { name: 'What connecting does' })).toBeTruthy();
+    const points = within(explainer).getAllByRole('listitem');
+    expect(points.map((p) => p.getAttribute('data-connect-point'))).toEqual(['tab', 'role', 'own']);
+    expect(explainer.textContent).toContain('Opens as a tab here');
+    expect(explainer.textContent).toContain(
+      'Anyone who can open this plan can open it, at the role you pick.',
+    );
+    expect(explainer.textContent).toContain('Removing the tab never touches it');
+    const doors = screen.getByRole('group', { name: 'Choose what to do' });
+    expect(doors.contains(explainer)).toBe(false);
+    expect(explainer.querySelector('button, a, input, [tabindex]')).toBeNull();
+    // Its tiles paint from the hero header's tokens.
+    expect(explainer.style.getPropertyValue('--hero-wash')).toContain('light-dark(');
+  });
+
+  it('holds one height that never pushes the footer off: short of a short window, a tall sheet on a phone', () => {
+    setup();
+    const panel = screen.getByRole('dialog', { name: 'Connect File' });
+    expect(panel.className).toContain('max-sm:h-[calc(100dvh-3.5rem');
+    const body = panel.querySelector('[data-connect-wizard]')!;
+    expect(body.className).toContain('h-[min(38rem,80vh,calc(100dvh-8.5rem))]');
+    expect(body.className).toContain('max-sm:flex-1');
+  });
+
+  it('leaves the arrow keys to the doors: past the last door is the first again', () => {
+    setup();
+    const create = screen.getByRole('button', { name: 'Create Something New' });
+    const connect = screen.getByRole('button', { name: 'Connect an Existing File' });
+    fireEvent.keyDown(create, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(connect);
+    fireEvent.keyDown(connect, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(create);
+  });
+
+  it('folds to chips on a short window or a phone, its lines still read', () => {
+    answering([EXPLAINER_FOLD_QUERY]);
+    setup();
+    const explainer = screen.getByRole('region', { name: 'What connecting does' });
+    expect(explainer.getAttribute('data-connect-explainer')).toBe('chips');
+    expect(screen.getByRole('heading', { name: 'What connecting does' }).className).toContain(
+      'sr-only',
+    );
+    const chip = explainer.querySelector('[data-connect-point="own"]')!;
+    expect(chip.textContent).toBe(
+      'Still its own file: Removing the tab never touches it, and its Share lists the link.',
+    );
+    expect(chip.querySelector('.sr-only')?.textContent).toContain('Removing the tab');
+  });
+
+  it('is gone where only the doors fit, and on every later step', async () => {
+    answering([EXPLAINER_FOLD_QUERY, EXPLAINER_HIDE_QUERY]);
+    setup();
+    expect(screen.getByRole('button', { name: 'Create Something New' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'What connecting does' })).toBeNull();
+    window.matchMedia = realMatchMedia;
+    cleanup();
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Create Something New' }));
+    await kindTile('Slide Deck');
+    expect(screen.queryByRole('region', { name: 'What connecting does' })).toBeNull();
   });
 });
 

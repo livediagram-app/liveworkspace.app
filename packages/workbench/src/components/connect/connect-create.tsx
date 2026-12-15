@@ -16,14 +16,18 @@ import {
   type BesideKindId,
   type Level,
 } from '@liveworkspace/index-client';
-import { lucideGlyph, Spinner, SwitchRow } from '@liveworkspace/ui';
+import { lucideGlyph, Spinner, SwitchRow, useMediaQuery } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
+import { HERO_TOKEN_STYLE } from '@liveworkspace/ui/dialog-hero';
 import {
+  lucideAppWindow,
   lucideCheck,
   lucideChevronDown,
   lucideChevronRight,
+  lucideFile,
   lucideFolder,
   lucideInfo,
+  lucideUsers,
 } from '@liveworkspace/icons/lucide';
 import {
   MiniArticle,
@@ -37,6 +41,8 @@ import {
 } from '@liveworkspace/ui/work-art';
 import {
   CONNECT_DOOR_LINE,
+  EXPLAINER_HEADING,
+  connectingPoints,
   createDoorLine,
   kindAccessibleName,
   linkNote,
@@ -54,6 +60,11 @@ const ChevronGlyph = lucideGlyph(lucideChevronRight, 16);
 const ChevronDownGlyph = lucideGlyph(lucideChevronDown, 14);
 const InfoGlyph = lucideGlyph(lucideInfo, 18);
 const FolderGlyph = lucideGlyph(lucideFolder, 16);
+const POINT_GLYPHS = {
+  tab: lucideGlyph(lucideAppWindow, 18),
+  role: lucideGlyph(lucideUsers, 18),
+  own: lucideGlyph(lucideFile, 18),
+} as const;
 
 // The picture's frame, in SVG units: the paper sits in the box, on a wash of the app's palest tint (as Home's hero).
 const VIEW = { w: 160, h: 100 } as const;
@@ -171,89 +182,169 @@ export function DoorsStep({
     .filter((k) => k.app !== suggested.app)
     .slice(0, 2);
   return (
-    <div
-      role="group"
-      aria-label="Choose what to do"
-      onKeyDown={moveChoiceFocus}
-      className="grid gap-3.5 sm:grid-cols-2"
-    >
-      <button
-        type="button"
-        data-wizard-choice=""
-        data-wizard-door="create"
-        // The first choice takes focus as the dialog opens (the focus trap keeps it).
-        autoFocus
-        aria-labelledby={createTitleId}
-        aria-describedby={createLineId}
-        onFocus={() => onChoose('create')}
-        onClick={onCreate}
-        className={`${DOOR} ${chosen === 'create' ? DOOR_ON : DOOR_OFF}`}
+    <>
+      <div
+        role="group"
+        aria-label="Choose what to do"
+        onKeyDown={moveChoiceFocus}
+        className="grid gap-3.5 sm:grid-cols-2"
       >
-        <span
-          aria-hidden="true"
-          className="relative block h-[7.5rem] overflow-hidden bg-[var(--cp-surface)] sm:h-[10.5rem]"
+        <button
+          type="button"
+          data-wizard-choice=""
+          data-wizard-door="create"
+          // The first choice takes focus as the dialog opens (the focus trap keeps it).
+          autoFocus
+          aria-labelledby={createTitleId}
+          aria-describedby={createLineId}
+          onFocus={() => onChoose('create')}
+          onClick={onCreate}
+          className={`${DOOR} ${chosen === 'create' ? DOOR_ON : DOOR_OFF}`}
         >
-          <span className="absolute top-[24%] left-[7%] w-[38%] -rotate-[8deg] overflow-hidden rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] transition-transform duration-micro ease-out group-hover:-rotate-[11deg] motion-reduce:transition-none">
-            <KindArt kind={behind[0]!} />
-          </span>
-          <span className="absolute top-[24%] right-[7%] w-[38%] rotate-[8deg] overflow-hidden rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] transition-transform duration-micro ease-out group-hover:rotate-[11deg] motion-reduce:transition-none">
-            <KindArt kind={behind[1]!} />
-          </span>
-          <span className="absolute top-[12%] left-[27%] w-[46%] overflow-hidden rounded-[10px] shadow-[0_10px_24px_rgba(15,23,42,0.18)] transition-transform duration-micro ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none">
-            <KindArt kind={suggested} />
-          </span>
-        </span>
-        <span className="flex flex-col gap-1.5 px-4 pt-3.5 pb-4">
-          <span id={createTitleId} className="text-[16px] font-bold">
-            Create Something New
-          </span>
-          <span id={createLineId} className="text-[13px] leading-[1.45] text-[var(--cp-muted)]">
-            {createDoorLine(hostKind)}
-          </span>
-          <span className="mt-1 flex items-center gap-1.5 self-start rounded-full bg-[var(--cp-column)] py-0.5 pr-2.5 pl-1.5 text-[12px] font-semibold">
-            <BrandMark app={suggested.app} className="size-3.5" />
-            <span className="text-optical-line">Suggested: {suggested.label}</span>
-          </span>
-        </span>
-      </button>
-      <button
-        type="button"
-        data-wizard-choice=""
-        data-wizard-door="connect"
-        aria-labelledby={connectTitleId}
-        aria-describedby={connectLineId}
-        onFocus={() => onChoose('connect')}
-        onClick={onConnect}
-        className={`${DOOR} ${chosen === 'connect' ? DOOR_ON : DOOR_OFF}`}
-      >
-        {/* Recent files, drawn: three rows of other apps' files, no names (the list itself reads Recent later). */}
-        <span
-          aria-hidden="true"
-          className="flex h-[7.5rem] flex-col justify-center gap-2 bg-[var(--cp-surface)] px-5 sm:h-[10.5rem]"
-        >
-          {(['livediagram', 'livedesign', 'liveknowledge'] as const).map((app, i) => (
-            <span
-              key={app}
-              className="flex items-center gap-2.5 rounded-[10px] border border-[var(--cp-border)] bg-[var(--cp-card)] px-2.5 py-1.5"
-            >
-              <BrandMark app={app} className="size-4 shrink-0" />
-              <span
-                className="h-2 rounded-full bg-[var(--cp-column)]"
-                style={{ width: `${68 - i * 14}%` }}
-              />
+          <span
+            aria-hidden="true"
+            className="relative block h-[7.5rem] overflow-hidden bg-[var(--cp-surface)] sm:h-[10.5rem]"
+          >
+            <span className="absolute top-[24%] left-[7%] w-[38%] -rotate-[8deg] overflow-hidden rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] transition-transform duration-micro ease-out group-hover:-rotate-[11deg] motion-reduce:transition-none">
+              <KindArt kind={behind[0]!} />
             </span>
-          ))}
-        </span>
-        <span className="flex flex-col gap-1.5 px-4 pt-3.5 pb-4">
-          <span id={connectTitleId} className="text-[16px] font-bold">
-            Connect an Existing File
+            <span className="absolute top-[24%] right-[7%] w-[38%] rotate-[8deg] overflow-hidden rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] transition-transform duration-micro ease-out group-hover:rotate-[11deg] motion-reduce:transition-none">
+              <KindArt kind={behind[1]!} />
+            </span>
+            <span className="absolute top-[12%] left-[27%] w-[46%] overflow-hidden rounded-[10px] shadow-[0_10px_24px_rgba(15,23,42,0.18)] transition-transform duration-micro ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none">
+              <KindArt kind={suggested} />
+            </span>
           </span>
-          <span id={connectLineId} className="text-[13px] leading-[1.45] text-[var(--cp-muted)]">
-            {CONNECT_DOOR_LINE}
+          <span className="flex flex-col gap-1.5 px-4 pt-3.5 pb-4">
+            <span id={createTitleId} className="text-[16px] font-bold">
+              Create Something New
+            </span>
+            <span id={createLineId} className="text-[13px] leading-[1.45] text-[var(--cp-muted)]">
+              {createDoorLine(hostKind)}
+            </span>
+            <span className="mt-1 flex items-center gap-1.5 self-start rounded-full bg-[var(--cp-column)] py-0.5 pr-2.5 pl-1.5 text-[12px] font-semibold">
+              <BrandMark app={suggested.app} className="size-3.5" />
+              <span className="text-optical-line">Suggested: {suggested.label}</span>
+            </span>
           </span>
-        </span>
-      </button>
-    </div>
+        </button>
+        <button
+          type="button"
+          data-wizard-choice=""
+          data-wizard-door="connect"
+          aria-labelledby={connectTitleId}
+          aria-describedby={connectLineId}
+          onFocus={() => onChoose('connect')}
+          onClick={onConnect}
+          className={`${DOOR} ${chosen === 'connect' ? DOOR_ON : DOOR_OFF}`}
+        >
+          {/* Recent files, drawn: three rows of other apps' files, no names (the list itself reads Recent later). */}
+          <span
+            aria-hidden="true"
+            className="flex h-[7.5rem] flex-col justify-center gap-2 bg-[var(--cp-surface)] px-5 sm:h-[10.5rem]"
+          >
+            {(['livediagram', 'livedesign', 'liveknowledge'] as const).map((app, i) => (
+              <span
+                key={app}
+                className="flex items-center gap-2.5 rounded-[10px] border border-[var(--cp-border)] bg-[var(--cp-card)] px-2.5 py-1.5"
+              >
+                <BrandMark app={app} className="size-4 shrink-0" />
+                <span
+                  className="h-2 rounded-full bg-[var(--cp-column)]"
+                  style={{ width: `${68 - i * 14}%` }}
+                />
+              </span>
+            ))}
+          </span>
+          <span className="flex flex-col gap-1.5 px-4 pt-3.5 pb-4">
+            <span id={connectTitleId} className="text-[16px] font-bold">
+              Connect an Existing File
+            </span>
+            <span id={connectLineId} className="text-[13px] leading-[1.45] text-[var(--cp-muted)]">
+              {CONNECT_DOOR_LINE}
+            </span>
+          </span>
+        </button>
+      </div>
+      <ConnectExplainer hostKind={hostKind} />
+    </>
+  );
+}
+
+// Where the doors step folds its explainer (spec "The Connect File wizard", Work Tracker 1840). The wizard's body is
+// min(38rem, 80vh, the window less 8.5rem), so the three points fit whole only once it stands at its full 38rem (a
+// window 760px tall); below that, and on a phone (the doors stacked), they fold to chips; under 620px, or on a phone
+// under 840px (its tall sheet's body then shorter than the stacked doors and the chips), only the doors fit.
+export const EXPLAINER_FOLD_QUERY = '(max-width: 639px), (max-height: 759px)';
+export const EXPLAINER_HIDE_QUERY =
+  '(max-height: 619px), (max-width: 639px) and (max-height: 839px)';
+
+export type ExplainerFit = 'full' | 'chips' | 'none';
+
+export const explainerFit = (fold: boolean, hide: boolean): ExplainerFit =>
+  hide ? 'none' : fold ? 'chips' : 'full';
+
+// The icon tile: the hero header's title mark in small, its wash and line, the glyph in its accent.
+const POINT_TILE =
+  'flex shrink-0 items-center justify-center bg-[var(--hero-wash)] text-[var(--hero-accent)] shadow-[inset_0_0_0_1px_var(--hero-line)]';
+
+/**
+ * The doors step's What connecting does: three points under the doors, words and pictures only. Outside the doors'
+ * group and with nothing focusable, so the arrows and Tab still move only between the doors. Folds to chips where
+ * the step has no spare room, and goes where it has none.
+ */
+export function ConnectExplainer({ hostKind }: { hostKind: string }) {
+  const headingId = useId();
+  const fit = explainerFit(
+    useMediaQuery(EXPLAINER_FOLD_QUERY),
+    useMediaQuery(EXPLAINER_HIDE_QUERY),
+  );
+  if (fit === 'none') return null;
+  const points = connectingPoints(hostKind);
+  const chips = fit === 'chips';
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-connect-explainer={fit}
+      style={HERO_TOKEN_STYLE}
+      className={`[color-scheme:light] dark:[color-scheme:dark] ${
+        chips ? 'mt-4' : 'mt-[18px] border-t border-[var(--cp-border)] pt-4'
+      }`}
+    >
+      <h3 id={headingId} className={chips ? 'sr-only' : `mb-3 ${HEADING}`}>
+        {EXPLAINER_HEADING}
+      </h3>
+      <ul className={chips ? 'flex flex-wrap gap-2' : 'grid grid-cols-3 gap-4'}>
+        {points.map(({ id, title, line }) => {
+          const Glyph = POINT_GLYPHS[id];
+          return chips ? (
+            <li
+              key={id}
+              data-connect-point={id}
+              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--cp-column)] pr-2.5 pl-1 text-[12.5px] font-medium whitespace-nowrap"
+            >
+              <span aria-hidden="true" className={`size-[22px] rounded-lg ${POINT_TILE}`}>
+                <Glyph size={13} />
+              </span>
+              <span className="text-optical-line">
+                {title}
+                <span className="sr-only">{`: ${line}`}</span>
+              </span>
+            </li>
+          ) : (
+            <li key={id} data-connect-point={id} className="flex min-w-0 flex-col">
+              <span aria-hidden="true" className={`size-9 rounded-[11px] ${POINT_TILE}`}>
+                <Glyph />
+              </span>
+              <span className="mt-2 text-[13.5px] font-semibold">{title}</span>
+              <span className="mt-0.5 text-[12.5px] leading-[17px] text-[var(--cp-muted)]">
+                {line}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
