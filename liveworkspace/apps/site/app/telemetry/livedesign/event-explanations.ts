@@ -189,13 +189,14 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
   'UI|Changed|AskAiKey': 'Someone switched Ask AI to their own AI key.',
-  'UI|Opened|ModelAi': 'Someone opened Ask AI on a 3D model tab.',
+  'UI|Opened|ModelAi':
+    'Someone opened Edit with AI in Tools on a 3D model tab, from its icon or its pinned button.',
   'UI|Used|ModelAi':
-    'Someone asked Ask AI a question, or told it what to change, on a 3D model tab.',
-  'UI|Ran|ModelAi': 'The AI was asked for an answer about a 3D model.',
+    'Someone asked Edit with AI a question, or told it what to change, on a 3D model tab.',
+  'UI|Ran|ModelAi': 'The AI was asked for an Edit with AI answer about a 3D model.',
   'UI|Undone|ModelAi':
-    'Someone took back a change Ask AI made to a 3D model, with the Undo under its turn.',
-  'Element|Used|ModelAi': 'Ask AI changed a 3D model for someone, as one edit they can undo.',
+    'Someone took back a change Edit with AI made to a 3D model, with the Undo under its turn.',
+  'Element|Used|ModelAi': 'Edit with AI changed a 3D model for someone, as one edit they can undo.',
   'UI|Opened|Automations': 'Someone opened the Automations screen from the Tools menu.',
   'UI|Opened|AutomationsOffline':
     'Someone opened Automations on a design kept Offline, which asks them to sync it first.',

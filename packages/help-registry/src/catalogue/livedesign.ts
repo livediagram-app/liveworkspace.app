@@ -352,7 +352,7 @@ export const articles: Article[] = [
     description:
       'Build a model to 3D print from shapes and holes on your printer’s plate, then export a 3MF or STL for your slicer.',
     keywords:
-      '3d model models modelling modeling print printing printer 3d printer bambu bambu lab a1 a1 mini p1 p1s x1 h2d prusa mk4 slicer bambu studio orcaslicer prusaslicer 3mf stl export tinkercad cad shape shapes box cylinder sphere cone pyramid wedge torus tube text icon star heart extrude hole holes cut group union subtract mirror align drop to plate build plate millimetres mm filament colour',
+      'edit with ai ask ai about this model tools pin 3d model models modelling modeling print printing printer 3d printer bambu bambu lab a1 a1 mini p1 p1s x1 h2d prusa mk4 slicer bambu studio orcaslicer prusaslicer 3mf stl export tinkercad cad shape shapes box cylinder sphere cone pyramid wedge torus tube text icon star heart extrude hole holes cut group union subtract mirror align drop to plate build plate millimetres mm filament colour',
     category: 'Pages',
     categorySlug: 'pages',
     group: 'Kinds of Page',
