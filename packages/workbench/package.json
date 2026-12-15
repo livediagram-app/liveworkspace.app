@@ -1206,7 +1206,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "fake-indexeddb": "^6.2.9",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.2.0",
     "next": "^16.5.1",
     "oxlint": "^1.97.0",
     "react": "^19.3.1",

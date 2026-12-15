@@ -370,6 +370,12 @@ never replays a cached pass of those guards.
   the next test) still call `cleanup()` themselves: after-hooks run in
   reverse registration order, so the setup's copy runs last.
 
+  Before it, every workspace loads `jsdom-baseline` (through `baseConfig`), which keeps the DOM the suites
+  were written against: jsdom 31.2 added `matchMedia`, answered from a 1024 x 768 screen, and pointer
+  capture that throws for any pointer but the mouse. The app code reads a missing `matchMedia` as a test's
+  DOM (reduced motion, no phone layout) and the tests press with many pointer ids, so the baseline takes
+  both out; a test that needs either stubs it, as before.
+
   One resolver note, in `apps/editor/vitest.config.ts`: `resolve.dedupe` lists
   `react` and `react-dom`. `packages/ui` peers React but carries its own copy
   for its own tests, so a hook test that renders a `@livediagram/ui` hook

@@ -124,19 +124,26 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
     ascents.set(key, ascent);
     return ascent;
   };
+  // The face's cap height as the screen paints it: its H measured at the size in device pixels, then divided back.
+  // On Linux the glyphs are hinted at the size they paint at, so a 13px "Recommended" at 4x paints a 9px R, not the
+  // outline's 9.14px. Chromium 160 reads the canvas H at the text's own CSS size as a whole-pixel bound (Liberation
+  // Mono's 12px H read 9 where 4x paints 8), which set a lane count that paints centred 0.55px high.
+  const capHeight = (cs: CSSStyleDeclaration): number => {
+    const scale = devicePixelRatio;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * scale}px ${cs.fontFamily}`;
+    return ctx.measureText('H').actualBoundingBoxAscent / scale;
+  };
   const capBand = (node: Text) => {
     // The rect is the em box under any `text-box` trim, so its top plus the face's layout ascent is the
     // layout baseline exactly.
     const host = node.parentElement!;
     const cs = getComputedStyle(host);
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const m = ctx.measureText('H');
     const range = document.createRange();
     range.selectNodeContents(node);
     const rect = range.getClientRects()[0];
     if (!rect) return null;
     const baseline = rect.top + layoutAscent(cs);
-    return { baseline, mid: baseline - m.actualBoundingBoxAscent / 2 };
+    return { baseline, mid: baseline - capHeight(cs) / 2 };
   };
   // Text that renders: a node under `display: none` (a label a container query hides) has no boxes, and its empty
   // rect at the viewport's origin once read as content hundreds of pixels off the shape's centre.

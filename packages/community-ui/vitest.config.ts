@@ -5,7 +5,7 @@ export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },
   test: {
     environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
+    setupFiles: ['@liveworkspace/vitest-config/jsdom-baseline', './src/test/setup.ts'],
   },
   resolve: { dedupe: ['react', 'react-dom'] },
 });
