@@ -150,60 +150,66 @@ export function StartFromTemplates({
     onStartBlank?.(start.blank);
   };
   return (
-    <StartPanel
-      titleId={`start-${mode}-title`}
-      title={copy.title}
-      // Shown before anything is made, its × goes back (start-first.tsx): the line says so, not that it starts a blank.
-      line={first ? copy.firstLine : copy.line}
-      searchLabel="Find a template"
-      noMatchNoun={copy.noMatch}
-      helpArticle={copy.help}
-      palette={palette}
-      categories={categories}
-      // Recommended leads (start-diagramming.md "Recommended leads").
-      initialCategory={start.initial}
-      cardsIn={(id) => [
-        ...(start.groups.find((g) => g.id === id)?.kinds ?? []).map(templateCard),
-        ...communityStartCardsIn(community, id, tiles),
-      ]}
-      // The rail counts templates: the Community's tiles arriving never change it.
-      countIn={(id) => start.groups.find((g) => g.id === id)?.kinds.length ?? 0}
-      search={(query) =>
-        withCommunityStartMatches(
-          start.search(query).map((g) => ({ category: g.group, cards: g.kinds.map(templateCard) })),
-          community,
-          query,
-          rail,
-          tiles,
-        )
-      }
-      onChoose={(kind) => {
-        const post = findCommunityStartPost(community, kind);
-        if (post) {
-          // Your own copy, through the post's community link, as the gallery's Make a Copy (and counted as one).
-          track('Community', 'Copied', 'StartWith');
-          leave(communityStartHref(post));
-          return;
+    <>
+      <StartPanel
+        titleId={`start-${mode}-title`}
+        title={copy.title}
+        // Shown before anything is made, its × goes back (start-first.tsx): the line says so, not that it starts a blank.
+        line={first ? copy.firstLine : copy.line}
+        searchLabel="Find a template"
+        noMatchNoun={copy.noMatch}
+        helpArticle={copy.help}
+        palette={palette}
+        categories={categories}
+        // Recommended leads (start-diagramming.md "Recommended leads").
+        initialCategory={start.initial}
+        cardsIn={(id) => [
+          ...(start.groups.find((g) => g.id === id)?.kinds ?? []).map(templateCard),
+          ...communityStartCardsIn(community, id, tiles),
+        ]}
+        // The rail counts templates: the Community's tiles arriving never change it.
+        countIn={(id) => start.groups.find((g) => g.id === id)?.kinds.length ?? 0}
+        search={(query) =>
+          withCommunityStartMatches(
+            start
+              .search(query)
+              .map((g) => ({ category: g.group, cards: g.kinds.map(templateCard) })),
+            community,
+            query,
+            rail,
+            tiles,
+          )
         }
-        // The blank lands only its Avatar Pad, a tab still blank, so it closes the panel as the × does.
-        if (kind === start.blank) close();
-        onTemplate(kind as TemplateKind);
-      }}
-      onClose={closeToBlank}
-      // Create a Space and Start a Meeting lead the rail, the Space first (meetings.md "Starting a Meeting").
-      lead={
-        onStartMeeting ? (
-          <StartKindSwitch
-            onStartMeeting={() => {
-              close();
-              onStartMeeting(start.blank);
-            }}
-          />
-        ) : undefined
-      }
-      // Where the new item lives, and a switch to move it while it is empty (save-locations.md "On the start screen").
-      footer={(palette) => <StartSaveSwitch palette={palette} />}
-      connect={connect}
-    />
+        onChoose={(kind) => {
+          const post = findCommunityStartPost(community, kind);
+          if (post) {
+            // Your own copy, through the post's community link, as the gallery's Make a Copy (and counted as one).
+            track('Community', 'Copied', 'StartWith');
+            leave(communityStartHref(post));
+            return;
+          }
+          // The blank lands only its Avatar Pad, a tab still blank, so it closes the panel as the × does.
+          if (kind === start.blank) close();
+          onTemplate(kind as TemplateKind);
+        }}
+        onClose={closeToBlank}
+        // Create a Space and Start a Meeting lead the rail, the Space first (meetings.md "Starting a Meeting").
+        lead={
+          onStartMeeting ? (
+            <StartKindSwitch
+              onStartMeeting={() => {
+                close();
+                onStartMeeting(start.blank);
+              }}
+            />
+          ) : undefined
+        }
+        // Where the new item lives, and a switch to move it while it is empty (save-locations.md "On the start screen").
+        footer={(palette) => <StartSaveSwitch palette={palette} />}
+        connect={connect?.open}
+      />
+      {/* Connect File's wizard, over the start (connected-tabs.md "Connecting"). */}
+      {connect?.dialog}
+    </>
   );
 }

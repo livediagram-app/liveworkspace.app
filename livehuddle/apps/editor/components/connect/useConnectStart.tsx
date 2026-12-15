@@ -1,25 +1,19 @@
 'use client';
 
-// Connect File on a start screen (liveworkspace/docs/specs/004-index/connected-tabs.md "Connecting"): the
-// shared list, loaded and mounted only once the person chooses the entry, so the start screen's first paint and its
-// one read of Recent wait for that choice. Offered only where connecting can work: signed in, the space on the
+// Connect File on a start screen (liveworkspace/docs/specs/004-index/connected-tabs.md "Connecting"): it opens Connect
+// File's wizard (Work Tracker 1842), the one dialog every editor shares, loaded only once the entry is pressed, so the
+// start screen's first paint waits for nothing. Offered only where connecting can work: signed in, the space on the
 // server, and a session that may change its tabs (not a tab-scoped link's, an embed's or a Participant's). livehuddle
-// has no workbench surface.
-import dynamic from 'next/dynamic';
+// has no workbench surface, and no Connect a File on its tab bar yet, so this is its one way in. The start component
+// draws `dialog` beside its panel.
+import { useConnectFileDialog } from '@liveworkspace/workbench/components/connect/useConnectedTabActions';
 import type { ReactNode } from 'react';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
-import { chosenLabel, type StartPalette } from '@/components/start/start-palette';
 
-const ConnectFilePanel = dynamic(
-  () =>
-    import('@liveworkspace/workbench/components/connect/ConnectFilePanel').then(
-      (m) => m.ConnectFilePanel,
-    ),
-  { ssr: false },
-);
+export type ConnectStart = { open: () => void; dialog: ReactNode };
 
-export function useConnectStart(): ((palette: StartPalette) => ReactNode) | undefined {
+function useConnectHost() {
   const ctx = useOptionalEditorContext();
   const offline = useIsOfflineDocument(ctx?.documentId ?? null);
   if (!ctx) return undefined;
@@ -35,24 +29,28 @@ export function useConnectStart(): ((palette: StartPalette) => ReactNode) | unde
   } = ctx;
   if (!accountUserId || !documentId || offline || isStructureReadOnly || embedMode)
     return undefined;
-  return (palette) => (
-    <ConnectFilePanel
-      hostId={documentId}
-      hostKind="space"
-      // Its owner or a member of its team opens it without a link: they manage its links, which both ways needs.
-      hostManaged={sessionShareCode === null}
-      connected={connectedTabs.connected}
-      ink={{ ...palette, accent: chosenLabel(palette) }}
-      grant={connectedTabs.grant}
-      newTabId={() => crypto.randomUUID()}
-      // The empty tab this start is on gives way to the connected tab, unless it is the space's only tab.
-      addTab={(made, tabId) =>
-        connectedTabs.addConnectedTab(made, tabId, tabs.length > 1 ? activeTab.id : undefined)
-      }
-      onConnected={connectedTabs.showConnected}
-      onGoTo={connectedTabs.goTo}
-      // Nothing recent: the Explorer, where every file is.
-      onOpenExplorer={() => window.location.assign(`${window.location.origin}/explorer`)}
-    />
-  );
+  return {
+    hostId: documentId,
+    hostKind: 'space',
+    hostApp: 'livehuddle' as const,
+    ...(ctx.documentName ? { hostTitle: ctx.documentName } : {}),
+    // Its owner or a member of its team opens it without a link: they manage its links, which both ways needs.
+    hostManaged: sessionShareCode === null,
+    connected: connectedTabs.connected,
+    grant: connectedTabs.grant,
+    newTabId: () => crypto.randomUUID(),
+    addConnectedTab: connectedTabs.addConnectedTab,
+    onConnected: connectedTabs.showConnected,
+    onGoTo: connectedTabs.goTo,
+    // Nothing recent: the Explorer, where every file is.
+    onOpenExplorer: () => window.location.assign(`${window.location.origin}/explorer`),
+    // The empty tab this start is on gives way to the connected tab, unless it is the space's only tab.
+    replacing: tabs.length > 1 ? activeTab.id : undefined,
+  };
+}
+
+export function useConnectStart(): ConnectStart | undefined {
+  const host = useConnectHost();
+  const { open, dialog } = useConnectFileDialog(host, undefined, host?.replacing);
+  return open ? { open, dialog } : undefined;
 }

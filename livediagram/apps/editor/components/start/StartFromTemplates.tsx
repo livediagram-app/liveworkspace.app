@@ -237,7 +237,7 @@ export function StartFromTemplates({
         onClose={close}
         // Where the new item lives, and a switch to move it while it is empty (save-locations.md "On the start screen").
         footer={(palette) => <StartSaveSwitch palette={palette} />}
-        connect={connect}
+        connect={connect?.open}
         // Import, above Connect File (the rail's last entry): it places nothing and opens its dialog.
         footLead={
           imports.openImport
@@ -268,6 +268,8 @@ export function StartFromTemplates({
         }
       />
       {imports.dialogs}
+      {/* Connect File's wizard, over the start (connected-tabs.md "Connecting"). */}
+      {connect?.dialog}
     </>
   );
 }

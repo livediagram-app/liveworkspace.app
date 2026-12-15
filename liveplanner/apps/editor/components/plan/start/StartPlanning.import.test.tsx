@@ -15,7 +15,7 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 // Connect File where connecting can work (useConnectStart): offered unless a test takes it away.
 let connectOffered = true;
 vi.mock('@/components/connect/useConnectStart', () => ({
-  useConnectStart: () => (connectOffered ? () => <p>Connect list</p> : undefined),
+  useConnectStart: () => (connectOffered ? { open: () => {}, dialog: null } : undefined),
 }));
 
 beforeEach(() => {

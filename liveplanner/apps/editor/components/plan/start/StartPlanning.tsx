@@ -322,66 +322,70 @@ export function StartPlanning({
     else if (item.layout) onDashboard?.(item.layout);
   };
   return (
-    <StartPanel<StartCategory>
-      titleId="start-planning-title"
-      title="Start Planning"
-      line="Pick how to run the work. You can add more boards, sheets, forms and dashboards later."
-      searchLabel="Find a board, sheet, form or layout"
-      noMatchNoun="boards, sheets, forms or layouts"
-      helpArticle="planBoards"
-      palette={palette}
-      categories={categories}
-      initialCategory="recommended"
-      cardsIn={(category) => [
-        ...itemsIn(items, category).map((item) =>
-          toCard(item, palette, category === 'recommended'),
-        ),
-        ...communityStartCardsIn(community, category, tiles),
-      ]}
-      // The rail counts Start Planning's own: the Community's tiles arriving never change it.
-      countIn={(category) => itemsIn(items, category).length}
-      search={(query) => {
-        const found = searchStartItems(items, query).map((g) => ({
-          category: g.category,
-          // Describe a Plan and Import have no category to name their groups.
-          ...(g.category === 'import' || g.category === 'describe'
-            ? { name: KIND_NAMES[g.category] }
-            : {}),
-          cards: g.items.map((item) => toCard(item, palette, false)),
-        }));
-        // The tiles join only where Inspiration is offered.
-        return categories.some((c) => c.id === COMMUNITY_START_GROUP)
-          ? withCommunityStartMatches(found, community, query, START_SEARCH_ORDER, tiles)
-          : found;
-      }}
-      onChoose={choose}
-      // Where the new plan lives, and a switch to move it while it is empty (save-locations.md "On the start screen").
-      footer={(p) => <StartSaveSwitch palette={p} />}
-      connect={connect}
-      // Describe a Plan then Import, above Connect File (the rail's last entry): each places nothing and opens its
-      // dialog.
-      footLead={[
-        ...(onDescribe
-          ? [
-              {
-                id: DESCRIBE_ITEM.id,
-                name: DESCRIBE_ITEM.name,
-                icon: <DescribeGlyph />,
-                onPick: onDescribe,
-              },
-            ]
-          : []),
-        ...(onImport
-          ? [
-              {
-                id: IMPORT_ITEM.id,
-                name: IMPORT_ITEM.name,
-                icon: <ImportGlyph />,
-                onPick: onImport,
-              },
-            ]
-          : []),
-      ]}
-    />
+    <>
+      <StartPanel<StartCategory>
+        titleId="start-planning-title"
+        title="Start Planning"
+        line="Pick how to run the work. You can add more boards, sheets, forms and dashboards later."
+        searchLabel="Find a board, sheet, form or layout"
+        noMatchNoun="boards, sheets, forms or layouts"
+        helpArticle="planBoards"
+        palette={palette}
+        categories={categories}
+        initialCategory="recommended"
+        cardsIn={(category) => [
+          ...itemsIn(items, category).map((item) =>
+            toCard(item, palette, category === 'recommended'),
+          ),
+          ...communityStartCardsIn(community, category, tiles),
+        ]}
+        // The rail counts Start Planning's own: the Community's tiles arriving never change it.
+        countIn={(category) => itemsIn(items, category).length}
+        search={(query) => {
+          const found = searchStartItems(items, query).map((g) => ({
+            category: g.category,
+            // Describe a Plan and Import have no category to name their groups.
+            ...(g.category === 'import' || g.category === 'describe'
+              ? { name: KIND_NAMES[g.category] }
+              : {}),
+            cards: g.items.map((item) => toCard(item, palette, false)),
+          }));
+          // The tiles join only where Inspiration is offered.
+          return categories.some((c) => c.id === COMMUNITY_START_GROUP)
+            ? withCommunityStartMatches(found, community, query, START_SEARCH_ORDER, tiles)
+            : found;
+        }}
+        onChoose={choose}
+        // Where the new plan lives, and a switch to move it while it is empty (save-locations.md "On the start screen").
+        footer={(p) => <StartSaveSwitch palette={p} />}
+        connect={connect?.open}
+        // Describe a Plan then Import, above Connect File (the rail's last entry): each places nothing and opens its
+        // dialog.
+        footLead={[
+          ...(onDescribe
+            ? [
+                {
+                  id: DESCRIBE_ITEM.id,
+                  name: DESCRIBE_ITEM.name,
+                  icon: <DescribeGlyph />,
+                  onPick: onDescribe,
+                },
+              ]
+            : []),
+          ...(onImport
+            ? [
+                {
+                  id: IMPORT_ITEM.id,
+                  name: IMPORT_ITEM.name,
+                  icon: <ImportGlyph />,
+                  onPick: onImport,
+                },
+              ]
+            : []),
+        ]}
+      />
+      {/* Connect File's wizard, over the start (connected-tabs.md "Connecting"). */}
+      {connect?.dialog}
+    </>
   );
 }

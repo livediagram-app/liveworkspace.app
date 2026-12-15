@@ -164,66 +164,77 @@ export function StartFromTemplates({
   }, [closed]);
   if (closed) return null;
   return (
-    <StartPanel
-      titleId="start-pages-title"
-      title={copy.title}
-      line={copy.line}
-      searchLabel="Find a template"
-      noMatchNoun={copy.noMatch}
-      helpArticle={copy.help}
-      palette={palette}
-      categories={categories}
-      // Leading the rail, where livediagram's start has its mode switch: the page type.
-      lead={
-        <StartKindFilter
-          label="Page type"
-          options={START_PAGE_TYPES}
-          value={pageType}
-          onChange={setPageType}
-        />
-      }
-      initialCategory="blank-pages"
-      cardsIn={(id) => [
-        ...(id === DESCRIBE_IT_GROUP.id ? describeTiles.map((t) => describeCard(t, guest)) : []),
-        ...(start.groups.find((g) => g.id === id)?.kinds ?? []).map(templateCard),
-        ...(withCommunity ? communityStartCardsIn(community, id, tiles) : []),
-      ]}
-      // The rail counts templates: the Community's tiles arriving never change it.
-      countIn={(id) =>
-        id === DESCRIBE_IT_GROUP.id
-          ? describeTiles.length
-          : (start.groups.find((g) => g.id === id)?.kinds.length ?? 0)
-      }
-      search={(query) => {
-        const found = describeOpen ? describeMatches(pageType, query) : [];
-        const own = [
-          ...(found.length > 0
-            ? [{ category: DESCRIBE_IT_GROUP.id, cards: found.map((t) => describeCard(t, guest)) }]
-            : []),
-          ...start
-            .search(query)
-            .map((g) => ({ category: g.group, cards: g.kinds.map(templateCard) })),
-        ];
-        return withCommunity ? withCommunityStartMatches(own, community, query, rail, tiles) : own;
-      }}
-      onChoose={(kind) => {
-        const tile = describeTileOf(kind);
-        if (tile && describeOpen) {
-          describeOpen(tile.kind, tile.blank);
-          return;
+    <>
+      <StartPanel
+        titleId="start-pages-title"
+        title={copy.title}
+        line={copy.line}
+        searchLabel="Find a template"
+        noMatchNoun={copy.noMatch}
+        helpArticle={copy.help}
+        palette={palette}
+        categories={categories}
+        // Leading the rail, where livediagram's start has its mode switch: the page type.
+        lead={
+          <StartKindFilter
+            label="Page type"
+            options={START_PAGE_TYPES}
+            value={pageType}
+            onChange={setPageType}
+          />
         }
-        const post = findCommunityStartPost(community, kind);
-        if (post) {
-          // Your own copy, through the post's community link, as the gallery's Make a Copy (and counted as one).
-          track('Community', 'Copied', 'StartWith');
-          leave(communityStartHref(post));
-          return;
+        initialCategory="blank-pages"
+        cardsIn={(id) => [
+          ...(id === DESCRIBE_IT_GROUP.id ? describeTiles.map((t) => describeCard(t, guest)) : []),
+          ...(start.groups.find((g) => g.id === id)?.kinds ?? []).map(templateCard),
+          ...(withCommunity ? communityStartCardsIn(community, id, tiles) : []),
+        ]}
+        // The rail counts templates: the Community's tiles arriving never change it.
+        countIn={(id) =>
+          id === DESCRIBE_IT_GROUP.id
+            ? describeTiles.length
+            : (start.groups.find((g) => g.id === id)?.kinds.length ?? 0)
         }
-        onTemplate(kind as TemplateKind);
-      }}
-      // Where the new item lives, and a switch to move it while it is empty (save-locations.md "On the start screen").
-      footer={(palette) => <StartSaveSwitch palette={palette} />}
-      connect={connect}
-    />
+        search={(query) => {
+          const found = describeOpen ? describeMatches(pageType, query) : [];
+          const own = [
+            ...(found.length > 0
+              ? [
+                  {
+                    category: DESCRIBE_IT_GROUP.id,
+                    cards: found.map((t) => describeCard(t, guest)),
+                  },
+                ]
+              : []),
+            ...start
+              .search(query)
+              .map((g) => ({ category: g.group, cards: g.kinds.map(templateCard) })),
+          ];
+          return withCommunity
+            ? withCommunityStartMatches(own, community, query, rail, tiles)
+            : own;
+        }}
+        onChoose={(kind) => {
+          const tile = describeTileOf(kind);
+          if (tile && describeOpen) {
+            describeOpen(tile.kind, tile.blank);
+            return;
+          }
+          const post = findCommunityStartPost(community, kind);
+          if (post) {
+            // Your own copy, through the post's community link, as the gallery's Make a Copy (and counted as one).
+            track('Community', 'Copied', 'StartWith');
+            leave(communityStartHref(post));
+            return;
+          }
+          onTemplate(kind as TemplateKind);
+        }}
+        // Where the new item lives, and a switch to move it while it is empty (save-locations.md "On the start screen").
+        footer={(palette) => <StartSaveSwitch palette={palette} />}
+        connect={connect?.open}
+      />
+      {/* Connect File's wizard, over the start (connected-tabs.md "Connecting"). */}
+      {connect?.dialog}
+    </>
   );
 }
