@@ -211,8 +211,7 @@ describe('offlineDeleteIfUnchanged (Sync Space, docs/specs/006-document/offline-
   });
 });
 
-// The move prompt's cheap gate (docs/specs/014-identity/auth-and-guest-access.md "Moving documents kept Offline
-// after signing in"): a count off the cached index, never a full read.
+// A cheap gate for a caller that would otherwise read every record: a count off the cached index, never a full read.
 describe('offlineIdCount', () => {
   it('counts the documents this browser holds', async () => {
     __setOfflineBackend(memBackend());
