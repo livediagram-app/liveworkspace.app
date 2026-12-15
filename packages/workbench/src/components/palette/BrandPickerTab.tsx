@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { BrandIconDef } from '@liveworkspace/icons';
-import { BRAND_GROUPS, searchBrandIcons } from '../../lib/brand-icons';
+import { BRAND_GROUPS, brandTileLabel, searchBrandIcons } from '../../lib/brand-icons';
 import { useBrandIcons } from '../../hooks/ui/useBrandIcons';
 import type { TechPickerDeps } from './TechPickerTab';
 import { markTileGrid } from './TechPickerTab';
@@ -36,7 +36,12 @@ export function createBrandPickerTab({
     });
   }
 
-  const grid = markTileGrid({ dndMime, IconButton, TechIconArt });
+  const grid = markTileGrid({
+    dndMime,
+    IconButton,
+    TechIconArt,
+    label: (icon) => brandTileLabel(icon.label),
+  });
 
   // The Brands tab: the everyday SaaS tools browsed by group, using the same drill-in navigation as Icons and
   // Technology, searched by name and alias. Opening it is what fetches the marks (useBrandIcons), so an editor that

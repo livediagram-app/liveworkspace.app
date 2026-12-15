@@ -23,6 +23,12 @@ const GROUP_LABEL = Object.fromEntries(BRAND_GROUPS.map((g) => [g.id, g.label]))
   string
 >;
 
+/** A Brands tile's name ("Add Jira Logo"; its caption stays "Jira"): the word keeps a mark from sharing a name with
+ *  an element type, Square the payments brand beside the Square shape (docs/specs/010-palette/brand-icons.md). */
+export function brandTileLabel(name: string): string {
+  return `Add ${name} Logo`;
+}
+
 /** What a Brands mark is found by beyond its name: its aliases ("JIRA", "G Suite"), what it is for, its group, and
  *  the category's own names, so "brands" lists them all. */
 export function brandSearchKeywords(b: BrandIconDef): string {

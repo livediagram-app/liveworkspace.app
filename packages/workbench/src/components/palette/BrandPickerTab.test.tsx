@@ -52,18 +52,18 @@ describe('BrandPickerTab', () => {
     render(<BrandPickerTab addBrandIcon={add} query="" setQuery={() => {}} />);
     expect(screen.getByText('Loading brands…')).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'Work management' })).toBeTruthy();
-    fireEvent.click(await screen.findByRole('button', { name: 'Add Jira' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Jira Logo' }));
     expect(add).toHaveBeenCalledWith('brand-jira');
     expect(brandBrowseGroups().find((g) => g.id === 'chat')?.items.length).toBeGreaterThan(0);
   });
 
   it('searches by alias and drags a mark as a Technology mark', async () => {
     render(<BrandPickerTab addBrandIcon={() => {}} query="JIRA" setQuery={() => {}} />);
-    const jira = await screen.findByRole('button', { name: 'Add Jira' });
+    const jira = await screen.findByRole('button', { name: 'Add Jira Logo' });
     const setData = vi.fn();
     fireEvent.dragStart(jira, { dataTransfer: { setData, effectAllowed: '' } });
     expect(setData).toHaveBeenCalledWith(MIME, 'brand-jira');
-    expect(screen.queryByRole('button', { name: 'Add Slack' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add Slack Logo' })).toBeNull();
   });
 });
 

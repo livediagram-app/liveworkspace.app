@@ -139,3 +139,13 @@ describe('searchCatalogueTiles: Brands (docs/specs/010-palette/brand-icons.md)',
     expect(ids(here)).not.toContain('tech:brand-slack');
   });
 });
+
+describe('searchCatalogueTiles: a Brands tile is named as a logo', () => {
+  it('names Square the payments brand apart from the Square shape', () => {
+    const tile = searchCatalogueTiles({ query: 'square', mode: 'diagram', brands: true }).here.find(
+      (t) => t.id === 'brand:brand-square',
+    );
+    expect(tile?.label).toBe('Add Square Logo');
+    expect(tile?.caption).toBe('Square');
+  });
+});

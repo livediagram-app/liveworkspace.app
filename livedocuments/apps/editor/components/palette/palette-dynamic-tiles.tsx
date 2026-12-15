@@ -3,6 +3,7 @@ import type { BrandIconDef, ColouredMarkDef, IconDef, StickerDef } from '@livewo
 import { StickerArt } from '@liveworkspace/workbench/components/canvas/StickerView';
 import { CatalogIconThumb } from '@liveworkspace/workbench/components/primitives/icon-glyph';
 import { TechIconArt } from '@liveworkspace/workbench/components/primitives/tech-icon-glyph';
+import { brandTileLabel } from '@liveworkspace/workbench/lib/brand-icons';
 import type { PaletteTileDef } from './palette-tile-defs';
 
 // Dynamic tiles: individual Icons / Stickers / Technology catalogue entries as palette tiles, for
@@ -54,6 +55,7 @@ export function brandTileDef(icon: BrandIconDef): PaletteTileDef {
     ...techTileDef(icon),
     id: `${BRAND_TILE_PREFIX}${icon.id}`,
     section: 'brands',
+    label: brandTileLabel(headlineCase(icon.label)),
     description: 'Drops this brand icon on the canvas.',
   };
 }

@@ -18,6 +18,10 @@ The strip shows the category's ten groups as openers, each opening its marks; th
 toolbar's Search find a mark by name or alias, and a tile drags straight onto the canvas (on the Technology drag
 type: it lands as the same element). A placed mark carries the brand's name as its caption.
 
+A Brands tile is named for its mark, "Add Jira Logo", while its caption stays the brand's name ("Jira"). The word
+keeps a mark from sharing a name with an element type: Square the payments brand lists beside the Square shape in
+Search, and the shape keeps "Add Square".
+
 ## Source and licence
 
 - **The marks come from [Simple Icons](https://simpleicons.org) (CC0-1.0)**, pinned to one version

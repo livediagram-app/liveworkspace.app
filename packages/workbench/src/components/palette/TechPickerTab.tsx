@@ -104,7 +104,11 @@ export function markTileGrid({
   dndMime,
   IconButton,
   TechIconArt,
-}: Pick<TechPickerDeps, 'dndMime' | 'IconButton' | 'TechIconArt'>) {
+  label = (icon) => `Add ${icon.label}`,
+}: Pick<TechPickerDeps, 'dndMime' | 'IconButton' | 'TechIconArt'> & {
+  // A tile's accessible name: "Add AWS Lambda" by default; Brands passes brandTileLabel.
+  label?: (icon: ColouredMarkDef) => string;
+}) {
   const ITEM_TILE_PX = 22;
   return function MarkTileGrid(icons: ColouredMarkDef[], add: (iconId: string) => void) {
     return (
@@ -116,7 +120,7 @@ export function markTileGrid({
         {icons.map((icon) => (
           <IconButton
             key={icon.id}
-            label={`Add ${icon.label}`}
+            label={label(icon)}
             caption={icon.short ?? icon.label}
             description="Click to add, or drag onto the canvas."
             onClick={() => add(icon.id)}

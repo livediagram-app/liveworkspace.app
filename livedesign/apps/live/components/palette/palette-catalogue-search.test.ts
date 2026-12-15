@@ -109,3 +109,13 @@ describe('searchCatalogueTiles over Brands', () => {
     expect(ids(tiles)).toEqual(['brand:brand-slack']);
   });
 });
+
+describe('searchCatalogueTiles: a Brands tile is named as a logo', () => {
+  it('names Square the payments brand apart from the Square shape', () => {
+    const tile = searchCatalogueTiles({ query: 'square', mode: 'pages', brands: true }).find(
+      (t) => t.id === 'brand:brand-square',
+    );
+    expect(tile?.label).toBe('Add Square Logo');
+    expect(tile?.caption).toBe('Square');
+  });
+});
