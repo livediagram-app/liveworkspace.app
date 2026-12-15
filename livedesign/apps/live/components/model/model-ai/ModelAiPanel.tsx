@@ -1,10 +1,10 @@
 'use client';
 
-// Model AI's panel (docs/specs/032-model/model-ai.md "The panel"): a popover over the Ask AI button (a bottom sheet on
-// a phone) with the shared Ask box and its AI pill at its foot, on the model in focus. Each turn shows what was asked,
-// the answer, what its change did, and an Undo that takes it back. A guest is asked to sign in; a Participant or a
-// Viewer asks and is answered, and nothing changes.
-import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+// Edit with AI's view (docs/specs/032-model/model-ai.md "The view"): inside the footer's Tools, after Ask AI, with the
+// shared Ask box and its AI pill at its foot, on the model in focus. Each turn shows what was asked, the answer, what its
+// change did, and an Undo that takes it back. A guest is asked to sign in; a Participant or a Viewer asks and is
+// answered, and nothing changes.
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import {
   AnswerWith,
   AskComposer,
@@ -15,6 +15,7 @@ import {
 } from '@liveworkspace/ask/composer';
 import { AiSignedOut, AiTryList, AiTurn } from '@liveworkspace/ask/ai-turn-views';
 import { useAiSource, type AiSourceEvent } from '@liveworkspace/settings-ui/ai-source';
+import { CompactEmptyState, SparkleIcon } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import {
   accountDoor,
@@ -26,9 +27,9 @@ import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { textPartOutline } from '@/lib/model-editor/text-outline';
 import { track } from '@/lib/telemetry';
-import { ModelClusterPopover } from '../ModelClusterPopover';
-import { modelAiHeroArt } from '../model-hero-art';
 import type { DrawLetters } from './model-ai-apply';
+import { useModelAiHost } from './model-ai-host';
+import { modelAiRoleOf } from './model-ai-role';
 import { modelAiThread, subscribeModelAi } from './model-ai-thread';
 import { useModelAiRun } from './useModelAiRun';
 
@@ -52,69 +53,57 @@ const trackSource = (event: AiSourceEvent) =>
 const draw: DrawLetters = async (text, font) =>
   (await textPartOutline(text, font))?.outline ?? null;
 
-export type ModelAiPanelProps = {
-  anchor: HTMLElement | null;
-  view: ModelEditorView;
-  onUndo: () => void;
-  onClose: (restoreFocus: boolean) => void;
-};
-
-/** The popover every state of the panel stands in. */
-function Frame({
-  anchor,
-  onClose,
-  footer,
-  children,
-}: Pick<ModelAiPanelProps, 'anchor' | 'onClose'> & { footer?: ReactNode; children: ReactNode }) {
-  return (
-    <ModelClusterPopover
-      anchor={anchor}
-      art={modelAiHeroArt}
-      title="Ask AI"
-      subtitle="Build or change this model"
-      width={400}
-      footer={footer}
-      onClose={onClose}
-      scrolls={false}
-    >
-      {children}
-    </ModelClusterPopover>
-  );
-}
-
-export function ModelAiPanel(props: ModelAiPanelProps) {
+/** Edit with AI's view inside Tools (docs/specs/032-model/model-ai.md "In Tools"): the thread fills it, under Tools' own
+ *  band (its name and Back). Opening it is Model AI's Opened, as the button's press was. */
+export function ModelAiToolView() {
   const ctx = useEditorContext();
-  if (!ctx.accountUserId)
-    return (
-      <Frame anchor={props.anchor} onClose={props.onClose}>
-        <AiSignedOut
-          marker="model-ai"
-          description="Ask about this model, or tell AI what to build or change, once you are signed in."
-        />
-      </Frame>
-    );
-  const level = ctx.can.level;
-  const role: ModelAiRole =
-    level === 'edit' ? 'edit' : level === 'participate' ? 'participate' : 'view';
+  const host = useModelAiHost();
+  useEffect(() => {
+    track('UI', 'Opened', 'ModelAi');
+  }, []);
   return (
-    <ModelAiSession
-      {...props}
-      role={role}
-      ownerId={ctx.selfParticipant.id}
-      designId={ctx.designId ?? ''}
-    />
+    <div data-model-ai-tool="" className="flex min-h-0 flex-1 flex-col">
+      {!ctx.accountUserId ? (
+        <div className="px-4 pb-4 pt-1">
+          <AiSignedOut
+            marker="model-ai"
+            description="Ask about this model, or tell AI what to build or change, once you are signed in."
+          />
+        </div>
+      ) : host ? (
+        <ModelAiSession
+          view={host.view}
+          onUndo={host.onUndo}
+          role={modelAiRoleOf(ctx.can.level)}
+          ownerId={ctx.selfParticipant.id}
+          designId={ctx.designId ?? ''}
+        />
+      ) : (
+        <CompactEmptyState
+          size="small"
+          icon={<SparkleIcon size={16} />}
+          title="Open a Model"
+          description="AI works on the model tab that is open."
+          className="pb-4 pt-1"
+        />
+      )}
+    </div>
   );
 }
 
 function ModelAiSession({
-  anchor,
   view,
   onUndo,
-  onClose,
   role,
   ownerId,
   designId,
-}: ModelAiPanelProps & { role: ModelAiRole; ownerId: string; designId: string }) {
+}: {
+  view: ModelEditorView;
+  onUndo: () => void;
+  role: ModelAiRole;
+  ownerId: string;
+  designId: string;
+}) {
   const tabId = view.tabId;
   const turns = useSyncExternalStore(
     subscribeModelAi,
@@ -156,44 +145,16 @@ function ModelAiSession({
     following.current = true;
     return ask(text);
   };
-  const box = (
-    <>
-      <AskComposer
-        label={editor ? 'Ask or tell AI about this model' : 'Ask about this model'}
-        followUpLabel={editor ? 'Ask or tell AI more' : 'Ask more'}
-        followUp={turns.length > 0}
-        streaming={asking}
-        onAsk={send}
-        onStop={stop}
-        onNewChat={turns.length > 0 ? clear : null}
-        pill={
-          <AnswerWith
-            app="livedesign"
-            view={aiView}
-            manage={act}
-            onPick={(next) => {
-              track('UI', 'Changed', next === 'built-in' ? 'AskAiBuiltIn' : 'AskAiKey');
-              askAiChoiceStore.set(next);
-            }}
-          />
-        }
-      />
-      <p className="sr-only" role="status">
-        {asking ? 'Working on it' : newest?.status === 'failed' ? MODEL_AI_WORDS.failed : ''}
-      </p>
-    </>
-  );
   return (
-    <Frame anchor={anchor} onClose={onClose} footer={box}>
+    <div data-model-ai-panel="" data-model-ai-role={role} className="flex min-h-0 flex-1 flex-col">
       <div
         ref={thread}
-        data-model-ai-panel=""
-        data-model-ai-role={role}
+        data-model-ai-thread=""
         onScroll={(event) => {
           const el = event.currentTarget;
           following.current = el.scrollHeight - el.scrollTop - el.clientHeight <= FOLLOW_WITHIN_PX;
         }}
-        className="-m-3 flex max-h-[min(30rem,calc(100dvh-22rem))] min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3"
+        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pb-3 pt-1"
       >
         {editor ? null : (
           <Callout tone="info" size="sm" title="Only an Editor Can Change the Model">
@@ -201,16 +162,19 @@ function ModelAiSession({
           </Callout>
         )}
         {turns.length === 0 ? (
-          <AiTryList
-            marker="model-ai"
-            description={
-              editor
-                ? 'Ask about the model, or tell AI to add, change or remove its parts.'
-                : 'Ask about this model.'
-            }
-            suggestions={editor ? MODEL_AI_EDIT_SUGGESTIONS : MODEL_AI_ASK_SUGGESTIONS}
-            onPick={send}
-          />
+          // Centred in Tools' one height, as Ask AI's opening is, rather than hung at the top over an empty band.
+          <div data-model-ai-start="" className="flex flex-1 flex-col justify-center py-4">
+            <AiTryList
+              marker="model-ai"
+              description={
+                editor
+                  ? 'Ask about the model, or tell AI to add, change or remove its parts.'
+                  : 'Ask about this model.'
+              }
+              suggestions={editor ? MODEL_AI_EDIT_SUGGESTIONS : MODEL_AI_ASK_SUGGESTIONS}
+              onPick={send}
+            />
+          </div>
         ) : (
           turns.map((turn) => (
             <AiTurn
@@ -225,6 +189,31 @@ function ModelAiSession({
           ))
         )}
       </div>
-    </Frame>
+      <div className="shrink-0 px-4 pb-4 pt-2">
+        <AskComposer
+          label={editor ? 'Ask or tell AI about this model' : 'Ask about this model'}
+          followUpLabel={editor ? 'Ask or tell AI more' : 'Ask more'}
+          followUp={turns.length > 0}
+          streaming={asking}
+          onAsk={send}
+          onStop={stop}
+          onNewChat={turns.length > 0 ? clear : null}
+          pill={
+            <AnswerWith
+              app="livedesign"
+              view={aiView}
+              manage={act}
+              onPick={(next) => {
+                track('UI', 'Changed', next === 'built-in' ? 'AskAiBuiltIn' : 'AskAiKey');
+                askAiChoiceStore.set(next);
+              }}
+            />
+          }
+        />
+        <p className="sr-only" role="status">
+          {asking ? 'Working on it' : newest?.status === 'failed' ? MODEL_AI_WORDS.failed : ''}
+        </p>
+      </div>
+    </div>
   );
 }
