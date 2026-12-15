@@ -37,6 +37,7 @@ export {
   PrivateDotIcon,
   TabsLabelIcon,
   SparkleIcon,
+  EditWithAiIcon,
   AgentIcon,
   CircleXIcon,
   TeamIcon,

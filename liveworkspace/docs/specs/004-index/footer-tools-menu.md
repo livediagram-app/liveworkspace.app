@@ -41,7 +41,7 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   the pointer (none under reduced motion).
 - **The grid.** Every tool fills one grid, named under its icon, with no dock (Thomas, 2026-12-09: a dock of two
   icons took room and looked unlike the rest), in the groups' order (**Find**: Search, then Ask AI, then liveplanner's
-  and livedesign's Edit with AI; **Automate**: Automations, then
+  and livedesign's Edit with AI, its pencil with a small star kept apart from Ask AI's sparkle; **Automate**: Automations, then
   liveplanner's Email to Board; **Collaborate**: Timer, Vote and Poll where a session offers them, livediagram's Slide
   Deck, Walkthroughs, liveplanner's Publish
   Roadmap and Subscribe to Calendar, then Meetings; **Versioning**: History, with Snapshots and livedocuments'

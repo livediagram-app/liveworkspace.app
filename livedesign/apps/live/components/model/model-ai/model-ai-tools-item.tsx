@@ -5,7 +5,7 @@
 // model while AI works on it, and starts pinned to the bottom-right bar, where the model tab's Ask AI button was. This
 // module is the row alone: the thread, the composer and the AI client load when it is first opened.
 import { lazy, Suspense, useEffect, useMemo } from 'react';
-import { SparkleIcon } from '@liveworkspace/ui';
+import { EditWithAiIcon } from '@liveworkspace/ui';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
@@ -48,7 +48,8 @@ export function useModelAiToolsItem({
       label: asks ? 'Ask AI About This Model' : 'Edit with AI',
       shortLabel: asks ? 'Ask This Model' : 'Edit with AI',
       description: asks ? 'Ask about this model.' : 'Ask for changes to this model.',
-      icon: <SparkleIcon size={16} />,
+      // A pencil and a star, apart from Ask AI's sparkle beside it.
+      icon: <EditWithAiIcon size={16} />,
       onSelect: () => {},
       // Used alongside the model: a press on it leaves Tools open while AI's change lands.
       keepOpen: true,

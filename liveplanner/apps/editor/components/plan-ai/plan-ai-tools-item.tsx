@@ -5,7 +5,7 @@
 // canvas while AI works on it, and can be pinned to the bottom-right bar as any tool can. This module is the row
 // alone: the thread, the composer and the AI client load when it is first opened.
 import { lazy, Suspense, useMemo } from 'react';
-import { SparkleIcon } from '@liveworkspace/ui';
+import { EditWithAiIcon } from '@liveworkspace/ui';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
@@ -48,7 +48,8 @@ export function usePlanAiToolsItem({
       label: viewer ? 'Ask AI About This Tab' : 'Edit with AI',
       shortLabel: viewer ? 'Ask This Tab' : 'Edit with AI',
       description: viewer ? `Ask about this ${kind}.` : `Ask for changes to this ${kind}.`,
-      icon: <SparkleIcon size={16} />,
+      // A pencil and a star, apart from Ask AI's sparkle beside it.
+      icon: <EditWithAiIcon size={16} />,
       onSelect: () => {},
       // Used alongside the canvas: a press on it leaves Tools open while AI's changes land.
       keepOpen: true,

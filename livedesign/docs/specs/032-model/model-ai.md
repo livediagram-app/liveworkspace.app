@@ -26,7 +26,7 @@ with AI?": "Yes". It was a fixed **Ask AI** button in the cluster until then.
 
 - **The tool.** On a model tab, Tools (the footer's,
   [footer-tools-menu.md](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)) offers **Edit with AI**
-  under Find, right after Ask AI, with the sparkle and the line "Ask for changes to this model." Someone who may not
+  under Find, right after Ask AI, with the Edit with AI glyph (a pencil with a small star, apart from Ask AI's sparkle beside it) and the line "Ask for changes to this model." Someone who may not
   change the model (a Participant or a Viewer) sees **Ask AI About This Model** ("Ask This Model" under its icon),
   "Ask about this model." Any other kind of tab does not offer it.
 - **Why that name.** liveplanner's Plan AI is **Edit with AI** in the same place, and Tools already holds **Ask AI**
@@ -35,7 +35,7 @@ with AI?": "Yes". It was a fixed **Ask AI** button in the cluster until then.
 - **Pinned by default.** It starts pinned to the bottom-right bar on a model tab
   ([Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)), so the
   button the model tab had stays where it was, right after Undo and Redo (left of the print estimate, Snap and View):
-  the sparkle, named **Edit with AI** beside it on a wide desktop with Button Labels on, the sparkle alone below that
+  its glyph, named **Edit with AI** beside it on a wide desktop with Button Labels on, the glyph alone below that
   and on a phone. Its hover card is the tool's name and line; its accessible name "Open Edit with AI". A person may
   unpin it (from Tools, or the button's right-click or long-press menu) and it stays unpinned; it still opens from
   Tools. livedesign has no modes, so its pins are one set: pinned on one model tab, it shows on every model tab, and

@@ -22,7 +22,7 @@ button next to cards to the Tools app list and call it Edit with AI.")
 ## In Tools
 
 - An icon in the footer's Tools ([footer-tools-menu.md](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)),
-  in Find after Ask AI, with the sparkle: **Edit with AI**, its line "Ask for changes to this {board, sheet, form,
+  in Find after Ask AI, with the Edit with AI glyph (a pencil with a small star, `EditWithAiIcon`, apart from Ask AI's sparkle): **Edit with AI**, its line "Ask for changes to this {board, sheet, form,
   dashboard}." A Viewer, who may only ask, reads it as **Ask AI About This Tab**, its line "Ask about this {board}.",
   so it never promises an edit they cannot make.
 - It is offered on a Board, Sheet, Form or Dashboard tab, for everyone who may open Tools on it (an Editor, a
