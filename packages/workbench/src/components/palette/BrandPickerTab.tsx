@@ -51,10 +51,13 @@ export function createBrandPickerTab({
     setQuery: (q: string) => void;
   }): ReactNode {
     const loaded = useBrandIcons(true);
+    // Built from `loaded`, not only called: the React Compiler caches a call with no reactive inputs, and kept the
+    // empty groups of the first render (chunk in flight) after the marks landed.
+    const categories = loaded ? brandBrowseGroups() : [];
     return (
       <PaletteCategoryBrowser
         root="Brands"
-        categories={brandBrowseGroups()}
+        categories={categories}
         search={(q) => searchBrandIcons(q)}
         renderItems={(icons) => grid(icons, addBrandIcon)}
         query={query}
