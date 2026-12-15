@@ -1,6 +1,6 @@
 'use client';
 
-// Building a course (docs/specs/030-knowledgebase/courses.md "Learn and Build"): four tabs. Content holds the pages in
+// Building a course (docs/specs/030-knowledgebase/courses.md "Study and Build"): four tabs. Content holds the pages in
 // order and each page's questions, with Add a Question (the gallery) and Draft for Me; Learners who it is for and when
 // it is due; Results each person's progress and answers, with Export; Settings its title, pass mark, AI marking,
 // Open or Draft, and Delete. Questions an agent or the AI drafted wait as suggestions to Add or Dismiss.
@@ -59,7 +59,6 @@ import {
   DraftIcon,
   ExportIcon,
   ReadIcon,
-  RemoveIcon,
   SmallTickIcon,
   LearnersClusterIcon,
   ResultsClusterIcon,
@@ -201,7 +200,7 @@ export function CourseBuild({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* The course's parts float at the view's bottom right, beside Learn or Build (courses.md "Learn and Build"). */}
+      {/* The course's parts float at the view's bottom right, beside Learn or Build (courses.md "Study and Build"). */}
       {partsSlot
         ? createPortal(
             // The cluster's own strip and buttons (packages/workbench ClusterStrip), as Layers and Card Types sit in
@@ -520,7 +519,7 @@ function Content({
             className="optical-edges flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/20 dark:hover:text-brand-100"
           >
             <AddIcon />
-            <span>Add Pages</span>
+            <span>Add Page</span>
           </button>
         </div>
       </aside>
@@ -535,28 +534,17 @@ function Content({
             </p>
             <Button variant="primary" size="sm" className="mt-4" onClick={() => setPicking(true)}>
               <AddIcon />
-              <span>Add Pages</span>
+              <span>Add Page</span>
             </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-3">
-              {/* Wide, the page is in the middle under its own title; here it would say it twice. */}
+              {/* Wide, the page is in the middle under its own title; here it would say it twice. A page leaves the
+                  course from its row in the sidebar (Remove, or ⋯ Remove From Course). */}
               <h3 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-slate-900 xl:sr-only dark:text-slate-50">
                 {step.title}
               </h3>
-              <Button
-                variant="ghost"
-                size="xs"
-                className="ml-auto"
-                aria-label={`Remove ${step.title} from the course`}
-                onClick={() =>
-                  // A page with questions asks first: its questions and their answers go with it.
-                  questions.length ? setRemoving(step.id) : removeStep(step.id)
-                }
-              >
-                <RemoveIcon />
-              </Button>
             </div>
             {step.check === 'questions' ? (
               <>

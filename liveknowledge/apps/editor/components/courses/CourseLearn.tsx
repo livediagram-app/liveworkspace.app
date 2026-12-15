@@ -1,6 +1,6 @@
 'use client';
 
-// Taking a course (docs/specs/030-knowledgebase/courses.md "Learn and Build"): its pages in order down the side (a
+// Taking a course (docs/specs/030-knowledgebase/courses.md "Study and Build"): its pages in order down the side (a
 // strip across the top on a phone), the open page as it reads now, then its check: its questions, or I've Read
 // This. Each answer is the learner's own, marked by the api; the course's progress and Passed follow.
 import { useCallback, useEffect, useMemo, useState } from 'react';

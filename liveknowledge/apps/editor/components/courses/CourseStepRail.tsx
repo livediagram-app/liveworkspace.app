@@ -4,7 +4,7 @@
 // Build"), laid out as livedocuments' Contents lays out a deck's slides (packages/workbench PageContentsList, its
 // filmstrip): each row the page's number with its tools stacked under it on the left, then the page's picture as
 // wide as the column and its name under it. The page's tools are Contents' own (PageRowStack: the grip, Delete and
-// ⋯, by the one reveal rule), so a row is dragged to reorder it as a slide is. In Learn a row's number turns to a tick
+// ⋯, by the one reveal rule), so a row is dragged to reorder it as a slide is. In Study a row's number turns to a tick
 // once the page is done. The picture is the page as Pages draws it (CoursePageThumb).
 import { Fragment, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { lucideArrowDown, lucideArrowUp, lucideTrash2 } from '@liveworkspace/icons/lucide';

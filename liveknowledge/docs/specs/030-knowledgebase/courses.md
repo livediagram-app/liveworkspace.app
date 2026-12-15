@@ -54,18 +54,18 @@ Ten, in five groups, each a tile in the Add a Question gallery:
   mark. A learner may **try again** any step whose questions they got wrong (decided: unlimited tries; Results shows
   how many each took).
 
-## Learn and Build
+## Study and Build
 
 Every member of a knowledgebase's team is an Editor ([Share roles](../013-workspace/share-roles.md)), so most people
 who can build a course will mostly take them. The Courses view therefore has two modes:
 
-- **Learn** is everyone's default, Editors included: the courses assigned to me, then the other Open courses I may
+- **Study** is everyone's default, Editors included: the courses assigned to me, then the other Open courses I may
   take, each with my progress. A course opens to its steps; a step shows the page, then its check.
-- **Build** is an Editor's other mode, reached by a **Learn | Build** switch in the view's bottom-right cluster. It is remembered on
+- **Build** is an Editor's other mode, reached by a **Study | Build** switch (Study, not Learn, as the footer's tours button is Learn: Thomas, 2026-12-15) in the view's bottom-right cluster. It is remembered on
   this device (decided). A Viewer, Participant, guest or agent never sees the switch.
 - Build opens a course to its content (the steps and their questions); its other parts sit at the view's bottom
   right, in the same cluster strip as livediagram's and liveplanner's corner buttons (named on a wide desktop, pressed
-  while open), beside Learn | Build, and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
+  while open), beside Study | Build, and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
   who has started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Settings**
   (title, description, pass mark, due date, AI marking, Open or Draft, Delete). Each popover wears the hero header
   with art of its own ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)),
@@ -75,13 +75,13 @@ who can build a course will mostly take them. The Courses view therefore has two
   Whole Organisation, each its name alone, no description under it; people one by one are chosen later in Learners), Due and Pass Mark (60 to 100%, 80% by default).
   Create Course makes it as a Draft and opens it in Build.
 - **Wide screens use three panels** (Thomas, 2026-12-15): the course's pages down the left, the page itself in the
-  middle, and its questions down the right, in Learn and in Build alike. Narrower, the questions go under the page; on
+  middle, and its questions down the right, in Study and in Build alike. Narrower, the questions go under the page; on
   a phone, all stack. The open course's name is the view's header title.
 - **The pages down the left** are laid out as livedocuments' Contents lays out a deck's slides (Thomas, 2026-12-15),
-  in Learn and Build alike: each row the page's number with its tools stacked under it on the left, then the page's
+  in Study and Build alike: each row the page's number with its tools stacked under it on the left, then the page's
   picture (drawn as Pages draws it: cover, icon, meta row, the knowledgebase's style) and its name under it. In Build
   the tools are Contents' own (grip, Remove and ⋯ with Move Up, Move Down and Remove From Course, by the one reveal
-  rule), and a row is dragged to reorder, a caret showing where it lands. In Learn a done page's number turns to a
+  rule), and a row is dragged to reorder, a caret showing where it lands. In Study a done page's number turns to a
   tick. Narrower than three panels, the rail runs across above the page.
 
 ## Writing questions
@@ -129,7 +129,7 @@ who can build a course will mostly take them. The Courses view therefore has two
   step to read it again: the step goes back to not done, their answers kept in Results (decided: one toggle, the same
   meaning). A course passed before the change shows **Read Again** for those steps; passing them again restores
   Passed.
-- A page moved to the Trash leaves its step **missing**: Build marks it, Learn skips it, and progress counts without
+- A page moved to the Trash leaves its step **missing**: Build marks it, Study skips it, and progress counts without
   it until it is restored or the step removed.
 
 ## Progress and who sees it
@@ -156,12 +156,12 @@ who can build a course will mostly take them. The Courses view therefore has two
 - **The Inbox** (owner, 2026-12-15: "I should be able to request that people in a team / organisation complete a
   course, which puts something in their inbox taking them right to it"): opening a course asks its audience to
   complete it. Each person it is for gets an Inbox row, **Bo asked you to complete a course**, counted until they
-  pass, whose **Start Course** opens this knowledgebase at the course in Learn. **Remind** asks again (a new notice).
+  pass, whose **Start Course** opens this knowledgebase at the course in Study. **Remind** asks again (a new notice).
   The knowledgebase pushes its open courses to the index (`PUT /app/items/:id/courses`,
   [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "What an
   item pushes"), which resolves Everyone and The Organisation to people and keeps the rows. A sign-off to give and a
   Short Answer to mark wait in the course's Results (not the Inbox, for now).
-- **The address** `?view=courses&course=<id>` opens a course: in Learn for anyone, in Build for an Editor whose mode
+- **The address** `?view=courses&course=<id>` opens a course: in Study for anyone, in Build for an Editor whose mode
   is Build.
 - **A space's Learn tab** and **the Overview's Learning page** in the Explorer: specified by liveworkspace
   ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)); liveknowledge pushes each

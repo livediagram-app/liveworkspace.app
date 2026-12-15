@@ -1,6 +1,6 @@
 'use client';
 
-// The Courses view's list (docs/specs/030-knowledgebase/courses.md "Learn and Build"): a card a course. In Learn,
+// The Courses view's list (docs/specs/030-knowledgebase/courses.md "Study and Build"): a card a course. In Study,
 // mine first, each with my progress and what to do next; in Build, every course with its state and counts.
 import { Button } from '@liveknowledge/ui';
 import type { CourseSummary, CoursesResponse } from '@liveknowledge/api-schema';

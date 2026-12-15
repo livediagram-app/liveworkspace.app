@@ -1,6 +1,6 @@
 'use client';
 
-// A course's page drawn as Pages draws it (docs/specs/030-knowledgebase/courses.md "Learn and Build"): on the
+// A course's page drawn as Pages draws it (docs/specs/030-knowledgebase/courses.md "Study and Build"): on the
 // knowledgebase's ground, no paper, its cover across the top, its icon over the Title, the meta row under it (reading
 // time, the trust badge, who made it, its labels) and the writing in the knowledgebase's style, with Pages' own parts:
 // the article's schema and stylesheet (app/article-pages.css, articleStyleVars), the cover band and the icon head.

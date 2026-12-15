@@ -1,4 +1,4 @@
-// Learn or Build in the Courses view (docs/specs/030-knowledgebase/courses.md "Learn and Build"): Learn for everyone
+// Learn or Build in the Courses view (docs/specs/030-knowledgebase/courses.md "Study and Build"): Learn for everyone
 // until they switch, then what they chose, kept in this browser. Storage that throws reads as Learn.
 import { useSyncExternalStore } from 'react';
 

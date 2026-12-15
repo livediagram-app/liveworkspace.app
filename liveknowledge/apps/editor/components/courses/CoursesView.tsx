@@ -183,7 +183,7 @@ export function CoursesView() {
 }
 
 /** Learn or Build, in the bottom-right cluster's own strip (packages/workbench ClusterStrip), as livediagram's and
- *  liveplanner's corner buttons are: the mode in use shows pressed (courses.md "Learn and Build"). */
+ *  liveplanner's corner buttons are: the mode in use shows pressed (courses.md "Study and Build"). */
 function ModeStrip({
   value,
   onChange,
@@ -214,7 +214,7 @@ function ModeStrip({
 const MODES: { value: CoursesMode; label: string; tip: string; Icon: () => ReactElement }[] = [
   {
     value: 'learn',
-    label: 'Learn',
+    label: 'Study',
     tip: 'Take the courses assigned to you.',
     Icon: LearnClusterIcon,
   },
