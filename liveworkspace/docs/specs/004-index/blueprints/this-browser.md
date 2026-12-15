@@ -17,7 +17,8 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
   (`lazy-panes.ts`). Its empty folder and empty root are the shared `EmptyPane` (`explorer/EmptyPane.tsx`), with New
   from `ThisBrowserHost.create` and the quiet links (Delete Folder, Go to My Work) as its children.
 - `packages/explorer/src/this-browser.ts` also holds `thisBrowserNewHref` and `readThisBrowserNew`, the new-item
-  route's `?offline=<folderId|root>`; livediagram's `/new` reads it (`offlineNew` in `@liveworkspace/sites`).
+  route's `?offline=<folderId|root>` (with `?as=` for a variant); every app's `/new` reads it (`offlineNew` in
+  `@liveworkspace/sites`), and each editor panel's Offline host has `create`.
 - `packages/explorer/src/explorer/this-browser-store.ts`: the hooks (`useThisBrowserList`, `useThisBrowserFolders`),
   one parse per stored text change.
 - `packages/explorer/src/explorer/ThisBrowserItemMenu.tsx`: one item's verbs (open, archive, reload after a move), the

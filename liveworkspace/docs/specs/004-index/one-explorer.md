@@ -1430,8 +1430,9 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   open the app's new-item route with `?offline=<folderId>` (`root` for the root; `thisBrowserNewHref`,
   `readThisBrowserNew` in @liveworkspace/explorer/this-browser), which keeps the new item in this browser whoever is
   creating and files it in that folder once it is made (`moveThisBrowserItem`; a folder gone by then leaves it at the
-  root). The registry's `offlineNew` says which apps' routes read it: livediagram today. Elsewhere Offline's New
-  makes only folders, as before.
+  root). The registry's `offlineNew` says which apps' routes read it: every app's does (each keeps its items Offline). One of
+  an app's other ways to make its kind rides along as `?as=` (`create(folderId, variant)`: livehuddle's Start a
+  Meeting). A host without `create` offers New Subfolder alone.
 - **Sync keeps its place.** Syncing an item that sits in a local folder offers the account folder of the same name
   in My Work (matched ignoring case, the shallowest first), or My Work's root when there is none: the Sync dialog
   names where it will go. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
