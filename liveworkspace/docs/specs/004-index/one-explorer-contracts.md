@@ -1095,6 +1095,22 @@ latestAt, people}]}`, the item's whole set of **updates** (what changed on a pag
   change is all it holds, and anyone who started watching after it). 204; 400 `invalid_updates` naming the first
   fault; 403 `wrong_app`; 404 for an item the index does not hold. One batch replaces the item's `item_updates` and
   `item_update_people` rows. A push asks nothing of the event log and of the item's connections.
+- `PUT /app/items/:id/courses`: `{courses: [{id, title, steps, dueAt?, audience, people?, askedBy?, askedAt,
+learners}]}`, the item's whole set of **open courses** (liveknowledge's
+  [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md)), replacing what the index held for the
+  item; an empty list clears it. Owner, 2026-12-15: "I should be able to request that people in a team / organisation
+  complete a course, which puts something in their inbox taking them right to it". At most `COURSES_PUSH_MAX` (50)
+  courses, each: `id` (1 to 128 characters, unique in the push), `title` (cut to 120 characters), `steps` (how many
+  pages, 1 to 60), `dueAt` (epoch ms, absent for none), `audience` (`everyone`: the item's team's members;
+  `people`: the accounts in `people`, 1 to `COURSE_PEOPLE_MAX` (200) distinct; `organisation`: every member of every
+  team of the item's team's organisation, read by the index, which the app cannot see), `askedBy` (`{id, name}`, the
+  person who opened the course or last pressed Remind, a name cut to 80 characters; absent for none), `askedAt` (epoch
+  ms, when they did: a later `askedAt` asks again), and `learners` (each person who started it, at most
+  `COURSE_LEARNERS_MAX` (2,000), newest first: `{personId, done, total, startedAt, passedAt?}`, `done` 0 to `total`).
+  204; 400 `invalid_courses` naming the first fault; 403 `wrong_app`; 404 for an item the index does not hold. One
+  batch replaces the item's `item_courses` and `item_course_learners` rows. Read by the Inbox (below), a space's
+  Learn tab and the Overview's Learning page ([one-explorer.md](one-explorer.md)). A push asks nothing of the event
+  log. An item trashed or deleted takes its rows with it; an account closed leaves every `learners` and `people`.
 - `PUT /app/items/:id/events`: `{events: [{type: 'edited', actorId, actorName?, agent?, at}]}`, up to 100: who
   wrote to the item and when, for its History and Most Used. Each person's `edited` lands on one event per
   item and UTC day (a later report moves its time on), and counts that day as one of their use days (one open
@@ -1474,6 +1490,18 @@ itemTitle, itemTeamId, byName, at, live}`. One indexed query, from `item_call_in
   has none); **what** (the text's first line) and the item; and **why** as a bolt and **Automation**. Its pane shows
   the whole text and which rule sent it, with Open in the app (the item). It asks nothing, so it is never counted.
   **Automations** joins the filter while one is listed (or it is the choice) (`Activity·Changed` `Automations`).
+- **Courses** (liveknowledge's [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md)):
+  `courses` answers each open course whose audience holds me (above, `PUT /app/items/:id/courses`) and that I have not
+  passed, on items I reach or, for `organisation`, on any item of my organisation (the course lets me read its pages),
+  not in the Trash, newest `askedAt` first, at most the read's limit, each `{id, app, itemId, itemTitle, itemTeamId,
+courseId, title, steps, done, dueAt?, askedBy?, askedAt}` (`done` my own pages done, 0 before I start). A row is
+  **who** (`askedBy`, **Someone** when absent), its age; **what** (the course's title) and the item; and **why** as a
+  graduation cap and **Asked you to complete a course**, with **Due 18 Dec** (or **Overdue**) and **2 of 5 pages**
+  once started. It asks something of me, so it is semibold and counted in the badge until I pass, when it leaves.
+  Its pane: the course's title, who asked and when, the due date, my progress, and **Start Course** (or **Continue**)
+  (↵), opening the knowledgebase at the course (`itemHref` with `?view=courses&course=<courseId>`). **Courses** joins
+  the filter while one is listed (or it is the choice) (`Activity·Changed` `Courses`). A new `askedAt` notifies once
+  ([inbox-notices.md](inbox-notices.md)): **Bo asked you to complete a course**, its title.
 - **Updates** (liveknowledge's [Watching](../../../../liveknowledge/docs/specs/030-knowledgebase/watching.md)):
   `updates` answers the rows pushed for me (`people` holds me) in the last `INBOX_UPDATES_MS` (14 days), on items I
   reach (as a thread: owner, scope or a live link, a link scoped to one tab reaching that tab's rows alone) and not in

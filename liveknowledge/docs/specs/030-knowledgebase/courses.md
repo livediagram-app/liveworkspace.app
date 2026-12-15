@@ -64,6 +64,13 @@ who can build a course will mostly take them. The Courses view therefore has two
 - Build holds a course's tabs: **Content** (the steps and their questions), **Learners** (assigning, and who has
   started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Settings** (title,
   description, pass mark, due date, AI marking, Open or Draft, Delete).
+- **New Course** opens a dialog first (Thomas, 2026-12-15: "when I click new course I should have a modal to be able to
+  name it and setup any basic settings"): Name (required), Description, Who It's For (Everyone in the Team or The
+  Whole Organisation; people one by one are chosen later in Learners), Due and Pass Mark (60 to 100%, 80% by default).
+  Create Course makes it as a Draft and opens it in Build.
+- **Wide screens use three panels** (Thomas, 2026-12-15): the course's pages down the left, the page itself in the
+  middle, and its questions down the right, in Learn and in Build alike. Narrower, the questions go under the page; on
+  a phone, all stack. The open course's name is the view's header title.
 
 ## Writing questions
 
@@ -127,8 +134,16 @@ who can build a course will mostly take them. The Courses view therefore has two
   Offline, as the other views.
 - **Page Info**: a **Courses** line under Required Reading, "In 2 courses", each a link.
 - **For You**: a course assigned to me and not yet passed is a row, with its due date.
-- **The Inbox**: an assignment, a sign-off to give and a Short Answer to mark are Inbox actions, through the index's
-  collab actions (as a thread's).
+- **The Inbox** (owner, 2026-12-15: "I should be able to request that people in a team / organisation complete a
+  course, which puts something in their inbox taking them right to it"): opening a course asks its audience to
+  complete it. Each person it is for gets an Inbox row, **Bo asked you to complete a course**, counted until they
+  pass, whose **Start Course** opens this knowledgebase at the course in Learn. **Remind** asks again (a new notice).
+  The knowledgebase pushes its open courses to the index (`PUT /app/items/:id/courses`,
+  [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "What an
+  item pushes"), which resolves Everyone and The Organisation to people and keeps the rows. A sign-off to give and a
+  Short Answer to mark wait in the course's Results (not the Inbox, for now).
+- **The address** `?view=courses&course=<id>` opens a course: in Learn for anyone, in Build for an Editor whose mode
+  is Build.
 - **A space's Learn tab** and **the Overview's Learning page** in the Explorer: specified by liveworkspace
   ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)); liveknowledge pushes each
   course's summary and each learner's state to the index for them.
