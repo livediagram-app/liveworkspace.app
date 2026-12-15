@@ -21,7 +21,9 @@ livehuddle's pieces are not element-model's elements, and a Space's Rooms carry 
 Windows, what stands on their floor) and keep inside the Room floor they stand on, a move the shared geometry does not
 make. So livehuddle binds its own **arrangement** (which members move, what each carries, the floor clamp) to the same
 shared hook, menus, keys and palette entries, and the same box, align and distribute moves (Work Tracker 1826; its
-canvas spec says how).
+canvas spec says how). It also binds the hook's optional **member count**, so "two or more" and "three or more" count
+the pieces that move on their own (a selected Door, or what rides with a selected Room, is no member); an editor that
+leaves it out counts every selected element.
 
 ## The actions
 

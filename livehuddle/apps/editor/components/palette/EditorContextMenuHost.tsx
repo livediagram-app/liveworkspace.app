@@ -1,6 +1,7 @@
 'use client';
 
 import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
+import { spaceAlignMemberCount } from '@/lib/space-align';
 import { useCallback } from 'react';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
@@ -86,9 +87,9 @@ export function EditorContextMenuHost() {
     : null;
   const ctxMemberIds =
     multiSelectedIds.size > 0 ? [...multiSelectedIds] : ctxSelectedEl ? [ctxSelectedEl.id] : [];
-  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): two or more selected;
-  // Distribute with three or more.
-  const align = alignChoices(ctxMemberIds.length);
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): two or more members;
+  // Distribute with three or more. A Door, or what rides with a selected Room, is no member.
+  const align = alignChoices(spaceAlignMemberCount(activeTab.elements, new Set(ctxMemberIds)));
   // An Arcade Machine's Clear High Scores (docs/specs/009-elements/social-pieces.md "Clearing"): one delta, the room's
   // like a posted score, so nobody's undo brings the table back.
   // A Room's Name section, where this session may rename it (share-roles.md "rename ... Space elements").

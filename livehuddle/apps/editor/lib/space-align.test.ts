@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createShape, type Element, type ShapeElement } from '@livehuddle/document';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { alignedSpace, clampToFloors } from './space-align';
+import { alignedSpace, clampToFloors, spaceAlignMemberCount } from './space-align';
 import { modelExtent } from './space-3d/room-clamp';
 
 // docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute".
@@ -204,5 +204,21 @@ describe('clampToFloors', () => {
       dx: 5000,
       dy: 0,
     });
+  });
+});
+
+describe('spaceAlignMemberCount', () => {
+  it('counts the pieces that move on their own: no Door, nothing that rides with a selected Room', () => {
+    const r = room('r', 0, 0, 600, 400);
+    const door = at('door', 'door', 252, 383);
+    const desk = at('desk', 'desk', 200, 150);
+    const o = room('o', 0, 800, 400, 300);
+    const plant = at('plant', 'plant', 1200, 0);
+    const els = [r, door, desk, o, plant];
+    expect(spaceAlignMemberCount(els, ids('r', 'o', 'plant'))).toBe(3);
+    expect(spaceAlignMemberCount(els, ids('r', 'o', 'door'))).toBe(2);
+    expect(spaceAlignMemberCount(els, ids('r', 'o', 'desk'))).toBe(2);
+    expect(spaceAlignMemberCount(els, ids('desk', 'o', 'plant'))).toBe(3);
+    expect(spaceAlignMemberCount(els, ids('door'))).toBe(1);
   });
 });

@@ -57,6 +57,19 @@ export function spaceAlignUnits(
   return out;
 }
 
+/**
+ * How many members the selection has: what the offers and the shared gate count, so a selected Door, or a piece that
+ * rides with its selected Room, never offers Distribute with fewer than three that move.
+ */
+export function spaceAlignMemberCount(
+  elements: readonly Element[],
+  selectedIds: ReadonlySet<ElementId>,
+): number {
+  if (selectedIds.size < 2) return selectedIds.size;
+  return spaceAlignUnits(elements, selectedIds, new Set(), contentsOfEach(elements, selectedIds))
+    .length;
+}
+
 // Where a member stands, by edge: a piece of furniture by its model (as "Furniture stays inside its room" measures),
 // anything else by its box as drawn.
 function extentOf(el: BoxedElement): Extent {

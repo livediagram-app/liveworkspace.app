@@ -1420,6 +1420,10 @@ bound here to a Space's pieces, whose Rooms carry what is theirs and keep inside
   menu's **Align** category, first, above Size; the command palette's **Align Left** to **Distribute Vertically**; and
   the keys `⌥A` `⌥H` `⌥D` `⌥W` `⌥V` `⌥S`, `⌥⇧H` `⌥⇧V` (Settings > Keyboard, **Align & distribute**). No Align to Page: a
   Space has no pages.
+- **It counts members, not what is selected.** "Two or more" and "three or more" count the members (what takes part,
+  above), so a Room, its own Door and one other Room selected offer Align but no Distribute, and a Room with its own
+  Door alone offers neither: the bar, the menu, the palette and the keys all count the same way, and a key the
+  selection doesn't offer goes on as before (`spaceAlignMemberCount`, the shared hook's `memberCount`).
 - **One step, shared.** Each action is one commit through the editor's element commit: one undo step, sent to everyone
   in the Space as any edit is. An action that moves nothing changes nothing. An Editor's only: a Participant's and a
   Viewer's session is read-only, and so is everyone's while walking, so none of it is offered there and the keys go on

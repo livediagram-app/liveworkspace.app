@@ -10,6 +10,7 @@ import {
   pieceFacing,
 } from '@livehuddle/document';
 import { turnsAQuarter } from '@/lib/quarter-turn';
+import { spaceAlignMemberCount } from '@/lib/space-align';
 import { elementMenuAnchor } from '@liveworkspace/workbench/lib/context-menu-anchor';
 import {
   useCanvasSelectionView,
@@ -143,6 +144,11 @@ export function CanvasSelectionToolbars({
       !!selected && hasElementSettings(editorSettingsAbilities(elements, posterPicker), selected),
     [selected, elements, posterPicker],
   );
+  // Align and Distribute counts the pieces that move on their own (canvas-and-palette.md "Align and Distribute").
+  const alignMembers = useMemo(
+    () => (!readOnly && showMultiToolbar ? spaceAlignMemberCount(elements, multiSelectedIds) : 0),
+    [readOnly, showMultiToolbar, elements, multiSelectedIds],
+  );
   const multiTurns =
     !readOnly &&
     showMultiToolbar &&
@@ -268,6 +274,7 @@ export function CanvasSelectionToolbars({
               onTurn={multiTurns ? onTurnSelected : undefined}
               // Align and Distribute (canvas-and-palette.md "Align and Distribute"): an Editor's.
               onAlign={readOnly ? undefined : props.onAlignSelected}
+              alignMembers={alignMembers}
               onOpenContextMenu={readOnly ? undefined : onOpenMultiContextMenu}
             />
           </FloatingToolbar>

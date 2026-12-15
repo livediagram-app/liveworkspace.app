@@ -25,8 +25,11 @@ type MultiSelectionToolbarProps = {
   // shown while it holds one; the rest stay as they are.
   onTurn?: (quarters: -1 | 1) => void;
   // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): an Editor's. Distribute
-  // is offered with three or more selected.
+  // is offered with three or more members.
   onAlign?: (action: AlignAction) => void;
+  // How many of the selected move on their own (a Door or what rides with a selected Room is no member); every
+  // selected element when left out.
+  alignMembers?: number;
   // Opens the selection-wide context menu (anchored under the ⋯ button).
   // Omitted for view-role, where there's no context menu.
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
@@ -43,6 +46,7 @@ export function MultiSelectionToolbar({
   onExport,
   onTurn,
   onAlign,
+  alignMembers = selectedElements.length,
   onOpenContextMenu,
 }: MultiSelectionToolbarProps) {
   // SelectionFilterMenu renders nothing for a single-kind selection, so its
@@ -59,8 +63,8 @@ export function MultiSelectionToolbar({
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
       ) : null}
-      {onAlign ? (
-        <AlignMenuButton onAlign={onAlign} distribute={selectedElements.length >= 3} />
+      {onAlign && alignMembers >= 2 ? (
+        <AlignMenuButton onAlign={onAlign} distribute={alignMembers >= 3} />
       ) : null}
       {onTurn ? (
         <>

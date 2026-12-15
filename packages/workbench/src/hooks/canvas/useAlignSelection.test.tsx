@@ -118,7 +118,11 @@ describe('useAlignSelection', () => {
 // An editor whose elements are its own binds its arrangement (livehuddle's Rooms carry their Doors).
 describe('useAlignSelectionOf', () => {
   type Piece = { id: string; at: number };
-  function of(arrange: AlignArrange<Piece>, multi: string[]) {
+  function of(
+    arrange: AlignArrange<Piece>,
+    multi: string[],
+    memberCount?: AlignSelectionDeps<Piece>['memberCount'],
+  ) {
     let elements: Piece[] = [
       { id: 'a', at: 0 },
       { id: 'b', at: 5 },
@@ -137,6 +141,7 @@ describe('useAlignSelectionOf', () => {
         heldIds: () => new Set(['c']),
         track,
         arrange,
+        memberCount,
       }),
     );
     return {
@@ -174,5 +179,15 @@ describe('useAlignSelectionOf', () => {
     const before = h.elements;
     h.run({ kind: 'align', edge: 'left' });
     expect(h.elements).toBe(before);
+  });
+
+  it('counts the members the editor names: three selected with two that move offer no Distribute', () => {
+    const arrange = vi.fn<AlignArrange<Piece>>((els) => ({ elements: els, movedIds: new Set() }));
+    const h = of(arrange, ['a', 'b', 'c'], (_els, ids) => ids.size - 1);
+    expect(h.run({ kind: 'distribute', axis: 'horizontal' })).toBe(false);
+    expect(h.commit).not.toHaveBeenCalled();
+    expect(h.track).not.toHaveBeenCalled();
+    expect(h.run({ kind: 'align', edge: 'left' })).toBe(true);
+    expect(h.track).toHaveBeenCalledWith('AlignLeft');
   });
 });

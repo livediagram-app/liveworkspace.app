@@ -38,6 +38,9 @@ export type AlignSelectionDeps<E extends { id: ElementId }> = {
   afterMove?: (els: E[], movedIds: Set<ElementId>) => E[];
   // The editor's Element · Changed telemetry, with the action's type.
   track: (type: string) => void;
+  // How many of the selected ids move on their own (an editor whose selection can hold pieces that ride with
+  // another, livehuddle's Doors and a Room's contents). Left out, every selected id counts.
+  memberCount?: (els: readonly E[], ids: ReadonlySet<ElementId>) => number;
 };
 
 export type AlignSelection = {
@@ -57,7 +60,8 @@ export function useAlignSelectionOf<E extends { id: ElementId }>(
     const ids = alignSelectedIds(deps.readSelection());
     const single = ids.size === 1 ? deps.elements.find((e) => ids.has(e.id)) : undefined;
     const target = single && deps.pageTarget ? deps.pageTarget(single) : null;
-    const choices = alignChoices(ids.size, target !== null);
+    const count = deps.memberCount ? deps.memberCount(deps.elements, ids) : ids.size;
+    const choices = alignChoices(count, target !== null);
     if (action.kind === 'align' ? !choices.align : !choices.distribute) return false;
     deps.commit((els) => {
       const out = deps.arrange(els, ids, action, deps.heldIds(els), target);

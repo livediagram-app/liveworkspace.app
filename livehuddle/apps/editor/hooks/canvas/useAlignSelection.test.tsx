@@ -75,4 +75,14 @@ describe('useAlignSelection (livehuddle)', () => {
     expect(two.run({ kind: 'distribute', axis: 'horizontal' })).toBe(false);
     expect(track).not.toHaveBeenCalled();
   });
+
+  it('offers no Distribute with three selected when one is a Door: two members move', () => {
+    const r = at('room', 'r', 0, 0, { width: 600, height: 400, roomDoor: 'none' });
+    const door = at('door', 'door', 252, 383);
+    const o = at('room', 'o', 900, 800, { width: 400, height: 300, roomDoor: 'none' });
+    const h = harness({ elements: [r, door, o], multi: ['r', 'door', 'o'] });
+    expect(h.run({ kind: 'distribute', axis: 'horizontal' })).toBe(false);
+    expect(h.commit).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
+  });
 });

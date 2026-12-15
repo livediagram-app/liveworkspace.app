@@ -9,7 +9,7 @@ import {
   useAlignSelectionOf,
   type AlignSelection,
 } from '@liveworkspace/workbench/hooks/canvas/useAlignSelection';
-import { alignedSpace } from '@/lib/space-align';
+import { alignedSpace, spaceAlignMemberCount } from '@/lib/space-align';
 import { track } from '@/lib/telemetry';
 
 type AlignDeps = {
@@ -32,6 +32,8 @@ export function useAlignSelection(deps: AlignDeps): AlignSelection {
     commit: deps.commit,
     heldIds: (els) => new Set(els.filter((el) => deps.lockedByOther(el.id)).map((el) => el.id)),
     arrange: (els, ids, action, held) => alignedSpace(els, ids, action, held),
+    // A Door, or what rides with a selected Room, is no member: Distribute wants three that move.
+    memberCount: spaceAlignMemberCount,
     track: (type) => track('Element', 'Changed', type),
   });
 }

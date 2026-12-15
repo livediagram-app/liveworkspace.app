@@ -21,10 +21,11 @@ afterEach(cleanup);
 const pieces = (n: number): Element[] =>
   Array.from({ length: n }, (_, i) => ({ ...createShape('plant', i * 100, 0), id: `p${i}` }));
 
-function bar(n: number, onAlign?: (a: unknown) => void) {
+function bar(n: number, onAlign?: (a: unknown) => void, alignMembers?: number) {
   render(
     <MultiSelectionToolbar
       selectedElements={pieces(n)}
+      alignMembers={alignMembers}
       onDuplicate={vi.fn()}
       onDelete={vi.fn()}
       onExport={vi.fn()}
@@ -48,6 +49,18 @@ describe('the multi-selection bar’s Align', () => {
     bar(3, vi.fn());
     fireEvent.click(screen.getByRole('button', { name: 'Align selected elements' }));
     expect(await screen.findByRole('menuitem', { name: /Distribute Horizontally/ })).toBeTruthy();
+  });
+
+  it('counts members, not selected pieces: three with a Door among them offer no Distribute', async () => {
+    bar(3, vi.fn(), 2);
+    fireEvent.click(screen.getByRole('button', { name: 'Align selected elements' }));
+    expect(await screen.findByRole('menuitem', { name: /Align Left/ })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: /Distribute/ })).toBeNull();
+  });
+
+  it('has no Align button with fewer than two members (a Room and its own Door)', () => {
+    bar(2, vi.fn(), 1);
+    expect(screen.queryByRole('button', { name: 'Align selected elements' })).toBeNull();
   });
 
   it('has no Align button without the handler (a read-only session)', () => {
