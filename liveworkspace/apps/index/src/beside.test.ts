@@ -9,7 +9,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { body, call, h, makeItem, person, settle, useHarness, type AppCall } from './test-support';
 
-const APPS = ['livediagram', 'liveplanner', 'livedocuments'] as const;
+const APPS = ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'] as const;
 useHarness(
   Object.fromEntries(
     APPS.flatMap((app) => [
@@ -155,6 +155,135 @@ describe('making a plan beside an item', () => {
     expect(
       rows("SELECT id FROM items WHERE app = 'liveplanner' AND owner_id = 'user_b'"),
     ).toHaveLength(1);
+  });
+});
+
+describe("making one of the wizard's kinds (Work Tracker 1814)", () => {
+  it('makes the kind from the chosen template under the given name, in the host folder, and connects it', async () => {
+    const { ada, doc, grant, folderId } = await host();
+    answerDoors(ada.auth);
+    const res = await beside(
+      ada.auth,
+      doc.id,
+      { kind: 'slide-deck', template: 'launch-keynote', name: 'Sync Keynote', tabId: 'tab-2' },
+      grant,
+    );
+    expect(res.status).toBe(201);
+    const made = await body<ConnectionMade>(res);
+    expect(doorCalls().map((c) => [appOf(c), c.body])).toEqual([
+      [
+        'livedocuments',
+        { owner: 'user_a', folderId, name: 'Sync Keynote', template: 'launch-keynote' },
+      ],
+    ]);
+    expect(made).toMatchObject({ connection: { app: 'livedocuments' }, name: 'Sync Keynote' });
+  });
+
+  it("names it after the host and starts from the kind's first template when neither is given", async () => {
+    const { ada, doc, grant } = await host();
+    answerDoors(ada.auth);
+    const res = await beside(ada.auth, doc.id, { kind: 'design', tabId: 'tab-3' }, grant);
+    expect(res.status).toBe(201);
+    expect(doorCalls()[0]!.body).toMatchObject({ name: 'Offline Sync Design', template: 'blank' });
+    expect(appOf(doorCalls()[0]!)).toBe('livedesign');
+  });
+
+  it("lands in the host's team and folder for a member of its team, and says so in the team's log", async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team1' }] });
+    const bob = await person('user_b', { teams: [{ id: 'team1' }] });
+    const folder = await body<{ folder: { id: string } }>(
+      await call('/folders', {
+        method: 'POST',
+        auth: ada.auth,
+        body: { name: 'Q1', teamId: 'team1' },
+      }),
+    );
+    const plan = await makeItem(ada.auth, {
+      title: 'Website Relaunch',
+      teamId: 'team1',
+      folderId: folder.folder.id,
+    });
+    const grant = await grantFor(bob.auth, plan.id);
+    await settle();
+    h.appCalls = [];
+    answerDoors(bob.auth);
+    const res = await beside(bob.auth, plan.id, { kind: 'slide-deck', tabId: 'tab-1' }, grant);
+    expect(res.status).toBe(201);
+    const made = await body<ConnectionMade>(res);
+    // Made in Bob's own space first (the door makes no team's file), then moved beside the plan.
+    expect((doorCalls()[0]!.body as { folderId: unknown }).folderId).toBeNull();
+    expect(
+      rows(
+        'SELECT owner_id, team_id, folder_id, scope FROM items WHERE id = ?',
+        made.connection.itemId,
+      ),
+    ).toEqual([
+      { owner_id: 'user_b', team_id: 'team1', folder_id: folder.folder.id, scope: 't:team1' },
+    ]);
+    const history = await body<{ events: { type: string }[] }>(
+      await call(`/items/${made.connection.itemId}/history`, { auth: bob.auth }),
+    );
+    expect(history.events.map((e) => e.type)).toContain('moved');
+  });
+
+  it('takes the made file away and answers 503 when it cannot be moved into the team', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team1' }] });
+    const plan = await makeItem(ada.auth, { title: 'Team plan', teamId: 'team1' });
+    const grant = await grantFor(ada.auth, plan.id);
+    await settle();
+    h.appCalls = [];
+    answerDoors(ada.auth);
+    const db = h.db.env.INDEX_DB;
+    // The move's statement fails; every other read and write goes through.
+    const failing = new Proxy(db, {
+      get(target, key, receiver) {
+        if (key === 'prepare')
+          return (sql: string) => {
+            if (sql.startsWith('UPDATE items SET team_id')) throw new Error('d1 down');
+            return target.prepare(sql);
+          };
+        const value = Reflect.get(target, key, receiver) as unknown;
+        return typeof value === 'function'
+          ? (value as (...a: unknown[]) => unknown).bind(target)
+          : value;
+      },
+    });
+    const res = await beside(ada.auth, plan.id, { kind: 'plan', tabId: 't1' }, grant, {
+      env: { ...h.db.env, INDEX_DB: failing },
+    });
+    expect(res.status).toBe(503);
+    await settle();
+    expect(rows("SELECT id FROM items WHERE title = 'Team plan Plan'")).toEqual([]);
+    expect(rows('SELECT * FROM connections')).toEqual([]);
+  });
+
+  it("puts it at the top of the person's My Work beside a host they reach by a link", async () => {
+    const { ada, doc } = await host();
+    const bob = await person('user_b');
+    const code = (await link(ada.auth, doc.id, { level: 'edit' })).code;
+    expect((await call(`/share/${code}`, { auth: bob.auth })).status).toBe(200);
+    const grant = await grantFor(bob.auth, doc.id, code);
+    h.appCalls = [];
+    answerDoors(bob.auth);
+    const res = await beside(bob.auth, doc.id, { kind: 'diagram', tabId: 't1' }, grant);
+    expect(res.status).toBe(201);
+    const made = await body<ConnectionMade>(res);
+    expect(
+      rows('SELECT team_id, folder_id FROM items WHERE id = ?', made.connection.itemId),
+    ).toEqual([{ team_id: null, folder_id: null }]);
+  });
+
+  it('refuses a template the kind does not list before any door is called', async () => {
+    const { ada, doc, grant } = await host();
+    answerDoors(ada.auth);
+    const res = await beside(
+      ada.auth,
+      doc.id,
+      { kind: 'plan', template: 'launch-keynote', tabId: 't' },
+      grant,
+    );
+    expect(res.status).toBe(400);
+    expect(doorCalls()).toEqual([]);
   });
 });
 

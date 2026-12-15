@@ -64,6 +64,7 @@ const setup = (over: Partial<ConnectFilePanelProps> = {}) => {
     listItems: vi.fn().mockResolvedValue({ items: [PLAN], nextCursor: null }),
     makeConnection: vi.fn().mockResolvedValue(MADE),
     makeBeside: vi.fn().mockResolvedValue(MADE),
+    deleteItem: vi.fn().mockResolvedValue(undefined),
     takeBackConnection: vi.fn().mockResolvedValue(undefined),
   };
   const props: ConnectFilePanelProps = {

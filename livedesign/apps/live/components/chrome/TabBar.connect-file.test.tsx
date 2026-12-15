@@ -5,7 +5,15 @@
 // tab-scoped link's, an embed's, a workbench's, a guest's or an Offline design's). A press counts and opens the dialog;
 // a file connected there is added at the end of the bar, giving no empty tab way, and the start screen's own entry
 // still gives way to it.
-import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { isValidElement, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -28,6 +36,10 @@ import { track } from '@/lib/telemetry';
 import { tabBarProps } from '@/components/chrome/TabBar.test-props';
 import { TabBarWithConnect, useTabBarConnect } from './TabBar';
 import { useConnectStart } from '@/components/connect/useConnectStart';
+import {
+  ConnectFileDialog,
+  type ConnectFileDialogProps,
+} from '@liveworkspace/workbench/components/connect/ConnectFileDialog';
 
 const connectedTabs = {
   connected: new Map(),
@@ -157,5 +169,50 @@ describe('Connect File on the start screen', () => {
     expect(connectedTabs.addConnectedTab).toHaveBeenLastCalledWith({ name: 'x' }, 'n', undefined);
     state.ctx = editor({ isStructureReadOnly: true });
     expect(renderHook(() => useConnectStart()).result.current).toBeUndefined();
+  });
+});
+
+describe("Connect File's wizard from the tab bar (Work Tracker 1814)", () => {
+  it('creates a new Plan beside it, named after it, and connects it as a tab here', async () => {
+    state.ctx = editor({ designName: 'Brand Refresh' });
+    const { result } = hook();
+    act(() => result.current.open!());
+    const dialog = result.current.dialog as ReactElement<ConnectFileDialogProps>;
+    const made = {
+      connection: { id: 'cn_abcdefghijklmnopqrstuvwx', app: 'liveplanner', itemId: 'new-1' },
+      name: 'Brand Refresh Plan',
+      level: 'edit',
+      reverse: { state: 'made', tabId: 'back-1' },
+    } as const;
+    const client = {
+      listItems: vi.fn().mockResolvedValue({ items: [], nextCursor: null }),
+      makeConnection: vi.fn(),
+      makeBeside: vi.fn().mockResolvedValue(made),
+      takeBackConnection: vi.fn(),
+      deleteItem: vi.fn(),
+    };
+    render(
+      <ConnectFileDialog
+        {...dialog.props}
+        grant={() => Promise.resolve('grant')}
+        client={client}
+      />,
+    );
+    const create = screen.getByRole('button', { name: 'Create Something New' });
+    expect(create.textContent).toContain('Suggested: Slide Deck');
+    fireEvent.click(create);
+    fireEvent.click(await screen.findByRole('button', { name: /^Plan, / }));
+    const name = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Name' });
+    expect(name.value).toBe('Brand Refresh Plan');
+    fireEvent.click(screen.getByRole('button', { name: 'Create Plan' }));
+    await waitFor(() => expect(connectedTabs.showConnected).toHaveBeenCalled());
+    expect(client.makeBeside).toHaveBeenCalledWith(
+      'doc-1',
+      expect.objectContaining({ kind: 'plan', name: 'Brand Refresh Plan', both: true }),
+      'grant',
+    );
+    const tabId = vi.mocked(connectedTabs.addConnectedTab).mock.calls.at(-1)![1];
+    expect(connectedTabs.addConnectedTab).toHaveBeenLastCalledWith(made, tabId);
+    expect(connectedTabs.showConnected).toHaveBeenCalledWith(tabId, made);
   });
 });

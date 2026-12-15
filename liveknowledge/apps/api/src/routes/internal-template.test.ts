@@ -4,7 +4,7 @@
 // fails here, never in a person's run. No project kit holds a knowledgebase yet (packages/index-client `kits.ts`), so
 // the door is also driven with a template of its own: the first part a kit gains is held by the same checks.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kitPartsOf } from '@liveworkspace/index-client';
+import { BESIDE_KIND_IDS, BESIDE_KINDS, kitPartsOf } from '@liveworkspace/index-client';
 import { parseDocumentEnvelope } from '@liveknowledge/document';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
@@ -78,6 +78,18 @@ describe('the template file', () => {
       expect(tabs[0]!.templateChosen, part.template).toBe(true);
       expect(file!.length, part.template).toBeGreaterThan(1500);
       expect(readDocumentFile(file!).ok, part.template).toBe(true);
+    }
+  });
+
+  it("builds every template Connect File's wizard lists for liveknowledge (Work Tracker 1814)", () => {
+    const templates = BESIDE_KIND_IDS.flatMap((id) =>
+      BESIDE_KINDS[id].app === 'liveknowledge' ? BESIDE_KINDS[id].templates : [],
+    );
+    expect(templates.length).toBeGreaterThan(0);
+    for (const template of templates) {
+      const file = templateDocumentFile(template.id, `Website Relaunch ${template.title}`);
+      expect(file, template.id).not.toBeNull();
+      expect(readDocumentFile(file!).ok, template.id).toBe(true);
     }
   });
 

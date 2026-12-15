@@ -32,7 +32,11 @@ test('a connected file sits in the page tree and opens in a new tab', async ({
 
   await page.getByRole('button', { name: 'Add to Sidebar' }).click();
   await page.getByRole('menuitem', { name: 'Connect File' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Connect File' });
+  // The wizard opens on its two doors; Connect an Existing File is the picker, named for its step.
+  const doors = page.getByRole('dialog', { name: 'Connect File' });
+  await expect(doors).toBeVisible();
+  await doors.getByRole('button', { name: 'Connect an Existing File' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Connect an Existing File' });
   await expect(dialog).toBeVisible();
   await dialog
     .getByRole('button', { name: /Launch Plan/ })

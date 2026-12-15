@@ -81,17 +81,19 @@ describe('makeBeside', () => {
   const besideClient = () => ({
     makeBeside: vi.fn(async () => made),
     takeBackConnection: vi.fn(async () => {}),
+    deleteItem: vi.fn(async () => undefined),
   });
   const make = (
     client: ReturnType<typeof besideClient>,
     addTab: (m: ConnectionMade) => Promise<void>,
+    ask: Parameters<typeof makeBeside>[0]['ask'] = { offer: 'plan' },
   ) =>
     makeBeside({
       client,
       hostId: 'doc1',
       grant: 'grant',
       tabId: 'tab9',
-      offer: 'plan',
+      ask,
       level: 'edit',
       both: false,
       addTab,
@@ -118,5 +120,40 @@ describe('makeBeside', () => {
       }),
     ).rejects.toBe(failure);
     expect(client.takeBackConnection).toHaveBeenCalledWith('cn_abcdefghijklmnopqrstuvwx', 'grant');
+    // The file made for it goes for good: nothing is left behind.
+    expect(client.deleteItem).toHaveBeenCalledWith(made.connection.itemId, { permanent: true });
+  });
+
+  it("asks for a wizard's kind with its template and name (Work Tracker 1814)", async () => {
+    const client = besideClient();
+    await make(client, async () => {}, {
+      kind: 'slide-deck',
+      template: 'launch-keynote',
+      name: 'Launch Deck',
+    });
+    expect(client.makeBeside).toHaveBeenCalledWith(
+      'doc1',
+      {
+        kind: 'slide-deck',
+        template: 'launch-keynote',
+        name: 'Launch Deck',
+        tabId: 'tab9',
+        level: 'edit',
+        both: false,
+      },
+      'grant',
+    );
+    expect(client.deleteItem).not.toHaveBeenCalled();
+  });
+
+  it('still throws the add failure when the made file cannot be deleted', async () => {
+    const client = besideClient();
+    client.deleteItem.mockRejectedValueOnce(new Error('offline'));
+    const failure = new Error('save failed');
+    await expect(
+      make(client, async () => {
+        throw failure;
+      }),
+    ).rejects.toBe(failure);
   });
 });
