@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { isTrashed } from '@liveplanner/items';
 import { CountBadge, TrashIcon } from '@liveplanner/ui';
 import { usePlan } from '@/components/plan/PlanContext';
@@ -49,7 +49,44 @@ export function useCloseEmptiedTrash(open: boolean, close: () => void) {
   }, [stranded, close]);
 }
 
-export function TrashDropTarget() {
+// The pinned Trash's button, mounted: while a card is dragged it is the drop target itself, so the cluster draws no
+// second, standalone one (footer-tools-menu.md "The corner's buttons are tools"; items.md "Trash"; Work Tracker 1845).
+let segmentsShown = 0;
+const segmentListeners = new Set<() => void>();
+const emitSegments = () => {
+  for (const l of segmentListeners) l();
+};
+const subscribeSegments = (l: () => void) => {
+  segmentListeners.add(l);
+  return () => {
+    segmentListeners.delete(l);
+  };
+};
+/** Whether the Trash's own button is in the pinned bar: then it takes the drop, and no standalone target shows. */
+export function useTrashSegmentShown(): boolean {
+  return useSyncExternalStore(
+    subscribeSegments,
+    () => segmentsShown > 0,
+    () => false,
+  );
+}
+function useMarkTrashSegmentShown() {
+  useEffect(() => {
+    segmentsShown += 1;
+    emitSegments();
+    return () => {
+      segmentsShown -= 1;
+      emitSegments();
+    };
+  }, []);
+}
+
+// `segment`: the pinned Trash's own button turned into the target, in place in the pinned bar (as the Trash button
+// opened out into it before it was a tool); else a target of its own beside the cluster, for an unpinned Trash.
+export function TrashDropTarget({
+  segment = false,
+  divided = false,
+}: { segment?: boolean; divided?: boolean } = {}) {
   const [over, setOver] = useState(false);
   const targetRef = useRef<HTMLSpanElement>(null);
   // Over it or not, from the pointer's place: a touch pointer stays captured by the card it pressed, so
@@ -68,17 +105,29 @@ export function TrashDropTarget() {
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
+  const look = segment
+    ? `flex h-11 items-center gap-2 px-3.5 text-[13px] font-semibold outline-dashed outline-2 -outline-offset-4 transition-colors duration-200 motion-reduce:transition-none ${
+        divided ? 'border-l border-slate-100 dark:border-slate-800' : ''
+      } ${
+        over
+          ? 'bg-brand-700 text-white outline-brand-700 dark:bg-brand-600 dark:outline-brand-600'
+          : 'bg-white text-slate-600 outline-slate-300 dark:bg-slate-900 dark:text-slate-300 dark:outline-slate-600'
+      }`
+    : null;
   return (
     <span
       ref={targetRef}
       data-plan-trash
       role="status"
       aria-live="polite"
-      className={`pointer-events-auto flex h-12 items-center gap-2 rounded-xl border-2 px-4 text-[13px] font-semibold shadow-lg transition-all duration-200 ease-out animate-fade-in motion-reduce:transition-none ${
-        over
-          ? 'scale-105 border-brand-700 bg-brand-700 text-white shadow-brand-500/30 motion-reduce:scale-100 dark:border-brand-600 dark:bg-brand-600'
-          : 'border-dashed border-slate-300 bg-white text-slate-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300'
-      }`}
+      className={
+        look ??
+        `pointer-events-auto flex h-12 items-center gap-2 rounded-xl border-2 px-4 text-[13px] font-semibold shadow-lg transition-all duration-200 ease-out animate-fade-in motion-reduce:transition-none ${
+          over
+            ? 'scale-105 border-brand-700 bg-brand-700 text-white shadow-brand-500/30 motion-reduce:scale-100 dark:border-brand-600 dark:bg-brand-600'
+            : 'border-dashed border-slate-300 bg-white text-slate-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300'
+        }`
+      }
     >
       <span
         aria-hidden
@@ -100,6 +149,9 @@ export function TrashSegment(props: {
   divided?: boolean;
 }) {
   const count = useTrashCount();
+  const dragging = usePlanCardDragging();
+  useMarkTrashSegmentShown();
+  if (dragging) return <TrashDropTarget segment divided={!!props.divided} />;
   return (
     <span data-plan-trash className="flex">
       <ClusterPopoverSegment

@@ -34,6 +34,7 @@ import {
   TrashDropTarget,
   usePlanCardDragging,
   useTrashCount,
+  useTrashSegmentShown,
 } from '@/components/canvas/TrashClusterButton';
 import { planCornerTools } from '@/components/canvas/plan-corner-tools';
 import { PlanAiToolsPublisher } from '@/components/plan-ai/plan-ai-tools-item';
@@ -264,6 +265,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const trashCount = useTrashCount();
   // A dragged card's drop target, beside the cluster while an Editor drags one (items.md "Trash"): a status mark, fixed.
   const dragging = usePlanCardDragging();
+  // A pinned Trash's own button turns into the target in place, so the standalone one shows only without it.
+  const trashSegmentShown = useTrashSegmentShown();
   // Timer and Vote, tools in Tools pinned by default to the bar right of Undo / Redo where the tab offers them
   // (session-tools.md "The Session strip"; liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool").
   usePublishSessionTools(
@@ -507,8 +510,14 @@ export function CanvasChrome(props: CanvasChromeProps) {
               phoneSlots={2}
             />
             {/* The Trash's drop target while an Editor drags a card (docs/specs/026-plan/items.md "Trash"), off a
-              phone, fixed beside the bar whether or not the Trash is pinned. */}
-            {!zenMode && tabShowsCards && !readOnly && dragging && !isMobile ? (
+              phone: the pinned Trash's own button turns into it in place (TrashSegment); with the Trash unpinned
+              (or empty, so not offered) it stands on its own beside the bar. */}
+            {!zenMode &&
+            tabShowsCards &&
+            !readOnly &&
+            dragging &&
+            !isMobile &&
+            !trashSegmentShown ? (
               <TrashDropTarget />
             ) : null}
             {/* An open Form tab's Problems, left of Style, while it has any (FormProblemsButton): a status mark, fixed. */}

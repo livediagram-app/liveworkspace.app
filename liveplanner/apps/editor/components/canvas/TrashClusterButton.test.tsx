@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TrashDropTarget, TrashSegment, useCloseEmptiedTrash } from './TrashClusterButton';
+import {
+  TrashDropTarget,
+  TrashSegment,
+  useCloseEmptiedTrash,
+  useTrashSegmentShown,
+} from './TrashClusterButton';
 
 // docs/specs/026-plan/items.md "Trash": the Trash's button carries its count; while a card is dragged a drop target shows
 // beside the cluster that lights from the pointer's place, so a captured touch pointer (which never fires
@@ -29,6 +34,38 @@ describe('the Trash in Plan’s strip', () => {
     plan.draggingItemId = null;
     render(<TrashSegment popoverOpen={false} onTogglePopover={() => {}} />);
     expect(screen.getByRole('button', { name: 'Open the Trash, 1 card' })).toBeTruthy();
+  });
+
+  // Work Tracker 1845: pinned, the Trash's own button turns into the target in place, and says so, so the cluster
+  // draws no second, standalone target (items.md "Trash").
+  it('turns the pinned button into the one drop target while a card is dragged', () => {
+    function Shown() {
+      return <i data-testid="shown">{String(useTrashSegmentShown())}</i>;
+    }
+    plan.draggingItemId = null;
+    const { rerender, unmount } = render(
+      <>
+        <Shown />
+        <TrashSegment popoverOpen={false} onTogglePopover={() => {}} />
+      </>,
+    );
+    expect(screen.getByTestId('shown').textContent).toBe('true');
+    expect(screen.getByRole('button', { name: /Open the Trash/ })).toBeTruthy();
+    plan.draggingItemId = 'item0001';
+    rerender(
+      <>
+        <Shown />
+        <TrashSegment popoverOpen={false} onTogglePopover={() => {}} />
+      </>,
+    );
+    expect(screen.queryByRole('button', { name: /Trash/ })).toBeNull();
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status').textContent).toContain('Drop to Trash');
+    expect(document.querySelectorAll('[data-plan-trash]')).toHaveLength(1);
+    unmount();
+    render(<Shown />);
+    expect(screen.getByTestId('shown').textContent).toBe('false');
+    plan.draggingItemId = null;
   });
 
   it('lights while the dragged card is over it, wherever the pointer is captured', () => {
