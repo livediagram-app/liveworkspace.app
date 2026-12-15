@@ -226,6 +226,37 @@ describe("making one of the wizard's kinds (Work Tracker 1814)", () => {
     expect(history.events.map((e) => e.type)).toContain('moved');
   });
 
+  it('takes the made file away and answers 503 when it cannot be moved into the team', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team1' }] });
+    const plan = await makeItem(ada.auth, { title: 'Team plan', teamId: 'team1' });
+    const grant = await grantFor(ada.auth, plan.id);
+    await settle();
+    h.appCalls = [];
+    answerDoors(ada.auth);
+    const db = h.db.env.INDEX_DB;
+    // The move's statement fails; every other read and write goes through.
+    const failing = new Proxy(db, {
+      get(target, key, receiver) {
+        if (key === 'prepare')
+          return (sql: string) => {
+            if (sql.startsWith('UPDATE items SET team_id')) throw new Error('d1 down');
+            return target.prepare(sql);
+          };
+        const value = Reflect.get(target, key, receiver) as unknown;
+        return typeof value === 'function'
+          ? (value as (...a: unknown[]) => unknown).bind(target)
+          : value;
+      },
+    });
+    const res = await beside(ada.auth, plan.id, { kind: 'plan', tabId: 't1' }, grant, {
+      env: { ...h.db.env, INDEX_DB: failing },
+    });
+    expect(res.status).toBe(503);
+    await settle();
+    expect(rows("SELECT id FROM items WHERE title = 'Team plan Plan'")).toEqual([]);
+    expect(rows('SELECT * FROM connections')).toEqual([]);
+  });
+
   it("puts it at the top of the person's My Work beside a host they reach by a link", async () => {
     const { ada, doc } = await host();
     const bob = await person('user_b');
