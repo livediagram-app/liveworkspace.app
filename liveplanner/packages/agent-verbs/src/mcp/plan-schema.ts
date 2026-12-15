@@ -519,8 +519,8 @@ const notifiesArg = z
 const multipleArg = z
   .boolean()
   .describe(
-    'A person, card or image field only: true holds several people, cards or pictures (written as a comma list or a ' +
-      'list; an image field up to 20 pictures), false holds one again (cards keep what they hold).',
+    'A person, card or image field only: true holds several people, cards or pictures (a comma list or a list; ' +
+      'images up to 20), false holds one again (cards keep what they hold).',
   );
 // Blocked By (docs/specs/026-plan/item-types.md "Blocked By"): a card field whose cards block the card.
 const blocksArg = z
@@ -541,11 +541,11 @@ const customField = z.object({
       'text (one line), longtext (rich paragraphs, in a panel tab; written as Markdown), number, currency (an amount in the field’s ' +
         'currency, shown as "£12,500"), percent (how far along: a whole number from 0 to 100, ' +
         'drawn as a bar; "40%" is taken too, and a value outside 0 to 100 is refused), duration (hours and ' +
-        'minutes, stored as whole minutes: written "2h 30m", "90m", "1.5h" or a number of minutes, read as "2h 30m"; ' +
-        'with timeSpent it adds up the time people track with a timer, read-only to agents), date (YYYY-MM-DD), datetime (a moment: ' +
+        'minutes, stored as whole minutes: written "2h 30m", "90m", "1.5h" or a number of minutes, read as "2h 30m"), ' +
+        'date (YYYY-MM-DD), datetime (a moment: ' +
         'written as ISO 8601 with its offset, 2026-10-31T17:00:00Z, listed as its UTC instant, shown in each viewer’s ' +
-        'time zone), daterange (a start and an end: an ISO 8601 interval 2026-10-31/2026-11-02 or a list of two; ' +
-        'with withTime each end is a datetime), checkbox, link (a URL, shown as its site), ' +
+        'time zone), daterange (a start and an end: an ISO 8601 interval 2026-10-31/2026-11-02 or a list of two), ' +
+        'checkbox, link (a URL, shown as its site), ' +
         'pullrequest (a GitHub pull request: any of its addresses, stored as https://github.com/owner/repo/pull/42 ' +
         'and shown as owner/repo#42), email (one ' +
         'address), phone (a phone number as typed: digits, spaces, brackets, dashes and a leading +), choice (one of its options), multichoice (several of its options, as a list), rating (a ' +
@@ -594,8 +594,8 @@ const customField = z.object({
     .boolean()
     .optional()
     .describe(
-      'A duration field only, set when it is made: true makes it Time Spent, adding up the time people track ' +
-        'on the card with a start/stop timer and manual entries (who and when). Agents read it, never write it.',
+      'A duration field only, set when it is made: true makes it Time Spent, adding up time people ' +
+        'track on the card (a timer and manual entries). Agents read it, never write it.',
     ),
   withTime: z
     .boolean()
@@ -651,7 +651,7 @@ const displayArg = z
   .describe(
     'What its cards show at each card size and where, fields by name (Number, Type, Assignee, Priority, ' +
       'Labels, Estimate, Start Date, Due Date, Votes, Checklist, Comments, Description, Age (days in its column), ' +
-      'Created At, Created By, Last Edited At, Last Edited By (filled in automatically), ' +
+      'Created At, Created By, Last Edited At, Last Edited By, ' +
       'or a custom field by name). Any size draws custom fields. A size given replaces that size; one left out keeps its own. A field ' +
       'shows on a card only when the type has it and the card has a value.',
   );
@@ -663,18 +663,16 @@ const conditionArg = z
     op: z
       .string()
       .describe(
-        'By field kind: checkbox ticked|not_ticked; choice, multichoice and priority is|is_not|any_of|empty|' +
-          'not_empty; status is|is_not|any_of; text and long text not_empty|empty|contains; number, currency, ' +
-          'percent, rating and estimate eq|ne|gt|lt|empty|not_empty; date before|after|empty|not_empty; person, card ' +
-          'and labels includes|empty|not_empty. Other kinds (link, email, checklist, calculated ...) cannot be tested.',
+        'checkbox ticked|not_ticked; status is|is_not|any_of; choice, multichoice, priority is|is_not|any_of; ' +
+          'text, longtext contains; number, currency, percent, rating, estimate eq|ne|gt|lt; date before|after; ' +
+          'person, card, labels includes; all but checkbox and status empty|not_empty too. No other kind.',
       ),
     value: z
       .union([z.string(), z.number(), z.array(z.string())])
       .optional()
       .describe(
-        'Left out for ticked, not_ticked, empty and not_empty; a list for any_of; a number for eq, ne, gt and lt; ' +
-          'YYYY-MM-DD for before and after; else text: an option, a column name, a priority, a person or card id, ' +
-          'a label.',
+        'None for ticked, not_ticked, empty, not_empty; a list for any_of; a number for eq to lt; YYYY-MM-DD ' +
+          'for dates; else text (an option, column, priority, person or card id, label).',
       ),
   })
   .describe('A test of one of the card’s own fields.');
@@ -685,12 +683,12 @@ const entryRulesArg = z
       rules: z
         .array(conditionArg)
         .max(4)
-        .describe('Every rule a card must meet to move into it (up to 4); [] removes them.'),
+        .describe('Rules a card must all meet to move in (up to 4); [] removes them.'),
     }),
   )
   .describe(
-    'Entry Rules: what a card must hold before it moves into a state. Each state given takes its whole list; ' +
-      'states left out keep theirs. change_items refuses a move or status set into the state until they are met.',
+    'Entry Rules: what a card must hold to move into a state. A state given takes its whole list; others keep ' +
+      'theirs. change_items refuses a move into it until they are met.',
   );
 const tabsArg = z
   .array(
@@ -707,8 +705,8 @@ const tabsArg = z
         .nullable()
         .optional()
         .describe(
-          'Show When: the tab shows only on a card meeting this; its values stay while it is hidden. Left out, a ' +
-            'tab of the same name keeps its own; null, always shown. Never on Overview or Details.',
+          'Show When: the tab shows only on cards meeting this (hidden values stay). Left out, a same-named tab ' +
+            'keeps its own; null, always. Not on Overview or Details.',
         ),
     }),
   )
@@ -872,10 +870,11 @@ export const cardTypeChangeSchema = z.discriminatedUnion('op', [
     entryRules: entryRulesArg.optional(),
     detailsLabel: detailsLabelArg.optional(),
     detailsGlyph: detailsGlyphArg.optional(),
-    layout: layoutArg
+    layout: z
+      .string()
       .nullable()
       .optional()
-      .describe(`${layoutArg.description} null puts command-center back.`),
+      .describe('The layout, as add takes it; null puts command-center back.'),
     assigneeNotifies: assigneeNotifiesArg.optional(),
     prefix: prefixArg
       .nullable()
@@ -1026,8 +1025,11 @@ const listedCustom = z.object({
 
 const listedConditionOut = z.object({
   field: z.string().describe('The field, by name.'),
-  op: z.string(),
-  value: z.union([z.string(), z.number(), z.array(z.string())]).optional(),
+  op: z.string().describe('The test (is, ticked, empty, gt ...).'),
+  value: z
+    .union([z.string(), z.number(), z.array(z.string())])
+    .optional()
+    .describe('What it tests against (absent for ticked and empty).'),
   text: z.string().describe('The condition in words ("POC Needed is ticked").'),
 });
 
@@ -1060,7 +1062,12 @@ const listedType = z.object({
     )
     .describe('Its item panel’s tabs; fields in none show under Details.'),
   entryRules: z
-    .array(z.object({ state: z.string(), rules: z.array(listedConditionOut) }))
+    .array(
+      z.object({
+        state: z.string().describe('The state (a column name).'),
+        rules: z.array(listedConditionOut).describe('The rules a card must meet to move in.'),
+      }),
+    )
     .optional()
     .describe('Each state’s Entry Rules: a card moves in only once it meets every one.'),
   prefix: z.string().describe('Its card prefix, before its cards’ numbers (WI in WI-12).'),
