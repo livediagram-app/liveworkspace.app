@@ -109,6 +109,8 @@ export * from './card-finder';
 export * from './slug';
 export * from './write-checks';
 export * from './required-fields';
+export * from './field-conditions';
+export * from './type-change-conditions';
 export * from './newer-fields';
 export * from './notify-fields';
 export * from './assistant';

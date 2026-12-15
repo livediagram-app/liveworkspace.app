@@ -450,6 +450,10 @@ detailed: { header, headerEnd, underTitle, footer, bottomRight } }`, each a list
   changed the card types in between, it reads them again and applies its changes to theirs (a board an agent adds
   brings its types the same way), so neither change is lost. After three tries it refuses (`item_types_stale`).
 - Only someone who may edit the whole project changes card types (a tab-scoped grant may not), as in the editor.
+- A tab's **Show When** rides with the tab (`tabs[].showWhen`, `null` to clear, left out to keep) and a state's
+  **Entry Rules** with `entryRules` on `add` and `set`, fields and states by name; `list_items` gives both back in
+  words, and `change_items` refuses a move a state's rules stop, naming the rule
+  ([Card conditions](card-conditions.md#agents)).
 
 ### Card templates
 

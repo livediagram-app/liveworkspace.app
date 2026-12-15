@@ -14,7 +14,7 @@ import { useId } from 'react';
 import { ITEM_TYPE_STATUSES_MAX, readyMadeDefaultStatus } from '@liveplanner/items';
 import { Button, Select } from '@liveplanner/ui';
 import { OptionRows } from './OptionRows';
-import { ItemTypeStatusOrder } from './ItemTypeStatusOrder';
+import { ItemTypeStatusOrder, type StateRules } from './ItemTypeStatusOrder';
 
 const StatesGlyph = lucideGlyph(lucideColumns2, 18);
 
@@ -77,6 +77,7 @@ export function ItemTypeStatuses({
   onDefaultStatus,
   typeId,
   boards,
+  rules,
 }: {
   // The statuses the boards name, in board order: id and name.
   statuses: readonly Status[];
@@ -95,6 +96,8 @@ export function ItemTypeStatuses({
     statuses: readonly string[];
     colours?: ReadonlyMap<string, string>;
   }[];
+  // Renaming states and their Entry Rules (docs/specs/026-plan/card-conditions.md), in Order's rows.
+  rules?: StateRules | undefined;
 }) {
   const defaultId = useId();
   if (statuses.length === 0)
@@ -134,10 +137,18 @@ export function ItemTypeStatuses({
           <h4 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Order
             <span className="font-medium normal-case tracking-normal">
-              Drag to set the order a card’s status menu lists them in.
+              {rules
+                ? 'Drag to set the order. Rename a state here; Rules sets what a card needs to move in.'
+                : 'Drag to set the order a card’s status menu lists them in.'}
             </span>
           </h4>
-          <ItemTypeStatusOrder shown={ordered} used={used} colours={colours} onChange={onChange} />
+          <ItemTypeStatusOrder
+            shown={ordered}
+            used={used}
+            colours={colours}
+            onChange={onChange}
+            rules={rules}
+          />
         </section>
       ) : null}
       <div className="flex items-center gap-2">

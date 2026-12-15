@@ -25,13 +25,32 @@ beforeEach(() => {
 describe('fetchItemHistory', () => {
   it('reads one card’s history, naming a tab-scoped session’s tab', async () => {
     const entries = [{ at: 1, by: { name: 'Sam', color: '#000' }, changes: [{ kind: 'flagged' }] }];
-    vi.mocked(apiFetch).mockImplementation(async () => Response.json({ entries }));
-    expect(await fetchItemHistory(SCOPE, 'c/1')).toEqual(entries);
+    vi.mocked(apiFetch).mockImplementation(async () =>
+      Response.json({ entries, visited: ['todo', 'doing'] }),
+    );
+    expect(await fetchItemHistory(SCOPE, 'c/1')).toEqual({ entries, visited: ['todo', 'doing'] });
     await fetchItemHistory({ ...SCOPE, tabId: 't 1' }, 'c1');
     expect(vi.mocked(apiFetch).mock.calls.map((c) => c[0])).toEqual([
       '/api/projects/p%201/items/c%2F1/history',
       '/api/projects/p%201/items/c1/history?tabId=t%201',
     ]);
+  });
+
+  it('shares one request among the parts reading a card’s history at once, and asks again after', async () => {
+    vi.mocked(apiFetch).mockImplementation(async () => Response.json({ entries: [] }));
+    const [a, b] = await Promise.all([
+      fetchItemHistory(SCOPE, 'c1'),
+      fetchItemHistory(SCOPE, 'c1'),
+    ]);
+    expect(a).toBe(b);
+    expect(apiFetch).toHaveBeenCalledTimes(1);
+    await fetchItemHistory(SCOPE, 'c1');
+    expect(apiFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads an answer with no visited states as none', async () => {
+    vi.mocked(apiFetch).mockImplementation(async () => Response.json({ entries: [] }));
+    expect(await fetchItemHistory(SCOPE, 'c2')).toEqual({ entries: [], visited: [] });
   });
 
   it('asks nothing of an offline plan', async () => {

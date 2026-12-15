@@ -20,7 +20,10 @@
 //      which editors on 6 and 7 keep through a save as an unknown key and do not show.
 //   9: a card type's card layout, `layout` (15 Dec 2026; docs/specs/026-plan/item-types.md "Card layouts"), which
 //      editors on 6 to 8 keep through a save as an unknown key and open as the one layout they know.
-export const PROJECT_FORMAT = 9;
+//  10: a tab's Show When, `showWhen`, and a card type's Entry Rules, `entryConditions` (15 Dec 2026;
+//      docs/specs/026-plan/card-conditions.md), which editors on 6 to 9 keep through a save as unknown keys and ignore
+//      (every tab shows, no move is refused on their screen; the api still refuses it).
+export const PROJECT_FORMAT = 10;
 
 // Every api response carries the server's number in this header.
 export const PROJECT_FORMAT_HEADER = 'X-Liveplanner-Format';

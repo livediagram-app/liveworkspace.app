@@ -30,6 +30,7 @@ import {
   glyphOf,
   must,
   withAssigneeNotifies,
+  withEntryRulesOf,
   withFace,
   withOnCardShown,
 } from './type-change-parts';
@@ -180,7 +181,8 @@ export function applyCardTypeChanges(
         else if (every.length <= ITEM_TYPE_STATUSES_MAX) type = withStatusList(type, every);
         const start = c.defaultStatus ? defaultStatusOf(c.defaultStatus, statuses) : null;
         if (start && 'status' in start) type = { ...type, defaultStatus: start.status };
-        type = withFace(type, c);
+        type = withFace(type, c, statuses);
+        type = withEntryRulesOf(type, c.entryRules, statuses);
         type = withAssigneeNotifies(type, c.assigneeNotifies);
         type = withOnCardShown(
           type,
@@ -284,7 +286,8 @@ export function applyCardTypeChanges(
         }
         const start = c.defaultStatus ? defaultStatusOf(c.defaultStatus, statuses) : null;
         if (start && 'status' in start) type = { ...type, defaultStatus: start.status };
-        type = withFace(type, c);
+        type = withFace(type, c, statuses);
+        type = withEntryRulesOf(type, c.entryRules, statuses);
         type = withAssigneeNotifies(type, c.assigneeNotifies);
         // The fields this change ticked Show on Card: placed on a type whose Display is its own (never an inherited
         // type's: its Display is its base's).

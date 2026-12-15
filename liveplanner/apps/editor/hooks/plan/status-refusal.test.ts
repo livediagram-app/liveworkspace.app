@@ -62,8 +62,8 @@ describe('a removed column’s cards', () => {
     ];
     expect([...cardsMovingRefused(cards, types, 'done')]).toEqual(['a', 'c']);
     expect(cardsMovingRefused(cards, types, 'todo').size).toBe(0);
-    expect(cardsStayedMessage(1, 'Done')).toBe("1 card stayed: its type can't be Done");
-    expect(cardsStayedMessage(2, 'Done')).toBe("2 cards stayed: their types can't be Done");
+    expect(cardsStayedMessage(1, 'Done')).toBe("1 card stayed: it can't move into Done");
+    expect(cardsStayedMessage(2, 'Done')).toBe("2 cards stayed: they can't move into Done");
   });
 });
 
@@ -74,5 +74,42 @@ describe('columnCardMoves', () => {
     expect(moves).toHaveLength(499);
     expect(moves[0]).toEqual({ id: 'c0', move: { status: 'done', before: null } });
     expect(moves.some((m) => m.id === 'c3')).toBe(false);
+  });
+});
+
+// docs/specs/026-plan/card-conditions.md "Entry Rules": a move into a state is refused until the card meets its rules,
+// as a drag, the palette, a keyboard move, the card menu and a removed column's cards check it.
+describe("a state's Entry Rules", () => {
+  const ruled = ITEM_TYPES.map((t) =>
+    t.id === 'task'
+      ? {
+          ...t,
+          fields: [...t.fields, 'f-poc'],
+          custom: [{ id: 'f-poc', label: 'POC Needed', kind: 'checkbox' as const }],
+          entryConditions: { done: [{ field: 'f-poc', op: 'ticked' as const }] },
+        }
+      : t,
+  );
+  const words = "Can't move into Done until POC Needed is ticked";
+
+  it('refuses a move a card misses the rules of, naming them, and lets it once they are met', () => {
+    const todo = card('a', 'task', 'todo');
+    expect(moveStatusRefusal(ruled, todo, { status: 'done' }, name)).toBe(words);
+    expect(typeStatusRefusal(ruled, 'task', 'done', name, todo)).toBe(words);
+    const ticked = { ...todo, fields: { ...todo.fields, 'f-poc': true } };
+    expect(moveStatusRefusal(ruled, ticked, { status: 'done' }, name)).toBeNull();
+    // Made in the state (no card yet) and already in it: never refused.
+    expect(typeStatusRefusal(ruled, 'task', 'done', name)).toBeNull();
+    expect(
+      moveStatusRefusal(ruled, card('b', 'task', 'done'), { status: 'done' }, name),
+    ).toBeNull();
+  });
+
+  it('keeps a removed column’s cards that miss the rules where they are', () => {
+    const moving = [
+      card('a', 'task', 'todo'),
+      { ...card('b', 'task', 'todo'), fields: { status: 'todo', 'f-poc': true } },
+    ];
+    expect([...cardsMovingRefused(moving, ruled, 'done')]).toEqual(['a']);
   });
 });

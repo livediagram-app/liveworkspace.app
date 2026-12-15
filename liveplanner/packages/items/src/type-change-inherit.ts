@@ -44,6 +44,7 @@ interface InheritedPartsInput {
   defaultStatus?: unknown;
   display?: unknown;
   tabs?: unknown;
+  entryRules?: unknown;
   detailsLabel?: unknown;
   detailsGlyph?: unknown;
   assigneeNotifies?: unknown;
@@ -54,6 +55,7 @@ const PART_NAMES: Readonly<Record<keyof InheritedPartsInput, string>> = {
   defaultStatus: 'Default State',
   display: 'display',
   tabs: 'tabs',
+  entryRules: 'Entry Rules',
   detailsLabel: 'Details name',
   detailsGlyph: 'Details icon',
   assigneeNotifies: 'Assignee notifications',

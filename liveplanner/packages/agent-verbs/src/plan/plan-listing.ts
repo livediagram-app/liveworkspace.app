@@ -20,6 +20,8 @@ import {
   type CardPanelLayout,
   detailsGlyphOf,
   tabGlyphOf,
+  listedCondition,
+  type ListedCondition,
   isCustomCardField,
   namedDisplay,
   PARENT_FIELD_ID,
@@ -269,7 +271,10 @@ export interface ListedType {
   // What its cards show per size, by place and field name, as change_card_types takes it.
   display: Record<string, Record<string, string[]>>;
   // Each tab's icon and Details' (item-types.md "Tab icons"), the defaults filled in.
-  tabs: { name: string; fields: string[]; glyph: string }[];
+  // A tab's Show When (docs/specs/026-plan/card-conditions.md "Agents"), given only on a tab that has one.
+  tabs: { name: string; fields: string[]; glyph: string; showWhen?: ListedCondition }[];
+  // Each state's Entry Rules, by column name, given only when one has some.
+  entryRules?: { state: string; rules: ListedCondition[] }[];
   // Its card prefix (docs/specs/026-plan/item-types.md "Card number prefixes"), stored or made from its name.
   prefix: string;
   detailsLabel: string;
@@ -551,7 +556,16 @@ export function listedType(
       name: tab.label,
       fields: tab.fields.map(fieldName),
       glyph: tabGlyphOf(tab),
+      ...(tab.showWhen ? { showWhen: listedCondition(t, tab.showWhen, statuses) } : {}),
     })),
+    ...(t.entryConditions && Object.keys(t.entryConditions).length
+      ? {
+          entryRules: Object.entries(t.entryConditions).map(([state, rules]) => ({
+            state: statuses.find((s) => s.status === state)?.name ?? state,
+            rules: rules.map((c) => listedCondition(t, c, statuses)),
+          })),
+        }
+      : {}),
     prefix: prefixOf(types, t.id) ?? prefixOf([t], t.id)!,
     detailsLabel: detailsLabelOf(t),
     detailsGlyph: detailsGlyphOf(t),

@@ -293,6 +293,23 @@ export function groupHistory(newestFirst: readonly StoredHistoryEntry[]): Stored
   return out;
 }
 
+// Every state a card's kept history shows it in, read before grouping (docs/specs/026-plan/card-conditions.md "The
+// status track"): where it was created, and where each move came from and went to. Grouping merges quick moves by one
+// person, so Idea to To Do to Doing reads as one move and a move straight back cancels out; the states passed through
+// stay here, so the track ticks them after a reload too.
+export function visitedStates(entries: readonly StoredHistoryEntry[]): string[] {
+  const out = new Set<string>();
+  for (const e of entries)
+    for (const c of e.changes) {
+      if (c.kind === 'created' && c.status) out.add(c.status);
+      if (c.kind === 'moved') {
+        if (c.from) out.add(c.from);
+        if (c.to) out.add(c.to);
+      }
+    }
+  return [...out];
+}
+
 // Entries as a reader is answered (the comment redaction, items.md "Writes"): the author's name and colour, and
 // `mine` where the reader wrote it; nobody else's id leaves.
 export function historyForReader(

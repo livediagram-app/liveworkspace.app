@@ -12,8 +12,12 @@ import { card, contextOf, fakeThreads, PLAN, Provide } from './thread-test-kit';
 // and no-plan states, the read on mount and on a change, and that a Viewer reads it as anyone does.
 
 const fetchItemHistory = vi.fn<(...args: unknown[]) => unknown>();
+// Each test gives the entries; the read answers them with no visited states.
 vi.mock('@/lib/api/item-history', () => ({
-  fetchItemHistory: (...args: unknown[]) => fetchItemHistory(...args),
+  fetchItemHistory: async (...args: unknown[]) => {
+    const answer = await fetchItemHistory(...args);
+    return Array.isArray(answer) ? { entries: answer, visited: [] } : answer;
+  },
 }));
 
 const SCOPE = { ownerId: 'owner-me', projectId: PLAN, shareCode: null, tabId: null };

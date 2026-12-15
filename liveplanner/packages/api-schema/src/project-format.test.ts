@@ -11,8 +11,8 @@ import { PROJECT_FORMAT, PROJECT_FORMAT_HEADER } from './project-format';
 
 // docs/specs/016-platform/new-version-prompt.md "The project format number".
 describe('the project format number', () => {
-  it('is 9, card layouts, carried in one header', () => {
-    expect(PROJECT_FORMAT).toBe(9);
+  it('is 10, card conditions, carried in one header', () => {
+    expect(PROJECT_FORMAT).toBe(10);
     expect(PROJECT_FORMAT_HEADER).toBe('X-Liveplanner-Format');
   });
 });
@@ -184,7 +184,7 @@ const READS: Readonly<
   },
 };
 // Format 8 adds a card type's prefix and no field kind or calculation.
-const READS_NOW: typeof READS = { ...READS, 8: READS[7]!, 9: READS[7]! };
+const READS_NOW: typeof READS = { ...READS, 8: READS[7]!, 9: READS[7]!, 10: READS[7]! };
 
 describe('a new card field kind or calculation bumps the format', () => {
   it('reads exactly the kinds and calculations this format names', () => {
@@ -265,11 +265,18 @@ const TYPE_SHAPE_7 = {
 const TYPE_SHAPE_8 = { ...TYPE_SHAPE_7, type: [...TYPE_SHAPE_7.type, 'prefix'].sort() };
 // Format 9 adds a type's card layout (docs/specs/026-plan/item-types.md "Card layouts").
 const TYPE_SHAPE_9 = { ...TYPE_SHAPE_8, type: [...TYPE_SHAPE_8.type, 'layout'].sort() };
+// Format 10 adds a tab's Show When and a type's Entry Rules (docs/specs/026-plan/card-conditions.md).
+const TYPE_SHAPE_10 = {
+  ...TYPE_SHAPE_9,
+  type: [...TYPE_SHAPE_9.type, 'entryConditions'].sort(),
+  tab: [...TYPE_SHAPE_9.tab, 'showWhen'].sort(),
+};
 const KEYS: Readonly<Record<number, typeof TYPE_SHAPE>> = {
   6: TYPE_SHAPE,
   7: TYPE_SHAPE_7,
   8: TYPE_SHAPE_8,
   9: TYPE_SHAPE_9,
+  10: TYPE_SHAPE_10,
 };
 
 describe("a new key in a card type's stored shape bumps the format", () => {

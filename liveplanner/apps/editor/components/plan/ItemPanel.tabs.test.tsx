@@ -16,8 +16,12 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => env.mobile,
 }));
 const fetchItemHistory = vi.fn<(...args: unknown[]) => unknown>();
+// Each test gives the entries; the read answers them with no visited states.
 vi.mock('@/lib/api/item-history', () => ({
-  fetchItemHistory: (...args: unknown[]) => fetchItemHistory(...args),
+  fetchItemHistory: async (...args: unknown[]) => {
+    const answer = await fetchItemHistory(...args);
+    return Array.isArray(answer) ? { entries: answer, visited: [] } : answer;
+  },
 }));
 const track = vi.fn<(...args: unknown[]) => void>();
 vi.mock('@/lib/telemetry', () => ({ track: (...args: unknown[]) => track(...args) }));
@@ -179,5 +183,93 @@ describe('tab icons', () => {
     env.mobile = true;
     panel();
     expect(iconOf(screen.getByRole('tab', { name: 'Details' }))).toBe(planGlyphPath('checklist'));
+  });
+});
+
+// docs/specs/026-plan/card-conditions.md "Show When": a tab shows only on a card meeting its condition, live, keeping
+// its values; Overview always shows; the open tab hidden sends the card back to Overview.
+describe('a tab’s Show When', () => {
+  const POC: ItemTypeDef = {
+    ...ITEM_TYPES[1],
+    id: 'poc',
+    fields: [...ITEM_TYPES[1].fields, 'f-poc', 'f-plan'],
+    custom: [
+      { id: 'f-poc', label: 'POC Needed', kind: 'checkbox' },
+      { id: 'f-plan', label: 'POC Plan', kind: 'text' },
+    ],
+    tabs: [
+      { id: 't-overview', label: 'Overview', fields: ['description', 'f-poc'] },
+      { id: 't-poc', label: 'POC', fields: ['f-plan'], showWhen: { field: 'f-poc', op: 'ticked' } },
+    ],
+  };
+  const pocCard = (fields: Item['fields'], rev = 1): Item => ({
+    ...card('poc'),
+    rev,
+    fields: { title: 'A card', ...fields },
+  });
+  const view = (item: Item) => {
+    const noop = vi.fn();
+    const threads = {
+      ...fakeThreads([]).threads,
+      scope: { ownerId: 'o', projectId: 'plan-a', shareCode: null, tabId: null },
+    } as unknown as CardThreadsValue;
+    return (
+      <CardThreadsProvider value={contextOf(threads)}>
+        <ItemPanel
+          item={item}
+          types={[POC]}
+          statuses={[]}
+          people={[]}
+          labels={new Map()}
+          canEdit
+          onSave={noop}
+          onPatch={noop}
+          onType={noop}
+          onOpenItem={noop}
+          onTrash={noop}
+          onDuplicate={noop}
+          onFlag={noop}
+          onArchive={noop}
+          onClose={noop}
+          trail={[item]}
+          statusNames={new Map()}
+        />
+      </CardThreadsProvider>
+    );
+  };
+
+  it('hides the tab until the card meets it, shows it at once, and goes back to Overview when it hides', async () => {
+    const { rerender } = render(view(pocCard({ 'f-plan': 'Spike it' })));
+    expect(tabNames()).toEqual(['Overview', 'Activity']);
+    rerender(view(pocCard({ 'f-plan': 'Spike it', 'f-poc': true }, 2)));
+    expect(tabNames()).toEqual(['Overview', 'POC', 'Activity']);
+    fireEvent.click(screen.getByRole('tab', { name: 'POC' }));
+    expect(selected()).toBe('POC');
+    // Its value was kept while hidden.
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'POC Plan' }).value).toBe(
+      'Spike it',
+    );
+    rerender(view(pocCard({ 'f-plan': 'Spike it', 'f-poc': false }, 3)));
+    await act(async () => {});
+    expect(tabNames()).toEqual(['Overview', 'Activity']);
+    expect(selected()).toBe('Overview');
+    // Shown again, the card stays on Overview.
+    rerender(view(pocCard({ 'f-plan': 'Spike it', 'f-poc': true }, 4)));
+    await act(async () => {});
+    expect(selected()).toBe('Overview');
+  });
+
+  it('shows a tab whose condition’s field is gone on every card', () => {
+    const gone: ItemTypeDef = {
+      ...POC,
+      fields: POC.fields.filter((f) => f !== 'f-poc'),
+      custom: POC.custom!.filter((c) => c.id !== 'f-poc'),
+      tabs: [POC.tabs![0]!, { ...POC.tabs![1]! }].map((t) => ({
+        ...t,
+        fields: t.fields.filter((f) => f !== 'f-poc'),
+      })),
+    };
+    panel([gone], true, 'poc');
+    expect(tabNames()).toEqual(['Overview', 'POC', 'Activity']);
   });
 });

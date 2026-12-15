@@ -133,7 +133,7 @@ export function planBoardViewHeader(v: PlanBoardViewValues) {
       }
       onMoveUnplaced={(item, status) => {
         if (!plan) return;
-        const refused = typeStatusRefusal(plan.types, item.type, status, columnName);
+        const refused = typeStatusRefusal(plan.types, item.type, status, columnName, item);
         if (refused) plan.announce(refused);
         else plan.moveItem(item.id, { status, before: null });
       }}

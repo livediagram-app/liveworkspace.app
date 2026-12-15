@@ -1042,6 +1042,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone moved a card's due date on a Due Calendar, by dragging it to another day or with Alt and the arrow keys.",
   'Plan|Changed|CalendarStart':
     "Someone moved a card's start date on a Start Calendar, by dragging it to another day or with Alt and the arrow keys.",
+  'Plan|Refused|StatusFromHeader':
+    "Someone pressed a state in a card header's status track whose Entry Rules are not met; a toast said why and the card stayed put.",
   'Sheet|Opened|Hyperlink':
     "Someone opened a HYPERLINK cell's link in a new tab, with Ctrl/⌘ and a click or the cell menu's Open Link.",
   'Sheet|Opened|Settings':
@@ -2912,6 +2914,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Plan|Deleted': 'Someone deleted an item (its type is the value).',
   'Plan|Changed':
     "Someone changed a Plan board's set-up, a card type, a project's colour or a timeline view: the value names the part (columns, WIP limits, rows, scope, card fields, voting, hide writing, or a timeline's dates, scale, rows or types).",
+  'Plan|Refused':
+    'Someone tried a change on a Plan that its rules do not allow, so nothing changed (the value says where).',
   'Plan|Revealed': 'Someone pressed Reveal on a board hiding writing, turning every card face up.',
   'Trash|Restored':
     'Someone brought a deleted project back from its deleted page, putting it back where it was.',

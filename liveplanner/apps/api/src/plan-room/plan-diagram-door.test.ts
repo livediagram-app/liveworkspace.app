@@ -210,6 +210,43 @@ describe("a drawn diagram's edits at the plan", () => {
     expect(items.find((i) => i.id === e2)!.fields['status']).toBe('done');
   });
 
+  // docs/specs/026-plan/card-conditions.md "Entry Rules": a drawn diagram's move meets the type's states and rules.
+  it('refuses a move into a state the card misses the Entry Rules of, or its type leaves out', async () => {
+    const made = (await run(make())) as MakeAnswer;
+    const [e1] = made.cards.map((c) => c.id);
+    const card = (await w.items('A')).find((i) => i.id === e1)!;
+    const catalogue = defaultCatalogue();
+    const types = catalogue.types.map((t) =>
+      t.id === card.type
+        ? {
+            ...t,
+            statuses: ['todo', 'doing', 'done'],
+            excludedStatuses: undefined,
+            entryConditions: { done: [{ field: 'assignee', op: 'not_empty' as const }] },
+          }
+        : t,
+    );
+    await w.send('PUT', '/api/projects/A/item-types', { itemTypes: { ...catalogue, types } });
+    const out = await run({
+      op: 'edit',
+      person: USER,
+      edits: [{ kind: 'move', card: e1!, column: 'Done' }],
+    });
+    expect(out['results']).toEqual([
+      { status: 'refused', reason: "Can't move into Done until Assignee is not empty" },
+    ]);
+    const left = types.map((t) => (t.id === card.type ? { ...t, statuses: ['todo', 'doing'] } : t));
+    await w.send('PUT', '/api/projects/A/item-types', { itemTypes: { ...catalogue, types: left } });
+    const excluded = await run({
+      op: 'edit',
+      person: USER,
+      edits: [{ kind: 'move', card: e1!, column: 'Done' }],
+    });
+    expect(excluded['results']).toEqual([
+      { status: 'refused', reason: expect.stringMatching(/can't be Done$/) },
+    ]);
+  });
+
   it('moves a card only to a column of a board it is on, never one another board names', async () => {
     // A second tab whose board (first in the plan) has a column the drawn board lacks, and an All Cards board.
     const other = {

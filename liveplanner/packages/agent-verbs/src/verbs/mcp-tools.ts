@@ -406,22 +406,17 @@ export const mcpChangeCardTypes = mcpTool('change_card_types', {
   title: 'Change the card types',
   description:
     'Add, edit or delete a plan’s card types (the kinds of card its boards hold, like Task ' +
-    'or Bug), with custom fields by name: add {name, prefix (its cards’ number prefix, WI in WI-12), color, glyph, fields, custom, defaultStatus, ' +
-    'statuses (its columns, in order), display, tabs (each with an optional icon glyph), detailsLabel, detailsGlyph, layout, templates}, set {type, ...; editCustom renames a field, replaces a ' +
+    'or Bug), with custom fields by name: add {name, prefix, color, glyph, fields, custom, defaultStatus, ' +
+    'statuses, display, tabs, detailsLabel, detailsGlyph, layout, templates}, set {type, ...; editCustom renames a field, replaces a ' +
     'choice field’s options or a card field’s linkTypes in place; inherits names a base type, null detaches; addTemplates, ' +
     'editTemplates and removeTemplates change its card templates}, delete {type} ' +
     '(its cards go to the Trash; types inheriting from it are detached), add_default_types ' +
     '(any of Project, Task, Note, Idea and Action it lacks). ' +
     'A type is a name, a colour, a glyph, built-in fields (Title and Status always), up to 12 custom fields, ' +
-    'a card face per size (display: Minimal is one line, Detailed a header, the title, what sits under it and ' +
-    'a footer; a board picks its size) and its item panel’s tabs. Up to 32 types ' +
-    'and 24 fields each. A type may inherit from one base type that inherits from none: it takes the base’s ' +
-    'fields (same ids), tabs, statuses, Default State and display, adds fields of its own, and follows every change ' +
-    'to the base. A type renamed earlier in the same call still answers to its former name. ' +
-    'Card templates (up to 10 a type) are named starting values for a new card: a title, description, checklist, ' +
-    'labels and custom fields by name, as change_items writes them; never a status, assignee, dates or a ' +
-    'calculated, time spent, comments, votes, card or image field. ' +
-    `layout is how its cards are arranged when one opens; choose the one that fits whenever you add a type: ${CARD_PANEL_LAYOUT_GUIDE} ` +
+    'a card face per size (display; a ' +
+    'board picks its size) and its item panel’s tabs. Up to 32 types ' +
+    'and 24 fields each. A type may inherit from one base type that inherits from none (see inherits). A type renamed earlier in the same call still answers to its former name. ' +
+    `Give each type you add the layout that fits: ${CARD_PANEL_LAYOUT_GUIDE} ` +
     'Checked and saved together; answers the ids it made and each type as list_items lists it. A board shows ' +
     'a new type only once it takes it: see change_board.',
   inputSchema: changeCardTypesShape,

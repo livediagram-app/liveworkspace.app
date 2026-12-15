@@ -9,10 +9,36 @@ import { API_BASE, apiFetch, apiHeaders, expectOk } from './core';
 import { historyWritten } from './history-written';
 import type { ItemsScope } from './items';
 
-export async function fetchItemHistory(
+// The reads in flight, by card and scope: the parts of one card panel that read its history at once (its status
+// track, its chat or story, its Activity) share one request (docs/specs/026-plan/card-conditions.md "The status
+// track").
+const inFlight = new Map<string, Promise<CardHistoryRead | 'offline'>>();
+
+// The grouped entries, and every state the card has been in (read before grouping, for the status track's ticks).
+export type CardHistoryRead = { entries: ItemHistoryEntry[]; visited: string[] };
+
+export function fetchItemHistory(
   scope: ItemsScope,
   itemId: string,
-): Promise<ItemHistoryEntry[] | 'offline'> {
+): Promise<CardHistoryRead | 'offline'> {
+  const key = [
+    scope.ownerId,
+    scope.projectId,
+    scope.tabId ?? '',
+    scope.shareCode ?? '',
+    itemId,
+  ].join('|');
+  const pending = inFlight.get(key);
+  if (pending) return pending;
+  const read = readItemHistory(scope, itemId).finally(() => inFlight.delete(key));
+  inFlight.set(key, read);
+  return read;
+}
+
+async function readItemHistory(
+  scope: ItemsScope,
+  itemId: string,
+): Promise<CardHistoryRead | 'offline'> {
   if (await isOfflineId(scope.projectId)) return 'offline';
   const enc = encodeURIComponent;
   const q = scope.tabId ? `?tabId=${enc(scope.tabId)}` : '';
@@ -20,7 +46,9 @@ export async function fetchItemHistory(
     `${API_BASE}/projects/${enc(scope.projectId)}/items/${enc(itemId)}/history${q}`,
     { headers: await apiHeaders(scope.ownerId, { share: scope.shareCode }) },
   );
-  return (await expectOk<ItemHistoryResponse>(res, 'card history')).entries;
+  const answer = await expectOk<ItemHistoryResponse>(res, 'card history');
+  // An api from before `visited` answers entries alone.
+  return { entries: answer.entries, visited: answer.visited ?? [] };
 }
 
 // A Session tab's outcome for one card, kept in its history (docs/specs/026-plan/session-tabs.md "History"): the

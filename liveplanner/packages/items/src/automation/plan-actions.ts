@@ -42,6 +42,7 @@ import { linkedCardIds } from '../several-values';
 import { validateFields } from '../fields';
 import { isEmptyFieldValue, requiredCustomFieldsOf } from '../required-fields';
 import { typeAllowsStatus } from '../type-catalogue';
+import { entryRefusalText, unmetEntryConditions } from '../field-conditions';
 import { typeChangeFields } from '../card-retype-fields';
 import { AUTOMATION_SUBJECT_MAX } from './validate';
 import {
@@ -187,6 +188,13 @@ function apply(a: AutomationAction, w: Walk) {
       if (!o.statuses.some((s) => s.status === a.status))
         failGone({ kind: 'column', id: a.status });
       if (!typeAllowsStatus(type, a.status)) fail(`A ${type.label} card can't go in ${name}`);
+      // Its Entry Rules (docs/specs/026-plan/card-conditions.md), against the card as the steps before left it; a card
+      // already there moves nowhere, so is never refused.
+      const unmet =
+        itemStatus(plan.card) === a.status
+          ? []
+          : unmetEntryConditions(type, a.status, plan.card.fields);
+      if (unmet.length) fail(entryRefusalText(type, unmet, name));
       return plan.line(`Move to ${name}`, plan.write('status', a.status));
     }
     case 'set_field':

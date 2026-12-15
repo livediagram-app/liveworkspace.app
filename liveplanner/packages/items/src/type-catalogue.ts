@@ -45,8 +45,9 @@ import { statusNamed } from './status-names';
 import { REQUIRED_TYPE_FIELDS, TYPE_REQUIRED_FIELDS } from './type-required-fields';
 import { inheritanceProblem, withInheritance } from './type-inheritance';
 import { HEX_COLOUR, isObj } from './validate';
-import { CUSTOM_FIELD_KEYS, ITEM_TYPE_KEYS, ITEM_TYPE_TAB_KEYS, newerKeysOf } from './stored-keys';
-import { DETAILS_GLYPH_DEFAULT, defaultTabGlyph, storedGlyph } from './tab-glyphs';
+import { readEntryConditions, type FieldCondition } from './field-conditions';
+import { CUSTOM_FIELD_KEYS, ITEM_TYPE_KEYS, newerKeysOf } from './stored-keys';
+import { DETAILS_GLYPH_DEFAULT, storedGlyph } from './tab-glyphs';
 import {
   CARD_TEMPLATES_BYTES,
   cardTemplatesBytes,
@@ -71,16 +72,11 @@ export const CUSTOM_CHOICE_OPTION_MAX = 100;
 // The stored catalogue's JSON, at most (blueprint DEFAULTS: room for 32 full types).
 const ITEM_TYPES_BYTES = 32_768;
 export const ITEM_TYPE_CATALOGUE_VERSION = 1;
-export const ITEM_TYPE_TABS_MAX = 6;
-export const ITEM_TYPE_TAB_LABEL_MAX = 24;
-const ITEM_TYPE_TAB_ID_PATTERN = /^t-[a-z0-9-]{1,30}$/;
 // The most statuses a type stored before its ordered list could leave out (docs/specs/026-plan/item-types.md "The
 // statuses a type uses": a legacy type). Read only: nothing writes an exclusion list any more.
 export const ITEM_TYPE_EXCLUDED_STATUSES_MAX = 64;
 // The most statuses a type uses (its ordered list): ten boards of twelve columns, and the catalogue stays small.
 export const ITEM_TYPE_STATUSES_MAX = 128;
-// The one tab a type without its own shows.
-export const OVERVIEW_TAB_ID = 't-overview';
 
 // The colours a type is given from: the default types' five (Project, Task, Note, Idea, Action), then
 // seven more.
@@ -119,6 +115,18 @@ export const BUILT_IN_FIELD_IDS: readonly ItemFieldId[] = [
 
 // Title and Status first in every type, and a type's own kept fields (type-required-fields.ts).
 export { REQUIRED_TYPE_FIELDS, requiredFieldsOf } from './type-required-fields';
+// A type's panel tabs, Details and their reading (type-tabs.ts).
+export {
+  DETAILS_LABEL_DEFAULT,
+  ITEM_TYPE_TAB_LABEL_MAX,
+  ITEM_TYPE_TABS_MAX,
+  OVERVIEW_TAB_ID,
+  detailFieldsOf,
+  detailsLabelOf,
+  newTabId,
+  tabsOf,
+} from './type-tabs';
+import { DETAILS_LABEL_DEFAULT, ITEM_TYPE_TAB_LABEL_MAX, readTabs } from './type-tabs';
 
 // A custom field's id: `f-` and a slug, or the reserved `parent` (PARENT_FIELD, a Card field).
 export const CUSTOM_FIELD_ID_PATTERN = /^(?:f-[a-z0-9-]{1,30}|parent)$/;
@@ -174,118 +182,10 @@ export function newCustomFieldId(label: string, taken: Iterable<string>): string
   return uniqueSlug(base, new Set(taken), 32);
 }
 
-// The fields a panel never files under a tab: the title heads it, and votes live on the card.
-const NEVER_IN_A_TAB = new Set(['title', 'votes']);
-// The same for a type's own Votes field, which lives on the card as the built-in does (item-types.md "Comments and
-// Votes fields").
-const neverInATab = (type: ItemTypeDef, f: string): boolean =>
-  NEVER_IN_A_TAB.has(f) || customFieldOf(type, f)?.kind === 'votes';
-
-// A Comments field, the built-in or the type's own (item-types.md "Comments and Votes fields").
-const isCommentsField = (type: ItemTypeDef, f: string): boolean =>
-  f === 'comments' || customFieldOf(type, f)?.kind === 'comments';
-
-// A field the default Overview tab holds: the long-form ones, and the comment threads.
-function overviewField(type: ItemTypeDef, f: string): boolean {
-  return (
-    f === 'description' ||
-    f === 'checklist' ||
-    f === 'attachments' ||
-    isCommentsField(type, f) ||
-    customFieldOf(type, f)?.kind === 'longtext'
-  );
-}
-
-// A type's panel tabs (docs/specs/026-plan/item-types.md "An item type"): its own, or one Overview tab
-// of its long-form fields. Each tab lists only fields the type offers.
-export function tabsOf(type: ItemTypeDef): readonly ItemTypeTab[] {
-  const offered = new Set(type.fields);
-  if (type.tabs)
-    return type.tabs.map((t) => ({
-      ...t,
-      fields: t.fields.filter((f) => offered.has(f) && !neverInATab(type, f)),
-    }));
-  return [
-    {
-      id: OVERVIEW_TAB_ID,
-      label: 'Overview',
-      // The conversations end the tab, after every long-form field, in the type's order (docs/specs/026-plan/items.md
-      // "Comments").
-      fields: type.fields
-        .filter((f) => overviewField(type, f))
-        .sort((a, b) => Number(isCommentsField(type, a)) - Number(isCommentsField(type, b))),
-    },
-  ];
-}
-
-// What a type calls Details (docs/specs/026-plan/item-types.md "Tabs"): renamable, never removed.
-export const DETAILS_LABEL_DEFAULT = 'Details';
-export function detailsLabelOf(type: Pick<ItemTypeDef, 'detailsLabel'>): string {
-  return type.detailsLabel || DETAILS_LABEL_DEFAULT;
-}
-
-// The fields the panel's Details shows: the type's fields in no tab (never the title or votes).
-export function detailFieldsOf(type: ItemTypeDef): string[] {
-  const tabbed = new Set(tabsOf(type).flatMap((t) => t.fields));
-  return type.fields.filter((f) => !neverInATab(type, f) && !tabbed.has(f));
-}
-
-export function newTabId(label: string, taken: Iterable<string>): string {
-  return uniqueSlug(`t-${slugOf(label, 30) || 'tab'}`, new Set(taken), 32);
-}
-
 // The keys a reader keeps that this build does not know (docs/specs/026-plan/item-types.md "Settings from a newer
 // version"): every reader keeps them; the api's writes, the newest build's, drop them.
 const newerOf = (input: unknown, known: readonly string[], newer: NewerFields) =>
   newer === 'keep' ? newerKeysOf(input, known) : {};
-
-function readTabs(
-  input: unknown,
-  fields: readonly string[],
-  at: string,
-  newer: NewerFields,
-): ItemTypeTab[] | string {
-  if (!Array.isArray(input) || input.length > ITEM_TYPE_TABS_MAX) return `${at}.tabs`;
-  const offered = new Set(fields.filter((f) => !NEVER_IN_A_TAB.has(f)));
-  const placed = new Set<string>();
-  const tabs: ItemTypeTab[] = [];
-  for (const [i, t] of input.entries()) {
-    if (!isObj(t)) return `${at}.tabs[${i}]`;
-    const id = t['id'];
-    if (
-      typeof id !== 'string' ||
-      !ITEM_TYPE_TAB_ID_PATTERN.test(id) ||
-      tabs.some((x) => x.id === id)
-    )
-      return `${at}.tabs[${i}].id`;
-    const label = typeof t['label'] === 'string' ? t['label'].trim() : '';
-    if (
-      !label ||
-      label.length > ITEM_TYPE_TAB_LABEL_MAX ||
-      tabs.some((x) => x.label.toLowerCase() === label.toLowerCase())
-    )
-      return `${at}.tabs[${i}].label`;
-    if (!Array.isArray(t['fields'])) return `${at}.tabs[${i}].fields`;
-    // A field the type no longer offers, or one an earlier tab holds, is left out.
-    const tabFields: string[] = [];
-    for (const f of t['fields']) {
-      if (typeof f === 'string' && offered.has(f) && !placed.has(f)) {
-        placed.add(f);
-        tabFields.push(f);
-      }
-    }
-    // Its icon ("Tab icons"): one this build doesn't know, or the default, reads as the default and stores nothing.
-    const glyph = storedGlyph(t['glyph'], defaultTabGlyph({ id }));
-    tabs.push({
-      id,
-      label,
-      fields: tabFields,
-      ...(glyph ? { glyph } : {}),
-      ...newerOf(t, ITEM_TYPE_TAB_KEYS, newer),
-    });
-  }
-  return tabs;
-}
 
 export const defaultNewTitle = (label: string) => `New ${label.toLowerCase()}`;
 
@@ -504,6 +404,15 @@ function readType(input: unknown, at: string, newer: NewerFields): ItemTypeDef |
       return `${at}.defaultStatus`;
     defaultStatus = d;
   }
+  // Its Entry Rules (docs/specs/026-plan/card-conditions.md "Entry Rules"): a write refuses a malformed one, a read
+  // drops them; a state with none stores no key.
+  let entryConditions: Record<string, FieldCondition[]> | undefined;
+  if (input['entryConditions'] !== undefined) {
+    const read = readEntryConditions(input['entryConditions'], ITEM_STATUS_MAX);
+    if (read) {
+      if (Object.keys(read).length) entryConditions = read;
+    } else if (newer === 'refuse') return `${at}.entryConditions`;
+  }
   // Its own names for built-in fields (built-in-field-labels.ts): a field it lacks, or a built-in's own name, dropped.
   const fieldLabels = readFieldLabels(input['fieldLabels'], fields);
   if (fieldLabels === null) return `${at}.fieldLabels`;
@@ -564,6 +473,7 @@ function readType(input: unknown, at: string, newer: NewerFields): ItemTypeDef |
     ...(statuses ? { statuses } : {}),
     ...(excludedStatuses ? { excludedStatuses } : {}),
     ...(defaultStatus ? { defaultStatus } : {}),
+    ...(entryConditions ? { entryConditions } : {}),
     ...(display ? { display } : {}),
     ...(input['assigneeNotifies'] === false ? { assigneeNotifies: false } : {}),
     ...(fieldLabels ? { fieldLabels } : {}),

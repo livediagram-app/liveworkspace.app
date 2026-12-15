@@ -1,12 +1,14 @@
 // A card's history (docs/specs/026-plan/items.md "History", blueprint item-store.md "History"): GET
 // /items/:itemId/history for anyone who may read the card, and the tag each card write's entry carries. The entries
-// are grouped and redacted here: an author's id reaches only the author (`mine`), as a comment's does.
+// are grouped and redacted here: an author's id reaches only the author (`mine`), as a comment's does. The states the
+// card has been in are read before grouping, which would merge quick moves away.
 
 import type { ItemHistoryResponse } from '@liveplanner/api-schema';
 import {
   groupHistory,
   historyForReader,
   itemPersonId,
+  visitedStates,
   type ItemHistoryTag,
 } from '@liveplanner/items';
 import { readItem } from '../db';
@@ -35,6 +37,6 @@ export async function itemHistory(
   const stored = await readItemHistory(ctx.env, projectId, itemId, Date.now());
   const entries = historyForReader(groupHistory(stored), await itemPersonId(caller.owner));
   console.info('[items] history.read', { projectId, entries: entries.length });
-  const answer: ItemHistoryResponse = { entries };
+  const answer: ItemHistoryResponse = { entries, visited: visitedStates(stored) };
   return json(answer);
 }

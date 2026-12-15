@@ -92,7 +92,7 @@ describe('a group dropped on a board', () => {
     ]);
     expect(plan.announce).toHaveBeenCalledWith('Card moved to ' + setup.columns[1]!.name);
     expect(plan.announce).toHaveBeenLastCalledWith(
-      `1 card stayed: its type can't be ${setup.columns[1]!.name}`,
+      `1 card stayed: it can't move into ${setup.columns[1]!.name}`,
     );
     hook.result.current.dropGroup(['n'], { status: doing!, laneKey: '', beforeId: null });
     expect(plan.moveItems).toHaveBeenCalledOnce();

@@ -42,6 +42,10 @@ the open editor asks, calmly, to be reloaded.
     which editors built on `6` and `7` keep through a save and do not show (their cards read `#12`).
   - `9`: a card type's [card layout](../026-plan/item-types.md#card-layouts) (`layout`, 15 December 2026), which
     editors built on `6` to `8` keep through a save and do not show (their cards open as the one panel they know).
+  - `10`: a tab's [Show When](../026-plan/card-conditions.md#show-when-a-tab-that-shows-only-when-it-is-relevant) and a
+    card type's [Entry Rules](../026-plan/card-conditions.md#entry-rules-what-a-card-needs-before-it-moves-in)
+    (`showWhen`, `entryConditions`, 15 December 2026), which editors built on `6` to `9` keep through a save and ignore
+    (every tab shows; the server still refuses a move a rule stops).
 
 ## How a running editor learns the server's number
 

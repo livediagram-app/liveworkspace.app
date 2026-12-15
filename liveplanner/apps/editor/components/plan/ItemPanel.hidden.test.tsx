@@ -16,7 +16,9 @@ const env = vi.hoisted(() => ({ mobile: false }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => env.mobile,
 }));
-vi.mock('@/lib/api/item-history', () => ({ fetchItemHistory: () => Promise.resolve([]) }));
+vi.mock('@/lib/api/item-history', () => ({
+  fetchItemHistory: () => Promise.resolve({ entries: [], visited: [] }),
+}));
 const track = vi.fn<(...args: unknown[]) => void>();
 vi.mock('@/lib/telemetry', () => ({ track: (...args: unknown[]) => track(...args) }));
 

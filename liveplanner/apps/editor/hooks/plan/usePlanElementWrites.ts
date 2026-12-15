@@ -13,6 +13,7 @@ import {
 } from '@liveplanner/project';
 import {
   normaliseBoardSetup,
+  renameStatusColumns,
   settleDoneColumns,
   type BoardFilter,
   type PlanBoardSetup,
@@ -137,6 +138,41 @@ export function usePlanElementWrites(w: {
     [commitRef, commitTabsRef],
   );
 
+  // Renamed states (docs/specs/026-plan/card-conditions.md "Renaming a state"): every board's columns holding one take
+  // its new name, as one canvas commit; the state ids stay, so cards, filters, automations and rules keep them.
+  const renameStates = useCallback(
+    (renames: ReadonlyMap<string, string>) => {
+      if (renames.size === 0) return;
+      const rename = (els: Element[]) => {
+        let changed = false;
+        const next = els.map((el) => {
+          if (el.type !== 'shape' || el.shape !== 'plan-board') return el;
+          const setup = normaliseBoardSetup(el.planBoard);
+          const renamed = setup && renameStatusColumns(setup, renames);
+          if (!renamed || renamed === setup) return el;
+          changed = true;
+          return { ...el, planBoard: renamed };
+        });
+        return changed ? next : els;
+      };
+      const commitTabs = commitTabsRef.current;
+      if (commitTabs)
+        commitTabs((ts) => {
+          let changed = false;
+          const next = ts.map((t) => {
+            const elements = rename(t.elements);
+            if (elements === t.elements) return t;
+            changed = true;
+            return { ...t, elements };
+          });
+          return changed ? next : ts;
+        });
+      else commitRef.current(rename);
+      track('Plan', 'Renamed', 'State');
+    },
+    [commitRef, commitTabsRef],
+  );
+
   const updateView = useCallback(
     (viewId: string, settings: PlanViewRef) => {
       // The chart's title before this change: only a new title renames the tab (as updateBoard).
@@ -194,6 +230,7 @@ export function usePlanElementWrites(w: {
     editBoard,
     setBoardFilter,
     removeStatusColumns,
+    renameStates,
     updateView,
     placeCardOut,
     removeCard,

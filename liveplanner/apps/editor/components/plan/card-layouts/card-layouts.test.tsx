@@ -21,7 +21,9 @@ const env = vi.hoisted(() => ({ mobile: false }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => env.mobile,
 }));
-vi.mock('@/lib/api/item-history', () => ({ fetchItemHistory: () => Promise.resolve([]) }));
+vi.mock('@/lib/api/item-history', () => ({
+  fetchItemHistory: () => Promise.resolve({ entries: [], visited: [] }),
+}));
 
 beforeAll(() => {
   window.matchMedia ??= ((query: string) => ({
@@ -137,8 +139,8 @@ describe('Command Center, the default', () => {
     const { onSave } = open(cardOf({}));
     expect(document.querySelector('[data-card-layout="command-center"]')).toBeTruthy();
     const track = screen.getByRole('list', { name: 'Status' });
-    expect(within(track).getByText(/^In Progress, current, \d+ days$/)).toBeTruthy();
-    fireEvent.click(within(track).getByRole('button', { name: 'Done, move here' }));
+    expect(within(track).getByText(/^In Progress, current status, for \d+ days$/)).toBeTruthy();
+    fireEvent.click(within(track).getByRole('button', { name: 'Done, not visited, move here' }));
     expect(onSave).toHaveBeenCalledWith('status', 'done');
     expect(screen.getByText('Leo is here')).toBeTruthy();
   });

@@ -116,6 +116,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M6 8v12M9 12h6M9 15.5h4" />
     </Glyph>
   ),
+  // A card with a padlock at its corner: a card that meets its rules before it moves on.
+  'card-rules': (
+    <Glyph>
+      <rect x="3" y="3" width="13" height="17" rx="1.5" />
+      <path d="M6.5 8h6M6.5 11.5h4" />
+      <rect x="13.5" y="14" width="7.5" height="6.5" rx="1.2" />
+      <path d="M15.25 14v-1.75a2 2 0 0 1 4 0V14" />
+    </Glyph>
+  ),
   // A clipboard holding a card's lines with a plus at its corner: a card started already filled in.
   'card-templates': (
     <Glyph>

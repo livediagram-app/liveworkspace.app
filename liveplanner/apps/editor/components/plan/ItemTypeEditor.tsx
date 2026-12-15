@@ -29,6 +29,10 @@ import {
   cardPanelLayoutOf,
   withCardPanelLayout,
   cardTemplatesBytes,
+  readFieldCondition,
+  stateNameOf,
+  statusKey,
+  type FieldCondition,
   type ItemFieldId,
   type ItemTypeDef,
 } from '@liveplanner/items';
@@ -62,6 +66,7 @@ import {
 import { track } from '@/lib/telemetry';
 import { usePlan } from './PlanContext';
 import { withoutEmptyTabs, type LayoutDraft } from './item-type-layout';
+import { useConditionChoices } from './TabShowWhen';
 
 // Where a deleted type's items go: another type's id, or null to keep them (drawn as "Item").
 
@@ -76,6 +81,9 @@ const retypesOf = (d: LayoutDraft) =>
 // New field id to built-in id, as the save's values and filters read it.
 const retypedIds = (d: LayoutDraft): Record<string, string> =>
   Object.fromEntries(retypesOf(d).map(([id, def]) => [def.id, id]));
+
+// What stops Save while two states share a name; the clashing name boxes are described by it.
+const CLASH_PROBLEM = 'Give each state its own name.';
 
 export function ItemTypeEditor({
   type,
@@ -99,7 +107,12 @@ export function ItemTypeEditor({
   // in a plan of no cards.
   nextNumber?: number;
   // `retyped`: the built-ins made custom fields on this Save, new field id to built-in id (empty: none).
-  onSave: (type: ItemTypeDef, retyped: Readonly<Record<string, string>>) => void;
+  // `renames`: the states renamed on this Save, by id (docs/specs/026-plan/card-conditions.md "Renaming a state").
+  onSave: (
+    type: ItemTypeDef,
+    retyped: Readonly<Record<string, string>>,
+    renames?: ReadonlyMap<string, string>,
+  ) => void;
   // Deletes the type and moves its cards to the Trash, once confirmed.
   onDelete: () => void;
   onClose: () => void;
@@ -159,6 +172,33 @@ export function ItemTypeEditor({
       ].map(([status, name]) => ({ status, name })),
     [statusNames, planItems],
   );
+  // Entry Rules by state (docs/specs/026-plan/card-conditions.md "Entry Rules"), saved with the type; and the states
+  // renamed here, by id, their columns renamed on Save.
+  const [entry, setEntry] = useState<Readonly<Record<string, readonly FieldCondition[]>>>(
+    () => start.entryConditions ?? {},
+  );
+  const [renames, setRenames] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const choices = useConditionChoices();
+  const named = useMemo(
+    () =>
+      renames.size
+        ? statuses.map((s) => (renames.has(s.status) ? { ...s, name: renames.get(s.status)! } : s))
+        : statuses,
+    [statuses, renames],
+  );
+  // A state renamed as another is named: its row is marked and Save says why. One left blank keeps its old name.
+  const renameClashes = useMemo(() => {
+    const out = new Set<string>();
+    for (const [id, name] of renames) {
+      const key = statusKey(name);
+      if (key && named.some((s) => s.status !== id && statusKey(s.name) === key)) out.add(id);
+    }
+    return out;
+  }, [renames, named]);
+  const onBoards = useMemo(
+    () => new Set((plan?.statusBoards ?? []).flatMap((b) => b.statuses)),
+    [plan?.statusBoards],
+  );
   // The Delete Type button while its confirmation is open.
   const [confirmingAt, setConfirmingAt] = useState<HTMLElement | null>(null);
   const [tab, setTab] = useState<TypeEditorTab>('configuration');
@@ -204,6 +244,7 @@ export function ItemTypeEditor({
       ...withDetailsGlyph({}, detailsGlyph),
       statuses: used,
       ...(defaultStatus && used.includes(defaultStatus) ? { defaultStatus } : {}),
+      ...entryOf(entry),
       ...(Object.keys(display).length ? { display } : {}),
       // Kept only while the type still has the field (a field taken off reads as the built-in Colour again).
       ...(colourField &&
@@ -241,6 +282,7 @@ export function ItemTypeEditor({
     detailsGlyph,
     used,
     defaultStatus,
+    entry,
     display,
     colourField,
     cardLayout,
@@ -285,6 +327,17 @@ export function ItemTypeEditor({
     (!check.ok && !heirProblem && /(^|\.)templates(\[|$)/.test(check.reason)
       ? { message: 'A template’s values break a card’s limits.' }
       : null);
+  // A condition still to finish (a value to pick): a tab's Show When is Configuration's, an Entry Rule States'.
+  const problemId = useId();
+  const showWhenUnfinished = tabs.some((t) => t.showWhen && !readFieldCondition(t.showWhen));
+  const rulesUnfinished = Object.values(entry).some((l) => l.some((c) => !readFieldCondition(c)));
+  const conditionProblem = showWhenUnfinished
+    ? 'Finish the tab’s Show When, or remove it.'
+    : rulesUnfinished
+      ? 'Finish the Entry Rule, or remove it.'
+      : renameClashes.size
+        ? CLASH_PROBLEM
+        : null;
   const problem = !draft.label
     ? 'Give the type a name.'
     : clash
@@ -299,16 +352,18 @@ export function ItemTypeEditor({
               ? `Too many states on: a type can use at most ${ITEM_TYPE_STATUSES_MAX}.`
               : templateProblem
                 ? templateProblem.message
-                : !check.ok
-                  ? 'A custom field needs a name, and a Choice field at least one option.'
-                  : null;
+                : conditionProblem
+                  ? conditionProblem
+                  : !check.ok
+                    ? 'A custom field needs a name, and a Choice field at least one option.'
+                    : null;
 
   // The tabs holding what stops Save (a status list problem is States'; a clashing name, a tab or a custom field
   // problem is Configuration's). A missing name is not flagged: a new type starts without one, and Save says so.
   const flagged = new Set<TypeEditorTab>(
     !problem || !draft.label
       ? []
-      : !clash && !tabProblem && statusesProblem
+      : !clash && !tabProblem && (statusesProblem || (!showWhenUnfinished && conditionProblem))
         ? ['statuses']
         : !clash && !tabProblem && !heirProblem && templateProblem
           ? ['templates']
@@ -343,6 +398,31 @@ export function ItemTypeEditor({
     setColourField(resolved.colourField);
   };
   const inherited = base && inheritedIds ? { from: base.label, ids: inheritedIds } : undefined;
+  // Order's renames and Entry Rules (docs/specs/026-plan/card-conditions.md).
+  const stateRules = {
+    type: draft,
+    entry,
+    onEntry: (status: string, list: FieldCondition[]) =>
+      setEntry((was) => {
+        const next = { ...was };
+        if (list.length) next[status] = list;
+        else delete next[status];
+        return next;
+      }),
+    choices,
+    renamable: onBoards,
+    clashes: renameClashes,
+    // A clashing name box is described by the line beside Save that says why it stops it.
+    describedBy: problem === CLASH_PROBLEM && draft.label ? problemId : undefined,
+    onRename: (status: string, name: string) =>
+      setRenames((was) => {
+        const next = new Map(was);
+        const at = statuses.find((x) => x.status === status)?.name;
+        if (name === at) next.delete(status);
+        else next.set(status, name);
+        return next;
+      }),
+  };
 
   return (
     <Dialog
@@ -437,19 +517,21 @@ export function ItemTypeEditor({
                 {base ? (
                   <InheritedPartNotice typeLabel={label} baseLabel={base.label} part="states">
                     <ItemTypeStatuses
-                      statuses={statuses}
+                      statuses={named}
                       used={used}
                       onChange={setUsed}
                       defaultStatus={defaultStatus}
                       onDefaultStatus={setDefaultStatus}
                       {...(plan?.statusBoards ? { boards: plan.statusBoards } : {})}
+                      rules={{ ...stateRules, readOnly: true }}
                     />
                   </InheritedPartNotice>
                 ) : (
                   <SheetRow label="States">
                     <ItemTypeStatuses
-                      statuses={statuses}
+                      statuses={named}
                       used={used}
+                      rules={stateRules}
                       onChange={(next) => {
                         setUsed(next);
                         // Turning the Default State off clears it.
@@ -508,7 +590,10 @@ export function ItemTypeEditor({
             </Button>
           ) : null}
           {problem && draft.label ? (
-            <span className="self-center text-[12px] text-rose-600 dark:text-rose-400">
+            <span
+              id={problemId}
+              className="self-center text-[12px] text-rose-600 dark:text-rose-400"
+            >
               {problem}
             </span>
           ) : null}
@@ -525,7 +610,7 @@ export function ItemTypeEditor({
               if (saved.inherits && saved.inherits !== type?.inherits)
                 track('Plan', 'Linked', 'CardTypeBase');
               else if (!saved.inherits && type?.inherits) track('Plan', 'Unlinked', 'CardTypeBase');
-              onSave(saved, retypedIds(layout));
+              onSave(saved, retypedIds(layout), savedRenames(renames, statuses));
             }}
           >
             <CheckIcon size={14} />
@@ -555,6 +640,31 @@ export function ItemTypeEditor({
       ) : null}
     </Dialog>
   );
+}
+
+// A type's Entry Rules as saved: the finished rules of each state, the key left out when none.
+function entryOf(entry: Readonly<Record<string, readonly FieldCondition[]>>) {
+  const kept = Object.entries(entry).flatMap(([status, list]) => {
+    const read = list.flatMap((c) => {
+      const r = readFieldCondition(c);
+      return r ? [r] : [];
+    });
+    return read.length ? [[status, read] as const] : [];
+  });
+  return kept.length ? { entryConditions: Object.fromEntries(kept) } : {};
+}
+
+// The renames a Save makes: each state's new name as columns save it, one the same as before left out.
+export function savedRenames(
+  renames: ReadonlyMap<string, string>,
+  statuses: readonly { status: string; name: string }[],
+): ReadonlyMap<string, string> {
+  const out = new Map<string, string>();
+  for (const [id, name] of renames) {
+    const next = stateNameOf(name);
+    if (next && next !== statuses.find((s) => s.status === id)?.name) out.set(id, next);
+  }
+  return out;
 }
 
 // The delete confirmation: the type, its cards going to the Trash with it when it has any, and the types inheriting

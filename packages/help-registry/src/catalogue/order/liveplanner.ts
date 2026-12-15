@@ -73,6 +73,7 @@ export const ORDER: readonly string[] = [
   'plan/configure-board',
   'plan/cards',
   'plan/card-types',
+  'plan/card-rules',
   'plan/card-templates',
   'plan/select-cards',
   'plan/card-activity',

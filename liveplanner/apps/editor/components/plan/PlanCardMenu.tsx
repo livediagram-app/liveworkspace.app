@@ -15,7 +15,14 @@ import {
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { ContextMenu } from '@liveworkspace/workbench/components/palette/ContextMenu';
 import { LockedElementMenu } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
-import { isArchived, isFlagged, itemTitle, type PlanBoardSetup } from '@liveplanner/items';
+import {
+  isArchived,
+  isFlagged,
+  itemTitle,
+  typeAllowsStatus,
+  typeIn,
+  type PlanBoardSetup,
+} from '@liveplanner/items';
 import { PlanBoardTileArt } from './plan-tile-art';
 import { duplicateItem } from './duplicate-item';
 import { toggleFlag } from './item-flag';
@@ -23,6 +30,7 @@ import { moveToColumns } from './board-selection';
 import { PlanTypeGlyph } from './plan-type-glyph';
 import { track } from '@/lib/telemetry';
 import { typeStatusRefusal } from '@/hooks/plan/status-refusal';
+import { blockedNeeds } from './status-options';
 import type { PlanContextValue } from './PlanContext';
 
 // Select: starts picking several cards (docs/specs/026-plan/plan-board.md "Several cards at once").
@@ -60,8 +68,9 @@ export function PlanCardMenu({
   canEdit: boolean;
   // Edit Card Type, Archive and Trash: an Editor's alone. Absent: as canEdit.
   canRetire?: boolean;
-  // The board's other columns, to move the card to.
-  columns: readonly { status: string; name: string; color?: string }[];
+  // The board's other columns, to move the card to. One whose Entry Rules the card misses is listed turned off,
+  // `needs` saying what it needs (docs/specs/026-plan/card-conditions.md "Entry Rules").
+  columns: readonly { status: string; name: string; color?: string; needs?: string }[];
   onOpen: () => void;
   onDuplicate: () => void;
   onMove: (status: string) => void;
@@ -132,6 +141,8 @@ export function PlanCardMenu({
                     plain
                     key={c.status}
                     label={`Move to ${c.name}`}
+                    disabled={!!c.needs}
+                    why={c.needs ? `(needs ${c.needs})` : null}
                     icon={
                       <span
                         className="h-2.5 w-2.5 rounded-full border border-slate-300 dark:border-slate-600"
@@ -223,15 +234,22 @@ export function PlanCardMenuHost({
       title={itemTitle(item) || 'Card'}
       canEdit={canEdit && !locked}
       canRetire={canRetire && !locked}
-      // The other columns, but none whose status the card's type leaves out (docs/specs/026-plan/item-types.md); an
-      // All Cards board's are the plan's states, an Archive board's none (moveToColumns).
+      // The other columns, but none whose status the card's type leaves out (docs/specs/026-plan/item-types.md); one
+      // whose Entry Rules the card misses is listed turned off, saying what it needs (card-conditions.md). An All
+      // Cards board's are the plan's states, an Archive board's none (moveToColumns).
       columns={moveColumns
         .filter(
-          (c) =>
-            c.status !== status &&
-            typeStatusRefusal(plan.types, item.type, c.status, () => c.name) === null,
+          (c) => c.status !== status && typeAllowsStatus(typeIn(plan.types, item.type), c.status),
         )
-        .map((c) => ({ status: c.status, name: c.name, ...(c.color ? { color: c.color } : {}) }))}
+        .map((c) => {
+          const refused = typeStatusRefusal(plan.types, item.type, c.status, () => c.name, item);
+          return {
+            status: c.status,
+            name: c.name,
+            ...(c.color ? { color: c.color } : {}),
+            ...(refused ? { needs: blockedNeeds(refused) } : {}),
+          };
+        })}
       onOpen={() => plan.openItem(item.id)}
       onEditType={() => plan.editType({ id: item.type })}
       onDuplicate={() => duplicateItem(plan, item)}

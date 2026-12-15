@@ -1479,6 +1479,9 @@ not built.
 
 ## Editing a type
 
+A custom tab's **Show When**, renaming a state and a state's **Entry Rules** are specified in
+[Card conditions](card-conditions.md).
+
 - **Add Type** and a row's edit open the **type editor**, a wide modal (60 rem, as the card panel; a sheet rising
   from the bottom on a phone) in five **tabs** under its title (one underline that slides to the chosen tab): **Configuration**, **States** (the tab's own word for the statuses
   a type uses; boards, cards and filters still say Status), **Display**, **Layout** and **Templates**. Its title names the type as saved, "Edit {Name} Card

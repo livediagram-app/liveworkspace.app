@@ -7,7 +7,9 @@ import { CardThreadsProvider } from './threads/CardThreadsContext';
 import { contextOf, fakeThreads, thread } from './threads/thread-test-kit';
 import type { CardThreads as CardThreadsValue } from '@/hooks/plan/useCardThreads';
 
-vi.mock('@/lib/api/item-history', () => ({ fetchItemHistory: () => Promise.resolve([]) }));
+vi.mock('@/lib/api/item-history', () => ({
+  fetchItemHistory: () => Promise.resolve({ entries: [], visited: [] }),
+}));
 
 // docs/specs/026-plan/items.md "Comments": the card's threads end the item panel's Overview tab, and a type that
 // stops offering comments keeps its threads stored, out of the panel; its heading line holds the open count and New

@@ -56,7 +56,7 @@ import { ColourSelect } from './ColourSwatches';
 import { PHASE_COLOURS } from './views/view-frame';
 import { track } from '@/lib/telemetry';
 import { ItemDescription } from './ItemDescription';
-import { statusOptionsOf } from './status-options';
+import { blockedNeeds, statusOptionsOf } from './status-options';
 import { CardThreads } from './threads/CardThreads';
 import type { ItemOpenVia } from './item-trail';
 
@@ -243,7 +243,8 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
       const status = ctx.statuses.some((s) => s.status === raw) ? raw : '';
       // Only the statuses this card type uses, in its order (docs/specs/026-plan/item-types.md "The statuses a type
       // uses"); a card already in one it leaves out shows it last, marked (status-options.ts).
-      const options = statusOptionsOf(type, ctx.statuses, status);
+      // A state whose Entry Rules the card misses is offered, off, its rule in its name (card-conditions.md).
+      const options = statusOptionsOf(type, ctx.statuses, status, ctx.item.fields);
       // The status reads as a pill: a dot in its stage's colour (Not Started, In Progress, Done) before its name.
       const phase = status ? (plan?.statusPhases?.get(status) ?? 'todo') : null;
       return (
@@ -265,8 +266,8 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
           >
             <option value="">No status</option>
             {options.map((s) => (
-              <option key={s.status} value={s.status} disabled={'excluded' in s}>
-                {s.name}
+              <option key={s.status} value={s.status} disabled={'excluded' in s || 'blocked' in s}>
+                {s.blocked ? `${s.name} (needs ${blockedNeeds(s.blocked)})` : s.name}
               </option>
             ))}
           </Select>

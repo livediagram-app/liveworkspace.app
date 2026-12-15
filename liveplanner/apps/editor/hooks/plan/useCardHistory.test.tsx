@@ -2,7 +2,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/api/item-history', () => ({ fetchItemHistory: vi.fn(async () => []) }));
+vi.mock('@/lib/api/item-history', () => ({
+  fetchItemHistory: vi.fn(async () => ({ entries: [], visited: [] })),
+}));
 
 import { fetchItemHistory } from '@/lib/api/item-history';
 import { historyWritten } from '@/lib/api/history-written';

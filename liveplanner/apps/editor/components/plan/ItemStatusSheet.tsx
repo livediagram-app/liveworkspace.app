@@ -55,7 +55,8 @@ export function ItemStatusSheet({
         type="button"
         role="radio"
         aria-checked={on}
-        disabled={!!o.excluded && !on}
+        disabled={(!!o.excluded || !!o.blocked) && !on}
+        aria-description={o.blocked}
         onClick={() => pick(o.status)}
         className={`flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-left text-[15px] transition-colors hover:bg-slate-50 focus-visible:bg-slate-100 focus-visible:outline-none active:bg-slate-100 disabled:cursor-default disabled:opacity-60 dark:hover:bg-slate-800/60 dark:focus-visible:bg-slate-800 dark:active:bg-slate-800 ${
           on
@@ -68,7 +69,17 @@ export function ItemStatusSheet({
           className="size-2.5 shrink-0 rounded-full"
           style={{ backgroundColor: dotOf(o.status) }}
         />
-        <span className="min-w-0 flex-1 truncate">{o.name}</span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate">{o.name}</span>
+          {o.blocked ? (
+            <span
+              aria-hidden
+              className="truncate text-[12px] font-normal text-slate-500 dark:text-slate-400"
+            >
+              {o.blocked}
+            </span>
+          ) : null}
+        </span>
         {on ? (
           <span aria-hidden className="shrink-0 text-brand-700 dark:text-brand-400">
             <CheckIcon size={16} />

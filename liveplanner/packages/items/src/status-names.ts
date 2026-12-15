@@ -1,6 +1,8 @@
 import { TRASHED_FROM_FIELD, type PlanBoardSetup } from './board';
 import type { Item } from './item';
 import type { ItemPatchOf } from './store';
+import { PLAN_COLUMN_NAME_MAX } from './limits';
+import { statusTitleCase } from './status-title-case';
 
 // One name, one status (docs/specs/026-plan/plan-board.md "The board set-up"): a status's name as columns compare
 // it, and the status a name already belongs to, so a new column, a placed board or a renamed column reuses the
@@ -77,4 +79,25 @@ export function mergedStatusPatches(
     if (Object.keys(set).length) out.push({ id: it.id, patch: { set } });
   }
   return out;
+}
+
+// A state's new name as columns save it: Title Case, within a column name's limit; '' when nothing is left.
+export const stateNameOf = (name: string): string =>
+  statusTitleCase(name.trim()).slice(0, PLAN_COLUMN_NAME_MAX);
+
+// Renamed states on a board (docs/specs/026-plan/card-conditions.md "Renaming a state"): every column holding a
+// renamed state takes its new name; the state id, and so every card, filter and rule on it, stays. The same setup
+// back when nothing on it is renamed.
+export function renameStatusColumns(
+  setup: PlanBoardSetup,
+  renames: ReadonlyMap<string, string>,
+): PlanBoardSetup {
+  let changed = false;
+  const columns = setup.columns.map((c) => {
+    const name = renames.get(c.status);
+    if (name === undefined || !stateNameOf(name) || stateNameOf(name) === c.name) return c;
+    changed = true;
+    return { ...c, name: stateNameOf(name) };
+  });
+  return changed ? { ...setup, columns } : setup;
 }

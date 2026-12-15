@@ -6509,6 +6509,58 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "FieldCondition": {
+    "additionalProperties": false,
+    "properties": {
+      "field": {
+        "type": "string"
+      },
+      "op": {
+        "$ref": "#/components/schemas/FieldConditionOp"
+      },
+      "value": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        ]
+      }
+    },
+    "required": [
+      "field",
+      "op"
+    ],
+    "type": "object"
+  },
+  "FieldConditionOp": {
+    "enum": [
+      "ticked",
+      "not_ticked",
+      "is",
+      "is_not",
+      "any_of",
+      "empty",
+      "not_empty",
+      "contains",
+      "eq",
+      "ne",
+      "gt",
+      "lt",
+      "before",
+      "after",
+      "includes"
+    ],
+    "type": "string"
+  },
   "FieldWidgetKey": {
     "type": "string"
   },
@@ -8513,10 +8565,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "$ref": "#/components/schemas/ItemHistoryEntry"
         },
         "type": "array"
+      },
+      "visited": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
       }
     },
     "required": [
-      "entries"
+      "entries",
+      "visited"
     ],
     "type": "object"
   },
@@ -9094,6 +9153,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "object"
       },
+      "entryConditions": {
+        "additionalProperties": {
+          "items": {
+            "$ref": "#/components/schemas/FieldCondition"
+          },
+          "type": "array"
+        },
+        "type": "object"
+      },
       "excludedStatuses": {
         "items": {
           "type": "string"
@@ -9244,6 +9312,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "label": {
         "type": "string"
+      },
+      "showWhen": {
+        "$ref": "#/components/schemas/FieldCondition"
       }
     },
     "required": [

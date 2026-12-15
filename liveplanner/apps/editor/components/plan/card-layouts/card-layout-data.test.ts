@@ -19,6 +19,7 @@ import {
   subtasksOf,
   timeByStatus,
   totalsByStatus,
+  visitedStatuses,
   waitsOnOf,
   checklistRowsOf,
   stintColours,
@@ -55,13 +56,24 @@ const OPTIONS = [
 const day = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).getTime();
 
 describe('the status track', () => {
-  it('passes the steps before the card’s, lights its own, and leaves the rest ahead', () => {
+  it('lights the card’s own and ticks only the states its history shows it in', () => {
+    // Never ticked by position (Work Tracker 1850): no history ticks nothing.
     expect(statusTrack(OPTIONS, 'doing').map((s) => s.state)).toEqual([
-      'passed',
+      'unvisited',
       'current',
-      'ahead',
+      'unvisited',
     ]);
-    expect(statusTrack(OPTIONS, 'gone').map((s) => s.state)).toEqual(['ahead', 'ahead', 'ahead']);
+    // Moved back from Done: Done, after the current one, keeps its tick.
+    expect(statusTrack(OPTIONS, 'doing', new Set(['done'])).map((s) => s.state)).toEqual([
+      'unvisited',
+      'current',
+      'visited',
+    ]);
+    expect(statusTrack(OPTIONS, 'gone').map((s) => s.state)).toEqual([
+      'unvisited',
+      'unvisited',
+      'unvisited',
+    ]);
     expect(
       statusTrack([...OPTIONS, { status: 'old', name: 'Old', excluded: true }], 'old').at(-1),
     ).toEqual({
@@ -70,6 +82,33 @@ describe('the status track', () => {
       state: 'current',
       excluded: true,
     });
+  });
+
+  it('marks a state whose Entry Rules the card misses, never its own', () => {
+    const rules = [
+      { status: 'todo', name: 'To Do' },
+      { status: 'doing', name: 'In Progress', blocked: 'Can’t move into In Progress until X' },
+    ];
+    expect(statusTrack(rules, 'todo')[1]).toMatchObject({
+      blocked: 'Can’t move into In Progress until X',
+    });
+    expect(statusTrack(rules, 'doing')[1]!.blocked).toBeUndefined();
+  });
+
+  it('reads the visited states the history answers: skipped, revisited, moved back and none', () => {
+    // Skipped On Hold: To Do, then Doing, then Done.
+    expect([...visitedStatuses(['todo', 'doing', 'done'], 'done')].sort()).toEqual([
+      'doing',
+      'todo',
+    ]);
+    // Revisited and moved back: Done then back to Doing; Done stays visited, Doing is current.
+    expect([...visitedStatuses(['todo', 'doing', 'done'], 'doing')].sort()).toEqual([
+      'done',
+      'todo',
+    ]);
+    // No history: nothing, unless this screen saw it leave a state.
+    expect(visitedStatuses([], 'doing').size).toBe(0);
+    expect([...visitedStatuses([], 'doing', ['todo', 'doing'])]).toEqual(['todo']);
   });
 
   it('offers the next step, or the first when the card is in none', () => {

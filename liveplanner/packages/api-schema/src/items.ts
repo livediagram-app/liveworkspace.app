@@ -67,8 +67,10 @@ export type ItemResponse = { item: Item; rev: number };
 export type ItemAssistantsResponse = { assistants: ItemAssistant[] };
 
 // GET /api/projects/:id/items/:itemId/history (docs/specs/026-plan/items.md "History"): the card's history, newest
-// first, grouped. An author is named by name and colour; `mine` marks the caller's own.
-export type ItemHistoryResponse = { entries: ItemHistoryEntry[] };
+// first, grouped. An author is named by name and colour; `mine` marks the caller's own. `visited` is every state the
+// kept history shows the card in, read before grouping (docs/specs/026-plan/card-conditions.md "The status track"):
+// grouping merges quick moves, so the entries alone can miss a state passed through.
+export type ItemHistoryResponse = { entries: ItemHistoryEntry[]; visited: string[] };
 
 // GET /api/projects/:id/items/:itemId/preview[?tabId=]: the card as the Inbox draws it, what its Detailed face shows
 // (docs/specs/026-plan/items.md "In the Inbox").

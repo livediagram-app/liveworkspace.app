@@ -1043,12 +1043,13 @@ box:
   "Leo is here" or "Leo is editing", from the plan's card presence, so no new request; hidden on a phone), **Ask AI**
   (a sparkle, below), the ⋯ menu, Maximise Card and the close button.
 - **Status track**: the statuses the type uses that the tab's boards name, in the type's order, as one row of
-  segments. Those before the card's are passed (a tick), its own is filled in the brand colour with how long it has
-  been there ("In Progress · 4 days", from its status stamp), the rest are plain. Pressing a segment moves the card
-  there with an Undo toast, as the header pill does; Undo puts back its old status together with when it entered it,
-  so the step reads its old day count again, never "Today" (an Editor and a Participant; a Viewer's track is read-only, its
-  segments not buttons). On a phone it folds to a row of small bars, "Step 3 of 5 · 4 days" and **Move to {next}**.
-  A card in no status the track names shows "Not on a board"; a type that uses no statuses has no track.
+  segments of one width. A tick marks only a state the card's history shows it in; its own is filled in the brand
+  colour with a dot, how long it has been there on its tooltip and spoken name, never in the box; a state whose Entry
+  Rules it misses is locked ([Card conditions](card-conditions.md#the-status-track)). Pressing a segment moves the
+  card there with an Undo toast, as the header pill does; Undo puts back its old status together with when it entered
+  it (an Editor and a Participant; a Viewer's track is read-only, its segments not buttons). On a phone it folds to a
+  row of equal bars, "Step 3 of 5" and **Move to {next}**. A card in no status the track names shows "Not on a
+  board"; a type that uses no statuses has no track.
 - **Blocked**: "Blocked by WI-131" in orange (and "+2" when more block it, every blocker named in its tooltip) at the
   track's end; pressing it opens the first blocker. Nothing while nothing open blocks it ([Blocked By](item-types.md#blocked-by)).
 - **Details**: the type's fields in no tab, as rows (label and control), exactly as before.

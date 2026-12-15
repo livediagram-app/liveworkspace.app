@@ -25,6 +25,7 @@ const TYPE_KEYS = {
   statuses: true,
   excludedStatuses: true,
   defaultStatus: true,
+  entryConditions: true,
   display: true,
   assigneeNotifies: true,
   fieldLabels: true,
@@ -39,6 +40,7 @@ const TAB_KEYS = {
   label: true,
   fields: true,
   glyph: true,
+  showWhen: true,
 } as const satisfies KeysOf<ItemTypeTab>;
 
 // A card template's keys (docs/specs/026-plan/item-types.md "Card templates").

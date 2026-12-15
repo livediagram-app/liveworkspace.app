@@ -20,10 +20,13 @@ export type CardHistoryStatus = 'idle' | 'loading' | 'ready' | 'error' | 'offlin
 export type CardHistory = {
   status: CardHistoryStatus;
   entries: readonly ItemHistoryEntry[];
+  // Every state the card has been in, read before the entries are grouped (the status track's ticks).
+  visited: readonly string[];
   retry: () => void;
 };
 
 const NONE: readonly ItemHistoryEntry[] = [];
+const NO_STATES: readonly string[] = [];
 
 export function useCardHistory(opts: {
   scope: ItemsScope | null;
@@ -35,7 +38,8 @@ export function useCardHistory(opts: {
   const [state, setState] = useState<{
     status: CardHistoryStatus;
     entries: readonly ItemHistoryEntry[];
-  }>({ status: 'idle', entries: NONE });
+    visited: readonly string[];
+  }>({ status: 'idle', entries: NONE, visited: NO_STATES });
   const [attempt, setAttempt] = useState(0);
   // Bumped when this card's history is written without its `rev` moving: read again, after the pause.
   const [written, setWritten] = useState(0);
@@ -54,20 +58,25 @@ export function useCardHistory(opts: {
     const first = readFor.current !== itemId;
     const read = () => {
       readFor.current = itemId;
-      if (first) setState((s) => (s.status === 'ready' ? s : { status: 'loading', entries: NONE }));
+      if (first)
+        setState((s) =>
+          s.status === 'ready' ? s : { status: 'loading', entries: NONE, visited: NO_STATES },
+        );
       fetchItemHistory(scope, itemId).then(
         (answer) => {
           if (!live) return;
           setState(
             answer === 'offline'
-              ? { status: 'offline', entries: NONE }
-              : { status: 'ready', entries: answer },
+              ? { status: 'offline', entries: NONE, visited: NO_STATES }
+              : { status: 'ready', entries: answer.entries, visited: answer.visited },
           );
         },
         (error: unknown) => {
           if (!live) return;
           debugLog('[items] items.history.failed', { error: String(error) });
-          setState((s) => (s.status === 'ready' ? s : { status: 'error', entries: NONE }));
+          setState((s) =>
+            s.status === 'ready' ? s : { status: 'error', entries: NONE, visited: NO_STATES },
+          );
         },
       );
     };
@@ -82,6 +91,7 @@ export function useCardHistory(opts: {
   return {
     status: enabled && scope ? state.status : 'idle',
     entries: enabled && scope ? state.entries : NONE,
+    visited: enabled && scope ? state.visited : NO_STATES,
     retry: () => {
       readFor.current = null;
       setAttempt((n) => n + 1);
