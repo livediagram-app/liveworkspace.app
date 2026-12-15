@@ -182,7 +182,8 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
   signed-in specs, in Playwright's container, with Turbopack's build cache restored from `main`.
   Each of these container jobs may run for 20 minutes: the limit covers pulling the Playwright image
   ("Initialize containers"), which took over 9 minutes on 2026-12-14 and cancelled jobs on their old
-  10-minute limit before any step ran.
+  10-minute limit before any step ran. They pull it from GitHub's registry, not Microsoft's (see
+  [E2E image](#e2e-image)).
   The **sites audit** (each product's `test:e2e:sites`) checks the help centre, the Community and the
   product's marketing site, never the editor, so it has a plan of its own (`sites` in `ci-plan.mjs`): it runs
   when turbo reaches the product's marketing, `@liveworkspace/help`, `@liveworkspace/site` or
@@ -242,6 +243,29 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
   package. CI builds and packs it (`npm pack --dry-run`, in the platform's Build) on every run that reaches it, and
   a change to any app's `apps/cli` reaches it through turbo's graph. Deploy Production publishes it: see
   [Deploys](#deploys).
+
+### E2E image
+
+The E2E container jobs run in Playwright's image for the `@playwright/test` version `pnpm-lock.yaml` holds
+(`v<version>-noble`). From `mcr.microsoft.com` that pull took 9 to 18 minutes on GitHub's runners on
+2026-12-14, at times ending in `connection reset by peer`, and jobs ran out of their 20 minutes in
+"Initialize containers". So E2E pulls a mirror of it on GitHub's own registry,
+`ghcr.io/livediagram-app/playwright:v<version>-noble`:
+
+- **Plan** reads the version from the lockfile.
+- **Mirror Playwright's image** (`e2e.yml`, with `packages: write`) checks whether the mirror has that tag
+  and, only when it is missing, copies it from Microsoft's registry with `skopeo copy` (registry to
+  registry, with retries). The first run on a new version whose token can push (a pull request from a
+  branch here that bumps it, or the bump's run on `main`) makes the mirror; every run after finds it there.
+  There is no manual step.
+- The container jobs (`e2e-product.yml`, with `packages: read`) pull the image it names, logging in to
+  `ghcr.io` with the run's token, so a private package pulls too. The `e2e-setup` action checks the image
+  still carries the locked Playwright version.
+- A run whose token cannot push (a fork's pull request, or Dependabot's, whose token is read-only) and
+  finds the tag missing, or a copy that fails, falls back to Microsoft's image with a warning: those jobs
+  pull from `mcr.microsoft.com` as before, slow, and on a bad day out of time. To mirror a Dependabot
+  bump before it merges, run E2E by hand on its branch (`workflow_dispatch`, whose token can push); a rerun
+  of its pull request's run then finds the mirror.
 
 ## Speed budgets
 

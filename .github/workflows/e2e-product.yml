@@ -7,7 +7,9 @@ on:
   workflow_call:
     inputs:
       playwright-image:
-        description: The Playwright container image every job runs in, matching the lockfile (e2e.yml's plan).
+        description: >-
+          The Playwright container image every job runs in, matching the lockfile: e2e.yml's mirror of it on
+          ghcr.io, or Microsoft's image when the mirror could not be made.
         type: string
         required: true
       editor-suites:
@@ -60,10 +62,12 @@ on:
         type: string
         default: live-signed-in
 
-# actions: write, for each job's fail-fast step (docs/ci.md "Fail fast").
+# actions: write, for each job's fail-fast step (docs/ci.md "Fail fast"); packages: read, to pull the
+# mirrored Playwright image (docs/ci.md "E2E image").
 permissions:
   contents: read
   actions: write
+  packages: read
 
 env:
   BUILD_SKIP_TYPECHECK: '1'
@@ -84,6 +88,11 @@ jobs:
     # The shards' container, so the Turbopack cache this job restores and saves builds as it always has.
     container:
       image: ${{ inputs.playwright-image }}
+      # The mirrored image on ghcr.io (e2e.yml's Mirror job) pulls with the run's token, so a private package
+      # pulls too. Microsoft's image, the fallback, takes no login: empty credentials skip it.
+      credentials:
+        username: ${{ startsWith(inputs.playwright-image, 'ghcr.io/') && github.actor || '' }}
+        password: ${{ startsWith(inputs.playwright-image, 'ghcr.io/') && secrets.GITHUB_TOKEN || '' }}
       options: --user 1001 --ipc=host
     defaults:
       run:
@@ -149,6 +158,11 @@ jobs:
     timeout-minutes: 20
     container:
       image: ${{ inputs.playwright-image }}
+      # The mirrored image on ghcr.io (e2e.yml's Mirror job) pulls with the run's token, so a private package
+      # pulls too. Microsoft's image, the fallback, takes no login: empty credentials skip it.
+      credentials:
+        username: ${{ startsWith(inputs.playwright-image, 'ghcr.io/') && github.actor || '' }}
+        password: ${{ startsWith(inputs.playwright-image, 'ghcr.io/') && secrets.GITHUB_TOKEN || '' }}
       options: --user 1001 --ipc=host
     defaults:
       run:
@@ -210,6 +224,11 @@ jobs:
     timeout-minutes: 20
     container:
       image: ${{ inputs.playwright-image }}
+      # The mirrored image on ghcr.io (e2e.yml's Mirror job) pulls with the run's token, so a private package
+      # pulls too. Microsoft's image, the fallback, takes no login: empty credentials skip it.
+      credentials:
+        username: ${{ startsWith(inputs.playwright-image, 'ghcr.io/') && github.actor || '' }}
+        password: ${{ startsWith(inputs.playwright-image, 'ghcr.io/') && secrets.GITHUB_TOKEN || '' }}
       options: --user 1001 --ipc=host
     defaults:
       run:
@@ -305,6 +324,11 @@ jobs:
     timeout-minutes: 20
     container:
       image: ${{ inputs.playwright-image }}
+      # The mirrored image on ghcr.io (e2e.yml's Mirror job) pulls with the run's token, so a private package
+      # pulls too. Microsoft's image, the fallback, takes no login: empty credentials skip it.
+      credentials:
+        username: ${{ startsWith(inputs.playwright-image, 'ghcr.io/') && github.actor || '' }}
+        password: ${{ startsWith(inputs.playwright-image, 'ghcr.io/') && secrets.GITHUB_TOKEN || '' }}
       options: --user 1001 --ipc=host
     defaults:
       run:
