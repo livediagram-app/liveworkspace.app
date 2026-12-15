@@ -128,12 +128,13 @@ Answered in `index.ts` before identity, as `/api/hooks` is: `segments[1] === 'gi
   `JSON.parse`d, else 400 `github_body_invalid`. `readDelivery(event, id, payload)` (`github-delivery.ts`, pure)
   reads what a plan needs: `{ id, event, action, installationId, repositoryIds }`, ids positive safe integers, or
   null for an event this part ignores (202 `{ delivered: 0 }`). `ping` answers 200 `{ ok: true }`.
-  - The plans (`github-links.ts`): `pull_request` and `check_suite` list `repo:{id}:`; `installation_repositories`
+  - The plans (`github-links.ts`): `pull_request`, `pull_request_review`, `check_suite` and `check_run` (each a
+    `REPOSITORY_EVENTS` event, `github-delivery.ts`) list `repo:{id}:`; `installation_repositories`
     with `action: removed` lists each removed repository's prefix (at most `INSTALLATION_REPOSITORIES_LISTED`), the
     plans unioned; `installation` with `action: deleted` lists `installation:{id}:` (at most
     `INSTALLATION_PLANS_MAX`). Each listing is one `list({ prefix, limit })`.
   - Each plan's room is asked `github(planId, { kind: 'delivery', delivery })`, all at once. A plan answering
-    `not_connected` to a `pull_request` or `check_suite` has its `repo:` key deleted. Every room answered: 202
+    `not_connected` to a `REPOSITORY_EVENTS` delivery has its `repo:` key deleted. Every room answered: 202
     `{ delivered }` (the plans that acted); any threw: 502 `github_delivery_failed`.
   - Logs `[github] delivery` with the event, action, plans and outcome counts; never the body or a signature. A room
     that threw is logged too, `[github] delivery.threw` (`console.error`) with the event, action and the error's name
@@ -198,7 +199,7 @@ plan_id, repo_id)`, `github_connect_states (hash PK, person, at)`, `github_deliv
   retry is not answered `replayed`).
 - `github-room.ts` `answerGithubCall`, the `PlanRoom.github(planId, call)` RPC (`plan-client.ts` `github`). An
   object with no plan schema answers `not_connected` (a callback, `failed`) and makes none.
-  - `delivery`: no connection, another installation, or (for `pull_request` and `check_suite`) a repository not
+  - `delivery`: no connection, another installation, or (for a `REPOSITORY_EVENTS` delivery) a repository not
     chosen: `not_connected`. A seen id: `replayed`. `installation_repositories`: the removed repositories dropped
     and their keys deleted. `installation` deleted: the connection dropped and its keys deleted. Otherwise
     `accepted` (part 3 acts here).
@@ -603,3 +604,78 @@ action from the existing vocabulary, every type a fixed token.
 | `list_items` lists a card's linked states as the board picks them, none without states     | `packages/agent-verbs/src/plan/card-pull-requests.test.ts`                   |
 | `item ls` carries them and prints them                                                     | `packages/agent-verbs/src/verbs/item.test.ts`                                |
 | `GITHUB_HOOK_RANGES` is the saved copy of GitHub's `/meta` `hooks`                         | `apps/api/src/github/github-hook-ranges.test.ts`                             |
+
+## Part 7: reviews given and each check run (Work Tracker 1844)
+
+The App also hears `pull_request_review` and `check_run` (the owner, 2026-12-15). Both need only the event
+subscriptions on GitHub, no new permission or secret; until they are on, nothing below has rows and every screen
+draws what parts 3 and 6 drew.
+
+### packages/items (`pull-request-state.ts`)
+
+- `PullRequestStatus` gains `runs?: PullRequestSuiteCounts` (the newest commit's check runs counted by result, absent
+  until one reports), `failingRuns?: string[]` (the failing runs' names, at most `FAILING_RUNS_NAMED`, by name),
+  `approvedBy?: string[]` and `changesRequestedBy?: string[]` (logins, by login, each at most
+  `PULL_REQUEST_REVIEWERS_MAX`; absent for none).
+- `checksOfRuns(suites, runs)`: `checksOf(suites)` when no run reported; else `checksOf([...suites, ...runs])`, read
+  `running` when that says passing and no suite has completed (a suite ends only after its runs, so a plan never
+  hears "passing" while a later job has yet to start).
+- Constants: `CHECK_RUNS_KEPT` 5,000, `CHECK_RUN_NAME_MAX` 100, `PULL_REQUEST_REVIEWS_KEPT` 5,000,
+  `FAILING_RUNS_NAMED` 3.
+
+### Reading a delivery (`apps/api/src/github/github-payloads.ts`, pure)
+
+- `readCheckRun(payload)`: `{ repoId, runId, name, headSha, checks, done, private }` or null: `name` a non-empty
+  string cut to `CHECK_RUN_NAME_MAX`; `checks` as a suite's (`resultOf`, shared); `done` whether `status` is
+  `completed`.
+- `readReview(payload, action)`: `{ repoId, ref, login, reviewId, verdict, reviewers, updatedAt?, private }` or
+  null: `ref` rebuilt from `repository.full_name` and `pull_request.number` as `readPullRequest`'s is; `login`
+  `review.user.login` through `githubLoginOf`; `verdict` `dismissed` for the `dismissed` action, else the review's
+  `state` lower-cased (`approved`, `changes_requested` or `commented`; any other reads null); `reviewers` the pull
+  request's `requested_reviewers`, `updatedAt` its `updated_at`.
+- `github-delivery.ts`: `GithubEvent` gains both; `REPOSITORY_EVENTS` (`pull_request`, `pull_request_review`,
+  `check_suite`, `check_run`) is what `github-room.ts` `names` and the route's disowned keys check. `readDelivery`
+  carries them as `.review` and `.checkRun`; one whose part does not read is ignored (202, `{ delivered: 0 }`).
+
+### The plan's object (`plan-room/github/`)
+
+- `github-schema.ts`, plan schema step 50 (`GITHUB_REVIEWS_RUNS_SCHEMA`, the plan's own SQLite, never D1, every
+  statement `IF NOT EXISTS`): `github_pull_reviews (key, login, repo_id, verdict, review_id, PRIMARY KEY (key,
+  login))` with indexes on `repo_id` and `review_id`; `github_check_runs (repo_id, head_sha, name, run_id, done,
+  checks, PRIMARY KEY (repo_id, head_sha, name))` with indexes on `run_id`.
+- `github-pulls-store.ts`: `upsertRun` (`ON CONFLICT … WHERE excluded.run_id > run_id OR (excluded.run_id = run_id
+  AND excluded.done >= done)`: a re-run, a higher id, replaces the run of its name; a run's queued or in-progress
+  delivery after its completed one writes nothing), trimmed to `CHECK_RUNS_KEPT` by `run_id`. `upsertReview`: an
+  approval or changes requested `ON CONFLICT (key, login) … WHERE excluded.review_id >= review_id`; a dismissal
+  deletes the login's verdict when its `review_id` is not newer; a comment writes no verdict; and the pull request's
+  requested reviewers rewritten from the review's when the row's `updated_at` is not newer; trimmed to
+  `PULL_REQUEST_REVIEWS_KEPT` by `review_id`. `statusesOf` adds, per row, its head commit's runs (results folded
+  with the suites by `checksOfRuns`, counted as `runs`, the failing ones' names) and its verdicts. `dropPulls` drops
+  both tables' rows of the repositories too.
+- `github-pulls.ts`: `actOnCheckSuite` and `actOnCheckRun` share `actOnChecks` (the keys at the commit, the states
+  before when a rule could hear, the write, the states sent, `heardOfChecks` per pull request): a run that turns a
+  pull request's checks to failing or passing starts its GitHub triggers as a suite does. `actOnReview` writes and,
+  when it wrote, sends the pull request's state; a review starts no trigger.
+
+### apps/editor
+
+- `card-layouts/DetailParts.tsx` `PullRequestCard`, drawn by every layout's Details: the checks bar and
+  `checksWords` count `runs` when present, else `suites`; `failingRunsWords` names the failing runs under it;
+  `reviewMarks` draws "Approved by" (a circle-check, emerald) and "Changes requested by" (a circle-alert, rose), two
+  names then "+N"; `pullRequestPeopleWords` leaves out of the requested reviewers anyone with a verdict.
+
+### Performance and limits (part 7)
+
+- Per delivery, per plan: one upsert (and its trim, by an indexed column) and the states of the pull requests at its
+  commit (or the one reviewed), read by primary key. `statusesOf` adds three correlated reads per row, each by a
+  primary-key prefix (`(repo_id, head_sha)` or `key`), bounded by `CHECK_RUNS_KEPT` and `PULL_REQUEST_REVIEWS_KEPT`.
+
+### Testing (part 7)
+
+| Rule                                                                                         | Test                                                             |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Reviews and runs read as untrusted shapes: verdicts, dismissals, names cut, unknown ignored | `apps/api/src/github/github-payloads.test.ts`                    |
+| Runs counted, re-runs replace, out of order ignored; verdicts kept, newest wins, dismissed   | `apps/api/src/github/github-reviews-runs.test.ts`                |
+| Signed deliveries reach the plan; unconnected repository disowned; a run starts a trigger    | `apps/api/src/github/github-reviews-runs.test.ts`                |
+| Folding runs with suites                                                                     | `packages/items/src/pull-request-state.test.ts`                  |
+| The card's runs over suites, failing names, approvals and changes requested, fallbacks       | `apps/editor/components/plan/card-layouts/card-layout-parts.test.tsx` |

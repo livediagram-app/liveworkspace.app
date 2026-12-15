@@ -1065,12 +1065,14 @@ box:
 - **Pull requests**: one small card per linked pull request no field holds: its mark, number (in a narrow column the
   repository is cut, never "#42"), state chip and title, a
   **checks bar** (green passing, amber running, red failing; none before checks report) cut into one segment per
-  result once its newest commit's check suites are counted, with its count in words ("2 of 3 checks passing, 1
-  failing"; the state alone, "Checks passing", for one kept before counts were), a line naming who opened it and who a
-  review is still requested from ("Opened by maya · Review requested from leo, sam +1"), and Open on GitHub. A merged
-  or closed one folds to one quiet line ("#477 · Merged 2 d ago"). Counts are of check suites (GitHub's
-  `check_suite`), and reviews are the ones still requested: approvals and single check runs are not drawn, as the
-  App hears neither ([GitHub pull requests](github-pull-requests.md#what-a-delivery-keeps)).
+  result once its newest commit's checks are counted, with its count in words ("2 of 3 checks passing, 1
+  failing"; the state alone, "Checks passing", for one kept before counts were) and the failing runs named ("Failing:
+  e2e, lint"), its reviews given ("Approved by ana, leo", "Changes requested by kim", each with its mark), a line
+  naming who opened it and who a review is still requested from, leaving out whoever already reviewed ("Opened by
+  maya · Review requested from leo, sam +1"), and Open on GitHub. A merged or closed one folds to one quiet line
+  ("#477 · Merged 2 d ago"). Counts are of check runs (GitHub's `check_run`) once any reports, else of check suites
+  (`check_suite`), so a plan whose App does not yet hear runs or reviews shows what it did before
+  ([GitHub pull requests](github-pull-requests.md#what-a-delivery-keeps)).
 - **Files**: the card's attachments, its Link fields and where it was Sent From as chips (a picture, file or link mark
   and its name); a link opens in a new browser tab, an attachment picks the tab its Attachments field is on.
 - **Made and changed**: the footer's lines, as before ("Edited by Leo · 2 h ago", "Created by Maya · 3 Mar", each with
