@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  ITEM_TYPES,
-  STATUS_SINCE_FIELD,
-  type Item,
-  type ItemHistoryEntry,
-  type ItemTypeDef,
-} from '@liveplanner/items';
+import { ITEM_TYPES, STATUS_SINCE_FIELD, type Item, type ItemTypeDef } from '@liveplanner/items';
 import { StatusTrack } from './StatusTrack';
 
 // docs/specs/026-plan/plan-board.md "The card layouts" and card-conditions.md "The status track": a move on the
@@ -25,9 +19,14 @@ vi.mock('@/hooks/ui/useToast', () => ({
   }),
 }));
 vi.mock('@liveworkspace/workbench/lib/haptics', () => ({ haptic: () => {} }));
-const history = vi.hoisted(() => ({ entries: [] as ItemHistoryEntry[] }));
+const history = vi.hoisted(() => ({ visited: [] as string[] }));
 vi.mock('@/hooks/plan/useCardHistory', () => ({
-  useCardHistory: () => ({ status: 'ready', entries: history.entries, retry: () => {} }),
+  useCardHistory: () => ({
+    status: 'ready',
+    entries: [],
+    visited: history.visited,
+    retry: () => {},
+  }),
 }));
 vi.mock('../threads/CardThreadsContext', () => ({
   useCardThreadsContext: () => ({ threads: { scope: { projectId: 'p' } } }),
@@ -37,7 +36,7 @@ afterEach(() => {
   cleanup();
   toasts.list = [];
   toasts.errors = [];
-  history.entries = [];
+  history.visited = [];
 });
 
 const DAY = 86_400_000;
@@ -111,11 +110,6 @@ describe('the status track’s Undo', () => {
   });
 });
 
-const moved = (from: string, to: string, at: number): ItemHistoryEntry => ({
-  at,
-  by: { name: 'Maya', color: '#000' },
-  changes: [{ kind: 'moved', from, to }],
-});
 const STATES = [
   { status: 'idea', name: 'Idea' },
   { status: 'hold', name: 'On Hold' },
@@ -167,11 +161,8 @@ describe('the status track’s ticks (Work Tracker 1850)', () => {
   });
 
   it('leaves a skipped state unticked and ticks a state after the current one it was moved back from', () => {
-    history.entries = [
-      moved('idea', 'doing', 1),
-      moved('doing', 'done', 2),
-      moved('done', 'doing', 3),
-    ];
+    // Idea to Doing to Done and back to Doing, as the history answers it (read before grouping).
+    history.visited = ['idea', 'doing', 'done'];
     const list = trackOf(card({ status: 'doing' }));
     expect(ticked(list)).toEqual(['Idea, visited, move here', 'Done, visited, move here']);
     expect(

@@ -14,7 +14,9 @@ import type { CardThreads as CardThreadsValue } from '@/hooks/plan/useCardThread
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => false,
 }));
-vi.mock('@/lib/api/item-history', () => ({ fetchItemHistory: () => Promise.resolve([]) }));
+vi.mock('@/lib/api/item-history', () => ({
+  fetchItemHistory: () => Promise.resolve({ entries: [], visited: [] }),
+}));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 afterEach(cleanup);

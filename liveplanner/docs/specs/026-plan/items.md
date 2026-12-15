@@ -870,6 +870,8 @@ Each write to a card adds one entry, written by the plan as it applies the write
 - **Set a field**: the field and its new value ("Alex set Priority to High"); a cleared field reads "cleared Due
   Date". A long value (a description, a checklist, rich text) is named, not copied ("Alex edited the
   Description"). A value is cut to 80 characters, a list to its first 12 entries; a person is kept by name alone.
+  A custom field since removed from the card's type reads by the name another type still gives it, else as "a
+  removed field" ("Alex set a removed field to Yes"), never by its id.
 
 Left out, because they are not a change a reader is asking about: a card's place within its column alone (its
 rank), when it reached its column (`statusSince`, stamped by the move itself), a vote's tally (its votes), its comment
@@ -943,7 +945,8 @@ Each entry is **tagged** by how it was made:
 - **Grouped**: entries one person makes with the same tag within a minute of the first of them read as one entry,
   each field once at its latest value ("Sam moved this from To Do to Review and set Priority to High"). A move
   there and back, a flag on and off, or a trash and restore within the minute drops out; a group with nothing left
-  is not shown.
+  is not shown. Beside the grouped entries the read answers `visited`, every state the kept entries show the card in
+  (created in, moved from or to) before grouping, which the status track ticks ([Card conditions](card-conditions.md#the-status-track)).
 - **Who may read it**: anyone who may read the card ([Who may do what](#who-may-do-what)), a Viewer included; a
   tab-scoped link reaches only the history of cards its tab shows (others answer `item_not_found`). Nobody writes it
   but the plan.

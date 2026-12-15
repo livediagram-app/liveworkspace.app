@@ -95,18 +95,17 @@ describe('the status track', () => {
     expect(statusTrack(rules, 'doing')[1]!.blocked).toBeUndefined();
   });
 
-  it('reads the visited states from the history’s moves: skipped, revisited, moved back and none', () => {
-    const moved = (from: string, to: string, at: number): ItemHistoryEntry => ({
-      at,
-      by: BY,
-      changes: [{ kind: 'moved', from, to }],
-    });
+  it('reads the visited states the history answers: skipped, revisited, moved back and none', () => {
     // Skipped On Hold: To Do, then Doing, then Done.
-    const skipped = [moved('todo', 'doing', 1), moved('doing', 'done', 2)];
-    expect([...visitedStatuses(skipped, 'done')].sort()).toEqual(['doing', 'todo']);
+    expect([...visitedStatuses(['todo', 'doing', 'done'], 'done')].sort()).toEqual([
+      'doing',
+      'todo',
+    ]);
     // Revisited and moved back: Done then back to Doing; Done stays visited, Doing is current.
-    const back = [...skipped, moved('done', 'doing', 3)];
-    expect([...visitedStatuses(back, 'doing')].sort()).toEqual(['done', 'todo']);
+    expect([...visitedStatuses(['todo', 'doing', 'done'], 'doing')].sort()).toEqual([
+      'done',
+      'todo',
+    ]);
     // No history: nothing, unless this screen saw it leave a state.
     expect(visitedStatuses([], 'doing').size).toBe(0);
     expect([...visitedStatuses([], 'doing', ['todo', 'doing'])]).toEqual(['todo']);

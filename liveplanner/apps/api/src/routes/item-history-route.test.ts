@@ -90,6 +90,24 @@ beforeEach(() => {
 });
 
 describe('what each write keeps', () => {
+  it('answers every state quick moves passed through, which grouping merges or cancels out', async () => {
+    const card = await make({ title: 'Login', status: 'todo' });
+    tick();
+    for (const status of ['doing', 'done', 'doing'])
+      await call('POST', `/items/${card.id}/move`, { status });
+    const read = (await history(card.id)).body;
+    expect(read.entries[0]!.changes).toEqual([{ kind: 'moved', from: 'todo', to: 'doing' }]);
+    expect([...read.visited].sort()).toEqual(['doing', 'done', 'todo']);
+
+    const back = await make({ title: 'Signup', status: 'todo' });
+    tick();
+    await call('POST', `/items/${back.id}/move`, { status: 'doing' });
+    await call('POST', `/items/${back.id}/move`, { status: 'todo' });
+    const again = (await history(back.id)).body;
+    expect(again.entries.flatMap((e) => e.changes.map((c) => c.kind))).toEqual(['created']);
+    expect([...again.visited].sort()).toEqual(['doing', 'todo']);
+  });
+
   it('keeps a create, a move, a patch, many patches and a bulk create, newest first', async () => {
     const card = await make({ title: 'Login', status: 'todo' });
     tick();

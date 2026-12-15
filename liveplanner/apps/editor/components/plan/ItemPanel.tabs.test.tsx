@@ -16,8 +16,12 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => env.mobile,
 }));
 const fetchItemHistory = vi.fn<(...args: unknown[]) => unknown>();
+// Each test gives the entries; the read answers them with no visited states.
 vi.mock('@/lib/api/item-history', () => ({
-  fetchItemHistory: (...args: unknown[]) => fetchItemHistory(...args),
+  fetchItemHistory: async (...args: unknown[]) => {
+    const answer = await fetchItemHistory(...args);
+    return Array.isArray(answer) ? { entries: answer, visited: [] } : answer;
+  },
 }));
 const track = vi.fn<(...args: unknown[]) => void>();
 vi.mock('@/lib/telemetry', () => ({ track: (...args: unknown[]) => track(...args) }));

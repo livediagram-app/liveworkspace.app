@@ -21,7 +21,9 @@ const env = vi.hoisted(() => ({ mobile: false }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => env.mobile,
 }));
-vi.mock('@/lib/api/item-history', () => ({ fetchItemHistory: () => Promise.resolve([]) }));
+vi.mock('@/lib/api/item-history', () => ({
+  fetchItemHistory: () => Promise.resolve({ entries: [], visited: [] }),
+}));
 
 beforeAll(() => {
   window.matchMedia ??= ((query: string) => ({

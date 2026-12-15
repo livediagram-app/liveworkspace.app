@@ -46,20 +46,16 @@ export function statusTrack(
   }));
 }
 
-/** The states a card has been in, by its history's moves (where each move came from and went to) and any it was seen
- *  leaving here; its own left out. Empty with no history: nothing is ticked by position. */
+/** The states a card has been in, as its history answers them (read before grouping, so quick moves and a move
+ *  straight back still count) and any it was seen leaving here; its own left out. Empty with no history: nothing is
+ *  ticked by position. */
 export function visitedStatuses(
-  entries: readonly ItemHistoryEntry[],
+  visited: Iterable<string>,
   current: string,
   seen: Iterable<string> = [],
 ): Set<string> {
   const out = new Set<string>(seen);
-  for (const e of entries)
-    for (const c of e.changes)
-      if (c.kind === 'moved') {
-        if (c.from) out.add(c.from);
-        if (c.to) out.add(c.to);
-      }
+  for (const s of visited) out.add(s);
   out.delete(current);
   return out;
 }

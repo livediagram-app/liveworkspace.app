@@ -85,7 +85,8 @@ export function StatusTrack({
 }) {
   const toast = useToast();
   const current = itemStatus(item) ?? '';
-  // The card's history, as its other parts read it (one request between them, item-history.ts): what it has been in.
+  // The card's history, as its other parts read it (one request between them, item-history.ts): the states it has
+  // been in, read before grouping.
   const scope = useCardThreadsContext()?.threads.scope ?? null;
   const options = statusOptionsOf(type, statuses, current, item.fields);
   const history = useCardHistory({
@@ -95,7 +96,7 @@ export function StatusTrack({
     enabled: !!scope && options.length > 0,
   });
   const left = useLeftStates(item.id, current);
-  const visited = visitedStatuses(history.entries, current, left);
+  const visited = visitedStatuses(history.visited, current, left);
   const steps = statusTrack(options, current, visited);
   if (steps.length === 0) return null;
   const time = timeInState(daysBetween(itemStatusSince(item), now));

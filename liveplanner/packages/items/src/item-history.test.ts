@@ -9,6 +9,7 @@ import {
   historyForReader,
   historyValueOf,
   readStoredHistory,
+  visitedStates,
   type StoredHistoryEntry,
 } from './item-history';
 import { ALI, SAM, item } from './test-items';
@@ -359,5 +360,39 @@ describe('readStoredHistory', () => {
     expect(readStoredHistory({ ...row, by: '{' })).toBeNull();
     expect(readStoredHistory({ ...row, by: '{"name":1}' })).toBeNull();
     expect(readStoredHistory({ ...row, changes: '{}' })).toBeNull();
+  });
+});
+
+describe('visitedStates', () => {
+  const e = (s: number, changes: StoredHistoryEntry['changes']): StoredHistoryEntry => ({
+    at: 1_000_000 + s * 1000,
+    by: SAM,
+    changes,
+  });
+
+  it('keeps every state quick moves passed through, which grouping merges into one move', () => {
+    const kept = [
+      e(40, [{ kind: 'moved', from: 'done', to: 'doing' }]),
+      e(30, [{ kind: 'moved', from: 'doing', to: 'done' }]),
+      e(20, [{ kind: 'moved', from: 'todo', to: 'doing' }]),
+      e(10, [{ kind: 'moved', from: 'idea', to: 'todo' }]),
+    ];
+    expect(groupHistory(kept)[0]!.changes).toEqual([{ kind: 'moved', from: 'idea', to: 'doing' }]);
+    expect(visitedStates(kept).sort()).toEqual(['doing', 'done', 'idea', 'todo']);
+  });
+
+  it('keeps the states of a move straight back, which grouping cancels out', () => {
+    const kept = [
+      e(20, [{ kind: 'moved', from: 'review', to: 'doing' }]),
+      e(10, [{ kind: 'moved', from: 'doing', to: 'review' }]),
+    ];
+    expect(groupHistory(kept)).toEqual([]);
+    expect(visitedStates(kept).sort()).toEqual(['doing', 'review']);
+  });
+
+  it('counts where a card was created, and nothing for a card with no moves', () => {
+    expect(visitedStates([e(1, [{ kind: 'created', status: 'idea' }])])).toEqual(['idea']);
+    expect(visitedStates([e(1, [{ kind: 'flagged' }])])).toEqual([]);
+    expect(visitedStates([])).toEqual([]);
   });
 });
