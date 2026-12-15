@@ -17,6 +17,8 @@ import {
   parseThisBrowserStore,
   putThisBrowserItem,
   readSyncPlaces,
+  readThisBrowserNew,
+  thisBrowserNewHref,
   readThisBrowser,
   readThisBrowserStore,
   renameThisBrowserFolder,
@@ -362,5 +364,20 @@ describe('the cost of a full list', () => {
     });
     if (process.env.MEASURE) console.log(`full list: ${(ms / 20).toFixed(2)} ms per pass`);
     expect(ms / 20).toBeLessThan(cpuBudgetMs(8));
+  });
+});
+
+describe('New in Offline’s address', () => {
+  it('asks the new-item route for a new item kept Offline, in a folder or at the root', () => {
+    expect(thisBrowserNewHref('/new', 'f 1')).toBe('/new?offline=f+1');
+    expect(thisBrowserNewHref('/new', null)).toBe('/new?offline=root');
+    expect(thisBrowserNewHref('/new?mode=diagram', 'a')).toBe('/new?mode=diagram&offline=a');
+  });
+
+  it('reads back what it asked, and nothing from an address that asks nothing', () => {
+    expect(readThisBrowserNew('?offline=f+1')).toEqual({ folderId: 'f 1' });
+    expect(readThisBrowserNew('?offline=root')).toEqual({ folderId: null });
+    expect(readThisBrowserNew('?folder=f1')).toBeNull();
+    expect(readThisBrowserNew('?offline=')).toBeNull();
   });
 });

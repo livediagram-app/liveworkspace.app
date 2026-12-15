@@ -257,7 +257,7 @@ describe('Offline in the Explorer', () => {
 
   it('says so when nothing is kept', async () => {
     page({ kind: 'offline' }, host([]));
-    expect(await screen.findByText('Nothing is kept Offline.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Nothing kept Offline' })).toBeTruthy();
   });
 
   it('narrows by the lens in this browser, with the chips, and says so when nothing matches', async () => {

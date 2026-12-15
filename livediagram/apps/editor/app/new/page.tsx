@@ -25,6 +25,7 @@ import {
   type CreateIds,
 } from './create-failure';
 import { offlineCreateDocument } from '@/lib/offline/offline-store';
+import { moveThisBrowserItem, readThisBrowserNew } from '@liveworkspace/explorer/this-browser';
 import { isOfflineLocation } from '@/lib/save-locations';
 import { useNewDocumentLocation } from './useNewDocumentLocation';
 import { randomColor, randomName, type Participant } from '@/lib/identity';
@@ -295,6 +296,10 @@ export default function NewDocumentPage() {
           { id: documentId, name: documentName, tabs: [tab], presentation },
           Date.now(),
         );
+        // New in Offline: filed in the local folder it was made from (a folder gone by then leaves it at the root).
+        if (settings.localFolderId) {
+          moveThisBrowserItem('livediagram', documentId, settings.localFolderId);
+        }
       } else {
         // Placement rides the create (docs/specs/007-editor/new-document-route.md): a /new?folder= / ?team=
         // context is filed by the same write, or the create is refused by name and nothing is written.
@@ -354,6 +359,13 @@ export default function NewDocumentPage() {
   // without one it carries no placement, so a default folder may answer (docs/specs/013-workspace/default-folders.md
   // "Precedence"). `startClosed` opens it with its start closed (Start Blank, a template link).
   const createByDefault = async (kind: TemplateKind, startClosed: boolean) => {
+    // The Explorer's New in Offline (`?offline=`): kept in this browser whoever is creating, in that local folder.
+    const local = readThisBrowserNew(window.location.search);
+    if (local) {
+      explicitBlank.current = startClosed;
+      await commitNewDocument(kind, { saveLocation: 'browser', localFolderId: local.folderId });
+      return;
+    }
     const placement = placementParamsFromSearch(window.location.search);
     const placed = !!(placement.folderId || placement.teamId);
     const saveLocation = await resolveSaveLocation(placed, resolveSelf, null);

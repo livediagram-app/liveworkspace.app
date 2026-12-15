@@ -176,7 +176,7 @@ describe('the Space in the sidebar', () => {
 
   it('stays while its view is open and empty, saying so with the way back', async () => {
     const { onNavigate } = page({ kind: 'offline' });
-    expect(await screen.findByText('Nothing is kept Offline.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Nothing kept Offline' })).toBeTruthy();
     expect(browserRow()).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Go to My Work' }));
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, expect.anything());
@@ -328,10 +328,13 @@ describe('the view', () => {
     expect(screen.queryByText('Local 1')).toBeNull();
   });
 
-  it('makes a folder from New Folder, named on its card', async () => {
-    writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
+  it('makes a folder from New Subfolder, named on its card', async () => {
+    writeThisBrowserStore(APP, {
+      items: [local(1, { folderId: 'a' })],
+      folders: [lf('a', 'Trips')],
+    });
     page({ kind: 'offline', folder: 'a' });
-    fireEvent.click(await screen.findByRole('button', { name: 'New Folder' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'New Subfolder' }));
     const field = await screen.findByRole('textbox', { name: 'Rename New Folder' });
     fireEvent.change(field, { target: { value: 'Day One' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -342,14 +345,18 @@ describe('the view', () => {
     );
   });
 
-  it('says an empty folder is empty, and Delete Folder asks, moves up and leaves for the parent', async () => {
+  it('draws an empty folder as the shared empty state, and its quiet Delete Folder asks, moves up and leaves for the parent', async () => {
     writeThisBrowserStore(APP, {
       items: [local(1)],
       folders: [lf('a', 'Trips'), lf('b', 'Rome', 'a')],
     });
     const { onNavigate } = page({ kind: 'offline', folder: 'b' });
-    expect(await screen.findByText('This folder is empty.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Folder' }));
+    expect(await screen.findByRole('heading', { name: 'This folder is empty' })).toBeTruthy();
+    const empty = await found('[data-local-folder-empty] [data-empty-state="page"]');
+    expect(
+      within(empty).getByText('Add a subfolder, or move a file here with Move to Folder.'),
+    ).toBeTruthy();
+    fireEvent.click(within(empty).getByRole('button', { name: 'Delete Folder' }));
     const ask = await screen.findByRole('dialog', { name: 'Delete “Rome”?' });
     expect(
       within(ask).getByText('Its folders and items move up to Trips. Nothing in it is deleted.'),
@@ -357,6 +364,60 @@ describe('the view', () => {
     fireEvent.click(within(ask).getByRole('button', { name: 'Delete Folder' }));
     await waitFor(() => expect(readThisBrowserStore(APP).folders.map((f) => f.id)).toEqual(['a']));
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline', folder: 'a' }, expect.anything());
+  });
+
+  it('offers New Subfolder as an empty folder’s one button where the host can’t make its kind Offline', async () => {
+    writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
+    page({ kind: 'offline', folder: 'a' });
+    const empty = await found('[data-local-folder-empty] [data-empty-state="page"]');
+    expect(within(empty).queryByRole('button', { name: /^New$/ })).toBeNull();
+    fireEvent.click(within(empty).getByRole('button', { name: 'New Subfolder' }));
+    const field = await screen.findByRole('textbox', { name: 'Rename New Folder' });
+    fireEvent.change(field, { target: { value: 'Day One' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() =>
+      expect(readThisBrowserStore(APP).folders.find((f) => f.name === 'Day One')?.parentId).toBe(
+        'a',
+      ),
+    );
+  });
+
+  it('makes the app’s kind Offline in an empty folder from its New, with New Subfolder beside it', async () => {
+    writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
+    const create = vi.fn();
+    page({ kind: 'offline', folder: 'a' }, { bits: { create } });
+    const empty = await found('[data-local-folder-empty] [data-empty-state="page"]');
+    expect(
+      within(empty).getByText('Add a file or a subfolder to organise your work.'),
+    ).toBeTruthy();
+    fireEvent.click(within(empty).getByRole('button', { name: 'New' }));
+    const plan = await screen.findByRole('menuitem', { name: 'New Plan' });
+    expect(plan.getAttribute('aria-describedby')).toBeTruthy();
+    expect(screen.getByText('Kept Offline, in this browser')).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'New Subfolder' })).toBeTruthy();
+    fireEvent.click(plan);
+    expect(create).toHaveBeenCalledWith('a');
+  });
+
+  it('offers New in Offline’s header too, where the host can make its kind there', async () => {
+    writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
+    const create = vi.fn();
+    page({ kind: 'offline' }, { bits: { create } });
+    await found('[data-local-folder-card="a"]');
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'New Plan' }));
+    expect(create).toHaveBeenCalledWith(null);
+  });
+
+  it('draws an empty Offline as the shared empty state, with New at its root', async () => {
+    const create = vi.fn();
+    page({ kind: 'offline' }, { bits: { create } });
+    expect(await screen.findByRole('heading', { name: 'Nothing kept Offline' })).toBeTruthy();
+    const empty = await found('[data-this-browser-empty] [data-empty-state="page"]');
+    fireEvent.click(within(empty).getByRole('button', { name: 'New' }));
+    expect(await screen.findByRole('menuitem', { name: 'New Folder' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'New Plan' }));
+    expect(create).toHaveBeenCalledWith(null);
   });
 
   it('renames and moves a folder from its card menu, never below itself', async () => {

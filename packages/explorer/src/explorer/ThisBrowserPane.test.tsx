@@ -61,7 +61,7 @@ afterEach(() => {
 describe('Offline’s view', () => {
   it('without a host says nothing is kept, with no New Folder and no chips', async () => {
     page({ kind: 'offline' }, null);
-    expect(await screen.findByText('Nothing is kept Offline.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Nothing kept Offline' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'New Folder' })).toBeNull();
     expect(screen.queryByRole('group', { name: 'Filters' })).toBeNull();
   });

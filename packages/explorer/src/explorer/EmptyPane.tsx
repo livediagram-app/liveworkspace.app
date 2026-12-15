@@ -157,7 +157,7 @@ export function emptyCopy(
         icon: <BrowserIcon />,
         title: 'Nothing kept Offline',
         description: `${w.many} you keep only in this browser show up here.`,
-        cta: false,
+        cta: true,
       };
     case 'home':
       return {
@@ -172,6 +172,10 @@ export function emptyCopy(
 /** livediagram's empty-state call to action: a solid brand button with a plus. */
 export const EMPTY_CTA = `inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 ${SOLID_BRAND_DARK_CONTROL} ${FOCUS_RING}`;
 
+/** An empty state's quiet second action, under New: a text link, never a second button (one-explorer.md "Every empty
+ *  folder, in every space, is the one empty state"). */
+export const EMPTY_QUIET_LINK = `relative touch-target-y rounded px-2 py-1.5 text-sm font-medium text-slate-600 underline-offset-4 transition-colors hover:text-slate-900 hover:underline dark:text-slate-400 dark:hover:text-slate-100 ${FOCUS_RING}`;
+
 export function EmptyPane({
   view,
   words,
@@ -180,8 +184,12 @@ export function EmptyPane({
   folderLabel = 'New Folder',
   children,
   compact = false,
+  description,
 }: {
   view: ExplorerView;
+  /** The view's line, said otherwise where its own would promise what can't be done there (Offline's New Subfolder
+   *  alone). */
+  description?: string;
   compact?: boolean;
   words: Words;
   /** New, offered where the view's words call for it: always "New" with a chevron, opening the header's Create rows
@@ -193,11 +201,12 @@ export function EmptyPane({
   children?: ReactNode;
 }) {
   const copy = emptyCopy(view, words);
+  const cta = copy.cta && Boolean(onCreate ?? onCreateFolder);
   return (
     <EmptyState
       icon={copy.icon}
       title={copy.title}
-      description={copy.description}
+      description={description ?? copy.description}
       compact={compact}
     >
       {copy.cta && onCreate ? (
@@ -209,8 +218,15 @@ export function EmptyPane({
           icon={<PlusIcon size={14} />}
           className={EMPTY_CTA}
         />
+      ) : copy.cta && onCreateFolder ? (
+        // Where nothing but a folder can be made here (Offline in an app whose host can't make its kind there).
+        <button type="button" onClick={onCreateFolder} className={EMPTY_CTA}>
+          <PlusIcon size={14} />
+          {folderLabel}
+        </button>
       ) : null}
-      {children}
+      {/* Under New, a quiet link; alone (the Inbox's help), as it always stood. */}
+      {children && cta ? <div className="mt-2 flex justify-center">{children}</div> : children}
     </EmptyState>
   );
 }
