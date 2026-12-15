@@ -47,6 +47,12 @@ const PENCIL_SIZE = 10;
 const CHECK_SIZE = 12;
 const ZONE_GLYPH_WEIGHT = glyphStrokePx(PLUS_SIZE);
 
+const ZONE_BUTTON_SIZE = {
+  sm: 'ml-1 h-6 w-6',
+  md: 'h-7 w-7',
+  words: 'h-7 gap-1.5 px-2.5 text-[12px] font-medium',
+} as const;
+
 // Pixels a press travels before it is a reorder rather than a click.
 const REORDER_THRESHOLD_PX = 4;
 
@@ -54,6 +60,7 @@ type Reorder = { kind: BoardWidgetId; startX: number; dx: number; slot: number; 
 
 // The zone's small square buttons (the + and Edit Widgets): one container so they match in size, dashed border, hover
 // and dark mode. Pressed (Edit Widgets while editing) fills it with the focus colour and solidifies the border.
+// `words`: the empty zone's + with its words ("Add Widgets"), the same button the + becomes once a widget is added.
 function ZoneButton({
   size,
   palette,
@@ -62,7 +69,7 @@ function ZoneButton({
   children,
   ...rest
 }: {
-  size: 'sm' | 'md';
+  size: 'sm' | 'md' | 'words';
   palette: PlanPalette;
   pressed?: boolean;
   // Its place in the header's fan-in after the widgets (header-arrival.ts); none, it does not fan in.
@@ -76,7 +83,7 @@ function ZoneButton({
       {...rest}
       className={`flex shrink-0 cursor-pointer items-center justify-center rounded-md border transition hover:bg-black/5 dark:hover:bg-white/10 ${
         pressed ? '' : 'border-dashed'
-      } ${size === 'sm' ? 'ml-1 h-6 w-6' : 'h-7 w-7'} ${enter === undefined ? '' : HEADER_ARRIVAL_CLASS}`}
+      } ${ZONE_BUTTON_SIZE[size]} ${enter === undefined ? '' : HEADER_ARRIVAL_CLASS}`}
       style={{
         ...(pressed
           ? {
@@ -231,6 +238,8 @@ export function BoardWidgetZone({
   const suppressClick = useRef(false);
   // The + the widget picker hangs from, while it is open.
   const [pickerAt, setPickerAt] = useState<HTMLElement | null>(null);
+  // Gone with the + (a window narrowed to a phone's): closed rather than left hanging from nothing.
+  if (pickerAt && !canEdit) setPickerAt(null);
   const [suggestions, setSuggestions] = useState<WidgetSuggestion[]>([]);
   const picker = pickerAt ? (
     <BoardWidgetPicker
@@ -244,12 +253,16 @@ export function BoardWidgetZone({
       palette={palette}
     />
   ) : null;
-  const addButton = (size: 'sm' | 'md', enter?: number) => (
+  // The +: with its words ("Add Widgets") while the board has no widgets, a square + after them. One button in one slot
+  // either way, so the gallery hung from it stays put, focus and all, as the first widget lands or the last goes
+  // (board-widgets.md "Add", Work Tracker 1852).
+  const empty = widgets.length === 0;
+  const addButton = (
     <ZoneButton
-      size={size}
+      size={empty ? 'words' : 'md'}
       palette={palette}
-      enter={enter}
-      aria-label="Add a widget"
+      enter={empty ? 0 : widgets.length}
+      aria-label={empty ? undefined : 'Add a widget'}
       data-widget-add=""
       aria-haspopup="dialog"
       aria-expanded={pickerAt !== null}
@@ -259,7 +272,14 @@ export function BoardWidgetZone({
         setPickerAt(e.currentTarget);
       }}
     >
-      <PlusIcon size={size === 'sm' ? 12 : PLUS_SIZE} />
+      {empty ? (
+        <>
+          <PlusIcon size={12} />
+          <span className="text-optical-centre">Add Widgets</span>
+        </>
+      ) : (
+        <PlusIcon size={PLUS_SIZE} />
+      )}
     </ZoneButton>
   );
 
@@ -305,40 +325,6 @@ export function BoardWidgetZone({
     />
   );
   const barAt = reorder?.moved ? reorder.slot : null;
-
-  if (widgets.length === 0) {
-    return (
-      <div
-        ref={zone}
-        data-widget-zone
-        className="flex h-9 min-w-0 flex-1 items-center rounded-md px-2 text-[12px]"
-        style={{ color: palette.muted }}
-      >
-        {canEdit ? (
-          // No widgets yet: the + with its words, selected or not (board-widgets.md "Header widgets").
-          <button
-            type="button"
-            data-widget-control=""
-            data-widget-add=""
-            aria-haspopup="dialog"
-            aria-expanded={pickerAt !== null}
-            onClick={(e) => {
-              if (pickerAt) return setPickerAt(null);
-              setSuggestions(suggest?.() ?? []);
-              setPickerAt(e.currentTarget);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            className={`flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-dashed px-2.5 text-[12px] font-medium transition hover:bg-black/5 dark:hover:bg-white/10 ${HEADER_ARRIVAL_CLASS}`}
-            style={{ borderColor: palette.border, color: palette.muted, ...headerArrivalIndex(0) }}
-          >
-            <PlusIcon size={12} />
-            <span className="text-optical-centre">Add Widgets</span>
-          </button>
-        ) : null}
-        {picker}
-      </div>
-    );
-  }
 
   // One widget: in the row, a list item that drags to reorder; pinned at the zone's start (the Filter while some are in
   // More), a group that stays put, its Delete and its × still taking it off; in the More Widgets panel, a list item that
@@ -423,6 +409,8 @@ export function BoardWidgetZone({
   };
 
   const label = moreLabel(hidden, pressed.map);
+  // One render, empty or not: each child keeps its slot (null where it has no place), so the + and the gallery hung
+  // from it are the same elements before the first widget and after it.
   return (
     <div
       ref={zone}
@@ -434,37 +422,47 @@ export function BoardWidgetZone({
       // the fit keeps its last row, which would otherwise run on under the top-right corner card. Clipped on x only,
       // so a widget's × and focus ring still show above and below. Bare (not even More fits, zone-overflow.ts), it is
       // out of sight but still laid out, so it is measured again as the room comes back.
-      data-widget-zone-bare={fit.bare ? '' : undefined}
-      className={`relative flex h-9 min-w-0 flex-1 items-center gap-1.5 overflow-x-clip rounded-md ${
-        hidden.length > 0 ? 'justify-end' : ''
-      } ${fit.bare ? 'invisible' : ''}`}
+      data-widget-zone-bare={!empty && fit.bare ? '' : undefined}
+      // Empty: Add Widgets alone, inset from the header's edge.
+      className={
+        empty
+          ? 'relative flex h-9 min-w-0 flex-1 items-center rounded-md px-2 text-[12px]'
+          : `relative flex h-9 min-w-0 flex-1 items-center gap-1.5 overflow-x-clip rounded-md ${
+              hidden.length > 0 ? 'justify-end' : ''
+            } ${fit.bare ? 'invisible' : ''}`
+      }
       // The widgets, then the + and Edit Widgets, fan in as the header mounts (header-arrival.ts). It asks for every
       // widget's width, so in a header band (sized by its content, up to its cap) it is given the room it could have.
-      style={{ ...headerArrivalRow, width: fit.need > 0 ? fit.need : undefined }}
+      style={{
+        ...headerArrivalRow,
+        ...(empty ? { color: palette.muted } : { width: fit.need > 0 ? fit.need : undefined }),
+      }}
     >
-      {pinned ? (
+      {pinned && !empty ? (
         <div data-widget-pin className="flex shrink-0 items-center">
           {item(PINNED_WIDGET, widgets.indexOf(PINNED_WIDGET), 'pin')}
         </div>
       ) : null}
       {/* The widgets are the list; More, the + and Edit Widgets follow it rather than sitting in it, since a list
           holds only its items. Empty, it takes no room. */}
-      <div
-        ref={list}
-        data-widget-row
-        role="list"
-        aria-label="Board widgets"
-        className="flex shrink-0 items-center gap-1.5 empty:hidden"
-      >
-        {rowWidgets.map((kind, i) => {
-          const dragged = reorder?.moved && reorder.kind === kind;
-          return [
-            barAt === i && !dragged ? bar(`bar-${i}`) : null,
-            item(kind, widgets.indexOf(kind)),
-          ];
-        })}
-        {barAt === rowWidgets.length ? bar('bar-end') : null}
-      </div>
+      {empty ? null : (
+        <div
+          ref={list}
+          data-widget-row
+          role="list"
+          aria-label="Board widgets"
+          className="flex shrink-0 items-center gap-1.5 empty:hidden"
+        >
+          {rowWidgets.map((kind, i) => {
+            const dragged = reorder?.moved && reorder.kind === kind;
+            return [
+              barAt === i && !dragged ? bar(`bar-${i}`) : null,
+              item(kind, widgets.indexOf(kind)),
+            ];
+          })}
+          {barAt === rowWidgets.length ? bar('bar-end') : null}
+        </div>
+      )}
       {hidden.length > 0 ? (
         <ZoneMore
           count={hidden.length}
@@ -489,8 +487,8 @@ export function BoardWidgetZone({
           {hidden.map((kind) => item(kind, widgets.indexOf(kind), 'more'))}
         </ZoneMore>
       ) : null}
-      {canEdit ? addButton('md', widgets.length) : null}
-      {canEdit ? (
+      {canEdit ? addButton : null}
+      {canEdit && !empty ? (
         <Tooltip label={active ? 'Done Editing Widgets' : 'Edit Widgets'}>
           <ZoneButton
             size="md"
@@ -514,43 +512,45 @@ export function BoardWidgetZone({
       ) : null}
       {/* The measuring layer: the widgets in More, drawn unseen at their own width (and a ghost More), so the fit
           knows every widget's width and which hold a press, wherever they are drawn. Never read or reached. */}
-      <div
-        data-widget-measure
-        aria-hidden
-        inert
-        className="pointer-events-none invisible absolute left-0 top-0 h-0 w-0 overflow-hidden"
-      >
-        <div className="flex w-max items-center gap-1.5">
-          {hidden.map((kind) => (
-            <div
-              key={kind}
-              data-widget={kind}
-              data-widget-ghost=""
-              className="relative flex shrink-0 items-center rounded-md"
-            >
-              {render(kind)}
-            </div>
-          ))}
-          {/* The Filter whole while it pins compact, so its width (and press) stay known; and compact, for its width. */}
-          {fit.filter === 'compact' && widgets.includes(PINNED_WIDGET) ? (
-            <div
-              data-widget={PINNED_WIDGET}
-              data-widget-ghost=""
-              data-widget-measure-only=""
-              className="relative flex shrink-0 items-center rounded-md"
-            >
-              {render(PINNED_WIDGET)}
-            </div>
-          ) : null}
-          {/* The compact Filter's width: whether it goes compact, and the zone's narrowest (zoneMinWidth). */}
-          {widgets.includes(PINNED_WIDGET) ? (
-            <div data-widget-compact-ghost="" className="flex shrink-0 items-center">
-              {render(PINNED_WIDGET, { compact: true })}
-            </div>
-          ) : null}
-          <ZoneMoreGhost palette={palette} />
+      {empty ? null : (
+        <div
+          data-widget-measure
+          aria-hidden
+          inert
+          className="pointer-events-none invisible absolute left-0 top-0 h-0 w-0 overflow-hidden"
+        >
+          <div className="flex w-max items-center gap-1.5">
+            {hidden.map((kind) => (
+              <div
+                key={kind}
+                data-widget={kind}
+                data-widget-ghost=""
+                className="relative flex shrink-0 items-center rounded-md"
+              >
+                {render(kind)}
+              </div>
+            ))}
+            {/* The Filter whole while it pins compact, so its width (and press) stay known; and compact, for its width. */}
+            {fit.filter === 'compact' && widgets.includes(PINNED_WIDGET) ? (
+              <div
+                data-widget={PINNED_WIDGET}
+                data-widget-ghost=""
+                data-widget-measure-only=""
+                className="relative flex shrink-0 items-center rounded-md"
+              >
+                {render(PINNED_WIDGET)}
+              </div>
+            ) : null}
+            {/* The compact Filter's width: whether it goes compact, and the zone's narrowest (zoneMinWidth). */}
+            {widgets.includes(PINNED_WIDGET) ? (
+              <div data-widget-compact-ghost="" className="flex shrink-0 items-center">
+                {render(PINNED_WIDGET, { compact: true })}
+              </div>
+            ) : null}
+            <ZoneMoreGhost palette={palette} />
+          </div>
         </div>
-      </div>
+      )}
       {picker}
     </div>
   );

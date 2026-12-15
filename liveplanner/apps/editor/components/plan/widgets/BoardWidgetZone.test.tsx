@@ -270,6 +270,49 @@ describe('BoardWidgetZone, empty', () => {
     expect(screen.queryByRole('dialog', { name: 'Add a Widget' })).toBeNull();
   });
 
+  // Work Tracker 1852: adding the first widget swapped Add Widgets for the +, and the gallery, hung from a button no
+  // longer in the page, fell to the screen's top left corner. They are one button now, so the gallery stays.
+  it('keeps the gallery open, in place and focused as the first widget lands, the next ones and the last goes', async () => {
+    const onChange = show(true, true, []);
+    const add = screen.getByRole('button', { name: 'Add Widgets' });
+    fireEvent.click(add);
+    const gallery = await screen.findByRole('dialog', { name: 'Add a Widget' });
+    const tile = screen.getByRole('button', { name: 'Add Filter' });
+    tile.focus();
+    fireEvent.click(tile);
+    expect(onChange).toHaveBeenLastCalledWith(['filter']);
+    for (const next of [['filter'], ['filter', 'count'], ['filter'], []] as BoardWidgetId[][]) {
+      onChange.rerender(next);
+      // The same button and the same gallery, still open, the focus still in it.
+      expect(document.querySelector('button[data-widget-add]')).toBe(add);
+      expect(add.getAttribute('aria-expanded')).toBe('true');
+      expect(screen.getByRole('dialog', { name: 'Add a Widget' })).toBe(gallery);
+      expect(gallery.contains(document.activeElement)).toBe(true);
+    }
+    // Empty again, it reads Add Widgets; with a widget, the + "Add a widget".
+    expect(add.textContent).toContain('Add Widgets');
+    onChange.rerender(['filter']);
+    expect(add.getAttribute('aria-label')).toBe('Add a widget');
+    // Escape closes it and hands the focus back to the +.
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Add a Widget' })).toBeNull();
+    expect(document.activeElement).toBe(add);
+  });
+
+  it('closes the gallery when the + goes, so it never hangs from nothing', async () => {
+    const props = {
+      palette: planPalette('light', {}),
+      onChange: vi.fn(),
+      labelOf,
+      render: (kind: BoardWidgetId) => <span>{kind}</span>,
+    };
+    const view = render(<BoardWidgetZone widgets={[]} canEdit {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Widgets' }));
+    expect(await screen.findByRole('dialog', { name: 'Add a Widget' })).toBeTruthy();
+    view.rerender(<BoardWidgetZone widgets={[]} canEdit={false} {...props} />);
+    expect(screen.queryByRole('dialog', { name: 'Add a Widget' })).toBeNull();
+  });
+
   it('offers nothing to someone who may not edit', () => {
     empty(false);
     expect(screen.queryByRole('button', { name: 'Add Widgets' })).toBeNull();

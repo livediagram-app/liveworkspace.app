@@ -3,7 +3,8 @@
 // A small panel anchored to the control that opened it (Add Field, for one), portal-rendered so a scrolling dialog body or a narrow column never clips or squeezes it. It opens under
 // its anchor, left-aligned, or above it when there is not room below, clamped on-screen. The side is chosen once:
 // as its content grows (a form growing a field) it grows away from the anchor, scrolling past the room it has, and
-// never flips; it follows the anchor as the page scrolls or resizes, or the anchor itself grows. Sits above the modal layer,
+// never flips; it follows the anchor as the page scrolls or resizes, or the anchor itself grows, and keeps its place
+// while the anchor is out of the page. Sits above the modal layer,
 // so it can open from inside a dialog: the dialog closes only on a press that starts on its own backdrop, so a
 // press in here never closes it. Escape (taken before the dialog's own) and a press outside close it; opening
 // focuses its first control and closing hands focus back to the anchor. With `pointer`, it draws its own surface and a
@@ -191,6 +192,9 @@ export function AnchoredPopover({
     const place = () => {
       const node = panel.current;
       if (!node) return;
+      // An anchor out of the page (its host redrew it as another element) reads a 0,0 rect: keep the last place (or
+      // none, off-screen) until the host hangs the panel from one in the page, never the screen's top left corner.
+      if (!anchor.isConnected) return;
       const w = Math.min(width, window.innerWidth - 2 * EDGE);
       const viewport = { width: window.innerWidth, height: window.innerHeight };
       const size = { width: w, height: node.scrollHeight };
