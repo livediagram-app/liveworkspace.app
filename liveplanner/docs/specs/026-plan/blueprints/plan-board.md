@@ -392,6 +392,7 @@ ItemPanel.tsx            item panel: Dialog size 3xl (60rem), header (type, key,
                          (`maximised` and not mobile): panelSizeClass(true) fills the window less 1rem, the main
                          column's content max-w-[52rem] mx-auto, title 26px, aside w-96 (2xl:w-[28rem]), Details
                          labels 8rem (ItemDetailsRow `wide`)
+item-panel-props.ts      ItemPanelProps, the panel's props (ItemPanel.tsx re-exports the type)
 item-panel-size.ts       panelSizeClass(maximised): the Dialog classes of each size, eased by PANEL_SIZE_EASE
                          (transition-[width,height] 200ms, motion-reduce:transition-none)
 ../../hooks/plan/useCardPanelMaximised.ts  the `cardPanelMaximised` preference, live from the device cache
