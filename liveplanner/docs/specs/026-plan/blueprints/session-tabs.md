@@ -200,7 +200,7 @@ grouped under each person's name), `QueueEmpty` (the no-match art, words and the
 `orderWords`). Review's set-up parts are `DoneRangePart` and `PresenterPart`, Stand-up's `PeopleOrderPart` a radio
 list.
 `SessionActionBar` takes `extra` (Sprint Review's Follow-up button) and a kind that stays reads "Stays in".
-On a Session tab `CanvasChrome` leaves out `PlanAiButton`, `LayersThemeStrip`'s Style and `UndoRedoClusterStrip`.
+On a Session tab `CanvasChrome` publishes no Edit with AI tool (`usePlanAiToolsItem`), and leaves out `LayersThemeStrip`'s Style and `UndoRedoClusterStrip`.
 `SessionFoot` (`session-foot.tsx`) wraps the strips and the action bar at the card's foot and publishes its height
 (a module store, `useSessionFootHeight`); off a phone `CanvasChrome` lifts the cluster by it, so the bar runs the full
 width at the window's foot, 8px clear of it. `CanvasChrome` publishes the cluster's height back

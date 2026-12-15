@@ -220,6 +220,10 @@ type UserPreferences = {
   // footer bar's and, on a wide desktop, the bottom-right cluster's (editor-app.md "Named on a wide
   // desktop"). Missing / true === shown; a phone never shows them. Read through useDockNames.
   dockButtonNames?: boolean;
+  // Pinned tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool"): per mode (`diagram`, `draw`, `workshop`),
+  // `{ on, off }`: the tools pinned in order, and the default tools unpinned. Missing === the defaults.
+  // Read through readPinnedTools (@liveworkspace/workbench); malformed reads as nothing pinned.
+  pinnedTools?: unknown;
 
   // Panel switches (the Panels sections, see "Settings dialog"
   // below). Each defaults ON via `!== false`, so an existing user's editor
@@ -386,6 +390,10 @@ Missing key === undefined === default behaviour. Concretely:
   alone, each still named in its hover card. A phone shows icons alone
   whatever it says, so its Settings row is desktop only. Emits
   `UI`/`Toggled`/`DockButtonNames{On,Off}`.
+- `pinnedTools` undefined → the app's default pins: the tools that were bottom-right buttons, pinned where they
+  showed (Timer, Vote and Poll in Workshop and on an event-storming board). Pressing a tool's pin in Tools, or
+  Unpin in a pinned button's menu, writes it ([Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)).
+  Not a common setting: each app keeps its own.
 - `drawPattern` undefined → Grid (`graph`) behind every tab the person works
   on in Draw mode. The dock's Background row writes it; it emits the same
   Background events as before and changes nothing on the tab.

@@ -201,6 +201,10 @@ type UserPreferences = {
   // footer bar's and, on a wide desktop, the bottom-right cluster's (editor-app.md "Named on a wide
   // desktop"). Missing / true === shown; a phone never shows them. Read through useDockNames.
   dockButtonNames?: boolean;
+  // Pinned tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool"): under `all` (this app has no modes),
+  // `{ on, off }`: the tools pinned in order, and the default tools unpinned. Missing === the defaults.
+  // Read through readPinnedTools (@liveworkspace/workbench); malformed reads as nothing pinned.
+  pinnedTools?: unknown;
   // Maximise Card (docs/specs/026-plan/plan-board.md "Maximised"): whether the item panel opens filling the
   // window on a desktop. Written by the panel's own Maximise / Minimise Card button, not a Settings row.
   // Missing / false === the usual size; a phone ignores it.
@@ -328,6 +332,10 @@ Missing key === undefined === default behaviour. Concretely:
   alone, each still named in its hover card. A phone shows icons alone
   whatever it says, so its Settings row is desktop only. Emits
   `UI`/`Toggled`/`DockButtonNames{On,Off}`.
+- `pinnedTools` undefined → the app's default pins: the tools that were bottom-right buttons, pinned where they
+  showed (Timer and Vote on a tab whose board takes votes). Pressing a tool's pin in Tools, or
+  Unpin in a pinned button's menu, writes it ([Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)).
+  Not a common setting: each app keeps its own.
 - `cardPanelMaximised` undefined / false → a card's item panel opens at its usual size (the default).
   `true`, set by the panel's Maximise Card button, opens every card filling the window on a desktop until
   Minimise Card clears it; a phone always opens its sheet whatever it says. Emits

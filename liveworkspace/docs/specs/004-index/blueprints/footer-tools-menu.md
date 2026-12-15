@@ -15,6 +15,11 @@ precision. Paths are relative to the repository root.
 | `packages/workbench/src/components/chrome/tools-door.ts`                    | `usePublishToolsItems`, `requestToolsView(id)`, `usePublishItemVersions`                       |
 | `packages/ui/src/dialog/dialog-slot.ts`                                     | the slot a tool's dialog renders into, in place of a modal                                     |
 | `packages/workbench/src/components/chrome/ChromeSettingsButton.tsx`         | `ChromeSettingsButton`: Settings, an icon alone with its hover card (FM12)                     |
+| `packages/workbench/src/components/chrome/tool-pins.ts`                     | the `pinnedTools` value: `readPinnedTools`, `pinnedToolIds`, `setToolPinned` (FM13)            |
+| `packages/workbench/src/components/chrome/pinned-tools-host.ts`             | `usePublishPinnedTools` (an editor's value and writer), `useToolPins(offered)` (FM13)          |
+| `packages/workbench/src/components/chrome/tools-bar-store.ts`               | the tools offered, the mode whose pins show, what Tools has open (FM13)                        |
+| `packages/workbench/src/components/chrome/ToolPin.tsx`                      | `ToolPinButton` (the chip on an icon), `ToolPinLine` (the line above the icons) (FM13)         |
+| `packages/workbench/src/components/chrome/PinnedToolsStrip.tsx`             | `PinnedToolsStrip({ zen, dataTourId })`: the pinned bar, its menu and its +N (FM13)            |
 | `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Get Started           |
 
 FM1. `ChromeToolsItem = { id, group, label, shortLabel?, description, icon, onSelect(anchor), inPlace?, view?, count?,
@@ -140,3 +145,35 @@ focus trap hands focus back through `placeFocus`, so the card stays shut on it (
 `CHROME_BTN_LABELLED` while Button Labels is on, as the bell takes), so its padding matches its neighbours'. The
 Explorer's `ExplorerBottomBar` (liveworkspace/apps/site) keeps its own button inside its `HoverCard`, with no name
 beside the icon.
+
+FM13. Pinning a tool (Work Tracker 1839). `ChromeToolsItem` gains `rank?` (its place in its group, lower first, 0
+absent), `pinnedByDefault?`, `pinnedButton?({ divided, onPress })` (its own button in the bar: the Timer's clock, the
+Vote's dots), `active?` (its own panel open: pressed in the bar) and `keepInZen?`.
+
+- Storage: each editor view calls `usePublishPinnedTools({ pins, read, write, ownerId })` with its live
+  `userPreferences.pinnedTools`, its `readUserPreferences`, `writeUserPreferences` and the reader's participant id. A
+  write builds `setToolPinned(readPinnedTools(read().pinnedTools), mode, id, pinned, isDefault)` and writes the whole
+  preferences through the app's own store, so it merges, caches and saves as any key does. No D1 change: the key rides
+  the existing preferences blob. With no editor publishing (the Explorer), `useToolPins` is null and Tools draws no pin.
+- `ChromeToolsMenu` publishes what it shows (`usePublishOfferedTools`), wraps each tile and its `ToolPinButton` in a
+  `group/tile` cell (the chip is a sibling of the tile's button, so a press on it never opens the tool), draws
+  `ToolPinLine` above the grid while pins are offered, and says "<tool> pinned/unpinned" in its live region. It
+  publishes `setToolsOpenState({ id, from, close })` while a tool is open, so the bar knows a pinned button's tool is open
+  from it.
+- `requestToolsView(id, now, from?)`: `from` is the pinned button. Tools hangs from it (`hungFrom`, while connected),
+  and focus goes back to it on close. `TOOLS_HOME` (`''`) asks for the list (Choose Pinned Tools…).
+- `PinnedToolsStrip` reads the offered tools, `useToolPins` and the mode (`usePublishToolsMode`, livediagram's
+  `editorMode`; `all` elsewhere), keeps the pinned ids Tools offers (`pinnedToolsShown`; Zen keeps `keepInZen`), and
+  draws one `ClusterStrip`, each segment in a `data-pinned-tool` wrapper carrying `onContextMenu` and `useLongPress`.
+  `openPinnedTool`: a `view` or `inPlace` tool goes through `requestToolsView(id, now, button)`; any other calls
+  `onSelect(button)`. Past `PINNED_SHOWN_MAX` (3; `PINNED_SHOWN_MAX_PHONE` 2 under `useIsMobileViewport`) the rest fold
+  into a `+N` segment whose `PortalMenu` lists them.
+- The session tools: livediagram's and liveplanner's `SessionClusterStrip.tsx` now export `sessionToolItems(state)` and
+  `usePublishSessionTools(state | null)` (door key `session-tools`), each tool `group: 'collaborate'`,
+  `pinnedByDefault`, `keepInZen`, its `pinnedButton` the strip's old segment. The cluster draws
+  `<PinnedToolsStrip dataTourId="session-tools" />` where the strip was. `useVoteReviewOpener` falls back to the Tools
+  button (`[data-tools-button]`) when Vote is not pinned.
+- Tests: `tool-pins.test.ts` (reading, order, defaults, modes, caps), `PinnedToolsStrip.test.tsx` (the chip and line,
+  pin and unpin from Tools and from the bar's right-click and long press, order, defaults overridden for good, per mode,
+  tools not offered hidden and kept, +N on desktop and phone, Zen, a pinned view tool opening Tools from its button,
+  rank), and each app's `SessionClusterStrip.test.tsx`.

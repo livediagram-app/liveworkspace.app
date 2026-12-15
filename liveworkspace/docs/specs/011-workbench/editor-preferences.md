@@ -27,6 +27,12 @@ deleting its key (a reset, or another device clearing it) never cleared on a dev
 
 The key names are each app's for good: renaming one would strand a person's settings in the old one.
 
+One app key is written by the shared chrome itself: `pinnedTools`, the tools pinned to the bottom-right bar
+([footer-tools-menu.md "Pinning a tool"](../004-index/footer-tools-menu.md#pinning-a-tool)). Each editor view hands its
+value, its `readUserPreferences` and `writeUserPreferences` and the reader's id to `usePublishPinnedTools`
+(`@liveworkspace/workbench`, `pinned-tools-host.ts`), which writes it through the app's own store over the freshest
+copy, so it merges and saves as any other key does.
+
 ## Loading
 
 Once per page load and owner: the Explorer and then the editor it opens both ask, and the second waits for the first's
