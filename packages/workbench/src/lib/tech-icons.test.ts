@@ -10,6 +10,7 @@ import {
 // directly (in the app it only ever arrives via the registry's dynamic
 // import; tests are the sanctioned second importer).
 import { TECH_ICON_CATALOG } from '@liveworkspace/icons/tech-icon-catalog';
+import { TECH_SUPERSEDED_BY_BRAND } from '@liveworkspace/icons';
 import { ensureIconCatalogs } from './icon-registry';
 
 // getTechIcon / searchTechIcons read the async-loaded catalogue
@@ -72,9 +73,14 @@ describe('isTechIconId / getTechIcon', () => {
 });
 
 describe('searchTechIcons', () => {
-  it('returns the whole catalogue for an empty query with no provider filter', () => {
-    expect(searchTechIcons('', 'all')).toHaveLength(TECH_ICON_CATALOG.length);
-    expect(searchTechIcons('   ', 'all')).toHaveLength(TECH_ICON_CATALOG.length);
+  it('returns the whole offered catalogue for an empty query with no provider filter', () => {
+    // Less the marks a Brands mark stands for (docs/specs/010-palette/brand-icons.md "One mark per product").
+    const offered = TECH_ICON_CATALOG.filter((i) => !TECH_SUPERSEDED_BY_BRAND[i.id]);
+    expect(offered.length).toBe(
+      TECH_ICON_CATALOG.length - Object.keys(TECH_SUPERSEDED_BY_BRAND).length,
+    );
+    expect(searchTechIcons('', 'all')).toHaveLength(offered.length);
+    expect(searchTechIcons('   ', 'all')).toHaveLength(offered.length);
   });
 
   it('narrows to a single provider', () => {

@@ -6,7 +6,7 @@
 // renamed or re-filled for one kind without touching another.
 //
 // An entry with no `tiles` holds its category's own tiles (tilesForCategory), so a layout spells
-// out only where a kind differs. The catalogue categories (Icons, Library) are
+// out only where a kind differs. The catalogue categories (Icons, Brands, Library) are
 // bodies with their own content and take no tile list. Every kind lands on its own Popular, a
 // fixed pick of twelve tiles from across its categories.
 import type { EditorMode } from '@livedesign/design';
@@ -43,7 +43,7 @@ const ICONS_WITH_STICKERS =
   'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
 
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'library']);
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'brands', 'library']);
 
 // The concept graphics, then the Sankey (Pages mode's Concepts).
 const CONCEPTS_WITH_SANKEY = [...tilesForCategory('concepts').map((t) => t.id), 'tools:sankey'];
@@ -104,6 +104,7 @@ const PAGES: PaletteLayout = {
     { id: 'concepts', tiles: CONCEPTS_WITH_SANKEY },
     { id: 'components', tiles: PAGES_COMPONENTS },
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
+    { id: 'brands' },
     { id: 'library' },
     { id: 'media' },
     // The charts and meters, then the Table: a page reports in rows as often as in a chart.
@@ -161,6 +162,7 @@ const PAGES_WIREFRAME: PaletteLayout = {
     { id: 'shapes' },
     { id: 'write' },
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
+    { id: 'brands' },
     { id: 'library' },
     { id: 'media' },
     {
@@ -200,6 +202,7 @@ const PAGES_LOGO: PaletteLayout = {
     // for a comment on the design.
     { id: 'write', tiles: ['tools:text-title', 'tools:text-subtitle', DIVIDE, 'tools:sticky'] },
     { id: 'icons' },
+    { id: 'brands' },
     { id: 'library' },
     // A picture to trace or to set the mark beside.
     { id: 'media', tiles: ['tools:image'] },
@@ -285,14 +288,14 @@ export function paletteCategoryOffered(
 }
 
 /** The open-ended catalogues a palette can offer, each searched entry by entry. */
-export type PaletteCatalogueId = 'icons' | 'stickers';
+export type PaletteCatalogueId = 'icons' | 'stickers' | 'brands';
 
 /** What a palette offers to add, flat: what both Searches (the strip's and the Search panel's) read. */
 export type PaletteOffer = {
   // Every tile its categories hold, in layout order, each once (Popular repeats tiles its other categories hold), a
   // parent row (the Devices row) swapped for the elements it gathers.
   tiles: PaletteTileDef[];
-  // The catalogues it offers (Icons, the Icons category's Stickers side).
+  // The catalogues it offers (Icons, the Icons category's Stickers side, Brands).
   catalogues: ReadonlySet<PaletteCatalogueId>;
 };
 
@@ -308,7 +311,7 @@ export function paletteOffer(
     for (const tile of category.tiles ?? [])
       for (const t of tile.parentOf && tile.variants ? tile.variants : [tile])
         if (!seen.has(t.id)) seen.set(t.id, t);
-  const catalogues = (['icons', 'stickers'] as const).filter((id) =>
+  const catalogues = (['icons', 'stickers', 'brands'] as const).filter((id) =>
     paletteCategoryOffered(mode, id, { pagesKind }),
   );
   return { tiles: [...seen.values()], catalogues: new Set(catalogues) };

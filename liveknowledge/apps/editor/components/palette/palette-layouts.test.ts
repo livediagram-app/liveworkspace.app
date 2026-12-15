@@ -21,7 +21,7 @@ describe('palette layout', () => {
   });
 
   it('offers what a drawing is drawn with, and no Components, Library, Media or Data', () => {
-    expect(ids()).toEqual(['shapes', 'write', 'concepts', 'icons']);
+    expect(ids()).toEqual(['shapes', 'write', 'concepts', 'icons', 'brands']);
   });
 
   it('still offers stickers, as the Icons category’s Stickers side', () => {

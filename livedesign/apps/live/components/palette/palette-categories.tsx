@@ -16,6 +16,7 @@ import {
   DrawTabIcon,
   PopularTabIcon,
   IconsTabIcon,
+  BrandsTabIcon,
   MediaTabIcon,
   ShapesTabIcon,
   WriteTabIcon,
@@ -147,6 +148,15 @@ export const PALETTE_CATEGORIES: {
     group: 2,
     description: 'Single-colour glyphs for any idea.',
     icon: <IconsTabIcon />,
+  },
+  {
+    // Brands (docs/specs/010-palette/brand-icons.md): the everyday SaaS tools a page or a slide names.
+    id: 'brands',
+    label: 'Brands',
+    group: 2,
+    description:
+      'Full-colour marks for the SaaS tools teams use: Jira, Confluence, Slack, Notion, GitHub, Figma, Salesforce and more.',
+    icon: <BrandsTabIcon />,
   },
   {
     id: 'media',

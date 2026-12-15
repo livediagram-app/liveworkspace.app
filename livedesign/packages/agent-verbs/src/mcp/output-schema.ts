@@ -65,7 +65,11 @@ export const searchIconsOutput = {
       z.object({
         id: z.string().describe('The id, as "iconId" takes it.'),
         label: z.string().describe('What the icon shows.'),
-        set: z.string().describe('Its catalogue: line-art, or Technology (brand and cloud marks).'),
+        set: z
+          .string()
+          .describe(
+            'Its catalogue: line (line art), technology (cloud and infrastructure marks) or brand (SaaS tool marks).',
+          ),
       }),
     )
     .describe('The best matches first.'),

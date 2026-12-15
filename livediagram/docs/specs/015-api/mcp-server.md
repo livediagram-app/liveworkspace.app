@@ -391,8 +391,8 @@ sailboat. Valid kinds: ...`. The CLI's and api's template bodies refuse with the
 
 ### 4.5a `search_icons`
 
-Finds icons by what they show, best match first, across the line-art set and the Technology set (brand, cloud and
-database marks): `{ query, limit? }` (20 by default, at most 50) answers `{ icons: [{ id, label, set }], more }`. An
+Finds icons by what they show, best match first, across the line-art set, the Technology set (cloud and
+database marks) and the Brands set (SaaS tool marks, [Brand icons](../010-palette/brand-icons.md)): `{ query, limit? }` (20 by default, at most 50) answers `{ icons: [{ id, label, set }], more }`. An
 id is what an element's `iconId` takes. The catalogue is bundled with the worker (`@liveworkspace/icons`'s
 `searchIcons`, the api's `/icons` route and the CLI's `icon search` use the same ranking), so the search makes no
 api call. Read-only.

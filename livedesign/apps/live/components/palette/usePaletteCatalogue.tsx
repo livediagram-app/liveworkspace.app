@@ -10,6 +10,7 @@ import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import type { CanvasTool, PaletteProps } from './palette.types';
 import { buildCanvasToolOptions } from './canvas-tool-options';
 import { paletteCategoryTabs } from './palette-category-tabs';
@@ -185,6 +186,10 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
+  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
+  // re-renders when the marks land (its strip groups among them) while only opening the category fetches them.
+  const [brandQuery, setBrandQuery] = useState('');
+  useBrandIcons(false);
 
   // Ordered by BAND (docs/specs/010-palette/palette-top-level-categories.md): Common, then Decorate, then Dynamic
   // (the headings CATEGORY_BANDS names).
@@ -229,6 +234,8 @@ export function usePaletteCatalogue({
     loading: !iconCatalogsLoaded,
     addSticker,
     stickerResults,
+    brandQuery,
+    setBrandQuery,
   });
 
   // The canvas-tool picker's options, and its change handler: 'zen' is an

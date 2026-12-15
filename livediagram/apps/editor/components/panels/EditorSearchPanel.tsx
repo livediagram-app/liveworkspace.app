@@ -10,6 +10,7 @@ import { useOfferedSettingItems } from '@liveworkspace/workbench/hooks/collab/us
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useEditorCommands } from '@/hooks/canvas/useEditorCommands';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import { PALETTE_TILES } from '@/components/palette/palette-tile-defs';
 import { tileHandler } from '@/components/palette/PaletteTileGrid';
 import { useEditorTileActions } from '@/components/palette/useEditorTileActions';
@@ -60,6 +61,8 @@ export function EditorSearchPanel() {
   // kicked the load at mount, so by the time anyone opens search the data is
   // almost always already in.)
   const cataloguesLoaded = useIconCatalogs();
+  // Opening Search fetches the Brands marks (docs/specs/010-palette/brand-icons.md), so they are found by name.
+  const brandsLoaded = useBrandIcons(!isReadOnly);
 
   // Less the Hide Participant Cursors row on a tab that draws no cursors (collaborator-enhancements.md).
   const settingItems = useOfferedSettingItems(SETTINGS_SEARCH_ITEMS);
@@ -107,7 +110,11 @@ export function EditorSearchPanel() {
       paletteItems={
         isReadOnly
           ? undefined
-          : buildPaletteSearchItems({ hasImage: !!addImage, catalogues: cataloguesLoaded })
+          : buildPaletteSearchItems({
+              hasImage: !!addImage,
+              catalogues: cataloguesLoaded,
+              brands: brandsLoaded,
+            })
       }
       onAddPaletteItem={
         isReadOnly

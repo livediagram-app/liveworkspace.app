@@ -127,6 +127,7 @@ export const ORDER: readonly string[] = [
   'palette/icons',
   'palette/stickers',
   'palette/technology',
+  'palette/brands',
   'palette/library',
   'palette/auto-attach-arrows',
   'palette/alignment-guides',

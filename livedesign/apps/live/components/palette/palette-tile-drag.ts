@@ -1,5 +1,11 @@
 import { SHAPE_DEFAULT_SIZE } from '@livedesign/design';
-import { ICON_DND_MIME, PALETTE_DND_MIME, STICKER_DND_MIME } from '@/lib/dnd-mime';
+import {
+  ICON_DND_MIME,
+  PALETTE_DND_MIME,
+  STICKER_DND_MIME,
+  TECH_ICON_DND_MIME,
+} from '@/lib/dnd-mime';
+import { isTechIconId } from '@liveworkspace/icons';
 import { setPaletteDragPreview, suppressNativeDragImage } from '@/lib/palette-drag-preview';
 import type { PaletteTileDef } from './palette-tile-defs';
 
@@ -28,7 +34,9 @@ export function tileDragStart(
         suppressNativeDragImage(e);
       };
     case 'icon':
-      return (e) => copy(e, ICON_DND_MIME, action.iconId);
+      // A coloured mark (Brands) rides its own type, so it never folds into a shape it is dropped on.
+      return (e) =>
+        copy(e, isTechIconId(action.iconId) ? TECH_ICON_DND_MIME : ICON_DND_MIME, action.iconId);
     case 'sticker':
       return (e) => copy(e, STICKER_DND_MIME, action.stickerId);
     default:

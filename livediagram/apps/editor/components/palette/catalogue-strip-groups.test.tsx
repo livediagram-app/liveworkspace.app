@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
+import { ensureBrandIcons, ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
+import { BRAND_GROUPS } from '@liveworkspace/icons';
 import { ICON_CATEGORIES } from '@liveworkspace/workbench/lib/icons';
 import { CatalogueGroupTile, catalogueStripGroups } from './catalogue-strip-groups';
 import { BrowseStartGroup, PaletteCategoryBrowser } from './PaletteCategoryBrowser';
@@ -18,6 +19,14 @@ describe('catalogueStripGroups', () => {
       ICON_CATEGORIES.map((c) => c.id),
     );
     expect(catalogueStripGroups('technology')?.length).toBeGreaterThan(0);
+  });
+
+  it('is the Brands groups once its marks have loaded (docs/specs/010-palette/brand-icons.md)', async () => {
+    await ensureBrandIcons();
+    expect(catalogueStripGroups('brands')?.map((g) => g.label)).toEqual(
+      BRAND_GROUPS.map((g) => g.label),
+    );
+    expect(catalogueStripGroups('brands')).toBe(catalogueStripGroups('brands'));
   });
 
   it('has no strip for the stickers, which are a side of Icons, not a category', () => {

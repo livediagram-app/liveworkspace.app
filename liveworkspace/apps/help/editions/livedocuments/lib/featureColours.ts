@@ -186,6 +186,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'article-tables': '#0f766e',
   'contents-headers-footers': '#0e7490',
   technology: '#0ea5e9',
+  brands: '#7c3aed',
   drawing: '#f97316',
   layers: '#6366f1',
 };

@@ -27,6 +27,10 @@ import {
   captionBandAlignY,
   captionBandClass,
 } from '@liveworkspace/workbench/components/primitives/icon-band';
+import {
+  iconCaptionBandClass,
+  iconCaptionFit,
+} from '@liveworkspace/workbench/components/canvas/icon-caption-fit';
 import { useTextHug } from '@/components/canvas/useTextHug';
 import { useMindLabelFit } from '@/components/canvas/useMindLabelFit';
 import { useElementIndicators } from '@/components/canvas/useElementIndicators';
@@ -131,10 +135,15 @@ export function useBoxedLabel(
           fontFamily,
         })
       : null;
-  const shownLabel = fittedTitle?.text ?? label;
+  // An icon's caption at rest reads in whole words, a word too wide for its band stepping it down a size first
+  // (docs/specs/010-palette/technology-icons.md "The caption reads in whole words").
+  const captionFit = iconCaptionBand
+    ? iconCaptionFit(element, label, textSize, labelPadding, isEditing, fontFamily)
+    : null;
+  const fitted = fittedTitle ?? captionFit;
+  const shownLabel = fitted?.text ?? label;
   // A word too wide for the gutter steps the title down a size or two first (an exact px size, wholeWordFontPx).
-  const shownTextSize =
-    fittedTitle && fittedTitle.px !== labelFontPx(textSize) ? fittedTitle.px : textSize;
+  const shownTextSize = fitted && fitted.px !== labelFontPx(textSize) ? fitted.px : textSize;
   // The element's indicators, placed before the label so the content can move out of their way.
   const indicators = useElementIndicators(
     element,
@@ -192,7 +201,7 @@ export function useBoxedLabel(
     animStyle,
     layer,
     layerAnim,
-    iconCaptionBand,
+    iconCaptionBand: iconCaptionBand ? iconCaptionBandClass(iconCaptionBand, captionFit) : null,
     labelFrame,
     textHug,
     mindFit,

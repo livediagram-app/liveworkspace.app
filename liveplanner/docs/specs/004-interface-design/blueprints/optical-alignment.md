@@ -24,7 +24,7 @@ geometry check are [Iconography](../iconography.md)'s; this blueprint builds eve
 | `../packages/{account-menu,community-ui,comparisons,explorer,settings-ui,snapshots,walkthrough}/src/optical-guard.test.ts` | The guard over each shared package with no style-guard suite of its own                                                         |
 | `../packages/e2e-kit/src/optical.ts`                                                                                       | `auditOptical(page)`: the runner (screenshots, ink diff, verdicts), shared by every editor                                      |
 | `../packages/e2e-kit/src/optical-discover.ts`                                                                              | `discover`: the in-page half (candidates, cap bands, intent, stack rows); one self-contained function                           |
-| `../packages/e2e-kit/src/optical-snap.ts`                                                                                  | `paintedBaseline`, `inheritedSnap`: Chromium's whole-pixel baseline snap and the part a shape inherits from its position (pure) |
+| `../packages/e2e-kit/src/optical-snap.ts`                                                                                  | `paintedBaseline`, `inheritedSnap`, `svgSnap`: Chromium's whole-pixel snaps, and what a shape inherits from its position (pure) |
 | `../packages/e2e-kit/src/optical-snap.test.ts`                                                                             | Their contracts (Vitest)                                                                                                        |
 | `apps/editor/e2e/optical-snap.spec.ts`                                                                                     | The snap guard: the browser paints baselines where `paintedBaseline` says, and transforms move them after                       |
 | `apps/editor/e2e/optical-audit.spec.ts`                                                                                    | The editor's audited screens                                                                                                    |
@@ -45,6 +45,7 @@ geometry check are [Iconography](../iconography.md)'s; this blueprint builds eve
 | Ink inset        | `--glyph-ink-l / -r / -t / -b` (set by `Glyph`) |
 | Optical offset   | `offsetPx` on an `OpticalFailure`               |
 | Inherited snap   | `inheritedSnap(baseline, shapeTop)`             |
+| SVG snap         | `svgSnap(left)`                                 |
 | Tolerance        | `OPTICAL_TOLERANCE_PX = 0.5`                    |
 | Header icon slot | `HEADER_ICON_SLOT_PX = 20`                      |
 | Opt out of audit | `data-optical-ignore` (art only, see D45)       |
@@ -234,6 +235,11 @@ center`, or shrink-wrapped content (its in-flow children, text and gaps fill the
    over the `snap` frame: the snap at the shape's real position less the snap it would get on a whole
    pixel. The shape's own geometry (its height, font size and trim) stays in the reading, and so does a
    transform between the shape and its text. A caps probe without a `snap` frame throws.
+   Chromium also draws an inline SVG at its layout left rounded to a whole CSS pixel (half a pixel rounds
+   right), in the untransformed layout. A shape whose only content is one SVG and no text carries a `glyph`
+   frame (that SVG's untransformed left and the width scale transforms add), and its horizontal ink reading
+   subtracts `svgSnap(left) * scale`, with `svgSnap(x) = round(x) - x`: the strip's Search glyph, 11.5px into
+   its tile at 115%, reads centred wherever the tile sits.
 5. **Horizontal.** Each edge is judged by what sits at it: text by its advance (less a trailing
    letter-space), anything else by ink; initials and symbols (1 to 3 non-space characters, not all
    digits) and icons by ink on both edges; numerals by their advance. A shape holding two or more
@@ -311,6 +317,7 @@ The ink audit is the arbiter: a site that fails it joins the migration.
 | Hover, focus, animation or hydration changes paint | Pointer parked, reduced motion, `animations: 'disabled'`, `networkidle` before tagging                        |
 | Art that is composition, not a glyph frame         | `data-optical-ignore` on the art root (D45); its glyph discs and chips still follow the rules                 |
 | A shape at a fractional position                   | Its caps ink reading drops the inherited snap (step 4); a Share dialog disc at y + 0.5625 reads as at y       |
+| An icon at a fractional position                   | Its horizontal ink reading drops the SVG's whole-pixel snap (step 4)                                          |
 | A shape under a fractional transform               | The snap is read in the untransformed layout, where the browser snaps                                         |
 | The browser stops snapping baselines               | `optical-snap.spec.ts` fails, naming the position whose baseline moved                                        |
 

@@ -3196,7 +3196,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "set": {
               "enum": [
                 "line",
-                "technology"
+                "technology",
+                "brand"
               ],
               "type": "string"
             }

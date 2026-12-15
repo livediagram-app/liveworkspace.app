@@ -306,4 +306,17 @@ describe('buildEditorSearchResults', () => {
     );
     expect(split!.items).toEqual([{ kind: 'palette', id: 'cyl', name: 'Cylinder', add: 'cyl' }]);
   });
+
+  it('ranks an alias spelled whole above words found scattered (docs/specs/010-palette/brand-icons.md)', () => {
+    // Basecamp listed first: its "teams" holds both "ms" and "teams". Microsoft Teams carries "ms teams" as an alias.
+    const paletteItems = [
+      { id: 'basecamp', name: 'Basecamp', keywords: 'projects teams', add: 'basecamp' },
+      { id: 'teams', name: 'Microsoft Teams', keywords: 'ms teams microsoft 365', add: 'teams' },
+    ];
+    const [palette] = buildEditorSearchResults(
+      { ...base, query: 'ms teams', paletteItems },
+      CONFIG,
+    );
+    expect(palette!.items.map((i) => ('id' in i ? i.id : ''))).toEqual(['teams', 'basecamp']);
+  });
 });

@@ -47,6 +47,7 @@ describe('palette layouts', () => {
       'layout',
       'icons',
       'technology',
+      'brands',
     ]);
   });
 
@@ -92,6 +93,7 @@ describe('palette layouts', () => {
       'collab-mode',
       'collab-navigate',
       'icons',
+      'brands',
       'data',
     ]);
     expect(paletteLandingCategory('workshop', false)).toBe('popular');

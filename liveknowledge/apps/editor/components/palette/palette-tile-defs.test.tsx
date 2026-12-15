@@ -74,13 +74,14 @@ describe('tool blurbs', () => {
 // fails this test, and the failure is the prompt to re-read that category's
 // description and decide whether it still describes what is in the tab.
 //
-// The category filled from a catalogue rather than from tiles (Icons, with its
-// stickers) holds none, and is pinned at 0 so that stays true by intent
+// The categories filled from a catalogue rather than from tiles (Icons, with its
+// stickers, and Brands) hold none, and are pinned at 0 so that stays true by intent
 // rather than by accident.
 const TILES_PER_CATEGORY: Record<string, number> = {
   shapes: 13,
   write: 8,
   icons: 0,
+  brands: 0,
   // The concept graphics, the Timeline and the Sankey.
   concepts: 9,
 };

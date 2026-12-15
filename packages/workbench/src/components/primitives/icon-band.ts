@@ -53,12 +53,14 @@ export function captionBandClass(labelAlignX: TextAlignX, labelAlignY: TextAlign
 }
 
 // How the caption anchors vertically INSIDE its band (the effective alignY
-// handed to the label renderers / inline editor): centre captions keep their
-// edge, a label on the glyph centres over it, and side captions centre on the
-// glyph's row.
+// handed to the label renderers / inline editor): a centre caption hangs from
+// the glyph's side of its band (a bottom caption from the top, a top caption
+// from the bottom), so a second line grows away from the mark, never over it;
+// a label on the glyph centres over it, and side captions centre on the
+// glyph's row. Mirrors iconCaptionBand's valign.
 export function captionBandAlignY(labelAlignX: TextAlignX, labelAlignY: TextAlignY): TextAlignY {
   if (labelAlignX !== 'center') return 'middle';
-  return labelAlignY;
+  return labelAlignY === 'bottom' ? 'top' : labelAlignY === 'top' ? 'bottom' : 'middle';
 }
 
 // Whether an icon's glyph makes room for its label: once the label has text, and

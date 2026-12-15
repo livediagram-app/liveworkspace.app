@@ -28,6 +28,11 @@ import {
   captionBandAlignY,
   captionBandClass,
 } from '@liveworkspace/workbench/components/primitives/icon-band';
+import {
+  iconCaptionBandClass,
+  iconCaptionFit,
+  iconCaptionTextSize,
+} from '@liveworkspace/workbench/components/canvas/icon-caption-fit';
 import { useTextHug } from '@/components/canvas/useTextHug';
 import { describeVariant } from '@/components/canvas/element-variant';
 import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
@@ -272,6 +277,11 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
   const textHug = useTextHug(element, isEditing, fontFamily);
 
   const labelPadding = PADDING_PX[element.padding ?? defaultPadding(element)];
+  // An icon's caption at rest reads in whole words, a word too wide for its band stepping it down a size first
+  // (docs/specs/010-palette/technology-icons.md "The caption reads in whole words").
+  const captionFit = iconCaptionBand
+    ? iconCaptionFit(element, label, textSize, labelPadding, isEditing, fontFamily)
+    : null;
   // The element's indicators, placed before the label so the content can move out of their way.
   const indicators = useElementIndicators(
     element,
@@ -287,8 +297,8 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
   // shape branch, and the inline-icon layout below all share it.
   const labelNode = renderLabel(
     element,
-    label,
-    textSize,
+    captionFit?.text ?? label,
+    iconCaptionTextSize(captionFit, textSize),
     alignX,
     iconCaptionBand ? captionBandAlignY(alignX, alignY) : alignY,
     labelPadding,
@@ -453,7 +463,9 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
           remoteBorderColor={remoteBorderColor}
           inlineIcon={inlineIcon}
           marker={marker}
-          iconCaptionBand={iconCaptionBand}
+          iconCaptionBand={
+            iconCaptionBand ? iconCaptionBandClass(iconCaptionBand, captionFit) : null
+          }
         />
       </SketchFace>
       {/* A masked picture has no rectangle for a hand-drawn edge to follow (picture-crop-and-mask.md). */}

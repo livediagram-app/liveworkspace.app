@@ -11,9 +11,11 @@ import type { PaletteSearchItem } from '@/lib/search';
 import { tileDisplayName, type PaletteTileDef } from '@/components/palette/palette-tile-defs';
 import type { PaletteCatalogueId, PaletteOffer } from '@/components/palette/palette-layouts';
 import {
+  getLoadedBrandIconCatalog,
   getLoadedIconCatalog,
   getLoadedStickerCatalog,
 } from '@liveworkspace/workbench/lib/icon-registry';
+import { brandSearchKeywords } from '@liveworkspace/workbench/lib/brand-icons';
 import { isLegacyEmojiIconId } from '@liveworkspace/icons';
 
 // What the Search panel can add is what the palette on screen offers (paletteOffer, palette-layouts.ts): the
@@ -87,12 +89,15 @@ export function buildPaletteSearchItems({
   offer,
   hasImage = true,
   catalogues = true,
+  brands = false,
 }: {
   offer: PaletteOffer;
   hasImage?: boolean;
   // Whether the icon catalogues have loaded (useIconCatalogs): a component passes the subscription's value so the
   // React Compiler re-runs this when they land. Before then they hold nothing to add.
   catalogues?: boolean;
+  // Whether the Brands marks have loaded (useBrandIcons), for the same reason (docs/specs/010-palette/brand-icons.md).
+  brands?: boolean;
 }): PaletteSearchItem[] {
   const tiles = [
     ...offer.tiles.filter(isShapeTile).map(shapeTileSearchItem),
@@ -120,6 +125,13 @@ export function buildPaletteSearchItems({
       name: s.label,
       keywords: `sticker ${s.kind === 'badge' ? `${s.text.toLowerCase()} badge ` : 'emoji '}${s.keywords}`,
       add: { type: 'sticker' as const, stickerId: s.id },
+    })),
+    // Brands marks, where the palette offers the category. They place through addIcon, which keeps them standalone.
+    ...(brands && offers('brands') ? getLoadedBrandIconCatalog() : []).map((b) => ({
+      id: `brand:${b.id}`,
+      name: b.label,
+      keywords: brandSearchKeywords(b),
+      add: { type: 'icon' as const, iconId: b.id },
     })),
   ];
 }

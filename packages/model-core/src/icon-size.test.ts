@@ -42,8 +42,10 @@ describe('captions beside the glyph are unchanged', () => {
       y: 52,
       width: 100,
       height: 18,
-      valign: 'bottom',
+      // Hung from the glyph's side, so a second line grows down, away from the mark.
+      valign: 'top',
     });
+    expect(iconCaptionBand({ ...el, textAlignY: 'top' }).valign).toBe('bottom');
   });
 
   it('side caption on the middle row keeps its half', () => {

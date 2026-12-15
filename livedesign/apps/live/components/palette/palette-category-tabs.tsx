@@ -16,6 +16,7 @@ import { LibraryPaletteTab } from '@liveworkspace/workbench/components/library/L
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import { PaletteLogoTab } from './PaletteLogoTab';
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
+import { BrandPickerTab } from '@/components/palette/BrandPickerTab';
 import {
   PaletteDataTab,
   PaletteMediaTab,
@@ -42,6 +43,10 @@ type IconDeps = Pick<
   setIconQuery: (q: string) => void;
 };
 
+// The Brands category (docs/specs/010-palette/brand-icons.md): its query; a mark places through addIcon, which keeps
+// it standalone.
+type BrandDeps = { brandQuery: string; setBrandQuery: (q: string) => void };
+
 export function paletteCategoryTabs(
   deps: {
     // The mode's palette layout, resolved (paletteCategoriesFor).
@@ -50,7 +55,8 @@ export function paletteCategoryTabs(
     tileActions: PaletteTileActions;
     // Places an item from the Library.
     insertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
-  } & IconDeps,
+  } & IconDeps &
+    BrandDeps,
 ) {
   const {
     categories,
@@ -64,6 +70,8 @@ export function paletteCategoryTabs(
     loading: iconCatalogsLoadedInverse,
     addSticker,
     stickerResults,
+    brandQuery,
+    setBrandQuery,
   } = deps;
   // The Icons body takes `loading`; the caller holds the loaded flag.
   const iconCatalogsLoaded = !iconCatalogsLoadedInverse;
@@ -90,6 +98,10 @@ export function paletteCategoryTabs(
             stickers={!!c.stickers}
             loading={!iconCatalogsLoaded}
           />
+        );
+      case 'brands':
+        return (
+          <BrandPickerTab addBrandIcon={addIcon} query={brandQuery} setQuery={setBrandQuery} />
         );
       case 'shapes':
         return <PaletteShapesTab {...tab} tiles={tiles} />;

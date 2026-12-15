@@ -10,6 +10,7 @@ import { useOfferedSettingItems } from '@liveworkspace/workbench/hooks/collab/us
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { useEditorCommands } from '@/hooks/canvas/useEditorCommands';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import { tileHandler } from '@/components/palette/PaletteTileGrid';
 import { paletteOffer } from '@/components/palette/palette-layouts';
 import { useSearchPaletteKind } from '@/lib/palette-kind';
@@ -62,6 +63,8 @@ export function EditorSearchPanel() {
   // kicked the load at mount, so by the time anyone opens search the data is
   // almost always already in.)
   const cataloguesLoaded = useIconCatalogs();
+  // Opening Search fetches the Brands marks (docs/specs/010-palette/brand-icons.md), so they are found by name.
+  const brandsLoaded = useBrandIcons(!isReadOnly);
 
   // "Add to canvas" offers what the palette on screen offers (palette-layouts' paletteOffer): the current tab's kind's
   // layout, so Search never adds what that palette does not. A model tab's strip holds the 3D tools in place of the
@@ -116,7 +119,12 @@ export function EditorSearchPanel() {
       paletteItems={
         isReadOnly || !offer
           ? undefined
-          : buildPaletteSearchItems({ offer, hasImage: !!addImage, catalogues: cataloguesLoaded })
+          : buildPaletteSearchItems({
+              offer,
+              hasImage: !!addImage,
+              catalogues: cataloguesLoaded,
+              brands: brandsLoaded,
+            })
       }
       onAddPaletteItem={
         isReadOnly || !offer

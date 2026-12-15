@@ -12,3 +12,7 @@ export const PALETTE_DND_MIME = 'application/x-liveknowledge-palette';
 
 // A sticker tile dragged from the palette: its own type, so a drop on a shape cannot read it as an icon.
 export const STICKER_DND_MIME = 'application/x-liveknowledge-sticker';
+
+// A coloured mark dragged from the palette (a Brands mark, docs/specs/010-palette/brand-icons.md): its own type, so a
+// drop on a shape cannot fold it in as an inline icon; it always lands as a standalone icon element.
+export const TECH_ICON_DND_MIME = 'application/x-liveknowledge-tech-icon';

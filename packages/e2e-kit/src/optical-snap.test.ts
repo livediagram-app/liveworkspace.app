@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inheritedSnap, paintedBaseline } from './optical-snap';
+import { inheritedSnap, paintedBaseline, svgSnap } from './optical-snap';
 
 describe('paintedBaseline', () => {
   it('rounds the layout baseline to the nearest whole CSS pixel', () => {
@@ -37,5 +37,18 @@ describe('inheritedSnap', () => {
   it('can push the reading either way', () => {
     // Rounds 0.469px down here, but 0.281px up on a whole pixel: the fraction moves it 0.75px down.
     expect(inheritedSnap(28.53125, 20.25)).toBeCloseTo(0.75, 10);
+  });
+});
+
+describe('svgSnap', () => {
+  it('is how far the browser moves an SVG to its whole CSS pixel', () => {
+    expect(svgSnap(1270)).toBe(0);
+    expect(svgSnap(1269.71875)).toBeCloseTo(0.28125, 10);
+    expect(svgSnap(1270.4375)).toBeCloseTo(-0.4375, 10);
+  });
+
+  it('rounds an SVG exactly half way across the pixel to the right', () => {
+    // The livediagram strip's Search glyph: its tile on a whole pixel, the glyph 11.5px in at 115%.
+    expect(svgSnap(1257.5)).toBe(0.5);
   });
 });

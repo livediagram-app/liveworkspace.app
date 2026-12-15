@@ -5,7 +5,7 @@
 // own modules (async chunk in the editor, static import in the workers via
 // ./resolve).
 
-import type { IconPrim, StyledPrim, TechIconDef } from './types';
+import type { ColouredMarkDef, IconPrim, StyledPrim } from './types';
 import { glyphStrokePx, strokeUnits } from './weight';
 import { xmlEscape } from './xml';
 
@@ -94,12 +94,12 @@ export function techGlyphStrokeUnits(sizePx: number): number {
   return strokeUnits(glyphStrokePx(sizePx), sizePx, 24);
 }
 
-// A Technology brand mark: the brand-coloured rounded tile + the white
+// A Technology brand mark (or a Brands mark, which draws the same way): the brand-coloured rounded tile + the white
 // line-art glyph group, matching TechIconArt (tech-icon-glyph.tsx). The
 // group carries no stroke-width: it inherits the one the enclosing <svg>
 // sets for the rendered size (techGlyphStrokeUnits). The glyph markup is
 // our own authored catalogue data, not user content.
-export function techIconArtMarkup(icon: TechIconDef): string {
+export function techIconArtMarkup(icon: ColouredMarkDef): string {
   return (
     `<rect x="1.5" y="1.5" width="21" height="21" rx="4.5" fill="${icon.color}"/>` +
     `<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">${icon.glyph}</g>`

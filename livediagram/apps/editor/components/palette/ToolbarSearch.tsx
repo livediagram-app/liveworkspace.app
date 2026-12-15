@@ -13,6 +13,8 @@ import { PaletteTileGrid, tileHandler, type PaletteTileActions } from './Palette
 import { mergeByName, searchElementTiles } from './palette-tile-search';
 import { searchCatalogueTiles } from './palette-catalogue-search';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
+import { isBrandIconId } from '@liveworkspace/icons';
 import { markerTiles } from './palette-marker-tiles';
 import { loadWhiteboardPrefs } from '@/lib/whiteboard-prefs';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
@@ -83,6 +85,11 @@ export function ToolbarSearchPanel({
   const surface = useCanvasSurface();
   // Icons, Stickers and Technology load as a chunk of their own: re-rendered when it lands.
   const cataloguesLoaded = useIconCatalogs();
+  // Brands (docs/specs/010-palette/brand-icons.md) fetch the first time a query is typed, or right away when the tab
+  // already holds a mark to list.
+  const brandsLoaded = useBrandIcons(
+    !!query.trim() || tabElements.some((el) => el.type === 'shape' && isBrandIconId(el.iconId)),
+  );
   const elements = searchElementTiles({
     query,
     mode,
@@ -90,7 +97,13 @@ export function ToolbarSearchPanel({
     tabElements,
     drawTiles: markerTiles(pens, surface),
   });
-  const catalogues = searchCatalogueTiles({ query, mode, tabElements, loaded: cataloguesLoaded });
+  const catalogues = searchCatalogueTiles({
+    query,
+    mode,
+    tabElements,
+    loaded: cataloguesLoaded,
+    brands: brandsLoaded,
+  });
   // One ranking per section across element types and catalogue entries: name matches first.
   const here = mergeByName(query, elements.here, catalogues.here);
   const elsewhere = mergeByName(query, elements.elsewhere, catalogues.elsewhere);

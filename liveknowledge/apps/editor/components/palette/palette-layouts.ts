@@ -2,8 +2,8 @@
 // which tiles each holds. A category's identity (its glyph, and the label, blurb and band it wears) lives in
 // PALETTE_CATEGORIES; a tile's identity in PALETTE_TILES. The layout only arranges them.
 //
-// Each category holds its own tiles (tilesForCategory). The catalogue category (Icons) is a body with its own content
-// and takes no tile list.
+// Each category holds its own tiles (tilesForCategory). The catalogue categories (Icons, Brands) are bodies with its own content
+// and take no tile list.
 import { PALETTE_CATEGORIES } from './palette-categories';
 import { tilesForCategory, type PaletteTileDef } from './palette-tile-defs';
 
@@ -24,7 +24,7 @@ const ICONS_WITH_STICKERS =
   'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
 
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons']);
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'brands']);
 
 // What a drawing on a knowledgebase page is drawn with (docs/specs/030-knowledgebase/page-surface.md): shapes, words,
 // the concept graphics with the Sankey, and the glyphs with their stickers. Pictures, charts, tables and embeds are
@@ -35,6 +35,8 @@ export const PALETTE_LAYOUT: PaletteLayout = {
     { id: 'write' },
     { id: 'concepts' },
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
+    // The tools a team works in (docs/specs/010-palette/brand-icons.md).
+    { id: 'brands' },
   ],
 };
 

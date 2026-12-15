@@ -7,6 +7,15 @@ is `@liveworkspace/model-core/icon-size`, and liveplanner's parts are the elemen
 element menu's size presets and the captioned-glyph bands. The canvas has no face for a standalone `icon` element
 ([Elements](../009-elements/README.md)): it shows as an empty box with its selection ring, while every export draws it.
 
+## Brands marks share this element
+
+The [Brand icons](brand-icons.md) (Jira, Slack, Notion, Figma and the other everyday SaaS tools) are the same
+`shape: 'icon'` element on the same render path: `isTechIconId` answers true for a Brands id (`brand-*`) too, so
+everything below (the fixed size presets, the caption band, standalone, the export art) applies to them unchanged.
+They are their own catalogue and their own lazily loaded chunk, and GitHub and GitLab, once Technology marks drawn
+with a generic glyph, are now offered only as their Brands marks: a project holding `github` or `gitlab` still
+draws it, but no picker or search offers it.
+
 ## The element
 
 A Technology icon is the same **`shape: 'icon'`** element a line-art icon is; `element.iconId` keys it, and the id
@@ -56,6 +65,17 @@ The glyph takes its band from the moment editing starts, so the inline editor si
 
 A caption never disappears into its band: on a small icon the caption draws past its band, over the art, rather than
 being clipped.
+
+## The caption reads in whole words
+
+The caption is laid out by `fitIconCaption` (`fitIconCaption` in `../packages/element-model/src/svg-render-primitives.ts`,
+laid out on the canvas by `iconCaptionFit` in `../packages/workbench/src/components/canvas/icon-caption-fit.ts`). A
+caption wraps only between words, never inside one: "Confluence" never becomes "Confluenc" / "e". A word too wide for
+its band first steps the caption down to the largest size at which every word fits (no smaller than 10px); one still
+too wide there ends in an ellipsis. A caption is held to three lines. A centre caption hangs from the glyph's side of
+its band (a bottom caption from the band's top, a top caption from its foot), so a second line grows away from the
+mark, past the element's edge if it must, and never rides up over it. The canvas and every export (PNG, SVG, PDF) lay
+a caption out with the same helper and measure, so they break it at the same words.
 
 ## Connectors attach to the mark
 
