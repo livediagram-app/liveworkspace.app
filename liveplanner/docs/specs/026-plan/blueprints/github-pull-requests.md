@@ -641,10 +641,10 @@ draws what parts 3 and 6 drew.
 
 - `github-schema.ts`, plan schema step 50 (`GITHUB_REVIEWS_RUNS_SCHEMA`, the plan's own SQLite, never D1, every
   statement `IF NOT EXISTS`): `github_pull_reviews (key, login, repo_id, verdict, review_id, PRIMARY KEY (key,
-  login))` with indexes on `repo_id` and `review_id`; `github_check_runs (repo_id, head_sha, name, run_id, done,
-  checks, PRIMARY KEY (repo_id, head_sha, name))` with indexes on `run_id`.
+login))` with indexes on `repo_id` and `review_id`; `github_check_runs (repo_id, head_sha, name, run_id, done,
+checks, PRIMARY KEY (repo_id, head_sha, name))` with indexes on `run_id`.
 - `github-pulls-store.ts`: `upsertRun` (`ON CONFLICT … WHERE excluded.run_id > run_id OR (excluded.run_id = run_id
-  AND excluded.done >= done)`: a re-run, a higher id, replaces the run of its name; a run's queued or in-progress
+AND excluded.done >= done)`: a re-run, a higher id, replaces the run of its name; a run's queued or in-progress
   delivery after its completed one writes nothing), trimmed to `CHECK_RUNS_KEPT` by `run_id`. `upsertReview`: an
   approval or changes requested `ON CONFLICT (key, login) … WHERE excluded.review_id >= review_id`; a dismissal
   deletes the login's verdict when its `review_id` is not newer; a comment writes no verdict; and the pull request's
@@ -661,7 +661,7 @@ draws what parts 3 and 6 drew.
 
 - `card-layouts/DetailParts.tsx` `PullRequestCard`, drawn by every layout's Details: the checks bar and
   `checksWords` count `runs` when present, else `suites`; `failingRunsWords` names the failing runs under it;
-  `reviewMarks` draws "Approved by" (a circle-check, emerald) and "Changes requested by" (a circle-alert, rose), two
+  `ReviewMarks` draws "Approved by" (a circle-check, emerald) and "Changes requested by" (a circle-alert, rose), two
   names then "+N"; `pullRequestPeopleWords` leaves out of the requested reviewers anyone with a verdict.
 
 ### Performance and limits (part 7)
@@ -672,10 +672,10 @@ draws what parts 3 and 6 drew.
 
 ### Testing (part 7)
 
-| Rule                                                                                         | Test                                                             |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Reviews and runs read as untrusted shapes: verdicts, dismissals, names cut, unknown ignored | `apps/api/src/github/github-payloads.test.ts`                    |
-| Runs counted, re-runs replace, out of order ignored; verdicts kept, newest wins, dismissed   | `apps/api/src/github/github-reviews-runs.test.ts`                |
-| Signed deliveries reach the plan; unconnected repository disowned; a run starts a trigger    | `apps/api/src/github/github-reviews-runs.test.ts`                |
-| Folding runs with suites                                                                     | `packages/items/src/pull-request-state.test.ts`                  |
-| The card's runs over suites, failing names, approvals and changes requested, fallbacks       | `apps/editor/components/plan/card-layouts/card-layout-parts.test.tsx` |
+| Rule                                                                                        | Test                                                                  |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Reviews and runs read as untrusted shapes: verdicts, dismissals, names cut, unknown ignored | `apps/api/src/github/github-payloads.test.ts`                         |
+| Runs counted, re-runs replace, out of order ignored; verdicts kept, newest wins, dismissed  | `apps/api/src/github/github-reviews-runs.test.ts`                     |
+| Signed deliveries reach the plan; unconnected repository disowned; a run starts a trigger   | `apps/api/src/github/github-reviews-runs.test.ts`                     |
+| Folding runs with suites                                                                    | `packages/items/src/pull-request-state.test.ts`                       |
+| The card's runs over suites, failing names, approvals and changes requested, fallbacks      | `apps/editor/components/plan/card-layouts/card-layout-parts.test.tsx` |

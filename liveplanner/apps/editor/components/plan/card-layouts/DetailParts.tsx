@@ -1,8 +1,9 @@
 'use client';
 
 // The Details column's parts every layout shares (docs/specs/026-plan/plan-board.md "The card layouts"): its pull
-// requests as small cards with a checks bar, its suites counted, opener and requested reviewers (a merged or closed
-// one folded to one line), its files as chips, who
+// requests as small cards with a checks bar, its check runs (else suites) counted and the failing ones named, who
+// approved and who requested changes, opener and requested reviewers (a merged or closed one folded to one line), its
+// files as chips, who
 // made and changed it with the vote button, and the Blocked chip. Each draws nothing when the card has none.
 import {
   itemAttachments,
@@ -14,11 +15,14 @@ import {
   type Item,
   type ItemTypeDef,
   type PullRequestStatus,
+  type PullRequestSuiteCounts,
 } from '@liveplanner/items';
 import { itemVoteKey } from '@liveplanner/project';
 import { Tooltip, lucideGlyph } from '@liveplanner/ui';
 import {
   lucideChevronUp,
+  lucideCircleAlert,
+  lucideCircleCheck,
   lucideExternalLink,
   lucideFileText,
   lucideGitMerge,
@@ -41,12 +45,14 @@ const PictureIcon = lucideGlyph(lucideImage, 13);
 const LinkIcon = lucideGlyph(lucideLink, 13);
 const UpIcon = lucideGlyph(lucideChevronUp, 16);
 const BlockedIcon = lucideGlyph(lucideTriangleAlert, 13);
+const ApprovedIcon = lucideGlyph(lucideCircleCheck, 13);
+const ChangesIcon = lucideGlyph(lucideCircleAlert, 13);
 
 const SECTION = 'mt-3 border-t border-slate-200/70 pt-3 dark:border-slate-700/60';
 const HEADING = 'mb-1.5 text-[12px] font-medium text-slate-500 dark:text-slate-400';
 
-// The checks bar: its colour and words by what GitHub last said. With the suites counted, the bar is one segment per
-// result, passing then running then failing, and its words count them; else the bar is whole.
+// The checks bar: its colour and words by what GitHub last said. With the check runs (else the suites) counted, the
+// bar is one segment per result, passing then running then failing, and its words count them; else the bar is whole.
 const CHECKS: Record<string, { bar: string; words: string }> = {
   passing: { bar: 'bg-emerald-500', words: 'Checks passing' },
   failing: { bar: 'bg-rose-500', words: 'Checks failing' },
@@ -57,11 +63,22 @@ const CHECKS: Record<string, { bar: string; words: string }> = {
 };
 const SEGMENTS = ['passing', 'running', 'failing'] as const;
 
-/** The checks bar's words: the suites counted when kept ("2 of 3 checks passing, 1 running"), else the fold. */
-export function checksWords(status: Pick<PullRequestStatus, 'checks' | 'suites'>): string | null {
+/** What the bar counts: the check runs once any reported (Work Tracker 1844), else the suites. */
+const countsOf = (
+  status: Pick<PullRequestStatus, 'suites' | 'runs'>,
+): PullRequestSuiteCounts | undefined => status.runs ?? status.suites;
+
+const totalOf = (c: PullRequestSuiteCounts | undefined): number =>
+  c ? c.passing + c.failing + c.running : 0;
+
+/** The checks bar's words: the runs (else suites) counted when kept ("2 of 3 checks passing, 1 running"), else the
+ *  fold. */
+export function checksWords(
+  status: Pick<PullRequestStatus, 'checks' | 'suites' | 'runs'>,
+): string | null {
   if (!status.checks) return null;
-  const s = status.suites;
-  const total = s ? s.passing + s.failing + s.running : 0;
+  const s = countsOf(status);
+  const total = totalOf(s);
   if (!s || total === 0) return CHECKS[status.checks]!.words;
   const parts = [`${s.passing} of ${total} ${total === 1 ? 'check' : 'checks'} passing`];
   if (s.running) parts.push(`${s.running} running`);
@@ -69,18 +86,65 @@ export function checksWords(status: Pick<PullRequestStatus, 'checks' | 'suites'>
   return parts.join(', ');
 }
 
-/** Who opened it and who a review is still requested from, in words, or null when neither is kept. */
+// Two names, then how many more.
+const namesWords = (names: readonly string[]): string =>
+  `${names.slice(0, 2).join(', ')}${names.length > 2 ? ` +${names.length - 2}` : ''}`;
+
+/** The failing runs named ("Failing: e2e, lint"), or null for none. */
+export function failingRunsWords(status: Pick<PullRequestStatus, 'failingRuns'>): string | null {
+  const f = status.failingRuns ?? [];
+  return f.length ? `Failing: ${f.join(', ')}` : null;
+}
+
+/** Who opened it and who a review is still requested from, leaving out whoever already gave a verdict, in words, or
+ *  null when neither is kept. */
 export function pullRequestPeopleWords(
-  status: Pick<PullRequestStatus, 'author' | 'reviewers'>,
+  status: Pick<PullRequestStatus, 'author' | 'reviewers' | 'approvedBy' | 'changesRequestedBy'>,
 ): string | null {
   const parts: string[] = [];
   if (status.author) parts.push(`Opened by ${status.author}`);
-  const r = status.reviewers ?? [];
-  if (r.length)
-    parts.push(
-      `Review requested from ${r.slice(0, 2).join(', ')}${r.length > 2 ? ` +${r.length - 2}` : ''}`,
-    );
+  const reviewed = new Set([...(status.approvedBy ?? []), ...(status.changesRequestedBy ?? [])]);
+  const r = (status.reviewers ?? []).filter((login) => !reviewed.has(login));
+  if (r.length) parts.push(`Review requested from ${namesWords(r)}`);
   return parts.length ? parts.join(' · ') : null;
+}
+
+/** Its reviews given: who approved (a circle-check) and who requested changes (a circle-alert), each with up to two
+ *  names; nothing before the App hears reviews, or when none was given. */
+export function ReviewMarks({
+  status,
+}: {
+  status: Pick<PullRequestStatus, 'approvedBy' | 'changesRequestedBy'>;
+}) {
+  const approved = status.approvedBy ?? [];
+  const changes = status.changesRequestedBy ?? [];
+  if (approved.length === 0 && changes.length === 0) return null;
+  return (
+    <ul
+      data-pull-request-reviews=""
+      aria-label="Reviews"
+      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300"
+    >
+      {approved.length ? (
+        <li data-review="approved" className="flex min-w-0 items-center gap-1">
+          <span className="shrink-0 text-emerald-600 dark:text-emerald-400">
+            <ApprovedIcon aria-hidden />
+          </span>
+          <span className="truncate text-optical-line">Approved by {namesWords(approved)}</span>
+        </li>
+      ) : null}
+      {changes.length ? (
+        <li data-review="changes_requested" className="flex min-w-0 items-center gap-1">
+          <span className="shrink-0 text-rose-600 dark:text-rose-400">
+            <ChangesIcon aria-hidden />
+          </span>
+          <span className="truncate text-optical-line">
+            Changes requested by {namesWords(changes)}
+          </span>
+        </li>
+      ) : null}
+    </ul>
+  );
 }
 
 /** The card's pull requests no field holds, each a small card; a merged or closed one folds to one line. */
@@ -156,6 +220,8 @@ function PullRequestCard({
     );
   const checks = status.checks ? CHECKS[status.checks] : undefined;
   const people = pullRequestPeopleWords(status);
+  const counts = countsOf(status);
+  const failing = failingRunsWords(status);
   return (
     <li
       data-pull-request-card=""
@@ -181,12 +247,12 @@ function PullRequestCard({
             aria-hidden
             className="flex h-1.5 flex-1 gap-px overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           >
-            {status.suites && segmentsTotal(status) > 0 ? (
-              SEGMENTS.filter((k) => status.suites![k] > 0).map((k) => (
+            {counts && totalOf(counts) > 0 ? (
+              SEGMENTS.filter((k) => counts[k] > 0).map((k) => (
                 <span
                   key={k}
                   data-checks-segment={k}
-                  style={{ flexGrow: status.suites![k] }}
+                  style={{ flexGrow: counts[k] }}
                   className={`block h-full basis-0 ${CHECKS[k]!.bar}`}
                 />
               ))
@@ -199,6 +265,15 @@ function PullRequestCard({
           </span>
         </div>
       ) : null}
+      {checks && failing ? (
+        <p
+          data-pull-request-failing=""
+          className="-mt-1 truncate text-[11px] text-rose-700 dark:text-rose-300"
+        >
+          {failing}
+        </p>
+      ) : null}
+      <ReviewMarks status={status} />
       {people ? (
         <p
           data-pull-request-people=""
@@ -226,9 +301,6 @@ export function PullRequestName({ name }: { name: string }) {
     </span>
   );
 }
-
-const segmentsTotal = (status: PullRequestStatus): number =>
-  status.suites ? status.suites.passing + status.suites.failing + status.suites.running : 0;
 
 export type FileChip = {
   key: string;

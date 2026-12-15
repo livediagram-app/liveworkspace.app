@@ -70,12 +70,14 @@ function verdictsOf(text: string | null): { approvedBy: string[]; changesRequest
   if (!text) return out;
   try {
     const v: unknown = JSON.parse(text);
-    for (const pair of Array.isArray(v) ? v : []) {
-      const login = Array.isArray(pair) ? githubLoginOf(pair[0]) : undefined;
+    for (const pair of Array.isArray(v) ? (v as unknown[]) : []) {
+      if (!Array.isArray(pair)) continue;
+      const [who, verdict] = pair as unknown[];
+      const login = githubLoginOf(who);
       const list =
-        pair?.[1] === 'approved'
+        verdict === 'approved'
           ? out.approvedBy
-          : pair?.[1] === 'changes_requested'
+          : verdict === 'changes_requested'
             ? out.changesRequestedBy
             : null;
       if (login && list && list.length < PULL_REQUEST_REVIEWERS_MAX) list.push(login);

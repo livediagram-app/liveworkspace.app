@@ -141,8 +141,8 @@ route answers 404, and nothing logs an error. Pull Request fields still read and
 - **What is kept**: the installation's id and account name, each repository the person could reach (its id,
   `owner/name` and whether it is private) and whether it is chosen, who connected it (as a card's history names a
   person) and when. (Part 3 kept two column rules here; part 4 dropped them: the `rules` column stays empty.)
-- **Private repositories**: a pull request's title and state (and its opener's and requested reviewers' GitHub
-  logins) reach everyone who can see the card, public share links included. Connecting a private repository to a plan that has a public link says so first ("Anyone with this plan's
+- **Private repositories**: a pull request's title and state (and its opener's, reviewers' and requested reviewers'
+  GitHub logins, its reviewers' verdicts and its check runs' names and results) reach everyone who can see the card, public share links included. Connecting a private repository to a plan that has a public link says so first ("Anyone with this plan's
   link will see these pull requests' titles and states").
 - **Disconnecting** (any Editor who may connect, after an in-app **Disconnect GitHub?** confirm) drops the connection
   and the state it holds; the cards' fields stay as addresses, and the plan's GitHub-triggered rules stay, hearing
