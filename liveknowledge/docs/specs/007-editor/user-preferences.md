@@ -212,8 +212,8 @@ type UserPreferences = {
   // footer bar's and, on a wide desktop, the bottom-right cluster's (editor-app.md "Named on a wide
   // desktop"). Missing / true === shown; a phone never shows them. Read through useDockNames.
   dockButtonNames?: boolean;
-  // Pinned tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool"): under `all` (this app has no modes),
-  // `{ on, off }`: the tools pinned in order, and the default tools unpinned. Missing === the defaults.
+  // Pinned tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool"): unused here, the one app
+  // without pins ("liveknowledge is the exception"); kept in the type so a value another build wrote reads cleanly.
   // Read through readPinnedTools (@liveworkspace/workbench); malformed reads as nothing pinned.
   pinnedTools?: unknown;
 
@@ -351,10 +351,11 @@ Missing key === undefined === default behaviour. Concretely:
   alone, each still named in its hover card. A phone shows icons alone
   whatever it says, so its Settings row is desktop only. Emits
   `UI`/`Toggled`/`DockButtonNames{On,Off}`.
-- `pinnedTools` undefined → the app's default pins: the tools that were bottom-right buttons, pinned where they
-  showed; none in this app. Pressing a tool's pin in Tools, or
-  Unpin in a pinned button's menu, writes it ([Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)).
-  Not a common setting: each app keeps its own.
+- `pinnedTools`: **not used in liveknowledge**, the one app without pins (Work Tracker 1845; Thomas, 2026-12-15:
+  "don't let me pin or unpin tools in liveknowledge, this app is an exception"; [liveknowledge is the
+  exception](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#the-pin-in-tools)). Its editor publishes
+  its preferences with `pinning: false`, so Tools draws no pin and no line, there is no pinned bar, and nothing writes
+  the key; a value written before stays in the blob, unread. Not a common setting: each app keeps its own.
 - `alignmentGuides` undefined → guides on (the default). Setting it
   to `false` hides the faint guide lines during a move / resize; the
   snap behaviour itself is unchanged.

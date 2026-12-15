@@ -61,7 +61,8 @@ Stored on the element, shared by everyone, undone like any element edit:
 - **The header's controls** run Focus, Maximise, then the cog. There is no ⋯: the cog is the board's menu.
   Maximised or filling its tab, the board has no Focus. A board has no Add to Slides button in its header.
 - **Configure**: on a Board tab (the board filling its tab), an Editor sets the board up from the bottom-right
-  cluster, not the header: a **Board** button (a cog, with a tooltip) joined to the left of **Style** in one group. The header then has no cog, and no hairline is left before where it was. Board opens the **Configure Board** panel the way
+  cluster, not the header: a **Board** button (a cog, with a tooltip), the last of the pinned bar, left of **Style** (a tool in Tools,
+  pinned by default on a Board tab, Work Tracker 1845, [The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)). The header then has no cog, and no hairline is left before where it was. Board opens the **Configure Board** panel the way
   Style opens Tab Style: on a screen wider than a phone it flies up from the button, its bottom-right corner just
   above the cluster's right edge; on a phone it is a bottom sheet; without the cluster on screen it is a centred
   dialog. Nothing dims, as each change applies live; a click outside, Escape or the close button closes it, and

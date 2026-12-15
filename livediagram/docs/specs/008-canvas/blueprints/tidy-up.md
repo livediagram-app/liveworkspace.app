@@ -25,7 +25,7 @@ Scope, by file:
 | `apps/editor/components/canvas/TidyUpPopover.tsx`                                                                      | The popover: the Auto Layout tiles, the Auto-align row, the empty and locked notes, Escape |
 | `apps/editor/components/canvas/tidy-up-drawings.tsx`                                                                   | The five tile drawings                                                                     |
 | `../packages/ui/src/icons/editor-chrome.tsx`                                                                           | `TidyUpIcon`: Lucide `brush-cleaning` at the cluster's 20 px                               |
-| `apps/editor/components/canvas/LayersThemeStrip.tsx`                                                                   | The Tidy Up segment, first in the strip                                                    |
+| `apps/editor/components/canvas/corner-tools.tsx`                                                                       | `tidyUpClusterTool`: Tidy Up as a corner tool, pinned by default in Diagram mode           |
 | `apps/editor/hooks/canvas/useDockPopovers.ts`                                                                          | `'tidy-up'` in `DockPanel`, its width, its `UI·Opened·TidyUp`                              |
 | `apps/editor/components/canvas/useCanvasChromePanels.tsx`                                                              | `tidyUpPopoverEl`, and closing it when the button goes                                     |
 | `apps/editor/components/canvas/CanvasChrome.tsx`, `CanvasCornerCluster.tsx`                                            | Passes the segment to the strip, renders the popover beside the corner layer               |
@@ -186,7 +186,7 @@ present-only tick, inside the budget above. No LCP impact (lazy).
 
 | Spec rule                                                                                                   | Test                                                                                         |
 | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Button left of Layers, only when offered                                                                    | `LayersThemeStrip.test.tsx`                                                                  |
+| Button left of Layers, only when offered                                                                    | `corner-tools.test.tsx`                                                                      |
 | Diagram-only, Editor-only, not in Zen                                                                       | `tidy-up-actions.test.ts` (`tidyUpOffered`)                                                  |
 | Five tiles in order + Auto-align row                                                                        | `TidyUpPopover.test.tsx`                                                                     |
 | Press ends preview, runs, closes, in order                                                                  | `TidyUpPopover.test.tsx`                                                                     |

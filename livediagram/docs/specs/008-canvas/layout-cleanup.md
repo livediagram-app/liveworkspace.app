@@ -301,10 +301,12 @@ a component's nodes are positioned:
 
 ## The Tidy Up button
 
-Diagram mode has a **Tidy** button in the bottom-right cluster, the segment immediately
-**left of Layers** in the Layers and Theme strip ([Editor app](../007-editor/editor-app.md)): Tidy Up,
-Layers, the Theme & Canvas brush, all three about how the tab is arranged and how it looks rather
-than what is on it. Its glyph is a broom. It opens the **Tidy Up popover** above it, like the
+Diagram mode has a **Tidy** button in the bottom-right cluster, immediately **left of Layers** in the pinned bar
+([Editor app](../007-editor/editor-app.md)): Tidy Up and Layers, then Style, all about how the tab is arranged and how it
+looks rather than what is on it. **Tidy Up is a tool in Tools** (Work Tracker 1845, [The corner's buttons are
+tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)): in Tools' Canvas group, pinnable and unpinnable, and pinned by
+default in Diagram mode, so the corner looks as it did until someone unpins it; unpinned, it opens from Tools, its
+popover above the Tools button. Its glyph is a broom. It opens the **Tidy Up popover** above it, like the
 strip's other buttons (one open at a time, a second press or a press outside closes it).
 
 ### Where it shows
@@ -313,9 +315,9 @@ strip's other buttons (one open at a time, a second press or a press outside clo
   (strokes, a session board), so the button is not there; the command palette still
   reaches the tidiers.
 - **On a phone too.** Diagram mode's phone cluster is one row with room for it: Undo and Redo, the
-  Tidy Up, Layers and Theme strip, then Fit. There is no hover on touch, so a tap on a tile is the
+  pinned Tidy Up and Layers, Style, then Fit. There is no hover on touch, so a tap on a tile is the
   press; the popover fits the screen's width.
-- **Not in Zen**, not during the welcome flow: the strip itself is hidden there.
+- **Not in Zen**, not during the welcome flow: the pinned bar hides it there.
 - **A locked tab** shows the button, with every tile inert under a "This tab is locked" note, since
   unlocking it is the one step that makes the tidiers work.
 

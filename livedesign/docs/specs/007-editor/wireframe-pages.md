@@ -358,8 +358,9 @@ A wireframe is handed to the people who build it. **Inspect** is how they read i
 to see its size, position, the spacing round it, its colours, border, corners and text style, copy
 them as CSS or as plain values, and export a picture of it, with nothing on the page able to change.
 
-- **Where it is**: the **Inspect** button in the bottom-right cluster, joined after Contents in the
-  pages strip, while the tab is a wireframe tab (its pages are wireframe pages). It is a canvas tool:
+- **Where it is**: the **Inspect** button in the bottom-right cluster, after Contents in the pinned bar (a tool in
+  Tools, pinned by default there, Work Tracker 1845, [The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)), while the tab is
+  a wireframe tab (its pages are wireframe pages). It is a canvas tool:
   pressed, it holds the canvas in Inspect until pressed again, Escape, or another tool (V, H). The
   command palette offers it too (**Inspect Tool**). It is offered for every role and on a phone.
 - **A press selects, nothing else**: a press on an element selects it to inspect (a press on the
@@ -545,7 +546,8 @@ exporting. Linking the element again, or clearing its link, mends it.
 **Flow view** draws the prototype's map on the canvas: an arrow from each linked element to the screen it goes to,
 so a team sees every path through the screens at once while it edits them.
 
-- **Turning it on**: **Flow** in the bottom-right cluster, joined after Inspect in the pages strip while the tab is a
+- **Turning it on**: **Flow** in the bottom-right cluster, after Inspect in the pinned bar (a tool in Tools, pinned by
+  default) while the tab is a
   wireframe tab, for every role and on a phone. It is a toggle: pressed while the view is on (its accessible name
   **Flow View**, its hover card "Draw an arrow from each linked element to the screen it goes to."). The command
   palette offers it too (**Show Flow View** / **Hide Flow View**). It stays on in this browser tab until turned off,

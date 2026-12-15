@@ -50,7 +50,7 @@ changes answered and dropped; never the instruction, the tab or the reply.
   "Ask for changes to this {noun}." ("Ask about this {noun}." for a Viewer), `keepOpen` (the canvas is worked on beside
   it), and a `view` that lazy-loads `PlanAiToolView`. Published through the Tools door (`usePublishToolsItems('plan-ai',
 ...)`) by `CanvasChrome` while AI is on (`useAiEnabled`), the tab has a Plan kind (`usePlanTabKind`) other than a
-  Session tab, and the editor is not an embed. No `PlanAiButton`, no `ai` on `PlanCardsClusterStrip`, no `plan-ai`
+  Session tab, and the editor is not an embed. No `PlanAiButton`, no `ai` among the corner tools, no `plan-ai`
   dock panel.
 - `PlanAiToolView` (`PlanAiPanel.tsx`): fills the Tools view (`flex min-h-0 flex-1 flex-col`), sending
   `Plan·Opened·PlanAi` once as it mounts. A guest

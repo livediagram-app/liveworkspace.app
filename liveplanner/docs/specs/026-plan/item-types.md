@@ -1336,8 +1336,13 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
   hover card reads "Card Types" over "The kinds of card this plan's boards hold, and the fields each one has.".
   It opens the panel as a popover hanging above the button, as Layers does from its button; it closes on a
   press outside, a second press of the button, or leaving Plan mode.
-- The button is the panel's only door: Plan mode has [no palette](plan-mode.md#no-palette), so no Toolbar strip
-  button opens it.
+- **Card Types is a tool in Tools** (Work Tracker 1845; Thomas, 2026-12-15: "I also wanted Card Types to be a tool,
+  but only show it to Editors"; [The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)): in Tools' Canvas group, pinnable and
+  unpinnable, and pinned by default wherever its button showed (an Editor's, while the tab shows cards), so the button
+  sits in the pinned bar as before until the Editor unpins it; unpinned, it opens from Tools, its popover above the
+  Tools button. **Editors only**: a Participant, a Viewer or a link visitor never sees it, in Tools or the bar.
+- The button (or Tools) is the panel's only door: Plan mode has [no palette](plan-mode.md#no-palette), so no Toolbar
+  strip button opens it.
 - The panel is 34 rem (544 px) wide on desktop, two types to a row; on a phone the screen's width less a margin,
   one to a row. It lists the
   catalogue as **one list**, in its order, with no headings: no type is marked apart from another, wherever it came
@@ -1363,12 +1368,8 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
 - Someone who may only view the project sees the list without the edit and add controls (a stored link or an
   embed that still reaches the panel).
 - **Share roles: the panel and every door into it are an Editor's** ([Share roles](../013-workspace/share-roles.md#what-a-participant-changes)),
-  since only an Editor changes card types. A Participant or a Viewer gets no Card Types button in the strip and no
-  Card Types row in its folded phone menu, and the Boards
-  tour's Card Types track (the one that points at the button) is never offered to them. **Find a Card** stays for
-  every role. A non-editor on a plan with **no card types** has nothing left in the strip (no Find a Card, no
-  Trash), so no strip shows, never an empty one; on a phone a non-editor's strip holds at most Find a Card, so it
-  shows that button itself rather than a More Card Tools menu of one row.
+  since only an Editor changes card types. A Participant or a Viewer gets no Card Types tool, in Tools or the pinned
+  bar, and the Boards tour's Card Types track (the one that points at the button) is never offered to them.
 
 ## Add Card Type
 

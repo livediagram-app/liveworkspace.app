@@ -251,8 +251,8 @@ under way, and on a phone. A slider moved with the pointer lets go of the focus,
 
 ### The Photo panel
 
-A **Photo** button joins the bottom-right cluster's pages strip, right after **Contents** in the same frame
-([Pages](../007-editor/pages-mode.md) "Contents"), while a photo page is in focus for someone who may edit it or a
+A **Photo** button joins the bottom-right cluster's pinned bar, right after **Contents** (a tool in Tools, pinned by
+default while it is offered: Work Tracker 1845, [The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed); [Pages](../007-editor/pages-mode.md) "Contents"), while a photo page is in focus for someone who may edit it or a
 Participant. A press opens the Photo panel as a popover over it, 360 px wide (no taller than the room under the palette); it stays open while the photo is worked
 on (a press outside it never closes it) until the button is pressed again or focus leaves the page. It has three tabs
 as the shared segmented control:

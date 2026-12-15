@@ -76,8 +76,8 @@ Sensible settings, remembered for the person on this device:
 
 ### The settings popover
 
-- **The mode's control**: while Magnifier is on, a **Magnifier** button joins the bottom-right cluster (beside the
-  zoom controls), showing the magnifier glyph and the current magnification ("2x"). Pressing it opens the settings
+- **The mode's control**: while Magnifier is on, a **Magnifier** button joins the bottom-right cluster (the last of
+  the pinned bar, left of Style; a tool in Tools pinned by default while Magnifier is on, Work Tracker 1845), showing the magnifier glyph and the current magnification ("2x"). Pressing it opens the settings
   as a small popover above it, the way Tidy Up's does; pressing it again, Escape, or a press outside closes it.
   Leaving Magnifier closes it and takes the button away.
 - **In the popover**, under the title "Magnifier": the **Magnification** slider with its value, the **Size** choice

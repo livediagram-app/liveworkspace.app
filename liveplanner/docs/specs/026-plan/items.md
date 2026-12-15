@@ -537,10 +537,11 @@ recurrence, in `@liveplanner/items` (`repeat.ts`): no other product repeats anyt
   ([Card tables](../029-sheets/sheet.md#card-tables)). On an empty tab, or one of only diagrams, stickies and plain
   Sheets, it is hidden: those buttons would be noise there. It comes back the moment such an element arrives (a board
   placed, a Sheet set up from Plan Cards), and goes when the last one leaves.
-- **On a phone beside the Session strip** (a tab whose cards take votes) the strip is one **More Card Tools** button,
-  its menu holding Card Types and the Trash (the Trash's only door on a
-  phone), for an editor alone; each opens its panel above that button. A Participant or Viewer has none of them, so
-  no strip shows ([The Card Types panel](item-types.md#the-card-types-panel)) ([Session tools](../012-collaboration/session-tools.md#the-session-strip)).
+- **They are tools** (Work Tracker 1845, [The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)): the Trash and Card Types are in
+  Tools' Canvas group, pinnable, and pinned by default where their buttons showed, so they sit in the pinned bar as
+  before. The Trash's button never showed on a phone, so there it waits in Tools, unpinned (its door on a phone), and
+  a phone no longer folds them into a More Card Tools button: the bar's own +N does that work. Both are an Editor's
+  alone: a Participant or Viewer has neither, in Tools or the bar ([The Card Types panel](item-types.md#the-card-types-panel)).
 - On a wide desktop (1440 px and up) each of its buttons is named beside its icon in one short word (**Trash**,
   **Find**, **Types**), as the cluster's other strips are ([Editor app](../007-editor/editor-app.md)); narrower,
   they are icons alone. Their accessible names and hover cards keep the fuller labels (Find a Card, Card
@@ -552,13 +553,14 @@ recurrence, in `@liveplanner/items` (`repeat.ts`): no other product repeats anyt
   on All Cards). A trashed item keeps the status it had under `trashedFrom`.
 - **The button shows only while the Trash holds a card** (owner, 2026-12-13: "don't show trash down by Card Types if
   trash is empty"; the rule the workspace's Trash tab follows). With no trashed card the strip is Find a Card and Card
-  Types alone, and the folded More Card Tools menu has no Trash row; the first card trashed brings the button back.
+  Types alone, and Tools has no Trash; the first card trashed brings it back.
   Emptying the Trash, or restoring its last card, hides it and closes its panel if open, focus moving to Card Types. A
   dragged card still gets the **Drop to Trash** target when the Trash is empty, so trashing by drag always works.
 - In Plan mode a **Trash** button leads the bottom-right cluster's Plan strip, on its left before **Find a
-  Card** and **Card Types** (not on a phone, whose cluster has no room for it, unless the strip is folded beside the Session strip, The Plan
-  strip; a card's menu still sends it to the Trash), its count tucked into its corner (beside its name where the strip is named, The Plan strip); with a grey badge of how many cards
-  it holds. While a card is dragged the button opens out into a dashed **Drop to Trash** target, and while the
+  Card** and **Card Types** (pinned by default off a phone; on a phone it waits in Tools, The Plan strip; a card's menu still sends it to the
+  Trash), its count tucked into its corner (beside its name where the strip is named, The Plan strip); with a grey badge of how many cards
+  it holds. While a card is dragged a dashed **Drop to Trash** target shows beside the pinned bar (off a phone, whether or not the
+  Trash is pinned), and while the
   card is over it fills with the brand colour, tips its lid and reads **Let go to trash it** (no motion with reduced motion; the
   colours still change); a card let go there is trashed and the move is announced. That holds wherever the board is:
   a maximised or tab-filling board runs under the bottom-right controls, so the target floats over the board, and

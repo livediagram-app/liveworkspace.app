@@ -1,20 +1,19 @@
 # Tidy Up: blueprint
 
 Derived from [Layout cleanup](../layout-cleanup.md). The editor holds the tidiers (Auto-align and the Auto Layout
-styles) and their hover preview, but mounts no Tidy Up button: `CanvasChrome` passes `LayersThemeStrip` no `tidyUp`,
+styles) and their hover preview, but mounts no Tidy Up button: `CanvasChrome` publishes no Tidy Up corner tool,
 and no command or menu calls `autoAlignTab` / `autoLayoutTab` (`useTabCanvas.ts`). The spec decides; this file adds
 engineering precision.
 
 Scope, by file:
 
-| File                                                 | Role                                                                                   |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `apps/editor/lib/tab-cleanup.ts`                     | `cleanupElements(elements, kind, layers)`: pure, one cleanup over a tab                |
-| `apps/editor/lib/tidy-verdict.ts`                    | `assessCleanup`, `verdictNotice`: whether a cleanup would change anything              |
-| `apps/editor/lib/tidy-engine.ts`                     | `loadTidyEngine`, `tidyEngine`, `withTidyEngine`: the tidiers, loaded on demand        |
-| `apps/editor/hooks/canvas/useCleanupPreview.ts`      | The hover preview: writes a cleanup as a preview, reverts on leave                     |
-| `apps/editor/hooks/canvas/useTabCanvas.ts`           | `autoAlignTab`, `autoLayoutTab`: one undoable commit each, refused when judged a no-op |
-| `apps/editor/components/canvas/LayersThemeStrip.tsx` | Draws the Tidy Up button only when given `tidyUp`                                      |
+| File                                            | Role                                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `apps/editor/lib/tab-cleanup.ts`                | `cleanupElements(elements, kind, layers)`: pure, one cleanup over a tab                |
+| `apps/editor/lib/tidy-verdict.ts`               | `assessCleanup`, `verdictNotice`: whether a cleanup would change anything              |
+| `apps/editor/lib/tidy-engine.ts`                | `loadTidyEngine`, `tidyEngine`, `withTidyEngine`: the tidiers, loaded on demand        |
+| `apps/editor/hooks/canvas/useCleanupPreview.ts` | The hover preview: writes a cleanup as a preview, reverts on leave                     |
+| `apps/editor/hooks/canvas/useTabCanvas.ts`      | `autoAlignTab`, `autoLayoutTab`: one undoable commit each, refused when judged a no-op |
 
 ## Behaviour and state
 

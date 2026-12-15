@@ -20,6 +20,7 @@ precision. Paths are relative to the repository root.
 | `packages/workbench/src/components/chrome/tools-bar-store.ts`               | the tools offered, the mode whose pins show, what Tools has open (FM13)                        |
 | `packages/workbench/src/components/chrome/ToolPin.tsx`                      | `ToolPinButton` (the chip on an icon), `ToolPinLine` (the line above the icons) (FM13)         |
 | `packages/workbench/src/components/chrome/PinnedToolsStrip.tsx`             | `PinnedToolsStrip({ zen, dataTourId })`: the pinned bar, its menu and its +N (FM13)            |
+| `packages/workbench/src/components/chrome/cluster-tools.tsx`                | `CORNER_ORDER`, `clusterToolItem`, `usePublishClusterTools`, `ClusterToolButton` (FM14)        |
 | `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Get Started           |
 
 FM1. `ChromeToolsItem = { id, group, label, shortLabel?, description, icon, onSelect(anchor), inPlace?, view?, count?,
@@ -184,3 +185,42 @@ Vote's dots), `active?` (its own panel open: pressed in the bar) and `keepInZen?
   pin and unpin from Tools and from the bar's right-click and long press, order, defaults overridden for good, per mode,
   tools not offered hidden and kept, +N on desktop and phone, Zen, a pinned view tool opening Tools from its button,
   rank), and each app's `SessionClusterStrip.test.tsx`.
+- The pin's reveal (Work Tracker 1845): `PIN_REVEAL` shows an unpinned chip under a fine pointer on
+  `group-hover/tile` or `group-has-[:focus-visible]/tile`, not `group-focus-within`, so the focus Tools puts on its
+  first icon as a mouse opens it shows no pin, and keyboard focus still does. `ToolPin.test.tsx` locks the classes.
+- Room (Work Tracker 1845): `pinnedRoom(shown, slots)` is `max(slots, lead + (shown > lead ? 1 : 0))`, `lead` the
+  count of leading `pinnedByDefault` tools (the defaults come first, `pinnedToolIds`), so a default pin never folds.
+  `useToolPins` orders the defaults by `cornerOrder` (`defaultPinIds`).
+- No pins in an app (Work Tracker 1845): `usePublishPinnedTools({ ..., pinning: false })` publishes no host, so
+  `useToolPins` is null: Tools draws no `ToolPinButton` or `ToolPinLine`, and `PinnedToolsStrip` draws nothing.
+  liveknowledge's `EditorView` passes it, and its `CanvasChrome` draws no `PinnedToolsStrip`.
+
+FM14. The corner's buttons are tools (Work Tracker 1845). `TOOL_GROUPS` gains `canvas` (title Canvas) between
+Collaborate and Versioning; `ChromeToolsItem` gains `cornerOrder?`. `cluster-tools.tsx`:
+
+- `ClusterTool`: `id`, `label`, `shortLabel?`, `description`, `icon`, `group?` (`canvas` default), `cornerOrder`, `open`,
+  `onToggle(button)`, `pinnedByDefault?` (true default), `count?`, `pinnedButton?` (an own button that reads its live
+  state itself, liveplanner's `TrashSegment`) and `segment` (`label`, `hoverTitle`, `hoverDescription`, `name?`,
+  `dataTourId?`, `toggle?`: the corner segment it drew, so names, hover cards, tour anchors and E2E selectors hold).
+- `clusterToolItem(tool, press)`: the `ChromeToolsItem`, `onSelect(anchor)` calling `press(id, anchor)`, `active` its
+  `open`, its `pinnedButton` a `ClusterPopoverSegment` from `segment` (with a brand `CountBadge` from `count`).
+- `usePublishClusterTools(key, offered)`: `offered` is the cluster's tools now, `null`/`false` for one not offered (its
+  button's old condition). The items are rebuilt while rendering only when their signature (every drawn field but the
+  icon) changes, the toggles read through `useLatest`, and published through `usePublishToolsItems(key, …)`: a cluster
+  rendering again redraws neither Tools nor the bar.
+- `CORNER_ORDER`: session 10, ai 15, pages 20 (+1, +2, +3 for a strip's later buttons), collaborate 30, tidyUp 40,
+  layers 41, board 42, magnifier 50.
+- Builders: `collaborateClusterTool({ openCount, open, onToggle })` (`CollaborateClusterButton.tsx`; id `collaborate`,
+  group `collaborate`, label "Open Collaborate (N open)"), `contentsClusterTool` (`ContentsClusterSegment.tsx`; id
+  `contents`); livediagram's `corner-tools.tsx` (`tidyUpClusterTool`, `layersClusterTool`, `useMagnifierClusterTool`);
+  liveplanner's `plan-corner-tools.tsx` (`planCornerTools`: `plan-trash`, pinned by default off a phone; `card-types`,
+  `editor` only; `board-settings`); livedesign's `photoClusterTool`, `inspectClusterTool`, `useFlowClusterTool`.
+- Each cluster draws Undo / Redo, the page navigator where it has one, `PinnedToolsStrip`, any fixed status mark
+  (liveplanner's `FormProblemsButton`, `TrashDropTarget` while an Editor drags a card off a phone), `ThemeStrip` (now
+  with `open` for `aria-expanded`; livedesign's model tab keeps `ModelViewStrip`), and the zoom controls. Each calls
+  `usePublishClusterTools('corner-tools', [...])` with its tools. livediagram's and liveplanner's `LayersThemeStrip`,
+  `PlanCardsClusterStrip` (its More card tools fold), both `PagesClusterStrip`s and `MagnifierClusterButton` are gone.
+- Tests: `cluster-tools.test.tsx` (the item, its pinned button, publishing only on change, default order, a default pin
+  never folding), `ToolPin.test.tsx`, livediagram's `corner-tools.test.tsx` (per mode defaults), liveplanner's
+  `plan-corner-tools.test.tsx` (Card Types and the Trash by role, the Trash on a phone), and liveknowledge's
+  `no-pins.test.tsx` (Tools draws no pin).
