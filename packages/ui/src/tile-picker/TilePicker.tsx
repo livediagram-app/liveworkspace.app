@@ -312,7 +312,7 @@ export function TilePicker<K extends string>({
                 type="button"
                 aria-pressed={active === n.id}
                 onClick={() => jump(n.id)}
-                className={`inline-flex h-[30px] shrink-0 cursor-pointer items-center rounded-full border px-3 text-[12px] font-medium transition ${active === n.id ? CHIP_ON : CHIP_OFF}`}
+                className={`inline-flex h-11 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-[13px] font-medium transition ${active === n.id ? CHIP_ON : CHIP_OFF}`}
               >
                 <span className="text-optical-line">{n.name}</span>
               </button>

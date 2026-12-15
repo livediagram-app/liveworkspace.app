@@ -66,7 +66,8 @@ export function LayoutBar({
   }, [editing]);
 
   const inBar = slot !== null;
-  const tall = touch ? 'min-h-11' : undefined;
+  // A phone's sheet: every control 44 px tall, two to a row under the hint, so none is left alone on a line.
+  const tall = touch ? (inBar ? 'min-h-11' : 'min-h-11 w-full justify-center') : undefined;
   const controls = editing ? (
     <>
       <p
@@ -76,7 +77,9 @@ export function LayoutBar({
             ? 'mr-1 hidden truncate text-[13px] text-slate-600 xl:block dark:text-slate-300'
             : inBar
               ? 'sr-only text-[13px] text-slate-600 2xl:not-sr-only 2xl:mr-1 2xl:whitespace-nowrap dark:text-slate-300'
-              : 'mr-auto text-[13px] text-slate-600 dark:text-slate-300'
+              : touch
+                ? 'col-span-2 text-[13px] text-slate-600 dark:text-slate-300'
+                : 'mr-auto text-[13px] text-slate-600 dark:text-slate-300'
         }
       >
         {hint}

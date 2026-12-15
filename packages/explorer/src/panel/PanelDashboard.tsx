@@ -312,7 +312,7 @@ export function PanelDashboard({
       onAdd={() => setAdding({ start: 'choose', replace: null, current: null })}
       onCancel={layoutState.cancel}
       onDone={layoutState.done}
-      className="flex"
+      className={sheet && editing ? 'grid grid-cols-2' : 'flex'}
       marker="data-panel-layout-bar"
     />
   );
@@ -323,7 +323,9 @@ export function PanelDashboard({
       ref={root}
       data-panel-dashboard=""
       data-editing={editing ? '' : undefined}
-      className="@container/dash flex flex-col gap-4 p-4"
+      // A card here fits its rows, as Option A draws them: the dashboards' unseen six-row room (Work Tracker 1719)
+      // left a loaded card half empty beside the canvas. It still stands while the read loads.
+      className="@container/dash flex flex-col gap-4 p-4 [&_[data-space-dash-room]>ul.invisible]:hidden"
     >
       <span className="sr-only" role="status" aria-live="polite">
         {announce}

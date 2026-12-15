@@ -64,7 +64,7 @@ export function Body({
   children: ReactNode | null;
 }) {
   return (
-    <div data-space-dash-room="" className="grid [&>*]:[grid-area:1/1]">
+    <div data-space-dash-room="" className="grid grid-cols-[minmax(0,1fr)] [&>*]:[grid-area:1/1]">
       <RowsSkeleton ghost={!loading} />
       {loading ? null : failed ? (
         <div className="self-center">
