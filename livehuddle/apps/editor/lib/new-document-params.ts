@@ -8,7 +8,7 @@ import { startFirstCategory } from '@liveworkspace/workbench/components/start/st
 // wins over `template`; an unknown or retired kind is ignored rather than guessed.
 export function linkedTemplateKind(search: string): TemplateKind | null {
   const params = new URLSearchParams(search);
-  if (params.has('blank')) return 'blank-session';
+  if (params.has('blank') || params.get('as') === 'meeting') return 'blank-session';
   return templateKindOf(params.get('template'));
 }
 
@@ -22,7 +22,16 @@ const START_BLANK_VALUE = 'blank';
 
 export function startsBlank(search: string): boolean {
   const params = new URLSearchParams(search);
-  return params.has('blank') || params.get('start') === START_BLANK_VALUE;
+  return params.has('blank') || params.get('start') === START_BLANK_VALUE || startsMeeting(search);
+}
+
+// Start a Meeting (`?as=meeting`; docs/specs/012-collaboration/meetings.md "Starting a Meeting"): a new Space named
+// Untitled Meeting, its one tab the blank's Avatar Pad set to open as a Meeting, its start closed, opened straight into
+// the Meeting view. A template or a category in the same link is ignored: a Meeting starts from nothing.
+export const MEETING_DOCUMENT_NAME = 'Untitled Meeting';
+
+export function startsMeeting(search: string): boolean {
+  return new URLSearchParams(search).get('as') === 'meeting';
 }
 
 // The start's search preset (`?q=`; docs/specs/007-editor/new-document-route.md): words to open the new document's

@@ -3,11 +3,13 @@ import { templateCreateHref } from '@livehuddle/templates';
 import {
   choosePlacementAgainUrl,
   linkedTemplateKind,
+  newSpaceStartFirst,
   newSpaceKind,
   placementParamsFromSearch,
   SEARCH_PRESET_MAX,
   startPresetQuery,
   startsBlank,
+  startsMeeting,
 } from './new-document-params';
 
 describe('linkedTemplateKind (docs/specs/007-editor/new-document-route.md "What a /new link can ask for")', () => {
@@ -108,5 +110,18 @@ describe('startsBlank (docs/specs/007-editor/new-document-route.md "What a /new 
     expect(startsBlank('?start')).toBe(false);
     expect(startsBlank('?start=templates')).toBe(false);
     expect(startsBlank('?template=team-pod')).toBe(false);
+  });
+});
+
+// docs/specs/012-collaboration/meetings.md "Starting a Meeting": `/new?as=meeting`.
+describe('startsMeeting', () => {
+  it('reads ?as=meeting as a Meeting: the blank, its start closed, any template ignored', () => {
+    expect(startsMeeting('?as=meeting')).toBe(true);
+    expect(startsMeeting('?as=meeting&template=team-pod&folder=f1')).toBe(true);
+    expect(linkedTemplateKind('?as=meeting&template=team-pod')).toBe('blank-session');
+    expect(startsBlank('?as=meeting')).toBe(true);
+    expect(newSpaceStartFirst('?as=meeting&category=office')).toBeNull();
+    expect(startsMeeting('?as=space')).toBe(false);
+    expect(startsMeeting('')).toBe(false);
   });
 });

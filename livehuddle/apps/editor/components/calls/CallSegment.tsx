@@ -19,6 +19,12 @@ type SegmentTone = 'rest' | 'live' | 'warn' | 'muted' | 'hand';
 /** Whether the call group names its buttons: on a desktop, never on a phone (CallDock; owner 2026-11-07). */
 export const CallNames = createContext(false);
 
+/**
+ * Who else in your Meeting shares a screen, by name (docs/specs/012-collaboration/meetings.md "One screen at a time"):
+ * Share Screen then reads "Sam is sharing", disabled. Null in the Space, or while nobody else shares.
+ */
+export const MeetingSharerName = createContext<string | null>(null);
+
 const TONE: Record<SegmentTone, string> = {
   // Say's own rest tone: the brand tint.
   rest: TOOLBAR_TRIGGER_TONE,

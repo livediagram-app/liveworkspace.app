@@ -20,6 +20,7 @@ import {
   setReceptionistWelcomed,
 } from '@/lib/receptionist/receptionist-store';
 import { withTopicHeard } from '@/lib/receptionist/receptionist-topics';
+import { useMeeting } from '@/lib/meeting/meeting-store';
 
 const NO_TOPICS: readonly string[] = [];
 
@@ -74,7 +75,10 @@ export function ReceptionistHost() {
   }, [topicId, heardRef, writeRef]);
 
   const startPanelOpen = useStartPanelOpen();
-  const canWork = ctx.hydrated && !startPanelOpen && !ctx.anyWelcomeOpen && !ctx.embedMode;
+  // The Meeting view offers nothing about the 3D Space (docs/specs/012-collaboration/meetings.md "No 3D nagging").
+  const inMeeting = useMeeting() !== null;
+  const canWork =
+    ctx.hydrated && !startPanelOpen && !inMeeting && !ctx.anyWelcomeOpen && !ctx.embedMode;
   const offered = receptionist.here && canWork;
   // The footer's button reads Ask Receptionist while he is here; unlike a tour it stays, as he answers as often as asked.
   useOfferTour(

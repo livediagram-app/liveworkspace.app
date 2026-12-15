@@ -16,6 +16,7 @@ import { focusSpace } from '@/lib/mini-view/mini-view-window';
 import type { MiniPerson } from '@/lib/mini-view/mini-view-people';
 import { Badge } from '../RaisedHands';
 import { Bars } from '../TalkingBars';
+import { InAMeetingPill } from '@/components/meeting/MeetingBadges';
 
 /** A row's hand: none, raised, or let speak (the brand's microphone). */
 export type MiniHand = Exclude<HandState, 'down'> | null;
@@ -57,6 +58,7 @@ function MiniBust({
 export function miniRowLabel(person: MiniPerson, hand: MiniHand, speaking: boolean): string {
   const parts = [person.name];
   if (person.status) parts.push(avatarStatusLabel(person.status));
+  if (person.meeting) parts.push('in a meeting');
   if (hand === 'raised') parts.push('hand raised');
   if (hand === 'speaking') parts.push('let speak');
   if (speaking) parts.push('speaking');
@@ -83,8 +85,11 @@ function MiniViewRowView({
     >
       <MiniBust config={person.config} color={person.color} speaking={speaking} />
       <span aria-hidden className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] leading-5 font-medium text-slate-900 dark:text-slate-100">
-          {person.name}
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="block truncate text-[13px] leading-5 font-medium text-slate-900 dark:text-slate-100">
+            {person.name}
+          </span>
+          {person.meeting ? <InAMeetingPill small /> : null}
         </span>
         {person.status ? (
           <span className="flex items-center gap-1 text-xs leading-4 text-slate-600 dark:text-slate-300">

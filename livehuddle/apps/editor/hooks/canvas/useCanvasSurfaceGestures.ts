@@ -58,7 +58,7 @@ const inCornerCluster = (target: EventTarget | null): boolean =>
  * bubble too (docs/specs/008-canvas/receptionist.md "Asking the Receptionist").
  */
 const CHROME_OVER_CANVAS =
-  '[data-talking-bars], [data-call-bubbles], [data-call-maximised], [data-receptionist], [data-receptionist-bubble]';
+  '[data-talking-bars], [data-call-bubbles], [data-call-maximised], [data-receptionist], [data-receptionist-bubble], [data-meeting-view], [data-meeting-badge]';
 
 // How presses on the bare canvas surface route between the tools
 // (docs/specs/008-canvas/canvas-and-palette.md), lifted out of Canvas's JSX: the capture-phase

@@ -26,7 +26,7 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { callsModeAllows } from '@livehuddle/api-schema';
 import { lucideGlyph } from '@livehuddle/ui';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import {
   useCallActions,
   useCallSelf,
@@ -35,7 +35,8 @@ import {
 } from '@/lib/calls/calls-store';
 import { useCallMinutes } from '@/lib/calls/call-minutes-store';
 import { localOnly, selfCamera, selfScreen } from '@/lib/calls/local-preview';
-import { Segment } from './CallSegment';
+import { MeetingSharerName, Segment } from './CallSegment';
+import { sharingLabel } from '@/lib/meeting/meeting-words';
 import {
   CameraSegment,
   LiveMicSegment,
@@ -289,6 +290,8 @@ function screenText(self: CallSelf, live: boolean): MediaText {
 // has neither; in a call Share Screen sends for an Editor and previews for a Participant; under audio only in a call
 // both give way to one calm Video Paused.
 function MediaSegments({ self, actions }: { self: CallSelf; actions: CallActions }) {
+  // In a Meeting another member's screen holds the one stage (meetings.md "One screen at a time").
+  const taken = useContext(MeetingSharerName);
   if (!self.canSpeak) return null;
   const live = self.phase === 'live';
   if (live && !callsModeAllows(self.mode, 'video')) {
@@ -315,7 +318,16 @@ function MediaSegments({ self, actions }: { self: CallSelf; actions: CallActions
   return (
     <>
       {showCamera ? <CameraSegment self={self} actions={actions} /> : null}
-      {showScreen ? (
+      {showScreen && taken && screen === 'off' ? (
+        <Segment
+          label={sharingLabel(taken)}
+          name={sharingLabel(taken)}
+          title={sharingLabel(taken)}
+          description="One screen at a time in a meeting. Share yours when they stop."
+          icon={<ScreenIcon />}
+          disabled
+        />
+      ) : showScreen ? (
         <Segment
           label={scrText.label}
           name={screen === 'starting' ? 'Choosing…' : on ? 'Sharing' : 'Share'}
