@@ -960,7 +960,9 @@ In the card panel, on a tab of its own, **Activity**, never mixed with the threa
   the bar: [plan-board.md](plan-board.md) "Open an item"), so a type with one tab now shows a tab bar of two. It is
   not counted in a type's 6 tabs. **Comments** shows only the card's comment threads.
 - It **is not the tab a card opens on**: the panel opens on the type's first tab (Overview), so opening a card reads
-  no history. History is read when Activity is picked (above). Which tab is picked is not remembered: each card
+  no history for Activity. History is read when Activity is picked (above), and by a layout's status track, which
+  ticks the states the card has been in ([Card conditions](card-conditions.md#the-status-track)): one request,
+  shared. Which tab is picked is not remembered: each card
   opens on its first tab.
 - **A timeline**, newest first, in **day groups** headed **Today**, **Yesterday**, then the date ("Mon 27 Oct", with
   the year when it is not this one). Down its left runs a thin **rail**: each **run** (entries by one person, one
