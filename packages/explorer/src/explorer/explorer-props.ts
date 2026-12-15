@@ -106,7 +106,8 @@ export type ExplorerProps = {
   /** The hero's question and lead; each app's kind has its own by default. */
   heroWords?: HeroWords;
   /** Controlled: whether the person hid Home's hero (a synced setting). Uncontrolled (remembered in this
-   *  browser) when omitted. */
+   *  browser) when omitted. A host still reading its setting passes undefined: the setting as this browser last read
+   *  it stands in, so the first paint matches it (Work Tracker 1833). */
   heroHidden?: boolean;
   /** Called when the person hides the hero with its close. */
   onHideHero?: () => void;

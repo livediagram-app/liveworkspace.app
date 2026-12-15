@@ -332,6 +332,12 @@ timeline and rail of 2026-11-24):
   by 2 grid of small tiles, and Recent is rows.
 - **Left off Home**: Shared With You Recently (it lives on Shared With Me) and Spaces (the sidebar lists them). New's
   items are not a section: what was made lately counts as activity for Continue and Recent.
+- **A hidden hero stays hidden from the first paint** (Work Tracker 1833). Its close is the host's synced setting (an
+  account's `homeBanner`), or this browser's own choice for a guest. A host that reads the setting after the Explorer
+  opens (liveworkspace.app reads an account's settings once the person is known) would otherwise draw the hero for a
+  frame and fold it away, shifting Home under the person. So the Explorer keeps the host's last word per app and person
+  in this browser and paints with it until the setting is read. A device that has never read the setting shows the
+  hero, the default. Showing it again from Settings is kept the same way.
 
 #### What you can make, on Home's hero
 

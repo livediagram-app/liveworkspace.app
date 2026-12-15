@@ -6,6 +6,7 @@ import type { ExplorerView } from '../views';
 import { heroGreeting, kindWords } from '../words';
 import { Explorer, type ExplorerProps } from './Explorer';
 import { heroPills, spacesView } from './HomeHero';
+import { HERO_LAST_KEY } from './explorer-prefs';
 
 // Home's hero (ported from liveplanner's HomeHero tests): the greeting is the page's heading, the pills count
 // what the Explorer reads and open their views, New sits inside the large field, the host's art and words
@@ -364,5 +365,101 @@ describe('Home’s hero', () => {
     await screen.findByRole('heading', { level: 1, name: 'Recent' });
     expect(document.querySelector('[data-home-hero]')).toBeNull();
     expect(countCalls(index)).toHaveLength(0);
+  });
+});
+
+// Work Tracker 1833: a hidden hero showed for a frame on load, then folded away, while the host read its setting.
+describe('Home’s hero, hidden, on the first paint', () => {
+  afterEach(() => {
+    localStorage.clear();
+    cleanup();
+  });
+
+  // Every hero the page ever drew, from before the first render: a frame of it counts.
+  function watchHero() {
+    const seen: Element[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const r of records)
+        for (const node of r.addedNodes)
+          if (node instanceof Element) {
+            if (node.matches('[data-home-hero-fold]')) seen.push(node);
+            seen.push(...node.querySelectorAll('[data-home-hero-fold]'));
+          }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return {
+      seen: () => {
+        for (const r of observer.takeRecords())
+          for (const node of r.addedNodes)
+            if (node instanceof Element && node.querySelector('[data-home-hero-fold]'))
+              seen.push(node);
+        observer.disconnect();
+        return seen;
+      },
+    };
+  }
+
+  it('never draws the hero while the host still reads a setting this browser last saw hidden', async () => {
+    localStorage.setItem(HERO_LAST_KEY('liveplanner', 'user_me'), '1');
+    const watch = watchHero();
+    const { rerender } = renderHome(createFakeIndex());
+    // The first render, before any effect or read: no hero, Home's own header.
+    expect(document.querySelector('[data-home-hero-fold]')).toBeNull();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeTruthy();
+    // The host's setting arrives, hidden: still nothing to fold.
+    rerender(
+      <Explorer
+        app="liveplanner"
+        client={createFakeIndex().client}
+        view={{ kind: 'home' }}
+        onNavigate={vi.fn()}
+        itemHref={(item) => `/open/${item.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        heroHidden
+      />,
+    );
+    expect(watch.seen()).toEqual([]);
+  });
+
+  it('shows the hero at once when this browser last saw it shown, or has never seen the setting', async () => {
+    localStorage.setItem(HERO_LAST_KEY('liveplanner', 'user_me'), '0');
+    // Hidden by a guest in this browser before: the account's own last word wins.
+    localStorage.setItem('liveworkspace:explorer-hero-hidden:liveplanner', '1');
+    renderHome(createFakeIndex());
+    expect(document.querySelector('[data-home-hero-fold="open"]')).toBeTruthy();
+    cleanup();
+    localStorage.clear();
+    renderHome(createFakeIndex());
+    expect(document.querySelector('[data-home-hero-fold="open"]')).toBeTruthy();
+  });
+
+  it('keeps the host’s word for the next load, per app and person', () => {
+    const view = renderHome(createFakeIndex(), { heroHidden: true });
+    expect(localStorage.getItem(HERO_LAST_KEY('liveplanner', 'user_me'))).toBe('1');
+    view.rerender(
+      <Explorer
+        app="liveplanner"
+        client={createFakeIndex().client}
+        view={{ kind: 'home' }}
+        onNavigate={vi.fn()}
+        itemHref={(item) => `/open/${item.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        heroHidden={false}
+      />,
+    );
+    expect(localStorage.getItem(HERO_LAST_KEY('liveplanner', 'user_me'))).toBe('0');
+    expect(localStorage.getItem(HERO_LAST_KEY('liveplanner', 'user_other'))).toBeNull();
+  });
+
+  it('hides at once on its close while the host still reads its setting', async () => {
+    localStorage.setItem(HERO_LAST_KEY('liveplanner', 'user_me'), '0');
+    const onHideHero = vi.fn();
+    renderHome(createFakeIndex(), { onHideHero });
+    const [close] = await screen.findAllByRole('button', { name: 'Hide Home Banner' });
+    fireEvent.click(close!);
+    expect(onHideHero).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(document.querySelector('[data-home-hero]')).toBeNull());
   });
 });

@@ -178,7 +178,12 @@ function ExplorerInner({
   const view: ExplorerView =
     askedView.kind === 'inbox' && !appHasInbox(app) ? { kind: 'home' } : askedView;
   const shownTeams = useTeams().teams;
-  const [heroHidden, hideHero] = useHeroHidden(app, controlledHeroHidden, onHideHero);
+  const [heroHidden, hideHero] = useHeroHidden(
+    app,
+    controlledHeroHidden,
+    onHideHero,
+    viewerId ?? null,
+  );
   // Which apps' items the lists show: every app's each time the Explorer opens, never remembered between visits
   // (one-explorer.md "Which apps"); kept while the person moves from page to page.
   const [apps, setApps] = useAppsInAddress();
