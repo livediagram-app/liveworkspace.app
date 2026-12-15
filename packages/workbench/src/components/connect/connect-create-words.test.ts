@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { BESIDE_KINDS, BESIDE_OFFERS, IndexError } from '@liveworkspace/index-client';
 import {
+  EXPLAINER_HEADING,
+  connectingPoints,
   createErrorWords,
   doorsLine,
   galleryLine,
@@ -19,6 +21,29 @@ import {
 const deck = BESIDE_KINDS['slide-deck'];
 
 describe('the wizard words', () => {
+  // Work Tracker 1840: each point is what connected-tabs.md says connecting does, and nothing more.
+  it("says what connecting does in three points, naming the host's kind", () => {
+    expect(EXPLAINER_HEADING).toBe('What connecting does');
+    expect(connectingPoints('plan')).toEqual([
+      {
+        id: 'tab',
+        title: 'Opens as a tab here',
+        line: "With its app's logo and name. Turn on both ways for a tab back.",
+      },
+      {
+        id: 'role',
+        title: 'At the role you pick',
+        line: 'Anyone who can open this plan can open it, at the role you pick.',
+      },
+      {
+        id: 'own',
+        title: 'Still its own file',
+        line: 'Removing the tab never touches it, and its Share lists the link.',
+      },
+    ]);
+    expect(connectingPoints('diagram')[1]!.line).toContain('this diagram');
+  });
+
   it('names the host on the first step when it has a name', () => {
     expect(doorsLine('Website Relaunch')).toBe(
       'Make something new beside Website Relaunch, or connect a file you have.',

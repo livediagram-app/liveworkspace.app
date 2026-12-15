@@ -2,12 +2,12 @@
 
 // Connect File from the tab bar's Connect a File, and liveknowledge's sidebar (liveworkspace/docs/specs/004-index/
 // connected-tabs.md "From the tab bar", "The Connect File wizard"; Work Tracker 1814, owner 2026-12-15 Direction A): a
-// short wizard in one centred dialog (a sheet on a phone) under the dialog hero header, held at one height so no step
-// moves it. Two doors first: Create Something New (the default) leads to a gallery of every app's kinds, then a light
-// name and template step, then the making; Connect an Existing File is the start screen's Connect list, unchanged.
-// From the second step on the header's Back goes one step back; Escape closes from any step. Making runs through the
-// index's `POST /items/:id/beside` (the kind's app's own template door), and a file whose tab never goes in, or whose
-// making was cancelled, is taken away again (makeBeside), so closing always leaves nothing behind.
+// short wizard in one centred dialog (a tall sheet on a phone) under the dialog hero header, held at one height so no
+// step moves it. Two doors first: Create Something New (the default) leads to a gallery of every app's kinds, then a
+// light name and template step, then the making; Connect an Existing File is the start screen's Connect list,
+// unchanged. From the second step on the header's Back goes one step back; Escape closes from any step. Making runs
+// through the index's `POST /items/:id/beside` (the kind's app's own template door), and a file whose tab never goes
+// in, or whose making was cancelled, is taken away again (makeBeside), so closing always leaves nothing behind.
 import { useId, useRef, useState } from 'react';
 import {
   besideName,
@@ -185,7 +185,7 @@ export function ConnectFileDialog({
             : null;
 
   return (
-    <Dialog open onClose={close} titleId={titleId} size="xl" phoneSheet>
+    <Dialog open onClose={close} titleId={titleId} size="xl" phoneSheet="tall">
       <HeroDialogHeader
         art={connectFileHeroArt}
         titleId={titleId}
@@ -194,14 +194,16 @@ export function ConnectFileDialog({
         onClose={close}
         {...(back ? { onBack: () => go(back, false), backLabel: 'Back' } : {})}
       />
+      {/* One height for every step: 38rem, short of the window's height less the header and the panel's margin, so
+          the footer never leaves the screen; on a phone the tall sheet's, the body filling what the header leaves. */}
       <div
         data-connect-wizard={step}
-        className={`flex h-[min(38rem,80vh)] flex-col text-[var(--cp-text)] ${CONNECT_DEFAULT_INK}`}
+        className={`flex h-[min(38rem,80vh,calc(100dvh-8.5rem))] flex-col text-[var(--cp-text)] max-sm:h-auto max-sm:min-h-0 max-sm:flex-1 ${CONNECT_DEFAULT_INK}`}
         style={inkStyle(undefined)}
       >
         <div
           key={step}
-          className={`flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-5 pb-5 max-sm:px-4 ${
+          className={`flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-5 pb-5 max-sm:px-4 max-sm:pt-4 max-sm:pb-4 ${
             forward ? 'animate-view-forward' : 'animate-view-back'
           } motion-reduce:animate-none`}
         >

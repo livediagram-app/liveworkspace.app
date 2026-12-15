@@ -135,7 +135,9 @@ The wizard (`packages/workbench/src/components/connect/`): `ConnectFileDialog` h
 or the `ConnectFilePanel` under one `HeroDialogHeader`, whose `onBack` goes one step back. Its host props add
 `hostApp` (the suggestion) and `hostTitle` (the name). Each kind's picture is `@liveworkspace/ui/work-art`'s miniature
 of it in its app's brand ramp (`.lw-work-art`, `@liveworkspace/explorer/work-art.css`, which every editor's globals
-import). The words: `connect-create-words.ts`. liveknowledge's sidebar `ConnectFileDialog` is the shared one with its
+import). The doors step's What connecting does is `ConnectExplainer` (`connect-create.tsx`), its points
+`connectingPoints(hostKind)` and its fold `explainerFit` (`EXPLAINER_FOLD_QUERY`, `EXPLAINER_HIDE_QUERY`, read with
+`useMediaQuery`), its tiles in the hero tokens (`HERO_TOKEN_STYLE`). The words: `connect-create-words.ts`. liveknowledge's sidebar `ConnectFileDialog` is the shared one with its
 own line and its row add.
 
 ### Confirming (`PUT /app/items/:id/connections/:cid?tab=` with the host app's key)
