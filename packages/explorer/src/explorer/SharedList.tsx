@@ -10,14 +10,14 @@ import { Chip, Tooltip } from '@liveworkspace/ui';
 import type { ShownItem } from '../data/overlay';
 import { ConfirmDialog } from './lazy-dialogs';
 import { FAN_LIST, LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
-import { DismissIcon, ItemIcon } from '../ui/icons';
-import { RelativeTimeChip } from '../ui/RelativeTimeChip';
+import { DismissIcon } from '../ui/icons';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
-import { AppMark, MadeByAiBadge } from './badges';
+import { AppMark } from './badges';
+import { ChangedDot, FileLineText, MarkBare, useFileFacts } from './FileMarks';
 import { useExplorer } from './context';
 import { useExtras } from './extras';
 import { ItemMenu } from './menus';
-import { ROW_HEIGHT, useItemBits, useOwnerLabel, type RowOptions } from './rows';
+import { ROW_HEIGHT, RowThumb, useItemBits, useOwnerLabel, type RowOptions } from './rows';
 import { useWindowedRange } from './useWindow';
 import { revealAt, useRevealArrived } from './arrived-item';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
@@ -31,7 +31,7 @@ const ROLE_CHIP: Record<Level, string> = {
 };
 
 const GRID =
-  'grid grid-cols-[1fr_80px_32px_32px] sm:grid-cols-[1fr_120px_80px_140px_32px_32px] items-center gap-2';
+  'grid grid-cols-[1fr_80px_32px_32px] sm:grid-cols-[1fr_120px_80px_180px_32px_32px] items-center gap-2';
 
 const LOAD_AHEAD = 40;
 
@@ -127,13 +127,17 @@ const SharedRow = memo(function SharedRow({
   item: ShownItem;
   onDismiss: (item: ShownItem) => void;
 }) {
-  const { Link, renderThumbnail } = useExplorer();
+  const { Link } = useExplorer();
   const { leaving } = useExtras();
   const bits = useItemBits(item);
   const owner = useOwnerLabel(item, true);
   const menu = useRowMenu();
   const title = item.title || 'Untitled';
-  const thumb = renderThumbnail?.(item, 'row');
+  // The file card's marks and line, as the List's rows wear them (one-explorer.md "The file card: a dog-ear sheet"):
+  // View only is the Role chip's here, so it is not marked twice.
+  const facts = useFileFacts(item);
+  const marks = facts.marks.filter((mark) => mark.key !== 'view' && mark.key !== 'shared');
+  const line = facts.line;
   return (
     <li
       data-item-row={item.id}
@@ -145,23 +149,22 @@ const SharedRow = memo(function SharedRow({
       onContextMenu={menu.onContextMenu}
     >
       <span className="flex min-w-0 items-center gap-2">
+        <RowThumb item={item} />
         <AppMark app={item.app} />
-        {thumb ? (
-          <span className="h-7 w-9 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40">
-            {thumb}
-          </span>
-        ) : (
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-slate-400">
-            <ItemIcon />
-          </span>
-        )}
+        {line?.changed ? <ChangedDot className="size-[7px]" /> : null}
         <Link
           href={bits.href}
-          className="truncate text-sm font-medium text-slate-900 transition hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300"
+          className={`truncate text-sm text-slate-900 transition hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300 ${line?.changed ? 'font-bold' : 'font-semibold'}`}
         >
           {title}
         </Link>
-        <MadeByAiBadge item={item} />
+        {marks.length ? (
+          <span data-file-marks="" className="flex shrink-0 items-center gap-2">
+            {marks.map((mark) => (
+              <MarkBare key={mark.key} mark={mark} />
+            ))}
+          </span>
+        ) : null}
       </span>
       <span
         data-owner=""
@@ -176,7 +179,7 @@ const SharedRow = memo(function SharedRow({
         {ROLE_CHIP[item.access]}
       </Chip>
       <span className="hidden min-w-0 items-center sm:flex">
-        <RelativeTimeChip at={item.updatedAt} />
+        {line ? <FileLineText line={line} className="text-[13px]" /> : null}
       </span>
       <Tooltip label={`Dismiss ${title} from Shared With Me`}>
         <button
