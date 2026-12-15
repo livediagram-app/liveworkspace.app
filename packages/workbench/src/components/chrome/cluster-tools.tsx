@@ -48,6 +48,9 @@ export type ClusterTool = {
   /** Its own pinned button where the plain segment will not do (liveplanner's Trash, its count read live). It must draw
    *  from state it reads itself, as the item is rebuilt only when the fields above change. */
   pinnedButton?: ChromeToolsItem['pinnedButton'];
+  /** Joined to the tool before it with no hairline when that tool shares its `seam` (livedesign's Contents, Photo,
+   *  Inspect and Flow, one frame with no dividers before they were tools). */
+  seam?: string;
   /** The segment it drew in the corner, which its pinned button keeps. */
   segment: {
     label: string;
@@ -81,6 +84,7 @@ export function clusterToolItem(
     active: tool.open,
     pinnedByDefault: tool.pinnedByDefault ?? true,
     cornerOrder: tool.cornerOrder,
+    ...(tool.seam ? { seam: tool.seam } : {}),
     ...(count ? { count } : {}),
     pinnedButton:
       tool.pinnedButton ??

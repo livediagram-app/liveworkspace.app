@@ -531,3 +531,21 @@ describe('an app without pins', () => {
     expect(bar()).toEqual([]);
   });
 });
+
+// Work Tracker 1845: tools that shared one frame with no dividers (livedesign's page tools) keep none in the bar.
+describe('a seam between pinned tools', () => {
+  it('draws no hairline between tools that share a seam, and one elsewhere', () => {
+    const own = (id: string, seam?: string) =>
+      tool(id, id.toUpperCase(), {
+        pinnedByDefault: true,
+        ...(seam ? { seam } : {}),
+        pinnedButton: ({ divided }) => <button type="button" data-divided={String(divided)} />,
+      });
+    mount({ items: [own('a'), own('b', 'pages'), own('c', 'pages'), own('d')] });
+    expect(
+      [...document.querySelectorAll('[data-pinned-tool] button')].map((b) =>
+        b.getAttribute('data-divided'),
+      ),
+    ).toEqual(['false', 'true', 'false', 'true']);
+  });
+});

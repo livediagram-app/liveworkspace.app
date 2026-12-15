@@ -559,8 +559,9 @@ recurrence, in `@liveplanner/items` (`repeat.ts`): no other product repeats anyt
 - In Plan mode a **Trash** button leads the bottom-right cluster's Plan strip, on its left before **Find a
   Card** and **Card Types** (pinned by default off a phone; on a phone it waits in Tools, The Plan strip; a card's menu still sends it to the
   Trash), its count tucked into its corner (beside its name where the strip is named, The Plan strip); with a grey badge of how many cards
-  it holds. While a card is dragged a dashed **Drop to Trash** target shows beside the pinned bar (off a phone, whether or not the
-  Trash is pinned), and while the
+  it holds. While a card is dragged the pinned Trash button turns into a dashed **Drop to Trash** target in place, in the pinned
+  bar; with the Trash unpinned (or empty) one target stands on its own beside the bar instead, never two (off a phone;
+  Work Tracker 1845), and while the
   card is over it fills with the brand colour, tips its lid and reads **Let go to trash it** (no motion with reduced motion; the
   colours still change); a card let go there is trashed and the move is announced. That holds wherever the board is:
   a maximised or tab-filling board runs under the bottom-right controls, so the target floats over the board, and

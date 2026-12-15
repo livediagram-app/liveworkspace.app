@@ -28,6 +28,16 @@ export const newTypeOf = (c: Pick<TypesCtx, 'startIds' | 'types'>): ItemTypeDef 
 export const typeShape = (t: ItemTypeDef): string => JSON.stringify([t.fields, t.custom ?? []]);
 
 const TYPES_BUTTON = '[data-tour-id="card-types"]';
+// Card Types is a tool an Editor may unpin (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The corner's
+// buttons are tools"; Work Tracker 1845): then the way in is Tools, its icon once Tools is open, else the Tools button.
+const TOOLS_TYPES = '[data-tools-item="card-types"]';
+const TOOLS_BUTTON = '[data-tools-button]';
+const TYPES_DOORS = [TYPES_BUTTON, TOOLS_TYPES, TOOLS_BUTTON] as const;
+
+/** Where Card Types opens from now: its pinned button, else its icon in an open Tools, else the Tools button. */
+export function cardTypesDoor(doc: Pick<Document, 'querySelector'> = document): string {
+  return TYPES_DOORS.find((sel) => doc.querySelector(sel)) ?? TYPES_BUTTON;
+}
 
 export function typesMissions(boardId: string, firstName: string): Mission<TypesCtx>[] {
   return [
@@ -40,11 +50,14 @@ export function typesMissions(boardId: string, firstName: string): Mission<Types
         '[data-tour-id="card-type-save"]:not(:disabled)',
         '[data-tour-id="card-type-general"] input',
         '[data-add-card-type]',
-        TYPES_BUTTON,
+        ...TYPES_DOORS,
       ],
       lesson: 'A type is a kind of card, with its own colour, glyph and fields.',
       hints: [
-        { text: 'Press Card Types, bottom right, then Add Card Type.', ring: () => TYPES_BUTTON },
+        {
+          text: 'Press Card Types, bottom right (or in Tools), then Add Card Type.',
+          ring: () => cardTypesDoor(),
+        },
         {
           text: 'Name it here, pick a colour, then Save.',
           ring: () => '[data-tour-id="card-type-general"] input',
@@ -56,10 +69,10 @@ export function typesMissions(boardId: string, firstName: string): Mission<Types
       id: 'edit-type',
       title: 'Give It a Field',
       why: 'Open your new type from **Card Types** and press **Add Field**, then save.',
-      points: ['[data-tour-id="card-type-fields"] [data-add-field]', TYPES_BUTTON],
+      points: ['[data-tour-id="card-type-fields"] [data-add-field]', ...TYPES_DOORS],
       lesson: 'Every card of the type gets the field, ready to fill in.',
       hints: [
-        { text: 'In Card Types, press your new type to edit it.', ring: () => TYPES_BUTTON },
+        { text: 'In Card Types, press your new type to edit it.', ring: () => cardTypesDoor() },
         {
           text: 'Add Field is here. Save when you are done.',
           ring: () => '[data-tour-id="card-type-fields"] [data-add-field]',

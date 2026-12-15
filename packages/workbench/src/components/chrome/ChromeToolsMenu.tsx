@@ -111,6 +111,9 @@ export type ChromeToolsItem = {
   pinnedByDefault?: boolean;
   /** Its place among the default pins in the bar, lower first (the corner's old order, `CORNER_ORDER`); 0 when absent. */
   cornerOrder?: number;
+  /** In the pinned bar, no hairline between it and the tool before it when both share this seam (a corner strip that
+   *  had no dividers: livedesign's Contents, Photo, Inspect and Flow). */
+  seam?: string;
   /** Its own button in the pinned bar (the Timer's running clock, the Vote's dots left), in place of the plain one. */
   pinnedButton?: (props: PinnedButtonProps) => ReactNode;
   /** Its own panel is open (a session tool's popover): its pinned button shows pressed. */

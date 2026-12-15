@@ -23,6 +23,8 @@ export function photoClusterTool(panel: {
     description: LINE,
     icon: <PhotoIcon />,
     cornerOrder: CORNER_ORDER.pages + 1,
+    // One frame with the other page tools, no hairline between them, as the pages strip was.
+    seam: 'pages',
     ...panel,
     segment: {
       label: 'Photo',

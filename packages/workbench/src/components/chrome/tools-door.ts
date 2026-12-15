@@ -44,6 +44,17 @@ export function useToolsDoorItems(): readonly ChromeToolsItem[] {
   );
 }
 
+/** Opens a tool published here from outside Tools, as a press on its icon would: its `onSelect`, from the Tools button.
+ *  For a tour reaching a corner tool someone unpinned (footer-tools-menu.md "The corner's buttons are tools"; Work
+ *  Tracker 1845). False when nothing offers it or there is no Tools button to open it from. */
+export function openToolFromTools(id: string): boolean {
+  const item = snapshot.find((i) => i.id === id);
+  const anchor = document.querySelector<HTMLElement>('[data-tools-button]');
+  if (!item || !anchor) return false;
+  item.onSelect(anchor);
+  return true;
+}
+
 // livedocuments' Version History, which lives inside History in Tools (owner, 2026-11-17): its footer publishes how to
 // open it on the open tab while it is offered (offersHistory), and History reads it. Null elsewhere.
 let versions: (() => void) | null = null;

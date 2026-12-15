@@ -7,6 +7,7 @@ import type { Item, ItemTypeDef, PlanBoardSetup, PlanColumn } from '@liveplanner
 import { DEFAULT_BOARD_WIDGETS } from '@liveplanner/items';
 import { describe, expect, it } from 'vitest';
 import {
+  cardTypesDoor,
   newTypeOf,
   setupChanged,
   setupMissions,
@@ -179,5 +180,41 @@ describe('setupChanged', () => {
     expect(setupChanged(setup(), setup())).toBe(false);
     expect(setupChanged(setup(), setup({ title: 'Other' }))).toBe(true);
     expect(setupChanged(setup(), setup({ widgets: ['count'] }))).toBe(true);
+  });
+});
+
+// Work Tracker 1845: Card Types is a tool an Editor may unpin; the Card Types track then points the way in through Tools.
+describe('the way into Card Types', () => {
+  const page = (...attrs: string[]) => {
+    document.body.innerHTML = '';
+    for (const attr of attrs) {
+      const el = document.createElement('button');
+      const [name, value = ''] = attr.split('=');
+      el.setAttribute(name!, value);
+      document.body.append(el);
+    }
+  };
+
+  it('is its pinned button while it has one', () => {
+    page('data-tour-id=card-types', 'data-tools-button');
+    expect(cardTypesDoor()).toBe('[data-tour-id="card-types"]');
+  });
+
+  it('is the Tools button while it is unpinned, then its icon once Tools is open', () => {
+    page('data-tools-button');
+    expect(cardTypesDoor()).toBe('[data-tools-button]');
+    page('data-tools-button', 'data-tools-item=card-types');
+    expect(cardTypesDoor()).toBe('[data-tools-item="card-types"]');
+  });
+
+  it('rings through the same doors in the missions’ points', () => {
+    const make = typesMissions('b', 'Ada')[0]!;
+    expect(make.points?.slice(-3)).toEqual([
+      '[data-tour-id="card-types"]',
+      '[data-tools-item="card-types"]',
+      '[data-tools-button]',
+    ]);
+    page('data-tools-button');
+    expect(make.hints[0]?.ring?.()).toBe('[data-tools-button]');
   });
 });

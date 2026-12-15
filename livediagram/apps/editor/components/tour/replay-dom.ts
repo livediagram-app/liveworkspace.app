@@ -1,5 +1,6 @@
 import { clickTour, findTour } from '@liveworkspace/workbench/components/tour/tour-dom';
 import { revealInScrollers } from '@liveworkspace/workbench/components/tour/tour-reveal';
+import { openToolFromTools } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import type { CursorTarget, Point } from '@/lib/replay/topic';
 import { dockItemSelector } from '@/lib/replay/topics/draw-shared';
@@ -153,11 +154,13 @@ export const OPENABLES: Record<string, Openable> = {
       else clickTour('canvas-theme');
     },
   },
-  // The footer's Tidy Up popover (components/canvas/TidyUpPopover.tsx), by its pinned button (corner-tools.tsx `tidy-up`).
+  // The footer's Tidy Up popover (components/canvas/TidyUpPopover.tsx), by its pinned button (corner-tools.tsx `tidy-up`),
+  // or, unpinned, from Tools, as a press on its icon would (Work Tracker 1845).
   'tidy-up': {
     isOpen: () => !!document.querySelector('[data-tidy-kind]'),
     toggle: () => {
-      clickTour('tidy-up');
+      if (findTour('tidy-up')) clickTour('tidy-up');
+      else openToolFromTools('tidy-up');
     },
   },
   // The palette strip's Search panel (components/palette/ToolbarSearch.tsx), by its own button.

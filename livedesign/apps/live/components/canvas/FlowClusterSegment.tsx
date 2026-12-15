@@ -25,6 +25,8 @@ export function useFlowClusterTool(offered: boolean): ClusterTool | null {
     description: LINE,
     icon: <FlowIcon />,
     cornerOrder: CORNER_ORDER.pages + 3,
+    // One frame with the other page tools, no hairline between them, as the pages strip was.
+    seam: 'pages',
     open: on,
     onToggle: () => toggleFlowView(),
     segment: {

@@ -179,7 +179,12 @@ menu and cluster (`packages/workbench`).
   or switches a view is a tool in Tools, pinnable and unpinnable, and starts pinned exactly where and when its button
   showed: a button shown only on a condition (Collaborate while the tab has a thread or an action, the Magnifier's
   control while the Magnifier is on, the Trash while it holds a card) is offered, and shows pinned, only on that
-  condition. Each keeps its panel, its popover above the pressed button, its name, its count and its tour anchor. Built
+  condition. Each keeps its panel, its popover above the pressed button, its name, its count and its tour anchor.
+  Tools that shared one frame with no dividers keep none between them in the bar (livedesign's Contents, Photo,
+  Inspect and Flow); every other neighbour has its hairline. A pinned Trash's button turns into the drop target in
+  place while a card is dragged, so there is only ever one. A guided tour that points at a corner tool someone
+  unpinned reaches it through Tools instead (livediagram's replay opens Tidy Up from Tools; liveplanner's Card Types
+  track rings the Tools button, then the icon). Built
   once: `clusterToolItem` and `usePublishClusterTools` in `packages/workbench` (blueprint FM14).
   - **Every editor:** Collaborate (group Collaborate).
   - **livediagram:** Tidy Up (Diagram mode, an Editor's), Layers (every mode, an Editor's), the Magnifier's control

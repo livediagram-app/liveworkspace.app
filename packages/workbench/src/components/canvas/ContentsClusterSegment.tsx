@@ -21,6 +21,8 @@ export function contentsClusterTool(panel: {
     description: LINE,
     icon: <ContentsIcon />,
     cornerOrder: CORNER_ORDER.pages,
+    // One frame with the other page tools, no hairline between them, as the pages strip was.
+    seam: 'pages',
     ...panel,
     segment: {
       label: 'Contents',

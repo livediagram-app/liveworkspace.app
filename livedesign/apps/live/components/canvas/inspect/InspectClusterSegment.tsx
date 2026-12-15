@@ -27,6 +27,8 @@ export function inspectClusterTool({
     description: LINE,
     icon: <InspectIcon />,
     cornerOrder: CORNER_ORDER.pages + 2,
+    // One frame with the other page tools, no hairline between them, as the pages strip was.
+    seam: 'pages',
     open: active,
     onToggle: () => onToggle(),
     segment: {
