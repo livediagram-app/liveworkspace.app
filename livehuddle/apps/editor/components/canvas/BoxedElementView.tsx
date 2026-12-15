@@ -31,6 +31,11 @@ import {
   captionBandAlignY,
   captionBandClass,
 } from '@liveworkspace/workbench/components/primitives/icon-band';
+import {
+  iconCaptionBandClass,
+  iconCaptionFit,
+  iconCaptionTextSize,
+} from '@liveworkspace/workbench/components/canvas/icon-caption-fit';
 import { SelectionChromeLayer } from '@/components/canvas/element-parts';
 import { isSvgRenderedShape } from '@/components/canvas/shape-paint-path';
 import { BoxBorderOverlay } from '@/components/canvas/BoxBorderOverlay';
@@ -246,6 +251,11 @@ function BoxedElementViewImpl({
   const textHug = useTextHug(element, isEditing, fontFamily);
 
   const labelPadding = PADDING_PX[element.padding ?? defaultPadding(element)];
+  // An icon's caption at rest reads in whole words, a word too wide for its band stepping it down a size first
+  // (docs/specs/010-palette/technology-icons.md "The caption reads in whole words").
+  const captionFit = iconCaptionBand
+    ? iconCaptionFit(element, label, textSize, labelPadding, isEditing, fontFamily)
+    : null;
 
   // The Text animation on the label's words (docs/specs/028-animation/element-animations.md).
   const textAnim = useLabelTextAnimation(element, label, textColor, isEditing);
@@ -254,8 +264,8 @@ function BoxedElementViewImpl({
   // shape branch, and the inline-icon layout below all share it.
   const flatLabel = renderLabel(
     element,
-    label,
-    textSize,
+    captionFit?.text ?? label,
+    iconCaptionTextSize(captionFit, textSize),
     alignX,
     iconCaptionBand ? captionBandAlignY(alignX, alignY) : alignY,
     labelPadding,
@@ -454,7 +464,9 @@ function BoxedElementViewImpl({
             remoteBorderColor={remoteBorderColor}
             inlineIcon={inlineIcon}
             marker={marker}
-            iconCaptionBand={iconCaptionBand}
+            iconCaptionBand={
+              iconCaptionBand ? iconCaptionBandClass(iconCaptionBand, captionFit) : null
+            }
           />
         </SketchFace>
       </FaceFinishProvider>
