@@ -410,6 +410,8 @@ export const INDEX_ERRORS = [
   'invalid_read',
   // An updates push (one-explorer-contracts.md "What an item pushes") that is malformed or past its bounds.
   'invalid_updates',
+  // A courses push (one-explorer-contracts.md "What an item pushes") that is malformed or past its bounds.
+  'invalid_courses',
   'invalid_form',
   'invalid_form_seen',
   'invalid_events',

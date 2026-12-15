@@ -320,6 +320,15 @@ export const VideoIcon = lucide(
   </>,
   18,
 );
+// Lucide graduation-cap: a course asked of the reader (liveknowledge's Courses), in the Inbox and its notice.
+export const GraduationCapIcon = lucide(
+  <>
+    <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+    <path d="M22 10v6" />
+    <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+  </>,
+  18,
+);
 export const EyeIcon = lucide(
   <>
     <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />

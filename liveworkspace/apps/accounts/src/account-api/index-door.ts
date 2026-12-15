@@ -39,6 +39,27 @@ export async function handleIndexPeople(request: Request, env: Env): Promise<Res
   return json({ people: profiles.map((p) => ({ id: p.id, name: p.name })) });
 }
 
+// POST /api/account/index/organisation-teams {teamId}: every live team of the organisation the team belongs to (the
+// team itself among them), for a course asked of The Organisation (liveworkspace/docs/specs/004-index/
+// one-explorer-contracts.md "What an item pushes", `PUT /app/items/:id/courses`): the index keeps the teams and
+// matches each reader's own. A team it does not know (or one deleted) is in no organisation: `{teams: []}`.
+export async function handleIndexOrganisationTeams(request: Request, env: Env): Promise<Response> {
+  const refused = await refuseIndexCall(request, env);
+  if (refused) return refused;
+  const { teamId } = await readBody(request);
+  if (typeof teamId !== 'string' || teamId.length === 0 || teamId.length > 128)
+    return error(400, 'invalid_team');
+  const { results } = await env.AUTH_DB.prepare(
+    `SELECT t.id FROM team t
+     WHERE t.deletedAt IS NULL AND t.organisationId = (
+       SELECT organisationId FROM team WHERE id = ? AND deletedAt IS NULL)
+     ORDER BY t.id`,
+  )
+    .bind(teamId)
+    .all<{ id: string }>();
+  return json({ teams: results.map((r) => r.id) });
+}
+
 // The index's doors: a POST with the key it shares with accounts, or a refusal.
 async function refuseIndexCall(request: Request, env: Env): Promise<Response | null> {
   const sent = request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];

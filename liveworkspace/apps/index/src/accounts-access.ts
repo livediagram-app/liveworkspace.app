@@ -119,3 +119,30 @@ export function accountsPersonTeams(env: Env): PersonTeams {
     return now && new Set(now.teams.map((t) => t.id));
   };
 }
+
+/** Every live team of a team's organisation, the team among them ([] for one in none), or null when accounts can't
+ *  say: what a course asked of The Organisation reaches (courses.ts). */
+export type OrganisationTeams = (teamId: string) => Promise<string[] | null>;
+
+export function accountsOrganisationTeams(env: Env): OrganisationTeams {
+  return async (teamId) => {
+    const key = env.MERGE_KEY?.trim();
+    if (!key) return null;
+    try {
+      const res = await accountsFetch(env.ACCOUNTS)(
+        `${accountsUrl(env)}/api/account/index/organisation-teams`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ teamId }),
+          signal: deadlineSignal(TIMEOUT_MS),
+        },
+      );
+      if (!res.ok) return null;
+      const { teams } = (await res.json()) as { teams?: unknown };
+      return Array.isArray(teams) ? teams.filter((t): t is string => typeof t === 'string') : null;
+    } catch {
+      return null;
+    }
+  };
+}

@@ -5,6 +5,7 @@
 
 import {
   actionKey,
+  courseKey,
   isInboxRowUnread,
   requestKey,
   suggestionKey,
@@ -18,6 +19,7 @@ import type {
   InboxThread,
   InboxAutomationNotice,
   InboxCallInvite,
+  InboxCourse,
   InboxUpdate,
 } from '@liveworkspace/index-client';
 import type { Located } from '../../types';
@@ -36,6 +38,8 @@ export type InboxSections = {
   calls: InboxCallInvite[];
   // A rule's Notify steps to the person (automations.md): listed under Automations, never counted.
   notices: InboxAutomationNotice[];
+  // Courses asked of the person and not passed (liveknowledge's Courses): listed under Courses, counted.
+  courses: InboxCourse[];
 };
 
 const NONE: InboxSections = {
@@ -48,6 +52,7 @@ const NONE: InboxSections = {
   updates: [],
   calls: [],
   notices: [],
+  courses: [],
 };
 
 /** A card thread shared between two plans reaches the reader through both: one row, the newer (its element is the
@@ -89,6 +94,7 @@ export function inboxSections(data: InboxData | null, viewerId: string | null): 
     updates: data.updates ?? [],
     calls: data.calls ?? [],
     notices: data.notices ?? [],
+    courses: data.courses ?? [],
   };
 }
 
@@ -105,7 +111,8 @@ export const threadNeedsYou = (reason: InboxReason | null): boolean =>
   reason?.kind === 'mention' || reason?.kind === 'yours' || reason?.kind === 'ask';
 
 /** The sidebar's Inbox count: the actions and cards assigned to the person, the threads that ask something of
- *  them (an agent's ask too), the access requests they answer and the suggested edits waiting on their pages, each
+ *  them (an agent's ask too), the access requests they answer, the suggested edits waiting on their pages and the
+ *  courses asked of them, each
  *  while it is unread (inbox-reading.md "Read and unread"); nothing while the Inbox is not read yet. Drawn as a badge only above 0 (`inboxBadge`). Every app's rows, as the Inbox lists them: the
  *  page's sidebar, the panel's rail and the editor's menu button count the same (inbox-notices.md "The count"). */
 export function inboxCount(data: InboxData | null, viewerId: string | null): number | undefined {
@@ -117,6 +124,8 @@ export function inboxCount(data: InboxData | null, viewerId: string | null): num
   for (const a of s.forMe) if (unread(actionKey(a), a.updatedAt)) n++;
   for (const r of s.requests) if (unread(requestKey(r), r.askedAt)) n++;
   for (const r of s.suggestions) if (unread(suggestionKey(r), r.createdAt)) n++;
+  // A course asked of them, until they pass (one-explorer-contracts.md "Inbox", "Courses").
+  for (const r of s.courses) if (unread(courseKey(r), r.askedAt)) n++;
   for (const t of s.threads) {
     if (ownLatestComment(t, viewerId)) continue;
     if (threadNeedsYou(threadReason(t, viewerId)) && unread(threadKey(t), t.latestAt)) n++;
@@ -152,6 +161,7 @@ export type InboxReason =
   | { kind: 'suggestion'; label: 'Suggested an edit' }
   | { kind: 'update'; label: string }
   | { kind: 'call'; label: 'Invited you to a call' }
+  | { kind: 'course'; label: 'Asked you to complete a course' }
   | { kind: 'automation'; label: 'Automation' };
 
 /** Why a thread is on the page: an agent's open ask first (it names what is wanted); then a mention, the most direct

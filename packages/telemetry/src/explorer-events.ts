@@ -67,9 +67,9 @@ export const EXPLORER_TELEMETRY_EVENTS = {
   // The Inbox: opened, a row followed into its app, a failed read retried, the filter bar changed, and a reply or a
   // resolve (or Mark Done) from the reading pane.
   'Activity·Opened': [null],
-  'Activity·Selected': ['Action', 'Card', 'Thread', 'CardThread', 'FormResponses'],
+  'Activity·Selected': ['Action', 'Card', 'Thread', 'CardThread', 'FormResponses', 'Course'],
   'Activity·Loaded': ['Retry'],
-  'Activity·Changed': ['All', 'MyActions', 'AssignedByMe', 'Comments', 'FormResponses'],
+  'Activity·Changed': ['All', 'MyActions', 'AssignedByMe', 'Comments', 'FormResponses', 'Courses'],
   'Activity·Added': ['Reply'],
   'Activity·Resolved': ['Thread', 'Action', 'Card'],
   // The List / Card / Details toggle, and Home's banner closed.

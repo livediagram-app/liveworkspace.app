@@ -18,6 +18,7 @@ import type {
   AppEvent,
 } from './types';
 import type { UpdatePush } from './updates';
+import type { CoursePush } from './courses';
 import type { AutomationSend, AutomationSendResult, CardMove } from './webhooks';
 import type { AutomationStepAnswer, AutomationStepPush } from './automation-steps';
 import type { AgentSentFrom, PlanCardChange, SentFrom } from './plan-sends';
@@ -92,6 +93,9 @@ export function createIndexAppClient({ app, key, baseUrl, fetch: doFetch }: Inde
     // The item's whole set of updates (pages someone watches), replacing what the index held; [] clears it.
     pushUpdates: (itemId: string, updates: readonly UpdatePush[]) =>
       put(`/items/${enc(itemId)}/updates`, { updates }),
+    // The item's whole set of open courses (liveknowledge's Courses), replacing what the index held; [] clears it.
+    pushCourses: (itemId: string, courses: readonly CoursePush[]) =>
+      put(`/items/${enc(itemId)}/courses`, { courses }),
     // A form's response count for the Inbox's Form Responses, or null to take it off.
     pushForm: (itemId: string, tabId: string, form: CollabFormInput | null) =>
       put(`/items/${enc(itemId)}/forms/${enc(tabId)}`, { form }),

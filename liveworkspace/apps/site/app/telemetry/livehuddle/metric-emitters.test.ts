@@ -256,10 +256,10 @@ const INBOX_EVENTS = [
   'Activity·Opened·null',
   'Activity·Loaded·Retry',
   'Activity·Added·Reply',
-  ...['All', 'MyActions', 'AssignedByMe', 'Comments', 'FormResponses'].map(
+  ...['All', 'MyActions', 'AssignedByMe', 'Comments', 'FormResponses', 'Courses'].map(
     (t) => `Activity·Changed·${t}`,
   ),
-  ...['Action', 'Card', 'Thread', 'CardThread', 'FormResponses'].map(
+  ...['Action', 'Card', 'Thread', 'CardThread', 'FormResponses', 'Course'].map(
     (t) => `Activity·Selected·${t}`,
   ),
   ...['Action', 'Card', 'Thread'].map((t) => `Activity·Resolved·${t}`),

@@ -6,13 +6,15 @@
 // forms, threads they replied in and work they handed out are listed but not counted. An access request on an item
 // they manage (request-access.md "In the Inbox") asks something of them, so it counts, as does an agent's suggested
 // edit waiting on a page of theirs (one-explorer-contracts.md "Inbox", "Suggested edits"). An update on a page they
-// watch (liveknowledge's Watching) asks nothing: it is listed under its own filter and never counted.
+// watch (liveknowledge's Watching) asks nothing: it is listed under its own filter and never counted. A course asked of
+// them (liveknowledge's Courses) asks something until they pass: it is listed under Courses and counted.
 
 import type {
   InboxAccessRequest,
   InboxAction,
   InboxAutomationNotice,
   InboxCallInvite,
+  InboxCourse,
   InboxForm,
   InboxSuggestion,
   InboxThread,
@@ -52,6 +54,12 @@ export const ACCESS_REASON: InboxReason = { kind: 'access', label: 'Wants access
 
 /** A call invite's reason. */
 export const CALL_REASON: InboxReason = { kind: 'call', label: 'Invited you to a call' };
+
+/** A course's reason. */
+export const COURSE_REASON: InboxReason = {
+  kind: 'course',
+  label: 'Asked you to complete a course',
+};
 
 /** A rule's notice's reason. */
 export const AUTOMATION_REASON: InboxReason = { kind: 'automation', label: 'Automation' };
@@ -143,6 +151,13 @@ export type InboxNoticeEntry = {
   row: InboxAutomationNotice;
   at: number;
 };
+export type InboxCourseEntry = {
+  key: string;
+  kind: 'Course';
+  forMe: false;
+  row: InboxCourse;
+  at: number;
+};
 export type InboxEntry =
   | InboxActionEntry
   | InboxThreadEntry
@@ -151,12 +166,13 @@ export type InboxEntry =
   | InboxSuggestionEntry
   | InboxUpdateEntry
   | InboxCallEntry
-  | InboxNoticeEntry;
+  | InboxNoticeEntry
+  | InboxCourseEntry;
 
 /** The filter bar's choices. `mine`: assigned to me; `waiting`: assigned by me; `comments`: threads (mentions, on my
  *  items, replies); `forms`: forms with new responses; `requests`: access requests on items I manage; `suggestions`:
  *  suggested edits waiting on my pages; `updates`: changes to pages I watch; `calls`: invites to calls about items;
- *  `notices`: a rule's Notify steps to me. The last five are offered only while
+ *  `notices`: a rule's Notify steps to me; `courses`: courses asked of me. The last six are offered only while
  *  there is one (or it is the choice: `shownFilters`). */
 export const INBOX_FILTERS = [
   'all',
@@ -169,6 +185,7 @@ export const INBOX_FILTERS = [
   'updates',
   'calls',
   'notices',
+  'courses',
 ] as const;
 export type InboxFilter = (typeof INBOX_FILTERS)[number];
 
@@ -183,6 +200,7 @@ export const INBOX_FILTER_LABEL: Record<InboxFilter, string> = {
   updates: 'Updates',
   calls: 'Calls',
   notices: 'Automations',
+  courses: 'Courses',
 };
 
 /** The token a filter change reports (`Activity·Changed`). */
@@ -197,6 +215,7 @@ export const INBOX_FILTER_TELEMETRY: Record<InboxFilter, string> = {
   updates: 'Updates',
   calls: 'Calls',
   notices: 'Automations',
+  courses: 'Courses',
 };
 
 export function isInboxFilter(v: unknown): v is InboxFilter {
@@ -223,6 +242,8 @@ function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> {
       return 'calls';
     case 'AutomationNotice':
       return 'notices';
+    case 'Course':
+      return 'courses';
   }
 }
 
@@ -233,6 +254,7 @@ const WHILE_LISTED: readonly InboxFilter[] = [
   'updates',
   'calls',
   'notices',
+  'courses',
 ];
 
 /** The filters the dropdown offers: Access Requests, Suggested Edits and Updates only while there is one or it is the
@@ -252,12 +274,14 @@ export {
   threadKey,
   updateKey,
   callKey,
+  courseKey,
   noticeKey,
   withoutSettled,
 } from './inbox-keys';
 import {
   actionKey,
   callKey,
+  courseKey,
   formKey,
   noticeKey,
   readOf,
@@ -351,6 +375,9 @@ export function inboxEntries(s: InboxSections): InboxEntry[] {
   for (const r of s.notices) {
     out.push({ key: noticeKey(r), kind: 'AutomationNotice', forMe: false, row: r, at: r.at });
   }
+  for (const r of s.courses) {
+    out.push({ key: courseKey(r), kind: 'Course', forMe: false, row: r, at: r.askedAt });
+  }
   return out.sort((a, b) => b.at - a.at);
 }
 
@@ -367,6 +394,7 @@ export function inboxFilterCounts(entries: readonly InboxEntry[]): Record<InboxF
     updates: 0,
     calls: 0,
     notices: 0,
+    courses: 0,
   };
   for (const e of entries) c[entryFilter(e)]++;
   return c;
