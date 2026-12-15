@@ -89,6 +89,9 @@ who can build a course will mostly take them. The Courses view therefore has two
 - **Add a Question** opens the gallery: the shared tile picker (as the rule builder's Add an Action and the form
   builder's Add a Question), a hero, a search, a rail of the five groups (chips on a phone) and a tile a style, each a
   picture, a name and one line. Never a long list.
+- **How a page is checked** has no switch of its own (Thomas, 2026-12-15). A page with no questions offers Write a
+  Question and Draft for Me, side by side, and under them one full-width, shorter row, **Confirm Reading**: learners
+  read the page and confirm they have. A page set to Confirm Reading says so, with **Add Questions** to go back.
 - **A question's card** in Build (Thomas, 2026-12-15) is closed by default: its number, prompt, style and how many
   answers, and the right answer in one chip, with Edit and a chevron always there. Opened, it shows the answers as the
   learner's rows (lettered, the right one tinted, ticked and named Right), Why and From the Page in one panel (side by

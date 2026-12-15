@@ -545,25 +545,6 @@ function Content({
               <h3 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-slate-900 xl:sr-only dark:text-slate-50">
                 {step.title}
               </h3>
-              <SegmentedToggle<'questions' | 'read'>
-                label="How this page is checked"
-                value={step.check}
-                onChange={(check) =>
-                  run(() => apiChangeStep(who, documentId, courseId, step.id, check), setData)
-                }
-                options={[
-                  {
-                    value: 'questions',
-                    label: 'Questions',
-                    description: 'Learners answer questions on this page.',
-                  },
-                  {
-                    value: 'read',
-                    label: 'Confirm I’ve Read',
-                    description: 'Learners confirm they read the page.',
-                  },
-                ]}
-              />
               <Button
                 variant="ghost"
                 size="xs"
@@ -627,6 +608,9 @@ function Content({
                     canDraft={!busy}
                     onWrite={() => setGallery(true)}
                     onDraft={draftForMe}
+                    onConfirmReading={() =>
+                      run(() => apiChangeStep(who, documentId, courseId, step.id, 'read'), setData)
+                    }
                   />
                 ) : (
                   <div className="flex flex-wrap gap-2">
@@ -653,10 +637,39 @@ function Content({
                 )}
               </>
             ) : (
-              <p className="rounded-2xl bg-slate-50 px-5 py-4 text-[14px] text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">
-                Learners read {step.title} and confirm they have. Switch to Questions to check what
-                stuck.
-              </p>
+              <section
+                aria-label="Confirm Reading"
+                className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 dark:border-slate-700/70 dark:bg-slate-900"
+              >
+                <span
+                  aria-hidden
+                  className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
+                >
+                  <ReadIcon />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-[14px] font-semibold text-slate-900 dark:text-slate-50">
+                    Confirm Reading
+                  </span>
+                  <span className="text-[13px] leading-snug text-slate-600 dark:text-slate-300">
+                    Learners read {step.title} and confirm they have.
+                  </span>
+                </span>
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  disabled={busy}
+                  onClick={() =>
+                    run(
+                      () => apiChangeStep(who, documentId, courseId, step.id, 'questions'),
+                      setData,
+                    )
+                  }
+                >
+                  <AddIcon />
+                  <span>Add Questions</span>
+                </Button>
+              </section>
             )}
           </div>
         )}
