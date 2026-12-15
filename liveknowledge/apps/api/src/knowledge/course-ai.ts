@@ -24,6 +24,9 @@ import { modelDoorFor } from './model-door';
 import { builtInAi } from './setup-built-in-ai';
 
 /** Built-in drafts a knowledgebase a day. Safe range 5 to 100: each is one model call on the platform's account. */
+/** The least text a page needs before Draft for Me asks the model about it (about two sentences). */
+export const DRAFT_TEXT_MIN = 120;
+
 export const COURSE_DRAFTS_PER_DAY = 20;
 const DRAFT_SCOPE = 'course-draft';
 /** At most this many characters of the page go to the model. Safe range 4k to 40k. */
@@ -129,11 +132,15 @@ export async function draftQuestions(
   styles: readonly QuestionStyle[],
   now: number,
 ): Promise<
-  { outcome: 'drafted'; drafts: Drafted[] } | { outcome: 'no_ai' | 'out_of_credits' | 'failed' }
+  | { outcome: 'drafted'; drafts: Drafted[] }
+  | { outcome: 'no_ai' | 'out_of_credits' | 'failed' | 'too_little' }
 > {
   const picked = (styles.length ? styles : DRAFTABLE).filter((s) => DRAFTABLE.includes(s));
   const ai = await callerFor(env, documentId);
-  if (ai === 'no_ai' || picked.length === 0 || !page.text.trim()) return { outcome: 'no_ai' };
+  if (ai === 'no_ai' || picked.length === 0) return { outcome: 'no_ai' };
+  // A page of headings alone gives the model nothing to ask about: said, never a spent credit.
+  if (page.text.replace(/\s+/g, ' ').trim().length < DRAFT_TEXT_MIN)
+    return { outcome: 'too_little' };
   if (ai.builtIn) {
     const [counter] = await rowsOf<{ used: number }>(env, readCounter(DRAFT_SCOPE, dayOf(now)));
     if ((counter?.used ?? 0) >= COURSE_DRAFTS_PER_DAY) return { outcome: 'out_of_credits' };

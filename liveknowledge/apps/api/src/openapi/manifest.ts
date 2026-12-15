@@ -1129,6 +1129,18 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 404, 405, 410],
   },
   {
+    method: 'POST',
+    path: '/documents/{id}/courses/{courseId}/remind',
+    segment: 'documents',
+    tag: 'Knowledge',
+    summary:
+      "Ask an Open course's audience again to complete it (an Editor in person): a new Inbox notice for everyone not yet passed, at most once a day.",
+    auth: 'clerk',
+    tokenUsable: false,
+    responseSchema: 'CourseResponse',
+    statuses: [200, 401, 403, 404, 405, 409, 410, 429],
+  },
+  {
     method: 'GET',
     path: '/documents/{id}/pages/{tabId}/threads',
     segment: 'documents',

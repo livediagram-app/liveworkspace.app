@@ -337,6 +337,11 @@ export class DocumentRoom extends DurableObject<Env> {
       oweWork(state.storage.sql, { kind: 'watch', key, dueAt, payload: '' });
       this.knowledge.wake(dueAt);
     };
+    // A course changed, or a learner moved on: the open courses' push to the index is owed (knowledge/course-push.ts).
+    const oweCourses = (dueAt: number) => {
+      oweWork(state.storage.sql, { kind: 'courses', key: 'inbox', dueAt, payload: '' });
+      this.knowledge.wake(dueAt);
+    };
     this.knowledge.onRemoved = () => oweSourceSync(this);
     this.knowledge.work = async (now) =>
       this.roomEnv && this.documentId
@@ -377,6 +382,7 @@ export class DocumentRoom extends DurableObject<Env> {
           SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
           REVIEW_PERIOD_CHANGED: oweReviewCheck,
           WATCH_OWED: oweWatch,
+          COURSES_OWED: oweCourses,
           SOURCES_OWED: (key: string, dueAt: number) => oweSources(this, key, dueAt),
           OUTBOX_OWED: () => noteOutboxOwed(this),
         }

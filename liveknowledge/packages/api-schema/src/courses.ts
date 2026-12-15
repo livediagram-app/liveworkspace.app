@@ -274,7 +274,9 @@ export type DraftResult =
   | { outcome: 'drafted'; questions: BuilderQuestion[] }
   | { outcome: 'no_ai' }
   | { outcome: 'out_of_credits' }
-  | { outcome: 'failed' };
+  | { outcome: 'failed' }
+  /** The page holds too little to ask about (headings alone). */
+  | { outcome: 'too_little' };
 
 /** One learner's row in Results (an Editor's). */
 export type CourseResultRow = {

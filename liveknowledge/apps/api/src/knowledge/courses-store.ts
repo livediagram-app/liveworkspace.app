@@ -30,6 +30,7 @@ export function coursesSchemaStep(exec: Exec): void {
       CHECK (audience IN ('everyone', 'people', 'organisation')),
     people TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'draft' CHECK (state IN ('draft', 'open')),
     ai_marking INTEGER NOT NULL DEFAULT 1, by_agent INTEGER NOT NULL DEFAULT 0,
+    asked_by TEXT, asked_at INTEGER,
     created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
   )`);
   exec(`CREATE TABLE IF NOT EXISTS course_steps (
@@ -86,6 +87,9 @@ export type Course = {
   state: CourseState;
   aiMarking: boolean;
   byAgent: boolean;
+  /** Who last asked its audience to complete it (opened it, or pressed Remind), and when: the Inbox row's. */
+  askedBy?: string;
+  askedAt?: number;
   createdBy: string;
   createdAt: number;
   updatedAt: number;
@@ -139,6 +143,8 @@ type CourseRow = {
   state: CourseState;
   ai_marking: number;
   by_agent: number;
+  asked_by: string | null;
+  asked_at: number | null;
   created_by: string;
   created_at: number;
   updated_at: number;
@@ -155,6 +161,7 @@ const courseOfRow = (r: CourseRow): Course => ({
   state: r.state,
   aiMarking: r.ai_marking === 1,
   byAgent: r.by_agent === 1,
+  ...(r.asked_by && r.asked_at ? { askedBy: r.asked_by, askedAt: r.asked_at } : {}),
   createdBy: r.created_by,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
@@ -243,6 +250,7 @@ export async function updateCourse(
     state: CourseState;
     aiMarking: boolean;
     byAgent: boolean;
+    asked: { by: string; at: number };
   }>,
   now: number,
 ): Promise<void> {
@@ -261,6 +269,10 @@ export async function updateCourse(
   if (patch.state !== undefined) put('state', patch.state);
   if (patch.aiMarking !== undefined) put('ai_marking', patch.aiMarking ? 1 : 0);
   if (patch.byAgent !== undefined) put('by_agent', patch.byAgent ? 1 : 0);
+  if (patch.asked !== undefined) {
+    put('asked_by', patch.asked.by);
+    put('asked_at', patch.asked.at);
+  }
   put('updated_at', now);
   await knowledgeDb(env)
     .prepare(`UPDATE courses SET ${sets.join(', ')} WHERE id = ?`)

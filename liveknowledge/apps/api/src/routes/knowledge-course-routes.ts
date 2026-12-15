@@ -105,7 +105,8 @@ type Refusal =
   | 'no_steps'
   | 'wrong_style'
   | 'not_signer'
-  | 'courses_too_fast';
+  | 'courses_too_fast'
+  | 'reminded_today';
 
 const REFUSALS: Record<Refusal, { status: number; message: string }> = {
   forbidden: {
@@ -134,11 +135,19 @@ const REFUSALS: Record<Refusal, { status: number; message: string }> = {
   wrong_style: { status: 400, message: "That answer does not fit this question's style." },
   not_signer: { status: 403, message: 'Only the person named on this Sign-off signs it off.' },
   courses_too_fast: { status: 429, message: 'Too many answers in a minute. Try again shortly.' },
+  reminded_today: {
+    status: 429,
+    message: 'People were asked about this course in the last day. Remind again tomorrow.',
+  },
 };
 
-const refused = (code: Refusal, extra?: { message?: string }) =>
+const refused = (code: Refusal, extra?: { message?: string; nextAt?: number }) =>
   json(
-    { error: code, message: extra?.message ?? REFUSALS[code].message },
+    {
+      error: code,
+      message: extra?.message ?? REFUSALS[code].message,
+      ...(extra?.nextAt ? { nextAt: extra.nextAt } : {}),
+    },
     { status: REFUSALS[code].status },
   );
 
@@ -495,6 +504,9 @@ async function changeCourse(route: KnowledgeRoute, course: Course): Promise<Resp
       const steps = liveSteps(route.document, await stepsOf(ctx.env, course.id));
       if (steps.length === 0) return refused('no_steps');
       patch.byAgent = false;
+      // Opening asks its audience to complete it: the Inbox row's who and when (courses.md "Where it shows").
+      const person = personOf(ctx);
+      if (course.state === 'draft' && person) patch.asked = { by: person, at: Date.now() };
     }
     patch.state = body.state;
   }
@@ -939,6 +951,24 @@ async function resultsRoute(
 // ---- Dispatch ----
 
 /** The paths this file answers, by their literal segments (the route probe walks each depth). */
+/** The least time between two asks of one course's audience (Remind). */
+export const COURSE_REMIND_GAP_MS = 86_400_000;
+
+/** Remind: an Editor in person asks the audience again, a new Inbox notice (courses.md "Assigning"). */
+async function remindRoute(route: KnowledgeRoute, course: Course): Promise<Response> {
+  const { ctx } = route;
+  const person = personOf(ctx);
+  if (!buildsOf(route) || !person || isAgent(ctx))
+    return refused('forbidden', { message: 'An Editor reminds people, in person.' });
+  if (course.state !== 'open') return refused('not_open');
+  const now = Date.now();
+  if (course.askedAt && now - course.askedAt < COURSE_REMIND_GAP_MS)
+    return refused('reminded_today', { nextAt: course.askedAt + COURSE_REMIND_GAP_MS });
+  await updateCourse(ctx.env, course.id, { asked: { by: person, at: now } }, now);
+  console.info('[courses] reminded', { documentId: route.document.id, course: course.id });
+  return json(await courseAnswer(route, (await courseOf(ctx.env, course.id))!, true));
+}
+
 export function isCoursePath(segments: readonly string[]): boolean {
   if (segments[3] !== 'courses') return false;
   if (segments.length === 4 || segments.length === 5) return true;
@@ -950,13 +980,25 @@ export function isCoursePath(segments: readonly string[]): boolean {
       segments[5] === 'answers' ||
       segments[5] === 'done' ||
       segments[5] === 'results' ||
-      segments[5] === 'marks'
+      segments[5] === 'marks' ||
+      segments[5] === 'remind'
     );
   if (segments.length === 7) return segments[5] === 'steps' || segments[5] === 'questions';
   return false;
 }
 
+/** How long after a change the courses' push to the index waits, gathering the changes after it (course-push.ts). */
+export const COURSES_PUSH_DELAY_MS = 60_000;
+
 export async function handleCourseRoutes(route: KnowledgeRoute): Promise<Response | null> {
+  const response = await courseRoutes(route);
+  // Any change a course takes may change what the index holds (an Inbox row, progress): the push is owed.
+  if (response && response.ok && route.ctx.request.method !== 'GET')
+    route.ctx.env.COURSES_OWED?.(Date.now() + COURSES_PUSH_DELAY_MS);
+  return response;
+}
+
+async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
   const { ctx, document } = route;
   const { segments, request } = ctx;
   if (!isCoursePath(segments)) return null;
@@ -1014,6 +1056,8 @@ export async function handleCourseRoutes(route: KnowledgeRoute): Promise<Respons
       return method === 'POST' ? doneRoute(route, course) : methodNotAllowed();
     if (segments[5] === 'marks')
       return method === 'PUT' ? marksRoute(route, course) : methodNotAllowed();
+    if (segments[5] === 'remind')
+      return method === 'POST' ? remindRoute(route, course) : methodNotAllowed();
     if (segments[5] === 'results') {
       if (method !== 'GET') return methodNotAllowed();
       if (!builds)

@@ -5129,6 +5129,19 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "outcome"
         ],
         "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "const": "too_little",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "type": "object"
       }
     ]
   },
