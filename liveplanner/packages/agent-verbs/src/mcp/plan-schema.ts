@@ -16,6 +16,8 @@ import {
   AGGREGATES,
   AGGREGATE_LABELS,
   BOARD_WIDGET_KINDS,
+  CARD_PANEL_LAYOUT_GUIDE,
+  CARD_PANEL_LAYOUTS,
   CARD_SIZES,
   CARD_TEMPLATE_NAME_MAX,
   CARD_TEMPLATES_MAX,
@@ -679,6 +681,12 @@ const prefixArg = z
     'Its card prefix, shown before its cards’ numbers (WI in WI-12): 1-6 letters and digits starting with a letter; ' +
       'another type’s prefix is refused.',
   );
+// The card layout (docs/specs/026-plan/item-types.md "Card layouts"): how its cards open, and when each suits.
+const layoutArg = z
+  .string()
+  .describe(
+    `How its cards are arranged when one opens, by id or name; pick the one that suits the work: ${CARD_PANEL_LAYOUT_GUIDE}`,
+  );
 const detailsGlyphArg = glyphIdArg.describe(
   'The icon Details wears, a Plan glyph id; null puts the default (checklist) back.',
 );
@@ -771,6 +779,7 @@ export const cardTypeChangeSchema = z.discriminatedUnion('op', [
     tabs: tabsArg.optional(),
     detailsLabel: detailsLabelArg.optional(),
     detailsGlyph: detailsGlyphArg.optional(),
+    layout: layoutArg.optional().describe(`${layoutArg.description} Default command-center.`),
     assigneeNotifies: assigneeNotifiesArg.optional(),
     prefix: prefixArg
       .optional()
@@ -818,6 +827,10 @@ export const cardTypeChangeSchema = z.discriminatedUnion('op', [
     tabs: tabsArg.optional(),
     detailsLabel: detailsLabelArg.optional(),
     detailsGlyph: detailsGlyphArg.optional(),
+    layout: layoutArg
+      .nullable()
+      .optional()
+      .describe(`${layoutArg.description} null puts command-center back.`),
     assigneeNotifies: assigneeNotifiesArg.optional(),
     prefix: prefixArg
       .nullable()
@@ -993,6 +1006,11 @@ const listedType = z.object({
     .describe('Its item panel’s tabs; fields in none show under Details.'),
   prefix: z.string().describe('Its card prefix, before its cards’ numbers (WI in WI-12).'),
   detailsLabel: z.string().describe('What its panel calls Details.'),
+  layout: z
+    .enum(CARD_PANEL_LAYOUTS)
+    .describe(
+      'How its cards are arranged when one opens: command-center (the default), bento-hero, work-conversation or card-story.',
+    ),
   detailsGlyph: z
     .string()
     .describe(

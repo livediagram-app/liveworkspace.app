@@ -16,6 +16,8 @@ import {
   CURRENCY_DEFAULT,
   ratingScaleOf,
   detailsLabelOf,
+  cardPanelLayoutOf,
+  type CardPanelLayout,
   detailsGlyphOf,
   tabGlyphOf,
   isCustomCardField,
@@ -272,6 +274,8 @@ export interface ListedType {
   prefix: string;
   detailsLabel: string;
   detailsGlyph: string;
+  // How its cards open (docs/specs/026-plan/item-types.md "Card layouts"), always given, the default too.
+  layout: CardPanelLayout;
   // An inherited type's base type by name and its own fields by name (docs/specs/026-plan/item-types.md "Inherited
   // types"); every other part is the base's.
   inherits?: string;
@@ -551,6 +555,7 @@ export function listedType(
     prefix: prefixOf(types, t.id) ?? prefixOf([t], t.id)!,
     detailsLabel: detailsLabelOf(t),
     detailsGlyph: detailsGlyphOf(t),
+    layout: cardPanelLayoutOf(t),
     ...(t.inherits
       ? {
           inherits: types.find((b) => b.id === t.inherits)?.label ?? t.inherits,
