@@ -363,7 +363,7 @@ export function MergeDialog({
     <FormDialog
       art={organisationHeroArt}
       title="Merge Organisations"
-      subtitle={`Bring another organisation you run into ${organisation.name}.`}
+      subtitle="Bring another organisation you run into this one."
       submit={none ? 'Close' : busy ? 'Merging…' : 'Merge'}
       busy={busy}
       error={error}
