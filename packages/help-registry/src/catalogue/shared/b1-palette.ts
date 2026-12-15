@@ -347,6 +347,18 @@ export const articles: Article[] = [
     apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
+    slug: 'brands',
+    title: 'Brands',
+    description:
+      'Full-colour marks for the SaaS tools teams use: Jira, Confluence, Slack, Notion, GitHub, Figma and more.',
+    keywords:
+      'brand brands logo logos saas apps tools atlassian jira confluence trello bitbucket notion slack teams microsoft 365 office word excel powerpoint sharepoint onedrive outlook google workspace gsuite docs sheets drive zoom github gitlab figma miro asana linear clickup monday salesforce hubspot zendesk intercom dropbox box stripe shopify zapier datadog sentry pagerduty tool landscape integration process map',
+    category: 'Palette',
+    categorySlug: 'palette',
+    group: 'Everyday Elements',
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
+  },
+  {
     slug: 'toolbar-layout',
     title: 'Toolbar Layout',
     description: 'The palette strip across the top of the canvas, its More and its Search.',
