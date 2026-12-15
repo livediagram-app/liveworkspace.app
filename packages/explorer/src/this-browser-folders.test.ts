@@ -372,6 +372,7 @@ describe('New in Offline’s address', () => {
     expect(thisBrowserNewHref('/new', 'f 1')).toBe('/new?offline=f+1');
     expect(thisBrowserNewHref('/new', null)).toBe('/new?offline=root');
     expect(thisBrowserNewHref('/new?mode=diagram', 'a')).toBe('/new?mode=diagram&offline=a');
+    expect(thisBrowserNewHref('/new', 'a', 'meeting')).toBe('/new?offline=a&as=meeting');
   });
 
   it('reads back what it asked, and nothing from an address that asks nothing', () => {

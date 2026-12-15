@@ -413,9 +413,16 @@ export function dropThisBrowserConversion(): void {
 export const THIS_BROWSER_NEW_PARAM = 'offline';
 const NEW_AT_ROOT = 'root';
 
-/** The app's new-item route (`newPath`), asked for a new item kept Offline in `folderId` (null: Offline's root). */
-export function thisBrowserNewHref(newPath: string, folderId: string | null): string {
+/** The app's new-item route (`newPath`), asked for a new item kept Offline in `folderId` (null: Offline's root).
+ *  `variant` is one of the app's other ways to make its kind (`?as=`, as the Explorer's New sends it: livehuddle's
+ *  Start a Meeting). */
+export function thisBrowserNewHref(
+  newPath: string,
+  folderId: string | null,
+  variant?: string,
+): string {
   const params = new URLSearchParams({ [THIS_BROWSER_NEW_PARAM]: folderId ?? NEW_AT_ROOT });
+  if (variant) params.set('as', variant);
   return `${newPath}${newPath.includes('?') ? '&' : '?'}${params}`;
 }
 

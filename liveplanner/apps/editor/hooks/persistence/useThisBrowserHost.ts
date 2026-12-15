@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useThisBrowserList, type ThisBrowserHost } from '@liveworkspace/explorer';
+import { thisBrowserNewHref } from '@liveworkspace/explorer/this-browser';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useAppNavigation } from '@liveworkspace/workbench/hooks/navigation/useAppNavigation';
 import { removeThisBrowserItem } from '@liveworkspace/workbench/lib/this-browser-remove';
@@ -29,6 +30,8 @@ export function useThisBrowserHost(
       itemHref: (item) => `/project/${encodeURIComponent(item.id)}`,
       helpHref: '/help/privacy-and-security/offline-mode/',
       open: (item) => router.push(`/project/${encodeURIComponent(item.id)}`),
+      // New in Offline: /new keeps it in this browser and files it in that local folder (one-explorer.md "New in Offline").
+      create: (folderId, variant) => router.push(thisBrowserNewHref('/new', folderId, variant)),
       // Each plan's preview, drawn here from the stored plan when its card finds none kept, or an older one
       // (docs/specs/013-workspace/explorer-home.md "Previews").
       drawPreview: (item) => drawOfflinePreview(item.id),

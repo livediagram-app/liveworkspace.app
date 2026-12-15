@@ -71,7 +71,9 @@ export function ThisBrowserPane({
   const spaceEmpty = !host || (live.length === 0 && folders.length === 0);
   // New in Offline (one-explorer.md "New in Offline"): the app's kind kept Offline here, where the host can make it.
   const makeHere = host?.create;
-  const createItem = makeHere ? () => makeHere(here) : undefined;
+  const createItem = makeHere
+    ? (_app?: unknown, variant?: string) => makeHere(here, variant)
+    : undefined;
   const createFolder = host ? () => create(here, setRenamingId) : undefined;
   const folderLabel = open ? 'New Subfolder' : 'New Folder';
   const crumbs: Crumb[] = [

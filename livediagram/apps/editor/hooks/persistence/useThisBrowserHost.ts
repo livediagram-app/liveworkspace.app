@@ -30,7 +30,7 @@ export function useThisBrowserHost(
       helpHref: '/help/privacy-and-security/offline-mode/',
       open: (item) => router.push(`/document/${encodeURIComponent(item.id)}`),
       // New in Offline: /new keeps it in this browser and files it in that local folder (new-document-route.md).
-      create: (folderId) => router.push(thisBrowserNewHref('/new', folderId)),
+      create: (folderId, variant) => router.push(thisBrowserNewHref('/new', folderId, variant)),
       ...(signedIn
         ? {
             sync: (item) =>

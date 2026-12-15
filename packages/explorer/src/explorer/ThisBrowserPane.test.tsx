@@ -1,6 +1,6 @@
 // Offline's own view (ThisBrowserPane.tsx, from its own chunk): what it draws without a host, its back bar's first
 // step, Clear Filters on a lens that leaves nothing, and an address that asks no hand-over.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex } from '../test/fakeClient';
 import { writeThisBrowserStore, type ThisBrowserItem } from '../this-browser';
@@ -95,5 +95,35 @@ describe('Offline’s view', () => {
     expect(await screen.findByText('Local 1')).toBeTruthy();
     expect(handOverHref).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('makes a livehuddle Meeting Offline in the empty folder from its own row, carrying the variant', async () => {
+    writeThisBrowserStore('livehuddle', {
+      items: [],
+      folders: [{ id: 'a', name: 'Calls', parentId: null, createdAt: 1, updatedAt: 1 }],
+    });
+    const create = vi.fn();
+    function Huddle() {
+      const items = useThisBrowserList('livehuddle');
+      return (
+        <Explorer
+          app="livehuddle"
+          client={createFakeIndex().client}
+          view={{ kind: 'offline', folder: 'a' }}
+          onNavigate={() => {}}
+          itemHref={(item) => `/document/${item.id}`}
+          onCreate={() => {}}
+          viewerId="user_me"
+          heroHidden
+          thisBrowser={{ items, itemHref: (item) => `/document/${item.id}`, create }}
+        />
+      );
+    }
+    render(<Huddle />);
+    const empty = await screen.findByRole('heading', { name: 'This folder is empty' });
+    const card = empty.closest('[data-empty-state]') as HTMLElement;
+    fireEvent.click(within(card).getByRole('button', { name: 'New' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Start a Meeting' }));
+    expect(create).toHaveBeenCalledWith('a', 'meeting');
   });
 });

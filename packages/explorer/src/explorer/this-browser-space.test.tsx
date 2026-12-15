@@ -396,7 +396,7 @@ describe('the view', () => {
     expect(screen.getByText('Kept Offline, in this browser')).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'New Subfolder' })).toBeTruthy();
     fireEvent.click(plan);
-    expect(create).toHaveBeenCalledWith('a');
+    expect(create).toHaveBeenCalledWith('a', undefined);
   });
 
   it('offers New in Offline’s header too, where the host can make its kind there', async () => {
@@ -406,7 +406,7 @@ describe('the view', () => {
     await found('[data-local-folder-card="a"]');
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'New Plan' }));
-    expect(create).toHaveBeenCalledWith(null);
+    expect(create).toHaveBeenCalledWith(null, undefined);
   });
 
   it('draws an empty Offline as the shared empty state, with New at its root', async () => {
@@ -417,7 +417,7 @@ describe('the view', () => {
     fireEvent.click(within(empty).getByRole('button', { name: 'New' }));
     expect(await screen.findByRole('menuitem', { name: 'New Folder' })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: 'New Plan' }));
-    expect(create).toHaveBeenCalledWith(null);
+    expect(create).toHaveBeenCalledWith(null, undefined);
   });
 
   it('renames and moves a folder from its card menu, never below itself', async () => {

@@ -17,6 +17,7 @@ import {
   type CreateIds,
 } from './create-failure';
 import { offlineCreateDocument } from '@/lib/offline/offline-store';
+import { moveThisBrowserItem, readThisBrowserNew } from '@liveworkspace/explorer/this-browser';
 import { isOfflineLocation } from '@/lib/save-locations';
 import { useNewDocumentLocation } from './useNewDocumentLocation';
 import { randomColor, randomName, type Participant } from '@/lib/identity';
@@ -283,6 +284,9 @@ export default function NewDocumentPage() {
         // Offline Mode (docs/specs/006-document/offline-mode.md): create the document in IndexedDB only. This
         // also registers its id so every later load / save routes local.
         await offlineCreateDocument({ id: documentId, name: documentName, tabs }, Date.now());
+        // New in Offline: filed in the local folder it was made from (a folder gone by then leaves it at the root).
+        if (settings.localFolderId)
+          moveThisBrowserItem('livehuddle', documentId, settings.localFolderId);
       } else {
         // Placement rides the create (docs/specs/007-editor/new-document-route.md): a /new?folder= / ?team=
         // context is filed by the same write, or the create is refused by name and nothing is written.
@@ -341,9 +345,11 @@ export default function NewDocumentPage() {
   // Start a Space's footer switch moves it while it is empty.
   const createFromUrl = async () => {
     const search = window.location.search;
-    const placement = placementParamsFromSearch(search);
+    // The Explorer's New in Offline (`?offline=`): kept in this browser whoever is creating, in that local folder.
+    const local = readThisBrowserNew(search);
+    const placement = local ? {} : placementParamsFromSearch(search);
     const placed = !!(placement.folderId || placement.teamId);
-    const saveLocation = await resolveSaveLocation(placed, resolveSelf, null);
+    const saveLocation = local ? 'browser' : await resolveSaveLocation(placed, resolveSelf, null);
     // A guest's first visit leaves for the guest token's handoff and comes back to this /new: create only once that
     // round trip is done, or the Space made before it would be left behind and a second made on the return. A guest
     // who holds a token resolves at once; a cloud create settles identity in the commit itself.
@@ -353,6 +359,7 @@ export default function NewDocumentPage() {
       saveLocation,
       ...placement,
       placementChosen: placed,
+      ...(local ? { localFolderId: local.folderId } : {}),
     });
   };
 

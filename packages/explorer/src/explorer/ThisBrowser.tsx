@@ -54,8 +54,9 @@ export type ThisBrowserHost = {
   remove?: (item: ThisBrowserItem) => void;
   // New in Offline (one-explorer.md "New in Offline"): makes the app's kind kept only in this browser, filed in the
   // local folder `folderId` (null: Offline's root). Only a host whose app's new-item route reads `?offline=` has it
-  // (`thisBrowserNewHref`); without it Offline's New makes only folders.
-  create?: (folderId: string | null) => void;
+  // (`thisBrowserNewHref`); without it Offline's New makes only folders. `variant`: one of the app's other ways to make
+  // its kind (APP_CREATE_VARIANTS, livehuddle's Start a Meeting).
+  create?: (folderId: string | null, variant?: string) => void;
   // The Explorer page: where the app runs a Take Offline or Sync handed over at `/explorer/offline?convert=…&item=…`
   // (an older `/offline` link, redirected): the item's own address in its editor, which asks first.
   handOverHref?: (conversion: ThisBrowserConversion, id: string) => string;

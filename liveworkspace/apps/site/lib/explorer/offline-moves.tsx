@@ -85,8 +85,8 @@ export function offlineRemove(
 export function offlineCreate(
   host: AppName | null,
   assign: (href: string) => void = (href) => window.location.assign(href),
-): ((folderId: string | null) => void) | null {
+): ((folderId: string | null, variant?: string) => void) | null {
   if (!host || !APP_ITEMS[host].offlineNew) return null;
   const { newPath } = APP_ITEMS[host];
-  return (folderId) => assign(thisBrowserNewHref(newPath, folderId));
+  return (folderId, variant) => assign(thisBrowserNewHref(newPath, folderId, variant));
 }

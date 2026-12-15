@@ -110,8 +110,14 @@ describe('New in Offline', () => {
     expect(assign).toHaveBeenLastCalledWith('/new?offline=root');
   });
 
-  it('is offered only where the registry says the route reads it, and not on liveworkspace.app', () => {
-    expect(offlineCreate('liveplanner')).toBeNull();
+  it('carries one of the app’s other ways to make its kind (livehuddle’s Start a Meeting)', () => {
+    const assign = vi.fn();
+    offlineCreate('livehuddle', assign)?.('f1', 'meeting');
+    expect(assign).toHaveBeenCalledWith('/new?offline=f1&as=meeting');
+  });
+
+  it('is on every app’s address, each app’s /new reading it, and not on liveworkspace.app', () => {
+    for (const app of APP_NAMES) expect(offlineCreate(app)).not.toBeNull();
     expect(offlineCreate(null)).toBeNull();
   });
 });
