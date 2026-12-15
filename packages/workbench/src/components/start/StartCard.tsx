@@ -38,14 +38,20 @@ export type StartPanelCard = {
 export const startTint = (palette: StartPalette, pct: number) =>
   `color-mix(in srgb, ${palette.focus} ${pct}%, transparent)`;
 
+// The card a start-first link points out (a hero tile's kind, Work Tracker 1831): held in the look a focused card has,
+// its border and ring in the accent, so the person sees at once the one they asked for among its neighbours.
+const POINTED = 'border-[var(--start-accent)] ring-2 ring-[var(--start-accent)]';
+
 function StartCard({
   card,
   palette,
   onChoose,
+  pointed = false,
 }: {
   card: StartPanelCard;
   palette: StartPalette;
   onChoose: () => void;
+  pointed?: boolean;
 }) {
   return (
     // A cell of its own: the cascade moves the cell, the card keeps its hover lift.
@@ -53,11 +59,16 @@ function StartCard({
       <button
         type="button"
         data-start-card={card.id}
+        data-start-pointed={pointed ? '' : undefined}
         onClick={onChoose}
         aria-label={`${card.name}${card.ariaKind ? ` ${card.ariaKind}` : ''}: ${card.line}`}
         // On a phone a row: the picture small at the left, the words beside it, so a screen holds several.
-        className="group flex w-full cursor-pointer flex-col rounded-2xl border p-2 text-left max-sm:flex-row max-sm:items-center max-sm:gap-1 max-sm:rounded-xl transition duration-micro ease-out hover:-translate-y-0.5 hover:border-[var(--start-accent)] hover:shadow-lg focus-visible:-translate-y-0.5 focus-visible:border-[var(--start-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--start-accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-        style={{ borderColor: palette.border, backgroundColor: palette.surface }}
+        className={`group flex w-full cursor-pointer flex-col rounded-2xl border p-2 text-left max-sm:flex-row max-sm:items-center max-sm:gap-1 max-sm:rounded-xl transition duration-micro ease-out hover:-translate-y-0.5 hover:border-[var(--start-accent)] hover:shadow-lg focus-visible:-translate-y-0.5 focus-visible:border-[var(--start-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--start-accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0${pointed ? ` ${POINTED}` : ''}`}
+        style={{
+          // The accent's border comes from the class while pointed out; an inline colour would win over it.
+          borderColor: pointed ? undefined : palette.border,
+          backgroundColor: palette.surface,
+        }}
       >
         {/* The picture, larger than it draws elsewhere, on a soft panel of the palette's column colour. */}
         <span
@@ -116,18 +127,27 @@ export function StartCardGrid({
   palette,
   cascade,
   onChoose,
+  pointed = null,
 }: {
   cards: readonly StartPanelCard[];
   palette: StartPalette;
   cascade: boolean;
   onChoose: (cardId: string) => void;
+  /** The card a start-first link points out, or null. */
+  pointed?: string | null;
 }) {
   return (
     <div
       className={`grid grid-cols-1 gap-3 max-sm:gap-2 sm:grid-cols-2 lg:grid-cols-3${cascade ? ' lvd-cascade' : ''}`}
     >
       {cards.map((card) => (
-        <StartCard key={card.id} card={card} palette={palette} onChoose={() => onChoose(card.id)} />
+        <StartCard
+          key={card.id}
+          card={card}
+          palette={palette}
+          onChoose={() => onChoose(card.id)}
+          pointed={card.id === pointed}
+        />
       ))}
     </div>
   );

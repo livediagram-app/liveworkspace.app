@@ -168,6 +168,15 @@ export function createStartPanel<
         onChoose(handed.card);
     });
     useEffect(() => makeHanded(), []);
+    // The card a start-first link names (a hero tile's kind, Work Tracker 1831), pointed out on the category it opened
+    // on until the person picks another, and scrolled into view once.
+    const [pointing, setPointing] = useState(() => !!first?.card);
+    useEffect(() => {
+      if (!first?.card) return;
+      cardsScroller.current
+        ?.querySelector<HTMLElement>('[data-start-pointed]')
+        ?.scrollIntoView?.({ block: 'nearest' });
+    }, [first?.card]);
     // Connect File chosen in the rail: its list stands in the cards' place until a category is picked.
     const [connecting, setConnecting] = useState(false);
     // A search handed over by /new?q= (start-query.ts), else none.
@@ -202,6 +211,7 @@ export function createStartPanel<
     // The cards' scroller: a category picked opens at its top, never part way down the last one's cards.
     const cardsScroller = useRef<HTMLDivElement>(null);
     const pick = (next: C) => {
+      setPointing(false);
       setCalm(false);
       setQuery('');
       setConnecting(false);
@@ -308,7 +318,13 @@ export function createStartPanel<
     // grid is keyed by what it shows, so a change remounts it).
     const shown = categories.find((c) => c.id === current)!;
     const cards = (list: readonly K[]) => (
-      <CardGrid cards={list} palette={palette} cascade={!calm} onChoose={choose} />
+      <CardGrid
+        cards={list}
+        palette={palette}
+        cascade={!calm}
+        onChoose={choose}
+        pointed={pointing && !searching ? first!.card : null}
+      />
     );
     // The arrow keys move among the cards, Up from the first row back to the search (start-card-keys.ts).
     const onCardsKey = (e: KeyboardEvent<HTMLDivElement>) => {

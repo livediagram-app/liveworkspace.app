@@ -43,16 +43,24 @@ function CardGrid({
   cards,
   cascade,
   onChoose,
+  pointed,
 }: {
   cards: readonly Card[];
   palette: Palette;
   cascade: boolean;
   onChoose: (id: string) => void;
+  pointed?: string | null;
 }) {
   return (
     <div data-cascade={cascade ? 'yes' : 'no'}>
       {cards.map((c) => (
-        <button key={c.id} type="button" data-start-card onClick={() => onChoose(c.id)}>
+        <button
+          key={c.id}
+          type="button"
+          data-start-card
+          data-start-pointed={c.id === pointed ? '' : undefined}
+          onClick={() => onChoose(c.id)}
+        >
           {c.name}
         </button>
       ))}
@@ -225,6 +233,45 @@ describe('the start panel, before anything is made', () => {
     back.mockRestore();
     referrer.mockRestore();
     length.mockRestore();
+  });
+
+  // Work Tracker 1831: two hero tiles on one category each land on their own card.
+  it('points out the card the link names, until another category is picked', () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const pointed = () => document.querySelector('[data-start-pointed]')?.textContent ?? null;
+    window.history.replaceState(null, '', '/new?category=basic&card=board');
+    const { unmount } = render(
+      <StartFirst category="basic" onChoose={vi.fn()}>
+        <Sheet {...base()} />
+      </StartFirst>,
+    );
+    expect(pointed()).toBe('Board');
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+    // A search shows other cards: none pointed out there.
+    fireEvent.change(box(), { target: { value: 'b' } });
+    expect(pointed()).toBeNull();
+    fireEvent.change(box(), { target: { value: '' } });
+    expect(pointed()).toBe('Board');
+    fireEvent.click(rail('More'));
+    fireEvent.click(rail('Basic'));
+    expect(pointed()).toBeNull();
+    unmount();
+    // Given outright, it wins over the address; with none, nothing is pointed out.
+    render(
+      <StartFirst category="basic" onChoose={vi.fn()} card="blank">
+        <Sheet {...base()} />
+      </StartFirst>,
+    );
+    expect(pointed()).toBe('Blank');
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('points out nothing on a start that is not a start-first link', () => {
+    window.history.replaceState(null, '', '/new?category=basic&card=board');
+    render(<Sheet {...base()} />);
+    expect(document.querySelector('[data-start-pointed]')).toBeNull();
+    window.history.replaceState(null, '', '/');
   });
 
   it('opens on its own first category when the asked one is not there', () => {

@@ -51,7 +51,8 @@ export function TeamFormDialog({
   /** The name check's search, outside the Explorer's teams (the pricing page); inside, the Explorer's own. */
   search?: TeamsHost['searchOrganisations'];
   /** New Team with Add to Organisation already on: the site's Organisations page, whose Create an Organisation asks
-   *  for one (liveworkspace/docs/specs/010-site/site.md "Organisations"). The switch still turns it off. */
+   *  for one (liveworkspace/docs/specs/010-site/site.md "Organisations"). While it is on, the dialog is New
+   *  Organisation and its button Create Organisation; the switch still turns it off, back to New Team. */
   addToOrganisationFirst?: boolean;
   /** Edit Team: the team's organisation now (null on its own), any request waiting, and Change Organisation. */
   organisationRow?: {
@@ -94,7 +95,11 @@ export function TeamFormDialog({
   const orgId = useId();
   const switchId = useId();
   const titleId = useId();
-  const title = mode === 'create' ? 'New Team' : 'Edit Team';
+  // Opened from Create an Organisation, it says so while Add to Organisation is on: the person asked for an
+  // organisation, and the team named is its first. Turned off, it is New Team again.
+  const forOrganisation = offersOrganisation && addToOrganisationFirst && addToOrganisation;
+  const title =
+    mode === 'create' ? (forOrganisation ? 'New Organisation' : 'New Team') : 'Edit Team';
   const unchanged =
     mode === 'edit' &&
     name.trim() === (initial?.name ?? '') &&
@@ -141,7 +146,9 @@ export function TeamFormDialog({
             mode === 'create'
               ? inOrganisation
                 ? `A team in ${inOrganisation}, in every app.`
-                : 'One home for your work, in every app.'
+                : forOrganisation
+                  ? 'Your company’s teams in one place, starting with this one.'
+                  : 'One home for your work, in every app.'
               : 'Saved for the whole team, in every app.'
           }
           onClose={onClose}
@@ -293,7 +300,9 @@ export function TeamFormDialog({
                 ? 'Creating…'
                 : checksName && match.state === 'taken'
                   ? 'Create and Ask to Join'
-                  : 'Create Team'
+                  : forOrganisation
+                    ? 'Create Organisation'
+                    : 'Create Team'
               : busy
                 ? 'Saving…'
                 : 'Save'}

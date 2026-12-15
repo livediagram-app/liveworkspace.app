@@ -8,12 +8,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { useFolderPreviews } from '../data/useFolderPreviews';
-import { LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
+import { FAN_LIST, LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
 import { useExplorer } from './context';
 import { FolderRow, ItemRow, ROW_HEIGHT, rowGrid, type RowOptions } from './rows';
 import { useWindowedRange } from './useWindow';
 import { revealAt, useRevealArrived } from './arrived-item';
-import { useCascade } from '../ui/useCascade';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 
 // Ask for the next page this many rows before the end.
@@ -26,10 +25,7 @@ export function ListView({
   hasMore,
   loadingMore,
   onLoadMore,
-  resetKey = '',
 }: {
-  // The list's identity: a new one cascades in.
-  resetKey?: string;
   folders: Folder[];
   items: ShownItem[];
   options: RowOptions;
@@ -39,7 +35,6 @@ export function ListView({
 }) {
   const { renamingId, client, epoch, placedEpoch, only } = useExplorer();
   const body = useRef<HTMLUListElement>(null);
-  const cascade = useCascade(resetKey);
   const count = folders.length + items.length;
   const range = useWindowedRange(body, count, ROW_HEIGHT);
   useFocusAfterRemoval(
@@ -118,7 +113,7 @@ export function ListView({
       </div>
       <ul
         ref={body}
-        className={`relative divide-y divide-slate-100 dark:divide-slate-700/60 ${cascade ? 'lw-cascade' : ''}`}
+        className={`relative divide-y divide-slate-100 dark:divide-slate-700/60 ${FAN_LIST}`}
       >
         {start > 0 ? <li aria-hidden style={{ height: start * ROW_HEIGHT }} /> : null}
         {rows}

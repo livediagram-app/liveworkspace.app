@@ -88,7 +88,7 @@ const BOX = { x: 16, y: 12, w: 128, h: 76 } as const;
 
 /** What you can make: the Explorer's All Apps set, one tile per app, each opening its start in the chosen space. */
 export function MakeTiles({ team }: { team: Scope }) {
-  const tiles = workTiles('livediagram', true);
+  const tiles = workTiles(null);
   return (
     <section aria-labelledby="newtab-make">
       <h2

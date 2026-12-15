@@ -32,6 +32,14 @@
 @source '../../../../packages/workbench/src/components/dialogs/DeleteAccountDialog.tsx';
 /* The welcome's dock eases its height with the shared AnimatedHeightBox (its view-forward and view-back slides). */
 @source '../../../../packages/workbench/src/components/primitives/AnimatedHeightBox.tsx';
+/* The Explorer's New Team dialog, which Create an Organisation (the Organisations page), the pricing page's Pro for
+ * Teams and the welcome's Team step open outside the Explorer (@liveworkspace/explorer/new-team), and the welcome's
+ * work kinds (@liveworkspace/explorer/work-kinds): without them, the dialog's dark panel was never emitted and its
+ * light one showed in dark mode (Work Tracker 1828). package-reach-guard.test.ts checks every such piece. */
+@source '../../../../packages/explorer/src/teams/TeamFormDialog.tsx';
+@source '../../../../packages/explorer/src/teams/RefreshTeamsButton.tsx';
+@source '../../../../packages/explorer/src/ui/Dialog.tsx';
+@source '../../../../packages/explorer/src/hero/work-kinds.tsx';
 /* The design system every app shares (@liveworkspace/ui): the Tooltip and HoverCard with the hint surface they
  * draw on, the dialog frame, the buttons and fields. All of it, so a piece a page starts using is never unstyled. */
 @source '../../../../packages/ui/src';

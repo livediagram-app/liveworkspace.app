@@ -6,7 +6,7 @@
 // own grouped page, neither with the layout toggle; New Folder only where folders live.
 
 import { MoreFailed } from './MoreFailed';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { App, Folder } from '@liveworkspace/index-client';
 import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
@@ -52,6 +52,7 @@ import {
 import type { RowOptions } from './rows';
 import { Callout } from '@liveworkspace/ui/callout';
 import { noteTrashCount } from '../data/trash-count';
+import { useEndFanInOnChange, useFirstLoadFanIn } from '../ui/first-load';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
@@ -89,6 +90,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     enabled: Boolean(list?.enabled),
   });
 
+  // The view the Explorer opened on fans its tiles in once its list is in (folders and items together, never the
+  // loading rows below folders that drew first), once a page
+  // session (ui/first-load.ts).
+  const root = useRef<HTMLDivElement>(null);
   // The folder rows: a scope's folders under the open folder (or its root). They step aside while a lens is
   // set: the list is then the whole scope, flat.
   const place = placement(view);
@@ -199,6 +204,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
   const libraryTabCount = libraryCounts ? libraryCounts.total + libraryCounts.folders : null;
+  useFirstLoadFanIn(root, !state.loading);
+  // The same view's list drawn another way (a layout, a team library's sort, a filter or Which apps) never fans in.
+  useEndFanInOnChange(`${mode}|${librarySort}|${list?.key ?? ''}`);
   const sharedProps = {
     folders: folderRows,
     items: libraryItems,
@@ -250,15 +258,15 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       folderLabel={folderLabel}
     />
   ) : view.kind === 'shared' ? (
-    <SharedList {...sharedProps} resetKey={list?.key ?? ''} />
+    <SharedList {...sharedProps} />
   ) : !layouts ? (
-    <ListView {...sharedProps} resetKey={list?.key ?? ''} />
+    <ListView {...sharedProps} />
   ) : mode === 'card' ? (
     <CardView {...sharedProps} resetKey={list?.key ?? ''} />
   ) : mode === 'details' ? (
-    <DetailsView {...sharedProps} resetKey={list?.key ?? ''} />
+    <DetailsView {...sharedProps} />
   ) : (
-    <ListView {...sharedProps} resetKey={list?.key ?? ''} />
+    <ListView {...sharedProps} />
   );
 
   if (teamRoot && view.kind === 'team') {
@@ -278,7 +286,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         body
       );
     return (
-      <div data-explorer-view={view.kind}>
+      <div ref={root} data-explorer-view={view.kind}>
         <SpacePage space={{ team: view.id }} tab="files" filesCount={libraryTabCount}>
           <PaneHeader
             leading={
@@ -395,7 +403,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     </>
   );
   return (
-    <div data-explorer-view={view.kind}>
+    <div ref={root} data-explorer-view={view.kind}>
       {spaceTab ? (
         <SpacePage
           space={spaceTab.space}

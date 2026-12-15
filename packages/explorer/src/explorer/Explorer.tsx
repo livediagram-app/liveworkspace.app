@@ -22,6 +22,7 @@ import {
 } from 'react';
 import { APPS, type App } from '@liveworkspace/index-client';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
+import { noteExplorerView } from '../ui/first-load';
 import { useItemCount } from '../data/useItemCount';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
@@ -186,6 +187,8 @@ function ExplorerInner({
   // The phone's sidebar drawer, open for the view it was opened on: any change of view (a pick, Back, an address)
   // closes it, with no effect to run.
   const viewKey = explorerPath(view);
+  // Only the view the Explorer opens on fans in (ui/first-load.ts): any other uses the fan-in up.
+  noteExplorerView(viewKey);
   const [navOpenAt, setNavOpenAt] = useState<string | null>(null);
   const navOpen = navOpenAt === viewKey;
   const drawerId = useId();
@@ -431,7 +434,7 @@ function BarSearch({ toolbar }: { toolbar?: ReactNode }) {
 
 /** The hero with My Work's count: asked for only while the hero is in the page. */
 function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: () => void }) {
-  const { client, app, epoch, only } = useExplorerContext();
+  const { client, app, epoch, only, apps } = useExplorerContext();
   const indexed = useItemCount(client, true, epoch, only);
   // What this browser keeps is the person's too, and Most Used and Recent lists it: the pill counts it beside the index's.
   const { live: local } = useThisBrowserItems();
@@ -439,10 +442,10 @@ function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: (
     () => (indexed && local.length ? { ...indexed, count: indexed.count + local.length } : indexed),
     [indexed, local.length],
   );
-  // What the app makes, the same set on a first run as on any other visit.
+  // What the ticked apps make (all of them on All Apps), the same set on a first run as on any other visit.
   const kinds = useMemo(
-    () => <WorkKinds app={only ?? app} all={only === null} startHref={startHref} />,
-    [app, only, startHref],
+    () => <WorkKinds app={app} apps={apps} startHref={startHref} />,
+    [app, apps, startHref],
   );
   return <HomeHero items={items} kinds={kinds} onHide={onHide} />;
 }

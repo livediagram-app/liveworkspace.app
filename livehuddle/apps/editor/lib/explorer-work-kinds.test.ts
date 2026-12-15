@@ -10,6 +10,7 @@ import {
 } from '@liveworkspace/explorer';
 import { TEMPLATE_STARTS } from '@/components/start/start-template-items';
 import { describe, expect, it } from 'vitest';
+import { startFirstCard } from '@liveworkspace/workbench/components/start/start-first';
 import { linkedTemplateKind, newSpaceStartFirst } from './new-document-params';
 
 describe("livehuddle's kinds on Home's hero", () => {
@@ -25,6 +26,8 @@ describe("livehuddle's kinds on Home's hero", () => {
       const url = new URL(href, 'https://www.livehuddle.app');
       expect(url.pathname).toBe('/new');
       expect(newSpaceStartFirst(url.search)).toBe(kind.category);
+      // It lands on its own Space there, pointed out (Work Tracker 1831): three share Office.
+      expect(startFirstCard(url.search)).toBe(kind.id);
     },
   );
 

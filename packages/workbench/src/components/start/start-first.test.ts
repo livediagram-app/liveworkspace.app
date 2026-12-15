@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   START_CHOICE_TTL_MS,
   handStartChoice,
+  startFirstCard,
   startFirstCategory,
   takeStartChoice,
 } from './start-first';
@@ -18,6 +19,17 @@ describe('start first', () => {
     expect(startFirstCategory('?category=Boards')).toBeNull();
     expect(startFirstCategory('?category=%3Cb%3E')).toBeNull();
     expect(startFirstCategory(`?category=${'a'.repeat(41)}`)).toBeNull();
+  });
+
+  it('reads the card a /new link asks the start to point out, and nothing else', () => {
+    expect(startFirstCard('?category=blank-pages&card=blank-wireframe-browser')).toBe(
+      'blank-wireframe-browser',
+    );
+    expect(startFirstCard('?category=blank-pages')).toBeNull();
+    expect(startFirstCard('?card=')).toBeNull();
+    expect(startFirstCard('?card=Blank')).toBeNull();
+    expect(startFirstCard('?card=%3Cb%3E')).toBeNull();
+    expect(startFirstCard(`?card=${'a'.repeat(61)}`)).toBeNull();
   });
 
   it('hands a pick to the next start, once', () => {

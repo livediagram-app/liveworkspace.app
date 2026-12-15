@@ -10,6 +10,14 @@ export const LIST_CARD =
  *  more at each step of the pane's width (the pane is the container, EXPLORER_PANE): three at 40rem, four at 64rem,
  *  five at 84rem, six at 104rem, so a card stays about 13 to 22rem wide from a small window to a 2560 px monitor
  *  (Work Tracker 1568). A little less air between them on a phone. */
+/** A list or grid whose rows or cards fan in on the Explorer's first load (one-explorer.md "The first load fans in"):
+ *  explorer.css animates its children only while the view is marked `data-fan-in` (first-load.ts); the shared
+ *  `stagger-children` numbers them for the beat. */
+export const FAN_LIST = 'lw-fan-list stagger-children';
+
+/** A Dashboard piece that fans in on the first load, with its place as `--stagger-i` (fanIndex). */
+export const FAN_PIECE = 'lw-fan stagger-enter';
+
 export const CARD_GRID =
   'grid grid-cols-2 gap-3 sm:gap-4 @[40rem]:grid-cols-3 @[64rem]:grid-cols-4 @[84rem]:grid-cols-5 @[104rem]:grid-cols-6';
 
