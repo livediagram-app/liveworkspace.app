@@ -289,14 +289,17 @@ export function buildEditorSearchResults<
 
   // Palette: every tile, icon and sticker to add. Only on a non-empty query (an empty one would dump the whole
   // catalogue), matched on name and keywords, and ranked so the element you NAMED comes first: exact name, then name
-  // prefix, then name substring, then keyword-only. Without it a keyword-only match could list above the tile it
-  // names ("table" listed Entity, whose keywords say table, and Tablet above Table).
+  // prefix, then name substring, then the whole query in its keywords (an alias: "ms teams" for Microsoft Teams), then
+  // last the words found scattered across name and keywords. Without it a keyword-only match could list above the tile
+  // it names ("table" listed Entity, whose keywords say table, and Tablet above Table), and a scattered one above the
+  // alias it spells ("ms teams" listed Basecamp, whose "teams" holds an "ms", above Microsoft Teams).
   if (q && input.paletteItems && input.paletteItems.length > 0) {
     const paletteMatches = input.paletteItems
-      // Keyword-only when the words are found across name and keywords but not as one phrase in either.
+      // Scattered when the words are found across name and keywords but not as one phrase in either: below every
+      // phrase match.
       .map((p, i) => {
         const rank = paletteRank(q, p);
-        return { p, i, rank: rank === 4 && matchesEveryWord(q, p.name, p.keywords) ? 3 : rank };
+        return { p, i, rank: rank === 4 && matchesEveryWord(q, p.name, p.keywords) ? 3.5 : rank };
       })
       .filter((m) => m.rank < 4)
       .sort((a, b) => a.rank - b.rank || a.i - b.i)

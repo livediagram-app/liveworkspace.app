@@ -191,6 +191,26 @@ export function wholeWordFontPx(
   return lo;
 }
 
+// An icon element's caption (docs/specs/010-palette/technology-icons.md "The caption reads in whole words"): wrapped
+// only between words, never inside one ("Confluence" never becomes "Confluenc" / "e"). A word too wide for the
+// caption band first steps the caption down to the largest px at which every word fits (no smaller than the floor);
+// one still too wide there ends in an ellipsis. At most three lines, as a caption is a name, not a paragraph. The
+// canvas and every export lay a caption out with it, so both break it at the same words.
+export const ICON_CAPTION_MAX_LINES = 3;
+export const ICON_CAPTION_FLOOR_PX = 10;
+export function fitIconCaption(
+  text: string,
+  maxWidth: number,
+  px: number,
+  measureAt: (px: number) => (s: string) => number,
+): { lines: string[]; px: number } {
+  const size = wholeWordFontPx(text, maxWidth, px, measureAt, ICON_CAPTION_FLOOR_PX);
+  return {
+    lines: fitWholeWordLines(text, maxWidth, ICON_CAPTION_MAX_LINES, measureAt(size)),
+    px: size,
+  };
+}
+
 // The width of a label with no canvas to measure it: a rough share of the font size a character
 // (each product's lint, LN4, in its docs/specs/024-agents/blueprints). Headless renders and the lint both wrap with
 // it, so the lint judges the text an agent's preview shows.

@@ -18,10 +18,11 @@ describe('icon bands', () => {
   it('keeps every other alignment a caption beside the glyph', () => {
     expect(iconBandClass('center', 'bottom')).toBe('inset-x-0 top-[6%] h-[58%]');
     expect(captionBandClass('center', 'bottom')).toBe('inset-x-0 bottom-0 h-[36%]');
-    expect(captionBandAlignY('center', 'bottom')).toBe('bottom');
+    // A centre caption hangs from the glyph's side of its band, so a second line grows away from the mark.
+    expect(captionBandAlignY('center', 'bottom')).toBe('top');
     expect(iconBandClass('center', 'top')).toBe('inset-x-0 bottom-[6%] h-[58%]');
     expect(captionBandClass('center', 'top')).toBe('inset-x-0 top-0 h-[36%]');
-    expect(captionBandAlignY('center', 'top')).toBe('top');
+    expect(captionBandAlignY('center', 'top')).toBe('bottom');
     // Side captions are untouched by the middle-centre rule, middle row included.
     expect(iconBandClass('left', 'middle')).toBe('left-1/2 right-[6%] inset-y-0');
     expect(captionBandClass('left', 'middle')).toBe('left-0 right-1/2 inset-y-0');

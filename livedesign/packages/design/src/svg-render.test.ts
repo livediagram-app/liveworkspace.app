@@ -621,16 +621,16 @@ describe('renderElementsToSvg', () => {
       expect(svg).toMatch(/font-size="10"[^>]*>\s?note</);
     });
 
-    it('stacks a wrapped bottom caption upward into the box', () => {
-      // A long caption on a bottom-aligned icon element: the block's LAST
-      // line sits at the bottom anchor, so the first line's y moves UP —
-      // it used to centre on the anchor and spill below the element.
+    it('hangs a wrapped bottom caption below the mark, in whole words', () => {
+      // A long caption on a bottom-aligned icon element hangs from the top of its band, just under the glyph band
+      // (which ends at 64% of the box), so its second line grows down, away from the mark, never up over it
+      // (docs/specs/010-palette/technology-icons.md "The caption reads in whole words").
       const svg = renderElementsToSvg(
         tab([
           shape('ic2', {
             shape: 'icon',
             iconId: 'server',
-            width: 64,
+            width: 120,
             height: 64,
             // 'sm' (14px) is the size this case was measured at; the default
             // is 22px, at which a single word already overflows a 64px box
@@ -643,9 +643,10 @@ describe('renderElementsToSvg', () => {
       );
       const y = textTagBefore(svg, 'restaurant')?.y;
       expect(y).toBeDefined();
-      // Bottom anchor is y=64-12=52; a 3-line block must start well above
-      // it and every line must stay inside the 64px box.
-      expect(parseFloat(y!)).toBeLessThan(40);
+      // The first line centres below the glyph band's foot (64 * 0.64 = 41).
+      expect(parseFloat(y!)).toBeGreaterThan(41);
+      // No word is split across lines.
+      expect(svg).toContain('>hygienerating<');
     });
   });
 
@@ -738,8 +739,9 @@ describe('renderElementsToSvg', () => {
       );
       // Band y0 = 36% of 100; the 48px mark centres inside the 58% band.
       expect(svg).toContain('x="26" y="41" width="48" height="48"');
-      // The caption sits near the top instead of the floor.
-      expect(svg).toContain('y="22"'); // el.y + fontSize (default md = 22)
+      // The caption sits in the top band, hung from its foot (just above the mark) so a second line grows up, away
+      // from it: the band's foot (36) less the font size (default md = 22).
+      expect(svg).toContain('y="14"');
     });
 
     it('sends a left-captioned mark to the right half, on the caption row (docs/specs/010-palette/technology-icons.md)', () => {

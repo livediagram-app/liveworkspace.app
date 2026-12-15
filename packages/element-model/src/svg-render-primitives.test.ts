@@ -2,7 +2,10 @@ import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clampLabelLines,
+  fitIconCaption,
   fitWholeWordLines,
+  ICON_CAPTION_FLOOR_PX,
+  ICON_CAPTION_MAX_LINES,
   wholeWordFontPx,
   estimatedLabelMeasure,
   fontSizeFor,
@@ -91,6 +94,36 @@ describe('clampLabelLines', () => {
 });
 
 // A lane title in its gutter reads in whole words (docs/specs/009-elements/lane.md "A title wraps in its gutter").
+describe('fitIconCaption', () => {
+  // Half a px a character: "Confluence" (10 characters) is 7 px wide at 14 px.
+  const at = (px: number) => (s: string) => s.length * px * 0.5;
+
+  it('keeps a caption that fits at its own size, breaking only between words', () => {
+    expect(fitIconCaption('Google Workspace', 70, 14, at)).toEqual({
+      lines: ['Google', 'Workspace'],
+      px: 14,
+    });
+  });
+
+  it('steps a word too wide for the band down a size rather than splitting it', () => {
+    // At 14 px "Confluence" is 70 wide; in a 60 band it fits whole at 12 px, never "Confluenc" / "e".
+    expect(fitIconCaption('Confluence', 60, 14, at)).toEqual({ lines: ['Confluence'], px: 12 });
+  });
+
+  it('ends a word still too wide at the floor in an ellipsis', () => {
+    const { lines, px } = fitIconCaption('Supercalifragilistic', 40, 14, at);
+    expect(px).toBe(ICON_CAPTION_FLOOR_PX);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]!.endsWith('\u2026')).toBe(true);
+    expect(at(px)(lines[0]!)).toBeLessThanOrEqual(40);
+  });
+
+  it('holds a long caption to its lines', () => {
+    const { lines } = fitIconCaption('one two three four five six', 20, 10, at);
+    expect(lines).toHaveLength(ICON_CAPTION_MAX_LINES);
+  });
+});
+
 describe('fitWholeWordLines', () => {
   it('breaks only between words, so a two-word name reads whole', () => {
     expect(fitWholeWordLines('Customer Engineering', 12, 3, chars)).toEqual([
