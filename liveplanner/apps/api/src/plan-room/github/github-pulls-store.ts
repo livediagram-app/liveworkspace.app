@@ -5,7 +5,9 @@ import {
   CHECK_SUITES_KEPT,
   PULL_REQUESTS_KEPT,
   checksOf,
+  githubLoginOf,
   pullRequestKey,
+  suiteCountsOf,
   pullRequestUrl,
   type PullRequestChecks,
   type PullRequestState,
@@ -21,10 +23,23 @@ type PullRow = {
   cards: string;
   updated_at: number;
   checks: string | null;
+  author: string | null;
+  reviewers: string | null;
 };
 
 const STATES = new Set<string>(['draft', 'open', 'merged', 'closed']);
 const CHECKS = new Set<string>(['running', 'passing', 'failing']);
+
+// The kept reviewers' logins, each read again as a login.
+function loginsOf(text: string | null): string[] {
+  if (!text) return [];
+  try {
+    const v: unknown = JSON.parse(text);
+    return Array.isArray(v) ? v.flatMap((l) => githubLoginOf(l) ?? []) : [];
+  } catch {
+    return [];
+  }
+}
 
 function cardsOf(text: string): string[] {
   try {
@@ -36,17 +51,21 @@ function cardsOf(text: string): string[] {
 }
 
 // Each row's head commit's suites, folded: the checks of every suite at (repo, commit), joined into one text.
-const STATUS_SELECT = `SELECT p.key, p.url, p.title, p.state, p.cards, p.updated_at,
+const STATUS_SELECT = `SELECT p.key, p.url, p.title, p.state, p.cards, p.updated_at, p.author, p.reviewers,
     (SELECT group_concat(s.checks) FROM github_check_suites s
       WHERE s.repo_id = p.repo_id AND s.head_sha = p.head_sha) AS checks
   FROM github_pull_requests p`;
 
 function statusOf(row: PullRow): PullRequestStatus | null {
   if (!STATES.has(row.state)) return null;
-  const checks = checksOf(
-    (row.checks ?? '').split(',').filter((c): c is PullRequestChecks => CHECKS.has(c)),
-  );
+  const results = (row.checks ?? '')
+    .split(',')
+    .filter((c): c is PullRequestChecks => CHECKS.has(c));
+  const checks = checksOf(results);
+  const suites = suiteCountsOf(results);
   const cards = cardsOf(row.cards);
+  const author = githubLoginOf(row.author);
+  const reviewers = loginsOf(row.reviewers);
   return {
     key: row.key,
     url: row.url,
@@ -55,6 +74,9 @@ function statusOf(row: PullRow): PullRequestStatus | null {
     ...(checks ? { checks } : {}),
     ...(cards.length ? { cards } : {}),
     updatedAt: Number(row.updated_at),
+    ...(suites ? { suites } : {}),
+    ...(author ? { author } : {}),
+    ...(reviewers.length ? { reviewers } : {}),
   };
 }
 
@@ -93,11 +115,13 @@ export async function upsertPull(
   const [written] = await db.batch([
     db
       .prepare(
-        `INSERT INTO github_pull_requests (key, repo_id, url, title, state, head_sha, cards, updated_at, seen_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO github_pull_requests
+           (key, repo_id, url, title, state, head_sha, cards, updated_at, seen_at, author, reviewers)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (key) DO UPDATE SET repo_id = excluded.repo_id, url = excluded.url, title = excluded.title,
            state = excluded.state, head_sha = excluded.head_sha, cards = excluded.cards,
-           updated_at = excluded.updated_at, seen_at = excluded.seen_at
+           updated_at = excluded.updated_at, seen_at = excluded.seen_at,
+           author = COALESCE(excluded.author, github_pull_requests.author), reviewers = excluded.reviewers
          WHERE excluded.updated_at >= github_pull_requests.updated_at`,
       )
       .bind(
@@ -110,6 +134,8 @@ export async function upsertPull(
         JSON.stringify(cards),
         pr.updatedAt,
         now,
+        pr.author ?? null,
+        JSON.stringify(pr.reviewers),
       ),
     db
       .prepare(

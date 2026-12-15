@@ -69,3 +69,19 @@ CREATE TABLE IF NOT EXISTS github_check_suites (
 CREATE INDEX IF NOT EXISTS github_check_suites_head ON github_check_suites (repo_id, head_sha);
 CREATE INDEX IF NOT EXISTS github_check_suites_updated ON github_check_suites (updated_at);
 `;
+
+// Step V49 (Work Tracker 1841; spec "What a delivery keeps"): who opened each pull request and who a review is still
+// requested from (JSON logins), for the card panel's pull request cards. SQLite has no ADD COLUMN IF NOT EXISTS, so
+// it asks first and runs again harmlessly. A row kept before reads with neither.
+export function githubPullPeopleStep(
+  exec: (query: string) => { toArray(): Record<string, unknown>[] },
+): void {
+  const have = new Set(
+    exec('PRAGMA table_info(github_pull_requests)')
+      .toArray()
+      .map((c) => String(c.name)),
+  );
+  if (!have.has('author')) exec('ALTER TABLE github_pull_requests ADD COLUMN author TEXT NULL');
+  if (!have.has('reviewers'))
+    exec('ALTER TABLE github_pull_requests ADD COLUMN reviewers TEXT NULL');
+}

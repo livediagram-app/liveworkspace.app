@@ -29,7 +29,44 @@ export type PullRequestStatus = {
   cards?: string[];
   // GitHub's `updated_at`, ms.
   updatedAt: number;
+  // Its newest commit's check suites, counted by result (docs/specs/026-plan/github-pull-requests.md "What a delivery
+  // keeps"); absent until one reports.
+  suites?: PullRequestSuiteCounts;
+  // Who opened it: their GitHub login. Absent for a pull request kept before openers were.
+  author?: string;
+  // The people GitHub says a review is still requested from (their logins), absent for none.
+  reviewers?: string[];
 };
+
+/** A pull request's newest commit's check suites by result. */
+export type PullRequestSuiteCounts = { passing: number; failing: number; running: number };
+
+// A GitHub login's longest; the requested reviewers a pull request keeps.
+export const GITHUB_LOGIN_MAX = 39;
+export const PULL_REQUEST_REVIEWERS_MAX = 10;
+
+/** The suites counted by result, absent for none. */
+export function suiteCountsOf(
+  results: readonly PullRequestChecks[],
+): PullRequestSuiteCounts | undefined {
+  if (results.length === 0) return undefined;
+  const count = (c: PullRequestChecks) => results.filter((r) => r === c).length;
+  return { passing: count('passing'), failing: count('failing'), running: count('running') };
+}
+
+/** A GitHub login as GitHub allows one (letters, digits and single inner hyphens, up to 39), else undefined. */
+export function githubLoginOf(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.length === 0 || value.length > GITHUB_LOGIN_MAX)
+    return undefined;
+  for (let i = 0; i < value.length; i += 1) {
+    const c = value.charCodeAt(i);
+    const alnum = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+    // A bot's login ends in "[bot]".
+    if (!alnum && value[i] !== '-' && !(value.endsWith('[bot]') && i >= value.length - 5))
+      return undefined;
+  }
+  return value;
+}
 
 // GitHub's own cap on a title; a plan's recent pull requests and commits; one delivery's card moves (spec "Limits").
 export const PULL_REQUEST_TITLE_MAX = 256;
