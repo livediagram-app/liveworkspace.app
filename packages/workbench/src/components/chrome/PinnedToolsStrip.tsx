@@ -3,9 +3,9 @@
 // The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"; blueprint FM13): the tools a
 // person pinned in Tools, one joined strip in the bottom-right cluster right of Undo / Redo, in the order pinned. Each
 // opens its tool as choosing it in Tools does (a tool drawn inside Tools opens Tools at it, hung from this button); a
-// right-click or a long press offers Open, Unpin and Choose Pinned Tools…; past three (two on a phone) the last fold
-// into +N, unless only one would (it shows itself instead). Built once here, so every editor's cluster draws it the same.
-import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
+// right-click or a long press offers Open, Unpin and Choose Pinned Tools…; past the room it has (four buttons on a
+// desktop, three on a phone or fewer where the cluster asks) the last fold into +N. Built once here, so every editor's cluster draws it the same.
+import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { CountBadge } from '@liveworkspace/ui';
 import { ClusterPopoverSegment, ClusterStrip } from '../canvas/ClusterPopoverButton';
 import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';
@@ -22,12 +22,31 @@ import {
 import { useToolPins } from './pinned-tools-host';
 import { PinGlyph } from './ToolPin';
 import { useOfferedTools, useToolsOpenState } from './tools-bar-store';
-import { requestToolsView, TOOLS_HOME } from './tools-door';
+import { requestToolsView, TOOLS_HOME, useToolsDoorItems } from './tools-door';
 import { toolName } from './tool-pins';
 
-/** The most buttons the strip shows before folding the rest into +N: three on a desktop, two on a phone. */
-export const PINNED_SHOWN_MAX = 3;
-export const PINNED_SHOWN_MAX_PHONE = 2;
+/** The most room the strip takes, in buttons, +N included: four on a desktop (three and +N, or four pins), three on a
+ *  phone unless the cluster asks for fewer (`phoneSlots`: liveplanner's row, with its More card tools, Board and
+ *  Style, holds two). Pins past it fold into +N, so the shared row never wraps. */
+export const PINNED_SLOTS = 4;
+export const PINNED_SLOTS_PHONE = 3;
+
+/** The pins to draw as their own buttons in `slots`: all that fit, else one fewer and a +N for the rest. */
+export function pinnedSlots<T>(shown: readonly T[], slots: number): T[] {
+  return shown.length > slots ? shown.slice(0, Math.max(1, slots - 1)) : [...shown];
+}
+
+/** Every tool offered here: the Tools menu's list, and the tools published through the Tools door, which stay while
+ *  Tools itself is not drawn (Zen hides the footer, and with it the menu, but the session tools stay). */
+function useAllOfferedTools(): readonly ChromeToolsItem[] {
+  const offered = useOfferedTools();
+  const door = useToolsDoorItems();
+  return useMemo(() => {
+    const ids = new Set(offered.map((i) => i.id));
+    const extra = door.filter((i) => !ids.has(i.id));
+    return extra.length ? [...offered, ...extra] : offered;
+  }, [offered, door]);
+}
 
 /** The pinned tools to draw: those pinned in this mode that Tools offers here, in the bar's order (Zen keeps only the
  *  tools that ask to stay). */
@@ -58,13 +77,16 @@ const ICON_BOX = 'flex [&_svg]:size-[18px]';
 export function PinnedToolsStrip({
   zen = false,
   dataTourId,
+  phoneSlots = PINNED_SLOTS_PHONE,
 }: {
   /** Zen: only the tools that ask to stay (`keepInZen`). */
   zen?: boolean;
   /** A guided tour's anchor (livediagram's Workshop tour points at its session tools here). */
   dataTourId?: string;
+  /** The buttons the strip may take on a phone, +N included, where the cluster's row has less room. */
+  phoneSlots?: number;
 }) {
-  const offered = useOfferedTools();
+  const offered = useAllOfferedTools();
   const pins = useToolPins(offered);
   const tools = useToolsOpenState();
   const phone = useIsMobileViewport();
@@ -80,10 +102,9 @@ export function PinnedToolsStrip({
     if (held.current) openMenuFor(held.current.id, held.current.anchor, { x, y });
   });
   if (!pins || shown.length === 0) return null;
-  const max = phone ? PINNED_SHOWN_MAX_PHONE : PINNED_SHOWN_MAX;
   // One pin past the cap shows itself: a +1 would take the same room and hide it behind a menu (livediagram's
   // Workshop keeps Timer, Vote and Poll in view on a phone, as the Session strip did).
-  const visible = shown.length > max + 1 ? shown.slice(0, max) : shown;
+  const visible = pinnedSlots(shown, phone ? phoneSlots : PINNED_SLOTS);
   const folded = shown.slice(visible.length);
 
   // Tools open at this tool, hung from this button: a second press closes it.

@@ -465,7 +465,12 @@ export function CanvasChrome(props: CanvasChromeProps) {
               Undo / Redo, a voting board's Timer and Vote pinned there by default, kept in Zen as the Session strip
               was. Edit with AI is in Tools (docs/specs/026-plan/plan-ai.md "In Tools"), pinnable like any tool. */}
             <PlanAiToolsPublisher />
-            <PinnedToolsStrip zen={!!zenMode} dataTourId="session-tools" />
+            <PinnedToolsStrip
+              zen={!!zenMode}
+              dataTourId="session-tools"
+              // A phone's one row holds two pins beside More card tools, Board and Style; the rest fold into +N.
+              phoneSlots={2}
+            />
             {/* Card Types and the Trash (docs/specs/026-plan/item-types.md): one strip,
               while the tab has something that shows cards ("The Plan strip"). */}
             {!zenMode && tabShowsCards ? (

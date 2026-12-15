@@ -14,7 +14,8 @@ vi.mock('../../hooks/ui/useIsMobileViewport', () => ({
 
 import { ChromeToolsMenu, type ChromeToolsItem } from './ChromeToolsMenu';
 import { __resetPinnedToolsHost, usePublishPinnedTools } from './pinned-tools-host';
-import { PinnedToolsStrip, pinnedToolsShown } from './PinnedToolsStrip';
+import { PinnedToolsStrip, pinnedSlots, pinnedToolsShown } from './PinnedToolsStrip';
+import { usePublishToolsItems } from './tools-door';
 import { __resetToolsBarStore, usePublishToolsMode } from './tools-bar-store';
 import { PIN_LINE } from './ToolPin';
 
@@ -301,6 +302,43 @@ describe('the pinned bar', () => {
     mount({ items: [search, timer], zen: true });
     expect(bar()).toEqual(['timer']);
   });
+
+  // Zen hides the footer, and with it Tools: the session tools the cluster publishes through the door stay pinned.
+  it('keeps the door’s pinned tools in Zen with no Tools menu drawn', () => {
+    const vote = tool('vote', 'Vote', {
+      group: 'collaborate',
+      pinnedByDefault: true,
+      keepInZen: true,
+    });
+    function Cluster() {
+      usePublishToolsItems('session-tools', SESSION);
+      return null;
+    }
+    const SESSION = [timer, vote];
+    render(
+      <>
+        <Host />
+        <Cluster />
+        <PinnedToolsStrip zen />
+      </>,
+    );
+    expect(bar()).toEqual(['timer', 'vote']);
+  });
+
+  it('folds sooner where the cluster gives it fewer buttons on a phone, so its row never wraps', () => {
+    viewport.phone = true;
+    const tools = ['a', 'b', 'c', 'd'].map((id) => tool(id, id.toUpperCase()));
+    stored = { pinnedTools: { all: { on: ['a', 'b', 'c', 'd'], off: [] } } };
+    render(
+      <>
+        <ChromeToolsMenu items={tools} />
+        <Host />
+        <PinnedToolsStrip phoneSlots={2} />
+      </>,
+    );
+    expect(bar()).toEqual(['a']);
+    expect(screen.getByRole('button', { name: '3 more pinned tools' })).toBeTruthy();
+  });
 });
 
 describe('defaults, modes and tools not offered', () => {
@@ -358,6 +396,16 @@ describe('a tool’s rank in its group', () => {
         n.getAttribute('data-tools-item'),
       ),
     ).toEqual(['search', 'ask', 'edit-with-ai']);
+  });
+});
+
+describe('pinnedSlots', () => {
+  it('shows every pin that fits, else one fewer beside the +N', () => {
+    expect(pinnedSlots(['a', 'b'], 2)).toEqual(['a', 'b']);
+    expect(pinnedSlots(['a', 'b', 'c'], 2)).toEqual(['a']);
+    expect(pinnedSlots(['a', 'b', 'c', 'd'], 4)).toEqual(['a', 'b', 'c', 'd']);
+    expect(pinnedSlots(['a', 'b', 'c', 'd', 'e'], 4)).toEqual(['a', 'b', 'c']);
+    expect(pinnedSlots(['a', 'b'], 1)).toEqual(['a']);
   });
 });
 

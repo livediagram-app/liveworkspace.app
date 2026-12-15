@@ -162,12 +162,14 @@ Vote's dots), `active?` (its own panel open: pressed in the bar) and `keepInZen?
   from it.
 - `requestToolsView(id, now, from?)`: `from` is the pinned button. Tools hangs from it (`hungFrom`, while connected),
   and focus goes back to it on close. `TOOLS_HOME` (`''`) asks for the list (Choose Pinned Tools…).
-- `PinnedToolsStrip` reads the offered tools, `useToolPins` and the mode (`usePublishToolsMode`, livediagram's
+- `PinnedToolsStrip` reads the offered tools (Tools' published list, plus the Tools door's items, which stay mounted
+  in Zen when the footer is not), `useToolPins` and the mode (`usePublishToolsMode`, livediagram's
   `editorMode`; `all` elsewhere), keeps the pinned ids Tools offers (`pinnedToolsShown`; Zen keeps `keepInZen`), and
   draws one `ClusterStrip`, each segment in a `data-pinned-tool` wrapper carrying `onContextMenu` and `useLongPress`.
   `openPinnedTool`: a `view` or `inPlace` tool goes through `requestToolsView(id, now, button)`; any other calls
-  `onSelect(button)`. Past `PINNED_SHOWN_MAX` (3; `PINNED_SHOWN_MAX_PHONE` 2 under `useIsMobileViewport`) the rest fold
-  into a `+N` segment whose `PortalMenu` lists them.
+  `onSelect(button)`. `pinnedSlots(shown, slots)`: within `PINNED_SLOTS` (4; `PINNED_SLOTS_PHONE` 3 under
+  `useIsMobileViewport`, or the cluster's `phoneSlots`, liveplanner 2) every pin shows; past it one fewer, and the
+  rest fold into a `+N` segment whose `PortalMenu` lists them.
 - The session tools: livediagram's and liveplanner's `SessionClusterStrip.tsx` now export `sessionToolItems(state)` and
   `usePublishSessionTools(state | null)` (door key `session-tools`), each tool `group: 'collaborate'`,
   `pinnedByDefault`, `keepInZen`, its `pinnedButton` the strip's old segment. The cluster draws

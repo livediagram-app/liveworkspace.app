@@ -25,16 +25,17 @@ export function PinGlyph({ size = 13, filled = false }: { size?: number; filled?
 }
 
 /** The line above the icons, wherever pins are offered. */
-export const PIN_LINE = 'Pin the tools you use most to keep them one press away, bottom right.';
+// One line in Tools' ~400 px (a phone's drawer too): short words, 12 px.
+export const PIN_LINE = 'Pin a tool to keep it one press away, bottom right.';
 
 export function ToolPinLine() {
   return (
     <p
       data-tools-pin-line=""
-      className="flex items-start gap-2 px-5 pt-3.5 text-[13px] leading-[18px] text-slate-600 dark:text-slate-400"
+      className="flex items-start gap-1.5 px-5 pt-3.5 text-xs leading-[18px] text-slate-600 dark:text-slate-400"
     >
       <span className="flex shrink-0 pt-px text-brand-700 dark:text-brand-300">
-        <PinGlyph size={15} />
+        <PinGlyph size={14} />
       </span>
       <span>{PIN_LINE}</span>
     </p>

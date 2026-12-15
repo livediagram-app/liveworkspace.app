@@ -180,12 +180,15 @@ function PlanAiThread() {
           </Callout>
         ) : null}
         {turns.length === 0 ? (
-          <AiTryList
-            marker="plan-ai"
-            description={role === 'view' ? `Ask about this ${words.noun}.` : words.does}
-            suggestions={role === 'view' ? words.suggestions.slice(0, 1) : words.suggestions}
-            onPick={send}
-          />
+          // Centred in Tools' one height, as Ask AI's opening is, rather than hung at the top over an empty band.
+          <div data-plan-ai-start="" className="flex flex-1 flex-col justify-center py-4">
+            <AiTryList
+              marker="plan-ai"
+              description={role === 'view' ? `Ask about this ${words.noun}.` : words.does}
+              suggestions={role === 'view' ? words.suggestions.slice(0, 1) : words.suggestions}
+              onPick={send}
+            />
+          </div>
         ) : (
           turns.map((turn) => (
             <PlanAiTurn

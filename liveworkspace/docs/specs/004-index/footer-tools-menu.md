@@ -115,8 +115,9 @@ menu and cluster (`packages/workbench`).
 - **Pressing it** pins or unpins the tool and never opens it; Tools stays as it was. It is its own button after its
   icon in the tab order, named "Pin <tool>" or "Unpin <tool>" (the name less any closing ellipsis), `aria-pressed`
   saying whether it is pinned, and a polite live region says "<tool> pinned" or "<tool> unpinned".
-- **The line.** Above the icons, under the band, one line with a pin glyph in the brand: "Pin the tools you use most
-  to keep them one press away, bottom right." (13 px, slate). It shows wherever pins are offered.
+- **The line.** Above the icons, under the band, one line with a pin glyph in the brand: "Pin a tool to keep it one
+  press away, bottom right." (12 px, slate), short enough to stay one line in Tools' real width (about 400 px) and a
+  phone's drawer. It shows wherever pins are offered.
 - **Where pins are offered.** In an editor, whose bottom-right cluster holds the pinned bar. The Explorer's bottom bar
   on liveworkspace.app, with no cluster, draws no pins and no line.
 
@@ -137,12 +138,15 @@ menu and cluster (`packages/workbench`).
 - **Unpinning there.** A right-click on a pinned button (or a long press on a touch screen) opens its menu above it:
   **Open <tool>**, **Unpin <tool>**, then **Choose Pinned Tools…**, which opens Tools at its home screen. A long
   press's lifting tap never presses the menu.
-- **Many pins fold.** The strip shows at most three buttons on a desktop and two on a phone; past that its last pins
-  fold into a **+N** button ("N more pinned tools"), which opens a menu of them (each opening its tool) and Choose
-  Pinned Tools…. A single pin past the cap shows itself instead: a +1 would take the same room (so livediagram's
-  Workshop keeps Timer, Vote and Poll in view on a phone). The cluster never reaches the canvas's middle: on a phone it keeps the one row it shares.
+- **Many pins fold.** The strip takes at most four buttons on a desktop and three on a phone, the **+N** included;
+  a cluster whose phone row holds less asks for fewer (liveplanner: two, beside More card tools, Board and Style).
+  Past that it shows one fewer pin and folds the rest into a **+N** button ("N more pinned tools"), which opens a menu
+  of them (each opening its tool) and Choose Pinned Tools…. So a pin that fits shows itself rather than a +1
+  (livediagram's Workshop keeps Timer, Vote and Poll in view on a phone). The cluster never reaches the canvas's
+  middle: on a phone it keeps the one row it shares, and never wraps.
 - **Zen.** Zen hides the bar, but for tools that ask to stay (Timer, Vote and Poll, as the Session strip stayed:
-  a running session is the one piece of chrome a facilitator still needs there).
+  a running session is the one piece of chrome a facilitator still needs there). They stay though Zen hides the footer
+  and Tools with it: the bar reads the tools the cluster offers too, not only Tools' list.
 - **Roles.** A pinned tool shows only while Tools would offer it to this person here (a role, a setting such as No
   AI, a mode or a document that does not offer it). A hidden tool stays pinned: it is back where it was when it is
   offered again.
