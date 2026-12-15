@@ -193,13 +193,13 @@ export function DoorsStep({
           aria-hidden="true"
           className="relative block h-[7.5rem] overflow-hidden bg-[var(--cp-surface)] sm:h-[10.5rem]"
         >
-          <span className="absolute top-[24%] left-[7%] w-[38%] -rotate-[8deg] overflow-hidden rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] transition-transform duration-short ease-out group-hover:-rotate-[11deg] motion-reduce:transition-none">
+          <span className="absolute top-[24%] left-[7%] w-[38%] -rotate-[8deg] overflow-hidden rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] transition-transform duration-micro ease-out group-hover:-rotate-[11deg] motion-reduce:transition-none">
             <KindArt kind={behind[0]!} />
           </span>
-          <span className="absolute top-[24%] right-[7%] w-[38%] rotate-[8deg] overflow-hidden rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] transition-transform duration-short ease-out group-hover:rotate-[11deg] motion-reduce:transition-none">
+          <span className="absolute top-[24%] right-[7%] w-[38%] rotate-[8deg] overflow-hidden rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] transition-transform duration-micro ease-out group-hover:rotate-[11deg] motion-reduce:transition-none">
             <KindArt kind={behind[1]!} />
           </span>
-          <span className="absolute top-[12%] left-[27%] w-[46%] overflow-hidden rounded-[10px] shadow-[0_10px_24px_rgba(15,23,42,0.18)] transition-transform duration-short ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none">
+          <span className="absolute top-[12%] left-[27%] w-[46%] overflow-hidden rounded-[10px] shadow-[0_10px_24px_rgba(15,23,42,0.18)] transition-transform duration-micro ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none">
             <KindArt kind={suggested} />
           </span>
         </span>
@@ -212,7 +212,7 @@ export function DoorsStep({
           </span>
           <span className="mt-1 flex items-center gap-1.5 self-start rounded-full bg-[var(--cp-column)] py-0.5 pr-2.5 pl-1.5 text-[12px] font-semibold">
             <BrandMark app={suggested.app} className="size-3.5" />
-            Suggested: {suggested.label}
+            <span className="text-optical-line">Suggested: {suggested.label}</span>
           </span>
         </span>
       </button>
