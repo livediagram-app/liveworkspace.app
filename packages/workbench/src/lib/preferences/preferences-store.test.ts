@@ -126,6 +126,18 @@ describe('write', () => {
     expect(document.cookie).not.toContain('lw_open_explorer=1');
   });
 
+  // Work Tracker 1833: Show Home Banner turned back on in an editor's Settings must not paint hidden on the next load.
+  it('notes Show Home Banner for the Explorer’s first paint, and nothing when it is unset', () => {
+    const last = 'liveworkspace:explorer-hero-last:livediagram:user_1';
+    localStorage.setItem(last, '1');
+    store.write({ a: 1 });
+    expect(localStorage.getItem(last)).toBe('1');
+    store.write({ homeBanner: true });
+    expect(localStorage.getItem(last)).toBe('0');
+    store.write({ homeBanner: false });
+    expect(localStorage.getItem(last)).toBe('1');
+  });
+
   it('commits a change rebased onto the freshest copy', () => {
     expect(store.rebase({ a: 1 }, { a: 2 })).toEqual({ a: 2 });
     localStorage.setItem(KEY, JSON.stringify({ a: 1, other: 'tab' }));

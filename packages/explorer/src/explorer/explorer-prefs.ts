@@ -6,12 +6,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { App } from '@liveworkspace/index-client';
 import { useBrowserValue } from '../ui/useChanged';
+import { HERO_LAST_KEY } from './hero-memory';
+
+export { HERO_LAST_KEY };
 
 const HERO_KEY = (app: App) => `liveworkspace:explorer-hero-hidden:${app}`;
-/** The host's setting as last read in this browser: '1' hidden, '0' shown. */
-export const HERO_LAST_KEY = (app: App, viewer: string | null) =>
-  `liveworkspace:explorer-hero-last:${app}:${viewer ?? ''}`;
-
 function stored(key: string): string | null {
   try {
     return localStorage.getItem(key);

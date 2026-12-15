@@ -25,6 +25,7 @@
     "./item-search": "./src/search/item-search.ts",
     "./search-shortcut": "./src/search/useSearchShortcut.ts",
     "./hero-theme": "./src/hero/hero-theme.ts",
+    "./hero-memory": "./src/explorer/hero-memory.ts",
     "./approvals": "./src/approvals/index.ts",
     "./move-current-request": "./src/panel/move-current-request.ts",
     "./new-team": "./src/teams/new-team-entry.ts",
