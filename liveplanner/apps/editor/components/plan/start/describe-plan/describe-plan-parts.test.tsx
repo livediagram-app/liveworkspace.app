@@ -70,6 +70,7 @@ const draft = (): PlanDraft => ({
       name: 'Candidate',
       color: PLAN_DRAFT_COLOURS[0]!,
       glyph: 'person',
+      layout: 'card-story',
       builtInFields: ['description', 'assignee'],
       fields: [{ name: 'Role', kind: 'text' }],
     },

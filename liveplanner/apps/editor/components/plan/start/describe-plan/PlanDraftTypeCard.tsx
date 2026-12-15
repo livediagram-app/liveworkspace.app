@@ -8,12 +8,16 @@
 import { useEffect, useRef } from 'react';
 import {
   BUILT_IN_FIELD_NAMES,
+  CARD_PANEL_LAYOUT_NAMES,
+  CARD_PANEL_LAYOUT_WHEN,
+  CARD_PANEL_LAYOUTS,
   CUSTOM_CHOICE_OPTION_MAX,
   CUSTOM_FIELD_LABEL_MAX,
   ITEM_TYPE_LABEL_MAX,
   PLAN_DRAFT_FIELD_KINDS,
   PLAN_DRAFT_FIELDS_MAX,
   PLAN_DRAFT_OPTIONS_MAX,
+  type CardPanelLayout,
   type ItemTypeDef,
   type PlanDraftField,
   type PlanDraftFieldKind,
@@ -98,6 +102,26 @@ export function PlanDraftTypeCard({
         </Button>
       </div>
       {nameProblem ? <ProblemText>{nameProblem}</ProblemText> : null}
+      {kept ? null : (
+        // How its cards open (describe-a-plan.md "The preview"): the AI's pick, changeable, its use as the tooltip.
+        <label className="flex items-center gap-2">
+          <span className={LABEL}>Layout</span>
+          <Select
+            aria-label={`Layout of ${name}`}
+            title={CARD_PANEL_LAYOUT_WHEN[type.layout]}
+            value={type.layout}
+            onChange={(e) => onChange({ ...type, layout: e.target.value as CardPanelLayout })}
+            className="w-56 max-sm:flex-1"
+            selectClassName="py-1.5 text-[13px]"
+          >
+            {CARD_PANEL_LAYOUTS.map((l) => (
+              <option key={l} value={l}>
+                {CARD_PANEL_LAYOUT_NAMES[l]}
+              </option>
+            ))}
+          </Select>
+        </label>
+      )}
       {kept ? (
         <KeptType type={kept} />
       ) : (

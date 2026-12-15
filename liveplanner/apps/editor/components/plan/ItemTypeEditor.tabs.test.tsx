@@ -29,7 +29,7 @@ describe('the type editor’s tabs', () => {
   it('opens on Configuration, with States and Display a tab away', () => {
     editor();
     const tabs = screen.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual(['Configuration', 'States', 'Display', 'Templates']);
+    expect(tabs).toEqual(['Configuration', 'States', 'Display', 'Layout', 'Templates']);
     expect(screen.getByRole('tab', { name: 'Configuration' }).getAttribute('aria-selected')).toBe(
       'true',
     );
@@ -242,6 +242,54 @@ describe('the Display tab', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onSave.mock.lastCall![0]).toHaveProperty('display', { minimal: { lead: ['due'] } });
+  });
+});
+
+// docs/specs/026-plan/item-types.md "Editing a type": Layout, and "Card layouts".
+describe('the Layout tab', () => {
+  function open(type: ItemTypeDef, onSave: (t: ItemTypeDef) => void) {
+    for (const key of Object.keys(plan)) delete plan[key];
+    Object.assign(plan, { types: ITEM_TYPES, items: new Map(), statusNames: new Map() });
+    render(
+      <ItemTypeEditor
+        type={type}
+        types={ITEM_TYPES}
+        itemCount={0}
+        onSave={onSave}
+        onDelete={() => {}}
+        onClose={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Layout' }));
+  }
+
+  it('sits between Display and Templates and saves the layout picked', async () => {
+    const onSave = vi.fn<(t: ItemTypeDef) => void>();
+    open(ITEM_TYPES[1], onSave);
+    const group = await screen.findByRole('radiogroup', { name: 'Card layout' });
+    expect(
+      within(group).getByRole('radio', { name: 'Command Center' }).getAttribute('aria-checked'),
+    ).toBe('true');
+    fireEvent.click(within(group).getByRole('radio', { name: 'Card Story' }));
+    expect(
+      (await screen.findByRole('radio', { name: 'Card Story' })).getAttribute('aria-checked'),
+    ).toBe('true');
+    // Other tabs and back: the pick stays in the draft.
+    fireEvent.click(screen.getByRole('tab', { name: 'Templates' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Layout' }));
+    expect(
+      (await screen.findByRole('radio', { name: 'Card Story' })).getAttribute('aria-checked'),
+    ).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave.mock.lastCall![0].layout).toBe('card-story');
+  });
+
+  it('stores the default as no key', async () => {
+    const onSave = vi.fn<(t: ItemTypeDef) => void>();
+    open({ ...ITEM_TYPES[1], layout: 'bento-hero' }, onSave);
+    fireEvent.click(await screen.findByRole('radio', { name: 'Command Center' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave.mock.lastCall![0]).not.toHaveProperty('layout');
   });
 });
 
