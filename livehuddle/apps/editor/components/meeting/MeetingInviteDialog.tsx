@@ -3,7 +3,9 @@
 // Invite to a Meeting (docs/specs/012-collaboration/meetings.md "Side meetings"): the people on your tab who are not
 // in a Meeting already, each with their bust, name and a check; Send Invites, greyed until one is ticked.
 import { useId, useState } from 'react';
-import { Button, DialogFooter, DialogHeader } from '@liveworkspace/ui';
+import { Button, DialogFooter } from '@liveworkspace/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { meetingHeroArt } from '@liveworkspace/ui/dialog-hero-art/meeting';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import type { MeetingPerson } from '@/lib/meeting/meeting-roster';
 import { INVITE_TO_MEETING } from '@/lib/meeting/meeting-words';
@@ -32,12 +34,13 @@ export function MeetingInviteDialog({
   };
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="sm" phoneSheet>
-      <div id={titleId} className="contents">
-        <DialogHeader
-          title={INVITE_TO_MEETING}
-          subtitle="They join a meeting of just you and them. The Space keeps going around you."
-        />
-      </div>
+      <HeroDialogHeader
+        art={meetingHeroArt}
+        titleId={titleId}
+        title={INVITE_TO_MEETING}
+        subtitle="They join a meeting of just you and them. The Space keeps going around you."
+        onClose={onClose}
+      />
       <div className="max-h-80 overflow-y-auto px-4 py-3">
         {people.length === 0 ? (
           <p className="px-2 py-3 text-sm text-slate-600 dark:text-slate-400">{NOBODY_TO_INVITE}</p>

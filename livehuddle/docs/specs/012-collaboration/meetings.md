@@ -125,7 +125,8 @@ meetings, and the tab's own.
 ## Side meetings
 
 - **Invite to a Meeting…** opens a small picker of the people on your tab who are not already in a Meeting (their
-  avatar, name and colour; a check each), and **Send Invites** (greyed until one is ticked). From a person's row in the
+  avatar, name and colour; a check each), and **Send Invites** (greyed until one is ticked). It wears the hero
+  header with the meeting art, as Invite to the Call does. From a person's row in the
   Collaborators modal, **Invite to a Meeting** sends one invite at once.
 - Sending starts the side meeting (`side-<random>`): the inviter is in it at once, in the Meeting view, its grid reading
   **Waiting for Sam and Alex** under their own tile until someone accepts.
