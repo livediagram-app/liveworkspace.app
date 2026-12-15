@@ -18,6 +18,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'configure-board': '#6d28d9',
   cards: '#0d9488',
   'card-types': '#0891b2',
+  'card-rules': '#b45309',
   'card-templates': '#0e7490',
   'select-cards': '#4338ca',
   'card-activity': '#be185d',

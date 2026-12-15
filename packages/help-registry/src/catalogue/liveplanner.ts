@@ -319,6 +319,18 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'card-rules',
+    title: 'Card Rules',
+    description:
+      'Show a tab only when a field says so, rename a state everywhere, and set the rules a card meets to move in.',
+    keywords:
+      'conditional tab show when show only when hide tab condition conditions rule rules entry rules entry criteria gate gated restrict block blocked prevent move transition workflow rename state rename status rename column status name locked lock unavailable status bar tick ticked visited proof of concept poc checkbox required before moving',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'card-templates',
     title: 'Card Templates',
     description:

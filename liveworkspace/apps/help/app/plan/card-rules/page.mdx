@@ -1,0 +1,79 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Card Rules',
+  description:
+    'Show a card tab only when a field says it is needed, rename a state everywhere at once, and stop cards moving into a state until they are ready.',
+  path: '/help/plan/card-rules/',
+});
+
+<ArticleLayout
+  path="plan/card-rules"
+  title="Card Rules"
+  description="Tabs that show only when needed, states you rename in one place, and rules a card meets before it moves in."
+  categoryTitle="Plan"
+  categorySlug="plan"
+>
+
+A [card type](/help/plan/card-types/) can react to what a card holds. A **POC** tab can stay out of the way until someone ticks **POC Needed**, and a **Proof of Concept** state can refuse cards that don't need one. Both are set in the type editor, and both are worked out from the card as it is now, so everyone looking at the card sees the same thing.
+
+## Show a Tab Only When It's Needed
+
+Open the type in the **Card Types** panel and stay on **Configuration**. Under each of your own tabs it says **Shows on every card.** Press **Show Only When…** and pick:
+
+- a **field** of the type (only fields a condition can test are listed),
+- a **test** for it, such as **is ticked**, **contains**, **is more than** or **is before**,
+- and a **value** where the test needs one.
+
+Press **Save**. On a card that meets the condition the tab is there as always; on one that doesn't, it isn't. Tick the field on the card and the tab appears straight away, for everyone with the card open.
+
+- **Overview and Details always show**, on every card, so they offer no condition.
+- **Hiding a tab keeps its values.** Nothing in its fields is cleared, and showing it again shows them as they were. A required field on a hidden tab isn't asked for while the tab is hidden.
+- If you're on a tab when it hides, the card goes back to **Overview**.
+- Remove a field the condition tests and the tab simply shows on every card again; the editor says so in amber, so you can pick another field or remove the condition.
+
+### What Can Be Tested
+
+| Field                                       | Tests                                                     |
+| ------------------------------------------- | --------------------------------------------------------- |
+| Checkbox                                    | is ticked, is not ticked                                  |
+| Choice, Multiple Choice                     | is, is not, is any of, is empty, is not empty             |
+| Text, Long Text                             | contains, is empty, is not empty                          |
+| Number, Currency, Percent, Rating, Estimate | is, is not, is more than, is less than, is empty          |
+| Date, Start Date, Due Date                  | is before, is after, is empty, is not empty               |
+| Person, Assignee, Card                      | includes, is empty, is not empty                          |
+| Status, Priority, Labels                    | is, is not, is any of (Labels: includes, is empty)        |
+
+Links, emails, checklists, images and calculated fields can't be tested, so they're never offered.
+
+## Rename a State
+
+On the type's **States** tab, each state in **Order** has its name in a box. Type a new one and press **Save**: the state is renamed everywhere, on every board's column, in the card's status bar, in filters, automations, charts and what AI tools read. Cards in it stay exactly where they are. Two states can't share a name, and a blank name keeps the old one.
+
+## Rules a Card Meets Before It Moves In
+
+Each state can have **Entry Rules**: up to four conditions, built the same way as a tab's, that a card must meet to move into it. There are none to start with.
+
+1. On the **States** tab, press **Rules** on the state's row.
+2. Press **Add Rule** and pick the field, the test and the value.
+3. Press **Save**.
+
+From then on a card that doesn't meet them can't move in, however it's moved:
+
+- **Dragging** it onto the column is refused with a message saying what it needs, and the card goes back.
+- In the card's **status bar**, the state shows a lock; hover it (or listen with a screen reader) to hear what's missing. Pressing it says why instead of moving the card.
+- The **Status** field and the phone's status pill list it, turned off, with what it needs.
+- **Moving a selection**, a **removed column's cards**, **automations** and **AI tools** are held to the same rules.
+
+Cards already in the state stay put when you add a rule. Once the card meets it (tick **POC Needed**, say), the move works straight away.
+
+## The Status Bar
+
+Across the top of an open card, every state gets a box of the same width. The current one is filled in, with a dot. A tick means the card has really been in that state, from its history: a state it skipped, like **On Hold**, has no tick, even if it comes before the current one. Hover the current state to see how long the card has been there.
+
+## Who Can Change Them
+
+Only an **Editor** changes a type's tabs, states and rules. The rules hold for everyone who moves cards: Editors, Participants, automations and AI tools alike.
+
+</ArticleLayout>
