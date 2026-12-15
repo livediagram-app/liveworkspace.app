@@ -27,7 +27,7 @@ Never install inside `liveknowledge/`; add a dependency with `corepack pnpm --fi
 ## No database to set up
 
 The api worker has no D1 database and no migrations. Each Durable Object makes its own schema the first time it is
-used, so a fresh clone needs nothing applied before `corepack pnpm dev:documents`. Wrangler keeps their local state under
+used, so a fresh clone needs nothing applied before `corepack pnpm dev:knowledge`. Wrangler keeps their local state under
 `apps/api/.wrangler/state/`.
 
 ## Run everything
@@ -35,7 +35,7 @@ used, so a fresh clone needs nothing applied before `corepack pnpm dev:documents
 From the monorepo root:
 
 ```sh
-corepack pnpm dev:documents
+corepack pnpm dev:knowledge
 ```
 
 Turbo spins up liveknowledge' six dev servers in parallel, in its 3600 port block (`corepack pnpm dev` inside
@@ -66,7 +66,7 @@ the one to reach for; the production api reads and writes real people's document
 
 Without it the editor loads, the canvas works, and the first save fails with **“Couldn’t create the document”**, which reads like a broken api worker rather than a missing variable, so it is worth setting up front. `liveworkspace/apps/help` reads the same variable. Telemetry is liveworkspace's (liveworkspace/docs/specs/008-telemetry/telemetry.md): to see local events, run its service (`wrangler dev` in liveworkspace/apps/telemetry, port 8790) and point the frontends at it with `NEXT_PUBLIC_TELEMETRY_URL=http://localhost:8790/api/telemetry`, and the api and mcp workers with `TELEMETRY_URL` and `TELEMETRY_KEY` in their `.dev.vars`. Its dashboard is liveworkspace.app's site (`corepack pnpm dev:site` from the monorepo root, `http://localhost:3000/telemetry?app=liveknowledge.app`).
 
-The editor opens without any auth setup: `corepack pnpm dev:documents` and open `http://localhost:3600/new`. Documents persist in each document's local Durable Object, with the index running locally (see [The index](#the-index) below). (On `http://localhost:3602/new` instead, set `NEXT_PUBLIC_API_BASE` first, as above.)
+The editor opens without any auth setup: `corepack pnpm dev:knowledge` and open `http://localhost:3600/new`. Documents persist in each document's local Durable Object, with the index running locally (see [The index](#the-index) below). (On `http://localhost:3602/new` instead, set `NEXT_PUBLIC_API_BASE` first, as above.)
 
 ## Scoping commands to one workspace
 
@@ -109,7 +109,7 @@ Turbo caches results, so re-running with no changes is a no-op.
 The editor works without sign-in. To exercise the signed-in code paths, run liveworkspace beside it:
 
 1. Start liveworkspace (first-time setup is in `liveworkspace/README.md`, "Local development"): `corepack pnpm dev:workspace` from the monorepo root runs the site, with the sign-in pages, on `http://localhost:3000`, and the accounts and telemetry Workers behind it, as liveworkspace.app has them. Locally the accounts Worker prints each sign-in code in its own output instead of emailing it.
-2. Start the app (`corepack pnpm dev:documents`) and open it through the router (`http://localhost:3600`), so the sign-in cookies and the callback share one origin. Nothing to register: the accounts Worker's `dev` script writes liveknowledge's fixed local OAuth client (`local-liveknowledge`) into its local database, and the api's `dev` script makes `apps/api/.dev.vars` from `apps/api/.dev.vars.example` (that client, `AUTH_ORIGIN=http://localhost:3600` and the local index) when there is none, once the checkout's accounts Worker has its own `.dev.vars` (liveworkspace/docs/specs/003-accounts/sign-in.md "Local clients"). Started before `dev:workspace`, the app runs without sign-in; restart it after. An existing `.dev.vars` is never changed: to use a client registered by hand (`liveworkspace/apps/accounts/scripts/register-client.ts`), put its id and secret there.
+2. Start the app (`corepack pnpm dev:knowledge`) and open it through the router (`http://localhost:3600`), so the sign-in cookies and the callback share one origin. Nothing to register: the accounts Worker's `dev` script writes liveknowledge's fixed local OAuth client (`local-liveknowledge`) into its local database, and the api's `dev` script makes `apps/api/.dev.vars` from `apps/api/.dev.vars.example` (that client, `AUTH_ORIGIN=http://localhost:3600` and the local index) when there is none, once the checkout's accounts Worker has its own `.dev.vars` (liveworkspace/docs/specs/003-accounts/sign-in.md "Local clients"). Started before `dev:workspace`, the app runs without sign-in; restart it after. An existing `.dev.vars` is never changed: to use a client registered by hand (`liveworkspace/apps/accounts/scripts/register-client.ts`), put its id and secret there.
 
 With these set, `/sign-in` hands off to the accounts site and comes back signed in, and a guest gets a liveworkspace guest token through the same site (`/api/auth/guest`, back to `/auth/guest`). The api worker verifies either token and takes the owner id from its `sub` claim.
 
