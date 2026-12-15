@@ -6,7 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./PlanAiPanel', () => ({ PlanAiToolView: () => <p>The thread</p> }));
 const host = vi.hoisted(() => ({
-  ctx: { isReadOnly: false, accountUserId: 'u1' as string | null },
+  ctx: { isReadOnly: false, accountUserId: 'u1' } as {
+    isReadOnly: boolean;
+    accountUserId: string | null;
+  },
   plan: { canEditCards: true } as { canEditCards: boolean } | undefined,
   kind: 'sheet' as string | null,
   ai: true,
