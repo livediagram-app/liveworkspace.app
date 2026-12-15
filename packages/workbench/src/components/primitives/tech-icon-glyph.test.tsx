@@ -2,7 +2,7 @@
 // A Technology tile's white glyph draws the chrome weight for the tile's rendered
 // size (docs/specs/004-interface-design/iconography.md, "Technology tiles"), with the
 // same stroke the export writes (svgIconShape), so the editor and the export match.
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { techGlyphStrokeUnits } from '@liveworkspace/icons';
 
@@ -44,5 +44,20 @@ describe('TechIconArt', () => {
     expect(glyphGroup(container)?.getAttribute('stroke-width')).toBe(
       String(techGlyphStrokeUnits(18)),
     );
+  });
+});
+
+describe('a Brands mark (docs/specs/010-palette/brand-icons.md)', () => {
+  it('draws its own tile once its chunk lands, fetching it itself', async () => {
+    const { container, findByTestId } = render(
+      <svg viewBox="0 0 24 24" data-testid="mark">
+        <TechIconArt iconId="brand-notion" sizePx={48} />
+      </svg>,
+    );
+    // A skeleton tile first (never a blank), then the brand colour.
+    await findByTestId('mark');
+    await waitFor(() => expect(container.querySelector('rect[fill="#000000"]')).not.toBeNull());
+    // Notion is near-black, so it keeps a light ring for a dark canvas.
+    expect(container.innerHTML).toContain('stroke="#fff" stroke-opacity=".3"');
   });
 });

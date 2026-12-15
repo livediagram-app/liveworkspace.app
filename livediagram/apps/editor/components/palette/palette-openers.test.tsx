@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 const ensure = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('@liveworkspace/workbench/lib/icon-registry', async (real) => ({
   ...(await real<typeof import('@liveworkspace/workbench/lib/icon-registry')>()),
-  ensureIconCatalogs: ensure,
+  ensureCoreIconCatalogs: ensure,
 }));
 
 import { openerById } from './palette-openers';

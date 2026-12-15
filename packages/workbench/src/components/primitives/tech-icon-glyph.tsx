@@ -23,6 +23,8 @@ import { techGlyphStrokeUnits } from '@liveworkspace/icons';
 
 import { iconAnimationClass, iconAnimationStyle } from '../../lib/icons';
 import { getTechIcon, isTechIconId } from '../../lib/tech-icons';
+import { isBrandIconId } from '../../lib/brand-icons';
+import { useBrandIcons } from '../../hooks/ui/useBrandIcons';
 import { useIconCatalogs } from '../../hooks/ui/useIconCatalogs';
 import { iconBandClass } from './icon-band';
 
@@ -47,6 +49,9 @@ export function TechIconArt({ iconId, sizePx }: { iconId: string | undefined; si
   // (@liveworkspace/workbench/lib/icon-registry.ts); subscribe so the brand mark pops in the moment it
   // lands (and kick the load if this is the first icon surface to mount).
   const catalogsLoaded = useIconCatalogs();
+  // A Brands mark (docs/specs/010-palette/brand-icons.md) waits on its own chunk, fetched the first time one draws.
+  const brand = isBrandIconId(iconId);
+  const brandsLoaded = useBrandIcons(brand);
   const icon = getTechIcon(iconId);
   if (!icon) {
     // `isTechIconId` answers from a lightweight id set that is always in the
@@ -55,7 +60,7 @@ export function TechIconArt({ iconId, sizePx }: { iconId: string | undefined; si
     // same rounded-square silhouette as the real mark, so nothing jumps when
     // the brand colours arrive); a genuinely unknown id stays null, leaving
     // the caller's line-art-placeholder fallback in charge, exactly as before.
-    return !catalogsLoaded && isTechIconId(iconId) ? (
+    return !(brand ? brandsLoaded : catalogsLoaded) && isTechIconId(iconId) ? (
       <rect
         x="1.5"
         y="1.5"

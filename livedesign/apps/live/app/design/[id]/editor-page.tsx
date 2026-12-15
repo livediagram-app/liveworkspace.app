@@ -5,7 +5,7 @@ import { EditorLibraryProvider } from '@/components/primitives/EditorLibraryProv
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type ReactNode } from 'react';
 import { setSessionSharePassword } from '@/lib/api-client';
-import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
+import { ensureCoreIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import {
   editorTabTitle,
   useBrowserTabTitle,
@@ -79,11 +79,11 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // By the time a design's icons render (or the user opens the Icons
   // palette category) the data is almost always already in, keeping
   // the placeholder window to a first-paint blink at worst. Fire-and-forget:
-  // ensureIconCatalogs never rejects (a failure logs and retries on the next
+  // ensureCoreIconCatalogs never rejects (a failure logs and retries on the next
   // consumer mount), and every icon surface still self-loads via
   // useIconCatalogs, so this is purely a head start.
   useEffect(() => {
-    void ensureIconCatalogs();
+    void ensureCoreIconCatalogs();
   }, []);
   // The code the editor loads on demand (lib/editor-deferred-code.ts): what a board may draw on open
   // alongside the design request, and the surfaces someone opens once the design has rendered.

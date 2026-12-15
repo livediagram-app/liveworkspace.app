@@ -7,7 +7,7 @@
 // editor's first-load JS.
 //
 // Shape of the module:
-// - `ensureIconCatalogs()` kicks (or joins) the one memoized load. The editor
+// - `ensureCoreIconCatalogs()` kicks (or joins) the one memoized load. The editor
 //   page calls it on mount so the fetch overlaps hydration; every rendering /
 //   picking surface also calls it via `useIconCatalogs()` as a belt-and-braces
 //   fallback (e.g. a future surface that mounts outside the editor page).
@@ -21,7 +21,10 @@
 import {
   iconPrimsMarkup,
   stickerArt,
+  TECH_SUPERSEDED_BY_BRAND,
   techIconArtMarkup,
+  type BrandIconDef,
+  type ColouredMarkDef,
   type IconDef,
   type IconExportArt,
   type StickerArt,
@@ -49,7 +52,8 @@ let loaded: LoadedCatalogs | null = null;
 let loadPromise: Promise<void> | null = null;
 const listeners = createListeners();
 
-// Starts (or joins) the catalogue load. Memoized: every caller after the
+// Starts (or joins) the core catalogue load: line art, Technology and stickers, not the Brands marks (they load on
+// their own, below). Memoized: every caller after the
 // first gets the same in-flight promise, so the chunk is fetched once.
 //
 // Deliberately NEVER rejects: callers are fire-and-forget (`void
@@ -58,7 +62,7 @@ const listeners = createListeners();
 // chunk fetch (flaky network mid-session) we log, clear the memo, and resolve
 // — placeholders stay up, and the NEXT call (opening the palette, another
 // glyph mounting) retries the fetch instead of being locked out forever.
-export function ensureIconCatalogs(): Promise<void> {
+export function ensureCoreIconCatalogs(): Promise<void> {
   if (!loadPromise) {
     loadPromise = Promise.all([
       import('@liveworkspace/icons/icon-catalog-1'),
@@ -75,7 +79,9 @@ export function ensureIconCatalogs(): Promise<void> {
         loaded = {
           icons,
           iconById: new Map(icons.map((i) => [i.id, i])),
-          techIcons: tech.TECH_ICON_CATALOG,
+          // A Technology mark a Brands mark stands for still draws (techIconById), but is offered as the Brands mark
+          // only (docs/specs/010-palette/brand-icons.md "One mark per product").
+          techIcons: tech.TECH_ICON_CATALOG.filter((i) => !TECH_SUPERSEDED_BY_BRAND[i.id]),
           techIconById: new Map(tech.TECH_ICON_CATALOG.map((i) => [i.id, i])),
           stickers: stickers.STICKER_CATALOG,
           stickerById: new Map(stickers.STICKER_CATALOG.map((s) => [s.id, s])),
@@ -90,6 +96,46 @@ export function ensureIconCatalogs(): Promise<void> {
       });
   }
   return loadPromise;
+}
+
+// The Brands marks (docs/specs/010-palette/brand-icons.md): a chunk of their own, about 70 kB of paths, fetched only
+// when something needs them: the Brands category or a Search opening (useBrandIcons), or a document holding a mark
+// (TechIconArt). Same contract as the core load: memoized, never rejects, retried on the next call after a failure.
+let brands: { list: BrandIconDef[]; byId: Map<string, BrandIconDef> } | null = null;
+let brandPromise: Promise<void> | null = null;
+
+export function ensureBrandIcons(): Promise<void> {
+  if (!brandPromise) {
+    brandPromise = import('@liveworkspace/icons/brand-icon-catalog')
+      .then((mod) => {
+        brands = {
+          list: mod.BRAND_ICON_CATALOG,
+          byId: new Map(mod.BRAND_ICON_CATALOG.map((b) => [b.id, b])),
+        };
+        listeners.notify();
+      })
+      .catch((err) => {
+        console.error('icon-registry: failed to load the Brands marks', err);
+        brandPromise = null;
+      });
+  }
+  return brandPromise;
+}
+
+// Every catalogue, Brands included: what an export, a preview or a picture of a page awaits before it draws, since
+// it may draw a mark no editor surface has shown yet.
+export function ensureIconCatalogs(): Promise<void> {
+  return Promise.all([ensureCoreIconCatalogs(), ensureBrandIcons()]).then(() => undefined);
+}
+
+// useSyncExternalStore snapshot for the Brands chunk: flips false → true once.
+export function isBrandIconsLoaded(): boolean {
+  return brands !== null;
+}
+
+// The Brands marks, for the Brands category and the Searches. Empty until the chunk lands.
+export function getLoadedBrandIconCatalog(): BrandIconDef[] {
+  return brands?.list ?? [];
 }
 
 // useSyncExternalStore snapshot: flips false → true exactly once per session
@@ -107,11 +153,11 @@ export function getIconLoaded(id: string | undefined): IconDef | undefined {
   return id ? loaded?.iconById.get(id) : undefined;
 }
 
-// Sync tech-icon lookup: undefined until the chunk lands (or for an unknown
+// Sync coloured-mark lookup (a Technology or a Brands mark): undefined until its chunk lands (or for an unknown
 // id). Note `isTechIconId` (tech-icons.ts) stays truthful BEFORE load via its
-// lightweight id set — only the heavy colour/glyph data waits on the chunk.
-export function getTechIconLoaded(id: string | undefined): TechIconDef | undefined {
-  return id ? loaded?.techIconById.get(id) : undefined;
+// lightweight id sets — only the heavy colour/glyph data waits on the chunk.
+export function getTechIconLoaded(id: string | undefined): ColouredMarkDef | undefined {
+  return id ? (loaded?.techIconById.get(id) ?? brands?.byId.get(id)) : undefined;
 }
 
 // Whole-catalogue views for the pickers / search. Empty until loaded — the
@@ -144,7 +190,7 @@ export function getStickerLoaded(id: string | undefined): StickerDef | undefined
 // box-with-label output. The export dialog awaits ensureIconCatalogs()
 // before rendering, so in practice the data is always there.
 export function resolveIconArtLoaded(iconId: string): IconExportArt | undefined {
-  const tech = loaded?.techIconById.get(iconId);
+  const tech = getTechIconLoaded(iconId);
   if (tech) return { markup: techIconArtMarkup(tech), colored: true };
   const line = loaded?.iconById.get(iconId);
   return line ? { markup: iconPrimsMarkup(line.prims), colored: false } : undefined;

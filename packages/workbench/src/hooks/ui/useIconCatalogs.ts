@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 import {
-  ensureIconCatalogs,
+  ensureCoreIconCatalogs,
   isIconCatalogsLoaded,
   subscribeIconCatalogs,
 } from '../../lib/icon-registry';
@@ -17,12 +17,12 @@ export function useIconCatalogs(): boolean {
   // Kick the load from the first mount of any consumer. The editor page also
   // kicks it eagerly (so the fetch overlaps hydration), but this keeps every
   // catalogue-rendering surface self-sufficient — mounting one is enough to
-  // fetch the data it needs, no matter who composes it. `ensureIconCatalogs`
+  // fetch the data it needs, no matter who composes it. `ensureCoreIconCatalogs`
   // is memoized and never rejects, so repeated calls are free and `void` is
   // safe (a failed fetch logs, leaves placeholders up, and retries on the
   // next call).
   useEffect(() => {
-    void ensureIconCatalogs();
+    void ensureCoreIconCatalogs();
   }, []);
   // getServerSnapshot returns false: the static export prerenders (and the
   // client hydrates) the placeholder state, then flips to the real glyphs in

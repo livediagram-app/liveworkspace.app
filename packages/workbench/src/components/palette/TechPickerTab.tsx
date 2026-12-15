@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { ColouredMarkDef } from '@liveworkspace/icons';
 import { TECH_PROVIDERS, searchTechIcons, type TechIconDef } from '../../lib/tech-icons';
 import type {
   CategoryBrowser,
@@ -22,9 +23,9 @@ export function createTechPickerTab({
   TechIconArt,
   PaletteCategoryBrowser,
 }: TechPickerDeps) {
-  // Rendered tile sizes; TechIconArt weights its glyph for them.
+  // Rendered tile size; TechIconArt weights its glyph for it.
   const CATEGORY_TILE_PX = 18;
-  const ITEM_TILE_PX = 22;
+  const grid = markTileGrid({ dndMime, IconButton, TechIconArt });
 
   type TechPickerTabProps = {
     addTechIcon: (iconId: string) => void;
@@ -77,33 +78,7 @@ export function createTechPickerTab({
         categories={categories}
         // The parent already searched every provider for this query.
         search={() => techResults}
-        renderItems={(icons) => (
-          // Three per row (two fewer than the line-art Icons grid) so each tile
-          // is big enough to read the brand glyph + caption — the brand glyphs
-          // aren't self-explanatory the way a labelled line icon's shape is, so
-          // the name sits beneath each one.
-          <div className="grid max-h-72 grid-cols-3 justify-items-stretch gap-1 overflow-y-auto overflow-x-hidden">
-            {icons.map((icon) => (
-              <IconButton
-                key={icon.id}
-                label={`Add ${icon.label}`}
-                caption={icon.short ?? icon.label}
-                description="Click to add, or drag onto the canvas."
-                onClick={() => addTechIcon(icon.id)}
-                noTint
-                draggable
-                onDragStart={(e) => {
-                  e.dataTransfer.setData(dndMime, icon.id);
-                  e.dataTransfer.effectAllowed = 'copy';
-                }}
-              >
-                <svg width={ITEM_TILE_PX} height={ITEM_TILE_PX} viewBox="0 0 24 24" aria-hidden>
-                  <TechIconArt iconId={icon.id} sizePx={ITEM_TILE_PX} />
-                </svg>
-              </IconButton>
-            ))}
-          </div>
-        )}
+        renderItems={(icons) => grid(icons, addTechIcon)}
         query={techQuery}
         onQueryChange={setTechQuery}
         searchInput={{
@@ -121,4 +96,43 @@ export function createTechPickerTab({
   }
 
   return { TechPickerTab, techBrowseGroups };
+}
+
+/** The grid a coloured-mark tab (Technology, Brands) shows a group or a search in: each mark a tile that adds it on
+ *  click and drags onto the canvas. */
+export function markTileGrid({
+  dndMime,
+  IconButton,
+  TechIconArt,
+}: Pick<TechPickerDeps, 'dndMime' | 'IconButton' | 'TechIconArt'>) {
+  const ITEM_TILE_PX = 22;
+  return function MarkTileGrid(icons: ColouredMarkDef[], add: (iconId: string) => void) {
+    return (
+      // Three per row (two fewer than the line-art Icons grid) so each tile
+      // is big enough to read the brand glyph + caption — the brand glyphs
+      // aren't self-explanatory the way a labelled line icon's shape is, so
+      // the name sits beneath each one.
+      <div className="grid max-h-72 grid-cols-3 justify-items-stretch gap-1 overflow-y-auto overflow-x-hidden">
+        {icons.map((icon) => (
+          <IconButton
+            key={icon.id}
+            label={`Add ${icon.label}`}
+            caption={icon.short ?? icon.label}
+            description="Click to add, or drag onto the canvas."
+            onClick={() => add(icon.id)}
+            noTint
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.setData(dndMime, icon.id);
+              e.dataTransfer.effectAllowed = 'copy';
+            }}
+          >
+            <svg width={ITEM_TILE_PX} height={ITEM_TILE_PX} viewBox="0 0 24 24" aria-hidden>
+              <TechIconArt iconId={icon.id} sizePx={ITEM_TILE_PX} />
+            </svg>
+          </IconButton>
+        ))}
+      </div>
+    );
+  };
 }
