@@ -1043,7 +1043,8 @@ box:
 - **Status track**: the statuses the type uses that the tab's boards name, in the type's order, as one row of
   segments. Those before the card's are passed (a tick), its own is filled in the brand colour with how long it has
   been there ("In Progress · 4 days", from its status stamp), the rest are plain. Pressing a segment moves the card
-  there with an Undo toast, as the header pill does (an Editor and a Participant; a Viewer's track is read-only, its
+  there with an Undo toast, as the header pill does; Undo puts back its old status together with when it entered it,
+  so the step reads its old day count again, never "Today" (an Editor and a Participant; a Viewer's track is read-only, its
   segments not buttons). On a phone it folds to a row of small bars, "Step 3 of 5 · 4 days" and **Move to {next}**.
   A card in no status the track names shows "Not on a board"; a type that uses no statuses has no track.
 - **Blocked**: "Blocked by WI-131" in orange (and "+2" when more block it, every blocker named in its tooltip) at the
@@ -1051,13 +1052,17 @@ box:
 - **Details**: the type's fields in no tab, as rows (label and control), exactly as before.
 - **Progress**: the checklist (the built-in Checklist) and the card's **subtasks** (the cards whose Parent is this
   one, [Linked as](item-types.md#card-fields)), as two cards with bars ("4/7"; the first three subtasks listed with a
-  tick or ring, title and status, each opening the subtask; **Open Checklist** picks the checklist's tab) or as two
-  rings with "Next: …", the first open subtask. They are edited where they always are: the checklist on its tab, the
+  tick or ring, title and status, each opening the subtask; the first four checklist steps listed with their boxes,
+  ticked there by whoever may edit the card, then "and N more" and **Open Checklist**, which picks the checklist's tab)
+  or as two rings with "Next: …", the first open subtask. Straight above the type's tabs (Command Center, Work and
+  Conversation, Card Story's Work on a phone), the Checklist card is left out while the tab showing holds the
+  Checklist field itself, so its steps are never listed twice. Steps are added, edited and removed on the tab;
   subtasks on their own cards.
 - **Dates**: start to due as a strip of up to 21 days (passed days filled faintly, today ringed, the due day solid,
   red once late) over "8 days left", "Due today", "3 days late" or "Starts in 2 days". The Start and Due rows stay in
   Details.
-- **Pull requests**: one small card per linked pull request no field holds: its mark, number, state chip and title, a
+- **Pull requests**: one small card per linked pull request no field holds: its mark, number (in a narrow column the
+  repository is cut, never "#42"), state chip and title, a
   **checks bar** (green passing, amber running, red failing; none before checks report) cut into one segment per
   result once its newest commit's check suites are counted, with its count in words ("2 of 3 checks passing, 1
   failing"; the state alone, "Checks passing", for one kept before counts were), a line naming who opened it and who a
@@ -1082,10 +1087,14 @@ box:
   as a **one-tap answer** that replies in its thread with that text (an Editor and a Participant). Every comment in an
   open thread has **Reply**, which points the composer at its thread ("Replying to …", **New Thread Instead**).
 - **Story**: the same feed with every change (in the Activity tab's words) on one rail under day headings: a comment
-  with its author's disc, a change, a move or a pull request's news as one line with a dot and when.
+  with its author's disc, a change, a move or a pull request's news as one line with a dot and when. In both feeds a
+  thread's first comment names its thread beside the author only when the title is its own: a title that is the
+  comment's opening words (a thread titled from it) is not repeated.
 - **Time bar**: the card's path through the board, one segment per stretch in a status (from its moves in its history,
   else its status stamp), as wide as its share of the time, each labelled with the status and how long ("5 days"); the
-  current one ringed and "4 days, now"; "Due 21 Mar" at the bar's end when it has a due date.
+  current one ringed and "4 days, now"; "Due 21 Mar" at the bar's end when it has a due date. Each segment takes its
+  status's column colour on the tab's boards; a status no board colours takes its stage's colour, shaded darker or
+  lighter by its place among that stage's statuses, so two stints (In Progress, In Review) always read apart.
 - **What it waits on**: an amber box: the open cards blocking it ("WI-131 Sync resolver", each opening it), AI
   questions still waiting for an answer (each pointing the composer at its thread), required fields left empty ("Salary
   Band is empty") and a due day gone ("Due 3 days ago"). Nothing waiting, no box.
@@ -1112,8 +1121,9 @@ description's words, plain and clamped to four lines, and the card's pictures as
 cover first, up to 4 and then "+N", with **Open Description** (or **Open Pictures** when it has pictures alone) to the
 tab where both are edited; none when both are empty), Progress (the rings), Dates (two tiles wide: the
 strip), People (the assignee, who else is here, made and changed with the vote), Conversation (two wide: the open
-thread count, the newest comment, **Open Conversation**), Pull requests, Files, and a Details tile of the rows (two
-wide); then the type's tabs, where everything is edited. Four tiles a row from 1024 px, two from 420 px, one below;
+thread count, the newest comment, **Open Conversation**), Pull requests, Files (its files, links and Sent From; the
+pictures are the Description tile's), and a Details tile of the rows taking the last row whole, so a short row before
+it leaves no hole; tiles pack densely, and a tile with nothing to show takes no room; then the type's tabs, where everything is edited. Four tiles a row from 1024 px, two from 420 px, one below;
 on a phone the Details tile is the last tab instead.
 
 **Work and Conversation**: the status track across the top; **the work** (the title, Progress and the type's tabs)
