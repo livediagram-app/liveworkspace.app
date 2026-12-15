@@ -395,6 +395,15 @@ describe('a thread’s title beside its first comment', () => {
       false,
     );
     expect(showsThreadTitle('Ship it.', 'Ship it')).toBe(false);
+    expect(
+      showsThreadTitle(
+        'Leo Martin: Rollback confirmed, error rate back to 0.1%.',
+        'Rollback confirmed, error rate back to 0.1%.',
+        'Leo Martin',
+      ),
+    ).toBe(false);
+    expect(showsThreadTitle('Leo Martin: Rollback', 'Something else', 'Leo Martin')).toBe(true);
+    expect(showsThreadTitle('Ship the whole thing now', 'Ship the whole')).toBe(false);
     expect(showsThreadTitle('', 'Anything')).toBe(false);
     expect(showsThreadTitle(undefined, 'Anything')).toBe(false);
   });

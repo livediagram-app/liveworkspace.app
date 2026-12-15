@@ -258,7 +258,7 @@ function CommentEntry({
           >
             {relativeSince(comment.createdAt, now)}
           </time>
-          {entry.first && showsThreadTitle(thread.title, comment.text) ? (
+          {entry.first && showsThreadTitle(thread.title, comment.text, comment.authorName) ? (
             <span className="min-w-0 truncate">· {title}</span>
           ) : null}
         </div>

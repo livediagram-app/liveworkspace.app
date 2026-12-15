@@ -1089,7 +1089,7 @@ box:
 - **Story**: the same feed with every change (in the Activity tab's words) on one rail under day headings: a comment
   with its author's disc, a change, a move or a pull request's news as one line with a dot and when. In both feeds a
   thread's first comment names its thread beside the author only when the title is its own: a title that is the
-  comment's opening words (a thread titled from it) is not repeated.
+  comment's opening words, its author's name before them or not (a thread titled from it), is not repeated.
 - **Time bar**: the card's path through the board, one segment per stretch in a status (from its moves in its history,
   else its status stamp), as wide as its share of the time, each labelled with the status and how long ("5 days"); the
   current one ringed and "4 days, now"; "Due 21 Mar" at the bar's end when it has a due date. Each segment takes its

@@ -99,9 +99,17 @@ const loose = (text: string): string =>
     .trim();
 
 /** Whether a thread's first comment names its thread beside it: not when the thread has no title of its own, nor when
- *  the title is the comment's own opening words (a thread titled from its first comment), which would say it twice. */
-export function showsThreadTitle(title: string | undefined, text: string): boolean {
-  const t = loose(title ?? '');
+ *  the title is the comment's own words (a thread titled from its first comment, "Leo Martin: Rollback confirmed…"
+ *  included, its author's name before them), which would say it twice. */
+export function showsThreadTitle(
+  title: string | undefined,
+  text: string,
+  author?: string,
+): boolean {
+  let t = loose(title ?? '');
+  const by = author ? `${loose(author)}:` : '';
+  if (by && t.startsWith(by)) t = t.slice(by.length).trim();
   if (!t) return false;
-  return !loose(text).startsWith(t);
+  const words = loose(text);
+  return !(words.startsWith(t) || t.startsWith(words));
 }
