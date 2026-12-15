@@ -16,16 +16,9 @@ import { quoted } from '../../quoted';
 import { moveId, stepId } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel } from './DashPanel';
-import {
-  AiMark,
-  HomeItemMenu,
-  HomeItemName,
-  HomePreview,
-  LiveMark,
-  NameLead,
-  useHomeItem,
-  type LiveInfo,
-} from './HomeItem';
+import { HomeItemMenu, HomeItemName, LiveMark, useHomeItem, type LiveInfo } from './HomeItem';
+import { DOG_EAR_OPEN, DogEar, FilePaper, PreviewFaces } from '../FileCard';
+import { AppCoin, ChangedDot, FileLineText, MarkCoin, useFileFacts } from '../FileMarks';
 import { CloseSmallIcon, GripIcon, MoveLeftIcon, MoveRightIcon, PinIcon } from './home-icons';
 import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { usePins } from './pins';
@@ -241,6 +234,12 @@ function PinTile({
   const store = usePins();
   const now = useNow();
   const tile = useRef<HTMLLIElement>(null);
+  // The file card's marks, less Pinned (every tile here is), two then "+N".
+  const facts = useFileFacts(item);
+  const line = facts.line;
+  const marks = facts.marks.filter((mark) => mark.key !== 'pinned');
+  const shownMarks = marks.slice(0, 2);
+  const moreMarks = marks.length - shownMarks.length;
   return (
     <li
       ref={tile}
@@ -251,47 +250,54 @@ function PinTile({
       onContextMenu={reordering ? undefined : handle.menu.onContextMenu}
       {...(reordering ? {} : handle.drag)}
     >
-      <div
-        className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition duration-micro dark:bg-slate-800 ${
-          reordering
-            ? 'border-brand-300 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-brand-300)_30%,transparent)] dark:border-brand-400/60'
-            : 'border-slate-200 hover:border-brand-300 hover:shadow-[0_14px_30px_-18px_color-mix(in_oklab,var(--color-brand-600)_55%,transparent)] motion-safe:hover:-translate-y-0.5 dark:border-slate-700 dark:hover:border-brand-400/60'
-        }`}
-      >
-        {reordering ? (
-          <div
-            className={`relative ${small ? 'h-14' : 'h-24'} border-b border-slate-100 dark:border-slate-700`}
-          >
-            <HomePreview item={item} className="absolute inset-0 [&>*]:h-full [&>*]:w-full" />
-          </div>
-        ) : (
-          <Link
-            href={bits.href}
-            aria-label={title}
-            className={`relative block ${small ? 'h-14' : 'h-24'} border-b border-slate-100 dark:border-slate-700 ${FOCUS_RING}`}
-          >
-            <HomePreview item={item} className="absolute inset-0 [&>*]:h-full [&>*]:w-full" />
-          </Link>
-        )}
-        <div
-          className={`flex min-w-0 flex-1 items-center gap-1.5 ${small ? 'px-2 py-1.5' : 'px-2.5 py-2'}`}
-        >
-          <NameLead item={item} />
-          <HomeItemName
-            handle={handle}
-            item={item}
-            className={`font-semibold text-[#17153a] dark:text-slate-100 ${small ? 'text-[11.5px] leading-4' : 'text-[13px] leading-5'}`}
-          />
-          {small ? null : <AiMark item={item} />}
-        </div>
-      </div>
+      <DogEar
+        attrs={{ 'data-pin-sheet': '' }}
+        app={item.app}
+        size={small ? 'mini' : 'compact'}
+        selected={reordering || handle.menu.open}
+        opener={(paper) =>
+          reordering ? (
+            <span className={DOG_EAR_OPEN}>{paper}</span>
+          ) : (
+            <Link href={bits.href} aria-label={title} className={DOG_EAR_OPEN} data-prism-open="">
+              {paper}
+            </Link>
+          )
+        }
+        paper={<FilePaper item={item} size={small ? 'mini' : 'compact'} />}
+        over={line && !small ? <PreviewFaces line={line} small /> : null}
+        pocket={
+          <>
+            <div className="flex min-w-0 items-center gap-1.5">
+              {line?.changed ? <ChangedDot /> : null}
+              <HomeItemName
+                handle={handle}
+                item={item}
+                className={`font-extrabold tracking-[-0.02em] text-[#17153a] dark:text-slate-100 ${small ? 'text-[11.5px] leading-4' : 'text-[13.5px] leading-[18px]'}`}
+              />
+            </div>
+            {small || !line ? null : <FileLineText line={line} className="text-xs leading-4" />}
+            {small ? null : (
+              <div className="pointer-events-auto mt-auto flex min-w-0 items-center gap-1 pt-1.5">
+                <AppCoin item={item} />
+                {shownMarks.map((mark) => (
+                  <MarkCoin key={mark.key} mark={mark} />
+                ))}
+                {moreMarks > 0 ? (
+                  <span className="ml-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300">{`+${moreMarks}`}</span>
+                ) : null}
+              </div>
+            )}
+          </>
+        }
+      />
       {live && now ? (
-        <span className="pointer-events-none absolute left-2 top-2">
+        <span className="pointer-events-none absolute left-3 top-3 z-30">
           <LiveMark live={live} now={now} />
         </span>
       ) : null}
       {reordering ? (
-        <div className="absolute inset-x-1.5 top-1.5 flex items-center justify-between">
+        <div className="absolute inset-x-2.5 top-2.5 z-30 flex items-center justify-between">
           {draggable ? (
             <Tooltip label={`Drag ${title}`}>
               <button
@@ -332,7 +338,7 @@ function PinTile({
           </span>
         </div>
       ) : (
-        <span className="absolute right-1.5 top-1.5 flex gap-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100">
+        <span className="absolute right-2.5 top-2.5 z-30 flex gap-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100">
           <HomeItemMenu handle={handle} item={item} reveal={false} className="!size-7" />
           <Tooltip label={`Unpin ${title}`}>
             <button

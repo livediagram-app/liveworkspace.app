@@ -11,10 +11,13 @@ import { CountBadge, Tooltip } from '@liveworkspace/ui';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { RelativeTimeChip } from '../ui/RelativeTimeChip';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
-import { CARD_PREVIEW, CARD_SHELL, RENAME_INPUT } from '../ui/classes';
+import { RENAME_INPUT } from '../ui/classes';
 import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
 import { ItemIcon } from '../ui/icons';
-import { AppMark, ArchivedBadge, FolderChip, MadeByAiBadge, VisibilityBadge } from './badges';
+import { siteOf } from '../words';
+import { AppMark, FolderChip } from './badges';
+import { Faces } from './faces';
+import { ChangedDot, FileLineText, MarkBare, useFileFacts } from './FileMarks';
 import { useExplorer } from './context';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
 import { FolderMenu, ItemMenu } from './menus';
@@ -27,9 +30,10 @@ import { SIDEBAR_LABELS } from '../views';
 // Every list row is this tall, so a long list can be windowed by arithmetic.
 export const ROW_HEIGHT = 48;
 
-const ROW_GRID = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_90px_140px_40px]';
+// Name, then the line a file card says under its name (one-explorer.md "The file card: a dog-ear sheet"), then the menu.
+const ROW_GRID = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_220px_40px]';
 // With the Owner column (Recent and Search, as livediagram's list).
-const ROW_GRID_OWNER = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_110px_90px_140px_40px]';
+const ROW_GRID_OWNER = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_110px_220px_40px]';
 export const rowGrid = (showOwner: boolean) => (showOwner ? ROW_GRID_OWNER : ROW_GRID);
 
 const ROW = 'group items-center gap-2 px-4 transition hover:bg-slate-50 dark:hover:bg-slate-700';
@@ -131,6 +135,8 @@ export const ItemRow = memo(function ItemRow({
   const title = item.title || 'Untitled';
   const showOwner = options.showOwner === true;
   const owner = useOwnerLabel(item, showOwner);
+  // The file card's marks and line, in a row (one-explorer.md "The file card: a dog-ear sheet").
+  const { marks, line } = useFileFacts(item);
   return (
     <li
       data-item-row={item.id}
@@ -140,9 +146,10 @@ export const ItemRow = memo(function ItemRow({
       {...drag}
     >
       <span className="flex min-w-0 items-center gap-2">
-        <AppMark app={item.app} />
         <RowThumb item={item} />
+        <AppMark app={item.app} />
         {renderItemMark?.(item, 'title')}
+        {line?.changed ? <ChangedDot className="size-[7px]" /> : null}
         {renaming ? (
           <InlineRenameInput
             initial={item.title}
@@ -154,30 +161,37 @@ export const ItemRow = memo(function ItemRow({
         ) : (
           <Link
             href={bits.href}
-            className="truncate text-sm font-medium text-slate-900 transition hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300"
+            className={`truncate text-sm text-slate-900 transition hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300 ${line?.changed ? 'font-bold' : 'font-semibold'}`}
           >
             {title}
           </Link>
         )}
+        {marks.length ? (
+          <span data-file-marks="" className="flex shrink-0 items-center gap-2">
+            {marks.map((mark) => (
+              <MarkBare key={mark.key} mark={mark} />
+            ))}
+          </span>
+        ) : null}
         {options.showFolder && bits.place ? (
           <span className="hidden shrink-0 sm:inline-flex">
             <FolderChip label={bits.place.label} onOpen={bits.place.open} />
           </span>
         ) : null}
-        <MadeByAiBadge item={item} />
-        <ArchivedBadge item={item} />
       </span>
       {showOwner ? (
         <span className="hidden truncate text-xs text-slate-500 sm:block dark:text-slate-400">
           {owner}
         </span>
       ) : null}
-      <span className="hidden sm:flex sm:items-center">
-        <VisibilityBadge item={item} />
-      </span>
-      {/* The host's time mark at the column's right edge, so the marks line up. */}
+      {/* The line a card says under its name, with the faces of who is here; the host's time mark at its end. */}
       <span className="flex min-w-0 items-center justify-between gap-1.5">
-        <RelativeTimeChip at={item.trashedAt ?? item.updatedAt} />
+        <span className="flex min-w-0 items-center gap-2">
+          {line?.live ? (
+            <Faces names={line.faces} size={20} ring="ring-white dark:ring-slate-800" />
+          ) : null}
+          {line ? <FileLineText line={line} className="text-[13px]" /> : null}
+        </span>
         {renderItemMark?.(item, 'time')}
       </span>
       {renaming ? (
@@ -314,7 +328,6 @@ export const FolderRow = memo(function FolderRow({
         </button>
       )}
       {showOwner ? <span className="hidden sm:block" /> : null}
-      <span className="hidden sm:block" />
       <RelativeTimeChip at={folder.updatedAt} />
       {renaming ? (
         <span />
@@ -328,101 +341,22 @@ export const FolderRow = memo(function FolderRow({
   );
 });
 
-export const ItemCard = memo(function ItemCard({
-  item,
-  renaming,
-  options,
-}: {
-  item: ShownItem;
-  renaming: boolean;
-  options: RowOptions;
-}) {
-  const { Link, renderThumbnail, renderItemMark } = useExplorer();
-  const { leaving } = useExtras();
-  const owner = useOwnerLabel(item, options.showOwner === true);
-  const bits = useItemBits(item);
-  const menu = useRowMenu({ disabled: renaming });
-  const drag = useItemDrag(item, renaming);
-  const title = item.title || 'Untitled';
-  const preview = renderThumbnail?.(item, 'card') ?? (
-    <span className="text-slate-300 dark:text-slate-600 [&_svg]:h-10 [&_svg]:w-10">
-      <ItemIcon />
-    </span>
-  );
-  return (
-    <div
-      data-item-card={item.id}
-      className={`${CARD_SHELL} ${leaving.has(item.id) ? 'lw-row-out' : ''}`}
-      onContextMenu={menu.onContextMenu}
-      {...drag}
-    >
-      {renaming ? (
-        <span className={CARD_PREVIEW}>{preview}</span>
-      ) : (
-        <Link href={bits.href} className={CARD_PREVIEW} aria-label={`Open ${title}`}>
-          {preview}
-        </Link>
-      )}
-      <div className="flex flex-1 flex-col gap-1.5 p-2.5">
-        <div className="flex items-start gap-1">
-          <span className="mt-0.5">
-            <AppMark app={item.app} />
-          </span>
-          {renaming ? (
-            <InlineRenameInput
-              initial={item.title}
-              ariaLabel={`Rename ${title}`}
-              onCommit={bits.commitRename}
-              onCancel={bits.cancelRename}
-              className={`min-w-0 flex-1 ${RENAME_INPUT}`}
-            />
-          ) : (
-            <Link
-              href={bits.href}
-              className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 transition hover:text-brand-700 dark:text-slate-100 dark:hover:text-brand-300"
-            >
-              {title}
-            </Link>
-          )}
-          {renaming ? null : (
-            <EllipsisTriggerButton {...menu.triggerProps} tuck label={`Menu for ${title}`} />
-          )}
-        </div>
-        {/* Wraps: on a narrow card the time moves whole to the next line rather than being cut. */}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 [&>*]:shrink-0">
-          <VisibilityBadge item={item} />
-          <MadeByAiBadge item={item} />
-          <ArchivedBadge item={item} />
-          {renderItemMark?.(item, 'title')}
-          {options.showFolder && bits.place ? (
-            <FolderChip label={bits.place.label} onOpen={bits.place.open} />
-          ) : null}
-          <span className="flex min-w-0 !shrink items-center">
-            <RelativeTimeChip at={item.trashedAt ?? item.updatedAt} />
-          </span>
-          {renderItemMark?.(item, 'time')}
-        </div>
-        {options.showOwner ? (
-          <span className="truncate text-xs text-slate-500 dark:text-slate-400">{owner}</span>
-        ) : null}
-      </div>
-      {menu.open ? (
-        <ItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />
-      ) : null}
-    </div>
-  );
-});
-
-// A row's snapshot in the box the list always drew (ProjectThumbnail's compact box), or the kind's icon when the host
-// draws none for this item (another app's, say).
+// A row's snapshot as a small dog-ear sheet (the file card's, one-explorer.md "The file card: a dog-ear sheet"), its
+// corner folded in its app's colour; the kind's icon where the host draws none for this item (another app's, say).
 const ROW_THUMB_BOX =
-  'h-7 w-9 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40';
+  'lw-dogear-thumb h-7 w-9 shrink-0 [&>[data-thumb-sheet]]:border [&>[data-thumb-sheet]]:border-slate-200 [&>[data-thumb-sheet]]:bg-slate-50 dark:[&>[data-thumb-sheet]]:border-slate-700 dark:[&>[data-thumb-sheet]]:bg-slate-900/40';
 
 function RowThumb({ item }: { item: ShownItem }) {
   const { renderThumbnail } = useExplorer();
   const thumb = renderThumbnail?.(item, 'row');
   return thumb ? (
-    <span className={ROW_THUMB_BOX}>{thumb}</span>
+    <span
+      data-row-thumb=""
+      className={`${ROW_THUMB_BOX} ${item.trashedAt ? 'opacity-60 grayscale' : ''}`}
+      style={{ ['--fold-b' as string]: siteOf(item.app).accent }}
+    >
+      <span data-thumb-sheet="">{thumb}</span>
+    </span>
   ) : (
     <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded text-slate-400">
       <ItemIcon />

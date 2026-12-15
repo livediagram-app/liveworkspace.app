@@ -97,11 +97,13 @@ describe('<Explorer>', () => {
     });
     renderExplorer(index, { kind: 'all' });
     await waitFor(() => expect(rows().length).toBe(2));
-    const badge = (n: number) =>
-      document.querySelector(`[data-item-row="${makeItem(n).id}"]`)!.textContent ?? '';
-    expect(badge(1)).toContain('Public');
-    expect(badge(2)).not.toContain('Public');
-    expect(badge(2)).toContain('Private');
+    // A globe, named Public; a private item wears no mark (one-explorer.md "The file card: a dog-ear sheet").
+    const marks = (n: number) =>
+      [...document.querySelectorAll(`[data-item-row="${makeItem(n).id}"] [data-file-mark]`)].map(
+        (m) => m.getAttribute('aria-label'),
+      );
+    expect(marks(1)).toEqual(['Public: anyone can find it']);
+    expect(marks(2)).toEqual([]);
   });
 
   it("draws the host's marks beside each item's name and Updated time, in rows and cards", async () => {
