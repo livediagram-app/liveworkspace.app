@@ -8,13 +8,13 @@ export type KnowledgeView = 'pages' | 'ask' | 'insights' | 'connect';
 
 const KNOWLEDGE_VIEW_PARAM = 'view';
 
+/** The footer's tabs: Pages, Ask and Insights. Connect has none (mcp-connect.md "No tab", owner 2026-12-15): Insights'
+ *  Connect an Agent opens it. */
 export const KNOWLEDGE_VIEWS: readonly {
-  view: KnowledgeView;
+  view: Exclude<KnowledgeView, 'connect'>;
   label: string;
-  // The name a phone's footer tab shows, where four full names do not fit.
+  // The name a phone's footer tab shows.
   short: string;
-  // The hover card's title, where it says more than the tab's name.
-  hoverTitle?: string;
   about: string;
 }[] = [
   {
@@ -35,30 +35,22 @@ export const KNOWLEDGE_VIEWS: readonly {
     short: 'Insights',
     about: 'What agents know, read and could not find.',
   },
-  {
-    view: 'connect',
-    // Owner 2026-11-22: the tab says what it connects.
-    label: 'Connect MCP',
-    short: 'Connect',
-    hoverTitle: 'Connect an AI App',
-    about:
-      'Connect Claude, ChatGPT, Cursor or another AI app so it can read and write these pages.',
-  },
 ];
 
-/** The views the footer shows: all four, or without Connect when the person hid it (mcp-connect.md "Closing the
- *  tab"), unless Connect is the view open (a link or Connect an Agent opened it), which keeps its tab while it is. */
-export function knowledgeViewsShown(
-  showConnect: boolean,
-  current: KnowledgeView,
-  // False while the person has No AI on (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): no Ask tab.
-  ai = true,
-): typeof KNOWLEDGE_VIEWS {
-  const shown = showConnect || current === 'connect' ? KNOWLEDGE_VIEWS : WITHOUT_CONNECT;
-  return ai ? shown : shown.filter(({ view }) => view !== 'ask');
-}
+/** Every view's name, as its tab or its header says it: the way back names the view it returns to. */
+export const KNOWLEDGE_VIEW_NAMES: Readonly<Record<KnowledgeView, string>> = {
+  pages: 'Pages',
+  ask: 'Ask',
+  insights: 'Insights',
+  // Owner 2026-11-22: it says what it connects.
+  connect: 'Connect MCP',
+};
 
-const WITHOUT_CONNECT = KNOWLEDGE_VIEWS.filter(({ view }) => view !== 'connect');
+/** The footer's tabs, without Ask while the person has No AI on (liveworkspace/docs/specs/003-accounts/ai-keys.md
+ *  "No AI"). */
+export function knowledgeViewsShown(ai = true): typeof KNOWLEDGE_VIEWS {
+  return ai ? KNOWLEDGE_VIEWS : KNOWLEDGE_VIEWS.filter(({ view }) => view !== 'ask');
+}
 
 const NAMED: ReadonlySet<string> = new Set(['ask', 'insights', 'connect']);
 

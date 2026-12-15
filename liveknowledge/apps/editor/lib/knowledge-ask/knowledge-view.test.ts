@@ -6,6 +6,7 @@ import {
   knowledgeViewHref,
   knowledgeViewOf,
   knowledgeViewsShown,
+  KNOWLEDGE_VIEW_NAMES,
   previousKnowledgeView,
   resetKnowledgeViewTrail,
   showKnowledgeView,
@@ -14,22 +15,23 @@ import {
 
 afterEach(() => window.history.replaceState(null, '', '/document/d1'));
 
-// mcp-connect.md "Closing the tab".
+// mcp-connect.md "No tab": Connect is a view with no footer tab.
 describe('the views the footer shows', () => {
-  const names = (showConnect: boolean, current: Parameters<typeof knowledgeViewsShown>[1]) =>
-    knowledgeViewsShown(showConnect, current).map(({ view }) => view);
-
-  it('are all four while Connect MCP is shown', () => {
-    expect(names(true, 'pages')).toEqual(['pages', 'ask', 'insights', 'connect']);
+  it('are Pages, Ask and Insights, never Connect', () => {
+    expect(knowledgeViewsShown().map(({ view }) => view)).toEqual(['pages', 'ask', 'insights']);
   });
 
-  it('leave out Connect once it is hidden', () => {
-    expect(names(false, 'pages')).toEqual(['pages', 'ask', 'insights']);
-    expect(names(false, 'ask')).toEqual(['pages', 'ask', 'insights']);
+  it('leave out Ask under No AI', () => {
+    expect(knowledgeViewsShown(false).map(({ view }) => view)).toEqual(['pages', 'insights']);
   });
 
-  it('keep Connect while a link has it open, hidden or not', () => {
-    expect(names(false, 'connect')).toEqual(['pages', 'ask', 'insights', 'connect']);
+  it('name every view, Connect included, for the way back', () => {
+    expect(KNOWLEDGE_VIEW_NAMES).toEqual({
+      pages: 'Pages',
+      ask: 'Ask',
+      insights: 'Insights',
+      connect: 'Connect MCP',
+    });
   });
 });
 
