@@ -337,7 +337,11 @@ timeline and rail of 2026-11-24):
   opens (liveworkspace.app reads an account's settings once the person is known) would otherwise draw the hero for a
   frame and fold it away, shifting Home under the person. So the Explorer keeps the host's last word per app and person
   in this browser and paints with it until the setting is read. A device that has never read the setting shows the
-  hero, the default. Showing it again from Settings is kept the same way.
+  hero, the default. Every place that changes the setting updates what this browser keeps too
+  (liveworkspace.app's Settings, and an editor's synced preferences, through `@liveworkspace/explorer/hero-memory`), so
+  a banner turned back on never paints hidden and unfolds on the next load. liveworkspace.app's **Finish setting up**
+  card is kept the same way, per account, so it is on Home from the first paint rather than arriving and pushing Home
+  down.
 
 #### What you can make, on Home's hero
 
@@ -875,7 +879,7 @@ Explorer and liveworkspace.app (`explorer/FolderPrism.tsx`):
 - **States.** Hovered (a pointer), the card rises 2 px, its papers rise 8 px and its light brightens. Under a dragged
   file, the back and tab take a dashed brand border, the light brightens again, the papers lift and fan apart, and a
   brand chip says "Move into <name>". Its menu open (the ⋯ or a right-click: the folder the menu acts on), it wears the
-  brand ring, a brand tick before the name and a brand wash on the pocket. Keyboard focus is the Explorer's brand
+  brand ring, a brand tick before the name and a brand wash on the pocket. These states wear one step of the host's ramp, brand-700 (400 in dark), so the ring, the tick, the dashed border and the chip are one colour on every host, liveworkspace.app with no app chosen included. Keyboard focus is the Explorer's brand
   ring, 3 px out. Under reduced motion nothing moves or fans: the border, light and chip carry the states.
 - **Contrast.** The name and count are the widgets' ink and slate-600 (slate-100 and slate-300 in dark) on a pocket
   at least 84% opaque, so they meet WCAG AA over every app's light in either theme (a test checks the worst case).
