@@ -22,6 +22,7 @@ import {
   timeTracked,
   clearedRequired,
   excludedStatus,
+  entryRefused,
   forCaller,
   itemCaller,
   itemNotFound,
@@ -37,9 +38,12 @@ import { writeItemsWithRetry } from './item-write-loop';
 import { historyTagOf } from './item-history-route';
 
 // A refusal that names the item it is about.
-function rejectedFor(id: string, error: ItemRejection, field?: string): Response {
+function rejectedFor(id: string, error: ItemRejection, field?: string, message?: string): Response {
   console.info('[items] items.rejected', { error, field, id });
-  return json({ error, id, ...(field ? { field } : {}) }, { status: 400 });
+  return json(
+    { error, id, ...(field ? { field } : {}), ...(message ? { message } : {}) },
+    { status: 400 },
+  );
 }
 
 function readPatches(raw: unknown, bounds?: ItemWriteBounds): ItemPatchOf[] | Response {
@@ -86,6 +90,8 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
       for (const [id, next] of nexts) {
         if (excludedStatus(caller, next, stored.get(id)!, undo))
           return rejectedFor(id, 'status_excluded', 'status');
+        const entry = entryRefused(caller, next, stored.get(id)!, undo);
+        if (entry) return rejectedFor(id, 'status_condition', 'status', entry);
         const calculated = calculatedSet(caller, next, stored.get(id), undo);
         if (calculated) return rejectedFor(id, 'field_calculated', calculated);
         const timed = timeTracked(caller, next, stored.get(id));

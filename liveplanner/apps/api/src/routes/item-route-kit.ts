@@ -12,6 +12,7 @@ import {
   timeSpentWritten,
   requiredClearedBy,
   statusExcluded,
+  statusEntryRefusal,
   repeatChanged,
   typesOf,
   withTypeChangeFields,
@@ -75,9 +76,12 @@ type ItemCallerOptions = { community?: boolean };
 
 const GATES = { read: gateRead, participate: gateParticipate, edit: gateEdit } as const;
 
-export function rejected(error: ItemRejection, field?: string): Response {
+export function rejected(error: ItemRejection, field?: string, message?: string): Response {
   console.info('[items] items.rejected', { error, field });
-  return json({ error, ...(field ? { field } : {}) }, { status: 400 });
+  return json(
+    { error, ...(field ? { field } : {}), ...(message ? { message } : {}) },
+    { status: 400 },
+  );
 }
 
 // A body its read refused (write-checks.ts), naming the field and the limit its value broke when the refusal was a
@@ -124,6 +128,16 @@ export function excludedStatus(
   undo: boolean,
 ): boolean {
   return statusExcluded(typesOf(caller.doc?.itemTypes), next, before, undo);
+}
+// A move into a state whose Entry Rules the card misses (docs/specs/026-plan/card-conditions.md "One check"):
+// statusEntryRefusal against the project's types, the words naming what it needs, or null.
+export function entryRefused(
+  caller: ItemCaller,
+  next: Item,
+  before: Item,
+  undo: boolean,
+): string | null {
+  return statusEntryRefusal(typesOf(caller.doc?.itemTypes), next, before, undo);
 }
 // A Calculated field given a value (docs/specs/026-plan/item-types.md "Calculated fields"): calculatedWritten
 // against the project's types, its id or null. An undo never is: it puts back what was there.

@@ -253,3 +253,40 @@ describe('a board’s widgets in list_items', () => {
     expect(listed(board(undefined))).not.toHaveProperty('widgets');
   });
 });
+
+// docs/specs/026-plan/card-conditions.md "Agents": list_items gives a tab's Show When and each state's Entry Rules.
+describe('card conditions in the listing', () => {
+  it('names the field and state, with the words', () => {
+    const type = {
+      ...ITEM_TYPES[1],
+      fields: [...ITEM_TYPES[1].fields, 'f-poc', 'f-plan'],
+      custom: [
+        { id: 'f-poc', label: 'POC Needed', kind: 'checkbox' as const },
+        { id: 'f-plan', label: 'POC Plan', kind: 'longtext' as const },
+      ],
+      tabs: [
+        { id: 't-overview', label: 'Overview', fields: ['description'] },
+        {
+          id: 't-poc',
+          label: 'POC',
+          fields: ['f-plan'],
+          showWhen: { field: 'f-poc', op: 'ticked' as const },
+        },
+      ],
+      entryConditions: { poc: [{ field: 'f-poc', op: 'ticked' as const }] },
+    };
+    const listed = listedType(type, [{ status: 'poc', name: 'POC' }]);
+    expect(listed.tabs[0]!.showWhen).toBeUndefined();
+    expect(listed.tabs[1]!.showWhen).toEqual({
+      field: 'POC Needed',
+      op: 'ticked',
+      text: 'POC Needed is ticked',
+    });
+    expect(listed.entryRules).toEqual([
+      {
+        state: 'POC',
+        rules: [{ field: 'POC Needed', op: 'ticked', text: 'POC Needed is ticked' }],
+      },
+    ]);
+  });
+});

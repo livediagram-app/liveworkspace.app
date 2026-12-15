@@ -3,6 +3,7 @@
 import type { TypeChangeRefusal } from './type-change-refused';
 import type { ItemTypeCatalogue } from './type-catalogue';
 import type { DisplayInput, TabInput } from './type-change-face';
+import type { EntryRulesInput } from './type-change-conditions';
 import type { TemplateEdit, TemplateInput } from './type-change-templates';
 
 export interface CustomFieldInput {
@@ -88,9 +89,10 @@ export interface FaceInput {
 }
 
 // Whether the Assignee tells its person when a card is theirs (item-types.md "Notifies"), as `add` and `set` take it;
-// absent leaves it as it is.
+// absent leaves it as it is. Entry Rules by state (card-conditions.md "Agents"): each state given takes its list.
 interface NotifyInput {
   assigneeNotifies?: boolean;
+  entryRules?: readonly EntryRulesInput[];
 }
 
 export type CardTypeChange =

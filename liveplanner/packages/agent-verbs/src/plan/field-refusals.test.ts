@@ -168,3 +168,25 @@ describe('a built-in field the card type lacks (Work Tracker 1616)', () => {
     expect(add.refusal?.message).toContain('Pitch cards have no Priority or Due Date. Add them');
   });
 });
+
+// docs/specs/026-plan/card-conditions.md "Agents": a move a state's Entry Rules stop names the rule missed.
+describe("a state's Entry Rules", () => {
+  it('words the refusal with the rule the api names and the next step', () => {
+    const answer = apiRefusalOf(
+      refused({
+        error: 'status_condition',
+        field: 'status',
+        message: "Can't move into that state until POC Needed is ticked",
+      }),
+    );
+    expect(answer).toEqual({
+      code: 'status_condition',
+      message:
+        "The api refused it: Can't move into that state until POC Needed is ticked. Set that field on the card " +
+        "first (change_items set), then move it; list_items lists each card type's entryRules.",
+    });
+    expect(apiRefusalOf(refused({ error: 'status_condition' }))?.message).toMatch(
+      /^The api refused it: the card doesn't meet that state's Entry Rules\./,
+    );
+  });
+});

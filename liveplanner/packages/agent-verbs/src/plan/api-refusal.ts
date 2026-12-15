@@ -114,6 +114,18 @@ function refusedFieldOf(body: string): { field?: string; limit?: FieldLimit } {
   }
 }
 
+// The words an api refusal carries (`message`), if any.
+function refusedMessageOf(body: string): string | null {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const message =
+      parsed && typeof parsed === 'object' ? (parsed as { message?: unknown }).message : undefined;
+    return typeof message === 'string' && message ? message : null;
+  } catch {
+    return null;
+  }
+}
+
 // `nameOf` names a field id as the card shows it ("Solution" for `f-solution`), so a value refused for its length or
 // count says which field and why (docs/specs/026-plan/plan-agents.md "Errors that teach"); without it, the id.
 export function apiRefusalOf(
@@ -125,6 +137,16 @@ export function apiRefusalOf(
   if (!(err instanceof ApiError) || err.status >= 500) return null;
   const code = err.code ?? `http_${err.status}`;
   const { field, limit } = refusedFieldOf(err.body);
+  // A state's Entry Rules (docs/specs/026-plan/card-conditions.md "Agents"): the api's words name the rule missed.
+  if (code === 'status_condition') {
+    const said = refusedMessageOf(err.body) ?? "the card doesn't meet that state's Entry Rules";
+    return {
+      code,
+      message:
+        `The api refused it: ${said}. Set that field on the card first (change_items set), then move it; ` +
+        "list_items lists each card type's entryRules.",
+    };
+  }
   if (field && limit)
     return { code, message: `The api refused it: ${fieldLimitWords(nameOf(field), limit)}` };
   const known = (err.code && BY_CODE[err.code]) || BY_STATUS[err.status];

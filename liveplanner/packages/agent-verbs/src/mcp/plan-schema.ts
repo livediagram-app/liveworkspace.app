@@ -656,6 +656,42 @@ const displayArg = z
       'shows on a card only when the type has it and the card has a value.',
   );
 const glyphIdArg = z.string().nullable();
+// A card condition (docs/specs/026-plan/card-conditions.md "Agents"): one test of the card's own field.
+const conditionArg = z
+  .object({
+    field: z.string().describe('The field, by name ("POC Needed", "Priority", "Due Date").'),
+    op: z
+      .string()
+      .describe(
+        'By field kind: checkbox ticked|not_ticked; choice, multichoice and priority is|is_not|any_of|empty|' +
+          'not_empty; status is|is_not|any_of; text and long text not_empty|empty|contains; number, currency, ' +
+          'percent, rating and estimate eq|ne|gt|lt|empty|not_empty; date before|after|empty|not_empty; person, card ' +
+          'and labels includes|empty|not_empty. Other kinds (link, email, checklist, calculated ...) cannot be tested.',
+      ),
+    value: z
+      .union([z.string(), z.number(), z.array(z.string())])
+      .optional()
+      .describe(
+        'Left out for ticked, not_ticked, empty and not_empty; a list for any_of; a number for eq, ne, gt and lt; ' +
+          'YYYY-MM-DD for before and after; else text: an option, a column name, a priority, a person or card id, ' +
+          'a label.',
+      ),
+  })
+  .describe('A test of one of the card’s own fields.');
+const entryRulesArg = z
+  .array(
+    z.object({
+      state: statusArg.describe('The state (a column name).'),
+      rules: z
+        .array(conditionArg)
+        .max(4)
+        .describe('Every rule a card must meet to move into it (up to 4); [] removes them.'),
+    }),
+  )
+  .describe(
+    'Entry Rules: what a card must hold before it moves into a state. Each state given takes its whole list; ' +
+      'states left out keep theirs. change_items refuses a move or status set into the state until they are met.',
+  );
 const tabsArg = z
   .array(
     z.object({
@@ -666,6 +702,13 @@ const tabsArg = z
         .describe(
           'The tab’s icon, a Plan glyph id (the type glyphs); left out, a tab of the same name keeps its icon ' +
             'and a new tab takes the default; null, the default.',
+        ),
+      showWhen: conditionArg
+        .nullable()
+        .optional()
+        .describe(
+          'Show When: the tab shows only on a card meeting this; its values stay while it is hidden. Left out, a ' +
+            'tab of the same name keeps its own; null, always shown. Never on Overview or Details.',
         ),
     }),
   )
@@ -777,6 +820,7 @@ export const cardTypeChangeSchema = z.discriminatedUnion('op', [
       ),
     display: displayArg.optional(),
     tabs: tabsArg.optional(),
+    entryRules: entryRulesArg.optional(),
     detailsLabel: detailsLabelArg.optional(),
     detailsGlyph: detailsGlyphArg.optional(),
     layout: layoutArg.optional().describe(`${layoutArg.description} Default command-center.`),
@@ -825,6 +869,7 @@ export const cardTypeChangeSchema = z.discriminatedUnion('op', [
       ),
     display: displayArg.optional(),
     tabs: tabsArg.optional(),
+    entryRules: entryRulesArg.optional(),
     detailsLabel: detailsLabelArg.optional(),
     detailsGlyph: detailsGlyphArg.optional(),
     layout: layoutArg
@@ -979,6 +1024,13 @@ const listedCustom = z.object({
     .describe('A person field that tells its person when a card is theirs (the Inbox, emails).'),
 });
 
+const listedConditionOut = z.object({
+  field: z.string().describe('The field, by name.'),
+  op: z.string(),
+  value: z.union([z.string(), z.number(), z.array(z.string())]).optional(),
+  text: z.string().describe('The condition in words ("POC Needed is ticked").'),
+});
+
 const listedType = z.object({
   id: z.string().describe('The card type id ("task", "bug").'),
   name: z.string().describe('The name boards show ("Task").'),
@@ -1001,9 +1053,16 @@ const listedType = z.object({
         name: z.string().describe('The tab’s name.'),
         fields: z.array(z.string()).describe('Its fields, by name.'),
         glyph: z.string().describe('Its icon, a Plan glyph id (its default when none was chosen).'),
+        showWhen: listedConditionOut
+          .optional()
+          .describe('Show When: the tab shows only on cards meeting it (absent: always).'),
       }),
     )
     .describe('Its item panel’s tabs; fields in none show under Details.'),
+  entryRules: z
+    .array(z.object({ state: z.string(), rules: z.array(listedConditionOut) }))
+    .optional()
+    .describe('Each state’s Entry Rules: a card moves in only once it meets every one.'),
   prefix: z.string().describe('Its card prefix, before its cards’ numbers (WI in WI-12).'),
   detailsLabel: z.string().describe('What its panel calls Details.'),
   layout: z

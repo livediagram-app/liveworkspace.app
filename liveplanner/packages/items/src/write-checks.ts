@@ -158,6 +158,8 @@ export function statusEntryRefusal(
   next: Item,
   before: Item,
   undo: boolean,
+  // The state's name, where the caller knows it ("Can't move into POC until ...").
+  stateName?: string,
 ): string | null {
   const status = itemStatus(next);
   const type = typeIn(types, next.type);
@@ -166,7 +168,7 @@ export function statusEntryRefusal(
     restored: isTrashed(before) && before.fields[TRASHED_FROM_FIELD] === status,
     trashed: isTrashed(next),
   });
-  return unmet.length ? entryRefusalText(type, unmet) : null;
+  return unmet.length ? entryRefusalText(type, unmet, stateName) : null;
 }
 
 // A Calculated field given a value (docs/specs/026-plan/item-types.md "Calculated fields"): its id, else null. Only a

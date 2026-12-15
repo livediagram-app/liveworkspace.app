@@ -25,6 +25,7 @@ import {
   calculatedSet,
   clearedRequired,
   excludedStatus,
+  entryRefused,
   forCaller,
   isItemEditor,
   itemCaller,
@@ -39,9 +40,12 @@ import { writeItemsWithRetry } from './item-write-loop';
 import { historyTagOf } from './item-history-route';
 
 // A refusal that names the item it is about.
-function rejectedFor(id: string, error: ItemRejection, field?: string): Response {
+function rejectedFor(id: string, error: ItemRejection, field?: string, message?: string): Response {
   console.info('[items] items.rejected', { error, field, id });
-  return json({ error, id, ...(field ? { field } : {}) }, { status: 400 });
+  return json(
+    { error, id, ...(field ? { field } : {}), ...(message ? { message } : {}) },
+    { status: 400 },
+  );
 }
 
 function readMoves(raw: unknown, bounds?: ItemWriteBounds): ItemMoveOf[] | Response {
@@ -91,6 +95,8 @@ export async function moves(ctx: PlanRouteContext, projectId: string): Promise<R
         const before = stored.get(id)!;
         if (excludedStatus(caller, next, before, undo))
           return rejectedFor(id, 'status_excluded', 'status');
+        const entry = entryRefused(caller, next, before, undo);
+        if (entry) return rejectedFor(id, 'status_condition', 'status', entry);
         const calculated = calculatedSet(caller, next, before, undo);
         if (calculated) return rejectedFor(id, 'field_calculated', calculated);
         const timed = timeTracked(caller, next, before);

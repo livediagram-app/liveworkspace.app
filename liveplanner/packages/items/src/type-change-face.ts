@@ -32,10 +32,13 @@ import {
   type CardPanelLayout,
 } from './card-panel-layouts';
 import { statusKey } from './status-names';
+import { conditionFrom, type ConditionInput } from './type-change-conditions';
+import type { PlanStatusName } from './plan-outline';
 import {
   DETAILS_LABEL_DEFAULT,
   ITEM_TYPE_TAB_LABEL_MAX,
   ITEM_TYPE_TABS_MAX,
+  OVERVIEW_TAB_ID,
   newTabId,
 } from './type-catalogue';
 
@@ -57,6 +60,8 @@ export interface TabInput {
   fields: readonly string[];
   // Its icon, a Plan glyph id ("Tab icons"); left out, a same-named tab's icon (else the default); null, the default.
   glyph?: string | null | undefined;
+  // Its Show When (docs/specs/026-plan/card-conditions.md); left out, a same-named tab's own; null, none.
+  showWhen?: ConditionInput | null | undefined;
 }
 
 export type FaceRead<T> = { ok: true; value: T } | { ok: false; message: string };
@@ -128,7 +133,11 @@ export function displayFrom(
 }
 
 // The type's panel tabs from `input`, whole, keeping a same-named tab's id.
-export function tabsFrom(input: readonly TabInput[], type: ItemTypeDef): FaceRead<ItemTypeTab[]> {
+export function tabsFrom(
+  input: readonly TabInput[],
+  type: ItemTypeDef,
+  statuses: readonly PlanStatusName[] = [],
+): FaceRead<ItemTypeTab[]> {
   if (input.length > ITEM_TYPE_TABS_MAX)
     return no(`A card type has up to ${ITEM_TYPE_TABS_MAX} tabs; ${input.length} were given.`);
   const tabs: ItemTypeTab[] = [];
@@ -159,8 +168,24 @@ export function tabsFrom(input: readonly TabInput[], type: ItemTypeDef): FaceRea
       newTabId(label, [...tabs.map((x) => x.id), ...(type.tabs ?? []).map((x) => x.id)]);
     const glyph = glyphFrom(t.glyph, same?.glyph);
     if (!glyph.ok) return glyph;
-    // Any keys a newer liveplanner stored on the same-named tab stay with it.
-    tabs.push(withTabGlyph({ ...same, id, label, fields }, glyph.value));
+    // Any keys a newer liveplanner stored on the same-named tab stay with it, its Show When too unless given.
+    const { showWhen: kept, ...base } = same ?? {};
+    let showWhen = kept;
+    if (t.showWhen === null) showWhen = undefined;
+    else if (t.showWhen !== undefined) {
+      // Overview and Details always show (card-conditions.md "Show When").
+      const fixed = id === OVERVIEW_TAB_ID || statusKey(label) === statusKey(DETAILS_LABEL_DEFAULT);
+      if (fixed) return no(`${label} always shows: it takes no showWhen.`);
+      const read = conditionFrom(t.showWhen, type, statuses);
+      if (!read.ok) return no(`The ${label} tab's showWhen: ${read.message}`);
+      showWhen = read.value;
+    }
+    tabs.push(
+      withTabGlyph(
+        { ...base, id, label, fields, ...(showWhen && id !== OVERVIEW_TAB_ID ? { showWhen } : {}) },
+        glyph.value,
+      ),
+    );
   }
   return { ok: true, value: tabs };
 }

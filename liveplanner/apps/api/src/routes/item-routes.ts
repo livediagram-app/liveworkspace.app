@@ -48,6 +48,7 @@ import {
   timeTracked,
   clearedRequired,
   excludedStatus,
+  entryRefused,
   mappedWrite,
   forCaller,
   itemBusy,
@@ -265,6 +266,8 @@ async function writeItem(
     if (next instanceof Response) return next;
     if (excludedStatus(caller, next, item, opts.undo === true))
       return rejected('status_excluded', 'status');
+    const entry = entryRefused(caller, next, item, opts.undo === true);
+    if (entry) return rejected('status_condition', 'status', entry);
     const calculated = calculatedSet(caller, next, item, opts.undo === true);
     if (calculated) return rejected('field_calculated', calculated);
     const timed = timeTracked(caller, next, item);

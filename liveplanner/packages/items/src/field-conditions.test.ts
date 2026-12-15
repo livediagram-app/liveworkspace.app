@@ -242,7 +242,7 @@ describe('Show When', () => {
   it('shows a tab only while its condition holds; no condition and Overview always show', () => {
     expect(tabShown(type, poc, {})).toBe(false);
     expect(tabShown(type, poc, { 'f-poc': true })).toBe(true);
-    expect(tabShown(type, { id: 't-more', label: 'More', fields: [] }, {})).toBe(true);
+    expect(tabShown(type, { id: 't-more' }, {})).toBe(true);
     expect(tabShown(type, { ...poc, id: 't-overview' }, {})).toBe(true);
     // Its field deleted from the type: it falls back to always showing.
     expect(tabShown({ ...type, fields: type.fields.filter((f) => f !== 'f-poc') }, poc, {})).toBe(

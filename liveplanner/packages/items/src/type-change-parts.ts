@@ -19,6 +19,17 @@ import {
 import { withDetailsGlyph } from './tab-glyphs';
 import { withCardPanelLayout } from './card-panel-layouts';
 import type { FaceInput } from './type-change-inputs';
+import type { PlanStatusName } from './plan-outline';
+import { withEntryRules, type EntryRulesInput } from './type-change-conditions';
+
+// A type's Entry Rules from a change (docs/specs/026-plan/card-conditions.md "Agents"), refused in words.
+export function withEntryRulesOf(
+  type: ItemTypeDef,
+  input: readonly EntryRulesInput[] | undefined,
+  statuses: readonly PlanStatusName[],
+): ItemTypeDef {
+  return input ? face(withEntryRules(type, input, statuses), 'type_change_invalid') : type;
+}
 
 function face<T>(read: FaceRead<T>, code: 'type_change_invalid' | 'display_invalid'): T {
   if (!read.ok) throw new Refused({ code, message: read.message });
@@ -26,14 +37,19 @@ function face<T>(read: FaceRead<T>, code: 'type_change_invalid' | 'display_inval
 }
 
 // The face and panel `c` gives, on `type` as it stands after the change's fields.
-export function withFace(type: ItemTypeDef, c: FaceInput): ItemTypeDef {
+export function withFace(
+  type: ItemTypeDef,
+  c: FaceInput,
+  statuses: readonly PlanStatusName[] = [],
+): ItemTypeDef {
   let next = type;
   if (c.display) {
     const display = face(displayFrom(c.display, next), 'display_invalid');
     const { display: _old, ...rest } = next;
     next = display ? { ...rest, display } : rest;
   }
-  if (c.tabs) next = { ...next, tabs: face(tabsFrom(c.tabs, next), 'type_change_invalid') };
+  if (c.tabs)
+    next = { ...next, tabs: face(tabsFrom(c.tabs, next, statuses), 'type_change_invalid') };
   if (c.detailsLabel !== undefined) {
     const label = face(detailsLabelFrom(c.detailsLabel), 'type_change_invalid');
     const { detailsLabel: _old, ...rest } = next;

@@ -950,6 +950,67 @@ describe('statuses a type leaves out', () => {
   });
 });
 
+// docs/specs/026-plan/card-conditions.md "Entry Rules": a state's rules refuse a card moving in that misses them.
+describe('Entry Rules', () => {
+  const rules = {
+    version: 1,
+    types: [
+      {
+        id: 'task',
+        label: 'Task',
+        color: '#71717a',
+        glyph: 'task',
+        fields: ['description', 'f-poc'],
+        custom: [{ id: 'f-poc', label: 'POC Needed', kind: 'checkbox' }],
+        entryConditions: { poc: [{ field: 'f-poc', op: 'ticked' }] },
+      },
+    ],
+  };
+  const words = "Can't move into that state until POC Needed is ticked";
+
+  it('refuses a move, a patch and a batch into the state, naming the rule, until it is met', async () => {
+    expect(
+      (await call({ method: 'PUT', path: '/item-types', body: { itemTypes: rules } })).status,
+    ).toBe(200);
+    const t = (await add({ title: 'T', status: 'todo' })).body.item;
+    const moved = await call({ path: `/items/${t.id}/move`, body: { status: 'poc' } });
+    expect(moved.status).toBe(400);
+    expect(moved.body).toEqual({ error: 'status_condition', field: 'status', message: words });
+    const patched = await call({ path: `/items/${t.id}`, body: { set: { status: 'poc' } } });
+    expect(patched.body).toMatchObject({ error: 'status_condition', message: words });
+    const batch = await call({
+      path: '/items/moves',
+      body: { items: [{ id: t.id, status: 'poc' }] },
+    });
+    expect(batch.body).toMatchObject({ error: 'status_condition', id: t.id, message: words });
+    const patches = await call({
+      path: '/items/patches',
+      body: { items: [{ id: t.id, set: { status: 'poc' } }] },
+    });
+    expect(patches.body).toMatchObject({ error: 'status_condition', id: t.id });
+    // Ticked, the same move works at once; a card made in the state is never refused.
+    expect((await call({ path: `/items/${t.id}`, body: { set: { 'f-poc': true } } })).status).toBe(
+      200,
+    );
+    expect((await call({ path: `/items/${t.id}/move`, body: { status: 'poc' } })).status).toBe(200);
+    expect((await add({ title: 'U', status: 'poc' })).status).toBe(201);
+  });
+
+  it('leaves a card already in the state alone, and lets an undo put one back', async () => {
+    const t = (await add({ title: 'T', status: 'poc' })).body.item;
+    await call({ method: 'PUT', path: '/item-types', body: { itemTypes: rules } });
+    expect((await call({ path: `/items/${t.id}`, body: { set: { title: 'T2' } } })).status).toBe(
+      200,
+    );
+    expect((await call({ path: `/items/${t.id}/move`, body: { status: 'todo' } })).status).toBe(
+      200,
+    );
+    expect(
+      (await call({ path: `/items/${t.id}/move`, body: { status: 'poc', undo: true } })).status,
+    ).toBe(200);
+  });
+});
+
 // docs/specs/026-plan/item-types.md "Calculated fields".
 describe('calculated fields', () => {
   const withCalc = {

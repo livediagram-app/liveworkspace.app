@@ -30,6 +30,9 @@ import {
   resolveBoardFilter,
   SENT_FROM_FIELD,
   sentFromValue,
+  statusEntryRefusal,
+  statusExcluded,
+  statusRefusal,
   TRASH_STATUS,
   TRASHED_FROM_FIELD,
   typeIn,
@@ -335,7 +338,13 @@ function planEdit(
     }
     if (!column) return refuse(`The board has no column called ${edit.column}`);
     if (itemStatus(card) === column.status) return { status: 'applied' };
-    return { before: card, next: { ...card, fields: { ...card.fields, status: column.status } } };
+    const next = { ...card, fields: { ...card.fields, status: column.status } };
+    // The card type's states and Entry Rules hold here as on every move (docs/specs/026-plan/card-conditions.md).
+    if (statusExcluded(types, next, card, false))
+      return refuse(statusRefusal(typeIn(types, card.type).label, column.name));
+    const entry = statusEntryRefusal(types, next, card, false, column.name);
+    if (entry) return refuse(entry);
+    return { before: card, next };
   }
   const blocker = byId.get(edit.blocker);
   if (!blocker || isTrashed(blocker) || isArchived(blocker)) return refuse('That card is gone');
