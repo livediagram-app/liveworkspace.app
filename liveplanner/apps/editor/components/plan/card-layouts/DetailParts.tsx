@@ -126,19 +126,21 @@ export function ReviewMarks({
       className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300"
     >
       {approved.length ? (
-        <li data-review="approved" className="flex min-w-0 items-center gap-1">
-          <span className="shrink-0 text-emerald-600 dark:text-emerald-400">
+        <li data-review="approved" className="flex min-w-0 items-start gap-1">
+          <span className="flex h-[1lh] shrink-0 items-center text-emerald-600 dark:text-emerald-400">
             <ApprovedIcon aria-hidden />
           </span>
-          <span className="truncate text-optical-line">Approved by {namesWords(approved)}</span>
+          <span className="min-w-0 text-optical-line [overflow-wrap:anywhere]">
+            Approved by {namesWords(approved)}
+          </span>
         </li>
       ) : null}
       {changes.length ? (
-        <li data-review="changes_requested" className="flex min-w-0 items-center gap-1">
-          <span className="shrink-0 text-rose-600 dark:text-rose-400">
+        <li data-review="changes_requested" className="flex min-w-0 items-start gap-1">
+          <span className="flex h-[1lh] shrink-0 items-center text-rose-600 dark:text-rose-400">
             <ChangesIcon aria-hidden />
           </span>
-          <span className="truncate text-optical-line">
+          <span className="min-w-0 text-optical-line [overflow-wrap:anywhere]">
             Changes requested by {namesWords(changes)}
           </span>
         </li>
@@ -227,13 +229,15 @@ function PullRequestCard({
       data-pull-request-card=""
       className="flex min-w-0 flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900"
     >
-      <div className="flex min-w-0 items-center gap-1.5">
-        <span className="text-emerald-600 dark:text-emerald-400">
-          <PrIcon aria-hidden />
-        </span>
-        <PullRequestName name={name} />
-        <PullRequestChip status={status} />
-        <span className="flex-1" />
+      {/* In a narrow column the chip wraps under the name; the link stays on the first line. */}
+      <div className="flex min-w-0 items-start gap-1.5">
+        <div className="flex min-h-7 min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1">
+          <span className="text-emerald-600 dark:text-emerald-400">
+            <PrIcon aria-hidden />
+          </span>
+          <PullRequestName name={name} />
+          <PullRequestChip status={status} />
+        </div>
         {link}
       </div>
       {status.title ? (
@@ -242,10 +246,10 @@ function PullRequestCard({
         </p>
       ) : null}
       {checks ? (
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span
             aria-hidden
-            className="flex h-1.5 flex-1 gap-px overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+            className="flex h-1.5 min-w-12 flex-1 gap-px overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           >
             {counts && totalOf(counts) > 0 ? (
               SEGMENTS.filter((k) => counts[k] > 0).map((k) => (
@@ -260,7 +264,7 @@ function PullRequestCard({
               <span className={`block h-full w-full rounded-full ${checks.bar}`} />
             )}
           </span>
-          <span className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="min-w-0 text-[11px] text-slate-500 dark:text-slate-400">
             {checksWords(status)}
           </span>
         </div>
@@ -268,7 +272,7 @@ function PullRequestCard({
       {checks && failing ? (
         <p
           data-pull-request-failing=""
-          className="-mt-1 truncate text-[11px] text-rose-700 dark:text-rose-300"
+          className="-mt-1 line-clamp-2 text-[11px] text-rose-700 [overflow-wrap:anywhere] dark:text-rose-300"
         >
           {failing}
         </p>
@@ -277,7 +281,7 @@ function PullRequestCard({
       {people ? (
         <p
           data-pull-request-people=""
-          className="truncate text-[11px] text-slate-500 dark:text-slate-400"
+          className="line-clamp-2 text-[11px] text-slate-500 [overflow-wrap:anywhere] dark:text-slate-400"
         >
           {people}
         </p>
