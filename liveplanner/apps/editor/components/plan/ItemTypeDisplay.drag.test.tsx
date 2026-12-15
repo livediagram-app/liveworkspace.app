@@ -137,7 +137,8 @@ describe('custom fields in the Display', () => {
         onChange={() => {}}
       />,
     );
-    expect(screen.getByText('Person: Person')).toBeTruthy();
+    // A Text field's sample is a believable value for its name (item-type-display-sample.ts).
+    expect(screen.getByText('Person: Sam Rivera')).toBeTruthy();
   });
 
   it('draws a built-in kind’s sample as its built-in field, and an Image by its name', () => {

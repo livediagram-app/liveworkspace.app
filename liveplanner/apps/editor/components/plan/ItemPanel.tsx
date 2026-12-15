@@ -259,6 +259,47 @@ export function ItemPanelEmbedded(
 }
 
 const noClose = () => {};
+const noop = () => {};
+const NO_PEOPLE: readonly ItemPerson[] = [];
+const NO_LABELS: LabelUsesByField = new Map();
+
+// A sample card drawn by the panel's own layouts (the type editor's Layout tab, item-types.md "Editing a type"): the
+// same content with no title focus, menu, presence, Ask AI, maximise or close, and every write dropped. Its host
+// makes it only a picture (inert, hidden from screen readers), so none of its values is ever saved.
+export function ItemPanelSample({
+  item,
+  type,
+  statuses,
+  statusNames,
+}: {
+  item: Item;
+  type: ItemTypeDef;
+  statuses: readonly { status: string; name: string }[];
+  statusNames: ReadonlyMap<string, string>;
+}) {
+  return (
+    <ItemPanelContent
+      item={item}
+      types={[type]}
+      statuses={statuses}
+      statusNames={statusNames}
+      people={NO_PEOPLE}
+      labels={NO_LABELS}
+      canEdit
+      onSave={noop}
+      onPatch={noop}
+      onType={noop}
+      onOpenItem={noop}
+      onTrash={noop}
+      onDuplicate={noop}
+      onFlag={noop}
+      onArchive={noop}
+      onClose={noop}
+      trail={[item]}
+      sample
+    />
+  );
+}
 
 function ItemPanelContent({
   item,
@@ -292,12 +333,13 @@ function ItemPanelContent({
   statusTypes = NO_STATUS_TYPES,
   embedded = false,
   detailsInset = 0,
-}: ItemPanelProps & { embedded?: boolean; detailsInset?: number }) {
+  sample = false,
+}: ItemPanelProps & { embedded?: boolean; detailsInset?: number; sample?: boolean }) {
   const linkedPlace = linkedActions?.placeOf(item) ?? null;
   // A practice card of the Boards tour (plan-tour.md "Practice cards"): saved nowhere, so no menu and no comments.
   const practice = item.key === PRACTICE_KEY;
   const mobile = useIsMobileViewport();
-  useTitleFocus(fieldId(item, 'title'), !mobile && canEdit && !embedded, fresh);
+  useTitleFocus(fieldId(item, 'title'), !mobile && canEdit && !embedded && !sample, fresh);
   // When the panel opened: the meta line says how long ago the last change was from here.
   const [now] = useState(() => Date.now());
   const type = typeIn(types, item.type);
@@ -368,6 +410,7 @@ function ItemPanelContent({
     aiOn &&
     !practice &&
     !embedded &&
+    !sample &&
     !!editor?.accountUserId &&
     tabKindOf(editor.activeTab) === 'board';
   const askAi = () => {
@@ -474,7 +517,7 @@ function ItemPanelContent({
         </span>
       ) : null}
       <span className="flex-1" />
-      {practice ? null : <PresenceDiscs presence={plan?.presence?.get(item.id)} />}
+      {practice || sample ? null : <PresenceDiscs presence={plan?.presence?.get(item.id)} />}
       {canAsk ? (
         <Tooltip label={`Ask AI about ${cardRefIn(types)(item)}`}>
           <button
@@ -488,7 +531,7 @@ function ItemPanelContent({
           </button>
         </Tooltip>
       ) : null}
-      {practice ? null : (
+      {practice || sample ? null : (
         <ItemPanelMenu
           itemRef={cardRefIn(types)(item)}
           canEdit={canEdit}
@@ -508,7 +551,7 @@ function ItemPanelContent({
       {onMaximise && !mobile ? (
         <ItemMaximiseButton maximised={maximised} onToggle={onMaximise} />
       ) : null}
-      {embedded ? null : <DialogCloseButton onClick={onClose} />}
+      {embedded || sample ? null : <DialogCloseButton onClick={onClose} />}
     </div>
   );
 

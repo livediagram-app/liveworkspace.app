@@ -1,34 +1,66 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CARD_PANEL_LAYOUT_WHEN, type CardPanelLayout } from '@liveplanner/items';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CARD_PANEL_LAYOUT_HINT, type CardPanelLayout, type ItemTypeDef } from '@liveplanner/items';
 import { ItemTypeLayoutPicker } from './ItemTypeLayoutPicker';
+import { CARD_SAMPLE_SIZE } from './CardLayoutSample';
 
-// docs/specs/026-plan/item-types.md "Editing a type": Layout. Four tiles in one radio group, the chosen one checked,
-// arrow keys moving and picking, telemetry on a change only, nothing to pick for someone who may not edit the type.
+// docs/specs/026-plan/item-types.md "Editing a type": Layout. A list and a live preview: four layouts in one radio
+// group, the chosen one checked, arrow keys moving and picking, telemetry on a change only, nothing to pick for someone
+// who may not edit the type; beside it a sample card of the type drawn by the panel's own layouts, only a picture.
 const track = vi.fn<(...a: unknown[]) => void>();
 vi.mock('@/lib/telemetry', () => ({ track: (...a: unknown[]) => track(...a) }));
+const env = vi.hoisted(() => ({ mobile: false }));
+vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
+  useIsMobileViewport: () => env.mobile,
+}));
 
+beforeEach(() => {
+  env.mobile = false;
+});
 afterEach(() => {
   cleanup();
   track.mockReset();
 });
 
+const BUG: ItemTypeDef = {
+  id: 'bug',
+  label: 'Bug',
+  newTitle: 'New bug',
+  color: '#e11d48',
+  glyph: 'bug',
+  fields: ['title', 'status', 'assignee', 'priority', 'due', 'f-browser', 'f-reg', 'f-sev'],
+  custom: [
+    { id: 'f-browser', label: 'Browser', kind: 'text' },
+    { id: 'f-reg', label: 'Regression', kind: 'checkbox' },
+    { id: 'f-sev', label: 'Severity', kind: 'choice', options: ['Blocker', 'Major', 'Minor'] },
+  ],
+  statuses: ['todo', 'doing', 'done'],
+};
+const STATUSES = [
+  { status: 'todo', name: 'To Do' },
+  { status: 'doing', name: 'Doing' },
+  { status: 'done', name: 'Done' },
+];
+
 function Picker({
   start = 'command-center',
   disabled,
+  type = BUG,
   onChange,
 }: {
   start?: CardPanelLayout;
   disabled?: boolean;
+  type?: ItemTypeDef;
   onChange?: (l: CardPanelLayout) => void;
 }) {
   const [value, setValue] = useState<CardPanelLayout>(start);
   return (
     <ItemTypeLayoutPicker
       value={value}
-      color="#2563eb"
+      type={type}
+      statuses={STATUSES}
       disabled={disabled}
       onChange={(next) => {
         setValue(next);
@@ -40,27 +72,107 @@ function Picker({
 
 const checked = (name: string) =>
   screen.getByRole('radio', { name }).getAttribute('aria-checked') === 'true';
+const sample = () => document.querySelector<HTMLElement>('[data-card-layout-sample]')!;
 
 describe('the card layout picker', () => {
-  it('shows the four layouts with when each suits, the chosen one checked', () => {
+  it('lists the four layouts with a short line on when each suits, the chosen one checked', () => {
     render(<Picker start="bento-hero" />);
     expect(screen.getByRole('radiogroup', { name: 'Card layout' })).toBeTruthy();
     const radios = screen.getAllByRole('radio');
     expect(
       radios.map((r) => document.getElementById(r.getAttribute('aria-labelledby')!)?.textContent),
     ).toEqual(['Command Center', 'Bento Hero', 'Work and Conversation', 'Card Story']);
-    for (const when of Object.values(CARD_PANEL_LAYOUT_WHEN))
-      expect(screen.getByText(when)).toBeTruthy();
-    expect(
-      screen.getByRole('radio', { name: 'Bento Hero' }).getAttribute('aria-describedby'),
-    ).toBeTruthy();
+    for (const r of radios)
+      expect(
+        Object.values(CARD_PANEL_LAYOUT_HINT).includes(
+          document.getElementById(r.getAttribute('aria-describedby')!)!.textContent,
+        ),
+      ).toBe(true);
     expect(checked('Bento Hero')).toBe(true);
     expect(checked('Command Center')).toBe(false);
-    // Only the chosen tile is in the tab order.
+    // Only the chosen row is in the tab order, and it is the one marked.
     expect(radios.map((r) => r.tabIndex)).toEqual([-1, 0, -1, -1]);
+    expect(screen.getByRole('radio', { name: 'Bento Hero' }).className).toContain('bg-brand-50');
+    expect(screen.getByRole('radio', { name: 'Card Story' }).className).toContain(
+      'hover:border-slate-300',
+    );
+  });
+
+  it('draws a sample card of the type with believable values by kind, as only a picture', () => {
+    render(<Picker />);
+    expect(screen.getByText('Sample values')).toBeTruthy();
+    expect(screen.getByText(/A Bug card in/).textContent).toBe('A Bug card in Command Center');
+    const pic = sample();
+    expect(pic.getAttribute('data-card-layout-sample')).toBe('command-center');
+    const inner = pic.firstElementChild as HTMLElement;
+    expect(inner.hasAttribute('inert')).toBe(true);
+    expect(inner.getAttribute('aria-hidden')).toBe('true');
+    expect(inner.style.width).toBe(`${CARD_SAMPLE_SIZE.desktop.width}px`);
+    // The panel's own Command Center, with this type's fields holding sample values.
+    expect(pic.querySelector('[data-card-layout="command-center"]')).toBeTruthy();
+    const text = pic.textContent;
+    expect(text).toContain('Checkout button does nothing on Safari 18');
+    expect(text).toContain('Sam Rivera');
+    expect(text).toContain('Regression');
+    expect(text).toContain('Checked');
+    expect(text).toContain('Blocker');
+    expect([...pic.querySelectorAll('input')].some((i) => i.value === 'Safari 18')).toBe(true);
+    // No title focus is taken from the list.
+    expect(pic.contains(document.activeElement)).toBe(false);
+  });
+
+  it('redraws the sample in the layout picked, and as the type changes', async () => {
+    const { rerender } = render(<Picker />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Work and Conversation' }));
     expect(
-      screen.getByText('Cards open in this layout on every board. Nothing on the cards changes.'),
+      await screen.findByText(
+        (_, el) => el?.getAttribute('data-card-layout') === 'work-conversation',
+      ),
     ).toBeTruthy();
+    expect(sample().getAttribute('data-card-layout-sample')).toBe('work-conversation');
+    expect(screen.getByText(/A Bug card in/).textContent).toBe(
+      'A Bug card in Work and Conversation',
+    );
+    rerender(<Picker type={{ ...BUG, label: 'Idea', fields: ['title', 'status', 'assignee'] }} />);
+    expect(sample().textContent).not.toContain('Regression');
+  });
+
+  it('scales the sample to its column, and follows it as it resizes', () => {
+    // Every observer made (the panel's own parts make theirs too).
+    const seen: (() => void)[] = [];
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          seen.push(cb);
+        }
+        observe() {}
+        disconnect = disconnect;
+      },
+    );
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(384);
+    try {
+      const { unmount } = render(<Picker />);
+      const inner = sample().firstElementChild as HTMLElement;
+      expect(inner.style.transform).toBe('scale(0.5)');
+      expect(sample().style.height).toBe('250px');
+      width.mockReturnValue(192);
+      act(() => seen.forEach((cb) => cb()));
+      expect(inner.style.transform).toBe('scale(0.25)');
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      width.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('draws a phone’s card on a phone', () => {
+    env.mobile = true;
+    render(<Picker />);
+    const inner = sample().firstElementChild as HTMLElement;
+    expect(inner.style.width).toBe(`${CARD_SAMPLE_SIZE.phone.width}px`);
   });
 
   it('picks on a click and tracks it once, never for the one already chosen', async () => {
@@ -69,13 +181,11 @@ describe('the card layout picker', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Command Center' }));
     expect(onChange).not.toHaveBeenCalled();
     expect(track).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('radio', { name: 'Work and Conversation' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Card Story' }));
     expect(
-      (await screen.findByRole('radio', { name: 'Work and Conversation' })).getAttribute(
-        'aria-checked',
-      ),
+      (await screen.findByRole('radio', { name: 'Card Story' })).getAttribute('aria-checked'),
     ).toBe('true');
-    expect(onChange).toHaveBeenCalledWith('work-conversation');
+    expect(onChange).toHaveBeenCalledWith('card-story');
     expect(track).toHaveBeenCalledTimes(1);
     expect(track).toHaveBeenCalledWith('Plan', 'Changed', 'CardLayout');
   });
@@ -98,6 +208,8 @@ describe('the card layout picker', () => {
     expect(checked('Work and Conversation')).toBe(true);
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
     expect(checked('Command Center')).toBe(true);
+    fireEvent.keyDown(document.activeElement!, { key: 'a' });
+    expect(checked('Command Center')).toBe(true);
     expect(track).toHaveBeenCalledTimes(7);
   });
 
@@ -111,5 +223,10 @@ describe('the card layout picker', () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(track).not.toHaveBeenCalled();
     expect(checked('Card Story')).toBe(true);
+  });
+
+  it('names a type still without a name as new', () => {
+    render(<Picker type={{ ...BUG, label: '' }} />);
+    expect(screen.getByText(/card in/).textContent).toBe('A new card in Command Center');
   });
 });
