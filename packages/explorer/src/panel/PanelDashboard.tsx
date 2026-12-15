@@ -381,10 +381,13 @@ export function PanelDashboard({
           <div
             aria-hidden
             data-drop-zone=""
-            className="pointer-events-none absolute z-0 flex items-center justify-center rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50/50 text-[13px] font-medium text-brand-700 dark:border-brand-400/40 dark:bg-brand-500/10 dark:text-brand-200"
+            className="pointer-events-none absolute z-40 flex items-center justify-center rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50/50 dark:border-brand-400/40 dark:bg-brand-500/10"
             style={{ left: zone.x, top: zone.y, width: zone.w, height: zone.h }}
           >
-            {`Drop ${nameOf(dragging)} here`}
+            {/* On its own solid pill, so the card's rows under the zone never show through the words. */}
+            <span className="rounded-full bg-white px-3 py-1 text-[13px] font-medium text-brand-700 shadow-sm ring-1 ring-brand-200 dark:bg-slate-900 dark:text-brand-200 dark:ring-brand-400/40">
+              {`Drop ${nameOf(dragging)} here`}
+            </span>
           </div>
         ) : null}
       </div>
