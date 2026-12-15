@@ -139,6 +139,7 @@
     "./components/chrome/PinnedToolsStrip": "./src/components/chrome/PinnedToolsStrip.tsx",
     "./components/chrome/tools-bar-store": "./src/components/chrome/tools-bar-store.ts",
     "./components/chrome/tool-pins": "./src/components/chrome/tool-pins.ts",
+    "./components/chrome/ToolPin": "./src/components/chrome/ToolPin.tsx",
     "./components/chrome/floating-controls": "./src/components/chrome/floating-controls.ts",
     "./components/chrome/folder-colour": "./src/components/chrome/folder-colour.ts",
     "./components/chrome/header-action": "./src/components/chrome/header-action.tsx",
