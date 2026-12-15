@@ -1,14 +1,16 @@
 // The editor's notices end to end (useInboxNotices.tsx, InboxNotice.tsx, InboxCountBadge.tsx; inbox-notices.md): a new
 // row of each kind shows, rows arriving together group, the reader's own moves never show, a row shown or dismissed in
 // one tab never shows in another, the Inbox list reading a row closes its notice, and the count: this app's rows only,
-// less those done from the Inbox's pane that the index still lists.
+// less those done from the Inbox's pane that the index still lists. The first answer on a file is its opening ("On
+// opening a file"): the count alone, once per count; `setup` opens on an empty Inbox unless told not to, so the rows
+// after arrive while the file is open.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import type { InboxResponse, InboxThread } from '@liveworkspace/index-client';
 import { createNoticeCenter, NOTICE_SHOW_MS } from './center';
 import { InboxCountBadge, inboxButtonLabel } from './InboxCountBadge';
-import { createSeenStore, type SeenStore } from './seen';
+import { createOpenCount, createSeenStore, openCountStorageKey, type SeenStore } from './seen';
 import { createSettledStore } from '../data/inbox-settled';
 import { settledOf } from '../explorer/inbox/sections';
 import { useInboxNotices, type InboxNoticesOptions } from './useInboxNotices';
@@ -68,6 +70,7 @@ function memoryStorage() {
   return {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
   };
 }
 
@@ -83,9 +86,11 @@ function Door(props: InboxNoticesOptions & { name?: string }) {
   );
 }
 
-function setup(over: Partial<InboxNoticesOptions> = {}) {
+function setup(
+  over: Partial<InboxNoticesOptions> = {},
+  { open = true, storage = memoryStorage() } = {},
+) {
   const w = fakeWatch();
-  const storage = memoryStorage();
   const seen = createSeenStore(ME, { storage, now: () => NOW - 1000, win: null });
   const settled = createSettledStore(ME, { storage, now: () => NOW, win: null });
   const center = createNoticeCenter();
@@ -98,11 +103,14 @@ function setup(over: Partial<InboxNoticesOptions> = {}) {
     seen,
     settled,
     center,
+    openCount: createOpenCount(ME, storage),
     onTelemetry,
     now: () => NOW,
     ...over,
   };
   const view = render(<Door {...props} />);
+  // The file's opening, on an empty Inbox: what comes after arrives while it is open.
+  if (open) w.answer({});
   return { ...w, seen, settled, center, onTelemetry, view, storage, props };
 }
 
@@ -249,8 +257,11 @@ describe('never noise', () => {
   });
 
   it('in a hidden tab it waits, and shows on coming back while still news', () => {
-    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     const t = setup();
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
     t.answer({ threads: [thread()] });
     expect(notice()).toBeNull();
     hidden.mockReturnValue('visible');
@@ -511,5 +522,114 @@ describe('a mention of the reader', () => {
     const t = setup({ viewerName: 'Ada Quinn' });
     t.answer({ threads: [thread({ latestText: '@ada-quinn can you check?' })] });
     expect(notice()!.textContent).toContain('“@Ada Quinn can you check?”');
+  });
+});
+
+// Work Tracker 1864 (owner, 2026-12-15): opening a file says only how many unread rows wait, with Open Inbox.
+describe('on opening a file', () => {
+  const waiting = [
+    thread({ elementId: 'old', latestAt: NOW - 5000 }),
+    thread({ elementId: 'new', latestAt: NOW - 100, latestText: 'Ship it?' }),
+  ];
+
+  it('counts the unread rows alone: no who, quote or place, and Open Inbox at the newest', async () => {
+    const t = setup({}, { open: false });
+    t.answer({ threads: waiting });
+    const card = notice()!;
+    expect(card.textContent).toContain('You have 2 unread Inbox items');
+    expect(card.textContent).not.toContain('Priya');
+    expect(card.textContent).not.toContain('Ship it?');
+    expect(card.textContent).not.toContain('Roadmap');
+    expect(card.getAttribute('aria-label')).toBe('Inbox notice: You have 2 unread Inbox items');
+    expect(screen.getByRole('status').textContent).toBe('You have 2 unread Inbox items');
+    const open = await screen.findByRole('link', { name: 'Open Inbox' });
+    expect(open.getAttribute('href')).toBe('/explorer/inbox?at=t%3Alivediagram%3Ad1%3At1%3Anew');
+    fireEvent.click(open);
+    expect(notice()).toBeNull();
+    expect(t.onTelemetry).toHaveBeenCalledWith('Opened');
+  });
+
+  it('one row reads in the singular, and the close button dismisses it', async () => {
+    const t = setup({}, { open: false });
+    t.answer({ threads: [waiting[1]!] });
+    expect(notice()!.textContent).toContain('You have 1 unread Inbox item');
+    expect(notice()!.textContent).not.toContain('items');
+    fireEvent.click(await screen.findByRole('button', { name: 'Dismiss' }));
+    expect(notice()).toBeNull();
+    expect(t.onTelemetry).toHaveBeenCalledWith('Removed');
+  });
+
+  it('nothing when nothing is unread', () => {
+    const t = setup({}, { open: false });
+    t.answer({ threads: [thread({ latestAuthorId: ME })] });
+    expect(notice()).toBeNull();
+  });
+
+  it('the rows it counted never notify one by one after; a row arriving later does, in its place', () => {
+    const t = setup({}, { open: false });
+    t.answer({ threads: waiting });
+    expect(notice()!.textContent).toContain('You have 2 unread Inbox items');
+    t.answer({ threads: waiting });
+    expect(notice()!.textContent).toContain('You have 2 unread Inbox items');
+    t.answer({ threads: [...waiting, thread({ elementId: 'later', latestAt: NOW - 10 })] });
+    expect(notice()!.textContent).toContain('Priya mentioned you');
+    expect(notice()!.textContent).not.toContain('unread Inbox');
+  });
+
+  it('once per count: opening another file with the same count says nothing, a new count says it', () => {
+    const storage = memoryStorage();
+    setup({}, { open: false, storage }).answer({ threads: waiting });
+    expect(notice()).not.toBeNull();
+    expect(storage.getItem(openCountStorageKey(ME))).toBe('2');
+    cleanup();
+    setup({}, { open: false, storage }).answer({ threads: waiting });
+    expect(notice()).toBeNull();
+    cleanup();
+    setup({}, { open: false, storage }).answer({ threads: [waiting[1]!] });
+    expect(notice()!.textContent).toContain('You have 1 unread Inbox item');
+    cleanup();
+    // At 0 the count is forgotten, so the same one again is told.
+    setup({}, { open: false, storage }).answer({});
+    expect(storage.getItem(openCountStorageKey(ME))).toBeNull();
+    cleanup();
+    setup({}, { open: false, storage }).answer({ threads: [waiting[1]!] });
+    expect(notice()!.textContent).toContain('You have 1 unread Inbox item');
+  });
+
+  it('a move to another file is a new opening; staying on one is not', () => {
+    let path = '/d/one';
+    const t = setup({ place: () => path }, { open: false });
+    t.answer({ threads: [waiting[1]!] });
+    expect(notice()!.textContent).toContain('You have 1 unread Inbox item');
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    t.answer({ threads: waiting });
+    // Still the same file: the older row is no news, and it was there before this browser watched.
+    expect(notice()).toBeNull();
+    path = '/d/two';
+    t.answer({ threads: [...waiting] });
+    expect(notice()!.textContent).toContain('You have 2 unread Inbox items');
+  });
+
+  it('a storage that refuses keeps the count for the page', () => {
+    const broken = {
+      getItem: () => {
+        throw new Error('denied');
+      },
+      setItem: () => {
+        throw new Error('denied');
+      },
+      removeItem: () => {
+        throw new Error('denied');
+      },
+    };
+    const memory = createOpenCount(ME, broken);
+    expect(memory.last()).toBeNull();
+    memory.keep(3);
+    expect(memory.last()).toBe(3);
+    memory.keep(0);
+    expect(memory.last()).toBeNull();
+    const none = createOpenCount(ME, null);
+    none.keep(2);
+    expect(none.last()).toBe(2);
   });
 });

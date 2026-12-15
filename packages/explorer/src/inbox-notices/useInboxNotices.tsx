@@ -5,19 +5,20 @@
 // notice and are seen at once, so no other tab shows them too. Dismissing or following a link marks them gone, and a
 // notice in another tab showing them closes. Answers the reader's Inbox count, every app's rows as the Inbox lists
 // them, for the Explorer button (inbox-notices.md "The count"), less the rows done from the Inbox's pane that the index still lists (../data/inbox-settled), and the
-// layer to draw.
+// layer to draw. The first answer on a file's address is its opening ("On opening a file"): its news is seen at once
+// and the notice only counts the unread rows, once per count.
 
 import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import type { App, IndexClient } from '@liveworkspace/index-client';
 import { appHasInbox } from '../inbox-apps';
-import { inboxCount, withoutSettled } from '../explorer/inbox/sections';
+import { inboxUnread, withoutSettled } from '../explorer/inbox/sections';
 import type { InboxData } from '../data/useInbox';
 import { settledStoreFor, type SettledStore } from '../data/inbox-settled';
 import { createNoticeCenter, type NoticeCenter } from './center';
 import { dialogOpenNow, subscribeDialogs } from '@liveworkspace/ui/toast';
 import { InboxNotice } from './InboxNotice';
 import { freshRows, noticeRows } from './rows';
-import { seenStoreFor, type SeenStore } from './seen';
+import { openCountFor, seenStoreFor, type OpenCount, type SeenStore } from './seen';
 import { inboxWatchFor, type InboxWatch } from './watch';
 
 export type InboxNoticeEvent = 'Opened' | 'Removed';
@@ -37,6 +38,9 @@ export type InboxNoticesOptions = {
   seen?: SeenStore;
   settled?: SettledStore;
   center?: NoticeCenter;
+  openCount?: OpenCount;
+  /** The open file's address path (`location.pathname`): a new one is a new opening. */
+  place?: () => string;
   now?: () => number;
 };
 
@@ -48,6 +52,9 @@ export type InboxNotices = {
 };
 
 const pageCenter = createNoticeCenter();
+// The address path whose opening each center has taken (one center a page; tests bring their own).
+const openedAt = new WeakMap<NoticeCenter, string>();
+const pathHere = () => (typeof location === 'undefined' ? '' : location.pathname);
 const noSubscribe = () => () => {};
 
 // One layer a page: the first hook to mount draws it, the next only when that one goes.
@@ -94,12 +101,15 @@ export function useInboxNotices({
   seen: givenSeen,
   settled: givenSettled,
   center: givenCenter,
+  openCount: givenOpenCount,
+  place = pathHere,
   now = Date.now,
 }: InboxNoticesOptions): InboxNotices {
   const on = enabled && viewerId !== null && appHasInbox(app);
   const watch = givenWatch ?? inboxWatchFor(client);
   const center = givenCenter ?? pageCenter;
   const seen = on ? (givenSeen ?? seenStoreFor(viewerId)) : null;
+  const openCount = on ? (givenOpenCount ?? openCountFor(viewerId)) : null;
   const subscribe = useCallback(
     (listener: () => void) => watch.subscribe(listener, { readNow: true }),
     [watch],
@@ -131,16 +141,31 @@ export function useInboxNotices({
   );
   useEffect(() => center.hold(dialog, 'dialog'), [dialog, center]);
 
-  // Each answer, while this tab is in view: what is news here joins the notice, seen at once.
+  const unread = useMemo(() => (on ? inboxUnread(data, viewerId) : []), [on, data, viewerId]);
+
+  // Each answer, while this tab is in view: what is news here joins the notice, seen at once. The first on a file's
+  // address is its opening: the news is seen, and the notice counts the unread rows instead, unless that count was
+  // the last one shown.
   useEffect(() => {
-    if (!seen || !data || !visible) return;
+    if (!seen || !openCount || !data || !visible) return;
     const rows = noticeRows(data, viewerId!, app, viewerName);
     seen.prune(new Set(rows.map((r) => r.key)));
     const fresh = freshRows(rows, seen, now());
+    const path = place();
+    if (openedAt.get(center) !== path) {
+      openedAt.set(center, path);
+      if (fresh.length > 0) seen.mark(fresh);
+      const n = unread.length;
+      if (n === 0) return openCount.keep(0);
+      if (openCount.last() === n) return;
+      openCount.keep(n);
+      center.offerCount({ n, href: `/explorer/inbox?at=${encodeURIComponent(unread[0]!.key)}` });
+      return;
+    }
     if (fresh.length === 0) return;
     seen.mark(fresh);
     center.offer(fresh);
-  }, [seen, data, visible, viewerId, viewerName, app, center, now]);
+  }, [seen, openCount, data, unread, visible, viewerId, viewerName, app, center, place, now]);
 
   // Dismissed or read elsewhere (another tab, the Inbox list): those rows leave the notice.
   useEffect(() => {
@@ -165,7 +190,7 @@ export function useInboxNotices({
   const onDismiss = useCallback(() => settle('Removed'), [settle]);
   const onFollow = useCallback(() => settle('Opened'), [settle]);
   const owner = useLayerOwner(on);
-  const count = on ? inboxCount(data, viewerId) : undefined;
+  const count = on && data ? unread.length : undefined;
   return {
     count,
     notices:

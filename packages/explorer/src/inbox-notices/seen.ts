@@ -75,7 +75,7 @@ function withMarks(marks: Marks, rows: readonly SeenRow[]): Marks | null {
 const listedOnly = (marks: Marks, listed: ReadonlySet<string>): Marks =>
   Object.fromEntries(Object.entries(marks).filter(([k]) => listed.has(k)));
 
-function defaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
+function defaultStorage(): Storage | null {
   try {
     return typeof window === 'undefined' ? null : window.localStorage;
   } catch {
@@ -160,4 +160,59 @@ export function seenStoreFor(viewerId: string): SeenStore {
     stores.set(viewerId, store);
   }
   return store;
+}
+
+// The count the notice on opening a file last showed (inbox-notices.md "On opening a file"), per person in this
+// browser: opening file after file with the same count waiting says it once. Forgotten at 0, so the next unread row
+// is counted again.
+
+export const openCountStorageKey = (viewerId: string) =>
+  `liveworkspace:inbox-notices:${viewerId}:open-count`;
+
+export type OpenCount = {
+  /** The count last shown, or null when none is kept. */
+  last: () => number | null;
+  /** Keeps this count as shown; 0 forgets it. */
+  keep: (count: number) => void;
+};
+
+export function createOpenCount(
+  viewerId: string,
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = defaultStorage(),
+): OpenCount {
+  const key = openCountStorageKey(viewerId);
+  // Private mode or a storage that throws: this page keeps its own.
+  let own: number | null = null;
+  return {
+    last() {
+      try {
+        const n = Number.parseInt(storage?.getItem(key) ?? '', 10);
+        if (Number.isFinite(n)) return n;
+      } catch {
+        // Unreadable: fall back to the page's own.
+      }
+      return own;
+    },
+    keep(count) {
+      own = count > 0 ? count : null;
+      try {
+        if (count > 0) storage?.setItem(key, String(count));
+        else storage?.removeItem(key);
+      } catch {
+        // Private mode or full: the page keeps its own.
+      }
+    },
+  };
+}
+
+const openCounts = new Map<string, OpenCount>();
+
+/** The page's kept opening count for this person. */
+export function openCountFor(viewerId: string): OpenCount {
+  let memory = openCounts.get(viewerId);
+  if (!memory) {
+    memory = createOpenCount(viewerId);
+    openCounts.set(viewerId, memory);
+  }
+  return memory;
 }

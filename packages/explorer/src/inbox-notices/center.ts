@@ -1,7 +1,8 @@
 // The notice on screen (inbox-notices.md "How a notice looks", "How a notice goes away"): one per page. Rows offered
 // while it shows join it (newest first), so rows arriving close together are one notice; it goes after
 // NOTICE_SHOW_MS unless held (the pointer on it, focus in it), when dismissed, or when every row it holds was seen
-// elsewhere (another tab, the Inbox list).
+// elsewhere (another tab, the Inbox list). The notice on opening a file ("On opening a file") is the count alone,
+// `offerCount`; rows offered over it take its place.
 
 import type { NoticeRow } from './rows';
 
@@ -10,7 +11,10 @@ export const NOTICE_SHOW_MS = 15_000;
 /** The most rows a grouped notice lists; the rest are counted ("and 2 more"). */
 export const NOTICE_LINES_MAX = 3;
 
-export type Notice = { id: number; rows: readonly NoticeRow[] };
+/** The opening's count: how many unread rows wait, and the Inbox at the newest. */
+export type NoticeCount = { n: number; href: string };
+
+export type Notice = { id: number; rows: readonly NoticeRow[]; count?: NoticeCount };
 
 export type NoticeHold = 'pointer' | 'dialog';
 
@@ -20,6 +24,8 @@ export type NoticeCenter = {
   /** Rows not already on screen (or newer than they are there) join the notice, or open one; its time starts
    *  again. */
   offer: (rows: readonly NoticeRow[]) => void;
+  /** The count on opening a file: a notice of its own, in place of any on screen; its time starts. */
+  offerCount: (count: NoticeCount) => void;
   dismiss: () => void;
   /** Drops the rows these say are seen; the notice closes once none is left. */
   forget: (seen: (row: NoticeRow) => boolean) => void;
@@ -67,16 +73,23 @@ export function createNoticeCenter(
       return () => listeners.delete(listener);
     },
     offer(rows) {
+      // The count on screen gives way: rows that arrive are news of their own.
+      const base = notice?.count ? null : notice;
       // A row on screen that changed since (a new reply) takes its own place, newer.
-      const shown = new Map(notice?.rows.map((r) => [r.key, r.at]));
+      const shown = new Map(base?.rows.map((r) => [r.key, r.at]));
       const added = rows.filter((r) => (shown.get(r.key) ?? -Infinity) < r.at);
       if (added.length === 0) return;
       const fresh = new Set(added.map((r) => r.key));
-      const kept = (notice?.rows ?? []).filter((r) => !fresh.has(r.key));
+      const kept = (base?.rows ?? []).filter((r) => !fresh.has(r.key));
       notice = {
-        id: notice?.id ?? nextId++,
+        id: base?.id ?? nextId++,
         rows: [...added, ...kept].sort((a, b) => b.at - a.at),
       };
+      arm();
+      give();
+    },
+    offerCount(count) {
+      notice = { id: nextId++, rows: [], count };
       arm();
       give();
     },
