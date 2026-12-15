@@ -13,6 +13,15 @@ Workshop's palette has no Technology (or Devices) category, so a brand icon is f
 still covers the catalogue. The element, its rendering, the painter, the Icon menu and the exports below are
 unchanged; "the Technology tab" below describes the picker the search results come from.
 
+## Brands marks share this element
+
+The [Brand icons](brand-icons.md) (Jira, Slack, Notion, Figma and the other everyday SaaS tools) are the same
+`shape: 'icon'` element on the same render path: `isTechIconId` answers true for a Brands id (`brand-*`) too, so
+everything below (the fixed size presets, the caption band, standalone, the export art) applies to them unchanged.
+They are their own catalogue and their own lazily loaded chunk, and GitHub and GitLab, once Technology marks drawn
+with a generic glyph, are now offered only as their Brands marks: a document holding `github` or `gitlab` still
+draws it, but no picker or search offers it.
+
 ## Why a separate category, not more entries in Icons
 
 The Icons catalogue (`apps/editor/lib/icons.ts`, [Canvas and palette](../008-canvas/canvas-and-palette.md)) is Feather/Lucide-style:
@@ -110,7 +119,8 @@ type TechIconDef = {
 - **Firebase:** Firestore, Realtime Database, Authentication, Cloud Functions,
   Hosting, Cloud Storage, Cloud Messaging.
 - **Generic infra:** Kubernetes, Docker, PostgreSQL, MySQL, Redis, MongoDB,
-  Kafka, Nginx, RabbitMQ, Elasticsearch, GraphQL, GitHub, GitLab, Node.js,
+  Kafka, Nginx, RabbitMQ, Elasticsearch, GraphQL, GitHub and GitLab (now offered as their
+  [Brands](brand-icons.md) marks), Node.js,
   React, Vercel, Supabase, Terraform, Cassandra, Prometheus.
 
 The set is intentionally the services people reach for first; it expands by
@@ -143,7 +153,7 @@ existing standalone tech icon over a shape leaves it standalone: the
 icon-fold-into-shape gesture (`useEditorDrag`, which absorbs a dragged line-art
 `icon` shape into the shape beneath it) excludes tech icons via `isTechIconId`.
 
-## Rendering: `apps/editor/components/primitives/tech-icon-glyph.tsx`
+## Rendering: `../packages/workbench/src/components/primitives/tech-icon-glyph.tsx`
 
 `TechIconGlyph` paints the brand-coloured tile + the icon's white `glyph` markup
 inside an `<svg>`. No stroke tint is applied; the brand colour is the tile fill

@@ -2,6 +2,7 @@
 
 Follow the references below only as needed; never upfront.
 
+- ./brand-icons.md - when working on Brand icons: the Brands palette category of full-colour SaaS tool marks (Jira, Slack, Notion, GitHub, Figma and 80 more) from Simple Icons, their licence, the same icon element as Technology marks, and their own lazily loaded chunk
 - ./technology-icons.md - when working on Technology icons: Technology palette category: full-colour AWS / Azure / generic-infra brand icons for architecture diagrams
 - ./style-presets.md - when working on Style presets: One-click Presets category: theme colour + border variations for shapes, animated line styles for arrows
 - ./palette-drag-ghost.md - when working on Palette drag ghost + drop preview: Drag-to-add shows a live translucent footprint of the shape at the cursor, replacing the browser drag image

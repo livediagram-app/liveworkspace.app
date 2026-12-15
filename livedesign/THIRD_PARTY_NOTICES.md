@@ -53,6 +53,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Simple Icons
+
+- Source: <https://simpleicons.org>, <https://github.com/simple-icons/simple-icons>, version 16.41.0 (pinned in
+  `../packages/icons/simple-icons-manifest.json`).
+- Used for: the marks of the Brands icon category (docs/specs/010-palette/brand-icons.md), vendored into
+  `../packages/icons/src/simple-icons.generated.ts`. Only marks Simple Icons publishes under its own CC0 are
+  vendored; a mark it lists under a licence of its own is left out.
+- Licence: CC0 1.0 Universal (public domain dedication), full text at
+  <https://creativecommons.org/publicdomain/zero/1.0/legalcode>. No notice is required; this one is kept so the
+  source is clear.
+- Trademarks: the marks are trademarks of their respective owners. CC0 covers the drawings, not the trademarks.
+  They are shown only to name the product they belong to, in that product's own colour, and their use implies no
+  endorsement by or affiliation with any of those owners.
+
 ## Feather
 
 - Source: <https://feathericons.com>, <https://github.com/feathericons/feather>
