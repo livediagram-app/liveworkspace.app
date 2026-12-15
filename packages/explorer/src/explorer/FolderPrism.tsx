@@ -219,9 +219,12 @@ export function usePrismFrost(ref: RefObject<HTMLElement | null>): void {
 
 // ---------- The card ----------
 
+// Its brand states (selected, a drag over it) wear one step of the host's ramp, brand-700 (400 in dark), as the
+// "Move into" chip does, so a ring, its tick and the chip never read as two colours (on liveworkspace.app, with no
+// app chosen, brand-500 is the platform's slate while 600 and 700 are sky). Keyboard focus stays the Explorer's 500.
 // The back and tab take a dashed brand border under a drag; the brand is the host's ramp, so it is a class.
 const EDGE =
-  'border-slate-200 dark:border-slate-700 group-data-[drop-over]/prism:border-2 group-data-[drop-over]/prism:border-dashed group-data-[drop-over]/prism:border-brand-500 dark:group-data-[drop-over]/prism:border-brand-400';
+  'border-slate-200 dark:border-slate-700 group-data-[drop-over]/prism:border-2 group-data-[drop-over]/prism:border-dashed group-data-[drop-over]/prism:border-brand-700 dark:group-data-[drop-over]/prism:border-brand-400';
 
 /** A paper's place and what it shows. */
 export type PaperShown = { key: string; kind: string; style: CSSProperties; content: ReactNode };
@@ -273,7 +276,7 @@ export function PrismFolder({
       data-tinted={tint ? '' : undefined}
       data-drop-over={dropOver || undefined}
       data-selected={selected || undefined}
-      className="lw-prism group/prism relative isolate h-full min-h-[204px] rounded-[18px] outline-2 outline-offset-2 outline-transparent data-[selected]:outline-brand-500 has-[[data-prism-open]:focus-visible]:outline-offset-[3px] has-[[data-prism-open]:focus-visible]:outline-brand-500 sm:min-h-[258px] dark:data-[selected]:outline-brand-400 dark:has-[[data-prism-open]:focus-visible]:outline-brand-400"
+      className="lw-prism group/prism relative isolate h-full min-h-[204px] rounded-[18px] outline-2 outline-offset-2 outline-transparent data-[selected]:outline-brand-700 has-[[data-prism-open]:focus-visible]:outline-offset-[3px] has-[[data-prism-open]:focus-visible]:outline-brand-500 sm:min-h-[258px] dark:data-[selected]:outline-brand-400 dark:has-[[data-prism-open]:focus-visible]:outline-brand-400"
       style={tint}
     >
       <span aria-hidden className={`lw-prism-tab border ${EDGE}`} />
@@ -305,7 +308,7 @@ export function PrismFolder({
       <div className="lw-prism-pocket pointer-events-none border border-slate-200 dark:border-slate-700">
         <div className="flex min-w-0 items-center gap-2">
           {selected ? (
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white dark:bg-brand-400 dark:text-brand-950">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white dark:bg-brand-400 dark:text-brand-950">
               <CheckIcon size={12} />
             </span>
           ) : null}
