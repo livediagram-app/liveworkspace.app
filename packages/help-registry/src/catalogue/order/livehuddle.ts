@@ -101,6 +101,7 @@ export const ORDER: readonly string[] = [
   'collaboration/live-presence',
   'collaboration/proximity-audio',
   'collaboration/cameras-and-screen-sharing',
+  'collaboration/meetings',
   'explorer/explorer-page',
   'explorer/explorer-panel',
   'explorer/list-and-card-views',

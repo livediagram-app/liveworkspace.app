@@ -1,0 +1,85 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Meetings',
+  description:
+    'A plain video call grid in livehuddle, beside the 3D Space: start a Meeting, switch to one mid call, or pull a few people into a side meeting.',
+  path: '/help/collaboration/meetings/',
+});
+
+<ArticleLayout
+  path="collaboration/meetings"
+  title="Meetings"
+  description="A plain video call grid beside the 3D Space, for when you just want to meet."
+  categoryTitle="Collaboration"
+  categorySlug="collaboration"
+>
+
+A Space is where livehuddle shines: you walk up to people and talk, the way you would in a real office. Sometimes you only want a meeting. A **Meeting** is a plain video call grid, the kind you know from other video calls: a tile for everyone, everyone at full volume, no walking. It runs on the same call as the Space, so you can switch between the two at any moment without leaving the call.
+
+<Note>
+  A Meeting needs a Space saved online, as every call does. See [Proximity
+  Audio](/help/collaboration/proximity-audio/) for how calls work in the Space itself.
+</Note>
+
+## Start a Meeting
+
+- **From the start screen.** A new Space opens on its start screen with **Create a Space** and **Start a Meeting** side by side. Press **Start a Meeting**: you go straight into the Meeting grid, with no template to pick and nothing to build.
+- **From the Explorer.** Press **New** (or **Create**) and choose **Start a Meeting**, under **Create a Space**.
+
+A Meeting started this way is a Space named **Untitled Meeting**, set to open as a Meeting. Send its link and everyone who opens it lands in the grid, guests included. Your character still stands on the Space's Avatar Pad, so the Space is one press away: **Go to Space**, at the top right of the grid.
+
+## The Meeting Grid
+
+- **Tiles.** Everyone in the Meeting has a tile, you first. A tile shows their avatar, or their camera when it is on. A muted microphone and a camera that is off show on the tile.
+- **Who is talking.** The person talking has a ring round their tile, held a moment after they stop.
+- **Everyone hears everyone.** In a Meeting there is no distance: everyone in it hears everyone else at full volume, and nobody outside it hears them.
+- **The controls** sit at the foot: your microphone, camera and screen share, **People** (the people list) and **Go to Space** (or **Leave Meeting** in a side meeting).
+- **A shared screen** takes the main stage, with the tiles in a strip beside it. Only one screen is shared at a time in a Meeting: while someone shares, the Share button says who, and you can share once they stop.
+- **Large Meetings.** Past nine people (six on a phone) the grid shows a page at a time, with arrows to move between pages. Whoever is talking stays on the page you are looking at.
+
+## Switch Between the Space and a Meeting
+
+<Step n={1}>
+  While you walk in a Space, press **Meeting** on the Call dock, then **Switch to Meeting**. You
+  join a Meeting with the people you are with: everyone in your room, or everyone on the open
+  floor.
+</Step>
+
+<Step n={2}>
+  To go back, press **Go to Space**. You are where your character stood, hearing the people near you
+  again.
+</Step>
+
+Switching never leaves the call: your microphone, camera and any screen you share carry on. Several groups in one Space can each hold their own Meeting at the same time, and none hears another.
+
+## Side Meetings
+
+Pull a few people aside without leaving the Space:
+
+<Step n={1}>
+  Press **Meeting** on the Call dock, then **Invite to a Meeting…**. Tick the people to invite and
+  press **Send Invites**. Or, in the people list, press **Invite to a Meeting** on someone's row.
+</Step>
+
+<Step n={2}>
+  You are in the side meeting at once, its grid reading **Waiting for…** until someone accepts. Each
+  person you invited sees **"(your name) invites you to a meeting"** with **Join** and **Decline**.
+  An invite lapses after a minute. Someone on Do Not Disturb is not shown it.
+</Step>
+
+<Step n={3}>
+  Those who join are in a Meeting of just your group: nobody in the Space hears it, and you don't
+  hear the Space. Press **Leave Meeting** to go back to your spot.
+</Step>
+
+## Seen from the Space
+
+Someone in a Meeting stays in the Space: their character stands where it was, and wears an **In a Meeting** badge over its head, so anyone walking up knows they can't hear the Space. The people list and the [Mini View](/help/collaboration/proximity-audio/#pop-out-the-mini-view) show **In a Meeting** beside their name. The badge goes as soon as they come back.
+
+## Open a Tab as a Meeting
+
+An Editor can make a tab open as a Meeting for everyone: open **Space Settings**, choose **Opens As**, and pick **Meeting**. The next time someone opens the tab, they land in its Meeting; **Go to Space** still takes them into the Space. Pick **Space** to go back to walking in. It applies to that tab only, and **Copy to All Tabs** gives every tab the same.
+
+</ArticleLayout>

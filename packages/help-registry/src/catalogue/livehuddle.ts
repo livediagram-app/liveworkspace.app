@@ -396,6 +396,17 @@ export const articles: Article[] = [
     apps: ['livehuddle'],
   },
   {
+    slug: 'meetings',
+    title: 'Meetings',
+    description:
+      'A plain video call grid beside the 3D Space: start one, switch to it mid call, or pull a few people aside.',
+    keywords:
+      'meeting meetings grid video call google meet zoom tiles start a meeting create a space switch to meeting go to space leave meeting side meeting invite to a meeting join decline in a meeting badge status opens as default mode screen share one share at a time active speaker pages large call no proximity full volume classic plain',
+    category: 'Collaboration',
+    categorySlug: 'collaboration',
+    apps: ['livehuddle'],
+  },
+  {
     slug: 'cameras-and-screen-sharing',
     title: 'Cameras and Screen Sharing',
     description: 'Turn on your camera or share a screen in a bubble above your character.',
