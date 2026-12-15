@@ -43,6 +43,7 @@ const TAGLINES: Readonly<Record<string, string>> = {
   shapes: 'The basics, the flowchart vocabulary and more.',
   write: 'Words in the drawing: text, notes and comments.',
   concepts: 'Ideas laid out as one element that arranges itself.',
+  brands: 'The SaaS tools your team works in.',
 };
 
 export function flyoutTagline(categoryId: string, fallback: string): string {

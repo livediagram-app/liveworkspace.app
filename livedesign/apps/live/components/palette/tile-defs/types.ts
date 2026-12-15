@@ -7,7 +7,7 @@ import type { ComponentKind, ShapeKind } from '@livedesign/design';
 // tiles reads as one set.
 export const TILE_GLYPH_PX = 18;
 
-// 'icons' exists only on DYNAMIC tiles (individual catalogue icons on the Toolbar strip,
+// 'icons' and 'brands' exist only on DYNAMIC tiles (individual catalogue icons on the Toolbar strip,
 // palette-dynamic-tiles.tsx): no PALETTE_TILES entry carries it, so tilesInSection never returns them.
 export type PaletteTileSection =
   | 'shapes'
@@ -28,7 +28,8 @@ export type PaletteTileSection =
   | 'concepts'
   | 'devices'
   | 'stickers'
-  | 'icons';
+  | 'icons'
+  | 'brands';
 
 // What clicking (or drag-dropping) the tile does. 'shape' descriptors also
 // drive the tile's drag-to-place payload + pending-draw highlight; the

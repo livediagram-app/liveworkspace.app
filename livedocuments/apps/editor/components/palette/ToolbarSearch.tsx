@@ -11,6 +11,8 @@ import { PaletteTileGrid, tileHandler, type PaletteTileActions } from './Palette
 import { mergeByName, searchElementTiles } from './palette-tile-search';
 import { searchCatalogueTiles } from './palette-catalogue-search';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
+import { isBrandIconId } from '@liveworkspace/icons';
 import type { PaletteKind } from '@/lib/palette-kind';
 
 // The Toolbar strip's Search (docs/specs/007-editor/toolbar-layout.md "Search: every element type"):
@@ -76,6 +78,11 @@ export function ToolbarSearchPanel({
   const [query, setQuery] = useState('');
   // Icons, Stickers and Technology load as a chunk of their own: re-rendered when it lands.
   const cataloguesLoaded = useIconCatalogs();
+  // Brands (docs/specs/010-palette/brand-icons.md) fetch the first time a query is typed, or right away when the tab
+  // already holds a mark to list.
+  const brandsLoaded = useBrandIcons(
+    !!query.trim() || tabElements.some((el) => el.type === 'shape' && isBrandIconId(el.iconId)),
+  );
   const elements = searchElementTiles({
     query,
     hasImage: actions.hasImage,
@@ -86,6 +93,7 @@ export function ToolbarSearchPanel({
     query,
     tabElements,
     loaded: cataloguesLoaded,
+    brands: brandsLoaded,
     pagesKind,
   });
   // One ranking across element types and catalogue entries: name matches first.

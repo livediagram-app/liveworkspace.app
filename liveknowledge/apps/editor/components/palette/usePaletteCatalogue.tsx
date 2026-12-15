@@ -3,6 +3,7 @@ import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import type { PaletteProps } from './palette.types';
 import { paletteCategoryTabs } from './palette-category-tabs';
 import type { PaletteAddHandlers } from './palette-add-handlers';
@@ -81,6 +82,10 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
+  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
+  // re-renders when the marks land while only opening the category fetches them.
+  const [brandQuery, setBrandQuery] = useState('');
+  useBrandIcons(false);
   // Ordered by band (docs/specs/010-palette/palette-top-level-categories.md): the category bar draws a divider
   // where the band changes, so the array IS the bar's order.
   // The one layout (palette-layouts.ts).
@@ -96,6 +101,8 @@ export function usePaletteCatalogue({
     loading: !iconCatalogsLoaded,
     addSticker,
     stickerResults,
+    brandQuery,
+    setBrandQuery,
   });
 
   return {

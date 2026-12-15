@@ -16,6 +16,7 @@ import { PaletteLibraryTab } from './PaletteLibraryTab';
 import type { ShapeLibraryItem } from '@livediagram/api-schema';
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
 import { TechPickerTab } from '@/components/palette/TechPickerTab';
+import { BrandPickerTab } from '@/components/palette/BrandPickerTab';
 import {
   PaletteCollaborateTab,
   PaletteDataTab,
@@ -48,6 +49,8 @@ type TechDeps = Pick<
   ComponentProps<typeof TechPickerTab>,
   'addTechIcon' | 'techQuery' | 'setTechQuery' | 'techResults'
 >;
+// The Brands category (docs/specs/010-palette/brand-icons.md): its query; a mark places as a Technology mark does.
+type BrandDeps = { brandQuery: string; setBrandQuery: (q: string) => void };
 
 export function paletteCategoryTabs(
   deps: {
@@ -61,7 +64,8 @@ export function paletteCategoryTabs(
     // Places a shape from My shapes (docs/specs/013-workspace/shape-libraries.md).
     insertLibraryShape: (item: ShapeLibraryItem) => void;
   } & IconDeps &
-    TechDeps,
+    TechDeps &
+    BrandDeps,
 ) {
   const {
     categories,
@@ -80,6 +84,8 @@ export function paletteCategoryTabs(
     techQuery,
     setTechQuery,
     techResults,
+    brandQuery,
+    setBrandQuery,
   } = deps;
   // The Icons body takes `loading`; the caller holds the loaded flag.
   const iconCatalogsLoaded = !iconCatalogsLoadedInverse;
@@ -116,6 +122,10 @@ export function paletteCategoryTabs(
             techResults={techResults}
             loading={!iconCatalogsLoaded}
           />
+        );
+      case 'brands':
+        return (
+          <BrandPickerTab addBrandIcon={addTechIcon} query={brandQuery} setQuery={setBrandQuery} />
         );
       case 'shapes':
         return <PaletteShapesTab {...tab} tiles={tiles} />;

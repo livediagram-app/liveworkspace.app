@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react';
 import type { DragEvent as ReactDragEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { LIBRARY_ITEM_DND_MIME } from '@liveworkspace/workbench/lib/library/library-dnd';
+import { TECH_ICON_DND_MIME } from '@/lib/dnd-mime';
 import { usePaletteDrop } from './usePaletteDrop';
 
 // A file dropped on the canvas (docs/specs/008-canvas/canvas-and-palette.md):
@@ -150,5 +151,37 @@ describe('dropping a Library item on the canvas', () => {
     const over = libraryDrag(JSON.stringify({ id: 'item_1' }));
     h.onDragOver(over);
     expect(over.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/010-palette/brand-icons.md: a Brands mark rides the coloured-mark type and drops as an icon element.
+describe('a dropped Brands mark', () => {
+  it('accepts the drag and drops the mark as an icon at its canvas point', () => {
+    const wrapper = document.createElement('div');
+    wrapper.getBoundingClientRect = () => ({ left: 100, top: 50 }) as DOMRect;
+    const onDropPalette = vi.fn();
+    const { result } = renderHook(() =>
+      usePaletteDrop({ viewportZoom: 1, wrapperRef: { current: wrapper }, onDropPalette }),
+    );
+    const data: Record<string, string> = { [TECH_ICON_DND_MIME]: 'brand-jira' };
+    const e = {
+      target: document.createElement('div'),
+      clientX: 300,
+      clientY: 250,
+      defaultPrevented: false,
+      preventDefault: vi.fn(),
+      dataTransfer: {
+        files: [],
+        types: Object.keys(data),
+        getData: (t: string) => data[t] ?? '',
+        dropEffect: 'none',
+      },
+    } as unknown as ReactDragEvent<HTMLElement>;
+    result.current.onDragOver(e);
+    expect(e.dataTransfer.dropEffect).toBe('copy');
+    result.current.onDrop(e);
+    expect(onDropPalette).toHaveBeenCalledWith('icon', expect.any(Number), expect.any(Number), {
+      iconId: 'brand-jira',
+    });
   });
 });

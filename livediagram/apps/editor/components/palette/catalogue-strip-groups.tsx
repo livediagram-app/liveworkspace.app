@@ -2,12 +2,16 @@
 
 import { useRef, type ReactNode } from 'react';
 import { ChevronDownIcon, HoverCard } from '@livediagram/ui';
-import { isIconCatalogsLoaded } from '@liveworkspace/workbench/lib/icon-registry';
+import {
+  isBrandIconsLoaded,
+  isIconCatalogsLoaded,
+} from '@liveworkspace/workbench/lib/icon-registry';
 import { iconBrowseGroups } from './IconPickerTab';
 import { techBrowseGroups } from './TechPickerTab';
+import { brandBrowseGroups } from './BrandPickerTab';
 import type { PaletteTileDef } from './palette-tile-defs';
 
-// The Toolbar strip's tiles for Icons and Technology (docs/specs/007-editor/toolbar-layout.md "More"): the
+// The Toolbar strip's tiles for Icons, Technology and Brands (docs/specs/007-editor/toolbar-layout.md "More"): the
 // catalogue's browse groups, each opening a popover of its entries. The groups are the browse's own
 // (PaletteCategoryBrowser), so the strip and the More body never disagree.
 
@@ -34,14 +38,17 @@ export function catalogueStripGroups(categoryId: string): StripGroup[] | null {
       ? iconBrowseGroups()
       : categoryId === 'technology'
         ? techBrowseGroups()
-        : null;
+        : categoryId === 'brands'
+          ? brandBrowseGroups()
+          : null;
   if (!groups) return null;
   const strip = groups
     .filter((g) => g.items.length > 0)
     .map(({ id, label, icon }) => ({ id, label, icon }));
   // Built once the catalogues have landed, after which they never change: about 1 ms a build (Icons, Technology)
   // on every strip render otherwise, the AWS opener's glyph on Diagram's landing strip among them.
-  if (isIconCatalogsLoaded()) CACHE.set(categoryId, strip);
+  if (categoryId === 'brands' ? isBrandIconsLoaded() : isIconCatalogsLoaded())
+    CACHE.set(categoryId, strip);
   return strip;
 }
 

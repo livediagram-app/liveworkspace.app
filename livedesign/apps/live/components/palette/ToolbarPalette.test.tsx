@@ -103,6 +103,7 @@ describe('ToolbarPalette', () => {
       'Concepts',
       'Components',
       'Icons',
+      'Brands',
       'Media',
       'Data',
     ]);

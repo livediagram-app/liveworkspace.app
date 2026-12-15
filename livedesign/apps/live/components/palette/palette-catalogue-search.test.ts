@@ -85,3 +85,27 @@ describe('searchCatalogueTiles', () => {
     expect(searchCatalogueTiles({ query: 'database', mode: 'pages', loaded: false })).toEqual([]);
   });
 });
+
+// docs/specs/010-palette/brand-icons.md: the strip's Search finds a Brands mark by name or alias, and before a query
+// lists the marks already on the tab.
+describe('searchCatalogueTiles over Brands', () => {
+  it('finds a mark by name in any case and by alias, once the marks have loaded', () => {
+    expect(
+      from(searchCatalogueTiles({ query: 'JIRA', mode: 'pages', brands: true }), 'brand:'),
+    ).toContain('brand:brand-jira');
+    expect(
+      from(searchCatalogueTiles({ query: 'g suite', mode: 'pages', brands: true }), 'brand:'),
+    ).toContain('brand:brand-google-workspace');
+    expect(from(searchCatalogueTiles({ query: 'jira', mode: 'pages' }), 'brand:')).toEqual([]);
+  });
+
+  it('lists a mark on the tab as a Brands tile, not an icon', () => {
+    const tiles = searchCatalogueTiles({
+      query: '',
+      mode: 'pages',
+      brands: true,
+      tabElements: [el({ shape: 'icon', iconId: 'brand-slack' })],
+    });
+    expect(ids(tiles)).toEqual(['brand:brand-slack']);
+  });
+});

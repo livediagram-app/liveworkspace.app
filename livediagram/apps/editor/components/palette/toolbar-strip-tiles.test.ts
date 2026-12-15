@@ -35,7 +35,7 @@ describe('stripTilesFor', () => {
   it('always offers More for the categories whose body is more than tiles', () => {
     // The two searchable catalogues and My shapes (no strip tiles of its own) can only be fully
     // reached through More.
-    for (const id of ['icons', 'technology', 'my-shapes']) {
+    for (const id of ['icons', 'technology', 'brands', 'my-shapes']) {
       expect(stripTilesFor(id, NONE).hasMore, id).toBe(true);
     }
   });
@@ -197,5 +197,18 @@ describe('stripCrowdsCorners', () => {
 
   it('ignores an empty corner', () => {
     expect(stripCrowdsCorners(strip, [{ left: 800, right: 800 }])).toBe(false);
+  });
+});
+
+describe('stripTilesFor: Brands (docs/specs/010-palette/brand-icons.md)', () => {
+  it('shows the first marks once they have loaded, each placing as a technology mark', async () => {
+    const { ensureBrandIcons } = await import('@liveworkspace/workbench/lib/icon-registry');
+    await ensureBrandIcons();
+    const { tiles, hasMore } = stripTilesFor('brands', NONE);
+    expect(tiles.length).toBeGreaterThan(0);
+    expect(tiles[0]!.id).toBe('brand:brand-atlassian');
+    expect(tiles[0]!.action).toEqual({ type: 'tech-icon', iconId: 'brand-atlassian' });
+    expect(tiles[0]!.section).toBe('brands');
+    expect(hasMore).toBe(true);
   });
 });

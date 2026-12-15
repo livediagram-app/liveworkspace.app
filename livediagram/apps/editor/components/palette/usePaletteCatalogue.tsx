@@ -11,6 +11,7 @@ import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
 import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import type { CanvasTool, PaletteProps } from './palette.types';
 import { buildCanvasToolOptions } from './canvas-tool-options';
 import { paletteCategoryTabs } from './palette-category-tabs';
@@ -215,6 +216,10 @@ export function usePaletteCatalogue({
   // tab — a search box over provider categories.
   const [techQuery, setTechQuery] = useState('');
   const techResults = searchTechIcons(techQuery, 'all');
+  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
+  // re-renders when the marks land (its strip groups among them) while only opening the category fetches them.
+  const [brandQuery, setBrandQuery] = useState('');
+  useBrandIcons(false);
 
   // Ordered by BAND (docs/specs/010-palette/palette-top-level-categories.md): Common, then Decorate, then Dynamic
   // (the headings CATEGORY_BANDS names).
@@ -250,6 +255,8 @@ export function usePaletteCatalogue({
     techQuery,
     setTechQuery,
     techResults,
+    brandQuery,
+    setBrandQuery,
     insertLibraryShape: (item) => armed(() => onInsertLibraryShape(item))(),
   });
 

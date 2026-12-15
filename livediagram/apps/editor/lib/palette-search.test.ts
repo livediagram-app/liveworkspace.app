@@ -183,3 +183,15 @@ describe('one Add to canvas row per name', () => {
     expect(ids.has('sticker:emoji-cake')).toBe(true);
   });
 });
+
+describe('buildPaletteSearchItems: Brands (docs/specs/010-palette/brand-icons.md)', () => {
+  beforeAll(() => ensureIconCatalogs());
+
+  it('adds the brand marks once they have loaded, each placing as a technology mark', () => {
+    expect(buildPaletteSearchItems().some((i) => i.id.startsWith('brand:'))).toBe(false);
+    const jira = buildPaletteSearchItems({ brands: true }).find((i) => i.id === 'brand:brand-jira');
+    expect(jira?.name).toBe('Jira');
+    expect(jira?.add).toEqual({ type: 'tech', iconId: 'brand-jira' });
+    expect(jira?.keywords).toContain('atlassian');
+  });
+});

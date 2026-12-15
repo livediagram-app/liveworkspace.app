@@ -1,5 +1,6 @@
 import { headlineCase } from '@livedesign/api-schema';
-import type { IconDef, StickerDef } from '@liveworkspace/icons';
+import type { BrandIconDef, IconDef, StickerDef } from '@liveworkspace/icons';
+import { TechIconArt } from '@liveworkspace/workbench/components/primitives/tech-icon-glyph';
 import { StickerArt } from '@liveworkspace/workbench/components/canvas/StickerView';
 import { CatalogIconThumb } from '@liveworkspace/workbench/components/primitives/icon-glyph';
 import type { PaletteTileDef } from './palette-tile-defs';
@@ -13,6 +14,9 @@ import type { PaletteTileDef } from './palette-tile-defs';
 
 const ICON_TILE_PREFIX = 'icon:';
 const STICKER_TILE_PREFIX = 'sticker:';
+const BRAND_TILE_PREFIX = 'brand:';
+// Rendered tile size; TechIconArt weights its glyph for it.
+const BRAND_TILE_PX = 18;
 
 export function iconTileDef(icon: IconDef): PaletteTileDef {
   return {
@@ -22,6 +26,26 @@ export function iconTileDef(icon: IconDef): PaletteTileDef {
     description: 'Drops this icon at the viewport centre, tinted by the element stroke.',
     action: { type: 'icon', iconId: icon.id },
     icon: <CatalogIconThumb iconId={icon.id} />,
+  };
+}
+
+// A Brands mark (docs/specs/010-palette/brand-icons.md) as a tile. It places through the icon action, whose add
+// keeps a coloured mark standalone and whose drag rides the coloured-mark type.
+export function brandTileDef(icon: BrandIconDef): PaletteTileDef {
+  return {
+    id: `${BRAND_TILE_PREFIX}${icon.id}`,
+    section: 'brands',
+    label: `Add ${headlineCase(icon.label)}`,
+    caption: icon.short ?? icon.label,
+    description: 'Drops this brand icon on the canvas.',
+    // Full-colour brand art keeps its own colours under any theme.
+    noTint: true,
+    action: { type: 'icon', iconId: icon.id },
+    icon: (
+      <svg width={BRAND_TILE_PX} height={BRAND_TILE_PX} viewBox="0 0 24 24" aria-hidden>
+        <TechIconArt iconId={icon.id} sizePx={BRAND_TILE_PX} />
+      </svg>
+    ),
   };
 }
 

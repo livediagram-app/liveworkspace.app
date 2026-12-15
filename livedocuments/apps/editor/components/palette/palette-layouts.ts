@@ -42,6 +42,7 @@ const ICONS_WITH_STICKERS =
 export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set([
   'icons',
   'technology',
+  'brands',
   'library',
 ]);
 
@@ -101,6 +102,9 @@ const PAGES: PaletteLayout = {
     // The cloud and infrastructure marks (docs/specs/010-palette/technology-icons.md): an infographic explains a
     // system as often as a number.
     { id: 'technology' },
+    // The SaaS tools a team works in (docs/specs/010-palette/brand-icons.md): a page maps a tool landscape or an
+    // integration as often as an architecture.
+    { id: 'brands' },
     { id: 'library' },
     { id: 'media' },
     // The charts and meters, then the Table: a page reports in rows as often as in a chart.
@@ -137,6 +141,8 @@ const PAGES_SLIDE: PaletteLayout = {
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
     // The technology marks: a talk walks through an architecture as often as a chart.
     { id: 'technology' },
+    // The brand marks (docs/specs/010-palette/brand-icons.md): a talk names the tools it means.
+    { id: 'brands' },
     { id: 'library' },
   ],
 };
@@ -217,16 +223,16 @@ export function paletteCategoryOffered(
 }
 
 /** The open-ended catalogues a palette can offer, each searched entry by entry. */
-export type PaletteCatalogueId = 'icons' | 'stickers' | 'technology';
+export type PaletteCatalogueId = 'icons' | 'stickers' | 'technology' | 'brands';
 
-const CATALOGUE_IDS: readonly PaletteCatalogueId[] = ['icons', 'stickers', 'technology'];
+const CATALOGUE_IDS: readonly PaletteCatalogueId[] = ['icons', 'stickers', 'technology', 'brands'];
 
 /** What a palette offers to add, flat: what both Searches (the strip's and the Search panel's) read. */
 export type PaletteOffer = {
   // Every tile its categories hold, in layout order, each once, a parent row (the Devices row) swapped for the
   // elements it gathers.
   tiles: PaletteTileDef[];
-  // The catalogues it offers (Icons, the Icons category's Stickers side, Technology).
+  // The catalogues it offers (Icons, the Icons category's Stickers side, Technology, Brands).
   catalogues: ReadonlySet<PaletteCatalogueId>;
 };
 

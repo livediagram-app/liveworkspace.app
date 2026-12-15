@@ -101,3 +101,41 @@ describe('searchCatalogueTiles', () => {
     });
   });
 });
+
+describe('searchCatalogueTiles: Brands (docs/specs/010-palette/brand-icons.md)', () => {
+  it("lists no brand until the marks have loaded, then finds one by name or alias in Diagram's own section", () => {
+    expect(from(searchCatalogueTiles({ query: 'jira', mode: 'diagram' }).here, 'brand:')).toEqual(
+      [],
+    );
+    const { here } = searchCatalogueTiles({ query: 'JIRA', mode: 'diagram', brands: true });
+    expect(from(here, 'brand:')).toContain('brand:brand-jira');
+    expect(
+      from(
+        searchCatalogueTiles({ query: 'g suite', mode: 'workshop', brands: true }).here,
+        'brand:',
+      ),
+    ).toContain('brand:brand-google-workspace');
+  });
+
+  it('offers one GitHub: the Brands mark, not the Technology one', () => {
+    const { here } = searchCatalogueTiles({ query: 'github', mode: 'diagram', brands: true });
+    expect(ids(here)).toContain('brand:brand-github');
+    expect(ids(here)).not.toContain('tech:github');
+  });
+
+  it('lists the brand marks already on the tab apart from the technology marks', () => {
+    const tab = [
+      el({ shape: 'icon', iconId: 'brand-slack' }),
+      el({ id: 'y', shape: 'icon', iconId: 'aws-s3' }),
+    ];
+    const { here } = searchCatalogueTiles({
+      query: '',
+      mode: 'diagram',
+      tabElements: tab,
+      brands: true,
+    });
+    expect(ids(here)).toContain('brand:brand-slack');
+    expect(ids(here)).toContain('tech:aws-s3');
+    expect(ids(here)).not.toContain('tech:brand-slack');
+  });
+});

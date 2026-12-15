@@ -1,5 +1,5 @@
 import { headlineCase } from '@livediagram/api-schema';
-import type { IconDef, StickerDef, TechIconDef } from '@liveworkspace/icons';
+import type { BrandIconDef, ColouredMarkDef, IconDef, StickerDef } from '@liveworkspace/icons';
 import { StickerArt } from '@liveworkspace/workbench/components/canvas/StickerView';
 import { CatalogIconThumb } from '@liveworkspace/workbench/components/primitives/icon-glyph';
 import { TechIconArt } from '@liveworkspace/workbench/components/primitives/tech-icon-glyph';
@@ -15,6 +15,7 @@ import type { PaletteTileDef } from './palette-tile-defs';
 const ICON_TILE_PREFIX = 'icon:';
 const TECH_TILE_PREFIX = 'tech:';
 const STICKER_TILE_PREFIX = 'sticker:';
+const BRAND_TILE_PREFIX = 'brand:';
 // Rendered tile size; TechIconArt weights its glyph for it.
 const TECH_TILE_PX = 18;
 
@@ -29,7 +30,7 @@ export function iconTileDef(icon: IconDef): PaletteTileDef {
   };
 }
 
-export function techTileDef(icon: TechIconDef): PaletteTileDef {
+export function techTileDef(icon: ColouredMarkDef): PaletteTileDef {
   return {
     id: `${TECH_TILE_PREFIX}${icon.id}`,
     section: 'technology',
@@ -44,6 +45,16 @@ export function techTileDef(icon: TechIconDef): PaletteTileDef {
         <TechIconArt iconId={icon.id} sizePx={TECH_TILE_PX} />
       </svg>
     ),
+  };
+}
+
+// A Brands mark (docs/specs/010-palette/brand-icons.md) as a tile: it places as a Technology mark does.
+export function brandTileDef(icon: BrandIconDef): PaletteTileDef {
+  return {
+    ...techTileDef(icon),
+    id: `${BRAND_TILE_PREFIX}${icon.id}`,
+    section: 'brands',
+    description: 'Drops this brand icon on the canvas.',
   };
 }
 

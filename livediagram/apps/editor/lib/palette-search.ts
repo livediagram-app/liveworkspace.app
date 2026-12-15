@@ -14,10 +14,12 @@ import {
   type PaletteTileDef,
 } from '@/components/palette/palette-tile-defs';
 import {
+  getLoadedBrandIconCatalog,
   getLoadedIconCatalog,
   getLoadedStickerCatalog,
   getLoadedTechIconCatalog,
 } from '@liveworkspace/workbench/lib/icon-registry';
+import { brandSearchKeywords } from '@liveworkspace/workbench/lib/brand-icons';
 import { isLegacyEmojiIconId } from '@liveworkspace/icons';
 
 // The shape-placing tiles, in palette order. Derived from the shared
@@ -119,11 +121,14 @@ function otherTileItems(hasImage: boolean): PaletteSearchItem[] {
 export function buildPaletteSearchItems({
   hasImage = true,
   catalogues = true,
+  brands = false,
 }: {
   hasImage?: boolean;
   // Whether the icon catalogues have loaded (useIconCatalogs): a component passes the subscription's value so the
   // React Compiler re-runs this when they land. Before then they hold nothing to add.
   catalogues?: boolean;
+  // Whether the Brands marks have loaded (useBrandIcons), for the same reason (docs/specs/010-palette/brand-icons.md).
+  brands?: boolean;
 } = {}): PaletteSearchItem[] {
   if (!catalogues) return [...SHAPE_TILES.map(shapeTileSearchItem), ...otherTileItems(hasImage)];
   // Line art only. The catalogue still carries the legacy emoji entries so
@@ -168,6 +173,13 @@ export function buildPaletteSearchItems({
       name: t.label,
       keywords: `technology ${t.keywords}`,
       add: { type: 'tech' as const, iconId: t.id },
+    })),
+    // A Brands mark places as a Technology mark does.
+    ...(brands ? getLoadedBrandIconCatalog() : []).map((b) => ({
+      id: `brand:${b.id}`,
+      name: b.label,
+      keywords: brandSearchKeywords(b),
+      add: { type: 'tech' as const, iconId: b.id },
     })),
   ];
 }

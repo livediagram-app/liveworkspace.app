@@ -10,6 +10,7 @@ import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
 import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import type { CanvasTool, PaletteProps } from './palette.types';
 import { buildCanvasToolOptions } from './canvas-tool-options';
 import { paletteCategoryTabs } from './palette-category-tabs';
@@ -169,6 +170,10 @@ export function usePaletteCatalogue({
   // tab: a search box over provider categories.
   const [techQuery, setTechQuery] = useState('');
   const techResults = searchTechIcons(techQuery, 'all');
+  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
+  // re-renders when the marks land while only opening the category fetches them.
+  const [brandQuery, setBrandQuery] = useState('');
+  useBrandIcons(false);
 
   // Ordered by band (docs/specs/010-palette/palette-top-level-categories.md): the category bar draws a divider
   // where the band changes, so the array IS the bar's order.
@@ -199,6 +204,8 @@ export function usePaletteCatalogue({
     techQuery,
     setTechQuery,
     techResults,
+    brandQuery,
+    setBrandQuery,
   });
 
   // The canvas-tool picker's options, and its change handler: 'zen' is an

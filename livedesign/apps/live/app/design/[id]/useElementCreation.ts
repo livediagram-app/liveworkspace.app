@@ -97,6 +97,12 @@ export function useElementCreation(opts: {
   // not a box you size by dragging) and carries the chosen iconId.
   const addIcon = (iconId: string) => {
     if (editsBlocked) return;
+    // A coloured mark (a Brands mark, docs/specs/010-palette/brand-icons.md) is always a standalone element, never an
+    // inline icon in the selected shape, and lands self-describing (Jira, Slack): the draw path seeds its label.
+    if (isTechIconId(iconId)) {
+      beginDraw({ type: 'shape', kind: 'icon', iconId, label: getTechIcon(iconId)?.label ?? '' });
+      return;
+    }
     // If a regular shape is selected, drop the icon INSIDE it (beside the
     // label) rather than spawning a standalone icon element — the same
     // "operate on the current selection" intent the size-inheritance in

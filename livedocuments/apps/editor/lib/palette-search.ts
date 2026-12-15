@@ -1,4 +1,4 @@
-// Assembles what the palette on screen offers (its tiles, and the icon, sticker and technology catalogues it offers)
+// Assembles what the palette on screen offers (its tiles, and the icon, sticker, technology and brand catalogues it offers)
 // into the flat, keyword-tagged list the global search surfaces as "Add to canvas" results
 // (docs/specs/008-canvas/canvas-and-palette.md "Search panel"). Built here, not in lib/search.ts, so the
 // search matcher stays catalogue-agnostic and the Explorer (which never adds
@@ -14,7 +14,9 @@ import {
   getLoadedIconCatalog,
   getLoadedStickerCatalog,
   getLoadedTechIconCatalog,
+  getLoadedBrandIconCatalog,
 } from '@liveworkspace/workbench/lib/icon-registry';
+import { brandSearchKeywords } from '@liveworkspace/workbench/lib/brand-icons';
 import { isLegacyEmojiIconId } from '@liveworkspace/icons';
 
 // What the Search panel can add is what the palette on screen offers (paletteOffer, palette-layouts.ts): the
@@ -91,12 +93,15 @@ export function buildPaletteSearchItems({
   offer,
   hasImage = true,
   catalogues = true,
+  brands = false,
 }: {
   offer: PaletteOffer;
   hasImage?: boolean;
   // Whether the icon catalogues have loaded (useIconCatalogs): a component passes the subscription's value so the
   // React Compiler re-runs this when they land. Before then they hold nothing to add.
   catalogues?: boolean;
+  // Whether the Brands marks have loaded (useBrandIcons), for the same reason (docs/specs/010-palette/brand-icons.md).
+  brands?: boolean;
 }): PaletteSearchItem[] {
   const tiles = [
     ...offer.tiles.filter(isShapeTile).map(shapeTileSearchItem),
@@ -131,6 +136,14 @@ export function buildPaletteSearchItems({
       name: t.label,
       keywords: `technology ${t.keywords}`,
       add: { type: 'tech' as const, iconId: t.id },
+    })),
+    // Brands marks (docs/specs/010-palette/brand-icons.md), where the palette has a Brands category: each places as a
+    // Technology mark does.
+    ...(brands && offers('brands') ? getLoadedBrandIconCatalog() : []).map((b) => ({
+      id: `brand:${b.id}`,
+      name: b.label,
+      keywords: brandSearchKeywords(b),
+      add: { type: 'tech' as const, iconId: b.id },
     })),
   ];
 }

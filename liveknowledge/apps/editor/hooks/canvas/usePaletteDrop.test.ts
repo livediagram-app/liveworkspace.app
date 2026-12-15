@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react';
 import type { DragEvent as ReactDragEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { LIBRARY_ITEM_DND_MIME } from '@liveworkspace/workbench/lib/library/library-dnd';
+import { TECH_ICON_DND_MIME } from '@/lib/dnd-mime';
 import { usePaletteDrop } from './usePaletteDrop';
 
 // A file dropped on the canvas (docs/specs/008-canvas/canvas-and-palette.md):
@@ -150,5 +151,36 @@ describe('dropping a Library item on the canvas', () => {
     const over = libraryDrag(JSON.stringify({ id: 'item_1' }));
     h.onDragOver(over);
     expect(over.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+describe('a Brands mark dragged from the palette (docs/specs/010-palette/brand-icons.md)', () => {
+  function markDrag(iconId: string) {
+    return {
+      target: document.createElement('div'),
+      clientX: 300,
+      clientY: 250,
+      preventDefault: vi.fn(),
+      dataTransfer: {
+        files: [],
+        types: [TECH_ICON_DND_MIME],
+        getData: (type: string) => (type === TECH_ICON_DND_MIME ? iconId : ''),
+        dropEffect: 'none',
+      },
+    } as unknown as ReactDragEvent<HTMLElement>;
+  }
+
+  it('is accepted, and lands as a standalone icon carrying its id', () => {
+    const wrapper = document.createElement('div');
+    wrapper.getBoundingClientRect = () => ({ left: 100, top: 50 }) as DOMRect;
+    const onDropPalette = vi.fn();
+    const { result } = renderHook(() =>
+      usePaletteDrop({ viewportZoom: 2, wrapperRef: { current: wrapper }, onDropPalette }),
+    );
+    const over = markDrag('brand-jira');
+    result.current.onDragOver(over);
+    expect(over.dataTransfer.dropEffect).toBe('copy');
+    result.current.onDrop(markDrag('brand-jira'));
+    expect(onDropPalette).toHaveBeenCalledWith('icon', 100, 100, { iconId: 'brand-jira' });
   });
 });

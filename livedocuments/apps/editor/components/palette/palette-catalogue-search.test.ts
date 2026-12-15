@@ -75,3 +75,29 @@ describe('searchCatalogueTiles', () => {
     expect(searchCatalogueTiles({ query: 'database', loaded: false })).toEqual([]);
   });
 });
+
+describe('searchCatalogueTiles: Brands (docs/specs/010-palette/brand-icons.md)', () => {
+  it('lists no brand until the Brands marks have loaded, then finds one by name or alias', () => {
+    expect(from(searchCatalogueTiles({ query: 'jira' }), 'brand:')).toEqual([]);
+    expect(from(searchCatalogueTiles({ query: 'jira', brands: true }), 'brand:')).toContain(
+      'brand:brand-jira',
+    );
+    expect(from(searchCatalogueTiles({ query: 'g suite', brands: true }), 'brand:')).toContain(
+      'brand:brand-google-workspace',
+    );
+    expect(searchCatalogueTiles({ query: 'jira', brands: true, pagesKind: 'flashcard' })).toEqual(
+      [],
+    );
+  });
+
+  it('lists the brand marks already on the tab apart from the technology marks', () => {
+    const tab = [
+      el({ shape: 'icon', iconId: 'brand-slack' }),
+      el({ id: 'y', shape: 'icon', iconId: 'aws-s3' }),
+    ];
+    const listed = ids(searchCatalogueTiles({ query: '', tabElements: tab, brands: true }));
+    expect(listed).toContain('brand:brand-slack');
+    expect(listed).toContain('tech:aws-s3');
+    expect(listed).not.toContain('tech:brand-slack');
+  });
+});

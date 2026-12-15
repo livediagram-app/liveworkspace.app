@@ -6,7 +6,7 @@
 // renamed or re-filled for one mode without touching another.
 //
 // An entry with no `tiles` holds its category's own tiles (tilesForCategory), so a layout spells
-// out only where a mode differs. The catalogue categories (My shapes, Icons, Stickers, Tech) are
+// out only where a mode differs. The catalogue categories (My shapes, Icons, Stickers, Tech, Brands) are
 // bodies with their own content and take no tile list. Every mode lands on its own Popular, a
 // fixed pick of twelve tiles from across its categories.
 import type { EditorMode } from '@livediagram/document';
@@ -49,6 +49,7 @@ export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set([
   'my-shapes',
   'icons',
   'technology',
+  'brands',
 ]);
 
 /** A category's own tile ids, less the named ones: for a layout that drops a tile or two. A dropped tile that ends a
@@ -226,6 +227,7 @@ const DIAGRAM: PaletteLayout = {
     { id: 'event-storming', boardOnly: true },
     { id: 'icons' },
     { id: 'technology' },
+    { id: 'brands' },
   ],
 };
 
@@ -284,6 +286,8 @@ const WORKSHOP: PaletteLayout = {
     // No Concepts: concept graphics lay out an idea for a diagram (docs/specs/009-elements/concept-graphics.md),
     // which a session does not stop to draw.
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
+    // The tools a team works in (docs/specs/010-palette/brand-icons.md): a session maps its process and its tools.
+    { id: 'brands' },
     // The charts and meters: a session reads results and sets targets as often as a page reports them.
     { id: 'data' },
   ],

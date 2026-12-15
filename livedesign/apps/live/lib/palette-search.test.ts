@@ -152,3 +152,23 @@ describe('buildPaletteSearchItems', () => {
     expect(after.filter((i) => /^(shape|tile):/.test(i.id))).toEqual(before);
   });
 });
+
+// docs/specs/010-palette/brand-icons.md: the Search panel finds a Brands mark by name or alias once its chunk has
+// loaded, where the palette offers the category, and places it through addIcon (which keeps it standalone).
+describe('Brands in the Search panel', () => {
+  beforeAll(() => ensureIconCatalogs());
+
+  it('lists the marks only once they have loaded', () => {
+    const brandIds = (brands: boolean) =>
+      buildPaletteSearchItems({ offer: offerFor('design'), brands })
+        .filter((i) => i.id.startsWith('brand:'))
+        .map((i) => i.id);
+    expect(brandIds(false)).toEqual([]);
+    expect(brandIds(true)).toContain('brand:brand-jira');
+    const jira = buildPaletteSearchItems({ offer: offerFor('design'), brands: true }).find(
+      (i) => i.id === 'brand:brand-jira',
+    );
+    expect(jira?.add).toEqual({ type: 'icon', iconId: 'brand-jira' });
+    expect(jira?.keywords).toContain('atlassian');
+  });
+});
