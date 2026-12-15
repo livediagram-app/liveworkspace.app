@@ -81,6 +81,14 @@ export type CallSignal =
   | { kind: 'avatar-knock-answer'; targetId: string; roomId: string; answer: 'in' | 'later' }
   // A ring of a Reception Desk's bell (docs/specs/009-elements/workday-pieces.md "The wire").
   | { kind: 'avatar-bell'; deskId: string }
+  // A side meeting's invite and its answer (docs/specs/012-collaboration/meetings.md "The wire").
+  | { kind: 'meeting-invite'; targetId: string; meetingId: string }
+  | {
+      kind: 'meeting-invite-answer';
+      targetId: string;
+      meetingId: string;
+      answer: 'join' | 'decline';
+    }
   // A game at a piece: a player's paddle, or a moment of the game (docs/specs/009-elements/social-pieces.md "The wire").
   | Omit<GameInputOp, 'tabId'>
   | Omit<GameEventOp, 'tabId'>
@@ -120,6 +128,8 @@ export type ProximityCallInput = {
   // An Editor stopped your screen share (video-and-screen-bubbles.md "Share roles"): told who, by presence id, so the
   // canvas can say so (#504).
   onShareStopped?: (by: string) => void;
+  // Someone else in your Meeting already shares, so yours stopped (meetings.md "One screen at a time"): told who.
+  onShareTaken?: (by: string) => void;
 };
 
 /** The browser's getUserMedia, unless the input brings its own. */

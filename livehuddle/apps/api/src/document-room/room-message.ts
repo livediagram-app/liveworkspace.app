@@ -245,12 +245,23 @@ export function roomMessage(
       }
       // A knock (docs/specs/012-collaboration/knock.md): one per sender per 10 seconds, then broadcast below; each
       // receiver checks it stands in the room. Its answer is addressed to the knocker, as a shove is.
-      if (opKind === 'avatar-knock' && !room.knocks.allow(sender.id, Date.now())) return;
+      if (opKind === 'avatar-knock' && !room.throttles.knocks.allow(sender.id, Date.now())) return;
+      // A side meeting's invite (docs/specs/012-collaboration/meetings.md "Side meetings"): one per sender and invitee
+      // per 5 seconds, then addressed below with its answer.
+      if (
+        opKind === 'meeting-invite' &&
+        !room.throttles.meetingInvites.allow(
+          `${sender.id}>${(msg.op as { targetId: string }).targetId}`,
+          Date.now(),
+        )
+      )
+        return;
       // A ring of the bell, likewise one per sender per 5 seconds, then broadcast; each receiver checks its earshot.
-      if (opKind === 'avatar-bell' && !room.bells.allow(sender.id, Date.now())) return;
+      if (opKind === 'avatar-bell' && !room.throttles.bells.allow(sender.id, Date.now())) return;
       // A game's moment, at most GAME_EVENT_CAP per sender per second (social-pieces.md "A cap per sender"): a fast
       // rally is one or two a second, so only a flood meets it.
-      if (opKind === 'game-event' && !room.gameEvents.allow(sender.id, Date.now())) return;
+      if (opKind === 'game-event' && !room.throttles.gameEvents.allow(sender.id, Date.now()))
+        return;
       // A nudge (docs/specs/012-collaboration/nudge.md "The wire"): to its target alone, once per 2 minutes per
       // pair; inside that the sender alone is told how long is left. Never fanned out.
       if (opKind === 'nudge') {
@@ -260,7 +271,9 @@ export function roomMessage(
       if (
         opKind === 'avatar-push' ||
         opKind === 'avatar-let-speak' ||
-        opKind === 'avatar-knock-answer'
+        opKind === 'avatar-knock-answer' ||
+        opKind === 'meeting-invite' ||
+        opKind === 'meeting-invite-answer'
       ) {
         const targetId = (msg.op as { targetId?: unknown }).targetId;
         if (typeof targetId === 'string') {

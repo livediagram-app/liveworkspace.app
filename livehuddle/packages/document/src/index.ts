@@ -175,6 +175,9 @@ export type Tab = {
   // cycle, each viewer's own clock). Read through `tabWeatherOf` / `tabTimeOfDayOf` (./space-settings).
   weather?: TabWeather;
   timeOfDay?: number;
+  // Opens As (docs/specs/012-collaboration/meetings.md "Opens As"): 'meeting' opens the tab in its Meeting; absent is
+  // a Space, as every tab stored before. Read through `tabOpensAsOf` (./space-settings).
+  opensAs?: 'meeting';
   // Selected preset theme name (see apps/editor/lib/themes.ts). Setting
   // a theme via the palette repaints every existing element on the tab
   // to match (sticky notes keep their amber palette). Newly added

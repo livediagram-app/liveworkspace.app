@@ -7,6 +7,7 @@ import type { AvatarVoiceOp, CallsCheckOp, CallTrackOp } from './call-voice';
 import type { AvatarHandOp, AvatarLetSpeakOp } from './call-hand';
 import type { CallSessionOp, CallStopShareOp } from './call-control';
 import type { AvatarKnockAnswerOp, AvatarKnockOp } from './knock';
+import type { MeetingInviteAnswerOp, MeetingInviteOp } from './meeting';
 import type { AvatarBellOp } from './bell';
 import type { NudgeOp, NudgeRefusedOp } from './nudge';
 import type { GameEventOp, GameInputOp } from './table-game';
@@ -132,6 +133,9 @@ export type RoomOp =
   | CallStopShareOp
   | AvatarKnockOp
   | AvatarKnockAnswerOp
+  // A side meeting's invite and its answer (docs/specs/012-collaboration/meetings.md "The wire"): presence, addressed.
+  | MeetingInviteOp
+  | MeetingInviteAnswerOp
   | AvatarBellOp
   | NudgeOp
   | NudgeRefusedOp

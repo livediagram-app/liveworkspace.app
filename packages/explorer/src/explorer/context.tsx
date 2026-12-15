@@ -163,8 +163,9 @@ type ExplorerContextValue = {
   shareUrl?: ShareUrl;
   shareHost?: ShareHost;
   inboxHost?: InboxHost;
-  // New: an item of `app`'s kind (the host's own when not given) at this placement.
-  onCreate: (placement: Placement, app?: App) => void;
+  // New: an item of `app`'s kind (the host's own when not given) at this placement; `variant` one of the app's other
+  // ways to make it (APP_CREATE_VARIANTS: livehuddle's 'meeting').
+  onCreate: (placement: Placement, app?: App, variant?: string) => void;
   // The apps New offers (the host's newApps, where the Explorer is in no app); null when New makes the host app's
   // kind alone.
   createChoices: readonly App[] | null;
@@ -270,7 +271,7 @@ export type ExplorerProviderProps = {
   view: ExplorerView;
   onNavigate: (view: ExplorerView, href: string, options?: NavigateOptions) => void;
   itemHref: ItemHref;
-  onCreate: (placement: Placement, app?: App) => void;
+  onCreate: (placement: Placement, app?: App, variant?: string) => void;
   // The apps New can make where the Explorer is in no app (liveworkspace.app), in the order offered.
   newApps?: readonly App[];
   onOpenItem?: (href: string, item: Item) => void;

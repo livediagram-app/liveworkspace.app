@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { Tab } from './index';
 import {
   normaliseTimeOfDay,
+  tabOpensAsOf,
   tabTimeOfDayOf,
   tabWeatherOf,
   withSpaceSettingsOf,
   withTabTimeOfDay,
+  withTabOpensAs,
   withTabWeather,
 } from './space-settings';
 
@@ -102,6 +104,34 @@ describe('withSpaceSettingsOf (Copy to All Tabs)', () => {
     const target = tab({ id: 'u', backgroundPattern: 'tiles', weather: 'clear' });
     expect(withSpaceSettingsOf(target, tab({ backgroundPattern: 'tiles', weather: 'clear' }))).toBe(
       target,
+    );
+  });
+});
+
+describe('Opens As (docs/specs/012-collaboration/meetings.md "Opens As")', () => {
+  it('reads Meeting only for the stored value, Space for absent or anything else', () => {
+    expect(tabOpensAsOf(tab({ opensAs: 'meeting' }))).toBe('meeting');
+    expect(tabOpensAsOf(tab())).toBe('space');
+    expect(tabOpensAsOf({ opensAs: 'classic' })).toBe('space');
+    expect(tabOpensAsOf({ opensAs: 1 })).toBe('space');
+  });
+
+  it('sets Meeting, removes the field for Space, and keeps the same object when nothing changes', () => {
+    const plain = tab();
+    expect(withTabOpensAs(plain, 'space')).toBe(plain);
+    const meeting = withTabOpensAs(plain, 'meeting');
+    expect(meeting.opensAs).toBe('meeting');
+    expect(withTabOpensAs(meeting, 'meeting')).toBe(meeting);
+    const back = withTabOpensAs(meeting, 'space');
+    expect('opensAs' in back).toBe(false);
+  });
+
+  it('rides Copy to All Tabs, set and cleared', () => {
+    expect(withSpaceSettingsOf(tab({ id: 'u' }), tab({ opensAs: 'meeting' })).opensAs).toBe(
+      'meeting',
+    );
+    expect('opensAs' in withSpaceSettingsOf(tab({ id: 'u', opensAs: 'meeting' }), tab())).toBe(
+      false,
     );
   });
 });

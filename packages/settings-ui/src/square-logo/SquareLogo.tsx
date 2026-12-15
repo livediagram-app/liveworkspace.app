@@ -1,6 +1,7 @@
 // The shared square logo (liveworkspace/docs/specs/003-accounts/accounts.md "The team's logo", organisations.md "The
-// organisation's logo"): a team's or an organisation's picture filling a rounded square on a white ground, with a
-// hairline ring that reads in either theme. One look at every size it is drawn: the panel rail's 16 px glyph, the sidebar's 20 and 24 px slots, a
+// organisation's logo"): a team's or an organisation's picture filling a rounded square, with a hairline ring that
+// reads in either theme. No ground of its own: a transparent logo shows the surface behind it, and a White or Colour
+// background is in the saved pixels (accounts.md "Padding and background"). One look at every size it is drawn: the panel rail's 16 px glyph, the sidebar's 20 and 24 px slots, a
 // list's 40 px tile and a page's 56 px badge (48 px on a phone). Decorative: the name beside it names it.
 
 import type { ReactNode } from 'react';
@@ -17,8 +18,7 @@ const BOX: Record<SquareLogoSize, string> = {
   56: 'size-14 rounded-2xl max-sm:size-12',
 };
 
-export const SQUARE_LOGO_LOOK =
-  'shrink-0 bg-white object-cover ring-1 ring-slate-900/10 dark:ring-white/20';
+export const SQUARE_LOGO_LOOK = 'shrink-0 object-cover ring-1 ring-slate-900/10 dark:ring-white/20';
 
 export function SquareLogo({
   src,

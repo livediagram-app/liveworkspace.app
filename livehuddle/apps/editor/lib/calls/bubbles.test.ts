@@ -4,6 +4,7 @@ import {
   MAX_MINI_VIEW_VIDEOS,
   MAX_SCREEN_BUBBLES,
   MAX_VIDEO_BUBBLES,
+  MEETING_MAX_VIDEOS,
   onView,
   pickSeen,
   type SeenInput,
@@ -188,6 +189,39 @@ describe('pickSeen', () => {
 
     it('a visible tab ignores it: the canvas rules as before', () => {
       expect(pickSeen(crowd({ miniView: true }))).toEqual(pickSeen(crowd()));
+    });
+  });
+});
+
+// docs/specs/012-collaboration/meetings.md "Who is seen", "One screen at a time", "Large meetings".
+describe('pickSeen in a Meeting', () => {
+  // Off the view and far away: a Meeting does not care.
+  const away = { view: { x: 5000, y: 5000, width: 10, height: 10 } };
+
+  it("takes the page's cameras first in its order, then the rest by id, capped, whatever the view", () => {
+    const seen = pickSeen(crowd({ ...away, meeting: { page: ['p9', 'p7'] } }));
+    expect(seen.video).toHaveLength(MEETING_MAX_VIDEOS);
+    expect(seen.video.slice(0, 3)).toEqual(['p9', 'p7', 'p0']);
+    expect(seen.video).not.toContain('p8');
+  });
+
+  it('receives one screen only, the sharer sorting first', () => {
+    expect(pickSeen(crowd({ ...away, meeting: { page: [] } })).screen).toEqual(['p0']);
+  });
+
+  it('asks for the large layer only for two cameras or fewer, with no screen', () => {
+    const two = new Map([
+      ['p0', { video: cam }],
+      ['p1', { video: cam }],
+    ]);
+    expect(pickSeen(crowd({ peers: two, meeting: { page: [] } })).large).toEqual(['p0', 'p1']);
+    expect(pickSeen(crowd({ meeting: { page: [] } })).large).toBeUndefined();
+  });
+
+  it('keeps a hidden page to the mini view, as in the Space', () => {
+    expect(pickSeen(crowd({ visible: false, meeting: { page: [] } }))).toEqual({
+      video: [],
+      screen: [],
     });
   });
 });

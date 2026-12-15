@@ -94,7 +94,8 @@ export type ExplorerPanelProps = {
   app: App;
   client: IndexClient;
   itemHref: ItemHref;
-  onCreate: (placement: Placement) => void;
+  // `variant`: one of the app's other ways to make its kind (APP_CREATE_VARIANTS: livehuddle's 'meeting').
+  onCreate: (placement: Placement, app?: App, variant?: string) => void;
   // The item open in the editor, shown on top and left out of Home's Most Used and Recent.
   current?: Item | null;
   // The id of the item open in the editor, known before `current` is read.

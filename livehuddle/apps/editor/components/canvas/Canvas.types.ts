@@ -52,6 +52,10 @@ export type CanvasProps = {
   // The tab's Space Settings the 3D sky reads: a fixed weather (null: Automatic) and hour (null: the cycle).
   tabWeather?: import('@livehuddle/document').TabWeather | null;
   tabTimeOfDay?: number | null;
+  // The tab's Opens As (docs/specs/012-collaboration/meetings.md "Opens As"): a Meeting tab opens its Meeting.
+  tabOpensAs?: import('@livehuddle/document').TabOpensAs;
+  // Open the Collaborators modal (the Meeting view's People).
+  onOpenCollaborators?: () => void;
   tabBackgroundColor: string;
   tabBackgroundOpacity: number;
   // Pattern tile scale (the canvas pattern-size slider); defaults to 1.

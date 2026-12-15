@@ -82,6 +82,11 @@ inside, and walls block sound fully. Inside a room, as on the open floor, the ru
   room already shares (the piece they stand at, in their `avatar` presence) and the board, so every listener and the
   room's own check agree; stepping away ends it at once.
 
+### In a Meeting
+
+Someone in a [Meeting](meetings.md) hears only their meeting group, whole and at full volume, and is heard only by it:
+the meeting rule comes before distance, walls and the stage, in the browser and in the room's check alike.
+
 ## The microphone
 
 - **Mute** and **Unmute** are one button on the Call dock. It starts **muted**. Muted sends nothing: no audio, no

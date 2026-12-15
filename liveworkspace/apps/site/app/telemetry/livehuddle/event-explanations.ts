@@ -210,6 +210,17 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Canvas|Used|Door': 'Someone swung a Door in a Space open or shut.',
   'Canvas|Used|ScreenOpen':
     'Someone opened a Screen in a meeting room large, to read what it shows.',
+  'Canvas|Used|MeetingStart':
+    'Someone started a Meeting, a plain video call grid with no Space to build: from the start screen, the Explorer or a /new?as=meeting link.',
+  'Canvas|Used|SpaceStart':
+    'Someone started a 3D Space from the start screen, picking a template or closing it to the blank.',
+  'Canvas|Used|MeetingSwitch':
+    'Someone switched their call from the 3D Space to a Meeting, or opened a tab set to open as a Meeting.',
+  'Canvas|Used|SpaceSwitch':
+    'Someone left a Meeting for the 3D Space, back where their character stood.',
+  'Canvas|Used|MeetingInvite': 'Someone in a Space invited one or more people into a side meeting.',
+  'Canvas|Used|MeetingInviteJoin': 'Someone joined a side meeting they were invited to.',
+  'Canvas|Used|MeetingInviteDecline': 'Someone declined an invite to a side meeting.',
   'Canvas|Used|Knock': 'Someone knocked on the door of a closed meeting room.',
   'Canvas|Used|KnockLetIn':
     'Someone inside a meeting room answered a knock by letting the knocker in.',

@@ -9,8 +9,9 @@
 
 import { MoreFailed } from './MoreFailed';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { App, Folder } from '@liveworkspace/index-client';
+import type { Folder } from '@liveworkspace/index-client';
 import type { TrashSpace } from '../drag/drag';
+import { createAt } from './NewChoices';
 import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
 import { makeListLens, viewList, type ListLens, type SharedMeta } from '../data/viewLists';
@@ -135,8 +136,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
             .then((made) => made && ctx.setRenamingId(made.id));
         }
       : undefined;
-  const createItem =
-    place && !teamGone ? (app?: App) => (app ? onCreate(place, app) : onCreate(place)) : undefined;
+  const createItem = place && !teamGone ? createAt(onCreate, place) : undefined;
 
   // Archived also lists what this browser archived (its own group below); only both empty is empty.
   const localArchived = useThisBrowserArchived();

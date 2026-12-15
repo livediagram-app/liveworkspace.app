@@ -43,6 +43,51 @@ export async function listMyOrganisations(
   }));
 }
 
+/** One organisation Merge Organisations offers: another the reader runs, with its live teams and its people. */
+export interface MergeChoice {
+  id: string;
+  name: string;
+  teams: number;
+  people: number;
+}
+
+/**
+ * Merge Organisations' choices (organisations.md "Merging organisations"): the other live organisations the reader
+ * runs, by name, each with its live teams and its people (a person counted once, whether in several teams or an admin
+ * too). `admin_only` for a member of `organisationId`, and null for anyone outside it, who learns nothing of it. One
+ * statement after the standing.
+ */
+export async function readMergeChoices(
+  db: D1Database,
+  organisationId: string,
+  userId: string,
+): Promise<MergeChoice[] | 'admin_only' | null> {
+  const standing = await organisationStanding(db, organisationId, userId);
+  if (!standing?.role) return null;
+  if (standing.role !== 'admin') return 'admin_only';
+  const { results } = await db
+    .prepare(
+      `SELECT o.id, o.name,
+              (SELECT COUNT(*) FROM team t WHERE t.organisationId = o.id AND t.deletedAt IS NULL) AS teams,
+              (SELECT COUNT(*) FROM (
+                 SELECT m.userId FROM team_member m JOIN team t ON t.id = m.teamId
+                 WHERE t.organisationId = o.id AND t.deletedAt IS NULL AND m.status = 'joined'
+                   AND m.userId IS NOT NULL
+                 UNION SELECT a.userId FROM organisation_admin a WHERE a.organisationId = o.id)) AS people
+       FROM organisation o JOIN organisation_admin me ON me.organisationId = o.id AND me.userId = ?2
+       WHERE o.deletedAt IS NULL AND o.id <> ?1
+       ORDER BY o.name COLLATE NOCASE, o.id`,
+    )
+    .bind(organisationId, userId)
+    .all<MergeChoice>();
+  return results.map((row) => ({
+    id: row.id,
+    name: row.name,
+    teams: row.teams,
+    people: row.people,
+  }));
+}
+
 export interface OrganisationTeam {
   id: string;
   name: string;

@@ -58,6 +58,9 @@ import { useSpace3DTurn } from '@/components/canvas/space-3d/useSpace3DView';
 import { useWayfindingPeople } from './wayfinding/useWayfindingPeople';
 import { useFocusLights } from '@/lib/office/focus-lights';
 import type { useCanvasAvatar } from './useCanvasAvatar';
+import { useMeetingRosterPublisher } from '@/components/meeting/useMeetingRosterPublisher';
+import { MeetingBadges } from '@/components/meeting/MeetingBadges';
+import { MeetingInvitesHost } from '@/components/meeting/MeetingInvitesHost';
 
 // Speech bubbles (docs/specs/008-canvas/avatar-mode.md "Speech bubbles") load the first time somebody speaks:
 // nothing on the canvas needs them before then.
@@ -295,6 +298,12 @@ export function CanvasCharactersLayer({
     () => ({ name: selfName, color: selfColour, config: avatarLook.config, status: avatarStatus }),
     [selfName, selfColour, avatarLook.config, avatarStatus],
   );
+  // Who is in which Meeting, for the Meeting view, the badges and the people list (meetings.md): from the coarse copy.
+  useMeetingRosterPublisher({
+    rows: coarseAvatars,
+    self: inMode ? { name: selfName, color: selfColour, config: avatarLook.config } : null,
+    canSpeak: !!props.takePart,
+  });
 
   return (
     <>
@@ -394,6 +403,14 @@ export function CanvasCharactersLayer({
       <InSpace3DOverlay>
         <RaisedHands {...call.hands} />
       </InSpace3DOverlay>
+      {/* In a Meeting, over the heads of everyone in one (docs/specs/012-collaboration/meetings.md). */}
+      <InSpace3DOverlay>
+        <MeetingBadges peers={call.hands.peers} />
+      </InSpace3DOverlay>
+      {/* Side meetings' invites and answers, as toasts, while you walk (meetings.md "Side meetings"). */}
+      {inMode ? (
+        <MeetingInvitesHost send={props.onCallSignal} doNotDisturb={avatarStatus === 'dnd'} />
+      ) : null}
       {/* The mini view (docs/specs/008-canvas/avatar-mode.md "The mini view"): drawn into its own window while it is
         open, from the coarse copy, so a step renders nothing there. */}
       <MiniViewHost

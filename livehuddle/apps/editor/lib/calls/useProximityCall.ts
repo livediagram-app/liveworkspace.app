@@ -51,6 +51,8 @@ export type ProximityCallDeps = {
   doNotDisturb?: boolean;
   // An Editor stopped your screen share, by presence id (video-and-screen-bubbles.md "Share roles", #504).
   onShareStopped?: (by: string) => void;
+  // Someone else in your Meeting already shares, so yours stopped (meetings.md "One screen at a time").
+  onShareTaken?: (by: string) => void;
   // The local preview's capture calls, for tests; the browser's otherwise.
   capture?: PreviewCapture;
 };
@@ -195,6 +197,7 @@ export function useProximityCall(deps: ProximityCallDeps): void {
             context,
             send: (signal) => latest.current.send?.(signal),
             onShareStopped: (by) => latest.current.onShareStopped?.(by),
+            onShareTaken: (by) => latest.current.onShareTaken?.(by),
             preview,
           });
           callRef.current = call;

@@ -16,9 +16,9 @@ export function dropSession(room: DocumentRoom, ws: WebSocket): void {
       if (presenceId) {
         room.baton.startGrace(presenceId);
         room.calls.forget(presenceId);
-        room.knocks.forget(presenceId);
-        room.bells.forget(presenceId);
-        room.gameEvents.forget(presenceId);
+        room.throttles.knocks.forget(presenceId);
+        room.throttles.bells.forget(presenceId);
+        room.throttles.gameEvents.forget(presenceId);
       }
       // A call session the connection held is closed at Realtime unless a new connection proves it, Pro on or off
       // (call-orphans.ts).

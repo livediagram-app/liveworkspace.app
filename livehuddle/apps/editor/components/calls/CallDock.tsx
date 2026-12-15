@@ -21,6 +21,8 @@ import { CallStripGroup } from './CallStripGroup';
 import { CallMinutesHost } from './minutes/CallMinutesHost';
 import { PopOutSegment } from './PopOutSegment';
 import { ScreenShareStripGroup, useScreenSharing } from './ScreenShareStripGroup';
+import type { CallSignal } from '@/lib/calls/call-config';
+import { MeetingDockSegment } from '@/components/meeting/MeetingDockSegment';
 
 /** The window width from which the dock names its buttons: below it they would not fit beside the zoom buttons. */
 export const CALL_DOCK_NAMED_QUERY = '(min-width: 1024px)';
@@ -29,7 +31,10 @@ export function CallDock({
   doNotDisturb = false,
   onClearDoNotDisturb,
   lifted = false,
+  meeting,
 }: {
+  // The Meeting segment's tab, room and role (docs/specs/012-collaboration/meetings.md "Switching"); absent, none.
+  meeting?: { tabId: string; send?: (signal: CallSignal) => void; canInvite: boolean };
   // Your status is Do Not Disturb, and how to clear it (the avatar status setter).
   doNotDisturb?: boolean;
   onClearDoNotDisturb?: () => void;
@@ -76,6 +81,14 @@ export function CallDock({
             after={sharing ? <Divider /> : null}
           />
           {sharing ? <ScreenShareStripGroup /> : null}
+          {/* Switch to Meeting and Invite to a Meeting (meetings.md "Switching"). */}
+          {meeting ? (
+            <MeetingDockSegment
+              tabId={meeting.tabId}
+              send={meeting.send}
+              canInvite={meeting.canInvite}
+            />
+          ) : null}
           {/* The mini view's Pop Out, last (avatar-mode.md "The mini view"). */}
           <PopOutSegment sharing={sharing} />
         </CallNames.Provider>

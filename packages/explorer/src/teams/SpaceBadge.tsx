@@ -10,7 +10,8 @@ import { SquareLogo } from '@liveworkspace/settings-ui/square-logo';
 import { Tooltip } from '@liveworkspace/ui';
 import { ImageIcon } from '../ui/icons';
 
-const TONE = {
+/** A space's initials tile: a team's brand, an organisation's slate (also Merge Organisations' rows). */
+export const SPACE_TONE = {
   team: 'bg-gradient-to-br from-brand-500 to-brand-700',
   organisation:
     'bg-gradient-to-br from-slate-600 to-slate-800 dark:from-slate-500 dark:to-slate-700',
@@ -25,7 +26,7 @@ export function SpaceBadge({
 }: {
   logo: string | null;
   initials: string;
-  tone: keyof typeof TONE;
+  tone: keyof typeof SPACE_TONE;
   /** Opens the logo's dialog: an admin's. Null draws the badge alone. */
   onChange: (() => void) | null;
   /** The button's name ("Change Team Logo"). */
@@ -36,7 +37,7 @@ export function SpaceBadge({
   ) : (
     <span
       aria-hidden
-      className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-white shadow-sm max-sm:size-12 max-sm:text-lg ${TONE[tone]}`}
+      className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-white shadow-sm max-sm:size-12 max-sm:text-lg ${SPACE_TONE[tone]}`}
     >
       {initials}
     </span>

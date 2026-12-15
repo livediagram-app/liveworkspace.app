@@ -139,6 +139,9 @@ export type MyTeams = {
 export type OrganisationRole = 'admin' | 'member';
 export type OrganisationRef = { id: string; name: string; role: OrganisationRole };
 
+/** Another organisation the person runs, as Merge Organisations offers it: its live teams and its people. */
+export type MergeChoice = { id: string; name: string; teams: number; people: number };
+
 /** One team of an organisation, as its page lists it (organisations.md "The organisation's page"). */
 export type OrganisationTeam = {
   id: string;
@@ -420,6 +423,9 @@ export type TeamsHost = {
   dismissOrganisationNotice?: (noticeId: string) => Promise<TeamResult<null>>;
   /** Deletes an organisation left with no team, for its admins. */
   deleteOrganisation?: (organisationId: string) => Promise<TeamResult<null>>;
+  /** Merge Organisations' choices: the other organisations the person runs, each with its teams and people counted,
+   *  in one read (organisations.md "Merging organisations"). A host without it shows their names alone. */
+  mergeChoices?: (organisationId: string, signal?: AbortSignal) => Promise<MergeChoice[]>;
   /** Absorbs `from` into `into`: its teams, admins and open requests move. */
   mergeOrganisations?: (into: string, from: string) => Promise<TeamResult<null>>;
   /** A team was made, joined, renamed, left or deleted: the host renews its token, so it names the teams anew. */
@@ -681,6 +687,13 @@ export function createTeamsHost({
       change(`/organisations/notices/${id(noticeId)}/dismiss`, 'POST', undefined, none),
     deleteOrganisation: (organisationId) =>
       change(`/organisations/${id(organisationId)}`, 'DELETE', undefined, none),
+    mergeChoices: async (organisationId, signal) =>
+      (
+        await read<{ choices?: MergeChoice[] }>(
+          `/organisations/${id(organisationId)}/merge`,
+          signal,
+        )
+      ).choices ?? [],
     mergeOrganisations: (into, from) =>
       change(`/organisations/${id(into)}/merge`, 'POST', { from }, none),
     team: async (teamId, signal) => {

@@ -222,17 +222,23 @@ export function useEditorTabs({
 
   // Tab-level actions (Space Settings' floor, weather and night and day; auto-align). All mutate the active tab; see
   // useTabCanvas.
-  const { autoAlignTab, setBackgroundPattern, setTabWeather, setDayNightCycle, setTabTimeOfDay } =
-    useTabCanvas({
-      notify: (message) => toast.info(message),
-      editsBlocked: structureBlocked,
-      activeId,
-      activeTab,
-      commit,
-      commitTabs,
-      tickTabs,
-      checkpointBurst,
-    });
+  const {
+    autoAlignTab,
+    setBackgroundPattern,
+    setTabWeather,
+    setTabOpensAs,
+    setDayNightCycle,
+    setTabTimeOfDay,
+  } = useTabCanvas({
+    notify: (message) => toast.info(message),
+    editsBlocked: structureBlocked,
+    activeId,
+    activeTab,
+    commit,
+    commitTabs,
+    tickTabs,
+    checkpointBurst,
+  });
 
   // Space Settings (docs/specs/011-theme/space-settings.md): whether the screen is up (EditorView mounts it for an
   // Editor), and Copy to All Tabs, this tab's floor, weather and night and day on every tab as one undo step.
@@ -262,6 +268,7 @@ export function useEditorTabs({
       copySpaceSettingsToAllTabs,
       copyingSpaceSettings,
       setTabWeather,
+      setTabOpensAs,
       setDayNightCycle,
       setTabTimeOfDay,
       chooseTemplate,

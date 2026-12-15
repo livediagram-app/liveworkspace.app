@@ -1,13 +1,20 @@
 'use client';
 
 // Space Settings (docs/specs/011-theme/space-settings.md; blueprint: docs/specs/011-theme/blueprints/space-settings.md):
-// one screen for a tab's Floor, Weather and Night & Day, a section at a time under a row of three tiles, in a body of
+// one screen for a tab's Floor, Weather, Night & Day and Opens As, a section at a time under a row of four tiles, in a body of
 // one steady height. Every change applies at once to this tab only; Copy to All Tabs gives the others the same.
 // On a desktop it is a popover hanging from the cluster's Space Settings button, the Space in full view beside it; on
 // a phone a drawer (the owner, 2026-11-30). With no button to hang from (the tab menu's row in Walk), a centred modal.
 // It reads no editor context (SpaceSettingsHost wires it), and is only ever mounted for an Editor.
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { tabTimeOfDayOf, tabWeatherOf, type Tab, type TabWeather } from '@livehuddle/document';
+import {
+  tabOpensAsOf,
+  tabTimeOfDayOf,
+  tabWeatherOf,
+  type Tab,
+  type TabOpensAs,
+  type TabWeather,
+} from '@livehuddle/document';
 import { HoverCard } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
@@ -15,6 +22,8 @@ import { PopoverOrSheet } from '@liveworkspace/workbench/components/primitives/P
 import { FloorGrid, type FloorChoice } from './FloorGrid';
 import { NightDaySection } from './NightDaySection';
 import { WeatherSection } from './WeatherSection';
+import { OpensAsSection } from './OpensAsSection';
+import { MeetingGlyph } from '@/components/meeting/meeting-glyphs';
 import { spaceSettingsHeroArt } from './SpaceSettingsHeroArt';
 import {
   CopyAllIcon,
@@ -23,7 +32,7 @@ import {
   WeatherSectionIcon,
 } from './space-settings-glyphs';
 
-export type SpaceSettingsSection = 'floor' | 'weather' | 'nightDay';
+export type SpaceSettingsSection = 'floor' | 'weather' | 'nightDay' | 'opensAs';
 
 const SECTIONS: readonly {
   id: SpaceSettingsSection;
@@ -49,6 +58,12 @@ const SECTIONS: readonly {
     line: 'Follow the clock, or hold this tab at one time of day.',
     icon: <NightDaySectionIcon />,
   },
+  {
+    id: 'opensAs',
+    label: 'Opens As',
+    line: 'What people land in when they open this tab: the 3D Space, or a plain video meeting.',
+    icon: <MeetingGlyph />,
+  },
 ];
 
 export type SpaceSettingsDialogProps = {
@@ -68,6 +83,8 @@ export type SpaceSettingsDialogProps = {
   onSetWeather: (weather: TabWeather | null) => void;
   onSetDayNightCycle: (on: boolean) => void;
   onSetTimeOfDay: (hour: number) => void;
+  // Opens As (docs/specs/012-collaboration/meetings.md); absent, the section shows but changes nothing.
+  onSetOpensAs?: (as: TabOpensAs) => void;
   onCopyToAllTabs: () => void;
   onClose: () => void;
   // The section shown first; Floor unless a test says otherwise.
@@ -87,6 +104,7 @@ export function SpaceSettingsDialog({
   onSetWeather,
   onSetDayNightCycle,
   onSetTimeOfDay,
+  onSetOpensAs,
   onCopyToAllTabs,
   onClose,
   initialSection = 'floor',
@@ -99,7 +117,7 @@ export function SpaceSettingsDialog({
   const tabName = tab.name.trim() || 'this tab';
   const canCopy = tabCount > 1 && !copying;
 
-  // Arrow keys move between the three section tiles, as a tab list does.
+  // Arrow keys move between the four section tiles, as a tab list does.
   const onTabsKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
@@ -116,7 +134,7 @@ export function SpaceSettingsDialog({
         role="tablist"
         aria-label="Space Settings sections"
         onKeyDown={onTabsKey}
-        className="grid grid-cols-3 gap-2 px-4 pt-4 sm:gap-3 sm:px-5"
+        className="grid grid-cols-2 gap-2 px-4 pt-4 sm:grid-cols-4 sm:gap-3 sm:px-5"
       >
         {SECTIONS.map((s) => {
           const selected = s.id === section;
@@ -154,6 +172,8 @@ export function SpaceSettingsDialog({
           <FloorGrid current={floor} canvasColour={canvasColour} onPick={onSetFloor} />
         ) : section === 'weather' ? (
           <WeatherSection current={tabWeatherOf(tab)} onPick={onSetWeather} />
+        ) : section === 'opensAs' ? (
+          <OpensAsSection current={tabOpensAsOf(tab)} onPick={(as) => onSetOpensAs?.(as)} />
         ) : (
           <NightDaySection
             timeOfDay={tabTimeOfDayOf(tab)}
@@ -169,7 +189,7 @@ export function SpaceSettingsDialog({
         </p>
         <HoverCard
           title="Copy to All Tabs"
-          description="Give every tab of this Space this tab's floor, weather and night and day. One undo puts them back."
+          description="Give every tab of this Space this tab's floor, weather, night and day and Opens As. One undo puts them back."
         >
           <button
             type="button"

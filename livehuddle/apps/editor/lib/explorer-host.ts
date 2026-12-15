@@ -35,8 +35,10 @@ export const shareUrl: ShareUrl = (link) =>
   `${typeof window === 'undefined' ? '' : window.location.origin}/document/shared?s=${encodeURIComponent(link.code)}`;
 
 // New from the Explorer: the /new flow, filed where the person pressed it.
-export function newDocumentHref(placement: Placement | null): string {
+// `variant` 'meeting' is Start a Meeting (docs/specs/012-collaboration/meetings.md "Starting a Meeting"): /new?as=meeting.
+export function newDocumentHref(placement: Placement | null, variant?: string): string {
   const params = new URLSearchParams();
+  if (variant === 'meeting') params.set('as', 'meeting');
   if (placement?.folderId) params.set('folder', placement.folderId);
   if (placement?.teamId) params.set('team', placement.teamId);
   const query = params.toString();

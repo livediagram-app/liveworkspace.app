@@ -69,6 +69,23 @@ describe('resending an invitation', () => {
   });
 });
 
+describe("Merge Organisations' choices", () => {
+  it('reads them, with their counts, in one request', async () => {
+    const choices = [{ id: 'org_b', name: 'Acme', teams: 2, people: 9 }];
+    const fetch = vi.fn(async () => Response.json({ choices }));
+    const host = createTeamsHost({ baseUrl: '/api/workspace/account', fetch });
+    expect(await host.mergeChoices!('org a')).toEqual(choices);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect((fetch.mock.calls[0] as unknown as [string])[0]).toBe(
+      '/api/workspace/account/organisations/org%20a/merge',
+    );
+  });
+
+  it('answers an empty list when the account API leaves them out', async () => {
+    expect(await answering(Response.json({})).mergeChoices!('org_a')).toEqual([]);
+  });
+});
+
 describe('joinRequestErrorMessage', () => {
   it('names the requester, not the admin answering, at the 50 teams a person may be in', () => {
     expect(joinRequestErrorMessage('team_limit_reached', 'Bea Lee')).toBe(

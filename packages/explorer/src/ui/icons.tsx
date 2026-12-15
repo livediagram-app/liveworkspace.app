@@ -280,6 +280,7 @@ export const EllipsisIcon = lucide(
 export const ChevronDownIcon = lucide(<path d="m6 9 6 6 6-6" />, 12);
 export const ChevronRightIcon = lucide(<path d="m9 18 6-6-6-6" />, 12);
 export const ArrowRightIcon = lucide(<path d="M5 12h14M13 6l6 6-6 6" />, 14);
+export const ArrowDownIcon = lucide(<path d="M12 5v14M6 13l6 6 6-6" />, 16);
 
 /** A folder card's "Move into" chip under a drag (FolderPrism.tsx): down into the folder. */
 export const ArrowDownToLineIcon = lucide(<path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />, 14);

@@ -115,9 +115,11 @@ export const appItemHref = (app: App, id: string): string =>
 export const shareUrl: ShareUrl = (link, item) =>
   `${publicUrl(item.app)}${APP_ITEMS[item.app].sharePath}${encodeURIComponent(link.code)}`;
 
-/** New: the app's own New flow, filed where the person pressed it. */
-export function newItemHref(app: App, placement: Placement | null): string {
+/** New: the app's own New flow, filed where the person pressed it. `variant` is one of the app's other ways to make its
+ *  kind (APP_CREATE_VARIANTS): livehuddle's 'meeting', its Start a Meeting (`?as=meeting`). */
+export function newItemHref(app: App, placement: Placement | null, variant?: string): string {
   const params = new URLSearchParams();
+  if (variant) params.set('as', variant);
   if (placement?.folderId) params.set('folder', placement.folderId);
   if (placement?.teamId) params.set('team', placement.teamId);
   const query = params.toString();

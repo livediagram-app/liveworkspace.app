@@ -103,6 +103,16 @@ describe('lean avatar packets', () => {
     expect((JSON.parse(JSON.stringify(lean)) as AvatarPresence).handUp).toBe(true);
   });
 
+  it('carries a meeting id while set, and leaves none out (meetings.md "The wire")', () => {
+    const lean = leanAvatarPacket({ ...resting, meeting: 'side-abc' }, false);
+    expect(lean.meeting).toBe('side-abc');
+    expect(expandAvatarPacket(lean, costume).meeting).toBe('side-abc');
+    expect('meeting' in leanAvatarPacket({ ...resting, meeting: null }, false)).toBe(false);
+    expect('meeting' in leanAvatarPacket({ ...resting, meeting: '' }, false)).toBe(false);
+    expect(leanAvatarPacket({ ...resting, meeting: 'space', muted: true }, false).muted).toBe(true);
+    expect('muted' in leanAvatarPacket({ ...resting, muted: false }, false)).toBe(false);
+  });
+
   it('knows a lean packet from a full one', () => {
     expect(isLeanAvatarPacket(resting)).toBe(false);
     expect(isLeanAvatarPacket(leanAvatarPacket(resting, true))).toBe(true);

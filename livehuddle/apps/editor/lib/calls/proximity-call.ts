@@ -56,6 +56,7 @@ import {
   setCallsMode,
 } from './calls-store';
 import { someoneHears } from './hearing';
+import { meetingPage, onMeetingPage } from '@/lib/meeting/meeting-store';
 import { RaisedHand, stagePlace } from './raised-hand';
 import { SfuSession } from './sfu-session';
 import { mayLetSpeak } from './stage';
@@ -173,6 +174,8 @@ export class ProximityCall {
         if (this.hand.up) this.lowerHand();
       }),
       onStopShare((from) => this.onStopShare(from)),
+      // The Meeting view turned a page: its cameras come first (meetings.md "Large meetings").
+      onMeetingPage(() => this.hear()),
       // The room closed subscriptions it would no longer allow (meeting-rooms-and-stage.md "Trust"): they end here
       // as a `not_heard` does, and are asked for again after the wait while still wanted.
       onCallClosed((mids) => this.sfu?.closedByRoom(mids)),
@@ -497,13 +500,34 @@ export class ProximityCall {
       maximised: callMaximised(),
       visible: (this.input.pageVisible ?? documentVisible)(),
       miniView: (this.input.miniViewOpen ?? miniViewOpen)(),
+      meetingPage: meetingPage(),
     });
+    this.yieldScreen();
     this.heard = chosen.heard;
     setCallSelf({ heard: this.heard });
     this.sfu.want(chosen.wants);
     // What is seen shows a starting bubble until its stream arrives (video-and-screen-bubbles.md "The bubble").
     setCallFeedsWanted(chosen.seen);
     if (!this.dnd) this.place();
+  }
+
+  /**
+   * One screen a Meeting (meetings.md "One screen at a time"): sharing in a Meeting where another member shares too,
+   * the share whose call session sorts first keeps it, the same answer in every browser, and yours stops.
+   */
+  private yieldScreen(): void {
+    const meeting = this.scene.self?.meeting;
+    if (!meeting || !this.video.screen || !this.session) return;
+    const mine = this.session.sessionId;
+    for (const [id, peer] of callPeers()) {
+      if (!peer.screen || peer.tabId !== this.scene.tabId) continue;
+      if (this.scene.walkers.get(id)?.meeting !== meeting) continue;
+      if (peer.screen.sessionId < mine) {
+        this.video.stopScreen();
+        this.input.onShareTaken?.(id);
+        return;
+      }
+    }
   }
 
   private place(): void {

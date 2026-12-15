@@ -24,6 +24,7 @@ import {
   FurnitureArt,
   GamesArt,
   KnockArt,
+  MeetingGridArt,
   MiniViewArt,
   PieceUndoArt,
   PortalArt,
@@ -329,6 +330,14 @@ export const LANDING_SECTIONS: LandingSection[] = [
         title: 'Keep the Space in view',
         description:
           'In Chrome and Edge, press Pop Out and the Mini View stays on top while you work in another tab: who is near you, who is talking, raised hands, knocks with Let In and Not Now, your microphone and camera, and up to four camera tiles.',
+      },
+      {
+        art: <MeetingGridArt />,
+        href: '/help/collaboration/meetings/',
+        group: 'Talk',
+        title: 'Or just meet',
+        description:
+          'When walking about is not the point, Start a Meeting: a plain video grid where everyone hears everyone, with the Space one press away. Switch a call to a Meeting and back without leaving it, or pull a few people into a side meeting while the Space carries on around you.',
       },
       {
         art: <DoNotDisturbArt />,

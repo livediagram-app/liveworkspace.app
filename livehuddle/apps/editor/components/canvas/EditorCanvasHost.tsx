@@ -8,6 +8,7 @@ import {
   canvasSurface,
   DEFAULT_BACKGROUND_COLOR,
   spacePattern,
+  tabOpensAsOf,
   tabTimeOfDayOf,
   tabWeatherOf,
 } from '@livehuddle/document';
@@ -137,6 +138,7 @@ export function EditorCanvasHost() {
     applyElementDelta,
     spaceSettingsOpen,
     setSpaceSettingsOpen,
+    openCollaborators,
   } = useEditorContext();
   // Somebody else is running this session (docs/specs/012-collaboration/facilitator.md). The facilitator verbs
   // below fall away for everybody else, exactly as they do on a read-only
@@ -242,6 +244,9 @@ export function EditorCanvasHost() {
         }
         spaceSettingsOpen={spaceSettingsOpen}
         tabWeather={tabWeatherOf(activeTab)}
+        tabOpensAs={tabOpensAsOf(activeTab)}
+        // The Meeting view's People (docs/specs/012-collaboration/meetings.md "The Meeting view").
+        onOpenCollaborators={() => openCollaborators(null)}
         tabTimeOfDay={tabTimeOfDayOf(activeTab)}
         tabBackgroundColor={backdrop.backgroundColor}
         tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}

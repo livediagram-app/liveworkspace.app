@@ -1,6 +1,7 @@
-// The square logo's crop step (liveworkspace/docs/specs/003-accounts/accounts.md "The team's logo"): where a picked
-// picture sits in the square stage as the person drags and zooms it, and the square it becomes. Plain numbers, so the
-// steps are tested without a canvas; the drawing and encoding are handed in.
+// The square logo's crop step (liveworkspace/docs/specs/003-accounts/accounts.md "The team's logo", "Padding and
+// background"): where a picked picture sits in the square stage as the person drags, zooms and pads it, and the square
+// it becomes over its background. Plain numbers, so the steps are tested without a canvas; the drawing and encoding
+// are handed in.
 import {
   SQUARE_LOGO_FILE_MAX_BYTES,
   SQUARE_LOGO_FILE_TYPES,
@@ -19,9 +20,26 @@ export type Crop = { zoom: number; x: number; y: number };
 /** The most a picture zooms in. */
 export const MAX_ZOOM = 4;
 
-/** The least: the whole picture inside the square (a wide wordmark shows whole, the rest of the square clear). */
-export const minZoom = (picture: CropPicture): number =>
+/** Edge to edge: the whole picture inside the square, its longest side filling it (a wide wordmark shows whole, the
+ *  rest of the square clear). Padding is measured from here. */
+export const fitZoom = (picture: CropPicture): number =>
   Math.min(picture.width, picture.height) / Math.max(picture.width, picture.height);
+
+/** How small the whole picture may go, as a share of the square: half of it, a quarter clear on each side. */
+export const LEAST_FIT = 0.5;
+
+/** The least zoom: the whole picture at LEAST_FIT of the square (Work Tracker 1834: room for padding). */
+export const minZoom = (picture: CropPicture): number => fitZoom(picture) * LEAST_FIT;
+
+/** The Padding switch's steps: the whole picture, centred, with `share` of the square clear on each side. */
+export const PADDINGS = [
+  { id: 'none', label: 'None', share: 0 },
+  { id: 'small', label: 'Small', share: 0.08 },
+  { id: 'medium', label: 'Medium', share: 0.15 },
+  { id: 'large', label: 'Large', share: 0.22 },
+] as const;
+
+export type PaddingId = (typeof PADDINGS)[number]['id'];
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
 
@@ -49,6 +67,25 @@ export function centredCrop(picture: CropPicture, stage: number): Crop {
     x: (stage - picture.width * scale) / 2,
     y: (stage - picture.height * scale) / 2,
   });
+}
+
+/** The crop at a Padding step: the whole picture centred, `share` of the square clear on each side. */
+export function paddedCrop(picture: CropPicture, stage: number, padding: PaddingId): Crop {
+  const share = PADDINGS.find((p) => p.id === padding)?.share ?? 0;
+  const zoom = fitZoom(picture) * (1 - 2 * share);
+  const scale = scaleOf(picture, stage, zoom);
+  return clampCrop(picture, stage, {
+    zoom,
+    x: (stage - picture.width * scale) / 2,
+    y: (stage - picture.height * scale) / 2,
+  });
+}
+
+/** The Padding step the crop's zoom is at, or null between steps or cropped in (the slider, wheel or keys moved it). */
+export function paddingOf(picture: CropPicture, crop: Crop): PaddingId | null {
+  const fit = fitZoom(picture);
+  const step = PADDINGS.find((p) => Math.abs(crop.zoom - fit * (1 - 2 * p.share)) < fit * 0.005);
+  return step?.id ?? null;
 }
 
 /** Moved by `dx`, `dy` stage pixels. */
@@ -113,11 +150,17 @@ export function encodeSquareLogo(draw: SquareDraw): string {
   throw new LogoError('logo_too_large');
 }
 
-/** The browser's drawing: the decoded picture on a canvas of `side`, where the crop puts it. */
+/** What fills the square behind the picture: null keeps it transparent, else a `#rrggbb` colour (White is
+ *  `#ffffff`). */
+export type LogoFill = string | null;
+
+/** The browser's drawing: the decoded picture on a canvas of `side`, where the crop puts it, over `fill` (a clear
+ *  canvas when null, so the WebP or PNG keeps its alpha). */
 export function canvasDraw(
   image: CanvasImageSource & CropPicture,
   stage: number,
   crop: Crop,
+  fill: LogoFill = null,
 ): SquareDraw {
   return (side, type, quality) => {
     const canvas = document.createElement('canvas');
@@ -125,6 +168,10 @@ export function canvasDraw(
     canvas.height = side;
     const ctx = canvas.getContext('2d');
     if (ctx) {
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fillRect(0, 0, side, side);
+      }
       ctx.imageSmoothingQuality = 'high';
       const rect = drawRect(image, stage, crop, side);
       ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height);

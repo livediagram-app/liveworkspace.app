@@ -1,4 +1,5 @@
 import { receiveKnockOp } from '@/lib/office/knock-inbox';
+import { receiveMeetingOp } from '@/lib/meeting/meeting-invites';
 import { receiveBellOp } from '@/lib/office/reception-bell';
 import { receiveGameOp } from '@/lib/table-games/table-game-inbox';
 import { receiveBoardInk } from '@/lib/whiteboard/board-ink';
@@ -167,6 +168,10 @@ export function receiveRoomOp(
     // A nudge for us, or the room refusing ours (docs/specs/012-collaboration/nudge.md "The wire"): addressed to
     // this socket alone, so being handed one is the addressing; never written.
     receiveNudgeOp(from, op);
+  } else if (op.kind === 'meeting-invite' || op.kind === 'meeting-invite-answer') {
+    // A side meeting's invite for us, or the answer to ours (docs/specs/012-collaboration/meetings.md "Side
+    // meetings"): addressed to this socket alone; parsed, handed to the invites store; never written.
+    receiveMeetingOp(from, op);
   } else if (op.kind === 'avatar-bell') {
     // A ring of a Reception Desk's bell (docs/specs/009-elements/workday-pieces.md "The wire"): parsed, handed to
     // the canvas, which knows whether we stand in earshot; never written.

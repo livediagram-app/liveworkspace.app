@@ -51,7 +51,7 @@ export function PaneHeader({
    *  the browser's history (one-explorer.md "The way back", Work Tracker 1634). */
   crumbs?: Crumb[];
   // New: the host app's kind, or `app`'s when New offers a choice (createChoices).
-  onCreateItem?: (app?: App) => void;
+  onCreateItem?: (app?: App, variant?: string) => void;
   onCreateFolder?: () => void;
   folderLabel?: string;
   actions?: ReactNode;

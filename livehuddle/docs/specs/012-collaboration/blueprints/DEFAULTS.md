@@ -50,3 +50,10 @@ One row per default applied where a spec is silent or qualitative.
 | TA2 | tab-attendance | Which name a reopened visit shows                    | The room's latest name for them: a rename mid-meeting shows the new name           |
 | TA3 | tab-attendance | How a day is grouped                                 | The reader's local day, by when the visit started                                  |
 | TA4 | tab-attendance | Where the menu row sits                              | Its own group after "Add to Another Space": who was in the tab, then what is on it |
+
+| #   | Blueprint | Spec silence                                     | Default applied                                                                                |
+| --- | --------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| MT1 | meetings  | Where a Switch to Meeting on the open floor goes | The tab's own Meeting (`space`), the one Opens As opens, so a Space has one open-floor Meeting |
+| MT2 | meetings  | Who sets Opens As (the card says "the owner")    | Editors, as every Space Setting: an owner is an Editor, and a tab-scoped Editor sets their tab |
+| MT3 | meetings  | Where the invite starts from                     | The Call dock's Meeting menu (one or more people) and a Collaborators row (one person)         |
+| MT4 | meetings  | Tiles per page                                   | 9 on a desktop or tablet (3 by 3), 6 on a phone (2 by 3)                                       |

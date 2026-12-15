@@ -422,9 +422,10 @@ export function ReceptionistBubble({
     // In the 3D view the card stands up about his feet (billboard.ts), in the overlay where no wall hides it; flat,
     // this zero box does nothing.
     <InSpace3DOverlay>
+      {/* Above every head's badge (a raised hand, In a Meeting): his card is what you are reading. */}
       <div
         {...SPACE_BILLBOARD_ATTR}
-        className="pointer-events-none absolute left-0 top-0"
+        className="pointer-events-none absolute left-0 top-0 z-20"
         style={billboardOrigin(feet.x, feet.y, '0px', '0px')}
       >
         <div

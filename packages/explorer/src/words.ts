@@ -157,6 +157,24 @@ export function createPlace(view: ExplorerView): CreatePlace {
   }
 }
 
+/**
+ * An app with a second way to make its kind (liveworkspace/docs/specs/004-index/one-explorer.md "The New menu's rows"):
+ * its New menu offers that as a row of its own under the first, and the host is handed the variant. livehuddle's
+ * Start a Meeting (livehuddle/docs/specs/012-collaboration/meetings.md), its first row then named Create a Space.
+ */
+export type CreateVariant = { id: string; name: string; line: string };
+export const APP_CREATE_VARIANTS: Partial<Record<App, readonly CreateVariant[]>> = {
+  livehuddle: [
+    { id: 'meeting', name: 'Start a Meeting', line: 'A video call grid, no Space to build' },
+  ],
+};
+const FIRST_ROW_NAMES: Partial<Record<App, string>> = { livehuddle: 'Create a Space' };
+
+/** An app's New row's name: "New <Kind>", or the first of an app's two ways ("Create a Space"). */
+export function newItemName(app: App): string {
+  return FIRST_ROW_NAMES[app] ?? `New ${kindWords(app).one}`;
+}
+
 /** An app's New row's line. Its app's own where it is one of every app's (six rows saying the same would no longer
  *  tell them apart); else, where the place says more than the app, the place: a team's, or My Work where folders
  *  don't apply. */
