@@ -44,7 +44,7 @@ describe('the four card layouts', () => {
       expect(CARD_PANEL_LAYOUT_GUIDE).toContain(`${id} (${CARD_PANEL_LAYOUT_NAMES[id]})`);
     }
     expect(CARD_PANEL_LAYOUT_GUIDE).toContain('hiring');
-    expect(CARD_PANEL_LAYOUT_GUIDE).not.toMatch(/—/);
+    expect(CARD_PANEL_LAYOUT_GUIDE).not.toContain(String.fromCharCode(0x2014));
   });
 
   it('reads a type without one as the default', () => {
