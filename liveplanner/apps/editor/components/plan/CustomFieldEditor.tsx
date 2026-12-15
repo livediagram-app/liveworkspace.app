@@ -19,6 +19,7 @@ import {
   type ItemFieldValue,
 } from '@liveplanner/items';
 import { DateField, DebouncedText } from './item-field-editors';
+import { CheckboxFieldControl } from './CheckboxField';
 import { ChoiceField } from './ChoiceField';
 import { PlanTypeGlyph } from './plan-type-glyph';
 import { RatingInput } from '../forms/RatingInput';
@@ -225,14 +226,12 @@ export function CustomFieldEditor({
       );
     case 'checkbox':
       return (
-        <input
+        <CheckboxFieldControl
           id={id}
-          type="checkbox"
-          aria-label={field.label}
+          label={field.label}
           disabled={disabled}
-          className="h-4 w-4 accent-brand-600 enabled:cursor-pointer"
           checked={value === true}
-          onChange={(e) => void onSave(e.target.checked ? true : undefined)}
+          onChange={(on) => void onSave(on ? true : undefined)}
         />
       );
     // Option chips and a list to pick from, one control for both (docs/specs/026-plan/item-types.md "Choice and

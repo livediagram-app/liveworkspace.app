@@ -124,7 +124,11 @@ export function ItemDetailsRow({
         </label>
         {slot}
       </div>
-      <div className="min-w-0 text-[13px]">{provide(children)}</div>
+      {/* A Checkbox field's 32 px box sits at the row's top, so its centre meets the label's first line even when the
+          label wraps (item-types.md "Checkbox"). */}
+      <div className="min-w-0 text-[13px] has-[[data-checkbox-field]]:self-start">
+        {provide(children)}
+      </div>
     </div>
   );
 }
