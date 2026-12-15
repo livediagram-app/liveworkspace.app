@@ -40,6 +40,9 @@ export function useConnectHost(): ConnectHost | undefined {
   return {
     hostId: designId,
     hostKind: 'design',
+    // The wizard's suggestion, and a new file's name ("<host> Deck").
+    hostApp: 'livedesign',
+    hostTitle: ctx.designName ?? undefined,
     // Its owner or a member of its team opens it without a link: they manage its links, which both ways needs.
     hostManaged: sessionShareCode === null,
     connected: connectedTabs.connected,

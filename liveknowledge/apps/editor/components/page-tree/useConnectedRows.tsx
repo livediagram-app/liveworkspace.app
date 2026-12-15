@@ -52,6 +52,8 @@ export function useConnectedRows(): {
   const canEdit = useEditorChrome((s) => s.can.editPages && !s.isStructureReadOnly);
   // Signed in as the knowledgebase's own session (no share code): the picker may place it in the account's files.
   const hostManaged = useEditorChrome((s) => s.sessionShareCode === null);
+  // A file made beside it is named after the knowledgebase.
+  const hostTitle = useEditorChrome((s) => s.documentName);
   const connectedIds = useEditorChrome((s) => s.connectedTabs.connected);
   const store = useMemo(
     () => (documentId ? connectedRowStoreFor(documentId, indexClient) : null),
@@ -156,6 +158,7 @@ export function useConnectedRows(): {
     dialog && documentId ? (
       <ConnectFileDialog
         hostId={documentId}
+        hostTitle={hostTitle}
         hostManaged={hostManaged}
         connected={connectedIds}
         parentName={parentName}
