@@ -18,6 +18,9 @@ export type PrPayload = {
   fullName?: string;
   // GitHub's `repository.private`; absent here (never from GitHub), which a plan reads as private.
   private?: boolean;
+  // `pull_request.user.login` and `requested_reviewers[].login`.
+  author?: unknown;
+  reviewers?: unknown[];
 };
 
 export const prPayload = (o: PrPayload = {}) => ({
@@ -37,6 +40,8 @@ export const prPayload = (o: PrPayload = {}) => ({
     merged: o.merged ?? false,
     head: { sha: o.sha ?? 'abc1234' },
     updated_at: o.at ?? '2026-11-12T10:00:00Z',
+    ...(o.author !== undefined ? { user: { login: o.author } } : {}),
+    ...(o.reviewers ? { requested_reviewers: o.reviewers.map((login) => ({ login })) } : {}),
   },
 });
 

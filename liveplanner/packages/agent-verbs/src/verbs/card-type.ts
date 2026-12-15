@@ -26,6 +26,8 @@ const typeOut = z.object({
       })
       .passthrough(),
   ),
+  // How its cards open (docs/specs/026-plan/item-types.md "Card layouts").
+  layout: z.string(),
   templates: z
     .array(z.object({ id: z.string(), name: z.string(), fields: z.array(z.string()) }))
     .optional(),
@@ -36,7 +38,8 @@ export const typeLs = defineVerb({
   summary: 'The card types of a plan',
   description:
     'Lists the card types its boards hold: id, name, built-in fields and custom fields with their ids; a ' +
-    'required custom field is marked with *; then its card templates by name, when it has any.',
+    'required custom field is marked with *; then its card layout (how its cards open: command-center, ' +
+    'bento-hero, work-conversation or card-story), then its card templates by name, when it has any.',
   behaviour: 'read',
   input: z.object({ project: projectArg }),
   output: z.object({ types: z.array(typeOut) }),
@@ -58,6 +61,7 @@ export const typeLs = defineVerb({
               `${f.name}${f.required ? '*' : ''}:${f.kind}${f.calculation ? `=${f.calculation}` : ''}${f.formula ? `(${f.formula})` : ''} (${f.id})`,
           ),
         ].join(', ') +
+          ` | layout: ${t.layout}` +
           (t.templates?.length
             ? ` | templates: ${t.templates.map((tp) => tp.name).join(', ')}`
             : ''),
@@ -68,7 +72,7 @@ export const typeLs = defineVerb({
     positionals: ['project'],
     examples: ['liveplanner type ls "Sprint 14"', 'liveplanner type ls 3f9c --json'],
     prints:
-      'one type a line: id, name, fields (a required custom field marked *), then | templates: … when it has any',
+      'one type a line: id, name, fields (a required custom field marked *), | layout: its card layout, then | templates: … when it has any',
   },
 });
 

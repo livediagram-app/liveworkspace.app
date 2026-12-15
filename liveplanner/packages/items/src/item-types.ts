@@ -7,6 +7,7 @@ import type { CardField, CardSize } from './board';
 import type { CardSlot } from './card-display';
 import type { PlanGlyphId } from './glyphs';
 import type { FormulaResult } from './formula/limits';
+import type { CardPanelLayout } from './card-panel-layouts';
 
 export type ItemFieldId =
   | 'title'
@@ -271,6 +272,9 @@ export interface ItemTypeDef {
   detailsGlyph?: PlanGlyphId;
   // The panel's tabs; absent is one Overview tab (tabsOf).
   tabs?: readonly ItemTypeTab[];
+  // How its cards are arranged when one opens (docs/specs/026-plan/item-types.md "Card layouts"; card-panel-layouts.ts):
+  // absent is Command Center, the default, so a type stored before layouts reads as it. Its own, never its base's.
+  layout?: CardPanelLayout;
   // The statuses this type uses, in order (docs/specs/026-plan/item-types.md "The statuses a type uses"): a card of
   // it never moves into any other, and every status menu for its cards lists them in this order. A new board's
   // statuses join only the types that board takes. Empty: it uses none. Absent: a legacy type (below).

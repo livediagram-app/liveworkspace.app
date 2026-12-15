@@ -3,7 +3,10 @@ import {
   LINKED_PULL_REQUESTS_MAX,
   NO_PULL_REQUEST_STATUSES,
   cardLinkedPullRequests,
+  GITHUB_LOGIN_MAX,
   checksOf,
+  githubLoginOf,
+  suiteCountsOf,
   pullRequestStatusLabel,
   pullRequestStatuses,
   sameCardPullRequests,
@@ -119,5 +122,26 @@ describe('a card’s linked pull requests', () => {
     expect(
       sameCardPullRequests(a, [{ ...a[0]!, ref: { owner: 'acme', repo: 'web', number: 2 } }]),
     ).toBe(false);
+  });
+});
+
+describe('what a pull request card counts and names', () => {
+  it('counts suites by result, none for none', () => {
+    expect(suiteCountsOf([])).toBeUndefined();
+    expect(suiteCountsOf(['passing', 'failing', 'passing', 'running'])).toEqual({
+      passing: 2,
+      failing: 1,
+      running: 1,
+    });
+  });
+
+  it('reads a GitHub login, a bot’s included, and nothing else', () => {
+    expect(githubLoginOf('maya-k')).toBe('maya-k');
+    expect(githubLoginOf('dependabot[bot]')).toBe('dependabot[bot]');
+    expect(githubLoginOf('a[bot]b')).toBeUndefined();
+    expect(githubLoginOf('')).toBeUndefined();
+    expect(githubLoginOf('has space')).toBeUndefined();
+    expect(githubLoginOf('x'.repeat(GITHUB_LOGIN_MAX + 1))).toBeUndefined();
+    expect(githubLoginOf(42)).toBeUndefined();
   });
 });

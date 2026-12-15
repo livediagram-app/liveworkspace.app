@@ -30,6 +30,7 @@ const plan = (extra: Record<string, unknown> = {}, type: Record<string, unknown>
       {
         name: 'Candidate',
         glyph: 'person',
+        layout: 'command-center',
         builtInFields: ['Due Date'],
         fields: [
           { name: 'Role', kind: 'text' },
@@ -187,6 +188,7 @@ describe('the reply', () => {
           name: 'Candidate',
           color: PLAN_DRAFT_COLOURS[0],
           glyph: 'person',
+          layout: 'command-center',
           builtInFields: ['description', 'assignee', 'due'],
           fields: [
             { name: 'Role', kind: 'text' },
@@ -215,6 +217,7 @@ describe('the reply', () => {
       name: 'Candidate',
       color: PLAN_DRAFT_COLOURS[0],
       glyph: 'star',
+      layout: 'command-center',
       builtInFields: ['description', 'assignee', 'start'],
       fields: [{ name: 'Role', kind: 'text' }],
     });
@@ -365,6 +368,7 @@ describe('the check the preview shares', () => {
         name: 'Candidate',
         color: PLAN_DRAFT_COLOURS[0],
         glyph: 'person',
+        layout: 'command-center',
         fields: ['description', 'assignee', 'due'],
         custom: [
           { name: 'Role', kind: 'text' },

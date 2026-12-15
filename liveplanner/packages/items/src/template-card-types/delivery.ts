@@ -33,6 +33,7 @@ const environment = text('f-environment', 'Environment');
 const PP: ItemTypeDef[] = [
   {
     id: 'pp-initiative',
+    layout: 'bento-hero',
     label: 'Initiative',
     newTitle: 'New initiative',
     glyph: 'epic',
@@ -173,6 +174,7 @@ const KB: ItemTypeDef[] = [
   },
   {
     id: 'kb-request',
+    layout: 'work-conversation',
     label: 'Request',
     newTitle: 'New request',
     glyph: 'inbox',

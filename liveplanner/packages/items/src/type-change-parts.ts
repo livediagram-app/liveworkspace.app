@@ -11,11 +11,13 @@ import type { CardLayout } from './card-display';
 import {
   detailsLabelFrom,
   displayFrom,
+  layoutFrom,
   glyphFrom,
   tabsFrom,
   type FaceRead,
 } from './type-change-face';
 import { withDetailsGlyph } from './tab-glyphs';
+import { withCardPanelLayout } from './card-panel-layouts';
 import type { FaceInput } from './type-change-inputs';
 
 function face<T>(read: FaceRead<T>, code: 'type_change_invalid' | 'display_invalid'): T {
@@ -42,6 +44,8 @@ export function withFace(type: ItemTypeDef, c: FaceInput): ItemTypeDef {
       next,
       face(glyphFrom(c.detailsGlyph, undefined), 'type_change_invalid'),
     );
+  if (c.layout !== undefined)
+    next = withCardPanelLayout(next, face(layoutFrom(c.layout), 'type_change_invalid'));
   return next;
 }
 

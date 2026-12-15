@@ -40,6 +40,8 @@ the open editor asks, calmly, to be reloaded.
     which editors built on `6` keep through a save only while a type's templates fit their 4 KB cap for newer keys.
   - `8`: a card type's [card prefix](../026-plan/item-types.md#card-number-prefixes) (`prefix`, 18 November 2026),
     which editors built on `6` and `7` keep through a save and do not show (their cards read `#12`).
+  - `9`: a card type's [card layout](../026-plan/item-types.md#card-layouts) (`layout`, 15 December 2026), which
+    editors built on `6` to `8` keep through a save and do not show (their cards open as the one panel they know).
 
 ## How a running editor learns the server's number
 

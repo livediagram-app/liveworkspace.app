@@ -18,7 +18,20 @@ describe('readPullRequest', () => {
       updatedAt: Date.parse('2026-11-12T10:00:00Z'),
       // GitHub said nothing of it: private.
       private: true,
+      reviewers: [],
     });
+  });
+
+  it('reads who opened it and who a review is requested from, as GitHub logins only', () => {
+    const read = readPullRequest(
+      prPayload({ author: 'maya-k', reviewers: ['leo', 'leo', 'bad login', 7, 'dependabot[bot]'] }),
+    )!;
+    expect(read.author).toBe('maya-k');
+    expect(read.reviewers).toEqual(['leo', 'dependabot[bot]']);
+    expect(readPullRequest(prPayload({ author: 'x'.repeat(40) }))!.author).toBeUndefined();
+    expect(readPullRequest(prPayload({ author: 'no spaces' }))!.author).toBeUndefined();
+    const many = Array.from({ length: 15 }, (_, i) => `r${i}`);
+    expect(readPullRequest(prPayload({ reviewers: many }))!.reviewers).toHaveLength(10);
   });
 
   it('reads a repository public only when GitHub says private is false', () => {

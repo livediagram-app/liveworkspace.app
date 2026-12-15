@@ -136,8 +136,8 @@ route answers 404, and nothing logs an error. Pull Request fields still read and
 - **What is kept**: the installation's id and account name, each repository the person could reach (its id,
   `owner/name` and whether it is private) and whether it is chosen, who connected it (as a card's history names a
   person) and when. (Part 3 kept two column rules here; part 4 dropped them: the `rules` column stays empty.)
-- **Private repositories**: a pull request's title and state reach everyone who can see the card, public share links
-  included. Connecting a private repository to a plan that has a public link says so first ("Anyone with this plan's
+- **Private repositories**: a pull request's title and state (and its opener's and requested reviewers' GitHub
+  logins) reach everyone who can see the card, public share links included. Connecting a private repository to a plan that has a public link says so first ("Anyone with this plan's
   link will see these pull requests' titles and states").
 - **Disconnecting** (any Editor who may connect, after an in-app **Disconnect GitHub?** confirm) drops the connection
   and the state it holds; the cards' fields stay as addresses, and the plan's GitHub-triggered rules stay, hearing
@@ -197,11 +197,19 @@ the editor:
 
 - **What a delivery keeps.** A `pull_request` delivery from a connected repository keeps the pull request's number,
   title (its first 256 characters), whether it is a draft, open, merged or closed, its newest commit, the cards its
-  title or body names ([card mentions](#how-a-card-names-its-pull-requests)), and GitHub's `updated_at`. A
+  title or body names ([card mentions](#how-a-card-names-its-pull-requests)), who opened it (`user.login`) and who a
+  review is still requested from (`requested_reviewers`, up to 10 logins, `PULL_REQUEST_REVIEWERS_MAX`), each read as
+  a GitHub login or dropped, and GitHub's `updated_at`. A delivery without an opener keeps the one held; its requested
+  reviewers replace the ones held (a review given, or a request removed, drops its person). A
   `check_suite` delivery keeps that suite's result for its commit: running while it has not completed; passing when it
   completed as success, neutral or skipped; failing otherwise (failure, cancelled, timed out, action required, stale).
   A pull request's checks are its newest commit's suites together: Failing when any failed, else Running when any
-  runs, else Passing. A new commit starts with no checks until its suites report.
+  runs, else Passing, and they are counted by result (passing, running, failing) for the card panel's checks bar. A
+  new commit starts with no checks until its suites report.
+- **What is not kept.** Single check runs and reviews given (approvals, changes requested) are not: the App does not
+  subscribe to `check_run` or `pull_request_review`. Its permissions (Checks: Read, Pull requests: Read) already
+  cover both, so hearing them is a change to the App's event subscriptions on GitHub, made by its owner, and no new
+  permission or secret (Work Tracker 1841).
 - **Every pull request from a connected repository is kept**, linked to a card or not, so a pull request pasted into
   a field after its delivery shows its state at once. A plan keeps its 500 most recent (`PULL_REQUESTS_KEPT`) and
   the check suites of the last 2,000 commits it heard of (`CHECK_SUITES_KEPT`).
@@ -219,7 +227,9 @@ the editor:
   tells passing from failing from running. A draft whose checks reported names them in its words too ("acme/web#42:
   Draft, Checks Failing"), as its marks show them.
   Each says its short name and state in words to a screen reader and in its tooltip ("acme/web#42: Merged").
-- **The card panel** shows the state beside each Pull Request field (a chip in the state's colour, the pull
+- **The card panel** (Command Center's and the other layouts' pull request cards, [The card
+  layouts](plan-board.md#the-card-layouts)) draws an open one's suites counted in its checks bar, and its opener and
+  requested reviewers. It shows the state beside each Pull Request field (a chip in the state's colour, the pull
   request's title after it), and lists under **Pull Requests**, after the fields, every linked pull request a field
   does not hold, each with its mark, short name, state, title and **Open on GitHub**.
 - A pull request no delivery has reported (an unconnected plan, a repository not connected, or one that has not
