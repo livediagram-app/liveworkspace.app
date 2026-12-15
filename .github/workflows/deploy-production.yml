@@ -36,7 +36,9 @@ jobs:
   resolve:
     name: What to ship
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    # The full-history clone of the monorepo took 76 s to over 2 min on 2026-12-15 and the old 2 min cap
+    # cancelled two production deploys; history without file contents is all this job reads.
+    timeout-minutes: 10
     permissions:
       contents: read
       deployments: read
@@ -48,6 +50,7 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+          filter: blob:none
 
       - id: ref
         env:
