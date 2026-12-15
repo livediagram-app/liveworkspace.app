@@ -124,14 +124,14 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
     ascents.set(key, ascent);
     return ascent;
   };
-  // The face's cap height: its H, measured at 64 times the size and divided back. At the text's own size Chromium 160
-  // on Linux reads a whole-pixel bound (Liberation Mono's 8.26px H at 12px read 9), which set a lane count that
-  // paints centred 0.55px high; at 64 times the size a pixel is a 64th of what it was.
-  const CAP_SCALE = 64;
+  // The face's cap height as the screen paints it: its H measured at the size in device pixels, then divided back.
+  // On Linux the glyphs are hinted at the size they paint at, so a 13px "Recommended" at 4x paints a 9px R, not the
+  // outline's 9.14px. Chromium 160 reads the canvas H at the text's own CSS size as a whole-pixel bound (Liberation
+  // Mono's 12px H read 9 where 4x paints 8), which set a lane count that paints centred 0.55px high.
   const capHeight = (cs: CSSStyleDeclaration): number => {
-    const size = parseFloat(cs.fontSize) * CAP_SCALE;
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
-    return ctx.measureText('H').actualBoundingBoxAscent / CAP_SCALE;
+    const scale = devicePixelRatio;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * scale}px ${cs.fontFamily}`;
+    return ctx.measureText('H').actualBoundingBoxAscent / scale;
   };
   const capBand = (node: Text) => {
     // The rect is the em box under any `text-box` trim, so its top plus the face's layout ascent is the
