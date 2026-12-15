@@ -135,7 +135,10 @@ choose one:
 - **In words:** under the preview, the tour's transcript disclosure (the shared `TourTranscript`, its summary "Read the
   tour: what the <length> video shows") and the tour's `VideoObject`, with the app's poster as its thumbnail and each
   chapter's address the app's section (`#<app>`). So the page's HTML, and its Markdown for agents, name each tour,
-  its length, its chapters and its words.
+  its length, its chapters and its words. On a wide screen (from `lg`, the copy beside the preview) the summary sits
+  under the preview, the copy is centred on the preview and the summary together, and the open words run in a row of
+  their own under both columns, so opening them never moves the copy and leaves no gap beside them; closing them puts
+  the section back as it was (Work Tracker 1855). Below `lg` the section is one column and the words open in place.
 
 ## Transcripts and captions
 
