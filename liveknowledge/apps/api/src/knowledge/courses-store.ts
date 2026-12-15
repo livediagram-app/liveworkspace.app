@@ -55,6 +55,7 @@ export function coursesSchemaStep(exec: Exec): void {
   exec('CREATE INDEX IF NOT EXISTS course_answers_course ON course_answers (course, person)');
   exec(`CREATE TABLE IF NOT EXISTS course_step_done (
     step TEXT NOT NULL, person TEXT NOT NULL, course TEXT NOT NULL, at INTEGER NOT NULL,
+    again INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (step, person)
   )`);
   exec('CREATE INDEX IF NOT EXISTS course_step_done_course ON course_step_done (course, person)');
@@ -535,11 +536,28 @@ export async function stepsDoneOf(
   const db = knowledgeDb(env);
   const stmt = person
     ? db
-        .prepare('SELECT step, person, at FROM course_step_done WHERE course = ? AND person = ?')
+        .prepare(
+          'SELECT step, person, at FROM course_step_done WHERE course = ? AND person = ? AND again = 0',
+        )
         .bind(course, person)
-    : db.prepare('SELECT step, person, at FROM course_step_done WHERE course = ?').bind(course);
+    : db
+        .prepare('SELECT step, person, at FROM course_step_done WHERE course = ? AND again = 0')
+        .bind(course);
   const { results } = await stmt.all<{ step: string; person: string; at: number }>();
   return results ?? [];
+}
+
+/** The steps the person finished before their page changed and was asked to be read again (courses.md). */
+export async function stepsAgainOf(
+  env: DocumentEnv,
+  course: string,
+  person: string,
+): Promise<Set<string>> {
+  const { results } = await knowledgeDb(env)
+    .prepare('SELECT step FROM course_step_done WHERE course = ? AND person = ? AND again = 1')
+    .bind(course, person)
+    .all<{ step: string }>();
+  return new Set((results ?? []).map((r) => r.step));
 }
 
 export async function setStepDone(
@@ -555,7 +573,8 @@ export async function setStepDone(
     done
       ? db
           .prepare(
-            'INSERT INTO course_step_done (step, person, course, at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING',
+            `INSERT INTO course_step_done (step, person, course, at) VALUES (?, ?, ?, ?)
+             ON CONFLICT (step, person) DO UPDATE SET at = excluded.at, again = 0 WHERE again = 1`,
           )
           .bind(step, person, course, now)
       : db.prepare('DELETE FROM course_step_done WHERE step = ? AND person = ?').bind(step, person)
@@ -598,7 +617,7 @@ export async function doneByPerson(
   person: string,
 ): Promise<Map<string, Set<string>>> {
   const { results } = await knowledgeDb(env)
-    .prepare('SELECT course, step FROM course_step_done WHERE person = ?')
+    .prepare('SELECT course, step FROM course_step_done WHERE person = ? AND again = 0')
     .bind(person)
     .all<{ course: string; step: string }>();
   const out = new Map<string, Set<string>>();
@@ -645,32 +664,14 @@ export async function askStepsAgain(env: DocumentEnv, tab: string): Promise<numb
       .prepare(
         `UPDATE course_learners SET passed_at = NULL WHERE passed_at IS NOT NULL AND EXISTS (
            SELECT 1 FROM course_step_done d JOIN course_steps s ON s.id = d.step
-            WHERE s.tab = ? AND d.course = course_learners.course AND d.person = course_learners.person)`,
+            WHERE s.tab = ? AND d.again = 0 AND d.course = course_learners.course AND d.person = course_learners.person)`,
       )
       .bind(tab),
     db
       .prepare(
-        'DELETE FROM course_step_done WHERE step IN (SELECT id FROM course_steps WHERE tab = ?)',
+        'UPDATE course_step_done SET again = 1 WHERE again = 0 AND step IN (SELECT id FROM course_steps WHERE tab = ?)',
       )
       .bind(tab),
   ]);
   return cleared?.meta.changes ?? 0;
-}
-
-/** A closed account (document-anonymise.ts): its answers, steps and starts go, and it leaves every chosen list. */
-export async function forgetLearner(env: DocumentEnv, person: string): Promise<void> {
-  const db = knowledgeDb(env);
-  await db.batch([
-    db.prepare('DELETE FROM course_answers WHERE person = ?').bind(person),
-    db.prepare('DELETE FROM course_step_done WHERE person = ?').bind(person),
-    db.prepare('DELETE FROM course_learners WHERE person = ?').bind(person),
-  ]);
-  for (const course of await allCourses(env))
-    if (course.people.includes(person))
-      await updateCourse(
-        env,
-        course.id,
-        { people: course.people.filter((p) => p !== person) },
-        course.updatedAt,
-      );
 }

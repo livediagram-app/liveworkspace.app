@@ -74,6 +74,7 @@ import {
   setStepCheck,
   setStepDone,
   startCourse,
+  stepsAgainOf,
   stepsDoneOf,
   stepsOf,
   updateCourse,
@@ -350,13 +351,18 @@ async function courseAnswer(
     learnersOf(ctx.env, course.id),
   ]);
   const mineAnswers = person ? await answersOf(ctx.env, course.id, person) : [];
-  const mineDone = person ? await stepsDoneOf(ctx.env, course.id, person) : [];
+  const [mineDone, mineAgain] = person
+    ? await Promise.all([
+        stepsDoneOf(ctx.env, course.id, person),
+        stepsAgainOf(ctx.env, course.id, person),
+      ])
+    : [[], new Set<string>()];
   const doneAt = new Map(mineDone.map((d) => [d.step, d.at]));
   const answered = new Map(mineAnswers.map((a) => [a.question, a]));
   const live = liveSteps(document, steps);
   const outSteps: CourseStep[] = (builds && asBuild ? steps : live).map((s) => {
     const missing = !document.tabs.some((t) => t.id === s.tab);
-    const again = !doneAt.has(s.id) && mineAnswers.some((a) => a.step === s.id);
+    const again = !doneAt.has(s.id) && mineAgain.has(s.id);
     return {
       id: s.id,
       tab: s.tab,

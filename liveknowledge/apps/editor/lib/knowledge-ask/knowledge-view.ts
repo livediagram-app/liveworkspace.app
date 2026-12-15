@@ -1,10 +1,10 @@
-// The knowledgebase's four views (docs/specs/030-knowledgebase/search-and-ask.md "The views"): Pages (the editor),
-// Ask, Insights and Connect (mcp-connect.md). Which one shows lives in the address, as `?view=ask`, `?view=insights`
+// The knowledgebase's five views (docs/specs/030-knowledgebase/search-and-ask.md "The views"): Pages (the editor),
+// Ask, Insights, Courses (courses.md) and Connect (mcp-connect.md). Which one shows lives in the address, as `?view=ask`, `?view=insights`
 // or `?view=connect` (`?view=ai`, its name before, still opens Insights), so a reload
 // keeps it and the browser's Back returns to the view before. Pages is the address with no `view`. Not in the hash:
 // the hash is the open page's (`#t=<id>`), and the editor rewrites it whole on every page switch.
 
-export type KnowledgeView = 'pages' | 'ask' | 'insights' | 'connect';
+export type KnowledgeView = 'pages' | 'ask' | 'insights' | 'courses' | 'connect';
 
 const KNOWLEDGE_VIEW_PARAM = 'view';
 
@@ -36,6 +36,12 @@ export const KNOWLEDGE_VIEWS: readonly {
     about: 'What agents know, read and could not find.',
   },
   {
+    view: 'courses',
+    label: 'Courses',
+    short: 'Courses',
+    about: 'Take the courses made from these pages, or build one.',
+  },
+  {
     view: 'connect',
     // Owner 2026-11-22: the tab says what it connects.
     label: 'Connect MCP',
@@ -60,7 +66,7 @@ export function knowledgeViewsShown(
 
 const WITHOUT_CONNECT = KNOWLEDGE_VIEWS.filter(({ view }) => view !== 'connect');
 
-const NAMED: ReadonlySet<string> = new Set(['ask', 'insights', 'connect']);
+const NAMED: ReadonlySet<string> = new Set(['ask', 'insights', 'courses', 'connect']);
 
 /** Addresses from before a view was renamed: emails and bookmarks still say `?view=ai` for Insights. */
 const FORMER: Readonly<Record<string, KnowledgeView>> = { ai: 'insights' };

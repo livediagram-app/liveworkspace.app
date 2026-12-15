@@ -23,6 +23,7 @@ import {
   ConnectViewIcon,
   PagesViewIcon,
 } from '@/components/ask/ask-icons';
+import { CoursesViewIcon } from '@/components/courses/course-icons';
 import { AskGateDialog, askGate, askGateFor } from '@/components/ask/AskGate';
 import { useAskSession, type AskSession } from '@/components/ask/useAskSession';
 import { SyncKnowledgebaseButton } from '@/components/ask/SyncKnowledgebaseButton';
@@ -43,6 +44,7 @@ const ICONS: Record<KnowledgeView, ReactNode> = {
   pages: <PagesViewIcon />,
   ask: <AskViewIcon />,
   insights: <InsightsViewIcon />,
+  courses: <CoursesViewIcon />,
   connect: <ConnectViewIcon />,
 };
 
@@ -50,6 +52,7 @@ const ICONS: Record<KnowledgeView, ReactNode> = {
 function trackView(view: KnowledgeView): void {
   if (view === 'ask') track('UI', 'Opened', 'AskView');
   else if (view === 'insights') track('UI', 'Opened', 'InsightsView');
+  else if (view === 'courses') track('UI', 'Opened', 'CoursesView');
   else if (view === 'connect') track('UI', 'Opened', 'ConnectView');
   else track('UI', 'Opened', 'PagesView');
 }
