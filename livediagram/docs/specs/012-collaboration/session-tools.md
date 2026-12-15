@@ -307,8 +307,12 @@ Ending a vote persists the host's final state. Server-side merge of the map is
 
 ## The Session strip
 
-The running session tools live in **one strip in the bottom-right cluster**. It sits **left of Layers**, right
-after Undo and Redo. **An editor always has all three buttons**, running or not, so a session tool
+The session tools are **tools in the footer's Tools** (Work Tracker 1839,
+[Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)), offered where the strip
+shows (below) and **pinned there by default**, so they sit as before in **one strip in the bottom-right cluster**, the
+pinned bar, **left of Layers**, right after Undo and Redo. Workshop keeps its own pins, apart from Diagram's and
+Draw's. A person may unpin any of the three (from Tools or the button's right-click or long-press menu) and pin it again;
+an unpinned one still opens from Tools, its popover above the Tools button. Pins a person adds join the same strip. **An editor always has all three buttons**, running or not, so a session tool
 is one press away. Idle, a button is just its glyph and opens that tool's set-up pane, the same form a session
 button element's menu offers; running, it opens the live tool:
 

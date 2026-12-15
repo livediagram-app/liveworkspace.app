@@ -803,11 +803,11 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Plan|Changed|Cards':
     'Someone changed several selected cards at once from the selection bar (assign, priority, labels, a field, flag, archive or trash).',
   'Plan|Opened|PlanAi':
-    'Someone pressed the AI button beside Card Types, opening Plan AI over the open tab.',
+    'Someone opened Edit with AI, from Tools or its pinned button, on the open tab.',
   'Plan|Changed|PlanAiChange':
-    'A Plan AI turn made its changes to the open Board, Sheet, Form or Dashboard tab.',
+    'An Edit with AI turn made its changes to the open Board, Sheet, Form or Dashboard tab.',
   'Plan|Undone|PlanAiChange':
-    "Someone pressed Undo under a Plan AI answer, taking back that turn's changes.",
+    "Someone pressed Undo under an Edit with AI answer, taking back that turn's changes.",
   'Plan|Opened|CardFromPhoto':
     "Someone opened Add from Photo from a column's camera button, or by dropping a photo on a column.",
   'Plan|Used|CardFromPhoto': 'Someone sent a photo from Add from Photo for AI to suggest a card.',

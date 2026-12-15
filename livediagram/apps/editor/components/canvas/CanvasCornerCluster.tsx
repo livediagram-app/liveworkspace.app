@@ -4,10 +4,12 @@ import { participantKey } from '@/lib/identity';
 import type { useVoteReviewOpener } from '@liveworkspace/workbench/hooks/canvas/useVoteReviewOpener';
 import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas/OffscreenContentHint';
 import {
-  SessionClusterStrip,
   sessionStripTools,
   stripCanStart,
+  usePublishSessionTools,
 } from '@/components/canvas/SessionClusterStrip';
+import { PinnedToolsStrip } from '@liveworkspace/workbench/components/chrome/PinnedToolsStrip';
+import { usePublishToolsMode } from '@liveworkspace/workbench/components/chrome/tools-bar-store';
 import { LayersThemeStrip } from '@/components/canvas/LayersThemeStrip';
 import { MagnifierClusterButton } from '@/components/canvas/MagnifierClusterButton';
 import { tidyUpOffered } from '@/components/canvas/tidy-up-actions';
@@ -66,8 +68,41 @@ export function CanvasCornerCluster({
     onIsoReset,
     onToggleZen,
   } = props;
+  // Workshop's own pins, apart from Diagram's and Draw's (footer-tools-menu.md "Remembered").
+  usePublishToolsMode(props.editorMode);
+  // The session tools, in Tools and so the pinned bar, where the mode offers them.
+  usePublishSessionTools(
+    props.sessionTools && stripTools
+      ? {
+          timer: props.sessionTools.timer,
+          voteRunning: !!props.tabVote,
+          // A Participant votes too (docs/specs/013-workspace/share-roles.md), so it sees its dots left.
+          voteDotsLeft:
+            props.tabVote?.active && (!readOnly || props.takePart)
+              ? Math.max(
+                  0,
+                  props.tabVote.votesPerPerson -
+                    votesSpentBy(props.tabVote, participantKey(selfParticipant)),
+                )
+              : null,
+          voteReviewing: !!props.voteReview,
+          voteButtonRef,
+          pollRunning: !!props.pollPanel,
+          canStart: stripCanStart(!!readOnly),
+          offersTimer: stripTools.timer,
+          offersPoll: stripTools.poll,
+          open:
+            activeDockPanel === 'session-timer' ||
+            activeDockPanel === 'session-vote' ||
+            activeDockPanel === 'session-poll'
+              ? activeDockPanel
+              : null,
+          onToggle: (segment, button) => handleDockButtonClick(segment, button, true),
+        }
+      : null,
+  );
   // Bottom-right cluster. Order, left to right: the Undo / Redo
-  // strip, the Session strip (Timer, Vote, Poll), the
+  // strip, the pinned bar (Workshop's Timer, Vote and Poll by default), the
   // Collaborate button (only while the tab has a thread or an action), the Layers and
   // Theme & Canvas strip, then the Zoom controls. The buttons open their panels as popovers
   // above them (docs/specs/007-editor/editor-app.md).
@@ -101,42 +136,11 @@ export function CanvasCornerCluster({
       {!zenMode && (!readOnly || !!props.participantPalette) ? (
         <UndoRedoClusterStrip onUndo={onUndo} onRedo={onRedo} canUndo={canUndo} canRedo={canRedo} />
       ) : null}
-      {/* The Session strip (docs/specs/012-collaboration/session-tools.md "The Session strip"): left of
-              Layers. Kept in Zen: a running session is the one piece of chrome a facilitator still
-              needs there. Workshop (and an event-storming board) has all three; Diagram and Draw keep
-              their bottom bar to their own tools. */}
-      {props.sessionTools && stripTools ? (
-        <div className="contents">
-          <SessionClusterStrip
-            timer={props.sessionTools.timer}
-            voteRunning={!!props.tabVote}
-            voteDotsLeft={
-              // A Participant votes too (docs/specs/013-workspace/share-roles.md), so it sees its dots left.
-              props.tabVote?.active && (!readOnly || props.takePart)
-                ? Math.max(
-                    0,
-                    props.tabVote.votesPerPerson -
-                      votesSpentBy(props.tabVote, participantKey(selfParticipant)),
-                  )
-                : null
-            }
-            voteReviewing={!!props.voteReview}
-            voteButtonRef={voteButtonRef}
-            pollRunning={!!props.pollPanel}
-            canStart={stripCanStart(!!readOnly)}
-            offersTimer={stripTools.timer}
-            offersPoll={stripTools.poll}
-            open={
-              activeDockPanel === 'session-timer' ||
-              activeDockPanel === 'session-vote' ||
-              activeDockPanel === 'session-poll'
-                ? activeDockPanel
-                : null
-            }
-            onToggle={(segment, button) => handleDockButtonClick(segment, button, true)}
-          />
-        </div>
-      ) : null}
+      {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): right of Undo /
+              Redo, Workshop's Timer, Vote and Poll pinned there by default (docs/specs/012-collaboration/session-tools.md
+              "The Session strip"), and kept in Zen, as a running session is the one piece of chrome a facilitator still
+              needs there. */}
+      <PinnedToolsStrip zen={!!zenMode} dataTourId="session-tools" />
       {/* Collaborate (docs/specs/012-collaboration/assigned-actions.md §5): before Layers, only while
               the tab has a comment thread or an action. A view-role visitor
               gets it too: they read threads and answer them. */}

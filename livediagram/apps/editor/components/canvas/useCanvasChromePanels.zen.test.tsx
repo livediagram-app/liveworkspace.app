@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+// The session tools' popovers in Zen (docs/specs/012-collaboration/session-tools.md "The Session strip";
+// liveworkspace/docs/specs/004-index/footer-tools-menu.md "Zen"): Zen keeps Timer, Vote and Poll pinned, so pressing
+// one opens its popover there too, as it does outside Zen.
+import { cleanup, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { CanvasChromeProps } from './CanvasChrome';
+
+// Every lazy part is a stub naming what it would draw; the session popover shows which segment it opens.
+vi.mock('next/dynamic', () => ({
+  default: () =>
+    function Lazy(props: { segment?: string }) {
+      return props.segment ? <p>Popover {props.segment}</p> : null;
+    },
+}));
+vi.mock('@/lib/editor-deferred-code', () => ({ loadLayersPanel: () => new Promise(() => {}) }));
+vi.mock('@/components/panels/ItemToolsHost', () => ({ ItemToolsHost: () => null }));
+vi.mock('@/components/panels/LazyExplorer', () => ({ LazyExplorer: () => null }));
+vi.mock('@/components/canvas/view-readers', () => ({ ViewMinimap: () => null }));
+vi.mock('@/components/primitives/AreaErrorBoundary', () => ({
+  AreaErrorBoundary: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock('./usePaletteChrome', () => ({
+  usePaletteChrome: () => ({ paletteTheme: { elementStroke: '#000' }, paletteTint: null }),
+}));
+vi.mock('./useCanvasToolPanels', () => ({ useCanvasToolPanels: () => ({}) }));
+
+import { useCanvasChromePanels } from './useCanvasChromePanels';
+
+afterEach(cleanup);
+
+function Chrome({ zen, segment }: { zen: boolean; segment: string | null }) {
+  const props = {
+    activeDockPanel: segment,
+    activeDockAnchor: null,
+    setActiveDockPanel: () => {},
+    setActiveDockAnchor: () => {},
+    elements: [],
+    commentRows: [],
+    actionRows: [],
+    readOnly: false,
+    selfParticipant: { id: 'u1', name: 'Ann' },
+    sessionTools: { timer: null },
+    zenMode: zen,
+    editorMode: 'workshop',
+  } as unknown as CanvasChromeProps;
+  const { sessionPopoverEl } = useCanvasChromePanels({
+    props,
+    renameCurrent: { nonce: 0 } as never,
+    stripTools: { timer: true, vote: true, poll: true },
+    // Zen is chrome hidden here (CanvasChrome's `chromeHidden = zenMode`).
+    chromeHidden: zen,
+    isMobile: false,
+    panelWiringFor: (() => ({ position: null, onReset: () => {} })) as never,
+    panelsOn: { layers: true, collaborate: true },
+  });
+  return <>{sessionPopoverEl}</>;
+}
+
+describe('the session popovers in Zen', () => {
+  it.each(['session-timer', 'session-vote', 'session-poll'])('opens %s in Zen', async (segment) => {
+    render(<Chrome zen segment={segment} />);
+    expect(await screen.findByText(`Popover ${segment}`)).toBeTruthy();
+  });
+
+  it('opens outside Zen as before, and nothing with no tool pressed', async () => {
+    const view = render(<Chrome zen={false} segment="session-timer" />);
+    expect(await screen.findByText('Popover session-timer')).toBeTruthy();
+    view.rerender(<Chrome zen segment={null} />);
+    expect(screen.queryByText(/Popover/)).toBeNull();
+  });
+});

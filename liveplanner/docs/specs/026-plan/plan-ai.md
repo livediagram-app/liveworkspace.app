@@ -2,41 +2,43 @@
 
 Status: built (Work Tracker 1509)
 
-An **AI** button in the bottom-right cluster, beside Card Types, that opens the Ask AI conversation on the tab that is
-open, and takes instructions as well as questions: "create a ticket for the login bug", "move everything in Review to
+**Edit with AI**, a tool in the footer's Tools (Work Tracker 1838), that opens the Ask AI conversation on the tab that
+is open, and takes instructions as well as questions: "create a ticket for the login bug", "move everything in Review to
 Done", "add a question asking for their phone number", "make the second row taller", "add a Total row and a chart of
-spend by month". [Ask AI](ask-ai.md) in the footer's Tools answers about the whole plan; Plan AI works on one tab, and
-can change it. It is the same box, the same AI pill and the same answers, so the person who knows one knows the other.
+spend by month". [Ask AI](ask-ai.md), beside it in Tools, answers about the whole plan; Edit with AI works on one tab,
+and can change it. It is the same box, the same AI pill and the same answers, so the person who knows one knows the
+other. (It was an **AI** button in the bottom-right cluster beside Card Types until Thomas, 2026-12-15: "move the AI
+button next to cards to the Tools app list and call it Edit with AI.")
 
 ## Domain language
 
 | Term            | Means                                                                                           |
 | --------------- | ----------------------------------------------------------------------------------------------- |
-| **Plan AI**     | This feature: the AI button and its panel                                                       |
+| **Plan AI**     | This feature, named **Edit with AI** wherever a person reads it: its Tools icon and its view    |
 | **instruction** | What the person types: a question, or something to change, in their own words                   |
 | **change**      | One edit the AI asks for, in the shape the plan's agent tools already take (below)              |
 | **turn**        | One instruction and what came back: the AI's words, and the changes it made (or could not make) |
 
-## The button
+## In Tools
 
-- In the bottom-right cluster, just left of the Plan strip (Trash and Card Types), a strip of its own: the sparkle and,
-  on a wide desktop, the word **AI** beside it (as Card Types reads **Types**). Its hover card is **AI** with "Ask about
-  this {board, sheet, form, dashboard} or tell AI what to change." Its accessible name is **Open AI**, and it shows
-  pressed while its panel is open.
-- It shows on a Board, Sheet, Form or Dashboard tab, for everyone who sees the cluster (an Editor, a Participant and a
-  Viewer; a guest too, whose panel asks them to sign in), never in Zen or an embed (which draws no cluster). Offline, a
-  turn fails with the failure words below, as every AI call does.
-- On a phone the cluster's row keeps it as an icon button, except beside the Session strip (a tab whose cards take
-  votes) for an editor: there the Plan strip is one **More Card Tools** button, and the AI button folds into its menu
-  as the first row, **AI**, opening its panel above that button, so the voting board's cluster stays one row at 390px
-  ([Session tools](../012-collaboration/session-tools.md#the-session-strip)). A Participant or Viewer has no More Card
-  Tools button there, so the AI button stays in the row.
-- A Session tab has no AI button ([Session tabs](session-tabs.md#the-action-bar)).
+- An icon in the footer's Tools ([footer-tools-menu.md](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)),
+  in Find after Ask AI, with the sparkle: **Edit with AI**, its line "Ask for changes to this {board, sheet, form,
+  dashboard}." A Viewer, who may only ask, reads it as **Ask AI About This Tab**, its line "Ask about this {board}.",
+  so it never promises an edit they cannot make.
+- It is offered on a Board, Sheet, Form or Dashboard tab, for everyone who may open Tools on it (an Editor, a
+  Participant and a Viewer; a guest too, whose view asks them to sign in), never in an embed (which has no Tools) or a
+  Session tab ([Session tabs](session-tabs.md#the-action-bar)). Offline, a turn fails with the failure words below, as
+  every AI call does.
+- Pressing it opens its view inside Tools ("Opening a tool inside Tools"): the band names it **Edit with AI** with its
+  line, its back button leads to every tool, and focus moves to the back button, then into the question box with Tab;
+  back or Escape returns focus to its icon. It is pinnable like any tool
+  ([Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)): pinned, it
+  opens Tools at Edit with AI hung from its own button. Nothing sits beside Card Types any more, in the full Plan strip
+  or the phone's folded one.
 
 ## The panel
 
-A popover above the button, as Card Types' and the Trash's are (a sheet on a phone), with the illustrated header every
-panel wears: the sparkle over a board, a sheet and a form, titled **AI**. Under the header:
+Inside Tools (a drawer on a phone), under Tools' band naming it. Under the band:
 
 - **Before the first turn**: the empty state "Ask or Tell AI" with a line saying what it does on the tab's kind ("Ask
   about its cards, or tell AI to add, change or move them."; a Viewer's says "Ask about this {board}."), and under
@@ -217,8 +219,8 @@ Each in fixed words:
 
 ## No AI
 
-With No AI on ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) the AI
-button leaves the cluster and the folded Plan strip's menu, an open panel closes, and `POST /api/plan-ai` answers
+With No AI on ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) Edit with
+AI leaves Tools (and the pinned bar, where it stays pinned for when AI is back), an open view goes back to the list, and `POST /api/plan-ai` answers
 `403 ai_off`, Built-In AI picked or not. Every liveplanner AI feature it hides is listed in
 [describe-a-plan.md "No AI"](describe-a-plan.md#no-ai).
 
@@ -230,19 +232,20 @@ button leaves the cluster and the folded Plan strip's menu, an open panel closes
   for more), so its longest turn ends well inside the 20 seconds (a full starter sheet took 18.1 s). The ask is about 4,000 characters of instructions and the tab's at most 24,000, so
   about **7,000 tokens** in at most, and **1,500** for a small board; a reply is typically 200 to 600 tokens.
 - One person's 30 built-in questions a day are shared with Ask, so Plan AI adds no new allowance.
-- The tab is read by the editor when a turn is sent, never on load: the button costs nothing until it is pressed, and
-  the panel's code loads on the first press.
+- The tab is read by the editor when a turn is sent, never on load: its icon costs nothing until it is pressed, and
+  its view's code loads on the first press.
 
 ## Telemetry
 
-`Plan · Opened · PlanAi` (the panel), `Plan · Used · PlanAi` (a turn sent), `Plan · Changed · PlanAiChange` (a turn
+`Plan · Opened · PlanAi` (Edit with AI opened in Tools), `Plan · Used · PlanAi` (a turn sent), `Plan · Changed · PlanAiChange` (a turn
 that changed the tab), `Plan · Undone · PlanAiChange` (its Undo pressed), and from the api `Plan · Ran · PlanAi` for
-each ask. The api logs `[plan-ai]` with the kind, the role, how many changes it answered and dropped, the asks and how
+each ask. The wire types keep their `PlanAi` names, so the charts run on unbroken; the charts and their
+explanations name it Edit with AI. The api logs `[plan-ai]` with the kind, the role, how many changes it answered and dropped, the asks and how
 long they took, never the instruction, the tab or the reply.
 
 ## Where it lives
 
 - `packages/items/src/plan-ai.ts`: the ask (instructions per kind, the schema) and the reply's reader.
 - `apps/api/src/routes/plan-ai.ts`: `POST /api/plan-ai`.
-- `apps/editor/components/plan-ai/`: the button, the panel, what a tab is read as, and how each kind's changes are made.
+- `apps/editor/components/plan-ai/`: the Tools icon (`plan-ai-tools-item.tsx`), its view, what a tab is read as, and how each kind's changes are made.
 - Blueprint: [blueprints/plan-ai.md](blueprints/plan-ai.md).

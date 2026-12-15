@@ -1,6 +1,6 @@
 # Plan AI (Work Tracker 1509)
 
-The spec's [Plan AI](../plan-ai.md): the AI button beside Card Types, an Ask that takes instructions as well as
+The spec's [Plan AI](../plan-ai.md): Edit with AI in the footer's Tools, an Ask that takes instructions as well as
 questions about the open Board, Sheet, Form or Dashboard tab. The api asks the model and reads its reply into words
 and changes; nothing is made there. The editor makes the changes through the tab's own edit paths, so each is an edit
 like the person's: undoable, synced live, held by their role and the tab's lock.
@@ -45,14 +45,15 @@ changes answered and dropped; never the instruction, the tab or the reply.
 
 ## The editor (apps/editor/components/plan-ai/)
 
-- `PlanAiButton`: one `ClusterPopoverSegment` (sparkle, name **AI**, `Open AI`) in a `ClusterStrip` of its own,
-  rendered by `CanvasChrome` left of `PlanCardsClusterStrip` while the tab has a Plan kind (`usePlanTabKind`) and Zen
-  is off. It toggles the `plan-ai` dock panel (`useDockPopovers`: width 416, `Plan·Opened·PlanAi`). While the Plan
-  strip folds (`planStripFolded`: a phone beside the Session strip) for an editor on a tab that shows cards
-  (`aiFolds`), `CanvasChrome` draws no `PlanAiButton` and passes `ai` to `PlanCardsClusterStrip` instead, whose
-  `FoldedPlanStrip` lists it first (**AI**, sparkle) and toggles the same `plan-ai` panel from the More Card Tools
-  button. Guarded by `smoke.spec.ts` "the Session strip keeps Undo on screen" (one row at 390px).
-- `PlanAiPanel`: lazy (`useCanvasChromePanels`, `LazyPopover`), a `MovablePanel` popover with `planAiHeroArt`. A guest
+- `plan-ai-tools-item.tsx` (`usePlanAiToolsItem`): the Tools row, id `edit-with-ai` (`PLAN_AI_TOOL_ID`), group
+  `find`, `rank: 1` (after Ask AI), the sparkle, label **Edit with AI** (a Viewer's **Ask AI About This Tab**), line
+  "Ask for changes to this {noun}." ("Ask about this {noun}." for a Viewer), `keepOpen` (the canvas is worked on beside
+  it), and a `view` that lazy-loads `PlanAiToolView`. Published through the Tools door (`usePublishToolsItems('plan-ai',
+...)`) by `CanvasChrome` while AI is on (`useAiEnabled`), the tab has a Plan kind (`usePlanTabKind`) other than a
+  Session tab, and the editor is not an embed. No `PlanAiButton`, no `ai` on `PlanCardsClusterStrip`, no `plan-ai`
+  dock panel.
+- `PlanAiToolView` (`PlanAiPanel.tsx`): fills the Tools view (`flex min-h-0 flex-1 flex-col`), sending
+  `Plan·Opened·PlanAi` once as it mounts. A guest
   gets the sign-in state; otherwise the thread, the empty state with the kind's suggestions, a Viewer's note, the
   turns (`PlanAiTurn`) and the shared `AskComposer` with `AnswerWith` (`@liveworkspace/ask/composer`, which now also
   exports Ask's `askAiChoiceStore`, `useAskAiChoice` and `answeredBy`, so the pick is shared with Ask).
@@ -61,8 +62,11 @@ changes answered and dropped; never the instruction, the tab or the reply.
   `@liveworkspace/ask/ai-turn-views`' (`marker="plan-ai"` keeps the `data-plan-ai-*` hooks), as livedesign's Model AI's
   are.
 - `usePlanAiHost`: `hostInputOf(ctx, plan)` from the editor's context (the open tab, the tabs, the form and dashboard
-  actions, the sheet store through `sheetStoreOf`) and the plan's card writes; `planAiRoleOf(isReadOnly,
-canEditCards)`; `latest()` builds the host from the newest values.
+  actions, the sheet store through `sheetStoreOf`) and the plan's card writes; `latest()` builds the host from the
+  newest values.
+- `plan-ai-role.ts` `planAiRoleOf(isReadOnly, canEditCards)`, re-exported by `usePlanAiHost`: a module with no imports
+  but a type, so the Tools row, which every plan loads, names the role without pulling the sheet store and its zod
+  schemas into the editor's first load (constructing a zod object probes `Function('')`, a Trusted Types violation).
 - `plan-ai-host.ts` `planAiTabOf(input)`: a tab's kind, name, `read()` and `apply(changes)`, null on a canvas tab.
 - `plan-ai-read.ts`: each kind as text (`readBoard`, `readSheet` over `readRange`, `readFormTab`, `readDashboard`),
   each cut by `withinBound` to `PLAN_AI_TAB_MAX` with a line saying what was left out. Linear in the tab.

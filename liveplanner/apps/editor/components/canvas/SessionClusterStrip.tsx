@@ -6,13 +6,16 @@ import { TimerMenuIcon, VoteMenuIcon } from '@/components/palette/context-menu-i
 import { timerFillStyle } from '@/components/chrome/timer-pill';
 import { useNow } from '@liveworkspace/workbench/hooks/ui/useNow';
 import { CLUSTER_CONTROL_REST } from '@liveworkspace/workbench/components/canvas/cluster-strip';
-import {
-  ClusterPopoverSegment,
-  ClusterStrip,
-} from '@liveworkspace/workbench/components/canvas/ClusterPopoverButton';
+import { useCallback, useMemo } from 'react';
+import { ClusterPopoverSegment } from '@liveworkspace/workbench/components/canvas/ClusterPopoverButton';
+import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
+import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
 // The Session strip in the bottom-right cluster (docs/specs/012-collaboration/session-tools.md "The Session
-// strip"): Timer and Vote in one strip left of Layers, as Plan mode's buttons share one. Each
+// strip"): Timer and Vote, tools in the footer's Tools pinned by default to the bottom-right bar where the tab offers
+// them, so they sit in one strip left of Layers as before (liveworkspace/docs/specs/004-index/footer-tools-menu.md
+// "Pinning a tool"). Each
 // opens its tool above it, set-up while idle and the live tool while it runs. An editor always has
 // both; a view-role visitor, who cannot start anything, gets only the ones running. The Timer
 // shows its clock while a timer runs, so the time reads without opening anything, and the Vote
@@ -66,18 +69,10 @@ type Toggle = (button: HTMLElement) => void;
 
 const ICON_SIZE = 18;
 const PRESSED = 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100';
+const DIVIDED = 'border-l border-slate-100 dark:border-slate-800';
 
-export function SessionClusterStrip({
-  timer,
-  voteRunning,
-  voteDotsLeft = null,
-  voteReviewing = false,
-  voteButtonRef,
-  canStart,
-  offersTimer = true,
-  open,
-  onToggle,
-}: {
+/** What the session tools are worked out from: the tab's running tools, who is looking, and the open popover. */
+export type SessionToolsState = {
   timer: TabTimer | null;
   voteRunning: boolean;
   // Your dots left while casting is open and you can cast; null otherwise.
@@ -90,37 +85,72 @@ export function SessionClusterStrip({
   canStart: boolean;
   // The strip has a Timer button (SessionStripTools).
   offersTimer?: boolean;
-  // Which of the strip's popovers is open, if any.
+  // Which of the tools' popovers is open, if any.
   open: SessionSegment | null;
   onToggle: (segment: SessionSegment, button: HTMLElement) => void;
-}) {
-  const showTimer = offersTimer && (canStart || !!timer);
+};
+
+// The tools' place in Tools and the pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Defaults and
+// what stays fixed"): pinned by default where they show, kept in Zen as the Session strip was.
+const SESSION_TOOL = { group: 'collaborate', pinnedByDefault: true, keepInZen: true } as const;
+
+/** The session tools Tools offers here (docs/specs/012-collaboration/session-tools.md "The Session strip"): an editor
+ *  always has both; a view-role visitor only those running. Each draws its own pinned button (the Timer's clock, the
+ *  Vote's dots or live dot), and opens its popover above the button pressed. */
+export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
+  const { timer, voteRunning, voteDotsLeft = null, voteReviewing = false, canStart } = p;
+  const showTimer = (p.offersTimer ?? true) && (canStart || !!timer);
   const showVote = canStart || voteRunning;
-  if (!showTimer && !showVote) return null;
-  return (
-    <ClusterStrip dataTourId="session-tools">
-      {showTimer ? (
+  const select = (segment: SessionSegment) => (anchor: HTMLElement | null) => {
+    if (anchor) p.onToggle(segment, anchor);
+  };
+  const items: ChromeToolsItem[] = [];
+  if (showTimer) {
+    items.push({
+      ...SESSION_TOOL,
+      id: 'session-timer',
+      label: 'Timer',
+      description: 'Start a countdown or a stopwatch everyone on this tab can see.',
+      icon: <TimerMenuIcon size={ICON_SIZE} />,
+      onSelect: select('session-timer'),
+      active: p.open === 'session-timer',
+      pinnedButton: ({ divided, onPress }) =>
         timer ? (
           <TimerClockSegment
             timer={timer}
-            open={open === 'session-timer'}
-            onToggle={(b) => onToggle('session-timer', b)}
+            divided={divided}
+            open={p.open === 'session-timer'}
+            onToggle={onPress}
           />
         ) : (
           <ClusterPopoverSegment
+            divided={divided}
             label="Open Timer"
             name="Timer"
             hoverTitle="Timer"
             hoverDescription="Start a countdown or a stopwatch everyone on this tab can see."
             icon={<TimerMenuIcon size={ICON_SIZE} />}
-            popoverOpen={open === 'session-timer'}
-            onTogglePopover={(b) => onToggle('session-timer', b)}
+            popoverOpen={p.open === 'session-timer'}
+            onTogglePopover={onPress}
           />
-        )
-      ) : null}
-      {showVote ? (
+        ),
+    });
+  }
+  if (showVote) {
+    const description = voteRunning
+      ? 'The vote on this tab: who has voted, then the results.'
+      : 'Run a dot vote on this tab.';
+    items.push({
+      ...SESSION_TOOL,
+      id: 'session-vote',
+      label: 'Vote',
+      description,
+      icon: <VoteMenuIcon size={ICON_SIZE} />,
+      onSelect: select('session-vote'),
+      active: p.open === 'session-vote',
+      pinnedButton: ({ divided, onPress }) => (
         <ClusterPopoverSegment
-          divided={showTimer}
+          divided={divided}
           label={
             voteDotsLeft !== null
               ? `Open Vote (${voteDotsLeft} ${voteDotsLeft === 1 ? 'dot' : 'dots'} left)`
@@ -130,11 +160,7 @@ export function SessionClusterStrip({
           }
           name="Vote"
           hoverTitle="Vote"
-          hoverDescription={
-            voteRunning
-              ? 'The vote on this tab: who has voted, then the results.'
-              : 'Run a dot vote on this tab.'
-          }
+          hoverDescription={description}
           icon={
             voteDotsLeft !== null ? (
               <CountBadge count={voteDotsLeft} icon={<VoteMenuIcon size={ICON_SIZE} />} />
@@ -146,13 +172,63 @@ export function SessionClusterStrip({
               />
             )
           }
-          popoverOpen={open === 'session-vote'}
-          onTogglePopover={(b) => onToggle('session-vote', b)}
-          {...(voteButtonRef ? { buttonRef: voteButtonRef } : {})}
+          popoverOpen={p.open === 'session-vote'}
+          onTogglePopover={onPress}
+          {...(p.voteButtonRef ? { buttonRef: p.voteButtonRef } : {})}
         />
-      ) : null}
-    </ClusterStrip>
+      ),
+    });
+  }
+  return items;
+}
+
+const NO_TOOLS: ChromeToolsItem[] = [];
+
+/** Puts the session tools in Tools (and so the pinned bar) while the caller is mounted with them offered. */
+export function usePublishSessionTools(state: SessionToolsState | null): void {
+  // The toggle is read when pressed, so a host's fresh callback each render never makes new tools.
+  const toggle = useLatest(state?.onToggle);
+  const onToggle = useCallback(
+    (segment: SessionSegment, button: HTMLElement) => toggle.current?.(segment, button),
+    [toggle],
   );
+  const on = !!state;
+  const {
+    timer = null,
+    voteRunning = false,
+    voteDotsLeft = null,
+    voteReviewing = false,
+  } = state ?? {};
+  const { voteButtonRef, canStart = false, open = null, offersTimer = true } = state ?? {};
+  const items = useMemo(
+    () =>
+      on
+        ? sessionToolItems({
+            timer,
+            voteRunning,
+            voteDotsLeft,
+            voteReviewing,
+            voteButtonRef,
+            canStart,
+            offersTimer,
+            open,
+            onToggle,
+          })
+        : NO_TOOLS,
+    [
+      on,
+      timer,
+      voteRunning,
+      voteDotsLeft,
+      voteReviewing,
+      voteButtonRef,
+      canStart,
+      offersTimer,
+      open,
+      onToggle,
+    ],
+  );
+  usePublishToolsItems('session-tools', items);
 }
 
 // A running tool's glyph carries a small live dot, so the strip says what is on at a glance: green
@@ -200,10 +276,12 @@ function CountBadge({ count, icon }: { count: number; icon: React.ReactNode }) {
 // nothing.
 function TimerClockSegment({
   timer,
+  divided = false,
   open,
   onToggle,
 }: {
   timer: TabTimer;
+  divided?: boolean;
   open: boolean;
   onToggle: Toggle;
 }) {
@@ -219,7 +297,7 @@ function TimerClockSegment({
       aria-label={`${kind} ${clock}`}
       aria-expanded={open}
       style={open ? undefined : timerFillStyle(timer, now)}
-      className={`flex h-11 items-center gap-1.5 px-3 transition ${
+      className={`flex h-11 items-center gap-1.5 px-3 transition ${divided ? DIVIDED : ''} ${
         open
           ? PRESSED
           : done

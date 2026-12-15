@@ -114,6 +114,9 @@ export type UserPreferences = {
   // (docs/specs/007-editor/editor-app.md "Named on a wide desktop"). Missing === on; a phone never
   // names them, whatever this says. Read through useDockNames.
   dockButtonNames?: boolean;
+  // The tools pinned to the bottom-right bar, per mode (liveworkspace/docs/specs/004-index/footer-tools-menu.md
+  // "Pinning a tool"). Opaque here: read through readPinnedTools (@liveworkspace/workbench), written by its provider.
+  pinnedTools?: unknown;
   // Suggest Other Apps (liveworkspace/docs/specs/016-notifications/suggestions.md): false quiets every suggestion.
   suggestNextApp?: boolean;
   // Your hearing ring in a call (docs/specs/012-collaboration/proximity-audio.md "Your hearing ring"): where people can

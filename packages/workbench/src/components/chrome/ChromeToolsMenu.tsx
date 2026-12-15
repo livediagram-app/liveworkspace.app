@@ -13,7 +13,6 @@ import {
   useEffect,
   useEffectEvent,
   useId,
-  Fragment,
   useRef,
   useState,
   type KeyboardEvent,
@@ -33,12 +32,18 @@ import { PopoverOrSheet } from '../primitives/PopoverOrSheet';
 import {
   TOOLS_REQUEST_TTL_MS,
   takeToolsView,
+  TOOLS_HOME,
   type ToolsViewRequest,
   useToolsDoorItems,
   useToolsViewRequest,
 } from './tools-door';
 import { TOOLS_HEIGHT_PX, TOOLS_TITLE, ToolsHeader, ToolsView, toolsRoomCap } from './ToolsView';
 import { AnimatedHeightBox } from '../primitives/AnimatedHeightBox';
+import { useLatest } from '../../hooks/ui/useLatest';
+import { setToolsOpenState, usePublishOfferedTools } from './tools-bar-store';
+import { useToolPins } from './pinned-tools-host';
+import { ToolPinButton, ToolPinLine } from './ToolPin';
+import { toolName } from './tool-pins';
 
 /** The popover's sections, in the order they show; a section with no tool in it is left out. */
 export const TOOL_GROUPS = [
@@ -96,7 +101,21 @@ export type ChromeToolsItem = {
    *  waiting), and `attentionLabel` in its name. */
   attention?: 'amber' | 'brand';
   attentionLabel?: string;
+  /** Its place in its group, lower first (Edit with AI, 1, after Ask AI); 0 when absent, ties in the order given. */
+  rank?: number;
+  /** Starts pinned to the bottom-right bar where it is offered (footer-tools-menu.md "Defaults and what stays fixed"):
+   *  a tool that was a cluster button of its own (Timer, Vote, Poll), so nothing disappears. */
+  pinnedByDefault?: boolean;
+  /** Its own button in the pinned bar (the Timer's running clock, the Vote's dots left), in place of the plain one. */
+  pinnedButton?: (props: PinnedButtonProps) => ReactNode;
+  /** Its own panel is open (a session tool's popover): its pinned button shows pressed. */
+  active?: boolean;
+  /** Stays in the pinned bar in Zen (the session tools, as the Session strip did). */
+  keepInZen?: boolean;
 };
+
+/** What a tool's own pinned button is handed: a hairline before it after the first, and the press, with the button. */
+export type PinnedButtonProps = { divided: boolean; onPress: (button: HTMLElement) => void };
 
 /** A tool's count (footer-tools-menu.md "Marks on an icon"; Work Tracker 1675): the figure, what one and many of
  *  them are called for its spoken label ("1 rule", "12 rules"), the most its read returns (Meetings' 20, shown "20+"),
@@ -195,7 +214,7 @@ export const TOOLS_COLUMNS = 3;
 const TILE =
   'group relative flex w-full min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-0 pb-1 pt-1.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
 const ICON =
-  'relative flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white dark:bg-brand-600 shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)] transition-transform duration-micro group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 [&_svg]:size-6';
+  'relative flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white dark:bg-brand-600 shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)] transition-transform duration-micro group-hover/tile:-translate-y-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover/tile:translate-y-0 [&_svg]:size-6';
 const NAME = 'line-clamp-2 w-full text-xs leading-4 text-slate-700 dark:text-slate-300';
 
 /** The name under a tool's icon: its short name, else its name less the ellipsis that says it opens outside Tools. */
@@ -212,6 +231,8 @@ export function ChromeToolsMenu({
   const [open, setOpen] = useState(false);
   // The button, held in state (not a ref) so the popover opens from it in render.
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  // A pinned button Tools was opened from (footer-tools-menu.md "The pinned bar"): it hangs from that, not its own button.
+  const [hungFrom, setHungFrom] = useState<HTMLElement | null>(null);
   // The tool open inside the popover, and the dialog slot it waits on (a tool that opens a dialog).
   const [view, setView] = useState<{ id: string; slot: number | null } | null>(null);
   // The row to put focus back on once the list is drawn again.
@@ -229,6 +250,9 @@ export function ChromeToolsMenu({
   const titleId = useId();
   const door = useToolsDoorItems();
   const shown = [...items, ...door].filter((i): i is ChromeToolsItem => i !== null);
+  // Offered to the pinned bar, and pinned in the mode showing (FM13).
+  usePublishOfferedTools(shown);
+  const pins = useToolPins(shown);
   const active = view ? (shown.find((i) => i.id === view.id) ?? null) : null;
   const slot = useDialogSlot();
   const ours = view?.slot != null && slot?.seq === view.slot ? slot : null;
@@ -251,6 +275,7 @@ export function ChromeToolsMenu({
     setStep(null);
     setView(null);
     setOpen(false);
+    setHungFrom(null);
   }, [view]);
   // Back: through the tool's dialog's own close where it has one (it may ask about unsaved work first).
   const back = () => {
@@ -283,9 +308,11 @@ export function ChromeToolsMenu({
     setBodyMax(Number.isFinite(ceiling) ? Math.max(0, Math.round(ceiling - band)) : null);
   }, []);
   // The corner close, and a tool closing Tools (a walkthrough starting): focus back on the button.
+  // Where focus goes back to as Tools closes: the pinned button it hung from, else its own.
+  const home = hungFrom?.isConnected ? hungFrom : anchor;
   const shut = () => {
     closeAll();
-    if (!claimed) anchor?.focus({ preventScroll: true });
+    if (!claimed) home?.focus({ preventScroll: true });
   };
   const openTool = (item: ChromeToolsItem, at: HTMLElement | null) => {
     setReturnTo(null);
@@ -318,9 +345,9 @@ export function ChromeToolsMenu({
     if (!released) return;
     if (closing.current || leaving) {
       finish();
-      anchor?.focus({ preventScroll: true });
+      home?.focus({ preventScroll: true });
     } else toList();
-  }, [released, leaving, finish, toList, anchor]);
+  }, [released, leaving, finish, toList, home]);
   // A tool's dialog that never arrives (its code failed to load) hands the list back.
   const waiting = view?.slot != null && !claimed;
   useEffect(() => {
@@ -351,11 +378,22 @@ export function ChromeToolsMenu({
   // Asked open at a tool from elsewhere (back from signing in, FM7): opened once Tools lists it.
   const asked = useToolsViewRequest();
   const askedItem = asked ? shown.find((i) => i.id === asked.id && (i.inPlace || i.view)) : null;
+  const askedHome = asked?.id === TOOLS_HOME;
   const openAsked = useEffectEvent(
-    (ask: ToolsViewRequest, item: ChromeToolsItem, at: HTMLElement) => {
+    (ask: ToolsViewRequest, item: ChromeToolsItem | null, at: HTMLElement) => {
       takeToolsView(ask);
+      // Hung from the pinned button it was asked from (FM13), else from Tools' own.
+      const from = ask.from?.isConnected ? ask.from : null;
+      setHungFrom(from);
       setOpen(true);
-      openTool(item, at);
+      if (item) openTool(item, from ?? at);
+      else {
+        // Its home screen (Choose Pinned Tools…): the list, whatever was open.
+        if (view?.slot != null) closeDialogSlot(view.slot);
+        setStep(null);
+        setView(null);
+        setNav('fade');
+      }
     },
   );
   useEffect(() => {
@@ -364,16 +402,25 @@ export function ChromeToolsMenu({
       takeToolsView(asked);
       return;
     }
-    if (!askedItem || !anchor) return;
+    if ((!askedItem && !askedHome) || !anchor) return;
     // Opened as the ask's own callback, after this commit, as a press on its row would be.
     let live = true;
     queueMicrotask(() => {
-      if (live) openAsked(asked, askedItem, anchor);
+      if (live) openAsked(asked, askedItem ?? null, anchor);
     });
     return () => {
       live = false;
     };
-  }, [asked, askedItem, anchor]);
+  }, [asked, askedItem, askedHome, anchor]);
+  // What Tools has open, for the pinned bar (its button pressed while Tools is open at its tool from it).
+  const closeLatest = useLatest(closeAll);
+  const closeFromBar = useCallback(() => closeLatest.current(), [closeLatest]);
+  const openId = open ? (view?.id ?? null) : null;
+  const openFrom = open ? hungFrom : null;
+  useEffect(() => {
+    setToolsOpenState(openId ? { id: openId, from: openFrom, close: closeFromBar } : null);
+  }, [openId, openFrom, closeFromBar]);
+  useEffect(() => () => setToolsOpenState(null), []);
   const slotRef = useCallback(
     (node: HTMLDivElement | null) => {
       if (slotNow !== null) setDialogSlotNode(slotNow, node);
@@ -429,8 +476,10 @@ export function ChromeToolsMenu({
     const counted = item.count && toolCountText(item.count) !== null ? item.count : null;
     const countId = `${titleId}-count-${item.id}`;
     const mark = counted ? <ToolCountBadge count={counted} id={countId} /> : item.aside;
+    const pinned = pins?.isPinned(item.id) ?? false;
     return (
-      <Fragment key={item.id}>
+      // The tile and its pin, siblings in one cell: the pin shows while either is hovered or focused (FM13).
+      <div key={item.id} className="group/tile relative min-w-0">
         <button
           type="button"
           data-tools-item={item.id}
@@ -455,15 +504,27 @@ export function ChromeToolsMenu({
           </span>
           <span className={NAME}>{toolShortLabel(item)}</span>
         </button>
+        {pins ? (
+          <ToolPinButton
+            name={toolName(item.label)}
+            pinned={pinned}
+            onToggle={() => {
+              pins.setPinned(item, !pinned);
+              setSaid(`${toolName(item.label)} ${pinned ? 'unpinned' : 'pinned'}`);
+            }}
+          />
+        ) : null}
         {/* Its line, for a screen reader only: nothing shows on hover (no hover card). */}
         <span id={`${titleId}-line-${item.id}`} className="sr-only">
           {item.description}
         </span>
-      </Fragment>
+      </div>
     );
   };
   // Every tool, in the groups' order (Find first), so each group stays together without a heading.
-  const gridded = TOOL_GROUPS.flatMap((g) => shown.filter((i) => i.group === g.id));
+  const gridded = TOOL_GROUPS.flatMap((g) =>
+    shown.filter((i) => i.group === g.id).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)),
+  );
   // One width for the list and every tool inside it, so stepping in and out never moves the popover's sides.
   const width = TOOLS_WIDTH_PX;
   // Escape steps back a level (the tool's dialog asked first), then closes from the list.
@@ -479,7 +540,13 @@ export function ChromeToolsMenu({
       <button
         ref={setAnchor}
         type="button"
-        onClick={() => (open ? closeAll() : setOpen(true))}
+        onClick={() => {
+          if (open) closeAll();
+          else {
+            setHungFrom(null);
+            setOpen(true);
+          }
+        }}
         aria-label={name}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -502,7 +569,7 @@ export function ChromeToolsMenu({
       </button>
       {open && anchor ? (
         <PopoverOrSheet
-          anchor={anchor}
+          anchor={hungFrom?.isConnected ? hungFrom : anchor}
           name={active ? `Tools, ${active.label}` : 'Tools'}
           width={width}
           onClose={closeAll}
@@ -586,6 +653,7 @@ export function ChromeToolsMenu({
                     // A drawer scrolls the home screen past its room.
                     className={`flex flex-col ${sheet ? 'min-h-0 overflow-y-auto overscroll-contain' : ''}`}
                   >
+                    {pins ? <ToolPinLine /> : null}
                     <div
                       role="group"
                       aria-label={TOOLS_TITLE}

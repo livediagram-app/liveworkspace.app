@@ -85,54 +85,36 @@ describe('the Plan strip folded on a phone', () => {
     expect(screen.queryByRole('menuitem')).toBeNull();
   });
 
-  // docs/specs/026-plan/plan-ai.md "The button": beside the Session strip on a phone the AI button folds in too, first.
-  it('lists AI first when it folds in, opening its panel above the button', () => {
+  // docs/specs/026-plan/plan-ai.md "In Tools" (Work Tracker 1838): Edit with AI is in Tools, so the folded menu
+  // holds no AI row.
+  it('holds no AI row', async () => {
     dock.names = false;
-    const ai = vi.fn();
     render(
       <PlanCardsClusterStrip
         folded
-        ai={{ open: false, onToggle: ai }}
         types={{ open: false, onToggle: () => {} }}
         trash={{ open: false, onToggle: () => {} }}
       />,
     );
-    const more = screen.getByRole('button', { name: 'More card tools' });
-    fireEvent.click(more);
-    expect(screen.getAllByRole('menuitem').map((r) => r.textContent)).toEqual([
-      'AI',
-      'Card Types',
-      'Trash',
-    ]);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'AI' }));
-    expect(ai).toHaveBeenCalledWith(more);
+    fireEvent.click(screen.getByRole('button', { name: 'More card tools' }));
+    expect(await screen.findByRole('menuitem', { name: 'Card Types' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: /AI/ })).toBeNull();
   });
 
-  it('closes the open AI panel from the More button', () => {
+  it('closes the open Card Types panel from the More button', () => {
     dock.names = false;
-    const ai = vi.fn();
-    render(
-      <PlanCardsClusterStrip
-        folded
-        ai={{ open: true, onToggle: ai }}
-        types={{ open: false, onToggle: () => {} }}
-      />,
-    );
+    const types = vi.fn();
+    render(<PlanCardsClusterStrip folded types={{ open: true, onToggle: types }} />);
     const more = screen.getByRole('button', { name: 'More card tools' });
     expect(more.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(more);
-    expect(ai).toHaveBeenCalledWith(more);
+    expect(types).toHaveBeenCalledWith(more);
     expect(screen.queryByRole('menuitem')).toBeNull();
   });
 
   it('keeps AI out of the unfolded strip', () => {
     dock.names = false;
-    render(
-      <PlanCardsClusterStrip
-        ai={{ open: false, onToggle: () => {} }}
-        types={{ open: false, onToggle: () => {} }}
-      />,
-    );
+    render(<PlanCardsClusterStrip types={{ open: false, onToggle: () => {} }} />);
     expect(screen.queryByRole('button', { name: /AI/ })).toBeNull();
   });
 

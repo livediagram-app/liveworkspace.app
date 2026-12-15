@@ -186,7 +186,7 @@ no AI feature in liveplanner, and gets every one back at once when they turn it 
 - **Describe a Plan**: no entry on Start Planning's rail and no card in its search; an open dialog closes.
 - **Describe a Form**: no card in Forms, no button on an empty Form tab and no line under Connect Responses
   ([describe-a-form.md](../030-forms/describe-a-form.md)); an open dialog closes.
-- **Plan AI**: no AI button in the bottom-right cluster or in the folded Plan strip's menu; an open panel closes
+- **Plan AI**: no Edit with AI in Tools or the pinned bar; an open view goes back to the Tools list
   ([plan-ai.md](plan-ai.md)).
 - **Ask AI**: no row in the footer's Tools and no Ask AI mode in Search ([ask-ai.md](ask-ai.md)).
 - **Automations**: no Describe a Rule, and no AI actions (Summarise, Card Type, Triage) in the action picker; a rule's

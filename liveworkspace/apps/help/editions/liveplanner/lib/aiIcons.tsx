@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Glyph } from './glyph';
 
-/** The Plan category's AI features' glyphs (Describe a Plan, AI on a Tab, Add a Card from a Photo), spread into
+/** The Plan category's AI features' glyphs (Describe a Plan, Edit with AI, Add a Card from a Photo), spread into
  *  FEATURE_ICONS (featureIcons.tsx). Outline glyphs, `currentColor`, as every feature card's. */
 export const AI_ICONS: Record<string, ReactNode> = {
   // A note of words with a sparkle at its corner, beside the board's columns it becomes: a plan drafted from words.

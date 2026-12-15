@@ -54,6 +54,7 @@ import { FlowClusterSegment } from './FlowClusterSegment';
 import { PageNavigatorClusterStrip } from './PageNavigatorClusterStrip';
 import { ThemeStrip } from '@liveworkspace/workbench/components/canvas/ThemeStrip';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
+import { PinnedToolsStrip } from '@liveworkspace/workbench/components/chrome/PinnedToolsStrip';
 import { Fragment, useCallback, useRef } from 'react';
 import { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import { PanelSnapSlot } from '@liveworkspace/workbench/components/canvas/PanelSnapSlot';
@@ -544,6 +545,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
             canRedo={canRedo}
           />
         ) : null}
+        {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): the tools pinned in Tools,
+                right of Undo / Redo. */}
+        {zenMode ? null : <PinnedToolsStrip />}
         {/* Model AI (docs/specs/032-model/model-ai.md "The button"): right after Undo and Redo on a model tab, for
                 everyone who sees the cluster; its Undo presses the editor's. */}
         {!zenMode && modelTab ? (

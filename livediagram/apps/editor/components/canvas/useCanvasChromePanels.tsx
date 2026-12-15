@@ -415,8 +415,10 @@ export function useCanvasChromePanels({
     if (sessionSegment && prev.segment === sessionSegment && prev.running && !sessionRunning)
       closeDockPanel();
   }, [sessionRunning, sessionSegment, closeDockPanel]);
+  // In Zen too, as the session tools' pinned buttons are (footer-tools-menu.md "Zen"): Zen is `chromeHidden` here, and a
+  // press on the pinned Timer lit its button and opened nothing.
   const sessionPopoverEl =
-    !chromeHidden && sessionSegment && sessionTools && !sessionButtonGone ? (
+    sessionSegment && sessionTools && !sessionButtonGone ? (
       <LazyPopover onError={closeDockPanel}>
         <SessionPopover
           segment={sessionSegment}

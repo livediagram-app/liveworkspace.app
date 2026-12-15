@@ -33,6 +33,7 @@ import { pickPaletteAddHandlers } from '@/components/palette/palette-add-handler
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { Space3DTurnButtons } from '@/components/canvas/space-3d/Space3DTurnButtons';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
+import { PinnedToolsStrip } from '@liveworkspace/workbench/components/chrome/PinnedToolsStrip';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { useCallback, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { DockAnchor, DockPanel } from '@/hooks/canvas/useDockPopovers';
@@ -289,6 +290,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
     !chromeAway && !readOnly && !walking ? (
       <UndoRedoClusterStrip onUndo={onUndo} onRedo={onRedo} canUndo={canUndo} canRedo={canRedo} />
     ) : null;
+  // The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): right of Undo / Redo.
+  const pinnedTools = !chromeAway && !walking ? <PinnedToolsStrip /> : null;
 
   return (
     <>
@@ -427,6 +430,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
               navigator and zoom control, not below it"). */}
           {isMobile ? spaceSettingsButton : null}
           {isMobile ? undoRedo : null}
+          {isMobile ? pinnedTools : null}
           {/* A phone's Turn Left and Turn Right (docs/specs/008-canvas/3d-view.md "Turning the camera") and its Fit,
               while editing; walking, the walk stick takes the corner in their place. */}
           {corner.phoneTurnAndFit ? <Space3DTurnButtons /> : null}
@@ -448,6 +452,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
             <div className="flex items-end gap-2">
               {spaceSettingsButton}
               {undoRedo}
+              {pinnedTools}
               {walkStick}
               <ViewDialReader
                 onZoomIn={handleZoomIn}

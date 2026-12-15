@@ -1,10 +1,10 @@
 'use client';
 
-// Plan AI's panel (docs/specs/026-plan/plan-ai.md "The panel"): over the AI button beside Card Types, the same Ask as
-// Tools' (its question box and AI pill, @liveworkspace/ask/composer), on the open tab. Each turn shows what was asked,
+// Edit with AI (docs/specs/026-plan/plan-ai.md "The panel"): inside the footer's Tools, after Ask AI, the same Ask as
+// Ask AI's (its question box and AI pill, @liveworkspace/ask/composer), on the open tab. Each turn shows what was asked,
 // the answer, what its changes did, and an Undo that takes them back. A guest is asked to sign in; a Viewer asks and
 // is answered, and nothing changes.
-import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import {
   AnswerWith,
   AskComposer,
@@ -24,11 +24,8 @@ import {
 import { requestOpenSettings } from '@liveworkspace/workbench/lib/open-settings';
 import { PLAN_AI_WORDS, type PlanAiKind } from '@liveplanner/items';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
-import { MovablePanel } from '@/components/primitives/MovablePanel';
 import { usePlan } from '@/components/plan/PlanContext';
-import type { DockAnchor } from '@/lib/canvas-chrome';
 import { track } from '@/lib/telemetry';
-import { planAiHeroArt } from './PlanAiHeroArt';
 import { PlanAiTurn } from './PlanAiTurn';
 import { usePlanAiHost } from './usePlanAiHost';
 import { usePlanAiRun } from './usePlanAiRun';
@@ -96,32 +93,17 @@ function SignedOut() {
   );
 }
 
-export function PlanAiPanel({
-  popoverAnchor,
-  onPopoverClose,
-}: {
-  popoverAnchor?: DockAnchor;
-  onPopoverClose: () => void;
-}) {
+/** Edit with AI's view inside Tools (docs/specs/026-plan/plan-ai.md "In Tools"): the thread fills it, under Tools' own
+ *  band (its name and Back). Opening it is Plan AI's Opened, as the panel's was. */
+export function PlanAiToolView() {
   const ctx = useEditorContext();
+  useEffect(() => {
+    track('Plan', 'Opened', 'PlanAi');
+  }, []);
   return (
-    <MovablePanel
-      title="AI"
-      hero={{ art: planAiHeroArt }}
-      helpArticle="planAi"
-      position={null}
-      defaultCorner="bottom-right"
-      width="w-[calc(100vw-2rem)] sm:w-[26rem]"
-      onMoveTo={() => {}}
-      popoverOpen
-      popoverAnchor={popoverAnchor}
-      asPopover
-      popoverWidth="w-[calc(100vw-2rem)] sm:w-[26rem]"
-      dismissOnOutside
-      onPopoverClose={onPopoverClose}
-    >
+    <div data-plan-ai-tool="" className="flex min-h-0 flex-1 flex-col">
       {ctx.accountUserId ? <PlanAiThread /> : <SignedOut />}
-    </MovablePanel>
+    </div>
   );
 }
 
@@ -183,11 +165,7 @@ function PlanAiThread() {
     return ask(text);
   };
   return (
-    <div
-      data-plan-ai=""
-      data-plan-ai-kind={kind}
-      className="flex max-h-[min(40rem,calc(100dvh-20rem))] min-h-0 flex-col"
-    >
+    <div data-plan-ai="" data-plan-ai-kind={kind} className="flex min-h-0 flex-1 flex-col">
       <div
         ref={thread}
         onScroll={(event) => {
@@ -202,12 +180,15 @@ function PlanAiThread() {
           </Callout>
         ) : null}
         {turns.length === 0 ? (
-          <AiTryList
-            marker="plan-ai"
-            description={role === 'view' ? `Ask about this ${words.noun}.` : words.does}
-            suggestions={role === 'view' ? words.suggestions.slice(0, 1) : words.suggestions}
-            onPick={send}
-          />
+          // Centred in Tools' one height, as Ask AI's opening is, rather than hung at the top over an empty band.
+          <div data-plan-ai-start="" className="flex flex-1 flex-col justify-center py-4">
+            <AiTryList
+              marker="plan-ai"
+              description={role === 'view' ? `Ask about this ${words.noun}.` : words.does}
+              suggestions={role === 'view' ? words.suggestions.slice(0, 1) : words.suggestions}
+              onPick={send}
+            />
+          </div>
         ) : (
           turns.map((turn) => (
             <PlanAiTurn
