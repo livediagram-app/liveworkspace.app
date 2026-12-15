@@ -34,6 +34,10 @@ describe('explorer host', () => {
   it('files New where it was pressed', () => {
     expect(newDocumentHref(null)).toBe('/new');
     expect(newDocumentHref({ folderId: 'f1', teamId: null })).toBe('/new?folder=f1');
+    // Start a Meeting (docs/specs/012-collaboration/meetings.md).
+    expect(newDocumentHref({ folderId: 'f1', teamId: null }, 'meeting')).toBe(
+      '/new?as=meeting&folder=f1',
+    );
   });
 
   it('reads teams from a token, none from a guest or a bad one', () => {

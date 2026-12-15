@@ -5,6 +5,8 @@ import { Chip } from '@liveworkspace/ui';
 import { inboxBadge } from '../explorer/inbox/sections';
 import { useExplorer } from '../explorer/context';
 import { MyWorkMenu } from '../explorer/menus';
+import { CreateMenu } from '../explorer/NewChoices';
+import { APP_CREATE_VARIANTS } from '../words';
 import { BrowserIcon } from '../explorer/host';
 import { useDropTarget, type DropPlace } from '../drag/drag';
 import { useRowMenu } from '../ui/RowMenu';
@@ -73,7 +75,10 @@ export function Rail({
   // Above New in the sidebar: the item open in the editor (the panel's current card, compact).
   top?: ReactNode;
 }) {
-  const { onCreate, kind, inbox, hasInbox, viewerId, teamName } = useExplorer();
+  const { onCreate, kind, inbox, hasInbox, viewerId, teamName, app } = useExplorer();
+  // An app with two ways to make its kind (livehuddle's Create a Space and Start a Meeting) asks which.
+  const choose = Boolean(APP_CREATE_VARIANTS[app]);
+  const [newAnchor, setNewAnchor] = useState<HTMLButtonElement | null>(null);
   const canRunTeams = useTeams().canRun;
   const navRef = useRef<HTMLElement>(null);
   const selectedKey = sectionKey(selected);
@@ -116,7 +121,12 @@ export function Rail({
     <button
       type="button"
       data-panel-new=""
-      onClick={() => onCreate({ folderId: null, teamId: null })}
+      {...(choose ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': newAnchor !== null } : {})}
+      onClick={(e) => {
+        if (!choose) return onCreate({ folderId: null, teamId: null });
+        const button = e.currentTarget;
+        setNewAnchor((a) => (a ? null : button));
+      }}
       className={`flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-700 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:bg-brand-600 dark:hover:bg-brand-500 ${
         phone ? NEW_BUTTON_CHIP : NEW_BUTTON_RAIL
       }`}
@@ -125,6 +135,19 @@ export function Rail({
       <span className="text-optical-centre">{phone ? 'New' : `New ${kind.one}`}</span>
     </button>
   );
+  const newMenu =
+    choose && newAnchor ? (
+      <CreateMenu
+        anchor={newAnchor}
+        label="New"
+        onClose={() => setNewAnchor(null)}
+        onCreate={(_app, variant) =>
+          variant
+            ? onCreate({ folderId: null, teamId: null }, undefined, variant)
+            : onCreate({ folderId: null, teamId: null })
+        }
+      />
+    ) : null;
   const newTeamEntry = canRunTeams ? (
     <NewTeamEntry key="new-team" phone={phone} onMade={(id) => onPick({ kind: 'team', id })} />
   ) : null;
@@ -156,7 +179,10 @@ export function Rail({
     >
       {phone ? (
         <ul className="flex gap-1.5">
-          <li className="shrink-0">{newItem}</li>
+          <li className="shrink-0">
+            {newItem}
+            {newMenu}
+          </li>
           {groups.flatMap((g) => [
             ...g.sections.map(entry),
             ...(g.id === 'spaces' && newTeamEntry ? [newTeamEntry] : []),
@@ -166,6 +192,7 @@ export function Rail({
         <RailPicture.Provider value={picture}>
           {top ? <div className="mb-3">{top}</div> : null}
           {newItem}
+          {newMenu}
           {groups.map((g, i) =>
             g.sections.length ? (
               <section key={g.id} aria-label={SECTION_GROUP_TITLES[g.id]}>

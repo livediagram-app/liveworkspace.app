@@ -664,6 +664,8 @@ describe('DocumentRoom op-role enforcement', () => {
     'avatar-let-speak',
     'call-stop-share',
     'avatar-knock-answer',
+    // A side meeting's answer goes to the inviter alone (meetings.md "The wire"; pinned below).
+    'meeting-invite-answer',
   ];
   // `drag-preview` is presence an editor alone may send: a viewer's would make others' elements appear
   // to move (docs/specs/008-canvas/drag-preview.md). Its own test below pins both halves.
@@ -680,6 +682,8 @@ describe('DocumentRoom op-role enforcement', () => {
     'avatar-bell',
     // A nudge is addressed, from an Editor or a Participant, once per 2 minutes per pair (pinned below).
     'nudge',
+    // A side meeting's invite is addressed, from an Editor or a Participant, once per 5 seconds per pair (pinned below).
+    'meeting-invite',
   ];
   // Speaking is taking part (docs/specs/008-canvas/avatar-mode.md "Who may speak"): a Participant's, never a
   // Viewer's (docs/specs/013-workspace/share-roles.md).
@@ -854,6 +858,48 @@ describe('DocumentRoom op-role enforcement', () => {
     });
     expect(opsReceived(viewer.ws)).toHaveLength(1);
     expect(opsReceived(bystander.ws)).toHaveLength(0);
+  });
+
+  // A side meeting (docs/specs/012-collaboration/meetings.md "Side meetings"): the invite reaches its invitee alone, once
+  // per 5 seconds per pair, never from a Viewer; the answer reaches the inviter alone.
+  it("addresses a meeting invite and its answer, throttled per pair, and drops a Viewer's invite", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(1_000_000));
+      const { room } = newRoom();
+      const editor = connect(room, 'editor', 'edit');
+      const viewer = connect(room, 'viewer', 'view');
+      const bystander = connect(room, 'bystander', 'edit');
+      for (const c of [editor, viewer, bystander]) c.ws.sent.length = 0;
+      const viewerId = storedPresence(viewer.ws)?.id;
+      const editorId = storedPresence(editor.ws)?.id;
+      expect(viewerId && editorId).toBeTruthy();
+      const invite = {
+        kind: 'meeting-invite',
+        tabId: 't',
+        targetId: viewerId,
+        meetingId: 'side-a',
+      };
+      sendFrame(room, editor.ws, { kind: 'op', op: invite });
+      sendFrame(room, editor.ws, { kind: 'op', op: invite });
+      expect(opsReceived(viewer.ws)).toHaveLength(1);
+      expect(opsReceived(bystander.ws)).toHaveLength(0);
+      vi.setSystemTime(new Date(1_000_000 + 5_001));
+      sendFrame(room, editor.ws, { kind: 'op', op: invite });
+      expect(opsReceived(viewer.ws)).toHaveLength(2);
+      // A Viewer may not invite; it may answer.
+      editor.ws.sent.length = 0;
+      sendFrame(room, viewer.ws, { kind: 'op', op: { ...invite, targetId: editorId } });
+      expect(opsReceived(editor.ws)).toHaveLength(0);
+      sendFrame(room, viewer.ws, {
+        kind: 'op',
+        op: { ...invite, kind: 'meeting-invite-answer', targetId: editorId, answer: 'join' },
+      });
+      expect(opsReceived(editor.ws)).toHaveLength(1);
+      expect(opsReceived(bystander.ws)).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   // A reception bell (docs/specs/009-elements/workday-pieces.md "The wire"): a Viewer walks too, so it may ring; once

@@ -352,6 +352,19 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <Prims prims={lucideVideo} />
     </Glyph>
   ),
+  // Meetings: a call grid of four tiles, a person in each.
+  meetings: (
+    <Glyph>
+      <rect x="3" y="3" width="8" height="8" rx="1.5" />
+      <rect x="13" y="3" width="8" height="8" rx="1.5" />
+      <rect x="3" y="13" width="8" height="8" rx="1.5" />
+      <rect x="13" y="13" width="8" height="8" rx="1.5" />
+      <circle cx="7" cy="6.5" r="1.25" />
+      <circle cx="17" cy="6.5" r="1.25" />
+      <circle cx="7" cy="16.5" r="1.25" />
+      <circle cx="17" cy="16.5" r="1.25" />
+    </Glyph>
+  ),
   images: (
     <Glyph>
       <rect x="3" y="4" width="18" height="16" rx="2" />

@@ -30,6 +30,7 @@ export function SpaceSettingsHost() {
     setSpaceSettingsOpen,
     setBackgroundPattern,
     setTabWeather,
+    setTabOpensAs,
     setDayNightCycle,
     setTabTimeOfDay,
     copySpaceSettingsToAllTabs,
@@ -62,6 +63,7 @@ export function SpaceSettingsHost() {
         setDayNightCycle(on, alwaysDaylight ? DAY_HOUR : localHour(new Date()))
       }
       onSetTimeOfDay={setTabTimeOfDay}
+      onSetOpensAs={setTabOpensAs}
       onCopyToAllTabs={() => void copySpaceSettingsToAllTabs()}
       onClose={() => setSpaceSettingsOpen(false)}
     />

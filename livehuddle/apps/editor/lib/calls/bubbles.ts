@@ -15,6 +15,10 @@ export const MAX_SCREEN_BUBBLES = 2;
 export const MAX_MINI_VIEW_VIDEOS = 4;
 /** The visible area grows by this before a character counts as off screen, so an edge bubble does not flicker. */
 export const BUBBLE_VIEW_MARGIN_PX = 120;
+/** The most cameras a Meeting receives at once: one desktop page, 3 by 3 (meetings.md "Large meetings"). */
+export const MEETING_MAX_VIDEOS = 9;
+/** A Meeting of this many cameras or fewer receives them on the large layer: each tile is big enough to want it. */
+export const MEETING_LARGE_VIDEOS = 2;
 
 /** The canvas area on screen, in canvas px. */
 export type ViewRect = { x: number; y: number; width: number; height: number };
@@ -45,10 +49,18 @@ export type SeenInput = {
   allowVideo: boolean;
   allowScreen: boolean;
   maximised: CallMaximised | null;
+  // You are in a Meeting (meetings.md "Who is seen"): the heard are its members, and the page's ids come first.
+  meeting?: { page: readonly string[] };
 };
 
+// `large`: cameras a Meeting shows big enough to want the large layer.
 // `small`: every camera on the small layer, the maximised one too (a hidden tab's mini view tiles).
-type Seen = { video: readonly string[]; screen: readonly string[]; small?: boolean };
+type Seen = {
+  video: readonly string[];
+  screen: readonly string[];
+  small?: boolean;
+  large?: readonly string[];
+};
 
 const NONE: Seen = { video: [], screen: [] };
 
@@ -87,11 +99,28 @@ function miniViewSeen(input: SeenInput, self: Point): Seen {
   return { video: near.slice(0, MAX_MINI_VIEW_VIDEOS).map((n) => n.id), screen: [], small: true };
 }
 
+/**
+ * A Meeting on show: its heard cameras whatever the view and the distance, the shown page's first in its order and
+ * the rest by id, capped; and one screen, the heard sharer whose id sorts first (meetings.md "One screen at a time").
+ */
+function meetingSeen(input: SeenInput, page: readonly string[]): Seen {
+  const order = new Map(page.map((id, i) => [id, i]));
+  const rank = (id: string) => order.get(id) ?? Number.MAX_SAFE_INTEGER;
+  const byPage = (a: string, b: string) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0);
+  const offering = (media: 'video' | 'screen') =>
+    [...input.heard].filter((id) => offers(input.peers.get(id), media));
+  const video = input.allowVideo ? offering('video').sort(byPage).slice(0, MEETING_MAX_VIDEOS) : [];
+  const screen = input.allowScreen ? offering('screen').sort().slice(0, 1) : [];
+  const large = screen.length === 0 && video.length <= MEETING_LARGE_VIDEOS ? video : undefined;
+  return large ? { video, screen, large } : { video, screen };
+}
+
 /** The presence ids whose camera and whose screen to receive, nearest first. */
 export function pickSeen(input: SeenInput): Seen {
   const { self, heard, walkers, peers, view, maximised } = input;
   if (!self) return NONE;
   if (!input.visible) return input.miniView ? miniViewSeen(input, self) : NONE;
+  if (input.meeting) return meetingSeen(input, input.meeting.page);
   const pick = (media: 'video' | 'screen', allowed: boolean, cap: number): string[] => {
     if (!allowed) return [];
     const near: { id: string; d: number }[] = [];

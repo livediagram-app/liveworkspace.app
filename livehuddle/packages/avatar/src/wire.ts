@@ -191,6 +191,13 @@ export type AvatarPresence = {
   // state, not a performance, so it costs one packet up and one down. A receiver draws it only for exactly `true`;
   // an older client ignores the field.
   handUp?: boolean;
+  // The Meeting this walker is in (docs/specs/012-collaboration/meetings.md "Meeting groups"): its id while set, absent
+  // otherwise. Presence only; a receiver parses it (@livehuddle/api-schema parseMeetingId) and reads anything else as
+  // no meeting, as an older client does, which ignores the field.
+  meeting?: string | null;
+  // In a Meeting, `true` while their microphone is not live (muted, closed or a listener's): the grid's struck mic.
+  // Absent otherwise, and never sent outside a Meeting.
+  muted?: boolean;
 };
 
 // A character as it travels (docs/specs/008-canvas/avatar-mode.md "A busy room", "The costume rides only when it is
@@ -212,7 +219,7 @@ const roundPx = (v: number): number => Math.round(v * 100) / 100;
 
 /**
  * The lean form of `full`: the position rounded, the costume only `withCostume`, and every field at its resting
- * value (step frame 0, no hop, no wave, no seat, no drink, no status, no reaction) left out.
+ * value (step frame 0, no hop, no wave, no seat, no drink, no status, no reaction, no meeting) left out.
  */
 export function leanAvatarPacket(full: AvatarPacket, withCostume: boolean): AvatarPacket {
   const out: AvatarPacket = {
@@ -231,6 +238,8 @@ export function leanAvatarPacket(full: AvatarPacket, withCostume: boolean): Avat
   if (full.holding) out.holding = full.holding;
   if (full.status) out.status = full.status;
   if (full.handUp === true) out.handUp = true;
+  if (typeof full.meeting === 'string' && full.meeting) out.meeting = full.meeting;
+  if (full.muted === true) out.muted = true;
   return out;
 }
 

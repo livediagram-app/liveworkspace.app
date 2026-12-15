@@ -14,6 +14,27 @@ import type { AvatarPresence, RoomOutgoing } from '@livehuddle/api-schema';
 import { avatarSendIntervalMs } from '@livehuddle/avatar/relay';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { CallSignal } from '@/lib/calls/proximity-call';
+import { callSelf, micOn, onCallSelf } from '@/lib/calls/calls-store';
+import { meetingState, onMeeting } from '@/lib/meeting/meeting-store';
+
+/**
+ * The packet as sent: in a Meeting, its meeting id and, while your microphone is not live, `muted` (the grid's struck
+ * mic: docs/specs/012-collaboration/meetings.md "The wire"); in the Space, neither.
+ */
+export function stampMeeting(avatar: AvatarPresence): AvatarPresence {
+  const meeting = meetingState()?.meetingId ?? null;
+  const { meeting: _m, muted: _u, ...rest } = avatar;
+  if (!meeting) return 'meeting' in avatar || 'muted' in avatar ? rest : avatar;
+  const self = callSelf();
+  const muted = !(self.canSpeak && micOn(self));
+  return muted ? { ...rest, meeting, muted: true } : { ...rest, meeting };
+}
+
+// What `stampMeeting` reads off the call, so a mute re-sends only when it changes.
+const mutedKey = (): string => {
+  const self = callSelf();
+  return self.canSpeak && micOn(self) ? 'live' : 'muted';
+};
 
 const BROADCAST_THROTTLE_MS = 33;
 // The viewport (docs/specs/012-collaboration/follow-me-viewport.md) publishes at ~10 Hz, a third of the cursor's rate: a
@@ -105,6 +126,9 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     },
     [],
   );
+  // The last character given, so entering or leaving a Meeting, or a mute in one, re-sends it at once while you stand
+  // still (docs/specs/012-collaboration/meetings.md "The wire").
+  const lastAvatarRef = useRef<AvatarPresence | null>(null);
   const lastViewportSentRef = useRef(0);
   const pendingViewportRef = useRef<ViewportSample | null>(null);
   const viewportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -161,9 +185,11 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   // walking. Same gate + throttle as the cursor, because it IS a cursor as far
   // as the wire is concerned. `null` (leaving the mode) always goes out
   // un-throttled, otherwise a peer keeps a ghost standing on their canvas.
-  const broadcastAvatar = (avatar: AvatarPresence | null) => {
+  const broadcastAvatar = (given: AvatarPresence | null) => {
     if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
       return;
+    lastAvatarRef.current = given;
+    const avatar = given ? stampMeeting(given) : null;
     const now = performance.now();
     const send = (packet: AvatarPresence | null) => {
       lastAvatarSentRef.current = performance.now();
@@ -192,6 +218,23 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     }
     send(avatar);
   };
+  const resendAvatar = useEffectEvent(() => {
+    if (lastAvatarRef.current) broadcastAvatar(lastAvatarRef.current);
+  });
+  useEffect(() => {
+    let muted = mutedKey();
+    const offMeeting = onMeeting(() => resendAvatar());
+    const offSelf = onCallSelf(() => {
+      const next = mutedKey();
+      if (next === muted) return;
+      muted = next;
+      if (meetingState()) resendAvatar();
+    });
+    return () => {
+      offMeeting();
+      offSelf();
+    };
+  }, []);
 
   // Viewport (docs/specs/012-collaboration/follow-me-viewport.md): where we are looking. Same presence gate as the
   // cursor — no room, no publish — on its own slower throttle.

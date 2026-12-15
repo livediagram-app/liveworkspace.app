@@ -38,6 +38,7 @@ import {
   stepsLength,
   useOfferTour,
 } from '@liveworkspace/workbench/components/tour/tour-offer';
+import { useMeeting } from '@/lib/meeting/meeting-store';
 
 // The one selected element, or null for none or a multi-selection.
 const singleOf = (s: Selection) => (s.multiSelectedIds.size > 0 ? null : s.selectedId);
@@ -140,7 +141,10 @@ export function ElementTourHost() {
   const playRef = useLatest(play);
 
   const startPanelOpen = useStartPanelOpen();
-  const usable = ctx.hydrated && !startPanelOpen && !ctx.anyWelcomeOpen && !ctx.embedMode;
+  // The Meeting view offers nothing about the 3D Space (docs/specs/012-collaboration/meetings.md "No 3D nagging").
+  const inMeeting = useMeeting() !== null;
+  const usable =
+    ctx.hydrated && !startPanelOpen && !inMeeting && !ctx.anyWelcomeOpen && !ctx.embedMode;
   const offered =
     usable && !phone && element !== null && kind !== null && canTourElement(ctx.can, element, kind);
 

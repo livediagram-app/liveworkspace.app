@@ -35,12 +35,12 @@ function open(over: Partial<SpaceSettingsDialogProps> = {}) {
 const section = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
 
 describe('SpaceSettingsDialog', () => {
-  it('is titled Space Settings for this tab, with Floor, Weather and Night & Day, Floor first', () => {
+  it('is titled Space Settings for this tab, with Floor, Weather, Night & Day and Opens As, Floor first', () => {
     open();
     expect(screen.getByRole('heading', { name: 'Space Settings' })).toBeTruthy();
     expect(screen.getByText(/For Lobby only/)).toBeTruthy();
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Floor', 'Weather', 'Night & Day']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Floor', 'Weather', 'Night & Day', 'Opens As']);
     expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('list', { name: 'Floors' })).toBeTruthy();
   });
@@ -60,9 +60,28 @@ describe('SpaceSettingsDialog', () => {
     expect(screen.getByRole('tab', { name: 'Weather' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowLeft' });
     fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowLeft' });
-    expect(screen.getByRole('tab', { name: 'Night & Day' }).getAttribute('aria-selected')).toBe(
+    expect(screen.getByRole('tab', { name: 'Opens As' }).getAttribute('aria-selected')).toBe(
       'true',
     );
+  });
+
+  // docs/specs/012-collaboration/meetings.md "Opens As".
+  it('shows Space picked for a tab with no Opens As, and picks Meeting', () => {
+    const onSetOpensAs = vi.fn();
+    open({ onSetOpensAs });
+    section('Opens As');
+    const pressed = screen.getAllByRole('button', { pressed: true });
+    expect(pressed.map((b) => b.getAttribute('data-opens-as-choice'))).toEqual(['space']);
+    fireEvent.click(screen.getByRole('button', { name: /^Meeting/ }));
+    expect(onSetOpensAs).toHaveBeenCalledWith('meeting');
+    fireEvent.click(screen.getByRole('button', { name: /^Space/ }));
+    expect(onSetOpensAs).toHaveBeenCalledTimes(1);
+  });
+
+  it('rings Meeting on a tab that opens as one', () => {
+    open({ tab: { ...baseTab, opensAs: 'meeting' }, initialSection: 'opensAs' });
+    const pressed = screen.getAllByRole('button', { pressed: true });
+    expect(pressed.map((b) => b.getAttribute('data-opens-as-choice'))).toEqual(['meeting']);
   });
 
   it('picks a floor at once and stays open', () => {
@@ -179,7 +198,7 @@ describe('SpaceSettingsDialog from its button', () => {
     open({ anchor: button() });
     expect(document.querySelector('[role="dialog"][aria-modal="true"]')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Space Settings' })).toBeTruthy();
-    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
     expect(screen.getByRole('button', { name: /Copy to All Tabs/ })).toBeTruthy();
   });
 
@@ -187,6 +206,6 @@ describe('SpaceSettingsDialog from its button', () => {
     media(true);
     open({ anchor: button() });
     expect(document.querySelector('[data-popover-sheet]')).toBeTruthy();
-    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
   });
 });

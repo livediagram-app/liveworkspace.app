@@ -29,6 +29,8 @@ import { CanvasSelectionToolbars } from '@/components/canvas/CanvasSelectionTool
 // allocating a new Set on every pointermove.
 
 import { CanvasChrome } from '@/components/canvas/CanvasChrome';
+import { MeetingView } from '@/components/meeting/MeetingView';
+import { goToSpace } from '@/lib/meeting/meeting-actions';
 import { CanvasElementsLayer } from '@/components/canvas/CanvasElementsLayer';
 import { CanvasZoomProvider } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { canvasGestureNow } from '@liveworkspace/workbench/lib/canvas-gesture';
@@ -671,6 +673,13 @@ function CanvasView(props: CanvasProps) {
           handleZoomIn={handleZoomIn}
           handleZoomOut={handleZoomOut}
           handleSetZoom={handleSetZoom}
+        />
+        {/* The Meeting view (docs/specs/012-collaboration/meetings.md): over the canvas and its chrome while you are in a
+          Meeting, the same call underneath. */}
+        <MeetingView
+          onLeave={() => goToSpace(props.activeTabId ?? '')}
+          onOpenPeople={props.onOpenCollaborators}
+          doNotDisturb={avatarStatus === 'dnd'}
         />
         {/* Lazy per-tab load (docs/specs/006-document/per-tab-storage.md). Last child + z-[var(--z-overlay)] so it covers the
           canvas AND the floating palette, blocking any edit that would

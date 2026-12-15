@@ -96,7 +96,7 @@ onSetDayNightCycle, onSetTimeOfDay, onCopyToAllTabs, onClose })`: no editor cont
 ## Presentation and UX
 
 - `Dialog size="3xl"`, sheet on a phone, centred from `sm` up. Header: `HeroDialogHeader` with `spaceSettingsHeroArt`.
-- Section switch: a `role="tablist"` row of three tile buttons (glyph over name), `aria-selected`, the picked one in
+- Section switch: a `role="tablist"` row of four tile buttons (`grid-cols-2 sm:grid-cols-4`; the fourth, Opens As, `OpensAsSection.tsx`, two tiles calling `setTabOpensAs`) (glyph over name), `aria-selected`, the picked one in
   the accent; arrow keys move between them.
 - Body: `h-[min(26rem,60vh)] overflow-y-auto`, padding 4 / 5; each section opens with one line of what it does.
 - Weather: `grid-cols-2 sm:grid-cols-3` tiles (glyph, name, one line), `aria-pressed`, ringed when picked.
@@ -127,7 +127,7 @@ onSetDayNightCycle, onSetTimeOfDay, onCopyToAllTabs, onClose })`: no editor cont
 | --------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | Reading, writing and clearing the two fields; same object when equal                    | `packages/document/src/space-settings.test.ts` |
 | Unknown and out-of-range values read as the defaults                                    | `packages/document/src/space-settings.test.ts` |
-| Copy carries the three keys and clears unset ones, nothing else                         | `packages/document/src/space-settings.test.ts` |
+| Copy carries the four keys and clears unset ones, nothing else                          | `packages/document/src/space-settings.test.ts` |
 | Fixed hour and weather beat the clock and the spell; pins and Always Daylight beat them | `apps/editor/lib/real-3d/sky-settings.test.ts` |
 | Who may change Space Settings; the copy toast's words                                   | `apps/editor/lib/space-settings.test.ts`       |
 | The dialog's sections, picks, switch, slider and Copy to All Tabs                       | `SpaceSettingsDialog.test.tsx`                 |

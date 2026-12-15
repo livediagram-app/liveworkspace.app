@@ -5,10 +5,13 @@
 // colours (docs/specs/002-project-scope/not-in-livehuddle.md "Tab style").
 
 import {
+  tabOpensAsOf,
   tabTimeOfDayOf,
   tabWeatherOf,
+  withTabOpensAs,
   withTabTimeOfDay,
   withTabWeather,
+  type TabOpensAs,
   type BackgroundPattern,
   type Element,
   type Tab,
@@ -102,6 +105,13 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     track('Canvas', 'Changed', 'Weather');
   };
 
+  // Opens As (docs/specs/012-collaboration/meetings.md "Opens As"): what the tab opens as, one undo step a pick.
+  const setTabOpensAs = (as: TabOpensAs) => {
+    if (editsBlocked || tabOpensAsOf(activeTab) === as) return;
+    commitTabs((ts) => ts.map((t) => (t.id === activeId ? withTabOpensAs(t, as) : t)));
+    track('Canvas', 'Changed', 'OpensAs');
+  };
+
   // The cycle on removes the fixed hour; off holds the tab at `hourNow`, the hour the editor sees, so nothing jumps.
   const setDayNightCycle = (on: boolean, hourNow: number) => {
     if (editsBlocked || (tabTimeOfDayOf(activeTab) === null) === on) return;
@@ -120,6 +130,7 @@ export function useTabCanvas(deps: TabCanvasDeps) {
 
   return {
     setTabWeather,
+    setTabOpensAs,
     setDayNightCycle,
     setTabTimeOfDay,
     autoAlignTab,

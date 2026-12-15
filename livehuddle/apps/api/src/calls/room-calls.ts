@@ -11,6 +11,7 @@ import {
   parseAvatarHand,
   parseAvatarLetSpeak,
   parseCallTrack,
+  parseMeetingId,
   parseStoredLevel,
 } from '@livehuddle/api-schema';
 import {
@@ -105,7 +106,7 @@ export class RoomCalls {
   noteAvatar(from: string, op: unknown): void {
     const o = op as {
       tabId?: unknown;
-      avatar?: { x?: unknown; y?: unknown; seatedOn?: unknown } | null;
+      avatar?: { x?: unknown; y?: unknown; seatedOn?: unknown; meeting?: unknown } | null;
     } | null;
     const at = o?.avatar;
     this.touchWalker(from);
@@ -116,7 +117,13 @@ export class RoomCalls {
     // The seat too: only its sitter is in a Phone Booth's call (docs/specs/009-elements/workday-pieces.md).
     const seatedOn =
       typeof at.seatedOn === 'string' && at.seatedOn.length <= SEAT_ID_MAX ? at.seatedOn : null;
-    this.placed.set(from, { tabId: o.tabId, at: { x: at.x, y: at.y, seatedOn } });
+    // And the Meeting they are in: its group hears only itself (docs/specs/012-collaboration/meetings.md).
+    const meeting = parseMeetingId(at.meeting);
+    this.placed.set(from, {
+      tabId: o.tabId,
+      at: { x: at.x, y: at.y, seatedOn },
+      ...(meeting ? { meeting } : null),
+    });
   }
 
   // A walker moved or left: their own subscriptions, and those of every hand they let speak (whose reach rides on

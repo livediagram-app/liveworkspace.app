@@ -37,6 +37,7 @@ import {
   ARTICLE_VIEWS,
   CALLS,
   CALLS_TO_ACTION,
+  MEETINGS,
   CANVAS_MODES,
   CLIENT_EXCEPTIONS,
   COMMUNITY_COPIES,
@@ -268,6 +269,7 @@ export const LIVEHUDDLE: TelemetryAppConfig = {
       metrics: [
         LIVE_TOGETHER,
         CALLS,
+        MEETINGS,
         JOINING,
         SHARING_AND_JOINING,
         HOME_AND_ACTIVITY,

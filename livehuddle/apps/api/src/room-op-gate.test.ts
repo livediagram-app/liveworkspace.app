@@ -343,6 +343,19 @@ describe('gateClientOp', () => {
     expect(gateClientOp({ ...answer, answer: 'maybe' }, as('view'))).toEqual(DROP);
   });
 
+  // docs/specs/012-collaboration/meetings.md "Share roles": inviting is taking part; answering is anyone's.
+  it("drops a Viewer's meeting invite, relays every level's answer, and only well formed", () => {
+    const invite = { kind: 'meeting-invite', tabId: 't', targetId: 'p2', meetingId: 'side-abc' };
+    const answer = { ...invite, kind: 'meeting-invite-answer', answer: 'join' };
+    for (const role of ['edit', 'participate'])
+      expect(gateClientOp(invite, as(role))).toEqual(relayed(invite));
+    expect(gateClientOp(invite, as('view'))).toEqual(DROP);
+    for (const role of ['edit', 'participate', 'view'])
+      expect(gateClientOp(answer, as(role))).toEqual(relayed(answer));
+    expect(gateClientOp({ ...invite, meetingId: 'no spaces' }, as('edit'))).toEqual(DROP);
+    expect(gateClientOp({ ...answer, answer: 'maybe' }, as('view'))).toEqual(DROP);
+  });
+
   // docs/specs/009-elements/workday-pieces.md "Share roles": the reception bell is presence from every level.
   it('relays a ring of the reception bell from every level, Viewer included, and only well formed', () => {
     const ring = { kind: 'avatar-bell', tabId: 't', deskId: 'desk-1' };

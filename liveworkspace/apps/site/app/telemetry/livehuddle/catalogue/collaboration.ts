@@ -551,6 +551,63 @@ export const CALLS: MetricStack = {
   headline: [CALL_AUDIO_JOINS, CALL_LISTEN_JOINS],
 };
 
+// Meetings (livehuddle/docs/specs/012-collaboration/meetings.md "Telemetry"): a plain video grid beside the 3D Space.
+// Starts set against Space starts, switches each way, and side meetings with how their invites were answered.
+export const MEETING_STARTS = call(
+  'MeetingStart',
+  'Meetings Started',
+  'Someone started a Meeting: Start a Meeting on the start screen or in the Explorer.',
+);
+export const SPACE_STARTS = call(
+  'SpaceStart',
+  'Spaces Started',
+  'Someone started a 3D Space from the start screen: a template, or the blank.',
+);
+export const MEETING_SWITCHES = call(
+  'MeetingSwitch',
+  'Switched to Meeting',
+  'Someone in a Space switched their call to a Meeting, or a tab opened them into one.',
+);
+export const SPACE_SWITCHES = call(
+  'SpaceSwitch',
+  'Back to the Space',
+  'Someone in a Meeting went back to the Space.',
+  'neutral',
+);
+export const MEETING_INVITES = call(
+  'MeetingInvite',
+  'Side Meeting Invites',
+  'Someone in the Space invited people into a side meeting.',
+);
+export const MEETING_INVITES_JOINED = call(
+  'MeetingInviteJoin',
+  'Invites Joined',
+  'An invite to a side meeting answered by joining it.',
+);
+export const MEETING_INVITES_DECLINED = call(
+  'MeetingInviteDecline',
+  'Invites Declined',
+  'An invite to a side meeting answered with Decline.',
+  'neutral',
+);
+
+export const MEETINGS: MetricStack = {
+  stack: true,
+  title: 'Meetings',
+  blurb:
+    'Meetings beside the 3D Space: Meetings and Spaces started, switches each way, and side meetings with their answers.',
+  members: [
+    MEETING_STARTS,
+    SPACE_STARTS,
+    MEETING_SWITCHES,
+    SPACE_SWITCHES,
+    MEETING_INVITES,
+    MEETING_INVITES_JOINED,
+    MEETING_INVITES_DECLINED,
+  ],
+  headline: [MEETING_STARTS, SPACE_STARTS],
+};
+
 // Knocking on a meeting room's door (docs/specs/012-collaboration/knock.md): a knock, and how it was answered.
 export const KNOCKS = call('Knock', 'Knocks', 'Someone knocked on a closed meeting room.');
 export const KNOCKS_LET_IN = call('KnockLetIn', 'Let In', 'A knock answered by letting them in.');

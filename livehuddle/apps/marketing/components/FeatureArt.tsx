@@ -21,4 +21,5 @@ export { CallFromItemArt, WrapUpArt } from './feature-art/calls-from-items';
 // The panels a Space opens: the games, the Mini View, snapshots and automations.
 export * from './feature-art/space-games';
 export * from './feature-art/space-mini-view';
+export * from './feature-art/meeting-grid';
 export * from './feature-art/space-panels';
