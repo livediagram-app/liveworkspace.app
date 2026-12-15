@@ -1,12 +1,17 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_TYPES, ITEM_TYPE_STATUSES_MAX, type ItemTypeDef } from '@liveplanner/items';
 import { ItemTypeEditor, deleteMessage } from './ItemTypeEditor';
 
 // docs/specs/026-plan/item-types.md "Editing a type": the editor's Configuration, States and Display tabs.
 const plan: Record<string, unknown> = {};
-vi.mock('./PlanContext', () => ({ usePlan: () => plan }));
+vi.mock('./PlanContext', () => ({
+  usePlan: () => plan,
+  // The Layout tab's sample reads the plan through a provider of its own.
+  PlanProvider: ({ children }: { children?: ReactNode }) => children,
+}));
 
 afterEach(cleanup);
 

@@ -551,7 +551,9 @@ export function ItemTypeEditor({
             <ItemTypeLayoutPicker
               value={cardLayout}
               onChange={setCardLayout}
-              color={color}
+              type={draft}
+              saved={start}
+              statuses={statuses}
               disabled={!(plan?.canEdit ?? true)}
             />
           ),

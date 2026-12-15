@@ -1375,8 +1375,9 @@ Derived from [Item types](../item-types.md#card-layouts) and [Plan board](../pla
 
 - **Shape** (`card-panel-layouts.ts`, pure): `CARD_PANEL_LAYOUTS` (`command-center`, `bento-hero`,
   `work-conversation`, `card-story`), `CardPanelLayout`, `CARD_PANEL_LAYOUT_DEFAULT` (`command-center`),
-  `CARD_PANEL_LAYOUT_NAMES`, `CARD_PANEL_LAYOUT_LOOKS` (the picker's description), `CARD_PANEL_LAYOUT_WHEN` (the
-  one-line when-to-use the picker, the agent tools and Describe a Plan share), `CARD_PANEL_LAYOUT_GUIDE` (the four as
+  `CARD_PANEL_LAYOUT_NAMES`, `CARD_PANEL_LAYOUT_LOOKS` (a description of each), `CARD_PANEL_LAYOUT_WHEN` (the
+  one-line when-to-use the agent tools and Describe a Plan share), `CARD_PANEL_LAYOUT_HINT` (the picker's shorter
+  when-to-use line), `CARD_PANEL_LAYOUT_GUIDE` (the four as
   one sentence for tool descriptions), `isCardPanelLayout`, `cardPanelLayoutOf(type)` (its own, else the default),
   `withCardPanelLayout(type, layout)` (the default stored as nothing) and `cardPanelLayoutNamed(input)` (an id or a
   name, any case and spacing, "and" or "&" alike).
@@ -1392,8 +1393,22 @@ Derived from [Item types](../item-types.md#card-layouts) and [Plan board](../pla
   read unchanged.
 - **Describe a Plan** (`plan-draft.ts`): `PlanDraftType.layout`, the schema's optional `layout` enum, the system
   message's sentence from `CARD_PANEL_LAYOUT_GUIDE`; `planDraftChanges` passes it on `add`.
-- **Editor**: the type editor's **Layout** tab (`ItemTypeLayoutPicker.tsx`, its drawings `card-layout-previews.tsx`);
-  the panel (`ItemPanel.tsx`) builds the parts once (`apps/editor/components/plan/card-layouts/card-parts.tsx`) and hands them to the layout
+- **Editor**: the type editor's **Layout** tab (`ItemTypeLayoutPicker.tsx`): the radio list (a `role="radio"` button
+  per layout, roving `tabIndex`, `keyTarget` for the arrows, Home and End) beside `CardLayoutSample.tsx`, which
+  measures its column (`ResizeObserver`) and scales one `ItemPanelSample` (exported by `ItemPanel.tsx`: the panel's
+  content with `sample`, so no title focus, no menu, presence, Ask AI, maximise or close, and the layout the picker
+  shows) drawn at `CARD_SAMPLE_SIZE` (768 by 500 on a desktop, 390 by 330 on a phone, `useIsMobileViewport`) inside an
+  `inert`, `aria-hidden` box. `ItemTypeEditor` hands it the draft (`type={draft}`, the board `statuses`); the sample
+  card is `sampleCard(type)` (`item-type-display-sample.ts`: a believable title for the type's name, a status from
+  the type's own, values by kind and by field name) and its threads `sampleThreadsContext` (two threads, Sam
+  Rivera's and Ana Silva's, `act` refusing), both `useMemo`d on the draft, inside a `PlanProvider` whose `itemsScope` is `null` so nothing is fetched. `CardParts.sample` drops the composer (`hasComposer`) and has Bento Hero draw `SampleThumb`s; `sampleFocus(draft, start)` names the field last added or changed, which `ItemPanelSample`'s `openOn` opens the tab of and `bringIntoView` scrolls to; the
+  four layouts' code is the panel's own (`CardLayoutView`). The old skeleton drawings are gone.
+- **Checkbox field** (spec "Checkbox"): `CheckboxField.tsx`, `CheckboxFieldControl({ id, label, checked, disabled,
+onChange })`: a `<label>` (`h-8` box, `max-sm:h-11 max-sm:w-full`, `self-start`) wrapping an `sr-only` checkbox
+  input (`aria-label` the field's name) and the drawn tick box and word; `CustomFieldEditor`'s `checkbox` case and
+  `SampleValue`'s (`CustomFieldKindParts.tsx`, the type editor's previews) both draw it, the sample with no
+  `onChange`.
+- **Panel**: the panel (`ItemPanel.tsx`) builds the parts once (`apps/editor/components/plan/card-layouts/card-parts.tsx`) and hands them to the layout
   (`CommandCenter.tsx` eager; `BentoHero.tsx`, `WorkConversation.tsx`, `CardStory.tsx` through
   `React.lazy`). Shared parts: `card-layout-data.ts` (pure: the track's steps, subtasks, the strip of days, one-tap
   choices, time per status, what it waits on), `StatusTrack.tsx`, `ProgressParts.tsx` (cards and rings),

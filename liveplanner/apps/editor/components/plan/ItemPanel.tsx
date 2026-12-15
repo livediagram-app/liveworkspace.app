@@ -34,10 +34,6 @@ import {
   tabShown,
   typeIn,
   type Item,
-  type ItemFieldId,
-  type ItemFields,
-  type ItemFieldValue,
-  type ItemPatch,
   type ItemPerson,
   type ItemTypeDef,
   type LinkedGroup,
@@ -66,14 +62,12 @@ import { HiddenValuesTab } from './HiddenValuesTab';
 import { UnofferedFieldNote } from './UnofferedFieldNote';
 import { BlockedBySections } from './BlockedBy';
 import { LinkedActionBanner } from './LinkedActionBanner';
-import type { PlanContextValue } from './PlanContext';
 import { ItemTrailCrumbs } from './ItemTrailCrumbs';
 import { ItemKeyTag, ItemMaximiseButton, ItemTypePill } from './ItemPanelHeaderParts';
 import { ItemStatusPill } from './ItemStatusPill';
 import { typeChoices } from './type-choices';
 import { PANEL_RESIZE_TRANSITION, panelSizeClass } from './item-panel-size';
 import { useAnimatedMaximise } from './useAnimatedMaximise';
-import type { ItemOpenVia } from './item-trail';
 import { FLAG_COLOUR } from './item-flag';
 import {
   ItemFieldEditor,
@@ -110,64 +104,8 @@ const NO_PHASES = new Map();
 const NO_ITEMS = new Map<string, Item>();
 const NO_STATUS_TYPES: BoardStatusTypes = new Map();
 
-export type ItemPanelProps = {
-  item: Item;
-  // The project's item types (docs/specs/026-plan/item-types.md).
-  types: readonly ItemTypeDef[];
-  // The card types the boards naming each status take: the Card Type picker offers the card's boards' types
-  // (plan-board.md "The types it offers"). Absent: every type.
-  statusTypes?: BoardStatusTypes;
-  // The statuses this tab's boards use, by name, for the status picker.
-  statuses: readonly { status: string; name: string }[];
-  people: readonly ItemPerson[];
-  // Each Labels field's labels with how many cards carry each (labelUsageByField): that field's menu.
-  labels: LabelUsesByField;
-  canEdit: boolean;
-  // Archive, Trash and the type editor (ItemPanelMenu); absent: as canEdit.
-  canRetire?: boolean;
-  // Whether the save landed (false: refused), so a field can go back to what is saved.
-  onSave: (field: string, value: ItemFieldValue | undefined) => void | Promise<boolean>;
-  // Several fields in one write (the description and its formatting).
-  onPatch: (patch: ItemPatch) => void;
-  onType: (type: string) => void;
-  // Switches the panel to another item (a card's parent, a child, a crumb), stepping the card trail.
-  onOpenItem: (itemId: string, via: ItemOpenVia) => void;
-  onTrash: () => void;
-  onDuplicate: () => void;
-  onFlag: () => void;
-  // Archive the item, or restore an archived one (docs/specs/026-plan/items.md "Archive").
-  onArchive: () => void;
-  onClose: () => void;
-  // Edit Card Type in the ⋯ menu: closes the panel and opens the card's type in the type editor.
-  onEditType?: (() => void) | undefined;
-  // Add to {Type} under a built-in value the card's type doesn't offer (plan-board.md "A built-in value its type doesn't
-  // offer"): turns the field on for the type. Absent (a Participant, a Viewer), the row says so without it.
-  onOfferField?: ((field: ItemFieldId) => void) | undefined;
-  // Copy Card Link in the ⋯ menu (docs/specs/026-plan/plan-board.md "Its address"); absent, no row.
-  onCopyLink?: (() => void) | undefined;
-  // The cards opened before this one from inside the panel, ending on it (docs/specs/026-plan/plan-board.md
-  // "Breadcrumb").
-  trail: readonly Item[];
-  // The cards linking here through a Card field, a group per field (docs/specs/026-plan/item-types.md "Card fields").
-  linkedGroups?: readonly LinkedGroup[];
-  // Make a new card of `typeId` already linked here through the group's field.
-  // `start`: a card template's values, when New {Type} started the card from one, and `template` its id.
-  onAddLinked?: (group: LinkedGroup, typeId: string, start?: ItemFields, template?: string) => void;
-  // Link an existing card here through the group's field (docs/specs/026-plan/item-types.md "Link Existing"):
-  // sets that card's field to this one; false: refused. `moved`: it linked to another card before.
-  onLinkExisting?: (group: LinkedGroup, cardId: string, moved: boolean) => Promise<boolean>;
-  // Each status's column name, for a child row's status.
-  statusNames: ReadonlyMap<string, string>;
-  // The card was just made by this person (openNewItem): its title is selected so typing names it.
-  fresh?: boolean;
-  // The Actions board's links (docs/specs/026-plan/linked-boards.md "On the board"): a linked card shows where its
-  // action is and the way to it, and its assignee (the action's) reads only.
-  linkedActions?: PlanContextValue['linkedActions'];
-  // Maximise Card (docs/specs/026-plan/plan-board.md "Maximised"): this person's preference, and the way to change
-  // it. Absent onMaximise, no button; a phone never maximises whatever `maximised` says.
-  maximised?: boolean;
-  onMaximise?: ((on: boolean) => void) | undefined;
-};
+import type { ItemPanelProps } from './item-panel-props';
+export type { ItemPanelProps } from './item-panel-props';
 
 // On a desktop, the title takes focus as a card opens (each card: the content is keyed by it): the caret at its
 // end, or the whole title selected on a card just made, so typing replaces "New task". A frame later than the
@@ -260,6 +198,51 @@ export function ItemPanelEmbedded(
 }
 
 const noClose = () => {};
+const noop = () => {};
+const NO_PEOPLE: readonly ItemPerson[] = [];
+const NO_LABELS: LabelUsesByField = new Map();
+
+// A sample card drawn by the panel's own layouts (the type editor's Layout tab, item-types.md "Editing a type"): the
+// same content with no title focus, menu, presence, Ask AI, maximise or close, and every write dropped. Its host
+// makes it only a picture (inert, hidden from screen readers), so none of its values is ever saved.
+export function ItemPanelSample({
+  item,
+  type,
+  statuses,
+  statusNames,
+  openOn,
+}: {
+  item: Item;
+  type: ItemTypeDef;
+  statuses: readonly { status: string; name: string }[];
+  statusNames: ReadonlyMap<string, string>;
+  // A field to open on: the tab holding it is the one shown first.
+  openOn?: string | undefined;
+}) {
+  return (
+    <ItemPanelContent
+      item={item}
+      types={[type]}
+      statuses={statuses}
+      statusNames={statusNames}
+      people={NO_PEOPLE}
+      labels={NO_LABELS}
+      canEdit
+      onSave={noop}
+      onPatch={noop}
+      onType={noop}
+      onOpenItem={noop}
+      onTrash={noop}
+      onDuplicate={noop}
+      onFlag={noop}
+      onArchive={noop}
+      onClose={noop}
+      trail={[item]}
+      sample
+      openOn={openOn}
+    />
+  );
+}
 
 function ItemPanelContent({
   item,
@@ -293,12 +276,19 @@ function ItemPanelContent({
   statusTypes = NO_STATUS_TYPES,
   embedded = false,
   detailsInset = 0,
-}: ItemPanelProps & { embedded?: boolean; detailsInset?: number }) {
+  sample = false,
+  openOn,
+}: ItemPanelProps & {
+  embedded?: boolean;
+  detailsInset?: number;
+  sample?: boolean;
+  openOn?: string | undefined;
+}) {
   const linkedPlace = linkedActions?.placeOf(item) ?? null;
   // A practice card of the Boards tour (plan-tour.md "Practice cards"): saved nowhere, so no menu and no comments.
   const practice = item.key === PRACTICE_KEY;
   const mobile = useIsMobileViewport();
-  useTitleFocus(fieldId(item, 'title'), !mobile && canEdit && !embedded, fresh);
+  useTitleFocus(fieldId(item, 'title'), !mobile && canEdit && !embedded && !sample, fresh);
   // When the panel opened: the meta line says how long ago the last change was from here.
   const [now] = useState(() => Date.now());
   const type = typeIn(types, item.type);
@@ -306,7 +296,8 @@ function ItemPanelContent({
   // Run Rule (docs/specs/026-plan/automations.md "On cards"): null unless an Editor has a Run from a Card rule on.
   const runRules = useRunRule(item.id);
   // Set by Automation: the fields whose latest change was a rule's, read while a rule made the card's last change.
-  const historyScope = useCardThreadsContext()?.threads.scope ?? null;
+  const threadsCtx = useCardThreadsContext();
+  const historyScope = threadsCtx?.threads.scope ?? null;
   const automationHistory = useAutomationHistory(historyScope, item);
   const setByAutomation = automationHistory.setBy;
   // Its tabs, less any whose Show When the card doesn't meet (docs/specs/026-plan/card-conditions.md "Show When"): read
@@ -346,7 +337,9 @@ function ItemPanelContent({
     linked ? linkedCardCount(linkedGroups) : null,
     hiddenValueCount(hidden),
   );
-  const [picked, setPicked] = useState<string>(shownTabs[0]!.id);
+  const [picked, setPicked] = useState<string>(
+    () => (openOn && shownTabs.find((t) => t.fields.includes(openOn))?.id) || shownTabs[0]!.id,
+  );
   const current = shownTabs.find((t) => t.id === picked) ?? shownTabs[0]!;
   // The open tab hidden by its Show When: the card goes back to its first tab (Overview), and stays there when the tab
   // shows again.
@@ -374,8 +367,16 @@ function ItemPanelContent({
     aiOn &&
     !practice &&
     !embedded &&
+    !sample &&
     !!editor?.accountUserId &&
     tabKindOf(editor.activeTab) === 'board';
+  // The pinned comment box shows as CardComposer decides (a Comments field and the right to comment, or Plan AI), never
+  // on a practice card, a Session tab's card or a sample (whose foot then shows fields instead).
+  const hasComposer =
+    !practice &&
+    !embedded &&
+    !sample &&
+    ((!!threadsCtx?.canComment && commentsFieldsOf(type).length > 0) || canAsk);
   const askAi = () => {
     setComposerMode('ask');
     track('Plan', 'Opened', 'CardAskAi');
@@ -480,7 +481,7 @@ function ItemPanelContent({
         </span>
       ) : null}
       <span className="flex-1" />
-      {practice ? null : <PresenceDiscs presence={plan?.presence?.get(item.id)} />}
+      {practice || sample ? null : <PresenceDiscs presence={plan?.presence?.get(item.id)} />}
       {canAsk ? (
         <Tooltip label={`Ask AI about ${cardRefIn(types)(item)}`}>
           <button
@@ -494,7 +495,7 @@ function ItemPanelContent({
           </button>
         </Tooltip>
       ) : null}
-      {practice ? null : (
+      {practice || sample ? null : (
         <ItemPanelMenu
           itemRef={cardRefIn(types)(item)}
           canEdit={canEdit}
@@ -514,7 +515,7 @@ function ItemPanelContent({
       {onMaximise && !mobile ? (
         <ItemMaximiseButton maximised={maximised} onToggle={onMaximise} />
       ) : null}
-      {embedded ? null : <DialogCloseButton onClick={onClose} />}
+      {embedded || sample ? null : <DialogCloseButton onClick={onClose} />}
     </div>
   );
 
@@ -572,6 +573,7 @@ function ItemPanelContent({
     return (
       <ItemPanelSection
         key={f}
+        field={f}
         heading={fieldLabel(type, f)}
         htmlFor={labelsItsControl(type, f) ? fieldId(item, f) : undefined}
         required={requiredIds.has(f)}
@@ -696,6 +698,8 @@ function ItemPanelContent({
     linkedGroups,
     canEdit,
     practice,
+    sample,
+    hasComposer,
     mobile,
     maximised,
     embedded,
@@ -727,7 +731,7 @@ function ItemPanelContent({
     repeatDialog: repeat.dialog,
     detailsBody,
     composer: (placeholder) =>
-      practice || embedded ? null : (
+      !hasComposer ? null : (
         <CardComposer
           item={item}
           type={type}

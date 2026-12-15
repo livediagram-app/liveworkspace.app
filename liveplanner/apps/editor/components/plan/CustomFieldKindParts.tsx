@@ -13,7 +13,7 @@ import {
   type Calculation,
   type CustomFieldKind,
 } from '@liveplanner/items';
-import { CheckIcon, indefiniteArticle, lucideGlyph } from '@liveplanner/ui';
+import { indefiniteArticle, lucideGlyph } from '@liveplanner/ui';
 import {
   lucideCalculator,
   lucideBraces,
@@ -48,6 +48,7 @@ import { ItemDetailsRow } from './ItemPanelLayout';
 import { PlanTypeGlyph } from './plan-type-glyph';
 import { PersonDisc } from './PersonDisc';
 import { PlayIcon } from './time/TimerReadouts';
+import { CheckboxFieldControl } from './CheckboxField';
 import { LabelChips } from './plan-card-parts';
 import { planColourName } from './ColourSwatches';
 import { PercentReading } from './PercentBar';
@@ -258,11 +259,7 @@ function SampleValue({
         </span>
       );
     case 'checkbox':
-      return (
-        <span className="flex h-4 w-4 items-center justify-center rounded border border-brand-700 bg-brand-700 text-white dark:border-brand-600 dark:bg-brand-600">
-          <CheckIcon size={11} />
-        </span>
-      );
+      return <CheckboxFieldControl label="Checkbox" checked />;
     case 'link':
       return <span className="text-brand-700 underline dark:text-brand-300">example.com</span>;
     case 'pullrequest':

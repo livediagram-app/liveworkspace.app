@@ -1135,7 +1135,9 @@ on a phone the Details tile is the last tab instead.
 beside **Chat** (21 rem, 24 rem on a wide screen, its composer at its foot). Maximised on a window 1200 px or wider, a
 15 rem **Details** column takes the left; otherwise Details folds into a bar at the top of the work that opens to the
 rows. On a phone the panel is three tabs, **Work**, **Details** and **Chat**, opening on Work; the composer shows on
-Chat.
+Chat. An empty Chat says "No conversation yet. Say something below." only when the composer is there; with a Comments
+field but no composer (a Viewer) "No conversation yet."; and on a type with no Comments field, whose chat holds only
+the card's moves and pull request events, "Moves and pull request events show here."
 
 **Card Story**: the header over the **time bar**; under it a 21 rem left column (25 rem maximised: What it waits on,
 Progress and the Details card) beside the title and the **Story**, with a **Story / Work** switch (Work: the type's

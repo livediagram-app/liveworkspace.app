@@ -251,9 +251,13 @@ export function DescriptionTile({ parts }: { parts: CardParts }) {
       ) : null}
       {shown.length ? (
         <ul aria-label="Pictures" className="flex flex-wrap gap-2">
-          {shown.map((a) => (
+          {shown.map((a, i) => (
             <li key={a.id}>
-              <Thumb id={a.id} name={a.name} />
+              {parts.sample ? (
+                <SampleThumb name={a.name} colour={parts.colour} drawing={i} />
+              ) : (
+                <Thumb id={a.id} name={a.name} />
+              )}
             </li>
           ))}
           {more > 0 ? (
@@ -273,6 +277,47 @@ export function DescriptionTile({ parts }: { parts: CardParts }) {
         </button>
       ) : null}
     </section>
+  );
+}
+
+// A sample card's picture (the type editor's Layout tab): a small drawing in the type's colour, never fetched and never
+// blank, so it reads as a picture rather than one still loading. Three drawings by place: a scene, a chart, a screen.
+const SAMPLE_DRAWINGS = [
+  // A scene: a sun over two hills.
+  <>
+    <circle cx="44" cy="18" r="7" fill="currentColor" opacity="0.55" />
+    <path d="M0 64V44l18-16 14 12 12-10 20 18v16Z" fill="currentColor" />
+  </>,
+  // A chart: four bars rising.
+  <>
+    <rect x="10" y="38" width="8" height="18" rx="2" fill="currentColor" opacity="0.55" />
+    <rect x="22" y="28" width="8" height="28" rx="2" fill="currentColor" opacity="0.7" />
+    <rect x="34" y="20" width="8" height="36" rx="2" fill="currentColor" opacity="0.85" />
+    <rect x="46" y="12" width="8" height="44" rx="2" fill="currentColor" />
+  </>,
+  // A screen: a header bar, an image block and lines of text.
+  <>
+    <rect x="8" y="8" width="48" height="8" rx="2" fill="currentColor" />
+    <rect x="8" y="22" width="22" height="20" rx="2" fill="currentColor" opacity="0.55" />
+    <rect x="34" y="24" width="22" height="4" rx="2" fill="currentColor" opacity="0.7" />
+    <rect x="34" y="32" width="16" height="4" rx="2" fill="currentColor" opacity="0.7" />
+    <rect x="8" y="48" width="48" height="4" rx="2" fill="currentColor" opacity="0.4" />
+  </>,
+] as const;
+
+function SampleThumb({ name, colour, drawing }: { name: string; colour: string; drawing: number }) {
+  return (
+    <span
+      role="img"
+      aria-label={name}
+      data-sample-thumb=""
+      className="relative block size-16 overflow-hidden rounded-lg ring-1 ring-slate-200 dark:ring-slate-700"
+      style={{ backgroundColor: `color-mix(in oklab, ${colour} 14%, transparent)`, color: colour }}
+    >
+      <svg aria-hidden viewBox="0 0 64 64" className="absolute inset-0 size-full">
+        {SAMPLE_DRAWINGS[drawing % SAMPLE_DRAWINGS.length]}
+      </svg>
+    </span>
   );
 }
 

@@ -28,6 +28,11 @@ export type CardParts = {
   linkedGroups: readonly LinkedGroup[];
   canEdit: boolean;
   practice: boolean;
+  // A sample card (the type editor's Layout tab): only a picture, its pictures drawn rather than fetched.
+  sample: boolean;
+  // Whether the pinned comment box shows (a Comments field and the right to comment, or Plan AI to ask), so an
+  // empty feed only points below when something is there.
+  hasComposer: boolean;
   mobile: boolean;
   maximised: boolean;
   embedded: boolean;

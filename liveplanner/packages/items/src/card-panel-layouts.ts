@@ -36,7 +36,7 @@ export const CARD_PANEL_LAYOUT_LOOKS: Readonly<Record<CardPanelLayout, string>> 
     'Time in each status as a bar, what it waits on at the top, and its history told as a timeline.',
 };
 
-// When each one suits, in one line: the picker's hint, and what the agent tools and Describe a Plan are told.
+// When each one suits, in one line: what the agent tools and Describe a Plan are told.
 export const CARD_PANEL_LAYOUT_WHEN: Readonly<Record<CardPanelLayout, string>> = {
   'command-center': 'Tracked work items with statuses and pull requests: features, bugs, tasks.',
   'bento-hero':
@@ -45,6 +45,15 @@ export const CARD_PANEL_LAYOUT_WHEN: Readonly<Record<CardPanelLayout, string>> =
     'Collaborative or support work driven by discussion and AI: requests, tickets, reviews.',
   'card-story':
     'Long-running processes where time in each step matters: hiring, approvals, sales pipelines.',
+};
+
+// The type editor's Layout tab's shorter line on when each suits (docs/specs/026-plan/item-types.md "Editing a type":
+// Layout), one line beside a radio dot.
+export const CARD_PANEL_LAYOUT_HINT: Readonly<Record<CardPanelLayout, string>> = {
+  'command-center': 'Tracked work: features, bugs, tasks.',
+  'bento-hero': 'Visual cards with a cover: designs, events.',
+  'work-conversation': 'Work settled in discussion: requests, tickets.',
+  'card-story': 'Processes where time in each step matters.',
 };
 
 export const isCardPanelLayout = (v: unknown): v is CardPanelLayout =>

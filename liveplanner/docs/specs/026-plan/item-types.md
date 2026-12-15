@@ -235,6 +235,21 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       remove buttons, no **+** and no list, and **None** when it holds none.
     - **On the board** a card face keeps reading the value as text ("Design, Research"), the kind's glyph before it,
       as every custom value pill does: the face is drawn by the card's own SVG-sized pills, not this control.
+  - <a id="checkbox-fields"></a>**Checkbox** is ticked or not (stored as `true`, unticked as no value). The card
+    panel draws it as a **field box** (Thomas, 15 December 2026, Work Tracker 1849 option A): a 32 px bordered box with
+    the same border, radius and height as the Text, Number and Date boxes beside it, holding a 16 px tick box and the
+    word **Checked** or **Not checked**. Ticked, the box is filled in the brand colour with a white tick and the word
+    reads in the body colour at medium weight; unticked, the box is an empty outline and the word is muted. On a desktop
+    it hugs its words; on a phone it fills the row and is 44 px tall. A real `<label>` wraps a real checkbox input
+    (visually hidden, named by the field's name), so a press anywhere on the box toggles it, the word changes at once,
+    Space toggles it from the keyboard, focus shows the ring every control shows around the whole box, and a screen
+    reader hears "{Field name}, checkbox, checked". Hover lifts the border and tints the box. It sits at the top of its
+    Details row (`self-start`), so its centre meets the centre of the label's first line, as every 32 px control's
+    does; a wrapped label grows the row downward and the box stays level with its first line. Someone who may not
+    edit the card sees the same box with no border or fill, the tick box in the muted colour and the default cursor:
+    the state as text, nothing that looks pressable. The same control draws it in every [card layout](#card-layouts),
+    on every tab, in the Required Fields dialog and in the type editor's previews; it is the card field's own control,
+    so a checklist, a form's checkbox question and a setting's switch keep theirs.
   - <a id="phone-fields"></a>**Phone** is one phone number, typed freely and kept exactly as typed less surrounding
     spaces ("+44 20 7946 0958", "(020) 7946-0958"), up to 32 characters (`PHONE_MAX`). It is checked loosely
     (`isPhoneNumber`): only digits, spaces, brackets, dashes and one leading `+`, with at least 3 digits; anything
@@ -1526,13 +1541,26 @@ A custom tab's **Show When**, renaming a state and a state's **Entry Rules** are
     stays open) and a press outside. One radio group, each tile named "{Name} glyph", the chosen one pressed as before.
   - **Fields** (a section of Configuration, after General): a line saying "Laid out as the card's panel shows them.
     Add, move or rename to change it.", then the Fields and Tabs list below. **States**: the type's statuses (below).
-  - **Layout**: the type's [card layout](#card-layouts), one radio group of four tiles, two to a row (one on a phone),
-    named "Card layout". Each tile is a small drawing of the layout in the type's colour (the card panel in miniature:
-    its header, its columns and the shape of its signature part, the status track, the tiles, the chat column or the
-    time bar), then its name and, under it, one line on when it suits (the table above). The chosen tile is ringed in
-    the brand colour with a tick in its corner; hover lifts a tile's border, and focus shows the ring every control
-    shows. Arrow keys move between the tiles, as a radio group does. Under the tiles one quiet line says "Cards open
-    in this layout on every board. Nothing on the cards changes." A pick is part of the draft, saved with the type
+  - **Layout**: the type's [card layout](#card-layouts) as a **list and live preview** (Thomas, 15 December 2026,
+    Work Tracker 1847 option B). On the left, one radio group named "Card layout" of the four layouts, each a row of a
+    radio dot, its name and, under it, one short line on when it suits (`CARD_PANEL_LAYOUT_HINT`: "Tracked work:
+    features, bugs, tasks.", "Visual cards with a cover: designs, events.", "Work settled in discussion: requests,
+    tickets.", "Processes where time in each step matters."). Beside it, one **sample card**: a card of this type
+    drawn in the chosen layout by the card panel's own layout components, so it never drifts from a real card,
+    scaled to fit (a desktop panel's 768 px on a desktop, a phone's 390 px on a phone). Its caption says "A {Type}
+    card in **{Layout}**" with a quiet "Sample values" pill. The sample is built from the draft as it stands: the
+    type's colour, glyph, fields, tabs, names, display and states, each field holding a made-up but believable value
+    for its kind (a person's name, a date this week, a ticked box, the first option of a choice, a label, a checklist
+    part done, two short comment threads, a title and description chosen by the type's name, pictures drawn as small
+    scenes, charts and screens in the type's colour rather than fetched), redrawn as the draft changes without
+    saving. It has no pinned comment box, so its foot shows fields. The field the draft last added, renamed or changed
+    (against the type the editor opened on) is the one in sight: the sample opens on the tab holding it and scrolls
+    its column to it. It is only a picture: nothing in it takes a press or focus (`inert`), screen readers skip it
+    (the caption names it), it reads nothing from the network (no picture, no history), and none of its values is
+    ever saved to a card. The tab fits in about 300 px with no scrolling on a desktop; on a phone the sample sits
+    above the list, the full width. The chosen row is tinted and ringed in the brand colour with a filled dot and its
+    name in the brand colour; hover lifts a row's border; focus shows the ring every control shows. Arrow keys move
+    and pick, Home and End go to the ends, as a radio group does. A pick is part of the draft, saved with the type
     (Cancel drops it). Telemetry: `Plan` · `Changed` · `CardLayout` when someone picks another layout.
   - **Templates**: the type's [card templates](#card-templates), the list beside the chosen template's editor (on a
     phone, the list above it). Every edit is part of the draft, as the other tabs' are.

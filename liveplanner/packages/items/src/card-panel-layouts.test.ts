@@ -3,6 +3,7 @@ import {
   CARD_PANEL_LAYOUT_DEFAULT,
   CARD_PANEL_LAYOUT_GUIDE,
   CARD_PANEL_LAYOUT_NAMES,
+  CARD_PANEL_LAYOUT_HINT,
   CARD_PANEL_LAYOUT_WHEN,
   CARD_PANEL_LAYOUTS,
   cardPanelLayoutNamed,
@@ -41,6 +42,9 @@ describe('the four card layouts', () => {
     ]);
     for (const id of CARD_PANEL_LAYOUTS) {
       expect(CARD_PANEL_LAYOUT_WHEN[id].length).toBeGreaterThan(20);
+      // The picker's line is the shorter one, a single sentence.
+      expect(CARD_PANEL_LAYOUT_HINT[id].length).toBeLessThan(CARD_PANEL_LAYOUT_WHEN[id].length);
+      expect(CARD_PANEL_LAYOUT_HINT[id]).toMatch(/^[A-Z].{15,60}\.$/);
       expect(CARD_PANEL_LAYOUT_GUIDE).toContain(`${id} (${CARD_PANEL_LAYOUT_NAMES[id]})`);
     }
     expect(CARD_PANEL_LAYOUT_GUIDE).toContain('hiring');
