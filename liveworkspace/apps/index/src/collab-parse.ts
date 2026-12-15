@@ -237,7 +237,7 @@ export function parseAction(value: unknown): CollabActionInput | null {
 /** Makes one tab's threads and actions match the push in one batch. Rows go in through json_each, a statement per
  *  table whatever the count. */
 
-const SUGGESTION_KINDS = new Set(['replace', 'append']);
+const SUGGESTION_KINDS = new Set(['replace', 'append', 'remove']);
 
 /** A suggested edit waiting on a page (one-explorer-contracts.md "What an item pushes"), or null when malformed: its
  *  id, kind and time must be well formed and its owner an id or null; its texts are cut, never refused (`before` and

@@ -238,8 +238,8 @@ export type CollabPush = {
 };
 
 /** How a suggested edit changes its page: `replace` swaps the passage `before` for `after`; `append` adds `after` at
- *  the page's end (`before` empty). */
-export type CollabSuggestionKind = 'replace' | 'append';
+ *  the page's end (`before` empty); `remove` takes the passage `before` out (`after` empty). */
+export type CollabSuggestionKind = 'replace' | 'append' | 'remove';
 
 /** A suggested edit waiting on a page (one-explorer-contracts.md "What an item pushes"): an agent's change a person
  *  accepts or dismisses in the app. `ownerId` is the person it waits on, null for the item's owner; `agent` who
