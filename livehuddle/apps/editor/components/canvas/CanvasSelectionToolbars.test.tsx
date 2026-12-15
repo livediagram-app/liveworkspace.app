@@ -235,3 +235,22 @@ describe("a Poster's picture button", () => {
     expect(screen.queryByRole('button', { name: 'Choose Picture' })).toBeNull();
   });
 });
+
+// docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute": the multi-selection bar's Align, an Editor's.
+describe('Align on the multi-selection bar', () => {
+  it('is there for an Editor with the handler, before Duplicate', () => {
+    renderToolbars(true, { onAlignSelected: vi.fn() });
+    const labels = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    const align = labels.indexOf('Align selected elements');
+    expect(align).toBeGreaterThanOrEqual(0);
+    expect(align).toBeLessThan(labels.indexOf('Duplicate selected elements'));
+  });
+
+  it('is not there read-only, nor without the handler', () => {
+    renderToolbars(true, { onAlignSelected: vi.fn(), readOnly: true });
+    expect(screen.queryByRole('button', { name: 'Align selected elements' })).toBeNull();
+    cleanup();
+    renderToolbars(true);
+    expect(screen.queryByRole('button', { name: 'Align selected elements' })).toBeNull();
+  });
+});

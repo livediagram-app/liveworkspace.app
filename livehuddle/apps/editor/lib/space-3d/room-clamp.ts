@@ -25,7 +25,7 @@ const HALF_WALL = ROOM_WALL / 2;
 const HALF_GLASS = 2;
 
 /** The rectangular, unturned Rooms a piece can be kept inside, smallest first (the innermost wins). */
-function boxRooms(elements: readonly Element[]): ShapeElement[] {
+export function boxRooms(elements: readonly Element[]): ShapeElement[] {
   return elements
     .filter(
       (el): el is ShapeElement =>
@@ -35,7 +35,7 @@ function boxRooms(elements: readonly Element[]): ShapeElement[] {
 }
 
 /** A room's floor inside its walls' inner faces. */
-function innerFaces(room: ShapeElement): Box {
+export function innerFaces(room: ShapeElement): Box {
   const half = isGlassRoom(room) ? HALF_GLASS : HALF_WALL;
   return {
     x0: room.x + HALF_WALL + half,

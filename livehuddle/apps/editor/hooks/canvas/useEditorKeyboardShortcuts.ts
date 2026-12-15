@@ -16,6 +16,7 @@
 // references at attach time, so shortcuts fired through them
 // silently no-op'd.
 
+import { alignActionForKey } from '@liveworkspace/workbench/lib/align-actions';
 import { useEffect } from 'react';
 import { screenToPlan, space3DTurn, turnQuarter } from '@/lib/space-3d/space-3d-turn';
 import { isInMenuSurface, isPressableControl } from '@livehuddle/ui';
@@ -248,6 +249,14 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       if (e.shiftKey && e.code === 'Digit1') {
         e.preventDefault();
         live.onFitToScreen();
+        return;
+      }
+
+      // --- Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute") ---
+      // An Editor's Alt+letter, taken only when the selection offers the action; otherwise the key goes on as before.
+      const alignAction = live.isReadOnly ? null : alignActionForKey(e);
+      if (alignAction && live.onAlignSelection?.(alignAction)) {
+        e.preventDefault();
         return;
       }
 

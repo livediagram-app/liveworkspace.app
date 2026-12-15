@@ -9,6 +9,7 @@
 // drift between entry points.
 
 import type { ShapeMarker } from '@livehuddle/document';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { CommandSearchItem } from './search';
 import { selectionCommands } from './editor-commands-selection';
 import { itemCommandNames } from '@liveworkspace/workbench/lib/item-command-names';
@@ -35,6 +36,10 @@ export type CommandContext = {
   // True when the selection (single or multi) holds a piece of furniture that turns
   // (docs/specs/009-elements/furniture-facing.md): gates Rotate Left and Rotate Right.
   selectionTurns?: boolean;
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): Align with two or more
+  // selected; Distribute with three or more.
+  canAlign?: boolean;
+  canDistribute?: boolean;
   // True when the single selection is a plain shape (markers are shape-only).
   singleIsShape: boolean;
   // True when the single selection already carries a looping animation
@@ -63,6 +68,8 @@ export type CommandHandlers = {
   duplicateSelection: () => void;
   // A quarter turn of the selection's furniture: +1 clockwise, -1 anticlockwise.
   turn: (quarters: 1 | -1) => void;
+  // Align or Distribute the selection.
+  align: (action: AlignAction) => void;
   clearAnimation: () => void;
   setMarker: (marker: ShapeMarker | null) => void;
   createTab: () => void;

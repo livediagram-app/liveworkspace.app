@@ -1,3 +1,4 @@
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { SnapGuideStore } from '@/hooks/canvas/useSnapGuideState';
 import type { RemoteSelector } from '@/lib/presence-rows';
 import type { Dispatch, SetStateAction } from 'react';
@@ -315,6 +316,9 @@ export type CanvasProps = {
   // The selection toolbars' Rotate Left and Rotate Right (docs/specs/009-elements/furniture-facing.md "A turn"): a quarter
   // turn of every selected piece that turns. An Editor's alone; absent, no buttons.
   onTurnSelected?: (quarters: number) => void;
+  // The multi-selection bar's Align (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): an Editor's
+  // alone; absent, no button.
+  onAlignSelected?: (action: AlignAction) => void;
   // The visitor name prompt (IdentityPrompt).
   showIdentityPrompt: boolean;
   // The name tray: a guest visitor's name, defaulted, with Change Name and Keep It (first-edit.md).

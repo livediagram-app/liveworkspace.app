@@ -40,25 +40,41 @@ export function CanvasPaletteOverview() {
 
 // --- Selecting many ----------------------------------------------------------------------------
 
-/** A multi-selection with its floating toolbar: More, Filter Selection, Duplicate, Export
- *  and Delete, over the union of the selected elements. */
+/** A multi-selection with its floating toolbar: Filter Selection, Align, Rotate Left and Right (desks and sofas turn),
+ *  Duplicate, Export, Delete and More, over the union of the selected pieces. */
 export function MultiSelectionBar() {
-  const bx = 104;
+  const bx = 67;
   const by = 46;
   const ink = 'fill-none stroke-slate-500';
-  // The toolbar's buttons are icon-only: More, Filter Selection (the funnel), Duplicate,
-  // Export and Delete, in that order.
+  // The toolbar's buttons are icon-only, in this order, with a rule after the filter, after the turns, after
+  // Duplicate, after Export and after Delete.
   const icons: ReactNode[] = [
-    <g key="more" className="fill-slate-500">
-      <circle cx={-5} cy={0} r={1.6} />
-      <circle cx={0} cy={0} r={1.6} />
-      <circle cx={5} cy={0} r={1.6} />
-    </g>,
     <path
       key="filter"
       d="M-6 -5 H6 L1.5 1 V6 L-1.5 4 V1 Z"
       className={ink}
       strokeWidth={1.5}
+      strokeLinejoin="round"
+    />,
+    <g key="align" className={ink} strokeWidth={1.5} strokeLinecap="round">
+      <path d="M-6 -7 V7" />
+      <rect x={-3} y={-5} width={9} height={3.5} rx={1} />
+      <rect x={-3} y={1.5} width={5} height={3.5} rx={1} />
+    </g>,
+    <path
+      key="turn-left"
+      d="M-5 -1 A5 5 0 1 1 -2.5 4.3 M-5 -5 V-1 H-1"
+      className={ink}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />,
+    <path
+      key="turn-right"
+      d="M5 -1 A5 5 0 1 0 2.5 4.3 M5 -5 V-1 H1"
+      className={ink}
+      strokeWidth={1.5}
+      strokeLinecap="round"
       strokeLinejoin="round"
     />,
     <g key="dup" className={ink} strokeWidth={1.5}>
@@ -80,7 +96,14 @@ export function MultiSelectionBar() {
       strokeWidth={1.5}
       strokeLinejoin="round"
     />,
+    <g key="more" className="fill-slate-500">
+      <circle cx={-5} cy={0} r={1.6} />
+      <circle cx={0} cy={0} r={1.6} />
+      <circle cx={5} cy={0} r={1.6} />
+    </g>,
   ];
+  // A rule after the icon at each of these places.
+  const rules = [0, 3, 4, 5, 6];
   return (
     <Scene w={420} h={220}>
       <Room x={40} y={96} w={340} h={112} name="Desks" />
@@ -104,20 +127,23 @@ export function MultiSelectionBar() {
           strokeWidth={1.25}
         />
       ))}
-      <Panel x={bx} y={by} w={181} h={36}>
+      <Panel x={bx} y={by} w={286} h={36}>
         {icons.map((icon, i) => (
           <g key={i} transform={`translate(${bx + 20 + i * 35} ${by + 18})`}>
             {icon}
           </g>
         ))}
-        <line
-          x1={bx + 72}
-          y1={by + 8}
-          x2={bx + 72}
-          y2={by + 28}
-          className="stroke-slate-200"
-          strokeWidth={0.75}
-        />
+        {rules.map((i) => (
+          <line
+            key={i}
+            x1={bx + 37 + i * 35}
+            y1={by + 8}
+            x2={bx + 37 + i * 35}
+            y2={by + 28}
+            className="stroke-slate-200"
+            strokeWidth={0.75}
+          />
+        ))}
       </Panel>
     </Scene>
   );

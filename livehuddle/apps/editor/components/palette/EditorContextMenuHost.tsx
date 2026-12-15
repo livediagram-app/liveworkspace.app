@@ -1,5 +1,7 @@
 'use client';
 
+import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
+import { spaceAlignMemberCount } from '@/lib/space-align';
 import { useCallback } from 'react';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
@@ -63,6 +65,7 @@ export function EditorContextMenuHost() {
     commitLabel,
     addRoomSign,
     addSignsToEveryRoom,
+    alignSelection,
   } = useEditorContext();
   // The selection the menu acts on, read from the store while a menu is open: a closed menu never
   // renders for a selection change (docs/specs/008-canvas/blueprints/selection-store.md).
@@ -84,6 +87,9 @@ export function EditorContextMenuHost() {
     : null;
   const ctxMemberIds =
     multiSelectedIds.size > 0 ? [...multiSelectedIds] : ctxSelectedEl ? [ctxSelectedEl.id] : [];
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): two or more members;
+  // Distribute with three or more. A Door, or what rides with a selected Room, is no member.
+  const align = alignChoices(spaceAlignMemberCount(activeTab.elements, new Set(ctxMemberIds)));
   // An Arcade Machine's Clear High Scores (docs/specs/009-elements/social-pieces.md "Clearing"): one delta, the room's
   // like a posted score, so nobody's undo brings the table back.
   // A Room's Name section, where this session may rename it (share-roles.md "rename ... Space elements").
@@ -169,6 +175,8 @@ export function EditorContextMenuHost() {
       activeTabId={activeTab.id}
       onResetAspectRatio={resetAspectRatioSelected}
       onSetSize={setSizeSelected}
+      onAlign={align.align ? (action) => void alignSelection(action) : undefined}
+      alignDistribute={align.distribute}
       selectionElements={ctxMemberIds
         .map((id) => activeTab.elements.find((e) => e.id === id))
         .filter((e): e is NonNullable<typeof e> => e != null)}

@@ -17,6 +17,7 @@ import {
   IN_EVERY_APP_SECTION,
   type ShortcutSection,
 } from '@liveworkspace/workbench/lib/shortcut-sections';
+import { ALIGN_SHORTCUT_SECTION } from '@liveworkspace/workbench/lib/align-actions';
 import { REACTION_LABEL, REACTIONS } from '@livehuddle/document';
 import { AVATAR_BEHAVIOUR_KEYS, AVATAR_BURST_KEYS } from '@livehuddle/avatar/action-keys';
 import { AVATAR_REACTIONS } from '@livehuddle/avatar/reactions';
@@ -35,6 +36,9 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['R'], label: 'Rotate Right  (Shift: Rotate Left)' },
     ],
   },
+  // Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): from the one list the
+  // menus read.
+  ALIGN_SHORTCUT_SECTION,
   {
     heading: 'Tools',
     rows: [

@@ -451,6 +451,13 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'titleCaseType(pattern): a background pattern',
   },
   // A piece of furniture turned by Rotate Left or Rotate Right (docs/specs/009-elements/furniture-facing.md).
+  // Align and Distribute (livehuddle docs/specs/008-canvas/canvas-and-palette.md "Align and Distribute"): ALIGN_TELEMETRY.
+  'apps/editor/hooks/canvas/useAlignSelection.ts Element·Changed': {
+    values: [
+      ...['AlignLeft', 'AlignCentre', 'AlignRight', 'AlignTop', 'AlignMiddle', 'AlignBottom'],
+      ...['DistributeHorizontally', 'DistributeVertically'],
+    ],
+  },
   'apps/editor/hooks/canvas/useDataShapeSetters.ts Element·Changed': {
     values: ['Sofa', 'Chair', 'Desk', 'Lockers', 'Meeting-table', 'Vending-machine'],
     open: 'shapeTelemetryToken of the turned piece: any furniture that turns',

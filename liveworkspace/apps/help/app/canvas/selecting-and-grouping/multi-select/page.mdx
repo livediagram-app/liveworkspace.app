@@ -153,20 +153,26 @@ However you gathered it, a multi-selection behaves as one. Press any part of it 
 
 <Figure
   app="livehuddle"
-  caption="The multi-selection toolbar: More, the kind filter, Duplicate, Export and Delete."
+  caption="The multi-selection toolbar: the kind filter, Align, Rotate Left and Right, Duplicate, Export, Delete and More."
 >
   <HuddleCanvasBasics.MultiSelectionBar />
 </Figure>
 
 You can also copy and paste the selection, delete it with Delete or Backspace, nudge it with the arrow keys (hold Shift for 10 pixels at a time), or open the right-click menu to restyle the lot at once.<NotFor app="livehuddle"> Locked members are kept when you delete. To give them all one element's look, use the [format painter](/help/selection-modes/format-painter/), which paints one element per click.</NotFor>
 
-<NotFor app="livehuddle">
-
 **Align and Distribute.** The toolbar's **Align** button (also **Align** in the right-click menu, and the command palette) lines the selection up on its **Left**, **Centre** or **Right** edge, or its **Top**, **Middle** or **Bottom**. With three or more selected, **Distribute Horizontally** and **Distribute Vertically** space them so the gaps between them are equal, the first and last staying put. The keys are `⌥A`, `⌥H`, `⌥D`, `⌥W`, `⌥V` and `⌥S`, and `⌥⇧H` and `⌥⇧V` to distribute (Alt on Windows and Linux).
+
+<NotFor app="livehuddle">
 
 A rotated element lines up by the box round it as you see it. A locked element (or one on a locked layer<ForApps app="livedesign,livedocuments"> or page</ForApps>) stays where it is while the rest line up on the selection around it, so lock one to align the others to it. A frame brings what it holds.<ForApps app="livedesign"> Elements a stack lays out keep their places, so align the stack itself.</ForApps><ForApps app="livedesign,livedocuments"> With **one** element on a page selected, its right-click menu's **Align to Page** lines it up on the page (<Per livedesign="a wireframe's screen" livedocuments="the slide or infographic" />), and the command palette has **Align Centre to Page** and the rest.</ForApps> Each is one step: `⌘Z` puts everything back, and everyone <Per livedesign="on the design" livediagram="on the diagram" all="working with you" /> sees it at once.
 
 </NotFor>
+
+<AppNote app="livehuddle">
+
+A turned piece lines up by the box round it as you see it. A **Room**, **Corridor** or **Office Pod** brings its Doors, Windows and everything standing in it, so every Door stays where it was on its wall. A Door or Window you select stays on its wall, and a piece standing inside a room you have not selected stays inside that room: it stops at the wall rather than going through it, so it can stop short of the line. A piece someone else has selected stays where it is while the rest line up on it. Each is one step: `⌘Z` puts everything back, and everyone in the Space sees it at once.
+
+</AppNote>
 
 <Tip>
   Clicking an empty patch of canvas clears the current selection (a right-click there does too, as
