@@ -930,6 +930,7 @@ what differs), and the frost's budget.
   asks for no picture: its app's prism on its own light says "No preview yet".
 - **The pocket.** The folder's frosted pocket over the sheet's foot holds the name (15 px extra bold, 13.5 px on a
   phone, two lines at most, then an ellipsis), the line under it and the coin row. It grows to fit a second line.
+  The sheet is a link named "Open <title>" and the name a link named by its words, as a List row's is.
 - **The line under the name.** In sentence case, with what the item is: "Canvas · 10 days ago", "Slide deck · 2
   hours ago". The kind is the app's ("Canvas", "Plan", "Design", "Space", "Knowledgebase"), and a document's is its
   leading page kind ("Slide deck", "Article", "Infographic", "Flashcards"; "Document" until one is chosen) from

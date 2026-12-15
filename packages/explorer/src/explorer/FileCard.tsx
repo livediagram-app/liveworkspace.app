@@ -355,17 +355,18 @@ export const FileCard = memo(function FileCard({
                 />
               </span>
             ) : (
-              // The pocket lets the pointer through to the sheet's link, so a press on the name opens it too.
-              <span
+              // The name is a link named by its words, as a list row's is, beside the sheet's "Open" link.
+              <Link
+                href={bits.href}
                 data-file-title=""
-                className={`line-clamp-2 min-w-0 flex-1 cursor-pointer break-words text-[13.5px] font-extrabold leading-[18px] tracking-[-0.02em] sm:text-[15px] sm:leading-5 ${
+                className={`pointer-events-auto line-clamp-2 min-w-0 flex-1 cursor-pointer break-words text-[13.5px] font-extrabold leading-[18px] tracking-[-0.02em] sm:text-[15px] sm:leading-5 ${
                   trashed
                     ? 'text-slate-600 dark:text-slate-300'
                     : 'text-[#17153a] dark:text-slate-100'
                 }`}
               >
                 {title}
-              </span>
+              </Link>
             )}
             {renderItemMark ? (
               <span className="pointer-events-auto flex shrink-0">

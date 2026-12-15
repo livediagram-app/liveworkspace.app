@@ -105,6 +105,8 @@ describe('the file card', () => {
     expect(screen.getByRole('link', { name: 'Open Item 1' }).getAttribute('href')).toBe(
       '/open/item-1',
     );
+    // The name is a link of its own, named by its words, as a List row's is.
+    expect(screen.getByRole('link', { name: 'Item 1' }).getAttribute('href')).toBe('/open/item-1');
   });
 
   it('wears its marks as named glyphs: none for a private item, the app’s coin saying "only you"', async () => {
