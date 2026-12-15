@@ -4,7 +4,7 @@
 // order and each page's questions, with Add a Question (the gallery) and Draft for Me; Learners who it is for and when
 // it is due; Results each person's progress and answers, with Export; Settings its title, pass mark, AI marking,
 // Open or Draft, and Delete. Questions an agent or the AI drafted wait as suggestions to Add or Dismiss.
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, useId, type ReactNode } from 'react';
 import {
   QUESTION_STYLE_NAMES,
   type BuilderQuestion,
@@ -66,21 +66,61 @@ import {
   STYLE_ICONS,
   UpIcon,
 } from './course-icons';
+import { createPortal } from 'react-dom';
+import { PopoverOrSheet } from '@liveworkspace/workbench/components/primitives/PopoverOrSheet';
+import { DialogCloseButton } from '@liveworkspace/ui';
+import { HERO_TOKEN_STYLE, HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
+import {
+  courseLearnersHeroArt,
+  courseResultsHeroArt,
+  courseSettingsHeroArt,
+} from './CourseHeroArt';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
-import { ProgressBar, StatusPill, dayText } from './course-parts';
+import { ProgressBar, dayText } from './course-parts';
+import { CoursePageThumb } from './CoursePageView';
 import { NoQuestionsYet } from './NoQuestionsYet';
 import { QuestionEditor, emptyBody, type QuestionDraft } from './QuestionEditor';
 
-type Tab = 'content' | 'learners' | 'results' | 'settings';
+type Panel = 'learners' | 'results' | 'settings';
+
+// Each opens as a popover wearing the hero band with art of its own (dialog-hero-header.md "the popovers").
+const PANELS: { value: Panel; label: string; tip: string; width: number; art: HeroArt }[] = [
+  {
+    value: 'learners',
+    label: 'Learners',
+    tip: 'Who the course is for, and when it is due.',
+    width: 440,
+    art: courseLearnersHeroArt,
+  },
+  {
+    value: 'results',
+    label: 'Results',
+    tip: 'Who has started and passed, and their answers.',
+    width: 560,
+    art: courseResultsHeroArt,
+  },
+  {
+    value: 'settings',
+    label: 'Settings',
+    tip: 'Name, pass mark, AI marking and more.',
+    width: 440,
+    art: courseSettingsHeroArt,
+  },
+];
 
 export function CourseBuild({
   session,
   courseId,
   onDeleted,
   onChanged,
+  partsSlot,
+  actionsSlot,
 }: {
   session: AskSession;
   courseId: string;
+  // Where its parts' switch and Open to Learners go (CoursesView's bottom right and header).
+  partsSlot: HTMLElement | null;
+  actionsSlot: HTMLElement | null;
   onDeleted: () => void;
   // A change the list shows too (its title in the header, Draft or Open).
   onChanged: () => void;
@@ -88,7 +128,10 @@ export function CourseBuild({
   const { who, documentId } = session;
   const toast = useToast();
   const [data, setData] = useState<CourseResponse | null>(null);
-  const [tab, setTab] = useState<Tab>('content');
+  // Learners, Results and Settings open over the course from the bottom right; the content stays open beneath.
+  const [panel, setPanel] = useState<{ which: Panel; anchor: HTMLElement } | null>(null);
+  const openPanel = panel ? PANELS.find((p) => p.value === panel.which) : undefined;
+  const panelTitleId = useId();
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
 
@@ -144,111 +187,143 @@ export function CourseBuild({
   };
 
   return (
-    <div className="px-4 py-5 sm:px-6">
-      {/* The header names the course; here, its parts and whether it is open. */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex min-w-0 flex-1 overflow-x-auto">
-          <SegmentedToggle<Tab>
-            label="Course"
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: 'content', label: 'Content', description: 'The pages and their questions.' },
-              {
-                value: 'learners',
-                label: 'Learners',
-                description: 'Who the course is for, and when it is due.',
-              },
-              {
-                value: 'results',
-                label: 'Results',
-                description: 'Who has started and passed, and their answers.',
-              },
-              {
-                value: 'settings',
-                label: 'Settings',
-                description: 'Title, pass mark, AI marking and more.',
-              },
-            ]}
-          />
-        </div>
-        <StatusPill status={course.state === 'draft' ? 'draft' : 'open'} />
-        {course.state === 'draft' ? (
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={busy}
-            onClick={() => (unready.length ? setOpening(true) : openCourse())}
-          >
-            Open to Learners
-          </Button>
-        ) : null}
-        {course.state === 'draft' ? (
-          <ConfirmDialog
-            open={opening}
-            title="Open With Pages Unchecked?"
-            message={`${unready.map((st) => st.title).join(', ')} ${unready.length === 1 ? 'has' : 'have'} no questions yet, so learners only read ${unready.length === 1 ? 'it' : 'them'}. Add questions first, or open it as it is.`}
-            confirmLabel="Open Anyway"
-            onConfirm={openCourse}
-            onCancel={() => setOpening(false)}
-          />
-        ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onClick={() => change({ state: 'draft' })}
-          >
-            Back to Draft
-          </Button>
-        )}
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* The course's parts float at the view's bottom right, beside Learn or Build (courses.md "Learn and Build"). */}
+      {partsSlot
+        ? createPortal(
+            <div
+              role="toolbar"
+              aria-label="Course"
+              className="pointer-events-auto flex animate-fade-in items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-lg shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
+            >
+              {PANELS.map((p) => {
+                const on = panel?.which === p.value;
+                return (
+                  <Tooltip key={p.value} label={p.tip}>
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-expanded={on}
+                      onClick={(e) =>
+                        setPanel(on ? null : { which: p.value, anchor: e.currentTarget })
+                      }
+                      className={`flex h-9 items-center rounded-md px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 ${on ? 'bg-brand-50 text-brand-800 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}`}
+                    >
+                      {p.label}
+                    </button>
+                  </Tooltip>
+                );
+              })}
+            </div>,
+            partsSlot,
+          )
+        : null}
+      {/* A Draft opens from the header; an open course says nothing more there. */}
+      {actionsSlot && course.state === 'draft'
+        ? createPortal(
+            <>
+              <Button
+                variant="primary"
+                size="xs"
+                disabled={busy}
+                onClick={() => (unready.length ? setOpening(true) : openCourse())}
+              >
+                Open to Learners
+              </Button>
+              <ConfirmDialog
+                open={opening}
+                title="Open With Pages Unchecked?"
+                message={`${unready.map((st) => st.title).join(', ')} ${unready.length === 1 ? 'has' : 'have'} no questions yet, so learners only read ${unready.length === 1 ? 'it' : 'them'}. Add questions first, or open it as it is.`}
+                confirmLabel="Open Anyway"
+                onConfirm={openCourse}
+                onCancel={() => setOpening(false)}
+              />
+            </>,
+            actionsSlot,
+          )
+        : null}
+      <div className="flex min-h-0 flex-1 flex-col">
+        <Content
+          session={session}
+          data={data}
+          busy={busy}
+          run={run}
+          reload={load}
+          setData={setData}
+        />
       </div>
-      <div className="mt-5">
-        {tab === 'content' ? (
-          <Content
-            session={session}
-            data={data}
-            busy={busy}
-            run={run}
-            reload={load}
-            setData={setData}
-          />
-        ) : tab === 'learners' ? (
-          <Learners
-            data={data}
-            busy={busy}
-            change={change}
-            onRemind={() =>
-              run(
-                () => apiRemindCourse(who, documentId, courseId),
-                (d) => {
-                  setData(d);
-                  track('UI', 'Used', 'CourseReminded');
-                  toast.success('Asked again. Everyone not yet passed has it in their Inbox.');
-                },
-              )
-            }
-          />
-        ) : tab === 'results' ? (
-          <Results session={session} data={data} />
-        ) : (
-          <Settings
-            data={data}
-            busy={busy}
-            change={change}
-            onDelete={() =>
-              run(
-                () => apiDeleteCourse(who, documentId, courseId),
-                () => {
-                  track('UI', 'Used', 'CourseDeleted');
-                  toast.success(`${course.title} deleted.`);
-                  onDeleted();
-                },
-              )
-            }
-          />
-        )}
-      </div>
+      {panel ? (
+        <PopoverOrSheet
+          anchor={panel.anchor}
+          name={openPanel!.label}
+          width={openPanel!.width}
+          align="end"
+          onClose={() => setPanel(null)}
+        >
+          {(sheet) => (
+            <div
+              role="group"
+              aria-labelledby={panelTitleId}
+              className="relative flex max-h-[min(42rem,calc(100dvh-8rem))] min-h-0 flex-col [border-radius:inherit] [color-scheme:light] dark:[color-scheme:dark]"
+              style={HERO_TOKEN_STYLE}
+            >
+              <HeroDialogHeader
+                art={openPanel!.art}
+                titleId={panelTitleId}
+                title={openPanel!.label}
+                subtitle={openPanel!.tip}
+                underHandle={sheet}
+                // The title and its line stop short of the art in the bottom right and the close above it.
+                className="max-sm:pr-[4.5rem] sm:pr-[7.5rem]"
+              />
+              <div className="min-h-0 flex-1 overflow-y-auto p-4">
+                {panel.which === 'learners' ? (
+                  <Learners
+                    data={data}
+                    busy={busy}
+                    change={change}
+                    onRemind={() =>
+                      run(
+                        () => apiRemindCourse(who, documentId, courseId),
+                        (d) => {
+                          setData(d);
+                          track('UI', 'Used', 'CourseReminded');
+                          toast.success(
+                            'Asked again. Everyone not yet passed has it in their Inbox.',
+                          );
+                        },
+                      )
+                    }
+                  />
+                ) : panel.which === 'results' ? (
+                  <Results session={session} data={data} />
+                ) : (
+                  <Settings
+                    data={data}
+                    busy={busy}
+                    change={change}
+                    onDelete={() =>
+                      run(
+                        () => apiDeleteCourse(who, documentId, courseId),
+                        () => {
+                          track('UI', 'Used', 'CourseDeleted');
+                          toast.success(`${course.title} deleted.`);
+                          onDeleted();
+                        },
+                      )
+                    }
+                  />
+                )}
+              </div>
+              {/* Centred on the band's row with a hero header's inset, as Get Started's close; last in the DOM, so
+                  opening focuses the panel's first control. */}
+              <div className="absolute right-4 top-7 sm:right-6">
+                <DialogCloseButton onClick={() => setPanel(null)} />
+              </div>
+            </div>
+          )}
+        </PopoverOrSheet>
+      ) : null}
     </div>
   );
 }
@@ -389,18 +464,13 @@ function Content({
     );
 
   return (
-    <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+    // Three panes, as Ask: the course's pages down a sidebar, the page in the middle, its questions down the right.
+    <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden">
       <aside
-        className="lg:sticky lg:top-5 lg:w-[17rem] lg:shrink-0"
+        className="flex shrink-0 flex-col border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50 lg:w-80 lg:border-r lg:border-b-0"
         aria-label="Pages in this course"
       >
-        <div className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700/70 dark:bg-slate-900">
-          <p className="flex items-baseline gap-1.5 px-1.5 pb-2 text-[13px] font-semibold text-slate-900 dark:text-slate-100">
-            Pages
-            <span className="font-normal tabular-nums text-slate-500 dark:text-slate-400">
-              {data.steps.length}
-            </span>
-          </p>
+        <div className="min-h-0 flex-1 p-3 lg:overflow-y-auto">
           <ol className="flex flex-col gap-0.5">
             {data.steps.map((s, i) => {
               const count = (data.questions as BuilderQuestion[]).filter(
@@ -418,27 +488,38 @@ function Content({
                       setSelected(s.id);
                       setEditing(null);
                     }}
-                    className={`flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 ${s.id === step?.id ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60'}`}
+                    // A preview of the page, as livedocuments' Contents shows each slide: its number at the left,
+                    // the page's top under its name.
+                    className={`flex w-full items-start gap-2.5 rounded-lg p-2 text-left text-[13px] motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 ${s.id === step?.id ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/60'}`}
                   >
-                    <span className="w-4 text-center text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
+                    <span className="mt-0.5 w-4 shrink-0 text-center text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
                       {i + 1}
                     </span>
-                    <span
-                      className={`min-w-0 flex-1 truncate ${s.missing ? 'line-through opacity-60' : ''}`}
-                    >
-                      {s.title}
-                    </span>
-                    {suggested ? (
-                      <span className="rounded-full bg-violet-50 px-1.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">
-                        {suggested} new
+                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <span
+                        className={`block aspect-[16/10] overflow-hidden rounded-md bg-white ring-1 dark:bg-slate-900 motion-safe:transition-shadow ${s.id === step?.id ? 'ring-2 ring-brand-500' : 'ring-slate-900/10 dark:ring-white/10'}`}
+                      >
+                        <CoursePageThumb tabId={s.tab} />
                       </span>
-                    ) : null}
-                    <StepCheckNote check={s.check} count={count} />
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span
+                          className={`min-w-0 flex-1 truncate ${s.missing ? 'line-through opacity-60' : ''}`}
+                        >
+                          {s.title}
+                        </span>
+                        {suggested ? (
+                          <span className="rounded-full bg-violet-50 px-1.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">
+                            {suggested} new
+                          </span>
+                        ) : null}
+                        <StepCheckNote check={s.check} count={count} />
+                      </span>
+                    </span>
                   </button>
                   {data.steps.length > 1 ? (
                     // Order, for the selected page or on hover: the order is the order people read in.
                     <span
-                      className={`absolute top-1/2 right-1 -translate-y-1/2 items-center gap-0.5 rounded-md bg-white pl-1 shadow-[-8px_0_8px_white] group-hover/step:flex group-focus-within/step:flex dark:bg-slate-900 dark:shadow-[-8px_0_8px_rgb(15_23_42)] hidden`}
+                      className={`absolute top-3 right-3 items-center gap-0.5 rounded-md bg-white/95 p-0.5 shadow-sm ring-1 ring-slate-900/10 group-hover/step:flex group-focus-within/step:flex dark:bg-slate-900/95 dark:ring-white/10 hidden`}
                     >
                       <MoveButton
                         label={`Move ${s.title} up`}
@@ -460,18 +541,20 @@ function Content({
               );
             })}
           </ol>
-          <Button
-            variant="secondary"
-            size="xs"
-            className="mt-2 w-full"
+        </div>
+        {/* Pinned at the sidebar's foot, as livedocuments' Contents ends on Add Slide. */}
+        <div className="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
+          <button
+            type="button"
             onClick={() => setPicking(true)}
+            className="optical-edges flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/20 dark:hover:text-brand-100"
           >
             <AddIcon />
             <span>Add Pages</span>
-          </Button>
+          </button>
         </div>
       </aside>
-      <div className="min-w-0 flex-1 xl:order-3 xl:w-[28rem] xl:flex-none 2xl:w-[32rem]">
+      <div className="min-w-0 flex-1 border-slate-200 px-4 pt-5 pb-24 sm:px-6 lg:overflow-y-auto xl:order-3 xl:w-[28rem] xl:flex-none xl:border-l xl:px-5 2xl:w-[32rem] dark:border-slate-800">
         {!step ? (
           <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-14 text-center dark:border-slate-700">
             <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
@@ -613,7 +696,7 @@ function Content({
       {step ? (
         <aside
           aria-label={`${step.title}, as learners read it`}
-          className={`hidden min-w-0 flex-1 rounded-2xl selection:bg-brand-300/40 xl:order-2 xl:sticky xl:top-5 xl:block xl:max-h-[calc(100dvh-10rem)] xl:overflow-y-auto motion-safe:transition-shadow motion-safe:duration-200 dark:selection:bg-brand-400/30 ${editing ? 'ring-2 ring-brand-500/40' : ''}`}
+          className={`hidden min-w-0 flex-1 selection:bg-brand-300/40 xl:order-2 xl:block xl:overflow-y-auto motion-safe:transition-shadow motion-safe:duration-200 dark:selection:bg-brand-400/30 ${editing ? 'ring-2 ring-brand-500/40 ring-inset' : ''}`}
           // While a question is open, words selected here become its passage.
           onMouseUp={() => {
             if (!editing) return;
@@ -904,7 +987,7 @@ function Learners({
   const open = course.state === 'open';
 
   return (
-    <div className="mx-auto grid max-w-5xl items-start gap-5 lg:grid-cols-2">
+    <div className="flex flex-col gap-4">
       <section className={CARD} aria-labelledby="learners-who">
         <h3 id="learners-who" className={CARD_TITLE}>
           Who It’s For
@@ -1140,7 +1223,7 @@ function Results({ session, data }: { session: AskSession; data: CourseResponse 
     );
   if (!ready)
     return (
-      <div className="mx-auto flex max-w-5xl flex-col gap-3" aria-busy aria-label="Loading results">
+      <div className="flex flex-col gap-3" aria-busy aria-label="Loading results">
         {[0, 1, 2].map((i) => (
           <div
             key={i}
@@ -1152,7 +1235,7 @@ function Results({ session, data }: { session: AskSession; data: CourseResponse 
   const passed = ready.rows.filter((r) => r.passed).length;
   const started = ready.rows.filter((r) => r.started).length;
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <dl className="flex gap-8">
           {(
@@ -1412,7 +1495,7 @@ function Settings({
     ? [...PASS_MARKS]
     : [...PASS_MARKS, course.passMark].sort((a, b) => a - b);
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <section className={`${CARD} flex flex-col gap-5`} aria-label="About the course">
         <label className="flex flex-col gap-1.5">
           <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">Name</span>

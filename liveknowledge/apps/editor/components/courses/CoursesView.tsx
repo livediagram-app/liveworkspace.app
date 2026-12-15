@@ -4,8 +4,8 @@
 // Editors included (every team member is an Editor, so most people who can build mostly take courses); an Editor
 // switches to Build in the header, remembered on this device. Learn lists my courses and opens one to take it page by
 // page; Build lists every course, Drafts too, and opens one to change it.
-import { useCallback, useEffect, useState } from 'react';
-import { Button, SegmentedToggle } from '@liveknowledge/ui';
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { Button, Tooltip } from '@liveknowledge/ui';
 import { KnowledgeViewHeader } from '@/components/ask/KnowledgeViewFrame';
 import { useAskSession } from '@/components/ask/useAskSession';
 import { useToast } from '@/hooks/ui/useToast';
@@ -30,6 +30,9 @@ export function CoursesView() {
   const session = useAskSession();
   const toast = useToast();
   const mode = useCoursesMode();
+  // Where an open course puts its own controls: its parts beside Learn or Build, Open to Learners in the header.
+  const [partsSlot, setPartsSlot] = useState<HTMLDivElement | null>(null);
+  const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
   const open = useOpenCourse();
   const setOpen = (id: string | null) => showCourse(id);
   const [list, setList] = useState<ListState>({ status: 'loading' });
@@ -94,9 +97,17 @@ export function CoursesView() {
   if (!session) return null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <KnowledgeViewHeader
         title={open ? openTitle : 'Courses'}
+        onRename={
+          open && builds && who && documentId
+            ? (title: string) =>
+                void apiChangeCourse(who, documentId, open, { title })
+                  .then(() => refresh())
+                  .catch((err: unknown) => toast.error(courseFailureText(err)))
+            : undefined
+        }
         about={COURSES_ABOUT}
         back={
           open
@@ -111,35 +122,15 @@ export function CoursesView() {
             : undefined
         }
       >
-        {builds ? (
-          <SegmentedToggle<CoursesMode>
-            label="Mode"
-            value={shownMode}
-            onChange={setMode}
-            options={[
-              {
-                value: 'learn',
-                label: 'Learn',
-                logo: <LearnIcon />,
-                description: 'Take the courses assigned to you.',
-              },
-              {
-                value: 'build',
-                label: 'Build',
-                logo: <BuildIcon />,
-                description: 'Make and change courses, and see who has finished.',
-              },
-            ]}
-          />
-        ) : null}
         {shownMode === 'build' && !open ? (
           <Button variant="primary" size="xs" onClick={() => setNaming(true)}>
             <AddIcon />
             <span>New Course</span>
           </Button>
         ) : null}
+        <div ref={setActionsSlot} className="contents" />
       </KnowledgeViewHeader>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {offline ? (
           <p className="mx-auto max-w-xl px-6 py-16 text-center text-sm text-slate-600 dark:text-slate-300">
             Courses need the knowledgebase online. This one is kept in this browser only.
@@ -148,6 +139,8 @@ export function CoursesView() {
           shownMode === 'build' ? (
             <CourseBuild
               key={open}
+              partsSlot={partsSlot}
+              actionsSlot={actionsSlot}
               session={session}
               courseId={open}
               onDeleted={() => {
@@ -169,6 +162,18 @@ export function CoursesView() {
           />
         )}
       </div>
+      {/* Bottom right: an open course's parts (its own switch, put here by CourseBuild), then Learn or Build. */}
+      <div className="pointer-events-none absolute right-4 bottom-4 z-[var(--z-panel)] flex items-center gap-2">
+        <div ref={setPartsSlot} className="contents" />
+        {builds ? (
+          <FloatingSwitch<CoursesMode>
+            label="Mode"
+            value={shownMode}
+            onChange={setMode}
+            options={MODES}
+          />
+        ) : null}
+      </div>
       {naming ? (
         <NewCourseDialog
           busy={making}
@@ -179,3 +184,53 @@ export function CoursesView() {
     </div>
   );
 }
+
+/** A floating switch in the view's bottom right, as livediagram's zoom controls float on its canvas: the same
+ *  surface, height and press states, so it reads as part of the family (courses.md "Learn and Build"). */
+export function FloatingSwitch<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: { value: T; label: string; tip: string; Icon?: () => ReactElement }[];
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="pointer-events-auto flex animate-fade-in items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-lg shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
+    >
+      {options.map(({ value: v, label: name, tip, Icon }) => {
+        const on = value === v;
+        return (
+          <Tooltip key={v} label={tip}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(v)}
+              className={`flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 ${on ? 'bg-brand-50 text-brand-800 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}`}
+            >
+              {Icon ? <Icon /> : null}
+              <span>{name}</span>
+            </button>
+          </Tooltip>
+        );
+      })}
+    </div>
+  );
+}
+
+const MODES: { value: CoursesMode; label: string; tip: string; Icon: () => ReactElement }[] = [
+  { value: 'learn', label: 'Learn', tip: 'Take the courses assigned to you.', Icon: LearnIcon },
+  {
+    value: 'build',
+    label: 'Build',
+    tip: 'Make and change courses, and see who has finished.',
+    Icon: BuildIcon,
+  },
+];

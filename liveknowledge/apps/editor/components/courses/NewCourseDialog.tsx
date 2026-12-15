@@ -15,7 +15,7 @@ import {
 } from '@liveknowledge/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { courseQuestionHeroArt } from './AddQuestionHeroArt';
+import { newCourseHeroArt } from './CourseHeroArt';
 
 export type NewCourse = {
   title: string;
@@ -73,7 +73,7 @@ export function NewCourseDialog({
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="lg" phoneSheet>
       <HeroDialogHeader
-        art={courseQuestionHeroArt}
+        art={newCourseHeroArt}
         titleId={titleId}
         title="New Course"
         subtitle="Name it and set the basics. Pages and questions come next."

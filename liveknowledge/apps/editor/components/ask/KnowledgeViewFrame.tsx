@@ -14,6 +14,8 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 import { uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 import { ViewBackChevron, type ViewBack } from './ViewBackChevron';
+import { InlineRenameInput } from '@liveworkspace/workbench/components/primitives/InlineRenameInput';
+import { Tooltip } from '@liveknowledge/ui';
 
 /** A zero-height mark in the editor's column: the frame starts at its top, under anything in the flow above it (an
  *  approver's banner). */
@@ -111,14 +113,18 @@ export function KnowledgeViewHeader({
   title,
   about,
   back,
+  onRename,
   children,
 }: {
   title: string;
   about: string;
   back?: ViewBack | undefined;
+  // Given, the name is a button that renames what the view has open (a course), in place.
+  onRename?: ((name: string) => void) | undefined;
   children?: ReactNode;
 }) {
   const titleId = useId();
+  const [renaming, setRenaming] = useState(false);
   const phone = useIsMobileViewport();
   const toolbarScale = useUiScale('toolbar');
   const band = phone ? undefined : Math.round(toolbarTopClearancePx(toolbarScale));
@@ -144,7 +150,31 @@ export function KnowledgeViewHeader({
             and the 14px name were each centred in the row, so their baselines missed by a pixel and read crooked. */}
         <div data-view-heading="" className="flex min-w-0 flex-1 flex-col justify-center">
           <h1 id={titleId} className="truncate text-sm font-semibold leading-5 tracking-tight">
-            {title}
+            {onRename && renaming ? (
+              <InlineRenameInput
+                initial={title}
+                ariaLabel={`Rename ${title}`}
+                className="-mx-1.5 w-full max-w-md rounded-md border border-brand-400 bg-white px-1.5 text-sm font-semibold leading-5 outline-none dark:bg-slate-900"
+                onCommit={(name) => {
+                  setRenaming(false);
+                  const next = name.trim();
+                  if (next && next !== title) onRename(next);
+                }}
+                onCancel={() => setRenaming(false)}
+              />
+            ) : onRename ? (
+              <Tooltip label="Rename">
+                <button
+                  type="button"
+                  onClick={() => setRenaming(true)}
+                  className="-mx-1.5 max-w-full truncate rounded-md px-1.5 text-left transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:hover:bg-slate-800"
+                >
+                  {title}
+                </button>
+              </Tooltip>
+            ) : (
+              title
+            )}
           </h1>
           <p className="hidden truncate text-xs leading-4 text-slate-600 lg:block dark:text-slate-400">
             {about}

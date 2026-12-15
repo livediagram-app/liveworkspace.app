@@ -63,9 +63,12 @@ who can build a course will mostly take them. The Courses view therefore has two
   take, each with my progress. A course opens to its steps; a step shows the page, then its check.
 - **Build** is an Editor's other mode, reached by a **Learn | Build** switch in the view's header. It is remembered on
   this device (decided). A Viewer, Participant, guest or agent never sees the switch.
-- Build holds a course's tabs: **Content** (the steps and their questions), **Learners** (assigning, and who has
-  started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Settings** (title,
-  description, pass mark, due date, AI marking, Open or Draft, Delete).
+- Build opens a course to its content (the steps and their questions); its other parts sit in a bar at the view's
+  bottom right and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
+  who has started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Settings**
+  (title, description, pass mark, due date, AI marking, Open or Draft, Delete). Each popover wears the hero header
+  with art of its own ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)),
+  as New Course and Add a Question do. The course's name in the header renames it in place.
 - **New Course** opens a dialog first (Thomas, 2026-12-15: "when I click new course I should have a modal to be able to
   name it and setup any basic settings"): Name (required), Description, Who It's For (Everyone in the Team or The
   Whole Organisation; people one by one are chosen later in Learners), Due and Pass Mark (60 to 100%, 80% by default).
