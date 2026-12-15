@@ -517,6 +517,30 @@ describe('under a dialog', () => {
   });
 });
 
+// Work Tracker 1864 follow-up: a template start panel is no modal, yet a notice never stands over it.
+describe('under a start panel', () => {
+  it('waits while one is open, its time held, and shows when it closes', () => {
+    vi.useFakeTimers();
+    const t = setup({ covered: true }, { open: false });
+    t.answer({ threads: [thread()] });
+    expect(notice()).toBeNull();
+    expect(t.center.current()!.count).toEqual({
+      n: 1,
+      href: '/explorer/inbox?at=t%3Alivediagram%3Ad1%3At1%3Ae1',
+    });
+    act(() => {
+      vi.advanceTimersByTime(NOTICE_SHOW_MS * 2);
+    });
+    expect(t.center.current()).not.toBeNull();
+    t.view.rerender(<Door {...t.props} covered={false} />);
+    expect(notice()!.textContent).toContain('You have 1 unread Inbox item');
+    act(() => {
+      vi.advanceTimersByTime(NOTICE_SHOW_MS);
+    });
+    expect(notice()).toBeNull();
+  });
+});
+
 describe('a mention of the reader', () => {
   it('quotes their name, not their handle', () => {
     const t = setup({ viewerName: 'Ada Quinn' });

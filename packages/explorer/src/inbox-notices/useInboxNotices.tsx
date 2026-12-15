@@ -32,6 +32,9 @@ export type InboxNoticesOptions = {
   viewerName?: string | null;
   /** False where the editor draws no notices (an embed, a workbench frame). */
   enabled?: boolean;
+  /** True while something that is not a dialog stands where a notice would (a template start panel): the notice
+   *  waits, its time held, as under a dialog (inbox-notices.md "Never over a start panel"). */
+  covered?: boolean;
   onTelemetry?: (event: InboxNoticeEvent) => void;
   // Stand-ins for tests.
   watch?: InboxWatch;
@@ -96,6 +99,7 @@ export function useInboxNotices({
   viewerId,
   viewerName = null,
   enabled = true,
+  covered = false,
   onTelemetry,
   watch: givenWatch,
   seen: givenSeen,
@@ -139,7 +143,9 @@ export function useInboxNotices({
     () => waiting && dialogOpenNow(),
     () => false,
   );
-  useEffect(() => center.hold(dialog, 'dialog'), [dialog, center]);
+  // A start panel holds it the same way: neither is a place to stand over.
+  const away = dialog || (on && covered);
+  useEffect(() => center.hold(away, 'dialog'), [away, center]);
 
   const unread = useMemo(() => (on ? inboxUnread(data, viewerId) : []), [on, data, viewerId]);
 
@@ -196,7 +202,7 @@ export function useInboxNotices({
     notices:
       on && owner ? (
         <InboxNotice
-          notice={dialog ? null : notice}
+          notice={away ? null : notice}
           inboxHref="/explorer/inbox"
           onDismiss={onDismiss}
           onFollow={onFollow}
