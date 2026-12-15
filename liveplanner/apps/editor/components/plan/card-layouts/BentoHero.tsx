@@ -3,7 +3,8 @@
 // Bento Hero (docs/specs/026-plan/plan-board.md "The card layouts"): the cover behind the title, then the card's parts
 // as tiles: its description with its pictures' thumbnails, its progress as rings, its dates as a strip of days, its
 // people, pull requests, files and conversation, and its Details; under the tiles the type's tabs, where everything is edited. A card with no cover gets a hero
-// drawn from its type's colour and glyph. Four tiles a row on a wide screen, two at ~450 px, one on a phone.
+// drawn from its type's colour and glyph. Four tiles a row on a wide screen, two at ~450 px, one on a phone; Details
+// takes the last row whole, so a short row before it leaves no hole.
 import {
   attachmentCover,
   itemAttachments,
@@ -81,9 +82,11 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
     </section>
   );
   const prs = parts.pullRequests ? <div className={PART_TILE}>{parts.pullRequests}</div> : null;
-  const files = parts.files.length ? (
+  // The pictures are the Description tile's thumbnails; the Files tile keeps the rest (files, links, Sent From).
+  const fileChips = parts.files.filter((c) => c.kind !== 'picture');
+  const files = fileChips.length ? (
     <div className={PART_TILE}>
-      <FileChips chips={parts.files} onAttachments={parts.onAttachments} />
+      <FileChips chips={fileChips} onAttachments={parts.onAttachments} />
     </div>
   ) : null;
   return (
@@ -103,7 +106,7 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
             {prs}
             {files}
             {mobile ? null : (
-              <section aria-label={parts.detailsLabel} className={`${TILE} lg:col-span-2`}>
+              <section aria-label={parts.detailsLabel} className={`${TILE} col-span-full`}>
                 {parts.detailsHeading}
                 {parts.detailRows}
                 {parts.repeatLine}

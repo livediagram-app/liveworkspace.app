@@ -99,7 +99,7 @@ import { CardLayoutView, type CardParts } from './card-layouts/card-parts';
 import { CardComposer, type ComposerMode, type ReplyTo } from './card-layouts/CardComposer';
 import { DetailsHeading } from './card-layouts/CommandCenter';
 import { FileChips, MadeChanged, PullRequestCards, fileChipsOf } from './card-layouts/DetailParts';
-import { subtasksOf } from './card-layouts/card-layout-data';
+import { checklistRowsOf, subtasksOf } from './card-layouts/card-layout-data';
 import { PresenceDiscs } from './card-layouts/TimeParts';
 import { PRACTICE_KEY } from '@/hooks/plan/practice-items';
 import { TAKES_HISTORY_ATTR } from '@/hooks/canvas/panel-history';
@@ -579,8 +579,21 @@ function ItemPanelContent({
   const items = plan?.items ?? NO_ITEMS;
   const doneOf = (c: Item) => phases.get(itemStatus(c) ?? '') === 'done';
   const checklistTab = offered.has('checklist') ? tabOf('checklist') : null;
+  const checklistValue = item.fields['checklist'];
+  const checklistRows = checklistRowsOf(checklistValue);
   const progress = {
     checklist: offered.has('checklist') ? checklistProgress(item) : null,
+    checklistRows,
+    // Ticks a step where the summary lists it, as the Checklist field does; none for someone who can't edit.
+    onTick: canEdit
+      ? (i: number) =>
+          void onSave(
+            'checklist',
+            checklistRows.map((r, j) => (j === i ? { ...r, done: !r.done } : r)),
+          )
+      : undefined,
+    // The checklist's own field is on the tab showing: a summary right above it would say it twice.
+    checklistShown: current.fields.includes('checklist'),
     subtasks: subtasksOf(linkedGroups, phases),
     onChecklist: checklistTab ? () => pick(checklistTab) : undefined,
     onOpen: (id: string) => onOpenItem(id, 'ChildCard'),
@@ -681,6 +694,7 @@ function ItemPanelContent({
     embedded,
     now,
     onSave,
+    onPatch,
     onOpen: (id) => onOpenItem(id, 'ChildCard'),
     colour: type.color,
     trailRow,

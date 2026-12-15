@@ -147,7 +147,7 @@ function PullRequestCard({
         >
           <MergedIcon aria-hidden />
         </span>
-        <span className="shrink-0 font-medium text-slate-700 dark:text-slate-200">{name}</span>
+        <PullRequestName name={name} />
         <span className="min-w-0 flex-1 truncate text-slate-500 dark:text-slate-400">
           {status.state === 'merged' ? 'Merged' : 'Closed'} {relativeSince(status.updatedAt, now)}
         </span>
@@ -165,9 +165,7 @@ function PullRequestCard({
         <span className="text-emerald-600 dark:text-emerald-400">
           <PrIcon aria-hidden />
         </span>
-        <span className="min-w-0 truncate text-[13px] font-medium text-slate-900 dark:text-slate-50">
-          {name}
-        </span>
+        <PullRequestName name={name} />
         <PullRequestChip status={status} />
         <span className="flex-1" />
         {link}
@@ -210,6 +208,22 @@ function PullRequestCard({
         </p>
       ) : null}
     </li>
+  );
+}
+
+/** "owner/repo#42" with the repository cut first, so a narrow column still shows the number. */
+export function PullRequestName({ name }: { name: string }) {
+  const at = name.lastIndexOf('#');
+  const repo = at > 0 ? name.slice(0, at) : '';
+  const number = at > 0 ? name.slice(at) : name;
+  return (
+    <span
+      data-pull-request-name=""
+      className="flex min-w-0 text-[13px] font-medium text-slate-900 dark:text-slate-50"
+    >
+      {repo ? <span className="min-w-0 truncate">{repo}</span> : null}
+      <span className="shrink-0">{number}</span>
+    </span>
   );
 }
 

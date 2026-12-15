@@ -18,6 +18,7 @@ import {
   FileChips,
   MadeChanged,
   PullRequestCards,
+  PullRequestName,
   checksWords,
   fileChipsOf,
   pullRequestPeopleWords,
@@ -83,22 +84,57 @@ describe('progress', () => {
     fireEvent.click(within(subtasks).getByRole('button', { name: /Card b/ }));
     expect(p.onOpen).toHaveBeenCalledWith('b');
     const checklist = screen.getByRole('region', { name: 'Checklist' });
-    expect(within(checklist).getByText('3 to go.')).toBeTruthy();
     fireEvent.click(within(checklist).getByRole('button', { name: 'Open Checklist' }));
     expect(p.onChecklist).toHaveBeenCalled();
   });
 
-  it('says every item is ticked, and draws nothing with neither', () => {
-    const { container, rerender } = render(
+  it('lists the checklist’s first steps, ticked in place, and the rest as a count', () => {
+    const onTick = vi.fn();
+    const rows = Array.from({ length: 6 }, (_, i) => ({ text: `Step ${i}`, done: i < 2 }));
+    const { rerender } = render(
       <ProgressCards
-        progress={progressOf({
-          checklist: { done: 2, total: 2 },
-          subtasks: null,
-          onChecklist: undefined,
-        })}
+        progress={progressOf({ checklist: { done: 2, total: 6 }, checklistRows: rows, onTick })}
       />,
     );
-    expect(screen.getByText('Every item ticked.')).toBeTruthy();
+    const checklist = screen.getByRole('region', { name: 'Checklist' });
+    const boxes = within(checklist).getAllByRole('checkbox');
+    expect(boxes.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Step 0',
+      'Step 1',
+      'Step 2',
+      'Step 3',
+    ]);
+    expect(boxes[0]!.getAttribute('aria-checked')).toBe('true');
+    expect(within(checklist).getByText('and 2 more')).toBeTruthy();
+    fireEvent.click(boxes[2]!);
+    expect(onTick).toHaveBeenCalledWith(2);
+    // Someone who can't edit reads them.
+    rerender(
+      <ProgressCards
+        progress={progressOf({ checklistRows: rows.slice(0, 2), onTick: undefined })}
+      />,
+    );
+    expect(screen.getAllByRole('checkbox').every((b) => (b as HTMLButtonElement).disabled)).toBe(
+      true,
+    );
+    expect(screen.queryByText(/more$/)).toBeNull();
+  });
+
+  it('leaves the checklist out above a tab that holds it, not where the tabs are elsewhere', () => {
+    const p = progressOf({ checklistShown: true, checklistRows: [{ text: 'A', done: false }] });
+    const { rerender } = render(<ProgressCards progress={p} aboveTabs />);
+    expect(screen.queryByRole('region', { name: 'Checklist' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Subtasks' })).toBeTruthy();
+    rerender(<ProgressCards progress={p} />);
+    expect(screen.getByRole('region', { name: 'Checklist' })).toBeTruthy();
+    rerender(<ProgressCards progress={{ ...p, subtasks: null }} aboveTabs />);
+    expect(document.querySelector('[data-card-progress]')).toBeNull();
+  });
+
+  it('draws nothing with neither', () => {
+    const { container, rerender } = render(
+      <ProgressCards progress={progressOf({ checklist: null, subtasks: null })} />,
+    );
     rerender(<ProgressCards progress={progressOf({ checklist: null, subtasks: null })} />);
     expect(container.innerHTML).toBe('');
   });
@@ -166,6 +202,19 @@ describe('the Details parts', () => {
       'failing',
     ]);
     expect(screen.getByText('Opened by maya · Review requested from leo')).toBeTruthy();
+  });
+
+  it('cuts the repository first, so the number always shows', () => {
+    render(<PullRequestName name="a-very-long-organisation/a-very-long-repository#4217" />);
+    const name = document.querySelector('[data-pull-request-name]')!;
+    const [repo, number] = [...name.children];
+    expect(repo!.textContent).toBe('a-very-long-organisation/a-very-long-repository');
+    expect(repo!.className).toContain('truncate');
+    expect(number!.textContent).toBe('#4217');
+    expect(number!.className).toContain('shrink-0');
+    cleanup();
+    render(<PullRequestName name="#9" />);
+    expect(document.querySelector('[data-pull-request-name]')!.textContent).toBe('#9');
   });
 
   it('words the checks and the people from what is kept', () => {

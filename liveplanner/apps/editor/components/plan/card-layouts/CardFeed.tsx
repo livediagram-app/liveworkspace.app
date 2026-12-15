@@ -11,7 +11,7 @@ import { PersonDisc } from '../PersonDisc';
 import { useCardThreadsContext } from '../threads/CardThreadsContext';
 import { dayHeading } from '../threads/activity-timeline';
 import { choicesOf } from './card-layout-data';
-import { prEventText, type FeedEntry } from './card-feed';
+import { prEventText, showsThreadTitle, type FeedEntry } from './card-feed';
 import type { ReplyTo } from './CardComposer';
 
 const MoveIcon = lucideGlyph(lucideArrowRight, 12);
@@ -258,7 +258,9 @@ function CommentEntry({
           >
             {relativeSince(comment.createdAt, now)}
           </time>
-          {entry.first ? <span className="min-w-0 truncate">· {title}</span> : null}
+          {entry.first && showsThreadTitle(thread.title, comment.text) ? (
+            <span className="min-w-0 truncate">· {title}</span>
+          ) : null}
         </div>
         <div
           className={`whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-relaxed [overflow-wrap:anywhere] ${

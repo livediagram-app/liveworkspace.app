@@ -9,6 +9,7 @@ import type {
   CardPanelLayout,
   Item,
   ItemFieldValue,
+  ItemPatch,
   ItemTypeDef,
   LinkedGroup,
 } from '@liveplanner/items';
@@ -32,6 +33,7 @@ export type CardParts = {
   embedded: boolean;
   now: number;
   onSave: (field: string, value: ItemFieldValue | undefined) => void | Promise<boolean>;
+  onPatch: (patch: ItemPatch) => void;
   onOpen: (itemId: string) => void;
   // The type's colour, for the band, the hero and the rings.
   colour: string;

@@ -5,10 +5,15 @@
 // opens where it is edited: the checklist's tab, or the subtask itself. Nothing when the card has neither.
 import { itemStatus, itemTitle, type Item } from '@liveplanner/items';
 import { CheckIcon } from '@liveplanner/ui';
-import { percentOf, type Subtasks } from './card-layout-data';
+import { percentOf, type ChecklistRow, type Subtasks } from './card-layout-data';
 
 export type Progress = {
   checklist: { done: number; total: number } | null;
+  // Its steps, listed on the summary card and ticked there with `onTick` (absent for someone who can't edit).
+  checklistRows?: readonly ChecklistRow[];
+  onTick?: ((index: number) => void) | undefined;
+  // Whether the tab showing holds the Checklist field itself: a summary right above it would list it twice.
+  checklistShown?: boolean;
   subtasks: Subtasks | null;
   // Shows the checklist where it is edited (its tab), absent when it has none.
   onChecklist?: (() => void) | undefined;
@@ -20,6 +25,8 @@ export type Progress = {
 const CARD =
   'flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900';
 const SUBTASKS_SHOWN = 3;
+// The steps the Checklist summary lists before "and N more".
+export const CHECKLIST_SHOWN = 4;
 
 function Bar({ done, total, label }: { done: number; total: number; label: string }) {
   const pct = percentOf(done, total);
@@ -41,12 +48,24 @@ function Bar({ done, total, label }: { done: number; total: number; label: strin
   );
 }
 
-/** Two cards side by side: Subtasks with their first few, Checklist with its count. */
-export function ProgressCards({ progress }: { progress: Progress }) {
-  const { checklist, subtasks } = progress;
+/** Two cards side by side: Subtasks and Checklist, each with its first few. `aboveTabs`: drawn straight above the
+ *  type's tabs, where a tab holding the Checklist field already lists every step, so its card is left out then. */
+export function ProgressCards({
+  progress,
+  aboveTabs = false,
+}: {
+  progress: Progress;
+  aboveTabs?: boolean;
+}) {
+  const { subtasks } = progress;
+  const checklist = aboveTabs && progress.checklistShown ? null : progress.checklist;
   if (!checklist && !subtasks) return null;
+  const rows = progress.checklistRows ?? [];
   return (
-    <div data-card-progress="" className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div
+      data-card-progress=""
+      className={`mb-5 grid grid-cols-1 gap-3 ${checklist && subtasks ? 'sm:grid-cols-2' : ''}`}
+    >
       {subtasks ? (
         <section aria-label="Subtasks" className={CARD}>
           <div className="flex items-baseline justify-between gap-2">
@@ -105,11 +124,37 @@ export function ProgressCards({ progress }: { progress: Progress }) {
             </span>
           </div>
           <Bar done={checklist.done} total={checklist.total} label="Checklist done" />
-          <p className="text-[12px] text-slate-600 dark:text-slate-300">
-            {checklist.done === checklist.total
-              ? 'Every item ticked.'
-              : `${checklist.total - checklist.done} to go.`}
-          </p>
+          <ul className="flex flex-col">
+            {rows.slice(0, CHECKLIST_SHOWN).map((r, i) => (
+              <li key={i} className="flex min-w-0 items-center gap-2 py-1 pointer-coarse:py-1.5">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={r.done}
+                  aria-label={r.text}
+                  disabled={!progress.onTick}
+                  onClick={() => progress.onTick?.(i)}
+                  className={`relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border-2 transition touch-target focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 enabled:cursor-pointer ${
+                    r.done
+                      ? 'border-brand-700 bg-brand-700 text-white dark:border-brand-600 dark:bg-brand-600'
+                      : 'border-slate-300 enabled:hover:border-brand-500 dark:border-slate-600'
+                  }`}
+                >
+                  {r.done ? <CheckIcon size={10} /> : null}
+                </button>
+                <span
+                  className={`min-w-0 flex-1 truncate text-[13px] ${r.done ? 'text-slate-500 line-through dark:text-slate-400' : 'text-slate-800 dark:text-slate-100'}`}
+                >
+                  {r.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {rows.length > CHECKLIST_SHOWN ? (
+            <p className="text-[12px] text-slate-500 dark:text-slate-400">
+              and {rows.length - CHECKLIST_SHOWN} more
+            </p>
+          ) : null}
           {progress.onChecklist ? (
             <button
               type="button"

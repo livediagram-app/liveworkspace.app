@@ -143,6 +143,24 @@ describe('Command Center, the default', () => {
     expect(screen.getByText('Leo is here')).toBeTruthy();
   });
 
+  it('lists the checklist once: no summary over the tab that holds it', () => {
+    const { onSave } = open(
+      cardOf({
+        checklist: [
+          { text: 'Write tests', done: false },
+          { text: 'Ship', done: true },
+        ],
+      }),
+    );
+    expect(screen.getAllByRole('checkbox', { name: 'Write tests' })).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: 'Checklist' })).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Write tests' }));
+    expect(onSave).toHaveBeenCalledWith('checklist', [
+      { text: 'Write tests', done: true },
+      { text: 'Ship', done: true },
+    ]);
+  });
+
   it('shows the Blocked chip and the pinned composer, which starts a thread', async () => {
     const { act } = open(cardOf({ 'f-bb': ['card-9'] }));
     expect(screen.getByRole('button', { name: /Blocked by \S*9/ })).toBeTruthy();
@@ -205,6 +223,13 @@ describe('Bento Hero', () => {
     expect(screen.getAllByRole('img', { name: /^Shot \d\.png$/ })).toHaveLength(4);
     expect(tile.textContent).toContain('+2');
     expect(screen.getByRole('button', { name: 'Open Description' })).toBeTruthy();
+    // The pictures are the Description tile's: no Files tile repeats them.
+    expect(screen.queryByRole('region', { name: 'Files' })).toBeNull();
+    // Details takes the last row whole, so no hole is left beside it.
+    const details = document.querySelector(
+      '[data-card-layout="bento-hero"] section[aria-label="Details"]',
+    );
+    expect(details?.className).toContain('col-span-full');
   });
 });
 
@@ -268,6 +293,16 @@ describe('Card Story', () => {
     expect(screen.getByRole('list', { name: 'Time in each status' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Work' }));
     expect(await screen.findByRole('tab', { name: 'Work', selected: true })).toBeTruthy();
+  });
+
+  it('lists the checklist beside the story, each step ticked there', async () => {
+    const { onSave } = open(
+      cardOf({ checklist: [{ text: 'Call references', done: false }] }),
+      'card-story',
+    );
+    const summary = await screen.findByRole('region', { name: 'Checklist' });
+    fireEvent.click(within(summary).getByRole('checkbox', { name: 'Call references' }));
+    expect(onSave).toHaveBeenCalledWith('checklist', [{ text: 'Call references', done: true }]);
   });
 
   it('folds what it waits on to one line on a phone', async () => {

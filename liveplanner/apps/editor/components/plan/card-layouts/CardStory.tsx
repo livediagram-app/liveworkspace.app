@@ -13,6 +13,7 @@ import {
   typeIn,
   type ItemHistoryChange,
   type ItemHistoryEntry,
+  type StatusPhase,
 } from '@liveplanner/items';
 import { useCardHistory } from '@/hooks/plan/useCardHistory';
 import { cardRefIn } from '../card-ref';
@@ -20,15 +21,17 @@ import { ItemTypeBand } from '../ItemPanelLayout';
 import { usePlan } from '../PlanContext';
 import { useCardPullRequests } from '../pull-request-store';
 import { statusDotColour } from '../status-options';
+import { PHASE_COLOURS } from '@liveplanner/plan-art';
 import { useCardThreadsContext } from '../threads/CardThreadsContext';
 import { changeLine, lineText, type ActivityContext } from '../threads/activity-words';
-import { dayOfValue, timeByStatus, waitsOnOf } from './card-layout-data';
+import { dayOfValue, stintColours, timeByStatus, waitsOnOf } from './card-layout-data';
 import { feedOf } from './card-feed';
 import { CardFeed } from './CardFeed';
 import { ProgressCards } from './ProgressParts';
 import { TimeBar, WaitsOn } from './TimeParts';
 import type { CardParts } from './card-parts';
 
+const NO_PHASES: ReadonlyMap<string, StatusPhase> = new Map();
 const NO_MAP = new Map();
 const NO_BOARDS: readonly { colours?: ReadonlyMap<string, string> }[] = [];
 
@@ -79,6 +82,14 @@ export default function CardStory({ parts }: { parts: CardParts }) {
       change.kind === 'created' ? 'made the card' : lineText(changeLine(words, change, entry)),
   });
   const due = dayOfValue(item.fields['due']);
+  // Each stint in its column's colour, or its stage's shaded apart (card-layout-data.ts `stintColours`).
+  const phasesOf: ReadonlyMap<string, StatusPhase> = plan?.statusPhases ?? NO_PHASES;
+  const stints = stintColours(
+    spans.map((sp) => sp.status),
+    (st) => boards.find((b) => b.colours?.get(st))?.colours?.get(st),
+    (st) => phasesOf.get(st) ?? 'todo',
+    (ph) => PHASE_COLOURS[ph],
+  );
   const question = (threadId: string) => {
     const t = allThreads.find((x) => x.id === threadId);
     if (t) parts.setReplyTo({ threadId, title: t.title || 'Thread' });
@@ -90,7 +101,7 @@ export default function CardStory({ parts }: { parts: CardParts }) {
         <TimeBar
           spans={spans}
           names={words.statusNames}
-          colourOf={(s) => statusDotColour(s, boards, phases)}
+          colourOf={(s) => stints.get(s) ?? statusDotColour(s, boards, phases)}
           compact={mobile}
         />
       </div>
@@ -185,7 +196,7 @@ export default function CardStory({ parts }: { parts: CardParts }) {
               <WaitsOn reasons={reasons} onOpen={parts.onOpen} onQuestion={question} compact />
             </div>
           ) : null}
-          {mobile ? <ProgressCards progress={parts.progress} /> : null}
+          {mobile ? <ProgressCards progress={parts.progress} aboveTabs={view === 'work'} /> : null}
           {main}
         </div>
       </div>

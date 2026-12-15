@@ -5,9 +5,11 @@
 // whoever may edit it (with an Undo, as the header pill's move has); a Viewer reads it. Below 640 px it folds to one
 // bar of segments, "Step 3 of 5" and Move to {next}.
 import {
+  STATUS_SINCE_FIELD,
   itemStatusSince,
   type Item,
   type ItemFieldValue,
+  type ItemPatch,
   type ItemTypeDef,
   itemStatus,
 } from '@liveplanner/items';
@@ -24,6 +26,7 @@ export function StatusTrack({
   statuses,
   canEdit,
   onSave,
+  onPatch,
   now,
   compact,
   end,
@@ -33,6 +36,8 @@ export function StatusTrack({
   statuses: readonly { status: string; name: string }[];
   canEdit: boolean;
   onSave: (field: string, value: ItemFieldValue | undefined) => void | Promise<boolean>;
+  // One write of several fields, so an Undo puts the status back with when the card entered it (items.md "Undo").
+  onPatch?: (patch: ItemPatch) => void;
   now: number;
   // A phone's folded track.
   compact: boolean;
@@ -48,6 +53,7 @@ export function StatusTrack({
   const move = (to: TrackStep) => {
     if (!canEdit || to.state === 'current' || to.excluded) return;
     const back = current || undefined;
+    const since = itemStatusSince(item);
     void onSave('status', to.status);
     haptic('snap');
     track('Plan', 'Changed', 'StatusFromHeader');
@@ -60,7 +66,14 @@ export function StatusTrack({
           label: 'Undo',
           ariaLabel: `Undo moving to ${to.name}`,
           onSelect: () => {
-            void onSave('status', back);
+            // The old status and its stamp together: the step reads its old day count again, not Today.
+            if (onPatch)
+              onPatch(
+                back
+                  ? { set: { status: back, [STATUS_SINCE_FIELD]: since } }
+                  : { set: { [STATUS_SINCE_FIELD]: since }, clear: ['status'] },
+              );
+            else void onSave('status', back);
             toast.dismissAction(key);
           },
         },

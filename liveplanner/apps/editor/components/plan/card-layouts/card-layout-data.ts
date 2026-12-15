@@ -62,6 +62,17 @@ export function daysText(days: number): string {
 
 export type Subtasks = { cards: Item[]; done: number };
 
+/** A checklist's steps as stored (`{ text, done }`), the rows that don't read left out. */
+export type ChecklistRow = { text: string; done: boolean };
+export function checklistRowsOf(value: unknown): ChecklistRow[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((r: unknown) => {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return [];
+    const { text, done } = r as { text?: unknown; done?: unknown };
+    return typeof text === 'string' ? [{ text, done: done === true }] : [];
+  });
+}
+
 /** The cards whose Parent is this one, and how many of them are in a done column. Null with no Parent link. */
 export function subtasksOf(
   groups: readonly LinkedGroup[],
@@ -287,4 +298,35 @@ const isEmpty = (v: unknown) =>
 function firstLine(text: string): string {
   const line = text.split('\n').find((l) => l.trim()) ?? '';
   return line.length > 120 ? `${line.slice(0, 119)}…` : line;
+}
+
+// The shades a status with no column colour takes, by its place among its stage's uncoloured statuses: its stage's
+// colour, then darker and lighter mixes of it, so two stints in the same stage still read apart.
+const STINT_SHADES = ['', '#0f172a 30%', '#ffffff 40%', '#0f172a 50%', '#ffffff 60%'] as const;
+
+/** Each status's colour on the time bar: the colour its board column is given, else its stage's colour shaded by its
+ *  place among the stage's statuses without one (in the order `statuses` names them), so no two statuses share. */
+export function stintColours(
+  statuses: readonly string[],
+  columnColour: (status: string) => string | undefined,
+  phaseOf: (status: string) => StatusPhase,
+  phaseColour: (phase: StatusPhase) => string,
+): Map<string, string> {
+  const out = new Map<string, string>();
+  const seen = new Map<StatusPhase, number>();
+  for (const s of statuses) {
+    if (out.has(s)) continue;
+    const own = columnColour(s);
+    if (own) {
+      out.set(s, own);
+      continue;
+    }
+    const phase = phaseOf(s);
+    const n = seen.get(phase) ?? 0;
+    seen.set(phase, n + 1);
+    const base = phaseColour(phase);
+    const shade = STINT_SHADES[n % STINT_SHADES.length]!;
+    out.set(s, shade ? `color-mix(in srgb, ${base}, ${shade})` : base);
+  }
+  return out;
 }

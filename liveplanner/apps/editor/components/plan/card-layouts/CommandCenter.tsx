@@ -27,6 +27,7 @@ export function CommandCenter({ parts }: { parts: CardParts }) {
           statuses={parts.statuses}
           canEdit={parts.canEdit}
           onSave={parts.onSave}
+          onPatch={parts.onPatch}
           now={parts.now}
           compact={mobile}
           end={blocked}
@@ -39,7 +40,7 @@ export function CommandCenter({ parts }: { parts: CardParts }) {
           <div className={maximised ? 'mx-auto max-w-[52rem]' : undefined}>
             {parts.banner}
             {parts.title(maximised ? 'xl' : 'lg')}
-            <ProgressCards progress={parts.progress} />
+            <ProgressCards progress={parts.progress} aboveTabs />
             {parts.tabBar}
             {parts.tabPanel}
           </div>

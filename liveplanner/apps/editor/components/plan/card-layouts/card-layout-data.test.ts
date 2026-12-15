@@ -20,8 +20,10 @@ import {
   timeByStatus,
   totalsByStatus,
   waitsOnOf,
+  checklistRowsOf,
+  stintColours,
 } from './card-layout-data';
-import { feedOf, prEventText } from './card-feed';
+import { feedOf, prEventText, showsThreadTitle } from './card-feed';
 
 // docs/specs/026-plan/plan-board.md "The card layouts": the parts every layout draws, worked out from what the plan
 // holds.
@@ -337,5 +339,63 @@ describe('the feed', () => {
       '#4 has failing checks',
     );
     expect(prEventText('#4', { ...pr, state: 'open' })).toBe('#4 opened');
+  });
+});
+
+describe('the checklist’s steps', () => {
+  it('reads the steps as stored, leaving out what does not read', () => {
+    expect(checklistRowsOf(undefined)).toEqual([]);
+    expect(checklistRowsOf('x')).toEqual([]);
+    expect(
+      checklistRowsOf([{ text: 'A', done: true }, { text: 'B' }, null, ['x'], { done: true }]),
+    ).toEqual([
+      { text: 'A', done: true },
+      { text: 'B', done: false },
+    ]);
+  });
+});
+
+describe('the time bar’s colours', () => {
+  const phases = new Map<string, 'todo' | 'doing' | 'done'>([
+    ['todo', 'todo'],
+    ['doing', 'doing'],
+    ['review', 'doing'],
+    ['qa', 'doing'],
+    ['done', 'done'],
+  ]);
+  const colours = (own: Record<string, string> = {}) =>
+    stintColours(
+      ['todo', 'doing', 'review', 'doing', 'qa', 'done'],
+      (s) => own[s],
+      (s) => phases.get(s) ?? 'todo',
+      (p) => ({ todo: '#94a3b8', doing: '#f59e0b', done: '#10b981' })[p],
+    );
+
+  it('gives each status its column’s colour when the board gives one', () => {
+    expect(colours({ review: '#7c3aed' }).get('review')).toBe('#7c3aed');
+  });
+
+  it('shades the statuses of one stage apart, the same status always alike', () => {
+    const c = colours();
+    expect(c.get('doing')).toBe('#f59e0b');
+    expect(c.get('review')).toBe('color-mix(in srgb, #f59e0b, #0f172a 30%)');
+    expect(c.get('qa')).toBe('color-mix(in srgb, #f59e0b, #ffffff 40%)');
+    expect(new Set([c.get('doing'), c.get('review'), c.get('qa')]).size).toBe(3);
+    expect(c.get('todo')).toBe('#94a3b8');
+    expect(c.get('done')).toBe('#10b981');
+    expect(c.size).toBe(5);
+  });
+});
+
+describe('a thread’s title beside its first comment', () => {
+  it('shows a title of its own, not one made from the comment’s opening words', () => {
+    expect(showsThreadTitle('Upload limits', 'Which limit should uploads keep?')).toBe(true);
+    expect(showsThreadTitle('Which limit should', 'Which limit should uploads keep?')).toBe(false);
+    expect(showsThreadTitle('Which  LIMIT should\u2026', 'which limit should uploads keep?')).toBe(
+      false,
+    );
+    expect(showsThreadTitle('Ship it.', 'Ship it')).toBe(false);
+    expect(showsThreadTitle('', 'Anything')).toBe(false);
+    expect(showsThreadTitle(undefined, 'Anything')).toBe(false);
   });
 });

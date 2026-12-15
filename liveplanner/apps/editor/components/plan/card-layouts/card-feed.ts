@@ -88,3 +88,20 @@ export function prEventText(name: string, status: PullRequestStatus): string {
             : 'opened';
   return `${name} ${did}`;
 }
+
+// Words compared loosely: lower case, spaces folded, a trailing ellipsis or full stop dropped.
+const loose = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/(?:…|\.\.\.|\.)$/, '')
+    .trim();
+
+/** Whether a thread's first comment names its thread beside it: not when the thread has no title of its own, nor when
+ *  the title is the comment's own opening words (a thread titled from its first comment), which would say it twice. */
+export function showsThreadTitle(title: string | undefined, text: string): boolean {
+  const t = loose(title ?? '');
+  if (!t) return false;
+  return !loose(text).startsWith(t);
+}
