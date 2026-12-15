@@ -12,13 +12,13 @@ import {
   localPath,
 } from '../this-browser';
 import { CARD_GRID, LIST_CARD, MUTED } from '../ui/classes';
+import { EMPTY_QUIET_LINK, EmptyPane } from './EmptyPane';
 import { useExplorer } from './context';
 import { PaneHeader, type Crumb } from './PaneHeader';
 import { parseLens } from '../lens';
 import { SIDEBAR_LABELS, viewLens, withLens } from '../views';
-import { Button } from '@liveworkspace/ui';
 import { LocalFolderCard } from './this-browser-space/LocalFolderCard';
-import { LOCAL_FOLDER_COPY, useCreateLocalFolder } from './this-browser-space/space';
+import { useCreateLocalFolder } from './this-browser-space/space';
 import { FilteredEmpty, LensBar } from './lazy-lens';
 import { LensIssues } from './LensIssues';
 import { LensAnnouncer } from './LensAnnouncer';
@@ -27,12 +27,7 @@ import { itemsByFolder, narrowLocalFolders, narrowThisBrowser } from './this-bro
 import { ChangedAgo } from './ThisBrowserItemMenu';
 import { NO_ITEMS, useThisBrowserFolders } from './this-browser-store';
 import { SPACE_TAB_LABELS } from './space-tabs/space';
-import {
-  LocalRow,
-  THIS_BROWSER_EMPTY,
-  useThisBrowserItems,
-  type ThisBrowserHost,
-} from './ThisBrowser';
+import { LocalRow, useThisBrowserItems, type ThisBrowserHost } from './ThisBrowser';
 
 /** `/explorer/offline`: Offline's Space (one-explorer.md "Offline, a Space"), at its root or one of its
  *  folders (`?folder=`): the back bar to the level above, New Folder, the folders here as cards by name, then the live
@@ -74,6 +69,13 @@ export function ThisBrowserPane({
   const filteredEmpty =
     Boolean(host) && holdsHere && items.length === 0 && shownFolders.length === 0;
   const spaceEmpty = !host || (live.length === 0 && folders.length === 0);
+  // New in Offline (one-explorer.md "New in Offline"): the app's kind kept Offline here, where the host can make it.
+  const makeHere = host?.create;
+  const createItem = makeHere
+    ? (_app?: unknown, variant?: string) => makeHere(here, variant)
+    : undefined;
+  const createFolder = host ? () => create(here, setRenamingId) : undefined;
+  const folderLabel = open ? 'New Subfolder' : 'New Folder';
   const crumbs: Crumb[] = [
     {
       name: inSpacePage ? SPACE_TAB_LABELS.files : BROWSER_STORAGE_COPY.label,
@@ -91,7 +93,9 @@ export function ThisBrowserPane({
         // A folder not there (deleted, another browser's link) shows the root under Offline's name.
         title={open?.name ?? (inSpacePage && !folder ? undefined : BROWSER_STORAGE_COPY.label)}
         crumbs={inSpacePage && !open ? [] : crumbs}
-        onCreateFolder={host ? () => create(here, setRenamingId) : undefined}
+        onCreateItem={createItem}
+        onCreateFolder={createFolder}
+        folderLabel={folderLabel}
         chips={host && holdsHere ? <LensBar parsed={parsed} /> : undefined}
         below={
           host && holdsHere && !filteredEmpty ? (
@@ -99,7 +103,8 @@ export function ThisBrowserPane({
           ) : null
         }
       />
-      {open ? null : (
+      {/* Offline's root says what it is, unless its empty state says it. */}
+      {open || spaceEmpty ? null : (
         <p className={`mb-5 max-w-prose text-sm ${MUTED}`}>
           {words.many} kept only in this browser. They aren’t in your account and don’t sync to
           other devices.
@@ -112,10 +117,15 @@ export function ThisBrowserPane({
           words={words}
           onClear={() => navigate(withLens(view, ''), { replace: true })}
         />
-      ) : spaceEmpty ? (
-        <SpaceEmpty />
+      ) : spaceEmpty && !open ? (
+        <SpaceEmpty onCreate={createItem} onCreateFolder={createFolder} />
       ) : !holdsHere && open ? (
-        <EmptyFolder folderId={open.id} />
+        <EmptyFolder
+          folderId={open.id}
+          onCreate={createItem}
+          onCreateFolder={createFolder}
+          folderLabel={folderLabel}
+        />
       ) : (
         <div className="flex flex-col gap-6">
           {shownFolders.length > 0 ? (
@@ -148,33 +158,75 @@ export function ThisBrowserPane({
   );
 }
 
-/** Offline with nothing left in it (its last item synced, deleted or archived while the view was open): it says
- *  so, with the way back. */
-function SpaceEmpty() {
-  const { navigate } = useExplorer();
+/** Offline with nothing left in it (its last item synced, deleted or archived while the view was open): the shared
+ *  empty state, with New (the app's kind kept Offline, where the host can make it, and New Folder) and the way back as
+ *  a quiet link. */
+function SpaceEmpty({
+  onCreate,
+  onCreateFolder,
+}: {
+  onCreate?: () => void;
+  onCreateFolder?: () => void;
+}) {
+  const { navigate, words } = useExplorer();
   return (
-    <div className="flex flex-col items-start gap-3" data-this-browser-empty="">
-      <p className={`text-sm ${MUTED}`}>{THIS_BROWSER_EMPTY}</p>
-      <Button size="xs" variant="secondary" onClick={() => navigate({ kind: 'all' })}>
-        {`Go to ${SIDEBAR_LABELS.myWork}`}
-      </Button>
+    <div data-this-browser-empty="">
+      <EmptyPane
+        view={{ kind: 'offline' }}
+        words={words}
+        onCreate={onCreate}
+        onCreateFolder={onCreateFolder}
+      >
+        <button
+          type="button"
+          className={EMPTY_QUIET_LINK}
+          onClick={() => navigate({ kind: 'all' })}
+        >
+          {`Go to ${SIDEBAR_LABELS.myWork}`}
+        </button>
+      </EmptyPane>
     </div>
   );
 }
 
-/** A local folder holding nothing: it says so, with Delete Folder. */
-function EmptyFolder({ folderId }: { folderId: string }) {
-  const { openDialog } = useExplorer();
+/** A local folder holding nothing: the shared empty state every space's empty folder draws (one-explorer.md "Every
+ *  empty folder, in every space, is the one empty state"), with New and Delete Folder as a quiet link under it (it is
+ *  on the folder's ⋯ too). */
+function EmptyFolder({
+  folderId,
+  onCreate,
+  onCreateFolder,
+  folderLabel,
+}: {
+  folderId: string;
+  onCreate?: () => void;
+  onCreateFolder?: () => void;
+  folderLabel: string;
+}) {
+  const { openDialog, words } = useExplorer();
   return (
-    <div className="flex flex-col items-start gap-3" data-local-folder-empty="">
-      <p className={`text-sm ${MUTED}`}>{LOCAL_FOLDER_COPY.empty}</p>
-      <Button
-        size="xs"
-        variant="secondary"
-        onClick={() => openDialog({ kind: 'delete-local-folder', folderId })}
+    <div data-local-folder-empty="">
+      <EmptyPane
+        view={{ kind: 'folder', id: folderId }}
+        words={words}
+        // Without the host's New here, a kind comes in by Move to Folder (one-explorer.md "Moving items").
+        description={
+          onCreate
+            ? undefined
+            : `Add a subfolder, or move a ${words.lowerOne} here with Move to Folder.`
+        }
+        onCreate={onCreate}
+        onCreateFolder={onCreateFolder}
+        folderLabel={folderLabel}
       >
-        Delete Folder
-      </Button>
+        <button
+          type="button"
+          className={EMPTY_QUIET_LINK}
+          onClick={() => openDialog({ kind: 'delete-local-folder', folderId })}
+        >
+          Delete Folder
+        </button>
+      </EmptyPane>
     </div>
   );
 }

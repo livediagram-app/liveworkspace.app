@@ -6,7 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Item } from '@liveworkspace/index-client';
 import { APP_NAMES } from '@liveworkspace/sites';
 import { takeThisBrowserDeleteConfirmed } from '@liveworkspace/explorer/this-browser';
-import { offlineHandOver, offlineItemMenu, offlineRemove, offlineSyncHref } from './offline-moves';
+import {
+  offlineCreate,
+  offlineHandOver,
+  offlineItemMenu,
+  offlineRemove,
+  offlineSyncHref,
+} from './offline-moves';
 
 const item = (extra: Partial<Item> = {}) =>
   ({ id: 'd1', app: 'livedocuments', access: 'edit', sharedVia: null, ...extra }) as Item;
@@ -92,5 +98,26 @@ describe('Delete', () => {
   it("is on every app's address and not on liveworkspace.app", () => {
     for (const app of APP_NAMES) expect(offlineRemove(app)).toBeDefined();
     expect(offlineRemove(null)).toBeUndefined();
+  });
+});
+
+describe('New in Offline', () => {
+  it('opens the app’s new-item route asking for one kept Offline in the folder, where the route reads it', () => {
+    const assign = vi.fn();
+    offlineCreate('livediagram', assign)?.('f1');
+    expect(assign).toHaveBeenCalledWith('/new?offline=f1');
+    offlineCreate('livediagram', assign)?.(null);
+    expect(assign).toHaveBeenLastCalledWith('/new?offline=root');
+  });
+
+  it('carries one of the app’s other ways to make its kind (livehuddle’s Start a Meeting)', () => {
+    const assign = vi.fn();
+    offlineCreate('livehuddle', assign)?.('f1', 'meeting');
+    expect(assign).toHaveBeenCalledWith('/new?offline=f1&as=meeting');
+  });
+
+  it('is on every app’s address, each app’s /new reading it, and not on liveworkspace.app', () => {
+    for (const app of APP_NAMES) expect(offlineCreate(app)).not.toBeNull();
+    expect(offlineCreate(null)).toBeNull();
   });
 });

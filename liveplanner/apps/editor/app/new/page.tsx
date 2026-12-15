@@ -26,6 +26,7 @@ import {
   type CreateIds,
 } from './create-failure';
 import { offlineCreateProject } from '@/lib/offline/offline-store';
+import { moveThisBrowserItem, readThisBrowserNew } from '@liveworkspace/explorer/this-browser';
 import { offlineWriteItem } from '@/lib/offline/offline-items';
 import { seedAuthor } from '@/lib/seed-author';
 import { withTemplateSheets } from '@/lib/template-sheets';
@@ -286,6 +287,9 @@ export default function NewProjectPage() {
           },
           Date.now(),
         );
+        // New in Offline: filed in the local folder it was made from (a folder gone by then leaves it at the root).
+        if (settings.localFolderId)
+          moveThisBrowserItem('liveplanner', projectId, settings.localFolderId);
         // Its example cards, through the same checks the api's create puts them through (offline-items.ts).
         if (seedItems.length) {
           await offlineWriteItem(
@@ -352,6 +356,12 @@ export default function NewProjectPage() {
   // (docs/specs/006-project/save-locations.md), and that context when there is one; without one the index files it at
   // the root of the person's space.
   const createByDefault = async (kind: TemplateKind | null) => {
+    // The Explorer's New in Offline (`?offline=`): kept in this browser whoever is creating, in that local folder.
+    const local = readThisBrowserNew(window.location.search);
+    if (local) {
+      await commitNewProject(kind, { saveLocation: 'browser', localFolderId: local.folderId });
+      return;
+    }
     const placement = placementParamsFromSearch(window.location.search);
     const placed = !!(placement.folderId || placement.teamId);
     const saveLocation = await resolveSaveLocation(placed, resolveSelf);

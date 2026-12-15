@@ -277,6 +277,11 @@ Mode's second effect off):
   the create a cloud one whoever is creating; otherwise the create carries no placement and the server files it in
   the person's [default folder](../013-workspace/default-folders.md) for its intent, else the root of My Work.
   People change where projects go in **Settings > Projects > Default Folders**.
+- **`/new?offline=<folderId>`** (`root` for Offline's root; the Explorer's New in Offline,
+  liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline") keeps the new plan **Offline** whoever is
+  creating, and once it is made files it in that local folder of Offline (`moveThisBrowserItem`; a folder gone by then
+  leaves it at Offline's root). Read by `readThisBrowserNew` (@liveworkspace/explorer/this-browser); `?folder=` and
+  `?team=` are ignored beside it.
 - **Named** after its template, numbered when a recent plan of this browser's already has that name ("Sprint
   Board 2"), a blank "Untitled plan" until its first board or card names it ([The project's
   name](templates-by-mode.md#the-projects-name), `defaultNameForTemplate`); it is renamed in the editor.

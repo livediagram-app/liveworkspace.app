@@ -24,6 +24,7 @@ import {
   type CreateIds,
 } from './create-failure';
 import { offlineCreateDesign } from '@/lib/offline/offline-store';
+import { moveThisBrowserItem, readThisBrowserNew } from '@liveworkspace/explorer/this-browser';
 import { isOfflineLocation } from '@/lib/save-locations';
 import { useNewDesignLocation } from './useNewDesignLocation';
 import { randomColor, randomName, type Participant } from '@/lib/identity';
@@ -259,6 +260,9 @@ export default function NewDesignPage() {
           { id: designId, name: designName, tabs: tabs ?? [tab] },
           Date.now(),
         );
+        // New in Offline: filed in the local folder it was made from (a folder gone by then leaves it at the root).
+        if (settings.localFolderId)
+          moveThisBrowserItem('livedesign', designId, settings.localFolderId);
       } else {
         // Placement rides the create (docs/specs/007-editor/new-design-route.md): a /new?folder= / ?team=
         // context is filed by the same write, or the create is refused by name and nothing is written.
@@ -313,6 +317,12 @@ export default function NewDesignPage() {
   // (docs/specs/006-design/save-locations.md), and that context when there is one; without one the index files it at
   // the root of the person's space.
   const createByDefault = async (kind: TemplateKind | null) => {
+    // The Explorer's New in Offline (`?offline=`): kept in this browser whoever is creating, in that local folder.
+    const local = readThisBrowserNew(window.location.search);
+    if (local) {
+      await commitNewDesign(kind, { saveLocation: 'browser', localFolderId: local.folderId });
+      return;
+    }
     const placement = placementParamsFromSearch(window.location.search);
     const placed = !!(placement.folderId || placement.teamId);
     const saveLocation = await resolveSaveLocation(placed, resolveSelf);

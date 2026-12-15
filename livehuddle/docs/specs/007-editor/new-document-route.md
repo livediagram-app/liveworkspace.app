@@ -285,6 +285,11 @@ search and the Sync Space to Server switch ([Save Locations → On the start scr
 - **Once, on a first visit too.** A guest's first visit leaves `/new` for the guest token's handoff and comes back
   to it, so a create bound for Offline first waits for the token (`ensureGuestToken`): with none, the page leaves
   before anything is made and creates on its return. A guest who holds a token waits for nothing.
+- **`/new?offline=<folderId>`** (`root` for Offline's root; the Explorer's New in Offline,
+  liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline") keeps the new Space **Offline** whoever is
+  creating, and once it is made files it in that local folder of Offline (`moveThisBrowserItem`; a folder gone by then
+  leaves it at Offline's root). Read by `readThisBrowserNew` (@liveworkspace/explorer/this-browser); `?folder=` and
+  `?team=` are ignored beside it. `?as=meeting` rides beside it, so Start a Meeting from an Offline folder makes a Meeting there.
 - **Named** after its template ("Untitled Space", `untitledNameForTemplate`); it is renamed in the editor.
 - **Themed** Default; the Tab Style dialog changes it later.
 - **No way back without a Space.** Opening `/new` is the commitment, as "New document" is in any editor: Back from

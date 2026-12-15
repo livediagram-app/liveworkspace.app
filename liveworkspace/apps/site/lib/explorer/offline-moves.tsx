@@ -11,6 +11,7 @@ import type { ItemMenuHost, ThisBrowserItem } from '@liveworkspace/explorer';
 import {
   markThisBrowserDeleteConfirmed,
   thisBrowserConvertHref,
+  thisBrowserNewHref,
   type ThisBrowserConversion,
 } from '@liveworkspace/explorer/this-browser';
 import type { Item } from '@liveworkspace/index-client';
@@ -76,4 +77,16 @@ export function offlineRemove(
     markThisBrowserDeleteConfirmed(item.id);
     assign(handOver('delete', item.id));
   };
+}
+
+/** New in Offline (one-explorer.md "New in Offline"): the app's new-item route, asked for one kept in this browser and
+ *  filed in a local folder, where the registry says the route reads it (`offlineNew`); null elsewhere and on
+ *  liveworkspace.app. A full load: the route is the app's own page. */
+export function offlineCreate(
+  host: AppName | null,
+  assign: (href: string) => void = (href) => window.location.assign(href),
+): ((folderId: string | null, variant?: string) => void) | null {
+  if (!host || !APP_ITEMS[host].offlineNew) return null;
+  const { newPath } = APP_ITEMS[host];
+  return (folderId, variant) => assign(thisBrowserNewHref(newPath, folderId, variant));
 }
