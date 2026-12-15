@@ -170,6 +170,7 @@
     "./components/comments/CommentReactions": "./src/components/comments/CommentReactions.tsx",
     "./components/comments/CommentReactionsContext": "./src/components/comments/CommentReactionsContext.tsx",
     "./components/connect/ConnectFilePanel": "./src/components/connect/ConnectFilePanel.tsx",
+    "./components/connect/ConnectFileDialog": "./src/components/connect/ConnectFileDialog.tsx",
     "./components/connect/ConnectPicker": "./src/components/connect/ConnectPicker.tsx",
     "./components/connect/ConnectedTabPage": "./src/components/connect/ConnectedTabPage.tsx",
     "./components/connect/connect-again": "./src/components/connect/connect-again.ts",

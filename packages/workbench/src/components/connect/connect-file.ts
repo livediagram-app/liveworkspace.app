@@ -2,8 +2,10 @@
 // the connection and its pass, then the app puts the tab in through its own whole-tab save. When that save fails the
 // connection is taken back at once (Work Tracker #571), so no pass outlives a tab that never appeared. A file made
 // beside the host from a template's offer ("A file made beside it", Work Tracker 1281) is the same, with the index
-// making the file first.
+// making the file first; and so is one of Connect File's wizard's kinds ("The Connect File wizard", Work Tracker 1814).
+// A file made so whose tab never goes in is deleted for good, so nothing is left behind.
 import type {
+  BesideKindInput,
   BesideOfferId,
   ConnectionMade,
   IndexClient,
@@ -55,24 +57,35 @@ export async function connectFile({
   return addOrTakeBack(made, { client, grant, addTab });
 }
 
-/** Make a plan beside it: the index makes the offer's file and connects it in `tabId`, then the tab goes in. */
+// What is made beside the host: a template's offer, or one of the wizard's kinds with its template and name.
+export type BesideAsk =
+  { offer: BesideOfferId } | Pick<BesideKindInput, 'kind' | 'template' | 'name'>;
+
+/** Make a file beside it: the index makes the offer's (or the kind's) file and connects it in `tabId`, then the tab goes
+ *  in. When the tab never goes in, its connection is taken back and the file it made is deleted for good. */
 export async function makeBeside({
   client,
   hostId,
   grant,
   tabId,
-  offer,
+  ask,
   level,
   both,
   addTab,
 }: Common & {
-  client: Pick<IndexClient, 'makeBeside' | 'takeBackConnection'>;
+  client: Pick<IndexClient, 'makeBeside' | 'takeBackConnection' | 'deleteItem'>;
   hostId: string;
   tabId: string;
-  offer: BesideOfferId;
+  ask: BesideAsk;
   level: Level;
   both: boolean;
 }): Promise<ConnectionMade> {
-  const made = await client.makeBeside(hostId, { offer, tabId, level, both }, grant);
-  return addOrTakeBack(made, { client, grant, addTab });
+  const made = await client.makeBeside(hostId, { ...ask, tabId, level, both }, grant);
+  try {
+    return await addOrTakeBack(made, { client, grant, addTab });
+  } catch (error) {
+    // The add's own failure is what the person hears; a file that could not be deleted is theirs to remove.
+    await client.deleteItem(made.connection.itemId, { permanent: true }).catch(() => {});
+    throw error;
+  }
 }

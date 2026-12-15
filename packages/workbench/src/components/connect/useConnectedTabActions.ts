@@ -137,12 +137,12 @@ export function useConnectedTabActions<T extends TabLike>(deps: ConnectedTabActi
   return { grant, connected, addConnectedTab, showConnected, connectAgainTab, goTo: openTab };
 }
 
-// The tab bar's Connect a File (connected-tabs.md "From the tab bar"), once for every app: the same Connect list as the
-// start's Connect File, in a centred dialog loaded the first time it is pressed. A file connected there becomes a new
+// The tab bar's Connect a File (connected-tabs.md "From the tab bar"), once for every app: Connect File's wizard (Create
+// Something New, or the start's Connect list), in a centred dialog loaded the first time it is pressed. A file connected there becomes a new
 // tab at the end of the bar, which opens; no empty tab gives way, and closing the dialog leaves nothing behind. `host`
 // is the app's where-connecting-can-work answer (undefined elsewhere, so `open` is too); `onOpen` counts the press.
 const ConnectFileDialog = dynamic(
-  () => import('./ConnectFilePanel').then((m) => m.ConnectFileDialog),
+  () => import('./ConnectFileDialog').then((m) => m.ConnectFileDialog),
   { ssr: false },
 );
 

@@ -5,11 +5,14 @@
 // entry (its one read of Recent starts then). Each press runs connectFile with the host's grant and the editor's own
 // tab add; the editor then moves to the new tab. Times read "Opened 2 minutes ago" against one minute's clock, cleared
 // when the list goes.
-import { useEffect, useId, useState } from 'react';
-import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { connectFileHeroArt } from '@liveworkspace/ui/dialog-hero-art/connect-file';
-import type { BesideOffer, ConnectionMade, IndexClient, Item } from '@liveworkspace/index-client';
-import { Dialog } from '../dialogs/Dialog';
+import { useEffect, useState } from 'react';
+import type {
+  App,
+  BesideOffer,
+  ConnectionMade,
+  IndexClient,
+  Item,
+} from '@liveworkspace/index-client';
 import { indexClient } from '../../lib/index-client';
 import { workbench } from '../../bindings';
 import { connectFile, makeBeside } from './connect-file';
@@ -51,9 +54,18 @@ export type ConnectFilePanelProps = {
   onOpenExplorer?: () => void;
   // A template's offer (connected-tabs.md "A file made beside it"): Make a plan beside it, shown above Find a file.
   offer?: BesideOffer;
-  client?: Pick<IndexClient, 'listItems' | 'makeConnection' | 'makeBeside' | 'takeBackConnection'>;
+  client?: Pick<
+    IndexClient,
+    'listItems' | 'makeConnection' | 'makeBeside' | 'takeBackConnection' | 'deleteItem'
+  >;
   // The dialog's hero header says the title and its line, so the panel draws neither (named by `labelledBy`).
   labelledBy?: string;
+  // The host's app and name, for Connect File's wizard (ConnectFileDialog): the kind it suggests first, and the new
+  // file's name ("<host> Deck"). The panel itself reads neither.
+  hostApp?: App;
+  hostTitle?: string;
+  // Nothing recent yet: the wizard's way to Create Something New, beside Open Explorer.
+  onCreateNew?: () => void;
 };
 
 /** The line under Connect File, on the start screen and in the dialog's header. */
@@ -74,6 +86,7 @@ export function ConnectFilePanel({
   offer,
   client = indexClient,
   labelledBy,
+  onCreateNew,
 }: ConnectFilePanelProps) {
   const now = useTickingNow();
   const heldGrant = async () => {
@@ -92,7 +105,7 @@ export function ConnectFilePanel({
       hostId,
       grant: held,
       tabId,
-      offer: offer.id,
+      ask: { offer: offer.id },
       level: choice.level,
       both: choice.both,
       addTab: (answer) => addTab(answer, tabId),
@@ -142,6 +155,7 @@ export function ConnectFilePanel({
         onConnect={onConnect}
         onGoTo={onGoTo}
         {...(onOpenExplorer ? { onOpenExplorer } : {})}
+        {...(onCreateNew ? { onCreateNew } : {})}
         {...(offer
           ? {
               offer: { app: offer.app, ...besideOfferWords(offer, hostKind) },
@@ -150,44 +164,5 @@ export function ConnectFilePanel({
           : {})}
       />
     </section>
-  );
-}
-
-export type ConnectFileDialogProps = ConnectFilePanelProps & { onClose: () => void };
-
-/** Connect File from the tab bar's Connect a File (connected-tabs.md "From the tab bar"): the same panel in a centred
- *  dialog (a sheet on a phone) under the dialog hero header, which names it, held at one height so the list arriving
- *  never moves it. Connecting closes it, then the editor opens the new tab; its close leaves nothing behind. */
-export function ConnectFileDialog({
-  onClose,
-  onConnected,
-  onGoTo,
-  ...panel
-}: ConnectFileDialogProps) {
-  const titleId = useId();
-  return (
-    <Dialog open onClose={onClose} titleId={titleId} size="lg" phoneSheet>
-      <HeroDialogHeader
-        art={connectFileHeroArt}
-        titleId={titleId}
-        title="Connect File"
-        subtitle={CONNECT_FILE_LINE}
-        onClose={onClose}
-      />
-      <div className="flex h-[min(36rem,80vh)] flex-col overflow-y-auto px-5 pb-5 pt-5">
-        <ConnectFilePanel
-          {...panel}
-          labelledBy={titleId}
-          onConnected={(tabId, made) => {
-            onClose();
-            onConnected(tabId, made);
-          }}
-          onGoTo={(tabId) => {
-            onClose();
-            onGoTo(tabId);
-          }}
-        />
-      </div>
-    </Dialog>
   );
 }

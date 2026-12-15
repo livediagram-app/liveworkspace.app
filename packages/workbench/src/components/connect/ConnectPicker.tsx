@@ -90,6 +90,7 @@ export function ConnectPicker({
   onOpenExplorer,
   offer,
   onMakeOffer,
+  onCreateNew,
 }: {
   client: Pick<IndexClient, 'listItems'>;
   hostId: string;
@@ -112,6 +113,8 @@ export function ConnectPicker({
   // role; throws to say it failed.
   offer?: { app: App; title: string; line: string };
   onMakeOffer?: (choice: ConnectChoice) => Promise<void>;
+  // Nothing recent: Connect File's wizard offers to make something new instead (Work Tracker 1814).
+  onCreateNew?: () => void;
 }) {
   const files = useRecentFiles(client, hostId);
   const [level, setLevel] = useState<Level>('edit');
@@ -295,10 +298,19 @@ export function ConnectPicker({
           title="No recent files yet"
           description="Files you open in any liveworkspace app show here."
           action={
-            onOpenExplorer ? (
-              <Button variant="secondary" size="sm" onClick={onOpenExplorer}>
-                Open Explorer
-              </Button>
+            onOpenExplorer || onCreateNew ? (
+              <span className="flex flex-wrap justify-center gap-2">
+                {onOpenExplorer ? (
+                  <Button variant="secondary" size="sm" onClick={onOpenExplorer}>
+                    Open Explorer
+                  </Button>
+                ) : null}
+                {onCreateNew ? (
+                  <Button size="sm" onClick={onCreateNew}>
+                    Create Something New
+                  </Button>
+                ) : null}
+              </span>
             ) : undefined
           }
         />
