@@ -23,6 +23,9 @@ Built in five parts, each its own PR that leaves main working, nothing reachable
 | `liveworkspace/apps/index/src/connections.ts`                       | the routes: make, open, take back              | 2    |
 | `liveworkspace/apps/index/src/beside.ts`                            | a file made beside the host, then connected    | 1281 |
 | `packages/index-client/src/beside.ts`                               | the offers' catalogue and the request's reader | 1281 |
+| `packages/index-client/src/beside.ts` (`BESIDE_KINDS`)              | the wizard's kinds, templates and suggestions  | 1814 |
+| `packages/workbench/src/components/connect/ConnectFileDialog.tsx`   | Connect File's wizard: its steps and making    | 1814 |
+| `packages/workbench/src/components/connect/connect-create.tsx`      | the doors, gallery, name and making steps      | 1814 |
 | `liveworkspace/apps/index/src/connection-doors.ts`                  | the app's confirm and removal doors, the sweep | 2    |
 | `liveworkspace/apps/index/src/connection-rows.ts`                   | dropping connections, purges' statements, href | 2    |
 | `liveworkspace/apps/index/src/own-grants.ts`                        | checking a grant the index signed              | 2    |
@@ -125,10 +128,10 @@ not be made just now. Try again."). livedocuments' `useConnectStart` passes the 
 (`@livedocuments/templates`), which reads the article flows the offering templates write (`art-design-doc`,
 `art-status`), and none while a tab is connected to the offer's app. When the host's tab add fails after a file was
 made (or the wizard was cancelled meanwhile), `makeBeside` takes the connection back and purges the made item
-(`client.deleteItem(id)` then `deleteItem(id, { fromTrash: true })`), so no file is left behind.
+(`client.deleteItem(id, { permanent: true })`), so no file is left behind.
 
 The wizard (`packages/workbench/src/components/connect/`): `ConnectFileDialog` holds the step (`doors`, `gallery`,
-`name`, `making`, `connect`) and draws `ConnectDoors`, `CreateGallery` and `CreateNameStep` (`connect-create.tsx`)
+`name`, `making`, `connect`) and draws `DoorsStep`, `GalleryStep`, `NameStep` and `MakingStep` (`connect-create.tsx`)
 or the `ConnectFilePanel` under one `HeroDialogHeader`, whose `onBack` goes one step back. Its host props add
 `hostApp` (the suggestion) and `hostTitle` (the name). Each kind's picture is `@liveworkspace/ui/work-art`'s miniature
 of it in its app's brand ramp (`.lw-work-art`, `@liveworkspace/explorer/work-art.css`, which every editor's globals
@@ -575,13 +578,14 @@ a Connect File one). Migration `0010_connections.sql`, local only (`wrangler d1 
 
 ## Testing
 
-| Test                                                    | Pins                                                                                                                                                                                                                                                                     |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `packages/index-client/src/connections.test.ts`         | the id, the readers keep exactly their fields and refuse the malformed, the column's round trip, the default role, paths                                                                                                                                                 |
-| `liveworkspace/apps/index/src/connections.test.ts`      | making (each refusal; roles: a link Editor or Viewer of the host, and a link Editor of the target, may not), both ways (made, unreached, the caps), Connect Again, opening (item, link, gone, removed, copies, scoped and public grants, agents, the limit), taking back |
-| `liveworkspace/apps/index/src/beside.test.ts`           | making beside it: who may (a guest, an agent, a host Viewer), the limit, the template door's call and folder, a failed door, a refused connection purging the made item, both ways                                                                                       |
-| `liveworkspace/apps/index/src/connection-doors.test.ts` | the confirm and removal doors (wrong app, host, tab; twice), the pair kept, the sweep, purges of host and target, the Share dialog's mark                                                                                                                                |
-| `liveworkspace/apps/index/src/connection-trash.test.ts` | trash hides in every host both ways, a failed host retried by the sweep, a late `connection_left` keeping the row, restore shows (no Connect Again, no pass made, a deleted pass stays deleted, a full host drops), purge and Empty Trash clear, old dead tabs cleared   |
+| Test                                                                   | Pins                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/index-client/src/connections.test.ts`                        | the id, the readers keep exactly their fields and refuse the malformed, the column's round trip, the default role, paths                                                                                                                                                                                                       |
+| `liveworkspace/apps/index/src/connections.test.ts`                     | making (each refusal; roles: a link Editor or Viewer of the host, and a link Editor of the target, may not), both ways (made, unreached, the caps), Connect Again, opening (item, link, gone, removed, copies, scoped and public grants, agents, the limit), taking back                                                       |
+| `liveworkspace/apps/index/src/beside.test.ts`                          | making beside it: who may (a guest, an agent, a host Viewer), the limit, the template door's call and folder, a failed door, a refused connection purging the made item, both ways; a wizard's kind with its template and name, a team member's file landing in the host's team and folder, a link visitor's in My Work        |
+| `packages/workbench/src/components/connect/ConnectFileDialog.test.tsx` | the wizard: the doors, the gallery and its suggestion, the name step's make, Back, Escape, the arrow keys, focus, a link host's My Work, failures and a cancel leaving nothing behind; each editor's `TabBar.connect-file.test.tsx` and liveknowledge's `ConnectFileDialog.test.tsx` make another app's kind from its own host |
+| `liveworkspace/apps/index/src/connection-doors.test.ts`                | the confirm and removal doors (wrong app, host, tab; twice), the pair kept, the sweep, purges of host and target, the Share dialog's mark                                                                                                                                                                                      |
+| `liveworkspace/apps/index/src/connection-trash.test.ts`                | trash hides in every host both ways, a failed host retried by the sweep, a late `connection_left` keeping the row, restore shows (no Connect Again, no pass made, a deleted pass stays deleted, a full host drops), purge and Empty Trash clear, old dead tabs cleared                                                         |
 
 | `packages/index-app/src/connected-tabs.test.ts` | the reverse write (appended once, the cap, a fresh id), the column, what a save keeps, the confirm call, the removal's outbox key (written only for a connected tab that left) and its drain (sent, retried, unreadable dropped), the door's answers |
 | `packages/index-app/src/tab-shares.test.ts` | a connected tab is never shared into another item |

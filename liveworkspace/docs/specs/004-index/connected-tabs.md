@@ -84,7 +84,7 @@ closes the dialog from any step, and closing leaves nothing behind.
    words: **Create Something New**, chosen by default and focused first ("A deck, diagram, design or more, made beside
    this <host kind> and connected in one go."), with a chip naming the suggested kind ("Suggested: Slide Deck"); and
    **Connect an Existing File** ("Pick from your recent files across every app, or find one by name."), its picture
-   three recent-file rows. The arrow keys move between them, Enter or Continue goes on, and a click on a door goes
+   three file rows drawn with other apps' logos (no names: Recent is read only once that door is taken). The arrow keys move between them, Enter or Continue goes on, and a click on a door goes
    on at once.
 2. **The gallery** (Create). Title Create Something New, its line saying where the new file lands. First, under
    **Suggested for this <host kind>**, one wide row: the kind most likely wanted beside this file, its picture, its
@@ -107,7 +107,7 @@ closes the dialog from any step, and closing leaves nothing behind.
    as a tab here", "Opening it", each ticking as it happens (a polite live region); the button reads Creating and
    waits. Back is gone while it runs. Cancel or Escape stops it: whatever was made is taken away again.
 5. **Done.** The dialog closes, and the host's new connected tab is the open tab, its page ready with Open, as for
-   any connection. A toast says "<name> made and connected as a tab."
+   any connection.
 
 **Connect an Existing File** is the Connect list exactly as the start screen draws it (role, both ways, Find a
 file, Recent, a template's Suggested row), under the title Connect an Existing File and today's line, reached from the
