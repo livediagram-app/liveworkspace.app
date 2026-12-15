@@ -20,7 +20,6 @@ import {
   type ReactNode,
 } from 'react';
 import { usePointerDrag, type DragPoint } from '../home/motion';
-import { Button } from '@liveworkspace/ui';
 import type { HomeWidgetId } from '@liveworkspace/index-client';
 import { TRASH_DAYS_MAX } from '@liveworkspace/api-schema/trash';
 import { useTrashCount } from '../../data/trash-count';
@@ -72,9 +71,10 @@ import {
 import { useSpaceLayout } from './useSpaceLayout';
 import { WidgetEditBar } from '../home/WidgetEditBar';
 import type { DashSpace } from './more-cards-model';
-import { widgetName } from '../home/HomeDashboard';
+import { usePaneWidth, widgetName } from '../home/HomeDashboard';
 import type { AddStep, ExtraOffer } from '../home/AddWidgetDialog';
-import { AddWidgetIcon, LayoutIcon, ResetIcon } from '../home/home-icons';
+import { LayoutBar } from '../home/LayoutBar';
+import { useControlsSlot, useControlsSlotWide } from '../space-tabs/controls-slot';
 import { FAN_PIECE } from '../../ui/classes';
 import { DASHBOARD_FAN, fanIndex, useFirstLoadFanIn } from '../../ui/first-load';
 
@@ -111,8 +111,16 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   const loading = dash === null && !error;
   // The Explorer's first load fans the Dashboard in as it is first drawn, its cards with their loading looks if the
   // read is still out (ui/first-load.ts, one-explorer.md "The first load fans in").
-  const root = useRef<HTMLDivElement>(null);
+  const { ref: root, width } = usePaneWidth<HTMLDivElement>();
   useFirstLoadFanIn(root, true);
+  // From `lg`, under the space's tabs, Edit Layout stands in the tab bar's right end (controls-slot.ts). The tab bar is
+  // outside this pane's container query, so the pane's own width says when it has one column (below 42rem: no Edit
+  // Layout). A width not yet laid out counts as wide.
+  // On a wide screen the bar waits for the tab bar's slot rather than standing over the widgets for a moment and then
+  // leaving them to jump up.
+  const slot = useControlsSlot();
+  const inTabs = useControlsSlotWide();
+  const narrow = width > 0 && width < TWO_COLUMNS_FROM;
   // The read failed with nothing kept to show: its cards say so, and its stats are left out rather than guessed.
   const failed = dash === null && Boolean(error);
 
@@ -324,6 +332,10 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   } | null>(null);
   const [announce, setAnnounce] = useState('');
   const knowledgeShown = Boolean(useExplorer().inboxHost?.actions?.api?.('liveknowledge'));
+  // One column has no Edit Layout: a pane that narrows while arranging leaves it unsaved, as Home's does.
+  useEffect(() => {
+    if (narrow && editing) layoutState.cancel();
+  }, [narrow, editing, layoutState]);
   useEffect(() => {
     if (!editing || adding) return;
     const onKey = (e: KeyboardEvent) => {
@@ -613,57 +625,35 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             <StatsRow stats={failed ? stats.filter((s) => s.value !== null) : stats} />
           </div>
         )}
-        {/* Edit Layout, as Home's (one-explorer.md "One set of widgets"): from two columns, where moves mean something. */}
-        <div
-          className={`hidden flex-wrap items-center justify-end gap-2 @2xl:flex ${FAN_PIECE}`}
-          style={fanIndex(1)}
-          data-space-layout-bar=""
-        >
-          {editing ? (
-            <>
-              <p className="mr-auto text-[13px] text-slate-600 dark:text-slate-300">
-                Move a widget with its buttons. Escape leaves without saving.
-              </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={layoutState.isDefault}
-                onClick={() => {
-                  layoutState.reset();
-                  setAnnounce('Layout reset to the default.');
-                }}
-              >
-                <ResetIcon size={14} />
-                Reset
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setAdding({ start: 'choose', replace: null, current: null })}
-              >
-                <AddWidgetIcon size={14} />
-                Add Widget
-              </Button>
-              <Button variant="ghost" size="sm" onClick={layoutState.cancel}>
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  onWorkspace?.('Dashboard.Edited');
-                  layoutState.done();
-                }}
-              >
-                Done
-              </Button>
-            </>
-          ) : (
-            <Button variant="ghost" size="sm" onClick={layoutState.start}>
-              <LayoutIcon size={14} />
-              Edit Layout
-            </Button>
-          )}
-        </div>
+        {/* Edit Layout, as Home's (one-explorer.md "One set of widgets"): from two columns, where moves mean something.
+            From `lg` it stands at the right end of the tab bar, so the widgets start straight under the tabs (Work
+            Tracker 1854); narrower, a bar of its own over them. */}
+        {inTabs && (narrow || !slot) ? null : (
+          <LayoutBar
+            editing={editing}
+            isDefault={layoutState.isDefault}
+            hint={
+              inTabs
+                ? 'Escape leaves without saving.'
+                : 'Move a widget with its buttons. Escape leaves without saving.'
+            }
+            slot={inTabs ? slot : null}
+            onStart={layoutState.start}
+            onReset={() => {
+              layoutState.reset();
+              setAnnounce('Layout reset to the default.');
+            }}
+            onAdd={() => setAdding({ start: 'choose', replace: null, current: null })}
+            onCancel={layoutState.cancel}
+            onDone={() => {
+              onWorkspace?.('Dashboard.Edited');
+              layoutState.done();
+            }}
+            className={`hidden @2xl:flex ${FAN_PIECE}`}
+            style={fanIndex(1)}
+            marker="data-space-layout-bar"
+          />
+        )}
         {adding ? (
           <Suspense fallback={null}>
             <AddWidgetDialog
@@ -744,6 +734,9 @@ const NONE_LIVE: never[] = [];
 const NONE_CALLS: never[] = [];
 const NONE_PINS: never[] = [];
 const NONE_USED: never[] = [];
+
+/** The pane width, in px, from which the widgets stand in columns (Tailwind's `@2xl`, 42rem). */
+const TWO_COLUMNS_FROM = 672;
 
 /** Faces the People stat shows before "+N". */
 const FACES_SHOWN = 4;

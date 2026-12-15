@@ -29,6 +29,15 @@ function subscribeWide(listener: () => void): () => void {
   return () => query.removeEventListener('change', listener);
 }
 
+/** Whether the screen is wide enough for the tab bar's slot (`lg`), whether or not the tab bar has drawn it yet. */
+export function useControlsSlotWide(): boolean {
+  return useSyncExternalStore(
+    subscribeWide,
+    () => (typeof window !== 'undefined' && window.matchMedia?.(WIDE_QUERY).matches) || false,
+    () => false,
+  );
+}
+
 /** The slot to put the controls in: the tab bar's, on a wide screen; else null (they stay on their own row). */
 export function useControlsSlot(): HTMLElement | null {
   const el = useSyncExternalStore(
@@ -36,10 +45,5 @@ export function useControlsSlot(): HTMLElement | null {
     () => slot,
     () => null,
   );
-  const wide = useSyncExternalStore(
-    subscribeWide,
-    () => (typeof window !== 'undefined' && window.matchMedia?.(WIDE_QUERY).matches) || false,
-    () => false,
-  );
-  return wide ? el : null;
+  return useControlsSlotWide() ? el : null;
 }

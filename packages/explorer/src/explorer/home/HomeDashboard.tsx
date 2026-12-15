@@ -20,7 +20,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Button } from '@liveworkspace/ui';
 import { addedWidgetOf, type HomeLayout, type HomeWidgetId } from '@liveworkspace/index-client';
 import { useNamedEditors } from '../../data/names';
 import type { ShownItem } from '../../data/overlay';
@@ -47,7 +46,7 @@ import {
 } from './dashboard';
 import { DashPanel } from './DashPanel';
 import { editorWords, type LiveInfo } from './live-info';
-import { AddWidgetIcon, LayoutIcon, ResetIcon } from './home-icons';
+import { LayoutBar } from './LayoutBar';
 import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { usePins } from './pins';
 import type { Look } from './RecentWidget';
@@ -138,7 +137,8 @@ const live = (i: ShownItem) => i.trashedAt === null;
 const notHidden = (i: ShownItem) => live(i) && !i.hiddenFromRecent;
 const HOME_PLACE = { folderId: null, teamId: null };
 
-function usePaneWidth<T extends HTMLElement>() {
+/** A pane's own width as laid out (0 until it is), kept as it resizes. */
+export function usePaneWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -596,50 +596,22 @@ export function HomeDashboard() {
             )}
           </div>
           {single ? null : (
-            <div
-              className={`flex flex-wrap items-center justify-end gap-2 ${FAN_PIECE}`}
+            <LayoutBar
+              editing={editing}
+              isDefault={layoutState.isDefault}
+              hint="Drag a widget by its grip, or use its buttons. Escape leaves without saving."
+              onStart={layoutState.start}
+              onReset={() => {
+                layoutState.reset();
+                setAnnounce('Layout reset to the default.');
+              }}
+              onAdd={() => setAdding({ start: 'choose', replace: null, current: null })}
+              onCancel={layoutState.cancel}
+              onDone={layoutState.done}
+              className={`flex ${FAN_PIECE}`}
               style={fanIndex(1)}
-              data-home-layout-bar=""
-            >
-              {editing ? (
-                <>
-                  <p className="mr-auto text-[13px] text-slate-600 dark:text-slate-300">
-                    Drag a widget by its grip, or use its buttons. Escape leaves without saving.
-                  </p>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={layoutState.isDefault}
-                    onClick={() => {
-                      layoutState.reset();
-                      setAnnounce('Layout reset to the default.');
-                    }}
-                  >
-                    <ResetIcon size={14} />
-                    Reset
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setAdding({ start: 'choose', replace: null, current: null })}
-                  >
-                    <AddWidgetIcon size={14} />
-                    Add Widget
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={layoutState.cancel}>
-                    Cancel
-                  </Button>
-                  <Button size="sm" onClick={layoutState.done}>
-                    Done
-                  </Button>
-                </>
-              ) : (
-                <Button variant="ghost" size="sm" onClick={layoutState.start}>
-                  <LayoutIcon size={14} />
-                  Edit Layout
-                </Button>
-              )}
-            </div>
+              marker="data-home-layout-bar"
+            />
           )}
           {adding ? (
             <Suspense fallback={null}>
