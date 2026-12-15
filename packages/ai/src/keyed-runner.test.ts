@@ -176,4 +176,25 @@ describe('a message with a picture', () => {
       },
     ]);
   });
+
+  it('leaves out a data URL that is not base64 or has no bytes, and a part that is no object', () => {
+    const request = keyedRequest({
+      messages: [
+        {
+          role: 'user',
+          content: [
+            'stray words',
+            null,
+            { type: 'image_url', image_url: { url: 'data:image/svg+xml,%3Csvg%2F%3E' } },
+            { type: 'image_url', image_url: { url: 'data:image/png' } },
+            { type: 'image_url', image_url: { url: 42 } },
+            { type: 'text', text: 'Only this.' },
+          ],
+        },
+      ],
+    });
+    expect(request.messages).toEqual([
+      { role: 'user', content: [{ type: 'text', text: 'Only this.' }] },
+    ]);
+  });
 });
