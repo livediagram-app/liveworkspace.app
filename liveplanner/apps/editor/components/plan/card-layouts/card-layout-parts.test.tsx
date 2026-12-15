@@ -20,6 +20,7 @@ import {
   PullRequestCards,
   PullRequestName,
   checksWords,
+  failingRunsWords,
   fileChipsOf,
   pullRequestPeopleWords,
 } from './DetailParts';
@@ -204,6 +205,47 @@ describe('the Details parts', () => {
     expect(screen.getByText('Opened by maya · Review requested from leo')).toBeTruthy();
   });
 
+  it('counts its check runs over its suites, names the failing ones, and draws its reviews (Work Tracker 1844)', () => {
+    prs.list = [
+      {
+        ref: parsePullRequestUrl('https://github.com/o/r/pull/4')!,
+        status: {
+          ...status('open', 'failing'),
+          suites: { passing: 1, running: 0, failing: 1 },
+          runs: { passing: 5, running: 1, failing: 2 },
+          failingRuns: ['e2e', 'lint'],
+          approvedBy: ['ana', 'kim', 'raj'],
+          changesRequestedBy: ['leo'],
+          author: 'maya',
+          reviewers: ['leo', 'sam'],
+        },
+      },
+    ];
+    render(<PullRequestCards item={card('x')} type={TYPE} now={0} />);
+    expect(screen.getByText('5 of 8 checks passing, 1 running, 2 failing')).toBeTruthy();
+    const segments = [...document.querySelectorAll<HTMLElement>('[data-checks-segment]')];
+    expect(segments.map((s) => s.style.flexGrow)).toEqual(['5', '1', '2']);
+    expect(screen.getByText('Failing: e2e, lint')).toBeTruthy();
+    const reviews = screen.getByRole('list', { name: 'Reviews' });
+    expect(within(reviews).getByText('Approved by ana, kim +1')).toBeTruthy();
+    expect(within(reviews).getByText('Changes requested by leo')).toBeTruthy();
+    // leo reviewed, so only sam is still asked.
+    expect(screen.getByText('Opened by maya · Review requested from sam')).toBeTruthy();
+  });
+
+  it('falls back to what it drew before the App hears reviews and runs', () => {
+    prs.list = [
+      {
+        ref: parsePullRequestUrl('https://github.com/o/r/pull/4')!,
+        status: { ...status('open', 'passing'), suites: { passing: 2, running: 0, failing: 0 } },
+      },
+    ];
+    render(<PullRequestCards item={card('x')} type={TYPE} now={0} />);
+    expect(screen.getByText('2 of 2 checks passing')).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Reviews' })).toBeNull();
+    expect(document.querySelector('[data-pull-request-failing]')).toBeNull();
+  });
+
   it('cuts the repository first, so the number always shows', () => {
     render(<PullRequestName name="a-very-long-organisation/a-very-long-repository#4217" />);
     const name = document.querySelector('[data-pull-request-name]')!;
@@ -229,7 +271,13 @@ describe('the Details parts', () => {
     expect(checksWords({ checks: 'passing', suites: { passing: 1, running: 0, failing: 0 } })).toBe(
       '1 of 1 check passing',
     );
+    expect(checksWords({ checks: 'failing', runs: { passing: 0, running: 0, failing: 1 } })).toBe(
+      '0 of 1 check passing, 1 failing',
+    );
+    expect(failingRunsWords({})).toBeNull();
+    expect(failingRunsWords({ failingRuns: ['unit'] })).toBe('Failing: unit');
     expect(pullRequestPeopleWords({})).toBeNull();
+    expect(pullRequestPeopleWords({ reviewers: ['a'], approvedBy: ['a'] })).toBeNull();
     expect(pullRequestPeopleWords({ reviewers: ['a', 'b', 'c', 'd'] })).toBe(
       'Review requested from a, b +2',
     );

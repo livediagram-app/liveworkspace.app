@@ -5,6 +5,7 @@ import {
   cardLinkedPullRequests,
   GITHUB_LOGIN_MAX,
   checksOf,
+  checksOfRuns,
   githubLoginOf,
   suiteCountsOf,
   pullRequestStatusLabel,
@@ -49,6 +50,17 @@ describe('the state in words', () => {
     expect(checksOf(['passing', 'passing'])).toBe('passing');
     expect(checksOf(['passing', 'running'])).toBe('running');
     expect(checksOf(['running', 'failing', 'passing'])).toBe('failing');
+  });
+
+  it('folds runs with suites, the suites alone until a run reports (Work Tracker 1844)', () => {
+    expect(checksOfRuns([], [])).toBeUndefined();
+    expect(checksOfRuns(['passing'], [])).toBe('passing');
+    expect(checksOfRuns(['passing'], ['passing', 'running'])).toBe('running');
+    expect(checksOfRuns(['passing'], ['failing'])).toBe('failing');
+    expect(checksOfRuns(['passing'], ['passing'])).toBe('passing');
+    // Runs passing with no suite completed: a later job may yet start.
+    expect(checksOfRuns([], ['passing', 'passing'])).toBe('running');
+    expect(checksOfRuns([], ['failing'])).toBe('failing');
   });
 });
 

@@ -43,6 +43,8 @@ A card is linked to a pull request in any of three ways:
 
 A card shows up to 10 linked pull requests. Each is a small pill on the card in GitHub's colours, and in the card's panel the state is spelled out beside the field, with the pull request's title. One the card's face has no pill for (say one that names the card) is a small mark beside the card's title instead, followed by a tick, a cross or a dot while its checks pass, fail or run, so you can tell them apart on a phone too.
 
+In the card's panel, each pull request no field holds is a small card of its own: a bar counting its checks ("5 of 8 checks passing, 1 running, 2 failing") with the failing ones named, who approved it and who requested changes, who opened it, and who a review is still asked of.
+
 AI agents and the [command line](/help/developers/cli/liveplanner-commands/#cards) read the same states with the cards (`list_cards`, `liveplanner item ls`), and see only what the person they act for sees on the board.
 
 ## Rules That Run on Pull Requests
@@ -92,7 +94,7 @@ What these rules do is by **GitHub** on the card: its [Activity](/help/plan/card
 
 ## Privacy
 
-Anyone who can see a card sees its linked pull requests' short names, states and titles, a public share link's visitors included. The view says so when you pick a private repository. Nothing else from GitHub reaches the plan: no body, commit, author or check name. A Community post shows none of it. A rule never copies a private repository's pull request titles into the plan, so they leave with the states when you disconnect.
+Anyone who can see a card sees its linked pull requests' short names, states and titles, a public share link's visitors included. The view says so when you pick a private repository. Beyond those, a card's panel shows the GitHub logins of who opened each pull request, who reviewed it and who a review is asked of, and its checks' names and results. Nothing else from GitHub reaches the plan: no body, commit or review text. A Community post shows none of it. A rule never copies a private repository's pull request titles into the plan, so they leave with the states when you disconnect.
 
 ## Disconnect
 

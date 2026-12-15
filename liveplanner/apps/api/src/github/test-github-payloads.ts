@@ -69,3 +69,62 @@ export const suitePayload = (
     updated_at: o.at ?? '2026-11-12T10:00:00Z',
   },
 });
+
+// A `check_run` delivery's payload (Work Tracker 1844).
+export const runPayload = (
+  o: {
+    repoId?: number;
+    installationId?: number;
+    runId?: number;
+    name?: unknown;
+    sha?: string;
+    status?: string;
+    conclusion?: string | null;
+    private?: boolean;
+  } = {},
+) => ({
+  action: o.status === 'completed' || o.status === undefined ? 'completed' : 'created',
+  installation: { id: o.installationId ?? 7 },
+  repository: { id: o.repoId ?? 11, ...(o.private !== undefined ? { private: o.private } : {}) },
+  check_run: {
+    id: o.runId ?? 100,
+    name: o.name === undefined ? 'test' : o.name,
+    head_sha: o.sha ?? 'abc1234',
+    status: o.status ?? 'completed',
+    conclusion: o.conclusion === undefined ? 'success' : o.conclusion,
+  },
+});
+
+// A `pull_request_review` delivery's payload (Work Tracker 1844).
+export const reviewPayload = (
+  o: {
+    repoId?: number;
+    installationId?: number;
+    action?: string;
+    number?: number;
+    reviewId?: number;
+    login?: unknown;
+    state?: unknown;
+    reviewers?: unknown[];
+    at?: string;
+    private?: boolean;
+  } = {},
+) => ({
+  action: o.action ?? 'submitted',
+  installation: { id: o.installationId ?? 7 },
+  repository: {
+    id: o.repoId ?? 11,
+    full_name: `acme/repo-${o.repoId ?? 11}`,
+    ...(o.private !== undefined ? { private: o.private } : {}),
+  },
+  review: {
+    id: o.reviewId ?? 500,
+    user: { login: o.login === undefined ? 'ana' : o.login },
+    state: o.state === undefined ? 'approved' : o.state,
+  },
+  pull_request: {
+    number: o.number ?? 42,
+    updated_at: o.at ?? '2026-11-12T10:30:00Z',
+    requested_reviewers: (o.reviewers ?? []).map((login) => ({ login })),
+  },
+});

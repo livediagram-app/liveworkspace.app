@@ -96,7 +96,12 @@ pull request's repository, never in another plan of the same name.
 liveplanner has its **own GitHub App** (the owner's answer, 2026-11-11: an App owned by liveplanner alone, not one
 shared by the platform). It asks for the narrowest permissions the feature needs, all read-only: **Pull requests:
 Read**, **Checks: Read** and **Metadata: Read** (GitHub's mandatory one). It subscribes to `pull_request`,
-`check_suite` and `installation_repositories` events (GitHub sends every App its `installation` events too). It writes nothing to GitHub.
+`pull_request_review`, `check_suite`, `check_run` and `installation_repositories` events (GitHub sends every App its
+`installation` events too). It writes nothing to GitHub. The review and check run events came with Work Tracker 1844
+(the owner, 2026-12-15: "Yes"); they need no new permission, only the App's event subscriptions on GitHub (GitHub >
+Settings > Developer settings > GitHub Apps > the App > Permissions & events > Subscribe to events: **Pull request
+review** and **Check run**). Until they are on, a card shows what the other events give: its check suites counted and
+the reviews still requested.
 
 The App's settings are the api's secrets and one binding: `GITHUB_APP_ID`, `GITHUB_APP_SLUG`,
 `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_WEBHOOK_SECRET` and the
@@ -136,8 +141,8 @@ route answers 404, and nothing logs an error. Pull Request fields still read and
 - **What is kept**: the installation's id and account name, each repository the person could reach (its id,
   `owner/name` and whether it is private) and whether it is chosen, who connected it (as a card's history names a
   person) and when. (Part 3 kept two column rules here; part 4 dropped them: the `rules` column stays empty.)
-- **Private repositories**: a pull request's title and state (and its opener's and requested reviewers' GitHub
-  logins) reach everyone who can see the card, public share links included. Connecting a private repository to a plan that has a public link says so first ("Anyone with this plan's
+- **Private repositories**: a pull request's title and state (and its opener's, reviewers' and requested reviewers'
+  GitHub logins, its reviewers' verdicts and its check runs' names and results) reach everyone who can see the card, public share links included. Connecting a private repository to a plan that has a public link says so first ("Anyone with this plan's
   link will see these pull requests' titles and states").
 - **Disconnecting** (any Editor who may connect, after an in-app **Disconnect GitHub?** confirm) drops the connection
   and the state it holds; the cards' fields stay as addresses, and the plan's GitHub-triggered rules stay, hearing
@@ -173,8 +178,9 @@ before it acts: a stale or forged index entry moves nothing, and an entry a plan
 - Each delivery id (`X-GitHub-Delivery`) is acted on once by each plan, which keeps the ids it has seen for 3 days
   (`DELIVERY_KEEP_MS`): GitHub's redelivery of one changes nothing twice. A delivery a plan failed to act on is
   not kept as seen, so GitHub's retry, or a Redeliver from the App's Recent Deliveries, acts on it then.
-- What each event does: `ping` (sent when the App is made) is answered and nothing more; `pull_request` and
-  `check_suite` reach the plans connected to their repository (part 3 acts on them);
+- What each event does: `ping` (sent when the App is made) is answered and nothing more; `pull_request`,
+  `pull_request_review`, `check_suite` and `check_run` reach the plans connected to their repository (part 3 acts on
+  them; a review or a check run whose parts do not read is accepted and ignored, as an unknown event is);
   `installation_repositories` with repositories removed drops them from every plan; `installation` deleted drops
   every plan's connection to it (up to 100 plans, `INSTALLATION_PLANS_MAX`). Any other event is accepted and
   ignored (202). When a plan's object fails, the answer is 502, so GitHub's redelivery reaches it, and the plans that
@@ -203,13 +209,16 @@ the editor:
   reviewers replace the ones held (a review given, or a request removed, drops its person). A
   `check_suite` delivery keeps that suite's result for its commit: running while it has not completed; passing when it
   completed as success, neutral or skipped; failing otherwise (failure, cancelled, timed out, action required, stale).
-  A pull request's checks are its newest commit's suites together: Failing when any failed, else Running when any
-  runs, else Passing, and they are counted by result (passing, running, failing) for the card panel's checks bar. A
-  new commit starts with no checks until its suites report.
-- **What is not kept.** Single check runs and reviews given (approvals, changes requested) are not: the App does not
-  subscribe to `check_run` or `pull_request_review`. Its permissions (Checks: Read, Pull requests: Read) already
-  cover both, so hearing them is a change to the App's event subscriptions on GitHub, made by its owner, and no new
-  permission or secret (Work Tracker 1841).
+  A `check_run` delivery keeps that run's name (its first 100 characters, `CHECK_RUN_NAME_MAX`) and result for its
+  commit, read as a suite's is; a run of the same name on the same commit (a re-run) replaces it, as GitHub's own
+  checks list shows only the latest. A `pull_request_review` delivery keeps its reviewer's verdict on the pull
+  request: **Approved** or **Changes requested** (a review that only comments changes no verdict, as on GitHub), the
+  newer review winning, and a dismissed review drops its verdict. It also keeps the reviews still requested that its
+  pull request names, so a person who reviewed stops being asked.
+  A pull request's checks are its newest commit's suites and runs together: Failing when any failed, else Running
+  when any runs (or when runs reported and no suite has yet completed, since a suite ends only after its runs), else
+  Passing. The card panel's checks bar counts them by result (passing, running, failing): the check runs when any
+  reported, else the suites. A new commit starts with no checks until its suites or runs report.
 - **Every pull request from a connected repository is kept**, linked to a card or not, so a pull request pasted into
   a field after its delivery shows its state at once. A plan keeps its 500 most recent (`PULL_REQUESTS_KEPT`) and
   the check suites of the last 2,000 commits it heard of (`CHECK_SUITES_KEPT`).
@@ -228,8 +237,9 @@ the editor:
   Draft, Checks Failing"), as its marks show them.
   Each says its short name and state in words to a screen reader and in its tooltip ("acme/web#42: Merged").
 - **The card panel** (Command Center's and the other layouts' pull request cards, [The card
-  layouts](plan-board.md#the-card-layouts)) draws an open one's suites counted in its checks bar, and its opener and
-  requested reviewers. It shows the state beside each Pull Request field (a chip in the state's colour, the pull
+  layouts](plan-board.md#the-card-layouts)) draws an open one's check runs (or, before any run reports, its suites)
+  counted in its checks bar with the failing runs named, who approved it and who requested changes, its opener, and
+  the reviewers still requested who have not reviewed. It shows the state beside each Pull Request field (a chip in the state's colour, the pull
   request's title after it), and lists under **Pull Requests**, after the fields, every linked pull request a field
   does not hold, each with its mark, short name, state, title and **Open on GitHub**.
 - A pull request no delivery has reported (an unconnected plan, a repository not connected, or one that has not
@@ -328,6 +338,10 @@ repository, a pull request or a title.
 | `MENTIONS_MAX`                     | 20     | A pull request that names more is a list, not a link      |
 | `PULL_REQUESTS_KEPT`               | 500    | A plan's recent pull requests; older ones show no state   |
 | `CHECK_SUITES_KEPT`                | 2,000  | Several suites for each recent commit                     |
+| `CHECK_RUNS_KEPT`                  | 5,000  | Several runs for each recent commit                       |
+| `CHECK_RUN_NAME_MAX`               | 100    | A run's name as a card shows it                           |
+| `PULL_REQUEST_REVIEWS_KEPT`        | 5,000  | A few verdicts for each kept pull request                 |
+| `FAILING_RUNS_NAMED`               | 3      | The failing runs a pull request card names                |
 | `PULL_REQUEST_TITLE_MAX`           | 256    | GitHub's own cap on a pull request's title                |
 | `RULE_MOVES_MAX`                   | 50     | Bounds the cards one delivery's GitHub triggers run on    |
 | `REPOSITORIES_MAX`                 | 20     | One plan, one team's repositories                         |

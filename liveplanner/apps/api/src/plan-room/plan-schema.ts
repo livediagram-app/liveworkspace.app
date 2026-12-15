@@ -40,7 +40,12 @@ import {
   AUTOMATION_WAKE_SCHEMA,
   automationsScheduleStep,
 } from '@liveworkspace/automations/room';
-import { GITHUB_PULLS_SCHEMA, GITHUB_SCHEMA, githubPullPeopleStep } from './github/github-schema';
+import {
+  GITHUB_PULLS_SCHEMA,
+  GITHUB_REVIEWS_RUNS_SCHEMA,
+  GITHUB_SCHEMA,
+  githubPullPeopleStep,
+} from './github/github-schema';
 import { addCalendarFeedTypes, CALENDAR_FEEDS_SCHEMA } from '../calendar/feed-store';
 import { ROADMAPS_COUNTED_COLUMN, ROADMAPS_SCHEMA } from '../roadmap/roadmap-store';
 import { ROADMAP_IDEAS_SCHEMA } from '../roadmap/roadmap-ideas-store';
@@ -659,6 +664,10 @@ const V48 = IMAGE_UPLOAD_TICKETS_SCHEMA;
 // docs/specs/026-plan/github-pull-requests.md "What a delivery keeps", Work Tracker 1841).
 const V49 = githubPullPeopleStep;
 
+// Step 50: each reviewer's latest verdict and each check run, by name, on a commit (github-schema.ts;
+// docs/specs/026-plan/github-pull-requests.md "What a delivery keeps", Work Tracker 1844).
+const V50 = GITHUB_REVIEWS_RUNS_SCHEMA;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -709,6 +718,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V47,
   V48,
   V49,
+  V50,
 ];
 
 export const PLAN_SCHEMA_VERSION = STEPS.length;

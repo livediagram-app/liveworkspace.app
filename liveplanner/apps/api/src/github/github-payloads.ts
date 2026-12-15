@@ -1,7 +1,8 @@
-// What a plan keeps of a `pull_request` or `check_suite` delivery (docs/specs/026-plan/github-pull-requests.md "Pull
+// What a plan keeps of a `pull_request`, `pull_request_review`, `check_suite` or `check_run` delivery (docs/specs/026-plan/github-pull-requests.md "Pull
 // request state on cards"; blueprint "Part 3" "Reading a delivery"). Pure: the payload is GitHub's, verified, but read
 // as untrusted shapes all the same, lengths capped and the address rebuilt from parsed parts.
 import {
+  CHECK_RUN_NAME_MAX,
   MENTION_TEXT_MAX,
   PULL_REQUEST_REVIEWERS_MAX,
   githubLoginOf,
@@ -41,6 +42,34 @@ export type DeliveredCheckSuite = {
   private: boolean;
 };
 
+/** A `check_run` delivery's run: the latest of its name on its commit is what a card counts (Work Tracker 1844). */
+export type DeliveredCheckRun = {
+  repoId: number;
+  runId: number;
+  name: string;
+  headSha: string;
+  checks: PullRequestChecks;
+  // Whether GitHub says it completed: a completed run is never undone by a later queued or in-progress delivery.
+  done: boolean;
+  private: boolean;
+};
+
+/** A reviewer's verdict as a review delivers it; `commented` changes none, `dismissed` drops theirs. */
+export type ReviewVerdict = 'approved' | 'changes_requested' | 'commented' | 'dismissed';
+
+/** A `pull_request_review` delivery's review (Work Tracker 1844). */
+export type DeliveredReview = {
+  repoId: number;
+  ref: PullRequestRef;
+  login: string;
+  reviewId: number;
+  verdict: ReviewVerdict;
+  // The pull request's reviews still requested, as the review's delivery names them, and its `updated_at`.
+  reviewers: string[];
+  updatedAt?: number;
+  private: boolean;
+};
+
 const field = (value: unknown, key: string): unknown =>
   typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
 
@@ -74,20 +103,28 @@ function stateOf(pr: unknown): PullRequestState {
   return field(pr, 'draft') === true ? 'draft' : 'open';
 }
 
+// The pull request a delivery is about: its repository's id and its address, rebuilt from GitHub's name and number so
+// it reads as any pasted one does; null when either does not read.
+function pullOf(payload: unknown): { repoId: number; ref: PullRequestRef } | null {
+  const repo = field(payload, 'repository');
+  const repoId = githubId(field(repo, 'id'));
+  const number = githubId(field(field(payload, 'pull_request'), 'number'));
+  const fullName = field(repo, 'full_name');
+  if (repoId === undefined || number === undefined || typeof fullName !== 'string') return null;
+  if (fullName.length > 140) return null;
+  const ref = parsePullRequestUrl(`https://github.com/${fullName}/pull/${number}`);
+  return ref ? { repoId, ref } : null;
+}
+
 /** A `pull_request` delivery's pull request, or null when a part a plan needs does not read. */
 export function readPullRequest(payload: unknown): DeliveredPullRequest | null {
   const repo = field(payload, 'repository');
   const pr = field(payload, 'pull_request');
-  const repoId = githubId(field(repo, 'id'));
-  const number = githubId(field(pr, 'number'));
-  const fullName = field(repo, 'full_name');
+  const at = pullOf(payload);
   const headSha = shaOf(field(field(pr, 'head'), 'sha'));
   const updatedAt = timeOf(field(pr, 'updated_at'));
-  if (repoId === undefined || number === undefined || typeof fullName !== 'string') return null;
-  if (headSha === undefined || updatedAt === undefined || fullName.length > 140) return null;
-  // The address rebuilt from GitHub's name and number, so it reads as any pasted one does.
-  const ref = parsePullRequestUrl(`https://github.com/${fullName}/pull/${number}`);
-  if (!ref) return null;
+  if (!at || headSha === undefined || updatedAt === undefined) return null;
+  const { repoId, ref } = at;
   const author = githubLoginOf(field(field(pr, 'user'), 'login'));
   return {
     repoId,
@@ -117,6 +154,13 @@ function reviewersOf(value: unknown): string[] {
 // The conclusions a suite passes with (spec "Pull request state on cards"); any other completed one fails.
 const PASSING = new Set(['success', 'neutral', 'skipped']);
 
+// A suite's or a run's result: running until it completed, then passing or failing by its conclusion.
+function resultOf(check: unknown): PullRequestChecks {
+  const conclusion = field(check, 'conclusion');
+  if (field(check, 'status') !== 'completed') return 'running';
+  return typeof conclusion === 'string' && PASSING.has(conclusion) ? 'passing' : 'failing';
+}
+
 /** A `check_suite` delivery's suite, or null when a part a plan needs does not read. */
 export function readCheckSuite(payload: unknown): DeliveredCheckSuite | null {
   const suite = field(payload, 'check_suite');
@@ -126,19 +170,59 @@ export function readCheckSuite(payload: unknown): DeliveredCheckSuite | null {
   const updatedAt = timeOf(field(suite, 'updated_at'));
   if (repoId === undefined || suiteId === undefined) return null;
   if (headSha === undefined || updatedAt === undefined) return null;
-  const conclusion = field(suite, 'conclusion');
-  const checks: PullRequestChecks =
-    field(suite, 'status') !== 'completed'
-      ? 'running'
-      : typeof conclusion === 'string' && PASSING.has(conclusion)
-        ? 'passing'
-        : 'failing';
+  const checks = resultOf(suite);
   return {
     repoId,
     suiteId,
     headSha,
     checks,
     updatedAt,
+    private: privateOf(field(payload, 'repository')),
+  };
+}
+
+/** A `check_run` delivery's run, or null when a part a plan needs does not read. */
+export function readCheckRun(payload: unknown): DeliveredCheckRun | null {
+  const run = field(payload, 'check_run');
+  const repo = field(payload, 'repository');
+  const repoId = githubId(field(repo, 'id'));
+  const runId = githubId(field(run, 'id'));
+  const headSha = shaOf(field(run, 'head_sha'));
+  const name = textOf(field(run, 'name'), CHECK_RUN_NAME_MAX).trim();
+  if (repoId === undefined || runId === undefined || headSha === undefined || !name) return null;
+  return {
+    repoId,
+    runId,
+    name,
+    headSha,
+    checks: resultOf(run),
+    done: field(run, 'status') === 'completed',
+    private: privateOf(repo),
+  };
+}
+
+const VERDICTS = new Set<string>(['approved', 'changes_requested', 'commented']);
+
+/** A `pull_request_review` delivery's review, or null when a part a plan needs does not read. A dismissal reads as
+ *  `dismissed` whatever the review's state says. */
+export function readReview(payload: unknown, action: string): DeliveredReview | null {
+  const at = pullOf(payload);
+  const review = field(payload, 'review');
+  const reviewId = githubId(field(review, 'id'));
+  const login = githubLoginOf(field(field(review, 'user'), 'login'));
+  const state = field(review, 'state');
+  const said = typeof state === 'string' && state.length <= 32 ? state.toLowerCase() : '';
+  const verdict = action === 'dismissed' ? 'dismissed' : VERDICTS.has(said) ? said : null;
+  if (!at || reviewId === undefined || !login || !verdict) return null;
+  const pr = field(payload, 'pull_request');
+  const updatedAt = timeOf(field(pr, 'updated_at'));
+  return {
+    ...at,
+    login,
+    reviewId,
+    verdict: verdict as ReviewVerdict,
+    reviewers: reviewersOf(field(pr, 'requested_reviewers')),
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
     private: privateOf(field(payload, 'repository')),
   };
 }

@@ -1065,12 +1065,14 @@ box:
 - **Pull requests**: one small card per linked pull request no field holds: its mark, number (in a narrow column the
   repository is cut, never "#42"), state chip and title, a
   **checks bar** (green passing, amber running, red failing; none before checks report) cut into one segment per
-  result once its newest commit's check suites are counted, with its count in words ("2 of 3 checks passing, 1
-  failing"; the state alone, "Checks passing", for one kept before counts were), a line naming who opened it and who a
-  review is still requested from ("Opened by maya · Review requested from leo, sam +1"), and Open on GitHub. A merged
-  or closed one folds to one quiet line ("#477 · Merged 2 d ago"). Counts are of check suites (GitHub's
-  `check_suite`), and reviews are the ones still requested: approvals and single check runs are not drawn, as the
-  App hears neither ([GitHub pull requests](github-pull-requests.md#what-a-delivery-keeps)).
+  result once its newest commit's checks are counted, with its count in words ("2 of 3 checks passing, 1
+  failing"; the state alone, "Checks passing", for one kept before counts were) and the failing runs named ("Failing:
+  e2e, lint"), its reviews given ("Approved by ana, leo", "Changes requested by kim", each with its mark), a line
+  naming who opened it and who a review is still requested from, leaving out whoever already reviewed ("Opened by
+  maya · Review requested from leo, sam +1"), and Open on GitHub. A merged or closed one folds to one quiet line
+  ("#477 · Merged 2 d ago"). Counts are of check runs (GitHub's `check_run`) once any reports, else of check suites
+  (`check_suite`), so a plan whose App does not yet hear runs or reviews shows what it did before
+  ([GitHub pull requests](github-pull-requests.md#what-a-delivery-keeps)).
 - **Files**: the card's attachments, its Link fields and where it was Sent From as chips (a picture, file or link mark
   and its name); a link opens in a new browser tab, an attachment picks the tab its Attachments field is on.
 - **Made and changed**: the footer's lines, as before ("Edited by Leo · 2 h ago", "Created by Maya · 3 Mar", each with
@@ -1124,7 +1126,7 @@ tab where both are edited; none when both are empty), Progress (the rings), Date
 strip), People (the assignee, who else is here, made and changed with the vote), Conversation (two wide: the open
 thread count, the newest comment, **Open Conversation**), Pull requests, Files (its files, links and Sent From; the
 pictures are the Description tile's), and a Details tile of the rows taking the last row whole, so a short row before
-it leaves no hole; tiles pack densely, and a tile with nothing to show takes no room; then the type's tabs, where everything is edited. Four tiles a row from 1024 px, two from 420 px, one below;
+it leaves no hole; tiles pack densely, and a tile with nothing to show takes no room; then the type's tabs, where everything is edited. Tiles go by the panel's own width, not the window's (a narrow panel stacks on any window): four a row from 56 rem (the usual 60 rem panel), two from 640 px, one below, the two-wide tiles spanning two once there are two;
 on a phone the Details tile is the last tab instead.
 
 **Work and Conversation**: the status track across the top; **the work** (the title, Progress and the type's tabs)

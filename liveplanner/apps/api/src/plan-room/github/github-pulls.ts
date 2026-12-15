@@ -1,8 +1,9 @@
-// What a plan does with a pull request's or a check suite's delivery (docs/specs/026-plan/github-pull-requests.md "Pull
+// What a plan does with a pull request's, a check suite's, a check run's or a review's delivery (docs/specs/026-plan/github-pull-requests.md "Pull
 // request state on cards", "GitHub triggers"; blueprint "Part 3" and "Part 4" `github-pulls.ts`): the state kept
 // unless the plan holds a newer one, sent to every screen, and, when the pull request opened, merged, closed or its
 // checks changed into failing or passing, the plan's GitHub-triggered rules queued on the cards it links. A stale
-// delivery keeps nothing and starts nothing, so a rule never hears a pull request go backwards.
+// delivery keeps nothing and starts nothing, so a rule never hears a pull request go backwards. A review changes what
+// the card draws (who approved, who requested changes) and starts no rule (Work Tracker 1844).
 import {
   cardMentions,
   heardOfChecks,
@@ -15,10 +16,22 @@ import {
   type PullRequestStatus,
 } from '@liveplanner/items';
 import type { PullRequestsRoomOp } from '@liveplanner/api-schema';
-import type { DeliveredCheckSuite, DeliveredPullRequest } from '../../github/github-payloads';
+import type {
+  DeliveredCheckRun,
+  DeliveredCheckSuite,
+  DeliveredPullRequest,
+  DeliveredReview,
+} from '../../github/github-payloads';
 import { readPlanOutline } from '../plan-content';
 import { fieldCardIds, mentionedCardIds } from './github-cards';
-import { keysAtHead, statusesOf, upsertPull, upsertSuite } from './github-pulls-store';
+import {
+  keysAtHead,
+  statusesOf,
+  upsertPull,
+  upsertReview,
+  upsertRun,
+  upsertSuite,
+} from './github-pulls-store';
 import { hearsGithub, queueGithubRuns } from './github-runs';
 import type { PlanEnv } from '../../types';
 
@@ -75,20 +88,49 @@ export async function actOnPullRequest(
 
 /** A `check_suite` delivery acted on: its result kept, the pull requests at its commit sent again, and each whose
  *  checks changed into failing or passing starting its rules. Answers how many runs it queued. */
-export async function actOnCheckSuite(
+export const actOnCheckSuite = (
   deps: PullDeps,
   deliveryId: string,
   suite: DeliveredCheckSuite,
   now: number,
+): Promise<number> =>
+  actOnChecks(deps, deliveryId, suite, now, 'suite', () => upsertSuite(deps.env.PLAN_DB, suite));
+
+/** A `check_run` delivery acted on, as a suite's is: the run kept (the latest of its name on its commit), the pull
+ *  requests at its commit sent again, and each whose checks changed into failing or passing starting its rules. */
+export const actOnCheckRun = (
+  deps: PullDeps,
+  deliveryId: string,
+  run: DeliveredCheckRun,
+  now: number,
+): Promise<number> =>
+  actOnChecks(deps, deliveryId, run, now, 'run', () => upsertRun(deps.env.PLAN_DB, run));
+
+/** A `pull_request_review` delivery acted on: the reviewer's verdict kept and the pull request's state sent. */
+export async function actOnReview(deps: PullDeps, review: DeliveredReview): Promise<void> {
+  if (!(await upsertReview(deps.env.PLAN_DB, review))) {
+    console.info('[github] review.unchanged', {});
+    return;
+  }
+  await sendStates(deps, [pullRequestKey(review.ref)]);
+}
+
+async function actOnChecks(
+  deps: PullDeps,
+  deliveryId: string,
+  at: { repoId: number; headSha: string; private: boolean },
+  now: number,
+  what: 'suite' | 'run',
+  write: () => Promise<boolean>,
 ): Promise<number> {
   const { env, planId } = deps;
   const db = env.PLAN_DB;
-  const keys = await keysAtHead(db, suite.repoId, suite.headSha);
+  const keys = await keysAtHead(db, at.repoId, at.headSha);
   // The checks before, only when a rule could hear them change.
   const listening = hearsGithub(env) && keys.length > 0;
   const before = listening ? new Map((await statusesOf(db, keys)).map((s) => [s.key, s])) : null;
-  if (!(await upsertSuite(db, suite))) {
-    console.info('[github] suite.stale', {});
+  if (!(await write())) {
+    console.info(`[github] ${what}.stale`, {});
     return 0;
   }
   const after = keys.length ? await sendStates(deps, keys) : [];
@@ -101,7 +143,7 @@ export async function actOnCheckSuite(
     if (!heard || !ref) continue;
     types ??= await planTypes(env, planId);
     const linked = [...(await fieldCardIds(env, planId, types, ref)), ...(status.cards ?? [])];
-    const pull = pullRequestValues(ref, status.title, isPrivate(deps, suite.private));
+    const pull = pullRequestValues(ref, status.title, isPrivate(deps, at.private));
     queued += await queueGithubRuns(env, heard, pull, linked, deliveryId, now);
   }
   return queued;
