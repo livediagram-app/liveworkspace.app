@@ -54,7 +54,7 @@ with AI?": "Yes". It was a fixed **Ask AI** button in the cluster until then.
 Inside Tools, under Tools' own band (its name and Back), at Tools' one height:
 
 - **Before the first turn**: the empty state "Ask or Tell AI", "Ask about the model, or tell AI to add, change or
-  remove its parts." (for someone who may not change it, "Ask about this model."), and under **Try** three
+  remove its parts." (for someone who may not change it, "Ask AI", "Ask about this model."), and under **Try** three
   suggestions, each a row that sends itself: "Add a hook to the back", "Make it 20% bigger", "Put my initials on the
   front". Someone who may not change the model gets one: "How big is this model?". The empty state sits centred in
   the view's height, as Ask AI's opening does.

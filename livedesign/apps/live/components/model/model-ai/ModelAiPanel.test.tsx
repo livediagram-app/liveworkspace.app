@@ -204,6 +204,9 @@ describe('the panel', () => {
     for (const level of ['participate', 'view']) {
       open(level);
       expect(screen.getByText('Only an Editor Can Change the Model')).toBeTruthy();
+      // Asked only, so not offered "Tell".
+      expect(screen.getByText('Ask AI')).toBeTruthy();
+      expect(screen.queryByText('Ask or Tell AI')).toBeNull();
       expect(
         document.querySelector('[data-model-ai-panel]')!.getAttribute('data-model-ai-role'),
       ).toBe(level);

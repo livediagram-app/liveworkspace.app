@@ -166,6 +166,8 @@ function ModelAiSession({
           <div data-model-ai-start="" className="flex flex-1 flex-col justify-center py-4">
             <AiTryList
               marker="model-ai"
+              // Someone who may only ask is not offered "Tell" (model-ai.md "The view").
+              title={editor ? undefined : 'Ask AI'}
               description={
                 editor
                   ? 'Ask about the model, or tell AI to add, change or remove its parts.'
