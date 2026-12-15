@@ -182,23 +182,12 @@ export class PlanRoom extends DurableObject<Env> {
 
   // Ordering state for reconnect catch-up (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1).
   //
-  // `epoch` + `seq` are PERSISTED (docs/specs/012-collaboration/resync-without-reload.md); `opLog` is not. This split used
-  // to be "all three in memory", on the reasoning that a hibernation wake
-  // only ever forces a resync, which is safe and rare. The first half held;
-  // the second didn't. Hibernation is routine — it's the whole point of the
-  // WebSocket Hibernation API — so every wake minted a fresh epoch, and any
-  // client that reconnected afterwards mismatched and resynced. Live
-  // telemetry had `RealtimeResync` as the single most common client error.
-  //
-  // With both values restored on wake, a client that reconnects fully
-  // caught-up matches the epoch AND satisfies `lastSeq >= this.seq`, so it
-  // gets an empty delta instead of a resync. The cost is one storage write
-  // per mutation op, which is dwarfed by the fan-out broadcast beside it.
-  //
-  // `opLog` stays in memory: it's a replay buffer, and a client that fell
-  // behind across a wake genuinely did miss ops it can no longer be sent.
-  // `floor` in sendCatchup already reports an empty log honestly, so that
-  // client still resyncs — correctly, and now only when it really must.
+  // `epoch` + `seq` are PERSISTED (docs/specs/012-collaboration/resync-without-reload.md); `opLog` is not. Hibernation is
+  // routine, so a fresh epoch on every wake made each client that reconnected resync (once the most common client
+  // error, `RealtimeResync`). With both restored on wake, a fully caught-up client matches the epoch and satisfies
+  // `lastSeq >= this.seq`, so it gets an empty delta instead; the cost is one storage write per mutation op, dwarfed by
+  // the broadcast beside it. `opLog` stays in memory: it's a replay buffer, and a client that fell behind across a wake
+  // did miss ops it can no longer be sent; `floor` in sendCatchup reports the empty log, so that client still resyncs.
   seq = 0;
   opLog: LoggedOp[] = [];
   // Stable for the life of the room, not per DO instantiation. Scopes seq

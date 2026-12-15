@@ -110,3 +110,19 @@ export const CARD_FROM_PHOTO_RAN = chart(
   'The api asking the model to read a photo for a card (a reply that did not read is asked once more).',
   { types: ['CardFromPhoto'], rising: 'neutral' },
 );
+
+// Ask AI's, Plan AI's and Add from Photo's charts, in the order the Dialogs & Panels stack shows them (./features.ts).
+export const AI_PANEL_CHARTS = [
+  ASK_AI_QUESTIONS,
+  ASK_AI_SOURCES_OPENED,
+  ASK_AI_ANSWERS_COPIED,
+  ASK_AI_SWITCHED,
+  PLAN_AI_ASKED,
+  PLAN_AI_UNDONE,
+  PLAN_AI_RAN,
+  CARD_FROM_PHOTO_READ,
+  CARD_FROM_PHOTO_ADDED,
+  CARD_FROM_PHOTO_CLOSED,
+  CARD_FROM_PHOTO_CLEARED,
+  CARD_FROM_PHOTO_RAN,
+] as const;

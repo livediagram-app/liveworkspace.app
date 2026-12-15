@@ -7,20 +7,7 @@ import { NON_PATTERN_CANVAS_TYPES } from '../../_shared/look-feel-types';
 import { isNonThemePick } from '../palette-types';
 import type { Metric, MetricStack } from '../../_shared/metric-series';
 import { chart } from '../../_shared/catalogue-helpers';
-import {
-  ASK_AI_ANSWERS_COPIED,
-  ASK_AI_QUESTIONS,
-  ASK_AI_SOURCES_OPENED,
-  ASK_AI_SWITCHED,
-  CARD_FROM_PHOTO_ADDED,
-  CARD_FROM_PHOTO_CLEARED,
-  CARD_FROM_PHOTO_CLOSED,
-  CARD_FROM_PHOTO_RAN,
-  CARD_FROM_PHOTO_READ,
-  PLAN_AI_ASKED,
-  PLAN_AI_RAN,
-  PLAN_AI_UNDONE,
-} from './ask-ai';
+import { AI_PANEL_CHARTS, ASK_AI_SOURCES_OPENED } from './ask-ai';
 import { isSuggestionType } from '../../_shared/suggestion-metrics';
 
 export const LAYERS_RENAMED = chart(
@@ -710,18 +697,7 @@ export const PANELS_OPENED: MetricStack = {
     SETTINGS_OPENED,
     AI_SOURCE_SETTINGS_OPENED,
     AI_SOURCE_KEYS_ADDED,
-    ASK_AI_QUESTIONS,
-    ASK_AI_SOURCES_OPENED,
-    ASK_AI_ANSWERS_COPIED,
-    ASK_AI_SWITCHED,
-    PLAN_AI_ASKED,
-    PLAN_AI_UNDONE,
-    PLAN_AI_RAN,
-    CARD_FROM_PHOTO_READ,
-    CARD_FROM_PHOTO_ADDED,
-    CARD_FROM_PHOTO_CLOSED,
-    CARD_FROM_PHOTO_CLEARED,
-    CARD_FROM_PHOTO_RAN,
+    ...AI_PANEL_CHARTS,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,
