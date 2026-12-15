@@ -14,8 +14,10 @@ import { useFolderPreviews } from '../data/useFolderPreviews';
 import { Button } from '@liveworkspace/ui';
 import { CARD_GRID, FAN_LIST } from '../ui/classes';
 import { useExplorer } from './context';
-import { ItemCard, type RowOptions } from './rows';
+import type { RowOptions } from './rows';
+import { FileCard } from './FileCard';
 import { FolderPrismCard } from './FolderPrism';
+import { usePins } from './home/pins';
 import { useCardWindow } from './useCardWindow';
 import { revealAt, useRevealArrived } from './arrived-item';
 
@@ -50,6 +52,12 @@ export function CardView({
     useMemo(() => rowKeys(folders, items), [folders, items]),
   );
   const more = count > limit || hasMore;
+  // The cards' Pinned marks: the pins asked once a page, where Home's read hasn't filled them.
+  const { ensure: ensurePins } = usePins();
+  const hasItems = items.length > 0;
+  useEffect(() => {
+    if (hasItems) ensurePins();
+  }, [hasItems, ensurePins]);
 
   const showMore = () => {
     if (count > limit) setShown({ key: resetKey, count: limit + CARD_BATCH });
@@ -148,7 +156,7 @@ export function CardView({
   const itemCard = (i: number) => {
     const item = items[i]!;
     return (
-      <ItemCard key={item.id} item={item} renaming={renamingId === item.id} options={options} />
+      <FileCard key={item.id} item={item} renaming={renamingId === item.id} options={options} />
     );
   };
   const spacer = (rows: number, key: 'before' | 'after') => (

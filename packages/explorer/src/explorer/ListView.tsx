@@ -12,6 +12,7 @@ import { FAN_LIST, LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
 import { useExplorer } from './context';
 import { FolderRow, ItemRow, ROW_HEIGHT, rowGrid, type RowOptions } from './rows';
 import { useWindowedRange } from './useWindow';
+import { usePins } from './home/pins';
 import { revealAt, useRevealArrived } from './arrived-item';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 
@@ -44,6 +45,13 @@ export function ListView({
   // The range trails a shrinking list by one render (an item trashed): clamp it to what is there.
   const end = Math.min(range.end, count);
   const start = Math.min(range.start, end);
+
+  // The rows' Pinned marks: the pins asked once a page, where Home's read hasn't filled them.
+  const { ensure: ensurePins } = usePins();
+  const hasItems = items.length > 0;
+  useEffect(() => {
+    if (hasItems) ensurePins();
+  }, [hasItems, ensurePins]);
 
   useEffect(() => {
     if (hasMore && !loadingMore && end >= count - LOAD_AHEAD) onLoadMore();
@@ -107,7 +115,6 @@ export function ListView({
       <div className={`${rowGrid(options.showOwner === true)} ${LIST_HEADER}`}>
         <span>Name</span>
         {options.showOwner ? <span className="hidden sm:block">Owner</span> : null}
-        <span className="hidden sm:block">Visibility</span>
         <span>Updated</span>
         <span aria-hidden />
       </div>

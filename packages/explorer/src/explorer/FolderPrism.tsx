@@ -305,7 +305,12 @@ export function PrismFolder({
           ))}
         </span>
       </button>
-      <div className="lw-prism-pocket pointer-events-none border border-slate-200 dark:border-slate-700">
+      {/* A folder with no badges (empty, or holding only folders) keeps no row for them: its pocket fits its name and
+          count (Work Tracker 1853). */}
+      <div
+        data-prism-fit={badges ? undefined : ''}
+        className="lw-prism-pocket pointer-events-none border border-slate-200 dark:border-slate-700"
+      >
         <div className="flex min-w-0 items-center gap-2">
           {selected ? (
             <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white dark:bg-brand-400 dark:text-brand-950">
@@ -337,7 +342,9 @@ export function PrismFolder({
           {count}
         </span>
         {badges ? (
-          <span className="pointer-events-auto mt-auto flex self-start">{badges}</span>
+          <span data-prism-badges="" className="pointer-events-auto mt-auto flex self-start">
+            {badges}
+          </span>
         ) : null}
       </div>
       {dropOver ? (
@@ -450,7 +457,7 @@ export const FolderPrismCard = memo(function FolderPrismCard({
         )
       }
       count={pocketCount(inside.empty, bits.childCount, preview?.itemCount, words)}
-      badges={<FolderAppBadges inside={inside} size="prism" />}
+      badges={inside.apps.length ? <FolderAppBadges inside={inside} size="prism" /> : undefined}
     >
       {menu.open ? (
         <FolderMenu folder={folder} anchor={menu.triggerRef.current} onClose={menu.close} />

@@ -306,8 +306,12 @@ describe('Search', () => {
     page(index, { kind: 'search', q: 'Item' });
     await waitFor(() => expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy());
     const card = document.querySelector('[data-item-card="item-2"]') as HTMLElement;
-    expect(card.querySelector('[data-archived]')?.textContent).toBe('Archived');
-    expect(document.querySelector('[data-item-card="item-1"] [data-archived]')).toBeNull();
+    expect(card.querySelector('[data-file-mark="archived"]')?.getAttribute('aria-label')).toBe(
+      'Archived',
+    );
+    expect(
+      document.querySelector('[data-item-card="item-1"] [data-file-mark="archived"]'),
+    ).toBeNull();
   });
 
   it('places an archived one in Archived, and its place chip goes there', async () => {

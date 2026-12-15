@@ -179,7 +179,7 @@ describe('the filter lens', () => {
     expect(lastList(index)).toMatchObject({ folder: 'f1', deep: true, source: ['ai'] });
     expect(document.querySelector('[data-folder-row]')).toBeNull();
     // Each row from a subfolder names its folder; every AI-made row wears the pill.
-    expect(document.querySelectorAll('[data-made-by-ai]')).toHaveLength(2);
+    expect(document.querySelectorAll('[data-file-mark="ai"]')).toHaveLength(2);
   });
 
   it('carries the lens from one list across places to another, and not into a place', async () => {
