@@ -48,13 +48,17 @@ describe('BrandPickerTab', () => {
   const { BrandPickerTab, brandBrowseGroups } = createBrandPickerTab(deps);
 
   it('fetches its marks when it opens, then lists them by group and adds one on click', async () => {
+    // Before the Brands chunk lands, the groups are there but empty, with no artwork for their tiles.
+    expect(brandBrowseGroups().every((g) => g.items.length === 0 && g.icon === null)).toBe(true);
     const add = vi.fn();
     render(<BrandPickerTab addBrandIcon={add} query="" setQuery={() => {}} />);
     expect(screen.getByText('Loading brands…')).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'Work management' })).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: 'Add Jira Logo' }));
     expect(add).toHaveBeenCalledWith('brand-jira');
-    expect(brandBrowseGroups().find((g) => g.id === 'chat')?.items.length).toBeGreaterThan(0);
+    const chat = brandBrowseGroups().find((g) => g.id === 'chat');
+    expect(chat?.items.length).toBeGreaterThan(0);
+    expect(chat?.icon).not.toBeNull();
   });
 
   it('searches by alias and drags a mark as a Technology mark', async () => {
