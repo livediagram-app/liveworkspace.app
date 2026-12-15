@@ -9,6 +9,7 @@ import { EditWithAiIcon } from '@liveworkspace/ui';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
+import { CORNER_ORDER } from '@liveworkspace/workbench/components/chrome/cluster-tools';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import type { ModelAiRole } from '@livedesign/api-schema';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
@@ -55,6 +56,7 @@ export function useModelAiToolsItem({
       keepOpen: true,
       // It was the model tab's own button, right after Undo and Redo: it starts pinned there, so nothing disappears.
       pinnedByDefault: true,
+      cornerOrder: CORNER_ORDER.ai,
       ...(signedIn ? {} : { badges: ['Sign In'] }),
       view: () => (
         <Suspense fallback={<ToolSkeleton label="Loading Edit with AI" />}>
