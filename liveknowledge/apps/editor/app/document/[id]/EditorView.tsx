@@ -290,6 +290,9 @@ export function EditorView() {
     read: readUserPreferences,
     write: writeUserPreferences,
     ownerId: ctx.selfParticipant?.id,
+    // liveknowledge is the exception: no pins (Thomas, 2026-12-15: "don't let me pin or unpin tools in liveknowledge,
+    // this app is an exception"; liveworkspace/docs/specs/004-index/footer-tools-menu.md "liveknowledge is the exception").
+    pinning: false,
   });
 
   const selectTab = useSelectTab();

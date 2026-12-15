@@ -8,7 +8,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_MAGNIFIER_CONFIG, type MagnifierConfig } from '@/lib/magnifier-config';
 import { createMagnifierStore } from '@/lib/magnifier-store';
 import { MAGNIFIER_HINT, MAGNIFIER_TOUCH_HINT, MagnifierPopover } from './MagnifierPopover';
-import { MagnifierClusterButton } from './MagnifierClusterButton';
+import { clusterToolItem } from '@liveworkspace/workbench/components/chrome/cluster-tools';
+import { useMagnifierClusterTool } from './corner-tools';
+import type { MagnifierStore } from '@/lib/magnifier-store';
+
+// The Magnifier's control as the pinned bar draws it (corner-tools.tsx).
+function MagnifierControl({
+  store,
+  onToggle,
+}: {
+  store: MagnifierStore;
+  onToggle: (b: HTMLElement) => void;
+}) {
+  const tool = useMagnifierClusterTool({ open: false, onToggle }, store);
+  if (!tool) return null;
+  const item = clusterToolItem(tool, (_, button) => tool.onToggle(button));
+  return <>{item.pinnedButton?.({ divided: false, onPress: (b) => item.onSelect(b) })}</>;
+}
 
 afterEach(() => cleanup());
 
@@ -102,11 +118,11 @@ describe('MagnifierPopover', () => {
   });
 });
 
-describe('MagnifierClusterButton', () => {
+describe('the Magnifier control (a corner tool)', () => {
   it('names the magnification and opens the settings from itself', async () => {
     const store = memoryStore();
     const onToggle = vi.fn();
-    render(<MagnifierClusterButton open={false} onToggle={onToggle} store={store} />);
+    render(<MagnifierControl onToggle={onToggle} store={store} />);
     const button = await screen.findByRole('button', { name: 'Magnifier settings, 2x' });
     expect(button.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(button);

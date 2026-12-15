@@ -33,8 +33,8 @@ import {
   contentsSidebarClearancePx,
 } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { useContentsSidebarWidth } from '@liveworkspace/workbench/hooks/ui/useContentsSidebarWidth';
-import { ContentsClusterSegment } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
-import { PagesClusterStrip } from './PagesClusterStrip';
+import { contentsClusterTool } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
+import { usePublishClusterTools } from '@liveworkspace/workbench/components/chrome/cluster-tools';
 import { PageNavigatorClusterStrip } from './PageNavigatorClusterStrip';
 import { ThemeStrip } from '@liveworkspace/workbench/components/canvas/ThemeStrip';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
@@ -55,7 +55,7 @@ import {
 import { PHONE_TOOLBAR_ITEMS } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { PHONE_CLUSTER_BUTTON_WIDTH } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { useSnapHaptic } from '@liveworkspace/workbench/hooks/canvas/useSnapHaptic';
-import { CollaborateClusterButton } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
+import { collaborateClusterTool } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
 import { kindCounts } from '@liveworkspace/workbench/components/panels/collaborate/collaborate-model';
 import { panelEnabled } from '@/lib/user-preferences';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
@@ -261,6 +261,26 @@ function CanvasChromeView(props: CanvasChromeProps) {
     `${toolbarScale}/${panelScale}`,
   );
   const stripSpansTop = stripShown && (isMobile || topBarCrowds);
+  // The corner's buttons as tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The corner's buttons are
+  // tools"; Work Tracker 1845), each offered, and pinned by default, where and when its button showed: Contents in
+  // Pages mode while it is not docked (docs/specs/007-editor/pages-mode.md "Contents"; the deck is built from its rows'
+  // menus, "Slides"), Collaborate while the tab has a thread or an action (a view-role visitor too,
+  // docs/specs/012-collaboration/assigned-actions.md §5). Zen hides them with the rest of the bar.
+  usePublishClusterTools('corner-tools', [
+    !!props.pagesMode &&
+      !contentsDocked &&
+      contentsClusterTool({
+        open: activeDockPanel === 'contents',
+        onToggle: (button) => handleDockButtonClick('contents', button, true),
+      }),
+    panelsOn.collaborate &&
+      (commentRows.length > 0 || actionRows.length > 0) &&
+      collaborateClusterTool({
+        openCount: kindCounts('open', commentRows, actionRows).all,
+        open: activeDockPanel === 'collaborate',
+        onToggle: (button) => handleDockButtonClick('collaborate', button, true),
+      }),
+  ]);
   // Bucketing keys off the persisted placement ONLY (not which panel is
   // mid-drag): a dragged panel must stay in the same DOM parent for the
   // whole gesture — reparenting it would remount the component and drop
@@ -417,9 +437,8 @@ function CanvasChromeView(props: CanvasChromeProps) {
       )}
 
       {/* Bottom-right cluster. Order, left to right: the Undo / Redo
-          strip, the mode's own strip (Contents), the
-          Collaborate button (only while the tab has a thread or an action), the
-          Theme & Canvas strip, then the Zoom controls. The buttons open their panels as popovers
+          strip, the page navigator, the pinned bar (by default Contents, then Collaborate while the tab has a thread
+          or an action), the Theme & Canvas strip, then the Zoom controls. The buttons open their panels as popovers
           above them (docs/specs/007-editor/editor-app.md). */}
       <div
         // Presenting hides this cluster (docs/specs/012-collaboration/presentation-mode.md): zen keeps the zoom controls
@@ -458,9 +477,6 @@ function CanvasChromeView(props: CanvasChromeProps) {
             canRedo={canRedo}
           />
         ) : null}
-        {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): the tools pinned in Tools,
-                right of Undo / Redo. */}
-        {zenMode ? null : <PinnedToolsStrip />}
         {/* The page navigator (docs/specs/007-editor/pages-mode.md "Getting around the pages"): right of Undo /
                 Redo, for every role, while the tab has two pages or more and Contents is minimised (the docked
                 sidebar already shows every page); not on a phone, whose row has no room for it (a swipe moves
@@ -477,31 +493,9 @@ function CanvasChromeView(props: CanvasChromeProps) {
             onGo={props.pagesMode.focusPage}
           />
         ) : null}
-        {/* Contents (docs/specs/007-editor/pages-mode.md "Contents"): in Pages mode,
-                for every role and on a phone too. The deck is built from its rows' menus ("Slides"). */}
-        {!zenMode && props.pagesMode ? (
-          <PagesClusterStrip
-            contents={
-              // Docked as the sidebar, Contents has no button (useContentsChrome).
-              contentsDocked ? null : (
-                <ContentsClusterSegment
-                  popoverOpen={activeDockPanel === 'contents'}
-                  onTogglePopover={(button) => handleDockButtonClick('contents', button, true)}
-                />
-              )
-            }
-          />
-        ) : null}
-        {/* Collaborate (docs/specs/012-collaboration/assigned-actions.md §5): before the brush, only while
-                the tab has a comment thread or an action. A view-role visitor
-                gets it too: they read threads and answer them. */}
-        {!zenMode && panelsOn.collaborate && (commentRows.length > 0 || actionRows.length > 0) ? (
-          <CollaborateClusterButton
-            openCount={kindCounts('open', commentRows, actionRows).all}
-            popoverOpen={activeDockPanel === 'collaborate'}
-            onTogglePopover={(button) => handleDockButtonClick('collaborate', button, true)}
-          />
-        ) : null}
+        {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): the tools pinned in Tools,
+                right of Undo / Redo. */}
+        {zenMode ? null : <PinnedToolsStrip />}
         {/* The Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
                 read-only sessions pass no handler): see ThemeStrip. */}
         {!zenMode ? (

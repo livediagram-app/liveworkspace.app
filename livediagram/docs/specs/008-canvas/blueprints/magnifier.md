@@ -28,7 +28,7 @@ Scope, by file:
 | `apps/editor/lib/magnifier-clone.ts`                                                                                   | `cloneCanvasLayer`: the drawn layer's copy, frames and videos stood in for                   |
 | `apps/editor/hooks/canvas/useMagnifierLens.ts`                                                                         | Pointer, wheel and re-copy wiring; per-frame transform writes                                |
 | `apps/editor/components/canvas/MagnifierLens.tsx`                                                                      | The lens element: frame, stage, crosshair, value badge                                       |
-| `apps/editor/components/canvas/MagnifierClusterButton.tsx`                                                             | The mode's control in the bottom-right cluster                                               |
+| `apps/editor/components/canvas/corner-tools.tsx`                                                                       | `useMagnifierClusterTool`: the mode's control as a corner tool                               |
 | `apps/editor/components/canvas/MagnifierPopover.tsx`, `MagnifierHeroArt.tsx`                                           | The settings popover and its header art                                                      |
 | `apps/editor/hooks/canvas/useDockPopovers.ts`                                                                          | `'magnifier'` in `DockPanel`                                                                 |
 | `apps/editor/components/canvas/CanvasCornerCluster.tsx`, `useCanvasChromePanels.tsx`, `CanvasChrome.tsx`, `Canvas.tsx` | Mount the button, the popover and the lens                                                   |

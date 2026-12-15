@@ -62,7 +62,7 @@ Derived from [Wireframe pages](../wireframe-pages.md). The page machinery it ext
 | `packages/design/src/inspect-spacing.ts` (+ test)                                       | The spacing lines to neighbours, containers and the screen edge; between two elements                                            |
 | `apps/live/lib/inspect-target.ts`                                                       | Which element is inspected, its neighbours on its page, its spec and lines in page points                                        |
 | `apps/live/lib/inspect-link.ts`, `inspect-export.ts`                                    | The `inspect` parameter and the Viewer link it rides; exporting one element at a scale                                           |
-| `apps/live/components/canvas/inspect/`                                                  | `InspectOverlay` (outlines, lines, pills), `InspectClusterSegment`, `useInspectHost`, `InspectSessionContext`                    |
+| `apps/live/components/canvas/inspect/`                                                  | `InspectOverlay` (outlines, lines, pills), `inspectClusterTool` (a corner tool), `useInspectHost`, `InspectSessionContext`       |
 | `apps/live/components/panels/inspect/`                                                  | `InspectPanel`, `InspectSpacingBox`, `inspect-panel-parts` (sections, copyable value cells, swatches)                            |
 | `packages/design/src/page-link.ts` (+ test)                                             | Screen links: the stored shape, `isWellFormedLinkField`, `resolveScreenLink`, `screenName`, `describeScreenLink`                 |
 | `packages/design/src/validate.ts`                                                       | The `link` field check in `COMMON_FIELD_CHECKS` (`SCREEN_LINK_RULE`)                                                             |
@@ -303,11 +303,12 @@ transition, direction: 'forward' | 'back', seq }` (`transition` the link's `page
 - **Store.** `lib/flow-view-store.ts` holds one boolean behind `useSyncExternalStore` (`useFlowView()`), off on load,
   one per browser tab, never in storage. `toggleFlowView()` tracks `UI · Toggled · FlowViewOn` / `FlowViewOff` and
   then flips it.
-- **The button.** `FlowClusterSegment` (`components/canvas/FlowClusterSegment.tsx`): a `ClusterPopoverSegment` with
-  `toggle` (so `aria-pressed`, and its hover card stays while pressed), label **Flow View**, name **Flow**, the
-  `lucideWorkflow` glyph, `dataTourId="flow-view-button"`. `CanvasChrome` passes it as `PagesClusterStrip`'s `flow`
-  slot, after `inspect`, on the same test (`pagesMode.pages[0]?.kind === 'wireframe'`), for every role: the strip is
-  drawn for read-only sessions and on a phone.
+- **The button.** `useFlowClusterTool(offered)` (`components/canvas/FlowClusterSegment.tsx`): a corner tool
+  (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The corner's buttons are tools"; id `flow-view`, pinned by
+  default) whose pinned button is a `ClusterPopoverSegment` with `toggle` (so `aria-pressed`, and its hover card stays
+  while pressed), label **Flow View**, name **Flow**, the `lucideWorkflow` glyph, `dataTourId="flow-view-button"`.
+  `CanvasChrome` offers it after Inspect on the same test (`pagesMode.pages[0]?.kind === 'wireframe'`), for every role:
+  read-only sessions and a phone have it too.
 - **The command.** `CommandContext.flowView` names it (`Show Flow View` / `Hide Flow View`, id `flow-view`), offered
   among the view-safe commands while `wireframeTab`; it runs `CommandHandlers.toggleFlowView` (`toggleFlowView`).
 - **The layer.** `CanvasWorldLayer` draws `FlowViewLayer` (`components/canvas/FlowViewLayer.tsx`) after the element

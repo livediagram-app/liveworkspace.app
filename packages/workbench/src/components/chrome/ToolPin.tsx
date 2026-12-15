@@ -2,7 +2,7 @@
 
 // The pin on a Tools icon and the line above the icons (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pin
 // in Tools"; blueprint FM13): a round chip on the icon's top-left corner, shown under a hovered or focused icon on a
-// desktop and always under a finger, filled in the brand while the tool is pinned.
+// desktop (a pointer over it, or keyboard focus) and always under a finger, filled in the brand while the tool is pinned.
 
 /** The pin glyph (Lucide's pin, ISC), outlined, or filled for a pinned tool. */
 export function PinGlyph({ size = 13, filled = false }: { size?: number; filled?: boolean }) {
@@ -43,10 +43,11 @@ export function ToolPinLine() {
 }
 
 // Over the icon's top-left corner (the 52 px icon centred in its tile, 6 px down): 10 px out from each edge, as a
-// phone's badge sits. Hidden under a fine pointer until the tile is hovered or holds focus; always under a finger.
+// phone's badge sits. Hidden under a fine pointer until the tile is hovered or holds keyboard focus (`:focus-visible`,
+// not the focus Tools puts on its first icon as a mouse opens it, Work Tracker 1845); always under a finger.
 const PLACE = 'absolute left-[calc(50%-36px)] -top-1 z-[1]';
-const REVEAL =
-  'pointer-fine:opacity-0 pointer-fine:group-hover/tile:opacity-100 pointer-fine:group-focus-within/tile:opacity-100';
+export const PIN_REVEAL =
+  'pointer-fine:opacity-0 pointer-fine:group-hover/tile:opacity-100 pointer-fine:group-has-[:focus-visible]/tile:opacity-100';
 const CHIP =
   'flex size-6 cursor-pointer items-center justify-center rounded-full outline outline-2 outline-white transition duration-micro motion-reduce:transition-none group-hover/tile:-translate-y-0.5 motion-reduce:group-hover/tile:translate-y-0 focus-visible:ring-2 focus-visible:ring-brand-500 dark:outline-slate-900';
 const UNPINNED =
@@ -72,7 +73,7 @@ export function ToolPinButton({
         aria-label={`${pinned ? 'Unpin' : 'Pin'} ${name}`}
         aria-pressed={pinned}
         onClick={onToggle}
-        className={`${CHIP} ${pinned ? PINNED : `${UNPINNED} ${REVEAL}`}`}
+        className={`${CHIP} ${pinned ? PINNED : `${UNPINNED} ${PIN_REVEAL}`}`}
       >
         <PinGlyph filled={pinned} />
       </button>

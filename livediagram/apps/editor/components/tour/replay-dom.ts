@@ -141,7 +141,7 @@ export const OPENABLES: Record<string, Openable> = {
   // The palette's first category (Shapes; in Workshop also the first), its flyout.
   palette: byTour('palette-category', () => findTour('palette-category-menu')),
   // The Tab Style dialog (components/dialogs/CanvasThemeDialog.tsx), opened by the footer's Style
-  // (LayersThemeStrip.tsx `canvas-theme`) and closed by its own Close.
+  // (the shared ThemeStrip.tsx `canvas-theme`) and closed by its own Close.
   // Open as soon as Style says so (aria-expanded), not only once the dialog is drawn: its code may still be arriving,
   // and a press on each frame until then toggled it shut again, the pointer hanging on the button for seconds.
   'tab-style': {
@@ -153,7 +153,7 @@ export const OPENABLES: Record<string, Openable> = {
       else clickTour('canvas-theme');
     },
   },
-  // The footer's Tidy Up popover (components/canvas/TidyUpPopover.tsx), by its own button (LayersThemeStrip.tsx).
+  // The footer's Tidy Up popover (components/canvas/TidyUpPopover.tsx), by its pinned button (corner-tools.tsx `tidy-up`).
   'tidy-up': {
     isOpen: () => !!document.querySelector('[data-tidy-kind]'),
     toggle: () => {

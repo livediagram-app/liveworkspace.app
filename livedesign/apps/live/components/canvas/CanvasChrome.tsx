@@ -45,11 +45,11 @@ import {
 } from './quick-style-sidebar-place';
 import { useQuickStyleLane } from '@/lib/quick-style-bar-slots';
 import { useContentsSidebarWidth } from '@liveworkspace/workbench/hooks/ui/useContentsSidebarWidth';
-import { ContentsClusterSegment } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
-import { PhotoClusterSegment } from './PhotoClusterSegment';
-import { PagesClusterStrip } from './PagesClusterStrip';
-import { InspectClusterSegment } from './inspect/InspectClusterSegment';
-import { FlowClusterSegment } from './FlowClusterSegment';
+import { contentsClusterTool } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
+import { usePublishClusterTools } from '@liveworkspace/workbench/components/chrome/cluster-tools';
+import { photoClusterTool } from './PhotoClusterSegment';
+import { inspectClusterTool } from './inspect/InspectClusterSegment';
+import { useFlowClusterTool } from './FlowClusterSegment';
 import { PageNavigatorClusterStrip } from './PageNavigatorClusterStrip';
 import { ThemeStrip } from '@liveworkspace/workbench/components/canvas/ThemeStrip';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
@@ -69,7 +69,7 @@ import {
 import { PHONE_TOOLBAR_ITEMS } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { PHONE_CLUSTER_BUTTON_WIDTH } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { useSnapHaptic } from '@liveworkspace/workbench/hooks/canvas/useSnapHaptic';
-import { CollaborateClusterButton } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
+import { collaborateClusterTool } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
 import { kindCounts } from '@liveworkspace/workbench/components/panels/collaborate/collaborate-model';
 import { panelEnabled } from '@/lib/user-preferences';
 import { loadModelChrome, loadModelViewStrip, loadPhotoChrome } from '@/lib/editor-deferred-code';
@@ -303,6 +303,44 @@ export function CanvasChrome(props: CanvasChromeProps) {
     `${toolbarScale}/${panelScale}`,
   );
   const stripSpansTop = stripShown && (isMobile || topBarCrowds);
+  // The corner's buttons as tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The corner's buttons are
+  // tools"; Work Tracker 1845), each offered, and pinned by default, where and when its button showed: in Pages mode
+  // Contents (docs/specs/007-editor/pages-mode.md "Contents"; not while docked, nor on a model tab, its one model
+  // filling the editor), Photo while a photo page is in focus (docs/specs/031-photo/photo-pages.md "The Photo panel"),
+  // and on a wireframe tab Inspect and Flow (docs/specs/007-editor/wireframe-pages.md); Collaborate while the tab has a
+  // thread or an action (a view-role visitor too, docs/specs/012-collaboration/assigned-actions.md §5). Zen hides
+  // them with the rest of the bar.
+  const wireframeTab = props.pagesMode?.pages[0]?.kind === 'wireframe';
+  const flowTool = useFlowClusterTool(!!props.pagesMode && wireframeTab);
+  usePublishClusterTools('corner-tools', [
+    !!props.pagesMode &&
+      !contentsDocked &&
+      !modelTab &&
+      contentsClusterTool({
+        open: activeDockPanel === 'contents',
+        onToggle: (button) => handleDockButtonClick('contents', button, true),
+      }),
+    !!props.pagesMode &&
+      photoPanelOffered &&
+      photoClusterTool({
+        open: activeDockPanel === 'photo-panel',
+        onToggle: (button) => handleDockButtonClick('photo-panel', button, true),
+      }),
+    !!props.pagesMode &&
+      wireframeTab &&
+      inspectClusterTool({
+        active: canvasTool === 'inspect',
+        onToggle: () => props.onSetCanvasTool(canvasTool === 'inspect' ? 'select' : 'inspect'),
+      }),
+    flowTool,
+    panelsOn.collaborate &&
+      (commentRows.length > 0 || actionRows.length > 0) &&
+      collaborateClusterTool({
+        openCount: kindCounts('open', commentRows, actionRows).all,
+        open: activeDockPanel === 'collaborate',
+        onToggle: (button) => handleDockButtonClick('collaborate', button, true),
+      }),
+  ]);
   // Bucketing keys off the persisted placement ONLY (not which panel is
   // mid-drag): a dragged panel must stay in the same DOM parent for the
   // whole gesture — reparenting it would remount the component and drop
@@ -502,9 +540,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
       )}
 
       {/* Bottom-right cluster. Order, left to right: the Undo / Redo
-          strip, the mode's own strip (Contents, Plan), the
-          Collaborate button (only while the tab has a thread or an action), the
-          Theme & Canvas strip, then the Zoom controls. The buttons open their panels as popovers
+          strip, the page navigator, the pinned bar (by default Edit with AI on a model tab, Contents, Photo, Inspect,
+          Flow, Collaborate), the Theme & Canvas strip (a model tab's camera views), then the Zoom controls. The buttons open their panels as popovers
           above them (docs/specs/007-editor/live-app.md). */}
       <div
         data-zoom-cluster=""
@@ -540,14 +577,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
             canRedo={canRedo}
           />
         ) : null}
-        {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): the tools pinned in Tools,
-                right of Undo / Redo. */}
-        {zenMode ? null : <PinnedToolsStrip />}
-        {/* Model AI (docs/specs/032-model/model-ai.md "In Tools"): Edit with AI in Tools on a model tab, pinned by
-                default to the bar just left, where its own button was; its Undo presses the editor's. */}
-        {!zenMode && modelTab ? (
-          <ModelAiToolsPublisher model={props.pagesMode?.model} onUndo={onUndo} />
-        ) : null}
         {/* The page navigator (docs/specs/007-editor/pages-mode.md "Getting around the pages"): right of Undo /
                 Redo, for every role, while the tab has two pages or more and Contents is minimised (the docked
                 sidebar already shows every page); not on a phone, whose row has no room for it (a swipe moves
@@ -562,50 +591,13 @@ export function CanvasChrome(props: CanvasChromeProps) {
             onGo={props.pagesMode.focusPage}
           />
         ) : null}
-        {/* Contents (docs/specs/007-editor/pages-mode.md "Contents"): in Pages mode, one strip,
-                for every role and on a phone too. */}
-        {!zenMode && props.pagesMode ? (
-          <PagesClusterStrip
-            contents={
-              // Docked as the sidebar, Contents has no button (useContentsChrome); nor has a model tab, its one
-              // model filling the editor.
-              contentsDocked || modelTab ? null : (
-                <ContentsClusterSegment
-                  popoverOpen={activeDockPanel === 'contents'}
-                  onTogglePopover={(button) => handleDockButtonClick('contents', button, true)}
-                />
-              )
-            }
-            photo={
-              photoPanelOffered ? (
-                <PhotoClusterSegment
-                  popoverOpen={activeDockPanel === 'photo-panel'}
-                  onTogglePopover={(button) => handleDockButtonClick('photo-panel', button, true)}
-                />
-              ) : null
-            }
-            inspect={
-              props.pagesMode.pages[0]?.kind === 'wireframe' ? (
-                <InspectClusterSegment
-                  active={canvasTool === 'inspect'}
-                  onToggle={() =>
-                    props.onSetCanvasTool(canvasTool === 'inspect' ? 'select' : 'inspect')
-                  }
-                />
-              ) : null
-            }
-            flow={props.pagesMode.pages[0]?.kind === 'wireframe' ? <FlowClusterSegment /> : null}
-          />
-        ) : null}
-        {/* Collaborate (docs/specs/012-collaboration/assigned-actions.md §5): before the brush, only while
-                the tab has a comment thread or an action. A view-role visitor
-                gets it too: they read threads and answer them. */}
-        {!zenMode && panelsOn.collaborate && (commentRows.length > 0 || actionRows.length > 0) ? (
-          <CollaborateClusterButton
-            openCount={kindCounts('open', commentRows, actionRows).all}
-            popoverOpen={activeDockPanel === 'collaborate'}
-            onTogglePopover={(button) => handleDockButtonClick('collaborate', button, true)}
-          />
+        {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): the tools pinned in Tools,
+                right of Undo / Redo. */}
+        {zenMode ? null : <PinnedToolsStrip />}
+        {/* Model AI (docs/specs/032-model/model-ai.md "In Tools"): Edit with AI in Tools on a model tab, pinned by
+                default to the bar just left, where its own button was; its Undo presses the editor's. */}
+        {!zenMode && modelTab ? (
+          <ModelAiToolsPublisher model={props.pagesMode?.model} onUndo={onUndo} />
         ) : null}
         {/* The Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
                 read-only sessions pass no handler): see ThemeStrip. */}

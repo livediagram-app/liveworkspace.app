@@ -13,7 +13,7 @@ Derived from [Item types](../item-types.md). Contract for the type catalogue: it
 | required field  | `required: true` on a `CustomFieldDef`; `canBeRequired(kind)`, `missingRequiredFields`, `requiredCleared` (`required-fields.ts`)                                                                                                                                                                                                            |
 | notifying field | a Person field that tells its person (spec "Notifies"): `notifies: true` on a person `CustomFieldDef`, the Assignee unless `assigneeNotifies: false` on the `ItemTypeDef`; `notifyingFieldsOf`, `notifiedPeople`, `isNotified` (`notify-fields.ts`)                                                                                         |
 | glyph set       | `PLAN_GLYPHS` (`glyphs.ts`), ids `PlanGlyphId`; `planGlyphPath(id)`; `PLAN_GLYPH_CATEGORIES`                                                                                                                                                                                                                                                |
-| card type (UI)  | the panel `CardTypesPanel`, its button in `PlanCardsClusterStrip`, the editor `ItemTypeEditor`                                                                                                                                                                                                                                              |
+| card type (UI)  | the panel `CardTypesPanel`, its corner tool in `plan-corner-tools.tsx`, the editor `ItemTypeEditor`                                                                                                                                                                                                                                         |
 | default types   | `ITEM_TYPES` (`item-types.ts`); ready-made types `READY_MADE_CARD_TYPES` (`brought-types.ts`)                                                                                                                                                                                                                                               |
 | base type       | an `ItemTypeDef` another names in `inherits`; `inheritingTypesOf(baseId, types)`, `basesFor(typeId, types)` (`type-inheritance.ts`)                                                                                                                                                                                                         |
 | inherited type  | an `ItemTypeDef` with `inherits` (its base id) and `ownFields`; `baseOf`, `inheritedFieldIds`, `withInheritance`, `inheritFrom`, `detachType` (`type-inheritance.ts`)                                                                                                                                                                       |
@@ -839,10 +839,11 @@ dots }` under the field's id. `votesFieldsOf(type)` lists the type's Votes field
   after `IMAGE_RELEASE_ATTEMPTS_MAX` (12) tries (`[media] release given up`). No media client drops the due rows. A run
   that throws waits a minute (`[media] releases failed`). Each run logs `[media] releases { released, kept, held,
 retried }`.
-- The Card Types segment of `PlanCardsClusterStrip` (a `ClusterPopoverSegment`, from `ClusterPopoverButton.tsx`,
-  shared with Slides) opens dock panel `card-types`, its only door. The strip takes it as an optional `types`
-  prop, as it takes `trash`: `CanvasChrome` passes it only to an editor (`!readOnly`), and `useCanvasChromePanels`
-  shows the panel only then;
+- Card Types is a corner tool (`planCornerTools` in `plan-corner-tools.tsx`, id `card-types`, published through the
+  shared `usePublishClusterTools`; its pinned button a `ClusterPopoverSegment` with tour anchor `card-types`) that
+  opens dock panel `card-types`, from its pinned button or from Tools. `planCornerTools` offers it only with `editor`
+  (`!readOnly` in `CanvasChrome`: never a Participant, a Viewer or a link visitor) and while the tab shows cards, and
+  `useCanvasChromePanels` shows the panel only then;
   `CardTypesPanel` is a `MovablePanel` popover; `ItemTypeEditor` + `ItemTypeLayoutEditor` (forms in `ItemTypeFieldForms`) the modal (`Dialog`,
   `size="lg"`, `phoneSheet`), rendered by `PlanSheetsHost`. Delete with items patches each to the chosen type
   first.

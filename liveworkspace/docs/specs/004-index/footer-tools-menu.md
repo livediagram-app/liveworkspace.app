@@ -44,7 +44,9 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   and livedesign's Edit with AI, its pencil with a small star kept apart from Ask AI's sparkle; **Automate**: Automations, then
   liveplanner's Email to Board; **Collaborate**: Timer, Vote and Poll where a session offers them, livediagram's Slide
   Deck, Walkthroughs, liveplanner's Publish
-  Roadmap and Subscribe to Calendar, then Meetings; **Versioning**: History, with Snapshots and livedocuments'
+  Roadmap and Subscribe to Calendar, then Meetings, then Collaborate (the comments and actions panel, where the tab has
+  any); **Canvas**: the corner's tools that work on what is on screen ("The corner's buttons are tools", below:
+  Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier); **Versioning**: History, with Snapshots and livedocuments'
   Version History inside it). There are no headings: the order keeps each group together. Clear Example Content is not
   in Tools (owner, 2026-11-17): the palette's example tray offers it.
 - **Marks on an icon.** A tool's count sits on its icon's top right corner, as a phone's badge does, ringed in white
@@ -110,8 +112,11 @@ menu and cluster (`packages/workbench`).
 ### The pin in Tools
 
 - **On the icon's corner.** Each icon wears a round pin chip (24 px) on its top-left corner, the count keeping the
-  top-right. On a desktop it shows while the icon is hovered or anything in it holds keyboard focus; on a touch screen
-  (a coarse pointer) it always shows. A pinned tool's chip always shows, filled in the brand with a white pin; an
+  top-right. On a desktop it shows while the icon is hovered or anything in it holds keyboard focus (focus a keyboard
+  put there, `:focus-visible`); on a touch screen (a coarse pointer) it always shows. Opening Tools with a mouse puts
+  focus on its first icon without showing that icon's pin: an unpinned pin never shows on an icon the pointer is not
+  over (Work Tracker 1845; Thomas: "when i open the tools popover, the pin shows up on the top left app until I click
+  elsewhere"). A pinned tool's chip always shows, filled in the brand with a white pin; an
   unpinned one is white, ringed, with a slate outline pin.
 - **Pressing it** pins or unpins the tool and never opens it; Tools stays as it was. It is its own button after its
   icon in the tab order, named "Pin <tool>" or "Unpin <tool>" (the name less any closing ellipsis), `aria-pressed`
@@ -121,6 +126,10 @@ menu and cluster (`packages/workbench`).
   phone's drawer. It shows wherever pins are offered.
 - **Where pins are offered.** In an editor, whose bottom-right cluster holds the pinned bar. The Explorer's bottom bar
   on liveworkspace.app, with no cluster, draws no pins and no line.
+- **liveknowledge is the exception** (Work Tracker 1845; Thomas, 2026-12-15: "don't let me pin or unpin tools in
+  liveknowledge, this app is an exception"). Its editor turns pins off (`usePublishPinnedTools({ pinning: false })`):
+  its Tools draws no pin and no line, it has no pinned bar (so no Unpin and no Choose Pinned Tools…), and its corner
+  keeps the fixed controls it has (Collaborate, a Viewer's page reactions, Zen).
 
 ### The pinned bar
 
@@ -140,11 +149,12 @@ menu and cluster (`packages/workbench`).
   **Open <tool>**, **Unpin <tool>**, then **Choose Pinned Tools…**, which opens Tools at its home screen. A long
   press's lifting tap never presses the menu.
 - **Many pins fold.** The strip takes at most four buttons on a desktop and three on a phone, the **+N** included;
-  a cluster whose phone row holds less asks for fewer (liveplanner: two, beside More card tools, Board and Style).
-  Past that it shows one fewer pin and folds the rest into a **+N** button ("N more pinned tools"), which opens a menu
-  of them (each opening its tool) and Choose Pinned Tools…. So a pin that fits shows itself rather than a +1
-  (livediagram's Workshop keeps Timer, Vote and Poll in view on a phone). The cluster never reaches the canvas's
-  middle: on a phone it keeps the one row it shares, and never wraps.
+  a cluster whose phone row holds less asks for fewer (liveplanner: two). The tools pinned by default and still pinned
+  always show, whatever the room, as their buttons did before they were tools (the corner never changes for someone who
+  has not changed a pin); the room grows to hold them and one more. Past that it shows one fewer pin and folds the rest
+  into a **+N** button ("N more pinned tools"), which opens a menu of them (each opening its tool) and Choose Pinned
+  Tools…. So a pin that fits shows itself rather than a +1 (livediagram's Workshop keeps Timer, Vote and Poll in view
+  on a phone). The cluster never reaches the canvas's middle: on a phone it keeps the one row it shares.
 - **Zen.** Zen hides the bar, but for tools that ask to stay (Timer, Vote and Poll, as the Session strip stayed:
   a running session is the one piece of chrome a facilitator still needs there). They stay though Zen hides the footer
   and Tools with it: the bar reads the tools the cluster offers too, not only Tools' list.
@@ -163,11 +173,34 @@ menu and cluster (`packages/workbench`).
 - **liveplanner's AI button** is **Edit with AI** in Tools (Work Tracker 1838), not pinned unless the person pins it.
 - **livedesign's Model AI**, the Ask AI button after Undo and Redo on a model tab, is **Edit with AI** in Tools (Work
   Tracker 1843; Thomas, 2026-12-15: "Yes"), and starts pinned on a model tab, so its button stays where it was.
-- **Fixed controls stay in the cluster**, never pinned or unpinned: Undo / Redo, Layers, Theme & Canvas (Style), Tidy
-  Up, the Magnifier's control, Collaborate, the zoom controls and Zen in every app; liveplanner's Card Types, the
-  Trash, Board settings and a Form's Problems; livedesign's and livedocuments' Contents, Photo, Inspect, Flow, the page
-  navigator, and livedesign's camera views; liveknowledge's page reactions; livehuddle's walk stick and
-  view dial. Each works on what is on screen rather than on the whole item.
+- **The corner's buttons are tools** (Work Tracker 1845; Thomas, 2026-12-15: "Essentially other than undo/redo, style
+  and zoom pretty much everything else should be a tool that is pinnable, and the default state should be whether we
+  show them by default today in the bottom right corner"). Every button of the bottom-right cluster that opens a panel
+  or switches a view is a tool in Tools, pinnable and unpinnable, and starts pinned exactly where and when its button
+  showed: a button shown only on a condition (Collaborate while the tab has a thread or an action, the Magnifier's
+  control while the Magnifier is on, the Trash while it holds a card) is offered, and shows pinned, only on that
+  condition. Each keeps its panel, its popover above the pressed button, its name, its count and its tour anchor. Built
+  once: `clusterToolItem` and `usePublishClusterTools` in `packages/workbench` (blueprint FM14).
+  - **Every editor:** Collaborate (group Collaborate).
+  - **livediagram:** Tidy Up (Diagram mode, an Editor's), Layers (every mode, an Editor's), the Magnifier's control
+    (while the Magnifier is on). In Diagram mode Tidy Up and Layers start pinned, so the corner looks as it did; the
+    session tools (Timer, Vote, Poll) start pinned in Workshop and on an event-storming board and wait in Tools in
+    Diagram.
+  - **liveplanner:** Card Types (an Editor's alone: never offered, in Tools or the bar, to a Participant, a Viewer or a
+    link visitor; Thomas, 2026-12-15: "I also wanted Card Types to be a tool, but only show it to Editors"), the Trash
+    (an Editor's, while it holds a card; pinned by default off a phone, offered in Tools on one, as its button showed
+    only off a phone) and Board (a Board tab's settings). A phone no longer folds Card Types and the Trash into More
+    card tools: the bar's own +N does that work.
+  - **livedesign and livedocuments:** Contents (while not docked), and livedesign's Photo (a photo page in focus),
+    Inspect and Flow (a wireframe tab).
+  - Their order in the bar, before any tool the person pinned, is the cluster's old order (each tool's `cornerOrder`):
+    the session tools, Edit with AI, the Plan and pages tools, Collaborate, Tidy Up, Layers, Board, the Magnifier.
+- **Fixed controls stay in the cluster**, never pinned or unpinned: Undo / Redo, Theme & Canvas (Style), and the view
+  controls that sit with Zoom (the zoom controls, Zen, livedesign's and livedocuments' page navigator, livedesign's
+  camera views in Style's place on a model tab, livehuddle's walk stick and view dial), each a set of controls for
+  getting around rather than one tool that opens something. Two status marks stay fixed too, as they show only when
+  something needs seeing: liveplanner's Form Problems and the Trash's drop target while a card is dragged. And
+  liveknowledge's corner is all fixed (the exception above).
 
 ### Remembered
 

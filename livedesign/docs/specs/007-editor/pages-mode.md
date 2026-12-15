@@ -1027,7 +1027,9 @@ canvas's ink.
   usual card. It is the same for every role: a Viewer's box
   joins as an Editor's does.
 - **Minimised to its button**: the bottom-right cluster holds **Contents** (a list glyph, named
-  beside it on a desktop), left of the Theme & canvas button. It opens the **Contents** popover
+  beside it on a desktop), left of the Theme & canvas button: a tool in Tools (Canvas), pinnable, pinned by default
+  while Contents is minimised, so its button sits in the pinned bar until someone unpins it (Work Tracker 1845, [The
+  corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)); unpinned, it opens from Tools. It opens the **Contents** popover
   above it, whose header adds **Dock as Sidebar** (a panel-open glyph; HoverCard "Dock as Sidebar",
   "Keep Contents open beside the canvas."), which closes the popover and docks the sidebar.
 

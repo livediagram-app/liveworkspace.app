@@ -273,8 +273,8 @@ a component's nodes are positioned:
 
 ## The Tidy Up button
 
-`LayersThemeStrip` draws a **Tidy** button (a broom), left of Layers, only when it is given `tidyUp`, and
-`CanvasChrome` gives it none, so liveplanner shows no button and no popover. What the editor keeps is the press's two
+liveplanner has no **Tidy** button: `CanvasChrome` offers no Tidy Up tool (livediagram's is a corner tool), so
+liveplanner shows no button, no Tools item and no popover. What the editor keeps is the press's two
 halves: the verdict (`assessCleanup`, `verdictNotice`), which refuses a tidier that would not help with an info notice
 naming it and commits nothing, and the hover preview below.
 

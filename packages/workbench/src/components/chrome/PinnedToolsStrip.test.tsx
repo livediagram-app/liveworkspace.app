@@ -14,7 +14,7 @@ vi.mock('../../hooks/ui/useIsMobileViewport', () => ({
 
 import { ChromeToolsMenu, type ChromeToolsItem } from './ChromeToolsMenu';
 import { __resetPinnedToolsHost, usePublishPinnedTools } from './pinned-tools-host';
-import { PinnedToolsStrip, pinnedSlots, pinnedToolsShown } from './PinnedToolsStrip';
+import { PinnedToolsStrip, pinnedRoom, pinnedSlots, pinnedToolsShown } from './PinnedToolsStrip';
 import { usePublishToolsItems } from './tools-door';
 import { __resetToolsBarStore, usePublishToolsMode } from './tools-bar-store';
 import { PIN_LINE } from './ToolPin';
@@ -435,5 +435,99 @@ describe('pinnedToolsShown', () => {
     expect(
       pinnedToolsShown(['ask', 'gone', 'search'], [search, ask], false).map((i) => i.id),
     ).toEqual(['ask', 'search']);
+  });
+});
+
+// Work Tracker 1845 (footer-tools-menu.md "Many pins fold", "The corner's buttons are tools"): the corner's old buttons
+// are default pins, which always show, in the corner's old order, and a stored pin survives new defaults.
+describe('the corner’s default pins', () => {
+  const corner = (id: string, cornerOrder: number) =>
+    tool(id, id.toUpperCase(), { group: 'canvas', pinnedByDefault: true, cornerOrder });
+
+  it('never folds a default pin, on a desktop or a phone', () => {
+    const tools = [
+      corner('a', 10),
+      corner('b', 11),
+      corner('c', 12),
+      corner('d', 30),
+      corner('e', 41),
+    ];
+    mount({ items: tools });
+    expect(bar()).toEqual(['a', 'b', 'c', 'd', 'e']);
+    cleanup();
+    __resetToolsBarStore();
+    viewport.phone = true;
+    mount({ items: tools });
+    expect(bar()).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(screen.queryByRole('button', { name: /more pinned tool/ })).toBeNull();
+  });
+
+  it('keeps the defaults in the corner’s old order, whatever order they are offered in', () => {
+    mount({ items: [corner('layers', 41), corner('timer', 10), corner('collaborate', 30)] });
+    expect(bar()).toEqual(['timer', 'collaborate', 'layers']);
+  });
+
+  it('puts a person’s own pins after the defaults, folding only past one more', () => {
+    const tools = [
+      corner('a', 10),
+      corner('b', 11),
+      corner('c', 12),
+      corner('d', 13),
+      tool('x', 'X'),
+      tool('y', 'Y'),
+    ];
+    stored = { pinnedTools: { all: { on: ['x'], off: [] } } };
+    const view = mount({ items: tools });
+    expect(bar()).toEqual(['a', 'b', 'c', 'd', 'x']);
+    view.unmount();
+    __resetToolsBarStore();
+    stored = { pinnedTools: { all: { on: ['x', 'y'], off: [] } } };
+    mount({ items: tools });
+    expect(bar()).toEqual(['a', 'b', 'c', 'd']);
+    expect(screen.getByRole('button', { name: '2 more pinned tools' })).toBeTruthy();
+  });
+
+  it('leaves stored pins as they were when new defaults arrive', () => {
+    stored = { pinnedTools: { workshop: { on: ['search'], off: ['timer'] } } };
+    mount({ items: [search, timer, corner('layers', 41)], mode: 'workshop' });
+    expect(bar()).toEqual(['layers', 'search']);
+    expect(writes).toHaveLength(0);
+  });
+});
+
+describe('pinnedRoom', () => {
+  it('grows to hold the leading defaults and one more, never under the slots', () => {
+    const d = { pinnedByDefault: true };
+    const o = {};
+    expect(pinnedRoom([o, o, o, o, o], 4)).toBe(4);
+    expect(pinnedRoom([d, d, d, d, d], 4)).toBe(5);
+    expect(pinnedRoom([d, d, d, d, d, o], 3)).toBe(6);
+    expect(pinnedRoom([d, o, d], 3)).toBe(3);
+    expect(pinnedRoom([], 2)).toBe(2);
+  });
+});
+
+// liveknowledge is the exception (footer-tools-menu.md "liveknowledge is the exception"): an app that turns pins off
+// draws no pin, no line and no bar, whatever its preferences hold.
+describe('an app without pins', () => {
+  function NoPins() {
+    usePublishPinnedTools({ pins: stored.pinnedTools, read, write, ownerId: 'u1', pinning: false });
+    return null;
+  }
+
+  it('draws no pin, no line and no pinned bar', async () => {
+    stored = { pinnedTools: { all: { on: ['search'], off: [] } } };
+    render(
+      <>
+        <ChromeToolsMenu items={[search, timer]} />
+        <NoPins />
+        <PinnedToolsStrip />
+      </>,
+    );
+    openTools();
+    await screen.findByRole('button', { name: 'Search…' });
+    expect(screen.queryByRole('button', { name: /^(Pin|Unpin) / })).toBeNull();
+    expect(screen.queryByText(PIN_LINE)).toBeNull();
+    expect(bar()).toEqual([]);
   });
 });
