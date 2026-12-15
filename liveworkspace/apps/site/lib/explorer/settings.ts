@@ -7,7 +7,7 @@
 // app a page asks about, shared with the Settings panel (lib/app-settings.ts). A guest has no synced
 // settings: Home's banner is then this browser's own choice, and telemetry follows the browser.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { joinSettings } from '@liveworkspace/settings';
 import {
   ONBOARDING_KEY,
@@ -72,15 +72,58 @@ export function useTelemetryConsent(site: AppId, kind: 'account' | 'guest' | nul
   }, [site, kind]);
 }
 
-/** `kind`: who the page is for, once known (null while the identity is asked for). */
+// Finish setting up's state as last read in this browser, per account (Work Tracker 1833's sibling): Home paints the card
+// with it while the account's settings are read, so the card never arrives after the first paint and shifts Home.
+export const SETUP_LAST_KEY = (who: string) => `liveworkspace:explorer-setup-last:${who}`;
+
+const still = () => () => {};
+function readKept(key: string | null): string | null {
+  if (!key) return null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function keep(key: string | null, value: unknown): void {
+  if (!key) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(value ?? null));
+  } catch {
+    // A convenience only.
+  }
+}
+
+/** `kind`: who the page is for, once known (null while the identity is asked for); `who` the account's id, for what
+ *  this browser keeps of its settings. */
 export function useExplorerSettings(
   app: AppName,
   kind: 'account' | 'guest' | null,
+  who: string | null = null,
 ): ExplorerSettings {
   const site = APP_ITEMS[app].site as AppId;
   // Kept with the app it was read for, so a page that moves to another app never shows the last one's.
   const [read, setRead] = useState<{ site: AppId; scopes: AppScopes } | null>(null);
   const scopes = read?.site === site ? read.scopes : null;
+  const keptKey = kind === 'account' && who ? SETUP_LAST_KEY(who) : null;
+  // Read in the browser only (null on the server and in hydration), so the markup always agrees.
+  const keptRaw = useSyncExternalStore(
+    still,
+    () => readKept(keptKey),
+    () => null,
+  );
+  const kept = useMemo(() => {
+    try {
+      return keptRaw === null ? null : readOnboarding(JSON.parse(keptRaw));
+    } catch {
+      return null;
+    }
+  }, [keptRaw]);
+  const [keptDismissed, setKeptDismissed] = useState(false);
+  const storedOnboarding = scopes?.all[ONBOARDING_KEY];
+  useEffect(() => {
+    if (scopes) keep(keptKey, storedOnboarding);
+  }, [scopes, keptKey, storedOnboarding]);
 
   useTelemetryConsent(site, kind);
   useEffect(() => {
@@ -112,7 +155,18 @@ export function useExplorerSettings(
   }, [kind, site]);
 
   const onDismissSetup = useCallback(() => {
-    if (kind !== 'account' || read?.site !== site) return;
+    if (kind !== 'account') return;
+    // Dismissed before the settings were read: the card this browser kept goes at once, written as done.
+    if (read?.site !== site) {
+      if (!kept) return;
+      const value = onboardingValue({ ...kept, status: 'done' });
+      setKeptDismissed(true);
+      keep(keptKey, value);
+      void settingsStore.patchShared({ [ONBOARDING_KEY]: value }).then((result) => {
+        if (result.ok) settingsStore.rememberShared(result.data.all);
+      });
+      return;
+    }
     const state = readOnboarding(read.scopes.all[ONBOARDING_KEY]);
     if (!state) return;
     const value = onboardingValue({ ...state, status: 'done' });
@@ -122,7 +176,7 @@ export function useExplorerSettings(
     void settingsStore.patchShared({ [ONBOARDING_KEY]: value }).then((result) => {
       if (result.ok) settingsStore.rememberShared(result.data.all);
     });
-  }, [kind, site, read]);
+  }, [kind, site, read, kept, keptKey]);
 
   // A layout saved shows at once; written so every device and every app's Explorer opens on it.
   const saveSpaceLayout = useCallback(
@@ -159,7 +213,9 @@ export function useExplorerSettings(
       : undefined;
   const onboarding =
     kind === 'account' && scopes ? readOnboarding(scopes.all[ONBOARDING_KEY]) : null;
-  const setup = showsSetupCard(onboarding) ? onboarding : null;
+  // Until the read lands, the card as this browser last saw it, so it is there from the first paint.
+  const shownOnboarding = scopes ? onboarding : kind === 'account' && !keptDismissed ? kept : null;
+  const setup = showsSetupCard(shownOnboarding) ? shownOnboarding : null;
   return {
     heroHidden,
     onHideHero,

@@ -11,18 +11,11 @@ import { CountBadge, Tooltip } from '@liveworkspace/ui';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { RelativeTimeChip } from '../ui/RelativeTimeChip';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
-import {
-  CARD_PREVIEW,
-  CARD_SHELL,
-  CARD_TITLE_BUTTON,
-  DROP_TARGET_RING,
-  RENAME_INPUT,
-} from '../ui/classes';
+import { CARD_PREVIEW, CARD_SHELL, RENAME_INPUT } from '../ui/classes';
 import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
-import { FolderSolidIcon, ItemIcon } from '../ui/icons';
+import { ItemIcon } from '../ui/icons';
 import { AppMark, ArchivedBadge, FolderChip, MadeByAiBadge, VisibilityBadge } from './badges';
 import { useExplorer } from './context';
-import { FolderMosaic } from './FolderMosaic';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
 import { FolderMenu, ItemMenu } from './menus';
 import { useExtras } from './extras';
@@ -278,7 +271,7 @@ export const FolderRow = memo(function FolderRow({
   const label = (
     <>
       <span className="flex shrink-0">
-        <FolderGlyph inside={inside} />
+        <FolderGlyph inside={inside} size={18} tint={inside.apps} />
       </span>
       {renaming ? (
         <InlineRenameInput
@@ -436,78 +429,3 @@ function RowThumb({ item }: { item: ShownItem }) {
     </span>
   );
 }
-
-export const FolderCard = memo(function FolderCard({
-  folder,
-  renaming,
-  preview,
-}: {
-  folder: Folder;
-  renaming: boolean;
-  // What is inside, once the index has said (useFolderPreviews); the plain glyph until then.
-  preview?: FolderPreview;
-}) {
-  const bits = useFolderBits(folder);
-  const { folders } = useExplorer();
-  const inside = useFolderInside(folder, preview);
-  const menu = useRowMenu({ disabled: renaming });
-  const drop = useDropTarget({ teamId: folder.teamId, folderId: folder.id });
-  const drag = useFolderDrag(folder, renaming);
-  return (
-    <div
-      data-folder-card={folder.id}
-      data-drop-over={drop.over || undefined}
-      className={`${CARD_SHELL} ${drop.over ? DROP_TARGET_RING : ''}`}
-      onContextMenu={menu.onContextMenu}
-      {...drop.handlers}
-      {...drag}
-    >
-      <button
-        type="button"
-        onClick={renaming ? undefined : bits.open}
-        onDoubleClick={renaming ? undefined : bits.open}
-        className={`relative ${CARD_PREVIEW}`}
-        aria-label={`Open ${folder.name}`}
-      >
-        {preview ? (
-          <FolderMosaic
-            preview={preview}
-            subfolders={folders.childrenOf(folder.id, folder.teamId)}
-            reserve={inside.apps.length > 0}
-          />
-        ) : (
-          <span className="text-amber-400 [&_svg]:h-14 [&_svg]:w-14">
-            <FolderSolidIcon size={56} />
-          </span>
-        )}
-        <FolderAppBadges inside={inside} size="card" className="absolute bottom-2 right-2" />
-      </button>
-      <div className="flex items-center gap-1.5 p-2.5">
-        <span className="flex shrink-0" aria-hidden>
-          <FolderGlyph inside={inside} size={14} />
-        </span>
-        {renaming ? (
-          <InlineRenameInput
-            initial={folder.name}
-            ariaLabel={`Rename ${folder.name}`}
-            onCommit={bits.commitRename}
-            onCancel={bits.cancelRename}
-            className={`min-w-0 flex-1 ${RENAME_INPUT}`}
-          />
-        ) : (
-          <button type="button" onClick={bits.open} className={CARD_TITLE_BUTTON}>
-            {folder.name}
-          </button>
-        )}
-        <DefaultFolderMarker folderId={folder.id} />
-        <FolderCount subfolders={bits.childCount} items={preview?.itemCount} />
-        {renaming ? null : (
-          <EllipsisTriggerButton {...menu.triggerProps} tuck label={`Menu for ${folder.name}`} />
-        )}
-      </div>
-      {menu.open ? (
-        <FolderMenu folder={folder} anchor={menu.triggerRef.current} onClose={menu.close} />
-      ) : null}
-    </div>
-  );
-});

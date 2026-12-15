@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { BrandMark } from '@livediagram/ui';
 import { Dialog, useMediaQuery } from '@liveworkspace/ui';
-import type { StoredValue } from '@liveworkspace/settings/catalogue';
+import type { CatalogueBinding, StoredValue } from '@liveworkspace/settings/catalogue';
 import {
   accountPanels,
   bearerAccountSecurity,
@@ -44,6 +44,7 @@ import { workspaceToken } from '@/lib/explorer/token';
 import { setExplorerConsent, setGuestTelemetryChoice } from '@/lib/explorer/telemetry';
 import { SIGNED_OUT_HREF } from '@/lib/explorer/signed-out';
 import { reportAppSetting, reportSharedSetting } from '@/lib/settings-telemetry';
+import { noteHomeBanner } from '@/lib/explorer/home-banner';
 import { APP_SETTINGS_KIT } from './app-settings-kit';
 import { siteSettingsHeroArt } from './SiteSettingsHeroArt';
 import { settingsErrorMessage } from './settings-ui';
@@ -210,8 +211,13 @@ export default function SiteSettingsDialog({
         : settingsStore,
     [isGuest, app, guestOwner],
   );
+  const reportApp = useCallback((app: AppId, binding: CatalogueBinding, stored: StoredValue) => {
+    noteHomeBanner(binding.key, stored);
+    reportAppSetting(app, binding, stored);
+  }, []);
   const reportShared = useCallback(
     (key: string, value: StoredValue) => {
+      noteHomeBanner(key, value);
       const reported = reportSharedSetting(key, value === true, app);
       // Turning telemetry off waits for its own opt-out to be handed over.
       if (key === 'telemetryEnabled')
@@ -252,7 +258,7 @@ export default function SiteSettingsDialog({
           store={store}
           account={account}
           renderLogo={renderLogo}
-          reportApp={reportAppSetting}
+          reportApp={reportApp}
           reportShared={reportShared}
           {...(guest ? {} : { errorMessage: settingsErrorMessage })}
           memoryKey={

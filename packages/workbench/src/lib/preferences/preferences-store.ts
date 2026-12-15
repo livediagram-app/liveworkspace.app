@@ -2,6 +2,7 @@
 // the browser's warm copy, the load that merges the account's copy into it, the write, and the save queue that sends
 // what changed. Each editor binds one with its keys, its trim and its api calls (its own lib/preferences-sync.ts).
 
+import { rememberHeroHidden } from '@liveworkspace/explorer/hero-memory';
 import { syncOpenExplorerCookie } from '@liveworkspace/sites/open-explorer';
 import { debugLog } from '../debug-log';
 import {
@@ -111,6 +112,9 @@ export function createPreferencesStore<P extends object>(
     if (!confined()) {
       syncOpenExplorerCookie((prefs as { autoOpenExplorer?: unknown }).autoOpenExplorer === true);
     }
+    // Show Home Banner, as the Explorer on this address paints it before the setting is read (Work Tracker 1833).
+    const banner = (prefs as { homeBanner?: unknown }).homeBanner;
+    if (typeof banner === 'boolean') rememberHeroHidden(!banner);
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(config.changedEvent));
   }
 

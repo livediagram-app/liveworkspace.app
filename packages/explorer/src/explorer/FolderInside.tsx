@@ -7,7 +7,7 @@
 // previews the cards already ask for), counted for folders the person reaches, so nothing hints at what they can't open.
 // Narrowed to one app (the header's Which apps, Work Tracker 1681), only that app's count and logo show.
 
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
 import {
   APPS,
@@ -86,13 +86,16 @@ export function insidePhrase(inside: FolderInsideCounts): string {
   return inside.capped ? `At least ${list}` : list;
 }
 
-// The disc sizes: a card's, the panel card's, a row's. The glyph fills most of its disc, so it reads at a glance.
+// The disc sizes: the prism card's pocket (26 px, 22 px on a phone), a card's, the panel card's, a row's. The glyph
+// fills most of its disc, so it reads at a glance.
 const DISC = {
+  prism: 'size-[22px] sm:size-[26px] [&_svg]:size-[13px] sm:[&_svg]:size-[15px]',
   card: 'size-[22px] [&_svg]:size-3.5',
   pane: 'size-[18px] [&_svg]:size-3',
   row: 'size-[18px] [&_svg]:size-3',
 } as const;
 const MORE = {
+  prism: '',
   card: 'h-[22px] min-w-[26px] pl-2 pr-1.5 text-[10px]',
   pane: 'h-[18px] min-w-[22px] pl-1.5 pr-1 text-[9px]',
   row: 'h-[18px] min-w-[22px] pl-1.5 pr-1 text-[9px]',
@@ -100,12 +103,19 @@ const MORE = {
 // On a card or the panel's card the stack sits over the picture, so it rides on a small pill of the card's own colour;
 // in a row it sits on the row itself.
 const TRAY = {
+  prism: '',
   card: 'rounded-full bg-white/95 p-[3px] shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/95 dark:ring-slate-600/70',
   pane: 'rounded-full bg-white/95 p-0.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800/95 dark:ring-slate-600/70',
   row: '',
 } as const;
 // A thin ring the colour of the card behind, so overlapping discs read as separate coins.
 const RING = 'ring-[1.5px] ring-white dark:ring-slate-800';
+// On the prism card's pocket: a 2 px ring of the pocket's surface, the discs overlapping by 7 px.
+const PRISM_RING = 'ring-2 ring-white dark:ring-slate-800';
+// The prism card shows four logos, three on a phone; its "+N" is a quiet word rather than a chip.
+const PRISM_SHOWN = 4;
+const PRISM_PHONE_SHOWN = 3;
+const PRISM_MORE = 'ml-1.5 text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300';
 
 type BadgeSize = keyof typeof DISC;
 
@@ -120,8 +130,13 @@ export function FolderAppBadges({
   className?: string;
 }) {
   if (!inside.apps.length) return null;
-  const shown = inside.apps.slice(0, SHOWN);
+  const prism = size === 'prism';
+  const shown = inside.apps.slice(0, prism ? PRISM_SHOWN : SHOWN);
   const more = inside.apps.length - shown.length;
+  // On a phone the pocket holds three: the fourth hides and its "+N" counts it.
+  const phoneMore = prism
+    ? inside.apps.length - Math.min(PRISM_PHONE_SHOWN, inside.apps.length)
+    : more;
   const phrase = insidePhrase(inside);
   return (
     <HoverCard
@@ -140,13 +155,31 @@ export function FolderAppBadges({
           <span
             key={app}
             data-folder-app={app}
-            style={{ color: siteOf(app).accent, zIndex: SHOWN - i }}
-            className={`relative flex shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-900 ${RING} ${DISC[size]} ${i ? '-ml-1.5' : ''}`}
+            style={{ color: siteOf(app).accent, zIndex: shown.length - i }}
+            className={`relative flex shrink-0 items-center justify-center rounded-full ${
+              prism
+                ? `bg-white dark:bg-slate-800 ${PRISM_RING} ${i ? '-ml-[7px]' : ''} ${i >= PRISM_PHONE_SHOWN ? 'max-sm:hidden' : ''}`
+                : `bg-white dark:bg-slate-900 ${RING} ${i ? '-ml-1.5' : ''}`
+            } ${DISC[size]}`}
           >
             <BrandGlyph />
           </span>
         ))}
-        {more > 0 ? (
+        {prism ? (
+          <>
+            {more > 0 ? (
+              <span
+                data-folder-apps-more={more}
+                className={`${PRISM_MORE} ${phoneMore !== more ? 'max-sm:hidden' : ''}`}
+              >
+                {`+${more}`}
+              </span>
+            ) : null}
+            {phoneMore !== more ? (
+              <span className={`${PRISM_MORE} sm:hidden`}>{`+${phoneMore}`}</span>
+            ) : null}
+          </>
+        ) : more > 0 ? (
           <span
             data-folder-apps-more={more}
             className={`relative -ml-1.5 flex shrink-0 items-center justify-center rounded-full bg-slate-100 font-semibold tabular-nums leading-none text-slate-700 dark:bg-slate-700 dark:text-slate-200 ${RING} ${MORE[size]}`}
@@ -159,49 +192,68 @@ export function FolderAppBadges({
   );
 }
 
-/** The folder's glyph: stacked when it holds folders, a muted outline when it holds nothing, else the solid one. */
+/** The folder's glyph: stacked when it holds folders, a muted outline when it holds nothing, else the solid one.
+ *  `tint` (the List and Details rows, one-explorer.md "The folder card: a prism folder") fills it with a gradient of
+ *  the first three apps' colours inside, or slate when it holds only folders. */
 export function FolderGlyph({
   inside,
   size = 13,
   tone = 'text-amber-500',
+  tint,
 }: {
   inside: Pick<FolderInsideCounts, 'folders' | 'empty'>;
   size?: number;
   // The colour of a folder with something in it (the panel's card wears its brand).
   tone?: string;
+  tint?: readonly (readonly [App, number])[];
 }) {
-  if (inside.folders > 0)
-    return (
-      <span data-folder-glyph="stack" className={`inline-flex ${tone}`}>
-        <FolderLayersIcon size={size} />
-      </span>
-    );
+  const gradientId = `folder-tint-${useId().replace(/[^\w-]/g, '')}`;
   if (inside.empty)
     return (
       <span data-folder-glyph="empty" className="inline-flex text-slate-400 dark:text-slate-500">
         <FolderOutlineIcon size={size} />
       </span>
     );
-  return (
-    <span data-folder-glyph="folder" className={`inline-flex ${tone}`}>
-      <FolderSolidIcon size={size} />
-    </span>
-  );
-}
-
-/** A card's picture for a folder with nothing in it: the outline, muted, and a quiet "Empty". */
-export function FolderEmpty({ compact = false }: { compact?: boolean }) {
+  const kind = inside.folders > 0 ? 'stack' : 'folder';
+  const icon =
+    kind === 'stack' ? <FolderLayersIcon size={size} /> : <FolderSolidIcon size={size} />;
+  if (!tint)
+    return (
+      <span data-folder-glyph={kind} className={`inline-flex ${tone}`}>
+        {icon}
+      </span>
+    );
+  const colours = tint.slice(0, 3).map(([app]) => siteOf(app).accent);
+  if (!colours.length)
+    return (
+      <span data-folder-glyph={kind} className="inline-flex text-slate-500 dark:text-slate-400">
+        {icon}
+      </span>
+    );
   return (
     <span
-      data-folder-empty=""
-      className="flex flex-col items-center justify-center gap-1.5 text-slate-300 dark:text-slate-600"
+      data-folder-glyph={kind}
+      data-folder-tint={tint
+        .slice(0, 3)
+        .map(([app]) => app)
+        .join(' ')}
+      className="relative inline-flex [&_path]:[fill:var(--folder-tint)]"
+      style={{ ['--folder-tint' as string]: `url(#${gradientId})` }}
     >
-      <FolderOutlineIcon size={compact ? 28 : 44} />
-      <span
-        className={`font-medium text-slate-500 dark:text-slate-400 ${compact ? 'text-[10px]' : 'text-xs'}`}
-      >
-        Empty
-      </span>
+      <svg aria-hidden width="0" height="0" className="absolute">
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            {colours.map((colour, i) => (
+              <stop
+                key={i}
+                offset={colours.length === 1 ? 0 : i / (colours.length - 1)}
+                stopColor={colour}
+              />
+            ))}
+          </linearGradient>
+        </defs>
+      </svg>
+      {icon}
     </span>
   );
 }

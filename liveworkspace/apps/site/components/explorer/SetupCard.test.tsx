@@ -117,3 +117,54 @@ describe('when Home shows it', () => {
     expect(store.patches).toEqual([{ onboarding: { status: 'done', skipped: [], done: ['you'] } }]);
   });
 });
+
+// Home has no load shift (Work Tracker 1833's browser check): the card paints with what this browser last read, before
+// the account's settings answer, and follows the answer.
+describe('on the first paint', () => {
+  afterEach(() => localStorage.clear());
+  const KEY = 'liveworkspace:explorer-setup-last:acct_1';
+
+  it('shows the card this browser last saw at once, then keeps what the settings say', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ status: 'later', done: ['you'] }));
+    store.all = { onboarding: { status: 'done' } };
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account', 'acct_1'));
+    await waitFor(() => expect(result.current.heroHidden).toBeDefined());
+    expect(result.current.setup).toBeNull();
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ status: 'done' });
+  });
+
+  it('draws the kept card on the very first render', () => {
+    localStorage.setItem(KEY, JSON.stringify({ status: 'due' }));
+    const seen: unknown[] = [];
+    renderHook(() => {
+      const settings = useExplorerSettings('livediagram', 'account', 'acct_1');
+      seen.push(settings.setup);
+      return settings;
+    });
+    expect(seen[0]).toMatchObject({ status: 'due' });
+  });
+
+  it('keeps the read’s answer for the next load, and nothing for a guest or without an id', async () => {
+    store.all = { onboarding: { status: 'later', done: ['you'] } };
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account', 'acct_1'));
+    await waitFor(() => expect(result.current.setup).not.toBeNull());
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({ status: 'later' });
+    localStorage.setItem(
+      'liveworkspace:explorer-setup-last:guest_1',
+      JSON.stringify({ status: 'due' }),
+    );
+    const guest = renderHook(() => useExplorerSettings('livediagram', 'guest', 'guest_1'));
+    expect(guest.result.current.setup).toBeNull();
+  });
+
+  it('Dismiss before the read takes the kept card away and marks it done', () => {
+    localStorage.setItem(KEY, JSON.stringify({ status: 'later', done: ['you'] }));
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account', 'acct_1'));
+    expect(result.current.setup).not.toBeNull();
+    act(() => result.current.onDismissSetup());
+    expect(result.current.setup).toBeNull();
+    expect(store.patches[0]).toEqual({
+      onboarding: { status: 'done', skipped: [], done: ['you'] },
+    });
+  });
+});

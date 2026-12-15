@@ -99,7 +99,7 @@ another tab starts there, and nothing remembers the other side between visits. P
 that app's items in place (My Work, a folder, a team's Files, Recent, Shared With Me, Archived, the Trash, Search's
 list, and Home's Most Used, Recent, New, pins, Live Now and the hero's count), and picking All Apps lists every app's
 again; the choice holds as the person moves between the Explorer's pages until the page is left. Narrowed to the
-app, the lists' words are that app's kind ("12 plans"); on All Apps they are files. A folder's count, its mosaic and
+app, the lists' words are that app's kind ("12 plans"); on All Apps they are files. A folder's count, its papers and
 its app badges narrow with the lists (Work Tracker 1681): a folder holding 1 plan and 2 other files reads 1 on This
 App, with the app's badge alone, and 3 on All Apps (["What a folder holds, at a glance"](#what-a-folder-holds-at-a-glance)). The Inbox, the Search panel and
 a space's Dashboard always span every app. Below `lg` the switch keeps both sides, each its logo alone (the name
@@ -332,6 +332,16 @@ timeline and rail of 2026-11-24):
   by 2 grid of small tiles, and Recent is rows.
 - **Left off Home**: Shared With You Recently (it lives on Shared With Me) and Spaces (the sidebar lists them). New's
   items are not a section: what was made lately counts as activity for Continue and Recent.
+- **A hidden hero stays hidden from the first paint** (Work Tracker 1833). Its close is the host's synced setting (an
+  account's `homeBanner`), or this browser's own choice for a guest. A host that reads the setting after the Explorer
+  opens (liveworkspace.app reads an account's settings once the person is known) would otherwise draw the hero for a
+  frame and fold it away, shifting Home under the person. So the Explorer keeps the host's last word per app and person
+  in this browser and paints with it until the setting is read. A device that has never read the setting shows the
+  hero, the default. Every place that changes the setting updates what this browser keeps too
+  (liveworkspace.app's Settings, and an editor's synced preferences, through `@liveworkspace/explorer/hero-memory`), so
+  a banner turned back on never paints hidden and unfolds on the next load. liveworkspace.app's **Finish setting up**
+  card is kept the same way, per account, so it is on Home from the first paint rather than arriving and pushing Home
+  down.
 
 #### What you can make, on Home's hero
 
@@ -815,17 +825,19 @@ deleting a folder never deletes what is in it (its folders and items move up a l
 A folder's tile says what is inside without opening it (Work Tracker 1517), the same in every app's Explorer pages
 and in the editors' Explorer panel, all drawn by one shared part (`explorer/FolderInside.tsx`):
 
-- **App badges.** At the bottom right of a folder card's picture, a small row of overlapping round app logos, like an
-  avatar stack: one for every app with at least one item anywhere inside the folder, its subfolders included. The host app's logo comes first, then the others by how many items they
-  have. Up to three logos, then a "+N" chip. Each logo is the app's prism in its accent on a white (dark: slate)
-  disc with a thin ring the colour of the card behind it, 20 px on a card, 16 px on the panel's cards, and 16 px
-  just after the name (and its count) in a list or Details row, never pushed off into the next column.
+- **App badges.** On a folder card's front pocket (below), a row of overlapping round app logos, like an avatar
+  stack: one for every app with at least one item anywhere inside the folder, its subfolders included. The host
+  app's logo comes first, then the others by how many items they have. Up to four logos on a card (three on a phone),
+  then a quiet "+N"; up to three, then a "+N" chip, in a list or Details row and on the panel's cards. Each logo is the
+  app's prism in its accent on a white (dark: slate) disc with a ring the colour of the surface behind it, 26 px on a
+  card (22 px on a phone), 16 px on the panel's cards, and 16 px just after the name (and its count) in a list or
+  Details row, never pushed off into the next column.
 - **Subfolders change the icon.** A folder holding other folders wears a stacked folder glyph (two sheets, one behind
-  the other) wherever its folder glyph shows: the list and Details rows, the card's name line, the panel's card
-  and a subfolder's tile in a parent's mosaic.
-- **Empty means empty.** A folder with nothing in it at all (no item of any app, no subfolder) shows a muted,
-  outlined folder and a quiet "Empty" in place of its mosaic (the panel's card: the same, its count reading
-  "Empty").
+  the other) wherever its folder glyph shows: the list and Details rows, the panel's card
+  and a subfolder's paper in a parent's card.
+- **Empty means empty.** A folder with nothing in it at all (no item of any app, no subfolder) holds no papers
+  and its pocket reads "Empty"; in a row it wears a muted, outlined folder (the panel's card: a muted outline, its
+  count reading "Empty").
 - **Detail on demand.** Hovering the badges (a hover card, as every hint), focusing them or a long press on a touch
   screen names what is inside: "3 diagrams, 1 document and 2 folders" (each app's own kind; "at least" once the
   count reaches the cap). The badges carry the same words as their accessible name, so a screen reader hears them.
@@ -838,20 +850,54 @@ one per folder), as `apps`: each app's live items in the folder and every folder
 1000 items per folder so a deep tree costs what one of a thousand does.
 
 **Narrowed to one app** (the header's Which apps on the app, Work Tracker 1681), a folder says only that app's: its
-count pill and Details Size count the app's items directly inside (in its kind's words, "2 folders · 1 plan"), its
-mosaic shows the app's newest items, and its badges show the app's logo alone, counted through every folder inside;
+count and Details Size count the app's items directly inside (in its kind's words, "2 folders · 1 plan"), its
+papers show the app's newest items, and its badges show the app's logo alone, counted through every folder inside;
 a folder with none of the app's items and no subfolder reads Empty. The cards ask the same previews with `app=`
 (still one request per 60 cards), and `apps` already spans every app, so the badges narrow from what the answer
 holds. Picking All Apps again asks the previews afresh, every app's.
+
+#### The folder card: a prism folder
+
+A folder card is drawn as a folder, in the Dashboard widgets' language, lit by the apps inside it (owner, 2026-12-15,
+Work Tracker 1829, Direction C of the "Folder tiles, tinted by apps" canvas). One part draws it for every app's
+Explorer and liveworkspace.app (`explorer/FolderPrism.tsx`):
+
+- **The folder.** A tabbed back (18 px corners, the widgets' hairline border and faint shadow) and a frosted front
+  pocket over its lower half that holds the name (16 px extra bold, the widgets' heading), the count in words ("1
+  folder · 5 plans", "Empty"), the default folder's pin, the ⋯ menu and the app badges.
+- **Lit by the apps inside.** The back is washed with the leading app's colour (7% light, 14% dark) and lit by a mesh
+  of soft lights from its corners, one corner per app (the host's first, then by count), each sized by the app's share
+  of what is inside (22% of the colour at rest in light, 30% in dark). The pocket takes a 5% wash (10% dark) of the
+  leading app. A folder of one app glows in its colour; a mixed folder blends its apps' from their corners; an empty
+  folder, or one holding only folders, is the plain surface. The colours are each app's accent (dark) and the step
+  between its accent and its deep shade (light). They come from the `apps` the previews already carry, so a file
+  moved in or out recolours the folder when the previews are read again, with no request of its own.
+- **Papers.** The newest three things inside (items first, then subfolders) stand in the back like papers, fanned a
+  few degrees, the host's own snapshots (a subfolder's paper is its glyph and name). They stay inside the back's
+  border, even lifted or fanned, and never take the pointer: a press on them opens the folder, and its name on the
+  pocket opens it too.
+- **States.** Hovered (a pointer), the card rises 2 px, its papers rise 8 px and its light brightens. Under a dragged
+  file, the back and tab take a dashed brand border, the light brightens again, the papers lift and fan apart, and a
+  brand chip says "Move into <name>". Its menu open (the ⋯ or a right-click: the folder the menu acts on), it wears the
+  brand ring, a brand tick before the name and a brand wash on the pocket. These states wear one step of the host's ramp, brand-700 (400 in dark), so the ring, the tick, the dashed border and the chip are one colour on every host, liveworkspace.app with no app chosen included. Keyboard focus is the Explorer's brand
+  ring, 3 px out. Under reduced motion nothing moves or fans: the border, light and chip carry the states.
+- **Contrast.** The name and count are the widgets' ink and slate-600 (slate-100 and slate-300 in dark) on a pocket
+  at least 84% opaque, so they meet WCAG AA over every app's light in either theme (a test checks the worst case).
+- **The frost stays cheap.** The pocket's backdrop blur is the costly part, so it is drawn only for cards on screen
+  and never while the page scrolls; there, and for a person who asks for less transparency, the pocket is a near
+  opaque fill of the same colour instead.
+- **Rows.** In the List and Details layouts a folder's glyph is filled with a gradient of the first three apps'
+  colours inside it (slate for one holding only folders; the muted outline for an empty one), 18 px.
 
 #### Cards on a phone
 
 The Cards layout puts **two cards a row on a phone** (Work Tracker 1519), and more as the pane widens ([The page's width](#the-pages-width)):
 one a row left most of a 390 px screen to empty picture and showed two folders a screen. Each card's picture is
 144 px tall below `sm` (192 px from it) and the gap 12 px (16 px from `sm`). Compared on a 390 and a 320 px phone with
-real folders: two across keeps the mosaic's tiles, the app badges and the names legible (a name cut to "Architect…"
-at worst); three across cut names to a letter and its badges covered the mosaic, so it was left out. A folder card
-with app badges keeps its mosaic's tiles above them (40 px at the picture's foot), so the badges never cover a tile.
+real folders: two across keeps the previews, the app badges and the names legible (a name cut to "Architect…"
+at worst); three across cut names to a letter, so it was left out. A folder card is at least 204 px tall on a phone
+(258 px from `sm`, an item card's height, so a row of both ends level), its papers 112 px tall and its pocket 108 px,
+with three app badges.
 
 #### The sidebar
 

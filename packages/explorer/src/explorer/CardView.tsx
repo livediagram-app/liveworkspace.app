@@ -14,7 +14,8 @@ import { useFolderPreviews } from '../data/useFolderPreviews';
 import { Button } from '@liveworkspace/ui';
 import { CARD_GRID, FAN_LIST } from '../ui/classes';
 import { useExplorer } from './context';
-import { FolderCard, ItemCard, type RowOptions } from './rows';
+import { ItemCard, type RowOptions } from './rows';
+import { FolderPrismCard } from './FolderPrism';
 import { useCardWindow } from './useCardWindow';
 import { revealAt, useRevealArrived } from './arrived-item';
 
@@ -136,7 +137,7 @@ export function CardView({
   for (let i = 0; i < shownFolders; i++) {
     const f = folders[i]!;
     cards.push(
-      <FolderCard
+      <FolderPrismCard
         key={`f:${f.id}`}
         folder={f}
         renaming={renamingId === f.id}

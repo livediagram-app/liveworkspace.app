@@ -8,7 +8,6 @@ import { Explorer } from './Explorer';
 import { ExplorerPanel } from '../panel/ExplorerPanel';
 import {
   FolderAppBadges,
-  FolderEmpty,
   FolderGlyph,
   folderInside,
   insidePhrase,
@@ -190,7 +189,7 @@ describe('FolderAppBadges', () => {
   });
 });
 
-describe('FolderGlyph and FolderEmpty', () => {
+describe('FolderGlyph', () => {
   it('stacks for a folder of folders, mutes an empty one, else the solid folder', () => {
     const { rerender } = render(<FolderGlyph inside={{ folders: 1, empty: false }} />);
     expect(document.querySelector('[data-folder-glyph="stack"]')).toBeTruthy();
@@ -200,13 +199,6 @@ describe('FolderGlyph and FolderEmpty', () => {
     expect(document.querySelector('[data-folder-glyph="folder"]')!.className).toContain(
       'text-brand-700',
     );
-  });
-
-  it('says Empty, at either size', () => {
-    const { rerender } = render(<FolderEmpty />);
-    expect(screen.getByText('Empty')).toBeTruthy();
-    rerender(<FolderEmpty compact />);
-    expect(screen.getByText('Empty').className).toContain('text-[10px]');
   });
 });
 
@@ -243,15 +235,20 @@ describe('on the Explorer and its panel', () => {
     });
     expect(badges.getAttribute('data-folder-apps')).toBe('livediagram liveplanner livedocuments');
     expect(badges.getAttribute('aria-label')).toBe('1 canvas, 1 plan, 1 document and 1 folder');
+    // Its subfolder stands as a paper, in the stacked glyph's place when it holds folders itself.
     expect(
-      document.querySelector('[data-folder-card="f1"] [data-folder-glyph="stack"]'),
+      document.querySelector('[data-folder-card="f1"] [data-prism-paper="folder"]'),
     ).toBeTruthy();
-    expect(document.querySelector('[data-folder-card="bare"] [data-folder-empty]')).toBeTruthy();
+    // The empty one is the plain folder, its pocket saying so.
+    const bare = document.querySelector('[data-folder-card="bare"]')!;
+    expect(bare.querySelector('[data-folder-count]')!.textContent).toBe('Empty');
+    expect(bare.hasAttribute('data-tinted')).toBe(false);
+    expect(bare.querySelector('[data-prism-paper]')).toBeNull();
     expect(document.querySelector('[data-folder-card="bare"] [data-folder-apps]')).toBeNull();
   });
 
   // A folder holding 1 plan and 2 other files read 3 on This App (Work Tracker 1681).
-  it("narrows a folder's count, mosaic and badges with the header's switch, and back", async () => {
+  it("narrows a folder's count, papers and badges with the header's switch, and back", async () => {
     const index = createFakeIndex({
       folders: [folder('mix')],
       items: [
@@ -271,10 +268,10 @@ describe('on the Explorer and its panel', () => {
       />,
     );
     const card = () => document.querySelector('[data-folder-card="mix"]')!;
-    const count = () => card().querySelector('[data-folder-count] .sr-only')?.textContent;
+    const count = () => card().querySelector('[data-folder-count]')?.textContent;
     const badges = () =>
       card().querySelector('[data-folder-apps]')?.getAttribute('data-folder-apps');
-    const tiles = () => card().querySelectorAll('[data-folder-mosaic] > span').length;
+    const tiles = () => card().querySelectorAll('[data-prism-paper]').length;
     const lastPreviews = () =>
       index.calls.filter((c) => c.method === 'folderPreviews').at(-1)!.args[1];
     await waitFor(() => expect(count()).toBe('3 files'));
