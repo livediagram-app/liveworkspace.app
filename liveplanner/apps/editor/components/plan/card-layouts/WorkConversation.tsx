@@ -193,7 +193,12 @@ function CardChat({ parts }: { parts: CardParts }) {
       now={parts.now}
       variant="chat"
       onReply={parts.setReplyTo}
-      loading={history.status === 'loading' || history.status === 'idle'}
+      // Idle only waits for a read when one will come: a sample or practice card, with no plan to read from, shows
+      // its feed (or its empty line) at once rather than a skeleton that never ends.
+      loading={
+        history.status === 'loading' ||
+        (history.status === 'idle' && !parts.practice && !!ctx?.threads.scope)
+      }
       empty={
         parts.practice
           ? 'Comments are kept on real cards. This one is practice.'

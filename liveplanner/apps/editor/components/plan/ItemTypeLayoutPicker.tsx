@@ -10,6 +10,7 @@ import {
   CARD_PANEL_LAYOUTS,
   CARD_PANEL_LAYOUT_HINT,
   CARD_PANEL_LAYOUT_NAMES,
+  indefiniteArticle,
   withCardPanelLayout,
   type CardPanelLayout,
   type ItemTypeDef,
@@ -125,7 +126,7 @@ export function ItemTypeLayoutPicker({
       <figure className="order-1 m-0 flex min-w-0 flex-col gap-2 sm:order-2">
         <figcaption className="flex items-center justify-between gap-2 text-[12px] text-slate-600 dark:text-slate-400">
           <span className="min-w-0 truncate">
-            A {typeName} card in{' '}
+            {indefiniteArticle(typeName) === 'an' ? 'An' : 'A'} {typeName} card in{' '}
             <strong className="font-semibold text-slate-800 dark:text-slate-200">
               {CARD_PANEL_LAYOUT_NAMES[value]}
             </strong>

@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CARD_PANEL_LAYOUT_HINT, type CardPanelLayout, type ItemTypeDef } from '@liveplanner/items';
 import { ItemTypeLayoutPicker } from './ItemTypeLayoutPicker';
-import { CARD_SAMPLE_SIZE } from './CardLayoutSample';
+import { CARD_SAMPLE_SIZE, offeredOnly } from './CardLayoutSample';
+import { sampleCard } from './item-type-display-sample';
 
 // docs/specs/026-plan/item-types.md "Editing a type": Layout. A list and a live preview: four layouts in one radio
 // group, the chosen one checked, arrow keys moving and picking, telemetry on a change only, nothing to pick for someone
@@ -228,5 +229,49 @@ describe('the card layout picker', () => {
   it('names a type still without a name as new', () => {
     render(<Picker type={{ ...BUG, label: '' }} />);
     expect(screen.getByText(/card in/).textContent).toBe('A new card in Command Center');
+  });
+
+  it('names a type that starts with a vowel with An', () => {
+    render(<Picker type={{ ...BUG, label: 'Idea' }} />);
+    expect(screen.getByText(/card in/).textContent).toBe('An Idea card in Command Center');
+  });
+
+  it("draws only the built-in values the type offers, so no row says it is not the type's field", () => {
+    const item = offeredOnly(sampleCard(BUG), BUG);
+    expect(Object.keys(item.fields)).toEqual(
+      expect.arrayContaining([
+        'title',
+        'status',
+        'assignee',
+        'priority',
+        'due',
+        'f-browser',
+        'f-reg',
+      ]),
+    );
+    for (const f of [
+      'labels',
+      'estimate',
+      'start',
+      'checklist',
+      'description',
+      'attachments',
+      'votes',
+    ])
+      expect(item.fields[f]).toBeUndefined();
+    render(<Picker type={{ ...BUG, label: 'Idea', fields: ['title', 'status'] }} />);
+    expect(document.querySelector('[data-unoffered-field]')).toBeNull();
+  });
+
+  it('shows a type with no Comments field an empty feed, never a skeleton that waits for a read', async () => {
+    for (const [start, empty] of [
+      ['work-conversation', 'No conversation yet. Say something below.'],
+      ['card-story', 'Its story starts here.'],
+    ] as const) {
+      render(<Picker start={start} />);
+      expect(await screen.findByText(empty)).toBeTruthy();
+      expect(document.querySelector('[data-card-layout-sample] [aria-busy]')).toBeNull();
+      cleanup();
+    }
   });
 });

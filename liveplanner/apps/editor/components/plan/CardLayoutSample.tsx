@@ -6,7 +6,7 @@
 // short threads, and redrawn as the draft changes. Only a picture: inert and hidden from screen readers (the caption
 // beside it names it); nothing in it is ever saved.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ItemTypeDef } from '@liveplanner/items';
+import { isBuiltInFieldId, type Item, type ItemTypeDef } from '@liveplanner/items';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { ItemPanelSample } from './ItemPanel';
 import { sampleCard, sampleThreadsContext } from './item-type-display-sample';
@@ -48,7 +48,7 @@ export function CardLayoutSample({
   }, []);
   const scale = Math.min(1, width / size.width);
   // One sample per draft: a change of layout, a field or a setting redraws it, a resize only rescales it.
-  const item = useMemo(() => sampleCard(type), [type]);
+  const item = useMemo(() => offeredOnly(sampleCard(type), type), [type]);
   const threads = useMemo(() => sampleThreadsContext(type, item.id), [type, item.id]);
   return (
     <div
@@ -69,4 +69,16 @@ export function CardLayoutSample({
       </div>
     </div>
   );
+}
+
+// The sample with only the built-in values its type offers (title and status always), so no Details row says "Not a
+// {Type} field" for a value the sample made up; custom values are already the type's own.
+export function offeredOnly(item: Item, type: ItemTypeDef): Item {
+  const offered = new Set<string>(type.fields);
+  const fields = Object.fromEntries(
+    Object.entries(item.fields).filter(
+      ([k]) => k === 'title' || k === 'status' || !isBuiltInFieldId(k) || offered.has(k),
+    ),
+  );
+  return { ...item, fields };
 }
