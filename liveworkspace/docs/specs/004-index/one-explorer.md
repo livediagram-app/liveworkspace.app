@@ -940,6 +940,8 @@ what differs), and the frost's budget.
 - **The coin row.** The app's coin (its prism in its accent on a white disc), then the marks, each a glyph on a quiet
   coin, named for a screen reader and on hover. Up to four marks on a desktop card, then "+N" (two on a phone, where
   more fold into one capsule, below).
+  A coin is 24 px (20 px on a phone) and its glyph 12 px (10 px): an even gap, so the glyph never lands on a half
+  pixel and reads low (the optical audit).
 - **The marks.** Where it lives: Team (people), Shared (a link: it has a live share link, or you reach it through one)
   or Public (a globe, which wins over Shared). Private has no mark: most files are, so it is the quiet default, and
   hovering the app's coin and the Details view still say "Only you". Made by AI keeps its violet sparkle, the only

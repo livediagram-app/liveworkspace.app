@@ -44,9 +44,11 @@ export function MarkGlyph({ mark, size = 13 }: { mark: FileMarkKey; size?: numbe
   return <Glyph size={size} />;
 }
 
-// Made by AI keeps its violet: the one mark with a colour, as the filter it answers to.
+// Made by AI keeps its violet: the one mark with a colour, as the filter it answers to. A coin's glyph leaves an even
+// gap (12 px in 24, 10 px in 20): an odd one puts the glyph on a half pixel, which the browser snaps half a pixel low.
 const COIN =
-  'inline-flex size-6 shrink-0 items-center justify-center rounded-full max-sm:size-5 [&_svg]:max-sm:size-[11px]';
+  'inline-flex size-6 shrink-0 items-center justify-center rounded-full max-sm:size-5 [&_svg]:max-sm:size-[10px]';
+const COIN_GLYPH = 12;
 const COIN_TONE = 'bg-slate-900/5 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300';
 const COIN_AI = 'bg-violet-50 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300';
 
@@ -60,7 +62,7 @@ export function MarkCoin({ mark, className = '' }: { mark: FileMark; className?:
         data-file-mark={mark.key}
         className={`${COIN} ${mark.key === 'ai' ? COIN_AI : COIN_TONE} ${className}`}
       >
-        <MarkGlyph mark={mark.key} />
+        <MarkGlyph mark={mark.key} size={COIN_GLYPH} />
       </span>
     </Tooltip>
   );
@@ -94,7 +96,7 @@ export function AppCoin({ item }: { item: ShownItem }) {
         data-app-mark={item.app}
         className={`${COIN} bg-white ring-1 ring-slate-900/[0.08] dark:bg-slate-800 dark:ring-white/10`}
       >
-        <span className="flex size-[13px] max-sm:size-[11px]" style={{ color: site.accent }}>
+        <span className="flex size-3 max-sm:size-2.5" style={{ color: site.accent }}>
           <BrandGlyph className="size-full" />
         </span>
       </span>
