@@ -40,8 +40,10 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   tooltip (Thomas, 2026-12-10): the name under it says what it is, and the tool, once opened, says the rest. An icon lifts 2 px under
   the pointer (none under reduced motion).
 - **The grid.** Every tool fills one grid, named under its icon, with no dock (Thomas, 2026-12-09: a dock of two
-  icons took room and looked unlike the rest), in the groups' order (**Find**: Search, then Ask AI; **Automate**: Automations, then
-  liveplanner's Email to Board; **Collaborate**: livediagram's Slide Deck, Walkthroughs, liveplanner's Publish
+  icons took room and looked unlike the rest), in the groups' order (**Find**: Search, then Ask AI, then liveplanner's
+  Edit with AI; **Automate**: Automations, then
+  liveplanner's Email to Board; **Collaborate**: Timer, Vote and Poll where a session offers them, livediagram's Slide
+  Deck, Walkthroughs, liveplanner's Publish
   Roadmap and Subscribe to Calendar, then Meetings; **Versioning**: History, with Snapshots and livedocuments'
   Version History inside it). There are no headings: the order keeps each group together. Clear Example Content is not
   in Tools (owner, 2026-11-17): the palette's example tray offers it.
@@ -57,7 +59,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   opening the tool says what is missing.
 - **Keys.** Opening Tools focuses the first icon. The arrow keys move through the icons as a grid (left and right one
   icon, up and down a row), Home and End go to the first and last, Tab moves
-  through them.
+  through them, each icon's pin (below) after it.
+- **Pins.** Each icon carries a pin and the home screen a line about them ([Pinning a tool](#pinning-a-tool)).
 - **Height.** The home screen is as tall as its icons; a tool opened from it takes Tools' one height (Sizes, below),
   the popover easing between them.
 
@@ -71,6 +74,10 @@ Which tools each app offers:
 | **Automations**  | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                        | the Automations screen, widened                                        |
 | **Walkthroughs** | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")     | the list to play, and Record Walkthrough                               |
 | **Meetings**     | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                             | the item's calls, live first, each opening in place; Start New Meeting |
+| **Edit with AI** | liveplanner                                         | as its AI button was ([Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) "In Tools"): a Board, Sheet, Form or Dashboard tab, AI on                        | Plan AI, its thread and question box, each turn's Undo                 |
+| **Timer**        | livediagram, liveplanner                            | as its Session strip button was (livediagram's [session-tools.md](../../../../livediagram/docs/specs/012-collaboration/session-tools.md) "The Session strip")            | the timer's popover, above the pressed button (closes Tools)           |
+| **Vote**         | livediagram, liveplanner                            | as above                                                                                                                                                                 | the vote's popover, above the pressed button (closes Tools)            |
+| **Poll**         | livediagram                                         | as above                                                                                                                                                                 | the poll's popover, above the pressed button (closes Tools)            |
 
 - **Automations** counts the rules set up, on or off, on its icon's corner (none at 0), amber when a rule paused
   itself. A paused rule also puts a small amber dot on the Tools button, so the warning the button carried
@@ -91,6 +98,84 @@ Which tools each app offers:
   modal, Search the universal search panel, Automations its full-size screen of rules and Publish Roadmap its wide
   dialog. Their full names read **Search…**, **Automations…** and **Publish Roadmap…** (in their hover cards), the
   ellipsis saying they open outside Tools; under the icon the ellipsis is dropped.
+
+## Pinning a tool
+
+Thomas, 2026-12-15 (Work Tracker 1839; Direction 1 and bar B1 to B9 of the design canvas): "add a pin icon to apps in
+the tool list for any app ... When I click the pin icon, the app also appears as a button in the bottom right corner to
+the right of undo/redo". A tool someone uses all day is one press away, in every editor, built once in the shared Tools
+menu and cluster (`packages/workbench`).
+
+### The pin in Tools
+
+- **On the icon's corner.** Each icon wears a round pin chip (24 px) on its top-left corner, the count keeping the
+  top-right. On a desktop it shows while the icon is hovered or anything in it holds keyboard focus; on a touch screen
+  (a coarse pointer) it always shows. A pinned tool's chip always shows, filled in the brand with a white pin; an
+  unpinned one is white, ringed, with a slate outline pin.
+- **Pressing it** pins or unpins the tool and never opens it; Tools stays as it was. It is its own button after its
+  icon in the tab order, named "Pin <tool>" or "Unpin <tool>" (the name less any closing ellipsis), `aria-pressed`
+  saying whether it is pinned, and a polite live region says "<tool> pinned" or "<tool> unpinned".
+- **The line.** Above the icons, under the band, one line with a pin glyph in the brand: "Pin a tool to keep it one
+  press away, bottom right." (12 px, slate), short enough to stay one line in Tools' real width (about 400 px) and a
+  phone's drawer. It shows wherever pins are offered.
+- **Where pins are offered.** In an editor, whose bottom-right cluster holds the pinned bar. The Explorer's bottom bar
+  on liveworkspace.app, with no cluster, draws no pins and no line.
+
+### The pinned bar
+
+- **Where.** One strip in the bottom-right cluster, right of Undo / Redo (where an app draws Undo and Redo; first in
+  the cluster otherwise), drawn only while a pinned tool is offered here. The tools sit in the order pinned, one
+  joined strip with hairline dividers, as livediagram's Timer, Vote and Poll were.
+- **Each button** is the tool's icon, named beside it on a wide desktop (1440 px and up, as every cluster button is,
+  and only while Button Labels is on), its icon alone below that and on a phone. Its hover card gives the tool's full
+  name and its one line; its accessible name is "Open <tool>". A tool's count shows on the button as it does on the
+  icon (beside the name when named, in the corner otherwise). A tool may draw its own button (the Timer's running
+  clock, the Vote's dots left, a live dot), keeping the same place and menu.
+- **Pressing one** opens the tool exactly as choosing it in Tools does. A tool that opens inside Tools opens Tools at
+  that tool, hung from the pressed button rather than from the Tools button; its band's back leads to every tool, and
+  the button shows pressed while it is open. Pressing it again closes Tools. A tool that opens on its own (Search,
+  Automations, Publish Roadmap, a session tool's popover) opens as it would from Tools, anchored to the pressed button.
+- **Unpinning there.** A right-click on a pinned button (or a long press on a touch screen) opens its menu above it:
+  **Open <tool>**, **Unpin <tool>**, then **Choose Pinned Tools…**, which opens Tools at its home screen. A long
+  press's lifting tap never presses the menu.
+- **Many pins fold.** The strip takes at most four buttons on a desktop and three on a phone, the **+N** included;
+  a cluster whose phone row holds less asks for fewer (liveplanner: two, beside More card tools, Board and Style).
+  Past that it shows one fewer pin and folds the rest into a **+N** button ("N more pinned tools"), which opens a menu
+  of them (each opening its tool) and Choose Pinned Tools…. So a pin that fits shows itself rather than a +1
+  (livediagram's Workshop keeps Timer, Vote and Poll in view on a phone). The cluster never reaches the canvas's
+  middle: on a phone it keeps the one row it shares, and never wraps.
+- **Zen.** Zen hides the bar, but for tools that ask to stay (Timer, Vote and Poll, as the Session strip stayed:
+  a running session is the one piece of chrome a facilitator still needs there). They stay though Zen hides the footer
+  and Tools with it: the bar reads the tools the cluster offers too, not only Tools' list.
+- **Roles.** A pinned tool shows only while Tools would offer it to this person here (a role, a setting such as No
+  AI, a mode or a document that does not offer it). A hidden tool stays pinned: it is back where it was when it is
+  offered again.
+
+### Defaults and what stays fixed
+
+- **Tools that were buttons.** livediagram's Session strip (Timer, Vote, Poll) and liveplanner's (Timer, Vote) are
+  tools now. Each starts pinned wherever its strip showed (livediagram's Workshop mode and an event-storming board,
+  a liveplanner tab whose board takes votes), so nothing disappears; elsewhere they are not offered.
+- **liveplanner's AI button** is **Edit with AI** in Tools (Work Tracker 1838), not pinned unless the person pins it.
+- **Fixed controls stay in the cluster**, never pinned or unpinned: Undo / Redo, Layers, Theme & Canvas (Style), Tidy
+  Up, the Magnifier's control, Collaborate, the zoom controls and Zen in every app; liveplanner's Card Types, the
+  Trash, Board settings and a Form's Problems; livedesign's and livedocuments' Contents, Photo, Inspect, Flow, the page
+  navigator, and livedesign's Model AI and camera views; liveknowledge's page reactions; livehuddle's walk stick and
+  view dial. Each works on what is on screen rather than on the whole item.
+
+### Remembered
+
+- **In the person's preferences**, per app, under `pinnedTools` ([editor-preferences.md](../011-workbench/editor-preferences.md);
+  each product's `user-preferences.md`), so pins follow them across documents and devices. Signed out or in a
+  document kept Offline before anyone is known, they stay in this browser (the preferences' own rule).
+- **Per mode.** Where an app has modes (livediagram's Diagram, Draw and Workshop), each mode keeps its own pins, and
+  switching mode shows that mode's. An app without modes keeps one set (`all`).
+- **Overrides.** Each mode's entry holds the tools the person pinned, in order (`on`), and the default tools they
+  unpinned (`off`). What shows: the default tools not unpinned and not pinned again, in their own order, then `on`.
+  Pinning a default tool again after unpinning it moves it to the end. So a person's pins and unpins override the
+  defaults and stay overridden, whatever the defaults later become.
+- **Kept small.** At most 24 ids a list and 8 modes, each id at most 64 characters; anything malformed is read as
+  nothing pinned.
 
 ## History, with Snapshots in it
 

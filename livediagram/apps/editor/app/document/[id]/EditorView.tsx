@@ -80,13 +80,14 @@ import { useEditorContext } from './EditorContext';
 import { useSelectTab } from './useSelectTab';
 import { UiScaleProvider } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { DockNamesProvider } from '@liveworkspace/workbench/hooks/ui/useDockNames';
+import { usePublishPinnedTools } from '@liveworkspace/workbench/components/chrome/pinned-tools-host';
+import { panelEnabled, readUserPreferences, writeUserPreferences } from '@/lib/user-preferences';
 import { useEditorUiScales } from '@liveworkspace/workbench/hooks/ui/useEditorUiScales';
 // Each major area fails on its own and reports which one it was (docs/specs/017-telemetry/telemetry.md).
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { CompareHost } from '@/components/compare/CompareHost';
 import { openCompare } from '@/components/compare/compare-store';
 import { QuickStyleHost } from '@/components/canvas/QuickStyleHost';
-import { panelEnabled } from '@/lib/user-preferences';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
 import { SnapshotsDoorProvider, useEditorSnapshotsDoor } from '@liveworkspace/snapshots/ui';
 import {
@@ -244,6 +245,14 @@ export function EditorView() {
   });
   // UI scale (docs/specs/007-editor/ui-scale.md): desktop only, and a dragged Settings slider's patch wins.
   const { uiScales, isMobileViewport } = useEditorUiScales(userPreferences);
+  // The tools pinned to the bottom-right bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a
+  // tool"): Tools and the cluster read them.
+  usePublishPinnedTools({
+    pins: userPreferences?.pinnedTools,
+    read: readUserPreferences,
+    write: writeUserPreferences,
+    ownerId: ctx.selfParticipant?.id,
+  });
 
   const selectTab = useSelectTab();
   // Send to Knowledge Base (docs/specs/013-workspace/send-to-knowledge.md): who may send is Send to Plan's rule.

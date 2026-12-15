@@ -1,6 +1,5 @@
 'use client';
 
-import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
@@ -18,10 +17,6 @@ import { useWithheldExplorerCloses } from '@liveworkspace/workbench/components/c
 
 // Plan's UI loads only when it is drawn (docs/specs/026-plan/plan-mode.md "Cost"), so a project without
 // Plan pays nothing for it.
-const PlanAiPanel = dynamic(
-  () => import('@/components/plan-ai/PlanAiPanel').then((m) => m.PlanAiPanel),
-  { ssr: false },
-);
 const TrashPanel = dynamic(() => import('@/components/plan/TrashPanel').then((m) => m.TrashPanel), {
   ssr: false,
 });
@@ -94,7 +89,6 @@ export function useCanvasChromePanels({
   // The Card Types panel over its cluster button (docs/specs/026-plan/item-types.md).
   cardTypesPopoverEl: ReactNode;
   trashPopoverEl: ReactNode;
-  planAiPopoverEl: ReactNode;
   // The Session strip's open popover (Timer or Vote), over its button.
   sessionPopoverEl: ReactNode;
 } {
@@ -190,14 +184,6 @@ export function useCanvasChromePanels({
   // The Trash button shows only while the Trash holds a card (items.md "Trash"): emptied, or its last card
   // restored, the panel closes with its button, and focus moves to Card Types beside it.
   useCloseEmptiedTrash(trashOpen, closeDockPanel);
-  // No AI (ai-keys.md "No AI"): an open Plan AI panel closes with its button.
-  const aiEnabled = useAiEnabled();
-  const planAiOpen = activeDockPanel === 'plan-ai' && aiEnabled;
-  // Its button gone, the panel is closed rather than left to come back over nothing when AI does.
-  const planAiStranded = activeDockPanel === 'plan-ai' && !aiEnabled;
-  useEffect(() => {
-    if (planAiStranded) closeDockPanel();
-  }, [planAiStranded, closeDockPanel]);
 
   // Mounted from its first opening on, never before (its code loads then), and kept mounted after so
   // the folders someone expanded stay expanded.
@@ -300,8 +286,9 @@ export function useCanvasChromePanels({
     if (sessionSegment && prev.segment === sessionSegment && prev.running && !sessionRunning)
       closeDockPanel();
   }, [sessionRunning, sessionSegment, closeDockPanel]);
+  // In Zen too, as the session tools' pinned buttons are (footer-tools-menu.md "Zen"); not while the welcome flow is up.
   const sessionPopoverEl =
-    !chromeHidden && sessionSegment && sessionTools && !sessionButtonGone ? (
+    !props.welcomeOpen && sessionSegment && sessionTools && !sessionButtonGone ? (
       <LazyPopover onError={closeDockPanel}>
         <SessionPopover
           segment={sessionSegment}
@@ -351,14 +338,6 @@ export function useCanvasChromePanels({
     trashPopoverEl: trashOpen ? (
       <LazyPopover onError={closeDockPanel}>
         <TrashPanel popoverAnchor={activeDockAnchor ?? undefined} onPopoverClose={closeDockPanel} />
-      </LazyPopover>
-    ) : null,
-    planAiPopoverEl: planAiOpen ? (
-      <LazyPopover onError={closeDockPanel}>
-        <PlanAiPanel
-          popoverAnchor={activeDockAnchor ?? undefined}
-          onPopoverClose={closeDockPanel}
-        />
       </LazyPopover>
     ) : null,
     sessionPopoverEl,

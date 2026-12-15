@@ -6,7 +6,7 @@ import type { Tab } from '@liveplanner/project';
 import { ITEMS, SETUP, TYPES } from './plan-ai-fixtures';
 import { resetPlanAiThreads } from './plan-ai-thread';
 
-// The panel over the AI button (docs/specs/026-plan/plan-ai.md "The panel"): sign-in for a guest, each kind's empty
+// Edit with AI's view inside Tools (docs/specs/026-plan/plan-ai.md "The panel"): sign-in for a guest, each kind's empty
 // state and suggestions, a Viewer's note, a turn's answer, its changes and its Undo, and a refusal.
 
 const ctx = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
@@ -16,11 +16,6 @@ vi.mock('@/components/plan/PlanContext', () => ({ usePlan: () => plan.value }));
 vi.mock('@/components/sheets/sheet-store-client', () => ({
   sheetStoreOf: () => ({ workbook: () => null, writeAll: () => 'sheet_full' }),
   sheetRefusalMessage: (code: string) => `refused ${code}`,
-}));
-vi.mock('@/components/primitives/MovablePanel', () => ({
-  MovablePanel: ({ children, title }: { children: ReactNode; title: string }) => (
-    <section aria-label={title}>{children}</section>
-  ),
 }));
 vi.mock('@liveworkspace/ask/composer', () => ({
   AskComposer: ({
@@ -72,8 +67,7 @@ vi.mock('@/lib/telemetry', () => ({ track: (...a: string[]) => tracked.push(a.jo
 const asked = vi.hoisted(() => ({ fn: vi.fn() }));
 vi.mock('./plan-ai-client', () => ({ askPlanAi: asked.fn }));
 
-import { PlanAiPanel } from './PlanAiPanel';
-import { PlanAiButton } from './PlanAiButton';
+import { PlanAiToolView } from './PlanAiPanel';
 import { DraftRefusal } from '@/components/describe/draft-client';
 
 afterEach(() => {
@@ -138,11 +132,16 @@ function open(
     p[k] = stepped(p[k] as (...a: unknown[]) => unknown);
   const types = p.itemTypes as { saveCatalogue: (...a: unknown[]) => unknown };
   p.itemTypes = { ...types, saveCatalogue: stepped(types.saveCatalogue) };
-  render(<PlanAiPanel onPopoverClose={() => {}} />);
+  render(<PlanAiToolView />);
   return { undo, moveItems };
 }
 
-describe('PlanAiPanel', () => {
+describe('PlanAiToolView', () => {
+  it('counts an opening, once', () => {
+    open(boardTab);
+    expect(tracked.filter((t) => t === 'Plan·Opened·PlanAi')).toHaveLength(1);
+  });
+
   it('asks a guest to sign in', () => {
     open(boardTab, { accountUserId: null });
     expect(screen.getByText('Sign In to Use AI')).toBeTruthy();
@@ -254,14 +253,5 @@ describe('PlanAiPanel', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     await waitFor(() => expect(screen.getByText('Fine.')).toBeTruthy());
-  });
-});
-
-describe('PlanAiButton', () => {
-  it('opens Plan AI from the cluster', () => {
-    const onToggle = vi.fn();
-    render(<PlanAiButton open={false} onToggle={onToggle} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Open AI' }));
-    expect(onToggle).toHaveBeenCalled();
   });
 });

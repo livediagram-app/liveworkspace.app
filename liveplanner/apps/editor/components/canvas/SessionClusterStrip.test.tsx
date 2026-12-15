@@ -4,11 +4,15 @@
 // always there for an editor, only the running ones for a view-role visitor, and the Timer showing
 // its clock while a timer runs.
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Fragment } from 'react';
+import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useToolsDoorItems } from '@liveworkspace/workbench/components/chrome/tools-door';
 import type { TabTimer } from '@liveplanner/project';
 import {
-  SessionClusterStrip,
+  sessionToolItems,
+  usePublishSessionTools,
+  type SessionToolsState,
   sessionStripTools,
   stripCanStart,
   stripSegmentGone,
@@ -23,10 +27,24 @@ const paused: TabTimer = {
   frozenMs: 125_000,
 };
 
-function strip(overrides: Partial<Parameters<typeof SessionClusterStrip>[0]> = {}) {
+// The session tools' pinned buttons, as the pinned bar draws them (footer-tools-menu.md "The pinned bar"), each
+// pressed through the tool as Tools would.
+function Bar(props: SessionToolsState) {
+  return (
+    <>
+      {sessionToolItems(props).map((item, n) => (
+        <Fragment key={item.id}>
+          {item.pinnedButton?.({ divided: n > 0, onPress: (button) => item.onSelect(button) })}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function strip(overrides: Partial<SessionToolsState> = {}) {
   const onToggle = vi.fn();
   render(
-    <SessionClusterStrip
+    <Bar
       timer={null}
       voteRunning={false}
       canStart
@@ -38,7 +56,7 @@ function strip(overrides: Partial<Parameters<typeof SessionClusterStrip>[0]> = {
   return onToggle;
 }
 
-describe('SessionClusterStrip', () => {
+describe('the session tools', () => {
   it('gives an editor both tools while nothing runs, as icons', () => {
     strip();
     expect(screen.getByRole('button', { name: 'Open Timer' })).toBeTruthy();
@@ -48,13 +66,7 @@ describe('SessionClusterStrip', () => {
 
   it('shows nothing to a view-role visitor while nothing runs', () => {
     const { container } = render(
-      <SessionClusterStrip
-        timer={null}
-        voteRunning={false}
-        canStart={false}
-        open={null}
-        onToggle={() => {}}
-      />,
+      <Bar timer={null} voteRunning={false} canStart={false} open={null} onToggle={() => {}} />,
     );
     expect(container.innerHTML).toBe('');
   });
@@ -134,5 +146,68 @@ describe('stripSegmentGone', () => {
     const at = { tools, readOnly: true };
     expect(stripSegmentGone({ ...at, segment: 'session-timer', running: all })).toBe(false);
     expect(stripSegmentGone({ ...at, segment: 'session-timer', running: idle })).toBe(true);
+  });
+});
+
+// The session tools in Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Defaults and what stays fixed"):
+// under Collaborate, pinned by default where they show, kept in Zen, pressed while their popover is open.
+describe('sessionToolItems', () => {
+  it('makes each a tool pinned by default, kept in Zen, opening its popover from the button given', () => {
+    const onToggle = vi.fn();
+    const items = sessionToolItems({
+      timer: null,
+      voteRunning: false,
+      canStart: true,
+      open: 'session-vote',
+      onToggle,
+    });
+    expect(items.map((i) => i.id)).toEqual(['session-timer', 'session-vote']);
+    for (const item of items)
+      expect(item).toMatchObject({ group: 'collaborate', pinnedByDefault: true, keepInZen: true });
+    expect(items.map((i) => !!i.active)).toEqual([false, true]);
+    const button = document.createElement('button');
+    items[0]!.onSelect(button);
+    expect(onToggle).toHaveBeenCalledWith('session-timer', button);
+    // From nowhere (no button to hang from) it opens nothing.
+    items[1]!.onSelect(null);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a view-role visitor nothing while nothing runs', () => {
+    expect(
+      sessionToolItems({
+        timer: null,
+        voteRunning: false,
+        canStart: false,
+        open: null,
+        onToggle: () => {},
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('usePublishSessionTools', () => {
+  it('puts the tools in Tools while offered, and takes them out when not', () => {
+    const onToggle = vi.fn();
+    const state: SessionToolsState = {
+      timer: null,
+      voteRunning: false,
+      canStart: true,
+      open: null,
+      onToggle,
+    };
+    const { result, rerender } = renderHook(
+      ({ on }: { on: boolean }) => {
+        usePublishSessionTools(on ? state : null);
+        return useToolsDoorItems();
+      },
+      { initialProps: { on: true } },
+    );
+    expect(result.current.map((i) => i.id)).toEqual(['session-timer', 'session-vote']);
+    const button = document.createElement('button');
+    result.current[1]!.onSelect(button);
+    expect(onToggle).toHaveBeenCalledWith('session-vote', button);
+    rerender({ on: false });
+    expect(result.current).toEqual([]);
   });
 });

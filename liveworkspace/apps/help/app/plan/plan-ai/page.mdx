@@ -2,25 +2,25 @@ import { ArticleLayout } from '@/components/ArticleLayout';
 import { helpMetadata } from '@/lib/seo';
 
 export const metadata = helpMetadata({
-  title: 'AI on a Tab',
+  title: 'Edit with AI',
   description:
-    'Press AI beside Card Types to ask about a board, sheet, form or dashboard, or have AI add cards, fill cells, reword questions and lay out sections, with Undo.',
+    'Open Edit with AI in Tools to ask about a board, sheet, form or dashboard, or have AI add cards, fill cells, reword questions and lay out sections, with Undo.',
   path: '/help/plan/plan-ai/',
 });
 
 <ArticleLayout
   path="plan/plan-ai"
-  title="AI on a Tab"
+  title="Edit with AI"
   description="Ask about the open board, sheet, form or dashboard, or tell AI what to change on it."
   categoryTitle="Plan"
   categorySlug="plan"
 >
 
-On a Board, Sheet, Form or Dashboard tab, the **AI** button sits in the bottom-right corner, just left of the Trash and **Card Types**. It opens the same question box as **Ask AI** in [Tools](/help/user-interface/quick-controls/), working on the tab you have open. Ask it something ("Which cards have no assignee?"), or tell it what to change ("Add a total under each column of numbers"), and it does it for you.
+On a Board, Sheet, Form or Dashboard tab, **Edit with AI** (the sparkle) is in [Tools](/help/user-interface/quick-controls/), under **Find** right after **Ask AI**. It opens inside Tools with the same question box as Ask AI, working on the tab you have open, and Tools stays open beside the plan while AI makes its changes. Use it often? Pin it, and it gets a button of its own in the bottom-right corner, right of Undo and Redo (see [Pinning a tool](/help/user-interface/quick-controls/#pinning-a-tool)). Ask it something ("Which cards have no assignee?"), or tell it what to change ("Add a total under each column of numbers"), and it does it for you.
 
 ## Ask or Tell AI
 
-1. Open the tab and press **AI** (the sparkle).
+1. Open the tab, press **Tools** in the bottom bar, then **Edit with AI**.
 2. Type a question or an instruction, or press one of the suggestions under **Try**. Press Enter to send; Shift and Enter make a new line.
 3. The answer appears under your words. When AI changed the tab, a **Changes** box lists each change with a tick. If one couldn't be made, it is the last line, with a warning and why; the changes before it are kept, and AI's words then say only what was made.
 
@@ -44,7 +44,9 @@ Each answer that changed the tab has an **Undo** button under it, while it is th
 - **Editors** can ask, and AI makes any of the changes above.
 - **Participants** can ask, and AI can add, change and move cards and fill in cells, as they can by hand. When they ask for something only an Editor can do, such as changing a dashboard's layout or adding a field to a card type, the Changes box says so and nothing changes.
 - **Viewers** can ask questions, and AI changes nothing.
-- You need to be signed in. Without an account, the panel asks you to sign in.
+- A Viewer finds it in Tools as **Ask AI About This Tab**, since AI only answers for them.
+- You need to be signed in. Without an account, it asks you to sign in.
+- Turn AI off (**No AI** in Settings) and Edit with AI leaves Tools.
 
 ## Which AI Answers
 
