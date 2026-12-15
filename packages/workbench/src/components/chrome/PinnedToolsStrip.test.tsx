@@ -287,6 +287,15 @@ describe('the pinned bar', () => {
     expect(screen.getByRole('button', { name: '2 more pinned tools' })).toBeTruthy();
   });
 
+  it('shows a single pin past the cap rather than a +1', () => {
+    viewport.phone = true;
+    const tools = ['a', 'b', 'c'].map((id) => tool(id, id.toUpperCase()));
+    stored = { pinnedTools: { all: { on: ['a', 'b', 'c'], off: [] } } };
+    mount({ items: tools });
+    expect(bar()).toEqual(['a', 'b', 'c']);
+    expect(screen.queryByRole('button', { name: /more pinned tool/ })).toBeNull();
+  });
+
   it('keeps only the tools that ask to stay in Zen', () => {
     stored = { pinnedTools: { all: { on: ['search'], off: [] } } };
     mount({ items: [search, timer], zen: true });

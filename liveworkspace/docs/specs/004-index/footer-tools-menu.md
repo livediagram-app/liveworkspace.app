@@ -139,7 +139,8 @@ menu and cluster (`packages/workbench`).
   press's lifting tap never presses the menu.
 - **Many pins fold.** The strip shows at most three buttons on a desktop and two on a phone; past that its last pins
   fold into a **+N** button ("N more pinned tools"), which opens a menu of them (each opening its tool) and Choose
-  Pinned Tools…. The cluster never reaches the canvas's middle: on a phone it keeps the one row it shares.
+  Pinned Tools…. A single pin past the cap shows itself instead: a +1 would take the same room (so livediagram's
+  Workshop keeps Timer, Vote and Poll in view on a phone). The cluster never reaches the canvas's middle: on a phone it keeps the one row it shares.
 - **Zen.** Zen hides the bar, but for tools that ask to stay (Timer, Vote and Poll, as the Session strip stayed:
   a running session is the one piece of chrome a facilitator still needs there).
 - **Roles.** A pinned tool shows only while Tools would offer it to this person here (a role, a setting such as No

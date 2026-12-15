@@ -4,7 +4,7 @@
 // person pinned in Tools, one joined strip in the bottom-right cluster right of Undo / Redo, in the order pinned. Each
 // opens its tool as choosing it in Tools does (a tool drawn inside Tools opens Tools at it, hung from this button); a
 // right-click or a long press offers Open, Unpin and Choose Pinned Tools…; past three (two on a phone) the last fold
-// into +N. Built once here, so every editor's cluster draws it the same.
+// into +N, unless only one would (it shows itself instead). Built once here, so every editor's cluster draws it the same.
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { CountBadge } from '@liveworkspace/ui';
 import { ClusterPopoverSegment, ClusterStrip } from '../canvas/ClusterPopoverButton';
@@ -81,7 +81,9 @@ export function PinnedToolsStrip({
   });
   if (!pins || shown.length === 0) return null;
   const max = phone ? PINNED_SHOWN_MAX_PHONE : PINNED_SHOWN_MAX;
-  const visible = shown.length > max ? shown.slice(0, max) : shown;
+  // One pin past the cap shows itself: a +1 would take the same room and hide it behind a menu (livediagram's
+  // Workshop keeps Timer, Vote and Poll in view on a phone, as the Session strip did).
+  const visible = shown.length > max + 1 ? shown.slice(0, max) : shown;
   const folded = shown.slice(visible.length);
 
   // Tools open at this tool, hung from this button: a second press closes it.
