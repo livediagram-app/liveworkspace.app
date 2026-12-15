@@ -288,17 +288,19 @@ export function PrismFolder({
         aria-label={`Open ${name}`}
         className="absolute inset-0 cursor-pointer rounded-[18px] focus-visible:outline-none"
       >
-        {papers.map((paper) => (
-          <span
-            key={paper.key}
-            aria-hidden
-            data-prism-paper={paper.kind}
-            className="lw-prism-paper flex items-center justify-center bg-white dark:bg-slate-800"
-            style={paper.style}
-          >
-            {paper.content}
-          </span>
-        ))}
+        {/* The papers stand inside the back, clipped to it, and never take the pointer: the button under them does. */}
+        <span aria-hidden className="lw-prism-papers">
+          {papers.map((paper) => (
+            <span
+              key={paper.key}
+              data-prism-paper={paper.kind}
+              className="lw-prism-paper flex items-center justify-center bg-white dark:bg-slate-800"
+              style={paper.style}
+            >
+              {paper.content}
+            </span>
+          ))}
+        </span>
       </button>
       <div className="lw-prism-pocket pointer-events-none border border-slate-200 dark:border-slate-700">
         <div className="flex min-w-0 items-center gap-2">
@@ -310,9 +312,12 @@ export function PrismFolder({
           {rename ? (
             <span className="pointer-events-auto flex min-w-0 flex-1">{rename}</span>
           ) : (
+            // The pocket lets the pointer through to the card's button, but its name opens the folder itself, so a
+            // click aimed at the name lands on it (the papers stand behind the pocket).
             <span
               data-prism-name=""
-              className="min-w-0 flex-1 truncate text-sm font-extrabold leading-[22px] tracking-[-0.02em] text-[#17153a] sm:text-base dark:text-slate-100"
+              onClick={onOpen}
+              className="pointer-events-auto min-w-0 flex-1 cursor-pointer truncate text-sm font-extrabold leading-[22px] tracking-[-0.02em] text-[#17153a] sm:text-base dark:text-slate-100"
             >
               {name}
             </span>

@@ -271,6 +271,13 @@ describe('a folder card on the Explorer page', () => {
     await waitFor(() => expect(card('work').hasAttribute('data-selected')).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'Open work' }));
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'folder', id: 'work' }, expect.any(String));
+    // Its name, on the pocket above the papers, takes the pointer and opens it too; the papers never do.
+    onNavigate.mockClear();
+    const name = card('work').querySelector<HTMLElement>('[data-prism-name]')!;
+    expect(name.className).toContain('pointer-events-auto');
+    fireEvent.click(name);
+    expect(onNavigate).toHaveBeenCalledWith({ kind: 'folder', id: 'work' }, expect.any(String));
+    expect(card('work').querySelector('.lw-prism-papers')).toBeTruthy();
   });
 
   it('draws sixty folders within budget', async () => {

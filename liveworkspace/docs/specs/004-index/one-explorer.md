@@ -869,7 +869,9 @@ Explorer and liveworkspace.app (`explorer/FolderPrism.tsx`):
   between its accent and its deep shade (light). They come from the `apps` the previews already carry, so a file
   moved in or out recolours the folder when the previews are read again, with no request of its own.
 - **Papers.** The newest three things inside (items first, then subfolders) stand in the back like papers, fanned a
-  few degrees, the host's own snapshots (a subfolder's paper is its glyph and name).
+  few degrees, the host's own snapshots (a subfolder's paper is its glyph and name). They stay inside the back's
+  border, even lifted or fanned, and never take the pointer: a press on them opens the folder, and its name on the
+  pocket opens it too.
 - **States.** Hovered (a pointer), the card rises 2 px, its papers rise 8 px and its light brightens. Under a dragged
   file, the back and tab take a dashed brand border, the light brightens again, the papers lift and fan apart, and a
   brand chip says "Move into <name>". Its menu open (the ⋯ or a right-click: the folder the menu acts on), it wears the

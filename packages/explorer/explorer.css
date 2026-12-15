@@ -251,10 +251,19 @@ html:has([data-explorer]) {
 .dark .lw-prism-glow {
   background: var(--prism-glow-dark, none);
 }
+/* The papers' stage: the back's box inside its border (2px, a drag's dashed width), so a lifted or fanned paper never
+   pokes past the folder's edge or covers its border. */
+.lw-prism-papers {
+  position: absolute;
+  inset: 14px 2px 2px 2px;
+  overflow: hidden;
+  border-radius: 0 16px 16px 16px;
+  pointer-events: none;
+}
 .lw-prism-paper {
   position: absolute;
   left: var(--x);
-  top: 28px;
+  top: 14px;
   width: 46%;
   height: 150px;
   overflow: hidden;
@@ -362,7 +371,7 @@ html:has([data-explorer]) {
     width: 46%;
   }
   .lw-prism-paper {
-    top: 22px;
+    top: 8px;
     height: 112px;
   }
   .lw-prism-pocket {
