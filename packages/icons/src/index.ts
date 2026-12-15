@@ -8,12 +8,24 @@
 //   - `@liveworkspace/icons/icon-catalog-1` / `icon-catalog-2` /
 //     `tech-icon-catalog` — the raw data modules; the editor dynamic-imports
 //     them (@liveworkspace/workbench/lib/icon-registry.ts) so they stay out of its first-load JS.
+//   - `@liveworkspace/icons/brand-icon-catalog` — the Brands marks (docs/specs/010-palette/brand-icons.md), a chunk
+//     of their own the editor loads only when the Brands category or a Search opens, or a document holds one.
 //   - `@liveworkspace/icons/sticker-catalog` — the sticker catalogue (docs/specs/010-palette/stickers.md);
 //     the editor loads it with the icon chunk, the Workers import it directly.
 //   - `@liveworkspace/icons/resolve` — a static-import resolver for the
 //     Workers, where bundle size is not user-facing.
 
-export type { IconDef, IconPrim, PrimStyle, StyledPrim, TechIconDef, TechProvider } from './types';
+export type {
+  BrandGroup,
+  BrandIconDef,
+  ColouredMarkDef,
+  IconDef,
+  IconPrim,
+  PrimStyle,
+  StyledPrim,
+  TechIconDef,
+  TechProvider,
+} from './types';
 export { xmlEscape } from './xml';
 export { matches, paletteRank } from './search-rank';
 export { inkInsets, pathBounds, primsBounds, unionBounds, type Bounds } from './ink';
@@ -33,6 +45,13 @@ export {
   type IconExportArt,
 } from './markup';
 export { isTechIconId, TECH_ICON_IDS } from './tech-icon-ids';
+export {
+  BRAND_GROUPS,
+  BRAND_ICON_IDS,
+  BRAND_ICON_PREFIX,
+  isBrandIconId,
+  TECH_SUPERSEDED_BY_BRAND,
+} from './brand-icon-ids';
 export { isStickerId, isLegacyEmojiIconId } from './sticker-ids';
 export { STICKER_ASPECT, type StickerDef, type StickerTone } from './sticker-types';
 export { stickerArt, type StickerArt } from './sticker-markup';

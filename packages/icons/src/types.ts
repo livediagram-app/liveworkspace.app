@@ -61,3 +61,42 @@ export type TechIconDef = {
   // strokes white; a filled mark sets fill="#fff" stroke="none" itself.
   glyph: string;
 };
+
+// The Brands catalogue's groups (docs/specs/010-palette/brand-icons.md), in browse order.
+export type BrandGroup =
+  | 'work'
+  | 'docs'
+  | 'chat'
+  | 'code'
+  | 'design'
+  | 'crm'
+  | 'storage'
+  | 'commerce'
+  | 'automation'
+  | 'monitoring';
+
+// A Brands mark (docs/specs/010-palette/brand-icons.md): the everyday SaaS tools teams draw. It renders exactly as a
+// Technology mark does (a tile in the brand colour with the mark on it, `color` + `glyph`), so it is the same icon
+// element on the same render path; only the browse fields differ.
+export type BrandIconDef = {
+  id: string;
+  label: string;
+  // Shorter palette caption where `label` would truncate.
+  short?: string;
+  group: BrandGroup;
+  // Other names people type for it ("JIRA", "G Suite", "MS Teams").
+  aliases: string;
+  // Extra search terms (what the tool is for).
+  keywords: string;
+  // Tile fill: the brand colour.
+  color: string;
+  // Markup in the 0..24 box drawn on the tile: the Simple Icons mark, filled in the ink that reads on the colour,
+  // or for a brand Simple Icons does not carry, a drawn line-art stand-in (stroked white, as a Technology glyph).
+  glyph: string;
+  // Where the mark comes from: 'simple-icons' (the brand's own mark, CC0 through Simple Icons) or 'drawn' (our
+  // generic glyph in the brand colour, for a brand whose mark is not in Simple Icons).
+  source: 'simple-icons' | 'drawn';
+};
+
+// What the coloured-mark renderers read: a Technology or a Brands mark.
+export type ColouredMarkDef = TechIconDef | BrandIconDef;

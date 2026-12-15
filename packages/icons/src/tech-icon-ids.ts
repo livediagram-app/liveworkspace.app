@@ -9,6 +9,8 @@
 // test (the editor app's tech-icons.test.ts) pins this set to the data catalogue's
 // ids, so adding an icon without registering its id here fails CI rather
 // than silently rendering as the line-art placeholder.
+import { BRAND_ICON_IDS } from './brand-icon-ids';
+
 export const TECH_ICON_IDS: ReadonlySet<string> = new Set([
   // ---- AWS ----
   'aws-s3',
@@ -94,11 +96,10 @@ export const TECH_ICON_IDS: ReadonlySet<string> = new Set([
   'fb-messaging',
 ]);
 
-// True when the id resolves in the Technology catalogue — render paths use
-// it to pick the coloured brand renderer over the line-art one, and the
-// document package's geometry uses it to attach connectors to the mark.
-// Answered from the id set above (NOT the async data), so the answer is
-// exact even before the catalogue chunk arrives.
+// True when the id names a coloured mark: a Technology mark, or a Brands mark (docs/specs/010-palette/brand-icons.md),
+// which is the same icon element on the same render path. Render paths use it to pick the coloured brand renderer
+// over the line-art one, and the document package's geometry uses it to attach connectors to the mark. Answered from
+// the id sets (NOT the async data), so the answer is exact even before a catalogue chunk arrives.
 export function isTechIconId(id: string | undefined): boolean {
-  return !!id && TECH_ICON_IDS.has(id);
+  return !!id && (TECH_ICON_IDS.has(id) || BRAND_ICON_IDS.has(id));
 }

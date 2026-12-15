@@ -30,6 +30,10 @@ updates:
       # asset-size gate will say).
       - dependency-name: '@huggingface/transformers'
         update-types: ['version-update:semver-major']
+      # The Brands category's marks are vendored from simple-icons (each product's
+      # docs/specs/010-palette/brand-icons.md "Upkeep"): a bump is a deliberate re-vendor
+      # (`vendor:simple-icons --adopt-installed`) that can drop a mark a brand withdrew, not a batch patch.
+      - dependency-name: 'simple-icons'
 
   # Keeps the actions in the workflows and the composite actions current. Same class of drift as the
   # npm tree, and easy to forget because nothing here has a lockfile.

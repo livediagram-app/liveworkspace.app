@@ -17,7 +17,8 @@
     "./centring": "./src/centring.ts",
     "./lucide": "./src/lucide.generated.ts",
     "./mode-glyphs": "./src/mode-glyphs.ts",
-    "./search": "./src/search.ts"
+    "./search": "./src/search.ts",
+    "./brand-icon-catalog": "./src/brand-icon-catalog.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -25,7 +26,8 @@
     "test:coverage": "vitest run --coverage && vitest-budgets",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf node_modules .turbo coverage",
-    "vendor:lucide": "node scripts/vendor-lucide.ts"
+    "vendor:lucide": "node scripts/vendor-lucide.ts",
+    "vendor:simple-icons": "node scripts/vendor-simple-icons.ts"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",
@@ -34,6 +36,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "lucide-static": "1.89.0",
     "oxlint": "^1.97.0",
+    "simple-icons": "16.41.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
