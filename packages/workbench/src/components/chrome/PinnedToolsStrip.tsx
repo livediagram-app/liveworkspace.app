@@ -36,6 +36,18 @@ export function pinnedSlots<T>(shown: readonly T[], slots: number): T[] {
   return shown.length > slots ? shown.slice(0, Math.max(1, slots - 1)) : [...shown];
 }
 
+/** The room the strip takes: `slots`, grown to keep every default pin still pinned (those leading the bar) in view, and
+ *  one more beside them, so a corner nobody changed never folds a button it showed before it was a tool
+ *  (footer-tools-menu.md "Many pins fold"). */
+export function pinnedRoom(
+  shown: readonly Pick<ChromeToolsItem, 'pinnedByDefault'>[],
+  slots: number,
+): number {
+  let lead = 0;
+  while (lead < shown.length && shown[lead]?.pinnedByDefault) lead += 1;
+  return Math.max(slots, lead + (shown.length > lead ? 1 : 0));
+}
+
 /** Every tool offered here: the Tools menu's list, and the tools published through the Tools door, which stay while
  *  Tools itself is not drawn (Zen hides the footer, and with it the menu, but the session tools stay). */
 function useAllOfferedTools(): readonly ChromeToolsItem[] {
@@ -104,7 +116,7 @@ export function PinnedToolsStrip({
   if (!pins || shown.length === 0) return null;
   // One pin past the cap shows itself: a +1 would take the same room and hide it behind a menu (livediagram's
   // Workshop keeps Timer, Vote and Poll in view on a phone, as the Session strip did).
-  const visible = pinnedSlots(shown, phone ? phoneSlots : PINNED_SLOTS);
+  const visible = pinnedSlots(shown, pinnedRoom(shown, phone ? phoneSlots : PINNED_SLOTS));
   const folded = shown.slice(visible.length);
 
   // Tools open at this tool, hung from this button: a second press closes it.

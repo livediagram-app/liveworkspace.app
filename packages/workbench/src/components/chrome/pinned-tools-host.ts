@@ -41,26 +41,31 @@ export function pinnedToolsWriter<P extends { pinnedTools?: unknown }>(
 }
 
 /** Offers pins while the editor is mounted: its `pinnedTools` as stored (its live preferences, so the bar follows other
- *  tabs too), its `readUserPreferences` and `writeUserPreferences`, and whose they are. */
+ *  tabs too), its `readUserPreferences` and `writeUserPreferences`, and whose they are. `pinning: false` is an app that
+ *  offers no pins at all (liveknowledge, footer-tools-menu.md "liveknowledge is the exception"): its Tools draws no pin
+ *  and no line, and it has no pinned bar. */
 export function usePublishPinnedTools<P extends { pinnedTools?: unknown }>({
   pins,
   read,
   write,
   ownerId,
+  pinning = true,
 }: {
   pins: unknown;
   read: () => P;
   write: (prefs: P, ownerId?: string | null) => void;
   ownerId: string | null | undefined;
+  pinning?: boolean;
 }): void {
   const writer = useMemo(() => pinnedToolsWriter(read, write, ownerId), [read, write, ownerId]);
   useEffect(() => {
+    if (!pinning) return;
     const mine = { pins, write: writer };
     setHost(mine);
     return () => {
       if (host === mine) setHost(null);
     };
-  }, [pins, writer]);
+  }, [pins, writer, pinning]);
 }
 
 /** The pins of the mode showing, over the tools offered here; null while no editor offers pins. */
@@ -78,11 +83,9 @@ export function useToolPins(offered: readonly ChromeToolsItem[]): ToolPins | nul
     () => null,
   );
   const mode = useToolsMode();
-  // Defaults are the tools offered here that ask to start pinned; one string so the memo holds across renders.
-  const defaults = offered
-    .filter((i) => i.pinnedByDefault)
-    .map((i) => i.id)
-    .join('\n');
+  // Defaults are the tools offered here that ask to start pinned, in the corner's old order (`cornerOrder`); one string
+  // so the memo holds across renders.
+  const defaults = defaultPinIds(offered).join('\n');
   return useMemo(() => {
     if (!current) return null;
     const ids = pinnedToolIds(
@@ -98,6 +101,15 @@ export function useToolPins(offered: readonly ChromeToolsItem[]): ToolPins | nul
         ),
     };
   }, [current, mode, defaults]);
+}
+
+/** The tools that start pinned, by `cornerOrder` (ties in the order offered). */
+export function defaultPinIds(offered: readonly ChromeToolsItem[]): string[] {
+  return offered
+    .filter((i) => i.pinnedByDefault)
+    .map((item, at) => ({ item, at }))
+    .sort((a, b) => (a.item.cornerOrder ?? 0) - (b.item.cornerOrder ?? 0) || a.at - b.at)
+    .map(({ item }) => item.id);
 }
 
 /** Test seam: no editor offering pins. */

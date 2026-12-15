@@ -889,6 +889,7 @@
     "./components/dialogs/ResourcesPreview": "./src/components/dialogs/ResourcesPreview.tsx",
     "./components/dialogs/ResourceLinkPanel": "./src/components/dialogs/ResourceLinkPanel.tsx",
     "./components/chrome/tools-door": "./src/components/chrome/tools-door.ts",
+    "./components/chrome/cluster-tools": "./src/components/chrome/cluster-tools.tsx",
     "./components/chrome/useItemToolsRows": "./src/components/chrome/useItemToolsRows.tsx",
     "./components/chrome/ToolsView": "./src/components/chrome/ToolsView.tsx",
     "./components/palette/library-last": "./src/components/palette/library-last.ts",

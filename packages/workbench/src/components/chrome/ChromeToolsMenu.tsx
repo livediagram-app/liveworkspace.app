@@ -50,6 +50,9 @@ export const TOOL_GROUPS = [
   { id: 'find', title: 'Find' },
   { id: 'automate', title: 'Automate' },
   { id: 'collaborate', title: 'Collaborate' },
+  // The corner's tools that work on what is on screen (Layers, Tidy Up, Contents, Card Types; footer-tools-menu.md
+  // "The corner's buttons are tools").
+  { id: 'canvas', title: 'Canvas' },
   { id: 'versions', title: 'Versioning' },
 ] as const;
 export type ChromeToolsGroup = (typeof TOOL_GROUPS)[number]['id'];
@@ -104,8 +107,10 @@ export type ChromeToolsItem = {
   /** Its place in its group, lower first (Edit with AI, 1, after Ask AI); 0 when absent, ties in the order given. */
   rank?: number;
   /** Starts pinned to the bottom-right bar where it is offered (footer-tools-menu.md "Defaults and what stays fixed"):
-   *  a tool that was a cluster button of its own (Timer, Vote, Poll), so nothing disappears. */
+   *  a tool that was a cluster button of its own (Timer, Vote, Poll, Layers, Collaborate), so nothing disappears. */
   pinnedByDefault?: boolean;
+  /** Its place among the default pins in the bar, lower first (the corner's old order, `CORNER_ORDER`); 0 when absent. */
+  cornerOrder?: number;
   /** Its own button in the pinned bar (the Timer's running clock, the Vote's dots left), in place of the plain one. */
   pinnedButton?: (props: PinnedButtonProps) => ReactNode;
   /** Its own panel is open (a session tool's popover): its pinned button shows pressed. */

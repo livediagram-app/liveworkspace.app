@@ -4,6 +4,7 @@ import { HoverCard } from '@liveworkspace/ui';
 import { CountBadge } from '@liveworkspace/ui';
 import { CollaborateGlyph } from '../panels/collaborate/CollaborateGlyph';
 import { CLUSTER_STRIP, CLUSTER_CONTROL_REST } from './cluster-strip';
+import { CORNER_ORDER, type ClusterTool } from '../chrome/cluster-tools';
 
 // The Collaborate button in the bottom-right cluster, just before the Layers and Theme strip
 // (docs/specs/012-collaboration/assigned-actions.md §5). Built like the Layers button, but it opens the
@@ -66,4 +67,36 @@ export function CollaborateClusterButton({
       </HoverCard>
     </div>
   );
+}
+
+/** Collaborate as a corner tool (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The corner's buttons are
+ *  tools"): in Tools' Collaborate group and pinned by default, offered only while its button showed (the tab has a thread
+ *  or an action), its pinned button named and counted as this button is. liveknowledge, whose corner stays fixed, keeps
+ *  `CollaborateClusterButton`. */
+export function collaborateClusterTool({
+  openCount,
+  open,
+  onToggle,
+}: {
+  openCount: number;
+  open: boolean;
+  onToggle: (button: HTMLElement) => void;
+}): ClusterTool {
+  const description = 'Comments and actions on this tab: what is open, and what is done.';
+  return {
+    id: 'collaborate',
+    label: 'Collaborate',
+    description,
+    icon: <CollaborateGlyph size={18} />,
+    group: 'collaborate',
+    cornerOrder: CORNER_ORDER.collaborate,
+    open,
+    onToggle,
+    count: { value: openCount, one: 'open', many: 'open' },
+    segment: {
+      label: openCount > 0 ? `Open Collaborate (${openCount} open)` : 'Open Collaborate',
+      hoverTitle: 'Collaborate',
+      hoverDescription: description,
+    },
+  };
 }

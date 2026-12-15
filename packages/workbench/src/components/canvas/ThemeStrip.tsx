@@ -14,12 +14,15 @@ export function ThemeStrip({
   onOpenTheme,
   title = 'Theme & Canvas',
   description = "Change this tab's theme and canvas background.",
+  open,
 }: {
   // The Theme & canvas button. Absent, there is no strip.
   onOpenTheme?: (() => void) | undefined;
   // Its hover card, a product's own wording where its dialog holds more (livedocuments' Style).
   title?: string;
   description?: string;
+  // The Tab Style dialog is open: the button says so (`aria-expanded`). Absent, it says nothing.
+  open?: boolean;
 }) {
   const named = useDockNames();
   if (!onOpenTheme) return null;
@@ -32,6 +35,7 @@ export function ThemeStrip({
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onOpenTheme}
           aria-label={title === 'Theme & Canvas' ? 'Theme and canvas' : title}
+          aria-expanded={open}
           className={`flex h-11 items-center justify-center transition ${
             named ? 'gap-2 px-3.5 text-sm font-medium' : 'w-11'
           } ${CLUSTER_CONTROL_REST}`}
