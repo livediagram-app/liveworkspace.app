@@ -55,7 +55,6 @@ export const HELP_ARTICLES = {
   planBoards: 'plan/boards',
   planCards: 'plan/cards',
   // Plan AI, the AI button beside Card Types (docs/specs/026-plan/plan-ai.md).
-  planAi: 'plan/plan-ai',
   planCardActivity: 'plan/card-activity',
   planSelectCards: 'plan/select-cards',
   // Session tabs (docs/specs/026-plan/session-tabs.md "Help"): the set-up dialog's header, and each kind's sidebar header.
@@ -130,11 +129,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   planCards: {
     title: 'Learn about cards',
     description: 'Open a card, fill it in, and archive, trash or present it.',
-  },
-  planAi: {
-    title: 'Learn about Edit with AI',
-    description:
-      'Ask about the open tab, or tell AI to change its cards, cells, questions or layout.',
   },
   planAutomations: {
     title: 'Learn about automations',

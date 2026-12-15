@@ -115,24 +115,24 @@ const timer = tool('timer', 'Timer', {
 });
 
 describe('the pin in Tools', () => {
-  it('offers a pin on every tool, under the line that says what pinning does', () => {
+  it('offers a pin on every tool, under the line that says what pinning does', async () => {
     mount({ items: [search, ask] });
     openTools();
-    expect(screen.getByText(PIN_LINE)).toBeTruthy();
-    const pin = screen.getByRole('button', { name: 'Pin Search' });
+    expect(await screen.findByText(PIN_LINE)).toBeTruthy();
+    const pin = await screen.findByRole('button', { name: 'Pin Search' });
     expect(pin.getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('button', { name: 'Pin Ask AI' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Pin Ask AI' })).toBeTruthy();
   });
 
   it('pins without opening the tool: the pin fills, the bar shows it, and it is said', async () => {
     mount({ items: [search, ask] });
     openTools();
-    fireEvent.click(screen.getByRole('button', { name: 'Pin Search' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Search' }));
     expect(search.onSelect).not.toHaveBeenCalled();
     const pinned = await screen.findByRole('button', { name: 'Unpin Search' });
     expect(pinned.getAttribute('aria-pressed')).toBe('true');
     expect(pinned.getAttribute('data-tools-pin')).toBe('on');
-    expect(screen.getByText('Search pinned')).toBeTruthy();
+    expect(await screen.findByText('Search pinned')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open Search' })).toBeTruthy();
     // Kept in the app's preferences, whole, as the reader.
     expect(writes.at(-1)).toEqual({
@@ -145,15 +145,16 @@ describe('the pin in Tools', () => {
     stored = { pinnedTools: { all: { on: ['search'], off: [] } } };
     mount({ items: [search, ask] });
     openTools();
-    fireEvent.click(screen.getByRole('button', { name: 'Unpin Search' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Unpin Search' }));
     expect(await screen.findByRole('button', { name: 'Pin Search' })).toBeTruthy();
-    expect(screen.getByText('Search unpinned')).toBeTruthy();
+    expect(await screen.findByText('Search unpinned')).toBeTruthy();
     expect(bar()).toEqual([]);
   });
 
-  it('draws no pin and no line where nothing offers pins (the Explorer’s bar)', () => {
+  it('draws no pin and no line where nothing offers pins (the Explorer’s bar)', async () => {
     mount({ items: [search], pins: false });
     openTools();
+    await screen.findByRole('button', { name: 'Search…' });
     expect(screen.queryByText(PIN_LINE)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pin Search' })).toBeNull();
     expect(bar()).toEqual([]);
@@ -164,7 +165,7 @@ describe('the pinned bar', () => {
   it('shows the tools in the order pinned', async () => {
     mount({ items: [search, ask] });
     openTools();
-    fireEvent.click(screen.getByRole('button', { name: 'Pin Ask AI' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Ask AI' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Pin Search' }));
     await screen.findByRole('button', { name: 'Unpin Search' });
     expect(bar()).toEqual(['ask', 'search']);
@@ -298,7 +299,7 @@ describe('defaults, modes and tools not offered', () => {
     const view = mount({ items: [search, timer] });
     expect(bar()).toEqual(['timer']);
     openTools();
-    fireEvent.click(screen.getByRole('button', { name: 'Unpin Timer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Unpin Timer' }));
     await screen.findByRole('button', { name: 'Pin Timer' });
     expect(bar()).toEqual([]);
     expect(stored.pinnedTools).toEqual({ all: { on: [], off: ['timer'] } });
@@ -311,13 +312,13 @@ describe('defaults, modes and tools not offered', () => {
   it('keeps each mode’s pins: switching mode shows that mode’s', async () => {
     const view = mount({ items: [search, ask], mode: 'diagram' });
     openTools();
-    fireEvent.click(screen.getByRole('button', { name: 'Pin Search' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Search' }));
     await screen.findByRole('button', { name: 'Unpin Search' });
     expect(bar()).toEqual(['search']);
     view.update({ mode: 'workshop' });
     expect(bar()).toEqual([]);
-    expect(screen.getByRole('button', { name: 'Pin Search' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Pin Ask AI' }));
+    expect(await screen.findByRole('button', { name: 'Pin Search' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Ask AI' }));
     await screen.findByRole('button', { name: 'Unpin Ask AI' });
     view.update({ mode: 'diagram' });
     expect(bar()).toEqual(['search']);
@@ -338,10 +339,11 @@ describe('defaults, modes and tools not offered', () => {
 });
 
 describe('a tool’s rank in its group', () => {
-  it('puts Edit with AI (rank 1) after Ask AI in Find, whatever order they come in', () => {
+  it('puts Edit with AI (rank 1) after Ask AI in Find, whatever order they come in', async () => {
     const edit = tool('edit-with-ai', 'Edit with AI', { rank: 1 });
     mount({ items: [search, edit, ask] });
     openTools();
+    await screen.findByRole('button', { name: 'Edit with AI' });
     expect(
       [...document.querySelectorAll('[data-tools-grid] [data-tools-item]')].map((n) =>
         n.getAttribute('data-tools-item'),

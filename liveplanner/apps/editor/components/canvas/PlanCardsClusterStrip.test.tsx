@@ -87,7 +87,7 @@ describe('the Plan strip folded on a phone', () => {
 
   // docs/specs/026-plan/plan-ai.md "In Tools" (Work Tracker 1838): Edit with AI is in Tools, so the folded menu
   // holds no AI row.
-  it('holds no AI row', () => {
+  it('holds no AI row', async () => {
     dock.names = false;
     render(
       <PlanCardsClusterStrip
@@ -97,6 +97,7 @@ describe('the Plan strip folded on a phone', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'More card tools' }));
+    expect(await screen.findByRole('menuitem', { name: 'Card Types' })).toBeTruthy();
     expect(screen.queryByRole('menuitem', { name: /AI/ })).toBeNull();
   });
 
