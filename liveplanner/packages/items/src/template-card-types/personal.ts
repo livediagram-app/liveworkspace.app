@@ -208,6 +208,7 @@ const WK: ItemTypeDef[] = [
 const OKR: ItemTypeDef[] = [
   {
     id: 'okr-objective',
+    layout: 'card-story',
     label: 'Objective',
     newTitle: 'New objective',
     glyph: 'target',
@@ -281,6 +282,7 @@ const OKR: ItemTypeDef[] = [
 const PG: ItemTypeDef[] = [
   {
     id: 'pg-goal',
+    layout: 'card-story',
     label: 'Goal',
     newTitle: 'New goal',
     glyph: 'trophy',
@@ -440,6 +442,7 @@ const TR: ItemTypeDef[] = [
   },
   {
     id: 'tr-booking',
+    layout: 'bento-hero',
     label: 'Booking',
     newTitle: 'New booking',
     glyph: 'calendar',

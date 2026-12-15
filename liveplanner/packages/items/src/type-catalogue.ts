@@ -34,6 +34,11 @@ import {
 } from './item-types';
 import { ITEM_STATUS_MAX, ITEM_TYPE_PATTERN } from './limits';
 import { canBeRequired } from './required-fields';
+import {
+  CARD_PANEL_LAYOUT_DEFAULT,
+  isCardPanelLayout,
+  type CardPanelLayout,
+} from './card-panel-layouts';
 import { holdsSeveralKind } from './several-values';
 import { cutSlug, slugText, uniqueSlug } from './slug';
 import { statusNamed } from './status-names';
@@ -471,6 +476,14 @@ function readType(input: unknown, at: string, newer: NewerFields): ItemTypeDef |
     if (d !== DETAILS_LABEL_DEFAULT) detailsLabel = d;
   }
   const detailsGlyph = storedGlyph(input['detailsGlyph'], DETAILS_GLYPH_DEFAULT);
+  // Its card layout ("Card layouts"): the default stores nothing; one this build doesn't know reads as the default,
+  // and a write refuses it.
+  let layout: CardPanelLayout | undefined;
+  if (input['layout'] !== undefined) {
+    if (isCardPanelLayout(input['layout'])) {
+      if (input['layout'] !== CARD_PANEL_LAYOUT_DEFAULT) layout = input['layout'];
+    } else if (newer === 'refuse') return `${at}.layout`;
+  }
   // The ordered list of the statuses it uses; a type stored before it (legacy) keeps what it left out, and a type
   // with the list drops any exclusions, which it replaced.
   let statuses: string[] | undefined;
@@ -545,6 +558,7 @@ function readType(input: unknown, at: string, newer: NewerFields): ItemTypeDef |
     fields,
     ...(custom.length ? { custom } : {}),
     ...(tabs ? { tabs } : {}),
+    ...(layout ? { layout } : {}),
     ...(detailsLabel ? { detailsLabel } : {}),
     ...(detailsGlyph ? { detailsGlyph } : {}),
     ...(statuses ? { statuses } : {}),

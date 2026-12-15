@@ -24,6 +24,13 @@ import type { ItemTypeDef, ItemTypeTab } from './item-types';
 import { fieldKeyOf } from './plan-names';
 import { PLAN_GLYPH_IDS, isPlanGlyphId, type PlanGlyphId } from './glyphs';
 import { withTabGlyph } from './tab-glyphs';
+import {
+  CARD_PANEL_LAYOUT_DEFAULT,
+  CARD_PANEL_LAYOUT_NAMES,
+  CARD_PANEL_LAYOUTS,
+  cardPanelLayoutNamed,
+  type CardPanelLayout,
+} from './card-panel-layouts';
 import { statusKey } from './status-names';
 import {
   DETAILS_LABEL_DEFAULT,
@@ -176,6 +183,16 @@ export function detailsLabelFrom(input: string): FaceRead<string | undefined> {
   if (!label || label.length > ITEM_TYPE_TAB_LABEL_MAX)
     return no(`Details' name is 1 to ${ITEM_TYPE_TAB_LABEL_MAX} characters ("${input}").`);
   return { ok: true, value: label === DETAILS_LABEL_DEFAULT ? undefined : label };
+}
+
+// A card layout as an agent gives it ("Card layouts"): an id or a name; null for the default.
+export function layoutFrom(input: string | null): FaceRead<CardPanelLayout> {
+  if (input === null) return { ok: true, value: CARD_PANEL_LAYOUT_DEFAULT };
+  const layout = cardPanelLayoutNamed(input);
+  if (layout) return { ok: true, value: layout };
+  return no(
+    `"${input}" is not a card layout. Layouts: ${CARD_PANEL_LAYOUTS.map((id) => `${id} (${CARD_PANEL_LAYOUT_NAMES[id]})`).join(', ')}.`,
+  );
 }
 
 // A type's Display as an agent reads it back: per size, each slot by name, each field by name.

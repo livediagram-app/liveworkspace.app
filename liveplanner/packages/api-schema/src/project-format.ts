@@ -18,7 +18,9 @@
 //      which editors on 6 keep through a save only while they fit the 4 KB cap on unknown keys.
 //   8: a card type's card prefix, `prefix` (18 Nov 2026; docs/specs/026-plan/item-types.md "Card number prefixes"),
 //      which editors on 6 and 7 keep through a save as an unknown key and do not show.
-export const PROJECT_FORMAT = 8;
+//   9: a card type's card layout, `layout` (15 Dec 2026; docs/specs/026-plan/item-types.md "Card layouts"), which
+//      editors on 6 to 8 keep through a save as an unknown key and open as the one layout they know.
+export const PROJECT_FORMAT = 9;
 
 // Every api response carries the server's number in this header.
 export const PROJECT_FORMAT_HEADER = 'X-Liveplanner-Format';

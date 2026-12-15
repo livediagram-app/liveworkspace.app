@@ -3648,6 +3648,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
+  "CardPanelLayout": {
+    "enum": [
+      "command-center",
+      "bento-hero",
+      "work-conversation",
+      "card-story"
+    ],
+    "type": "string"
+  },
   "CardPreview": {
     "additionalProperties": false,
     "properties": {
@@ -9174,6 +9183,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "label": {
         "type": "string"
       },
+      "layout": {
+        "$ref": "#/components/schemas/CardPanelLayout"
+      },
       "newTitle": {
         "type": "string"
       },
@@ -11353,6 +11365,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "glyph": {
         "$ref": "#/components/schemas/PlanGlyphId"
       },
+      "layout": {
+        "$ref": "#/components/schemas/CardPanelLayout"
+      },
       "name": {
         "type": "string"
       }
@@ -11361,6 +11376,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "name",
       "color",
       "glyph",
+      "layout",
       "builtInFields",
       "fields"
     ],

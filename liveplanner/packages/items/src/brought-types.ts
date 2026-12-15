@@ -95,6 +95,7 @@ const BROUGHT = [
   // An ask from someone outside the team (Kanban's Requests, Feedback Board's Feedback).
   {
     id: 'request',
+    layout: 'work-conversation',
     label: 'Request',
     newTitle: 'New request',
     glyph: 'inbox',
@@ -117,6 +118,7 @@ const BROUGHT = [
   // A piece of content, from idea to published (Content Calendar).
   {
     id: 'content',
+    layout: 'bento-hero',
     label: 'Content',
     newTitle: 'New content',
     glyph: 'megaphone',
@@ -143,6 +145,7 @@ const BROUGHT = [
   // An open role (Hiring Pipeline): dated, so the Gantt chart draws it.
   {
     id: 'role',
+    layout: 'card-story',
     label: 'Role',
     newTitle: 'New role',
     glyph: 'briefcase',
@@ -171,6 +174,7 @@ const BROUGHT = [
   // Someone applying for a Role (Hiring Pipeline): the Pipeline lays a row per role by their Role.
   {
     id: 'candidate',
+    layout: 'card-story',
     label: 'Candidate',
     newTitle: 'New candidate',
     glyph: 'user-plus',
@@ -210,6 +214,7 @@ const BROUGHT = [
   // An objective for the period (OKRs): dated, so the Gantt chart draws it.
   {
     id: 'objective',
+    layout: 'card-story',
     label: 'Objective',
     newTitle: 'New objective',
     glyph: 'target',
@@ -278,6 +283,7 @@ const BROUGHT = [
   // An opportunity from lead to won (Sales CRM): its company and value on the card, Due its expected close.
   {
     id: 'deal',
+    layout: 'card-story',
     label: 'Deal',
     newTitle: 'New deal',
     glyph: 'coin',
@@ -307,6 +313,7 @@ const BROUGHT = [
   // A customer's question or problem (Help Desk): who asked and how, Due when it is promised by.
   {
     id: 'ticket',
+    layout: 'work-conversation',
     label: 'Ticket',
     newTitle: 'New ticket',
     glyph: 'ticket',

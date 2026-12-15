@@ -25,6 +25,7 @@ const CHANNELS = ['Blog', 'Newsletter', 'Social', 'Video', 'Podcast'];
 const CC: ItemTypeDef[] = [
   {
     id: 'cc-post',
+    layout: 'bento-hero',
     label: 'Post',
     newTitle: 'New post',
     glyph: 'megaphone',
@@ -96,6 +97,7 @@ const CC: ItemTypeDef[] = [
 const ED: ItemTypeDef[] = [
   {
     id: 'ed-article',
+    layout: 'bento-hero',
     label: 'Article',
     newTitle: 'New article',
     glyph: 'page',
@@ -166,6 +168,7 @@ const ED: ItemTypeDef[] = [
 const HP: ItemTypeDef[] = [
   {
     id: 'hp-role',
+    layout: 'card-story',
     label: 'Role',
     newTitle: 'New role',
     glyph: 'briefcase',
@@ -209,6 +212,7 @@ const HP: ItemTypeDef[] = [
   },
   {
     id: 'hp-candidate',
+    layout: 'card-story',
     label: 'Candidate',
     newTitle: 'New candidate',
     glyph: 'user-plus',
@@ -370,6 +374,7 @@ const PL: ItemTypeDef[] = [
 const FB: ItemTypeDef[] = [
   {
     id: 'fb-feedback',
+    layout: 'work-conversation',
     label: 'Feedback',
     newTitle: 'New feedback',
     glyph: 'chat',
@@ -441,6 +446,7 @@ const FB: ItemTypeDef[] = [
 const EV: ItemTypeDef[] = [
   {
     id: 'ev-workstream',
+    layout: 'bento-hero',
     label: 'Workstream',
     newTitle: 'New workstream',
     glyph: 'calendar',
@@ -513,6 +519,7 @@ const EV: ItemTypeDef[] = [
 const CRM: ItemTypeDef[] = [
   {
     id: 'crm-deal',
+    layout: 'card-story',
     label: 'Deal',
     newTitle: 'New deal',
     glyph: 'coin',
@@ -565,6 +572,7 @@ const CRM: ItemTypeDef[] = [
 const HD: ItemTypeDef[] = [
   {
     id: 'hd-ticket',
+    layout: 'work-conversation',
     label: 'Ticket',
     newTitle: 'New ticket',
     glyph: 'ticket',
@@ -650,6 +658,7 @@ const HD: ItemTypeDef[] = [
 const CO: ItemTypeDef[] = [
   {
     id: 'co-client',
+    layout: 'card-story',
     label: 'Client',
     newTitle: 'New client',
     glyph: 'building',

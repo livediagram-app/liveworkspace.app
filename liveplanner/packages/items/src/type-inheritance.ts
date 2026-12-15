@@ -111,6 +111,8 @@ export function resolveChild(child: ItemTypeDef, base: ItemTypeDef): ItemTypeDef
     ...(child.prefix !== undefined ? { prefix: child.prefix } : {}),
     fields: [...base.fields, ...own],
   };
+  // Its card layout is its own ("Card layouts"), as its colour and glyph are, never its base's.
+  if (child.layout) next.layout = child.layout;
   if (custom.length) next.custom = custom;
   for (const part of INHERITED_PARTS) {
     if (part === 'defaultStatus') {
