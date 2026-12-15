@@ -38,31 +38,31 @@ export const ASK_AI_SWITCHED = chart(
   { types: ['AskAiBuiltIn', 'AskAiKey'] },
 );
 
-// Plan AI, the AI button beside Card Types (docs/specs/026-plan/plan-ai.md): asked of the open tab, its changes made,
+// Edit with AI in Tools (docs/specs/026-plan/plan-ai.md; its wire types keep the name PlanAi): asked of the open tab, its changes made,
 // and a turn's changes undone. Never an instruction, a reply or which AI. Opening it (Plan·Opened·PlanAi) and a turn's
 // changes made (Plan·Changed·PlanAiChange) count in the Plan charts that take every type of their event.
 
 export const PLAN_AI_ASKED = chart(
   'Plan',
   'Used',
-  'Plan AI Turns',
-  'A question or an instruction sent to Plan AI about the open Board, Sheet, Form or Dashboard tab.',
+  'Edit with AI Turns',
+  'A question or an instruction sent to Edit with AI about the open Board, Sheet, Form or Dashboard tab.',
   { types: ['PlanAi'] },
 );
 
 export const PLAN_AI_UNDONE = chart(
   'Plan',
   'Undone',
-  'Plan AI Changes Undone',
-  'A Plan AI turn’s changes taken back with the Undo under its answer.',
+  'Edit with AI Changes Undone',
+  'An Edit with AI turn’s changes taken back with the Undo under its answer.',
   { types: ['PlanAiChange'], rising: 'neutral' },
 );
 
 export const PLAN_AI_RAN = chart(
   'Plan',
   'Ran',
-  'Plan AI Asks',
-  'The api asking the model for a Plan AI turn (a reply that did not read is asked once more).',
+  'Edit with AI Asks',
+  'The api asking the model for an Edit with AI turn (a reply that did not read is asked once more).',
   { types: ['PlanAi'], rising: 'neutral' },
 );
 

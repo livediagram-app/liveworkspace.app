@@ -1,5 +1,4 @@
 import { ViewZoomControls } from '@/components/canvas/view-readers';
-import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import type { MarqueeState } from '@liveworkspace/workbench/components/canvas/MarqueeRect';
 import type { ReadableStore } from '@liveworkspace/workbench/lib/state-store';
 import { votesSpentBy } from '@liveplanner/project';
@@ -32,13 +31,13 @@ const BoardConfigureDialog = dynamic(
 import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas/OffscreenContentHint';
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { PlanCardsClusterStrip } from '@/components/canvas/PlanCardsClusterStrip';
-import { PlanAiButton } from '@/components/plan-ai/PlanAiButton';
+import { PlanAiToolsPublisher } from '@/components/plan-ai/plan-ai-tools-item';
 import { usePublishSessionCluster, useSessionFootHeight } from '@/components/session/session-foot';
 import { useTabShowsCards } from '@/hooks/sheets/card-table-sheets';
 import {
-  SessionClusterStrip,
   sessionStripTools,
   stripCanStart,
+  usePublishSessionTools,
 } from '@/components/canvas/SessionClusterStrip';
 import { usePlanVoting } from '@/hooks/plan/usePlanVoting';
 import { useCanvasCovered, usePlanTabKind } from '@/hooks/plan/plan-cover-store';
@@ -54,6 +53,7 @@ const FORM_CLUSTER_INSET = { x: 20, y: 12 };
 import { LayersThemeStrip } from '@/components/canvas/LayersThemeStrip';
 import { FormProblemsButton } from '@/components/forms/FormProblemsButton';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
+import { PinnedToolsStrip } from '@liveworkspace/workbench/components/chrome/PinnedToolsStrip';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import {
   Fragment,
@@ -257,12 +257,34 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const planStripFolded = isMobile && !!(props.sessionTools && stripTools);
   // Plan's card strip shows only while the tab has something that shows cards (items.md "The Plan strip").
   const tabShowsCards = useTabShowsCards(elements);
-  // Beside the Session strip on a phone the AI button joins the folded Plan strip's menu, so a voting board's cluster
-  // stays one row (docs/specs/026-plan/plan-ai.md "The button"). Only an editor has that menu (Card Types).
-  // No AI (ai-keys.md "No AI"): the AI button leaves the cluster and the folded menu.
-  const aiEnabled = useAiEnabled();
-  const aiFolds =
-    aiEnabled && planStripFolded && tabShowsCards && !readOnly && !!tabPlanKind && !onSessionTab;
+  // Timer and Vote, tools in Tools pinned by default to the bar right of Undo / Redo where the tab offers them
+  // (session-tools.md "The Session strip"; liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool").
+  usePublishSessionTools(
+    props.sessionTools && stripTools
+      ? {
+          timer: props.sessionTools.timer,
+          voteRunning: !!props.tabVote,
+          // A Participant votes too (docs/specs/013-workspace/share-roles.md), so it sees its dots left.
+          voteDotsLeft:
+            props.tabVote?.active && (!readOnly || props.takePart)
+              ? Math.max(
+                  0,
+                  props.tabVote.votesPerPerson -
+                    votesSpentBy(props.tabVote, participantKey(selfParticipant)),
+                )
+              : null,
+          voteReviewing: !!props.voteReview,
+          voteButtonRef,
+          canStart: stripCanStart(!!readOnly),
+          offersTimer: stripTools.timer,
+          open:
+            activeDockPanel === 'session-timer' || activeDockPanel === 'session-vote'
+              ? activeDockPanel
+              : null,
+          onToggle: (segment, button) => handleDockButtonClick(segment, button, true),
+        }
+      : null,
+  );
   // Panel elements + their wiring live in useCanvasChromePanels.
   const {
     panelEls,
@@ -270,7 +292,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
     collaborateEl,
     cardTypesPopoverEl,
     trashPopoverEl,
-    planAiPopoverEl,
     sessionPopoverEl,
   } = useCanvasChromePanels({
     props,
@@ -385,7 +406,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {zenMode ? null : collaborateEl}
       {zenMode ? null : cardTypesPopoverEl}
       {zenMode ? null : trashPopoverEl}
-      {zenMode ? null : planAiPopoverEl}
       {/* The Session strip's popover, in Zen too, as its strip is (docs/specs/012-collaboration/session-tools.md). */}
       {sessionPopoverEl}
 
@@ -441,45 +461,11 @@ export function CanvasChrome(props: CanvasChromeProps) {
                 canRedo={canRedo}
               />
             ) : null}
-            {/* The Session strip (docs/specs/012-collaboration/session-tools.md "The Session strip"): left of
-              Layers, or of the mode's own strip. Kept in Zen: a running session is the one piece of
-              chrome a facilitator still needs there: its Timer and Vote. */}
-            {props.sessionTools && stripTools ? (
-              <div className="contents">
-                <SessionClusterStrip
-                  timer={props.sessionTools.timer}
-                  voteRunning={!!props.tabVote}
-                  voteDotsLeft={
-                    // A Participant votes too (docs/specs/013-workspace/share-roles.md), so it sees its dots left.
-                    props.tabVote?.active && (!readOnly || props.takePart)
-                      ? Math.max(
-                          0,
-                          props.tabVote.votesPerPerson -
-                            votesSpentBy(props.tabVote, participantKey(selfParticipant)),
-                        )
-                      : null
-                  }
-                  voteReviewing={!!props.voteReview}
-                  voteButtonRef={voteButtonRef}
-                  canStart={stripCanStart(!!readOnly)}
-                  offersTimer={stripTools.timer}
-                  open={
-                    activeDockPanel === 'session-timer' || activeDockPanel === 'session-vote'
-                      ? activeDockPanel
-                      : null
-                  }
-                  onToggle={(segment, button) => handleDockButtonClick(segment, button, true)}
-                />
-              </div>
-            ) : null}
-            {/* The AI button (docs/specs/026-plan/plan-ai.md "The button"): left of the Plan strip, on a Board,
-              Sheet, Form or Dashboard tab. */}
-            {aiEnabled && !zenMode && tabPlanKind && !aiFolds && !onSessionTab ? (
-              <PlanAiButton
-                open={activeDockPanel === 'plan-ai'}
-                onToggle={(button) => handleDockButtonClick('plan-ai', button, true)}
-              />
-            ) : null}
+            {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): right of
+              Undo / Redo, a voting board's Timer and Vote pinned there by default, kept in Zen as the Session strip
+              was. Edit with AI is in Tools (docs/specs/026-plan/plan-ai.md "In Tools"), pinnable like any tool. */}
+            <PlanAiToolsPublisher />
+            <PinnedToolsStrip zen={!!zenMode} dataTourId="session-tools" />
             {/* Card Types and the Trash (docs/specs/026-plan/item-types.md): one strip,
               while the tab has something that shows cards ("The Plan strip"). */}
             {!zenMode && tabShowsCards ? (
@@ -494,14 +480,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
                       }
                 }
                 folded={planStripFolded}
-                ai={
-                  aiFolds
-                    ? {
-                        open: activeDockPanel === 'plan-ai',
-                        onToggle: (button) => handleDockButtonClick('plan-ai', button, true),
-                      }
-                    : undefined
-                }
                 // The Trash leads the strip for an editor, off a phone or in its folded menu (docs/specs/026-plan/items.md "Trash").
                 trash={
                   !readOnly && (!isMobile || planStripFolded)

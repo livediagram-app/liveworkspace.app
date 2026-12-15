@@ -132,7 +132,7 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     description: 'Open a card, fill it in, and archive, trash or present it.',
   },
   planAi: {
-    title: 'Learn about AI on a tab',
+    title: 'Learn about Edit with AI',
     description:
       'Ask about the open tab, or tell AI to change its cards, cells, questions or layout.',
   },

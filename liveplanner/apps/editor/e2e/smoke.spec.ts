@@ -153,12 +153,14 @@ test.describe('mobile', () => {
     ]);
     expect(rows).toHaveLength(1);
     // Beside the Session strip the Plan strip is one More Card Tools button, so a voting board's cluster fits one
-    // row at 390px; Card Types is in its menu, and so is AI (docs/specs/026-plan/plan-ai.md "The button").
+    // row at 390px; Card Types is in its menu. Edit with AI is in Tools, not the cluster (docs/specs/026-plan/plan-ai.md
+    // "In Tools").
     await expect(page.getByRole('button', { name: 'Open Card Types' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Open AI' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Open Edit with AI' })).toHaveCount(0);
     await page.getByRole('button', { name: 'More card tools' }).tap();
     await expect(page.getByRole('menuitem', { name: 'Card Types' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'AI' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /AI/ })).toHaveCount(0);
     await page.keyboard.press('Escape');
 
     // The Timer opens its set-up as a popover that is genuinely on top, not just present.
