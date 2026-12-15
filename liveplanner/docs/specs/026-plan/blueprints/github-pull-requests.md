@@ -659,7 +659,7 @@ AND excluded.done >= done)`: a re-run, a higher id, replaces the run of its name
 
 ### apps/editor
 
-- `card-layouts/DetailParts.tsx` `PullRequestCard`, drawn by every layout's Details: the checks bar and
+- `components/plan/card-layouts/DetailParts.tsx` `PullRequestCard`, drawn by every layout's Details: the checks bar and
   `checksWords` count `runs` when present, else `suites`; `failingRunsWords` names the failing runs under it;
   `ReviewMarks` draws "Approved by" (a circle-check, emerald) and "Changes requested by" (a circle-alert, rose), two
   names then "+N"; `pullRequestPeopleWords` leaves out of the requested reviewers anyone with a verdict.
