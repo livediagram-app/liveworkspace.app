@@ -245,6 +245,34 @@ describe('Move, Assign, Labels', () => {
     expect(failed(one({ kind: 'move', status: 'qa' }))).toBe('Column qa is gone');
   });
 
+  // docs/specs/026-plan/card-conditions.md "Entry Rules": a Move step meets the state's rules, against the card as
+  // the steps before left it.
+  it('fails a move into a state whose Entry Rules the card misses, and moves once a step before meets them', () => {
+    const ruled = {
+      ...OUTLINE,
+      types: OUTLINE.types.map((t) =>
+        t.id === 'bug'
+          ? {
+              ...t,
+              entryConditions: { done: [{ field: 'f-points', op: 'gt' as const, value: 2 }] },
+            }
+          : t,
+      ),
+    };
+    const move: AutomationAction = { kind: 'move', status: 'done' };
+    expect(failed(run([move], bug(), { outline: ruled }))).toBe(
+      "Can't move into Done until Points is more than 2",
+    );
+    const after = run(
+      [{ kind: 'set_field', field: 'f-points', value: { text: '5' } }, move],
+      bug(),
+      { outline: ruled },
+    );
+    expect(done(after).patch).toEqual({ set: { 'f-points': 5, status: 'done' } });
+    // Already there: nothing to refuse.
+    expect(failed(run([move], bug({ status: 'done' }), { outline: ruled }))).toBeNull();
+  });
+
   it('assigns whoever triggered it, unless no person did', () => {
     expect(done(one({ kind: 'assign', to: { trigger: true } }, bug(), { by: ALI })).patch).toEqual({
       set: { assignee: ALI },
