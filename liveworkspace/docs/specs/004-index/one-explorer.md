@@ -302,7 +302,8 @@ then fans in"):
   motion token (150 ms), eased `cubic-bezier(0.16, 1, 0.3, 1)`, one beat after the piece before it. Transform and
   opacity only, so nothing moves the layout and nothing is measured off its place.
 - **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: Home's top
-  row (Continue and Pinned, or their placeholders) as one piece, the Edit Layout row, then the widgets row by row
+  row (Continue and Pinned, or their placeholders) as one piece, the Edit Layout row (Home's, and a space's below `lg`,
+  where it is not up in the tab bar), then the widgets row by row
   across the columns (Home: main then side; a space: left to right), and a space's stats row first. It plays as the
   dashboard is first drawn, its panels with their loading looks if the read is still out: what fills them later
   simply appears in them.
@@ -731,7 +732,8 @@ least 200px is left. A failed read keeps its plain line with what to do.
 
 ##### Edit layout
 
-**Edit Layout**, at the right of the row over the widgets, turns on arranging. It is there only with two columns (a
+**Edit Layout**, at the right of the row over the widgets, turns on arranging (on a space's Dashboard, from `lg`, it
+sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets)). It is there only with two columns (a
 pane 60rem and wider): in one column (a phone, a narrow pane) the button is left out, a pane that narrows while
 arranging leaves it without saving, and the saved layout shows in its stacked order (main, then side). Pins are
 still pinned, unpinned and reordered there.
@@ -1203,8 +1205,16 @@ the rows on the page, the counts staying every app's.
   and Ask Knowledge are offered everywhere too. **People** is a team's only; the **Inbox**, **Live Now** and **My
   Cards** are Home's only, as they belong to a person, not a space. Most Used Images and Image Storage stay a
   space's, as no read spans every space's gallery.
-- **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)): from two columns, a bar over the
-  widgets with Edit Layout; editing gives each widget a bar naming its column with Move Up, Move Down, Move Left,
+- **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)), from two columns (a pane 42rem and
+  wider). From `lg` it sits at the right end of the space's tab bar, level with the tabs, in the slot the Files list's
+  controls use ([The toolbar](#the-toolbar)), so the widgets start straight under the tabs (owner, 2026-12-15, Work
+  Tracker 1854); it is there only while the Dashboard is the open tab, as the Dashboard draws it. While arranging,
+  Reset, Add Widget, Cancel and Done take its place there (Reset's word hidden below `xl`, the "Escape leaves without
+  saving" hint shown from `2xl` and otherwise read to assistive technology as the group's description); the tabs
+  scroll, never wrap, if the two meet. Narrower than `lg` the same controls keep a bar of their own over the widgets,
+  and in one column there is none: a pane that narrows to one column while arranging leaves it without saving, as
+  Home's does. Pressing Edit Layout moves focus to the first of the arranging controls, and Done or Cancel (or Escape)
+  puts it back on Edit Layout. The one bar (`home/LayoutBar.tsx`) draws Home's and every space's; editing gives each widget a bar naming its column with Move Up, Move Down, Move Left,
   Move Right and Remove, all real buttons, each announced; A Free space's **Upgrade to Pro** card is one of the widgets: on by default at the top of the last column, removable like the rest, and offered again by Add Widget (owner, 2026-12-12); on Pro, or with Pro off, it is neither shown nor offered. **Add Widget** (the categorised gallery, [Widgets you add](#widgets-you-add)) lists every card the space can
   show, those on it marked Added (Live Now among them: off by default, it lists the space's items edited in the past
   hour, read with the Dashboard, owner 2026-12-13), then Folder and Ask Knowledge, landing at the top of the right
