@@ -2,8 +2,7 @@
 
 // The parts about time (docs/specs/026-plan/plan-board.md "The card layouts"): the strip of days from start to due,
 // the bar of time in each status the card has been through, what it waits on, and who else has it open.
-import { lucideGlyph } from '@liveplanner/ui';
-import { lucideHourglass } from '@liveworkspace/icons/lucide';
+import { Callout } from '@liveworkspace/ui/callout';
 import { PersonDisc } from '../PersonDisc';
 import type { PlanCardPresence } from '../PlanContext';
 import {
@@ -13,8 +12,6 @@ import {
   type StorySpan,
   type WaitReason,
 } from './card-layout-data';
-
-const WaitIcon = lucideGlyph(lucideHourglass, 14);
 
 const TONE: Record<DateStrip['tone'], string> = {
   quiet: 'text-slate-600 dark:text-slate-300',
@@ -128,55 +125,48 @@ export function WaitsOn({
   compact: boolean;
 }) {
   if (reasons.length === 0) return null;
+  // The one Callout (warning), so it reads as every other note does (callouts.md).
   if (compact)
     return (
-      <p
-        data-waits-on="compact"
-        className="flex min-w-0 items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-900 dark:bg-amber-500/10 dark:text-amber-100"
-      >
-        <WaitIcon aria-hidden />
-        <span className="min-w-0 truncate">
-          <span className="font-semibold">Waits on</span> {reasons[0]!.text}
-          {reasons.length > 1 ? ` and ${reasons.length - 1} more` : ''}
-        </span>
-      </p>
+      <div data-waits-on="compact" className="min-w-0">
+        <Callout tone="warning" as="p">
+          <span className="block truncate">
+            <span className="font-semibold">Waits on</span> {reasons[0]!.text}
+            {reasons.length > 1 ? ` and ${reasons.length - 1} more` : ''}
+          </span>
+        </Callout>
+      </div>
     );
   return (
-    <section
-      data-waits-on=""
-      aria-label="What it waits on"
-      className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-500/30 dark:bg-amber-500/10"
-    >
-      <h3 className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-amber-900 dark:text-amber-100">
-        <WaitIcon aria-hidden />
-        What it waits on
-      </h3>
-      <ul className="flex flex-col gap-1">
-        {reasons.map((r, i) => {
-          const text = <span className="min-w-0 truncate">{r.text}</span>;
-          const act =
-            r.kind === 'blocker'
-              ? () => onOpen(r.itemId)
-              : r.kind === 'question' && onQuestion
-                ? () => onQuestion(r.threadId)
-                : null;
-          return (
-            <li key={i} className="flex min-w-0 text-[13px] text-amber-950 dark:text-amber-50">
-              {act ? (
-                <button
-                  type="button"
-                  onClick={act}
-                  className="-mx-1.5 flex min-w-0 cursor-pointer items-center rounded-md px-1.5 py-0.5 text-left underline decoration-amber-400/60 underline-offset-2 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:bg-amber-500/20"
-                >
-                  {text}
-                </button>
-              ) : (
-                text
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <section data-waits-on="" aria-label="What it waits on">
+      <Callout tone="warning" size="md" title={<h3 className="font-semibold">What it waits on</h3>}>
+        <ul className="flex flex-col gap-1">
+          {reasons.map((r, i) => {
+            const text = <span className="min-w-0 truncate">{r.text}</span>;
+            const act =
+              r.kind === 'blocker'
+                ? () => onOpen(r.itemId)
+                : r.kind === 'question' && onQuestion
+                  ? () => onQuestion(r.threadId)
+                  : null;
+            return (
+              <li key={i} className="flex min-w-0 text-[13px] text-amber-950 dark:text-amber-50">
+                {act ? (
+                  <button
+                    type="button"
+                    onClick={act}
+                    className="-mx-1.5 flex min-w-0 cursor-pointer items-center rounded-md px-1.5 py-0.5 text-left underline decoration-amber-400/60 underline-offset-2 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:bg-amber-500/20"
+                  >
+                    {text}
+                  </button>
+                ) : (
+                  text
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Callout>
     </section>
   );
 }
