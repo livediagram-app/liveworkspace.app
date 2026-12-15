@@ -200,6 +200,38 @@ describe('a suggestion in the Inbox', () => {
     expect(screen.getByText('Added at the End of the Page')).toBeTruthy();
   });
 
+  // Work Tracker 1856: an agent's suggestion with only a before takes that passage out of the page.
+  it('shows a removal as the lines it removes alone, and Accept and Dismiss carry it out', async () => {
+    const { api, calls } = fakeApi();
+    const index = createFakeIndex();
+    index.inbox.suggestions = [
+      suggestion({ kind: 'remove', before: 'Old rota\nAsk Bob', after: '' }),
+      suggestion({
+        suggestionId: 'sg-2',
+        kind: 'remove',
+        before: 'Pager list',
+        after: '',
+        createdAt: NOW - 30 * MIN,
+      }),
+    ];
+    renderInbox(index, { inbox: { actions: createInboxActions({ api: () => api }) } });
+    expect(await screen.findByText('Removed from the Page')).toBeTruthy();
+    expect(document.querySelectorAll('[data-inbox-suggestion-removed]')).toHaveLength(2);
+    expect(document.querySelectorAll('[data-inbox-suggestion-added]')).toHaveLength(0);
+    fireEvent.click(await screen.findByRole('button', { name: /Accept/ }));
+    await waitFor(() =>
+      expect(screen.getAllByRole('option', { name: /Suggested an edit/ })).toHaveLength(1),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /Dismiss/ }));
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: /Suggested an edit/ })).toBeNull(),
+    );
+    expect(calls.map((c) => c.path).sort()).toEqual([
+      '/projects/kb-1/suggestions/sg-1/accept',
+      '/projects/kb-1/suggestions/sg-2/dismiss',
+    ]);
+  });
+
   it('offers no Accept or Dismiss where this page cannot reach the app', async () => {
     const index = createFakeIndex();
     index.inbox.suggestions = [suggestion()];
