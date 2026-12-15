@@ -539,47 +539,64 @@ function Content({
             </div>
             {step.check === 'questions' ? (
               <>
-                {questions.map((q, i) => (
-                  <QuestionCard
-                    key={q.id}
-                    q={q}
-                    number={i + 1}
-                    busy={busy}
-                    onEdit={() =>
-                      setEditing({
-                        id: q.id,
-                        draft: {
-                          prompt: q.prompt,
-                          explanation: q.explanation ?? '',
-                          passage: q.passage ?? '',
-                          body: q.body,
-                        },
-                      })
-                    }
-                    onAdd={() =>
-                      run(
-                        () =>
-                          apiChangeQuestion(who, documentId, courseId, q.id, { status: 'live' }),
-                        () => reload(),
-                      )
-                    }
-                    onRemove={() =>
-                      // A suggestion goes at once; a live question asks first, as its answers go too.
-                      q.status === 'suggested' ? removeQuestion(q.id) : setDeleting(q)
-                    }
-                  />
-                ))}
+                {/* A question being edited is edited in its own place: its card gives way to the editor. */}
+                {questions.map((q, i) =>
+                  editing?.id === q.id ? (
+                    <QuestionEditor
+                      key={q.id}
+                      initial={editing.draft}
+                      people={people}
+                      pageTitle={step.title}
+                      quote={quote}
+                      busy={busy}
+                      onSave={save}
+                      onCancel={() => setEditing(null)}
+                    />
+                  ) : (
+                    <QuestionCard
+                      key={q.id}
+                      q={q}
+                      number={i + 1}
+                      busy={busy}
+                      onEdit={() =>
+                        setEditing({
+                          id: q.id,
+                          draft: {
+                            prompt: q.prompt,
+                            explanation: q.explanation ?? '',
+                            passage: q.passage ?? '',
+                            body: q.body,
+                          },
+                        })
+                      }
+                      onAdd={() =>
+                        run(
+                          () =>
+                            apiChangeQuestion(who, documentId, courseId, q.id, { status: 'live' }),
+                          () => reload(),
+                        )
+                      }
+                      onRemove={() =>
+                        // A suggestion goes at once; a live question asks first, as its answers go too.
+                        q.status === 'suggested' ? removeQuestion(q.id) : setDeleting(q)
+                      }
+                    />
+                  ),
+                )}
+                {/* A new question's editor comes last; while any is open, the ways to add wait. */}
                 {editing ? (
-                  <QuestionEditor
-                    key={editing.id ?? editing.draft.body.style}
-                    initial={editing.draft}
-                    people={people}
-                    pageTitle={step.title}
-                    quote={quote}
-                    busy={busy}
-                    onSave={save}
-                    onCancel={() => setEditing(null)}
-                  />
+                  questions.some((q) => q.id === editing.id) ? null : (
+                    <QuestionEditor
+                      key={editing.id ?? editing.draft.body.style}
+                      initial={editing.draft}
+                      people={people}
+                      pageTitle={step.title}
+                      quote={quote}
+                      busy={busy}
+                      onSave={save}
+                      onCancel={() => setEditing(null)}
+                    />
+                  )
                 ) : questions.length === 0 ? (
                   <NoQuestionsYet
                     pageTitle={step.title}
