@@ -76,7 +76,7 @@ function PlanBand({
               ? host.openAskAdmin({ owner: summary.owner })
               : host.openUpgrade({ owner: summary.owner })
           }
-          className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg px-4 text-[13px] font-semibold shadow-sm transition duration-micro motion-safe:active:scale-[0.98] max-sm:w-full max-sm:justify-center ${upgrade === 'ask' ? 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700' : 'bg-brand-600 text-white hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-600'}`}
+          className={`inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg px-4 text-[13px] font-semibold shadow-sm transition duration-micro motion-safe:active:scale-[0.98] max-sm:w-full max-sm:justify-center ${upgrade === 'ask' ? 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700' : 'bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700'}`}
         >
           {upgrade === 'ask'
             ? 'Ask an Admin'
