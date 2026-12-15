@@ -17,6 +17,7 @@ import { moveId, stepId } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel } from './DashPanel';
 import { HomeItemMenu, HomeItemName, LiveMark, useHomeItem, type LiveInfo } from './HomeItem';
+import { AppMark } from '../badges';
 import { DOG_EAR_OPEN, DogEar, FilePaper, PreviewFaces } from '../FileCard';
 import { AppCoin, ChangedDot, FileLineText, MarkCoin, useFileFacts } from '../FileMarks';
 import { CloseSmallIcon, GripIcon, MoveLeftIcon, MoveRightIcon, PinIcon } from './home-icons';
@@ -269,6 +270,12 @@ function PinTile({
         pocket={
           <>
             <div className="flex min-w-0 items-center gap-1.5">
+              {/* A phone's mini tile has no coin row: its app's glyph leads its name, as the old tiles did. */}
+              {small ? (
+                <span data-pin-app="" className="flex shrink-0">
+                  <AppMark app={item.app} size={12} />
+                </span>
+              ) : null}
               {line?.changed ? <ChangedDot /> : null}
               <HomeItemName
                 handle={handle}

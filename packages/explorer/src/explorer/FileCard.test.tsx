@@ -8,6 +8,8 @@ import { ToastProvider } from '../ui/Toasts';
 import { CardView } from './CardView';
 import { ExplorerProvider } from './context';
 import { ListView } from './ListView';
+import { SharedList } from './SharedList';
+import { TrashPane } from './TrashPane';
 
 const NOW = Date.now();
 const HOUR = 3_600_000;
@@ -21,6 +23,26 @@ const folder = (id: string, parentId: string | null = null): Folder => ({
   createdAt: 1,
   updatedAt: 1,
 });
+
+function within_(ui: React.ReactNode, index: FakeIndex = createFakeIndex()) {
+  render(
+    <ToastProvider>
+      <ExplorerProvider
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'all' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/open/${i.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        renderThumbnail={(item: Item) => <i data-thumb={item.id} />}
+      >
+        <div data-explorer="">{ui}</div>
+      </ExplorerProvider>
+    </ToastProvider>,
+  );
+  return index;
+}
 
 function draw(
   items: Item[],
@@ -208,6 +230,8 @@ describe('the file card', () => {
     const el = card('item-1');
     fireEvent.dragStart(el, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
     await waitFor(() => expect(el.hasAttribute('data-dragging')).toBe(true));
+    // The slot is empty but for what was there.
+    expect(el.querySelector('.lw-dogear-ghost')!.textContent).toBe('Item 1 was here');
     fireEvent.dragEnd(el);
     expect(el.hasAttribute('data-dragging')).toBe(false);
   });
@@ -266,5 +290,73 @@ describe('a view of folders alone', () => {
         .hasAttribute('data-prism-fit'),
     ).toBe(false);
     expect(markNames(card('item-2'))).toEqual(['Made by AI']);
+  });
+});
+
+describe('a folder row in List view', () => {
+  it('says when it changed in the file rows’ sentence case, not uppercase', () => {
+    draw([makeItem(1)], { folders: [folder('f1')], list: true });
+    const time = document.querySelector('[data-folder-row="f1"] [data-relative-time]')!;
+    expect(time.className).not.toContain('uppercase');
+    expect(time.className).toContain('text-[13px]');
+  });
+});
+
+describe('Shared With Me', () => {
+  it('draws the dog-ear thumbnail, the bare marks and the sentence-case line', () => {
+    const items = [
+      makeItem(1, {
+        sharedVia: 'c',
+        source: 'ai',
+        access: 'view',
+        app: 'livediagram',
+        updatedAt: NOW - 8 * HOUR,
+      }),
+    ];
+    within_(<SharedList items={items} hasMore={false} loadingMore={false} onLoadMore={vi.fn()} />);
+    const row = document.querySelector('[data-shared-row]')!;
+    expect(row.querySelector('[data-row-thumb]')!.className).toContain('lw-dogear-thumb');
+    // Shared and View only are what the list and its Role chip already say.
+    expect(markNames(row, '[data-file-marks] [data-file-mark]')).toEqual(['Made by AI']);
+    expect(row.querySelector('[data-file-line]')!.textContent).toBe('Canvas · 8 hours ago');
+  });
+});
+
+describe('the Trash', () => {
+  // Fresh each time: the fake index's Restore changes the item it was given.
+  const deleted = () => [
+    makeItem(1, {
+      trashedAt: NOW - HOUR,
+      trashReason: 'deleted',
+      purgeAt: NOW + 12 * 86_400_000 - HOUR,
+    }),
+  ];
+  const pane = (mode: 'card' | 'list', trashed = deleted()) => (
+    <TrashPane
+      team={null}
+      mode={mode}
+      items={trashed}
+      hasMore={false}
+      loadingMore={false}
+      onLoadMore={vi.fn()}
+    />
+  );
+
+  it('in Card view draws each as a greyed dog-ear card saying when it goes, with Restore', async () => {
+    const index = within_(pane('card'), createFakeIndex({ items: deleted() }));
+    const el = await waitFor(() => card('item-1'));
+    expect(el.hasAttribute('data-trashed')).toBe(true);
+    expect(el.closest('[data-trash-row="item-1"]')).not.toBeNull();
+    expect(el.querySelector('[data-file-line]')!.textContent).toBe('Deletes in 12 days');
+    fireEvent.click(within(el).getByRole('button', { name: 'Restore Item 1' }));
+    await waitFor(() => expect(index.count('restoreItem')).toBe(1));
+  });
+
+  it('in List view gives each row the dog-ear thumbnail and the same words', async () => {
+    within_(pane('list'), createFakeIndex({ items: deleted() }));
+    const row = await waitFor(() => document.querySelector('li[data-trash-row="item-1"]')!);
+    expect(row.querySelector('[data-row-thumb]')!.className).toContain('grayscale');
+    expect(row.querySelector('[data-days-left]')!.textContent).toBe('Deletes in 12 days');
+    expect(document.querySelector('[data-item-card]')).toBeNull();
   });
 });

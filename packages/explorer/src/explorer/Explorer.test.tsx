@@ -555,7 +555,7 @@ describe('<Explorer>', () => {
     expect(screen.getByText(/^Deleted (\d|[A-Z][a-z]{2} \d)/)).toBeTruthy();
     // Its days left as a meter and words, slate while it has time; the band counts it.
     const meter = document.querySelector<HTMLElement>('[data-days-left]')!;
-    expect(meter.textContent).toBe('30 days left');
+    expect(meter.textContent).toBe('Deletes in 30 days');
     expect(meter.hasAttribute('data-days-soon')).toBe(false);
     expect(document.querySelector('[data-trash-intro]')?.textContent).toContain('1 file');
     expect(document.querySelector('[data-trash-intro]')?.textContent).not.toContain('this week');
@@ -581,9 +581,9 @@ describe('<Explorer>', () => {
     await screen.findByRole('heading', { name: 'My Work' });
     const meters = [...document.querySelectorAll<HTMLElement>('[data-days-left]')];
     const of = (n: string) => meters.find((m) => m.closest(`[data-trash-row="item-${n}"]`))!;
-    expect(of('1').textContent).toBe('5 days left');
+    expect(of('1').textContent).toBe('Deletes in 5 days');
     expect(of('1').hasAttribute('data-days-soon')).toBe(true);
-    expect(of('2').textContent).toBe('Removed at the next clean-up');
+    expect(of('2').textContent).toBe('Deletes today');
     expect(screen.getByText(/because it was empty/)).toBeTruthy();
     expect(of('3').hasAttribute('data-days-soon')).toBe(false);
     const intro = document.querySelector('[data-trash-intro]')!;

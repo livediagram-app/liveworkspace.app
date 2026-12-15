@@ -117,6 +117,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
 
   const { title, crumbs } = heading(view, ctx);
   const layouts = !FIXED_LAYOUT.has(view.kind);
+  // The Trash keeps its own page, its deleted items as cards or rows (one-explorer.md "The file card: a dog-ear
+  // sheet"): Card or List, Details reading as List there.
+  const trashMode = view.kind === 'trash' ? (mode === 'card' ? 'card' : 'list') : null;
   // Lists that span places name where each item lives (livediagram's location chip) and, on Recent and Search,
   // whose it is.
   // A lensed scope lists its subfolders' items too, so each names its folder.
@@ -241,6 +244,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   ) : archivedView && state.items.length === 0 && !empty ? null : view.kind === 'trash' ? (
     <TrashPane
       team={view.team ?? null}
+      mode={trashMode ?? 'list'}
       items={state.items}
       hasMore={state.hasMore && !state.moreFailed}
       loadingMore={state.loadingMore}
@@ -371,8 +375,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         onCreateItem={createItem}
         onCreateFolder={createFolder}
         folderLabel={folderLabel}
-        viewMode={layouts && !teamGone ? mode : undefined}
-        onSetViewMode={layouts && !teamGone ? setMode : undefined}
+        viewMode={teamGone ? undefined : (trashMode ?? (layouts ? mode : undefined))}
+        onSetViewMode={!teamGone && (layouts || trashMode) ? setMode : undefined}
+        viewModes={trashMode ? TRASH_VIEW_MODES : undefined}
         // No filters over nothing: a place with no files (and no filter set) shows none; while it loads they keep
         // their place, so the row never jumps.
         chips={
@@ -438,6 +443,7 @@ function folderSpaceOf(view: ExplorerView, folders: FolderStore): TrashSpace | n
   return null;
 }
 const TEAM_VIEW_MODES = ['card', 'details'] as const;
+const TRASH_VIEW_MODES = ['card', 'list'] as const;
 
 /**
  * The lens as the list takes it, stable while the filters it sends are the same: the index's filters (Edited's

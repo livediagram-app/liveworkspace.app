@@ -9,7 +9,6 @@ import type { Folder, FolderPreview } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { CountBadge, Tooltip } from '@liveworkspace/ui';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
-import { RelativeTimeChip } from '../ui/RelativeTimeChip';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { RENAME_INPUT } from '../ui/classes';
 import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
@@ -17,7 +16,7 @@ import { ItemIcon } from '../ui/icons';
 import { siteOf } from '../words';
 import { AppMark, FolderChip } from './badges';
 import { Faces } from './faces';
-import { ChangedDot, FileLineText, MarkBare, useFileFacts } from './FileMarks';
+import { ChangedDot, FileLineText, MarkBare, RelativeTimeText, useFileFacts } from './FileMarks';
 import { useExplorer } from './context';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
 import { FolderMenu, ItemMenu } from './menus';
@@ -328,7 +327,7 @@ export const FolderRow = memo(function FolderRow({
         </button>
       )}
       {showOwner ? <span className="hidden sm:block" /> : null}
-      <RelativeTimeChip at={folder.updatedAt} />
+      <RelativeTimeText at={folder.updatedAt} />
       {renaming ? (
         <span />
       ) : (
@@ -346,7 +345,7 @@ export const FolderRow = memo(function FolderRow({
 const ROW_THUMB_BOX =
   'lw-dogear-thumb h-7 w-9 shrink-0 [&>[data-thumb-sheet]]:border [&>[data-thumb-sheet]]:border-slate-200 [&>[data-thumb-sheet]]:bg-slate-50 dark:[&>[data-thumb-sheet]]:border-slate-700 dark:[&>[data-thumb-sheet]]:bg-slate-900/40';
 
-function RowThumb({ item }: { item: ShownItem }) {
+export function RowThumb({ item }: { item: ShownItem }) {
   const { renderThumbnail } = useExplorer();
   const thumb = renderThumbnail?.(item, 'row');
   return thumb ? (

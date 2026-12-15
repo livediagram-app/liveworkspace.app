@@ -53,7 +53,7 @@ export function dogEarTint(app: App): CSSProperties {
   };
 }
 
-// While a card is dragged its place holds as a dashed slot. Set after the browser has taken the drag's picture, and
+// While a card is dragged its place holds as an empty dashed slot saying what was there. Set after the browser has taken the drag's picture, and
 // on the DOM, so the picture is the card and no render runs.
 function markDragging(e: React.DragEvent<HTMLElement>, on: boolean) {
   const el = e.currentTarget;
@@ -76,6 +76,7 @@ export function DogEar({
   paper,
   over,
   pocket,
+  ghost,
   children,
 }: {
   attrs: HTMLAttributes<HTMLDivElement> & Record<`data-${string}`, string | undefined>;
@@ -89,6 +90,8 @@ export function DogEar({
   // Over the preview's corners, above the opener: the faces, the phone's capsule, Home's Live mark.
   over?: ReactNode;
   pocket: ReactNode;
+  // What its empty slot says while the card is dragged away ("<title> was here").
+  ghost?: string;
   children?: ReactNode;
 }) {
   const card = useRef<HTMLDivElement>(null);
@@ -145,6 +148,11 @@ export function DogEar({
         </div>
       </div>
       <span aria-hidden className="lw-dogear-fold" />
+      {ghost ? (
+        <span aria-hidden className="lw-dogear-ghost">
+          {ghost}
+        </span>
+      ) : null}
       {children}
     </div>
   );
@@ -305,6 +313,7 @@ export const FileCard = memo(function FileCard({
       app={item.app}
       selected={menu.open}
       trashed={trashed}
+      ghost={drag.draggable ? `${title} was here` : undefined}
       opener={(paper) =>
         renaming ? (
           <span className={DOG_EAR_OPEN}>{paper}</span>

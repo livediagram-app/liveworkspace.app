@@ -9,7 +9,7 @@ import { BrandGlyph } from '@liveworkspace/brand';
 import { Tooltip } from '@liveworkspace/ui';
 import type { ShownItem } from '../data/overlay';
 import { usePersonName } from '../data/usePeople';
-import { useNow } from '../time';
+import { relativeSince, useNow } from '../time';
 import { ArchiveIcon, EyeIcon, GlobeIcon, LinkIcon, SparkleIcon, TeamIcon } from '../ui/icons';
 import { siteOf } from '../words';
 import { useExplorer } from './context';
@@ -121,6 +121,20 @@ export function FileLineText({ line, className = '' }: { line: FileLine; classNa
       >
         {line.text}
       </span>
+    </span>
+  );
+}
+
+/** When a row's folder (or anything without a file's line) last changed, in the file line's sentence case and quiet
+ *  type ("12 min ago"), so folder and file rows read alike. */
+export function RelativeTimeText({ at, className = '' }: { at: number; className?: string }) {
+  const now = useNow();
+  return (
+    <span
+      data-relative-time=""
+      className={`min-w-0 truncate text-[13px] font-medium text-slate-600 dark:text-slate-300 ${className}`}
+    >
+      {now ? relativeSince(at, now) : ''}
     </span>
   );
 }
