@@ -8,6 +8,7 @@ import { CollaboratorsDialog } from '@/components/dialogs/CollaboratorsDialog';
 import { MiniViewRow } from '@/components/calls/mini-view/MiniViewRow';
 import { MeetingInviteDialog, NOBODY_TO_INVITE } from './MeetingInviteDialog';
 import { StartKindSwitch } from './StartKindSwitch';
+import { MEETING_BADGE_MAX_SCREEN_SCALE, meetingBadgeScale } from './MeetingBadges';
 
 // docs/specs/012-collaboration/meetings.md: "Starting a Meeting", "Staying in the Space" (the people list's chip and the
 // mini view) and "Side meetings" (the picker and a row's invite).
@@ -138,5 +139,15 @@ describe('Invite to a Meeting', () => {
     bindWorkbench();
     render(<MeetingInviteDialog people={[]} onSend={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByText(NOBODY_TO_INVITE)).toBeTruthy();
+  });
+});
+
+describe('the In a Meeting badge', () => {
+  it('scales with the character, capped on screen at a close zoom', () => {
+    expect(meetingBadgeScale(1, 1)).toBe(1);
+    expect(meetingBadgeScale(0.8, 0.5)).toBe(0.8);
+    // 180% walking zoom: never more than the cap on screen.
+    expect(meetingBadgeScale(1, 1.8) * 1.8).toBeCloseTo(MEETING_BADGE_MAX_SCREEN_SCALE);
+    expect(meetingBadgeScale(1.5, 3) * 3).toBeCloseTo(MEETING_BADGE_MAX_SCREEN_SCALE);
   });
 });

@@ -54,6 +54,31 @@ const PeopleIcon = lucideGlyph(lucideUsers, 16);
 const PrevIcon = lucideGlyph(lucideChevronLeft, 16);
 const NextIcon = lucideGlyph(lucideChevronRight, 16);
 
+/** How far from the window's right edge the header must end to clear the corner card: its left edge and 16px. */
+function cornerClearNow(): number {
+  const left = document
+    .querySelector<HTMLElement>('[data-corner-row]')
+    ?.getBoundingClientRect().left;
+  return left ? Math.ceil(window.innerWidth - left + 16) : 0;
+}
+
+function useCornerClear(): number {
+  const [clear, setClear] = useState(0);
+  useEffect(() => {
+    const measure = () => setClear(cornerClearNow());
+    measure();
+    const corner = document.querySelector<HTMLElement>('[data-corner-row]');
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    if (corner) observer?.observe(corner);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  return clear;
+}
+
 /** Your level on your own tile: only while your microphone is live. */
 function selfLevel(self: CallSelf): VoiceLevel {
   return self.canSpeak && micOn(self) ? self.level : 0;
@@ -131,6 +156,8 @@ function OpenMeetingView({
   const byId = new Map(ordered.map((p) => [p.id, p]));
   const shown = shownIds.map((id) => byId.get(id)!).filter(Boolean);
 
+  const cornerClear = useCornerClear();
+
   // Focus starts on the leave button, so a keyboard user is in the Meeting, not on the canvas behind it.
   const leaveRef = useRef<HTMLButtonElement>(null);
   useEffect(() => leaveRef.current?.focus({ preventScroll: true }), []);
@@ -167,7 +194,11 @@ function OpenMeetingView({
       onWheel={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.stopPropagation()}
     >
-      <header className="flex h-14 shrink-0 items-center gap-3 px-4 pt-[env(safe-area-inset-top)] sm:px-6">
+      <header
+        className="flex h-14 shrink-0 items-center gap-3 px-4 pt-[env(safe-area-inset-top)] sm:px-6"
+        // Go to Space stands clear of the top-right corner card (Share and the account), never under it.
+        style={cornerClear ? { paddingRight: cornerClear } : undefined}
+      >
         <span
           aria-hidden
           className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-600/10 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300"

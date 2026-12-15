@@ -3,6 +3,7 @@
 import { useStartingTool } from '@/hooks/editor/useStartingTool';
 import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
 import { useOpenWalking } from '../useOpenWalking';
+import { useWalkIntoMeeting } from '@/lib/meeting/useWalkIntoMeeting';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';
 import type { EditorSelectionSlice } from './useEditorSelection';
@@ -48,6 +49,18 @@ export function useEditorModes({
     // Held walking (a Participant) still judges a tab, so a Walk In button starts its character below it.
     walking: canvasTool === 'avatar' && !participant.can.alwaysWalks,
     openWalking: () => {
+      setSelectedId(null);
+      setMultiSelectedIds(new Set());
+      enterWalking();
+    },
+  });
+  // A Meeting is a view of the call, which only walking has (docs/specs/012-collaboration/meetings.md "Starting a
+  // Meeting"): entering one from Edit (Start a Meeting, /new?as=meeting) puts you on the walk, on the Avatar Pad.
+  useWalkIntoMeeting({
+    enabled: !embedMode,
+    loaded: loadedTabIds.has(activeTab.id),
+    walking: canvasTool === 'avatar',
+    enterWalking: () => {
       setSelectedId(null);
       setMultiSelectedIds(new Set());
       enterWalking();

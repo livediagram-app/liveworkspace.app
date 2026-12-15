@@ -42,6 +42,10 @@ and is not set by joining one.
   tiles side by side, **Create a Space** first (pressed while the start shows) and **Start a Meeting** beside it. Start a
   Meeting closes the start, lands the blank Space's Avatar Pad (so everyone has a spot), sets the tab's Opens As to
   Meeting and opens the Meeting view at once. Shown only to an Editor, as the start is.
+- **Into the walk.** A Meeting is a view of the call, which only walking has, so a Meeting entered while you edit (Start a
+  Meeting, `/new?as=meeting`) puts you on the walk, on the Avatar Pad, once the tab's content is here: your own tile and
+  the call's microphone, camera and share are there from the start. A remount of the canvas never leaves the Meeting;
+  changing tab or closing the Space does.
 - **The Explorer's New menu** (liveworkspace's [One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)
   "The New menu's rows") offers livehuddle's two creates as its rows, **Create a Space** first and **Start a Meeting**
   under it, in livehuddle's own Explorer and in liveworkspace.app's (every app's) New menu alike.
@@ -100,7 +104,8 @@ meetings, and the tab's own.
   no clicks, no walk stick reach the walk), and so is everything else that walks or speaks in the Space.
 - **The status.** Everyone in a Meeting wears a badge over their head in the Space: a violet pill with a crossed
   headset and **In a Meeting**, its hover card "<Name> is in a meeting and can't hear the Space." It sits above their
-  name chip and every status, scales with the character and shows at every zoom, so someone walking up sees it before
+  name chip and every status, scales with the character (capped at 1.15 times its own size on screen, so a close
+  walking zoom never makes it dominate) and shows at every zoom, so someone walking up sees it before
   they speak. Your own shows over your own character for the others; you see the Meeting view.
 - **The people list** (the Collaborators modal) shows **In a Meeting** as a chip on everyone in one, your own row
   included, and the mini view's rows say it beside the name.
@@ -140,7 +145,8 @@ meetings, and the tab's own.
 A full-window layer over the canvas (under app dialogs), in the product's surfaces, light and dark:
 
 - **Header**: the Meeting's name (**Meeting**; a Room's name for a room meeting; **Side Meeting** for a side meeting),
-  how many are in it ("3 people"), and at the right the quiet **Go to Space** (or **Leave Meeting** in a side meeting).
+  how many are in it ("3 people"), and at the right the quiet **Go to Space** (or **Leave Meeting** in a side meeting),
+  clear of the top-right corner card (Share and the account), which stays up.
 - **The grid**: one tile per person in the meeting group, you first, then the others by name. Tiles are 16:9, as large
   as fit: one column for one person, two for two to four, three for five to nine; on a phone, one column for one or
   two, two columns otherwise. A tile shows the person's live camera (cover, mirrored for your own) when it is on, else

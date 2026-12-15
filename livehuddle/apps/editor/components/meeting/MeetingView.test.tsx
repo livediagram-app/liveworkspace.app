@@ -52,6 +52,8 @@ describe('<MeetingView>', () => {
     expect(tiles).toEqual(['self', 'a', 'b']);
     // The shown page goes to the call (never your own tile).
     expect(meetingPage()).toEqual(['a', 'b']);
+    // No call here: no call controls, and no stray divider before People.
+    expect(view.querySelector('[data-meeting-controls] [data-strip-divider]')).toBeNull();
     const leave = within(view).getAllByRole('button', { name: 'Go to Space' })[0]!;
     expect(document.activeElement).toBe(leave);
     fireEvent.click(leave);

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StrictMode } from 'react';
 import { renderHook } from '@testing-library/react';
 
 const telemetry = vi.hoisted(() => ({
@@ -7,7 +8,7 @@ const telemetry = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/telemetry', () => telemetry);
 
-import { goToSpace, leftMeeting, switchToMeeting } from './meeting-actions';
+import { goToSpace, leftMeeting, startMeeting, switchToMeeting } from './meeting-actions';
 import { meetingState, resetMeeting } from './meeting-store';
 import { useMeetingOpensAs } from './useMeetingOpensAs';
 
@@ -82,6 +83,30 @@ describe('useMeetingOpensAs', () => {
     );
     expect(meetingState()).not.toBeNull();
     rerender({ inMode: true, tabId: 't3', opensAs: 'space' });
+    expect(meetingState()).toBeNull();
+  });
+
+  it('opens the new tab’s Meeting when the tab changes to one that opens as a Meeting', () => {
+    const { rerender } = renderHook(
+      (p: Parameters<typeof useMeetingOpensAs>[0]) => useMeetingOpensAs(p),
+      { initialProps: { inMode: true, tabId: 't1', opensAs: 'meeting' as 'space' | 'meeting' } },
+    );
+    expect(meetingState()?.meetingId).toBe('space');
+    rerender({ inMode: true, tabId: 't4', opensAs: 'meeting' });
+    expect(meetingState()).toEqual({ meetingId: 'space', kind: 'space' });
+  });
+
+  // QA 2026-12-15: /new?as=meeting started the Meeting before the canvas mounted, and Strict Mode's remount left it.
+  it('keeps a Meeting started before mount through a remount, and leaves once the canvas is gone', async () => {
+    startMeeting('t1');
+    const { unmount } = renderHook(
+      () => useMeetingOpensAs({ inMode: false, tabId: 't1', opensAs: 'meeting' }),
+      { wrapper: StrictMode },
+    );
+    await Promise.resolve();
+    expect(meetingState()).toEqual({ meetingId: 'space', kind: 'space' });
+    unmount();
+    await Promise.resolve();
     expect(meetingState()).toBeNull();
   });
 });

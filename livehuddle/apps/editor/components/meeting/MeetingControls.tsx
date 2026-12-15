@@ -8,7 +8,8 @@ import type { ReactNode } from 'react';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { TOOLBAR_CARD } from '@/components/chrome/toolbar-surface';
 import { CallNames, MeetingSharerName } from '@/components/calls/CallSegment';
-import { CallStripGroup } from '@/components/calls/CallStripGroup';
+import { CallStripGroup, callGroupShows } from '@/components/calls/CallStripGroup';
+import { useCallActions, useCallSelf } from '@/lib/calls/calls-store';
 import { ScreenShareStripGroup, useScreenSharing } from '@/components/calls/ScreenShareStripGroup';
 import { Divider } from '@/components/palette/strip-rail-items';
 
@@ -26,6 +27,8 @@ export function MeetingControls({
 }) {
   const phone = useIsMobileViewport();
   const sharing = useScreenSharing();
+  // The divider before People only while the call's group draws something, never a stray one on its own.
+  const callShows = callGroupShows(useCallSelf(), useCallActions());
   return (
     <div
       role="toolbar"
@@ -39,7 +42,7 @@ export function MeetingControls({
           {sharing ? <ScreenShareStripGroup /> : null}
         </MeetingSharerName.Provider>
       </CallNames.Provider>
-      <Divider />
+      {callShows ? <Divider /> : null}
       {people}
       {leave}
     </div>

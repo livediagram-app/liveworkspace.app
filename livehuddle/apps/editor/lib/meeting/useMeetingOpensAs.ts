@@ -19,6 +19,14 @@ export function useMeetingOpensAs({
   tabId: string;
   opensAs: TabOpensAs;
 }): void {
+  // Changing tab leaves the Meeting. Closing the Space does too, but a remount of the same tab (Strict Mode's, or the
+  // canvas laid again) must not: the leave waits a microtask (a remount mounts again in the same commit) and is dropped if the hook mounted again meanwhile, so a
+  // Meeting started before the canvas mounted (Start a Meeting, /new?as=meeting) survives it.
+  const lastTab = useRef(tabId);
+  useEffect(() => {
+    if (lastTab.current !== tabId) leaveMeeting();
+    lastTab.current = tabId;
+  }, [tabId]);
   const judged = useRef(new Set<string>());
   useEffect(() => {
     if (!inMode || !tabId || judged.current.has(tabId)) return;
@@ -36,5 +44,16 @@ export function useMeetingOpensAs({
     if (wasInMode.current && !inMode) leaveMeeting();
     wasInMode.current = inMode;
   }, [inMode]);
-  useEffect(() => () => leaveMeeting(), [tabId]);
+  useEffect(() => {
+    mounted += 1;
+    return () => {
+      mounted -= 1;
+      queueMicrotask(() => {
+        if (mounted === 0) leaveMeeting();
+      });
+    };
+  }, []);
 }
+
+// Live mounts of the hook: one canvas, so 0 or 1, briefly 2 across a remount.
+let mounted = 0;
