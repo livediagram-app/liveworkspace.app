@@ -4,6 +4,7 @@ Follow the references below only as needed; never upfront.
 
 - ./board-widgets.md - when implementing board widgets: the kinds and edits, the header zone, the palette tiles and drop
 - ./item-types.md - when implementing item types: the catalogue model and checks, its column and route, the Card Types panel, the type editor and every consumer
+- ./card-conditions.md - when implementing card conditions: the condition model and check, Show When tabs, Entry Rules on every move path, state rename and the status track
 - ./item-store.md - when implementing items: the items package, the plan's table, REST routes, room op, editor slice, offline store, undo
 - ./automations.md - when implementing Automations: the rule model, the plan's tables, the queue and runner, the routes and the editor's screen
 - ./plan-board.md - when implementing the Plan board or Plan card: element fields, SVG render, editor components, drag, keyboard, item panel, Fill Tab (boards and Sheets), Focus

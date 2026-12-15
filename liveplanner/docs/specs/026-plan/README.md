@@ -10,6 +10,7 @@ Follow the references below only as needed; never upfront.
 - ./view-as-diagram.md - when working on View As Diagram: a board drawn as a live livediagram diagram in a connected tab (boxes, Blocked By arrows, lanes, critical path), the dialog, redraws and changes from the diagram (the platform's `004-index/diagrams-and-plans.md`)
 - ./session-tabs.md - when working on Session tabs: a queue of cards worked through one at a time (Refinement, Sprint Planning with its estimate tally against capacity, Bug Triage with its close reasons, duplicates and undo, Sprint Review with its demo strip, review feedback and follow-ups), its set-up, sidebar, card, fill button, outcomes in card history, facilitator and timebox
 - ./item-types.md - when working on item types: the type catalogue, custom types and custom fields, the Card Types panel and the type editor
+- ./card-conditions.md - when working on a card type's Show When tabs, a state's Entry Rules or rename, or the card's status track (equal boxes, ticks from history, states it can't enter)
 - ./plan-tour.md - when working on the Plan tour: the guided tour of Plan mode, on the footer's Get Started button once a board or Sheet is open and run on it, its Boards and Sheets tracks, the Dashboards tour, its Settings row and telemetry
 - ./plan-agents.md - when working on how agents (MCP, CLI) read the plan, name columns, types and fields, and change card types
 - ./linked-boards.md - when working on linked boards: the Actions board that collects every action, linked cards kept in step with the canvas, Won't Do
