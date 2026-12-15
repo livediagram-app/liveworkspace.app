@@ -1362,6 +1362,14 @@ export const PLAN_STATUS_FROM_HEADER = chart(
   { types: ['StatusFromHeader'] },
 );
 
+export const PLAN_STATUS_FROM_HEADER_REFUSED = chart(
+  'Plan',
+  'Refused',
+  'Status Moves Refused',
+  "A state in a card header's status track was pressed whose Entry Rules are not met, so the card stayed put.",
+  { types: ['StatusFromHeader'] },
+);
+
 export const PLAN_TABS_CREATED = chart(
   'Plan',
   'Created',
@@ -1831,6 +1839,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_SETUP_CHANGED,
   PLAN_CALENDAR_MOVES,
   PLAN_STATUS_FROM_HEADER,
+  PLAN_STATUS_FROM_HEADER_REFUSED,
   PLAN_VIEW_STATUSES,
   PLAN_VIEW_RANGE,
   PLAN_CARD_STYLES,
@@ -1853,7 +1862,7 @@ export const PLAN_BOARDS: MetricStack = {
   title: 'Plan boards',
   blurb: 'Work on Plan boards: items made, moved, opened, voted on and deleted, and boards set up.',
   members: PLAN_BOARDS_MEMBERS,
-  // Calendar moves, status pill moves, chart statuses, flow chart ranges, card styles, card layouts, webhook secrets regenerated, calendar links reset or
+  // Status moves refused move nothing, so the head leaves them out. Calendar moves, status pill moves, chart statuses, flow chart ranges, card styles, card layouts, webhook secrets regenerated, calendar links reset or
   // changed and roadmap settings changed are slices of Boards Set Up (every
   // Plan·Changed), and time added by hand a slice of Items Added (every Plan·Added), so the head counts them once. A
   // card from a template is already one of Items Added.
@@ -1862,6 +1871,7 @@ export const PLAN_BOARDS: MetricStack = {
       m !== PLAN_CARD_TEMPLATES_USED &&
       m !== PLAN_CALENDAR_MOVES &&
       m !== PLAN_STATUS_FROM_HEADER &&
+      m !== PLAN_STATUS_FROM_HEADER_REFUSED &&
       m !== PLAN_AUTOMATION_SECRETS_REGENERATED &&
       m !== PLAN_CALENDAR_FEEDS_RESET &&
       m !== PLAN_CALENDAR_FEED_OPTIONS &&

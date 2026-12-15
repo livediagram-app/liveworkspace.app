@@ -289,4 +289,15 @@ describe('card conditions in the listing', () => {
       },
     ]);
   });
+
+  it('names a state the plan no longer has by its id, and lists no rules when none are set', () => {
+    const type = {
+      ...ITEM_TYPES[1],
+      entryConditions: { gone: [{ field: 'title', op: 'not_empty' as const }] },
+    };
+    expect(listedType(type, []).entryRules?.[0]?.state).toBe('gone');
+    expect(listedType({ ...ITEM_TYPES[1], entryConditions: {} }, [])).not.toHaveProperty(
+      'entryRules',
+    );
+  });
 });

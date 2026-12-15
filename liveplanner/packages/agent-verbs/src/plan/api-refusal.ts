@@ -98,31 +98,25 @@ interface ApiRefusal {
   message: string;
 }
 
-// The field a refusal names and the limit its value broke (docs/specs/026-plan/items.md "Limits"), from the api's body.
-function refusedFieldOf(body: string): { field?: string; limit?: FieldLimit } {
+// The field a refusal names, the limit its value broke (docs/specs/026-plan/items.md "Limits") and the words it
+// carries (`message`), from the api's body.
+function refusedFieldOf(body: string): { field?: string; limit?: FieldLimit; message?: string } {
   try {
     const parsed: unknown = JSON.parse(body);
     if (!parsed || typeof parsed !== 'object') return {};
-    const { field, limit: raw } = parsed as { field?: unknown; limit?: unknown };
+    const {
+      field,
+      limit: raw,
+      message,
+    } = parsed as { field?: unknown; limit?: unknown; message?: unknown };
     const limit = readFieldLimit(raw);
     return {
       ...(typeof field === 'string' && field ? { field } : {}),
       ...(limit ? { limit } : {}),
+      ...(typeof message === 'string' && message ? { message } : {}),
     };
   } catch {
     return {};
-  }
-}
-
-// The words an api refusal carries (`message`), if any.
-function refusedMessageOf(body: string): string | null {
-  try {
-    const parsed: unknown = JSON.parse(body);
-    const message =
-      parsed && typeof parsed === 'object' ? (parsed as { message?: unknown }).message : undefined;
-    return typeof message === 'string' && message ? message : null;
-  } catch {
-    return null;
   }
 }
 
@@ -136,10 +130,10 @@ export function apiRefusalOf(
   if (err instanceof VerbRefusal) return { code: err.code, message: err.message };
   if (!(err instanceof ApiError) || err.status >= 500) return null;
   const code = err.code ?? `http_${err.status}`;
-  const { field, limit } = refusedFieldOf(err.body);
+  const { field, limit, message } = refusedFieldOf(err.body);
   // A state's Entry Rules (docs/specs/026-plan/card-conditions.md "Agents"): the api's words name the rule missed.
   if (code === 'status_condition') {
-    const said = refusedMessageOf(err.body) ?? "the card doesn't meet that state's Entry Rules";
+    const said = message ?? "the card doesn't meet that state's Entry Rules";
     return {
       code,
       message:
