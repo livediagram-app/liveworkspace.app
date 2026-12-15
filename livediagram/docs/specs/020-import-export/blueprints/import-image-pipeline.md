@@ -6,23 +6,24 @@ adds engineering precision. Defaults are ledgered in [DEFAULTS.md](DEFAULTS.md) 
 Scope, by file (under `apps/editor/lib/import-images/`, except those marked `workbench`, which are in
 `../packages/workbench/src/lib/import-images/`):
 
-| File              | Role                                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------- |
-| `constants.ts`    | (workbench) Every number the pipeline uses, named                                                   |
-| `types.ts`        | (workbench) Sources, hints, outcomes, failures, requests, the report                                |
-| `source.ts`       | (workbench) `readImportImageSource`: a source to bytes + MIME type, or a failure                    |
-| `policy.ts`       | (workbench) `planImageEncoding`, `fallbackOutputType`: the pure encoding decisions                  |
-| `prepare.ts`      | (workbench) `prepareImportImage`: decode, plan, encode, pick, cap, through an injected `ImageCodec` |
-| `upload-error.ts` | (workbench) `failureFromUploadError`: an upload rejection to a named failure                        |
-| `session.ts`      | (workbench) `createImportImageSession`: concurrency, offline budget, short-circuit, logging         |
-| `attach.ts`       | `attachImportImages`: key dedupe, element patching, progress, the report                            |
-| `report.ts`       | (workbench) `emptyImportImageReport`, `describeImportImageReport`: tallies and the dialog copy      |
-| `webp.ts`         | (workbench) `createWebpEncoder`: canvas WebP, else the on-demand WASM encoder, detection remembered |
-| `browser.ts`      | `browserImageCodec`, `createBrowserImportImageSession`: the DOM codec + the api/offline wiring      |
-| `index.ts`        | Public surface for importers (everything but the browser wiring)                                    |
-| `test-fakes.ts`   | (workbench) Fake codec and typed image blobs for the unit tests; imported by tests only             |
+| File               | Role                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------- |
+| `constants.ts`     | (workbench) Every number the pipeline uses, named                                                   |
+| `types.ts`         | (workbench) Sources, hints, outcomes, failures, requests, the report                                |
+| `source.ts`        | (workbench) `readImportImageSource`: a source to bytes + MIME type, or a failure                    |
+| `policy.ts`        | (workbench) `planImageEncoding`, `fallbackOutputType`: the pure encoding decisions                  |
+| `prepare.ts`       | (workbench) `prepareImportImage`: decode, plan, encode, pick, cap, through an injected `ImageCodec` |
+| `upload-error.ts`  | (workbench) `failureFromUploadError`: an upload rejection to a named failure                        |
+| `session.ts`       | (workbench) `createImportImageSession`: concurrency, offline budget, short-circuit, logging         |
+| `attach.ts`        | `attachImportImages`: key dedupe, element patching, progress, the report                            |
+| `report.ts`        | (workbench) `emptyImportImageReport`, `describeImportImageReport`: tallies and the dialog copy      |
+| `webp.ts`          | (workbench) `createWebpEncoder`: canvas WebP, else the on-demand WASM encoder, detection remembered |
+| `browser-codec.ts` | (workbench) `createBrowserImageCodec`: the DOM codec, given the app's WASM WebP loader              |
+| `browser.ts`       | `createBrowserImportImageSession`: the shared codec + the api/offline wiring                        |
+| `index.ts`         | Public surface for importers (everything but the browser wiring)                                    |
+| `test-fakes.ts`    | (workbench) Fake codec and typed image blobs for the unit tests; imported by tests only             |
 
-Only `browser.ts` touches the DOM or the network; every other module runs in Node under Vitest.
+Only `browser-codec.ts` and `browser.ts` touch the DOM or the network; every other module runs in Node under Vitest.
 
 ## Domain and naming
 
@@ -124,7 +125,7 @@ The WebP step of the browser codec (`webp.ts`, pure; D11, D12). State: `nativeSu
 `null` from here makes `prepareImportImage` encode the fallback type (JPEG for a JPEG source,
 else PNG).
 
-`loadWasm` in `browser.ts` is `(await import('@jsquash/webp/encode')).default`: a dynamic import,
+`loadWebpWasm` in `browser.ts` (passed to `createBrowserImageCodec`) is `(await import('@jsquash/webp/encode')).default`: a dynamic import,
 so the glue is its own chunk; jSquash picks `webp_enc_simd.wasm` or `webp_enc.wasm` with
 `wasm-feature-detect` and fetches it through `new URL(…, import.meta.url)`, which the bundler emits
 as a hashed `_next/static/media/*.wasm` asset.

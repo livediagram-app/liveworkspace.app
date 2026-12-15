@@ -189,9 +189,12 @@ no AI feature in liveplanner, and gets every one back at once when they turn it 
 - **Ask AI**: no row in the footer's Tools and no Ask AI mode in Search ([ask-ai.md](ask-ai.md)).
 - **Automations**: no Describe a Rule, and no AI actions (Summarise, Card Type, Triage) in the action picker; a rule's
   existing AI steps stay and run as the rule's.
+- **Add from Photo** stays, without its AI ([card-from-photo.md "No AI"](card-from-photo.md#no-ai)): the photo is
+  chosen and the card filled in by hand; nothing is read or sent to an AI.
 
 The api refuses each for them too (`403 ai_off`, nothing run or counted): Describe a Plan (`/api/plan-drafts`),
-Describe a Form (`/api/form-drafts`), Describe a Rule, Plan AI (`/api/plan-ai`, even with built-in AI picked) and Ask,
+Describe a Form (`/api/form-drafts`), Describe a Rule, Plan AI (`/api/plan-ai`, even with built-in AI picked), Add from
+Photo's read (`/api/card-photo`) and Ask,
 whether they come in person, through an API token, the CLI or an assistant. One person's No AI hides AI from them
 alone, never from others in the same plan.
 

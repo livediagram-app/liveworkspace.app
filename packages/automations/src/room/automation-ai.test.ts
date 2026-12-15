@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TelemetryWireEvent } from '@liveworkspace/telemetry';
-import { AI_FAILED, AI_SLOW, type AiRequest } from '../ai';
+import { BUILT_IN_VISION_MODEL } from '@liveworkspace/ai';
+import { AI_FAILED, AI_SLOW, requestHasPicture, type AiContent, type AiRequest } from '../ai';
 import {
   AUTOMATION_AI_MODEL,
   AUTOMATION_AI_TIMEOUT_MS,
@@ -100,6 +101,27 @@ describe('one ask', () => {
     );
     await ask({ run }, request, undefined);
     expect(run).toHaveBeenLastCalledWith(AUTOMATION_AI_MODEL, expect.anything(), undefined);
+  });
+
+  it("sends a request holding a picture to built-in AI's vision model", async () => {
+    const run = vi.fn(async () => ({ response: '{}' }));
+    const seeing: AiRequest<AiContent> = {
+      ...request,
+      messages: [
+        { role: 'system', content: 's' },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: '{}' },
+            { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,AA' } },
+          ],
+        },
+      ],
+    };
+    expect(requestHasPicture(seeing)).toBe(true);
+    expect(requestHasPicture(request)).toBe(false);
+    await ask({ run }, seeing, undefined);
+    expect(run).toHaveBeenLastCalledWith(BUILT_IN_VISION_MODEL, expect.anything(), undefined);
   });
 
   it('answers the same failure for a model that errs', async () => {

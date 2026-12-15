@@ -65,6 +65,13 @@ import { useBoardFilter } from './useBoardFilter';
 import { useToday } from '@/hooks/ui/useToday';
 import { DUE_SOON_DAYS } from '@liveplanner/plan-art';
 import { usePlanCellBase } from './usePlanCellBase';
+import { entryDefaultType } from './card-entry';
+import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
+import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
+import { useIsOfflineProject } from '@/hooks/persistence/useIsOfflineProject';
+import { CardPhotoHost } from '@/components/card-photo/CardPhotoHost';
+import type { CardPhotoAt } from '@/components/card-photo/CardPhotoDialog';
 
 // A board with no set-up has no done statuses.
 const NO_FINISHED: readonly string[] = [];
@@ -163,6 +170,14 @@ export function PlanBoardView({
   const shownFilter = useDeferredValue(applied);
   // The cell whose title box is open (docs/specs/026-plan/plan-board.md "Add a card"), and the card a chip started it with.
   const [adding, setAdding] = useState<EntryCell | null>(null);
+  // Add from Photo's dialog, over the cell it was opened from (docs/specs/026-plan/card-from-photo.md).
+  const [photoAt, setPhotoAt] = useState<CardPhotoAt | null>(null);
+  const editorHere = !!useOptionalEditorContext();
+  const aiOn = useAiEnabled();
+  const online = useOnline();
+  const offlinePlan = useIsOfflineProject(
+    editorHere ? (plan?.itemsScope?.projectId ?? null) : null,
+  );
   // What this person has collapsed here, columns and swimlanes, remembered on this browser (docs/specs/026-plan/
   // plan-board.md "Collapse Column").
   const collapse = useBoardCollapsed(element.id);
@@ -438,6 +453,45 @@ export function PlanBoardView({
       if (open) plan?.openItem(id);
       return id;
     };
+  // Add from Photo (card-from-photo.md "Where it starts"): exactly who sees Add Card, in the editor (never an embed),
+  // on a plan the server holds a photo for. Dimmed on an Offline plan and while the browser is offline.
+  const photoBlocked: 'offline-plan' | 'offline' | null = offlinePlan
+    ? 'offline-plan'
+    : online
+      ? null
+      : 'offline';
+  const mayPhoto = mayAdd && editorHere && !!plan?.itemsScope;
+  const openPhoto = (
+    status: string,
+    lane: LaneHead | undefined,
+    cell: readonly Item[],
+    photo?: { file: File; more: boolean },
+  ) => {
+    const first = entryDefaultType(addTypes, status);
+    if (!first || photoBlocked) return;
+    setPhotoAt({
+      status,
+      laneKey: lane?.key ?? '',
+      columnName: columnName(status),
+      ...(withLanes && lane?.label ? { laneLabel: lane.label } : {}),
+      firstTypeId: first.id,
+      add: addInto(status, lane, cell),
+      ...(photo ? { file: photo.file, more: photo.more } : {}),
+    });
+  };
+  // The dialog closed: focus goes back to its cell's camera button.
+  const closePhoto = () => {
+    const was = photoAt;
+    setPhotoAt(null);
+    if (!was) return;
+    requestAnimationFrame(() =>
+      boardRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-plan-status="${CSS.escape(was.status)}"][data-plan-lane="${CSS.escape(was.laneKey)}"] [data-card-photo-trigger]`,
+        )
+        ?.focus(),
+    );
+  };
   // The box closed: on Escape, focus goes back to its cell's Add Card.
   const closeAdding = (how: 'cancel' | 'done') => {
     const was = adding;
@@ -522,6 +576,7 @@ export function PlanBoardView({
     startAdding,
     closeAdding,
     addInto,
+    photo: mayPhoto ? { aiOn, blocked: photoBlocked, open: openPhoto } : null,
     toneOf,
     toggleColumn,
     reorder,
@@ -567,6 +622,7 @@ export function PlanBoardView({
       }}
     >
       <RunRevealContext value={runReveal}>{board}</RunRevealContext>
+      <CardPhotoHost at={photoAt} types={addTypes} onClose={closePhoto} />
     </MaximisableSlot>
   );
 }

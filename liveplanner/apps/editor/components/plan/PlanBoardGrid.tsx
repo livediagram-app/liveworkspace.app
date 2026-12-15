@@ -19,6 +19,8 @@ import { planBoardColumnHeads } from './PlanBoardColumnHeads';
 import { FilterEmptyHint } from './FilterEmptyHint';
 import { PlanContentCursors } from './PlanContentCursors';
 import type { PlanBoardViewValues } from './plan-board-view-values';
+import { CardPhotoButton } from '@/components/card-photo/CardPhotoButton';
+import { CellPhotoDrop } from '@/components/card-photo/CellPhotoDrop';
 
 export function planBoardGrid(v: PlanBoardViewValues) {
   const {
@@ -126,6 +128,7 @@ function planBoardLaneCell(
     quick,
     showAll,
     canFilter,
+    photo,
   } = v;
   const cell = col.lanes.find((l) => l.laneKey === lane.key)?.items ?? [];
   if (shutColumns.has(col.column.id)) {
@@ -175,8 +178,10 @@ function planBoardLaneCell(
   const clearance =
     v.look.endClearance && laneIndex === v.lanes.length - 1 ? v.look.endClearance : '';
   return (
-    <div
+    <CellPhotoDrop
       key={col.column.id}
+      enabled={!!photo && !photo.blocked}
+      onPhoto={(p) => photo?.open(col.column.status, lane, cell, p)}
       {...{ [COLUMN_ATTR]: col.column.id }}
       data-plan-status={col.column.status}
       data-plan-lane={lane.key}
@@ -242,13 +247,25 @@ function planBoardLaneCell(
       ) : mayAdd && !addInHead ? (
         // It folds away while a drop gap shows here (plan-board.md "Add Card steps aside").
         <CellAddRow folded={!!slotHere} gap={simplified ? 6 : 8}>
-          <AddCardButton
-            palette={palette}
-            label={firstEmpty ? 'Add Your First Card' : 'Add Card'}
-            onStart={() => startAdding({ status: col.column.status, laneKey: lane.key })}
-          />
+          {/* Add from Photo's camera at the row's right end: on the row's hover and focus, always on touch. */}
+          <div className="group/add-row flex items-center gap-1">
+            <AddCardButton
+              palette={palette}
+              label={firstEmpty ? 'Add Your First Card' : 'Add Card'}
+              onStart={() => startAdding({ status: col.column.status, laneKey: lane.key })}
+            />
+            {photo ? (
+              <CardPhotoButton
+                palette={palette}
+                aiOn={photo.aiOn}
+                blocked={photo.blocked}
+                className="ml-auto opacity-0 transition-opacity focus-within:opacity-100 group-hover/add-row:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none"
+                onOpen={(p) => photo.open(col.column.status, lane, cell, p)}
+              />
+            ) : null}
+          </div>
         </CellAddRow>
       ) : null}
-    </div>
+    </CellPhotoDrop>
   );
 }

@@ -310,7 +310,7 @@ person follows [Which key wins](#which-key-wins), and says which AI it runs on.
 
 One shared component, `AiSource` (`@liveworkspace/settings-ui/ai-source`), drawn under the field of every AI feature:
 Describe a Plan, Describe a Form, Describe a Rule, the AI steps, livediagram's photo reader, livedocuments' Describe a
-Page and liveknowledge's Ask, Describe to Set Up and Describe the Structure.
+Page, liveplanner's Add from Photo and liveknowledge's Ask, Describe to Set Up and Describe the Structure.
 
 - **Built-in AI**: a small sparkle mark, "Built-in AI", and the feature's own allowance as its quiet second line
   ("Plans and forms share 20 drafts a day").
@@ -343,7 +343,10 @@ Page and liveknowledge's Ask, Describe to Set Up and Describe the Structure.
   built-in AI only. AI Settings and Ask's Answer With say which is in use and link to the shared setting
   ([search-and-ask.md](../../../../liveknowledge/docs/specs/030-knowledgebase/search-and-ask.md#which-key-answers)).
 - **liveplanner**: Describe a Plan, Describe a Form and Describe a Rule
-  ([describe-a-plan.md](../../../../liveplanner/docs/specs/026-plan/describe-a-plan.md#which-ai-drafts-it)).
+  ([describe-a-plan.md](../../../../liveplanner/docs/specs/026-plan/describe-a-plan.md#which-ai-drafts-it)), and Add
+  from Photo, whose read sends a photo on Ask's rules and day
+  ([card-from-photo.md](../../../../liveplanner/docs/specs/026-plan/card-from-photo.md#which-ai-reads-it); built-in AI
+  reads it as [ask.md "Built-in AI reads pictures"](../020-ask/ask.md#built-in-ai-reads-pictures) says).
 - **Every app's Automations**: Describe a Rule runs on the person's key; the AI steps run on built-in AI
   ([automations.md](../018-automations/automations.md#ai)).
 - **Every app but liveknowledge**: Ask AI in the footer's Tools ([ask.md](../020-ask/ask.md)), whose source line is the

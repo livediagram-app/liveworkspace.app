@@ -808,6 +808,15 @@ export const EXACT: Readonly<Record<string, string>> = {
     'A Plan AI turn made its changes to the open Board, Sheet, Form or Dashboard tab.',
   'Plan|Undone|PlanAiChange':
     "Someone pressed Undo under a Plan AI answer, taking back that turn's changes.",
+  'Plan|Opened|CardFromPhoto':
+    "Someone opened Add from Photo from a column's camera button, or by dropping a photo on a column.",
+  'Plan|Used|CardFromPhoto': 'Someone sent a photo from Add from Photo for AI to suggest a card.',
+  'Plan|Created|CardFromPhoto': "Someone added a card from Add from Photo's review.",
+  'Plan|Closed|CardFromPhoto':
+    'Someone closed Add from Photo after a photo was read, without adding a card from it.',
+  'Plan|Cleared|CardFromPhotoSuggestion':
+    "Someone added a card from a photo after unticking or changing at least one of the AI's suggestions.",
+  'Plan|Ran|CardFromPhoto': 'The service asked AI to read a photo for a new card.',
   'Plan|Used|SavedFilter': "Someone applied one of a board's saved filters by pressing its chip.",
   'Plan|Used|CardTemplate':
     'Someone started a card from one of its card type’s templates in Add a Card, so it began filled in.',
@@ -2885,6 +2894,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Plan|Tested':
     'Someone tried an automation rule on a card with Test on a Card, changing nothing.',
   'Plan|Ran': "Someone ran an automation rule by hand from a card's menu.",
+  'Plan|Closed': 'Someone closed a Plan dialog or panel.',
+  'Plan|Cleared': 'Someone cleared or corrected something on a Plan.',
   'Plan|Undone': 'Someone took back changes made for them on a plan, such as a Plan AI turn’s.',
   'Plan|Created':
     'Someone started a Plan tab from Start Planning (the value says which: a Board, Sheet, Dashboard or Visualisation tab, or a suggested dashboard), or saved a new automation rule.',

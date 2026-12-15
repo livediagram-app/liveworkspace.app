@@ -2,6 +2,7 @@
 // docs/specs/030-forms/describe-a-form.md): the first, and one more with the check's words when the reply doesn't
 // read, never the model's own earlier text. Shared by plan-drafts.ts and form-drafts.ts, so both read a reply alike.
 import { readAiReply, type AiRequest } from '@liveplanner/items';
+import type { AiContent } from '@liveworkspace/automations';
 import type { AskKeyFailure } from '@liveworkspace/automations/room';
 import { ask, type AutomationsAi } from '../plan-room/automations/automation-ai';
 
@@ -22,7 +23,8 @@ type DraftAsked<D> =
 export async function askForDraft<O extends Read>(input: {
   client: AutomationsAi;
   gateway: string | undefined;
-  request: (previous?: Refused) => AiRequest;
+  // A request may hold a picture (Add from Photo).
+  request: (previous?: Refused) => AiRequest<AiContent>;
   read: (reply: Record<string, unknown>) => O;
   onAsk?: () => void;
   // How long one ask may take (a call on a person's key, whose model thinks, is given longer).

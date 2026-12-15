@@ -475,6 +475,18 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'card-from-photo',
+    title: 'Add a Card from a Photo',
+    description:
+      'Take or pick a photo of an object, check what AI suggests for the card, and add it with the photo on it.',
+    keywords:
+      'photo photograph picture image camera snap scan take picture add card from photo object item asset inventory broken repair parcel ai suggest suggestions title description labels fields vision read photo drop paste upload attachment cover privacy location exif no ai',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'connect-github',
     title: 'Connect GitHub',
     description:

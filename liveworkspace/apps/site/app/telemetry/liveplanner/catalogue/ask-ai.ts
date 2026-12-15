@@ -65,3 +65,64 @@ export const PLAN_AI_RAN = chart(
   'The api asking the model for a Plan AI turn (a reply that did not read is asked once more).',
   { types: ['PlanAi'], rising: 'neutral' },
 );
+
+// Add from Photo, a column's camera button (docs/specs/026-plan/card-from-photo.md "Telemetry"): a photo sent to be
+// read, a card added from the review, a read closed with no card, suggestions unticked or changed, and the api's asks.
+// Never the photo, a suggestion or which AI. Opening it (Plan·Opened·CardFromPhoto) counts in the Plan charts that take
+// every type of their event.
+
+export const CARD_FROM_PHOTO_READ = chart(
+  'Plan',
+  'Used',
+  'Photos Read for Cards',
+  'A photo sent from Add from Photo for AI to suggest a card.',
+  { types: ['CardFromPhoto'] },
+);
+
+export const CARD_FROM_PHOTO_ADDED = chart(
+  'Plan',
+  'Created',
+  'Cards Added from Photos',
+  'A card added from Add from Photo’s review, with or without its suggestions.',
+  { types: ['CardFromPhoto'] },
+);
+
+export const CARD_FROM_PHOTO_CLOSED = chart(
+  'Plan',
+  'Closed',
+  'Photo Reads Left Unused',
+  'Add from Photo closed after a photo was read, with no card added from it.',
+  { types: ['CardFromPhoto'], rising: 'bad' },
+);
+
+export const CARD_FROM_PHOTO_CLEARED = chart(
+  'Plan',
+  'Cleared',
+  'Photo Suggestions Corrected',
+  'A card added from a photo after unticking or changing at least one of the AI’s suggestions.',
+  { types: ['CardFromPhotoSuggestion'], rising: 'neutral' },
+);
+
+export const CARD_FROM_PHOTO_RAN = chart(
+  'Plan',
+  'Ran',
+  'Photo Reads Asked',
+  'The api asking the model to read a photo for a card (a reply that did not read is asked once more).',
+  { types: ['CardFromPhoto'], rising: 'neutral' },
+);
+
+// Ask AI's, Plan AI's and Add from Photo's charts, in the order the Dialogs & Panels stack shows them (./features.ts).
+export const AI_PANEL_CHARTS = [
+  ASK_AI_QUESTIONS,
+  ASK_AI_SOURCES_OPENED,
+  ASK_AI_ANSWERS_COPIED,
+  ASK_AI_SWITCHED,
+  PLAN_AI_ASKED,
+  PLAN_AI_UNDONE,
+  PLAN_AI_RAN,
+  CARD_FROM_PHOTO_READ,
+  CARD_FROM_PHOTO_ADDED,
+  CARD_FROM_PHOTO_CLOSED,
+  CARD_FROM_PHOTO_CLEARED,
+  CARD_FROM_PHOTO_RAN,
+] as const;

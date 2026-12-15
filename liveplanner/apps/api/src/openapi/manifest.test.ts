@@ -142,6 +142,7 @@ describe('OpenAPI manifest ↔ dispatch parity', () => {
     expect([...handled.keys()].sort()).toEqual([
       'account',
       'ask',
+      'card-photo',
       'community',
       'events',
       'folders',

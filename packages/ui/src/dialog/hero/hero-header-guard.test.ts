@@ -74,6 +74,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
     'the public roadmap page’s dialogs, in that page’s own look for its visitors',
   'liveplanner/apps/editor/components/plan/ItemPanel.tsx':
     'the card itself: its title is the card’s title field',
+  'liveplanner/apps/editor/components/card-photo/CardPhotoDialog.tsx':
+    'Add from Photo: the photo is its header and drop zone (Direction 3, Photo First, approved for Work Tracker 1825)',
 };
 
 function* sources(dir: string): Generator<string> {

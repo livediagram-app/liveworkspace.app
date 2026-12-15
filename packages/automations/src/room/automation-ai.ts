@@ -4,12 +4,13 @@
 // (`automation_ai_days`, one row a day, bumped by markAiAsked) and from Describe a Rule's asks: two indexed reads. No binding, a model that errs or takes too long: the
 // ask answers its reason and never throws. What is asked and what an answer writes are each app's.
 import {
+  BUILT_IN_VISION_MODEL,
   ModelCallError,
   isKeyFailureKind,
   type AiKeyFailureKind,
   type KeyProviderId,
 } from '@liveworkspace/ai';
-import { AI_FAILED, AI_SLOW, type AiRequest } from '../ai';
+import { AI_FAILED, AI_SLOW, requestHasPicture, type AiContent, type AiRequest } from '../ai';
 import type { Sql } from './sql';
 
 // The part of the Workers AI binding Automations calls.
@@ -98,10 +99,11 @@ export type Asked =
   { ok: true; raw: unknown } | { ok: false; reason: string; keyFailure?: AskKeyFailure };
 
 // One call, bounded by the timeout; the model's own error and a gateway's refusal are the same failure to a rule.
-// A call on a key fails in the provider's fixed words (model-failure.ts), and says which failure a person fixes.
+// A call on a key fails in the provider's fixed words (model-failure.ts), and says which failure a person fixes. A
+// request holding a picture goes to built-in AI's vision model (ask.md "Built-in AI reads pictures").
 export async function ask(
   client: AutomationsAi,
-  request: AiRequest,
+  request: AiRequest<AiContent>,
   gateway: string | undefined,
   timeoutMs: number = AUTOMATION_AI_TIMEOUT_MS,
 ): Promise<Asked> {
@@ -112,7 +114,7 @@ export async function ask(
   try {
     const raw = await Promise.race([
       client.run(
-        AUTOMATION_AI_MODEL,
+        requestHasPicture(request) ? BUILT_IN_VISION_MODEL : AUTOMATION_AI_MODEL,
         { ...request, chat_template_kwargs: { enable_thinking: false } },
         gateway ? { gateway: { id: gateway } } : undefined,
       ),

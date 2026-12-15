@@ -1,0 +1,83 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Add a Card from a Photo',
+  description:
+    'Photograph an object and AI suggests the card’s title, description, labels and fields. Check each one, then add the card with the photo on it.',
+  path: '/help/plan/card-from-photo/',
+});
+
+<ArticleLayout
+  path="plan/card-from-photo"
+  title="Add a Card from a Photo"
+  description="Photograph a broken chair, a parcel or a prototype, check what AI suggests, and add the card with the photo on it."
+  categoryTitle="Plan"
+  categorySlug="plan"
+>
+
+Turning something in front of you into a card no longer means typing it out. **Add from Photo** takes one photo of an object, has AI suggest the card's title, a short description, labels and the fields its card type has, lets you check and change every suggestion, and only then adds the card to the column, with the photo on it.
+
+## Take or Pick the Photo
+
+- **On a board**, each column's **+ Add Card** row has a camera button at its right end. On a computer it shows when you point at the row or Tab to it; on a phone or tablet it is always there. On a board in a dashboard slot it sits beside the column's **+**.
+- **Drop a photo** on a column's empty space (not on a card, which attaches the picture to that card instead). The column rings and reads **Drop to Add from Photo**. Only an image does anything.
+- **In the dialog** on a computer, press **Choose Photo**, drop a photo on it, or paste one (Ctrl or ⌘ V).
+- **On a phone**, the first time shows **Take Photo** and **Choose Photo** with a word on what is sent. After that, the camera button opens the camera straight away; cancel the camera to get **Choose Photo** and pick one from your library instead.
+
+The card lands in that column (and that swimlane), exactly as **+ Add Card**'s would.
+
+## Check the Suggestions
+
+While AI reads the photo, a line sweeps across it. Then each suggestion is a row with a tick:
+
+- **Untick** a suggestion that's wrong. It stays in view, struck through, and isn't used. Tick it again to use it.
+- **Click a value** to change it. A changed value is yours: it loses its tick.
+- A row AI left empty reads **Not in the photo**. Click it to fill it in.
+- The card type chip starts as the column's own. Pick another and the title, description, labels and any field with the same name carry over. A type you pick stays picked for the next photo until you close the dialog.
+- **Fill In Myself** stops waiting and opens the rows empty, the photo kept.
+
+Press **Add Card** (or Enter in the title) to add it, or **Add and Open** (Shift and Enter) to open the new card to set its Assignee, Priority, Due date and the rest. **Cancel** adds nothing and uploads nothing. Nothing is added until you press Add Card.
+
+After each card the dialog is ready for the next photo, and a strip at its foot shows a thumbnail of each card you've added. Press one to open that card. On a phone, the camera half of **Add Card** adds the card and opens the camera for the next object in one press.
+
+## What AI Fills, and What It Never Does
+
+AI fills the **title**, a short **description** (make, model, colour, damage, words printed on it), up to five **labels** (preferring ones your cards already use), and a field only where the photo plainly shows it: a serial number, a price tag, a date printed on a box, a Choice option that fits, a yes or no like **Damaged**.
+
+It never fills the Assignee, Priority, Estimate, Start or Due dates, Status, or any field that is the team's judgement. If the photo is blurry, too dark, too far away or shows no object, it says so and suggests what to try.
+
+## Where the Photo Goes
+
+With **Keep Photo on Card** on, the photo is added to the card's **Attachments** as its cover, or to its first Image field. If the card type has neither and you're an Editor, Attachments is turned on for that type as part of the add (the dialog says so). A Participant's photo is kept only where the type already holds pictures.
+
+The photo on the card is a copy made in your browser: at most 2,048 pixels, with its location and camera details removed. It is uploaded only when you press Add Card.
+
+## Privacy
+
+Before you choose a photo, the dialog says where it goes. What is sent to the AI:
+
+- A small copy of the photo (at most 1,024 pixels), made in your browser **without its location** or any other camera details.
+- The card type's name and the names of the fields AI may fill, up to 50 of the labels already on your cards, and the column's name.
+
+Never sent: your name or email, the plan's name, other cards, other tabs, or the full photo. Nothing of the read is kept: not the small copy, and not what AI answered. On built-in AI the photo goes to Cloudflare Workers AI on liveworkspace's account; on your own [AI key](/help/account-and-data/ai-keys/), to that provider under your key's terms. AI is told never to name, identify or describe a person, so a photo of people and no object is answered as unreadable.
+
+## Which AI Reads It
+
+The same as [AI on a Tab](/help/plan/plan-ai/): your own or your team's AI key, unless you picked built-in AI, else built-in AI. On built-in AI each photo counts as one of your 30 built-in AI questions a day (with subscriptions on, 1 AI credit). On your own key there is no daily limit.
+
+If AI can't help (it isn't set up, it failed, your day's questions are used, or your key needs attention), the rows open empty with the photo kept and a note saying why, so you can still add the card yourself. When you're offline the dialog says so with **Retry**; the photo needs a connection to be kept.
+
+## With No AI
+
+With No AI turned on in Settings, Add from Photo stays as a quick way to add a card with a photo on it: choose the photo and the rows open empty for you to fill in. Nothing is sent to any AI.
+
+## Who Can Use It
+
+**Editors** and **Participants** who can add cards see the camera button. **Viewers** don't. You need to be signed in: without an account, the dialog asks you to sign in (your plan stays as it is), and **+ Add Card** still works.
+
+## For Agents
+
+There is no separate tool for this. An agent that reads pictures looks at the photo itself, uploads it with `upload_plan_image`, then adds the card with `change_items`: its title, fields, and the picture's id in Attachments or an Image field.
+
+</ArticleLayout>

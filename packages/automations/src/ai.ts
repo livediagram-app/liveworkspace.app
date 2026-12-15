@@ -34,8 +34,17 @@ export const AI_NOT_ASKED = 'Not asked: a step before it failed';
 export const STEP_NOT_DONE = 'Not done: a step before it failed';
 export const AI_EMPTY = "The AI's summary came out empty";
 
-export interface AiRequest {
-  messages: { role: 'system' | 'user'; content: string }[];
+/** A part of a message as Workers AI takes it: words, or a picture as a `data:` URL (liveplanner's Add from Photo;
+ *  liveworkspace/docs/specs/020-ask/ask.md "Built-in AI reads pictures"). */
+export type AiContentPart =
+  { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
+/** A message's content: words, or parts holding a picture. */
+export type AiContent = string | AiContentPart[];
+
+/** What an ask sends. Its messages are words (`Content` a string); a request that may hold a picture is an
+ *  `AiRequest<AiContent>`, which the room's `ask` takes. */
+export interface AiRequest<Content extends AiContent = string> {
+  messages: { role: 'system' | 'user'; content: Content }[];
   response_format: {
     type: 'json_schema';
     json_schema: { name: string; schema: Obj; strict: true };
@@ -143,3 +152,9 @@ export function plainSummary(text: string, own: string, max = AUTOMATION_AI_SUMM
   const space = head.lastIndexOf(' ');
   return `${(space > max / 2 ? head.slice(0, space) : head).trimEnd()}…`;
 }
+
+/** Whether a request holds a picture: the room's `ask` sends it to built-in AI's vision model. */
+export const requestHasPicture = (request: Pick<AiRequest<AiContent>, 'messages'>): boolean =>
+  request.messages.some(
+    (m) => typeof m.content !== 'string' && m.content.some((p) => p.type === 'image_url'),
+  );

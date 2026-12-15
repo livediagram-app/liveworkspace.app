@@ -86,6 +86,7 @@ export const ORDER: readonly string[] = [
   'plan/automations',
   'plan/describe-a-plan',
   'plan/plan-ai',
+  'plan/card-from-photo',
   'plan/connect-github',
   'plan/calendar-feed',
   'plan/public-roadmap',

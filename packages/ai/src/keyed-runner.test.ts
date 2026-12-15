@@ -5,7 +5,12 @@ import { KEYED_MIN_TOKENS, keyedRequest, keyedRunner } from './keyed-runner';
 import { ModelCallError } from './model-failure';
 import { claudeRequest } from './claude-request';
 import { openAiRequest } from './openai-request';
-import { builtInInput } from './built-in-client';
+import {
+  BUILT_IN_MODEL,
+  BUILT_IN_VISION_MODEL,
+  builtInInput,
+  builtInModelFor,
+} from './built-in-client';
 import { messageText } from './model-request';
 
 const KEY = 'sk-ant-api03-planted-secret-key-4f2a';
@@ -126,9 +131,70 @@ describe('a message with a picture', () => {
     ]);
   });
 
-  it('goes to built-in AI as its text alone', () => {
-    const input = builtInInput({ system: 's', messages: [picture], maxTokens: 10, effort: 'low' });
-    expect(input.messages[1]).toEqual({ role: 'user', content: 'Crop 1:\n' });
+  it("goes to built-in AI as Workers AI's content parts, to the vision model", () => {
+    const request = { system: 's', messages: [picture], maxTokens: 10, effort: 'low' as const };
+    const input = builtInInput(request);
+    expect(input.messages[1]).toEqual({
+      role: 'user',
+      content: [
+        { type: 'text', text: 'Crop 1:' },
+        { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,AAAA' } },
+      ],
+    });
+    expect(builtInModelFor(request)).toBe(BUILT_IN_VISION_MODEL);
+    // Text alone is unchanged, to the text model.
+    const words = { ...request, messages: [{ role: 'user' as const, content: 'Hi' }] };
+    expect(builtInInput(words).messages[1]).toEqual({ role: 'user', content: 'Hi' });
+    expect(builtInModelFor(words)).toBe(BUILT_IN_MODEL);
+    expect(messageText(picture.content)).toBe('Crop 1:\n');
     expect(messageText('plain')).toBe('plain');
+  });
+
+  it('is asked of a key with its picture, from a Workers AI request', () => {
+    const request = keyedRequest({
+      messages: [
+        { role: 'system', content: 'Read it.' },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: '{"typeName":"Task"}' },
+            { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,QUJD' } },
+            // Anything but a picture's data URL is no picture: left out, never fetched.
+            { type: 'image_url', image_url: { url: 'https://x.example/a.jpg' } },
+            { type: 'other' },
+          ],
+        },
+      ],
+    });
+    expect(request.messages).toEqual([
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: '{"typeName":"Task"}' },
+          { type: 'image', mediaType: 'image/jpeg', data: 'QUJD' },
+        ],
+      },
+    ]);
+  });
+
+  it('leaves out a data URL that is not base64 or has no bytes, and a part that is no object', () => {
+    const request = keyedRequest({
+      messages: [
+        {
+          role: 'user',
+          content: [
+            'stray words',
+            null,
+            { type: 'image_url', image_url: { url: 'data:image/svg+xml,%3Csvg%2F%3E' } },
+            { type: 'image_url', image_url: { url: 'data:image/png' } },
+            { type: 'image_url', image_url: { url: 42 } },
+            { type: 'text', text: 'Only this.' },
+          ],
+        },
+      ],
+    });
+    expect(request.messages).toEqual([
+      { role: 'user', content: [{ type: 'text', text: 'Only this.' }] },
+    ]);
   });
 });
