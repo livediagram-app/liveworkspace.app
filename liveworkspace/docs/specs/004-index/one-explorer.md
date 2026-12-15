@@ -907,6 +907,62 @@ Explorer and liveworkspace.app (`explorer/FolderPrism.tsx`):
   opaque fill of the same colour instead.
 - **Rows.** In the List and Details layouts a folder's glyph is filled with a gradient of the first three apps'
   colours inside it (slate for one holding only folders; the muted outline for an empty one), 18 px.
+- **No empty row.** A folder with no app's items (empty, or holding only folders) has no badges, so its pocket holds
+  no badge row: it shrinks to its name and count, and the papers behind show more (Work Tracker 1853). A view of only
+  folders never keeps a row a file's marks would have used.
+
+#### The file card: a dog-ear sheet
+
+A file card is drawn as a sheet of paper with its top-right corner folded over, answering the folder's top-left tab,
+so a grid of folders and files reads as one family (owner, 2026-12-15, Work Tracker 1857, Option 1 "Dog-ear" of the
+"Explorer file cards redesign" canvas, with Option 2's faces and Option 3's capsule). One part draws it for every
+app's Explorer and liveworkspace.app (`explorer/FileCard.tsx`), built from the folder card's own parts: its light
+(`prismTint` of the item's app), its back, glow and frosted pocket (explorer.css `.lw-prism*`, and `.lw-dogear` for
+what differs), and the frost's budget.
+
+- **The sheet.** The folder's 18 px corners and size (258 px tall, 204 px on a phone), washed and lit from its
+  top-right corner by its app's colour, as a folder of one app is. The corner is cut away and its fold lies on the
+  sheet, the fold's underside in the app's colour (28 px, 22 px on a phone). The edge is an inside hairline, so it
+  follows the cut; the shadow below is the folder's, drawn on a layer behind the sheet. No filter and no other blur.
+- **The preview stands in it.** The host's real snapshot (`renderThumbnail`) stands in the sheet like the folder's
+  papers, 10 px in from its edges (8 px on a phone), 158 px tall (120 on a phone, 112 compact), with the papers'
+  corners and shadow. Every app's item shows its own picture there. An item with nothing to draw (`summary.empty`)
+  asks for no picture: its app's prism on its own light says "No preview yet".
+- **The pocket.** The folder's frosted pocket over the sheet's foot holds the name (15 px extra bold, 13.5 px on a
+  phone, two lines at most, then an ellipsis), the line under it and the coin row. It grows to fit a second line.
+- **The line under the name.** In sentence case, with what the item is: "Canvas · 10 days ago", "Slide deck · 2
+  hours ago". The kind is the app's ("Canvas", "Plan", "Design", "Space", "Knowledgebase"), and a document's is its
+  leading page kind ("Slide deck", "Article", "Infographic", "Flashcards"; "Document" until one is chosen) from
+  `summary.pageKind`. When someone else changed it since you last opened it, a brand dot stands before the name and
+  the line says who and when, strong: "Sam edited 2 hours ago" (your own edits never count). When people are in it now
+  (a live call about it or in it), a live green dot and "Priya and Sam are here" take the line.
+- **The coin row.** The app's coin (its prism in its accent on a white disc), then the marks, each a glyph on a quiet
+  coin, named for a screen reader and on hover. Up to four marks on a desktop card, then "+N" (two on a phone, where
+  more fold into one capsule, below).
+- **The marks.** Where it lives: Team (people), Shared (a link: it has a live share link, or you reach it through one)
+  or Public (a globe, which wins over Shared). Private has no mark: most files are, so it is the quiet default, and
+  hovering the app's coin and the Details view still say "Only you". Made by AI keeps its violet sparkle, the only
+  mark with a colour. Pinned to Home (a pin, from the pins store). View only (an eye, when your access is View).
+  Archived (the archive box, where Search lists it among live files).
+- **Faces on the preview's corner.** When people are in it now, up to three faces stand on the preview's top-right
+  corner in a near-opaque pill (no blur), named with the same words as the line.
+- **On a phone, a capsule.** With more than two marks on a phone card, the marks leave the coin row and fold into one
+  capsule on the preview's top-left corner, each glyph bare and named, so the row never overflows.
+- **States.** Hovered (a pointer), the card rises 2 px, its light brightens and its fold lifts. Keyboard focus is the
+  Explorer's brand ring, drawn on the sheet's own edge so it follows the fold. Its menu open (the ⋯ or a
+  right-click), it wears the brand ring, a brand tick before the name and the brand wash on the pocket, as a folder
+  does. Dragged onto a folder, its place in the grid holds as a dashed slot while the folder answers ("Move into
+  <name>"). Under reduced motion nothing moves.
+- **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" on its
+  last day), and Restore sits at the end of the coin row.
+- **List and Home.** A List row draws the same: a small dog-ear thumbnail, the app's glyph, the brand dot, the name
+  and the bare marks, then the faces and the same line in its Updated column. Home's Pinned tiles are the same card,
+  compact (its Live mark stays on the preview's top-left corner).
+- **Cost.** The card asks nothing of its own: its marks and words come from the list read (`lastEdit`, `call`,
+  `access`, `purgeAt`, `summary`) and the pins store, read once a page. Its one blur is the pocket's, under the
+  folder's budget; the faces and the capsule are near-opaque fills.
+- **Not yet.** Selecting several cards at once, and a bar of what they can all do, is a separate feature: the
+  Explorer has no selection model.
 
 #### Cards on a phone
 

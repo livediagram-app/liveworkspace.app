@@ -174,6 +174,9 @@ type Item = {
   lastOpenedAt: number | null;
   hiddenFromRecent: boolean; // the person hid it from Recent
   sharedVia: string | null; // the share code, when they reach it only through a link
+  // On `GET /items` (every view but the Trash, never the Drive mirror or the export), for the file card's marks:
+  lastEdit?: { editor: ItemEditor; at: number } | null; // its newest `edited` event: who and when, null with none
+  call?: ItemPresence | null; // the live call about it or in it now ({people, names, link}), null with none
 };
 type ItemSummary = {
   elements?: number;
@@ -181,6 +184,7 @@ type ItemSummary = {
   bytes?: number;
   mode?: string;
   empty?: boolean; // nothing to draw: no tab, or an empty first tab
+  pageKind?: 'slide' | 'article' | 'infographic' | 'flashcard'; // livedocuments: its first tab's first page's kind
   hasContent?: boolean; // anything on any tab; false (or never pushed) feeds the empty clean-up
   [k: string]: unknown;
 }; // ≤ 2 KB
@@ -218,6 +222,7 @@ as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an 
 |                                |                     | once New's items leave them (each item shows once). The cost is those eight                                                                                                                                |
 |                                |                     | rows, in the same batch; each statement still stops at its `LIMIT`.                                                                                                                                        |
 |                                |                     | `dash=1` (any first page) adds `dash`, Home's dashboard: the person's pins, Live Now over the past hour, the saved layout and the live calls of the answer's items ([Home's dashboard](#homes-dashboard)). |
+|                                |                     | Every view but `trash` gives each item its `lastEdit` (the newest `edited` event's actor and time, read through `events_item`) and its `call` (as `dash.calls` reads it), for the file card's marks: two statements over the answer's ids (at most about 60), run beside the items' own read, never one per item. Not for the Drive mirror or the export. |
 | `POST /items`                  | person              | `{app, id?, title?, folderId?, teamId?, intent?, source?, agent?}` → 201                                                                                                                                   |
 |                                |                     | `{item, grant}`. The index makes the id unless the client names the one it                                                                                                                                 |
 |                                |                     | minted (409 `item_exists` when taken, 409 `item_purging` while a purged item                                                                                                                               |
@@ -476,8 +481,8 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
     `link` the call's Participant link. One statement over those ids (at most about 60), on `item_calls_item` and
     `item_calls_space`.
   - `layout`: the person's saved layout (`{main, side}`, `normaliseHomeLayout`), or null for none.
-    The statements ride in the page's batch; `calls` is one more statement after it, asked only when the answer holds
-    any item.
+    The statements ride in the page's batch; `calls` is the items' `call`, read beside them (above), so it costs no
+    statement of its own.
 - **`GET /pins`** → `{pins}`, as `dash.pins`: for an item's menu away from Home.
 - **`PUT /pins/:itemId`** `{replace?}` → 204: pins the item last. Already pinned: 204, nothing changes. 404 for an
   item the person doesn't reach or one in the Trash (the same answer as a missing one), 409 `archived` for one in
@@ -984,7 +989,9 @@ is read whole, as before.
 Items push only what is derived from their content, from their Durable Object, on idle, at most once a
 minute, with retries ([When a push fails](#when-a-push-fails)):
 
-- `PUT /app/items/:id/summary`: `{summary, updatedAt}`. An `updatedAt` more than five minutes ahead is taken as
+- `PUT /app/items/:id/summary`: `{summary, updatedAt}`. A livedocuments document's summary carries `pageKind`, its
+  first tab's first page's kind once one is chosen, so the Explorer can call it a slide deck, an article, an
+  infographic or flashcards. An `updatedAt` more than five minutes ahead is taken as
   now, as an event's `at` is: a clock running fast can't pin the item to the top of every list, where a later push
   could never bring it down.
   `updatedAt` is the item's newest content save, so it is also the item's revision: the index keeps it as the item's
