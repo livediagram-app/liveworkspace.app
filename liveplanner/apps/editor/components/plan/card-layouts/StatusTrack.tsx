@@ -6,7 +6,8 @@
 // misses is marked unavailable, with the rule on hover and to a screen reader, and refused. A step moves the card for
 // whoever may edit it (with an Undo, as the header pill's move has); a Viewer reads it. How long the card has been in
 // its state is on the current box's hover and its spoken name, never in the box. Below 640 px it folds to one bar of
-// equal segments, "Step 3 of 5" and Move to {next}.
+// equal segments, "Step 3 of 5" and Move to {next}. Opened from an Inbox status move (inbox-focus.tsx), the box the card
+// moved to is ringed and the one it left dashed, with who moved it and when under the track.
 import { useState } from 'react';
 import {
   itemStatusSince,
@@ -16,7 +17,7 @@ import {
   type ItemTypeDef,
   itemStatus,
 } from '@liveplanner/items';
-import { CheckIcon, Tooltip, lucideGlyph } from '@liveplanner/ui';
+import { CheckIcon, Tooltip, lucideGlyph, relativeSince } from '@liveplanner/ui';
 import { lucideLock } from '@liveworkspace/icons/lucide';
 import { haptic } from '@liveworkspace/workbench/lib/haptics';
 import { useCardHistory } from '@/hooks/plan/useCardHistory';
@@ -25,6 +26,7 @@ import { track } from '@/lib/telemetry';
 import { blockedNeeds, statusOptionsOf } from '../status-options';
 import { undoStatusMove } from '../status-undo';
 import { useCardThreadsContext } from '../threads/CardThreadsContext';
+import { InboxTag, useInboxFocus } from '../inbox-focus';
 import {
   daysBetween,
   nextStep,
@@ -96,11 +98,13 @@ export function StatusTrack({
     enabled: !!scope && options.length > 0,
   });
   const left = useLeftStates(item.id, current);
+  const inboxFocus = useInboxFocus();
   const visited = visitedStatuses(history.visited, current, left);
   const steps = statusTrack(options, current, visited);
   if (steps.length === 0) return null;
   const time = timeInState(daysBetween(itemStatusSince(item), now));
   const at = steps.findIndex((s) => s.state === 'current');
+  const moved = movedMark(inboxFocus, steps, now);
   const move = (to: TrackStep) => {
     if (!canEdit || to.state === 'current' || to.excluded) return;
     // Its Entry Rules unmet: refused, saying which (the api's one check refuses it too).
@@ -135,6 +139,7 @@ export function StatusTrack({
     const next = nextStep(steps);
     return (
       <div data-status-track="compact" className="flex flex-col gap-1.5 px-4 pb-2 pt-1">
+        {moved ? <MovedLine text={moved.text} /> : null}
         <div aria-hidden className="flex gap-1">
           {steps.map((s) => (
             <span
@@ -189,9 +194,13 @@ export function StatusTrack({
     );
   }
 
-  return (
+  const row = (
     <div data-status-track="" className="flex min-w-0 items-center gap-3 px-4 pb-3 pt-1 sm:px-6">
-      <ol aria-label="Status" className="flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto">
+      <ol
+        aria-label="Status"
+        // Room for the Inbox's ring around a box, which the row's scroll would otherwise clip.
+        className={`flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto ${moved ? 'p-1' : ''}`}
+      >
         {steps.map((s, i) => {
           const label = stepLabel(s, canEdit, time);
           const look =
@@ -203,6 +212,13 @@ export function StatusTrack({
                   ? 'bg-brand-50 text-brand-800 dark:bg-brand-500/15 dark:text-brand-200'
                   : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
           const shape = `${i === 0 ? 'rounded-l-lg' : ''} ${i === steps.length - 1 ? 'rounded-r-lg' : ''}`;
+          // The Inbox's status move: the box it went to ringed, the one it left dashed.
+          const mark =
+            moved?.to === s.status
+              ? 'relative z-10 ring-2 ring-amber-400 ring-offset-2 ring-offset-white dark:ring-offset-slate-900'
+              : moved?.from === s.status
+                ? 'outline-dashed outline-2 -outline-offset-2 outline-amber-500/80 dark:outline-amber-400/80'
+                : '';
           const body = (
             <>
               {s.state === 'current' ? (
@@ -215,7 +231,7 @@ export function StatusTrack({
               <span className="min-w-0 truncate">{s.name}</span>
             </>
           );
-          const base = `flex h-8 w-full min-w-0 items-center justify-center gap-1 px-2.5 text-[12px] font-semibold ${shape} ${look}`;
+          const base = `flex h-8 w-full min-w-0 items-center justify-center gap-1 px-2.5 text-[12px] font-semibold ${shape} ${look} ${mark}`;
           // Every box the same width, whatever its name (Work Tracker 1848); the row scrolls when they don't fit.
           return (
             <li key={s.status} className="flex min-w-[6.5rem] flex-1 basis-0">
@@ -253,5 +269,48 @@ export function StatusTrack({
       </ol>
       {end}
     </div>
+  );
+  return moved ? (
+    <div data-inbox-focus="status" className="flex flex-col">
+      {row}
+      <div className="-mt-1.5 px-4 pb-3 sm:px-6">
+        <MovedLine text={moved.text} />
+      </div>
+    </div>
+  ) : (
+    row
+  );
+}
+
+// The Inbox's status move as the track draws it: the step it went to and the one it left (by id, or by name where the
+// move names a status by its name), and the line under the track. Null without one, or when the track holds neither.
+export function movedMark(
+  focus: ReturnType<typeof useInboxFocus>,
+  steps: readonly TrackStep[],
+  now: number,
+): { to: string | null; from: string | null; text: string } | null {
+  if (focus?.kind !== 'status') return null;
+  const find = (s: string | null) =>
+    s === null ? null : (steps.find((t) => t.status === s || t.name === s) ?? null);
+  const to = find(focus.to);
+  const from = find(focus.from);
+  if (!to && !from) return null;
+  const who = focus.by ?? 'Someone';
+  const left = from?.name ?? focus.from;
+  const ago = relativeSince(focus.at, now);
+  return {
+    to: to?.status ?? null,
+    from: from?.status ?? null,
+    text: `${who} moved it here${left ? ` from ${left}` : ''}${ago ? ` · ${ago}` : ''}`,
+  };
+}
+
+function MovedLine({ text }: { text: string }) {
+  return (
+    <p className="flex min-w-0">
+      <InboxTag>
+        <span className="min-w-0 truncate">{text}</span>
+      </InboxTag>
+    </p>
   );
 }

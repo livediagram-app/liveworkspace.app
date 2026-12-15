@@ -21,6 +21,14 @@ import { ConversionHandoff } from '@/components/dialogs/ConversionHandoff';
 import { LocalMovePrompt } from '@/components/dialogs/LocalMovePrompt';
 import { EditorContext } from './EditorContext';
 import { EditorView } from './EditorView';
+import { InboxCardGone, InboxCardLoading } from '@/components/inbox-card/inbox-card-states';
+import { InboxCardGoneNotice } from '@/components/inbox-card/InboxCardGoneNotice';
+
+// The Inbox's card page draws one card, not the editor (workbench-embeds.md "The card page"): loaded on its own.
+const InboxCardView = dynamic(
+  () => import('@/components/inbox-card/InboxCardView').then((m) => m.InboxCardView),
+  { ssr: false, loading: () => <InboxCardLoading /> },
+);
 import { useEditorState } from './useEditorState';
 import { takeAccessEnded } from '@/lib/access-notice';
 import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
@@ -127,6 +135,27 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // Whose data the owner-scoped providers read: nobody's while the reader is the 'self' placeholder,
   // which a project kept Offline opens under (docs/specs/006-project/offline-mode.md "Instant open").
   const ownerId = state.selfParticipant?.id === 'self' ? null : (state.selfParticipant?.id ?? null);
+  // The Inbox's card page (workbench-embeds.md "The card page"): the card alone, or why it can't be shown, said to
+  // the Inbox as `card-gone`. Never the editor's status cards: the Inbox draws its own row around it.
+  if (surface === 'inbox-card') {
+    if (state.projectTrashed.trashed || projectNotFound || archivedHere || loadError)
+      return (
+        <InboxCardGoneNotice reason={state.projectTrashed.trashed ? 'deleted' : 'no-access'}>
+          <InboxCardGone reason={state.projectTrashed.trashed ? 'deleted' : 'no-access'} />
+        </InboxCardGoneNotice>
+      );
+    if (loadingProject || sharePasswordGate) return <InboxCardLoading />;
+    return (
+      <EditorContext.Provider value={state}>
+        <MentionContext.Provider value={state.commentMentions}>
+          <CommentReactionsProvider value={state.commentReactions}>
+            <InboxCardView />
+          </CommentReactionsProvider>
+        </MentionContext.Provider>
+      </EditorContext.Provider>
+    );
+  }
+
   // Archived by its owner (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): the index refused the
   // grant as `archived`, or this browser holds it archived. It doesn't open; Change Folder moves it out, from the
   // Explorer's Archived. A frame can't take the person there, so it offers only the way back.

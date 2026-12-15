@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_TYPES, STATUS_SINCE_FIELD, type Item, type ItemTypeDef } from '@liveplanner/items';
-import { StatusTrack } from './StatusTrack';
+import { InboxFocusProvider } from '../inbox-focus';
+import { StatusTrack, movedMark } from './StatusTrack';
 
 // docs/specs/026-plan/plan-board.md "The card layouts" and card-conditions.md "The status track": a move on the
 // status track has an Undo, which puts the card back in its old status with when it entered it. Its boxes are all one
@@ -246,5 +247,61 @@ describe('the status track’s unavailable states (Work Tracker 1851)', () => {
       name: 'Move to Done, unavailable: needs POC Needed is ticked',
     });
     expect(next.getAttribute('aria-disabled')).toBe('true');
+  });
+});
+
+// liveworkspace/docs/specs/004-index/inbox-reading.md "Status-move notices": opened from the Inbox, the box the card
+// moved to is ringed, the one it left dashed, and who moved it and when is said under the track.
+describe('the status track’s Inbox mark (Work Tracker 1862)', () => {
+  const focus = (by: string | null, from: string | null, to: string) => ({
+    kind: 'status' as const,
+    from,
+    to,
+    by,
+    at: NOW - 2 * 3_600_000,
+  });
+  const marked = (f: ReturnType<typeof focus> | null) =>
+    render(
+      <InboxFocusProvider focus={f}>
+        <StatusTrack
+          item={card({ status: 'doing', [STATUS_SINCE_FIELD]: NOW })}
+          type={ITEM_TYPES[1]}
+          statuses={STATUSES}
+          canEdit
+          onSave={vi.fn()}
+          now={NOW}
+          compact={false}
+        />
+      </InboxFocusProvider>,
+    );
+
+  it('rings where it went, dashes where it left, and says who moved it', () => {
+    const { container } = marked(focus('Priya', 'todo', 'doing'));
+    expect(container.querySelector('[data-inbox-focus="status"]')).toBeTruthy();
+    const current = container.querySelector('[aria-current="step"]')!;
+    expect(current.className).toContain('ring-amber-400');
+    const left = screen.getByRole('button', { name: /^To Do/ });
+    expect(left.className).toContain('outline-dashed');
+    expect(screen.getByText(/^Priya moved it here from To Do · 2 hours ago$/)).toBeTruthy();
+  });
+
+  it('reads a move named by its statuses’ names, and a mover it wasn’t told', () => {
+    marked(focus(null, 'To Do', 'In Progress'));
+    expect(screen.getByText(/^Someone moved it here from To Do/)).toBeTruthy();
+  });
+
+  it('marks nothing outside the Inbox, or for a move to a state the track doesn’t hold', () => {
+    const { container, unmount } = marked(null);
+    expect(container.querySelector('[data-inbox-focus]')).toBeNull();
+    unmount();
+    const other = marked(focus('Priya', 'gone1', 'gone2'));
+    expect(other.container.querySelector('[data-inbox-focus]')).toBeNull();
+  });
+});
+
+describe('movedMark', () => {
+  it('is null without a status focus', () => {
+    expect(movedMark({ kind: 'card' }, [], NOW)).toBeNull();
+    expect(movedMark(null, [], NOW)).toBeNull();
   });
 });

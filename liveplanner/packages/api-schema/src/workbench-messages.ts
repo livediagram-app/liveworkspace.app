@@ -73,6 +73,45 @@ export type WorkbenchOpenTarget =
 // The workbench moves a workspace frame.
 export type OpenMessage = { type: 'liveplanner:open'; v: 1; to: WorkbenchOpenTarget };
 
+// The Inbox's card page (`/embed/card`, docs/specs/013-workspace/workbench-embeds.md "The card page"): which card the
+// Inbox shows and where on it to look, and what the page says back.
+export type InboxCardFocus =
+  | { kind: 'card' }
+  | { kind: 'thread'; threadId: string }
+  | { kind: 'field'; field: string }
+  | { kind: 'due' }
+  | { kind: 'status'; from: string | null; to: string; by: string | null; at: number };
+export type InboxFocusMessage = {
+  type: 'liveplanner:inbox-focus';
+  v: 1;
+  cardId: string;
+  focus: InboxCardFocus;
+};
+export type CardReadyMessage = {
+  type: 'liveplanner:card-ready';
+  v: 1;
+  cardId: string;
+  role: WorkbenchRole;
+};
+export type CardGoneReason = 'deleted' | 'no-access';
+export type CardGoneMessage = {
+  type: 'liveplanner:card-gone';
+  v: 1;
+  cardId: string;
+  reason: CardGoneReason;
+};
+export type CardActedVerb = 'reply' | 'resolve' | 'edit';
+export type CardActedMessage = {
+  type: 'liveplanner:card-acted';
+  v: 1;
+  cardId: string;
+  verb: CardActedVerb;
+};
+// The Inbox's keys pressed in the page while no field of the card has the keyboard.
+export const INBOX_CARD_KEYS = ['j', 'k', 'e', 'h', 'u', 'Enter', 'Escape'] as const;
+export type InboxCardKey = (typeof INBOX_CARD_KEYS)[number];
+export type CardKeysMessage = { type: 'liveplanner:card-keys'; v: 1; key: InboxCardKey };
+
 // What the page sends its workbench, and what the workbench sends the page.
 export type PageToWorkbenchMessage =
   | HelloMessage
@@ -81,9 +120,13 @@ export type PageToWorkbenchMessage =
   | SelectionMessage
   | RenewMessage
   | EndedMessage
-  | PlaceMessage;
+  | PlaceMessage
+  | CardReadyMessage
+  | CardGoneMessage
+  | CardActedMessage
+  | CardKeysMessage;
 export type WorkbenchToPageMessage =
-  HelloAckMessage | TicketMessage | RevealMessage | ThemeMessage | OpenMessage;
+  HelloAckMessage | TicketMessage | RevealMessage | ThemeMessage | OpenMessage | InboxFocusMessage;
 type WorkbenchMessage = PageToWorkbenchMessage | WorkbenchToPageMessage;
 
 export const WORKBENCH_MESSAGE_TYPES = [
@@ -99,6 +142,11 @@ export const WORKBENCH_MESSAGE_TYPES = [
   'liveplanner:ended',
   'liveplanner:place',
   'liveplanner:open',
+  'liveplanner:inbox-focus',
+  'liveplanner:card-ready',
+  'liveplanner:card-gone',
+  'liveplanner:card-acted',
+  'liveplanner:card-keys',
 ] as const;
 
 // Which side is parsing: the page reads `to-page` messages, a workbench `to-workbench` ones. A known
@@ -125,6 +173,13 @@ const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number
 const ROLES: readonly unknown[] = ['view', 'participate', 'edit'];
 const REASONS: readonly unknown[] = ['expired', 'revoked', 'trashed', 'refused'];
 const SCHEMES: readonly unknown[] = ['light', 'dark'];
+const GONE: readonly unknown[] = ['deleted', 'no-access'];
+const VERBS: readonly unknown[] = ['reply', 'resolve', 'edit'];
+const KEYS: readonly unknown[] = INBOX_CARD_KEYS;
+// A status's name, as a column names it (bounded as a tab's name is).
+const NAME_MAX_LENGTH = 200;
+const isName = (v: unknown): v is string =>
+  isString(v) && v.length >= 1 && v.length <= NAME_MAX_LENGTH;
 
 const isRefList = (v: unknown): v is string[] =>
   Array.isArray(v) &&
@@ -209,7 +264,53 @@ const TO_WORKBENCH: Record<string, Parser> = {
     REASONS.includes(m.reason)
       ? { type: 'liveplanner:ended', v: 1, reason: m.reason as WorkbenchEndReason }
       : null,
+  'liveplanner:card-ready': (m) =>
+    isId(m.cardId) && ROLES.includes(m.role)
+      ? { type: 'liveplanner:card-ready', v: 1, cardId: m.cardId, role: m.role as WorkbenchRole }
+      : null,
+  'liveplanner:card-gone': (m) =>
+    isId(m.cardId) && GONE.includes(m.reason)
+      ? {
+          type: 'liveplanner:card-gone',
+          v: 1,
+          cardId: m.cardId,
+          reason: m.reason as CardGoneReason,
+        }
+      : null,
+  'liveplanner:card-acted': (m) =>
+    isId(m.cardId) && VERBS.includes(m.verb)
+      ? { type: 'liveplanner:card-acted', v: 1, cardId: m.cardId, verb: m.verb as CardActedVerb }
+      : null,
+  'liveplanner:card-keys': (m) =>
+    KEYS.includes(m.key)
+      ? { type: 'liveplanner:card-keys', v: 1, key: m.key as InboxCardKey }
+      : null,
 };
+
+// A focus the Inbox names, bounded; null for anything else.
+function inboxFocusOf(focus: unknown): InboxCardFocus | null {
+  if (typeof focus !== 'object' || focus === null) return null;
+  const f = focus as Fields;
+  switch (f.kind) {
+    case 'card':
+      return { kind: 'card' };
+    case 'due':
+      return { kind: 'due' };
+    case 'thread':
+      return isId(f.threadId) ? { kind: 'thread', threadId: f.threadId } : null;
+    case 'field':
+      return isId(f.field) ? { kind: 'field', field: f.field } : null;
+    case 'status':
+      return isName(f.to) &&
+        (f.from === null || isName(f.from)) &&
+        (f.by === null || isName(f.by)) &&
+        isCount(f.at)
+        ? { kind: 'status', from: f.from, to: f.to, by: f.by, at: f.at }
+        : null;
+    default:
+      return null;
+  }
+}
 
 function openTargetOf(to: unknown): WorkbenchOpenTarget | null {
   if (typeof to !== 'object' || to === null) return null;
@@ -222,6 +323,12 @@ function openTargetOf(to: unknown): WorkbenchOpenTarget | null {
 }
 
 const TO_PAGE: Record<string, Parser> = {
+  'liveplanner:inbox-focus': (m) => {
+    const focus = inboxFocusOf(m.focus);
+    return isId(m.cardId) && focus
+      ? { type: 'liveplanner:inbox-focus', v: 1, cardId: m.cardId, focus }
+      : null;
+  },
   'liveplanner:open': (m) => {
     const to = openTargetOf(m.to);
     return to === null ? null : { type: 'liveplanner:open', v: 1, to };

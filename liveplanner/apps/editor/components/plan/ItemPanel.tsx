@@ -185,6 +185,12 @@ export function ItemPanelEmbedded(
     onClose?: () => void;
     // Room in px kept under the Details column, for what floats over the page's corner (a Session tab's cluster).
     detailsInset?: number;
+    // The Inbox's card (items.md "The card in the Inbox"): drawn in its type's own layout (a Session tab's card keeps
+    // Command Center), with the pinned comment box, opened on the tab holding `openOn`, a reply aimed at `replyTo`.
+    ownLayout?: boolean;
+    composer?: boolean;
+    openOn?: string | undefined;
+    replyTo?: ReplyTo;
   },
 ) {
   const { item } = props;
@@ -278,11 +284,17 @@ function ItemPanelContent({
   detailsInset = 0,
   sample = false,
   openOn,
+  ownLayout = false,
+  composer = false,
+  replyTo: replyToFirst = null,
 }: ItemPanelProps & {
   embedded?: boolean;
   detailsInset?: number;
   sample?: boolean;
   openOn?: string | undefined;
+  ownLayout?: boolean;
+  composer?: boolean;
+  replyTo?: ReplyTo;
 }) {
   const linkedPlace = linkedActions?.placeOf(item) ?? null;
   // A practice card of the Boards tour (plan-tour.md "Practice cards"): saved nowhere, so no menu and no comments.
@@ -354,12 +366,12 @@ function ItemPanelContent({
   const tabOf = (f: string): string | null =>
     shownTabs.find((t) => t.fields.includes(f))?.id ?? null;
   // The card's layout (docs/specs/026-plan/item-types.md "Card layouts"): a practice card and a Session tab's card
-  // keep Command Center, as they keep their one look.
-  const layout = practice || embedded ? 'command-center' : cardPanelLayoutOf(type);
+  // keep Command Center, as they keep their one look; the Inbox's card keeps its type's.
+  const layout = practice || (embedded && !ownLayout) ? 'command-center' : cardPanelLayoutOf(type);
   const plan = usePlan();
   // The composer's side (Comment or Ask AI) and the thread a reply goes to, shared with the header's Ask AI.
   const [composerMode, setComposerMode] = useState<ComposerMode>('comment');
-  const [replyTo, setReplyTo] = useState<ReplyTo>(null);
+  const [replyTo, setReplyTo] = useState<ReplyTo>(replyToFirst);
   const editor = useOptionalEditorContext();
   const aiOn = useAiEnabled();
   // Plan AI answers on a Board tab, for someone signed in, with AI on (plan-ai.md "The button").
@@ -371,10 +383,10 @@ function ItemPanelContent({
     !!editor?.accountUserId &&
     tabKindOf(editor.activeTab) === 'board';
   // The pinned comment box shows as CardComposer decides (a Comments field and the right to comment, or Plan AI), never
-  // on a practice card, a Session tab's card or a sample (whose foot then shows fields instead).
+  // on a practice card, a Session tab's card or a sample (whose foot then shows fields instead); the Inbox's card has it.
   const hasComposer =
     !practice &&
-    !embedded &&
+    (!embedded || composer) &&
     !sample &&
     ((!!threadsCtx?.canComment && commentsFieldsOf(type).length > 0) || canAsk);
   const askAi = () => {

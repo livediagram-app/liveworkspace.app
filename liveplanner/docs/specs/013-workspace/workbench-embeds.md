@@ -175,7 +175,8 @@ and on every request, never more than their token reaches.
   `liveplanner:inbox-focus` `{ cardId, focus }` to the page; `liveplanner:card-ready` `{ cardId, role }` once the card
   is drawn; `liveplanner:card-gone` `{ cardId, reason: 'deleted' | 'no-access' }` when it can't be; `liveplanner:card-acted`
   `{ cardId, verb: 'reply' | 'resolve' | 'edit' }` when the reader acts in it; `liveplanner:card-keys` `{ key }` for an
-  Inbox key (`j`, `k`, `e`, `h`, `Enter`, `Escape`) pressed while no field of the card has the keyboard.
+  Inbox key (`j`, `k`, `e`, `h`, `u`, `Enter`, `Escape`) pressed while no field of the card has the keyboard. `r` is
+  the card's own: it puts the keyboard in the reply box.
 - **States.** Until the card is drawn the page shows the card's skeleton; a plan in the Trash or a card not in it
   says `card-gone` and draws nothing more; an ended session says `liveplanner:ended` as any workbench page does.
 

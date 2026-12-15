@@ -11,7 +11,7 @@ import type { EditorEnvSlice } from './useEditorEnv';
 //
 // The editor's UI flags: panel layout, the dialogs, the canvas tool and the keyboard-shortcuts switch.
 export function useEditorDialogs(env: EditorEnvSlice) {
-  const { embedMode } = env;
+  const { embedMode, surface } = env;
   // Drag state lives inside the useEditorDrag hook, lifted out of
   // this component to keep the page focused on orchestration. The
   // hook is invoked further down (after `tick`, `commit` and the rest
@@ -28,7 +28,9 @@ export function useEditorDialogs(env: EditorEnvSlice) {
   // Keyboard-shortcut catalog modal + per-device disable toggle.
   // The toggle gates EVERY shortcut in useEditorKeyboardShortcuts
   // below; the modal opens from a button in the TabBar.
-  const { enabled: shortcutsEnabled, setEnabled: setShortcutsEnabled } = useShortcutsEnabled();
+  const { enabled, setEnabled: setShortcutsEnabled } = useShortcutsEnabled();
+  // The Inbox's card page draws no canvas: its keys are the card's and the Inbox's (inbox-card/useInboxCardKeys).
+  const shortcutsEnabled = enabled && surface !== 'inbox-card';
   return { canvasTool, dialogs, panelLayout, setCanvasTool, setShortcutsEnabled, shortcutsEnabled };
 }
 

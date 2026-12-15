@@ -414,22 +414,28 @@ The Inbox's frame of one card (spec "The card page"). `app/embed/card/page.tsx` 
 address names the project scope (`addressOf`: `/embed/card` and `/embed/workbench` both read `d`), so the phases,
 redemption, handshake, renewal and ending above apply unchanged. Differences:
 
-- `surface` is `inbox-card` (`workbenchSurfaceOf` reads the path): `surfaceFlags` gives `workbenchMode` true,
-  `embedMode` false, `appChrome` false. `editor-page.tsx` renders `InboxCardView` in place of `EditorView`.
+- `surface` is `inbox-card` (`WorkbenchPage` picks it for the path, `isInboxCardPage`): `surfaceFlags` gives
+  `workbenchMode` true, `embedMode` false, `appChrome` false, and the editor's shortcuts are off (`useEditorDialogs`).
+  `editor-page.tsx` renders `InboxCardView` (loaded on its own) in place of `EditorView`, and for a trashed, missing,
+  archived or failed plan `InboxCardGoneNotice`, which posts `card-gone`, in place of the editor's status cards.
 - `InboxCardView` (`components/inbox-card/InboxCardView.tsx`) provides `PlanProvider`, `ThreadCountsProvider` and
   `CardThreadsProvider` from the editor state, as `EditorView` does, and draws `InboxCardPanel` for the card the
   address's `card` names, until `liveplanner:inbox-focus` names another of the project's cards.
 - `InboxCardPanel` (`components/inbox-card/InboxCardPanel.tsx`, shared with the in-process host of the editor's
   Explorer panel) renders `ItemPanelEmbedded` with `itemPanelProps(plan, item, reads, noClose)`, `ownLayout` and
-  `composer` set, inside `InboxFocusProvider` (`components/inbox-card/inbox-focus.tsx`), which hands the focus to
-  the parts that draw it: `CardThreads` (`thread`), `ItemPanelSection` (`field`, `due`), `StatusTrack` (`status`).
+  `composer` set, `openOn` the field holding the focus and `replyTo` the focused thread, inside `InboxFocusProvider`
+  (`components/plan/inbox-focus.tsx`), which hands the focus to the parts that draw it: `CardThreads` and
+  `ThreadTile` (`thread`), `CardFeed` (`thread`, in Work and Conversation and Card Story), `ItemPanelSection` and
+  `ItemDetailsRow` (`field`, `due`), `StatusTrack` (`status`). Each marks itself `data-inbox-focus`; the panel scrolls
+  the first into view.
 - Card states, posted to the bound origin: `card-ready { cardId, role }` once the panel mounts; `card-gone { cardId,
 reason }` when the plan's items are ready and hold no such card (`deleted`), or the editor reports the project
   trashed or not found (`deleted`, `no-access`); `card-acted { cardId, verb }` after a reply, a resolve or a field
   save; `card-keys { key }` from a `keydown` on the page whose target is not an input, textarea, select or
-  contenteditable and whose key is one of `j k e h Enter Escape` with no modifier.
-- Logs: `[inbox-card] ready`, `[inbox-card] gone { reason }`, `[inbox-card] focus-ignored { reason }` (a focus naming
-  another project's card).
+  contenteditable, with no menu or dialog open, and whose key is one of `j k e h u Enter Escape` with no modifier
+  (`inbox-card-keys.ts`). `r` focuses the composer's box (or the ringed thread's reply box) in the page itself; Escape
+  in a field lets the field go.
+- Logs: `[inbox-card] ready { canEdit }`, `[inbox-card] gone { reason }`.
 
 ### The editor in a workbench
 
@@ -934,7 +940,7 @@ type CardActedMessage = {
 type CardKeysMessage = {
   type: 'liveplanner:card-keys';
   v: 1;
-  key: 'j' | 'k' | 'e' | 'h' | 'r' | 'Enter' | 'Escape';
+  key: 'j' | 'k' | 'e' | 'h' | 'u' | 'Enter' | 'Escape';
 };
 type SelectionMessage = {
   type: 'liveplanner:selection';

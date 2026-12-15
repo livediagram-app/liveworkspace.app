@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { takeTicketFromAddress } from './workbench-fragment';
+import { isInboxCardPage, takeTicketFromAddress } from './workbench-fragment';
 
 // The ticket travels in the fragment (docs/specs/013-workspace/workbench-embeds.md "The handoff"); the
 // page reads it and clears it from its address before any request.
@@ -92,5 +92,28 @@ describe('takeTicketFromAddress, workspace scope', () => {
     );
 
     expect(takeTicketFromAddress(location, history).scope).toBe('project');
+  });
+});
+
+// The Inbox's card page (workbench-embeds.md "The card page"): the project scope, its card left in the address.
+describe('takeTicketFromAddress, the card page', () => {
+  it('reads the card page as the project scope and keeps its card', () => {
+    const { location, history } = address(
+      `https://liveplanner.app/embed/card?d=doc-1&card=c9#ticket=${TICKET}`,
+    );
+
+    expect(takeTicketFromAddress(location, history)).toEqual({
+      ticket: TICKET,
+      scope: 'project',
+      projectId: 'doc-1',
+    });
+    expect(history.replaceState).toHaveBeenCalledWith(null, '', '/embed/card?d=doc-1&card=c9');
+  });
+
+  it('knows the card page, with or without a trailing slash, and nothing else', () => {
+    expect(isInboxCardPage('/embed/card')).toBe(true);
+    expect(isInboxCardPage('/embed/card/')).toBe(true);
+    expect(isInboxCardPage('/embed/workbench')).toBe(false);
+    expect(isInboxCardPage('/embed/card/other')).toBe(false);
   });
 });

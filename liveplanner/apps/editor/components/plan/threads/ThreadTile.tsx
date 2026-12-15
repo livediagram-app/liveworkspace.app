@@ -120,6 +120,7 @@ export function ThreadTile({
   titleOf,
   onAddToCard,
   tileRef,
+  marked = false,
 }: {
   thread: CardThread;
   // The card it is viewed on.
@@ -131,6 +132,8 @@ export function ThreadTile({
   titleOf: (itemId: string) => string | null;
   onAddToCard: (thread: CardThread) => void;
   tileRef?: (el: HTMLElement | null) => void;
+  // The thread an Inbox row is about (inbox-focus.tsx): ringed amber.
+  marked?: boolean;
 }) {
   const bodyId = useId();
   const now = useRelativeNow();
@@ -201,7 +204,8 @@ export function ThreadTile({
       ref={tileRef}
       data-thread={thread.id}
       data-thread-resolved={resolved ? '' : undefined}
-      className={`rounded-xl ring-1 transition motion-reduce:transition-none ${
+      data-inbox-focus={marked ? 'thread' : undefined}
+      className={`rounded-xl transition motion-reduce:transition-none ${marked ? 'ring-2 ring-amber-400 dark:ring-amber-400' : 'ring-1'} ${
         resolved
           ? 'bg-slate-50 ring-slate-200/80 dark:bg-slate-900/60 dark:ring-slate-800'
           : expanded

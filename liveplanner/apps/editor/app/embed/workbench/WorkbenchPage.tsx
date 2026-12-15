@@ -14,7 +14,7 @@ import type { WorkbenchSession } from '@/components/providers/workbench-session-
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { workbenchSurfaceOf } from '@liveworkspace/workbench/lib/editor-surface';
 import { markFrameLayout } from '@liveworkspace/workbench/lib/responsive';
-import { addressOf } from './workbench-fragment';
+import { addressOf, isInboxCardPage } from './workbench-fragment';
 import { useWorkbenchHandshake } from './useWorkbenchHandshake';
 import { useWorkbenchRenewal } from './useWorkbenchRenewal';
 import { endReasonOfInvalidSession } from './workbench-machine';
@@ -36,7 +36,8 @@ export function WorkbenchPage() {
   // frame"), marked before it paints.
   useLayoutEffect(markFrameLayout, []);
   // The page the address names is the scope it asks for; read from the route, so the prerender agrees.
-  const scope = addressOf({ pathname: usePathname() ?? '', search: '' }).scope;
+  const pathname = usePathname() ?? '';
+  const scope = addressOf({ pathname, search: '' }).scope;
   const { phase, port, dispatch } = useWorkbenchHandshake();
   useWorkbenchRenewal({ phase, port, dispatch });
 
@@ -93,7 +94,12 @@ export function WorkbenchPage() {
   // A live embed's frame (`live=1`) runs the editor in the share embed's look, the item only; a developer tool's
   // workbench keeps its chrome (liveworkspace/docs/specs/004-index/live-embeds.md "The frame", Work Tracker 1386).
   // The mark lets the stylesheet leave out the zoom controls too, so no host bar can sit over them (globals.css).
-  const surface = session.scope === 'workspace' ? null : workbenchSurfaceOf(window.location.search);
+  const surface =
+    session.scope === 'workspace'
+      ? null
+      : isInboxCardPage(pathname)
+        ? 'inbox-card'
+        : workbenchSurfaceOf(window.location.search);
   return (
     <WorkbenchAuthBridge session={session}>
       {surface === null ? (
