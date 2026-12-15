@@ -61,11 +61,15 @@ who can build a course will mostly take them. The Courses view therefore has two
 
 - **Study** is everyone's default, Editors included: the courses assigned to me, then the other Open courses I may
   take, each with my progress. A course opens to its steps; a step shows the page, then its check.
-- **Build** is an Editor's other mode, reached by a **Study | Build** switch (Study, not Learn, as the footer's tours button is Learn: Thomas, 2026-12-15) in the view's bottom-right cluster. It is remembered on
-  this device (decided). A Viewer, Participant, guest or agent never sees the switch.
+- **Build** is an Editor's other mode, picked by a **Study | Build** toggle in the header of the list of courses
+  (Thomas, 2026-12-15: not a switch in the bottom right; Study, not Learn, as the footer's tours button is Learn). An
+  open course keeps the mode it was opened in; the way back to the list changes it. It is remembered on this device
+  (decided). A Viewer, Participant, guest or agent never sees the toggle.
+- **The Courses tab** sits after Ask and before Insights, and wears a badge of how many Open courses I have not passed
+  (Thomas, 2026-12-15).
 - Build opens a course to its content (the steps and their questions); its other parts sit at the view's bottom
   right, in the same cluster strip as livediagram's and liveplanner's corner buttons (named on a wide desktop, pressed
-  while open), beside Study | Build, and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
+  while open), and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
   who has started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Configure**
   (pass mark, AI marking, Open or Draft, Delete). Each popover wears the hero header
   with art of its own ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)),

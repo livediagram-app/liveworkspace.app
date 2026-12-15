@@ -16,7 +16,7 @@ Agent** buttons open this view.
 
 Owner (Thomas), 2026-12-15: "you can remove the connect MCP tab btw on liveknowledge, its not helpful".
 
-- **Not in the footer.** The footer's tabs are **Pages | Ask | Insights** ([Search and Ask](search-and-ask.md) "The
+- **Not in the footer.** The footer's tabs are **Pages | Ask | Courses | Insights** ([Search and Ask](search-and-ask.md) "The
   views"). Connect was the fourth tab, **Connect MCP** (owner 2026-11-21, its name from 2026-11-22), until
   2026-12-15. The X that hid it for one person, and the **Show Connect MCP** setting it wrote
   ([User preferences](../007-editor/user-preferences.md)), went with it: there is no tab left to hide.

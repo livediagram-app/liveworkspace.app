@@ -1,7 +1,7 @@
 'use client';
 
 // The knowledgebase's views as tabs at the footer's left (docs/specs/030-knowledgebase/page-surface.md "The
-// footer"): Pages | Ask | Insights, drawn as the other liveworkspace editors draw the tabs of their footer tab
+// footer"): Pages | Ask | Courses | Insights, drawn as the other liveworkspace editors draw the tabs of their footer tab
 // bar (the shared tab shape, @liveworkspace/workbench tab-shape). They are views, not a person's tabs: no add, close,
 // drag or menu. Each is a real link to the view's address (so it opens in a new tab, and Back returns),
 // marked `aria-current` when it is the view showing; a plain press moves in place, as a new history entry. Connect has
@@ -18,6 +18,8 @@ import {
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
 import { InsightsViewIcon, AskViewIcon, PagesViewIcon } from '@/components/ask/ask-icons';
 import { CoursesViewIcon } from '@/components/courses/course-icons';
+import { useCoursesToDo } from '@/lib/knowledge-ask/courses-to-do';
+import { CountBadge } from '@liveworkspace/ui';
 import { AskGateDialog, askGate, askGateFor } from '@/components/ask/AskGate';
 import { useAskSession, type AskSession } from '@/components/ask/useAskSession';
 import { SyncKnowledgebaseButton } from '@/components/ask/SyncKnowledgebaseButton';
@@ -109,6 +111,12 @@ export function KnowledgeViewTabs() {
   const session = useAskSession();
   // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): the Ask tab goes, and is back with AI.
   const aiEnabled = useAiEnabled();
+  // The Courses tab's badge: Open courses I have not passed (courses.md "Study and Build").
+  const toDo = useCoursesToDo(
+    session?.who,
+    session?.documentId,
+    offline || session?.rights.askOff === 'offline',
+  );
   if (!offered) return null;
   return (
     <>
@@ -140,7 +148,7 @@ export function KnowledgeViewTabs() {
                 <a
                   {...(off ? { role: 'link', 'aria-disabled': true } : { href: href(view) })}
                   tabIndex={0}
-                  aria-label={label}
+                  aria-label={view === 'courses' && toDo ? `${label}, ${toDo} to do` : label}
                   aria-current={open ? 'page' : undefined}
                   data-tab-key=""
                   data-knowledge-view-link={view}
@@ -161,6 +169,9 @@ export function KnowledgeViewTabs() {
                     >
                       {short}
                     </span>
+                  ) : null}
+                  {view === 'courses' && toDo && !off ? (
+                    <CountBadge count={toDo} tone="brand" className="phone:hidden" />
                   ) : null}
                 </a>
               </HoverCard>

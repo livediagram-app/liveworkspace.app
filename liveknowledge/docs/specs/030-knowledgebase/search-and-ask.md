@@ -525,7 +525,7 @@ share link's visitor, a page's link and a Community post's reader get pages alon
 
 - A knowledgebase has four views: **Pages** (the editor), **Ask**, **Insights**
   ([Insights](insights.md)) and **Connect** ([Connect](mcp-connect.md), owner 2026-11-21). The first three are
-  tabs at the left of the footer, **Pages | Ask | Insights** ([The page surface](page-surface.md) "The footer"), on
+  tabs at the left of the footer, **Pages | Ask | Courses | Insights** ([The page surface](page-surface.md) "The footer"), on
   a phone too. Connect has no tab (owner 2026-12-15, [Connect](mcp-connect.md) "No tab"): Insights' **Connect an
   Agent** opens it, and while it is open no tab is the current one.
 - The view is in the address (`?view=ask`, `?view=insights`, `?view=connect`; none is Pages; `?view=ai`, its name before, still opens Insights), not the hash, which is the

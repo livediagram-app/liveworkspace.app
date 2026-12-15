@@ -35,7 +35,7 @@ describe('No AI in a knowledgebase', () => {
   it('lists no Ask view while off', () => {
     const views = (ai: boolean) => knowledgeViewsShown(ai).map((v) => v.view);
     expect(views(true)).toContain('ask');
-    expect(views(false)).toEqual(['pages', 'insights']);
+    expect(views(false)).toEqual(['pages', 'courses', 'insights']);
   });
 
   it('hides the Ask tab while off, and it is back when AI is on again', async () => {

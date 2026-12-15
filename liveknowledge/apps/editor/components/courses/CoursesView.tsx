@@ -5,20 +5,17 @@
 // switches to Build in the header, remembered on this device. Learn lists my courses and opens one to take it page by
 // page; Build lists every course, Drafts too, and opens one to change it.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { Button } from '@liveknowledge/ui';
+import { Button, SegmentedToggle } from '@liveknowledge/ui';
 import { KnowledgeViewHeader } from '@/components/ask/KnowledgeViewFrame';
 import { useAskSession } from '@/components/ask/useAskSession';
 import { useToast } from '@/hooks/ui/useToast';
 import { apiChangeCourse, apiCourses, apiCreateCourse, courseFailureText } from '@/lib/api/courses';
+import { publishCoursesToDo } from '@/lib/knowledge-ask/courses-to-do';
 import { track } from '@/lib/telemetry';
 import { showCourse, useOpenCourse } from '@/lib/knowledge-ask/course-address';
 import { setCoursesMode, useCoursesMode, type CoursesMode } from '@/lib/knowledge-ask/courses-mode';
 import type { CoursesResponse } from '@liveknowledge/api-schema';
 import { AddIcon, BuildClusterIcon, LearnClusterIcon } from './course-icons';
-import {
-  ClusterPopoverSegment,
-  ClusterStrip,
-} from '@liveworkspace/workbench/components/canvas/ClusterPopoverButton';
 import { CourseList } from './CourseList';
 import { CourseLearn } from './CourseLearn';
 import { CourseBuild } from './CourseBuild';
@@ -51,7 +48,11 @@ export function CoursesView() {
     if (!who || !documentId || offline) return;
     const abort = new AbortController();
     apiCourses(who, documentId, abort.signal)
-      .then((data) => !abort.signal.aborted && setList({ status: 'ready', data }))
+      .then((data) => {
+        if (abort.signal.aborted) return;
+        setList({ status: 'ready', data });
+        publishCoursesToDo(documentId, data);
+      })
       .catch(
         () =>
           !abort.signal.aborted &&
@@ -136,6 +137,15 @@ export function CoursesView() {
             : undefined
         }
       >
+        {/* On the list, an Editor picks Study or Build; an open course keeps the mode it was opened in. */}
+        {builds && !open ? (
+          <SegmentedToggle<CoursesMode>
+            label="Mode"
+            value={shownMode}
+            onChange={setMode}
+            options={MODES.map(({ value, label, tip }) => ({ value, label, description: tip }))}
+          />
+        ) : null}
         {shownMode === 'build' && !open ? (
           <Button variant="primary" size="xs" onClick={() => setNaming(true)}>
             <AddIcon />
@@ -179,7 +189,6 @@ export function CoursesView() {
       {/* Bottom right: an open course's parts (its own switch, put here by CourseBuild), then Learn or Build. */}
       <div className="pointer-events-none absolute right-4 bottom-4 z-[var(--z-panel)] flex items-center gap-2">
         <div ref={setPartsSlot} className="contents" />
-        {builds ? <ModeStrip value={shownMode} onChange={setMode} /> : null}
       </div>
       {naming ? (
         <NewCourseDialog
@@ -189,35 +198,6 @@ export function CoursesView() {
         />
       ) : null}
     </div>
-  );
-}
-
-/** Learn or Build, in the bottom-right cluster's own strip (packages/workbench ClusterStrip), as livediagram's and
- *  liveplanner's corner buttons are: the mode in use shows pressed (courses.md "Study and Build"). */
-function ModeStrip({
-  value,
-  onChange,
-}: {
-  value: CoursesMode;
-  onChange: (value: CoursesMode) => void;
-}) {
-  return (
-    <ClusterStrip>
-      {MODES.map(({ value: v, label, tip, Icon }, i) => (
-        <ClusterPopoverSegment
-          key={v}
-          toggle
-          label={label}
-          name={label}
-          hoverTitle={label}
-          hoverDescription={tip}
-          icon={<Icon />}
-          divided={i > 0}
-          popoverOpen={value === v}
-          onTogglePopover={() => onChange(v)}
-        />
-      ))}
-    </ClusterStrip>
   );
 }
 

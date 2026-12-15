@@ -84,8 +84,8 @@ describe('no Connect tab', () => {
     expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('aria-label'))).toEqual([
       'Pages',
       'Ask',
-      'Insights',
       'Courses',
+      'Insights',
     ]);
     expect(nav.querySelector('[aria-current]')).toBeNull();
     expect(nav.querySelectorAll('[data-open]')).toHaveLength(0);
@@ -116,8 +116,8 @@ describe('the view tabs', () => {
     expect(links.map((a) => a.getAttribute('aria-label'))).toEqual([
       'Pages',
       'Ask',
-      'Insights',
       'Courses',
+      'Insights',
     ]);
     for (const a of links) expect(a.querySelector('svg')).not.toBeNull();
     expect(link('Pages').getAttribute('href')).toBe('/document/d1#t=p1');

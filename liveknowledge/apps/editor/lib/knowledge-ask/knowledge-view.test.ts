@@ -17,20 +17,20 @@ afterEach(() => window.history.replaceState(null, '', '/document/d1'));
 
 // mcp-connect.md "No tab": Connect is a view with no footer tab.
 describe('the views the footer shows', () => {
-  it('are Pages, Ask, Insights and Courses, never Connect', () => {
+  it('are Pages, Ask, Courses and Insights, never Connect', () => {
     expect(knowledgeViewsShown().map(({ view }) => view)).toEqual([
       'pages',
       'ask',
-      'insights',
       'courses',
+      'insights',
     ]);
   });
 
   it('leave out Ask under No AI', () => {
     expect(knowledgeViewsShown(false).map(({ view }) => view)).toEqual([
       'pages',
-      'insights',
       'courses',
+      'insights',
     ]);
   });
 

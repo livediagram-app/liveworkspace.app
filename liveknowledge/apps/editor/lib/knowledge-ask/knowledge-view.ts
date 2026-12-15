@@ -30,16 +30,16 @@ export const KNOWLEDGE_VIEWS: readonly {
     about: 'Ask a question and get an answer from its pages.',
   },
   {
-    view: 'insights',
-    label: 'Insights',
-    short: 'Insights',
-    about: 'What agents know, read and could not find.',
-  },
-  {
     view: 'courses',
     label: 'Courses',
     short: 'Courses',
     about: 'Take the courses made from these pages, or build one.',
+  },
+  {
+    view: 'insights',
+    label: 'Insights',
+    short: 'Insights',
+    about: 'What agents know, read and could not find.',
   },
 ];
 
