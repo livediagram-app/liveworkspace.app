@@ -83,7 +83,7 @@ export function SpaceHead({
             <SpaceTitle name={title} onOpen={openSpace} />
             {titleAfter}
           </div>
-          {line ? <p className={`m-0 truncate text-[13px] ${MUTED}`}>{line}</p> : null}
+          {line ? <p className={`m-0 line-clamp-2 text-[13px] ${MUTED}`}>{line}</p> : null}
         </div>
       </header>
       <SpaceTabs
