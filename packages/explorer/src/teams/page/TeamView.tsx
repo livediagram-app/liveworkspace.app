@@ -299,7 +299,7 @@ function TeamHeader({
           ...(actions.askLogo
             ? [
                 {
-                  label: team.logo ? 'Team Logo · Set' : 'Team Logo',
+                  label: team.logo ? 'Change Logo' : 'Team Logo',
                   icon: <ImageIcon />,
                   run: actions.askLogo,
                 },
