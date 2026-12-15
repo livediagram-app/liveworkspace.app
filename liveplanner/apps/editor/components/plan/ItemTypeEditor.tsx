@@ -470,6 +470,7 @@ export function ItemTypeEditor({
               value={cardLayout}
               onChange={setCardLayout}
               type={draft}
+              saved={start}
               statuses={statuses}
               disabled={!(plan?.canEdit ?? true)}
             />

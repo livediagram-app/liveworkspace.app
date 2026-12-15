@@ -44,12 +44,11 @@ export function sampleCard(type: ItemTypeDef): Item {
         { id: 'd', text: 'Test on a phone', done: false },
         { id: 'e', text: 'Ship it', done: false },
       ],
-      description:
-        'Customers on the new plan can’t finish paying. Reproduce it, find the cause and ship a fix before Friday’s release.',
+      description: sampleDescription(type.label),
       votes: { 'sample-person': 3 },
       comments: { comments: [{}, {}] },
       // Three pictures, so the Attachments chip reads 3; the cover draws as its placeholder (CardCover's `sample`).
-      attachments: ['a', 'b', 'c'].map((n) => ({
+      attachments: ['hero-banner', 'sales-chart', 'mobile-mock-up'].map((n) => ({
         id: `sample-${n}`,
         name: `${n}.png`,
         size: 1024,
@@ -162,23 +161,83 @@ function sampleCustom(c: CustomFieldDef): [string, unknown][] {
 }
 
 // A believable title for a card of the type, by its name; any other reads as everyday work.
-const TITLES: readonly [RegExp, string][] = [
-  [/bug|defect|issue|incident/i, 'Checkout button does nothing on Safari 18'],
-  [/feature|story|epic|initiative/i, 'Let people pay with Apple Pay at checkout'],
-  [/idea|suggestion|feedback/i, 'Weekly digest email for quiet projects'],
-  [/request|ticket|support/i, 'Can’t download last month’s invoice'],
-  [/task|action|todo|to-do|chore/i, 'Update the onboarding checklist'],
-  [/design|content|post|article|campaign/i, 'Spring launch hero banner'],
-  [/event|meeting|booking|trip/i, 'Team offsite in Lisbon'],
-  [/role|candidate|hire|hiring/i, 'Senior product designer'],
-  [/deal|client|lead|account|sale/i, 'Northwind renewal for 2027'],
-  [/goal|objective|okr|project/i, 'Halve the time to first value'],
-  [/risk/i, 'Payment provider changes its API in March'],
-  [/note/i, 'Notes from the pricing review'],
+const SAMPLES: readonly [RegExp, string, string][] = [
+  [
+    /bug|defect|issue|incident/i,
+    'Checkout button does nothing on Safari 18',
+    'Customers on Safari 18 can’t finish paying. Reproduce it, find the cause and ship a fix before Friday’s release.',
+  ],
+  [
+    /feature|story|epic|initiative/i,
+    'Let people pay with Apple Pay at checkout',
+    'Add Apple Pay beside card payments so people on a phone can pay in one tap. Start with the web checkout.',
+  ],
+  [
+    /idea|suggestion|feedback/i,
+    'Weekly digest email for quiet projects',
+    'A Monday email that sums up what changed in projects nobody opened last week, so they don’t go stale.',
+  ],
+  [
+    /request|ticket|support/i,
+    'Can’t download last month’s invoice',
+    'The download link on the Billing page opens a blank tab. The customer needs the PDF for their accounts by Friday.',
+  ],
+  [
+    /task|action|todo|to-do|chore/i,
+    'Update the onboarding checklist',
+    'Bring the new starter checklist in line with the new laptop setup and add the security training.',
+  ],
+  [
+    /design|content|post|article|campaign/i,
+    'Spring launch hero banner',
+    'The homepage banner for the spring launch: one bold image, the headline and a single call to action.',
+  ],
+  [
+    /event|meeting|booking|trip/i,
+    'Team offsite in Lisbon',
+    'Two days in Lisbon in April for the whole team: travel, the venue, and an agenda that leaves time to talk.',
+  ],
+  [
+    /role|candidate|hire|hiring/i,
+    'Senior product designer',
+    'A designer to lead the mobile app. Strong portfolio, five years or more, and happy working with engineers daily.',
+  ],
+  [
+    /deal|client|lead|account|sale/i,
+    'Northwind renewal for 2027',
+    'Northwind’s contract ends in March. They want more seats and a lower rate; agree terms before the budget meeting.',
+  ],
+  [
+    /goal|objective|okr|project/i,
+    'Halve the time to first value',
+    'New teams take six days to set up their first board. Get it under three by the end of the quarter.',
+  ],
+  [
+    /risk/i,
+    'Payment provider changes its API in March',
+    'The old payments API switches off on 31 March. Move every call over and test refunds before then.',
+  ],
+  [
+    /note/i,
+    'Notes from the pricing review',
+    'We keep the free plan, raise Pro by £2 for new teams only, and look again after the summer.',
+  ],
 ];
 
+const FALLBACK_SAMPLE = [
+  'Plan the spring release',
+  'Agree what goes into the spring release, who owns each part and the date we tell customers.',
+] as const;
+
+const sampleFor = (typeLabel: string) => SAMPLES.find(([re]) => re.test(typeLabel));
+
 export function sampleTitle(typeLabel: string): string {
-  return TITLES.find(([re]) => re.test(typeLabel))?.[1] ?? 'Plan the spring release';
+  return sampleFor(typeLabel)?.[1] ?? FALLBACK_SAMPLE[0];
+}
+
+// The sample's description, chosen by the type's name as its title is.
+export function sampleDescription(typeLabel: string): string {
+  return sampleFor(typeLabel)?.[2] ?? FALLBACK_SAMPLE[1];
 }
 
 // A believable value for a Text field, by its name; any other reads as a short note.

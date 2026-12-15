@@ -54,9 +54,12 @@ export function ItemPanelSection({
   htmlFor,
   required,
   actions,
+  field,
   children,
 }: {
   heading: string;
+  // The field it holds, marked so a sample can bring it into view (CardLayoutSample).
+  field?: string;
   // The control the heading labels, when it labels one.
   htmlFor?: string | undefined;
   required?: boolean;
@@ -68,7 +71,7 @@ export function ItemPanelSection({
   // The heading line's end, where a field without hover puts its action (a rich text field's Edit).
   const { slot, provide } = useHeadingSlot('touch');
   return (
-    <section className="mb-8">
+    <section data-item-field={field} className="mb-8">
       <div className={`mb-1 flex items-center gap-2 ${actions ? 'min-h-8' : ''}`}>
         <label
           htmlFor={htmlFor}

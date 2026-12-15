@@ -199,11 +199,18 @@ function CardChat({ parts }: { parts: CardParts }) {
         history.status === 'loading' ||
         (history.status === 'idle' && !parts.practice && !!ctx?.threads.scope)
       }
-      empty={
-        parts.practice
-          ? 'Comments are kept on real cards. This one is practice.'
-          : 'No conversation yet. Say something below.'
-      }
+      empty={chatEmptyLine(parts)}
     />
   );
+}
+
+// What an empty chat says: it points below only when the comment box is there; with no Comments field the chat holds
+// only the card's moves and pull request events.
+export function chatEmptyLine(
+  parts: Pick<CardParts, 'practice' | 'hasComposer' | 'commentsField'>,
+): string {
+  if (parts.practice) return 'Comments are kept on real cards. This one is practice.';
+  if (parts.hasComposer) return 'No conversation yet. Say something below.';
+  if (parts.commentsField) return 'No conversation yet.';
+  return 'Moves and pull request events show here.';
 }

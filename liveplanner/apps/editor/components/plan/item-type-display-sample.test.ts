@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CUSTOM_FIELD_KINDS, ITEM_TYPES, type ItemTypeDef } from '@liveplanner/items';
 import {
   sampleCard,
+  sampleDescription,
   sampleText,
   sampleThreadsContext,
   sampleTitle,
@@ -16,6 +17,13 @@ describe('the sample card', () => {
     expect(sampleTitle('Bug')).toBe('Checkout button does nothing on Safari 18');
     expect(sampleTitle('Candidate')).toBe('Senior product designer');
     expect(sampleTitle('Widget')).toBe('Plan the spring release');
+    // The description is chosen by the name too, never a bug's for an Idea.
+    expect(sampleDescription('Idea')).toContain('Monday email');
+    expect(sampleDescription('Bug')).toContain('Safari 18');
+    expect(sampleDescription('Widget')).toContain('spring release');
+    expect(sampleCard({ ...TASK, label: 'Idea' }).fields['description']).toBe(
+      sampleDescription('Idea'),
+    );
     expect(sampleCard({ ...TASK, label: 'Idea' }).fields['title']).toBe(
       'Weekly digest email for quiet projects',
     );

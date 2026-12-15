@@ -16,7 +16,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { track } from '@/lib/telemetry';
-import { CardLayoutSample } from './CardLayoutSample';
+import { CardLayoutSample, sampleFocus, type SampleBaseline } from './CardLayoutSample';
 import { usePlan } from './PlanContext';
 
 const COUNT = CARD_PANEL_LAYOUTS.length;
@@ -36,6 +36,7 @@ export function ItemTypeLayoutPicker({
   value,
   onChange,
   type,
+  saved,
   statuses,
   disabled = false,
 }: {
@@ -43,6 +44,8 @@ export function ItemTypeLayoutPicker({
   onChange: (next: CardPanelLayout) => void;
   // The type as the editor's draft holds it: the sample card is one of it.
   type: ItemTypeDef;
+  // The type as the editor opened on it: a field added or changed since is the one the sample shows.
+  saved: SampleBaseline;
   // The boards' statuses, for the sample's status track.
   statuses: readonly { status: string; name: string }[];
   // Someone who may not change the type sees the choice but cannot make one.
@@ -53,6 +56,7 @@ export function ItemTypeLayoutPicker({
   const statusNames = usePlan()?.statusNames ?? NO_NAMES;
   // The draft in the layout the list shows (the draft's own, as the two move together).
   const shown = useMemo(() => withCardPanelLayout(type, value), [type, value]);
+  const focus = useMemo(() => sampleFocus(type, saved), [type, saved]);
   const pick = (next: CardPanelLayout) => {
     if (disabled || next === value) return;
     track('Plan', 'Changed', 'CardLayout');
@@ -135,7 +139,12 @@ export function ItemTypeLayoutPicker({
             <span className="text-optical-line">Sample values</span>
           </span>
         </figcaption>
-        <CardLayoutSample type={shown} statuses={statuses} statusNames={statusNames} />
+        <CardLayoutSample
+          type={shown}
+          statuses={statuses}
+          statusNames={statusNames}
+          focus={focus}
+        />
       </figure>
     </div>
   );

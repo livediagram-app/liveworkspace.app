@@ -49,11 +49,13 @@ function Picker({
   start = 'command-center',
   disabled,
   type = BUG,
+  saved,
   onChange,
 }: {
   start?: CardPanelLayout;
   disabled?: boolean;
   type?: ItemTypeDef;
+  saved?: ItemTypeDef;
   onChange?: (l: CardPanelLayout) => void;
 }) {
   const [value, setValue] = useState<CardPanelLayout>(start);
@@ -61,6 +63,7 @@ function Picker({
     <ItemTypeLayoutPicker
       value={value}
       type={type}
+      saved={saved ?? BUG}
       statuses={STATUSES}
       disabled={disabled}
       onChange={(next) => {
@@ -265,7 +268,7 @@ describe('the card layout picker', () => {
 
   it('shows a type with no Comments field an empty feed, never a skeleton that waits for a read', async () => {
     for (const [start, empty] of [
-      ['work-conversation', 'No conversation yet. Say something below.'],
+      ['work-conversation', 'Moves and pull request events show here.'],
       ['card-story', 'Its story starts here.'],
     ] as const) {
       render(<Picker start={start} />);
@@ -273,5 +276,37 @@ describe('the card layout picker', () => {
       expect(document.querySelector('[data-card-layout-sample] [aria-busy]')).toBeNull();
       cleanup();
     }
+  });
+
+  it('leaves the comment box out of the sample, so its foot shows fields', () => {
+    render(<Picker type={{ ...BUG, fields: [...BUG.fields, 'comments'] }} />);
+    expect(screen.getByRole('radio', { name: 'Command Center' })).toBeTruthy();
+    expect(sample().querySelector('textarea[placeholder*="omment"]')).toBeNull();
+    expect(sample().textContent).not.toContain('Ask AI');
+  });
+
+  it('draws a Bento Hero sample’s pictures, never blank tiles waiting to load', async () => {
+    render(
+      <Picker
+        start="bento-hero"
+        type={{ ...BUG, fields: [...BUG.fields, 'description', 'attachments'] }}
+      />,
+    );
+    await screen.findByText((_, el) => el?.getAttribute('data-card-layout') === 'bento-hero');
+    const thumbs = sample().querySelectorAll('[data-sample-thumb]');
+    expect(thumbs.length).toBe(3);
+    expect(thumbs[0]!.getAttribute('aria-label')).toBe('hero-banner.png');
+    expect(thumbs[0]!.querySelector('svg')!.childElementCount).toBeGreaterThan(0);
+  });
+
+  it('opens the sample on the field just added and scrolls it into view', async () => {
+    const added: ItemTypeDef = {
+      ...BUG,
+      fields: [...BUG.fields, 'f-new'],
+      custom: [...BUG.custom!, { id: 'f-new', label: 'Customer', kind: 'text' }],
+    };
+    render(<Picker type={added} saved={BUG} />);
+    const row = await screen.findByText((_, el) => el?.getAttribute('data-item-field') === 'f-new');
+    expect(row.textContent).toContain('Customer');
   });
 });

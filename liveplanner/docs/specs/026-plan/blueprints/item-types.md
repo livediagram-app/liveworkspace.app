@@ -1401,7 +1401,7 @@ Derived from [Item types](../item-types.md#card-layouts) and [Plan board](../pla
   `inert`, `aria-hidden` box. `ItemTypeEditor` hands it the draft (`type={draft}`, the board `statuses`); the sample
   card is `sampleCard(type)` (`item-type-display-sample.ts`: a believable title for the type's name, a status from
   the type's own, values by kind and by field name) and its threads `sampleThreadsContext` (two threads, Sam
-  Rivera's and Ana Silva's, `canComment` so the composer shows, `act` refusing), both `useMemo`d on the draft; the
+  Rivera's and Ana Silva's, `act` refusing), both `useMemo`d on the draft, inside a `PlanProvider` whose `itemsScope` is `null` so nothing is fetched. `CardParts.sample` drops the composer (`hasComposer`) and has Bento Hero draw `SampleThumb`s; `sampleFocus(draft, start)` names the field last added or changed, which `ItemPanelSample`'s `openOn` opens the tab of and `bringIntoView` scrolls to; the
   four layouts' code is the panel's own (`CardLayoutView`). The old skeleton drawings are gone.
 - **Checkbox field** (spec "Checkbox"): `CheckboxField.tsx`, `CheckboxFieldControl({ id, label, checked, disabled,
 onChange })`: a `<label>` (`h-8` box, `max-sm:h-11 max-sm:w-full`, `self-start`) wrapping an `sr-only` checkbox

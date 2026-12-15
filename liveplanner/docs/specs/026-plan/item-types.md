@@ -1548,8 +1548,12 @@ not built.
     card in **{Layout}**" with a quiet "Sample values" pill. The sample is built from the draft as it stands: the
     type's colour, glyph, fields, tabs, names, display and states, each field holding a made-up but believable value
     for its kind (a person's name, a date this week, a ticked box, the first option of a choice, a label, a checklist
-    part done, two short comment threads), redrawn as the draft changes without saving. It is only a picture: nothing
-    in it takes a press or focus (`inert`), screen readers skip it (the caption names it), and none of its values is
+    part done, two short comment threads, a title and description chosen by the type's name, pictures drawn as small
+    scenes, charts and screens in the type's colour rather than fetched), redrawn as the draft changes without
+    saving. It has no pinned comment box, so its foot shows fields. The field the draft last added, renamed or changed
+    (against the type the editor opened on) is the one in sight: the sample opens on the tab holding it and scrolls
+    its column to it. It is only a picture: nothing in it takes a press or focus (`inert`), screen readers skip it
+    (the caption names it), it reads nothing from the network (no picture, no history), and none of its values is
     ever saved to a card. The tab fits in about 300 px with no scrolling on a desktop; on a phone the sample sits
     above the list, the full width. The chosen row is tinted and ringed in the brand colour with a filled dot and its
     name in the brand colour; hover lifts a row's border; focus shows the ring every control shows. Arrow keys move

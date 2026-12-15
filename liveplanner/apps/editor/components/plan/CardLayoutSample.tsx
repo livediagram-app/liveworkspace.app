@@ -4,11 +4,14 @@
 // edited, drawn by the card panel's own layouts (ItemPanelSample) at a real panel's size and scaled to fit its column,
 // so it shows exactly what a card will. Built from the draft as it stands, with made-up values by kind and two
 // short threads, and redrawn as the draft changes. Only a picture: inert and hidden from screen readers (the caption
-// beside it names it); nothing in it is ever saved.
+// beside it names it); nothing in it is ever saved, and nothing in it reads the network (its plan has no items scope,
+// so no picture or history is fetched). The field just added or changed opens on its tab and scrolls into view, so a
+// live edit can always be seen.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isBuiltInFieldId, type Item, type ItemTypeDef } from '@liveplanner/items';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { ItemPanelSample } from './ItemPanel';
+import { PlanProvider, usePlan } from './PlanContext';
 import { sampleCard, sampleThreadsContext } from './item-type-display-sample';
 import { CardThreadsProvider } from './threads/CardThreadsContext';
 
@@ -23,9 +26,12 @@ export function CardLayoutSample({
   type,
   statuses,
   statusNames,
+  focus,
 }: {
   // The draft, its layout the one to show.
   type: ItemTypeDef;
+  // The field to bring into view (the newest or last edited one), if any.
+  focus?: string | undefined;
   statuses: readonly { status: string; name: string }[];
   statusNames: ReadonlyMap<string, string>;
 }) {
@@ -50,6 +56,23 @@ export function CardLayoutSample({
   // One sample per draft: a change of layout, a field or a setting redraws it, a resize only rescales it.
   const item = useMemo(() => offeredOnly(sampleCard(type), type), [type]);
   const threads = useMemo(() => sampleThreadsContext(type, item.id), [type, item.id]);
+  // The plan as the sample reads it: the same, less where its cards' pictures and history are read from.
+  const plan = usePlan();
+  const offline = useMemo(() => (plan ? { ...plan, itemsScope: null } : undefined), [plan]);
+  const inner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = inner.current;
+    if (!focus || !root) return;
+    // A lazy layout's code may still be arriving: look again for a few frames.
+    let frame = 0;
+    let tries = 0;
+    const find = () => {
+      if (bringIntoView(root, focus)) return;
+      if (++tries < 40) frame = requestAnimationFrame(find);
+    };
+    find();
+    return () => cancelAnimationFrame(frame);
+  }, [focus, type]);
   return (
     <div
       ref={box}
@@ -58,14 +81,25 @@ export function CardLayoutSample({
       style={{ height: Math.round(size.height * scale) }}
     >
       <div
+        ref={inner}
         inert
         aria-hidden
         className="pointer-events-none absolute left-0 top-0 flex origin-top-left select-none flex-col bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-50"
         style={{ width: size.width, height: size.height, transform: `scale(${scale})` }}
       >
-        <CardThreadsProvider value={threads}>
-          <ItemPanelSample item={item} type={type} statuses={statuses} statusNames={statusNames} />
-        </CardThreadsProvider>
+        <PlanProvider value={offline}>
+          <CardThreadsProvider value={threads}>
+            <ItemPanelSample
+              // Keyed by the field to show, so the panel opens again on the tab holding it.
+              key={focus ?? ''}
+              item={item}
+              type={type}
+              statuses={statuses}
+              statusNames={statusNames}
+              openOn={focus}
+            />
+          </CardThreadsProvider>
+        </PlanProvider>
       </div>
     </div>
   );
@@ -81,4 +115,39 @@ export function offeredOnly(item: Item, type: ItemTypeDef): Item {
     ),
   );
   return { ...item, fields };
+}
+
+// Scrolls the sample's scrolling column so the field's row sits near its top; false while the row is not drawn yet.
+export function bringIntoView(root: HTMLElement, field: string): boolean {
+  const row = root.querySelector<HTMLElement>(`[data-item-field="${CSS.escape(field)}"]`);
+  if (!row) return false;
+  for (let box = row.parentElement; box && box !== root; box = box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight) continue;
+    const overflow = getComputedStyle(box).overflowY;
+    if (overflow !== 'auto' && overflow !== 'scroll') continue;
+    // Both rectangles are scaled alike, so the offset is measured in the box's own scroll units by its height ratio.
+    const ratio = box.getBoundingClientRect().height / box.clientHeight || 1;
+    const offset = (row.getBoundingClientRect().top - box.getBoundingClientRect().top) / ratio;
+    box.scrollTop = Math.max(0, box.scrollTop + offset - 12);
+  }
+  return true;
+}
+
+// The field a sample brings into view: the last one the draft adds, renames or changes against the type the editor
+// opened on (a new type's starting fields), so an edit made on another tab is in sight on Layout.
+export type SampleBaseline = Pick<ItemTypeDef, 'fields' | 'custom' | 'fieldLabels'>;
+
+export function sampleFocus(draft: SampleBaseline, saved: SampleBaseline): string | undefined {
+  const before = new Set<string>(saved.fields);
+  const customOf = (t: SampleBaseline, id: string) =>
+    JSON.stringify(t.custom?.find((c) => c.id === id) ?? null);
+  const nameOf = (t: SampleBaseline, id: string) =>
+    (t.fieldLabels as Readonly<Record<string, string>> | undefined)?.[id];
+  const changed = draft.fields.filter(
+    (f) =>
+      !before.has(f) ||
+      customOf(draft, f) !== customOf(saved, f) ||
+      nameOf(draft, f) !== nameOf(saved, f),
+  );
+  return changed.at(-1);
 }

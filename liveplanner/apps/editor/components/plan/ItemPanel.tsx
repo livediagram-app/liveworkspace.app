@@ -271,11 +271,14 @@ export function ItemPanelSample({
   type,
   statuses,
   statusNames,
+  openOn,
 }: {
   item: Item;
   type: ItemTypeDef;
   statuses: readonly { status: string; name: string }[];
   statusNames: ReadonlyMap<string, string>;
+  // A field to open on: the tab holding it is the one shown first.
+  openOn?: string | undefined;
 }) {
   return (
     <ItemPanelContent
@@ -297,6 +300,7 @@ export function ItemPanelSample({
       onClose={noop}
       trail={[item]}
       sample
+      openOn={openOn}
     />
   );
 }
@@ -334,7 +338,13 @@ function ItemPanelContent({
   embedded = false,
   detailsInset = 0,
   sample = false,
-}: ItemPanelProps & { embedded?: boolean; detailsInset?: number; sample?: boolean }) {
+  openOn,
+}: ItemPanelProps & {
+  embedded?: boolean;
+  detailsInset?: number;
+  sample?: boolean;
+  openOn?: string | undefined;
+}) {
   const linkedPlace = linkedActions?.placeOf(item) ?? null;
   // A practice card of the Boards tour (plan-tour.md "Practice cards"): saved nowhere, so no menu and no comments.
   const practice = item.key === PRACTICE_KEY;
@@ -347,7 +357,8 @@ function ItemPanelContent({
   // Run Rule (docs/specs/026-plan/automations.md "On cards"): null unless an Editor has a Run from a Card rule on.
   const runRules = useRunRule(item.id);
   // Set by Automation: the fields whose latest change was a rule's, read while a rule made the card's last change.
-  const historyScope = useCardThreadsContext()?.threads.scope ?? null;
+  const threadsCtx = useCardThreadsContext();
+  const historyScope = threadsCtx?.threads.scope ?? null;
   const automationHistory = useAutomationHistory(historyScope, item);
   const setByAutomation = automationHistory.setBy;
   const tabs = tabsOf(type);
@@ -385,7 +396,9 @@ function ItemPanelContent({
     linked ? linkedCardCount(linkedGroups) : null,
     hiddenValueCount(hidden),
   );
-  const [picked, setPicked] = useState<string>(shownTabs[0]!.id);
+  const [picked, setPicked] = useState<string>(
+    () => (openOn && shownTabs.find((t) => t.fields.includes(openOn))?.id) || shownTabs[0]!.id,
+  );
   const current = shownTabs.find((t) => t.id === picked) ?? shownTabs[0]!;
   const pick = (id: string) => {
     // Picking Activity reads the card's history (items.md "History" "Where it shows").
@@ -413,6 +426,13 @@ function ItemPanelContent({
     !sample &&
     !!editor?.accountUserId &&
     tabKindOf(editor.activeTab) === 'board';
+  // The pinned comment box shows as CardComposer decides (a Comments field and the right to comment, or Plan AI), never
+  // on a practice card, a Session tab's card or a sample (whose foot then shows fields instead).
+  const hasComposer =
+    !practice &&
+    !embedded &&
+    !sample &&
+    ((!!threadsCtx?.canComment && commentsFieldsOf(type).length > 0) || canAsk);
   const askAi = () => {
     setComposerMode('ask');
     track('Plan', 'Opened', 'CardAskAi');
@@ -609,6 +629,7 @@ function ItemPanelContent({
     return (
       <ItemPanelSection
         key={f}
+        field={f}
         heading={fieldLabel(type, f)}
         htmlFor={labelsItsControl(type, f) ? fieldId(item, f) : undefined}
         required={requiredIds.has(f)}
@@ -733,6 +754,8 @@ function ItemPanelContent({
     linkedGroups,
     canEdit,
     practice,
+    sample,
+    hasComposer,
     mobile,
     maximised,
     embedded,
@@ -764,7 +787,7 @@ function ItemPanelContent({
     repeatDialog: repeat.dialog,
     detailsBody,
     composer: (placeholder) =>
-      practice || embedded ? null : (
+      !hasComposer ? null : (
         <CardComposer
           item={item}
           type={type}
