@@ -63,7 +63,7 @@ Splunk, Opsgenie, Statuspage, Google Analytics, Mixpanel, Hotjar). Infrastructur
 stays in [Technology icons](technology-icons.md).
 
 **One mark per product.** GitHub and GitLab were Technology marks drawn with a generic glyph. The Brands mark now
-stands for them (`TECH_SUPERSEDED_BY_BRAND` in `brand-icon-ids.ts`): a document holding `github` or `gitlab` still
+stands for them (`TECH_SUPERSEDED_BY_BRAND` in `brand-icon-ids.ts`): a project holding `github` or `gitlab` still
 draws it, but the Technology tab, every Search and the MCP and CLI icon search offer only `brand-github` and
 `brand-gitlab`, so nobody is shown two GitHubs.
 
@@ -100,7 +100,7 @@ editor fetches on mount. `@liveworkspace/icons/brand-icon-catalog` is dynamic-im
 
 - the **Brands category** opens (`BrandPickerTab`, through `useBrandIcons(true)`);
 - a **Search** opens (the Add to canvas search panel) or a query is typed in the toolbar's Search;
-- a **document holds a mark** (`TechIconArt` fetches it the first time one draws; until then a known Brands id
+- a **project holds a mark** (`TechIconArt` fetches it the first time one draws; until then a known Brands id
   draws the muted skeleton tile, never a blank);
 - an **export, a preview or a picture of a page** is made: `ensureIconCatalogs()` awaits the core catalogues and
   the Brands chunk, since it may draw a mark nothing has shown yet. The editor's eager load on mount is
@@ -125,5 +125,5 @@ scattered: "ms teams" lists Microsoft Teams (its alias) before Basecamp (whose "
 Brands redraw their marks (Atlassian in 2025, Microsoft 365). Refreshing is deliberate, never a batched Dependabot
 bump (`simple-icons` is on Dependabot's ignore list): bump `simple-icons` in `../packages/icons`, run
 `vendor:simple-icons --adopt-installed`, and the catalogue test fails on any mark the new version dropped or
-relicensed. Such a mark becomes a drawn stand-in rather than leaving the catalogue, because documents hold its id
+relicensed. Such a mark becomes a drawn stand-in rather than leaving the catalogue, because projects hold its id
 and an id no catalogue resolves would draw the placeholder.

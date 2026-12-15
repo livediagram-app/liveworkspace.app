@@ -13,7 +13,7 @@ The [Brand icons](brand-icons.md) (Jira, Slack, Notion, Figma and the other ever
 `shape: 'icon'` element on the same render path: `isTechIconId` answers true for a Brands id (`brand-*`) too, so
 everything below (the fixed size presets, the caption band, standalone, the export art) applies to them unchanged.
 They are their own catalogue and their own lazily loaded chunk, and GitHub and GitLab, once Technology marks drawn
-with a generic glyph, are now offered only as their Brands marks: a document holding `github` or `gitlab` still
+with a generic glyph, are now offered only as their Brands marks: a project holding `github` or `gitlab` still
 draws it, but no picker or search offers it.
 
 ## The element

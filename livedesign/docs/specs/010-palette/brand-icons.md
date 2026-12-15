@@ -131,5 +131,5 @@ scattered: "ms teams" lists Microsoft Teams (its alias) before Basecamp (whose "
 Brands redraw their marks (Atlassian in 2025, Microsoft 365). Refreshing is deliberate, never a batched Dependabot
 bump (`simple-icons` is on Dependabot's ignore list): bump `simple-icons` in `../packages/icons`, run
 `vendor:simple-icons --adopt-installed`, and the catalogue test fails on any mark the new version dropped or
-relicensed. Such a mark becomes a drawn stand-in rather than leaving the catalogue, because documents hold its id
+relicensed. Such a mark becomes a drawn stand-in rather than leaving the catalogue, because designs hold its id
 and an id no catalogue resolves would draw the placeholder.
