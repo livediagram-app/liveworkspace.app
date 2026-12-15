@@ -6,12 +6,12 @@
 // component, its open menu still lazy). Search, Settings and Appearance are on the bottom bar (ExplorerBottomBar.tsx).
 // Either way the account menu's Settings opens the Explorer's own Settings panel in place (`settings`).
 //
-// The logo's site switcher keeps the person on the Explorer: each site's row opens that site's Explorer at the same
-// view (liveworkspace/docs/specs/010-site/site-switcher.md "On an Explorer page"), worked out from this page's address.
+// The logo's site switcher leads each site's row to that site's landing page, as on every other page
+// (liveworkspace/docs/specs/010-site/site-switcher.md "On an Explorer page"): an app's Explorer is this one, on
+// liveworkspace.app, so a row to it only reloaded this page (Work Tracker 1866).
 
-import { useMemo, type ReactNode } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { explorerSwitchHref, type AppName } from '@liveworkspace/sites';
+import type { ReactNode } from 'react';
+import type { AppName } from '@liveworkspace/sites';
 import type { SettingsControl } from '@/components/AccountControl';
 import { AppPageHeader } from '@/components/AppPageHeader';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
@@ -39,10 +39,6 @@ export function ExplorerHeader({
   // The Explorer's Settings panel, for whoever has settings here (null: a guest on liveworkspace.app has none).
   settings?: SettingsControl | null;
 }) {
-  // Each site's row: its Explorer at this view, recomputed only when the view moves.
-  const pathname = usePathname();
-  const query = useSearchParams().toString();
-  const hrefFor = useMemo(() => explorerSwitchHref(pathname, query), [pathname, query]);
   // One Explorer, on liveworkspace.app (one-explorer.md "One Explorer, on liveworkspace.app", owner 2026-12-12): its
   // header is liveworkspace's alone, with no second app logo, whichever app the person came from; the apps shown are
   // the Which apps picker's to say. Offline's page, still on an app's address, keeps that app's logo.
@@ -54,7 +50,6 @@ export function ExplorerHeader({
       // liveworkspace's own Product and Support menus, as its other pages' header has them, except on an app's address.
       menus={shownApp ? null : <HeaderMenus />}
       end={scope}
-      hrefFor={hrefFor}
       settings={settings}
       // ExplorerShell has SiteSubscription around the whole page.
       subscribed

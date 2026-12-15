@@ -10111,9 +10111,6 @@ importers:
       '@liveworkspace/agent-markdown':
         specifier: workspace:*
         version: link:../agent-markdown
-      '@liveworkspace/api-schema':
-        specifier: workspace:*
-        version: link:../api-schema
     devDependencies:
       '@liveworkspace/vitest-config':
         specifier: workspace:^
