@@ -137,10 +137,13 @@ export function useConnectedTabActions<T extends TabLike>(deps: ConnectedTabActi
   return { grant, connected, addConnectedTab, showConnected, connectAgainTab, goTo: openTab };
 }
 
-// The tab bar's Connect a File (connected-tabs.md "From the tab bar"), once for every app: Connect File's wizard (Create
-// Something New, or the start's Connect list), in a centred dialog loaded the first time it is pressed. A file connected there becomes a new
-// tab at the end of the bar, which opens; no empty tab gives way, and closing the dialog leaves nothing behind. `host`
-// is the app's where-connecting-can-work answer (undefined elsewhere, so `open` is too); `onOpen` counts the press.
+// Connect File's wizard (connected-tabs.md "From the tab bar", "Connecting"), once for every app, from the tab bar's
+// Connect a File and the start screen's Connect File alike: Create Something New, or the Connect list, in a centred
+// dialog (a tall sheet on a phone) loaded the first time it is opened. A file connected there becomes a new tab at the
+// end of the bar, which opens, and closing the dialog leaves nothing behind. `host` is the app's
+// where-connecting-can-work answer (undefined elsewhere, so `open` is too); `onOpen` counts the press; `replacing` is
+// the empty start tab the connected tab takes the place of (the start screen's, unless it is the only tab), none from
+// the tab bar.
 const ConnectFileDialog = dynamic(
   () => import('./ConnectFileDialog').then((m) => m.ConnectFileDialog),
   { ssr: false },
@@ -152,20 +155,24 @@ export type ConnectFileHost = Omit<ConnectFilePanelProps, 'addTab' | 'ink'> & {
 
 export function useConnectFileDialog(
   host: ConnectFileHost | undefined,
-  onOpen: () => void,
+  onOpen?: () => void,
+  replacing?: string,
 ): { open: (() => void) | undefined; dialog: ReactNode } {
   const [shown, setShown] = useState(false);
   if (!host) return { open: undefined, dialog: null };
   const { addConnectedTab, ...panel } = host;
   return {
     open: () => {
-      onOpen();
+      onOpen?.();
       setShown(true);
     },
     dialog: shown
       ? createElement(ConnectFileDialog, {
           ...panel,
-          addTab: (made: ConnectionMade, tabId: string) => addConnectedTab(made, tabId),
+          addTab: (made: ConnectionMade, tabId: string) =>
+            replacing === undefined
+              ? addConnectedTab(made, tabId)
+              : addConnectedTab(made, tabId, replacing),
           onClose: () => setShown(false),
         })
       : null,

@@ -5,7 +5,8 @@
 // categories (it brings a file from another app, not a way to start this one). On a phone, where the rail is a row of
 // chips, it is one more chip. Drawn like a rail row, in the start panel's own colours, on one line: every app's logo
 // fanned where a row's icon goes, to say where the files come from (the host's too: its other files connect as well),
-// then its name. An app's own foot entries (`children`, liveplanner's Import) follow it in the same group.
+// then its name. A press opens Connect File's wizard (Work Tracker 1842), so it is never marked chosen. An app's own
+// foot entries (`children`, liveplanner's Import) follow it in the same group.
 import type { ReactNode } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import type { App } from '@liveworkspace/index-client';
@@ -28,13 +29,11 @@ export const CONNECT_RAIL_NAME = 'Connect File';
 export type ConnectRailColours = RailFootColours;
 
 export function ConnectRailEntry({
-  on,
   onPick,
   colours,
   lead,
   children,
 }: {
-  on: boolean;
   onPick: () => void;
   colours: ConnectRailColours;
   // The app's own entries above Connect File (liveplanner's Describe a Plan), in the same foot group.
@@ -47,8 +46,8 @@ export function ConnectRailEntry({
       {lead}
       <RailFootButton
         railId={CONNECT_RAIL_ID}
-        on={on}
         onPick={onPick}
+        opensDialog
         colours={colours}
         name={CONNECT_RAIL_NAME}
         className={lead ? 'sm:mt-1' : ''}
