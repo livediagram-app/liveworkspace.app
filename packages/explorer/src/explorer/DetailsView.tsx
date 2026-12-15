@@ -295,8 +295,8 @@ const DetailsFolderRow = memo(function DetailsFolderRow({
       {...drag}
     >
       <span role="rowheader" className="flex min-w-0 items-center gap-2">
-        <span aria-hidden className="inline-flex shrink-0 [&_svg]:size-4">
-          <FolderGlyph inside={inside} />
+        <span aria-hidden className="inline-flex shrink-0">
+          <FolderGlyph inside={inside} size={18} tint={inside.apps} />
         </span>
         {renaming ? (
           <InlineRenameInput

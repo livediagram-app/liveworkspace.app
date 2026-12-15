@@ -4,7 +4,6 @@ import type { Folder } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { folderCountLabel } from '../words';
 import { Explorer } from './Explorer';
-import { folderTiles } from './FolderMosaic';
 import { hintOf } from '../test/hint';
 
 const folder = (id: string, parentId: string | null = null): Folder => ({
@@ -15,26 +14,6 @@ const folder = (id: string, parentId: string | null = null): Folder => ({
   ownerId: 'user_me',
   createdAt: 1,
   updatedAt: 1,
-});
-
-describe('folderTiles', () => {
-  const items = [1, 2, 3, 4].map((i) => makeItem(i));
-  it('puts items first and fills with subfolders, four at most', () => {
-    const { tiles, hidden } = folderTiles({ items: items.slice(0, 2), itemCount: 2 }, [
-      folder('a'),
-      folder('b'),
-    ]);
-    expect(tiles.map((t) => t.kind)).toEqual(['item', 'item', 'folder', 'folder']);
-    expect(hidden).toBe(0);
-  });
-  it('turns the last slot into +N when more is inside than fits, counting beyond the items sent', () => {
-    const { tiles, hidden } = folderTiles({ items, itemCount: 9 }, [folder('a')]);
-    expect(tiles).toHaveLength(3);
-    expect(hidden).toBe(7);
-  });
-  it('is empty for an empty folder', () => {
-    expect(folderTiles({ items: [], itemCount: 0 }, [])).toEqual({ tiles: [], hidden: 0 });
-  });
 });
 
 describe('folderCountLabel', () => {
@@ -70,17 +49,20 @@ describe('folder cards on the Explorer page', () => {
         renderThumbnail={renderThumbnail}
       />,
     );
-    await waitFor(() => expect(document.querySelectorAll('[data-folder-mosaic]')).toHaveLength(2));
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-prism-paper]').length).toBeGreaterThan(0),
+    );
     // One across every app; f3, with none, is not asked again.
     await waitFor(() => expect(index.count('folderPreviews')).toBe(1));
     const asked = index.calls.filter((c) => c.method === 'folderPreviews');
     expect(asked[0]!.args[1]).toEqual({});
     const f1 = document.querySelector('[data-folder-card="f1"]')!;
-    // Five items and a subfolder: three tiles and +3.
+    // Five items and a subfolder: the newest three stand as papers, and the pocket counts them all.
     expect(f1.querySelectorAll('[data-thumb]')).toHaveLength(3);
-    expect(f1.textContent).toContain('+3');
-    expect(f1.textContent).toContain('6');
-    expect(document.querySelector('[data-folder-card="f3"] [data-folder-empty]')).toBeTruthy();
+    expect(f1.querySelector('[data-folder-count]')!.textContent).toBe('1 folder · 5 files');
+    expect(document.querySelector('[data-folder-card="f3"] [data-folder-count]')!.textContent).toBe(
+      'Empty',
+    );
   });
 });
 
@@ -163,9 +145,11 @@ describe("a folder with only other apps' items", () => {
       />,
     );
     await waitFor(() =>
-      expect(document.querySelector('[data-folder-card="f1"] [data-folder-mosaic]')).toBeTruthy(),
+      expect(document.querySelector('[data-folder-card="f1"] [data-prism-paper]')).toBeTruthy(),
     );
-    expect(document.querySelector('[data-folder-card="f1"] [data-folder-empty]')).toBeNull();
+    expect(document.querySelector('[data-folder-card="f1"]')!.hasAttribute('data-tinted')).toBe(
+      true,
+    );
     // One previews request, across every app.
     expect(index.count('folderPreviews')).toBe(1);
   });
