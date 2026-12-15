@@ -25,6 +25,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
 | **inherited type**  | A card type that takes its fields, tabs, statuses, Default State and display from a base type, adding fields of its own                           | subtype, child type         |
 | **newer field**     | A custom field whose kind (or calculation) this editor does not know: a newer liveplanner made it. Kept, read-only                                | unknown field, broken field |
 | **card template**   | A named set of starting values a card type holds, so a new card of that type starts filled in                                                     | preset, blueprint, default  |
+| **card layout**     | How a card type's cards are arranged when one opens: Command Center, Bento Hero, Work and Conversation or Card Story                              | panel style, view, template |
 | **card prefix**     | The letters a card type puts before its cards' numbers (`WI` in `WI-100`): made from its name, changeable, unique in the plan                     | key, code, abbreviation     |
 
 ## The type catalogue
@@ -63,6 +64,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
 | `fields`        | The fields its item panel offers, in order: built-in field ids and custom field ids                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `custom`        | Its custom fields: `{ id, label, kind, options?, linkType?, linkTypes?, calculation?, formula?, result?, through?, aggregate?, source?, showAs?, timeSpent?, withTime?, onCard?, required?, multiple?, blocks? }` (a Card field's target card types: `linkType` the first, `linkTypes` all of them when there are several; a Calculated field's `calculation`, a Formula's `formula` and `result`, a Rollup's or Lookup's `through`, `aggregate` and `source` and its `result`, and `showAs: "percent"` when it [shows as a Percent](#percent-fields); `timeSpent: true` on a Duration field that [tracks time](#time-spent); `withTime: true` on a Date Range whose ends [have times](#date-range-fields); `required: true` for a [required field](#required-fields); `blocks: true` on a Card field whose cards [block](#blocked-by) the card) |
 | `tabs`          | Its item panel's tabs, in order: `{ id, label, fields, glyph? }` (`glyph`: the tab's [icon](#tab-icons), a Plan glyph; absent, its default). A field in a tab shows on that tab; a field in no tab shows in the panel's **Details**. Absent: one tab, **Overview**, holding Description, Checklist and any Long text custom fields                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `layout`        | Its [card layout](#card-layouts), how a card of it is arranged when it opens: `command-center`, `bento-hero`, `work-conversation` or `card-story`. Absent: Command Center, the default, so every type stored before layouts reads as it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `detailsLabel`  | What the panel calls **Details** (its side column, and the phone's first tab): 1 to 24 characters. Absent: "Details"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `detailsGlyph`  | The [icon](#tab-icons) Details wears, a Plan glyph. Absent: the default (Checklist)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `statuses`      | The statuses (ids) cards of this type use, **in order**, up to 128: the order every status menu for a card of the type lists them in. A new board's statuses join only the types that board takes ([below](#the-statuses-a-type-uses)). Absent (a type stored before this list): read as below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -1438,11 +1440,47 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
   **Available Fields** lists them, with Age, under a second small heading, **Filled In Automatically**, after the
   fields a person fills in. Exports, thumbnails and api or MCP images draw them as the board does.
 
+## Card layouts
+
+A card type picks how its cards are arranged when one opens in the [card panel](plan-board.md#the-card-layouts): its
+**card layout** (`layout`). There are four, each one arrangement of the same parts, so a card shows everything it
+holds in every one of them and edits the same way in each (Thomas, 15 December 2026: "implement and improve on all
+4, allowing me to configure which one to use in the card type"). Focus Page, a fifth direction drawn with them, is
+not built.
+
+| Layout                    | Stored as           | What it is                                                                                                    | When it suits                                                                              |
+| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Command Center**        | `command-center`    | A status track across the top, details in a right column, the comment box pinned at the bottom                | Tracked work items with statuses and pull requests: features, bugs, tasks                  |
+| **Bento Hero**            | `bento-hero`        | The cover behind the title, the card's parts as tiles: rings for its checklist and subtasks, a strip of days  | Visual or content cards with a cover: campaigns, designs, events, projects at a glance     |
+| **Work and Conversation** | `work-conversation` | Details on the left, the work in the middle, one chat on the right of comments, pull request events and moves | Collaborative or support work driven by discussion and AI: requests, tickets, reviews      |
+| **Card Story**            | `card-story`        | Time in each status as a bar, what it waits on at the top, its history told as a timeline                     | Long-running processes where time in each step matters: hiring, approvals, sales pipelines |
+
+- **The default is Command Center.** A type stores `layout` only when it is another, so every type stored before
+  layouts (and every ready-made type a project already has) opens as Command Center, and no card's data changes: a
+  layout is how the type's cards are drawn, never a value on a card.
+- **Ready-made types and templates pick a fitting one** when they are made: a Bug, Story, Task, Action or Work Item
+  stays Command Center; Content, a content calendar's Post, an editorial Article, an event's Workstream, a portfolio's
+  Initiative and a trip's Booking are Bento Hero; a Request, a Ticket and Feedback are Work and Conversation; a Role, a
+  Candidate, a Deal, a Client, an Objective and a Goal are Card Story. The five default types (Project, Task, Note,
+  Idea, Action) carry none, so a project made before layouts reads exactly as it did. A project that
+  already has the type keeps its own, as it keeps every other part ([The type catalogue](#the-type-catalogue)).
+- **An inherited type picks its own**, as it picks its colour and glyph: the layout is never taken from its base
+  type ([Inherited types](#inherited-types)).
+- **Agents set it** with `change_card_types` (`layout` on `add` and `set`, by id or name; `null` puts Command
+  Center back) and read it back from `list_items` and `change_card_types` (each type's `layout`, always given). The
+  tool descriptions and the server's guide say when each suits, in the words of the table above, so an agent making
+  a board or a card type picks the fitting one ([MCP server](../015-api/mcp-server.md)). [Describe a
+  Plan](describe-a-plan.md) picks one for each type it drafts.
+- **A newer layout** (an id this build does not know) reads as the default, and a write naming one is refused with
+  the four there are. Older editors keep the key through a save ([Settings from a newer
+  version](#settings-from-a-newer-version)); the project format is 9 from here
+  ([New version prompt](../016-platform/new-version-prompt.md)).
+
 ## Editing a type
 
 - **Add Type** and a row's edit open the **type editor**, a wide modal (60 rem, as the card panel; a sheet rising
-  from the bottom on a phone) in four **tabs** under its title (one underline that slides to the chosen tab): **Configuration**, **States** (the tab's own word for the statuses
-  a type uses; boards, cards and filters still say Status), **Display** and **Templates**. Its title names the type as saved, "Edit {Name} Card
+  from the bottom on a phone) in five **tabs** under its title (one underline that slides to the chosen tab): **Configuration**, **States** (the tab's own word for the statuses
+  a type uses; boards, cards and filters still say Status), **Display**, **Layout** and **Templates**. Its title names the type as saved, "Edit {Name} Card
   Type" ("Edit Note Card Type"), or "New Card Type" for a new one. It opens
   on Configuration, new or edited alike. Arrow keys, Home and End move between the tabs. A tab holding what stops Save carries a small red
   dot (a clashing name, a tab problem or a custom field problem is Configuration's; a status list problem is
@@ -1484,6 +1522,14 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
     stays open) and a press outside. One radio group, each tile named "{Name} glyph", the chosen one pressed as before.
   - **Fields** (a section of Configuration, after General): a line saying "Laid out as the card's panel shows them.
     Add, move or rename to change it.", then the Fields and Tabs list below. **States**: the type's statuses (below).
+  - **Layout**: the type's [card layout](#card-layouts), one radio group of four tiles, two to a row (one on a phone),
+    named "Card layout". Each tile is a small drawing of the layout in the type's colour (the card panel in miniature:
+    its header, its columns and the shape of its signature part, the status track, the tiles, the chat column or the
+    time bar), then its name and, under it, one line on when it suits (the table above). The chosen tile is ringed in
+    the brand colour with a tick in its corner; hover lifts a tile's border, and focus shows the ring every control
+    shows. Arrow keys move between the tiles, as a radio group does. Under the tiles one quiet line says "Cards open
+    in this layout on every board. Nothing on the cards changes." A pick is part of the draft, saved with the type
+    (Cancel drops it). Telemetry: `Plan` · `Changed` · `CardLayout` when a saved type's layout changes.
   - **Templates**: the type's [card templates](#card-templates), the list beside the chosen template's editor (on a
     phone, the list above it). Every edit is part of the draft, as the other tabs' are.
     - **The list**, a 13 rem column on desktop: a row per template, in order, each a template glyph and its name
@@ -2080,6 +2126,7 @@ copied across or tidied up.
 - `Plan` · `Opened` · `CardTypes` when the panel opens; `Plan` · `Changed` · `CardType` when a type is saved, `Plan` · `Added` · `CardType` when one is added,
   `Plan` · `Duplicated` · `CardType` when a duplicate is saved and `Plan` · `Deleted` · `CardType` when one is deleted. Never names, ids or field names.
 - `Plan` · `Changed` · `FieldType` when a saved type changes the values of a field whose type changed (Edit Field).
+- `Plan` · `Changed` · `CardLayout` when a saved type's [card layout](#card-layouts) changes in the type editor.
 - `Plan` · `Linked` · `CardTypeBase` when a saved type starts inheriting from a base type, `Plan` · `Unlinked` ·
   `CardTypeBase` when a saved type is detached ([Inherited types](#inherited-types)).
 - `Plan` · `Opened` · `HiddenValues` when someone opens a card's Hidden tab, `Plan` · `Copied` · `HiddenValue` when

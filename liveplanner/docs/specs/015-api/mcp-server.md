@@ -516,7 +516,14 @@ status, fields, template }` (`template` starts the card from one of its type's [
   (no email is ever answered), else by name ([Importing from another tool](../026-plan/tracker-import.md#agents)).
 - **`change_card_types`** (destructive, as deleting a type moves its cards to the Trash): up to 32 card type
   changes (`add`, `set`, `delete`, `add_default_types`; `restore_built_ins` is its older name), checked whole and saved once;
-  `add` and `set` also add, edit and remove the type's [card templates](../026-plan/plan-agents.md#card-templates).
+  `add` and `set` also add, edit and remove the type's [card templates](../026-plan/plan-agents.md#card-templates),
+  and set its [card layout](../026-plan/item-types.md#card-layouts) (`layout`: `command-center`, `bento-hero`,
+  `work-conversation` or `card-story`, by id or name; `null` is Command Center again). The tool's description and
+  the server's instructions say when each suits (tracked work with statuses and pull requests; visual or content cards
+  with a cover; collaborative or support work driven by discussion and AI; long-running processes where time in each
+  step matters), so an agent making a board or a card type picks the fitting one. `list_items` and every answer that
+  lists card types give each type's `layout`, always. A `change_threads` comment that asks for a response may list its
+  choices as "- " lines: the card's Chat shows each as a one-tap answer.
 - **`list_threads`** (read): a plan's card comment threads, open by default, or one card's, each with its id, title,
   state, cards, Comments field (by name, on its first card) and comments, each comment with its reactions read only ([Plan for agents](../026-plan/plan-agents.md#comment-threads)).
 - **`change_threads`** (destructive, as it deletes comments): up to 50 changes in order, `start` `{ item, text, field? }`,

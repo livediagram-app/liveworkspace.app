@@ -667,7 +667,8 @@ In Plan mode:
   **Move to** another column of the board (on an All Cards board a state any board names, on an Archive board none, as the selection bar's Move To), **Select** (starts [selecting several cards](#several-cards-at-once) with this one), and **Trash** (to the [Trash](items.md#trash), restorable there). Someone who may only view gets
   Open alone; a Participant gets Open, Duplicate, Move to, Select and Flag (or Remove Flag), as the item panel's ⋯ menu gives it; a face-down card has no menu. It is the shared context menu, so it opens at the pointer, stays
   inside the window as it grows and is a bottom sheet on a phone, as the element menu is.
-- **Open an item**: clicking a card opens the **item panel**, a wide modal over the canvas. Every field of the
+- **Open an item**: clicking a card opens the **item panel**, a wide modal over the canvas, arranged as its type's
+  [card layout](#the-card-layouts) says (Command Center unless the type picks another). Every field of the
   item's type is edited in place and saved as it changes, except votes, which live on the card face only. It
   closes with Escape or the close button, and follows the item if someone else moves it. **Enter** in the title
   saves it and closes the panel (a refused save leaves it open, the title put back, with the reason). On a desktop, opening
@@ -1024,6 +1025,109 @@ change them together.
 - The selection is this person's own, on this board, and never saved or sent: a collaborator sees only the changes it
   makes. Telemetry: `Plan` · `Selected` · `Cards` when a selection starts; `Plan` · `Moved` · `Cards` for a group's
   move; `Plan` · `Changed` · `Cards` for a bar action.
+
+## The card layouts
+
+A card opens in its type's [card layout](item-types.md#card-layouts) (Work Tracker 1841): one of four arrangements
+of **one set of parts**, so each shows everything a card holds, edits it in place the same way, and keeps the share
+roles the parts already keep. The bullets of "Open an item" above (focus, the title, Enter, the header's ⋯ menu,
+Maximised, the address, Back, a panel that fails to draw) hold in every layout; this section says where each part
+sits.
+
+**The parts** (`components/plan/card-layouts/`), each hidden cleanly when the card has nothing for it, never an empty
+box:
+
+- **Header**: the type picker, the number, Flagged, **who else has it open** (up to three discs ringed in their
+  colours, "Leo is here", "Leo and Sam are here", "Leo and 2 more are here"; from the plan's card presence, so no new
+  request), **Ask AI** (below), the ⋯ menu, Maximise Card and the close button.
+- **Status track**: the statuses the type uses that the tab's boards name, in the type's order, as one row of
+  segments. Those before the card's are passed (a tick), its own is filled in the brand colour with how long it has
+  been there ("In Progress · 4 days", from its status stamp), the rest are plain. Pressing a segment moves the card
+  there (an Editor and a Participant; a Viewer's track is read-only, its segments not buttons). Narrower than 640 px
+  it folds to a row of small bars, "In Progress · 4 days · step 3 of 5" and **Move to {next}**. A card no board
+  places shows "Not on a board" instead; a type that uses no statuses has no track.
+- **Blocked**: "Blocked by WI-131" in amber (and "+2" when more block it) beside the track, pressing it opens the
+  blocker; nothing while nothing open blocks it ([Blocked By](item-types.md#blocked-by)).
+- **Details**: the type's fields in no tab, as rows (label and control), exactly as before.
+- **Progress**: the checklist as a bar or a ring ("4 of 7") over its editor, and the card's **subtasks** (the cards
+  whose Parent is this one, [Linked as](item-types.md#card-fields)) as a bar or ring over their rows: each row its
+  status dot, title and assignee disc, pressing it opens the subtask.
+- **Dates**: start to due as a strip of days (passed days filled, today marked, the rest empty) and "8 days left",
+  "Due today" or "3 days late"; the Start and Due editors under it.
+- **Pull requests**: one small card per linked pull request: its mark, title and number, a **checks bar** (green
+  passing, amber running, red failing; none before checks report) and its state in words ("Checks Passing"), Open on
+  GitHub. A merged or closed one folds to one quiet line ("#477 Storage layer · Merged 2 d"). The plan keeps no check
+  counts, reviews or opener for a pull request, so none are drawn.
+- **Files**: the card's attachments, its Link fields and where it was Sent From as chips (the file's or app's mark,
+  its name), each opening what it names.
+- **Made and changed**: two discs, "**Maya** made it 3 Mar" and "**Leo** changed it · 2 h ago", from the card's own
+  stamps ([Created and Last Edited](items.md#created-and-last-edited)), so nothing is read for them; in a layout that
+  has read the card's history (Chat, Story) the field is named: "**Leo** changed Due · 2 h ago". A form's response, an
+  email's card and Sent From keep their own rows under them, as before. Then, when the type offers Votes, the **vote** button: the card's vote count
+  under a caret. While a session vote runs on the tab it casts and takes back this person's vote, as the card face's
+  stepper does; otherwise it shows the count and is not a button ([Session tools](../012-collaboration/session-tools.md)).
+- **Conversation**: the type's Comments fields as threads ([Comments](items.md#comments)), unchanged.
+- **Chat**: the card's comments from every thread, its moves and its pull request events in one feed, oldest at the
+  top: a comment as a bubble with its author's disc ("AI" beside an assistant's), a move or a pull request event as
+  one quiet line with a dot ("Maya moved it to In Progress · 4 d", "#482 checks passing · 1 h"). An AI comment that
+  asks for a response and lists its choices as "- " lines shows each choice as a **one-tap answer** button, which
+  replies in its thread with that text (an Editor and a Participant). Every bubble has **Reply** (in its thread).
+  **Threads** in the chat's header switches to the Conversation part, for resolving, renaming and reactions.
+- **Story**: the card's history as a timeline by day (Today, Yesterday, a date), each entry a dot on a rail: a
+  comment as a card, a change or a move as one line, a pull request event as one line.
+- **Time bar**: the card's path through the board, one segment per status the type uses, as wide as the time spent
+  there (from its moves in its history and its status stamp), each labelled with the status, the day it arrived and
+  how long ("5 days"); the current one ends in a ringed dot with "4 days, now"; statuses not reached yet are dashed,
+  the last one carrying "Due 21 Mar" when it has a due date.
+- **What it waits on**: an amber box at the top: the open cards blocking it, each with its status and assignee
+  ("WI-131 Sync resolver, In Review with Sam"), and "Due in 8 days" when it has a due date; nothing blocks it and no
+  due date, no box.
+- **Composer**: the comment box pinned at the foot: this person's disc, "Write a comment, @ someone" and
+  **Comment**, which starts a thread in the type's first Comments field. Above it a **Comment / Ask AI** switch: Ask AI
+  sends the words to [Plan AI](plan-ai.md) about this card ("About WI-142: …") and shows its answer under the box, the
+  turn joining the tab's AI thread as any other. Ask AI shows only on a Board tab with AI on; a guest is asked to sign
+  in there. No composer for a Viewer, a practice card or a type without Comments.
+- **Ask AI** in the header switches the composer to Ask AI and puts the caret in it.
+
+**Command Center** (the default): the type band, the header, then the status track with Blocked at its end; under
+it the main column (the title, the linked action, then the type's tabs: the first opens with Progress as two cards
+side by side, subtasks and checklist, before its fields) beside a 20 rem **Details** column (its rows, then pull
+requests, files and the repeat line, then made and changed with the vote pinned to its foot); the composer pinned
+under both.
+
+**Bento Hero**: a 168 px **hero**: the card's cover behind it, darkened at its foot so the title reads, white over
+it, with the type and number chip, the menu and the close button over its top corners. A card with no cover gets a
+hero drawn from its type: its colour as a soft gradient with a faint grid and the type's glyph large and faint at the
+right, so it never reads as missing. Under the hero a row of chips (the status picker with its days, priority,
+estimate, labels, presence, Ask AI), then **tiles** in a four-column grid: Description (two columns wide, its
+pictures as thumbnails under it), Progress (rings for the checklist and subtasks, and "Next: …", the first open
+item), Dates (days left over the strip), People (the assignee and every Person field, an assistant marked AI), Pull
+requests, Connections (Blocked By, files, linked cards), Conversation (the open count, the newest comment, a reply
+box), then a Details tile of the rest of the rows; the type's other tabs, Linked Cards, Activity and Hidden follow
+under the tiles. Each tile edits in place (the description, the checklist, the dates, the people). Two columns of
+tiles under 900 px, one on a phone.
+
+**Work and Conversation**: three columns: **Details** (15 rem: the type and number, the status as a row with its
+days, then the rows, then made and changed), **the work** (the title, the description and the type's tabs, without
+its Comments fields), and **Chat** (24 rem, its header the open count, presence and close, the composer with its
+Comment / Ask AI switch at its foot). Under 1024 px the Details column folds into the work; on a phone the panel is
+three tabs, **Work**, **Details** and **Chat** (with its open count), opening on Work.
+
+**Card Story**: a header block (the type, number, presence, Ask AI, menu and close, then the title) over the **time
+bar**; under it a 22 rem left column (What it waits on, the details as two-column tiles, Progress as "4/7 checklist ·
+1/3 subtasks · 1/2 PRs merged", and the description) beside the **Story** with a **Story / Work** switch (Work: the
+type's tabs, every field); the composer, "Add to the story", pinned at the foot. On a phone: the header, the title,
+the bar as small segments with "In Progress · 4 days" and the due date, What it waits on as one line, the Story, and
+a foot of **Details** (opening the left column's parts as a sheet tab) and the composer.
+
+**Every layout, every screen**: light and dark (each part has both), the phone's sheet (below 640 px), a ~450 px
+window (one column, as a phone's but in the modal), and Maximised (columns widen, the reading column keeps its 52 rem).
+Practice cards (the Boards tour) draw in Command Center whatever their type says. A Session tab's embedded card stays
+Command Center, as the session lays it out.
+
+**Speed**: Command Center ships with the panel; the other three load the first time one opens (each its own chunk),
+after a skeleton of the panel's frame. No layout reads anything the plan does not already hold, except the card's
+history, which Work and Conversation's Chat and Card Story's Story and time bar read as the Activity tab does (one read per card while it is open, again as it changes).
 
 ## Option lists
 
