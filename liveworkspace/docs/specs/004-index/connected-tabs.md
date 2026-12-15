@@ -76,8 +76,9 @@ app makes something new.
 
 Connect File from the tab bar (and liveknowledge's sidebar) is a short wizard, so a person in one file can start
 something new in any app beside it without leaving (Work Tracker 1814; owner, 2026-12-15, Direction A of the design
-canvas: two doors, then a picture gallery). Every step sits in the same dialog, at one height, under the same hero
-header; from the second step on the header's Back stands in the title mark's place and goes one step back. Escape
+canvas: two doors, then a picture gallery). Every step sits in the same dialog, at one height (38rem, less on a
+window too short for it, so the footer never leaves the screen; on a phone a tall sheet, the steps filling what the
+header leaves), under the same hero header; from the second step on the header's Back stands in the title mark's place and goes one step back. Escape
 closes the dialog from any step, and closing leaves nothing behind.
 
 1. **Two doors.** Two large choices side by side (stacked on a phone), each a real button with a picture above its
@@ -86,6 +87,21 @@ closes the dialog from any step, and closing leaves nothing behind.
    **Connect an Existing File** ("Pick from your recent files across every app, or find one by name."), its picture
    three file rows drawn with other apps' logos (no names: Recent is read only once that door is taken). The arrow keys move between them, Enter or Continue goes on, and a click on a door goes
    on at once.
+
+   Under the doors, in the band the step leaves above the footer, a quiet **What connecting does** (Work Tracker 1840;
+   owner, 2026-12-15, Direction 1 of the design canvas): under a hairline and that small heading, three points side
+   by side, each an icon tile in the hero band's wash (as the title mark's), a title and one line:
+   - **Opens as a tab here**: "With its app's logo and name. Turn on both ways for a tab back."
+   - **At the role you pick**: "Anyone who can open this <host kind> can open it, at the role you pick."
+   - **Still its own file**: "Removing the tab never touches it, and its Share lists the link."
+
+   It is words and pictures only: nothing in it takes focus or a press, and it sits outside the doors' group, so the
+   arrow keys and Tab still move only between the doors. The three stand whole only where the
+   wizard stands at its full height (a window 760px tall or more). Below that, and on a phone (under 640px wide),
+   they fold to a row of chips, each its small tile and its title (wrapping under the doors on a phone), the lines
+   still read to a screen reader. In a window under 620px tall, or on a phone under 840px tall, it is gone, so the
+   doors and the footer always stay in view.
+
 2. **The gallery** (Create). Title Create Something New, its line saying where the new file lands. First, under
    **Suggested for this <host kind>**, one wide row: the kind most likely wanted beside this file, its picture, its
    name, its app and one line. Then, under **Every App**, a grid of the other kinds (three across, two on a phone),
