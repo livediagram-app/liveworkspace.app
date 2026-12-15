@@ -131,7 +131,7 @@ describe('change_card_types sets the layout', () => {
     );
     expect(out.ok).toBe(true);
     if (!out.ok) return;
-    expect(out.catalogue.types.map((t) => t.layout)).toEqual([
+    expect(out.catalogue!.types.map((t) => t.layout)).toEqual([
       undefined,
       'card-story',
       'work-conversation',
@@ -145,14 +145,14 @@ describe('change_card_types sets the layout', () => {
       [{ op: 'set', type: 'Task', layout: 'bento-hero' }],
       [],
     );
-    expect(set.ok && set.catalogue.types[0]!.layout).toBe('bento-hero');
+    expect(set.ok && set.catalogue!.types[0]!.layout).toBe('bento-hero');
     if (!set.ok) return;
     const back = applyCardTypeChanges(
       set.catalogue,
       [{ op: 'set', type: 'Task', layout: null }],
       [],
     );
-    expect(back.ok && back.catalogue.types[0]).not.toHaveProperty('layout');
+    expect(back.ok && back.catalogue!.types[0]).not.toHaveProperty('layout');
   });
 
   it('refuses a layout there is not, naming the four', () => {

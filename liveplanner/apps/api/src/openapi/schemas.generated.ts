@@ -11376,7 +11376,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "name",
       "color",
       "glyph",
-      "layout",
       "builtInFields",
       "fields"
     ],

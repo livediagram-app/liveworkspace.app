@@ -112,8 +112,8 @@ export interface PlanDraftType {
   name: string;
   color: string;
   glyph: PlanGlyphId;
-  // How its cards open (item-types.md "Card layouts"): the one the AI picked, Command Center when it named none.
-  layout: CardPanelLayout;
+  // How its cards open (item-types.md "Card layouts"): the one the AI picked; a draft without one is Command Center.
+  layout?: CardPanelLayout;
   // The built-in fields it shows beyond Title and Status, Description and Assignee first.
   builtInFields: ItemFieldId[];
   fields: PlanDraftField[];
@@ -324,7 +324,7 @@ export function planDraftChanges(draft: Pick<PlanDraft, 'cardTypes'>): CardTypeC
     name: t.name,
     color: t.color,
     glyph: t.glyph,
-    layout: t.layout,
+    ...(t.layout ? { layout: t.layout } : {}),
     fields: [...t.builtInFields],
     custom: t.fields.map((f) => ({
       name: f.name,

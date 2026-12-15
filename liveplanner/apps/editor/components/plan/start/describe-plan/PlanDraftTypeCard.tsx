@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'react';
 import {
   BUILT_IN_FIELD_NAMES,
+  CARD_PANEL_LAYOUT_DEFAULT,
   CARD_PANEL_LAYOUT_NAMES,
   CARD_PANEL_LAYOUT_WHEN,
   CARD_PANEL_LAYOUTS,
@@ -108,8 +109,8 @@ export function PlanDraftTypeCard({
           <span className={LABEL}>Layout</span>
           <Select
             aria-label={`Layout of ${name}`}
-            title={CARD_PANEL_LAYOUT_WHEN[type.layout]}
-            value={type.layout}
+            title={CARD_PANEL_LAYOUT_WHEN[type.layout ?? CARD_PANEL_LAYOUT_DEFAULT]}
+            value={type.layout ?? CARD_PANEL_LAYOUT_DEFAULT}
             onChange={(e) => onChange({ ...type, layout: e.target.value as CardPanelLayout })}
             className="w-56 max-sm:flex-1"
             selectClassName="py-1.5 text-[13px]"
