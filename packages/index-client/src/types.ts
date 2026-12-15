@@ -359,20 +359,57 @@ export type InboxResponse = {
   notices?: InboxAutomationNotice[];
   // Invites to calls about items the reader reaches (item-calls.md "Invites"); absent from an index before them.
   calls?: InboxCallInvite[];
+  // Status moves of Plan cards assigned to the reader, by someone else, newest first (inbox-reading.md "The whole
+  // card"); absent from an index before them.
+  cardNotices?: InboxCardNotice[];
   // The reader's read state (inbox-reading.md "Read and unread"): absent for a guest and from an index before it.
   read?: InboxReadState;
 };
 
 /** Read and unread as the index keeps them: `before` the reader's last Mark All Read (0 for never), `at` the time
- *  each listed row was read at by its key (`inboxRowKey`), 0 for one marked unread. */
-export type InboxReadState = { before: number; at: Record<string, number> };
+ *  each listed row was read at by its key (`inboxRowKey`), 0 for one marked unread. `done` and `snoozed` hold the
+ *  listed rows' Done and Snooze, by key, each absent when no listed row has one. */
+export type InboxReadState = {
+  before: number;
+  at: Record<string, number>;
+  // The row's time when it was done: the row leaves the Inbox until it changes after that time (`isInboxRowDone`).
+  done?: Record<string, number>;
+  // Until when the row is snoozed: it leaves the Inbox until then (`isInboxRowSnoozed`). A time past is kept until
+  // the row is unsnoozed or the entry is trimmed.
+  snoozed?: Record<string, number>;
+};
 
-/** A change to the reader's read state (`PUT /inbox/read`): rows read at their time, rows marked unread, or every
- *  row read. */
+/** A change to the reader's read state (`PUT /inbox/read`): rows read at their time, rows marked unread, every row
+ *  read (which keeps Done and Snooze), rows done at their time or no longer done, rows snoozed until a time at most
+ *  INBOX_SNOOZE_MAX_MS ahead or no longer snoozed. Each list holds at most INBOX_READ_BATCH_MAX. */
 export type InboxReadChange = {
   read?: { key: string; at: number }[];
   unread?: string[];
   all?: true;
+  done?: { key: string; at: number }[];
+  undone?: string[];
+  snooze?: { key: string; until: number }[];
+  unsnooze?: string[];
+};
+
+/** A Plan card's status move, for the person the card is assigned to (inbox-reading.md "The whole card"): the card as
+ *  the index held it when the move came, where it went from and to, and who moved it. */
+export type InboxCardNotice = {
+  // `cn:<sha-256>`, made from the item, the card, the move's time and the person.
+  id: string;
+  app: App;
+  itemId: string;
+  itemTitle: string;
+  // The team whose library holds the item, null for a person's own.
+  itemTeamId?: string | null;
+  kind: 'status';
+  card: CollabCard & { id: string };
+  // The status it left and the one it went to, as the move names them.
+  from: string;
+  to: string;
+  // Who moved it, as the app said; null for either it did not say.
+  by: { id: string | null; name: string | null };
+  at: number;
 };
 
 // One Notify step's notice: the item whose rule sent it, the rule's name and its text.

@@ -111,8 +111,8 @@ export function createIndexAppClient({ app, key, baseUrl, fetch: doFetch }: Inde
     // `edited` is one event per person and day whatever the count.
     pushEvents: (itemId: string, events: readonly AppEvent[]) =>
       put(`/items/${enc(itemId)}/events`, { events }),
-    // Up to CARD_MOVES_MAX cards that changed status (liveplanner). The index answers 204 and does nothing with them
-    // (connections hear no events): here until @liveworkspace/index-app's outbox stops sending them.
+    // Up to CARD_MOVES_MAX cards that changed status (liveplanner). The index answers 204 and tells each card's
+    // assignees, the mover aside, in their Inbox; the same move sent again tells no one twice.
     pushCardMoves: (itemId: string, moves: readonly CardMove[]) =>
       put(`/items/${enc(itemId)}/card-moves`, { moves }),
     // Up to AUTOMATION_SENDS_MAX messages an item's automation rules post through its own connections (any app), each

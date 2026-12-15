@@ -2,10 +2,11 @@
 // assigned to or by me, unresolved threads (an element's or a card's) on my items, where I commented, or where I am
 // mentioned, forms with responses I haven't seen on items I own or reach through a team, limited to items I can
 // reach, open access requests on items I manage, my own requests granted lately (`shares`, inbox-notices.md),
-// the suggested edits waiting on my pages (`suggestions`), and updates on pages I watch (updates.ts). Seven queries,
-// each starting from an index on the person.
+// the suggested edits waiting on my pages (`suggestions`), updates on pages I watch (updates.ts), and status moves of
+// cards assigned to me (`cardNotices`, card-notices.ts). Each query starts from an index on the person.
 
 import { noticeOf, noticesQuery } from './automation-step-notices';
+import { cardNoticeOf, cardNoticesQuery } from './card-notices';
 import {
   COLLAB_CARDS_TAB,
   INBOX_SHARES_MS,
@@ -18,6 +19,7 @@ import {
   type CollabMentioner,
   type InboxAccessRequest,
   type InboxAction,
+  type InboxCardNotice,
   type InboxForm,
   type InboxShare,
   type InboxSuggestion,
@@ -335,6 +337,7 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
   const reach = wholeItemReach(person.id, scopesOf(person), now);
   const notices = noticesQuery(person.id, now, reach.clause, reach.args);
   const invites = invitesQuery(person.id, now, reach.clause, reach.args);
+  const cardNotices = cardNoticesQuery(person.id, now, reach.clause, reach.args);
   const reads = keepsReadState(person) ? readStateStatements(db, person.id) : [];
   const [
     threadRes,
@@ -346,6 +349,7 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
     updateRes,
     noticeRes,
     inviteRes,
+    cardNoticeRes,
     markRes,
     readRes,
   ] = (await db.batch([
@@ -360,6 +364,8 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
     db.prepare(notices.sql).bind(...notices.args),
     // Invites to calls about items (item-call-reads.ts), in every app's Inbox.
     db.prepare(invites.sql).bind(...invites.args),
+    // Card status moves to the reader (card-notices.ts), in every app's Inbox.
+    db.prepare(cardNotices.sql).bind(...cardNotices.args),
     // The reader's read state (inbox-reads.ts), an account's alone.
     ...reads,
   ])) as D1Result<Record<string, unknown>>[];
@@ -471,6 +477,9 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
     updates,
     notices: noticeRes!.results.map(noticeOf),
     calls: inviteRes!.results.map(inviteOf(now)),
+    cardNotices: cardNoticeRes!.results
+      .map(cardNoticeOf)
+      .filter((n): n is InboxCardNotice => n !== null),
   };
   if (markRes && readRes) {
     answer.read = inboxReadOf(markRes.results, readRes.results, inboxRowKeys(answer));

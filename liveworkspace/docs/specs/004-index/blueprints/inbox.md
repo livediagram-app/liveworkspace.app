@@ -6,27 +6,28 @@ from the code. Defaults are cited as `IDXn`. Paths are relative to the repositor
 
 Scope, by file:
 
-| File                                                            | Role                                                                                                                                                            |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/index/src/app-routes.ts`                    | `/app/…` dispatch; the summary push                                                                                                                             |
-| `liveworkspace/apps/index/src/collab-push.ts`                   | `parseCard`, `parseThread`, `parseAction`, `pushCollab`, `collabEvents`, `retractedComments`, `parseForm`, `pushForm`, `pushFormSeen`, `formByCode`, `formSeen` |
-| `liveworkspace/apps/index/src/inbox.ts`                         | `inboxQueries`, `handleInbox`                                                                                                                                   |
-| `liveworkspace/apps/index/src/collab-parse.ts`                  | `parseSuggestion` (and the other row parsers); `suggestionRowStatements` is in `collab-push.ts`                                                                 |
-| `liveworkspace/apps/index/src/calendar-feeds.ts`                | `handleCalendarFeed`, `calendarFeedByToken`, `calendarCardsQuery`: a person's calendar feed and its cards                                                       |
-| `packages/explorer/src/inbox-apps.ts`                           | `APPS_WITHOUT_INBOX` (livehuddle), `appHasInbox`: the per-app switch that hides the Inbox and skips its fetch                                                   |
-| `packages/explorer/src/data/inbox-settled.ts`                   | `createSettledStore`, `settledStoreFor`: the rows done from the pane, held for the reader across a reload until the index catches up                            |
-| `liveworkspace/apps/index/scripts/livehuddle-inbox-cleanup.sql` | The one-off cleanup of livehuddle's Inbox rows from before it stopped pushing (Work Tracker 736)                                                                |
-| `packages/index-app/src/outbox.ts`                              | The item's outbox in its Durable Object: what it owes the index, drained on idle                                                                                |
-| `packages/index-app/src/cards.ts`, `forms.ts`                   | Cards and their threads under `~cards`; a form's code lookup, cached                                                                                            |
-| `packages/index-client/src/card-ref.ts`                         | `cardNumber(card)`: a card's number as every cross-item reader shows it, `ref` (`WI-100`), else `#key`, null for none                                           |
-| `packages/index-client/src/app-client.ts`                       | `createIndexAppClient`: `pushSummary`, `pushCollab`, `pushForm`, `pushFormSeen`, `formByCode`, `formSeen`, `pushEvents`, `pushPersonEvents`, `pushUpdates`      |
-| `packages/index-client/src/updates.ts`                          | `UPDATE_KINDS`, `isUpdateKind`, `UpdatePush`, `UpdateActor`, `InboxUpdate` and the updates' caps                                                                |
-| `liveworkspace/apps/index/src/updates.ts`                       | `parseUpdate`, `parseUpdates`, `pushUpdates`, `updatesQuery`, `inboxUpdateOf`, `sweepUpdates`: updates on watched pages                                         |
-| `liveworkspace/apps/index/src/inbox-reads.ts`                   | `handleInboxRead` (`PUT /inbox/read`), `readStateStatements`, `inboxReadOf`: read and unread per person                                                         |
-| `packages/index-client/src/inbox-keys.ts`                       | `inboxRowKey` and each kind's key (`threadKey`, `actionKey`, ...): one row key for the index's read state and the Explorer                                      |
-| `packages/model-core/src/comment-ai.ts`                         | `threadAiState`: a thread's `latestAgent` and `aiState` from its comments, for every app's push                                                                 |
-| `packages/explorer/src/inbox-cross-app.ts`                      | `createWorkspaceTokenSource`, `crossAppInboxApi`: an app page's token for every app's api, and the Inbox's calls with it                                        |
-| `packages/explorer/src/data/inbox-read-state.ts`                | `isUnread`, `useInboxReadState`: read and unread as the index said, with this page's changes on top until it agrees                                             |
+| File                                                            | Role                                                                                                                                                                               |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/app-routes.ts`                    | `/app/…` dispatch; the summary push                                                                                                                                                |
+| `liveworkspace/apps/index/src/collab-push.ts`                   | `parseCard`, `parseThread`, `parseAction`, `pushCollab`, `collabEvents`, `retractedComments`, `parseForm`, `pushForm`, `pushFormSeen`, `formByCode`, `formSeen`                    |
+| `liveworkspace/apps/index/src/inbox.ts`                         | `inboxQueries`, `handleInbox`                                                                                                                                                      |
+| `liveworkspace/apps/index/src/collab-parse.ts`                  | `parseSuggestion` (and the other row parsers); `suggestionRowStatements` is in `collab-push.ts`                                                                                    |
+| `liveworkspace/apps/index/src/calendar-feeds.ts`                | `handleCalendarFeed`, `calendarFeedByToken`, `calendarCardsQuery`: a person's calendar feed and its cards                                                                          |
+| `packages/explorer/src/inbox-apps.ts`                           | `APPS_WITHOUT_INBOX` (livehuddle), `appHasInbox`: the per-app switch that hides the Inbox and skips its fetch                                                                      |
+| `packages/explorer/src/data/inbox-settled.ts`                   | `createSettledStore`, `settledStoreFor`: the rows done from the pane, held for the reader across a reload until the index catches up                                               |
+| `liveworkspace/apps/index/scripts/livehuddle-inbox-cleanup.sql` | The one-off cleanup of livehuddle's Inbox rows from before it stopped pushing (Work Tracker 736)                                                                                   |
+| `packages/index-app/src/outbox.ts`                              | The item's outbox in its Durable Object: what it owes the index, drained on idle                                                                                                   |
+| `packages/index-app/src/cards.ts`, `forms.ts`                   | Cards and their threads under `~cards`; a form's code lookup, cached                                                                                                               |
+| `packages/index-client/src/card-ref.ts`                         | `cardNumber(card)`: a card's number as every cross-item reader shows it, `ref` (`WI-100`), else `#key`, null for none                                                              |
+| `packages/index-client/src/app-client.ts`                       | `createIndexAppClient`: `pushSummary`, `pushCollab`, `pushForm`, `pushFormSeen`, `formByCode`, `formSeen`, `pushEvents`, `pushPersonEvents`, `pushUpdates`                         |
+| `packages/index-client/src/updates.ts`                          | `UPDATE_KINDS`, `isUpdateKind`, `UpdatePush`, `UpdateActor`, `InboxUpdate` and the updates' caps                                                                                   |
+| `liveworkspace/apps/index/src/updates.ts`                       | `parseUpdate`, `parseUpdates`, `pushUpdates`, `updatesQuery`, `inboxUpdateOf`, `sweepUpdates`: updates on watched pages                                                            |
+| `liveworkspace/apps/index/src/inbox-reads.ts`                   | `handleInboxRead` (`PUT /inbox/read`), `parseReadChange`, `readStateStatements`, `inboxReadOf`: read, unread, Done and Snooze per person                                           |
+| `liveworkspace/apps/index/src/card-notices.ts`                  | `pushCardMoves` (`PUT /app/items/:id/card-moves`), `cardMoveOf`, `cardSnapshotOf`, `cardNoticesQuery`, `cardNoticeOf`: card status moves in the assignees' Inbox                   |
+| `packages/index-client/src/inbox-keys.ts`                       | `inboxRowKey` and each kind's key (`threadKey`, `actionKey`, `cardNoticeKey`, ...): one row key for the index's read state and the Explorer; `isInboxRowDone`, `isInboxRowSnoozed` |
+| `packages/model-core/src/comment-ai.ts`                         | `threadAiState`: a thread's `latestAgent` and `aiState` from its comments, for every app's push                                                                                    |
+| `packages/explorer/src/inbox-cross-app.ts`                      | `createWorkspaceTokenSource`, `crossAppInboxApi`: an app page's token for every app's api, and the Inbox's calls with it                                                           |
+| `packages/explorer/src/data/inbox-read-state.ts`                | `isUnread`, `useInboxReadState`: read and unread as the index said, with this page's changes on top until it agrees                                                                |
 
 ## Domain and naming
 
@@ -125,6 +126,8 @@ threads, threadsKept, actions, actionsKept }` (with `suggestions, suggestionsKep
    threads' reach for a row about the whole item (any live link to the item, whatever its tab). A notice or an
    invite written while the person reached the item is left out once they no longer do (taken off the team, their
    link deleted or expired), so the item's name and a rule's words reach nobody who has lost it.
+9. **Card notices** (`cardNoticesQuery`, `card-notices.ts`): the person's `cn:` rows of `automation_notices`, read as
+   the notices are (below, "Card notices"); the notices' read leaves them out.
 
 Threads whose `ai_state` is `quiet` are left out of the read (`AND t.ai_state <> 'quiet'`): only AIs wrote in them and
 nothing was asked ([inbox-reading.md "AI comments"](../inbox-reading.md#ai-comments)). A row answers `latestAgent`
@@ -216,19 +219,60 @@ ORDER BY a.updated_at DESC LIMIT 1000
 ### Read state
 
 `inbox_reads (person_id, row_key, at, read_at)` and `inbox_read_marks (person_id, before)`
-(`0037_inbox_ai_reads.sql`). `GET /inbox`, for an account, reads the person's mark and their newest
-`INBOX_READS_MAX` (1,000) entries in the same batch (`inbox_reads_person (person_id, read_at DESC)`), then answers
-`read: { before, at }` with `at` holding only the listed rows' keys (`inboxRowKey` of each row), so the answer stays
-the size of the list. `PUT /inbox/read` (`handleInboxRead`) is one batch: `all` deletes the person's entries and
-upserts the mark at now; each `read` upserts `(key, max(at, held))`, each `unread` upserts `at` 0 (a newer read
-wins over a held unread); then one delete keeps the newest `INBOX_READS_MAX` by `read_at`. Keys are 1 to 300
-characters, at most 200 of each a call (`400 invalid_read`). An account's purge deletes both tables' rows for it.
+(`0037_inbox_ai_reads.sql`). `inbox_reads` holds three kinds of entry, by `row_key`: a plain entry under the row's key
+(`at`: the row's time when it was read, 0 for unread), a Done mark under `done|<key>` (`at`: the row's time when it
+was done) and a Snooze mark under `snooze|<key>` (`at`: until when). Every row key starts with one letter and a colon
+(`a:`, `t:`, `m:`, ...), so no plain key starts with either prefix, whatever `|` a key holds past it; a key that does is
+refused. No migration: the table and its index are as `0037` made them.
+
+`GET /inbox`, for an account, reads the person's mark and, in one statement, their newest `INBOX_READS_MAX` (1,000)
+plain entries and their newest `INBOX_READS_MAX` marks (`inbox_reads_person (person_id, read_at DESC)`), in the same
+batch as the rows, then answers `read: { before, at, done?, snoozed? }`, each map holding only the listed rows' keys
+(`inboxRowKeys` of the answer, card notices among them), so the answer stays the size of the list; `done` and
+`snoozed` are left out when empty. A Snooze whose time has passed is answered as held (`isInboxRowSnoozed` reads it as
+over).
+
+`PUT /inbox/read` (`handleInboxRead`) is one batch. `all` deletes the person's plain entries alone (Done and Snooze
+stay) and upserts the mark at now; each `read` upserts `(key, max(at, held))`, each `unread` upserts `at` 0 (a newer
+read wins over a held unread); each `done` upserts `done|<key>` at `max(at, held)`, each `undone` deletes it; each
+`snooze` upserts `snooze|<key>` at its `until` (sooner or later than the held one), each `unsnooze` deletes it; then
+two deletes keep the newest `INBOX_READS_MAX` plain entries and, apart from them, the newest `INBOX_READS_MAX` marks,
+by `read_at`. Keys are 1 to 300 characters, at most 200 in each list a call; a time is a whole number of
+milliseconds, 0 or more; `until` at most `INBOX_SNOOZE_MAX_MS` (30 days) past now; a body asking nothing, or any list
+malformed, is `400 invalid_read`. A guest, an app, the Drive mirror or an export acting for a person is `403`. An
+account's purge deletes both tables' rows for it.
 
 The Explorer (`data/inbox-read-state.ts`): `isUnread(key, at, read)` is `at[key] !== undefined ? at[key] < rowAt :
 before < rowAt`. `useInbox` holds the page's own changes (`marks`: per key read at a time, or unread; `allAt`) over
 the answer until a read agrees with each, sends them through `client.markInbox`, and keeps a failed send for the next
 one. A row is read once the pane has shown it for `READ_AFTER_MS` (1 s) or a verb ran on it. `inboxCount` counts
 the rows that wait on the reader and are unread.
+
+### Card notices
+
+Spec: [one-explorer-contracts.md "What an item pushes"](../one-explorer-contracts.md#what-an-item-pushes) (`card-moves`)
+and ["Inbox"](../one-explorer-contracts.md#inbox) ("Card status moves").
+
+- `PUT /app/items/:id/card-moves` (`pushCardMoves`), from the item's own app: `204` whatever the body holds. A body
+  with no `moves` array, or an archived item (`scope` `a:…`), writes nothing. The first `CARD_MOVES_MAX` (100) moves
+  are read (`cardMoveOf`): `cardId` a part id, `from` and `to` strings, `at` a whole number of milliseconds, 0 or more;
+  a malformed one is skipped; `from`, `to`, `actorId` and `actorName` are cut to 200 characters.
+- A card's assignees: one read of `collab_actions` on its primary key, `(app, item, '~cards', card id)`, `status
+'open'`, `assignee_id` not null. The Assignee's action is under the card's id, another person field's under `<card
+id>~<field id>` (liveplanner's `inboxAssigneesOf`); each card's accounts (`user_…`), unique, at most 10. The card
+  is the first of its actions' `card`, cut by `cardSnapshotOf` to `{key, ref?, type, typeLabel, title, board,
+column}`, each word 200 characters at most. A card with no open assigned action tells no one (a card moved into a
+  done column whose cards push landed first among them).
+- One notice per move and assignee, the mover (`actorId`) aside: a row of `automation_notices` with `rule` `''`, id
+  `cn:` + SHA-256 of `<item>\n<card id>\n<at>\n<person>`, `at` the move's time (taken as now when ahead of it), and
+  `text` the JSON `{cardId, from, to, by: {id, name}, card}` (at most `CARD_NOTICE_TEXT_MAX`, 4,000 characters; a
+  longer one is skipped). `INSERT OR IGNORE`, 25 rows a statement, in one batch: a move sent again writes nothing.
+- `GET /inbox` reads them in its batch (`cardNoticesQuery`): `n.id LIKE 'cn:%'`, the last 30 days, the item out of the
+  Trash and reached as a rule's notice is (owner, scope, or any live link to the item), newest 50, and answers
+  `cardNotices` (`cardNoticeOf`; a row whose `text` does not read as a move with a card is left out). The rules'
+  notices read leaves `cn:` rows out, so `notices` is as before.
+- Rows cascade from `items`; an account's purge deletes the person's `automation_notices` rows (`account-purge.ts`
+  `byPerson`), card notices among them.
 
 ### Cross-app verbs
 
@@ -267,19 +311,20 @@ Spec: [inbox-reading.md "The picture"](../inbox-reading.md#the-picture-the-card-
 
 ## Data and persistence
 
-| Table                  | Key                                             | Indexes                                                                                                                | Written by                    | Read by             |
-| ---------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------- |
-| `collab_threads`       | `(app, item_id, tab_id, element_id)`            | `collab_threads_item (item_id, tab_id, resolved, latest_at DESC)`                                                      | collab push; purge anonymises | Inbox, events       |
-| `collab_thread_people` | `(person_id, app, item_id, tab_id, element_id)` | `collab_thread_people_item (item_id, tab_id)`                                                                          | collab push; merge; purge     | Inbox               |
-| `collab_actions`       | `(app, item_id, tab_id, element_id, action_id)` | `collab_actions_item`; `collab_actions_assignee (assignee_id, status, updated_at DESC)`; `collab_actions_assigner (…)` | collab push; merge; purge     | Inbox, events       |
-| `calendar_feeds`       | `(person_id, app)`                              | `calendar_feeds_token` UNIQUE `(token_hash)` (0018)                                                                    | calendar feed routes; purge   | feed routes         |
-| `collab_forms`         | `(item_id, tab_id)`                             | `collab_forms_code` UNIQUE `(code) WHERE code IS NOT NULL` (0004)                                                      | form push                     | Inbox, `formByCode` |
-| `collab_form_reads`    | `(person_id, item_id, tab_id)`                  | `collab_form_reads_item (item_id)`                                                                                     | seen push; merge; purge       | Inbox, `formSeen`   |
-| `collab_suggestions`   | `(app, item_id, tab_id, suggestion_id)`         | `collab_suggestions_owner (owner_id, created_at DESC)`; `collab_suggestions_item (item_id, owner_id, created_at DESC)` | collab push; merge; purge     | Inbox               |
-| `item_updates`         | `(item_id, update_id)`                          | `item_updates_latest (latest_at)` (0028)                                                                               | updates push; sweep; purge    | Inbox               |
-| `item_update_people`   | `(person_id, item_id, update_id)`               | `item_update_people_latest (person_id, latest_at DESC)`; `item_update_people_update (item_id, update_id)` (0028)       | updates push; sweep; purge    | Inbox               |
-| `inbox_reads`          | `(person_id, row_key)`                          | `inbox_reads_person (person_id, read_at DESC)` (0037)                                                                  | `PUT /inbox/read`; purge      | Inbox               |
-| `inbox_read_marks`     | `(person_id)`                                   | (0037)                                                                                                                 | `PUT /inbox/read`; purge      | Inbox               |
+| Table                  | Key                                             | Indexes                                                                                                                | Written by                      | Read by             |
+| ---------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------- |
+| `collab_threads`       | `(app, item_id, tab_id, element_id)`            | `collab_threads_item (item_id, tab_id, resolved, latest_at DESC)`                                                      | collab push; purge anonymises   | Inbox, events       |
+| `collab_thread_people` | `(person_id, app, item_id, tab_id, element_id)` | `collab_thread_people_item (item_id, tab_id)`                                                                          | collab push; merge; purge       | Inbox               |
+| `collab_actions`       | `(app, item_id, tab_id, element_id, action_id)` | `collab_actions_item`; `collab_actions_assignee (assignee_id, status, updated_at DESC)`; `collab_actions_assigner (…)` | collab push; merge; purge       | Inbox, events       |
+| `calendar_feeds`       | `(person_id, app)`                              | `calendar_feeds_token` UNIQUE `(token_hash)` (0018)                                                                    | calendar feed routes; purge     | feed routes         |
+| `collab_forms`         | `(item_id, tab_id)`                             | `collab_forms_code` UNIQUE `(code) WHERE code IS NOT NULL` (0004)                                                      | form push                       | Inbox, `formByCode` |
+| `collab_form_reads`    | `(person_id, item_id, tab_id)`                  | `collab_form_reads_item (item_id)`                                                                                     | seen push; merge; purge         | Inbox, `formSeen`   |
+| `collab_suggestions`   | `(app, item_id, tab_id, suggestion_id)`         | `collab_suggestions_owner (owner_id, created_at DESC)`; `collab_suggestions_item (item_id, owner_id, created_at DESC)` | collab push; merge; purge       | Inbox               |
+| `item_updates`         | `(item_id, update_id)`                          | `item_updates_latest (latest_at)` (0028)                                                                               | updates push; sweep; purge      | Inbox               |
+| `item_update_people`   | `(person_id, item_id, update_id)`               | `item_update_people_latest (person_id, latest_at DESC)`; `item_update_people_update (item_id, update_id)` (0028)       | updates push; sweep; purge      | Inbox               |
+| `inbox_reads`          | `(person_id, row_key)`                          | `inbox_reads_person (person_id, read_at DESC)` (0037)                                                                  | `PUT /inbox/read`; purge        | Inbox               |
+| `inbox_read_marks`     | `(person_id)`                                   | (0037)                                                                                                                 | `PUT /inbox/read`; purge        | Inbox               |
+| `automation_notices`   | `(id)`                                          | `automation_notices_person (person_id, at DESC)` (0029)                                                                | Notify steps; card moves; purge | Inbox               |
 
 `0028_item_updates.sql`: `item_updates` holds `app`, `tab_id`, `tab_name`, `kinds` and `actors` (JSON), `actor_count`,
 `count`, `first_at`, `latest_at`, cascading from `items`; `item_update_people` cascades from `item_updates` by
@@ -326,32 +371,37 @@ on production with `--remote`.
 | More than 50 suggestions           | `400 invalid_collab`                           |
 | More than 50 updates, or a bad one | `400 invalid_updates`, naming the first fault  |
 | An archived item's updates         | taken and dropped, `204`                       |
+| A malformed card move, or past 100 | skipped, `204`                                 |
+| A card notice's text not reading   | left out of `cardNotices`                      |
+| A Snooze more than 30 days ahead   | `400 invalid_read`                             |
 | A form link deleted or suspended   | pushed `null`: off the Inbox, its code with it |
 
 ## Testing
 
-| Test                                                               | Pins                                                                                        |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/index/src/inbox.test.ts` (11)                  | Inbox threads, cards, forms; the Inbox at scale                                             |
-| `liveworkspace/apps/index/src/updates.test.ts`                     | the updates push and read: replace, reach, Trash, 14 days, refusals, 50 × 200, sweep, purge |
-| `packages/explorer/src/explorer/inbox/updates.test.tsx`            | update rows: never counted, the filter, words, the pane, Open at the page, the notice       |
-| `liveworkspace/apps/index/src/calendar-feeds.test.ts`              | feed make, reset, read, turn off, token lookup, the cards read's reach and refusals         |
-| `liveworkspace/apps/index/src/app.test.ts` (15)                    | app pushes and the Inbox among the rest                                                     |
-| `liveworkspace/apps/index/src/inbox-suggestions.test.ts`           | suggested edits: pushed, replaced, cut, refused, whose, trashed, one batch                  |
-| `packages/index-app/src/outbox.test.ts`                            | the outbox's keys, drain, caps and retries                                                  |
-| `packages/index-app/src/outbox-suggestions-cap.test.ts`            | `capCollabPush`'s suggestions: cut, newest 50, fixed order, counted in the bytes            |
-| `packages/explorer/src/explorer/inbox/suggestions.test.tsx`        | the suggestion row, its count, filter, pane, Accept and Dismiss, their errors               |
-| `packages/index-app/src/cards.test.ts`, `forms.test.ts`            | cards under `~cards`; a form's code lookup                                                  |
-| `packages/explorer/src/inbox-apps.test.tsx`                        | no Inbox for livehuddle; the other four keep it                                             |
-| `packages/explorer/src/data/inbox-settled.test.ts`                 | the hold across a reload, its cap and hour, broken storage, other tabs                      |
-| `packages/explorer/src/data/useInbox.test.tsx`                     | a row done from the pane stays out after a reload, back once it changes                     |
-| `liveworkspace/apps/index/src/inbox-reads.test.ts`                 | read, unread, read all, the cap, refusals, the answer's `read`, quiet and asking threads    |
-| `packages/model-core/src/comment-ai.test.ts`                       | `threadAiState`: quiet, ask, a person's reply ending an ask, the latest agent               |
-| `packages/explorer/src/explorer/inbox/inbox-reading.test.tsx`      | unread dots, read after a second, Mark Unread, Mark All Read, the count, AI rows, roles     |
-| `packages/explorer/src/inbox-cross-app.test.ts`                    | the token asked once and renewed, another app's api called with it, refusals                |
-| `packages/explorer/src/explorer/inbox/inbox-card-preview.test.tsx` | the card picture: at once from the row, filled in, the fallback, roles, a bad answer, caps  |
-| `packages/explorer/src/inbox-actions.test.ts`                      | `loadCard`: the route, `null` on 403/404/410 and off liveplanner, a throw on 500            |
-| `liveworkspace/apps/index/src/livehuddle-inbox-cleanup.test.ts`    | the cleanup deletes livehuddle's thread, people and action rows only, twice safely          |
+| Test                                                               | Pins                                                                                                                                                                      |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/inbox.test.ts` (11)                  | Inbox threads, cards, forms; the Inbox at scale                                                                                                                           |
+| `liveworkspace/apps/index/src/updates.test.ts`                     | the updates push and read: replace, reach, Trash, 14 days, refusals, 50 × 200, sweep, purge                                                                               |
+| `packages/explorer/src/explorer/inbox/updates.test.tsx`            | update rows: never counted, the filter, words, the pane, Open at the page, the notice                                                                                     |
+| `liveworkspace/apps/index/src/calendar-feeds.test.ts`              | feed make, reset, read, turn off, token lookup, the cards read's reach and refusals                                                                                       |
+| `liveworkspace/apps/index/src/app.test.ts` (15)                    | app pushes and the Inbox among the rest                                                                                                                                   |
+| `liveworkspace/apps/index/src/inbox-suggestions.test.ts`           | suggested edits: pushed, replaced, cut, refused, whose, trashed, one batch                                                                                                |
+| `packages/index-app/src/outbox.test.ts`                            | the outbox's keys, drain, caps and retries                                                                                                                                |
+| `packages/index-app/src/outbox-suggestions-cap.test.ts`            | `capCollabPush`'s suggestions: cut, newest 50, fixed order, counted in the bytes                                                                                          |
+| `packages/explorer/src/explorer/inbox/suggestions.test.tsx`        | the suggestion row, its count, filter, pane, Accept and Dismiss, their errors                                                                                             |
+| `packages/index-app/src/cards.test.ts`, `forms.test.ts`            | cards under `~cards`; a form's code lookup                                                                                                                                |
+| `packages/explorer/src/inbox-apps.test.tsx`                        | no Inbox for livehuddle; the other four keep it                                                                                                                           |
+| `packages/explorer/src/data/inbox-settled.test.ts`                 | the hold across a reload, its cap and hour, broken storage, other tabs                                                                                                    |
+| `packages/explorer/src/data/useInbox.test.tsx`                     | a row done from the pane stays out after a reload, back once it changes                                                                                                   |
+| `liveworkspace/apps/index/src/inbox-reads.test.ts`                 | read, unread, read all, the cap, refusals, the answer's `read`, quiet and asking threads; Done and Snooze: kept, answered, kept through read all, trimmed apart, refusals |
+| `liveworkspace/apps/index/src/card-notices.test.ts`                | card moves: each assignee once, never the mover, nobody assigned, a resend, reach, apart from `notices`, a bad row, the caps                                              |
+| `packages/index-client/src/inbox-keys.test.ts`                     | `cardNoticeKey` among the row keys; `isInboxRowDone`, `isInboxRowSnoozed`                                                                                                 |
+| `packages/model-core/src/comment-ai.test.ts`                       | `threadAiState`: quiet, ask, a person's reply ending an ask, the latest agent                                                                                             |
+| `packages/explorer/src/explorer/inbox/inbox-reading.test.tsx`      | unread dots, read after a second, Mark Unread, Mark All Read, the count, AI rows, roles                                                                                   |
+| `packages/explorer/src/inbox-cross-app.test.ts`                    | the token asked once and renewed, another app's api called with it, refusals                                                                                              |
+| `packages/explorer/src/explorer/inbox/inbox-card-preview.test.tsx` | the card picture: at once from the row, filled in, the fallback, roles, a bad answer, caps                                                                                |
+| `packages/explorer/src/inbox-actions.test.ts`                      | `loadCard`: the route, `null` on 403/404/410 and off liveplanner, a throw on 500                                                                                          |
+| `liveworkspace/apps/index/src/livehuddle-inbox-cleanup.test.ts`    | the cleanup deletes livehuddle's thread, people and action rows only, twice safely                                                                                        |
 
 ## Constants and configuration
 
@@ -361,7 +411,8 @@ on production with `--remote`.
 `capCollabPush` sends), `COLLAB_TEXT_MAX` 500, `COLLAB_PEOPLE_MAX` 100 (`packages/index-client`); `LABEL_MAX` 200,
 `TEXT_MAX` 500 (`COLLAB_TEXT_MAX`), `UPDATES_PUSH_MAX` 50, `UPDATE_ACTORS_MAX` 5, `UPDATE_PEOPLE_MAX` 200,
 `UPDATE_TAB_NAME_MAX` 200, `UPDATE_ACTOR_NAME_MAX` 80, `INBOX_UPDATES_MS` 14 days (`packages/index-client` `updates.ts`), `INBOX_READS_MAX` 1,000,
-`INBOX_READ_BATCH_MAX` 200, `INBOX_ROW_KEY_MAX` 300 (`packages/index-client` `inbox-keys.ts`), `READ_AFTER_MS` 1 s,
+`INBOX_READ_BATCH_MAX` 200, `INBOX_ROW_KEY_MAX` 300, `INBOX_SNOOZE_MAX_MS` 30 days (`packages/index-client` `inbox-keys.ts`),
+`CARD_NOTICE_TEXT_MAX` 4,000, `CARD_NOTICE_PEOPLE_MAX` 10, `CARD_TEXT_MAX` 200 (`card-notices.ts`), `CARD_MOVES_MAX` 100 (`packages/index-client` `webhooks.ts`), `READ_AFTER_MS` 1 s,
 `INBOX_CARD_FIELDS_MAX` 4, `INBOX_CARD_LABELS_MAX` 6 (4 drawn, then "+n"), `INBOX_CARD_TEXT_MAX` 200, `INBOX_CARD_VALUE_MAX` 80
 (`packages/explorer`),
 `COLOR_MAX` 32, `CALENDAR_CARDS_MAX` 1,000 (`calendar-feeds.ts`), `PEOPLE_MAX` 100 (`COLLAB_PEOPLE_MAX`),

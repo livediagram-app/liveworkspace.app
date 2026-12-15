@@ -546,7 +546,8 @@ describe("a team's audit log", () => {
 });
 
 describe("a plan's card moves", () => {
-  // liveplanner still pushes them (packages/index-app's outbox): taken and dropped, whatever they say.
+  // Connections hear no events: a move tells the card's assignees in their Inbox (card-notices.test.ts), never a
+  // connection.
   it('answers 204 and queues nothing, from the item’s own app only', async () => {
     const ada = await person('user_wm1');
     const plan = await makeItem(ada.auth);

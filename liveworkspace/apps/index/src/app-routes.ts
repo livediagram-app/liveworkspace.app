@@ -27,6 +27,7 @@ import { handleAgentPlanSends, handlePlanCards } from './plan-sends';
 import { handleAgentKnowledgeSends } from './knowledge-sends';
 import { handlePlanDiagrams } from './plan-diagrams';
 import { handleCallPeople } from './item-call-people';
+import { pushCardMoves } from './card-notices';
 
 const isTime = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
@@ -183,9 +184,10 @@ export async function handleApp(
     return pushAppEvents(env, itemId, body);
   }
 
-  // A plan's card moves, once sent to its webhooks: connections hear no events (webhooks.md "No event
-  // subscriptions"), so the push is taken and dropped until liveplanner stops sending it.
-  if (segments.length === 4 && segments[3] === 'card-moves') return noContent();
+  // A plan's card moves: a notice in each assignee's Inbox, the mover aside (card-notices.ts).
+  if (segments.length === 4 && segments[3] === 'card-moves') {
+    return pushCardMoves(request, env, app, itemId, item.scope);
+  }
 
   // The item's whole set of updates, on pages someone watches (updates.ts).
   if (segments.length === 4 && segments[3] === 'updates') {
