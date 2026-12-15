@@ -61,21 +61,28 @@ who can build a course will mostly take them. The Courses view therefore has two
 
 - **Learn** is everyone's default, Editors included: the courses assigned to me, then the other Open courses I may
   take, each with my progress. A course opens to its steps; a step shows the page, then its check.
-- **Build** is an Editor's other mode, reached by a **Learn | Build** switch in the view's header. It is remembered on
+- **Build** is an Editor's other mode, reached by a **Learn | Build** switch in the view's bottom-right cluster. It is remembered on
   this device (decided). A Viewer, Participant, guest or agent never sees the switch.
-- Build opens a course to its content (the steps and their questions); its other parts sit in a bar at the view's
-  bottom right and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
+- Build opens a course to its content (the steps and their questions); its other parts sit at the view's bottom
+  right, in the same cluster strip as livediagram's and liveplanner's corner buttons (named on a wide desktop, pressed
+  while open), beside Learn | Build, and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
   who has started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Settings**
   (title, description, pass mark, due date, AI marking, Open or Draft, Delete). Each popover wears the hero header
   with art of its own ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)),
   as New Course and Add a Question do. The course's name in the header renames it in place.
 - **New Course** opens a dialog first (Thomas, 2026-12-15: "when I click new course I should have a modal to be able to
   name it and setup any basic settings"): Name (required), Description, Who It's For (Everyone in the Team or The
-  Whole Organisation; people one by one are chosen later in Learners), Due and Pass Mark (60 to 100%, 80% by default).
+  Whole Organisation, each its name alone, no description under it; people one by one are chosen later in Learners), Due and Pass Mark (60 to 100%, 80% by default).
   Create Course makes it as a Draft and opens it in Build.
 - **Wide screens use three panels** (Thomas, 2026-12-15): the course's pages down the left, the page itself in the
   middle, and its questions down the right, in Learn and in Build alike. Narrower, the questions go under the page; on
   a phone, all stack. The open course's name is the view's header title.
+- **The pages down the left** are laid out as livedocuments' Contents lays out a deck's slides (Thomas, 2026-12-15),
+  in Learn and Build alike: each row the page's number with its tools stacked under it on the left, then the page's
+  picture (drawn as Pages draws it: cover, icon, meta row, the knowledgebase's style) and its name under it. In Build
+  the tools are Contents' own (grip, Remove and ⋯ with Move Up, Move Down and Remove From Course, by the one reveal
+  rule), and a row is dragged to reorder, a caret showing where it lands. In Learn a done page's number turns to a
+  tick. Narrower than three panels, the rail runs across above the page.
 
 ## Writing questions
 

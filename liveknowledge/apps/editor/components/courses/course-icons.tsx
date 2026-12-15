@@ -5,6 +5,8 @@ import {
   lucideChevronUp,
   lucideBookOpen,
   lucideCalendar,
+  lucideChartColumn,
+  lucideSlidersHorizontal,
   lucideCheck,
   lucideChevronLeft,
   lucideChevronRight,
@@ -67,4 +69,10 @@ export const STYLE_ICONS: Record<QuestionStyle, ReturnType<typeof lucideGlyph>> 
   sign_off: lucideGlyph(lucidePenTool, 14),
 };
 export const HelpIcon = lucideGlyph(lucideCircleHelp, 14);
+// The bottom-right cluster's buttons, at its icons' size (packages/workbench cluster-strip).
+export const LearnersClusterIcon = lucideGlyph(lucideUsers, 16);
+export const ResultsClusterIcon = lucideGlyph(lucideChartColumn, 16);
+export const SettingsClusterIcon = lucideGlyph(lucideSlidersHorizontal, 16);
+export const LearnClusterIcon = lucideGlyph(lucideBookOpen, 16);
+export const BuildClusterIcon = lucideGlyph(lucideHammer, 16);
 export const SortIcon = lucideGlyph(lucideArrowUpDown, 14);

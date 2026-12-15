@@ -27,17 +27,9 @@ export type NewCourse = {
 
 const PASS_MARKS = [60, 70, 80, 90, 100] as const;
 
-const AUDIENCES: { value: NewCourse['audience']; label: string; line: string }[] = [
-  {
-    value: 'everyone',
-    label: 'Everyone in the Team',
-    line: 'Each person who can open this knowledgebase. Choose people one by one later, in Learners.',
-  },
-  {
-    value: 'organisation',
-    label: 'The Whole Organisation',
-    line: 'Every team in your organisation, from their Inbox. Progress shows by team.',
-  },
+const AUDIENCES: { value: NewCourse['audience']; label: string }[] = [
+  { value: 'everyone', label: 'Everyone in the Team' },
+  { value: 'organisation', label: 'The Whole Organisation' },
 ];
 
 export function NewCourseDialog({
@@ -114,7 +106,7 @@ export function NewCourseDialog({
             Who It’s For
           </legend>
           <div role="radiogroup" aria-label="Who It’s For" className="grid gap-2 sm:grid-cols-2">
-            {AUDIENCES.map(({ value, label, line }) => {
+            {AUDIENCES.map(({ value, label }) => {
               const on = audience === value;
               return (
                 <button
@@ -123,7 +115,7 @@ export function NewCourseDialog({
                   role="radio"
                   aria-checked={on}
                   onClick={() => setAudience(value)}
-                  className={`flex flex-col gap-1 rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-micro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
+                  className={`flex rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-micro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                     on
                       ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10'
                       : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'
@@ -143,9 +135,6 @@ export function NewCourseDialog({
                       ) : null}
                     </span>
                     {label}
-                  </span>
-                  <span className="pl-6 text-[12.5px] leading-snug text-slate-600 dark:text-slate-300">
-                    {line}
                   </span>
                 </button>
               );

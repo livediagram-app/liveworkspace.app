@@ -4,7 +4,7 @@
 // order and each page's questions, with Add a Question (the gallery) and Draft for Me; Learners who it is for and when
 // it is due; Results each person's progress and answers, with Export; Settings its title, pass mark, AI marking,
 // Open or Draft, and Delete. Questions an agent or the AI drafted wait as suggestions to Add or Dismiss.
-import { useCallback, useEffect, useMemo, useState, useId, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, useId, type ReactElement } from 'react';
 import {
   QUESTION_STYLE_NAMES,
   type BuilderQuestion,
@@ -23,7 +23,6 @@ import {
   Switch,
   TextArea,
   TextInput,
-  Tooltip,
 } from '@liveknowledge/ui';
 import { initialsOf } from '@/lib/identity';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
@@ -57,18 +56,23 @@ import { StepPage } from './CourseLearn';
 import {
   AddIcon,
   ChevronIcon,
-  DownIcon,
   DraftIcon,
   ExportIcon,
   ReadIcon,
   RemoveIcon,
   SmallTickIcon,
   STYLE_ICONS,
-  UpIcon,
+  LearnersClusterIcon,
+  ResultsClusterIcon,
+  SettingsClusterIcon,
 } from './course-icons';
 import { createPortal } from 'react-dom';
 import { PopoverOrSheet } from '@liveworkspace/workbench/components/primitives/PopoverOrSheet';
 import { DialogCloseButton } from '@liveworkspace/ui';
+import {
+  ClusterPopoverSegment,
+  ClusterStrip,
+} from '@liveworkspace/workbench/components/canvas/ClusterPopoverButton';
 import { HERO_TOKEN_STYLE, HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import {
   courseLearnersHeroArt,
@@ -77,20 +81,28 @@ import {
 } from './CourseHeroArt';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
 import { ProgressBar, dayText } from './course-parts';
-import { CoursePageThumb } from './CoursePageView';
+import { CourseStepRail } from './CourseStepRail';
 import { NoQuestionsYet } from './NoQuestionsYet';
 import { QuestionEditor, emptyBody, type QuestionDraft } from './QuestionEditor';
 
 type Panel = 'learners' | 'results' | 'settings';
 
 // Each opens as a popover wearing the hero band with art of its own (dialog-hero-header.md "the popovers").
-const PANELS: { value: Panel; label: string; tip: string; width: number; art: HeroArt }[] = [
+const PANELS: {
+  value: Panel;
+  label: string;
+  tip: string;
+  width: number;
+  art: HeroArt;
+  Icon: () => ReactElement;
+}[] = [
   {
     value: 'learners',
     label: 'Learners',
     tip: 'Who the course is for, and when it is due.',
     width: 440,
     art: courseLearnersHeroArt,
+    Icon: LearnersClusterIcon,
   },
   {
     value: 'results',
@@ -98,6 +110,7 @@ const PANELS: { value: Panel; label: string; tip: string; width: number; art: He
     tip: 'Who has started and passed, and their answers.',
     width: 560,
     art: courseResultsHeroArt,
+    Icon: ResultsClusterIcon,
   },
   {
     value: 'settings',
@@ -105,6 +118,7 @@ const PANELS: { value: Panel; label: string; tip: string; width: number; art: He
     tip: 'Name, pass mark, AI marking and more.',
     width: 440,
     art: courseSettingsHeroArt,
+    Icon: SettingsClusterIcon,
   },
 ];
 
@@ -191,30 +205,25 @@ export function CourseBuild({
       {/* The course's parts float at the view's bottom right, beside Learn or Build (courses.md "Learn and Build"). */}
       {partsSlot
         ? createPortal(
-            <div
-              role="toolbar"
-              aria-label="Course"
-              className="pointer-events-auto flex animate-fade-in items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-lg shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
-            >
-              {PANELS.map((p) => {
-                const on = panel?.which === p.value;
-                return (
-                  <Tooltip key={p.value} label={p.tip}>
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      aria-expanded={on}
-                      onClick={(e) =>
-                        setPanel(on ? null : { which: p.value, anchor: e.currentTarget })
-                      }
-                      className={`flex h-9 items-center rounded-md px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 ${on ? 'bg-brand-50 text-brand-800 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}`}
-                    >
-                      {p.label}
-                    </button>
-                  </Tooltip>
-                );
-              })}
-            </div>,
+            // The cluster's own strip and buttons (packages/workbench ClusterStrip), as Layers and Card Types sit in
+            // livediagram's and liveplanner's bottom right: named on a wide desktop, a hairline between them.
+            <ClusterStrip>
+              {PANELS.map((p, i) => (
+                <ClusterPopoverSegment
+                  key={p.value}
+                  label={p.label}
+                  name={p.label}
+                  hoverTitle={p.label}
+                  hoverDescription={p.tip}
+                  icon={<p.Icon />}
+                  divided={i > 0}
+                  popoverOpen={panel?.which === p.value}
+                  onTogglePopover={(button) =>
+                    setPanel(panel?.which === p.value ? null : { which: p.value, anchor: button })
+                  }
+                />
+              ))}
+            </ClusterStrip>,
             partsSlot,
           )
         : null}
@@ -436,14 +445,6 @@ function Content({
   };
 
   // Up or down one place; the server takes the whole new order.
-  const move = (at: number, by: -1 | 1) => {
-    const order = data.steps.map((x) => x.id);
-    const to = at + by;
-    if (to < 0 || to >= order.length) return;
-    [order[at], order[to]] = [order[to]!, order[at]!];
-    run(() => apiChangeCourse(who, documentId, courseId, { steps: order }), setData);
-  };
-
   const removeQuestion = (id: string) =>
     run(
       () => apiRemoveQuestion(who, documentId, courseId, id),
@@ -471,76 +472,46 @@ function Content({
         aria-label="Pages in this course"
       >
         <div className="min-h-0 flex-1 p-3 lg:overflow-y-auto">
-          <ol className="flex flex-col gap-0.5">
-            {data.steps.map((s, i) => {
-              const count = (data.questions as BuilderQuestion[]).filter(
+          <CourseStepRail
+            label="Pages in this course"
+            steps={data.steps}
+            current={step?.id}
+            onOpen={(id) => {
+              setSelected(id);
+              setEditing(null);
+            }}
+            edit={{
+              busy,
+              moveTo: (id, to) => {
+                const order = data.steps.map((x) => x.id).filter((x) => x !== id);
+                order.splice(to, 0, id);
+                run(() => apiChangeCourse(who, documentId, courseId, { steps: order }), setData);
+              },
+              // A page with questions asks first: its questions and their answers go with it.
+              remove: (id) =>
+                (data.questions as BuilderQuestion[]).some((q) => q.step === id)
+                  ? setRemoving(id)
+                  : removeStep(id),
+            }}
+            badges={(s) => {
+              const live = (data.questions as BuilderQuestion[]).filter(
                 (q) => q.step === s.id && q.status === 'live',
               ).length;
               const suggested = (data.questions as BuilderQuestion[]).filter(
                 (q) => q.step === s.id && q.status === 'suggested',
               ).length;
               return (
-                <li key={s.id} className="group/step relative">
-                  <button
-                    type="button"
-                    aria-current={s.id === step?.id ? 'true' : undefined}
-                    onClick={() => {
-                      setSelected(s.id);
-                      setEditing(null);
-                    }}
-                    // A preview of the page, as livedocuments' Contents shows each slide: its number at the left,
-                    // the page's top under its name.
-                    className={`flex w-full items-start gap-2.5 rounded-lg p-2 text-left text-[13px] motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 ${s.id === step?.id ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/60'}`}
-                  >
-                    <span className="mt-0.5 w-4 shrink-0 text-center text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
-                      {i + 1}
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span
-                        className={`block aspect-[16/10] overflow-hidden rounded-md bg-white ring-1 dark:bg-slate-900 motion-safe:transition-shadow ${s.id === step?.id ? 'ring-2 ring-brand-500' : 'ring-slate-900/10 dark:ring-white/10'}`}
-                      >
-                        <CoursePageThumb tabId={s.tab} />
-                      </span>
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span
-                          className={`min-w-0 flex-1 truncate ${s.missing ? 'line-through opacity-60' : ''}`}
-                        >
-                          {s.title}
-                        </span>
-                        {suggested ? (
-                          <span className="rounded-full bg-violet-50 px-1.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">
-                            {suggested} new
-                          </span>
-                        ) : null}
-                        <StepCheckNote check={s.check} count={count} />
-                      </span>
-                    </span>
-                  </button>
-                  {data.steps.length > 1 ? (
-                    // Order, for the selected page or on hover: the order is the order people read in.
-                    <span
-                      className={`absolute top-3 right-3 items-center gap-0.5 rounded-md bg-white/95 p-0.5 shadow-sm ring-1 ring-slate-900/10 group-hover/step:flex group-focus-within/step:flex dark:bg-slate-900/95 dark:ring-white/10 hidden`}
-                    >
-                      <MoveButton
-                        label={`Move ${s.title} up`}
-                        disabled={busy || i === 0}
-                        onClick={() => move(i, -1)}
-                      >
-                        <UpIcon />
-                      </MoveButton>
-                      <MoveButton
-                        label={`Move ${s.title} down`}
-                        disabled={busy || i === data.steps.length - 1}
-                        onClick={() => move(i, 1)}
-                      >
-                        <DownIcon />
-                      </MoveButton>
+                <>
+                  {suggested ? (
+                    <span className="rounded-full bg-violet-50 px-1.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">
+                      {suggested} new
                     </span>
                   ) : null}
-                </li>
+                  <StepCheckNote check={s.check} count={live} />
+                </>
               );
-            })}
-          </ol>
+            }}
+          />
         </div>
         {/* Pinned at the sidebar's foot, as livedocuments' Contents ends on Add Slide. */}
         <div className="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
@@ -939,23 +910,15 @@ function RightMark({ right }: { right: boolean }) {
   ) : (
     <span
       aria-hidden
-      className="mt-px size-4 shrink-0 rounded-full border border-slate-300 dark:border-slate-600"
+      className="size-4 shrink-0 rounded-full border border-slate-300 dark:border-slate-600"
     />
   );
 }
 
-const AUDIENCE_CHOICES: { value: CourseAudience; label: string; line: string }[] = [
-  {
-    value: 'everyone',
-    label: 'Everyone in the Team',
-    line: 'Each person who can open this knowledgebase, now or later.',
-  },
-  { value: 'people', label: 'Chosen People', line: 'Only the people you pick below.' },
-  {
-    value: 'organisation',
-    label: 'The Whole Organisation',
-    line: 'Every team in your organisation, from their Inbox. Progress shows by team.',
-  },
+const AUDIENCE_CHOICES: { value: CourseAudience; label: string }[] = [
+  { value: 'everyone', label: 'Everyone in the Team' },
+  { value: 'people', label: 'Chosen People' },
+  { value: 'organisation', label: 'The Whole Organisation' },
 ];
 
 const CARD =
@@ -993,7 +956,7 @@ function Learners({
           Who It’s For
         </h3>
         <div className="mt-4 flex flex-col gap-2" role="radiogroup" aria-labelledby="learners-who">
-          {AUDIENCE_CHOICES.map(({ value, label, line }) => {
+          {AUDIENCE_CHOICES.map(({ value, label }) => {
             const on = audience === value;
             return (
               <button
@@ -1007,16 +970,11 @@ function Learners({
                   // Chosen People waits for its people; the others save at once.
                   if (value !== 'people') change({ audience: value });
                 }}
-                className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${on ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'}`}
+                className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${on ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'}`}
               >
                 <RadioDot on={on} />
-                <span>
-                  <span className="block text-[14px] font-semibold text-slate-900 dark:text-slate-50">
-                    {label}
-                  </span>
-                  <span className="mt-0.5 block text-[13px] text-slate-600 dark:text-slate-300">
-                    {line}
-                  </span>
+                <span className="text-[14px] font-semibold text-slate-900 dark:text-slate-50">
+                  {label}
                 </span>
               </button>
             );
@@ -1145,7 +1103,7 @@ function RadioDot({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden
-      className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border ${on ? 'border-brand-600 dark:border-brand-400' : 'border-slate-300 dark:border-slate-600'}`}
+      className={`grid size-4 shrink-0 place-items-center rounded-full border ${on ? 'border-brand-600 dark:border-brand-400' : 'border-slate-300 dark:border-slate-600'}`}
     >
       {on ? <span className="size-2 rounded-full bg-brand-600 dark:bg-brand-400" /> : null}
     </span>
@@ -1616,31 +1574,5 @@ function StepCheckNote({ check, count }: { check: 'questions' | 'read'; count: n
       <span aria-hidden>{count}</span>
       <span className="sr-only">{count ? words : 'No questions yet'}</span>
     </span>
-  );
-}
-
-function MoveButton({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <Tooltip label={label}>
-      <button
-        type="button"
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-        className="grid size-6 place-items-center rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-30 disabled:hover:bg-transparent dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-      >
-        {children}
-      </button>
-    </Tooltip>
   );
 }

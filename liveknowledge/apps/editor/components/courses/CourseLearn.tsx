@@ -14,9 +14,10 @@ import type { AskSession } from '@/components/ask/useAskSession';
 import { useToast } from '@/hooks/ui/useToast';
 import { apiAnswer, apiCourse, apiStepRead, courseFailureText } from '@/lib/api/courses';
 import { track } from '@/lib/telemetry';
-import { DoneIcon, NextIcon, ReadIcon, SmallTickIcon } from './course-icons';
+import { DoneIcon, NextIcon, ReadIcon } from './course-icons';
 import { ProgressBar, StatusPill, dueText } from './course-parts';
-import { CoursePageReader, CoursePageThumb } from './CoursePageView';
+import { CoursePageReader } from './CoursePageView';
+import { CourseStepRail } from './CourseStepRail';
 import { QuestionAnswer } from './QuestionAnswer';
 
 export function CourseLearn({ session, courseId }: { session: AskSession; courseId: string }) {
@@ -155,43 +156,21 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
               : `Pass at ${course.passMark}%`}
             {course.dueAt ? ` · ${dueText(course.dueAt)}` : ''}
           </p>
-          <ol className="mt-4 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-            {steps.map((s, i) => {
-              const on = s.id === open;
-              return (
-                <li key={s.id} className="w-44 shrink-0 lg:w-auto">
-                  <button
-                    type="button"
-                    aria-current={on ? 'step' : undefined}
-                    onClick={() => setOpen(s.id)}
-                    className={`flex w-full items-start gap-2.5 rounded-lg p-2 text-left text-[13px] transition-colors duration-micro ${on ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/60'}`}
-                  >
-                    <span
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${s.mine?.done ? 'bg-emerald-500 text-white' : on ? 'bg-brand-600 text-white dark:bg-brand-400 dark:text-slate-900' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}
-                    >
-                      {s.mine?.done ? <SmallTickIcon /> : i + 1}
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span
-                        className={`block aspect-[16/10] overflow-hidden rounded-md bg-white ring-1 dark:bg-slate-900 ${on ? 'ring-2 ring-brand-500' : 'ring-slate-900/10 dark:ring-white/10'}`}
-                      >
-                        <CoursePageThumb tabId={s.tab} />
-                      </span>
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate">{s.title}</span>
-                        {s.mine?.done ? <span className="sr-only">, done</span> : null}
-                        {s.mine?.again ? (
-                          <span className="shrink-0 rounded-full bg-amber-50 px-1.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
-                            Read Again
-                          </span>
-                        ) : null}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="mt-4">
+            <CourseStepRail
+              label="Pages in this course"
+              steps={steps.map((s) => ({ ...s, done: !!s.mine?.done }))}
+              current={open ?? undefined}
+              onOpen={setOpen}
+              badges={(s) =>
+                s.mine?.again ? (
+                  <span className="rounded-full bg-amber-50 px-1.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+                    Read Again
+                  </span>
+                ) : null
+              }
+            />
+          </div>
         </div>
       </aside>
       {step ? (
