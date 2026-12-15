@@ -71,7 +71,7 @@ who can build a course will mostly take them. The Courses view therefore has two
   right, in the same cluster strip as livediagram's and liveplanner's corner buttons (named on a wide desktop, pressed
   while open), and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
   who has started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Configure**
-  (pass mark, AI marking, Open or Draft, Delete). Each popover wears the hero header
+  (pass mark on a slider, 50 to 100% in steps of 5, saying how many questions that is; AI marking; Delete). Each popover wears the hero header
   with art of its own ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)),
   as New Course and Add a Question do. The course's name in the header renames it in place, and its description
   stands under the name, changed in place the same way (Add a Description when it has none); neither is in Configure
