@@ -1392,11 +1392,13 @@ Derived from [Item types](../item-types.md#card-layouts) and [Plan board](../pla
 - **Describe a Plan** (`plan-draft.ts`): `PlanDraftType.layout`, the schema's optional `layout` enum, the system
   message's sentence from `CARD_PANEL_LAYOUT_GUIDE`; `planDraftChanges` passes it on `add`.
 - **Editor**: the type editor's **Layout** tab (`ItemTypeLayoutPicker.tsx`, its drawings `card-layout-previews.tsx`);
-  the panel (`ItemPanel.tsx`) builds the parts once (`card-layouts/card-parts.tsx`) and hands them to the layout
-  (`card-layouts/CommandCenter.tsx` eager; `BentoHero.tsx`, `WorkConversation.tsx`, `CardStory.tsx` through
-  `React.lazy`). Shared parts: `StatusTrack`, `ProgressParts` (bars, rings, subtasks), `DateStrip`, `PullRequestCards`,
-  `FileChips`, `MadeChanged` (with `VoteButton`), `CardComposer` (Comment / Ask AI), `CardFeed` (Chat and Story),
-  `TimeBar`, `WaitsOn`, `PresenceDiscs`.
+  the panel (`ItemPanel.tsx`) builds the parts once (`apps/editor/components/plan/card-layouts/card-parts.tsx`) and hands them to the layout
+  (`CommandCenter.tsx` eager; `BentoHero.tsx`, `WorkConversation.tsx`, `CardStory.tsx` through
+  `React.lazy`). Shared parts: `card-layout-data.ts` (pure: the track's steps, subtasks, the strip of days, one-tap
+  choices, time per status, what it waits on), `StatusTrack.tsx`, `ProgressParts.tsx` (cards and rings),
+  `DetailParts.tsx` (pull request cards, file chips, made and changed with `VoteButton`, the Blocked chip),
+  `TimeParts.tsx` (the date strip, the time bar, What it waits on, presence), `card-feed.ts` and `CardFeed.tsx` (Chat
+  and Story), `CardComposer.tsx` (Comment / Ask AI) and `CardAskAi.tsx` (Plan AI's run, its own chunk).
 - **Testing**: `card-panel-layouts.test.ts` (names, reader, default dropped, unknown refused), `type-catalogue`
   read and write, `type-changes` `layout` on `add` and `set`, inheritance keeps the child's, `plan-draft` reads and
   passes it, the MCP schema and listing, each layout part's own test, the picker's test, and the panel choosing the

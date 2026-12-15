@@ -1529,7 +1529,7 @@ not built.
     the brand colour with a tick in its corner; hover lifts a tile's border, and focus shows the ring every control
     shows. Arrow keys move between the tiles, as a radio group does. Under the tiles one quiet line says "Cards open
     in this layout on every board. Nothing on the cards changes." A pick is part of the draft, saved with the type
-    (Cancel drops it). Telemetry: `Plan` · `Changed` · `CardLayout` when a saved type's layout changes.
+    (Cancel drops it). Telemetry: `Plan` · `Changed` · `CardLayout` when someone picks another layout.
   - **Templates**: the type's [card templates](#card-templates), the list beside the chosen template's editor (on a
     phone, the list above it). Every edit is part of the draft, as the other tabs' are.
     - **The list**, a 13 rem column on desktop: a row per template, in order, each a template glyph and its name
@@ -2126,7 +2126,7 @@ copied across or tidied up.
 - `Plan` · `Opened` · `CardTypes` when the panel opens; `Plan` · `Changed` · `CardType` when a type is saved, `Plan` · `Added` · `CardType` when one is added,
   `Plan` · `Duplicated` · `CardType` when a duplicate is saved and `Plan` · `Deleted` · `CardType` when one is deleted. Never names, ids or field names.
 - `Plan` · `Changed` · `FieldType` when a saved type changes the values of a field whose type changed (Edit Field).
-- `Plan` · `Changed` · `CardLayout` when a saved type's [card layout](#card-layouts) changes in the type editor.
+- `Plan` · `Changed` · `CardLayout` when someone picks another [card layout](#card-layouts) in the type editor.
 - `Plan` · `Linked` · `CardTypeBase` when a saved type starts inheriting from a base type, `Plan` · `Unlinked` ·
   `CardTypeBase` when a saved type is detached ([Inherited types](#inherited-types)).
 - `Plan` · `Opened` · `HiddenValues` when someone opens a card's Hidden tab, `Plan` · `Copied` · `HiddenValue` when

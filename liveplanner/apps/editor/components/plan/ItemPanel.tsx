@@ -7,12 +7,18 @@
 // doesn’t show, when the card keeps any); on a phone it is one column and Details becomes the last tab. It opens on the
 // type's first tab. Every field saves as it changes. It follows the item wherever someone moves it, and closes if
 // someone deletes it.
-import { CardPullRequests } from './CardPullRequests';
 import { useEffect, useState, type ReactNode } from 'react';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
+import { SparkleIcon, Tooltip } from '@liveplanner/ui';
+import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
+import { tabKindOf } from '@liveplanner/project';
 import { markResponseOpened } from '@/components/forms/fresh-responses';
 import { takeFreshTitleKeys, typeIntoField } from './fresh-title-keys';
 import {
   BUILT_IN_FIELD_IDS,
+  blockerIdsOf,
+  cardPanelLayoutOf,
+  checklistProgress,
   commentsFieldsOf,
   detailFieldsOf,
   detailsLabelOf,
@@ -39,6 +45,7 @@ import {
   hasBlocksFields,
   hiddenValueCount,
   hiddenValuesOf,
+  itemStatus,
 } from '@liveplanner/items';
 import { Chip, DialogCloseButton } from '@liveplanner/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
@@ -74,7 +81,7 @@ import {
   labelsItsControl,
   type ItemFieldContext,
 } from './ItemFieldEditor';
-import { ItemDetailsRow, ItemMeta, ItemPanelSection, ItemTypeBand } from './ItemPanelLayout';
+import { ItemDetailsRow, ItemMeta, ItemPanelSection } from './ItemPanelLayout';
 import {
   ACTIVITY_TAB,
   DETAILS_TAB,
@@ -87,10 +94,19 @@ import {
 import { track } from '@/lib/telemetry';
 import { CardActivityTab } from './threads/CardActivity';
 import { CardThreads } from './threads/CardThreads';
+import { usePlan } from './PlanContext';
+import { CardLayoutView, type CardParts } from './card-layouts/card-parts';
+import { CardComposer, type ComposerMode, type ReplyTo } from './card-layouts/CardComposer';
+import { DetailsHeading } from './card-layouts/CommandCenter';
+import { FileChips, MadeChanged, PullRequestCards, fileChipsOf } from './card-layouts/DetailParts';
+import { subtasksOf } from './card-layouts/card-layout-data';
+import { PresenceDiscs } from './card-layouts/TimeParts';
 import { PRACTICE_KEY } from '@/hooks/plan/practice-items';
 import { TAKES_HISTORY_ATTR } from '@/hooks/canvas/panel-history';
 
 const NO_GROUPS: readonly LinkedGroup[] = [];
+const NO_PHASES = new Map();
+const NO_ITEMS = new Map<string, Item>();
 const NO_STATUS_TYPES: BoardStatusTypes = new Map();
 
 export type ItemPanelProps = {
@@ -335,6 +351,29 @@ function ItemPanelContent({
     if (id === HIDDEN_TAB && current.id !== HIDDEN_TAB) track('Plan', 'Opened', 'HiddenValues');
     setPicked(id);
   };
+  // The tab a field is on, for a part that opens where it is edited (the checklist, the conversation).
+  const tabOf = (f: string): string | null =>
+    shownTabs.find((t) => t.fields.includes(f))?.id ?? null;
+  // The card's layout (docs/specs/026-plan/item-types.md "Card layouts"): a practice card and a Session tab's card
+  // keep Command Center, as they keep their one look.
+  const layout = practice || embedded ? 'command-center' : cardPanelLayoutOf(type);
+  const plan = usePlan();
+  // The composer's side (Comment or Ask AI) and the thread a reply goes to, shared with the header's Ask AI.
+  const [composerMode, setComposerMode] = useState<ComposerMode>('comment');
+  const [replyTo, setReplyTo] = useState<ReplyTo>(null);
+  const editor = useOptionalEditorContext();
+  const aiOn = useAiEnabled();
+  // Plan AI answers on a Board tab, for someone signed in, with AI on (plan-ai.md "The button").
+  const canAsk =
+    aiOn &&
+    !practice &&
+    !embedded &&
+    !!editor?.accountUserId &&
+    tabKindOf(editor.activeTab) === 'board';
+  const askAi = () => {
+    setComposerMode('ask');
+    track('Plan', 'Opened', 'CardAskAi');
+  };
   const ctx: ItemFieldContext = {
     item,
     type,
@@ -434,6 +473,20 @@ function ItemPanelContent({
         </span>
       ) : null}
       <span className="flex-1" />
+      {practice ? null : <PresenceDiscs presence={plan?.presence?.get(item.id)} />}
+      {canAsk ? (
+        <Tooltip label={`Ask AI about ${cardRefIn(types)(item)}`}>
+          <button
+            type="button"
+            aria-label={`Ask AI about ${cardRefIn(types)(item)}`}
+            aria-pressed={composerMode === 'ask'}
+            onClick={askAi}
+            className="touch-target relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-violet-700 transition hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 active:scale-[0.96] motion-reduce:active:scale-100 dark:text-violet-300 dark:hover:bg-violet-500/10"
+          >
+            <SparkleIcon size={16} aria-hidden />
+          </button>
+        </Tooltip>
+      ) : null}
       {practice ? null : (
         <ItemPanelMenu
           itemRef={cardRefIn(types)(item)}
@@ -521,6 +574,42 @@ function ItemPanelContent({
     );
   };
 
+  // The parts every layout arranges (docs/specs/026-plan/plan-board.md "The card layouts"), from what the plan holds.
+  const phases = plan?.statusPhases ?? NO_PHASES;
+  const items = plan?.items ?? NO_ITEMS;
+  const doneOf = (c: Item) => phases.get(itemStatus(c) ?? '') === 'done';
+  const checklistTab = offered.has('checklist') ? tabOf('checklist') : null;
+  const progress = {
+    checklist: offered.has('checklist') ? checklistProgress(item) : null,
+    subtasks: subtasksOf(linkedGroups, phases),
+    onChecklist: checklistTab ? () => pick(checklistTab) : undefined,
+    onOpen: (id: string) => onOpenItem(id, 'ChildCard'),
+    statusNames,
+    doneOf,
+  };
+  const blockers = blockerIdsOf(item, type).flatMap((id) => {
+    const card = items.get(id);
+    return card && !doneOf(card)
+      ? [{ itemId: id, text: `${cardRefIn(types)(card)} ${itemTitle(card)}` }]
+      : [];
+  });
+  const files = fileChipsOf(item, type);
+  const attachmentsTab = tabOf('attachments');
+  const pullRequests = <PullRequestCards item={item} type={type} now={now} />;
+  const madeChanged = <MadeChanged meta={meta} item={item} offersVotes={offered.has('votes')} />;
+  const detailsBody = (
+    <>
+      {details.map(detailRow)}
+      {pullRequests}
+      <FileChips
+        chips={files}
+        onAttachments={attachmentsTab ? () => pick(attachmentsTab) : undefined}
+      />
+      {repeat.line}
+      {madeChanged}
+    </>
+  );
+
   const tabPanel = (
     <div
       role="tabpanel"
@@ -530,12 +619,7 @@ function ItemPanelContent({
       {current.id === ACTIVITY_TAB ? (
         <CardActivityTab item={item} />
       ) : current.id === DETAILS_TAB ? (
-        <div className="flex flex-col">
-          {details.map(detailRow)}
-          <CardPullRequests item={item} type={type} />
-          {repeat.line}
-          {meta}
-        </div>
+        <div className="flex flex-col">{detailsBody}</div>
       ) : current.id === LINKED_TAB ? (
         linkedSection
       ) : current.id === HIDDEN_TAB ? (
@@ -552,67 +636,99 @@ function ItemPanelContent({
     </div>
   );
 
-  return (
-    <>
-      <ItemTypeBand colour={type.color} />
-      {trailRow}
-      {header}
-      <div className="flex min-h-0 flex-1">
-        <div
-          className={`min-w-0 flex-1 overflow-y-auto px-4 pb-8 pt-2 sm:px-8 ${maximised ? 'lg:px-12' : ''}`}
-        >
-          {/* Maximised, the column keeps a reading width, centred in the room beside Details. */}
-          <div className={maximised ? 'mx-auto max-w-[52rem]' : undefined}>
-            {linkedPlace && linkedActions ? (
-              <LinkedActionBanner
-                tabName={linkedPlace.tabName}
-                // Closes the panel and goes to the action.
-                onShowOnCanvas={() => {
-                  onClose();
-                  linkedActions.showOnCanvas(item);
-                }}
-              />
-            ) : null}
-            <DebouncedText
-              id={fieldId(item, 'title')}
-              label="Title"
-              value={itemTitle(item)}
-              maxLength={ITEM_TITLE_MAX}
-              // Enter saves the title and closes the card.
-              onEnter={onClose}
-              // A long title wraps to three lines, then scrolls; a short one keeps to one (plan-board.md "Look").
-              wrapLines={3}
-              required
-              placeholder="Title"
-              disabled={!canEdit}
-              onSave={(v) => onSave('title', v)}
-              className={`-mx-2 mb-5 w-[calc(100%+1rem)] rounded-lg border border-transparent bg-transparent px-2 py-1 ${maximised ? 'text-[26px]' : 'text-[22px]'} font-semibold leading-snug tracking-tight text-slate-900 outline-none transition hover:bg-slate-50 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:text-slate-50 dark:hover:bg-slate-800/50 dark:focus:bg-slate-950`}
-            />
-            <ItemPanelTabBar itemId={item.id} tabs={shownTabs} current={current.id} onPick={pick} />
-            {tabPanel}
-          </div>
-        </div>
-        {mobile ? null : (
-          <aside
-            aria-label={detailsLabelOf(type)}
-            style={detailsInset ? { marginBottom: detailsInset } : undefined}
-            className={`m-3 ml-0 flex shrink-0 flex-col ${maximised ? 'w-96 px-5 2xl:w-[28rem]' : 'w-80 px-4'} overflow-y-auto rounded-xl bg-slate-50 py-4 ring-1 ring-slate-200/70 dark:bg-slate-800/40 dark:ring-slate-700/60`}
-          >
-            <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <PlanTypeGlyph glyph={detailsGlyphOf(type)} size={13} />
-              <span className="min-w-0 truncate">{detailsLabelOf(type)}</span>
-            </h3>
-            {details.map(detailRow)}
-            <CardPullRequests item={item} type={type} />
-            {repeat.line}
-            {meta}
-          </aside>
-        )}
-      </div>
-      {repeat.dialog}
-    </>
+  const title = (size: 'md' | 'lg' | 'xl', onHero = false) => (
+    <DebouncedText
+      id={fieldId(item, 'title')}
+      label="Title"
+      value={itemTitle(item)}
+      maxLength={ITEM_TITLE_MAX}
+      // Enter saves the title and closes the card.
+      onEnter={onClose}
+      // A long title wraps to three lines, then scrolls; a short one keeps to one (plan-board.md "Look").
+      wrapLines={3}
+      required
+      placeholder="Title"
+      disabled={!canEdit}
+      onSave={(v) => onSave('title', v)}
+      className={`-mx-2 mb-5 w-[calc(100%+1rem)] rounded-lg border border-transparent bg-transparent px-2 py-1 ${TITLE_SIZE[size]} font-semibold leading-snug tracking-tight outline-none transition ${onHero ? 'mb-2 text-white placeholder:text-white/70 hover:bg-white/10 focus:border-white/60 focus:bg-slate-950/40 focus:ring-2 focus:ring-white/30' : 'text-slate-900 hover:bg-slate-50 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:text-slate-50 dark:hover:bg-slate-800/50 dark:focus:bg-slate-950'}`}
+    />
   );
+  const banner =
+    linkedPlace && linkedActions ? (
+      <LinkedActionBanner
+        tabName={linkedPlace.tabName}
+        // Closes the panel and goes to the action.
+        onShowOnCanvas={() => {
+          onClose();
+          linkedActions.showOnCanvas(item);
+        }}
+      />
+    ) : null;
+  const tabBar = (
+    <ItemPanelTabBar itemId={item.id} tabs={shownTabs} current={current.id} onPick={pick} />
+  );
+  const parts: CardParts = {
+    item,
+    type,
+    cardRef: cardRefIn(types)(item),
+    statuses,
+    statusNames,
+    linkedGroups,
+    canEdit,
+    practice,
+    mobile,
+    maximised,
+    embedded,
+    now,
+    onSave,
+    onOpen: (id) => onOpenItem(id, 'ChildCard'),
+    colour: type.color,
+    trailRow,
+    header,
+    banner,
+    title,
+    tabBar,
+    tabPanel,
+    pickTab: pick,
+    tabOf,
+    commentsField: commentsFieldsOf(type)[0] ?? null,
+    detailsHeading: <DetailsHeading glyph={detailsGlyphOf(type)} label={detailsLabelOf(type)} />,
+    detailRows: details.map(detailRow),
+    detailsLabel: detailsLabelOf(type),
+    detailsInset,
+    progress,
+    blockers,
+    files,
+    onAttachments: attachmentsTab ? () => pick(attachmentsTab) : undefined,
+    pullRequests,
+    repeatLine: repeat.line,
+    madeChanged,
+    repeatDialog: repeat.dialog,
+    detailsBody,
+    composer: (placeholder) =>
+      practice || embedded ? null : (
+        <CardComposer
+          item={item}
+          type={type}
+          cardRef={cardRefIn(types)(item)}
+          mode={composerMode}
+          onMode={setComposerMode}
+          canAsk={canAsk}
+          replyTo={replyTo}
+          onReplyDone={() => setReplyTo(null)}
+          placeholder={placeholder}
+        />
+      ),
+    composerMode,
+    setReplyTo: (to) => {
+      setReplyTo(to);
+      setComposerMode('comment');
+    },
+  };
+  return <CardLayoutView layout={layout} parts={parts} />;
 }
+
+const TITLE_SIZE = { md: 'text-[20px]', lg: 'text-[22px]', xl: 'text-[26px]' } as const;
 
 // A tab's fields with sections (Blocked By, Linked as) placed before its first Comments field (or last when it has
 // none).

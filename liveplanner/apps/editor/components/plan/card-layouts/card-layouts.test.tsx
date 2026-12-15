@@ -1,0 +1,258 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  ITEM_TYPES,
+  type CardPanelLayout,
+  type CustomFieldDef,
+  type Item,
+  type ItemTypeDef,
+} from '@liveplanner/items';
+import { ItemPanel } from '../ItemPanel';
+import { PlanProvider, type PlanContextValue } from '../PlanContext';
+import { PRACTICE_KEY } from '@/hooks/plan/practice-items';
+import { CardThreadsProvider } from '../threads/CardThreadsContext';
+import { comment, contextOf, fakeThreads, thread } from '../threads/thread-test-kit';
+
+// docs/specs/026-plan/item-types.md "Card layouts", plan-board.md "The card layouts": a card opens in its type's
+// layout, one set of parts arranged four ways, each editing in place and keeping the share roles.
+
+const env = vi.hoisted(() => ({ mobile: false }));
+vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
+  useIsMobileViewport: () => env.mobile,
+}));
+vi.mock('@/lib/api/item-history', () => ({ fetchItemHistory: () => Promise.resolve([]) }));
+
+beforeAll(() => {
+  window.matchMedia ??= ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    onchange: null,
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+});
+
+afterEach(() => {
+  cleanup();
+  env.mobile = false;
+});
+
+const BY = { id: 'p', name: 'Maya', color: '#2563eb' };
+const BLOCKED_BY: CustomFieldDef = {
+  id: 'f-bb',
+  label: 'Blocked By',
+  kind: 'card',
+  linkType: 'task',
+  multiple: true,
+  blocks: true,
+};
+const typeIn = (layout?: CardPanelLayout): ItemTypeDef => ({
+  ...ITEM_TYPES[1],
+  fields: [...ITEM_TYPES[1].fields, 'due', BLOCKED_BY.id],
+  custom: [...(ITEM_TYPES[1].custom ?? []), BLOCKED_BY],
+  ...(layout ? { layout } : {}),
+});
+const STATUSES = [
+  { status: 'todo', name: 'To Do' },
+  { status: 'doing', name: 'In Progress' },
+  { status: 'done', name: 'Done' },
+];
+const PHASES = new Map([
+  ['todo', 'todo'],
+  ['doing', 'doing'],
+  ['done', 'done'],
+]);
+const cardOf = (fields: Item['fields'], extra: Partial<Item> = {}): Item => ({
+  id: 'card-1',
+  type: 'task',
+  key: 1,
+  rank: 'r',
+  fields: { title: 'Ship the storage layer', status: 'doing', ...fields },
+  rev: 1,
+  createdAt: 0,
+  updatedAt: 0,
+  createdBy: BY,
+  updatedBy: BY,
+  ...extra,
+});
+const blocker: Item = { ...cardOf({ title: 'Sync resolver' }), id: 'card-9', key: 9 };
+
+function open(
+  item: Item,
+  layout?: CardPanelLayout,
+  opts: { canEdit?: boolean; canComment?: boolean; threads?: ReturnType<typeof thread>[] } = {},
+) {
+  const onSave = vi.fn();
+  const types = [typeIn(layout)];
+  const fake = fakeThreads(opts.threads ?? []);
+  const plan = {
+    items: new Map([
+      [item.id, item],
+      [blocker.id, blocker],
+    ]),
+    types,
+    statusPhases: PHASES,
+    statusNames: new Map(STATUSES.map((s) => [s.status, s.name])),
+    presence: new Map([['card-1', { name: 'Leo', color: '#16a34a', state: 'view' }]]),
+    announce: vi.fn(),
+    notify: vi.fn(),
+    canEdit: opts.canEdit ?? true,
+    canEditCards: opts.canEdit ?? true,
+  } as unknown as PlanContextValue;
+  const noop = vi.fn();
+  render(
+    <PlanProvider value={plan}>
+      <CardThreadsProvider value={contextOf(fake.threads, { canComment: opts.canComment ?? true })}>
+        <ItemPanel
+          item={item}
+          types={types}
+          statuses={STATUSES}
+          people={[]}
+          labels={new Map()}
+          canEdit={opts.canEdit ?? true}
+          onSave={onSave}
+          onPatch={noop}
+          onType={noop}
+          onOpenItem={noop}
+          onTrash={noop}
+          onDuplicate={noop}
+          onFlag={noop}
+          onArchive={noop}
+          onClose={noop}
+          trail={[item]}
+          statusNames={new Map(STATUSES.map((s) => [s.status, s.name]))}
+        />
+      </CardThreadsProvider>
+    </PlanProvider>,
+  );
+  return { onSave, act: fake.threads.act };
+}
+
+describe('Command Center, the default', () => {
+  it('opens a type with no layout as Command Center, the track moving the card for an Editor', () => {
+    const { onSave } = open(cardOf({}));
+    expect(document.querySelector('[data-card-layout="command-center"]')).toBeTruthy();
+    const track = screen.getByRole('list', { name: 'Status' });
+    expect(within(track).getByText(/^In Progress, current, \d+ days$/)).toBeTruthy();
+    fireEvent.click(within(track).getByRole('button', { name: 'Done, move here' }));
+    expect(onSave).toHaveBeenCalledWith('status', 'done');
+    expect(screen.getByText('Leo is here')).toBeTruthy();
+  });
+
+  it('shows the Blocked chip and the pinned composer, which starts a thread', async () => {
+    const { act } = open(cardOf({ 'f-bb': ['card-9'] }));
+    expect(screen.getByRole('button', { name: /Blocked by \S*9/ })).toBeTruthy();
+    const box = screen.getByRole('textbox', { name: 'Add a comment' });
+    fireEvent.change(box, { target: { value: 'On it' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+    expect(act).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'start', itemId: 'card-1', text: 'On it' }),
+    );
+  });
+
+  it('reads the track and shows no composer for a Viewer', () => {
+    open(cardOf({}), undefined, { canEdit: false, canComment: false });
+    const track = screen.getByRole('list', { name: 'Status' });
+    expect(within(track).queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryByRole('textbox', { name: 'Add a comment' })).toBeNull();
+  });
+
+  it('folds the track to Move to {next} on a phone', () => {
+    env.mobile = true;
+    const { onSave } = open(cardOf({}));
+    expect(screen.getByText(/Step 2 of 3/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Done' }));
+    expect(onSave).toHaveBeenCalledWith('status', 'done');
+  });
+
+  it('keeps a practice card in Command Center, with no track and no composer', () => {
+    open(cardOf({}, { key: PRACTICE_KEY }), 'card-story');
+    expect(document.querySelector('[data-card-layout="command-center"]')).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Status' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Add a comment' })).toBeNull();
+  });
+});
+
+describe('Bento Hero', () => {
+  it('draws a hero from the type when the card has no cover, then its tiles', async () => {
+    open(cardOf({ due: '2099-01-01' }), 'bento-hero');
+    expect(await screen.findByRole('region', { name: 'People' })).toBeTruthy();
+    expect(document.querySelector('[data-card-hero="drawn"]')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Dates' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Conversation' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Title' })).toBeTruthy();
+  });
+});
+
+describe('Work and Conversation', () => {
+  const asks = thread('t-ai', {
+    cards: [{ projectId: 'plan-a', itemId: 'card-1', key: 1 }],
+    comments: [
+      comment('c-ai', {
+        text: 'Which limit should uploads keep?\n- Keep 5 MB\n- Raise to 20 MB',
+        ai: true,
+        needsResponse: true,
+        authorName: 'Claude',
+      }),
+    ],
+  });
+
+  it('mixes the conversation into a chat, an AI question answered in one tap', async () => {
+    const { act } = open(cardOf({}), 'work-conversation', { threads: [asks] });
+    const chat = await screen.findByRole('region', { name: 'Chat' });
+    expect(within(chat).getByText('Which limit should uploads keep?')).toBeTruthy();
+    fireEvent.click(within(chat).getByRole('button', { name: 'Raise to 20 MB' }));
+    expect(act).toHaveBeenCalledWith({ kind: 'reply', threadId: 't-ai', text: 'Raise to 20 MB' });
+  });
+
+  it('points the composer at a thread with Reply', async () => {
+    open(cardOf({}), 'work-conversation', { threads: [asks] });
+    const chat = await screen.findByRole('region', { name: 'Chat' });
+    fireEvent.click(within(chat).getByRole('button', { name: 'Reply' }));
+    expect(await screen.findByRole('textbox', { name: /^Reply to/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'New Thread Instead' }));
+    expect(await screen.findByRole('textbox', { name: 'Add a comment' })).toBeTruthy();
+  });
+
+  it('shows the answers as a list for someone who cannot comment', async () => {
+    open(cardOf({}), 'work-conversation', { threads: [asks], canComment: false });
+    const chat = await screen.findByRole('region', { name: 'Chat' });
+    expect(within(chat).queryByRole('button', { name: 'Raise to 20 MB' })).toBeNull();
+    expect(within(chat).getByText('Raise to 20 MB')).toBeTruthy();
+  });
+
+  it('is Work, Details and Chat tabs on a phone', async () => {
+    env.mobile = true;
+    open(cardOf({}), 'work-conversation', { threads: [asks] });
+    const tabs = await screen.findByRole('tablist', { name: 'Card' });
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['Work', 'Details', 'Chat']);
+    fireEvent.click(within(tabs).getByRole('tab', { name: 'Chat' }));
+    expect(await screen.findByText('Which limit should uploads keep?')).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Add a comment' })).toBeTruthy();
+  });
+});
+
+describe('Card Story', () => {
+  it('puts what it waits on first and tells its story, with Work a switch away', async () => {
+    open(cardOf({ 'f-bb': ['card-9'] }), 'card-story');
+    const waits = await screen.findByRole('region', { name: 'What it waits on' });
+    expect(within(waits).getByText(/9 Sync resolver$/)).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Time in each status' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Work' }));
+    expect(await screen.findByRole('tab', { name: 'Work', selected: true })).toBeTruthy();
+  });
+
+  it('folds what it waits on to one line on a phone', async () => {
+    env.mobile = true;
+    open(cardOf({ 'f-bb': ['card-9'] }), 'card-story');
+    expect(await screen.findByText('Waits on')).toBeTruthy();
+  });
+});
