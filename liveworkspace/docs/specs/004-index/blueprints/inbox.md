@@ -162,20 +162,19 @@ An element part's thread (a Sheet cell's, `elementId` `<elementId>:<cell>`) is f
 gives one); Reply posts the listed thread's own `elementId` and `cell`, Resolve its first comment as any thread's.
 
 The header's doors (`InboxHost.headerActions`, `packages/explorer/src/types.ts`): each a `HeaderIconButton`
-(`packages/explorer/src/ui/HeaderIconButton.tsx`, the panel header's quiet glyph button), drawn in the panel's header
-row before the filter's slot (`panel/Pane.tsx`) and in the page's `PaneHeader` actions before its slot
-(`InboxPane.tsx`), whatever the list's state.
+(`packages/explorer/src/ui/HeaderIconButton.tsx`, a quiet glyph button), drawn in the page's `PaneHeader` actions
+before its slot (`InboxPane.tsx`), whatever the list's state.
 
 A Plan card's row (an action or thread with `card`) draws `CardStatusChip` (`packages/explorer/src/explorer/badges.tsx`)
 from `card.column` beside its title: no read of its own, the column rides in the row's `card` JSON. An action with a
 `due` (or a card with `card.due`) says it after the row's reason (`DueTag` in `InboxRows.tsx`, worded by
 `actionDueWords` from `@liveworkspace/index-client/action-due`, in the reader's zone), red once past. `inboxCount`
 (`sections.ts`) is `forMe` plus the threads whose `threadReason` is `mention` or `yours`, and the sidebar and the
-rail draw no badge at 0. It counts every app's rows, as the Inbox lists them, on the page's sidebar, the panel's rail
-(`panel/Rail.tsx`) and the editor's button alike. `useInbox` reads `GET /inbox` with no `app` whatever the Explorer's
+panel's Inbox link draw no badge at 0. It counts every app's rows, as the Inbox lists them, on the page's sidebar, the
+panel's foot (`panel/PanelInboxLink.tsx`) and the editor's button alike. `useInbox` reads `GET /inbox` with no `app` whatever the Explorer's
 app filter (`useInbox(client, host, enabled, viewerId)`), and takes the watch's answers as the list. `useInbox` holds the rows done from the pane
 (`settle(key, at)`, each with the row's time as it was): `data` leaves them out while a read lists them at that time,
-so the badge, the rail, Home's pill and the list drop together, and a row that changes after (a new reply, reopened)
+so the badge, the panel's count, Home's pill and the list drop together, and a row that changes after (a new reply, reopened)
 comes back. For a signed-in reader the hold is `settledStoreFor(viewerId)` (`data/inbox-settled.ts`):
 `localStorage` key `liveworkspace:inbox-settled:<viewerId>`, `{ [key]: [at, doneAt] }`, the newest 200, each let go
 an hour after it was done, heard across tabs through `storage`; so a reload before the app's next push does not list

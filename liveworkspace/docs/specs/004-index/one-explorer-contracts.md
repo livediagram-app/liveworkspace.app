@@ -1386,24 +1386,25 @@ moved out, a name changed because it was taken), read with their teams (`GET /ap
 `organisationInbox`), never from the index ([../003-accounts/organisations.md](../003-accounts/organisations.md#telling-people)).
 The sidebar's Inbox count adds them; the editor's panel leaves them out (it never reads accounts' list).
 
-The Explorer shows it as a list and a reading pane (`packages/explorer/src/explorer/InboxPane.tsx`), the same
-component on the page and in every editor's panel:
+The Explorer page shows it as a list and a reading pane (`packages/explorer/src/explorer/InboxPane.tsx`). The editors'
+panel lists no Inbox (owner, 2026-12-15, Work Tracker 1858): its Waiting on Me, Due Soon and Comments Here widgets
+draw from the same read, and its foot's **Inbox** link, with the count, opens the page's:
 
 - **Every app's rows, everywhere** (the owner, 2026-11-24, Work Tracker 1404: "make the inbox show inbox items from
   all apps not a single app, in explorer panel and pages"). The Inbox reads `GET /inbox` with no `app`, on the
-  Explorer page (liveworkspace.app's and each app's) and in every editor's panel alike, so what waits on me in any
+  Explorer page (liveworkspace.app's and each app's) and for every editor's panel's widgets alike, so what waits on me in any
   app is in each. The header's app filter (this app or All) does not apply to it and is not drawn on the Inbox view,
   on the page or in the panel's header row; it still scopes every other view, and is back as the view changes.
   Every row, and the reading pane, shows the logo of the app the row opens (`AppMark`, its Living Prism in that
   app's colour, named for a screen reader and in its tooltip: "Diagram in livediagram"), always, so it is plain
   where a row goes; a row of another app opens at that app's address. The counts follow the list: the page's
-  sidebar, the panel's rail and the editor's Explorer button count every app's rows
+  sidebar, the panel's Inbox link and the editor's Explorer button count every app's rows
   ([inbox-notices.md "The count"](inbox-notices.md#the-count)).
 
 - **Apps without an Inbox.** An app can have none: `APPS_WITHOUT_INBOX` (`packages/explorer/src/inbox-apps.ts`, read
   through `appHasInbox(app)`, like `APPS_WITHOUT_MCP`) holds livehuddle, which removed comments and actions (Work
   Tracker #714). Its Explorer, on its own address and in its editor's panel, shows no Inbox row in the sidebar, no
-  section or count on the rail, no Inbox pill on Home, and never fetches `/inbox` (`useInbox` with `enabled` false). A
+  Inbox link or Inbox-based widget in the panel, no Inbox pill on Home, and never fetches `/inbox` (`useInbox` with `enabled` false). A
   remembered Inbox section, or an `/explorer/inbox` address, opens Home instead. The other apps keep the Inbox as
   below. The Inbox rows livehuddle pushed before it stopped (its comment threads, with the people in and mentioned in
   them, and its actions) are cleared once, by a cleanup only a person runs (`liveworkspace/apps/index/scripts/
@@ -1505,7 +1506,7 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
   then the thread, the action's note or the form's responses, and a reply field where Reply is offered.
 - **The header's own doors.** An app may add quiet glyph buttons to the Inbox's header, beside the filter, through
   the host's `InboxHost.headerActions` (`{ id, label, icon, onClick }`, each a header icon button named by its label
-  and tooltip): in the editor's panel in the panel's header row, on the page in the pane header. liveplanner's
+  and tooltip), in the page's pane header. liveplanner's
   Subscribe to Calendar is one ([Calendar feeds](#calendar-feeds)). Shown whatever the list holds, empty or loading.
 - **The verbs.** Open in the app (↵) is always there, through the host's `itemHref` with an `ItemPlace`: the tab and
   element, `open: 'action' | 'comments'` for the popover, `cardId` for a card, and `threadId` for a card's thread
@@ -1531,7 +1532,7 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
     address alike (the same token rules as Reply). `Activity·Resolved` (`Action`).
   - Nothing on an offline row (no page here reaches the offline store but the editor, which has no verbs for it
     yet), on another app's row where the token can't write, or on a Plan card (done is its board's column).
-    A row whose work is done here leaves the list at once, and the sidebar's badge and the rail's count drop with
+    A row whose work is done here leaves the list at once, and the sidebar's badge and the panel's Inbox count drop with
     it (`useInbox`'s `settle`, held while a re-read still lists the row unchanged), though the index may list it
     until the app's next push (an item's outbox drains at most once a minute, longer while a push is retried). The
     hold is the reader's, kept in this browser (`localStorage`, every tab of the address, at most 200 rows, each for
@@ -1549,7 +1550,7 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
   opens the pane (where it stands in for the list), r replies, e resolves or marks done, u marks it unread (or read),
   Esc returns from the pane.
   The keys show on the buttons, except on a touch screen.
-- **Narrow.** Under 768 px, and always in the editor's panel, the list stands alone; choosing a row opens the pane in
+- **Narrow.** Under 768 px the list stands alone; choosing a row opens the pane in
   its place (on a phone, full screen) under the shared back bar to **Inbox** (`BackBar`, `@liveworkspace/ui`). The browser's Back (Android's, an iPhone's swipe) and
   Esc return to the list: opening the pane adds one history entry, keeping the page's history state as it was. If the
   open row disappears (done elsewhere, gone from a re-read), the pane closes and steps back off that entry, so the
@@ -1560,7 +1561,7 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
 The sidebar's badge counts what waits on me and is unread: My Actions, the threads that ask something of me (a
 mention, a thread on my item I have not written in myself, an AI's comment that asks for my response), the access
 requests and the suggested edits waiting on my pages, each while unread ([inbox-reading.md](inbox-reading.md#read-and-unread-kept-by-the-index)). At 0 it shows no badge,
-on the sidebar and the rail alike, in every app. The editor's panel rail counts its own app's rows, as the editor's
+on the sidebar and the panel's Inbox link alike, in every app. The editor's panel's Inbox link counts as the editor's
 Explorer button does ([inbox-notices.md "The count"](inbox-notices.md#the-count)); the Explorer page's sidebar
 counts the list it shows.
 Work I handed out, threads I replied in and form responses are listed but not counted. Coming back to the browser tab reads it again (at most

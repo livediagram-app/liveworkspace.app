@@ -3,18 +3,17 @@
 Derived from [one-explorer.md "Open Containing Folder"](../one-explorer.md#open-containing-folder). The spec decides;
 this file only adds engineering precision. Paths are relative to the repository root.
 
-| File                                                             | Role                                                                                                     |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `packages/explorer/src/explorer/containing-folder.tsx`           | `containingPlace`, `ContainingFolderProvider`, `useOpenContainingFolder`, `CONTAINING_RING_MS`           |
-| `packages/explorer/src/item-view.ts`                             | `viewOfItem`, `viewOfLocalItem`: the place rule, shared with the editors' door                           |
-| `packages/explorer/src/explorer/arrived-item.ts`                 | `useArrivedItem(id, root)`: marks, scrolls and unmarks; `useRevealArrived`: brings the row into a window |
-| `packages/explorer/src/explorer/menus.tsx`                       | `ItemMenu`: the row under Open (Open Team retired)                                                       |
-| `packages/explorer/src/explorer/ThisBrowserItemMenu.tsx`         | Offline's menu: the row under Open                                                                       |
-| `packages/explorer/src/explorer/inbox/InboxReader.tsx`           | the icon button in "Where it is"                                                                         |
-| `packages/explorer/src/explorer/Explorer.tsx`                    | the page's provider: `here` is `sameView(place, view)`, root `[data-explorer]`                           |
-| `packages/explorer/src/panel/ExplorerPanel.tsx`                  | the panel's provider: `here` compares the panel's section and folder, root `[data-explorer-panel]`       |
-| `packages/explorer/src/panel/pane-items.tsx`, `PlaceSection.tsx` | the panel's rows carry `data-item-row`; its place list loads pages to find the item                      |
-| `packages/explorer/explorer.css`                                 | the ring, under `[data-explorer]` and `[data-explorer-panel]`                                            |
+| File                                                     | Role                                                                                                                                           |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/explorer/src/explorer/containing-folder.tsx`   | `containingPlace`, `ContainingFolderProvider`, `useOpenContainingFolder`, `CONTAINING_RING_MS`                                                 |
+| `packages/explorer/src/item-view.ts`                     | `viewOfItem`, `viewOfLocalItem`: the place rule, shared with the editors' door                                                                 |
+| `packages/explorer/src/explorer/arrived-item.ts`         | `useArrivedItem(id, root)`: marks, scrolls and unmarks; `useRevealArrived`: brings the row into a window                                       |
+| `packages/explorer/src/explorer/menus.tsx`               | `ItemMenu`: the row under Open (Open Team retired)                                                                                             |
+| `packages/explorer/src/explorer/ThisBrowserItemMenu.tsx` | Offline's menu: the row under Open                                                                                                             |
+| `packages/explorer/src/explorer/inbox/InboxReader.tsx`   | the icon button in "Where it is"                                                                                                               |
+| `packages/explorer/src/explorer/Explorer.tsx`            | the page's provider: `here` is `sameView(place, view)`, root `[data-explorer]`                                                                 |
+| `packages/explorer/src/panel/ExplorerPanel.tsx`          | the panel's provider: no place is shown in the panel (a dashboard), so `here` is never true and Open Containing Folder opens the full Explorer |
+| `packages/explorer/explorer.css`                         | the ring, under `[data-explorer]`                                                                                                              |
 
 CF1. `containingPlace(item, viewer)` returns null for an item in the Trash and for any item `viewOfItem` places in
 Shared With Me (the person is not in its space); else `viewOfItem`'s place. `viewer` is `{ id, teamIds }` from the
@@ -28,15 +27,14 @@ same id to `ArrivedItemContext`, so the list views' `useRevealArrived` brings th
 CF3. `CONTAINING_RING_MS` = 6,000: the provider drops `shown` that long after `show`. `useArrivedItem`'s cleanup takes
 `data-arrived` and `aria-current` off the rows it marked, so the ring goes when the id does (the view's rows stay).
 
-CF4. The panel's `here(place)` maps the place through `sectionOfView` and back through `paneView`, then `sameView`
-with the pane's view: Offline's local folders collapse to the panel's one Offline list.
+CF4. The editors' panel shows no place (it is a mini dashboard, Work Tracker 1858): its `here` is never true, and its
+`navigate` opens the full Explorer at the place, where the page's own provider marks the row.
 
 ## Tests
 
-| File                                                           | Covers                                                                                                               |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `packages/explorer/src/explorer/containing-folder.test.tsx`    | the place rule; Editor, Participant and Viewer; link-only hidden; hidden in place; the page's open and ring; Offline |
-| `packages/explorer/src/panel/containing-folder-panel.test.tsx` | the panel opens the folder in its pane and marks the row                                                             |
+| File                                                        | Covers                                                                                                               |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `packages/explorer/src/explorer/containing-folder.test.tsx` | the place rule; Editor, Participant and Viewer; link-only hidden; hidden in place; the page's open and ring; Offline |
 
 ## Defaults ledger
 

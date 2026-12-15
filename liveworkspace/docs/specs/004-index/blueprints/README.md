@@ -36,6 +36,8 @@ Follow the references below only as needed; never upfront.
 - ./default-folders.md - when working on where a new item lands by default
 - ./guest-merge.md - when a guest becomes an account, or on the migration's handoff
 - ./dialog-hero-header.md - when implementing the dialog hero header: its files, the frame's and the art's API, the tokens, the tests
+- ./explorer-panel.md - when working on the editors' Explorer panel: its widgets, layout store, Edit Widgets, the
+  header slot, the phone's sheet and what loads when
 - ./containing-folder.md - when working on Open Containing Folder: the place rule, the provider on the page and in the
   panel, the brief ring, where the row is hidden
 - ./footer-tools-menu.md - when implementing the footer's Tools menu: its files, the item shape, the trigger and the rows
