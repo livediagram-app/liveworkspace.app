@@ -68,7 +68,7 @@ export function CanvasCornerCluster({
     onIsoReset,
     onToggleZen,
   } = props;
-  // Workshop's own pins, apart from Diagram's and Draw's (footer-tools-menu.md "Remembered").
+  // Each mode's own pins: Workshop's apart from Diagram's and Draw's (footer-tools-menu.md "Remembered").
   usePublishToolsMode(props.editorMode);
   // The session tools, in Tools and so the pinned bar, where the mode offers them.
   usePublishSessionTools(
@@ -91,6 +91,8 @@ export function CanvasCornerCluster({
           canStart: stripCanStart(!!readOnly),
           offersTimer: stripTools.timer,
           offersPoll: stripTools.poll,
+          // Workshop's start pinned; Diagram's wait in Tools until pinned (session-tools.md "The Session strip").
+          pinnedByDefault: stripTools.pinned,
           open:
             activeDockPanel === 'session-timer' ||
             activeDockPanel === 'session-vote' ||

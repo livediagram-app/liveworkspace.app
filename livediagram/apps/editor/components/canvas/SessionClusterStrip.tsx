@@ -13,8 +13,8 @@ import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
 // The session tools (docs/specs/012-collaboration/session-tools.md "The Session strip"): Timer, Vote and Poll, tools in
-// the footer's Tools pinned by default to the bottom-right bar where the mode offers them, so they sit in one strip left
-// of Layers as before (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool"). Each
+// the footer's Tools, pinned by default to the bottom-right bar in Workshop, so they sit in one strip left of Layers as
+// before, and offered unpinned in Diagram (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool"). Each
 // opens its tool above it, set-up while idle and the live tool while it runs. An editor always has
 // the three; a view-role visitor, who cannot start anything, gets only the ones running. The Timer
 // shows its clock while a timer runs, so the time reads without opening anything, and the Vote
@@ -23,21 +23,24 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
 export type SessionSegment = 'session-timer' | 'session-vote' | 'session-poll';
 
-// Which tools a mode's strip offers (docs/specs/012-collaboration/session-tools.md "The Session strip"):
-// all three in Workshop (docs/specs/012-collaboration/workshop-mode.md), and on an event-storming
-// board, a workshop that is always Diagram and cannot switch; none in Diagram or Draw, even while a tool
-// runs.
+// Which tools a mode offers (docs/specs/012-collaboration/session-tools.md "The Session strip"): all three, pinned by
+// default, in Workshop (docs/specs/012-collaboration/workshop-mode.md) and on an event-storming board, a workshop that is
+// always Diagram and cannot switch; all three in Diagram, unpinned until the person pins them (Work Tracker 1843); none
+// in Draw, even while a tool runs.
 export type SessionStripTools = {
   timer: boolean;
   vote: boolean;
   poll: boolean;
+  /** They start pinned to the bottom-right bar (Workshop's strip); else they wait in Tools (Diagram). */
+  pinned: boolean;
 };
 
 export function sessionStripTools(
   mode: string | undefined,
   esBoard = false,
 ): SessionStripTools | null {
-  if (mode === 'workshop' || esBoard) return { timer: true, vote: true, poll: true };
+  if (mode === 'workshop' || esBoard) return { timer: true, vote: true, poll: true, pinned: true };
+  if (mode === 'diagram') return { timer: true, vote: true, poll: true, pinned: false };
   return null;
 }
 
@@ -104,14 +107,16 @@ export type SessionToolsState = {
   offersTimer?: boolean;
   // The mode has a Poll button.
   offersPoll?: boolean;
+  // The tools start pinned to the bottom-right bar (Workshop); false where they wait in Tools (Diagram).
+  pinnedByDefault?: boolean;
   // Which of the tools' popovers is open, if any.
   open: SessionSegment | null;
   onToggle: (segment: SessionSegment, button: HTMLElement) => void;
 };
 
 // The tools' place in Tools and the pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Defaults and
-// what stays fixed"): pinned by default where they show, kept in Zen as the Session strip was.
-const SESSION_TOOL = { group: 'collaborate', pinnedByDefault: true, keepInZen: true } as const;
+// what stays fixed"): pinned by default where the Session strip showed (not in Diagram), kept in Zen as it was.
+const SESSION_TOOL = { group: 'collaborate', keepInZen: true } as const;
 
 /** The session tools Tools offers here (docs/specs/012-collaboration/session-tools.md "The Session strip"): an editor
  *  always has the three the mode offers; a view-role visitor only those running. Each draws its own pinned button (the
@@ -131,10 +136,11 @@ export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
   const select = (segment: SessionSegment) => (anchor: HTMLElement | null) => {
     if (anchor) p.onToggle(segment, anchor);
   };
+  const tool = { ...SESSION_TOOL, pinnedByDefault: p.pinnedByDefault ?? true };
   const items: ChromeToolsItem[] = [];
   if (showTimer) {
     items.push({
-      ...SESSION_TOOL,
+      ...tool,
       id: 'session-timer',
       label: 'Timer',
       description: 'Start a countdown or a stopwatch everyone on this tab can see.',
@@ -168,7 +174,7 @@ export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
       ? 'The vote on this tab: who has voted, then the results.'
       : 'Run a dot vote on this tab.';
     items.push({
-      ...SESSION_TOOL,
+      ...tool,
       id: 'session-vote',
       label: 'Vote',
       description,
@@ -211,7 +217,7 @@ export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
       ? 'The answers to the poll running now.'
       : 'Ask everyone here a question.';
     items.push({
-      ...SESSION_TOOL,
+      ...tool,
       id: 'session-poll',
       label: 'Poll',
       description,
@@ -251,7 +257,7 @@ export function usePublishSessionTools(state: SessionToolsState | null): void {
     voteReviewing = false,
   } = state ?? {};
   const { voteButtonRef, pollRunning = false, canStart = false, open = null } = state ?? {};
-  const { offersTimer = true, offersPoll = true } = state ?? {};
+  const { offersTimer = true, offersPoll = true, pinnedByDefault = true } = state ?? {};
   const items = useMemo(
     () =>
       on
@@ -265,6 +271,7 @@ export function usePublishSessionTools(state: SessionToolsState | null): void {
             canStart,
             offersTimer,
             offersPoll,
+            pinnedByDefault,
             open,
             onToggle,
           })
@@ -280,6 +287,7 @@ export function usePublishSessionTools(state: SessionToolsState | null): void {
       canStart,
       offersTimer,
       offersPoll,
+      pinnedByDefault,
       open,
       onToggle,
     ],
