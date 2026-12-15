@@ -175,6 +175,11 @@ Vote's dots), `active?` (its own panel open: pressed in the bar) and `keepInZen?
   `pinnedByDefault`, `keepInZen`, its `pinnedButton` the strip's old segment. The cluster draws
   `<PinnedToolsStrip dataTourId="session-tools" />` where the strip was. `useVoteReviewOpener` falls back to the Tools
   button (`[data-tools-button]`) when Vote is not pinned.
+- livediagram's Diagram mode (Work Tracker 1843): `sessionStripTools('diagram')` offers the three with `pinned: false`,
+  so `sessionToolItems` drops `pinnedByDefault` there; Workshop and an event-storming board keep it. Draw offers none.
+- livedesign's Edit with AI (Work Tracker 1843): `model-ai-tools-item.tsx`, id `edit-with-ai`, `group: 'find'`,
+  `rank: 1`, `keepOpen`, `pinnedByDefault` (it was the model tab's Ask AI button), published by `ModelAiToolsPublisher`
+  on a model tab; its `view` is `ModelAiToolView`.
 - Tests: `tool-pins.test.ts` (reading, order, defaults, modes, caps), `PinnedToolsStrip.test.tsx` (the chip and line,
   pin and unpin from Tools and from the bar's right-click and long press, order, defaults overridden for good, per mode,
   tools not offered hidden and kept, +N on desktop and phone, Zen, a pinned view tool opening Tools from its button,

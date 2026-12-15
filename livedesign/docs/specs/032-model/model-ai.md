@@ -2,44 +2,62 @@
 
 Status: built
 
-An **Ask AI** button in a model tab's bottom-right cluster, right after Undo and Redo, that opens an Ask AI
-conversation on the model and takes instructions as well as questions: "add a hook to the back", "make it 20%
-bigger", "put my initials on the front", "how tall is it?". It is liveplanner's
-[Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) for a [model page](model-pages.md): the same box,
-the same AI pill, the same turns with their Changes box and Undo, so the person who knows one knows the other. The
-footer's Ask AI (Tools) answers about the whole design; Model AI works on the one model, and can change it.
+**Edit with AI** in the footer's Tools on a model tab, after Ask AI, pinned by default to the bottom-right bar right
+after Undo and Redo: an Ask AI conversation on the model that takes instructions as well as questions: "add a hook to
+the back", "make it 20% bigger", "put my initials on the front", "how tall is it?". It is liveplanner's
+[Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) (Edit with AI there too) for a
+[model page](model-pages.md): the same name, the same place in Tools, the same box, the same AI pill, the same turns
+with their Changes box and Undo, so the person who knows one knows the other. Tools' Ask AI answers about the whole
+design; Model AI works on the one model, and can change it.
+
+Thomas, 2026-12-15 (Work Tracker 1843), asked "Should livedesign's Model AI become a pinnable tool in Tools, like Edit
+with AI?": "Yes". It was a fixed **Ask AI** button in the cluster until then.
 
 ## Domain language
 
 | Term            | Means                                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------------ |
-| **Model AI**    | This feature: the Ask AI button on a model tab and its panel                                                 |
+| **Model AI**    | This feature: Edit with AI in Tools on a model tab, and its view                                             |
 | **instruction** | What the person types: a question, or something to build or change, in their own words                       |
 | **change**      | What the AI asks to make: the model's whole parts list, and its plate or surface, as `change_pages`' `model` |
 | **turn**        | One instruction and what came back: the AI's words, and what its change did (or why it could not be made)    |
 
-## The button
+## In Tools
 
-- In the bottom-right cluster on a model tab, a strip of its own immediately after the Undo and Redo strip (left of
-  the print estimate, Snap and View): the sparkle and, when the dock shows names, the words **Ask AI** beside it; the
-  sparkle alone on a phone. Its hover card is **Ask AI** with "Ask about this model, or tell AI what to build or
-  change." Its accessible name is **Ask AI**, and it shows pressed while its panel is open.
-- It is there for everyone who sees the cluster: an Editor, a Participant and a Viewer, and a guest (whose panel asks
-  them to sign in). Never in Zen or an embed, which draw no cluster. Offline, a turn fails with the failure words
-  below, as every AI call does.
-- On a 390px phone the cluster stays one row, every button a glyph: Undo and Redo, Ask AI, the print estimate's
-  stopwatch (its time in its label and its sheet), Snap, View and Fit.
+- **The tool.** On a model tab, Tools (the footer's,
+  [footer-tools-menu.md](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)) offers **Edit with AI**
+  under Find, right after Ask AI, with the sparkle and the line "Ask for changes to this model." Someone who may not
+  change the model (a Participant or a Viewer) sees **Ask AI About This Model** ("Ask This Model" under its icon),
+  "Ask about this model." Any other kind of tab does not offer it.
+- **Why that name.** liveplanner's Plan AI is **Edit with AI** in the same place, and Tools already holds **Ask AI**
+  for the whole design: the one name says, in both apps, the AI that changes what is open, and keeps it apart from
+  Ask AI beside it.
+- **Pinned by default.** It starts pinned to the bottom-right bar on a model tab
+  ([Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)), so the
+  button the model tab had stays where it was, right after Undo and Redo (left of the print estimate, Snap and View):
+  the sparkle, named **Edit with AI** beside it on a wide desktop with Button Labels on, the sparkle alone below that
+  and on a phone. Its hover card is the tool's name and line; its accessible name "Open Edit with AI". A person may
+  unpin it (from Tools, or the button's right-click or long-press menu) and it stays unpinned; it still opens from
+  Tools. livedesign has no modes, so its pins are one set: pinned on one model tab, it shows on every model tab, and
+  on no other kind of tab.
+- **Opening it.** Pressing the icon in Tools, or the pinned button, opens the thread **inside Tools** (hung from the
+  pinned button when pressed there, which shows pressed while it is open; a second press closes Tools). Tools stays
+  open beside the model while AI works on it: a press on the canvas leaves it up, and its close or Escape shuts it.
+- It is there for everyone Tools offers it to: an Editor, a Participant and a Viewer, and a guest (whose view asks
+  them to sign in). Not in Zen (which hides the footer and the pinned bar) or an embed. Offline, a turn fails with the
+  failure words below, as every AI call does.
+- On a 390px phone the cluster stays one row, every button a glyph: Undo and Redo, Edit with AI, the print estimate's
+  stopwatch (its time in its label and its sheet), Snap, View and Fit; Tools opens as the phone's drawer.
 
-## The panel
+## The view
 
-A popover above the button, as View's, Snap's and the print estimate's are (a bottom sheet on a phone), with the
-illustrated header every panel wears: the sparkle over a part on a build plate, titled **Ask AI**, "Build or change
-this model". Escape or a press outside closes it. Under the header:
+Inside Tools, under Tools' own band (its name and Back), at Tools' one height:
 
 - **Before the first turn**: the empty state "Ask or Tell AI", "Ask about the model, or tell AI to add, change or
   remove its parts." (for someone who may not change it, "Ask about this model."), and under **Try** three
   suggestions, each a row that sends itself: "Add a hook to the back", "Make it 20% bigger", "Put my initials on the
-  front". Someone who may not change the model gets one: "How big is this model?".
+  front". Someone who may not change the model gets one: "How big is this model?". The empty state sits centred in
+  the view's height, as Ask AI's opening does.
 - **The thread**: each turn the person's words in a bubble on the right; under them the AI's reply with the sparkle,
   "Working on it…" while it is asked, then the reply's words. When the turn's change was tried, a **Changes** box
   follows the words, headed "1 Change" or "4 Changes", one line a change in plain words, each with a tick:
@@ -69,8 +87,8 @@ this model". Escape or a press outside closes it. Under the header:
 - A failure is said under its turn in the Callout every Ask failure uses, **That Could Not Be Done**, with **Try
   Again**: the AI's own refusal words never show, only fixed words (below).
 
-The thread is kept per tab while the design is open, so closing and opening the panel, or going to another tab and
-back, keeps it. Leaving the design forgets it.
+The thread is kept per tab while the design is open, so closing and opening Tools, or going to another tab and back,
+keeps it. Leaving the design forgets it.
 
 ## What it may change
 
@@ -99,9 +117,9 @@ selection.
 - **Editor**: asks, and the change is made.
 - **Participant** and **Viewer**: ask only, as a model's parts are an Editor's alone ([Model pages](model-pages.md)
   "Share roles"). The AI is told the person may not change the model, and the api drops any change it answers; the
-  panel shows the note **Only an Editor Can Change the Model**, "AI answers your questions, and changes nothing.", and
+  view shows the note **Only an Editor Can Change the Model**, "AI answers your questions, and changes nothing.", and
   the editor never makes a change for them whatever comes back.
-- **Guest or link visitor not signed in**: the panel shows "Sign In to Use AI" with **Sign In**, as Ask's does.
+- **Guest or link visitor not signed in**: the view shows "Sign In to Use AI" with **Sign In**, as Ask's does.
 
 The role the api acts on is the index's grant on the design, never the request. The editor's own checks then hold the
 change as a person's edit would be held (a locked page refuses it).
@@ -125,7 +143,8 @@ A person who picks No AI in Settings › AI
 ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) sees no AI feature in
 livedesign, and every one comes back at once when they turn it off again. Hidden for them:
 
-- Model AI's **Ask AI** button in a model tab's bottom-right cluster (an open panel closes with it);
+- Model AI's **Edit with AI** in Tools and its pinned button (open in Tools, it closes with it; it stays pinned, and is
+  back where it was when AI is);
 - **Ask AI** in the footer's Tools, and Search's Ask AI mode (the platform's, [ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md));
 - **Describe a Rule** in Automations' New Rule menu and empty list, and the AI actions in the action picker
   (an existing rule's AI steps stay as they are).
@@ -187,12 +206,12 @@ Each in fixed words:
   most, and about **1,500** for a small model of 10 parts.
 - One person's 30 built-in questions a day are shared with Ask and Plan AI, so Model AI adds no new allowance.
 - The request body is at most 64 KiB.
-- The model is read by the editor when a turn is sent, never on load: the button's code loads with the model tab's
-  other cluster buttons, and the panel's code on its first press.
+- The model is read by the editor when a turn is sent, never on load: the Tools row is a few lines every design
+  loads, and the view's code (the thread, the composer, the client) loads on its first opening.
 
 ## Telemetry
 
-`UI · Opened · ModelAi` (the panel), `UI · Used · ModelAi` (a turn sent), `Element · Used · ModelAi` (a turn that
+`UI · Opened · ModelAi` (Edit with AI opened in Tools, from its icon or its pinned button), `UI · Used · ModelAi` (a turn sent), `Element · Used · ModelAi` (a turn that
 changed the model, counted with the other 3D model edits), `UI · Undone · ModelAi` (its Undo pressed), and from the
 api `UI · Ran · ModelAi` for each ask. The api logs `[model-ai] asked` with the answer, the role, how many parts it was
 sent and answered, the asks and how long they took; never the instruction, the model or the reply.
@@ -203,7 +222,7 @@ sent and answered, the asks and how long they took; never the instruction, the m
   part as it is sent, and the Changes box's lines.
 - `packages/edit-operations/src/model-ai/`: the ask (the instructions, the schema) and the reply's reader.
 - `apps/api/src/routes/model-ai.ts`: `POST /api/model-ai`.
-- `apps/live/components/model/model-ai/`: the button, the panel, the turn's run and how a change is made.
+- `apps/live/components/model/model-ai/`: the Tools row, the view, the turn's run and how a change is made.
 - Shared with Plan AI (`@liveworkspace/ask/ai-turns`, `@liveworkspace/ask/ai-turn-views`): the thread store, the
   change lines' words, the api's refusal (`AiRefusal`), the turn, the try list and the signed-out state.
 - Blueprint: [blueprints/model-ai.md](blueprints/model-ai.md).

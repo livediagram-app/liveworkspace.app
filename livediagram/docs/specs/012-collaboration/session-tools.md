@@ -332,11 +332,17 @@ running, and their popovers read-only (the Timer's dial without its controls); w
 running they get no strip. While somebody else [facilitates](facilitator.md), an editor's set-up
 panes are disabled under a note naming them.
 
-**Which tools a mode offers** (`sessionStripTools`): **Workshop** has all three
-([Workshop mode](workshop-mode.md#the-session-strip-per-mode)) and on an event-storming board, a
-workshop that is always Diagram; **Diagram** and **Draw** have no strip, keeping their bottom bar to their own
-tools, even while a tool runs (a session button on the canvas still starts one there). A popover whose button
-leaves (a mode switch) closes.
+**Which tools a mode offers** (`sessionStripTools`): **Workshop** has all three, pinned by default
+([Workshop mode](workshop-mode.md#the-session-strip-per-mode)), and so does an event-storming board, a
+workshop that is always Diagram. **Diagram** offers all three in Tools too (Work Tracker 1843; Thomas, 2026-12-15:
+"Yes"), **not pinned** unless the person pins them, so its bottom bar keeps to its own tools until they choose
+otherwise. Pinned, each works in Diagram exactly as in Workshop: its button, its popover, its clock, dots and live
+dot, the same rules for a view-role visitor (only the tools running), and they stay in Zen. Unpinned, each opens from
+Tools, its popover above the Tools button. Diagram's pins are its own, apart from Workshop's: pinning Vote in Diagram
+leaves Workshop's strip as it was, and unpinning Timer in Workshop leaves Diagram's alone. A session tool needs no one
+else on the canvas: alone, a timer counts down, a vote takes your own dots and a poll takes your own answer, as in
+Workshop. **Draw** offers none, even while a tool runs (a session button on the canvas still starts one there). A
+popover whose button leaves (a mode switch to Draw) closes.
 
 Order, left to right: Timer, Vote, Poll. **On a phone** the strip stays in the cluster's one row, between Undo and Redo and Layers: the cluster's buttons share the row's width, each from 36px up to the usual 44px (always 44px tall to tap), with 6px gaps, so Undo, Redo, the three tools, Layers, the theme brush and Fit fill the row on a 360px screen and up. On a narrower one the cluster wraps from the right, so Undo is never pushed off the screen. Each segment opens its
 panel as a **popover hanging above it** with an arrow at the button, and a second press closes
