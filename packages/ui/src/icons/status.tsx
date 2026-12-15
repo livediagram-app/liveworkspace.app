@@ -44,6 +44,19 @@ export function SparkleIcon({ size = 14, ...rest }: IconProps) {
   );
 }
 
+// A pencil with a small four-point star above it: Edit with AI, the AI that changes what is open (liveplanner's Plan AI,
+// livedesign's Model AI; liveworkspace/docs/specs/004-index/footer-tools-menu.md), kept apart from Ask AI's sparkle beside
+// it in Tools. Lucide's pencil, on its 24-unit grid, house weight.
+export function EditWithAiIcon({ size = 16, ...rest }: IconProps) {
+  return (
+    <Glyph size={size} units={24} {...rest}>
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+      <path d="m15 5 4 4" />
+      <path d="M6 1.75 7.1 4.9 10.25 6 7.1 7.1 6 10.25 4.9 7.1 1.75 6 4.9 4.9Z" />
+    </Glyph>
+  );
+}
+
 // One four-point star, filled, drawn for a small size on a 10-unit viewBox: an agent's mark, inside its avatar disc
 // (docs/specs/024-agents/agent-presence.md "Presence"), legible down to the tab pill's 16px avatar.
 export function AgentIcon({ size = 10, ...rest }: IconProps) {

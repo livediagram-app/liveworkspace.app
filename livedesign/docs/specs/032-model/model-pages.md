@@ -286,7 +286,7 @@ they are locked. A locked part is still seen, selected (in the view and in Parts
 exported, but nothing moves, sizes, turns, restyles, groups or deletes it: it has no handles, a drag on it turns the
 camera, the bar shows only Duplicate and **Unlock**, and the Part panel shows its values greyed
 under a "Locked. Unlock it to move or change it." note with an **Unlock** button. Every edit passes `keepLocked`
-(the model engine), which puts each locked part back as it was, in its place, whatever the edit did (an Ask AI change,
+(the model engine), which puts each locked part back as it was, in its place, whatever the edit did (an Edit with AI change,
 a nudge, a delete), so no path changes it; only its own `locked` may change, and then nothing else of it in that edit.
 `locked: true` is kept in the model (absent is free), so a lock holds for everyone and through reloads.
 
@@ -328,7 +328,7 @@ the longer side is 40 mm, placed in the middle of the view.
 
 ## Parts
 
-While a model page is in focus, the bottom-right cluster's first strip, between Ask AI and the print estimate, starts
+While a model page is in focus, the bottom-right cluster's first strip, between the pinned bar (Edit with AI) and the print estimate, starts
 with **Parts**: a layers glyph and the word (the glyph alone where the cluster drops names), no count, to keep the
 cluster narrow; its label says the count. It
 opens a popover under an illustrated header ("Parts", "Press one to select it") listing every part in the model's order,
@@ -440,7 +440,7 @@ Participant or Viewer sees the panel's values read-only.
 
 Left of **Snap** and **View** in the bottom-right cluster, a stopwatch button reads about how long the model prints
 (`1h 9m`; the filament it takes is in its panel; on a phone the stopwatch alone, the time in its label and its sheet, so the
-cluster stays one row beside Undo and Ask AI). Times read short and human: `15 min` under an hour, `1h` on the hour,
+cluster stays one row beside Undo and Edit with AI). Times read short and human: `15 min` under an hour, `1h` on the hour,
 `1h 9m`, and `1d 2h` past a day (minutes dropped there), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
 It is for everyone who can see the model, Viewers too: reading it changes nothing. Pressing it opens a panel above it:
 
@@ -564,8 +564,9 @@ at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fie
 
 ## Model AI
 
-**Ask AI**, right after Undo and Redo in a model tab's bottom-right cluster, answers questions about the model and,
-for an Editor, builds or changes it from the person's words as one edit Undo takes back: [Model AI](model-ai.md).
+**Edit with AI** in Tools on a model tab, pinned by default right after Undo and Redo in the bottom-right cluster,
+answers questions about the model and, for an Editor, builds or changes it from the person's words as one edit Undo
+takes back: [Model AI](model-ai.md).
 
 ## The tour
 

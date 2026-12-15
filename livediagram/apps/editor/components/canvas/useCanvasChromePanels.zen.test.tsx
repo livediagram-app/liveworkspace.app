@@ -48,7 +48,7 @@ function Chrome({ zen, segment }: { zen: boolean; segment: string | null }) {
   const { sessionPopoverEl } = useCanvasChromePanels({
     props,
     renameCurrent: { nonce: 0 } as never,
-    stripTools: { timer: true, vote: true, poll: true },
+    stripTools: { timer: true, vote: true, poll: true, pinned: true },
     // Zen is chrome hidden here (CanvasChrome's `chromeHidden = zenMode`).
     chromeHidden: zen,
     isMobile: false,

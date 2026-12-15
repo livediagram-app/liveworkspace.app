@@ -841,12 +841,13 @@ export const ASK_AI_SWITCHED = chart(
   { types: ['AskAiBuiltIn', 'AskAiKey'] },
 );
 
-// Model AI on a model tab (docs/specs/032-model/model-ai.md "Telemetry"): the panel opened, a turn sent, each ask
+// Edit with AI on a model tab (docs/specs/032-model/model-ai.md "Telemetry"; its wire types keep the name ModelAi):
+// opened in Tools, a turn sent, each ask
 // of the AI, and a turn's change undone. A change made counts with the 3D Model Edits. Never an instruction, a reply
 // or which AI.
 export const MODEL_AI_OPENED = opened(
-  'Model AI Opened',
-  'The Ask AI panel opened from a 3D model tab’s bottom-right corner.',
+  'Edit with AI Opened',
+  'Edit with AI opened in Tools on a 3D model tab, from its icon or its pinned button.',
   (t) => t === 'ModelAi',
 );
 
@@ -860,24 +861,24 @@ export const MODEL_PART_SHEET_OPENED = opened(
 export const MODEL_AI_TURNS = chart(
   'UI',
   'Used',
-  'Model AI Turns',
-  'A question or instruction sent to Ask AI on a 3D model tab.',
+  'Edit with AI Turns',
+  'A question or instruction sent to Edit with AI on a 3D model tab.',
   { types: ['ModelAi'] },
 );
 
 export const MODEL_AI_ASKS = chart(
   'UI',
   'Ran',
-  'Model AI Asks',
-  'The AI asked for a turn on a 3D model tab: once, or twice when its first answer could not be read.',
+  'Edit with AI Asks',
+  'The AI asked for an Edit with AI turn on a 3D model tab: once, or twice when its first answer could not be read.',
   { types: ['ModelAi'] },
 );
 
 export const MODEL_AI_UNDONE = chart(
   'UI',
   'Undone',
-  'Model AI Changes Undone',
-  'A change Ask AI made to a 3D model taken back with the Undo under its turn.',
+  'Edit with AI Changes Undone',
+  'A change Edit with AI made to a 3D model taken back with the Undo under its turn.',
   { types: ['ModelAi'], rising: 'neutral' },
 );
 

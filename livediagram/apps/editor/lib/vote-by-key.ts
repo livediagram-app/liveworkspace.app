@@ -8,6 +8,7 @@ import {
   dotsOn,
   elementHasText,
   isVotableInVote,
+  keyLegendIds,
   votesSpentBy,
   type Element,
   type Layer,
@@ -57,7 +58,7 @@ export function voteByKey(args: VoteByKeyArgs): string | null {
   const { elementId, delta, vote, selfId } = args;
   if (!args.canTakePart || !vote?.active) return null;
   const el = args.elements.find((x) => x.id === elementId);
-  if (!el || !isVotableInVote(el, vote, args.layers)) return null;
+  if (!el || !isVotableInVote(el, vote, args.layers, keyLegendIds(args.elements))) return null;
   const name = describeOne(el);
   const budget = vote.votesPerPerson;
   const spent = votesSpentBy(vote, selfId);

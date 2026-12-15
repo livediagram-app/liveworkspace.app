@@ -1,6 +1,7 @@
 # Model AI
 
-The spec's [Model AI](../model-ai.md): the Ask AI button after Undo and Redo on a model tab, an Ask that takes
+The spec's [Model AI](../model-ai.md): Edit with AI in Tools on a model tab, pinned by default right after Undo and
+Redo, an Ask that takes
 instructions as well as questions about the model page's model. The api asks the model and reads its reply into words
 and at most one `model` change; nothing is made there. The editor makes the change through `useModelEditor`'s `edit`,
 so it is an edit like the person's: one undo step, synced live, held by their role and the page's lock. Derived from
@@ -109,15 +110,21 @@ slow model is given up as Plan AI's is. The route logs `[model-ai] asked` with `
 
 ## The editor (`apps/live/components/model/model-ai/`)
 
-- `ModelAiButton`: its own `ClusterStrip`, one button (`data-model-ai`, sparkle, **Ask AI** while `useDockNames()`
-  and not `useIsMobileViewport()`), the cluster's classes (`CLUSTER_CONTROL_REST`, pressed `bg-brand-100`), a
-  `HoverCard`. Rendered by `CanvasChrome` right after `UndoRedoClusterStrip` on a model tab while Zen is off, loaded
-  with `loadModelAiButton` (`lib/editor-deferred-code.ts`), as `ModelViewStrip` is. Opening tracks
-  `UI·Opened·ModelAi` and mounts `ModelAiPanel` (its own deferred chunk, `loadModelAiPanel`) in a
-  `ModelClusterPopover` (`modelAiHeroArt`, width 400, the composer as its footer).
-- `ModelAiPanel`: a guest gets `AiSignedOut`; otherwise the role's note, the empty state with `AiTryList`, the turns
-  (`AiTurn`, `marker="model-ai"`) and `AskComposer` with `AnswerWith` (`app="livedesign"`). The newest turn is kept in
-  view while the thread is followed (the foot within 80 px).
+- `model-ai-tools-item.tsx` (Work Tracker 1843, liveplanner's `plan-ai-tools-item.tsx`'s shape):
+  `useModelAiToolsItem({ aiEnabled, modelTab, role, signedIn })` is the Tools row or null (No AI, not a model tab):
+  `id: 'edit-with-ai'` (`MODEL_AI_TOOL_ID`, the same id as liveplanner's), `group: 'find'`, `rank: 1` (after Ask AI),
+  `label` **Edit with AI** (`role` `edit`) or **Ask AI About This Model** (`shortLabel` "Ask This Model"),
+  `description` "Ask for changes to this model." or "Ask about this model.", `SparkleIcon`, `keepOpen: true`,
+  `pinnedByDefault: true`, `badges: ['Sign In']` for a guest, and `view` the lazy `ModelAiToolView` under a
+  `ToolSkeleton`. `ModelAiToolsPublisher({ model, onUndo })`, rendered by `CanvasChrome` on a model tab while Zen is off,
+  publishes it through the Tools door (`usePublishToolsItems('model-ai', …)`) and hands the view the editor's
+  `ModelEditorView` and `onUndo` through `model-ai-host.ts` (a module store: the row stays one object while the model
+  changes, so Tools and the pinned bar never redraw for an edit). The role is `modelAiRoleOf(ctx.can.level)`.
+- `ModelAiToolView`: tracks `UI·Opened·ModelAi` once on mount; a guest gets `AiSignedOut`; with no model view (the
+  tab still loading) a short empty state; otherwise `ModelAiThread`: the role's note, the empty state with
+  `AiTryList` centred in the view's height, the turns (`AiTurn`, `marker="model-ai"`) in the scrolling thread, and
+  `AskComposer` with `AnswerWith` (`app="livedesign"`) pinned at the foot. The newest turn is kept in view while the
+  thread is followed (the foot within 80 px). Its code loads on the first opening (`React.lazy`).
 - `model-ai-thread.ts`: `createAiThreads()` for model tabs, by tab id.
 - `model-ai-client.ts`: `askModelAi(ownerId, body, signal)`: `POST /api/model-ai`, a refusal the api names thrown as
   the shared `AiRefusal` (`aiRefusalOf`: its words, and whose key failed).
@@ -153,8 +160,9 @@ does not hold, so an AI can never reach another design's blobs.
 
 - The editor reads the model (`modelAiModel`, linear in its parts) only when a turn is sent; `modelAiLines` and
   `madeModel` are linear in the parts (maps by id). 300 parts measure under 2 ms.
-- The button's chunk loads with the model tab (beside `ModelViewStrip`); the panel's (the composer, the turn, the
-  client) on the first press, never on another kind of tab.
+- The Tools row is a few lines in the editor's chunk; the view's (the composer, the turn, the client) loads on the first
+  opening, never on another kind of tab. The row is memoised on what it shows (AI on, the tab, the role, signed in),
+  so an edit to the model republishes nothing.
 
 ## Testing
 
@@ -167,6 +175,8 @@ does not hold, so an AI can never reach another design's blobs.
 - `apps/api/src/routes/model-ai.test.ts`: guest and nobody, method, body bounds, access, each role, the second ask,
   a reply that never reads, built-in's day, Pro's credit, a model failure.
 - `apps/live/components/model/model-ai/*.test.ts(x)`: `madeModel`, the run per role (an Editor's change made as one
-  edit, a Participant's and a Viewer's never, the locked page, the moved-on page, Stop, Undo, a refusal), and the
-  panel's states (guest, Viewer, Participant, Editor, a turn with its Changes box).
+  edit, a Participant's and a Viewer's never, the locked page, the moved-on page, Stop, Undo, a refusal), the view's
+  states (guest, Viewer, Participant, Editor, a turn with its Changes box), and the Tools row
+  (`model-ai-tools-item.test.tsx`: its place and words per role, pinned by default, gone with No AI and off a model
+  tab, Sign In for a guest, the publisher handing the view the model).
 - Plan AI's own tests stay as they were and pass on the shared parts.

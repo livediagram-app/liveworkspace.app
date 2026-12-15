@@ -133,20 +133,23 @@ stop to draw):
 
 `sessionStripTools(mode, esBoard)`:
 
-| Mode     | Strip tools       |
-| -------- | ----------------- |
-| Workshop | Timer, Vote, Poll |
-| Diagram  | none              |
-| Draw     | none (as today)   |
+| Mode     | Tools offered     | Pinned by default |
+| -------- | ----------------- | ----------------- |
+| Workshop | Timer, Vote, Poll | yes               |
+| Diagram  | Timer, Vote, Poll | no                |
+| Draw     | none (as today)   |                   |
 
 - **An event-storming board keeps all three.** It is a workshop board, always Diagram, with no
   switch, so it could never reach Workshop's strip; the tab kind brings the strip itself.
 
-- **Diagram has no strip, running or not.** A timer, vote or poll started on a Diagram tab (by a
-  session button on it, or before the tab was switched out of Workshop) runs as before and shows
-  on its own canvas element, but its strip button and popover do not: watching turnout, ending a
-  poll or keeping its results is done from Workshop. This is the
-  same rule Draw already follows, and the price of a Diagram mode with no session chrome.
+- **Diagram offers them in Tools, unpinned** (Work Tracker 1843; Thomas, 2026-12-15: "Yes" to "Should Timer, Vote and
+  Poll be pinnable in livediagram's Diagram mode too, not only in Workshop?"). Its bottom-right corner stays its own
+  until the person pins one; pinned, it works as Workshop's does. Diagram's pins are kept apart from Workshop's
+  ([Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool) "Remembered"). A
+  timer, vote or poll started on a Diagram tab (by a session button on it, or before the tab was switched out of
+  Workshop) is watched, ended or kept from Tools or its pin, without switching to Workshop.
+- **Draw has none, running or not.** A tool started there runs and shows on its own canvas element; its button and
+  popover do not.
 - A popover whose button leaves (a mode switch, the tool ending) closes, as today.
 
 ## Templates

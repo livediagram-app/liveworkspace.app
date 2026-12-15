@@ -375,6 +375,27 @@ describe('defaults, modes and tools not offered', () => {
     });
   });
 
+  // Work Tracker 1843: a default tool's pin in Tools reads filled from the first open, however late the preferences or
+  // the tool itself arrive, as its button in the bar does.
+  it('shows a default tool pinned in Tools and the bar alike while the preferences and the tool arrive late', async () => {
+    const view = mount({ items: [search], pins: false });
+    openTools();
+    await screen.findByRole('button', { name: 'Search…' });
+    // The tool arrives with Tools open, then the preferences (nothing stored yet), then the stored copy.
+    view.update({ items: [search, timer] });
+    view.update({ pins: true });
+    expect(
+      (await screen.findByRole('button', { name: 'Unpin Timer' })).getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(bar()).toEqual(['timer']);
+    stored = { theme: 'dark', pinnedTools: { all: { on: ['search'], off: [] } } };
+    view.update({});
+    expect(
+      (await screen.findByRole('button', { name: 'Unpin Timer' })).getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(bar()).toEqual(['timer', 'search']);
+  });
+
   it('hides a pinned tool this document does not offer, and keeps it pinned', () => {
     stored = { pinnedTools: { all: { on: ['ask', 'search'], off: [] } } };
     const view = mount({ items: [search] });

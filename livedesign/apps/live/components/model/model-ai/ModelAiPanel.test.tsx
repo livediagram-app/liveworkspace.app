@@ -6,22 +6,15 @@ import { AiRefusal } from '@liveworkspace/ask/ai-turns';
 import { MODEL_AI_ERRORS, MODEL_AI_WORDS, type ModelAiResponse } from '@livedesign/api-schema';
 import type { Part } from '@livedesign/model-engine';
 import { modelView } from '../model-view-test-utils';
-import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { resetModelAiThreads } from './model-ai-thread';
+import { setModelAiHost } from './model-ai-host';
 
-// Model AI's button and panel (docs/specs/032-model/model-ai.md "The button", "The panel", "Share roles"): the button
-// for everyone, sign-in for a guest, an Editor's suggestions and a turn's Changes box and Undo, the note for a
-// Participant and a Viewer, a refusal; and the client's call.
+// Edit with AI's view inside Tools (docs/specs/032-model/model-ai.md "The view", "Share roles"): its opening counted,
+// sign-in for a guest, an Editor's suggestions and a turn's Changes box and Undo, the note for a Participant and a
+// Viewer, a refusal, a tab still loading; and the client's call.
 
 const ctx = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => ctx.value }));
-vi.mock('next/dynamic', () => ({
-  default: () =>
-    function Panel(props: ModelAiPanelProps) {
-      // The panel's own chunk, loaded at once in tests.
-      return <LazyPanel {...props} />;
-    },
-}));
 vi.mock('@liveworkspace/ask/composer', () => ({
   AskComposer: ({
     label,
@@ -91,12 +84,11 @@ vi.mock('@/lib/api/core', () => ({
   expectOk: async (res: Response): Promise<unknown> => res.json(),
 }));
 
-import { ModelAiPanel as LazyPanel, type ModelAiPanelProps } from './ModelAiPanel';
-import { ModelAiButton } from './ModelAiButton';
+import { ModelAiToolView } from './ModelAiPanel';
 
 afterEach(() => {
   cleanup();
-  setAiOff(false);
+  setModelAiHost(null);
   resetModelAiThreads();
   asked.fn.mockReset();
   tracked.length = 0;
@@ -122,40 +114,30 @@ function open(level: string | null) {
   else ctx.value = { accountUserId: null, can: { level: 'edit' }, selfParticipant: { id: 'g' } };
   const made = modelView([base], level === 'edit');
   const onUndo = vi.fn();
-  render(<ModelAiButton model={made.view} onUndo={onUndo} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }));
+  setModelAiHost({ view: made.view, onUndo });
+  render(<ModelAiToolView />);
   return { ...made, onUndo };
 }
 
-describe('the button with No AI', () => {
-  it('is not drawn while the person has No AI on, an open panel closing, and comes back with AI', async () => {
+describe('the view', () => {
+  it('counts its opening once', () => {
     open('edit');
-    expect(screen.getByRole('dialog', { name: 'Ask AI' })).toBeTruthy();
-    act(() => setAiOff(true));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull());
-    expect(screen.queryByRole('dialog')).toBeNull();
-    act(() => setAiOff(false));
-    expect(await screen.findByRole('button', { name: 'Ask AI' })).toBeTruthy();
-  });
-});
-
-describe('the button', () => {
-  it('opens the panel above it, pressed while it is open, and counts the opening', () => {
-    open('edit');
-    expect(screen.getByRole('button', { name: 'Ask AI' }).getAttribute('aria-expanded')).toBe(
-      'true',
-    );
-    expect(screen.getByRole('dialog', { name: 'Ask AI' })).toBeTruthy();
     expect(tracked).toEqual(['UI·Opened·ModelAi']);
-    fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(tracked).toEqual(['UI·Opened·ModelAi']);
+    expect(document.querySelector('[data-model-ai-tool]')).toBeTruthy();
   });
 
-  it('Escape closes it', () => {
-    open('edit');
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
+  it('says so while the model tab is still loading', () => {
+    signedIn('edit');
+    render(<ModelAiToolView />);
+    expect(screen.getByText('Open a Model')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Ask or tell AI/ })).toBeNull();
+  });
+
+  it('follows the model the editor hands it', () => {
+    signedIn('edit');
+    render(<ModelAiToolView />);
+    act(() => setModelAiHost({ view: modelView([base], true).view, onUndo: () => {} }));
+    expect(screen.getByRole('button', { name: 'Ask or tell AI about this model' })).toBeTruthy();
   });
 });
 
@@ -206,18 +188,25 @@ describe('the panel', () => {
     expect(document.querySelectorAll('[data-model-ai-suggestion]')).toHaveLength(3);
   });
 
-  it('scrolls its thread alone, not the popover round it too (one scrollbar)', () => {
+  it('scrolls its thread alone, the box pinned at the foot (one scrollbar)', () => {
     open('edit');
-    const thread = document.querySelector<HTMLElement>('[data-model-ai-panel]')!;
+    const thread = document.querySelector<HTMLElement>('[data-model-ai-thread]')!;
     expect(thread.className).toContain('overflow-y-auto');
-    expect(thread.parentElement!.className).toContain('overflow-y-hidden');
     expect(thread.parentElement!.className).not.toContain('overflow-y-auto');
+    expect(thread.nextElementSibling!.className).toContain('shrink-0');
+    // Scrolled up, it stops following; it reads the thread's own scroll.
+    fireEvent.scroll(thread);
+    // The opening sits centred in Tools' one height.
+    expect(document.querySelector('[data-model-ai-start]')!.className).toContain('justify-center');
   });
 
   it('tells a Participant and a Viewer only an Editor changes the model, with one suggestion', () => {
     for (const level of ['participate', 'view']) {
       open(level);
       expect(screen.getByText('Only an Editor Can Change the Model')).toBeTruthy();
+      // Asked only, so not offered "Tell".
+      expect(screen.getByText('Ask AI')).toBeTruthy();
+      expect(screen.queryByText('Ask or Tell AI')).toBeNull();
       expect(
         document.querySelector('[data-model-ai-panel]')!.getAttribute('data-model-ai-role'),
       ).toBe(level);

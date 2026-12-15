@@ -157,15 +157,16 @@ describe('Pages: a running Vote or Poll only', () => {
 });
 
 describe('sessionStripTools', () => {
-  it('offers all three in Workshop, none in Diagram or Draw', () => {
-    expect(sessionStripTools('workshop')).toEqual({ timer: true, vote: true, poll: true });
+  const all = { timer: true, vote: true, poll: true };
+  it('offers all three pinned in Workshop, all three unpinned in Diagram, none in Draw', () => {
+    expect(sessionStripTools('workshop')).toEqual({ ...all, pinned: true });
+    expect(sessionStripTools('diagram')).toEqual({ ...all, pinned: false });
     expect(sessionStripTools(undefined)).toBeNull();
-    expect(sessionStripTools('diagram')).toBeNull();
     expect(sessionStripTools('draw')).toBeNull();
   });
 
-  it('keeps all three on an event-storming board, a workshop that is always Diagram', () => {
-    expect(sessionStripTools('diagram', true)).toEqual({ timer: true, vote: true, poll: true });
+  it('keeps all three pinned on an event-storming board, a workshop that is always Diagram', () => {
+    expect(sessionStripTools('diagram', true)).toEqual({ ...all, pinned: true });
   });
 });
 
@@ -191,7 +192,11 @@ describe('stripSegmentGone', () => {
     const at = { readOnly: false, running: all };
     expect(stripSegmentGone({ ...at, segment: 'session-vote', tools: null })).toBe(true);
     expect(
-      stripSegmentGone({ ...at, segment: 'session-poll', tools: { ...all, poll: false } }),
+      stripSegmentGone({
+        ...at,
+        segment: 'session-poll',
+        tools: { ...all, poll: false, pinned: true },
+      }),
     ).toBe(true);
   });
 
@@ -243,6 +248,17 @@ describe('sessionToolItems', () => {
     const button = document.createElement('button');
     items[0]!.onSelect(button);
     expect(onToggle).toHaveBeenCalledWith('session-timer', button);
+    // Diagram's wait in Tools, unpinned until the person pins them (Work Tracker 1843).
+    for (const item of sessionToolItems({
+      timer: null,
+      voteRunning: false,
+      pollRunning: false,
+      canStart: true,
+      pinnedByDefault: false,
+      open: null,
+      onToggle,
+    }))
+      expect(item).toMatchObject({ pinnedByDefault: false, keepInZen: true });
     // From nowhere (no button to hang from) it opens nothing.
     items[1]!.onSelect(null);
     expect(onToggle).toHaveBeenCalledTimes(1);

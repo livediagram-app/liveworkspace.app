@@ -133,6 +133,8 @@ type CanvasElementListProps = Pick<
   fontEpoch: number;
   // The ids a stack holds, which glide to their slots when it reflows (docs/specs/009-elements/stack.md).
   stackedIds: ReadonlySet<string>;
+  // A key's card and sample shapes (keyLegendIds), which take no dot while a vote runs; absent, none.
+  keyParts?: ReadonlySet<string>;
 };
 
 type BoxedViewProp<K extends string> = K extends keyof Parameters<typeof SelectableBoxedView>[0]
@@ -242,6 +244,7 @@ function drawElement(
     tabFont,
     tabFinish,
     stackedIds,
+    keyParts,
     draftLayout,
   }: RowShared,
 ) {
@@ -349,7 +352,7 @@ function drawElement(
       // Resolved once here, where both the vote and the tab's layers
       // are in scope, rather than threading `layers` down to the
       // gesture hook and the overlay separately (docs/specs/012-collaboration/vote-layer-scope.md).
-      votableInVote={isVotableInVote(element, tabVote, tabLayers)}
+      votableInVote={isVotableInVote(element, tabVote, tabLayers, keyParts)}
       layerOpacity={effOpacity < 1 ? effOpacity : undefined}
       // The draft treatment, and the "already here" badge on a note the
       // photo matched (with what it read, when that differed).
