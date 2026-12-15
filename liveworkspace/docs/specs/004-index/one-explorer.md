@@ -165,8 +165,19 @@ it (My Work's Files, a folder, a team's Files), then New Project. It is drawn fr
 (`NewItemButton` with `alwaysMenu`, over `CreateMenu` and `NewChoices`), so the two lists can't drift. The same goes for
 Nothing on Home's New and for Recently Changed's empty card, on Home and on a space's Dashboard: New Folder is left out
 there, as on Home's header (what it makes lands in My Work's root, or the team's), the rest as the header's Create. The pane header's Create is a menu wherever it makes an item, even where folders don't apply (Recent, Search,
-Home's header): there it holds New <Kind> and New Project only. Where it makes only a folder (Offline), it is one
-button.
+Home's header): there it holds New <Kind> and New Project only. In Offline it holds the app's New, kept Offline in
+the open local folder (or Offline's root), where the host can make one there (`ThisBrowserHost.create`), then New
+Folder or New Subfolder and New Project; where the host can't, it makes only a folder and is one button.
+
+**Every empty folder, in every space, is the one empty state** (owner on PR 2765, 2026-12-15: "Empty folder UI is
+unacceptable here"). A team's folder, My Work's and Offline's alike, and Offline's empty root, draw the shared
+`EmptyPane` over `@liveworkspace/ui`'s `EmptyState`: centred, the open folder glyph (Offline's root: the browser glyph),
+its title, one helpful line, then **New**, the Create menu above. Offline's folder reads **This folder is empty**, "Add a
+<kind> or a subfolder to organise your work."; its New makes the app's kind kept Offline in that folder, and New
+Subfolder. A host that can't make one there offers **New Subfolder** alone, as the primary button. Anything else is a
+quiet text link under it, never a second button beside New: Offline's empty folder has **Delete Folder** there (it is
+also on the folder's ⋯, on its sidebar row and its card, as an account folder's delete is), and Offline's empty root
+**Go to My Work**. No view says it is empty in a bare grey line.
 
 #### The New menu's rows
 
@@ -1390,7 +1401,8 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   Trash and out of Archived), at least one local folder, or at least one item in its Trash (so nothing in its Trash
   is out of reach), and goes when the last goes. It is read from this
   browser's storage once and heard as it changes (no request, no polling, `useThisBrowserSpace`). When it empties
-  under a person on its view, the view stays, saying "Nothing is kept Offline." with **Go to My Work**,
+  under a person on its view, the view stays, with the shared empty state: **Nothing kept Offline**, "<Kind>s you keep
+  only in this browser show up here.", New (the app's kind kept Offline, and New Folder) and a quiet **Go to My Work**,
   and the row stays while that view is open, so the highlight never vanishes, as Invites' does.
 - **Folders.** **New Folder** (the view's header, the row's ⋯ and right-click) makes one, in Offline's root
   or inside the open local folder; each folder's menu (as My Work's folders') has **Open**, **Rename** (in place),
@@ -1409,8 +1421,17 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   first, as folder cards (My Work's card: up to four of its items' local pictures, or the folder glyph while it
   holds none, its name, its count of folders and items, its ⋯), sorted by name; then
   the items as rows, newest change first. The lens narrows both at that level (a folder by its name, an item as
-  before), matched in the browser, as My Work's lens narrows its own place. An empty folder says "This folder is
-  empty." with **Delete Folder**.
+  before), matched in the browser, as My Work's lens narrows its own place. An empty folder is the shared empty state (above,
+  "Every empty folder, in every space, is the one empty state"): **This folder is empty**, its line, New and a quiet
+  **Delete Folder** link.
+- **New in Offline.** A host that can make the app's kind straight into Offline has `create(folderId)`
+  (`ThisBrowserHost`): the header's Create and the empty states offer New <Kind>, "Kept Offline, in this browser",
+  made in the open local folder (null: Offline's root). The editor's panel and the Explorer page on the app's address
+  open the app's new-item route with `?offline=<folderId>` (`root` for the root; `thisBrowserNewHref`,
+  `readThisBrowserNew` in @liveworkspace/explorer/this-browser), which keeps the new item in this browser whoever is
+  creating and files it in that folder once it is made (`moveThisBrowserItem`; a folder gone by then leaves it at the
+  root). The registry's `offlineNew` says which apps' routes read it: livediagram today. Elsewhere Offline's New
+  makes only folders, as before.
 - **Sync keeps its place.** Syncing an item that sits in a local folder offers the account folder of the same name
   in My Work (matched ignoring case, the shallowest first), or My Work's root when there is none: the Sync dialog
   names where it will go. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
@@ -1419,7 +1440,7 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   the next time an Explorer on this address loads and finds it in the account; a note it can't use (the folder gone,
   the item not synced within the day) is dropped and the item stays in My Work's root. **A folder whose last item
   syncs is kept**, empty: folders are the person's own structure, and one that vanished on its own would surprise
-  them. They delete it when they are done with it (an empty folder's view offers Delete Folder).
+  them. They delete it when they are done with it (the folder's ⋯, and a quiet Delete Folder link on its empty view).
 - **The store.** The folders live in the same localStorage list as the items (`liveworkspace:this-browser:<app>`),
   now version 2: `{ v: 2, items, folders }`, each folder `{ id, name, parentId, createdAt, updatedAt }` and each item
   its `folderId` (absent or null at the root). Never content. A version-1 list reads as version 2 with no folders
