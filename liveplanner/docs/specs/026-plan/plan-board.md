@@ -1058,9 +1058,13 @@ box:
   red once late) over "8 days left", "Due today", "3 days late" or "Starts in 2 days". The Start and Due rows stay in
   Details.
 - **Pull requests**: one small card per linked pull request no field holds: its mark, number, state chip and title, a
-  **checks bar** (green passing, amber running, red failing; none before checks report) with its state in words, and
-  Open on GitHub. A merged or closed one folds to one quiet line ("#477 · Merged 2 d ago"). The plan keeps no check
-  counts, reviews or opener for a pull request, so none are drawn.
+  **checks bar** (green passing, amber running, red failing; none before checks report) cut into one segment per
+  result once its newest commit's check suites are counted, with its count in words ("2 of 3 checks passing, 1
+  failing"; the state alone, "Checks passing", for one kept before counts were), a line naming who opened it and who a
+  review is still requested from ("Opened by maya · Review requested from leo, sam +1"), and Open on GitHub. A merged
+  or closed one folds to one quiet line ("#477 · Merged 2 d ago"). Counts are of check suites (GitHub's
+  `check_suite`), and reviews are the ones still requested: approvals and single check runs are not drawn, as the
+  App hears neither ([GitHub pull requests](github-pull-requests.md#what-a-delivery-keeps)).
 - **Files**: the card's attachments, its Link fields and where it was Sent From as chips (a picture, file or link mark
   and its name); a link opens in a new browser tab, an attachment picks the tab its Attachments field is on.
 - **Made and changed**: the footer's lines, as before ("Edited by Leo · 2 h ago", "Created by Maya · 3 Mar", each with
@@ -1103,7 +1107,10 @@ its foot); the composer pinned under both. On a phone, one column, the track fol
 **Bento Hero**: the header, then a 168 px **hero**: the card's cover behind the title, darkened at its foot so the
 white title reads (and edits in place), with chips for its status, its days left and its assignee, and Blocked. A card
 with no cover gets a hero drawn from its type: its colour as a soft gradient with the type's glyph large and faint at
-the right, so it never reads as missing. Under the hero, **tiles**: Progress (the rings), Dates (two tiles wide: the
+the right, so it never reads as missing. Under the hero, **tiles**: Description (two tiles wide, first: the
+description's words, plain and clamped to four lines, and the card's pictures as 64 px thumbnails under them, the
+cover first, up to 4 and then "+N", with **Open Description** (or **Open Pictures** when it has pictures alone) to the
+tab where both are edited; none when both are empty), Progress (the rings), Dates (two tiles wide: the
 strip), People (the assignee, who else is here, made and changed with the vote), Conversation (two wide: the open
 thread count, the newest comment, **Open Conversation**), Pull requests, Files, and a Details tile of the rows (two
 wide); then the type's tabs, where everything is edited. Four tiles a row from 1024 px, two from 420 px, one below;
