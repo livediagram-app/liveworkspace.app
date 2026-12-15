@@ -149,7 +149,7 @@ const ConnectFileDialog = dynamic(
   { ssr: false },
 );
 
-export type ConnectFileHost = Omit<ConnectFilePanelProps, 'addTab' | 'ink'> & {
+export type ConnectFileHost = Omit<ConnectFilePanelProps, 'addTab'> & {
   addConnectedTab: (made: ConnectionMade, tabId: string, replacing?: string) => Promise<void>;
 };
 

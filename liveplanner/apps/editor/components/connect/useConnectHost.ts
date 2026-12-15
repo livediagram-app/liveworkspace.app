@@ -8,7 +8,7 @@ import type { ConnectFilePanelProps } from '@liveworkspace/workbench/components/
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 import { useIsOfflineProject } from '@/hooks/persistence/useIsOfflineProject';
 
-type ConnectHost = Omit<ConnectFilePanelProps, 'addTab' | 'ink' | 'offer'> & {
+type ConnectHost = Omit<ConnectFilePanelProps, 'addTab' | 'offer'> & {
   // The connected tab's add at the end of the bar; `replacing` is the empty start tab it takes the place of.
   addConnectedTab: (
     made: Parameters<ConnectFilePanelProps['addTab']>[0],

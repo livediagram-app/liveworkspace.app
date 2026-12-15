@@ -1,8 +1,8 @@
 'use client';
 
-// Connect File, in a start screen's content area (liveworkspace/docs/specs/004-index/connected-tabs.md
-// "Connecting"): a heading over the shared ConnectPicker, which an editor mounts only once the person chooses the
-// entry (its one read of Recent starts then). Each press runs connectFile with the host's grant and the editor's own
+// Connect File's Connect an Existing File (liveworkspace/docs/specs/004-index/connected-tabs.md "Connecting", "The
+// Connect File wizard"): the shared ConnectPicker under the wizard's hero header, mounted only once the person takes
+// that door (its one read of Recent starts then). Each press runs connectFile with the host's grant and the editor's own
 // tab add; the editor then moves to the new tab. Times read "Opened 2 minutes ago" against one minute's clock, cleared
 // when the list goes.
 import { useEffect, useState } from 'react';
@@ -17,7 +17,7 @@ import { indexClient } from '../../lib/index-client';
 import { workbench } from '../../bindings';
 import { connectFile, makeBeside } from './connect-file';
 import { besideOfferWords } from './connect-words';
-import { ConnectPicker, type ConnectChoice, type ConnectInk } from './ConnectPicker';
+import { ConnectPicker, type ConnectChoice } from './ConnectPicker';
 
 // How often "Opened 2 minutes ago" is measured again while the list shows. Safe range: 15 s to 5 minutes.
 export const CONNECT_CLOCK_MS = 60_000;
@@ -40,7 +40,6 @@ export type ConnectFilePanelProps = {
   hostManaged: boolean;
   // The host's connected tabs: target item id to the tab holding it.
   connected: ReadonlyMap<string, string>;
-  ink?: ConnectInk;
   // The host's grant at `edit` (X-Index-Grant), null when the index refused or could not be reached.
   grant: () => Promise<string | null>;
   // A fresh tab id, minted by the editor as it mints any.
@@ -58,7 +57,7 @@ export type ConnectFilePanelProps = {
     IndexClient,
     'listItems' | 'makeConnection' | 'makeBeside' | 'takeBackConnection' | 'deleteItem'
   >;
-  // The dialog's hero header says the title and its line, so the panel draws neither (named by `labelledBy`).
+  // The wizard's hero header says the title and its line, so the panel draws neither (named by `labelledBy`).
   labelledBy?: string;
   // The host's app and name, for Connect File's wizard (ConnectFileDialog): the kind it suggests first, and the new
   // file's name ("<host> Deck"). The panel itself reads neither.
@@ -68,7 +67,7 @@ export type ConnectFilePanelProps = {
   onCreateNew?: () => void;
 };
 
-/** The line under Connect File, on the start screen and in the dialog's header. */
+/** The line under Connect an Existing File, in the wizard's hero header. */
 export const CONNECT_FILE_LINE = 'Add a tab that opens a file from any liveworkspace app.';
 
 export function ConnectFilePanel({
@@ -76,7 +75,6 @@ export function ConnectFilePanel({
   hostKind,
   hostManaged,
   connected,
-  ink,
   grant,
   newTabId,
   addTab,
@@ -130,27 +128,13 @@ export function ConnectFilePanel({
     onConnected(tabId, made);
   };
   return (
-    <section aria-labelledby={labelledBy ?? 'connect-file-title'} data-connect-file="">
-      {labelledBy ? null : (
-        <>
-          <h3 id="connect-file-title" className="text-[16px] font-semibold">
-            Connect File
-          </h3>
-          <p
-            className={`mb-4 mt-0.5 text-[13px] max-sm:mb-3${ink ? '' : ' text-slate-500 dark:text-slate-400'}`}
-            style={ink ? { color: ink.muted } : undefined}
-          >
-            {CONNECT_FILE_LINE}
-          </p>
-        </>
-      )}
+    <section aria-labelledby={labelledBy} data-connect-file="">
       <ConnectPicker
         client={client}
         hostId={hostId}
         hostKind={hostKind}
         hostManaged={hostManaged}
         connected={connected}
-        {...(ink ? { ink } : {})}
         now={now}
         onConnect={onConnect}
         onGoTo={onGoTo}

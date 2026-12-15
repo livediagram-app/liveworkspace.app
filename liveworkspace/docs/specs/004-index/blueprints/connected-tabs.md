@@ -488,8 +488,9 @@ dialogs (the option's states, the call after a send and never after a failed one
   under reduced motion), `aria-label` and Tooltip "Connect a File", `data-tour-id="connect-tab"`, at every width (Work
   Tracker 1842): inside the strip's scroller after Add tab, `pointer-coarse:ml-4` off it on a touch screen. It tracks
   nothing: each app counts its own press.
-- **`ConnectFileDialog`** (in `ConnectFilePanel.tsx`): the panel in the shared `Dialog` (centred, `lg`, a phone's
-  sheet), named by the panel's heading, with a close button. `onConnected` closes it first, then hands on.
+- **`ConnectFileDialog`** (`ConnectFileDialog.tsx`): Connect File's wizard (above) in the shared `Dialog` (centred,
+  `xl`, a phone's tall sheet), named by its hero header; its Connect an Existing File step is `ConnectFilePanel`, whose
+  `onConnected` closes it first, then hands on. `useConnectFileDialog` mounts it for the tab bar and the start screen.
 - **`tab-connection.ts`**: `targetNameOf(tab)` (its `targetName` when it has one, else its name), `hasOwnName(tab)`,
   `renamedConnectedTab(tab, typed)` (typed nothing or the target's name: the name becomes the target's and
   `targetName` goes; else the name is the typed one and `targetName` keeps the target's) and
