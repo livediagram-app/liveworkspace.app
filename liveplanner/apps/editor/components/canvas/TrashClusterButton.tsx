@@ -24,6 +24,14 @@ export function useTrashHoldsCards(): boolean {
   return false;
 }
 
+// How many cards the Trash holds: its count, on its button and its icon in Tools.
+export function useTrashCount(): number {
+  const plan = usePlan();
+  let count = 0;
+  for (const it of plan?.items.values() ?? []) if (isTrashed(it)) count += 1;
+  return count;
+}
+
 // Emptied, or its last card restored, an open Trash panel closes with its button, and focus moves to Card Types
 // beside it unless it already sits on something that stays.
 export function useCloseEmptiedTrash(open: boolean, close: () => void) {
@@ -89,10 +97,9 @@ export function TrashDropTarget() {
 export function TrashSegment(props: {
   popoverOpen: boolean;
   onTogglePopover: (button: HTMLElement) => void;
+  divided?: boolean;
 }) {
-  const plan = usePlan();
-  let count = 0;
-  for (const it of plan?.items.values() ?? []) if (isTrashed(it)) count += 1;
+  const count = useTrashCount();
   return (
     <span data-plan-trash className="flex">
       <ClusterPopoverSegment

@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PlanCardsClusterStrip } from './PlanCardsClusterStrip';
-import { useCloseEmptiedTrash } from './TrashClusterButton';
+import { TrashDropTarget, TrashSegment, useCloseEmptiedTrash } from './TrashClusterButton';
 
-// docs/specs/026-plan/items.md "Trash": the Trash leads Plan's strip with its count; while a card is dragged it
-// becomes a drop target that lights from the pointer's place, so a captured touch pointer (which never fires
+// docs/specs/026-plan/items.md "Trash": the Trash's button carries its count; while a card is dragged a drop target shows
+// beside the cluster that lights from the pointer's place, so a captured touch pointer (which never fires
 // pointerenter on it) still sees "Let go to trash it".
 const plan = {
   draggingItemId: null as string | null,
@@ -17,14 +16,6 @@ vi.mock('@/components/plan/PlanContext', () => ({ usePlan: () => plan }));
 
 afterEach(cleanup);
 
-const strip = (withTrash = true) =>
-  render(
-    <PlanCardsClusterStrip
-      types={{ open: false, onToggle: () => {} }}
-      trash={withTrash ? { open: false, onToggle: () => {} } : undefined}
-    />,
-  );
-
 function move(x: number, y: number) {
   const e = new Event('pointermove') as PointerEvent;
   Object.assign(e, { clientX: x, clientY: y });
@@ -34,46 +25,15 @@ function move(x: number, y: number) {
 }
 
 describe('the Trash in Plan’s strip', () => {
-  it('comes first, with its count, and not at all without it', () => {
+  it('names its count', () => {
     plan.draggingItemId = null;
-    strip();
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Open the Trash, 1 card',
-      'Open Card Types',
-    ]);
-    cleanup();
-    strip(false);
-    expect(screen.queryByRole('button', { name: /Trash/ })).toBeNull();
-  });
-
-  // docs/specs/026-plan/item-types.md "The type catalogue": with no card types there is nothing to
-  // type; the Trash stays only while it holds cards to restore.
-  it('shows only Card Types with no card types, and the Trash while it holds cards', () => {
-    plan.draggingItemId = null;
-    plan.types = [];
-    const labels = () => screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    const withTrash = () =>
-      render(
-        <PlanCardsClusterStrip
-          types={{ open: false, onToggle: () => {} }}
-          trash={{ open: false, onToggle: () => {} }}
-        />,
-      );
-    withTrash();
-    expect(labels()).toEqual(['Open the Trash, 1 card', 'Open Card Types']);
-    cleanup();
-    const held = plan.items;
-    plan.items = new Map();
-    withTrash();
-    expect(labels()).toEqual(['Open Card Types']);
-    plan.items = held;
-    plan.types = [{ id: 'task' }];
+    render(<TrashSegment popoverOpen={false} onTogglePopover={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Open the Trash, 1 card' })).toBeTruthy();
   });
 
   it('lights while the dragged card is over it, wherever the pointer is captured', () => {
     plan.draggingItemId = 'item0001';
-    strip();
-    expect(screen.queryByRole('button', { name: /Trash/ })).toBeNull();
+    render(<TrashDropTarget />);
     const target = screen.getByRole('status');
     target.getBoundingClientRect = () => ({ left: 10, right: 110, top: 10, bottom: 60 }) as DOMRect;
     expect(target.textContent).toContain('Drop to Trash');

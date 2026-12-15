@@ -10,6 +10,7 @@ import { useCallback, useMemo } from 'react';
 import { ClusterPopoverSegment } from '@liveworkspace/workbench/components/canvas/ClusterPopoverButton';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
+import { CORNER_ORDER } from '@liveworkspace/workbench/components/chrome/cluster-tools';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
 // The Session strip in the bottom-right cluster (docs/specs/012-collaboration/session-tools.md "The Session
@@ -92,7 +93,12 @@ export type SessionToolsState = {
 
 // The tools' place in Tools and the pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Defaults and
 // what stays fixed"): pinned by default where they show, kept in Zen as the Session strip was.
-const SESSION_TOOL = { group: 'collaborate', pinnedByDefault: true, keepInZen: true } as const;
+const SESSION_TOOL = {
+  group: 'collaborate',
+  pinnedByDefault: true,
+  keepInZen: true,
+  cornerOrder: CORNER_ORDER.session,
+} as const;
 
 /** The session tools Tools offers here (docs/specs/012-collaboration/session-tools.md "The Session strip"): an editor
  *  always has both; a view-role visitor only those running. Each draws its own pinned button (the Timer's clock, the

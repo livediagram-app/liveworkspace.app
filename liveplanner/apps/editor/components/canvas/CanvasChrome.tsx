@@ -30,7 +30,12 @@ const BoardConfigureDialog = dynamic(
 
 import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas/OffscreenContentHint';
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
-import { PlanCardsClusterStrip } from '@/components/canvas/PlanCardsClusterStrip';
+import {
+  TrashDropTarget,
+  usePlanCardDragging,
+  useTrashCount,
+} from '@/components/canvas/TrashClusterButton';
+import { planCornerTools } from '@/components/canvas/plan-corner-tools';
 import { PlanAiToolsPublisher } from '@/components/plan-ai/plan-ai-tools-item';
 import { usePublishSessionCluster, useSessionFootHeight } from '@/components/session/session-foot';
 import { useTabShowsCards } from '@/hooks/sheets/card-table-sheets';
@@ -50,7 +55,8 @@ const NO_CLUSTER_INSET = { x: 0, y: 0 };
 // which runs down its right edge, and up off the bottom edge, so Style never sits on the scrollbar. A phone's
 // scrollbars float over the page and take no room.
 const FORM_CLUSTER_INSET = { x: 20, y: 12 };
-import { LayersThemeStrip } from '@/components/canvas/LayersThemeStrip';
+import { ThemeStrip } from '@liveworkspace/workbench/components/canvas/ThemeStrip';
+import { usePublishClusterTools } from '@liveworkspace/workbench/components/chrome/cluster-tools';
 import { FormProblemsButton } from '@/components/forms/FormProblemsButton';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
 import { PinnedToolsStrip } from '@liveworkspace/workbench/components/chrome/PinnedToolsStrip';
@@ -74,7 +80,7 @@ import { atLeastInset } from '@liveplanner/ui';
 import { PHONE_TOOLBAR_ITEMS } from '@/components/chrome/phone-toolbar-items';
 import { PHONE_CLUSTER_BUTTON_WIDTH } from '@/components/chrome/phone-toolbar-items';
 import { useSnapHaptic } from '@liveworkspace/workbench/hooks/canvas/useSnapHaptic';
-import { CollaborateClusterButton } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
+import { collaborateClusterTool } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
 import { kindCounts } from '@liveworkspace/workbench/components/panels/collaborate/collaborate-model';
 import { panelEnabled } from '@/lib/user-preferences';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
@@ -253,10 +259,11 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // Plan's Timer and Vote, only for a board made for voting (or a session running), never on a Dashboard.
   const planVoting = usePlanVoting(elements, !!props.tabVote || !!props.sessionTools?.timer);
   const stripTools = sessionStripTools(planVoting);
-  // On a phone beside the Session strip the Plan strip is one More Card Tools button (session-tools.md "The Session strip").
-  const planStripFolded = isMobile && !!(props.sessionTools && stripTools);
   // Plan's card strip shows only while the tab has something that shows cards (items.md "The Plan strip").
   const tabShowsCards = useTabShowsCards(elements);
+  const trashCount = useTrashCount();
+  // A dragged card's drop target, beside the cluster while an Editor drags one (items.md "Trash"): a status mark, fixed.
+  const dragging = usePlanCardDragging();
   // Timer and Vote, tools in Tools pinned by default to the bar right of Undo / Redo where the tab offers them
   // (session-tools.md "The Session strip"; liveworkspace/docs/specs/004-index/footer-tools-menu.md "Pinning a tool").
   usePublishSessionTools(
@@ -285,6 +292,34 @@ export function CanvasChrome(props: CanvasChromeProps) {
         }
       : null,
   );
+  // The corner's other buttons as tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The corner's buttons
+  // are tools"; Work Tracker 1845), each offered, and pinned by default, where and when its button showed: the Trash
+  // and Card Types, an Editor's alone, while the tab shows cards; Collaborate while the tab has a thread or an action
+  // (a view-role visitor too, docs/specs/012-collaboration/assigned-actions.md §5); Board on a Board tab
+  // (plan-board.md "Configure"). Zen hides them with the rest of the bar.
+  usePublishClusterTools('corner-tools', [
+    ...planCornerTools({
+      editor: !readOnly,
+      tabShowsCards,
+      trashCount,
+      phone: isMobile,
+      configurableBoard: !!configurableBoard,
+      openPanel: activeDockPanel,
+      configuring,
+      onTogglePanel: (panel, button) => handleDockButtonClick(panel, button, true),
+      onConfigure: () => {
+        setBoardConfiguring(!configuring);
+        track('Plan', 'Opened', 'BoardSettings');
+      },
+    }),
+    panelsOn.collaborate &&
+      (commentRows.length > 0 || actionRows.length > 0) &&
+      collaborateClusterTool({
+        openCount: kindCounts('open', commentRows, actionRows).all,
+        open: activeDockPanel === 'collaborate',
+        onToggle: (button) => handleDockButtonClick('collaborate', button, true),
+      }),
+  ]);
   // Panel elements + their wiring live in useCanvasChromePanels.
   const {
     panelEls,
@@ -468,63 +503,20 @@ export function CanvasChrome(props: CanvasChromeProps) {
             <PinnedToolsStrip
               zen={!!zenMode}
               dataTourId="session-tools"
-              // A phone's one row holds two pins beside More card tools, Board and Style; the rest fold into +N.
+              // A phone's one row holds two pins beyond the default ones; the rest fold into +N.
               phoneSlots={2}
             />
-            {/* Card Types and the Trash (docs/specs/026-plan/item-types.md): one strip,
-              while the tab has something that shows cards ("The Plan strip"). */}
-            {!zenMode && tabShowsCards ? (
-              <PlanCardsClusterStrip
-                // Card Types is an editor's, as the Trash is (docs/specs/026-plan/item-types.md "The Card Types panel").
-                types={
-                  readOnly
-                    ? undefined
-                    : {
-                        open: activeDockPanel === 'card-types',
-                        onToggle: (button) => handleDockButtonClick('card-types', button, true),
-                      }
-                }
-                folded={planStripFolded}
-                // The Trash leads the strip for an editor, off a phone or in its folded menu (docs/specs/026-plan/items.md "Trash").
-                trash={
-                  !readOnly && (!isMobile || planStripFolded)
-                    ? {
-                        open: activeDockPanel === 'plan-trash',
-                        onToggle: (button) => handleDockButtonClick('plan-trash', button, true),
-                      }
-                    : undefined
-                }
-              />
+            {/* The Trash's drop target while an Editor drags a card (docs/specs/026-plan/items.md "Trash"), off a
+              phone, fixed beside the bar whether or not the Trash is pinned. */}
+            {!zenMode && tabShowsCards && !readOnly && dragging && !isMobile ? (
+              <TrashDropTarget />
             ) : null}
-            {/* Collaborate (docs/specs/012-collaboration/assigned-actions.md §5): before Layers, only while
-              the tab has a comment thread or an action. A view-role visitor
-              gets it too: they read threads and answer them. */}
-            {!zenMode &&
-            panelsOn.collaborate &&
-            (commentRows.length > 0 || actionRows.length > 0) ? (
-              <CollaborateClusterButton
-                openCount={kindCounts('open', commentRows, actionRows).all}
-                popoverOpen={activeDockPanel === 'collaborate'}
-                onTogglePopover={(button) => handleDockButtonClick('collaborate', button, true)}
-              />
-            ) : null}
-            {/* An open Form tab's Problems, left of Style, while it has any (FormProblemsButton). */}
+            {/* An open Form tab's Problems, left of Style, while it has any (FormProblemsButton): a status mark, fixed. */}
             {!zenMode ? <FormProblemsButton /> : null}
-            {/* Layers (docs/specs/006-project/layers.md) and the Theme & Canvas brush
-              (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point; read-only sessions
-              pass no handler), one strip in every mode: see LayersThemeStrip. */}
+            {/* Style, the Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
+              read-only sessions pass no handler; none on a Session tab), fixed. */}
             {!zenMode ? (
-              <LayersThemeStrip
-                onOpenTheme={onSessionTab ? undefined : onOpenCanvasTheme}
-                onConfigure={
-                  configurableBoard
-                    ? () => {
-                        setBoardConfiguring(!configuring);
-                        track('Plan', 'Opened', 'BoardSettings');
-                      }
-                    : undefined
-                }
-              />
+              <ThemeStrip onOpenTheme={onSessionTab ? undefined : onOpenCanvasTheme} />
             ) : null}
             <ViewZoomControls
               onZoomIn={handleZoomIn}
