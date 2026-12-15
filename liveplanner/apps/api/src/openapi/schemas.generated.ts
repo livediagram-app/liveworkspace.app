@@ -12347,6 +12347,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "description": "One pull request's state as a plan holds it.",
     "properties": {
+      "approvedBy": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
       "author": {
         "type": "string"
       },
@@ -12356,8 +12362,20 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "changesRequestedBy": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
       "checks": {
         "$ref": "#/components/schemas/PullRequestChecks"
+      },
+      "failingRuns": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
       },
       "key": {
         "type": "string"
@@ -12367,6 +12385,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "type": "string"
         },
         "type": "array"
+      },
+      "runs": {
+        "$ref": "#/components/schemas/PullRequestSuiteCounts"
       },
       "state": {
         "$ref": "#/components/schemas/PullRequestState"
