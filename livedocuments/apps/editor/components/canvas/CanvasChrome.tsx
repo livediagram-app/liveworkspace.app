@@ -146,7 +146,7 @@ function CanvasChromeView(props: CanvasChromeProps) {
     collaborate: panelEnabled(settings, 'collaboratePanelEnabled'),
   };
 
-  // --- Corner docking (docs/specs/007-editor/panel-docking.md) — see useCornerDocking. ---
+  // --- Corner docking (docs/specs/007-editor/panel-docking.md): see useCornerDocking. ---
   const { isMobile, dock, dockLayerRef, cornerRefs, dockingActive, panelWiringFor } =
     useCornerDocking({ zenMode: zenMode === true });
   // Alignment guides while a palette tile is being dragged in (docs/specs/010-palette/palette-drag-ghost.md):
@@ -283,7 +283,7 @@ function CanvasChromeView(props: CanvasChromeProps) {
   ]);
   // Bucketing keys off the persisted placement ONLY (not which panel is
   // mid-drag): a dragged panel must stay in the same DOM parent for the
-  // whole gesture — reparenting it would remount the component and drop
+  // whole gesture: reparenting it would remount the component and drop
   // the in-flight drag. While lifted it just renders `position: absolute`
   // in place (MovablePanel), and its corner siblings reflow into the gap.
   // The persisted corner/free placement only changes on pointer-up.
@@ -380,7 +380,7 @@ function CanvasChromeView(props: CanvasChromeProps) {
       />
 
       {/* Top-of-canvas floating chrome (docs/specs/008-canvas/canvas-and-palette.md): owner / role badge, the
-          active editor-mode banner and multi-selection toolbar — laid out as one non-overlapping stack. */}
+          active editor-mode banner and multi-selection toolbar, laid out as one non-overlapping stack. */}
       <TopCenterChrome {...props} />
 
       {/* The menu button (docs/specs/007-editor/toolbar-layout.md) opens the Explorer as a popover

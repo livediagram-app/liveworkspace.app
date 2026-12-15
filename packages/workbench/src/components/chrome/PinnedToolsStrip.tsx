@@ -143,7 +143,8 @@ export function PinnedToolsStrip({
     <>
       <ClusterStrip dataTourId={dataTourId}>
         {visible.map((item, i) => {
-          const divided = i > 0;
+          // A hairline before each but the first, unless it continues the tool before it (a shared `seam`).
+          const divided = i > 0 && !(item.seam && visible[i - 1]?.seam === item.seam);
           const onPress = (button: HTMLElement) => press(item, button);
           return (
             <div
