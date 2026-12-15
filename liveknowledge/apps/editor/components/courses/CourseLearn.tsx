@@ -156,7 +156,8 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
               : `Pass at ${course.passMark}%`}
             {course.dueAt ? ` · ${dueText(course.dueAt)}` : ''}
           </p>
-          <div className="mt-4">
+          {/* A rule across the sidebar parts my progress from the pages, as the Build sidebar's foot is parted. */}
+          <div className="-mx-4 mt-4 border-t border-slate-200 px-4 pt-3 dark:border-slate-800">
             <CourseStepRail
               label="Pages in this course"
               steps={steps.map((s) => ({ ...s, done: !!s.mine?.done }))}

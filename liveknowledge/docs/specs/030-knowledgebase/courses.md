@@ -89,11 +89,15 @@ who can build a course will mostly take them. The Courses view therefore has two
 - **Add a Question** opens the gallery: the shared tile picker (as the rule builder's Add an Action and the form
   builder's Add a Question), a hero, a search, a rail of the five groups (chips on a phone) and a tile a style, each a
   picture, a name and one line. Never a long list.
+- **A question's card** in Build (Thomas, 2026-12-15) is closed by default: its number, prompt, style and how many
+  answers, and the right answer in one chip, with Edit and a chevron always there. Opened, it shows the answers as the
+  learner's rows (lettered, the right one tinted, ticked and named Right), Why and From the Page in one panel (side by
+  side when the card is wide), then Delete. A suggestion opens by default.
 - A question is written in a side panel by the step: its prompt, its options or items, which are right, and its
   explanation. Selecting words on the page while the panel is open sets its passage.
 - **Draft for Me** (in the gallery's rail and on each step) asks the knowledgebase's AI to draft questions on the
-  page: the Editor picks how many (1 to 5) and which styles. Drafts are **suggestions**: shown in a lime-edged card with
-  **Add**, **Edit** and **Dismiss**, never part of the course until a person adds them.
+  page: the Editor picks how many (1 to 5) and which styles. Drafts are **suggestions**: shown in a lime dashed card with
+  **Add to Course**, **Edit** and **Dismiss**, never part of the course until a person adds them.
 - An **agent** (over MCP or the CLI) may create and change courses and their questions too. Whatever it writes is a
   suggestion, as Draft for Me's, until an Editor adds it (decided, from [AI Editing](ai-editing.md)'s rule that agents
   suggest).

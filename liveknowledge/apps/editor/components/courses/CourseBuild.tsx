@@ -6,7 +6,6 @@
 // Open or Draft, and Delete. Questions an agent or the AI drafted wait as suggestions to Add or Dismiss.
 import { useCallback, useEffect, useMemo, useState, useId, type ReactElement } from 'react';
 import {
-  QUESTION_STYLE_NAMES,
   type BuilderQuestion,
   type CourseAudience,
   type CourseChange,
@@ -53,6 +52,7 @@ import { apiHeaders } from '@/lib/api/core';
 import { track } from '@/lib/telemetry';
 import { AddQuestionGallery } from './AddQuestionGallery';
 import { StepPage } from './CourseLearn';
+import { QuestionCard } from './QuestionCard';
 import {
   AddIcon,
   ChevronIcon,
@@ -61,7 +61,6 @@ import {
   ReadIcon,
   RemoveIcon,
   SmallTickIcon,
-  STYLE_ICONS,
   LearnersClusterIcon,
   ResultsClusterIcon,
   SettingsClusterIcon,
@@ -720,198 +719,6 @@ function Content({
         />
       ) : null}
     </div>
-  );
-}
-
-function QuestionCard({
-  q,
-  number,
-  busy,
-  onEdit,
-  onAdd,
-  onRemove,
-}: {
-  q: BuilderQuestion;
-  number: number;
-  busy: boolean;
-  onEdit: () => void;
-  onAdd: () => void;
-  onRemove: () => void;
-}) {
-  const Icon = STYLE_ICONS[q.body.style];
-  const suggested = q.status === 'suggested';
-  const by =
-    q.author.kind === 'ai'
-      ? 'Drafted by AI'
-      : q.author.kind === 'agent'
-        ? `Suggested by ${q.author.name ?? 'an agent'}`
-        : 'Suggested';
-  return (
-    <article
-      aria-label={suggested ? `Suggested question: ${q.prompt}` : `Question ${number}: ${q.prompt}`}
-      className={`rounded-2xl border bg-white p-4 dark:bg-slate-900 ${suggested ? 'border-dashed border-violet-300 dark:border-violet-400/50' : 'border-slate-200 dark:border-slate-700/70'}`}
-    >
-      <div className="flex items-center gap-2 text-[12px] text-slate-500 dark:text-slate-400">
-        <span className="flex size-6 items-center justify-center rounded-md bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-          <Icon />
-        </span>
-        <span className="font-medium text-slate-600 dark:text-slate-300">
-          {QUESTION_STYLE_NAMES[q.body.style]}
-        </span>
-        {suggested ? (
-          <span className="ml-auto rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">
-            {by}
-          </span>
-        ) : (
-          <span className="ml-auto tabular-nums">{number}</span>
-        )}
-      </div>
-      <p className="mt-2.5 text-[14px] leading-snug font-semibold text-pretty text-slate-900 dark:text-slate-50">
-        {q.prompt}
-      </p>
-      <Answers q={q} />
-      {q.explanation ? (
-        <p className="mt-3 text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-          <span className="font-semibold text-slate-700 dark:text-slate-200">Why: </span>
-          {q.explanation}
-        </p>
-      ) : null}
-      {q.passage ? (
-        <blockquote className="mt-2 border-l border-slate-300 pl-3 text-[12.5px] leading-relaxed text-slate-500 italic dark:border-slate-600 dark:text-slate-400">
-          {q.passage}
-        </blockquote>
-      ) : null}
-      <div className="mt-3 flex justify-end gap-1.5">
-        <Button variant="ghost" size="xs" disabled={busy} onClick={onRemove}>
-          {suggested ? 'Dismiss' : 'Delete'}
-        </Button>
-        <Button variant="secondary" size="xs" disabled={busy} onClick={onEdit}>
-          Edit
-        </Button>
-        {suggested ? (
-          <Button variant="primary" size="xs" disabled={busy} onClick={onAdd}>
-            Add to Course
-          </Button>
-        ) : null}
-      </div>
-    </article>
-  );
-}
-
-const ANSWER = 'text-[13px] leading-snug text-slate-600 dark:text-slate-300';
-
-/** The answers as a builder reads them: the right ones marked with a drawn tick, never a character. */
-function Answers({ q }: { q: BuilderQuestion }) {
-  const b = q.body;
-  if (b.style === 'multiple_choice' || b.style === 'scenario' || b.style === 'spot_it') {
-    const options = b.style === 'spot_it' ? b.passages : b.options;
-    const right = new Set(b.style === 'spot_it' ? [b.correct] : b.correct);
-    return (
-      <ul className="mt-2.5 flex flex-col gap-1.5">
-        {options.map((o) => (
-          <li key={o.id} className="flex items-start gap-2">
-            <RightMark right={right.has(o.id)} />
-            <span
-              className={
-                right.has(o.id)
-                  ? 'text-[13px] leading-snug font-medium text-emerald-800 dark:text-emerald-200'
-                  : ANSWER
-              }
-            >
-              {o.text}
-              {right.has(o.id) ? <span className="sr-only"> (right)</span> : null}
-            </span>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  if (b.style === 'true_false')
-    return (
-      <div className="mt-2.5 flex gap-2">
-        {[true, false].map((v) => (
-          <span
-            key={String(v)}
-            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] ${b.correct === v ? 'border-emerald-500/60 bg-emerald-50 font-medium text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200' : 'border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400'}`}
-          >
-            {b.correct === v ? <RightMark right /> : null}
-            {v ? 'True' : 'False'}
-          </span>
-        ))}
-      </div>
-    );
-  if (b.style === 'put_in_order')
-    return (
-      <ol className="mt-2.5 flex flex-col gap-1.5">
-        {b.items.map((item, i) => (
-          <li key={item.id} className="flex items-start gap-2">
-            <span className="mt-px flex size-4 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-semibold text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300">
-              {i + 1}
-            </span>
-            <span className={ANSWER}>{item.text}</span>
-          </li>
-        ))}
-      </ol>
-    );
-  if (b.style === 'match_pairs')
-    return (
-      <dl className="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-        {b.pairs.map((pair) => (
-          <div key={pair.id} className="contents">
-            <dt className="text-[13px] font-medium text-slate-800 dark:text-slate-100">
-              {pair.left}
-            </dt>
-            <dd className={ANSWER}>{pair.right}</dd>
-          </div>
-        ))}
-      </dl>
-    );
-  if (b.style === 'fill_the_gap')
-    return (
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <span className="text-[12px] text-slate-500 dark:text-slate-400">Accepts</span>
-        {b.accepted.map((a) => (
-          <span
-            key={a}
-            className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[12.5px] font-medium text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200"
-          >
-            {a}
-          </span>
-        ))}
-      </div>
-    );
-  if (b.style === 'short_answer')
-    return (
-      <p className={`mt-2.5 ${ANSWER}`}>
-        <span className="font-semibold text-slate-700 dark:text-slate-200">Model answer: </span>
-        {b.model}
-      </p>
-    );
-  if (b.style === 'sign_off')
-    return (
-      <p className={`mt-2.5 ${ANSWER}`}>
-        <span className="font-semibold text-slate-700 dark:text-slate-200">
-          {b.signerName ?? 'Someone'} confirms:{' '}
-        </span>
-        {b.what}
-      </p>
-    );
-  return null;
-}
-
-function RightMark({ right }: { right: boolean }) {
-  return right ? (
-    <span
-      aria-hidden
-      className="mt-px flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-500"
-    >
-      <SmallTickIcon />
-    </span>
-  ) : (
-    <span
-      aria-hidden
-      className="size-4 shrink-0 rounded-full border border-slate-300 dark:border-slate-600"
-    />
   );
 }
 
