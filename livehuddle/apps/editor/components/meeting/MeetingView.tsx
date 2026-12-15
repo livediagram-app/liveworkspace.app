@@ -54,16 +54,21 @@ const PeopleIcon = lucideGlyph(lucideUsers, 16);
 const PrevIcon = lucideGlyph(lucideChevronLeft, 16);
 const NextIcon = lucideGlyph(lucideChevronRight, 16);
 
-/** How far from the window's right edge the header must end to clear the corner card: its left edge and 16px. */
-function cornerClearNow(): number {
-  const left = document
-    .querySelector<HTMLElement>('[data-corner-row]')
-    ?.getBoundingClientRect().left;
-  return left ? Math.ceil(window.innerWidth - left + 16) : 0;
+/** Where the header must stand to clear the top-right corner card: end its left edge and 16px from the right, and be
+ *  as tall as the card's top and bottom together, so its row sits on the card's centre line. */
+type CornerClear = { readonly right: number; readonly height: number };
+
+function cornerClearNow(): CornerClear | null {
+  const rect = document.querySelector<HTMLElement>('[data-corner-row]')?.getBoundingClientRect();
+  if (!rect || !rect.width) return null;
+  return {
+    right: Math.ceil(window.innerWidth - rect.left + 16),
+    height: Math.round(rect.top + rect.bottom),
+  };
 }
 
-function useCornerClear(): number {
-  const [clear, setClear] = useState(0);
+function useCornerClear(): CornerClear | null {
+  const [clear, setClear] = useState<CornerClear | null>(null);
   useEffect(() => {
     const measure = () => setClear(cornerClearNow());
     measure();
@@ -196,8 +201,10 @@ function OpenMeetingView({
     >
       <header
         className="flex h-14 shrink-0 items-center gap-3 px-4 pt-[env(safe-area-inset-top)] sm:px-6"
-        // Go to Space stands clear of the top-right corner card (Share and the account), never under it.
-        style={cornerClear ? { paddingRight: cornerClear } : undefined}
+        // Go to Space stands clear of the top-right corner card (Share and the account), never under it, on its line.
+        style={
+          cornerClear ? { paddingRight: cornerClear.right, height: cornerClear.height } : undefined
+        }
       >
         <span
           aria-hidden

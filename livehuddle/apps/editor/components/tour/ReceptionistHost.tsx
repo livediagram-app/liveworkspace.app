@@ -54,17 +54,19 @@ export function ReceptionistHost() {
   // He reached the pad to greet you: your welcome, the first time only (recorded as it opens). Once welcomed he no
   // longer comes over on arrival (receptionist.md "The welcome"), so nothing opens here after that.
   // From 0, so a greeting that came before this host loaded (it loads on the first walk) still opens the welcome.
+  // A greeting while the Meeting view shows waits, and opens once it closes (meetings.md "No 3D nagging").
+  const inMeeting = useMeeting() !== null;
   const greets = useRef(0);
   const welcomedRef = useLatest(welcomed);
   useEffect(() => {
-    if (receptionist.greets === greets.current) return;
+    if (inMeeting || receptionist.greets === greets.current) return;
     greets.current = receptionist.greets;
     if (!welcomedRef.current) {
       track('UI', 'Opened', 'ReceptionistWelcome');
       openReceptionist('welcome');
       writeRef.current({ avatarTourSeen: true });
     }
-  }, [receptionist.greets, welcomedRef, writeRef]);
+  }, [receptionist.greets, inMeeting, welcomedRef, writeRef]);
 
   // A topic heard is kept, so his next list leads with the ones you have not.
   const topicId = receptionist.chat.open ? receptionist.chat.topicId : null;
@@ -76,7 +78,6 @@ export function ReceptionistHost() {
 
   const startPanelOpen = useStartPanelOpen();
   // The Meeting view offers nothing about the 3D Space (docs/specs/012-collaboration/meetings.md "No 3D nagging").
-  const inMeeting = useMeeting() !== null;
   const canWork =
     ctx.hydrated && !startPanelOpen && !inMeeting && !ctx.anyWelcomeOpen && !ctx.embedMode;
   const offered = receptionist.here && canWork;
