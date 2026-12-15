@@ -128,10 +128,11 @@ export function ItemTypeStatusOrder({
                 <input
                   aria-label={`State ${i + 1} name`}
                   aria-invalid={rules.clashes?.has(s.status) || undefined}
-                  className={`min-w-0 flex-1 truncate rounded-md border bg-transparent px-1.5 py-0.5 text-[13px] font-medium text-slate-800 hover:border-slate-300 focus:border-brand-500 focus:bg-white focus:outline-none dark:text-slate-100 dark:hover:border-slate-600 dark:focus:bg-slate-900 ${
+                  className={`min-w-0 flex-1 truncate rounded-md border bg-transparent px-1.5 py-0.5 text-[13px] font-medium text-slate-800 focus:bg-white focus:outline-none dark:text-slate-100 dark:focus:bg-slate-900 ${
+                    // A clash stays red while it is typed, not only once the box loses focus.
                     rules.clashes?.has(s.status)
-                      ? 'border-rose-400 dark:border-rose-500'
-                      : 'border-transparent'
+                      ? 'border-rose-400 focus:border-rose-500 dark:border-rose-500 dark:focus:border-rose-400'
+                      : 'border-transparent hover:border-slate-300 focus:border-brand-500 dark:hover:border-slate-600'
                   }`}
                   value={s.name}
                   maxLength={40}
