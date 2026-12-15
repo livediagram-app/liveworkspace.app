@@ -151,6 +151,27 @@ describe('hearingVerdict', () => {
     ).toBe('heard');
   });
 
+  // docs/specs/012-collaboration/meetings.md "Hearing in a Meeting": the meeting rule comes first.
+  it('keeps a stage speaker and a hand let speak out of a Meeting, and a Meeting off another tab', () => {
+    const tab: TabCalls = { zones: [KITCHEN], stages: [stage()] };
+    const w = world(
+      { speaker: [1200, 1050], listener: [1300, 300], other: [1300, 300, 'u'] },
+      { tab, levels: { speaker: 'edit' } },
+    );
+    const withMeeting = (id: string, meeting: string) => {
+      const placed = new Map(w.placed);
+      placed.set(id, { ...placed.get(id)!, meeting });
+      return { ...w, placed };
+    };
+    expect(hearingVerdict(w, 'listener', 'speaker')).toBe('heard');
+    expect(hearingVerdict(withMeeting('listener', 'space'), 'listener', 'speaker')).toBe('apart');
+    expect(hearingVerdict(withMeeting('speaker', 'space'), 'listener', 'speaker')).toBe('apart');
+    const both = withMeeting('speaker', 'space');
+    both.placed.set('other', { ...both.placed.get('other')!, meeting: 'space' });
+    // The same id on another tab is another tab.
+    expect(hearingVerdict(both, 'other', 'speaker')).toBe('apart');
+  });
+
   it('lets a hand let speak reach the tab while whoever let it still may', () => {
     const placed = { hand: [3000, 3000], far: [10, 10], ed: [5, 5], pt: [6, 6] } as Record<
       string,

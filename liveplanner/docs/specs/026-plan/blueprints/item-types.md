@@ -1368,6 +1368,42 @@ planStatuses)` when `planStatuses` is given, then each type's joins appended whe
   house `Switch`, that sets `LayoutDraft.assigneeNotifies` (kept only as `false`; `ItemTypeEditor` reads and saves
   it). Each flip tracks `Plan` · `Changed` · `FieldNotifies`.
 
+## Card layouts
+
+Derived from [Item types](../item-types.md#card-layouts) and [Plan board](../plan-board.md#the-card-layouts).
+
+- **Shape** (`card-panel-layouts.ts`, pure): `CARD_PANEL_LAYOUTS` (`command-center`, `bento-hero`,
+  `work-conversation`, `card-story`), `CardPanelLayout`, `CARD_PANEL_LAYOUT_DEFAULT` (`command-center`),
+  `CARD_PANEL_LAYOUT_NAMES`, `CARD_PANEL_LAYOUT_LOOKS` (the picker's description), `CARD_PANEL_LAYOUT_WHEN` (the
+  one-line when-to-use the picker, the agent tools and Describe a Plan share), `CARD_PANEL_LAYOUT_GUIDE` (the four as
+  one sentence for tool descriptions), `isCardPanelLayout`, `cardPanelLayoutOf(type)` (its own, else the default),
+  `withCardPanelLayout(type, layout)` (the default stored as nothing) and `cardPanelLayoutNamed(input)` (an id or a
+  name, any case and spacing, "and" or "&" alike).
+- **Stored** as `ItemTypeDef.layout?`, listed in `stored-keys.ts` (`PROJECT_FORMAT` 9). `readType`: a known layout
+  other than the default is kept, the default dropped; an unknown one dropped on a read and refused on a write
+  (`types[i].layout`).
+- **Inheritance**: not in `INHERITED_PARTS`; `resolveChild` keeps the child's own `layout`.
+- **Agent changes** (`type-change-inputs.ts` `FaceInput.layout?: string | null`, `type-change-face.ts` `layoutFrom`,
+  `type-change-parts.ts` `withFace`): a name or id, `null` the default; anything else `type_change_invalid` naming
+  the four. `plan-listing.ts` lists `layout` (the id) on every type.
+- **Ready-made types** (`brought-types.ts`) and the Plan templates' own types (`template-card-types/`) carry the
+  layout the table in the spec gives them; `ITEM_TYPES` (the five default types) carry none, so projects made before
+  read unchanged.
+- **Describe a Plan** (`plan-draft.ts`): `PlanDraftType.layout`, the schema's optional `layout` enum, the system
+  message's sentence from `CARD_PANEL_LAYOUT_GUIDE`; `planDraftChanges` passes it on `add`.
+- **Editor**: the type editor's **Layout** tab (`ItemTypeLayoutPicker.tsx`, its drawings `card-layout-previews.tsx`);
+  the panel (`ItemPanel.tsx`) builds the parts once (`apps/editor/components/plan/card-layouts/card-parts.tsx`) and hands them to the layout
+  (`CommandCenter.tsx` eager; `BentoHero.tsx`, `WorkConversation.tsx`, `CardStory.tsx` through
+  `React.lazy`). Shared parts: `card-layout-data.ts` (pure: the track's steps, subtasks, the strip of days, one-tap
+  choices, time per status, what it waits on), `StatusTrack.tsx`, `ProgressParts.tsx` (cards and rings),
+  `DetailParts.tsx` (pull request cards, file chips, made and changed with `VoteButton`, the Blocked chip),
+  `TimeParts.tsx` (the date strip, the time bar, What it waits on, presence), `card-feed.ts` and `CardFeed.tsx` (Chat
+  and Story), `CardComposer.tsx` (Comment / Ask AI) and `CardAskAi.tsx` (Plan AI's run, its own chunk).
+- **Testing**: `card-panel-layouts.test.ts` (names, reader, default dropped, unknown refused), `type-catalogue`
+  read and write, `type-changes` `layout` on `add` and `set`, inheritance keeps the child's, `plan-draft` reads and
+  passes it, the MCP schema and listing, each layout part's own test, the picker's test, and the panel choosing the
+  layout by type.
+
 ## Inherited types
 
 Derived from [Item types](../item-types.md#inherited-types).

@@ -178,6 +178,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'formatting-label-text': '#0e7490',
   frames: '#14b8a6',
   technology: '#0ea5e9',
+  brands: '#7c3aed',
   drawing: '#f97316',
   annotations: '#eab308',
   layers: '#6366f1',

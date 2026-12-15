@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ensureIconCatalogs,
+  ensureCoreIconCatalogs,
   getIconLoaded,
   getLoadedIconCatalog,
   getLoadedTechIconCatalog,
@@ -37,8 +37,8 @@ describe('icon-registry load lifecycle', () => {
       notified += 1;
     });
     // Memoization: concurrent callers share the same in-flight promise.
-    const first = ensureIconCatalogs();
-    expect(ensureIconCatalogs()).toBe(first);
+    const first = ensureCoreIconCatalogs();
+    expect(ensureCoreIconCatalogs()).toBe(first);
     await first;
     expect(isIconCatalogsLoaded()).toBe(true);
     // One state flip → exactly one notification.
@@ -47,7 +47,7 @@ describe('icon-registry load lifecycle', () => {
   });
 
   it('serves both catalogues after load, with line-art order preserved', async () => {
-    await ensureIconCatalogs();
+    await ensureCoreIconCatalogs();
     expect(getIconLoaded('server')?.id).toBe('server');
     expect(getTechIconLoaded('aws-s3')?.label).toBe('S3');
     const icons = getLoadedIconCatalog();

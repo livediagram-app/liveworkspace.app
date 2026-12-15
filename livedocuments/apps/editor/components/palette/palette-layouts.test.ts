@@ -47,6 +47,7 @@ describe('palette layouts', () => {
       'components',
       'icons',
       'technology',
+      'brands',
       'library',
       'media',
       'data',
@@ -70,6 +71,9 @@ describe('palette layouts', () => {
     for (const pagesKind of ['design', 'slide', 'article'] as const) {
       expect(paletteCategoryOffered('technology', { pagesKind }), pagesKind).toBe(true);
       expect(paletteOffer({ pagesKind }).catalogues.has('technology'), pagesKind).toBe(true);
+      // Brands (docs/specs/010-palette/brand-icons.md) sits beside it wherever it is offered.
+      expect(paletteCategoryOffered('brands', { pagesKind }), pagesKind).toBe(true);
+      expect(paletteOffer({ pagesKind }).catalogues.has('brands'), pagesKind).toBe(true);
     }
     const card = paletteOffer({ pagesKind: 'flashcard' });
     expect(card.tiles).toEqual([]);
@@ -146,6 +150,7 @@ describe('palette layouts', () => {
       'components',
       'icons',
       'technology',
+      'brands',
       'library',
     ]);
     expect(slide.find((c) => c.id === 'media')!.group).toBe(0);

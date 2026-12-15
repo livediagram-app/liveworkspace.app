@@ -80,7 +80,9 @@ export const searchIconsShape = {
     .string()
     .min(1)
     .max(60)
-    .describe('What the icon shows, in plain words ("database", "load balancer", "aws lambda").'),
+    .describe(
+      'What the icon shows, in plain words ("database", "load balancer", "aws lambda", "jira").',
+    ),
   limit: z.number().int().min(1).max(50).optional().describe('At most this many (default 20).'),
 };
 

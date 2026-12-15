@@ -3,6 +3,8 @@
 // as untrusted shapes all the same, lengths capped and the address rebuilt from parsed parts.
 import {
   MENTION_TEXT_MAX,
+  PULL_REQUEST_REVIEWERS_MAX,
+  githubLoginOf,
   PULL_REQUEST_TITLE_MAX,
   parsePullRequestUrl,
   type PullRequestChecks,
@@ -25,6 +27,9 @@ export type DeliveredPullRequest = {
   // Whether GitHub says its repository is private: true unless the delivery says `false` (a run's values keep a
   // private repository's title out of the plan, automations.md "A private repository's title").
   private: boolean;
+  // Who opened it (`user.login`), and who a review is still requested from (`requested_reviewers[].login`).
+  author?: string;
+  reviewers: string[];
 };
 
 export type DeliveredCheckSuite = {
@@ -83,6 +88,7 @@ export function readPullRequest(payload: unknown): DeliveredPullRequest | null {
   // The address rebuilt from GitHub's name and number, so it reads as any pasted one does.
   const ref = parsePullRequestUrl(`https://github.com/${fullName}/pull/${number}`);
   if (!ref) return null;
+  const author = githubLoginOf(field(field(pr, 'user'), 'login'));
   return {
     repoId,
     ref,
@@ -92,7 +98,20 @@ export function readPullRequest(payload: unknown): DeliveredPullRequest | null {
     headSha,
     updatedAt,
     private: privateOf(repo),
+    ...(author ? { author } : {}),
+    reviewers: reviewersOf(field(pr, 'requested_reviewers')),
   };
+}
+
+// The logins a review is requested from, each read as a login, at most PULL_REQUEST_REVIEWERS_MAX.
+function reviewersOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  for (const r of value.slice(0, PULL_REQUEST_REVIEWERS_MAX)) {
+    const login = githubLoginOf(field(r, 'login'));
+    if (login && !out.includes(login)) out.push(login);
+  }
+  return out;
 }
 
 // The conclusions a suite passes with (spec "Pull request state on cards"); any other completed one fails.

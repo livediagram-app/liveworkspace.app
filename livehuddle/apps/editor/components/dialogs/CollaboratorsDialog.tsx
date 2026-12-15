@@ -24,6 +24,8 @@ import type { NudgeTarget } from '@/lib/nudge/nudge-inbox';
 import { NudgeButton } from '@/components/dialogs/NudgeButton';
 import { legibleTabAccent } from '@/lib/tab-accent';
 import type { AccessLevel } from '@livehuddle/api-schema';
+import { InAMeetingPill } from '@/components/meeting/MeetingBadges';
+import { INVITE_TO_MEETING } from '@/lib/meeting/meeting-words';
 
 // The Collaborators modal (docs/specs/012-collaboration/collaborator-enhancements.md): everyone in the document, grouped by
 // the tab they are on, opened by clicking any avatar in a tab's presence
@@ -58,6 +60,11 @@ type CollaboratorsDialogProps = {
   onTakeFacilitation: () => void;
   onStepDown: () => void;
   onClose: () => void;
+  // Meetings (docs/specs/012-collaboration/meetings.md "Staying in the Space"): who is in one now (presence ids, your
+  // own included), each row's chip; and who may be invited to one from their row (on your tab, in none), when you can.
+  inMeeting?: ReadonlySet<string>;
+  invitable?: ReadonlySet<string>;
+  onInviteToMeeting?: (participantId: string) => void;
   // Drawn under the roster, over the footer: the Space's Call Minutes, for its owner and the owning team
   // (docs/specs/012-collaboration/call-minutes.md "What people see"). Absent, nothing.
   below?: ReactNode;
@@ -85,6 +92,9 @@ export function CollaboratorsDialog({
   onStepDown,
   onClose,
   below,
+  inMeeting,
+  invitable,
+  onInviteToMeeting,
 }: CollaboratorsDialogProps) {
   // Keeps each row's "Active 2 mins ago" honest while the modal stays open.
   const now = useRelativeNow();
@@ -177,6 +187,12 @@ export function CollaboratorsDialog({
                             {b}
                           </Chip>
                         ))}
+                        {inMeeting?.has(p.id) ? (
+                          <span className="inline-flex">
+                            <InAMeetingPill small />
+                            <span className="sr-only">In a Meeting</span>
+                          </span>
+                        ) : null}
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         {collaboratorRowDetail(p, isSelf, now)}
@@ -217,6 +233,16 @@ export function CollaboratorsDialog({
                             }}
                             onNudge={onNudge}
                           />
+                        ) : null}
+                        {!isSelf && onInviteToMeeting && invitable?.has(p.id) ? (
+                          <Button
+                            variant="secondary"
+                            size="xs"
+                            aria-label={`Invite ${p.name} to a Meeting`}
+                            onClick={() => onInviteToMeeting(p.id)}
+                          >
+                            {INVITE_TO_MEETING}
+                          </Button>
                         ) : null}
                         {isSelf ? null : (
                           <Button

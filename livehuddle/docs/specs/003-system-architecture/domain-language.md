@@ -69,6 +69,20 @@ The words for the diagram-building elements ([The card](../../../../livediagram/
 | **concept graphic** | The Timeline: one element laying out its own rows                                       | SmartArt, diagram                         |
 | **row**             | One milestone of a concept graphic (`conceptRows`)                                      | item                                      |
 
+## Calls
+
+The words for the two ways a call is seen ([Meetings](../012-collaboration/meetings.md)).
+
+| Term              | Means                                                                             | Never called                              |
+| ----------------- | --------------------------------------------------------------------------------- | ----------------------------------------- |
+| **Meeting**       | A call seen as a grid of tiles, everyone in it heard at full volume, no proximity | Classic, classic call, grid mode, Meet    |
+| **meeting group** | Everyone with the same meeting id (`AvatarPresence.meeting`)                      | channel, breakout                         |
+| **Space view**    | The Space with proximity audio, as every call was before Meetings                 | 3D mode (the 3D view is a way to draw it) |
+| **Opens As**      | A tab's default view, Space or Meeting (`Tab.opensAs`)                            | default mode, call mode                   |
+
+- A Meeting is not an editor mode, and joining one never sets the **In a Meeting** status: the badge over a character
+  in one is its own.
+
 ## Agents
 
 The words for a program working on documents for a person ([Agents](../024-agents/README.md)).

@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { useThisBrowserList, type ThisBrowserHost } from '@liveworkspace/explorer';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import {
+  offlineCreate,
   offlineHandOver,
   offlineItemMenu,
   offlineRemove,
@@ -19,6 +20,7 @@ export function useExplorerThisBrowser(host: AppName | null, signedIn: boolean) 
   const syncHref = useMemo(() => offlineSyncHref(host, signedIn), [host, signedIn]);
   const handOverHref = useMemo(() => offlineHandOver(host), [host]);
   const remove = useMemo(() => offlineRemove(host), [host]);
+  const create = useMemo(() => offlineCreate(host), [host]);
   const thisBrowser: ThisBrowserHost | null = useMemo(
     () =>
       host
@@ -29,9 +31,10 @@ export function useExplorerThisBrowser(host: AppName | null, signedIn: boolean) 
             ...(syncHref ? { syncHref } : {}),
             ...(handOverHref ? { handOverHref } : {}),
             ...(remove ? { remove } : {}),
+            ...(create ? { create } : {}),
           }
         : null,
-    [host, local, syncHref, handOverHref, remove],
+    [host, local, syncHref, handOverHref, remove, create],
   );
   // Take Offline on the app's own items, handed to the item in the app's editor.
   const itemMenu = useMemo(() => offlineItemMenu(host), [host]);

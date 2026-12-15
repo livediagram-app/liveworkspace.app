@@ -52,6 +52,13 @@ or the blank before anything is made. An unknown category shows the start on its
 - A link that says what to make (`?template=`, `?blank=1`, `?start=blank`) wins over `?category=`: it is made at
   once, as before.
 
+### A Meeting
+
+`/new?as=meeting` (the Explorer's Start a Meeting, with `folder` and `team` as usual) makes a Space named **Untitled
+Meeting** whose one tab carries the blank Space's Avatar Pad and `opensAs: 'meeting'`, its start closed, and opens it
+straight into the Meeting view ([Meetings](../012-collaboration/meetings.md#starting-a-meeting)). A template or category
+in the same link is ignored: a Meeting starts from nothing.
+
 ## Path scheme
 
 Editor URLs use a path segment rather than a query string. `output:
@@ -278,6 +285,11 @@ search and the Sync Space to Server switch ([Save Locations → On the start scr
 - **Once, on a first visit too.** A guest's first visit leaves `/new` for the guest token's handoff and comes back
   to it, so a create bound for Offline first waits for the token (`ensureGuestToken`): with none, the page leaves
   before anything is made and creates on its return. A guest who holds a token waits for nothing.
+- **`/new?offline=<folderId>`** (`root` for Offline's root; the Explorer's New in Offline,
+  liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline") keeps the new Space **Offline** whoever is
+  creating, and once it is made files it in that local folder of Offline (`moveThisBrowserItem`; a folder gone by then
+  leaves it at Offline's root). Read by `readThisBrowserNew` (@liveworkspace/explorer/this-browser); `?folder=` and
+  `?team=` are ignored beside it. `?as=meeting` rides beside it, so Start a Meeting from an Offline folder makes a Meeting there.
 - **Named** after its template ("Untitled Space", `untitledNameForTemplate`); it is renamed in the editor.
 - **Themed** Default; the Tab Style dialog changes it later.
 - **No way back without a Space.** Opening `/new` is the commitment, as "New document" is in any editor: Back from

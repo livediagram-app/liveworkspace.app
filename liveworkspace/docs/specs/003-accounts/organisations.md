@@ -277,8 +277,9 @@ the sidebar (if we choose to add it there later)"). It is the same square logo a
 - **Who sets it.** The organisation's admins only, from **Organisation Logo** in its ⋯ menu ("Organisation Logo ·
   Set" once it has one), or by choosing its badge at the top of its page. A member, and a team's admin who is not
   the organisation's admin, sees it and cannot change it (`403 admin_only`; `404 not_found` for anyone outside it).
-- **Upload, crop, store.** PNG, JPEG, WebP or SVG, up to 5 MB, cropped to a square (drag and zoom) with a live preview
-  at its page's size and the sidebar's 24 px, stored as a 256 by 256 PNG or WebP data URL of at most 15 000
+- **Upload, crop, store.** PNG, JPEG, WebP or SVG, up to 5 MB, cropped to a square (drag and zoom, with Padding and a
+  Transparent, White or Colour Background, contrast checked: [accounts.md "Padding and background"](accounts.md#teams))
+  with a live preview at its page's size and the sidebar's 24 px, stored as a 256 by 256 PNG or WebP data URL of at most 15 000
   characters (an SVG drawn to pixels at the crop). The server checks the role, the body's size (`413 logo_too_large`)
   and that the logo is a square PNG or WebP of 64 to 256 pixels whose bytes match its type (`400 logo_invalid`).
 - **Where it is kept.** One `settings` row (owner `organisation:<id>`, scope `organisation-logo`): no new table, no
@@ -297,11 +298,27 @@ the sidebar (if we choose to add it there later)"). It is the same square logo a
 ## Merging organisations
 
 An admin of two organisations can absorb one into the other (**Merge Organisations**, on the receiving
-organisation's ⋯ menu: the one to merge picked on the left, an arrow, this one on the right, "Keeps its name", and
-what moves listed under them; with no other organisation they run, it says so and how to become an admin of one): every team moves, every admin of the absorbed one becomes an admin of the receiving one,
+organisation's ⋯ menu; with no other organisation they run, it says so and how to become an admin of one): every team moves, every admin of the absorbed one becomes an admin of the receiving one,
 open requests move with them, and the absorbed organisation is closed (`deletedAt`, `mergedInto`). Its billing
 moves too ([../019-subscription/subscription.md](../019-subscription/subscription.md#organisations)): a merge is
 refused (`409 both_subscribed`) while both pay for Pro, so nobody pays twice; cancel one first.
+
+The dialog (owner's design, Option 1, Work Tracker 1837) stacks the two organisations as full-width rows, so neither
+name is ever cut off, however long:
+
+- **Merge**, first: a full-width picker button with the organisation's logo (else its initials), its full name
+  (wrapping) and its teams and people ("4 teams · 23 people"), and a rose **Closes after** tag on the row's label.
+  Pressing it opens a list of every other organisation the person runs, each with its logo, full name and counts and a
+  tick on the chosen one (a listbox: arrow keys, Home and End, Enter or Space to choose, Escape or Tab to close without
+  leaving the dialog). With one organisation to merge, the row shows it with no picker.
+- A down arrow joins the rows.
+- **Into**, below: this organisation's logo, full name and counts, and a green **Keeps its name** tag.
+- Under them, what moves, then "<the closing organisation's full name> then closes, and this can't be undone."
+
+The names come from the person's organisations list at once; the counts come from one read as the dialog opens
+(`GET /api/account/organisations/:id/merge`: the other organisations the reader runs, each with its live teams and
+its people, a person counted once whether in several teams or an admin too). Until it answers, or if it fails, the
+rows show the names alone.
 
 ## Deleting a team from the organisation
 
@@ -357,6 +374,7 @@ On both doors, as the team routes are ([accounts.md](accounts.md#the-api)):
 | `POST /api/account/organisations/:id/requests` `{ kind, teamId }`                                                       | asks to join a team (`join_team`) or for a team to move in (`add_team`)                                                                                                                                                                                                                                                                                                                                           |
 | `POST /api/account/organisations/:id/requests/:req/accept`                                                              | approves (admins; a team's own admins for `join_team`)                                                                                                                                                                                                                                                                                                                                                            |
 | `POST /api/account/organisations/:id/requests/:req/refuse`                                                              | declines (the same people), telling the person who asked                                                                                                                                                                                                                                                                                                                                                          |
+| `GET /api/account/organisations/:id/merge`                                                                              | `{ choices: [{ id, name, teams, people }] }`: the other organisations the reader runs, with their counts, for Merge Organisations (admins of `:id`)                                                                                                                                                                                                                                                               |
 | `POST /api/account/organisations/:id/merge` `{ from }`                                                                  | absorbs `from` (an admin of both)                                                                                                                                                                                                                                                                                                                                                                                 |
 | `POST /api/account/organisations/:id/import` `{ rows, createMissingTeams, createTeams?, sendEmails, check, fileName? }` | Import From CSV (admins): `rows` (1,000 at most, each `{ row, firstName, lastName, email, team, role }`) checked, and with `check: true` only reported (`{ rows, counts, newTeams }`); without it applied, each team in one batch (`{ rows, counts, newTeams, teams, failedTeams, emailsFailed }`); `413 too_many_rows`, `400 rows_invalid`                                                                       |
 

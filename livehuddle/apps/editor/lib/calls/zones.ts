@@ -16,6 +16,12 @@ export type CallZoning = {
   readonly self: string | null;
   readonly of: ReadonlyMap<string, string | null>;
   readonly stage?: CallStaging;
+  // Who is in which Meeting (docs/specs/012-collaboration/meetings.md "Hearing in a Meeting"): yours and each walker's
+  // meeting id, present only while anyone has one, so a Space with nobody in a Meeting pays nothing.
+  readonly meeting?: {
+    readonly self: string | null;
+    readonly of: ReadonlyMap<string, string | null>;
+  };
 };
 
 /** Everyone's zone, worked out once: yours and each walker's. */
@@ -26,5 +32,20 @@ export function zoning(
 ): CallZoning {
   const of = new Map<string, string | null>();
   if (zones.length > 0) for (const [id, at] of walkers) of.set(id, zoneAt(at, zones));
-  return { self: self && zones.length > 0 ? zoneAt(self, zones) : null, of };
+  const zoned = { self: self && zones.length > 0 ? zoneAt(self, zones) : null, of };
+  const meeting = meetingsOf(self, walkers);
+  return meeting ? { ...zoned, meeting } : zoned;
+}
+
+/** Everyone's meeting id, or null when nobody, you included, is in a Meeting. */
+function meetingsOf(
+  self: Point | null,
+  walkers: ReadonlyMap<string, Point>,
+): CallZoning['meeting'] | null {
+  let any = !!self?.meeting;
+  if (!any) for (const at of walkers.values()) if (at.meeting) any = true;
+  if (!any) return null;
+  const of = new Map<string, string | null>();
+  for (const [id, at] of walkers) if (at.meeting) of.set(id, at.meeting);
+  return { self: self?.meeting ?? null, of };
 }

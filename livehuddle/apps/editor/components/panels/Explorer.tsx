@@ -189,10 +189,12 @@ function ExplorerImpl({
                 }
               : undefined
           }
-          onCreate={(placement) =>
-            onNewDocument && !placement.folderId && !placement.teamId
+          // Create a Space, or Start a Meeting (variant 'meeting', docs/specs/012-collaboration/meetings.md), which
+          // always goes through /new?as=meeting.
+          onCreate={(placement, _app, variant) =>
+            onNewDocument && !variant && !placement.folderId && !placement.teamId
               ? onNewDocument()
-              : go(newDocumentHref(placement))
+              : go(newDocumentHref(placement, variant))
           }
           // The whole Explorer, on this address (@liveworkspace/workbench/lib/explorer-href.ts), on the same view. A full load: the editor
           // serves no /explorer page; the router answers it with liveworkspace's.

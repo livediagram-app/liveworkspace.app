@@ -2,8 +2,12 @@
 
 import { useRef, type ReactNode } from 'react';
 import { ChevronDownIcon, HoverCard } from '@livedesign/ui';
-import { isIconCatalogsLoaded } from '@liveworkspace/workbench/lib/icon-registry';
+import {
+  isBrandIconsLoaded,
+  isIconCatalogsLoaded,
+} from '@liveworkspace/workbench/lib/icon-registry';
 import { iconBrowseGroups } from './IconPickerTab';
+import { brandBrowseGroups } from './BrandPickerTab';
 import type { PaletteTileDef } from './palette-tile-defs';
 
 // The Toolbar strip's tiles for Icons (docs/specs/007-editor/toolbar-layout.md "More"): the
@@ -27,14 +31,20 @@ export type StripOpen = {
 export function catalogueStripGroups(categoryId: string): StripGroup[] | null {
   const cached = CACHE.get(categoryId);
   if (cached) return cached;
-  const groups = categoryId === 'icons' ? iconBrowseGroups() : null;
+  const groups =
+    categoryId === 'icons'
+      ? iconBrowseGroups()
+      : categoryId === 'brands'
+        ? brandBrowseGroups()
+        : null;
   if (!groups) return null;
   const strip = groups
     .filter((g) => g.items.length > 0)
     .map(({ id, label, icon }) => ({ id, label, icon }));
   // Built once the catalogues have landed, after which they never change: about 1 ms a build (Icons) on every strip
   // render otherwise.
-  if (isIconCatalogsLoaded()) CACHE.set(categoryId, strip);
+  if (categoryId === 'brands' ? isBrandIconsLoaded() : isIconCatalogsLoaded())
+    CACHE.set(categoryId, strip);
   return strip;
 }
 

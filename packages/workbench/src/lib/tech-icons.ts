@@ -25,7 +25,7 @@
 // of the editor's first-load JS. Nothing here may import the data module
 // statically.
 
-import type { TechIconDef, TechProvider } from '@liveworkspace/icons';
+import type { ColouredMarkDef, TechIconDef, TechProvider } from '@liveworkspace/icons';
 import { getLoadedTechIconCatalog, getTechIconLoaded } from './icon-registry';
 
 // The catalogue types live in @liveworkspace/icons (shared with the Workers'
@@ -48,11 +48,12 @@ export const TECH_PROVIDERS: { id: TechProvider; label: string }[] = [
 // first-load module — only the colour/glyph data waits on the async chunk.
 export { isTechIconId, TECH_ICON_IDS } from '@liveworkspace/icons';
 
-// Resolves the full definition (colour + glyph markup). Returns undefined for
+// Resolves the full definition (colour + glyph markup) of a Technology or a Brands mark
+// (docs/specs/010-palette/brand-icons.md: the same icon element). Returns undefined for
 // an unknown id AND until the async catalogue chunk has loaded — check
 // `isTechIconId` to tell "not a tech icon" from "data still in flight"
 // (tech-icon-glyph.tsx uses exactly that split to paint a skeleton tile).
-export function getTechIcon(id: string | undefined): TechIconDef | undefined {
+export function getTechIcon(id: string | undefined): ColouredMarkDef | undefined {
   return getTechIconLoaded(id);
 }
 

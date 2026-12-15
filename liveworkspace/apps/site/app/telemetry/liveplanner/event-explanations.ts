@@ -839,6 +839,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone saved a card type that now inherits its fields, tabs, states and display from another type.',
   'Plan|Unlinked|CardTypeBase':
     'Someone detached a card type from the type it inherited from, keeping a copy of its settings.',
+  'Plan|Opened|CardAskAi':
+    'Someone asked Plan AI about a card from the card itself (its Ask AI button or the composer’s Ask AI side).',
+  'Plan|Changed|CardLayout':
+    'Someone picked another layout for a card type, changing how its cards open in the card panel.',
   'Plan|Linked|LinkedCard':
     'Someone linked an existing card to this one from a Linked as section (Link Existing).',
   'Plan|Linked|LinkedCardMoved':

@@ -36,8 +36,8 @@ The drawer and the modal carry the
 tiles in perspective under a sun and a drifting cloud, the sun in the accent rising into place, motion allowing. The
 title is **Space Settings**, its line "For <tab name> only. Copy them to every tab of the Space below."
 
-- **Three sections**, as a row of three tiles with glyphs under the header: **Floor**, **Weather** and
-  **Night & Day**. One shows at a time; Floor first. The body keeps one steady height whichever is shown (it scrolls
+- **Four sections**, as a row of tiles with glyphs under the header (four across on a desktop, two by two on a phone):
+  **Floor**, **Weather**, **Night & Day** and **Opens As** (Work Tracker 1824). One shows at a time; Floor first. The body keeps one steady height whichever is shown (it scrolls
   inside on a short screen), so the screen never jumps.
 - **Floor**: the fifteen floors as picture tiles, exactly as [Floors](floors.md#the-floors) lists and draws them (three
   across on a phone, five on a desktop), the tab's floor ringed.
@@ -63,6 +63,10 @@ title is **Space Settings**, its line "For <tab name> only. Copy them to every t
   through the day. A tile is marked while the tab's hour is exactly its own.
   A viewer with **Always Daylight** on (Settings > Appearance) still sees Day: that is their own preference, and the
   section says so to an editor who has it on.
+- **Opens As**: two tiles, **Space** ("Everyone walks in and hears who is near.") and **Meeting** ("Everyone lands
+  in a video call grid, the Space one press away."), the tab's choice ringed. What it does is
+  [Meetings](../012-collaboration/meetings.md#opens-as-the-tabs-default): the first time each visit someone walks into
+  the tab, a Meeting tab puts them in its Meeting. Stored as `opensAs` (below).
 - **The footer**: "Changes apply to this tab only." and a **Copy to All Tabs** button (a glyph of stacked tabs), its
   hover card "Give every tab of this Space this tab's floor, weather and night and day. One undo puts them back." It is
   greyed on a Space with one tab.
@@ -75,7 +79,7 @@ title is **Space Settings**, its line "For <tab name> only. Copy them to every t
   dismisses it, nothing rolled back.
 - **One undo step each**: a pick and a whole slider drag (not one per tick). Picking what the tab
   already has does nothing (no undo step, no event).
-- **Copy to All Tabs** gives every other tab of the Space this tab's floor, weather and night and day (a setting this
+- **Copy to All Tabs** gives every other tab of the Space this tab's floor, weather, night and day and Opens As (a setting this
   tab leaves at its default clears the others' to the default too), as **one** undo step, and says what it did in a
   toast ("Copied this tab's Space Settings to 3 other tabs."). A tab not yet opened in this browser is loaded first, so
   none is skipped; one that cannot load keeps its own, and the toast says so. Nothing else about the tabs changes.
@@ -90,6 +94,7 @@ tab edit does (a `tab-meta` patch to the room, the tab's autosave).
 | Floor       | `backgroundPattern` | a floor id or `blank` ([Floors](floors.md)) | the theme's own pattern, as always        |
 | Weather     | `weather`           | `clear`, `clouds`, `rain`, `snow`           | Automatic: the shared, occasional weather |
 | Night & Day | `timeOfDay`         | an hour, 0 to under 24, in quarter hours    | the cycle: each viewer's own clock        |
+| Opens As    | `opensAs`           | `meeting`                                   | Space: everyone walks in, as always       |
 
 - **No migration.** Nothing was stored for the weather or the light before: Automatic and the cycle are what every
   stored Space already showed, so an absent field reads as exactly that and old Spaces keep their look. The floor was
@@ -116,6 +121,7 @@ The room drops a Participant's or Viewer's tab change whatever sends it (`share-
 - A weather pick: `track('Canvas', 'Changed', 'Weather')`; Follow the Clock: `'DayNightCycle'`; a moment or a slider
   drag: `'TimeOfDay'` (debounced, once a drag).
 - Copy to All Tabs: `track('Tab', 'Changed', 'SpaceSettingsAllTabs')`.
+- An Opens As pick: `track('Canvas', 'Changed', 'OpensAs')`.
 
 ## Out of scope
 

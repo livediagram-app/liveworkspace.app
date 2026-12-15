@@ -6,6 +6,7 @@ liveplanner shows no palette ([Plan mode](../026-plan/plan-mode.md#no-palette)).
 presets the model and the element menu still use: the icon and technology marks an element can carry, stickers,
 emoji glyphs, the style presets of the element menu's Presets category, and the Behaviours family.
 
+- ./brand-icons.md - when working on Brand icons: the Brands palette category of full-colour SaaS tool marks (Jira, Slack, Notion, GitHub, Figma and 80 more) from Simple Icons, their licence, the same icon element as Technology marks, and their own lazily loaded chunk
 - ./technology-icons.md - when working on Technology icons: Technology palette category: full-colour AWS / Azure / generic-infra brand icons for architecture diagrams
 - ./style-presets.md - when working on Style presets: One-click Presets category: theme colour + border variations for shapes, animated line styles for arrows
 - ./emoji-icons.md - when working on emoji icon entries: the `text` prim, its two renderers, and why an emoji needs no special casing

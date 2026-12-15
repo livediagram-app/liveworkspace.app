@@ -21,6 +21,7 @@ const TYPE_KEYS = {
   detailsLabel: true,
   detailsGlyph: true,
   tabs: true,
+  layout: true,
   statuses: true,
   excludedStatuses: true,
   defaultStatus: true,

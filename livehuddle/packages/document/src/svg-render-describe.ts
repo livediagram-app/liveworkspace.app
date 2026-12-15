@@ -18,7 +18,12 @@ import { fontIdsUsed, resolveFontStack } from '@liveworkspace/model-core/fonts';
 import { elementFontId, isFinish, resolveFinish, type Finish } from './finish';
 import { hasRichFormatting } from '@liveworkspace/model-core/rich-text';
 import { iconCaptionBand } from '@liveworkspace/model-core/icon-size';
-import { fontSizeFor, labelMaxWidth } from '@liveworkspace/element-model/svg-render-primitives';
+import {
+  fitIconCaption,
+  fontSizeFor,
+  labelMaxWidth,
+  laneTitleMeasure,
+} from '@liveworkspace/element-model/svg-render-primitives';
 import { BEHAVIOUR_FACE_SHAPES } from './svg-render-faces';
 import { SHAPE_KINDS } from './shape-kinds';
 import { isSeatingShape } from './seating';
@@ -235,7 +240,7 @@ export function describeBoxedExport(
       ? resolveIconArt?.(el.iconId)
       : undefined;
   if (iconArt) {
-    const size = fontSizeFor(el.textSize);
+    const baseSize = fontSizeFor(el.textSize);
     // The caption lives in its own band — the complement of the glyph band
     // (iconCaptionBand, docs/specs/010-palette/technology-icons.md) — so it can never stack over the art: a
     // centre caption takes the vertical band the glyph doesn't, a left/right
@@ -243,6 +248,16 @@ export function describeBoxedExport(
     // editor's captionBandClass exactly.
     const alignX = el.textAlignX ?? 'center';
     const band = iconCaptionBand(el);
+    // A caption reads in whole words, a word too wide for its band stepping it down a size first, laid out as the
+    // canvas lays it out (fitIconCaption, docs/specs/010-palette/technology-icons.md "The caption reads in whole words").
+    const captionWidth = Math.max(24, band.width - 16);
+    const caption =
+      el.label && el.textSize !== 'scale'
+        ? fitIconCaption(el.label, captionWidth, baseSize, (px) =>
+            laneTitleMeasure(px, !!el.textBold, !!el.textItalic, fontFamily),
+          )
+        : null;
+    const size = caption?.px ?? baseSize;
     const labelY =
       band.valign === 'top'
         ? band.y + size
@@ -260,17 +275,17 @@ export function describeBoxedExport(
       shape: { kind: 'icon', art: iconArt, fill, stroke },
       label: el.label
         ? {
-            text: el.label,
+            text: caption ? caption.lines.join('\n') : el.label,
             x: labelX,
             y: labelY,
             anchor: alignX === 'left' ? 'start' : alignX === 'right' ? 'end' : 'middle',
-            // A multi-line caption stacks INTO its band from its anchored
-            // edge — a bottom caption grows upward, not off the bottom of
-            // the element; a side caption centres on the glyph's row.
+            // A multi-line caption hangs from the glyph's side of its band, so
+            // its second line grows away from the mark, never over it; a side
+            // caption centres on the glyph's row.
             valign: band.valign,
             // Wraps at the caption band, so a long side caption breaks at
             // its half of the box instead of running under the glyph.
-            maxWidth: Math.max(24, band.width - 16),
+            maxWidth: captionWidth,
             color: el.textColor ?? defaultTextColor(el, surface),
             size,
             bold: !!el.textBold,

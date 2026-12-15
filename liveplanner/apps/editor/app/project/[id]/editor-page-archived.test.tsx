@@ -24,7 +24,7 @@ vi.mock('@/components/chrome/EditorHeader', () => ({
 }));
 vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
 vi.mock('@liveworkspace/workbench/lib/icon-registry', () => ({
-  ensureIconCatalogs: async () => {},
+  ensureCoreIconCatalogs: async () => {},
 }));
 vi.mock('@liveworkspace/workbench/lib/idle-prefetch', () => ({
   prefetchWhenIdle: () => undefined,

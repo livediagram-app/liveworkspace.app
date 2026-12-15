@@ -12,7 +12,7 @@ import { answer, error, json, readBody } from '../account-api/http.ts';
 import { askToAddTeam } from './moves.ts';
 import { searchOrganisations } from './names.ts';
 import { dismissNotice } from './notices.ts';
-import { readOrganisation } from './reads.ts';
+import { readMergeChoices, readOrganisation } from './reads.ts';
 import { readLogoBody, setOrganisationLogo } from '../space-logos.ts';
 import { isOrganisationId } from './shared.ts';
 import {
@@ -124,6 +124,12 @@ export async function organisationRoutes(
       return answer(await answerOrganisationRequest(db, actor, id, subId, action === 'accept'));
     }
     return null;
+  }
+  // Merge Organisations' choices, with their counts: the other organisations the reader runs (admins of this one).
+  if (sub === 'merge' && !subId && method === 'GET') {
+    const choices = await readMergeChoices(db, id, actor.id);
+    if (choices === 'admin_only') return error(403, 'admin_only');
+    return choices ? json({ choices }) : error(404, 'not_found');
   }
   if (sub === 'merge' && !subId && method === 'POST') {
     return answer(await mergeOrganisations(db, actor, id, (await readBody(request)).from));

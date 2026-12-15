@@ -6,10 +6,18 @@
 // (Work Tracker 1720), Trash, then People, Usage with Pro on, and for its admins Audit Log), and the open tab. On a phone the menu also holds Help, which leaves the Files
 // tab's one-row toolbar there (Work Tracker 1516). The People tab is drawn here; the Dashboard, Files, Assets, Trash and the
 // Audit Log come in from the caller, which owns the lists and loads the log's code only when it is opened. The Dashboard
-// reads the team's members from here (DashTeamContext), so its People costs no second request.
+// reads the team's members from here (DashTeamContext), so its People costs no second request. Inside one of the
+// team's folders the page stays, Files lit, with the folder under it, and the badge and name open the team
+// (one-explorer.md "A folder keeps its space's head", Work Tracker 1836).
 
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { useAssetKinds, useFilesCount, useSpaceTabNav } from '../../explorer/space-tabs/hooks';
+import {
+  useAssetKinds,
+  useFilesCount,
+  useOpenSpace,
+  useSpaceTabNav,
+} from '../../explorer/space-tabs/hooks';
+import { OpenSpaceMark, SpaceTitle } from '../../explorer/space-tabs/SpaceTitle';
 import { SPACE_PANEL_CLASS } from '../../explorer/space-tabs/steady';
 import { teamMemberSelector, useRingArrived } from '../../explorer/space-dash/ring-arrived';
 import { DashTeamContext } from '../../explorer/space-dash/team-context';
@@ -17,6 +25,7 @@ import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
 import {
   assetKindOfView,
   assetsViewOf,
+  inFolderView,
   spaceTabIdOf,
   type AssetKind,
   type SpaceTab,
@@ -116,8 +125,10 @@ export function TeamView({
   // The team view's own tabs are in its address (the Dashboard, the default, rides none); Assets and Trash are views of
   // their own (goSpaceTab). The Files lens stays with Files alone. Here, in the team view's chunk.
   const teamId = details.team.id;
+  const openSpace = useOpenSpace(space);
   const go = (next: SpaceTab) => {
-    if (next === shown) return;
+    // In a folder Files is lit, and pressing it opens the team's Files root.
+    if (next === shown && !(next === 'files' && inFolderView(view))) return;
     if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
     else if (next === 'files')
       navigate(withLens(teamFilesView(teamId), view.kind === 'team' ? viewLens(view) : ''));
@@ -146,6 +157,7 @@ export function TeamView({
         onPeople={() => {
           go('people');
         }}
+        onOpen={openSpace}
         helpHref={helpHref}
       />
       <SpaceTabs
@@ -258,6 +270,7 @@ function TeamHeader({
   actions,
   onInvite,
   onPeople,
+  onOpen,
   helpHref,
 }: {
   details: TeamDetails;
@@ -265,6 +278,8 @@ function TeamHeader({
   onInvite: () => void;
   /** Opens the People tab: the members' discs lead there, as the tab does. */
   onPeople: () => void;
+  /** Opens the team: inside one of its folders, from the badge and the name; null on the team's own page. */
+  onOpen: (() => void) | null;
   /** The team's help article: a row of the menu on a phone, where the Library's toolbar leaves Help out. */
   helpHref?: string;
 }) {
@@ -344,18 +359,29 @@ function TeamHeader({
       <div
         className={`flex min-w-0 items-center gap-4 ${buttons ? 'sm:min-w-[18rem] sm:flex-1' : 'flex-1'}`}
       >
-        <SpaceBadge
-          logo={team.logo ?? null}
-          initials={initialsOf(team.name)}
-          tone="team"
-          onChange={actions.askLogo}
-          label={team.logo ? 'Change Team Logo' : 'Add a Team Logo'}
-        />
+        {/* In a folder the badge opens the team, never the logo's dialog (the ⋯ menu keeps Team Logo). */}
+        {onOpen ? (
+          <OpenSpaceMark onOpen={onOpen}>
+            <SpaceBadge
+              logo={team.logo ?? null}
+              initials={initialsOf(team.name)}
+              tone="team"
+              onChange={null}
+              label={team.name}
+            />
+          </OpenSpaceMark>
+        ) : (
+          <SpaceBadge
+            logo={team.logo ?? null}
+            initials={initialsOf(team.name)}
+            tone="team"
+            onChange={actions.askLogo}
+            label={team.logo ? 'Change Team Logo' : 'Add a Team Logo'}
+          />
+        )}
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1 className="m-0 min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 max-sm:text-xl dark:text-slate-100">
-              <bdi>{team.name}</bdi>
-            </h1>
+            <SpaceTitle name={team.name} onOpen={onOpen} />
             {tier === 'Free' ? (
               <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600">
                 <span className="text-optical-line">Free Plan</span>
@@ -400,7 +426,7 @@ function TeamHeader({
           <button
             type="button"
             onClick={onInvite}
-            className="relative touch-target-y inline-flex h-9 cursor-pointer whitespace-nowrap items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-700 max-sm:flex-1 dark:bg-brand-500 dark:hover:bg-brand-600"
+            className="relative touch-target-y inline-flex h-9 cursor-pointer whitespace-nowrap items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-800 max-sm:flex-1 dark:bg-brand-600 dark:hover:bg-brand-700"
           >
             <PlusIcon />
             Invite People

@@ -11,9 +11,21 @@ export type TabWeather = (typeof TAB_WEATHERS)[number];
 export const TIME_OF_DAY_STEP = 0.25;
 
 /** What Copy to All Tabs carries from one tab to the others. */
-export const SPACE_SETTINGS_KEYS = ['backgroundPattern', 'weather', 'timeOfDay'] as const;
+export const SPACE_SETTINGS_KEYS = [
+  'backgroundPattern',
+  'weather',
+  'timeOfDay',
+  'opensAs',
+] as const;
 
-type WithSettings = { weather?: TabWeather; timeOfDay?: number };
+/**
+ * Opens As (docs/specs/012-collaboration/meetings.md "Opens As"): what a tab opens as. Space is no setting at all (an
+ * absent field, every tab stored before Meetings); Meeting is the one stored value.
+ */
+export const TAB_OPENS_AS = ['meeting'] as const;
+export type TabOpensAs = 'space' | (typeof TAB_OPENS_AS)[number];
+
+type WithSettings = { weather?: TabWeather; timeOfDay?: number; opensAs?: 'meeting' };
 
 /** The tab's fixed weather, or null for Automatic (absent, or a value this build does not know). */
 export function tabWeatherOf(tab: { weather?: unknown }): TabWeather | null {
@@ -71,4 +83,19 @@ export function withSpaceSettingsOf<T extends object>(target: T, source: T): T {
     else next[key] = from[key];
   }
   return next as T;
+}
+
+/** What the tab opens as: Meeting only for exactly the stored value, Space for absent or anything else. */
+export function tabOpensAsOf(tab: { opensAs?: unknown }): TabOpensAs {
+  return tab.opensAs === 'meeting' ? 'meeting' : 'space';
+}
+
+/** The tab set to open as `as` (Space: the field removed). The same object when nothing changes. */
+export function withTabOpensAs<T extends WithSettings>(tab: T, as: TabOpensAs): T {
+  if (as === 'space') {
+    if (!('opensAs' in tab)) return tab;
+    const { opensAs: _cleared, ...rest } = tab;
+    return rest as T;
+  }
+  return tab.opensAs === 'meeting' ? tab : { ...tab, opensAs: 'meeting' };
 }

@@ -9,6 +9,6 @@ export type TemplateCatalogueResponse = {
 
 // GET /api/icons?query=&limit=: the best icons for the query, and how many more matched.
 export type IconSearchResponse = {
-  icons: { id: string; label: string; set: 'line' | 'technology' }[];
+  icons: { id: string; label: string; set: 'line' | 'technology' | 'brand' }[];
   more: number;
 };

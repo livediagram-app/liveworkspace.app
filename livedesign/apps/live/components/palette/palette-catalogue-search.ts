@@ -1,14 +1,22 @@
 // The Toolbar strip's Search over the open-ended catalogues (docs/specs/007-editor/toolbar-layout.md
-// "Search: every element type"): Icons and Stickers, each entry a dynamic tile
+// "Search: every element type"): Icons, Stickers and Brands, each entry a dynamic tile
 // (palette-dynamic-tiles) so it places as its category's own tile does. Only the catalogues the
 // palette on screen offers are searched (paletteOffer: its mode's, and in Pages mode its kind's).
 import type { EditorMode, Element } from '@livedesign/design';
-import { paletteRank, type IconDef, type StickerDef } from '@liveworkspace/icons';
+import {
+  isBrandIconId,
+  paletteRank,
+  type BrandIconDef,
+  type IconDef,
+  type StickerDef,
+} from '@liveworkspace/icons';
+import { getLoadedBrandIconCatalog } from '@liveworkspace/workbench/lib/icon-registry';
+import { brandSearchKeywords } from '@liveworkspace/workbench/lib/brand-icons';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { getStickerCatalog } from '@liveworkspace/workbench/lib/stickers';
 import { paletteOffer, type PaletteCatalogueId } from './palette-layouts';
 import type { PaletteKind } from '@/lib/palette-kind';
-import { iconTileDef, stickerTileDef } from './palette-dynamic-tiles';
+import { brandTileDef, iconTileDef, stickerTileDef } from './palette-dynamic-tiles';
 import type { PaletteTileDef } from './palette-tile-defs';
 
 // Matches shown per catalogue: five rows of the popover's three-wide grid. The catalogue's own
@@ -42,6 +50,15 @@ const STICKERS: Catalogue<StickerDef> = {
   keywords: (s) => `${s.keywords} ${s.id} ${s.kind === 'badge' ? s.text : ''}`,
   tile: stickerTileDef,
 };
+// Brands (docs/specs/010-palette/brand-icons.md): by name, alias ("JIRA", "G Suite"), use and group.
+const BRANDS: Catalogue<BrandIconDef> = {
+  category: 'brands',
+  entries: getLoadedBrandIconCatalog,
+  id: (b) => b.id,
+  name: (b) => b.label,
+  keywords: brandSearchKeywords,
+  tile: brandTileDef,
+};
 
 /** A catalogue's best matches for a non-empty query, ranked as the element tiles are, capped. */
 function matchesIn<T>(cat: Catalogue<T>, query: string): PaletteTileDef[] {
@@ -57,17 +74,19 @@ function matchesIn<T>(cat: Catalogue<T>, query: string): PaletteTileDef[] {
     .map((r) => cat.tile(r.entry));
 }
 
-/** The catalogue entries on the tab, by catalogue: an icon is an icon shape carrying its id (a Technology mark's id,
- *  which no catalogue here holds, matches nothing), a sticker a shape carrying its sticker id. */
+/** The catalogue entries on the tab, by catalogue: an icon or a brand mark is an icon shape carrying its id (a
+ *  Technology mark's id, which no catalogue here holds, matches nothing), a sticker a shape carrying its sticker id. */
 function idsOnTab(elements: readonly Element[]) {
   const icons = new Set<string>();
+  const brands = new Set<string>();
   const stickers = new Set<string>();
   for (const el of elements) {
     if (el.type !== 'shape') continue;
     if (el.stickerId) stickers.add(el.stickerId);
-    else if (el.shape === 'icon' && el.iconId) icons.add(el.iconId);
+    else if (el.shape === 'icon' && el.iconId)
+      (isBrandIconId(el.iconId) ? brands : icons).add(el.iconId);
   }
-  return { icons, stickers };
+  return { icons, brands, stickers };
 }
 
 function onTab<T>(cat: Catalogue<T>, ids: Set<string>): PaletteTileDef[] {
@@ -86,6 +105,7 @@ export function searchCatalogueTiles({
   pagesKind,
   tabElements = [],
   loaded = true,
+  brands = false,
 }: {
   query: string;
   mode: EditorMode;
@@ -95,6 +115,8 @@ export function searchCatalogueTiles({
   // Whether the catalogues have loaded (useIconCatalogs): a component passes the subscription's value so the React
   // Compiler re-runs this when they land. Before then they hold nothing to list.
   loaded?: boolean;
+  // Whether the Brands marks have loaded (useBrandIcons), passed for the same reason; until then none are listed.
+  brands?: boolean;
 }): PaletteTileDef[] {
   if (!loaded) return [];
   const browsing = !query.trim();
@@ -107,5 +129,6 @@ export function searchCatalogueTiles({
   };
   add(ICONS, ids?.icons);
   add(STICKERS, ids?.stickers);
+  if (brands) add(BRANDS, ids?.brands);
   return out;
 }

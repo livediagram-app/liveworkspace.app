@@ -46,6 +46,7 @@ const TAGLINES: Readonly<Record<string, string>> = {
   build: 'Frames, stacks and tables that hold other work.',
   concepts: 'Ideas laid out as one element that arranges itself.',
   technology: 'Cloud and infrastructure marks for architecture.',
+  brands: 'The SaaS tools your team works in.',
   media: 'Pictures and people.',
   data: 'Charts and meters that read at a glance.',
   components: 'Ready-made blocks that follow the theme.',

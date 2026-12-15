@@ -27,6 +27,29 @@ export const createDoorLine = (hostKind: string): string =>
 export const CONNECT_DOOR_LINE =
   'Pick from your recent files across every app, or find one by name.';
 
+/** The doors step's explainer (Work Tracker 1840): its heading, and its three points, each true to the spec. */
+export const EXPLAINER_HEADING = 'What connecting does';
+
+export type ConnectingPoint = { id: 'tab' | 'role' | 'own'; title: string; line: string };
+
+export const connectingPoints = (hostKind: string): readonly ConnectingPoint[] => [
+  {
+    id: 'tab',
+    title: 'Opens as a tab here',
+    line: "With its app's logo and name. Turn on both ways for a tab back.",
+  },
+  {
+    id: 'role',
+    title: 'At the role you pick',
+    line: `Anyone who can open this ${hostKind} can open it, at the role you pick.`,
+  },
+  {
+    id: 'own',
+    title: 'Still its own file',
+    line: 'Removing the tab never touches it, and its Share lists the link.',
+  },
+];
+
 /** The gallery's line: where the new file lands, said before anything is picked. */
 export const galleryLine = (hostManaged: boolean): string =>
   hostManaged

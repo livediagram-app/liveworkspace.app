@@ -406,6 +406,34 @@ export function dropThisBrowserConversion(): void {
   window.history.replaceState(null, '', url);
 }
 
+// ---------- Making one in Offline ----------------------------------------------------------------------------------
+// New in Offline (one-explorer.md "New in Offline"): the app's new-item route, asked to keep the new item in this
+// browser and file it in one local folder once made. `root` is Offline's root.
+
+export const THIS_BROWSER_NEW_PARAM = 'offline';
+const NEW_AT_ROOT = 'root';
+
+/** The app's new-item route (`newPath`), asked for a new item kept Offline in `folderId` (null: Offline's root).
+ *  `variant` is one of the app's other ways to make its kind (`?as=`, as the Explorer's New sends it: livehuddle's
+ *  Start a Meeting). */
+export function thisBrowserNewHref(
+  newPath: string,
+  folderId: string | null,
+  variant?: string,
+): string {
+  const params = new URLSearchParams({ [THIS_BROWSER_NEW_PARAM]: folderId ?? NEW_AT_ROOT });
+  if (variant) params.set('as', variant);
+  return `${newPath}${newPath.includes('?') ? '&' : '?'}${params}`;
+}
+
+/** What a new-item route's address asks for Offline: the local folder to file it in (null: the root), or null when it
+ *  asks for nothing kept Offline. */
+export function readThisBrowserNew(search: string): { folderId: string | null } | null {
+  const value = new URLSearchParams(search).get(THIS_BROWSER_NEW_PARAM)?.trim();
+  if (!value) return null;
+  return { folderId: value === NEW_AT_ROOT ? null : value };
+}
+
 // ---------- Deleting one ---------------------------------------------------------------------------------------------
 // Nothing else holds an item kept only in this browser, so Delete is for good and always asked first, in the same words
 // wherever it is asked: the Explorer's dialog (page and panel) and the editor's handed-over Delete.

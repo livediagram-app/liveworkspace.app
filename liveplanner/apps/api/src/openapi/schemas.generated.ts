@@ -3648,6 +3648,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
+  "CardPanelLayout": {
+    "enum": [
+      "command-center",
+      "bento-hero",
+      "work-conversation",
+      "card-story"
+    ],
+    "type": "string"
+  },
   "CardPreview": {
     "additionalProperties": false,
     "properties": {
@@ -9174,6 +9183,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "label": {
         "type": "string"
       },
+      "layout": {
+        "$ref": "#/components/schemas/CardPanelLayout"
+      },
       "newTitle": {
         "type": "string"
       },
@@ -11353,6 +11365,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "glyph": {
         "$ref": "#/components/schemas/PlanGlyphId"
       },
+      "layout": {
+        "$ref": "#/components/schemas/CardPanelLayout"
+      },
       "name": {
         "type": "string"
       }
@@ -12332,6 +12347,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "description": "One pull request's state as a plan holds it.",
     "properties": {
+      "author": {
+        "type": "string"
+      },
       "cards": {
         "items": {
           "type": "string"
@@ -12344,8 +12362,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "key": {
         "type": "string"
       },
+      "reviewers": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
       "state": {
         "$ref": "#/components/schemas/PullRequestState"
+      },
+      "suites": {
+        "$ref": "#/components/schemas/PullRequestSuiteCounts"
       },
       "title": {
         "type": "string"
@@ -12363,6 +12390,27 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "title",
       "state",
       "updatedAt"
+    ],
+    "type": "object"
+  },
+  "PullRequestSuiteCounts": {
+    "additionalProperties": false,
+    "description": "A pull request's newest commit's check suites by result.",
+    "properties": {
+      "failing": {
+        "type": "number"
+      },
+      "passing": {
+        "type": "number"
+      },
+      "running": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "passing",
+      "failing",
+      "running"
     ],
     "type": "object"
   },

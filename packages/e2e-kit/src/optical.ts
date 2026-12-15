@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { discover, SHAPE, type Probe } from './optical-discover';
-import { inheritedSnap } from './optical-snap';
+import { inheritedSnap, svgSnap } from './optical-snap';
 
 // Optical alignment audit (docs/specs/004-interface-design/optical-alignment.md; the algorithm is
 // .../blueprints/optical-alignment.md, "Ink audit"). Finds every small painted shape that frames a glyph
@@ -168,7 +168,10 @@ export async function auditOptical(page: Page): Promise<OpticalReport> {
         : t && t.right > h.otherRight
           ? boxLeft + t.right
           : inkRight;
-      fail(p, `content, horizontal [${h.intent}]`, (left + right) / 2 - cx);
+      // A lone glyph read by its ink is judged where its layout puts it: the whole-pixel snap the browser gives
+      // the SVG at this position is not the shape's (optical-snap.ts svgSnap).
+      const snapped = !h.controls && p.glyph ? svgSnap(p.glyph.left) * p.glyph.scale : 0;
+      fail(p, `content, horizontal [${h.intent}]`, (left + right) / 2 - cx - snapped);
     }
     if (p.iconsOnly && p.vertical) fail(p, 'ink, vertical', midX(ink.top, ink.bottom) - cy);
     if (p.capsOnly && p.vertical) {

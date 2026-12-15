@@ -14,6 +14,7 @@ import {
 } from '@/lib/mini-view/mini-view-people';
 import { closeMiniView, useMiniViewWindow } from '@/lib/mini-view/mini-view-window';
 import { MiniView } from './MiniView';
+import { useMeeting } from '@/lib/meeting/meeting-store';
 
 const heardNow = () => callSelf().heard;
 
@@ -54,7 +55,9 @@ function OpenMiniView({
   const heard = useSyncExternalStore(onCallSelf, heardNow, heardNow);
   // Keyed by value: the rows' array changes on every coarse tick, the facts the window shows rarely.
   const [peopleOf] = useState(keyedMiniPeople);
-  const people = peopleOf({ self, rows, heard });
+  // Your own Meeting, said beside your name (meetings.md "Staying in the Space").
+  const inMeeting = useMeeting() !== null;
+  const people = peopleOf({ self: inMeeting ? { ...self, meeting: true } : self, rows, heard });
   // A React root of its own in the window, not a portal: a portal's events travel the React tree, so a press in the
   // window reached the canvas's capture handlers above the characters layer and walked your character to where it
   // landed (blueprint: space-mini-view.md "The host").

@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ICON_DND_MIME, PALETTE_DND_MIME, STICKER_DND_MIME } from '@/lib/dnd-mime';
+import {
+  ICON_DND_MIME,
+  PALETTE_DND_MIME,
+  STICKER_DND_MIME,
+  TECH_ICON_DND_MIME,
+} from '@/lib/dnd-mime';
 import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
 import { tileDragStart } from './palette-tile-drag';
 
@@ -28,6 +33,14 @@ function drag(action: Parameters<typeof tileDragStart>[0]) {
 
 describe('tileDragStart', () => {
   beforeEach(() => vi.mocked(setPaletteDragPreview).mockClear());
+
+  // docs/specs/010-palette/brand-icons.md: a Brands mark never folds into a shape it is dropped on.
+  it('carries a Brands mark on the coloured-mark type, never the line-art icon type', () => {
+    const { data } = drag({ type: 'icon', iconId: 'brand-jira' });
+    expect(data.get(TECH_ICON_DND_MIME)).toBe('brand-jira');
+    expect(data.has(ICON_DND_MIME)).toBe(false);
+    expect(drag({ type: 'icon', iconId: 'database' }).data.get(ICON_DND_MIME)).toBe('database');
+  });
 
   it('carries a shape kind and publishes its footprint for the ghost', () => {
     const { data, dataTransfer } = drag({ type: 'shape', kind: 'speech-bubble' });

@@ -5,6 +5,7 @@
 // is a separate subpath the index never re-exports. The editor builds the
 // same resolver shape from its async icon-registry instead.
 
+import { BRAND_ICON_CATALOG } from './brand-icon-catalog';
 import { ICON_CATALOG_1 } from './icon-catalog-1';
 import { ICON_CATALOG_2 } from './icon-catalog-2';
 import { ICON_CATALOG_3 } from './icon-catalog-3';
@@ -19,16 +20,20 @@ import {
   type StickerArt,
 } from './sticker-markup';
 import { TECH_ICON_CATALOG } from './tech-icon-catalog';
+import type { ColouredMarkDef } from './types';
 
 const stickerById = new Map(STICKER_CATALOG.map((s) => [s.id, s]));
-const techById = new Map(TECH_ICON_CATALOG.map((i) => [i.id, i]));
+// The coloured marks: Technology and Brands (docs/specs/010-palette/brand-icons.md), one render path.
+const techById = new Map<string, ColouredMarkDef>(
+  [...TECH_ICON_CATALOG, ...BRAND_ICON_CATALOG].map((i) => [i.id, i]),
+);
 const lineById = new Map(
   [...ICON_CATALOG_1, ...ICON_CATALOG_2, ...ICON_CATALOG_3].map((i) => [i.id, i]),
 );
 
 // Resolve an element's `iconId` to renderable art, or undefined for an
 // unknown id (the renderer then falls back to its box-with-label output).
-// Tech ids win, mirroring the editor's render dispatch (isTechIconId).
+// Coloured marks (Technology and Brands) win, mirroring the editor's render dispatch (isTechIconId).
 export function resolveIconExportArt(iconId: string): IconExportArt | undefined {
   const tech = techById.get(iconId);
   if (tech) return { markup: techIconArtMarkup(tech), colored: true };

@@ -1,0 +1,80 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Brands',
+  description:
+    'Full-colour marks for the SaaS tools teams use, such as Jira, Confluence, Slack, Notion, GitHub and Figma, for process maps, tool landscapes and slides.',
+  path: '/help/palette/brands/',
+});
+
+<ArticleLayout path="palette/brands" title="Brands" description="The marks of the everyday tools your team works in, in their own colours." categoryTitle="Palette" categorySlug="palette" subArticles={getSubArticles("brands")}>
+
+The **Brands** category holds full-colour marks for the SaaS tools teams draw in process maps, tool landscapes, integration diagrams, slides and plans: Atlassian, Jira, Confluence, Trello, Notion, Slack, Microsoft Teams, Google Workspace, Microsoft 365, GitHub, GitLab, Figma, Miro, Asana, Linear, Salesforce, HubSpot, Zoom, Stripe, Zapier, Datadog and many more. No more pasting screenshots of logos.
+
+<AppNote app="livediagram">
+  Brands is on the palette strip in Diagram mode, after Tech, and in Workshop mode, after Icons.
+</AppNote>
+
+<AppNote app="livedocuments">
+  Brands is on the palette strip of an infographic, an article and a slide, after Tech. Flashcards
+  have no Brands.
+</AppNote>
+
+<AppNote app="livedesign">Brands is on the palette strip, after Icons.</AppNote>
+
+## What's in the set
+
+87 marks in ten groups:
+
+- **Work management:** Atlassian, Jira, Trello, Asana, Linear, ClickUp, Monday.com, Basecamp, Todoist and Airtable.
+- **Docs and knowledge:** Confluence, Notion, Google Workspace, Google Docs, Sheets, Slides and Forms, Microsoft 365, Word, Excel, PowerPoint, SharePoint, Coda, Obsidian and Evernote.
+- **Chat and meetings:** Slack, Microsoft Teams, Zoom, Google Meet, Google Chat, Discord, Loom, Mattermost, Gmail, Outlook, Google Calendar, Calendly, WhatsApp and Telegram.
+- **Code:** GitHub, GitLab, Bitbucket, GitHub Actions, CircleCI, Postman and Netlify.
+- **Design:** Figma, Miro, Sketch, Framer, Excalidraw and Webflow.
+- **CRM and support:** Salesforce, HubSpot, Zendesk, Intercom, Help Scout, Mailchimp, Zoho, Typeform and SurveyMonkey.
+- **Storage:** Google Drive, Dropbox, Box and OneDrive.
+- **Payments and commerce:** Stripe, PayPal, Shopify, Square, Squarespace, WordPress and Wix.
+- **Automation:** Zapier, Make, n8n and IFTTT.
+- **Monitoring:** Datadog, Sentry, PagerDuty, Grafana, New Relic, Splunk, Opsgenie, Statuspage, Google Analytics, Mixpanel and Hotjar.
+
+Cloud and infrastructure services (AWS, Azure, Kubernetes, PostgreSQL and the like) stay in [Technology](/help/palette/technology/).
+
+Each mark sits on a rounded tile in the brand's own colour, the same shape as a Technology tile, so the two sets read as one. A very dark tile has a faint light edge, so it still shows on a dark canvas.
+
+## Adding one
+
+<Step n={1}>Rest on **Brands** on the palette strip, or click it.</Step>
+
+<Step n={2}>
+  Pick a **group** from the list down the side to see its marks, or type in the search box to look
+  across all of them at once.
+</Step>
+
+<Step n={3}>
+  Click a tile, then click the <Per livediagram="canvas" all="page" /> to drop it there or drag to
+  draw it at the size you want. You can also drag a tile straight onto the{' '}
+  <Per livediagram="canvas" all="page" />.
+</Step>
+
+## Finding one by name
+
+You don't need the category to find one. The Brands search, the palette strip's [Search](/help/palette/toolbar-layout/#search) and the editor's [Search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) all find a mark by its name, in any case, and by the other names people use: "JIRA" finds Jira, "g suite" finds Google Workspace, "ms teams" finds Microsoft Teams and "office 365" finds Microsoft 365. What a tool is for works too, so "crm" turns up Salesforce, HubSpot and Zoho.
+
+An AI assistant connected through the MCP server, and the command line's icon search, find the same marks.
+
+## Working with them on the canvas
+
+- A brand mark is the same kind of element as a [Technology](/help/palette/technology/) icon: it arrives labelled with the tool's name, in a band below the mark. Double-click to change it.
+- The mark stays a fixed size however you resize the element. To make it bigger or smaller, right-click it, open **Appearance**, then **Icon**, and pick **Small**, **Medium**, **Large** or **Huge**.
+- It is always a standalone element: it never folds inside a shape.
+- It keeps its brand colours under any theme, and exports to PNG, SVG and PDF exactly as it looks.
+
+## Where the marks come from
+
+The marks come from [Simple Icons](https://simpleicons.org), which publishes them free of copyright (CC0), each in its brand's official colour. A few brands asked Simple Icons to remove their marks, so Slack, Microsoft Teams, Microsoft 365, Word, Excel, PowerPoint, SharePoint, OneDrive, Outlook, Salesforce and Monday.com have a simple drawn symbol in their brand colour instead, with the tool's name as its label.
+
+<Note>Every mark is a trademark of its owner. It is shown to name the tool, and implies no endorsement by or link with that company.</Note>
+
+</ArticleLayout>

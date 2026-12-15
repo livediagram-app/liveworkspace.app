@@ -1331,6 +1331,14 @@ export const PLAN_CARD_TYPES_DETACHED = chart(
   { types: ['CardTypeBase'], rising: 'neutral' },
 );
 
+export const PLAN_CARD_LAYOUTS_CHOSEN = chart(
+  'Plan',
+  'Changed',
+  'Card Layouts Chosen',
+  "A card type's layout picked in the type editor's Layout tab: how its cards open in the card panel.",
+  { types: ['CardLayout'], rising: 'neutral' },
+);
+
 export const PLAN_SETUP_CHANGED = chart(
   'Plan',
   'Changed',
@@ -1832,6 +1840,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_CARD_TYPES_DUPLICATED,
   PLAN_CARD_TYPES_INHERITED,
   PLAN_CARD_TYPES_DETACHED,
+  PLAN_CARD_LAYOUTS_CHOSEN,
   PLAN_REVEALED,
   PLAN_SESSION_OUTCOMES,
   PLAN_SESSION_SETUP,
@@ -1844,7 +1853,7 @@ export const PLAN_BOARDS: MetricStack = {
   title: 'Plan boards',
   blurb: 'Work on Plan boards: items made, moved, opened, voted on and deleted, and boards set up.',
   members: PLAN_BOARDS_MEMBERS,
-  // Calendar moves, status pill moves, chart statuses, flow chart ranges, card styles, webhook secrets regenerated, calendar links reset or
+  // Calendar moves, status pill moves, chart statuses, flow chart ranges, card styles, card layouts, webhook secrets regenerated, calendar links reset or
   // changed and roadmap settings changed are slices of Boards Set Up (every
   // Plan·Changed), and time added by hand a slice of Items Added (every Plan·Added), so the head counts them once. A
   // card from a template is already one of Items Added.
@@ -1862,6 +1871,7 @@ export const PLAN_BOARDS: MetricStack = {
       m !== PLAN_VIEW_STATUSES &&
       m !== PLAN_VIEW_RANGE &&
       m !== PLAN_CARD_STYLES &&
+      m !== PLAN_CARD_LAYOUTS_CHOSEN &&
       m !== PLAN_TIME_ENTRIES,
   ),
 };

@@ -353,6 +353,42 @@ describe('a team joining an organisation', () => {
     ).toContain(outside.id);
   });
 
+  it("lists Merge Organisations' choices with their teams and people, for an admin alone", async () => {
+    // Ada runs Acme (two teams, Bea in both, counted once) and Globex; Eve runs Initech, which Ada isn't in.
+    const acme = (await as('ada', '/teams', 'POST', { name: 'Client Work', organisation: 'Acme' }))
+      .body;
+    const acmeTwo = (
+      await as('ada', '/teams', 'POST', { name: 'Ops', organisationId: acme.organisationId })
+    ).body;
+    await joinTeam(acme.id, 'bea', 'member');
+    await joinTeam(acmeTwo.id, 'bea', 'member');
+    const globex = (await as('ada', '/teams', 'POST', { name: 'Labs', organisation: 'Globex' }))
+      .body;
+    await as('eve', '/teams', 'POST', { name: 'Desk', organisation: 'Initech' });
+
+    const listed = await as('ada', `/organisations/${org}/merge`);
+    expect(listed.status).toBe(200);
+    expect(listed.body).toEqual({
+      choices: [
+        { id: acme.organisationId, name: 'Acme', teams: 2, people: 2 },
+        { id: globex.organisationId, name: 'Globex', teams: 1, people: 1 },
+      ],
+    });
+    // A member of the organisation is refused; someone outside it learns nothing of it.
+    expect(await as('dee', `/organisations/${org}/merge`)).toEqual({
+      status: 403,
+      body: { error: 'admin_only' },
+    });
+    expect((await as('eve', `/organisations/${org}/merge`)).status).toBe(404);
+    // A merged organisation is no longer offered.
+    await as('ada', `/organisations/${org}/merge`, 'POST', { from: globex.organisationId });
+    expect(
+      (await as('ada', `/organisations/${org}/merge`)).body.choices.map(
+        (c: { name: string }) => c.name,
+      ),
+    ).toEqual(['Acme']);
+  });
+
   it('merges another organisation in for an admin of both, and no one else', async () => {
     const acme = (await as('ada', '/teams', 'POST', { name: 'Client Work', organisation: 'Acme' }))
       .body;

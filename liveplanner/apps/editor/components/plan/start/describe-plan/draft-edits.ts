@@ -2,6 +2,7 @@
 // column, field, option or type starts with, a field's kind changed, and the problems by place. Pure.
 
 import {
+  CARD_PANEL_LAYOUT_DEFAULT,
   PLAN_DRAFT_COLOURS,
   type PlanDraft,
   type PlanDraftField,
@@ -36,6 +37,7 @@ export function newDraftType(draft: PlanDraft): PlanDraft['cardTypes'][number] {
     ),
     color: PLAN_DRAFT_COLOURS[draft.cardTypes.length % PLAN_DRAFT_COLOURS.length]!,
     glyph: 'star',
+    layout: CARD_PANEL_LAYOUT_DEFAULT,
     builtInFields: ['description', 'assignee'],
     fields: [],
   };

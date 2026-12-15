@@ -25,6 +25,9 @@ whole CSS pixel, at any pixel density, and no CSS opts out. A shape at a fractio
 its text up to half a pixel off, and that position is inherited from everything above the shape (a
 dialog centred in the window, a row of text 19.5px tall), not set by the shape's own markup. A
 transform moves text after the snap, so the snap follows the layout, not the transformed position.
+The same goes for an icon: Chromium draws an inline SVG at its layout position rounded to a whole CSS
+pixel, so a glyph centred to the half pixel (a 16px icon in a 36px tile at the toolbar's 115% scale) is
+drawn up to half a pixel to one side by where its tile happens to sit.
 
 ## Terms
 
@@ -92,7 +95,8 @@ Existing ad-hoc shapes move onto these primitives. A new shape that frames a gly
   on any shape or stack row outside the tolerance. It measures the rendered pixels, so it holds for
   whatever face the browser picks. It judges each shape as if it sat on a whole pixel: the part of
   the baseline snap a shape inherits from its position is taken out of the reading, so a verdict
-  never turns on unrelated content above the shape. The part that comes from the shape's own size
+  never turns on unrelated content above the shape. A lone icon read by its ink is judged where its layout puts it: the
+  whole-pixel snap the browser gives the SVG is taken out the same way. The part that comes from the shape's own size
   and type still counts. A shape the viewport cuts is skipped like an overlapped one: the audit reads a viewport
   screenshot, which holds only part of its glyph. An SVG disc follows the same horizontal rules as an
   HTML one, so a numeral in it is judged by its advance, not its ink.

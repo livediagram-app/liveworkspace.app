@@ -29,7 +29,6 @@ const NEW_FOLDER_NAME = 'New Folder';
 
 export const LOCAL_FOLDER_COPY = {
   full: 'Offline keeps as many folders as it can. Delete one to make another.',
-  empty: 'This folder is empty.',
   deleteTitle: (name: string) => `Delete “${name}”?`,
   deleteMessage: (parent: string) =>
     `Its folders and items move up to ${parent}. Nothing in it is deleted.`,

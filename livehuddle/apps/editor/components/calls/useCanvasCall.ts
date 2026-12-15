@@ -5,7 +5,7 @@
 // video-and-screen-bubbles.md) sit above the same characters, and the visible area decides which are received.
 // Raised hands sit beside them, each a Let Speak button for whoever may press it, and Do Not Disturb hides others'
 // bars (meeting-rooms-and-stage.md "Raise hand", "Do Not Disturb").
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { computeViewportCanvasRect } from '@liveworkspace/workbench/lib/viewport';
 import { avatarScale, peerAvatarConfig } from '@livehuddle/avatar/config';
 import { SPEECH_TOP_CLEAR } from '@livehuddle/avatar/speech';
@@ -30,7 +30,17 @@ import { useTimerEarshot } from '@/lib/office/timer-earshot';
 import { useMeetingPieces } from '@/lib/office/useMeetingPieces';
 import { useReceptionBell } from '@/lib/office/reception-bell';
 import type { TalkingBarsPeer } from './TalkingBars';
-import type { AccessLevel } from '@livehuddle/api-schema';
+import { parseMeetingId, type AccessLevel } from '@livehuddle/api-schema';
+import { setSpaceZone, useMeeting } from '@/lib/meeting/meeting-store';
+import { useMeetingOpensAs } from '@/lib/meeting/useMeetingOpensAs';
+import { zoneAt } from '@/lib/calls/zones';
+import { shareTakenNotice } from '@/lib/meeting/meeting-words';
+
+// A point's Meeting, present only while someone is in one: a Space point stays as it always was.
+const meetingOf = (raw: unknown): { meeting?: string } => {
+  const meeting = parseMeetingId(raw);
+  return meeting ? { meeting } : {};
+};
 
 type WalkingSelf = {
   pos: Point | null;
@@ -78,7 +88,12 @@ export function useCanvasCall(deps: {
         // The seat too: only a seated character is in a Phone Booth's call (workday-pieces.md "Phone Booth"), and a
         // Podium's speaker carries further.
         at: withVoiceReach(
-          { x: p.avatar.x, y: p.avatar.y, seatedOn: p.avatar.seatedOn ?? null },
+          {
+            x: p.avatar.x,
+            y: p.avatar.y,
+            seatedOn: p.avatar.seatedOn ?? null,
+            ...meetingOf(p.avatar.meeting),
+          },
           lecterns,
         ),
         scale: avatarScale(peerAvatarConfig(p.avatar.config).size),
@@ -94,6 +109,8 @@ export function useCanvasCall(deps: {
 
   const self = inMode ? avatar.pos : null;
   const selfSeat = avatar.seatedOn ?? null;
+  // Your Meeting (docs/specs/012-collaboration/meetings.md "Hearing in a Meeting"): the call hears its group whole.
+  const selfMeeting = useMeeting()?.meetingId ?? null;
   const seatedSelf = useMemo(
     () => (self ? withVoiceReach({ ...self, seatedOn: selfSeat }, lecterns) : null),
     [self, selfSeat, lecterns],
@@ -103,14 +120,33 @@ export function useCanvasCall(deps: {
   const factWalkers = coarseRows ?? remoteAvatars;
   const factSelf = inMode ? (deps.coarse ? deps.coarse.pos : avatar.pos) : null;
   const callSelfAt = useMemo(
-    () => (factSelf ? withVoiceReach({ ...factSelf, seatedOn: selfSeat }, lecterns) : null),
-    [factSelf, selfSeat, lecterns],
+    () =>
+      factSelf
+        ? withVoiceReach({ ...factSelf, seatedOn: selfSeat, ...meetingOf(selfMeeting) }, lecterns)
+        : null,
+    [factSelf, selfSeat, selfMeeting, lecterns],
   );
   const coarseWalkers = useMemo(
     () => (coarseRows ? walkersOf(coarseRows, lecterns) : null),
     [coarseRows, lecterns],
   );
   const callWalkers = coarseWalkers ?? peers;
+  // Opens As (docs/specs/012-collaboration/meetings.md "Opens As"): walking into a Meeting tab opens its Meeting.
+  useMeetingOpensAs({
+    inMode,
+    tabId: props.activeTabId ?? '',
+    opensAs: props.tabOpensAs ?? 'space',
+  });
+  // The Room your feet are in, for Switch to Meeting (the same spec's "Meeting groups"): set as you cross a wall.
+  const zoneId = callSelfAt && zones.length > 0 ? zoneAt(callSelfAt, zones) : null;
+  const zoneName = useMemo(() => {
+    if (!zoneId) return '';
+    const room = elements.find((el) => el.id === zoneId) as { label?: string } | undefined;
+    return room?.label?.trim() ?? '';
+  }, [zoneId, elements]);
+  useEffect(() => {
+    setSpaceZone(zoneId ? { id: zoneId, name: zoneName } : null);
+  }, [zoneId, zoneName]);
   // The Screens' and Room Signs' rooms, Knock (docs/specs/009-elements/screen-and-room-sign.md,
   // docs/specs/012-collaboration/knock.md).
   useMeetingPieces({
@@ -159,6 +195,9 @@ export function useCanvasCall(deps: {
     // An Editor stopped your share (video-and-screen-bubbles.md "Share roles", #504): say who, by their presence name.
     onShareStopped: (by) =>
       toast.info(shareStoppedNotice(remoteAvatars.find((p) => p.id === by)?.name)),
+    // Someone else in your Meeting already shares (meetings.md "One screen at a time").
+    onShareTaken: (by) =>
+      toast.info(shareTakenNotice(remoteAvatars.find((p) => p.id === by)?.name)),
   });
 
   // Let Speak (meeting-rooms-and-stage.md "Raise hand"): an Editor anywhere, or whoever speaks from a stage.
@@ -240,7 +279,12 @@ function walkersOf(
   return rows.map((p) => ({
     id: p.id,
     at: withVoiceReach(
-      { x: p.avatar.x, y: p.avatar.y, seatedOn: p.avatar.seatedOn ?? null },
+      {
+        x: p.avatar.x,
+        y: p.avatar.y,
+        seatedOn: p.avatar.seatedOn ?? null,
+        ...meetingOf(p.avatar.meeting),
+      },
       lecterns,
     ),
   }));

@@ -21,6 +21,7 @@ import {
   TOUR_OFFER_RANK,
   tourOffer,
 } from '@liveworkspace/workbench/components/tour/tour-offer';
+import { enterMeeting, leaveMeeting, resetMeeting } from '@/lib/meeting/meeting-store';
 import { ReceptionistHost } from './ReceptionistHost';
 
 const track = vi.hoisted(() => vi.fn());
@@ -59,6 +60,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
   setStartPanelOpen(false);
+  resetMeeting();
   resetTourOffersForTests();
   resetReceptionistState();
 });
@@ -111,6 +113,18 @@ describe('ReceptionistHost', () => {
     expect(getReceptionistState().welcomed).toBe(true);
     act(() => noteReceptionistGreetedYou());
     expect(getReceptionistState().chat.open).toBe(false);
+  });
+
+  it('holds a greeting that comes while the Meeting view shows, and welcomes once it closes', () => {
+    // meetings.md "No 3D nagging": a guest who follows a Meeting's link is greeted on the pad behind the grid.
+    editor();
+    act(() => enterMeeting('m1', 'space'));
+    render(<ReceptionistHost />);
+    act(() => noteReceptionistGreetedYou());
+    expect(getReceptionistState().chat.open).toBe(false);
+    expect(writeUserPreferences).not.toHaveBeenCalled();
+    act(() => leaveMeeting());
+    expect(getReceptionistState().chat).toMatchObject({ open: true, reason: 'welcome' });
   });
 
   it('opens the welcome for a greeting that came before it loaded', () => {

@@ -47,7 +47,8 @@ AI** and "Change anything you like. Nothing is made until you press Make Plan."
 
 - **The board**: its name (a text box) and its columns as a row of chips ("4 of 12"), each renamed in place, removed
   with its ×, and **Add Column** at the end while there are fewer than 12.
-- **Each card type**: its glyph and colour, its name (a text box), the built-in fields it **Shows** (chips, each
+- **Each card type**: its glyph and colour, its name (a text box), its **Layout** (a small menu of the four
+  [card layouts](item-types.md#card-layouts), the one the AI picked chosen, its when-to-use line its tooltip), the built-in fields it **Shows** (chips, each
   removable; with none, "Title and Status only"), and its own **Fields** as rows: the name, the kind (a menu of the
   kinds below, by the type editor's names for them), a Choice field's options as chips (renamed in place, removed,
   **Add Option** while it has fewer than 8), and a remove button. **Add Field** under them while the type has fewer
@@ -118,7 +119,8 @@ dialog's own words have.
 
 - The fixed instructions (the system message), then one JSON object of data (the user message): the **request** (up
   to **500 characters**) and nothing else. The kinds a field may be, the built-in fields a type may show, the glyphs,
-  the starter rules' kinds and the limits are part of the instructions.
+  the four card layouts with when each suits, the starter rules' kinds and the limits are part of the instructions.
+  Each drafted type names a `layout`; one the reply leaves out or misnames is Command Center.
 - Never a person's name, email or id, the plan's name, its cards, its other tabs or any other plan. A draft reads
   only the words the person typed.
 

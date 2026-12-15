@@ -114,4 +114,32 @@ describe('migratePlanSchema', () => {
     sql.exec('UPDATE _plan_schema SET version = 19');
     expect(() => migratePlanSchema((q) => exec.exec(q))).not.toThrow();
   });
+
+  // Work Tracker 1841 (docs/specs/026-plan/github-pull-requests.md "What a delivery keeps"): a plan at 48 gains the
+  // pull requests' opener and reviewers columns once, keeping its rows.
+  it('gives a plan made at version 48 its pull requests’ opener and reviewers, once', () => {
+    const sql = new DatabaseSync(':memory:');
+    const exec = nodeItemSql(sql);
+    const columns = () =>
+      sql
+        .prepare('PRAGMA table_info(github_pull_requests)')
+        .all()
+        .map((r) => r.name as string);
+    migratePlanSchema((q) => exec.exec(q));
+    expect(columns()).toEqual(expect.arrayContaining(['author', 'reviewers']));
+    sql.exec(
+      'ALTER TABLE github_pull_requests DROP COLUMN author; ALTER TABLE github_pull_requests DROP COLUMN reviewers',
+    );
+    sql.exec(
+      "INSERT INTO github_pull_requests (key, repo_id, url, title, state, head_sha, updated_at, seen_at) VALUES ('a/b#1', 1, 'u', 't', 'open', 'abc1234', 1, 1)",
+    );
+    sql.exec('UPDATE _plan_schema SET version = 48');
+    migratePlanSchema((q) => exec.exec(q));
+    expect(columns().filter((c) => c === 'author' || c === 'reviewers')).toHaveLength(2);
+    expect(sql.prepare('SELECT author FROM github_pull_requests').all()).toEqual([
+      { author: null },
+    ]);
+    sql.exec('UPDATE _plan_schema SET version = 48');
+    expect(() => migratePlanSchema((q) => exec.exec(q))).not.toThrow();
+  });
 });

@@ -197,8 +197,9 @@ describe('iconOf', () => {
   it('keeps an icon the catalogue holds, maps one it names by its words, and drops one it does not know', () => {
     expect(iconOf('mail')).toEqual({ icon: 'mail' });
     expect(iconOf('postgresql')).toEqual({ icon: 'postgres' });
-    // A brand with no icon of its own never draws as the missing-icon mark.
-    expect(iconOf('stripe')).toEqual({});
+    // A brand is drawn by its Brands mark; a word no icon matches never draws as the missing-icon mark.
+    expect(iconOf('stripe')).toEqual({ icon: 'brand-stripe' });
+    expect(iconOf('xyzzy')).toEqual({});
     expect(iconOf(undefined)).toEqual({});
   });
 });

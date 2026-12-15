@@ -83,6 +83,36 @@ describe('RoomCalls hearing (#483)', () => {
     expect(calls.hearing('S-pt', [mic('S-ed')])).toEqual(['apart']);
   });
 
+  // docs/specs/012-collaboration/meetings.md "Hearing in a Meeting": a meeting group hears only itself, wherever its
+  // people stand, and the room's recheck closes a grant a switch made unheard.
+  it('hears a meeting group whole, nobody across its edge, and closes a standing grant on a switch', () => {
+    const { calls, walk } = setup(sessions);
+    const meet = (id: string, x: number, y: number, meeting: unknown) =>
+      calls.noteAvatar(id, {
+        kind: 'avatar',
+        tabId: 't',
+        avatar: { x, y, walking: false, meeting },
+      });
+    walk('ed', 100, 300);
+    walk('pt', 120, 300);
+    const grants = new Map([['S-ed', new Map([['1', { sessionId: 'S-pt', trackName: 'mic' }]])]]);
+    expect(calls.recheck(grants, null).size).toBe(0);
+    // Side by side, but pt switched to a Meeting: neither hears the other.
+    meet('pt', 120, 300, 'space');
+    expect(calls.hearing('S-ed', [mic('S-pt')])).toEqual(['apart']);
+    expect(calls.hearing('S-pt', [mic('S-ed')])).toEqual(['apart']);
+    expect([...calls.recheck(grants, null)]).toEqual([['S-ed', ['1']]]);
+    // Far apart, through the room's wall, in the same Meeting: heard.
+    meet('ed', 5000, 5000, 'space');
+    expect(calls.hearing('S-ed', [mic('S-pt')])).toEqual(['heard']);
+    // Another Meeting is apart; a malformed id is no meeting at all.
+    meet('vw', 5000, 5010, 'side-x');
+    expect(calls.hearing('S-vw', [mic('S-ed')])).toEqual(['apart']);
+    meet('vw', 5000, 5010, 'bad id');
+    meet('ed', 5000, 5000, null);
+    expect(calls.hearing('S-vw', [mic('S-ed')])).toEqual(['heard']);
+  });
+
   // docs/specs/009-elements/workday-pieces.md "Phone Booth": its call is only its sitter's, from the seat they send.
   it("keeps a Phone Booth's call for its sitter, and someone walking across it in the room's", () => {
     // A booth drawn large, so the edge margin does not reach past its floor.

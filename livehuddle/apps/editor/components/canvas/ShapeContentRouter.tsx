@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from 'react';
 import { isSvgRenderedShape } from '@/components/canvas/shape-paint-path';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
-import { TechIconGlyph } from '@/components/primitives/tech-icon-glyph';
+import { TechIconGlyph } from '@liveworkspace/workbench/components/primitives/tech-icon-glyph';
 import { IconGlyph } from '@/components/primitives/icon-glyph';
 import { iconMakesRoomForLabel } from '@liveworkspace/workbench/components/primitives/icon-band';
 import { StickerView } from '@liveworkspace/workbench/components/canvas/StickerView';

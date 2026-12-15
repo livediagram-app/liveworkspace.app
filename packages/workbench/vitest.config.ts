@@ -282,6 +282,11 @@ const HELD_AT_100 = [
   // (011-workbench/page-layout-preview.md, Work Tracker 1507).
   'src/lib/page-layout-preview.ts',
   'src/lib/layout-preview-settle.ts',
+  // The Brands category (docs/specs/010-palette/brand-icons.md, Work Tracker 1835): its search, the hook that fetches
+  // its chunk, and its palette tab, shared by every editor that places icons.
+  'src/lib/brand-icons.ts',
+  'src/hooks/ui/useBrandIcons.ts',
+  'src/components/palette/BrandPickerTab.tsx',
 ];
 
 export default defineProject({

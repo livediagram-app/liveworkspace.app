@@ -85,3 +85,34 @@ describe('searchIcons, several words and spacing', () => {
     expect(searchIcons('mobile phone', 3).icons.map((i) => i.id)).toContain('smartphone');
   });
 });
+
+describe('the Brands marks in icon search (docs/specs/010-palette/brand-icons.md)', () => {
+  it('finds a mark by its name in any case, and by an alias', () => {
+    expect(searchIcons('JIRA', 5).icons[0]).toEqual({
+      id: 'brand-jira',
+      label: 'Jira',
+      set: 'brand',
+    });
+    expect(searchIcons('g suite', 5).icons[0]?.id).toBe('brand-google-workspace');
+    expect(searchIcons('ms teams', 5).icons[0]?.id).toBe('brand-microsoft-teams');
+    expect(searchIcons('office 365', 5).icons.map((i) => i.id)).toContain('brand-microsoft-365');
+  });
+
+  it('finds the marks of a group by its name', () => {
+    const ids = searchIcons('chat and meetings', 50).icons.map((i) => i.id);
+    expect(ids).toContain('brand-slack');
+    expect(ids).toContain('brand-zoom');
+  });
+
+  it('offers one GitHub: the Brands mark, never the Technology one it stands for', () => {
+    const ids = searchIcons('github', 10).icons.map((i) => i.id);
+    expect(ids).toContain('brand-github');
+    expect(ids).not.toContain('github');
+    expect(searchIcons('gitlab', 10).icons.map((i) => i.id)).not.toContain('gitlab');
+  });
+
+  it('still knows a superseded Technology id and every Brands id', () => {
+    expect(isIconId('github')).toBe(true);
+    expect(isIconId('brand-slack')).toBe(true);
+  });
+});

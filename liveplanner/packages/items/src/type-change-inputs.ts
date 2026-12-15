@@ -83,6 +83,8 @@ export interface FaceInput {
   detailsLabel?: string;
   // Details' icon, a Plan glyph id; null puts the default back (item-types.md "Tab icons").
   detailsGlyph?: string | null;
+  // Its card layout by id or name (item-types.md "Card layouts"); null puts the default (Command Center) back.
+  layout?: string | null;
 }
 
 // Whether the Assignee tells its person when a card is theirs (item-types.md "Notifies"), as `add` and `set` take it;

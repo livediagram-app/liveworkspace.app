@@ -213,6 +213,10 @@ export type AppItems = {
   // `thisBrowserConvertHref`): it asks the person to confirm and moves the item with the app's own offline code.
   // False: the Explorer offers neither.
   offlineConversions: boolean;
+  // Whether the app's new-item route reads `?offline=<folderId|root>` (@liveworkspace/explorer/this-browser
+  // `thisBrowserNewHref`, liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline"): it keeps the new item in
+  // this browser and files it in that local folder (every app's does). False: Offline's New makes only folders.
+  offlineNew: boolean;
   // The app's offline store (liveworkspace/docs/specs/004-index/one-explorer.md "Take Offline, Sync and Delete"): its
   // IndexedDB database (also its offline-ids BroadcastChannel's name) and object store. The editor opens them by these
   // names, and the Explorer page on the app's address deletes an offline item from them in place.
@@ -308,6 +312,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     newPath: '/new',
     offlinePath: '/explorer/offline',
     offlineConversions: true,
+    offlineNew: true,
     offlineStore: { db: 'livediagram-offline', store: 'documents' },
     sharePath: '/document/shared?s=',
     imagesPath: '/api/images',
@@ -331,6 +336,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     newPath: '/new',
     offlinePath: '/explorer/offline',
     offlineConversions: true,
+    offlineNew: true,
     offlineStore: { db: 'liveplanner-offline', store: 'projects' },
     sharePath: '/project/shared?s=',
     imagesPath: '/api/images',
@@ -350,6 +356,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     newPath: '/new',
     offlinePath: '/explorer/offline',
     offlineConversions: true,
+    offlineNew: true,
     offlineStore: { db: 'livedocuments-offline', store: 'documents' },
     sharePath: '/document/shared?s=',
     imagesPath: '/api/images',
@@ -369,6 +376,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     newPath: '/new',
     offlinePath: '/explorer/offline',
     offlineConversions: true,
+    offlineNew: true,
     offlineStore: { db: 'livedesign-offline', store: 'designs' },
     sharePath: '/design/shared?s=',
     imagesPath: '/api/images',
@@ -392,6 +400,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     newPath: '/new',
     offlinePath: '/explorer/offline',
     offlineConversions: true,
+    offlineNew: true,
     offlineStore: { db: 'livehuddle-offline', store: 'documents' },
     sharePath: '/document/shared?s=',
     imagesPath: '/api/images',
@@ -413,6 +422,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     newPath: '/new',
     offlinePath: '/explorer/offline',
     offlineConversions: true,
+    offlineNew: true,
     offlineStore: { db: 'liveknowledge-offline', store: 'documents' },
     sharePath: '/document/shared?s=',
     imagesPath: '/api/images',

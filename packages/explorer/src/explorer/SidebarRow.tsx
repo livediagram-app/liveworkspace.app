@@ -20,7 +20,7 @@ const TONES: Record<Tone, string> = {
   teal: 'bg-teal-100 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
 };
 // liveplanner's current row and tile are violet, its brand; here they are each app's brand.
-const TILE_CURRENT = 'bg-brand-600 text-white dark:bg-brand-500';
+const TILE_CURRENT = 'bg-brand-700 text-white dark:bg-brand-600';
 // The glyph fills most of its tile (owner, 2026-11-24: the larger icons read faster).
 const TILE = 'grid size-6 shrink-0 place-items-center rounded-lg [&>svg]:block [&>svg]:size-4';
 const CURRENT =

@@ -17,6 +17,7 @@ import {
   type CreateIds,
 } from './create-failure';
 import { offlineCreateDocument } from '@/lib/offline/offline-store';
+import { moveThisBrowserItem, readThisBrowserNew } from '@liveworkspace/explorer/this-browser';
 import { isOfflineLocation } from '@/lib/save-locations';
 import { useNewDocumentLocation } from './useNewDocumentLocation';
 import { randomColor, randomName, type Participant } from '@/lib/identity';
@@ -42,6 +43,8 @@ import {
   placementParamsFromSearch,
   startPresetQuery,
   startsBlank,
+  startsMeeting,
+  MEETING_DOCUMENT_NAME,
 } from '@/lib/new-document-params';
 import { backOutTarget } from '@liveworkspace/workbench/lib/back-out';
 import { themeTelemetryLabel } from '@/lib/theme-telemetry-label';
@@ -57,6 +60,8 @@ import { StartFirstScreen } from './StartFirstScreen';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { isBlankTemplate } from '@livehuddle/templates';
 import { NEW_DOCUMENT_THEME_ID, newDocumentTabs } from '@/lib/new-document-content';
+import { withTabOpensAs } from '@livehuddle/document';
+import { startMeeting } from '@/lib/meeting/meeting-actions';
 
 // In-place handoff (docs/specs/007-editor/new-document-route.md): once a document is created, this page
 // renders the editor itself under the rewritten /document/<id> URL instead of paying for a second page
@@ -249,7 +254,9 @@ export default function NewDocumentPage() {
     // A Retry re-runs the create, not the preference write below.
     lastCreateArgs.current = { kind: templateKind, settings, ids: { documentId, tabId } };
     // Named after its template ("Untitled Diagram"); renamed in the editor.
-    const documentName = untitledNameForTemplate(templateKind);
+    // A Meeting (`?as=meeting`) is named for what it is (meetings.md "Starting a Meeting").
+    const meeting = startsMeeting(window.location.search);
+    const documentName = meeting ? MEETING_DOCUMENT_NAME : untitledNameForTemplate(templateKind);
     markNameConfirmed();
     // Never create as the 'pending' placeholder — see resolveSelf above.
     const settleIdentity = resolveSelf;
@@ -269,12 +276,17 @@ export default function NewDocumentPage() {
       tabId,
       blankOpensOnStart: !explicitBlank.current,
     });
+    // A Meeting's one tab opens as a Meeting, for everyone who opens it after (meetings.md "Opens As").
+    if (meeting) tabs[0] = withTabOpensAs(tabs[0]!, 'meeting');
     const tab = tabs[0]!;
     try {
       if (offline) {
         // Offline Mode (docs/specs/006-document/offline-mode.md): create the document in IndexedDB only. This
         // also registers its id so every later load / save routes local.
         await offlineCreateDocument({ id: documentId, name: documentName, tabs }, Date.now());
+        // New in Offline: filed in the local folder it was made from (a folder gone by then leaves it at the root).
+        if (settings.localFolderId)
+          moveThisBrowserItem('livehuddle', documentId, settings.localFolderId);
       } else {
         // Placement rides the create (docs/specs/007-editor/new-document-route.md): a /new?folder= / ?team=
         // context is filed by the same write, or the create is refused by name and nothing is written.
@@ -319,6 +331,8 @@ export default function NewDocumentPage() {
     if (!offline && settings.teamId) track('Team', 'Added', 'Document');
     // Hand off in place: the editor URL takes /new's history entry, and the editor mounts here,
     // reading the id from the rewritten path exactly as a direct visit would.
+    // A Meeting opens straight into its Meeting view: no start, no template, no 3D setup.
+    if (meeting) startMeeting(tabId);
     handedOff.current = true;
     window.history.replaceState(null, '', `/document/${documentId}`);
     setOpenedId(documentId);
@@ -331,9 +345,11 @@ export default function NewDocumentPage() {
   // Start a Space's footer switch moves it while it is empty.
   const createFromUrl = async () => {
     const search = window.location.search;
-    const placement = placementParamsFromSearch(search);
+    // The Explorer's New in Offline (`?offline=`): kept in this browser whoever is creating, in that local folder.
+    const local = readThisBrowserNew(search);
+    const placement = local ? {} : placementParamsFromSearch(search);
     const placed = !!(placement.folderId || placement.teamId);
-    const saveLocation = await resolveSaveLocation(placed, resolveSelf, null);
+    const saveLocation = local ? 'browser' : await resolveSaveLocation(placed, resolveSelf, null);
     // A guest's first visit leaves for the guest token's handoff and comes back to this /new: create only once that
     // round trip is done, or the Space made before it would be left behind and a second made on the return. A guest
     // who holds a token resolves at once; a cloud create settles identity in the commit itself.
@@ -343,6 +359,7 @@ export default function NewDocumentPage() {
       saveLocation,
       ...placement,
       placementChosen: placed,
+      ...(local ? { localFolderId: local.folderId } : {}),
     });
   };
 
@@ -358,7 +375,8 @@ export default function NewDocumentPage() {
     // Link adoption (docs/specs/017-telemetry/telemetry.md): a fixed token per entry point, never user content. The
     // template itself is reported by the Document / Created event the commit fires.
     const search = window.location.search;
-    if (startsBlank(search)) track('UI', 'Used', 'JustDraw');
+    // A Meeting link is counted as MeetingStart when it lands (startMeeting).
+    if (startsBlank(search) && !startsMeeting(search)) track('UI', 'Used', 'JustDraw');
     else if (linkedTemplateKind(search)) track('UI', 'Used', 'TemplateLink');
     void createOnMount.current();
   }, [createOnMount, authLoaded, waitingOnStart]);

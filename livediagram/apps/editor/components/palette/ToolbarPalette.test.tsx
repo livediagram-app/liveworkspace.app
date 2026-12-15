@@ -114,6 +114,7 @@ describe('ToolbarPalette', () => {
       'Containers',
       'Icons',
       'Tech',
+      'Brands',
     ]);
     // No tiles of their own on the strip: they are in the flyouts.
     expect(within(strip()).queryByRole('button', { name: 'Square' })).toBeNull();
@@ -189,6 +190,7 @@ describe('ToolbarPalette', () => {
     // Diagram's Icons is the glyphs alone: no Stickers side to switch to.
     expect(within(openFlyout('Icons')).queryByRole('group', { name: 'Browse' })).toBeNull();
     expect(barNames()).toContain('Tech');
+    expect(barNames()).toContain('Brands');
     cleanup();
     show({ mode: 'workshop' });
     expect(barNames()).toEqual([
@@ -199,6 +201,7 @@ describe('ToolbarPalette', () => {
       'Ask',
       'Session',
       'Icons',
+      'Brands',
       'Data',
     ]);
     // The other Collaborate categories are Session's groups, not buttons of their own.

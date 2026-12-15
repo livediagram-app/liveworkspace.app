@@ -33,7 +33,7 @@ export function relayNudge(
     op,
     sender: session,
     target,
-    ledger: room.nudges,
+    ledger: room.throttles.nudges,
     now: Date.now(),
   });
   if (decision.kind === 'deliver') {

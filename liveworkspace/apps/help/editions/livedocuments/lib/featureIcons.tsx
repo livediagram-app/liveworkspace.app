@@ -1360,6 +1360,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <Prims prims={lucideCpu} />
     </Glyph>
   ),
+  brands: (
+    <Glyph>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+    </Glyph>
+  ),
   drawing: (
     <Glyph>
       <Prims prims={lucidePencilLine} />

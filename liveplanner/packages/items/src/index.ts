@@ -8,6 +8,7 @@ export * from './type-purposes';
 export * from './blocked-by';
 export * from './glyphs';
 export * from './tab-glyphs';
+export * from './card-panel-layouts';
 export * from './stored-keys';
 export * from './type-catalogue';
 export * from './type-inheritance';

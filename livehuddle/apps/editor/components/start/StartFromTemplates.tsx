@@ -44,6 +44,7 @@ import { startClosedKey } from './start-closed-key';
 import { TEMPLATE_STARTS, type TemplateStartMode } from './start-template-items';
 import { useStartPalette } from '@/components/start/useStartPalette';
 import { useConnectStart } from '@/components/connect/useConnectStart';
+import { StartKindSwitch } from '@/components/meeting/StartKindSwitch';
 
 // A Community post's live card image: this app's api's, since the document is this app's.
 const communityImage = (shareCode: string) => `${API_BASE}${communityImagePath(shareCode)}`;
@@ -83,6 +84,7 @@ export function StartFromTemplates({
   tabId,
   onTemplate,
   onStartBlank,
+  onStartMeeting,
   leave = (href) => window.location.assign(href),
 }: {
   mode: TemplateStartMode;
@@ -91,6 +93,9 @@ export function StartFromTemplates({
   // The × (and Escape, and the phone's drag down) starts from a blank space: it lands the blank's Avatar Pad as
   // choosing the blank does, but is no pick (docs/specs/007-editor/start-diagramming.md "Bringing it back").
   onStartBlank?: (kind: TemplateKind) => void;
+  // Start a Meeting (docs/specs/012-collaboration/meetings.md "Starting a Meeting"): the blank's Avatar Pad lands as the
+  // × does, then the tab opens as a Meeting at once. Absent, the start offers only the Space.
+  onStartMeeting?: (blank: TemplateKind) => void;
   // Leaving for a Community tile's copy (a full navigation; tests watch it instead).
   leave?: (href: string) => void;
 }) {
@@ -185,6 +190,17 @@ export function StartFromTemplates({
         onTemplate(kind as TemplateKind);
       }}
       onClose={closeToBlank}
+      // Create a Space and Start a Meeting lead the rail, the Space first (meetings.md "Starting a Meeting").
+      lead={
+        onStartMeeting ? (
+          <StartKindSwitch
+            onStartMeeting={() => {
+              close();
+              onStartMeeting(start.blank);
+            }}
+          />
+        ) : undefined
+      }
       // Where the new item lives, and a switch to move it while it is empty (save-locations.md "On the start screen").
       footer={(palette) => <StartSaveSwitch palette={palette} />}
       connect={connect}

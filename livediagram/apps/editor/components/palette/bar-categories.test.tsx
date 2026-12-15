@@ -26,6 +26,7 @@ describe('the category bar’s categories', () => {
       'layout',
       'icons',
       'technology',
+      'brands',
     ]);
   });
 
@@ -80,6 +81,7 @@ describe('the category bar’s categories', () => {
       'collab-ask',
       SESSION_CATEGORY_ID,
       'icons',
+      'brands',
       'data',
     ]);
     const session = cats.find((c) => c.id === SESSION_CATEGORY_ID)!;

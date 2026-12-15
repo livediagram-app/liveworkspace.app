@@ -3196,7 +3196,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "set": {
               "enum": [
                 "line",
-                "technology"
+                "technology",
+                "brand"
               ],
               "type": "string"
             }
@@ -6176,6 +6177,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "name": {
         "type": "string"
       },
+      "opensAs": {
+        "const": "meeting",
+        "type": "string"
+      },
       "opensIn": {
         "$ref": "#/components/schemas/EditorMode"
       },
@@ -6326,6 +6331,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/TabKind"
       },
       "name": {
+        "type": "string"
+      },
+      "opensAs": {
+        "const": "meeting",
         "type": "string"
       },
       "opensIn": {

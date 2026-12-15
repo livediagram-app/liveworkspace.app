@@ -10,6 +10,7 @@ import { useOfferedSettingItems } from '@liveworkspace/workbench/hooks/collab/us
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useEditorCommands } from '@/hooks/canvas/useEditorCommands';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import { PALETTE_TILES } from '@/components/palette/palette-tile-defs';
 import { tileHandler } from '@/components/palette/PaletteTileGrid';
 import { useEditorTileActions } from '@/components/palette/useEditorTileActions';
@@ -62,6 +63,8 @@ export function EditorSearchPanel() {
   // kicked the load at mount, so by the time anyone opens search the data is
   // almost always already in.)
   const cataloguesLoaded = useIconCatalogs();
+  // Opening Search fetches the Brands marks (docs/specs/010-palette/brand-icons.md), so they are found by name.
+  const brandsLoaded = useBrandIcons(!isReadOnly);
   // "Add to canvas" offers what the palette on screen offers (palette-layouts' paletteOffer): the current tab's kind's
   // layout, so Search never adds what that palette does not (a card, whose palette offers nothing, adds nothing).
   const paletteKind = usePaletteKind(tabs.find((t) => t.id === activeId)?.pages);
@@ -117,6 +120,7 @@ export function EditorSearchPanel() {
               offer,
               hasImage: !!addImage,
               catalogues: cataloguesLoaded,
+              brands: brandsLoaded,
             })
       }
       onAddPaletteItem={

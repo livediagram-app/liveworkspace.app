@@ -306,7 +306,9 @@ Path=/api/github/callback; Max-Age=600`; `Secure` only when the app's address is
   positive safe integer; the repository's `full_name` read as `owner/repo` through `parsePullRequestUrl` of its
   address; `title` cut to `PULL_REQUEST_TITLE_MAX`, `body` to `MENTION_TEXT_MAX` (non-strings read as empty);
   `state` `merged` when `merged` (or `merged_at` is set), else `closed` when GitHub's state is closed, else `draft`
-  when `draft`, else `open`; `headSha` 7 to 64 hex digits; `updatedAt` `Date.parse` of `updated_at`.
+  when `draft`, else `open`; `headSha` 7 to 64 hex digits; `updatedAt` `Date.parse` of `updated_at`; `author`
+  `user.login` and `reviewers` `requested_reviewers[].login` (deduplicated, at most `PULL_REQUEST_REVIEWERS_MAX`),
+  each through `githubLoginOf` (items) or dropped.
 - `readCheckSuite(payload)`: `{ repoId, suiteId, headSha, checks, updatedAt }`: `checks` `running` unless `status` is
   `completed`, then `passing` for `success`, `neutral` or `skipped`, else `failing`.
 - `readDelivery` carries them as `GithubDelivery.pullRequest` and `.checkSuite`; a `pull_request` or `check_suite`
@@ -317,10 +319,13 @@ Path=/api/github/callback; Max-Age=600`; `Secure` only when the app's address is
 - `github-schema.ts`, step V23 (`GITHUB_PULLS_SCHEMA`): `github_pull_requests (key PK, repo_id, url, title, state,
 head_sha, cards JSON, updated_at, seen_at)` with indexes on `(repo_id, head_sha)` and `seen_at`;
   `github_check_suites (suite_id PK, repo_id, head_sha, checks, updated_at)` with an index on `(repo_id, head_sha)`.
-  `github_connection.rules` holds `GithubRules` as JSON (null: both off); a connect again keeps them.
+  `github_connection.rules` holds `GithubRules` as JSON (null: both off); a connect again keeps them. Plan schema
+  step 49 (`githubPullPeopleStep`, Work Tracker 1841) adds `author TEXT NULL` and `reviewers TEXT NULL` (JSON logins)
+  to `github_pull_requests`, asking `PRAGMA table_info` first; the plan's own SQLite, never D1, run on first use.
 - `github-pulls-store.ts`: `upsertPull` (`INSERT … ON CONFLICT DO UPDATE … WHERE excluded.updated_at >= updated_at`,
   answering whether it wrote), `upsertSuite` (the same guard), `statusesOf(db, keys | null)` (each row with its head
-  commit's suites folded by `checksOf`), `keysAtHead(db, repoId, sha)`, `dropPulls(db, repoIds | null)`, and the trims
+  commit's suites folded by `checksOf` and counted by `suiteCountsOf` as `suites`, with `author` and `reviewers`;
+  `upsertPull` keeps a held author when a delivery has none, `COALESCE`), `keysAtHead(db, repoId, sha)`, `dropPulls(db, repoIds | null)`, and the trims
   to `PULL_REQUESTS_KEPT` (by `seen_at`) and `CHECK_SUITES_KEPT` (by `updated_at`).
 - `github-cards.ts`: `mentionedCardIds(env, planId, numbers)` by `item_key`, out of the Trash; `fieldCardIds(env,
 planId, types, ref)`: the cards whose fields hold the pull request (`instr(lower(fields), ?) > 0` with

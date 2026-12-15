@@ -26,6 +26,8 @@ import {
   newerKeysOf,
   ITEM_TYPE_KEYS,
   withDetailsGlyph,
+  cardPanelLayoutOf,
+  withCardPanelLayout,
   cardTemplatesBytes,
   type ItemFieldId,
   type ItemTypeDef,
@@ -49,6 +51,7 @@ import { ItemTypeStatuses } from './ItemTypeStatuses';
 import { ItemTypeDisplay, type CardDisplayDraft } from './ItemTypeDisplay';
 import { ItemTypeCardColour } from './ItemTypeCardColour';
 import { ItemTypeTemplates } from './ItemTypeTemplates';
+import { ItemTypeLayoutPicker } from './ItemTypeLayoutPicker';
 import { settledTemplates, templatesProblem } from './card-template-draft';
 import {
   InheritedPartNotice,
@@ -142,6 +145,9 @@ export function ItemTypeEditor({
   const [display, setDisplay] = useState<CardDisplayDraft>(() => ({ ...start.display }));
   // The Colour field that tints its cards (Card Colour, item-types.md "Fields by role"); absent is the built-in.
   const [colourField, setColourField] = useState(start.colourField);
+  // Its card layout (item-types.md "Card layouts"): how its cards open in the card panel. Its own even when it
+  // inherits (never taken from the base), and a Duplicate's copy keeps it.
+  const [cardLayout, setCardLayout] = useState(() => cardPanelLayoutOf(start));
   // The Default State: the status a card made outside a board starts in (none: '').
   const [defaultStatus, setDefaultStatus] = useState(start.defaultStatus ?? '');
   const planItems = plan?.items;
@@ -213,7 +219,11 @@ export function ItemTypeEditor({
       ...(settled.length ? { templates: settled } : {}),
     };
     // Each built-in made a custom field takes its place (docs/specs/026-plan/item-types.md "Edit Field": Another type).
-    return retypesOf(layout).reduce((t, [id, def]) => retypeBuiltInIn(t, id, def), made);
+    // Its layout, the default stored as no key.
+    return withCardPanelLayout(
+      retypesOf(layout).reduce((t, [id, def]) => retypeBuiltInIn(t, id, def), made),
+      cardLayout,
+    );
   }, [
     newer,
     settled,
@@ -233,6 +243,7 @@ export function ItemTypeEditor({
     defaultStatus,
     display,
     colourField,
+    cardLayout,
   ]);
   const tabNames = withoutEmptyTabs(tabs).map((t) => t.label.trim().toLowerCase());
   const tabProblem = tabNames.some((n) => !n)
@@ -453,6 +464,14 @@ export function ItemTypeEditor({
                 )}
               </div>
             </>
+          ),
+          layout: (
+            <ItemTypeLayoutPicker
+              value={cardLayout}
+              onChange={setCardLayout}
+              color={color}
+              disabled={!(plan?.canEdit ?? true)}
+            />
           ),
           templates: (
             <ItemTypeTemplates

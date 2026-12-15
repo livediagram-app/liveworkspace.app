@@ -175,6 +175,19 @@ export function TechTabIcon() {
   );
 }
 
+/** Brands (docs/specs/010-palette/brand-icons.md): a two-by-two grid of app tiles, one of them filled, the "your
+ *  apps" launcher every SaaS user knows, apart from Tech's stacked servers. */
+export function BrandsTabIcon() {
+  return (
+    <Glyph size={18} units={24}>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+    </Glyph>
+  );
+}
+
 /** Event Storming (docs/specs/021-event-storming/event-storming.md): three tilted sticky notes marching left to
  *  right — the workshop's opening move, matching the template's preview. */
 export function EventStormingTabIcon() {

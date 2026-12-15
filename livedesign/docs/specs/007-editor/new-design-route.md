@@ -196,6 +196,11 @@ logging `[new] restored, back out <target>` (`../packages/workbench/src/hooks/ui
 - **Filed** in the `/new?folder=` / `?team=` context when there is one (an explicit placement); otherwise the create
   carries no placement and liveworkspace's index files it in the person's
   [default folder](../013-workspace/default-folders.md) for its intent, else the root of My Work.
+- **`/new?offline=<folderId>`** (`root` for Offline's root; the Explorer's New in Offline,
+  liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline") keeps the new design **Offline** whoever is
+  creating, and once it is made files it in that local folder of Offline (`moveThisBrowserItem`; a folder gone by then
+  leaves it at Offline's root). Read by `readThisBrowserNew` (@liveworkspace/explorer/this-browser); `?folder=` and
+  `?team=` are ignored beside it.
 - **Named** after its template (`untitledNameForTemplate`); it is renamed in the editor.
 - **Themed** Default (`NEW_DESIGN_THEME_ID`, `brand`): the Tab Style dialog changes it later. `/new` shows no themes.
 - People change where designs go in **Settings › Explorer › Default Folders**, and move a design between livedesign

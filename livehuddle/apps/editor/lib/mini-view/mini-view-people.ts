@@ -4,6 +4,7 @@
 // moved someone gives the same key and the window renders nothing.
 import { peerAvatarConfig, type AvatarConfig } from '@livehuddle/avatar/config';
 import { parseAvatarStatus, type AvatarStatus } from '@livehuddle/avatar/status';
+import { parseMeetingId } from '@livehuddle/api-schema';
 import type { RemoteAvatarRow } from '@/lib/presence-rows';
 
 /** A row's facts: no position, so walking changes none of them. */
@@ -14,6 +15,8 @@ export type MiniPerson = {
   config: AvatarConfig;
   status: AvatarStatus | null;
   self: boolean;
+  // In a Meeting now (docs/specs/012-collaboration/meetings.md "Staying in the Space"): said beside the name.
+  meeting?: boolean;
 };
 
 export type MiniGroup = { id: 'near' | 'space'; people: MiniPerson[] };
@@ -23,6 +26,7 @@ export type MiniSelf = {
   color: string;
   config: AvatarConfig;
   status: AvatarStatus | null;
+  meeting?: boolean;
 };
 
 export type MiniPeopleInput = {
@@ -48,6 +52,7 @@ export function miniViewPeople(input: MiniPeopleInput): { count: number; groups:
     config: input.self.config,
     status: input.self.status,
     self: true,
+    ...(input.self.meeting ? { meeting: true } : {}),
   };
   const near: MiniPerson[] = [];
   const rest: MiniPerson[] = [];
@@ -59,6 +64,7 @@ export function miniViewPeople(input: MiniPeopleInput): { count: number; groups:
       config: peerAvatarConfig(row.avatar.config),
       status: parseAvatarStatus(row.avatar.status),
       self: false,
+      ...(parseMeetingId(row.avatar.meeting) ? { meeting: true } : {}),
     };
     (input.heard.has(row.id) ? near : rest).push(person);
   }
@@ -77,12 +83,12 @@ export function miniViewPeople(input: MiniPeopleInput): { count: number; groups:
 /** Everything the rows show, as one string: the memo's key. A move changes none of it. */
 export function miniPeopleKey(input: MiniPeopleInput): string {
   const c = input.self.config;
-  let key = `${input.self.name}|${input.self.color}|${c.gender}|${c.hair}|${c.hairColour}|${c.skin ?? ''}|${input.self.status ?? ''}#`;
+  let key = `${input.self.name}|${input.self.color}|${c.gender}|${c.hair}|${c.hairColour}|${c.skin ?? ''}|${input.self.status ?? ''}|${input.self.meeting ? 'm' : ''}#`;
   for (const row of input.rows) {
     const config = peerAvatarConfig(row.avatar.config);
     key += `${row.id}|${row.name}|${row.color}|${config.gender}|${config.hair}|${config.hairColour}|${config.skin ?? ''}|${
       parseAvatarStatus(row.avatar.status) ?? ''
-    };`;
+    }|${parseMeetingId(row.avatar.meeting) ? 'm' : ''};`;
   }
   key += '#';
   for (const id of input.heard) key += `${id};`;

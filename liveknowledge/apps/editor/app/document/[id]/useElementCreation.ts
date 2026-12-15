@@ -16,6 +16,7 @@ import {
 } from '@liveknowledge/document';
 import { buildDrawnBoxed, chartDropOn, presetTextAt, slideAt } from '@/lib/draw-commit';
 import { getSticker, stickerDropSize } from '@liveworkspace/workbench/lib/stickers';
+import { getTechIcon, isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { track, titleCaseType } from '@/lib/telemetry';
 import type { AddShapeOptions, PendingDraw } from '@/lib/draw-mode';
 import { useArrowConnect } from '@/app/document/[id]/useArrowConnect';
@@ -95,6 +96,12 @@ export function useElementCreation(opts: {
   // not a box you size by dragging) and carries the chosen iconId.
   const addIcon = (iconId: string) => {
     if (editsBlocked) return;
+    // A coloured mark (a Brands mark, docs/specs/010-palette/brand-icons.md) is ALWAYS a standalone element, never
+    // an inline icon in the selected shape, and lands self-describing: its label seeded with the brand's name.
+    if (isTechIconId(iconId)) {
+      beginDraw({ type: 'shape', kind: 'icon', iconId, label: getTechIcon(iconId)?.label ?? '' });
+      return;
+    }
     // If a regular shape is selected, drop the icon INSIDE it (beside the
     // label) rather than spawning a standalone icon element — the same
     // "operate on the current selection" intent the size-inheritance in
@@ -232,6 +239,11 @@ export function useElementCreation(opts: {
               // same as the draw path.
               ...(defaultIconAnimation(iconId)
                 ? { iconAnimation: defaultIconAnimation(iconId) }
+                : {}),
+              // A coloured mark lands self-describing on drag too, matching the click path, and unlocked: the
+              // mark renders at a fixed size (docs/specs/010-palette/technology-icons.md).
+              ...(isTechIconId(iconId)
+                ? { label: getTechIcon(iconId)?.label ?? '', aspectLocked: false }
                 : {}),
             }
           : {

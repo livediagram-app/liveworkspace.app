@@ -148,6 +148,22 @@ describe('a pull request’s state', () => {
     expect(sent().filter((op) => op.upserts[0]?.checks).length).toBe(3);
   });
 
+  it('counts its newest commit’s suites by result, and keeps its opener and requested reviewers', async () => {
+    await linked();
+    await pr({ sha: 'aaaaaaa', author: 'maya', reviewers: ['leo'] });
+    expect(await stateOf()).toMatchObject({ author: 'maya', reviewers: ['leo'] });
+    expect((await stateOf())?.suites).toBeUndefined();
+    await suite({ suiteId: 1, sha: 'aaaaaaa', conclusion: 'success' });
+    await suite({ suiteId: 2, sha: 'aaaaaaa', conclusion: 'success' });
+    await suite({ suiteId: 3, sha: 'aaaaaaa', status: 'in_progress', conclusion: null });
+    expect((await stateOf())?.suites).toEqual({ passing: 2, failing: 0, running: 1 });
+    // A later delivery without the opener keeps the one held; its reviewers are what it says now.
+    await pr({ sha: 'aaaaaaa', at: '2026-11-12T11:00:00Z' });
+    const now = await stateOf();
+    expect(now?.author).toBe('maya');
+    expect(now?.reviewers).toBeUndefined();
+  });
+
   it('starts a new commit with no checks, and ignores an older suite result', async () => {
     await linked();
     await pr({ sha: 'aaaaaaa', at: '2026-11-12T10:00:00Z' });

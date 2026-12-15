@@ -90,9 +90,12 @@ export function iconBandBounds(el: {
 // drawn.
 //
 // - Centre captions keep the full width and take the vertical band the glyph
-//   doesn't: top → the top 36% (top-anchored), bottom → the bottom 36%
-//   (bottom-anchored). Middle-centre is no caption: the label sits on the
-//   glyph, over the whole box (isOnGlyphLabel).
+//   doesn't: top → the top 36%, bottom → the bottom 36%. Each hangs from the
+//   glyph's side of its band (a bottom caption top-anchored, a top caption
+//   bottom-anchored), so a second line grows away from the mark, never up over
+//   it (docs/specs/010-palette/technology-icons.md "The caption reads in whole
+//   words"). Middle-centre is no caption: the label sits on the glyph, over the
+//   whole box (isOnGlyphLabel).
 // - Left/right captions get their half of the box (text wraps at the half,
 //   never under the glyph) and centre vertically on the glyph's row — the
 //   same 6–64% / full-height / 36–94% row iconBandBounds uses — so the
@@ -123,7 +126,7 @@ export function iconCaptionBand(el: {
       width: el.width,
       y: ay === 'bottom' ? el.y + el.height * 0.64 : el.y,
       height: el.height * 0.36,
-      valign: ay === 'top' ? 'top' : 'bottom',
+      valign: ay === 'top' ? 'bottom' : 'top',
     };
   }
   return {

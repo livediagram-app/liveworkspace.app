@@ -16,6 +16,9 @@ export type Probe = {
   // Where the browser snaps the first text run's baseline (optical-snap.ts): that baseline and the shape's
   // top in the untransformed layout, and how much transforms scale the shape's height after the snap.
   snap: { baseline: number; top: number; scale: number } | null;
+  // A glyph-only shape holding one SVG: that SVG's left in the untransformed layout, where the browser snaps it to a
+  // whole pixel (optical-snap.ts svgSnap), and how much transforms scale its width after the snap.
+  glyph: { left: number; scale: number } | null;
   iconsOnly: boolean;
   // Vertical centring is only asked of a shape that centres, or whose content fills its height.
   vertical: boolean;
@@ -201,6 +204,14 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
     return null;
   };
 
+  const glyphFrame = (svg: Element): Probe['glyph'] => {
+    const client = svg.getBoundingClientRect().width;
+    return untransformed(svg, () => {
+      const r = svg.getBoundingClientRect();
+      return r.width > 0 ? { left: r.left, scale: client / r.width } : null;
+    });
+  };
+
   const probes: Probe[] = [];
   const tag = (el: Element) => {
     const id = String(probes.length);
@@ -373,6 +384,7 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
       hideSelf: false,
       capBands,
       snap: capBands.length > 0 ? snapFrame(el, ownText(el)) : null,
+      glyph: icons === 1 && !text ? glyphFrame(el.querySelector('svg')!) : null,
       iconsOnly: icons > 0 && capBands.length === 0,
       vertical: verticalIntent,
       occluded,
@@ -423,6 +435,7 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
         hideSelf: true,
         capBands: [],
         snap: null,
+        glyph: null,
         iconsOnly: true,
         vertical: true,
         occluded: cutByViewport(c),

@@ -5,6 +5,10 @@ import dynamic from 'next/dynamic';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useSelectTab } from '@/app/document/[id]/useSelectTab';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
+import { useCanSendInvites, inviteOne } from '@/lib/meeting/meeting-invites';
+import { MEETING_SELF_ID, useMeetingRoster } from '@/lib/meeting/meeting-roster';
+import { useMemo } from 'react';
+import { mayNudge } from '@/lib/editor-capabilities';
 
 const CollaboratorsDialog = dynamic(
   () => import('@/components/dialogs/CollaboratorsDialog').then((m) => m.CollaboratorsDialog),
@@ -37,6 +41,21 @@ export function CollaboratorsHost() {
     imageContext,
   } = useEditorContext();
   const selectTab = useSelectTab();
+  // Meetings (docs/specs/012-collaboration/meetings.md): the roster's own id for you is MEETING_SELF_ID. Inviting is a
+  // Participant's or an Editor's, as a Nudge is.
+  const roster = useMeetingRoster();
+  const canSend = useCanSendInvites() && mayNudge(sessionRole);
+  const selfId = selfParticipant.id;
+  const { inMeeting, invitable } = useMemo(() => {
+    const inMeeting = new Set<string>();
+    const invitable = new Set<string>();
+    for (const p of roster.people) {
+      const id = p.id === MEETING_SELF_ID ? selfId : p.id;
+      if (p.meeting) inMeeting.add(id);
+      else if (!p.self) invitable.add(id);
+    }
+    return { inMeeting, invitable };
+  }, [roster, selfId]);
   if (!collaborators) return null;
   return (
     <CollaboratorsDialog
@@ -64,6 +83,9 @@ export function CollaboratorsHost() {
       onTakeFacilitation={facilitator.claimFacilitator}
       onStepDown={facilitator.releaseFacilitator}
       onClose={closeCollaborators}
+      inMeeting={inMeeting}
+      invitable={invitable}
+      onInviteToMeeting={canSend ? (id) => void inviteOne(id) : undefined}
       below={proOn() ? <CallMinutesSection caller={imageContext ?? null} /> : undefined}
     />
   );

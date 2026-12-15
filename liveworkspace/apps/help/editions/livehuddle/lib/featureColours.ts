@@ -25,6 +25,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'start-a-call': '#059669',
   'proximity-audio': '#0ea5e9',
   'cameras-and-screen-sharing': '#8b5cf6',
+  meetings: '#7c3aed',
   images: '#ec4899',
   'explorer-page': '#64748b',
   'explorer-panel': '#64748b',

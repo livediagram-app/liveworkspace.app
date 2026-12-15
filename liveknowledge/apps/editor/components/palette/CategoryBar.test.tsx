@@ -210,7 +210,8 @@ describe('the keyboard', () => {
     fireEvent.keyDown(button('Write'), { key: 'ArrowLeft' });
     fireEvent.keyDown(button('Shapes'), { key: 'ArrowLeft' });
     // Wraps round to the last.
-    expect(document.activeElement).toBe(button('Icons'));
+    expect(document.activeElement).toBe(button('Brands'));
+    fireEvent.keyDown(button('Brands'), { key: 'ArrowLeft' });
     fireEvent.keyDown(button('Icons'), { key: 'ArrowLeft' });
     fireEvent.keyDown(button('Concepts'), { key: 'ArrowDown' });
     expect(heading()).toBe('Concepts');

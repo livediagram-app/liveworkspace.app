@@ -58,6 +58,7 @@ describe('palette layouts', () => {
       'concepts',
       'components',
       'icons',
+      'brands',
       'library',
       'media',
       'data',
@@ -130,8 +131,11 @@ describe('palette layouts', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain('devices:phone');
     expect(ids).not.toContain('components:devices');
-    expect([...design.catalogues]).toEqual(['icons', 'stickers']);
-    expect([...paletteOffer('pages', { pagesKind: 'logo' }).catalogues]).toEqual(['icons']);
+    expect([...design.catalogues]).toEqual(['icons', 'stickers', 'brands']);
+    expect([...paletteOffer('pages', { pagesKind: 'logo' }).catalogues]).toEqual([
+      'icons',
+      'brands',
+    ]);
   });
 
   // docs/specs/010-palette/technology-icons.md "Not in the palette": no kind offers Technology, so neither Search does.
@@ -152,7 +156,7 @@ describe('palette layouts', () => {
     for (const id of popular) expect(reachable.has(id), id).toBe(true);
   });
 
-  it('gives a logo page its own palette: Draw, Shapes, Write, Icons, Media (logo-pages.md)', () => {
+  it('gives a logo page its own palette: Draw, Shapes, Write, Icons, Brands, Media (logo-pages.md)', () => {
     const logo = paletteCategoriesFor('pages', { pagesKind: 'logo' });
     expect(logo.map((c) => c.id)).toEqual([
       'popular',
@@ -160,6 +164,7 @@ describe('palette layouts', () => {
       'shapes',
       'write',
       'icons',
+      'brands',
       'library',
       'media',
     ]);
@@ -230,6 +235,17 @@ describe('the Pages kinds', () => {
         cats.filter((c) => c.id !== 'popular').flatMap((c) => (c.tiles ?? []).map((t) => t.id)),
       );
       for (const id of popular) expect(rest.has(id), `${kind}: ${id}`).toBe(true);
+    }
+  });
+});
+
+// docs/specs/010-palette/brand-icons.md: Brands sits after Icons in every page kind, and both Searches offer it.
+describe('the Brands category', () => {
+  it('follows Icons in every page kind, and is a catalogue the Searches offer', () => {
+    for (const pagesKind of ['design', 'wireframe', 'logo'] as const) {
+      const ids = paletteCategoriesFor('pages', { pagesKind }).map((c) => c.id);
+      expect(ids.indexOf('brands'), pagesKind).toBe(ids.indexOf('icons') + 1);
+      expect(paletteOffer('pages', { pagesKind }).catalogues.has('brands'), pagesKind).toBe(true);
     }
   });
 });

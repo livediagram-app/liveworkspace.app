@@ -109,6 +109,14 @@ With the Community switched off, unreachable or empty, the start is its template
 tile does not touch the tab: it makes the person's own copy of the post's Space through its community link
 (`/document/shared?s=<code>&copy=1`, the Community page's Make a Copy), which counts as a copy and opens the copy.
 
+### Create a Space or Start a Meeting
+
+The rail is led (its `lead`) by two tiles side by side, **Create a Space** first, pressed while the start shows, and
+**Start a Meeting** (Work Tracker 1824). Start a Meeting closes the start as the × does (the blank's Avatar Pad lands),
+sets the tab's Opens As to Meeting and opens the Meeting view at once: no template, no environment
+([Meetings](../012-collaboration/meetings.md#starting-a-meeting)). Create a Space is the start as it always was. Both
+are counted (`Canvas · Used · SpaceStart`, `MeetingStart`).
+
 ## When it shows
 
 `EditorStartPanels` (`components/start/EditorStartPanels.tsx`) decides, from the editor's state:

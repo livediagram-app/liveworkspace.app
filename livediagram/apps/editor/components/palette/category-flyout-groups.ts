@@ -59,6 +59,7 @@ const TAGLINES: Readonly<Record<string, string>> = {
   layout: 'Lanes, frames, tables and the parts that label a diagram.',
   concepts: 'Mind maps, flowcharts, pyramids, funnels and more, each one element.',
   technology: 'Cloud and infrastructure marks for architecture.',
+  brands: 'The SaaS tools your team works in.',
   media: 'Pictures and people.',
   data: 'Charts and meters that read at a glance.',
   'collab-ask': 'Put a question to the room.',

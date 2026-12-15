@@ -7,7 +7,13 @@
 // layouts) can import it without pulling in the category
 // bodies, and without the import cycle an earlier dialog reached from inside a body once closed.
 
-import { ConceptsTabIcon, IconsTabIcon, ShapesTabIcon, WriteTabIcon } from '@liveknowledge/ui';
+import {
+  BrandsTabIcon,
+  ConceptsTabIcon,
+  IconsTabIcon,
+  ShapesTabIcon,
+  WriteTabIcon,
+} from '@liveknowledge/ui';
 
 /**
  * The category catalogue's IDENTITY: which categories exist, in band order,
@@ -58,5 +64,15 @@ export const PALETTE_CATEGORIES: {
     group: 2,
     description: 'Single-colour glyphs for any idea.',
     icon: <IconsTabIcon />,
+  },
+  {
+    // Brands (docs/specs/010-palette/brand-icons.md): the everyday SaaS tools a page's process map or tool landscape
+    // names.
+    id: 'brands',
+    label: 'Brands',
+    group: 2,
+    description:
+      'Full-colour marks for the SaaS tools teams use: Jira, Confluence, Slack, Notion, GitHub, Figma, Salesforce and more.',
+    icon: <BrandsTabIcon />,
   },
 ];

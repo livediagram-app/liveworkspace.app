@@ -10,6 +10,8 @@ import { StartAgainTray } from '@liveworkspace/workbench/components/start/StartA
 import { startClosedKey } from '@/components/start/start-closed-key';
 import { StartViewTransition } from '@liveworkspace/workbench/components/start/StartViewTransition';
 import { useTemplatePickMove } from '@/components/start/useTemplatePickMove';
+import { startMeeting } from '@/lib/meeting/meeting-actions';
+import { track } from '@/lib/telemetry';
 
 // The template starts (docs/specs/007-editor/start-diagramming.md) carry every template's preview: loaded the first time
 // an empty tab offers one, never on the editor's first load.
@@ -71,10 +73,22 @@ export function EditorStartPanels() {
               onTemplate={(kind) => {
                 void ctx.chooseTemplate(kind);
                 moveOnTemplatePick(kind);
+                // A Space started, set against Start a Meeting (meetings.md "Telemetry").
+                track('Canvas', 'Used', 'SpaceStart');
               }}
               // The × lands the blank's Avatar Pad, uncounted: a close is no pick
               // (docs/specs/009-elements/avatar-pad.md "Every Space and blank tab has one").
-              onStartBlank={(kind) => void ctx.chooseTemplate(kind, { counted: false })}
+              onStartBlank={(kind) => {
+                void ctx.chooseTemplate(kind, { counted: false });
+                track('Canvas', 'Used', 'SpaceStart');
+              }}
+              // Start a Meeting (docs/specs/012-collaboration/meetings.md "Starting a Meeting"): the blank's Avatar Pad, so
+              // everyone has a spot, the tab set to open as a Meeting, and its Meeting open at once.
+              onStartMeeting={(kind) => {
+                void ctx.chooseTemplate(kind, { counted: false });
+                ctx.setTabOpensAs('meeting');
+                startMeeting(activeTab.id);
+              }}
             />
             {/* Closed, it can be brought back from the palette tray (StartAgainTray). */}
             <StartAgainTray

@@ -258,6 +258,11 @@ export function CanvasChrome(props: CanvasChromeProps) {
       doNotDisturb={props.avatarStatus === 'dnd'}
       onClearDoNotDisturb={() => props.onSetAvatarStatus?.(null)}
       lifted={dockFit.lifted}
+      meeting={{
+        tabId: props.activeTabId ?? '',
+        send: props.onCallSignal,
+        canInvite: !!props.takePart,
+      }}
     />
   ) : null;
 

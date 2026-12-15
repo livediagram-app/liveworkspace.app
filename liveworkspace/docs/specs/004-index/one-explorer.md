@@ -165,8 +165,19 @@ it (My Work's Files, a folder, a team's Files), then New Project. It is drawn fr
 (`NewItemButton` with `alwaysMenu`, over `CreateMenu` and `NewChoices`), so the two lists can't drift. The same goes for
 Nothing on Home's New and for Recently Changed's empty card, on Home and on a space's Dashboard: New Folder is left out
 there, as on Home's header (what it makes lands in My Work's root, or the team's), the rest as the header's Create. The pane header's Create is a menu wherever it makes an item, even where folders don't apply (Recent, Search,
-Home's header): there it holds New <Kind> and New Project only. Where it makes only a folder (Offline), it is one
-button.
+Home's header): there it holds New <Kind> and New Project only. In Offline it holds the app's New, kept Offline in
+the open local folder (or Offline's root), where the host can make one there (`ThisBrowserHost.create`), then New
+Folder or New Subfolder and New Project; where the host can't, it makes only a folder and is one button.
+
+**Every empty folder, in every space, is the one empty state** (owner on PR 2765, 2026-12-15: "Empty folder UI is
+unacceptable here"). A team's folder, My Work's and Offline's alike, and Offline's empty root, draw the shared
+`EmptyPane` over `@liveworkspace/ui`'s `EmptyState`: centred, the open folder glyph (Offline's root: the browser glyph),
+its title, one helpful line, then **New**, the Create menu above. Offline's folder reads **This folder is empty**, "Add a
+<kind> or a subfolder to organise your work."; its New makes the app's kind kept Offline in that folder, and New
+Subfolder. A host that can't make one there offers **New Subfolder** alone, as the primary button. Anything else is a
+quiet text link under it, never a second button beside New: Offline's empty folder has **Delete Folder** there (it is
+also on the folder's ⋯, on its sidebar row and its card, as an account folder's delete is), and Offline's empty root
+**Go to My Work**. No view says it is empty in a bare grey line.
 
 #### The New menu's rows
 
@@ -190,6 +201,13 @@ The lines say what the option makes, or, where it matters more, where it lands:
 | New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                          |
 | New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                        |
 | New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                               |
+
+**An app with two ways to make** (`APP_CREATE_VARIANTS`, Work Tracker 1824): livehuddle's New is two rows, its app tile
+on each: **Create a Space** (its own line) and under it **Start a Meeting**, "A video call grid, no Space to build"
+(livehuddle's [Meetings](../../../../livehuddle/docs/specs/012-collaboration/meetings.md)). The second row's pick hands the
+host `onCreate(placement, app, 'meeting')`; livehuddle's Explorer opens `/new?as=meeting` with the placement, and
+liveworkspace.app's opens the same on livehuddle's address (`newItemHref(app, placement, variant)`). Every other app keeps
+its one row.
 
 Where New offers every app (liveworkspace.app in no app, `createChoices`), each app's row keeps its app's line in every
 place, since six rows all saying "Saved to My Work" would no longer tell the apps apart; New Folder's line still says
@@ -218,7 +236,8 @@ offers none. Home's Start a Project bar keeps the overlapping logos (`KitMarks`)
 #### The way back
 
 A page below another (a folder, Recent) leads its title with **Back**, the back bar's
-chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01). Back opens
+chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01; again for a
+folder under its space's head, owner, 2026-12-15: "I never asked you to add a breadcrumb"). Back opens
 the level above, always, never the browser's history (owner, Work Tracker 1634: it did the browser's Back, so a folder
 reached by a link, a search or another app went back there rather than up): a folder's parent folder, and from a
 top-level folder its space's root (My Work, the team's page, Offline); Recent's Home. Each step up is an ordinary
@@ -1094,8 +1113,8 @@ between them, the same on every space and in every app's Explorer:
   with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), beside it a
   "Sync Enabled" pill with Google Drive's logo while their Google Drive is connected, which opens Settings › Cloud Sync
   ([drive.md](../005-drive/drive.md#my-works-sync-enabled-pill), Work Tracker 1782), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
-  disc, **Offline** and "Kept in this browser only". Inside a folder the page is the folder's, with no tabs, as a
-  team's folder always was.
+  disc, **Offline** and "Kept in this browser only". Inside a folder the head and tabs stay, Files lit
+  ([below](#a-folder-keeps-its-spaces-head)).
 - **The toolbar**: under the tabs, one row: the lens's chips (Made by AI, Edited, People, ...) on the left and the
   layout switch, Help and Create on the right (Work Tracker 1607), as every list's toolbar is
   ([explorer-filters.md](../../../liveplanner/docs/specs/013-workspace/explorer-filters.md#the-chip-row)); a view
@@ -1116,6 +1135,39 @@ between them, the same on every space and in every app's Explorer:
 - **Loaded when opened.** Nothing about a space's assets is read until its Assets tab or its Dashboard is open, and
   My Work's Usage list loads from its own chunk when its tab opens ("The sections most visits never open load when
   shown", below).
+
+#### A folder keeps its space's head
+
+Owner, 2026-12-15 (Work Tracker 1836): "when I am in a folder in a space, we don't have the team header anymore, I want
+to keep that it helps me to know where I am, put it above the folder name etc, make sure it looks nice." Of the three
+directions drawn (the full header with the tabs, a compact space bar, the space merged into the path) the owner chose
+the first, on desktop and phone alike. A folder sits inside its space's Files tab, so the page in a folder is the
+space's page on Files:
+
+- **The space's own head, unchanged**: a team's header (its badge, name, plan, facts line, the members' discs, Copy
+  Link, Invite People and the ⋯ menu, as [A team's page](#a-teams-page)), My Work's or Offline's disc, name and line.
+  An organisation's team wears its own header, the organisation named in its line. In a folder the badge and the name
+  **open the space** (its first tab, the Dashboard; Offline's Files), each a button named "Open <space>", and never
+  the logo's dialog (an admin changes the logo from the space's own page or the ⋯ menu); the space's name is no longer
+  the page's heading.
+- **The tabs stay, Files lit**, with the list's controls at the bar's right end from `lg` as on Files. Pressing Files
+  there opens the space's Files root; every other tab goes where it always does.
+- **Then the folder**: Back and the folder's name, the page's `h1`, as before. Back opens the level above, as
+  [The way back](#the-way-back) says. There is **no breadcrumb** (owner, 2026-12-15: "I never asked you to add a
+  breadcrumb"): the space's head says where the folder is, and Back goes up. Then the toolbar and the folder's files.
+- **Nothing moves going in and out of folders**: the head and tabs are the same elements from the space's Files to a
+  folder and between folders, so they never flash, fade or redraw; only the title and the list change.
+- **No extra reads**: the head reads the team's details the page already holds (`useTeamDetails`'s last read).
+  Moving from the space into a folder, or between folders, asks for nothing more; a folder opened straight from a link
+  reads what the space's Files tab opened from a link reads, once.
+- **Who sees what**: a team folder's head is the team's page's, so a person not in the team sees the not-found card
+  alone, never the team's name, members or actions, and an organisation's admin who entered the team sees what its
+  page shows them.
+- **The phone**: the same head, its buttons filling the width under the name, the tabs scrolling sideways, then
+  Back, the folder's name and New on one line.
+
+Built once in the shared Explorer (`explorer/ItemsPane.tsx` and `ThisBrowserPane.tsx` draw a folder inside
+`space-tabs/SpacePage.tsx`), so it shows in every app's Explorer and the site's.
 
 #### One set of widgets
 
@@ -1349,7 +1401,8 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   Trash and out of Archived), at least one local folder, or at least one item in its Trash (so nothing in its Trash
   is out of reach), and goes when the last goes. It is read from this
   browser's storage once and heard as it changes (no request, no polling, `useThisBrowserSpace`). When it empties
-  under a person on its view, the view stays, saying "Nothing is kept Offline." with **Go to My Work**,
+  under a person on its view, the view stays, with the shared empty state: **Nothing kept Offline**, "<Kind>s you keep
+  only in this browser show up here.", New (the app's kind kept Offline, and New Folder) and a quiet **Go to My Work**,
   and the row stays while that view is open, so the highlight never vanishes, as Invites' does.
 - **Folders.** **New Folder** (the view's header, the row's ⋯ and right-click) makes one, in Offline's root
   or inside the open local folder; each folder's menu (as My Work's folders') has **Open**, **Rename** (in place),
@@ -1368,8 +1421,18 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   first, as folder cards (My Work's card: up to four of its items' local pictures, or the folder glyph while it
   holds none, its name, its count of folders and items, its ⋯), sorted by name; then
   the items as rows, newest change first. The lens narrows both at that level (a folder by its name, an item as
-  before), matched in the browser, as My Work's lens narrows its own place. An empty folder says "This folder is
-  empty." with **Delete Folder**.
+  before), matched in the browser, as My Work's lens narrows its own place. An empty folder is the shared empty state (above,
+  "Every empty folder, in every space, is the one empty state"): **This folder is empty**, its line, New and a quiet
+  **Delete Folder** link.
+- **New in Offline.** A host that can make the app's kind straight into Offline has `create(folderId)`
+  (`ThisBrowserHost`): the header's Create and the empty states offer New <Kind>, "Kept Offline, in this browser",
+  made in the open local folder (null: Offline's root). The editor's panel and the Explorer page on the app's address
+  open the app's new-item route with `?offline=<folderId>` (`root` for the root; `thisBrowserNewHref`,
+  `readThisBrowserNew` in @liveworkspace/explorer/this-browser), which keeps the new item in this browser whoever is
+  creating and files it in that folder once it is made (`moveThisBrowserItem`; a folder gone by then leaves it at the
+  root). The registry's `offlineNew` says which apps' routes read it: every app's does (each keeps its items Offline). One of
+  an app's other ways to make its kind rides along as `?as=` (`create(folderId, variant)`: livehuddle's Start a
+  Meeting). A host without `create` offers New Subfolder alone.
 - **Sync keeps its place.** Syncing an item that sits in a local folder offers the account folder of the same name
   in My Work (matched ignoring case, the shallowest first), or My Work's root when there is none: the Sync dialog
   names where it will go. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
@@ -1378,7 +1441,7 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   the next time an Explorer on this address loads and finds it in the account; a note it can't use (the folder gone,
   the item not synced within the day) is dropped and the item stays in My Work's root. **A folder whose last item
   syncs is kept**, empty: folders are the person's own structure, and one that vanished on its own would surprise
-  them. They delete it when they are done with it (an empty folder's view offers Delete Folder).
+  them. They delete it when they are done with it (the folder's ⋯, and a quiet Delete Folder link on its empty view).
 - **The store.** The folders live in the same localStorage list as the items (`liveworkspace:this-browser:<app>`),
   now version 2: `{ v: 2, items, folders }`, each folder `{ id, name, parentId, createdAt, updatedAt }` and each item
   its `folderId` (absent or null at the root). Never content. A version-1 list reads as version 2 with no folders
@@ -2089,7 +2152,7 @@ which was called Library until then. A tab is part of the address, so Back retur
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
-- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does), its name, its plan ("Free Plan", or the Pro tier, with
+- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does; inside one of its folders the badge and name open the team instead, [A folder keeps its space's head](#a-folder-keeps-its-spaces-head)), its name, its plan ("Free Plan", or the Pro tier, with
   Pro on), and one line: the organisation · how many members · how many invited · "You're an admin". At the right,
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the

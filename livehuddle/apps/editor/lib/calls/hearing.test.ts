@@ -15,6 +15,7 @@ import {
   placeFor,
   reachOf,
   RELEASE_RADIUS_PX,
+  someoneHears,
   togetherWith,
   walkTowards,
   withVoiceReach,
@@ -308,5 +309,59 @@ describe('nextNear', () => {
     const next = [{ id: 'next door', at: { x: 610, y: 200 } }];
     const z = zoning(self, new Map(next.map((w) => [w.id, w.at])), zones);
     expect([...nextNear(new Set(), self, next, z)]).toEqual([]);
+  });
+});
+
+// docs/specs/012-collaboration/meetings.md "Hearing in a Meeting": a meeting group hears each other whole, and nobody
+// across its edge, before walls, distance and the stage.
+describe('in a Meeting', () => {
+  const zones = roomZones([
+    { id: 'west', type: 'shape', shape: 'room', x: 0, y: 0, width: 600, height: 400 },
+  ]);
+  const m = (x: number, y: number, meeting?: string) => ({ x, y, meeting: meeting ?? null });
+
+  it('hears everyone in your Meeting, wherever they stand, at full volume and centred', () => {
+    const self = m(20, 50, 'space');
+    const walkers = new Map([
+      ['far', m(9000, 9000, 'space')],
+      ['inRoom', m(300, 50, 'space')],
+    ]);
+    const z = zoning(self, walkers, zones);
+    expect([...nextHeard(new Set(), self, walkers, z)].sort()).toEqual(['far', 'inRoom']);
+    expect(togetherWith('far', z)).toBe('meeting');
+    expect(placeFor(self, walkers.get('far')!, 'meeting')).toEqual({ gain: 1, pan: 0 });
+    expect(inEarshot(self, walkers.get('far')!, 'meeting')).toBe(true);
+    expect(someoneHears(self, walkers, z)).toBe(true);
+  });
+
+  it('hears nobody across its edge, either way, however close', () => {
+    const self = m(20, 50, 'space');
+    const walkers = new Map([
+      ['beside', m(30, 50)],
+      ['side', m(25, 50, 'side-abc')],
+    ]);
+    const z = zoning(self, walkers, zones);
+    expect([...nextHeard(new Set(['beside']), self, walkers, z)]).toEqual([]);
+    expect(togetherWith('beside', z)).toBe('apart');
+    expect(togetherWith('side', z)).toBe('apart');
+    expect(someoneHears(self, walkers, z)).toBe(false);
+    // From the Space, the Meeting beside you is as silent.
+    const outside = m(20, 50);
+    const zo = zoning(outside, new Map([['in', m(30, 50, 'space')]]), zones);
+    expect(togetherWith('in', zo)).toBe('apart');
+    expect(nextNear(new Set(), outside, [{ id: 'in', at: m(30, 50, 'space') }], zo).size).toBe(0);
+  });
+
+  it('comes before the stage', () => {
+    const self = m(20, 50, 'space');
+    const z = {
+      ...zoning(self, new Map([['speaker', m(5000, 5000)]]), zones),
+      stage: { self: false, speakers: new Set(['speaker']), unseen: new Set<string>() },
+    };
+    expect(togetherWith('speaker', z)).toBe('apart');
+  });
+
+  it('adds nothing to the zoning while nobody is in a Meeting', () => {
+    expect(zoning(m(20, 50), new Map([['a', m(30, 50)]]), zones).meeting).toBeUndefined();
   });
 });

@@ -1,6 +1,7 @@
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { tilesForCategory, type PaletteTileDef } from './palette-tile-defs';
-import { iconTileDef } from './palette-dynamic-tiles';
+import { brandTileDef, iconTileDef } from './palette-dynamic-tiles';
+import { searchBrandIcons } from '@liveworkspace/workbench/lib/brand-icons';
 import { visibleTiles } from './PaletteTileGrid';
 
 // Which tiles the Toolbar layout's strip shows for a category (docs/specs/007-editor/toolbar-layout.md):
@@ -72,7 +73,7 @@ export { stripCrowdsCorners } from '@liveworkspace/workbench/lib/strip-crowds-co
 // picker. They always get More, even
 // when the tiles alone would fit, because the rest of the body can only be
 // reached through it.
-const ALWAYS_MORE = new Set(['icons', 'library']);
+const ALWAYS_MORE = new Set(['icons', 'brands', 'library']);
 
 function allTilesFor(
   categoryId: string,
@@ -86,6 +87,10 @@ function allTilesFor(
       return getLineArtIconCatalog()
         .slice(0, STRIP_TILE_LIMIT + 1)
         .map(iconTileDef);
+    case 'brands':
+      return searchBrandIcons('')
+        .slice(0, STRIP_TILE_LIMIT + 1)
+        .map(brandTileDef);
     default:
       // The mode's layout hands in the category's tiles; the default membership otherwise.
       return tiles ? [...tiles] : tilesForCategory(categoryId);

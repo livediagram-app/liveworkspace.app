@@ -20,7 +20,12 @@ const KINDS = ['design', 'slide', 'article', 'flashcard'] as const satisfies rea
 const offerFor = (pagesKind: PaletteKind) => paletteOffer({ pagesKind });
 // The Design palette's list, unless a test names a kind.
 function buildPaletteSearchItems(
-  opts: { pagesKind?: PaletteKind; hasImage?: boolean; catalogues?: boolean } = {},
+  opts: {
+    pagesKind?: PaletteKind;
+    hasImage?: boolean;
+    catalogues?: boolean;
+    brands?: boolean;
+  } = {},
 ) {
   const { pagesKind = 'design', ...rest } = opts;
   return buildFor({ offer: offerFor(pagesKind), ...rest });
@@ -195,5 +200,20 @@ describe('buildPaletteSearchItems', () => {
     expect(before.some((i) => /^(icon|sticker|tech):/.test(i.id))).toBe(false);
     const after = buildPaletteSearchItems();
     expect(after.filter((i) => /^(shape|tile):/.test(i.id))).toEqual(before);
+  });
+});
+
+describe('buildPaletteSearchItems: Brands (docs/specs/010-palette/brand-icons.md)', () => {
+  it('adds the brand marks once they have loaded, each placing as a technology mark', () => {
+    expect(buildPaletteSearchItems().some((i) => i.id.startsWith('brand:'))).toBe(false);
+    const jira = buildPaletteSearchItems({ brands: true }).find((i) => i.id === 'brand:brand-jira');
+    expect(jira?.name).toBe('Jira');
+    expect(jira?.add).toEqual({ type: 'tech', iconId: 'brand-jira' });
+    expect(jira?.keywords).toContain('atlassian');
+  });
+
+  it('offers no brand where the palette has no Brands category', () => {
+    const card = buildPaletteSearchItems({ pagesKind: 'flashcard', brands: true });
+    expect(card.some((i) => i.id.startsWith('brand:'))).toBe(false);
   });
 });

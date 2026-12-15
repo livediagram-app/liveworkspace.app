@@ -13,7 +13,13 @@ import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { CaretDownIcon, FolderOutlineIcon } from '../ui/icons';
 import { MenuGroupSeparator, PortalMenu } from '../ui/Menu';
 import type { Placement } from '../types';
-import { createPlace, kindWords, newFolderLine, newItemLine } from '../words';
+import {
+  APP_CREATE_VARIANTS,
+  createPlace,
+  newFolderLine,
+  newItemLine,
+  newItemName,
+} from '../words';
 import { useExplorer } from './context';
 import { NewProjectItem } from './NewProjectItem';
 
@@ -108,6 +114,39 @@ function FolderTile() {
   );
 }
 
+/** An app's New row, then a row for each of its other ways to make its kind (APP_CREATE_VARIANTS). */
+function AppRows({
+  app,
+  line,
+  onPick,
+}: {
+  app: App;
+  line: string;
+  onPick: (app: App, variant?: string) => void;
+}) {
+  return (
+    <>
+      <CreateRow
+        data={app}
+        name={newItemName(app)}
+        line={line}
+        tile={<AppTile app={app} />}
+        onClick={() => onPick(app)}
+      />
+      {(APP_CREATE_VARIANTS[app] ?? []).map((v) => (
+        <CreateRow
+          key={v.id}
+          data={`${app}:${v.id}`}
+          name={v.name}
+          line={v.line}
+          tile={<AppTile app={app} />}
+          onClick={() => onPick(app, v.id)}
+        />
+      ))}
+    </>
+  );
+}
+
 /** The menu's rows: each app's New, then New Folder where it applies, then New Project under a hairline. */
 export function NewChoices({
   apps,
@@ -115,7 +154,7 @@ export function NewChoices({
   folder,
 }: {
   apps: readonly App[];
-  onPick: (app: App) => void;
+  onPick: (app: App, variant?: string) => void;
   folder?: NewFolderChoice | null;
 }) {
   const { view } = useExplorer();
@@ -125,14 +164,7 @@ export function NewChoices({
     <>
       <div className="flex flex-col gap-0.5" data-new-choices="">
         {apps.map((app) => (
-          <CreateRow
-            key={app}
-            data={app}
-            name={`New ${kindWords(app).one}`}
-            line={newItemLine(app, place, everyApp)}
-            tile={<AppTile app={app} />}
-            onClick={() => onPick(app)}
-          />
+          <AppRows key={app} app={app} line={newItemLine(app, place, everyApp)} onPick={onPick} />
         ))}
         {folder ? (
           <CreateRow
@@ -162,8 +194,9 @@ export function CreateMenu({
   anchor: HTMLElement | null;
   label: string;
   onClose: () => void;
-  // The chosen app where New offers every app's; nothing in an app, which makes its own kind.
-  onCreate: (app?: App) => void;
+  // The chosen app where New offers every app's; nothing in an app, which makes its own kind. `variant`: one of the
+  // app's other ways to make it (APP_CREATE_VARIANTS).
+  onCreate: (app?: App, variant?: string) => void;
   folder?: NewFolderChoice | null;
 }) {
   const { app, createChoices } = useExplorer();
@@ -171,9 +204,10 @@ export function CreateMenu({
     <PortalMenu anchor={anchor} onClose={onClose} label={label} create>
       <NewChoices
         apps={createChoices ?? [app]}
-        onPick={(picked) => {
+        onPick={(picked, variant) => {
           onClose();
-          if (createChoices) onCreate(picked);
+          if (variant) onCreate(createChoices ? picked : undefined, variant);
+          else if (createChoices) onCreate(picked);
           else onCreate();
         }}
         folder={
@@ -195,10 +229,15 @@ export function CreateMenu({
 /** New at `placement`: the chosen app's kind where New offered a choice, else the host's (called with the placement
  *  alone, as a one-press New always was). */
 export function createAt(
-  onCreate: (placement: Placement, app?: App) => void,
+  onCreate: (placement: Placement, app?: App, variant?: string) => void,
   placement: Placement,
-): (app?: App) => void {
-  return (app) => (app ? onCreate(placement, app) : onCreate(placement));
+): (app?: App, variant?: string) => void {
+  return (app, variant) =>
+    variant
+      ? onCreate(placement, app, variant)
+      : app
+        ? onCreate(placement, app)
+        : onCreate(placement);
 }
 
 /** A New button: it makes the host app's kind, or, where the list mixes every app (createChoices), opens the choice
@@ -217,7 +256,7 @@ export function NewItemButton({
   alwaysMenu = false,
 }: {
   label: string;
-  onCreate: (app?: App) => void;
+  onCreate: (app?: App, variant?: string) => void;
   folder?: NewFolderChoice;
   className: string;
   // The label folds to the icon on a phone; the button keeps its name.
@@ -226,10 +265,11 @@ export function NewItemButton({
   onPressed?: () => void;
   alwaysMenu?: boolean;
 }) {
-  const { createChoices } = useExplorer();
+  const { createChoices, app } = useExplorer();
   const [open, setOpen] = useState(false);
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
-  const menu = Boolean(alwaysMenu || createChoices || folder);
+  // An app with two ways to make its kind (livehuddle's Space and Meeting) always asks which.
+  const menu = Boolean(alwaysMenu || createChoices || folder || APP_CREATE_VARIANTS[app]);
   const shown = menu ? 'New' : label;
   return (
     <>

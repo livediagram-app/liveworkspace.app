@@ -156,7 +156,8 @@ describe('the New menu’s rows', () => {
       ['New Plan', 'Boards, sheets and forms'],
       ['New Document', 'Decks, articles and infographics'],
       ['New Design', 'Graphics, photos and 3D'],
-      ['New Space', 'Rooms for calls and huddles'],
+      ['Create a Space', 'Rooms for calls and huddles'],
+      ['Start a Meeting', 'A video call grid, no Space to build'],
       ['New Knowledgebase', 'Pages your team can search'],
       ['New Folder', 'Keep files together'],
       ['New Project', 'A file in every app, connected'],
@@ -165,6 +166,24 @@ describe('the New menu’s rows', () => {
     expect(menu.querySelector('.truncate')).toBeNull();
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'New Knowledgebase' }));
     expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null }, 'liveknowledge');
+  });
+
+  // livehuddle/docs/specs/012-collaboration/meetings.md "Starting a Meeting": its two create actions, the Space first.
+  it('offers livehuddle’s Create a Space and Start a Meeting, handing the host the variant', async () => {
+    const { onCreate } = renderExplorer({ kind: 'all' }, { app: 'livehuddle' });
+    const menu = await openCreate();
+    expect(rowsOf(menu).slice(0, 2)).toEqual([
+      ['Create a Space', 'Rooms for calls and huddles'],
+      ['Start a Meeting', 'A video call grid, no Space to build'],
+    ]);
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Start a Meeting' }));
+    expect(onCreate).toHaveBeenLastCalledWith(
+      { folderId: null, teamId: null },
+      undefined,
+      'meeting',
+    );
+    fireEvent.click((await openCreate()).querySelector('[data-create-row="livehuddle"]')!);
+    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null });
   });
 
   it('draws an empty folder’s New as the same rows, New Subfolder making the folder', async () => {
@@ -308,7 +327,8 @@ describe('an empty state’s New (Work Tracker 1784)', () => {
       ['New Plan', 'Boards, sheets and forms'],
       ['New Document', 'Decks, articles and infographics'],
       ['New Design', 'Graphics, photos and 3D'],
-      ['New Space', 'Rooms for calls and huddles'],
+      ['Create a Space', 'Rooms for calls and huddles'],
+      ['Start a Meeting', 'A video call grid, no Space to build'],
       ['New Knowledgebase', 'Pages your team can search'],
       ['New Folder', 'Keep files together'],
       ['New Project', 'A file in every app, connected'],

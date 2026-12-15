@@ -73,7 +73,7 @@ describe('ToolbarPalette', () => {
   it('shows the drawing categories alone: no Selection mode, no Library, nothing the writing inserts', () => {
     show();
     // Every name one word.
-    expect(barNames()).toEqual(['Shapes', 'Write', 'Concepts', 'Icons']);
+    expect(barNames()).toEqual(['Shapes', 'Write', 'Concepts', 'Icons', 'Brands']);
     expect(screen.queryByRole('button', { name: /selection mode/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /library/i })).toBeNull();
     for (const gone of ['Media', 'Data', 'Components'])
