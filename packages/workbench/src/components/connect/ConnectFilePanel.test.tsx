@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Connect File in a start panel (connected-tabs.md "Connecting"): one read of Recent once mounted, a press
+// Connect File's Connect an Existing File (connected-tabs.md "Connecting"): one read of Recent once mounted, a press
 // connects with the host's grant and the editor's add, telemetry says one way or both, and the clock ticks once a
 // minute until the list goes.
 import {
@@ -78,6 +78,7 @@ const setup = (over: Partial<ConnectFilePanelProps> = {}) => {
     onConnected: vi.fn(),
     onGoTo: vi.fn(),
     client,
+    labelledBy: 'connect-title',
     ...over,
   };
   render(<ConnectFilePanel {...props} />);
@@ -88,19 +89,12 @@ describe('ConnectFilePanel', () => {
   it('connects a pressed file into a new tab and says so', async () => {
     const track = vi.fn();
     configureWorkbench(testBindings({ track }));
-    const { client, props } = setup({
-      ink: {
-        text: '#111111',
-        muted: '#555555',
-        border: '#dddddd',
-        surface: '#fafafa',
-        column: '#f1f1f1',
-        card: '#ffffff',
-        accent: '#2563eb',
-      },
-      onOpenExplorer: vi.fn(),
-    });
-    expect(screen.getByRole('heading', { name: 'Connect File' })).toBeTruthy();
+    const { client, props } = setup({ onOpenExplorer: vi.fn() });
+    // Named by the wizard's hero header, which says the title: the panel draws none of its own.
+    expect(screen.queryByRole('heading', { name: 'Connect File' })).toBeNull();
+    expect(document.querySelector('[data-connect-file]')!.getAttribute('aria-labelledby')).toBe(
+      'connect-title',
+    );
     expect(client.listItems).toHaveBeenCalledTimes(1);
     fireEvent.click(await screen.findByText('Launch plan'));
     await waitFor(() => expect(props.onConnected).toHaveBeenCalledWith('new-tab', MADE));

@@ -45,4 +45,17 @@ describe('useConnectFileDialog', () => {
     act(() => dialog.props.onClose());
     expect(result.current.dialog).toBeNull();
   });
+
+  // The start screen's Connect File (connected-tabs.md "Connecting", Work Tracker 1842): the same wizard, uncounted, its
+  // connected tab taking the empty start tab's place.
+  it('opens from the start screen without a count, the start tab giving way', () => {
+    const h = host();
+    const { result } = renderHook(() => useConnectFileDialog(h, undefined, 'start-tab'));
+    act(() => result.current.open!());
+    const dialog = result.current.dialog as ReactElement<{
+      addTab: (made: never, tabId: string) => Promise<void>;
+    }>;
+    void dialog.props.addTab({ name: 'x' } as never, 't9');
+    expect(h.addConnectedTab).toHaveBeenCalledWith({ name: 'x' }, 't9', 'start-tab');
+  });
 });

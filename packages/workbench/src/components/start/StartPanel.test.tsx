@@ -175,7 +175,7 @@ describe('the start panel, before anything is made', () => {
         <Sheet
           {...base({
             onChoose,
-            connect: () => <p>Connect list</p>,
+            connect: vi.fn(),
             footLead: [{ id: 'describe', name: 'Describe', icon: <Icon />, onPick }],
             elsewhere: () => [{ mode: 'other', cards: [{ id: 'far', name: 'Retro Far' }] }],
             onChooseElsewhere: vi.fn(),
@@ -573,12 +573,13 @@ describe('the start panel', () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
-  it('offers Connect File with the foot actions under it, and its list in the cards’ place', () => {
+  it('offers Connect File with the foot actions under it, opening the wizard over the start', () => {
     const onPick = vi.fn();
+    const connect = vi.fn();
     render(
       <Sheet
         {...base({
-          connect: () => <p>Connect list</p>,
+          connect,
           footer: () => <span>Sync</span>,
           footActions: [
             { id: 'import', name: 'Import', icon: <Icon />, onPick },
@@ -587,13 +588,15 @@ describe('the start panel', () => {
         })}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Connect File/ }));
-    expect(screen.getByText('Connect list')).toBeTruthy();
-    expect(rail('Basic').getAttribute('aria-current')).toBeNull();
+    // Work Tracker 1842: a press opens Connect File's wizard (the app draws the dialog); the start stays as it was.
+    const entry = screen.getByRole('button', { name: /Connect File/ });
+    expect(entry.getAttribute('aria-haspopup')).toBe('dialog');
+    fireEvent.click(entry);
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(rail('Basic').getAttribute('aria-current')).toBe('true');
+    expect(entry.getAttribute('aria-current')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Import/ }));
     expect(onPick).toHaveBeenCalled();
-    fireEvent.click(rail('Basic'));
-    expect(screen.queryByText('Connect list')).toBeNull();
     // A footer holding something shows, with its rule.
     expect(screen.getByText('Sync').closest('footer')).toBeTruthy();
   });
@@ -608,7 +611,7 @@ describe('the start panel', () => {
         .filter((id) => id === 'describe' || id === 'connect' || id === 'import');
     const two = [...lead, { id: 'second', name: 'Second Entry', icon: <Icon />, onPick }];
     const { unmount } = render(
-      <Sheet {...base({ connect: () => <p>Connect list</p>, footLead: two, footActions: foot })} />,
+      <Sheet {...base({ connect: vi.fn(), footLead: two, footActions: foot })} />,
     );
     expect(order()).toEqual(['describe', 'connect', 'import']);
     // A rail gap between lead entries, none above the first.

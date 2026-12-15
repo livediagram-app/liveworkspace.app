@@ -112,9 +112,9 @@ export type StartPanelProps<C extends string, P, K, H, G, M> = {
   onClose?: (() => void) | undefined;
   // Leading the rail, over a hairline: the mode switch.
   lead?: ReactNode;
-  // Connect File (liveworkspace/docs/specs/004-index/connected-tabs.md "Connecting"): the rail's last entry,
-  // at its very bottom, and what the content area shows once it is chosen. Absent where connecting cannot work.
-  connect?: ((palette: P) => ReactNode) | undefined;
+  // Connect File (liveworkspace/docs/specs/004-index/connected-tabs.md "Connecting"): the rail's last entry, at its
+  // very bottom, opening Connect File's wizard (the app draws the dialog). Absent where connecting cannot work.
+  connect?: (() => void) | undefined;
   // Entries below Connect File in the same foot group, each opening a dialog; alone under the hairline where Connect
   // File is not offered.
   footActions?: readonly StartPanelFootAction[];

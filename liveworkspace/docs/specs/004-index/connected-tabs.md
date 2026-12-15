@@ -35,7 +35,9 @@ From an editor's start screen, **Connect File** (the start screen's sidebar's fo
 to its very bottom under a hairline, apart from the categories; an app may draw its own entries above or below it in
 the same foot group, in its row's look (liveplanner's Describe a Plan above, its Import below), and Connect File itself
 stays as every app draws it; on a phone the last chip of the row; on one line, led by every
-app's logo stacked, overlapping, where a row's icon goes, the host's too) lists the person's most recent items across every app
+app's logo stacked, overlapping, where a row's icon goes, the host's too) opens the **Connect File wizard**
+([below](#the-connect-file-wizard)), the same one the tab bar's Connect a File opens (Work Tracker 1842), over the
+start screen. Its Connect an Existing File is the **Connect list**: the person's most recent items across every app
 (the index's Recent, the host itself left out), each with its app's logo. Above the list:
 
 - **Role**: the level the pass grants, Editor first and chosen, then Participant and Viewer. The role is picked
@@ -47,10 +49,11 @@ app's logo stacked, overlapping, where a row's icon goes, the host's too) lists 
   colours on and off, as the panel's other switches do.
 - **Find a file**: narrows the list by name as the person types.
 
-One tap on an item connects it. The host gains a connected tab at the end of its tab bar, loose, and it becomes the
-open tab at once, showing its page ready to open the file (below). The empty tab the start screen was on gives way to
-it (one change, so undo brings that tab back), unless it is the item's only tab, so a tab added only to connect a file
-leaves no blank tab behind. An item the host is already connected to is marked
+One tap on an item connects it (as does making a new file in the wizard). The host gains a connected tab at the end of
+its tab bar, loose, and it becomes the open tab at once, showing its page ready to open the file (below). Opened from
+the start screen, the empty tab the start screen was on gives way to it (one change, so undo brings that tab back),
+unless it is the item's only tab, so a tab added only to connect a file leaves no blank tab behind. Closing the wizard
+leaves the start screen as it was. An item the host is already connected to is marked
 Connected; a tap on it goes to that tab rather than making a second. When both ways was asked and the other file
 could not be reached, a toast says so ("<name> could not be reached, so it has no tab back here."); the host's tab
 stands.
@@ -62,19 +65,21 @@ or a Community visitor's). Elsewhere the sidebar has no such entry.
 **From the tab bar.** An app may also offer **Connect a File** on its tab bar, right of Add tab, so connecting is one
 press from anywhere rather than New Tab, then Connect File. It is the liveworkspace logo (the platform's prism, drawn
 small, its light or dark look following the bar's) in a button the size of Add tab, its tooltip "Connect a File". It
-shows on a desktop only, where the strip has room: on a phone or a narrow window it is gone and Connect File stays on
-the start screen. It shows where the start screen's entry would, and only there. A press opens the **Connect File
+shows at every width, a phone's and a narrow window's too (Work Tracker 1842): it stands in the tab strip's scroller
+right after Add tab, so it scrolls with the tabs and takes no room from them, the last thing in the row; on a touch
+screen it stands 16px off Add tab, so their tap areas never meet. It shows where the start screen's entry would, and
+only there. A press opens the **Connect File
 wizard** ([below](#the-connect-file-wizard)) in a centred dialog under the dialog hero header ([dialog-hero-header.md](dialog-hero-header.md): two files joined by a link, the title Connect File and its line), in every app, liveknowledge's sidebar Connect File too: its first step
 offers Create Something New or Connect an Existing File, the second of which is the same Connect list (role, both
 ways, Find a file, Recent) as the start screen's. A connection made there adds its tab at the end of the bar,
 loose, and opens it, as from the start screen, with no empty tab to give way. Closing the dialog leaves nothing
-behind. livediagram, liveplanner, livedocuments and livedesign offer it (Work Tracker 1374); livehuddle does not yet.
-The start screen's own Connect File stays the Connect list alone: the start screen around it is already where the
-app makes something new.
+behind. livediagram, liveplanner, livedocuments and livedesign offer it (Work Tracker 1374); livehuddle does not yet,
+and reaches the wizard from its start screen's Connect File. So on a phone the wizard is one press from the tab bar,
+and one from an empty tab's start screen, in every editor that connects files.
 
 ## The Connect File wizard
 
-Connect File from the tab bar (and liveknowledge's sidebar) is a short wizard, so a person in one file can start
+Connect File from the tab bar, the start screen (and liveknowledge's sidebar) is a short wizard, so a person in one file can start
 something new in any app beside it without leaving (Work Tracker 1814; owner, 2026-12-15, Direction A of the design
 canvas: two doors, then a picture gallery). Every step sits in the same dialog, at one height (38rem, less on a
 window too short for it, so the footer never leaves the screen; on a phone a tall sheet, the steps filling what the
@@ -339,7 +344,7 @@ Open Again exists because a browser may block a new tab it did not see a click m
 same card without Remove Tab or Connect Again (Remove Tab takes the tab away and never touches the file), and is
 told "Ask an editor to connect it again" where only an editor can mend it; Open Again and Try Again are everyone's.
 
-**The Connect list.** On the start screen's Connect File, in the start panel's own colours: the title,
+**The Connect list.** The wizard's Connect an Existing File, under its hero header:
 the role as a three-way switch, the both-ways switch (each with no line under it; its words, "The file you connect gets
 a tab back to this <host kind>." when allowed, else why not, are the switch's description for a screen reader), Find a file, then Recent, one row per file: its app's logo on a tile, its
 name, and its app and when it was last opened. A row is pressed once to connect. While it connects it shows a spinner

@@ -113,11 +113,11 @@ export const TAB_ADD_CLASS =
   'relative mb-1.5 ml-1 flex size-7 shrink-0 cursor-pointer touch-target-foot items-center justify-center rounded-lg text-lg leading-none text-slate-500 transition-colors duration-150 hover:bg-slate-400/[0.16] hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-slate-400/[0.08] dark:hover:text-slate-100 motion-reduce:transition-none';
 
 // Connect a File, right of Add tab (liveworkspace/docs/specs/004-index/connected-tabs.md "From the tab bar"): Add tab's
-// size and wash around the liveworkspace logo. A desktop's only: gone below `md` and on a phone, where Connect File
-// stays on the start screen. A touch screen wide enough to show it (a tablet) stands it 16px off Add tab, so their pads
-// never meet.
+// size and wash around the liveworkspace logo. At every width, a phone's too (Work Tracker 1842): it stands in the
+// strip's scroller, so it scrolls with the tabs and takes no room from them. A touch screen stands it 16px off Add tab,
+// so their pads never meet.
 export const TAB_CONNECT_CLASS =
-  'relative mb-1.5 ml-0.5 pointer-coarse:ml-4 flex size-7 shrink-0 cursor-pointer touch-target-foot items-center justify-center rounded-lg transition-colors duration-150 hover:bg-slate-400/[0.16] focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-400/[0.08] motion-reduce:transition-none max-md:hidden phone:hidden';
+  'relative mb-1.5 ml-0.5 pointer-coarse:ml-4 flex size-7 shrink-0 cursor-pointer touch-target-foot items-center justify-center rounded-lg transition-colors duration-150 hover:bg-slate-400/[0.16] focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-400/[0.08] motion-reduce:transition-none';
 
 // The open tab's menu button (`⋯`), one for every editor's tab: a 24px square, its 44px pad standing on the strip's foot
 // on a touch screen (`touch-target-foot`). TabFrame's menu slot gives it 10px either side there, so the pad reaches

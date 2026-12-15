@@ -4,7 +4,7 @@
 // where connecting can work, an Editor's session that may change the tabs (never a Participant's or a Viewer's, a
 // tab-scoped link's, an embed's, a workbench's, a guest's or an Offline plan's). A press counts and opens the dialog;
 // a file connected there is added at the end of the bar, giving no empty tab way, and the start screen's own entry
-// still gives way to it.
+// opens the same wizard and still gives way to it.
 import {
   act,
   cleanup,
@@ -144,34 +144,50 @@ describe('Connect a File on the tab bar', () => {
   });
 });
 
-describe('Connect File on the start screen', () => {
-  it('gives way to the empty start tab it was opened on, unless it is the only one', () => {
-    const render = renderHook(() => useConnectStart()).result.current!;
-    const palette = {
-      text: '#000',
-      muted: '#555',
-      border: '#ddd',
-      surface: '#fff',
-      column: '#eee',
-      card: '#fff',
-      focus: '#00f',
-      cardBorder: '#ddd',
-      warning: '#a60',
-      warningBg: '#fff7e6',
-    };
-    const panel = render(palette) as ReactElement<{
-      addTab: (made: unknown, tabId: string) => Promise<void>;
-    }>;
-    void panel.props.addTab({ name: 'x' }, 'n');
+describe('Connect File on the start screen (Work Tracker 1842)', () => {
+  // The start's entry opens the same wizard as the tab bar's, so a phone (whose bar is tight) reaches it from an empty
+  // tab too; the empty start tab gives way to the connected tab, unless it is the only one.
+  const startDialog = () => {
+    const { result } = renderHook(() => useConnectStart());
+    act(() => result.current!.open());
+    return result.current!.dialog as ReactElement<ConnectFileDialogProps>;
+  };
+
+  it('opens the wizard, uncounted, and gives way to the empty start tab it was opened on', () => {
+    const dialog = startDialog();
+    expect(isValidElement(dialog)).toBe(true);
+    expect(track).not.toHaveBeenCalled();
+    void dialog.props.addTab({ name: 'x' } as never, 'n');
     expect(connectedTabs.addConnectedTab).toHaveBeenCalledWith({ name: 'x' }, 'n', 't2');
+  });
+
+  it('adds beside the only tab, giving none way', () => {
     state.ctx = editor({ tabs: [{ id: 't2' }] });
-    const only = renderHook(() => useConnectStart()).result.current!(palette) as ReactElement<{
-      addTab: (made: unknown, tabId: string) => Promise<void>;
-    }>;
-    void only.props.addTab({ name: 'x' }, 'n');
-    expect(connectedTabs.addConnectedTab).toHaveBeenLastCalledWith({ name: 'x' }, 'n', undefined);
+    void startDialog().props.addTab({ name: 'x' } as never, 'n');
+    expect(connectedTabs.addConnectedTab).toHaveBeenLastCalledWith({ name: 'x' }, 'n');
+  });
+
+  it('is not offered where connecting cannot work', () => {
     state.ctx = editor({ isStructureReadOnly: true });
     expect(renderHook(() => useConnectStart()).result.current).toBeUndefined();
+  });
+
+  it('draws the wizard from the start, made there, opened at once', async () => {
+    const dialog = startDialog();
+    render(
+      <ConnectFileDialog
+        {...dialog.props}
+        client={{
+          listItems: vi.fn().mockResolvedValue({ items: [], nextCursor: null }),
+          makeConnection: vi.fn(),
+          makeBeside: vi.fn(),
+          takeBackConnection: vi.fn(),
+          deleteItem: vi.fn(),
+        }}
+      />,
+    );
+    expect(await screen.findByRole('button', { name: 'Create Something New' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Connect an Existing File' })).toBeTruthy();
   });
 });
 

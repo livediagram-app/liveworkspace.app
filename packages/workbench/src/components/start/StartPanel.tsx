@@ -177,8 +177,6 @@ export function createStartPanel<
         ?.querySelector<HTMLElement>('[data-start-pointed]')
         ?.scrollIntoView?.({ block: 'nearest' });
     }, [first?.card]);
-    // Connect File chosen in the rail: its list stands in the cards' place until a category is picked.
-    const [connecting, setConnecting] = useState(false);
     // A search handed over by /new?q= (start-query.ts), else none.
     const [query, setQuery] = useState(() => takeStartQuery());
     const rail = useRef<HTMLDivElement>(null);
@@ -214,7 +212,6 @@ export function createStartPanel<
       setPointing(false);
       setCalm(false);
       setQuery('');
-      setConnecting(false);
       setCategory(next);
       // The scroller is drawn with the rail, so it is there whenever the rail is clicked.
       cardsScroller.current!.scrollTop = 0;
@@ -240,7 +237,7 @@ export function createStartPanel<
     const chosenInk = useChosenInk(palette);
     const railButton = (c: StartPanelCategory<C>) => {
       const Icon = c.icon;
-      const on = !searching && !connecting && c.id === current;
+      const on = !searching && c.id === current;
       return (
         <button
           key={c.id}
@@ -551,13 +548,8 @@ export function createStartPanel<
                 ) : null}
                 {connect ? (
                   <ConnectRailEntry
-                    on={!searching && connecting}
-                    onPick={() => {
-                      setCalm(false);
-                      setQuery('');
-                      setConnecting(true);
-                      cardsScroller.current!.scrollTop = 0;
-                    }}
+                    // Connect File's wizard, over the start (connected-tabs.md "Connecting"): the start stays as it was.
+                    onPick={connect}
                     colours={footColours}
                     lead={leadBefore ? leadRows : undefined}
                   >
@@ -632,8 +624,6 @@ export function createStartPanel<
                     ) : null}
                   </>
                 )
-              ) : connect && connecting ? (
-                connect(palette)
               ) : (
                 <section key={shown.id} aria-label={shown.name}>
                   <h3 className="text-[16px] font-semibold">{shown.name}</h3>

@@ -112,7 +112,7 @@ describe('TabStrip', () => {
     expect(screen.queryByRole('button', { name: 'Add tab' })).toBeNull();
   });
 
-  // connected-tabs.md "From the tab bar": the liveworkspace logo right of Add tab, a desktop's only.
+  // connected-tabs.md "From the tab bar": the liveworkspace logo right of Add tab, at every width (Work Tracker 1842).
   it('draws Connect a File right of Add tab when given, its logo turning while pointed at', () => {
     const onConnect = vi.fn();
     strip({ onConnect });
@@ -120,8 +120,10 @@ describe('TabStrip', () => {
     const connect = screen.getByRole('button', { name: 'Connect a File' });
     expect(add.compareDocumentPosition(connect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(connect.className).toContain('cursor-pointer');
-    expect(connect.className).toContain('max-md:hidden');
-    expect(connect.className).toContain('phone:hidden');
+    // A phone and a narrow window reach Connect File's wizard from the bar too: inside the strip's scroller, after
+    // Add tab, so it scrolls with the tabs.
+    expect(connect.className).not.toMatch(/(^|\s)(max-md:|phone:)?hidden(\s|$)/);
+    expect(connect.closest('.overflow-x-auto')).toBe(add.parentElement);
     expect(connect.getAttribute('aria-haspopup')).toBe('dialog');
     expect(connect.querySelector('svg')).not.toBeNull();
     fireEvent.pointerEnter(connect, { pointerType: 'mouse' });

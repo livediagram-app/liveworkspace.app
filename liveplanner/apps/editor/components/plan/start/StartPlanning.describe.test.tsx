@@ -14,7 +14,7 @@ vi.mock('@/components/plan/PlanContext', () => ({ usePlan: () => null }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 let connectOffered = true;
 vi.mock('@/components/connect/useConnectStart', () => ({
-  useConnectStart: () => (connectOffered ? () => <p>Connect list</p> : undefined),
+  useConnectStart: () => (connectOffered ? { open: () => {}, dialog: null } : undefined),
 }));
 
 beforeEach(() => {

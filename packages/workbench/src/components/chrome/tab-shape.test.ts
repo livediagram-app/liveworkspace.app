@@ -136,4 +136,11 @@ describe('the strip and bar', () => {
       expect.arrayContaining(['relative', 'touch-target-foot', 'pointer-coarse:ml-4']),
     );
   });
+
+  // connected-tabs.md "From the tab bar" (Work Tracker 1842): a phone and a narrow window reach the wizard from the bar.
+  it('shows Connect a File at every width, a phone’s included', () => {
+    expect(
+      classes(TAB_CONNECT_CLASS).filter((c) => c === 'hidden' || c.endsWith(':hidden')),
+    ).toEqual([]);
+  });
 });

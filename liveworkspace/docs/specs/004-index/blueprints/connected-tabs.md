@@ -368,12 +368,13 @@ Every editor mounts the shared UI through thin doors of its own; the shared part
   `openConnection` and one fetch of its `preview` (the reader's Bearer, and their appearance for an item's), held
   page-wide by connection id (`CONNECTED_PREVIEW_CACHE_MAX`, least recently used out, blob URLs revoked) and shared by
   every page that asks meanwhile. Any refusal or failure is `none`, never a broken mark: Open still says why.
-- **`ConnectFilePanel.tsx`**: the start panel's content once Connect File is chosen: a heading over
-  `ConnectPicker`, painted with the start palette (`accent` the palette's chosen label colour). Mounted only then, so
-  the one `listItems` waits for the choice. `useTickingNow` (one `setInterval`, `CONNECT_CLOCK_MS` 60 s, cleared on
+- **`ConnectFilePanel.tsx`**: the wizard's Connect an Existing File step (`ConnectFileDialog`): `ConnectPicker`,
+  named by the dialog's header (`labelledBy`), in the connect ink. Mounted only once that door is taken, so the one
+  `listItems` waits for the choice. `useTickingNow` (one `setInterval`, `CONNECT_CLOCK_MS` 60 s, cleared on
   unmount) keeps "Opened 2 minutes ago" true. A press: the host's grant, a tab id from the editor, `connectFile` with
   the editor's add, `Tab·Added·Connected` or `·ConnectedBoth`, then `onConnected`.
-- **`ConnectRailEntry.tsx`**: the rail's last row, stuck to its bottom under a hairline (`sm:sticky sm:bottom-0
+- **`ConnectRailEntry.tsx`**: the rail's last row, a button that opens the wizard (`aria-haspopup="dialog"`, never
+  marked chosen: the start's categories stay as they were under the dialog), stuck to its bottom under a hairline (`sm:sticky sm:bottom-0
 sm:mt-auto` inside the rail's scroller), every app's logo stacked where its icon goes (each disc tucked about 40% under the one before), its name on one line; on a phone, the last chip.
   Its group and row are `RailFoot` and `RailFootButton` (`components/start/RailFoot.tsx`), which an app's own foot
   entries reuse: its optional `children` are drawn after its button in the same group (liveplanner's Import), and
@@ -386,9 +387,10 @@ sm:mt-auto` inside the rail's scroller), every app's logo stacked where its icon
   `Tab·Added·ConnectedAgain`) and `goTo`.
 - **Each editor** (`<editor>/components/connect/`): `ConnectedTabHost` (the page through `next/dynamic`, from the
   editor's context: `canEdit` is `!isStructureReadOnly`, Remove is its tab delete, the rename its tab rename) and
-  `useConnectStart` (the start panel's `connect` render through `next/dynamic`, or nothing when the person is a guest,
-  the item is an offline one, or the session may not change its tabs: a viewer, a tab-scoped link, an embed, a
-  workbench). `hostManaged` is a session with no share link (its owner or a team member). Its editor state adds
+  `useConnectStart` (`{ open, dialog }` from the shared `useConnectFileDialog(host, onOpen?, replacing)`, `replacing`
+  the empty start tab unless it is the only one: the start panel's `connect` is `open`, and the start component draws
+  `dialog` beside the panel; or nothing when the person is a guest, the item is an offline one, or the session may not
+  change its tabs: a viewer, a tab-scoped link, an embed, a workbench). `hostManaged` is a session with no share link (its owner or a team member). Its editor state adds
   `activeTabConnected` (an edit blocker beside the tab lock) and `connectedTabs`; its view shows `ConnectedTabHost` in
   the canvas's place; its start screens stand down on a connected tab; its placeholders and outline op carry the
   connection; its tab pill draws `ConnectedTab`; its tab menu's connected mode keeps Remove Tab, Organise in Tab Folder
@@ -483,10 +485,12 @@ dialogs (the option's states, the call after a send and never after a failed one
   `PLATFORM_SITE.accent`, light and dark by the page's scheme), which `WorkspaceWordmark` now draws too.
 - **`TabStrip` `onConnect`**: given (and not `readOnly`), a `ConnectTabButton` (in `components/chrome/TabStrip.tsx`)
   right of Add tab: Add tab's size and wash, `WorkspaceMark` at `size-4`, turning while pointed at (`spinning`, still
-  under reduced motion), `aria-label` and Tooltip "Connect a File", `data-tour-id="connect-tab"`, hidden below `md` and
-  on a `phone:` screen. It tracks nothing: each app counts its own press.
-- **`ConnectFileDialog`** (in `ConnectFilePanel.tsx`): the panel in the shared `Dialog` (centred, `lg`, a phone's
-  sheet), named by the panel's heading, with a close button. `onConnected` closes it first, then hands on.
+  under reduced motion), `aria-label` and Tooltip "Connect a File", `data-tour-id="connect-tab"`, at every width (Work
+  Tracker 1842): inside the strip's scroller after Add tab, `pointer-coarse:ml-4` off it on a touch screen. It tracks
+  nothing: each app counts its own press.
+- **`ConnectFileDialog`** (`ConnectFileDialog.tsx`): Connect File's wizard (above) in the shared `Dialog` (centred,
+  `xl`, a phone's tall sheet), named by its hero header; its Connect an Existing File step is `ConnectFilePanel`, whose
+  `onConnected` closes it first, then hands on. `useConnectFileDialog` mounts it for the tab bar and the start screen.
 - **`tab-connection.ts`**: `targetNameOf(tab)` (its `targetName` when it has one, else its name), `hasOwnName(tab)`,
   `renamedConnectedTab(tab, typed)` (typed nothing or the target's name: the name becomes the target's and
   `targetName` goes; else the name is the typed one and `targetName` keeps the target's) and
