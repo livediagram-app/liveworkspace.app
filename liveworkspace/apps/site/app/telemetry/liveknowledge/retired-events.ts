@@ -321,9 +321,14 @@ function isCutFromFork(category: string, action: string, type: string | null): b
 // knowledgebase's AI Editing alone decides what agents may change (docs/specs/030-knowledgebase/ai-editing.md).
 const AGENT_WRITE_GRANT_UI = new Set(['Used|AgentWriteAllowed', 'Used|AgentWriteStopped']);
 
+// The Connect MCP tab's X and its Show Connect MCP setting (removed 2026-12-15 with the footer's Connect tab,
+// docs/specs/030-knowledgebase/mcp-connect.md "No tab"). The Connect view's own events carry on.
+const CONNECT_MCP_TAB_UI = new Set(['Toggled|ConnectMcpTabOn', 'Toggled|ConnectMcpTabOff']);
+
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
   if (isCutFromFork(category, action, type)) return true;
   if (category === 'UI' && AGENT_WRITE_GRANT_UI.has(`${action}|${type ?? ''}`)) return true;
+  if (category === 'UI' && CONNECT_MCP_TAB_UI.has(`${action}|${type ?? ''}`)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;
   if (isRetiredSignInBannerEvent(category, action, type)) return true;
   // An AI tool's and a CLI's tokens (Token·Created·MCP / Cli): the one MCP's consent and device pages on

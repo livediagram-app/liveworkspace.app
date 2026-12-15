@@ -93,14 +93,15 @@ Step anchors (all existing attributes; no new markup):
 | trust/approval                      | `[data-request-approval]`                                                                           |
 | ask/tab, ask/insights               | `[data-knowledge-view-link="ask"]`, `[data-knowledge-view-link="insights"]`                         |
 | ask/composer, ask/questions         | `[data-ask-composer]`, `aside[aria-label="Your Questions"]`                                         |
-| connect/tab                         | `[data-knowledge-view-link="connect"]`                                                              |
+| connect/open                        | `button[aria-label="Connect an Agent"]` (Insights' header, the first in the document)               |
 | connect/apps, steps, access, status | `[data-connect-apps]`, `[data-connect-app-steps]`, `[data-connect-access]`, `[data-connect-status]` |
 | share/share                         | `[data-tour-id="share"]` (the shared Share button)                                                  |
 | share/makers                        | `ul[data-page-makers]` (the top row's avatars, not the meta row's pills)                            |
 | share/reactions                     | `[data-page-reactions]`                                                                             |
 | share/comments                      | `[data-page-comments]`                                                                              |
 
-Each step's `prepare` first calls `showView` for its view, then what it opens (`openTree` for the tree steps,
+Each step's `prepare` first calls `showView` for its view (a press of its footer tab; Connect, with no tab, is
+`showKnowledgeView('connect')`, where Insights' Connect an Agent leads), then what it opens (`openTree` for the tree steps,
 `openPageInfo` for health and approval); its `cleanup` closes what the step alone opened (the phone's tree sheet, the
 Page Info popover), so the next step starts from a quiet page. A step inside the Ask, Insights or Connect view
 carries `layer: 'modal'`: those views are drawn over the editor as a modal frame (KnowledgeViewFrame's modal guard),
@@ -120,7 +121,7 @@ and without it the engine takes the view for someone else's dialog and steps asi
   again; `[knowledge-tours] load failed` is logged.
 - A step's target never appears within `TARGET_WAIT_MS` (the engine's 3.5 s): the engine skips it the way the person
   was going.
-- A view gated for this session (Ask turned away, Connect signed out): `showView`'s press opens the gate dialog; the
+- A view gated for this session (Ask turned away): `showView`'s press opens the gate dialog; the
   engine steps aside for it, and the step's target never appears, so the step is skipped once the gate closes.
 - The current page has no row in view (a long tree): the engine's reveal scrolls the tree list to it.
 - Settings closed with tours newly on while a tour runs: ignored ("One tour at a time").

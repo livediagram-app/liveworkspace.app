@@ -20,6 +20,8 @@ export type KnowledgeTourStep = TourStepOf<KnowledgeTourApi>;
 
 // The open page's row in the tree: its + and ⋯ are always drawn (page-tree-row-styles ROW_CONTROLS_SHOWN).
 const CURRENT_ROW = '[data-page-row][data-current]';
+// Insights' header button, the first of its name in the document (Connected Agents' card carries one too).
+const CONNECT_AGENT = 'button[aria-label="Connect an Agent"]';
 
 const onPages = (api: KnowledgeTourApi) => api.showView('pages');
 const inTree = (api: KnowledgeTourApi) => {
@@ -179,11 +181,14 @@ const STEPS: Record<KnowledgeTourId, Record<string, StepBuilder>> = {
     }),
   },
   connect: {
-    tab: () => ({
-      id: 'tab',
-      title: 'Connect',
-      body: 'Connect Claude, ChatGPT, Cursor or another AI app so it can read this knowledgebase.',
-      selector: () => VIEW_TAB('connect'),
+    // Connect has no footer tab (mcp-connect.md "No tab"): Insights' Connect an Agent, in its header, opens it.
+    open: () => ({
+      id: 'open',
+      title: 'Connect an Agent',
+      body: 'In Insights, Connect an Agent sets up Claude, ChatGPT, Cursor or another AI app to read this knowledgebase.',
+      selector: () => CONNECT_AGENT,
+      prepare: onView('insights'),
+      ...IN_VIEW,
     }),
     apps: () => ({
       id: 'apps',

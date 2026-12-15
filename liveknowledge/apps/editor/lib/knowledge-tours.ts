@@ -88,7 +88,7 @@ export const KNOWLEDGE_TOUR_PLAN: Record<KnowledgeTourId, readonly PlannedStep[]
     { id: 'insights', needs: ASK },
   ],
   connect: [
-    { id: 'tab', needs: CONNECT },
+    { id: 'open', needs: CONNECT },
     { id: 'apps', needs: CONNECT },
     { id: 'steps', needs: CONNECT },
     { id: 'access', needs: CONNECT },
