@@ -268,8 +268,8 @@ Thomas named this the card's first risk: the photo goes to an AI provider, so wh
   adds the card with Keep Photo on, is stored, as any attachment.
 - **People in a photo**: the instructions tell the model never to name, identify or describe a person; a photo that
   shows people and no object is answered as unreadable ("no object").
-- The Privacy page's AI section gains a sentence on photos sent for suggestions, in Thomas's wording (the PR's Owner
-  checklist).
+- The Privacy page's AI section says what Add from Photo sends, that neither the photo sent nor the answer is stored
+  or logged, and that the photo is kept only on a card that keeps it.
 
 ## The read
 

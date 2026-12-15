@@ -299,7 +299,12 @@ const SECTIONS: LegalSection[] = [
             shape. Where an app has Automations, <strong>Summarise with AI</strong> sends the
             item&rsquo;s text, and <strong>Describe a Rule</strong> only the item&rsquo;s tab names
             and the kinds of trigger and step. liveplanner&rsquo;s <strong>Describe a Plan</strong>{' '}
-            sends the words you write, and its card AI steps the card. livehuddle&rsquo;s{' '}
+            sends the words you write, and its card AI steps the card. Its{' '}
+            <strong>Add from Photo</strong> sends a small copy of your photo, without its location,
+            with the card type&rsquo;s fields, the column&rsquo;s name and up to 50 of the
+            plan&rsquo;s labels, to suggest the card; it never sends your name, the plan&rsquo;s
+            name or other cards, and neither the photo sent nor the answer is stored or logged. The
+            photo is kept only if you keep it on the card, like any attachment. livehuddle&rsquo;s{' '}
             <strong>Write With AI</strong>, when you wrap up a call started from a document, sends
             the notes on the Space&rsquo;s boards. liveknowledge&rsquo;s <strong>Ask</strong>, Draft
             a Page, Describe to Set Up and the background check for pages that disagree send the
