@@ -229,6 +229,51 @@ export function isVotable(element: Element): boolean {
   );
 }
 
+// A key drawn from plain parts (the Flowchart template's, a generated graph's key card): a textless box holding a text
+// titled "Key" or "Legend", and the textless sample shapes inside it. They say what each shape means; they are not
+// ideas to rank, so a vote leaves them alone, as it leaves a Legend or Diagram Key element (Work Tracker 1843). Linear
+// in the elements for each title found, and a tab has one or two keys at most.
+const KEY_TITLE = /^(key|legend)$/i;
+type Box = { x: number; y: number; width: number; height: number };
+const boxOf = (el: Element): Box | null => {
+  const b = el as Partial<Box>;
+  return typeof b.x === 'number' &&
+    typeof b.y === 'number' &&
+    typeof b.width === 'number' &&
+    typeof b.height === 'number'
+    ? (b as Box)
+    : null;
+};
+const inside = (a: Box, b: Box) =>
+  a.x >= b.x && a.y >= b.y && a.x + a.width <= b.x + b.width && a.y + a.height <= b.y + b.height;
+
+export function keyLegendIds(elements: readonly Element[]): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const title of elements) {
+    if (title.type !== 'text') continue;
+    const label = (title as { label?: string }).label?.trim() ?? '';
+    if (!KEY_TITLE.test(label)) continue;
+    const at = boxOf(title);
+    if (!at) continue;
+    // The smallest textless shape round the title is the key's card.
+    let card: { el: Element; box: Box } | null = null;
+    for (const el of elements) {
+      if (el.type !== 'shape' || elementHasText(el)) continue;
+      const box = boxOf(el);
+      if (!box || !inside(at, box)) continue;
+      if (!card || box.width * box.height < card.box.width * card.box.height) card = { el, box };
+    }
+    if (!card) continue;
+    out.add(card.el.id);
+    for (const el of elements) {
+      if (el === card.el || el.type !== 'shape' || elementHasText(el)) continue;
+      const box = boxOf(el);
+      if (box && inside(box, card.box)) out.add(el.id);
+    }
+  }
+  return out;
+}
+
 // Can this element take a dot in THIS vote? The kind rule above, plus
 // the vote's optional layer scope (docs/specs/012-collaboration/vote-layer-scope.md) and its optional
 // text-only rule (docs/specs/012-collaboration/session-tools.md "Only items with text").
@@ -246,8 +291,11 @@ export function isVotableInVote(
   element: Element,
   vote: TabVote | null | undefined,
   layers: Layer[] | undefined,
+  // The tab's key parts (keyLegendIds), which take no dot.
+  keyParts?: ReadonlySet<string>,
 ): boolean {
   if (!isVotable(element)) return false;
+  if (keyParts?.has(element.id)) return false;
   if (
     vote?.onlyWithText &&
     !elementHasText(element) &&

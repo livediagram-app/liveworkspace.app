@@ -224,6 +224,10 @@ Ending a vote persists the host's final state. Server-side merge of the map is
   and a checklist is a to-do list, like the action panel, so neither is an idea
   to rank. A template's numbers and checklists can then sit on the Stickies layer
   (usable when the board is locked) without picking up a stepper.
+  Nor a **key drawn from plain parts** (`keyLegendIds`; Work Tracker 1843), such as the Flowchart template's Key: a
+  textless box holding a text titled "Key" or "Legend", and the textless sample shapes inside it. They say what each
+  shape means, as a Legend or Diagram Key element does, so they take no stepper and no dot, by press or by key. A
+  sample given words of its own is an ordinary shape again.
 - **Casting**: while `vote.active`, pressing a votable element places one of
   your dots (`BoxedElementView` intercepts the pointer-down before
   select/drag); your budget (`votesPerPerson`), and the one-per-item rule when it is on, are enforced by `canCastVote`, the one check the cast handler and the stepper's plus both read.

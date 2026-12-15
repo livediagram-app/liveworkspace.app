@@ -20,6 +20,7 @@ import {
   type ArrowElement,
   type ElementIndex,
   stackedElementIds,
+  keyLegendIds,
 } from '@livediagram/document';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { type QuickConnectDirection } from '@/lib/canvas';
@@ -67,6 +68,7 @@ type ElementsExtras = {
   isoAngles?: { azimuth: number; elevation: number };
 };
 
+const NO_KEY_PARTS: ReadonlySet<string> = new Set();
 export type CanvasElementsLayerProps = CanvasProps & ElementsExtras;
 
 // The element-rendering layer of the canvas: the shared arrow defs, every
@@ -137,6 +139,12 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
   const fontEpoch = useFontEpoch();
   // What the tab's stacks hold, for the reflow glide (docs/specs/009-elements/stack.md "Animation").
   const stackedIds = useMemo(() => stackedElementIds(elements), [elements]);
+  // A key's card and sample shapes take no dot (session.ts keyLegendIds): read only while a vote is on the tab.
+  const voting = !!tabVote;
+  const keyParts = useMemo(
+    () => (voting ? keyLegendIds(elements) : NO_KEY_PARTS),
+    [voting, elements],
+  );
   // The font an element following the tab letters in, resolved once (docs/specs/004-interface-design/fonts.md):
   // the tab's, or the handwriting font on a Sketch tab (docs/specs/008-canvas/finish.md).
   const tabFontStack = resolveFontStack(elementFontId({}, tabFont, tabFinish));
@@ -337,6 +345,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
           tabFinish={tabFinish}
           fontEpoch={fontEpoch}
           stackedIds={stackedIds}
+          keyParts={keyParts}
         />
 
         {/* The line or arrow being drawn (docs/specs/023-draw-mode/draw-mode.md "Shapes"): the
