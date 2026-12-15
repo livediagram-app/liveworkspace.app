@@ -951,13 +951,19 @@ what differs), and the frost's budget.
 - **States.** Hovered (a pointer), the card rises 2 px, its light brightens and its fold lifts. Keyboard focus is the
   Explorer's brand ring, drawn on the sheet's own edge so it follows the fold. Its menu open (the ⋯ or a
   right-click), it wears the brand ring, a brand tick before the name and the brand wash on the pocket, as a folder
-  does. Dragged onto a folder, its place in the grid holds as a dashed slot while the folder answers ("Move into
-  <name>"). Under reduced motion nothing moves.
+  does. Dragged onto a folder, its place in the grid holds as an empty dashed slot saying "<title> was here" while
+  the folder answers ("Move into <name>"). Under reduced motion nothing moves.
 - **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" on its
-  last day), and Restore sits at the end of the coin row.
+  last day), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
+  page (the band, the space's header, Empty Trash) and offers Card and List (Details reads as List there): in Card
+  view its items are these cards; in List view each row has the greyed dog-ear thumbnail, the same "Deletes in 12
+  days" with its meter (amber near the end), when it was deleted, Restore and Delete Forever.
 - **List and Home.** A List row draws the same: a small dog-ear thumbnail, the app's glyph, the brand dot, the name
-  and the bare marks, then the faces and the same line in its Updated column. Home's Pinned tiles are the same card,
-  compact (its Live mark stays on the preview's top-left corner).
+  and the bare marks, then the faces and the same line in its Updated column; a folder row's Updated reads in the
+  same sentence case ("12 min ago"). Shared With Me's rows are the same, leaving out Shared and View only, which the
+  list and its Role chip already say. Home's Pinned tiles are the same card, compact (its Live mark stays on the
+  preview's top-left corner); a phone's mini tiles drop the line and the coins, their preview standing down to a
+  one-line pocket that leads with the app's glyph.
 - **Cost.** The card asks nothing of its own: its marks and words come from the list read (`lastEdit`, `call`,
   `access`, `purgeAt`, `summary`) and the pins store, read once a page. Its one blur is the pocket's, under the
   folder's budget; the faces and the capsule are near-opaque fills.
