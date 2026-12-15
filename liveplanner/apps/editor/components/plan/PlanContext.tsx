@@ -155,6 +155,9 @@ export type PlanContextValue = {
   setBoardFilter?: (boardId: string, filter: BoardFilter | undefined) => void;
   // Delete Status: the state's columns off every board but `exceptBoardId` (the one deleting it updates itself).
   removeStatusColumns: (status: string, exceptBoardId: string) => void;
+  // Renamed states, by id (docs/specs/026-plan/card-conditions.md "Renaming a state"): every board's columns holding
+  // one take its new name, one canvas commit. Absent outside the editor's own slice.
+  renameStates?: (renames: ReadonlyMap<string, string>) => void;
   // A plan view's settings (the Gantt's swimlanes and names width): one element edit, synced and undoable.
   updateView: (viewId: string, settings: PlanViewRef) => void;
   // A card dragged off a board onto the canvas, at a canvas point: a Plan card is left there.

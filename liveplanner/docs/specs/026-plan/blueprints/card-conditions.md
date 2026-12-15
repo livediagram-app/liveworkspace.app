@@ -4,20 +4,20 @@ Derived from [Card conditions, state names and the status track](../card-conditi
 
 ## Domain and naming
 
-| Term                | Identifier                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| condition           | `FieldCondition { field, op, value? }` (`packages/items/src/field-conditions.ts`)                             |
-| condition kind      | `ConditionKind` (`CONDITION_KINDS`): checkbox, choice, multichoice, text, number, date, person, card, status, priority, labels |
-| operator            | `ConditionOp` (`CONDITION_OP_IDS`), per kind `CONDITION_OPS`, words `CONDITION_OP_WORDS`                      |
-| broken condition    | `conditionBroken(type, c)`: field gone, untestable, or operator not its kind's                               |
-| Show When           | `ItemTypeTab.showWhen?: FieldCondition`; `tabShown`, `tabTakesCondition`, `FIXED_TAB_ID` (`t-overview`)      |
-| hidden tab fields   | `hiddenTabFields(type, fields)`                                                                              |
-| Entry Rules         | `ItemTypeDef.entryConditions?: Record<statusId, FieldCondition[]>`; `entryConditionsOf`, `unmetEntryConditions` |
-| the one check       | `entryConditionsRefused(type, next, before, opts)`; write refusal `status_condition`                          |
-| refusal words       | `entryRefusalText(type, unmet, stateName?, names?)`, `conditionText`                                         |
-| state rename        | `renameStatusColumns(setup, renames)` (`packages/items/src/status-names.ts`); the editor's `renameStates` (`usePlanSlice`) |
-| visited states      | `visitedStatuses(entries)` (`apps/editor/components/plan/card-layouts/card-layout-data.ts`)                  |
-| track step          | `TrackStep { status, name, state: 'current' | 'visited' | 'unvisited', blocked?: string, excluded? }`       |
+| Term              | Identifier                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| condition         | `FieldCondition { field, op, value? }` (`packages/items/src/field-conditions.ts`)                                              |
+| condition kind    | `ConditionKind` (`CONDITION_KINDS`): checkbox, choice, multichoice, text, number, date, person, card, status, priority, labels |
+| operator          | `ConditionOp` (`CONDITION_OP_IDS`), per kind `CONDITION_OPS`, words `CONDITION_OP_WORDS`                                       |
+| broken condition  | `conditionBroken(type, c)`: field gone, untestable, or operator not its kind's                                                 |
+| Show When         | `ItemTypeTab.showWhen?: FieldCondition`; `tabShown`, `tabTakesCondition`, `FIXED_TAB_ID` (`t-overview`)                        |
+| hidden tab fields | `hiddenTabFields(type, fields)`                                                                                                |
+| Entry Rules       | `ItemTypeDef.entryConditions?: Record<statusId, FieldCondition[]>`; `entryConditionsOf`, `unmetEntryConditions`                |
+| the one check     | `entryConditionsRefused(type, next, before, opts)`; write refusal `status_condition`                                           |
+| refusal words     | `entryRefusalText(type, unmet, stateName?, names?)`, `conditionText`                                                           |
+| state rename      | `renameStatusColumns(setup, renames)` (`packages/items/src/status-names.ts`); the editor's `renameStates` (`usePlanSlice`)     |
+| visited states    | `visitedStatuses(entries, current, seen)` (`apps/editor/components/plan/card-layouts/card-layout-data.ts`)                     |
+| track step        | `TrackStep { status, name, state: 'current'                                                                                    | 'visited' | 'unvisited', blocked?: string, excluded? }` |
 
 ## Behaviour and state
 
@@ -37,7 +37,7 @@ Derived from [Card conditions, state names and the status track](../card-conditi
 - The api's `entryRefused(caller, next, before, undo)` (`apps/api/src/routes/item-route-kit.ts`) answers
   `400 { error: 'status_condition', field: 'status', message }`; called in `writeItem` (`item-routes.ts`), the moves
   route and the patches route, beside `excludedStatus`.
-- Automations: `apply` case `move` (`automation/plan-actions.ts`) fails with `entryRefusalText` when unmet.
+- Automations: `apply` case `move` (`packages/items/src/automation/plan-actions.ts`) fails with `entryRefusalText` when unmet.
 - Editor moves: `typeStatusRefusal`, `moveStatusRefusal` and `cardsMovingRefused` (`hooks/plan/status-refusal.ts`)
   take the item and add the entry check; every drag, keyboard move, menu, selection move and column removal already
   goes through them.
@@ -46,10 +46,11 @@ Derived from [Card conditions, state names and the status track](../card-conditi
 - State rename: the type editor keeps `renames: Map<statusId, name>`; on Save `PlanSheetsHost` calls
   `plan.renameStates(renames)`, which maps every tab's `plan-board` elements through `renameStatusColumns` in one
   `commitTabs` (one undo step).
-- Status track (`StatusTrack.tsx`): `statusTrack(options, current, visited, blockedOf)`; `visited` is
-  `visitedStatuses(history.entries)` when the card's history is ready, else empty; `history` is read once by the item
-  panel (`useCardHistory`) and handed to the layouts in `CardParts.history`, which Card Story and Work Conversation
-  read instead of reading it again.
+- Status track (`StatusTrack.tsx`): `statusTrack(options, current, visited)`, the options from `statusOptionsOf` with
+  the card's fields (so `blocked` rides on them); `visited` is `visitedStatuses(history.entries, current, left)`, the
+  history from `useCardHistory` (read while the track shows) and `left` the states this screen saw the card leave, so
+  a move ticks at once. Concurrent reads of one card's history (the track, a layout's chat or story, Activity) share one
+  request in `fetchItemHistory`.
 
 ## Interfaces and contracts
 
@@ -60,8 +61,8 @@ Derived from [Card conditions, state names and the status track](../card-conditi
 - `ITEM_TYPE_KEYS` gains `entryConditions`, `ITEM_TYPE_TAB_KEYS` gains `showWhen`; `PROJECT_FORMAT` 10.
 - Inherited types copy `entryConditions` with `statuses` (`INHERITED_PARTS`); tabs carry `showWhen` with them.
 - MCP (`packages/agent-verbs`): tab input `showWhen?: { field, op, value? } | null`; type input `entryRules?: [{ state,
-  rules: [{ field, op, value? }] }]`; listing `tabs[].showWhen { field, op, value?, text }`, `entryRules [{ state, rules,
-  text }]`. Fields named as people say them (`fieldKeyOf`), values for status, person and card by name, written as ids.
+rules: [{ field, op, value? }] }]`; listing `tabs[].showWhen { field, op, value?, text }`, `entryRules [{ state, rules,
+text }]`. Fields named as people say them (`fieldKeyOf`), values for status, person and card by name, written as ids.
   Refusals: "Overview always shows: it takes no showWhen.", "{Type} cards have no "{field}".", "{field} can't be
   tested. Fields a condition can test: ...", "{field} takes {ops}.".
 - `status_condition` in `ItemRejection`; `apiRefusalOf` words it with the api's `message` and the next step.
@@ -73,10 +74,11 @@ Derived from [Card conditions, state names and the status track](../card-conditi
 
 ## Errors and edge cases
 
-- Field taken off the type: broken, ignored, flagged amber in the editor ("The field this tab showed on was removed:
-  it always shows.", "A rule's field was removed: it is ignored.").
+- Field taken off the type: broken, ignored, flagged amber in the editor's row ("Its field was removed from this type,
+  so this condition is ignored. Pick another field or remove it.").
 - Choice option renamed: an `is` on the old name is simply unmet (not broken).
-- A state renamed to a name another holds: refused in place, the old name kept.
+- A state renamed to a name another holds: marked in place, Save waits ("Give each state its own name."); a blank
+  name keeps the old one.
 - A state with Entry Rules turned off for the type: its rules are kept and ignored (a card can't move there anyway).
 - A batch move where some cards are refused: the rest move, "N cards stayed: ...".
 
@@ -89,8 +91,9 @@ Derived from [Card conditions, state names and the status track](../card-conditi
 
 - A condition is O(1) per card per tab; `STATE_ENTRY_CONDITIONS_MAX` 4, `CONDITION_ANY_OF_MAX` 20,
   `CONDITION_TEXT_MAX` 100. The item panel evaluates at most `ITEM_TYPE_TABS_MAX` (6) conditions per render.
-- The status track's history read is the one the panel already makes for Card Story, Work Conversation and Activity
-  (in-flight reads of one card share one request, `fetchItemHistory`).
+- The status track reads the card's history when the card opens (one request a card; before, Command Center read it
+  only on Activity). In-flight reads of one card share one request (`fetchItemHistory`), so Card Story, Work
+  Conversation and Activity reading at the same moment add none.
 
 ## Presentation and UX
 
@@ -98,19 +101,22 @@ Derived from [Card conditions, state names and the status track](../card-conditi
   multi-select chips for `any_of`, number input, date input, person `Select`, status `Select`, priority `Select`, text
   input), remove button. Same row in tabs and states.
 - Status track box: `flex-1 basis-0`, `min-w-[6.5rem]`, row `overflow-x-auto`; current `bg-brand-700 text-white` with a
-  dot; visited `bg-brand-50 text-brand-800` with a tick; unvisited slate; blocked slate with a lock at 60% text. Tooltip
-  on every box (`Tooltip`).
+  dot; visited `bg-brand-50 text-brand-800` with a tick; unvisited slate; blocked white with a dashed border, muted
+  text and a lock. The full name (the current box: with its time; a blocked one: its refusal) on hover (`title`).
 
 ## Accessibility
 
 - Boxes are buttons when movable, else spans with `aria-current="step"` on the current; names per the spec's list.
-  Blocked boxes are `aria-disabled` buttons (focusable, so the reason is reachable) that do nothing when pressed.
-- Condition controls are labelled ("Show When field", "Rule 1 operator").
+  Blocked boxes are `aria-disabled` buttons (focusable, so the reason is reachable) that say why in a toast when
+  pressed and move nothing.
+- A condition row is a `group` named for what it is ("Show POC when", "Rule 1 for Done"); its controls are "Field",
+  "Test" and "Value" (or "Day", "Text", "Label", "Values").
 
 ## Observability
 
 - `track('Plan', 'Changed', 'TabCondition')`, `track('Plan', 'Changed', 'StateEntryRule')`,
-  `track('Plan', 'Renamed', 'State')`; the api logs `[items] items.rejected { error: 'status_condition' }`.
+  `track('Plan', 'Renamed', 'State')`, `track('Plan', 'Refused', 'StatusFromHeader')` (an unavailable box pressed);
+  the api logs `[items] items.rejected { error: 'status_condition' }`.
 
 ## Testing
 
@@ -120,16 +126,16 @@ Derived from [Card conditions, state names and the status track](../card-conditi
 - `write-checks` test: `status_condition`.
 - Agent verbs: showWhen set, kept, cleared, refused on Overview; entryRules set and listed; refusal words.
 - Editor: `ItemPanel` tab hides and shows live, switches to Overview; `StatusTrack` equal boxes, no "Today", ticks from
-  history, blocked step; `ItemTypeStatuses` rename and rules; status refusal with rules; `card-layout-data` visited.
+  history, blocked step; `ItemTypeEditor.conditions` Show When, rename and rules; status refusal with rules; `card-layout-data` visited.
 
 ## Constants and configuration
 
-| Constant                       | Value | Why                                            |
-| ------------------------------ | ----- | ---------------------------------------------- |
-| `STATE_ENTRY_CONDITIONS_MAX`   | 4     | a short checklist reads at a glance            |
-| `CONDITION_ANY_OF_MAX`         | 20    | a Choice field's most options                  |
-| `CONDITION_TEXT_MAX`           | 100   | a choice option's most characters              |
-| `FIXED_TAB_ID`                 | `t-overview` | the kept tab (`OVERVIEW_TAB_ID`)        |
+| Constant                     | Value        | Why                                 |
+| ---------------------------- | ------------ | ----------------------------------- |
+| `STATE_ENTRY_CONDITIONS_MAX` | 4            | a short checklist reads at a glance |
+| `CONDITION_ANY_OF_MAX`       | 20           | a Choice field's most options       |
+| `CONDITION_TEXT_MAX`         | 100          | a choice option's most characters   |
+| `FIXED_TAB_ID`               | `t-overview` | the kept tab (`OVERVIEW_TAB_ID`)    |
 
 ## Defaults ledger
 

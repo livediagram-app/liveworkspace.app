@@ -33,18 +33,18 @@ straight away for everyone.
 
 The fields a condition can test, and what each offers:
 
-| Field                                                         | Operators                                                  |
-| ------------------------------------------------------------- | ---------------------------------------------------------- |
-| Checkbox                                                      | is ticked, is not ticked                                   |
-| Choice, Multiple Choice                                       | is, is not, is any of, is empty, is not empty              |
-| Text, Long Text, Title, Description                           | is not empty, is empty, contains                           |
-| Number, Currency, Percent, Rating, Estimate                   | is (=), is not (!=), is more than (>), is less than (<), is empty, is not empty |
-| Date, Start Date, Due Date                                    | is before, is after, is empty, is not empty                |
-| Person, Assignee                                              | is not empty, is empty, includes (a person)                |
-| Card (Parent and every Card field)                            | is not empty, is empty, includes (a card)                  |
-| Status                                                        | is, is not, is any of                                      |
-| Priority                                                      | is, is not, is any of, is empty, is not empty              |
-| Labels (the built-in and a Labels field)                      | includes (a label), is empty, is not empty                 |
+| Field                                       | Operators                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| Checkbox                                    | is ticked, is not ticked                                                        |
+| Choice, Multiple Choice                     | is, is not, is any of, is empty, is not empty                                   |
+| Text, Long Text, Title, Description         | is not empty, is empty, contains                                                |
+| Number, Currency, Percent, Rating, Estimate | is (=), is not (!=), is more than (>), is less than (<), is empty, is not empty |
+| Date, Start Date, Due Date                  | is before, is after, is empty, is not empty                                     |
+| Person, Assignee                            | is not empty, is empty, includes (a person)                                     |
+| Card (Parent and every Card field)          | is not empty, is empty, includes (a card)                                       |
+| Status                                      | is, is not, is any of                                                           |
+| Priority                                    | is, is not, is any of, is empty, is not empty                                   |
+| Labels (the built-in and a Labels field)    | includes (a label), is empty, is not empty                                      |
 
 - **Only those fields are offered.** A field of any other kind (a link, an email, a phone number, a date and time, a
   date range, a duration, a colour, a checklist, an image, comments, votes, a pull request, a calculated field) can't
@@ -79,9 +79,11 @@ where it always did; on one that doesn't, the tab is not there.
   change that empties it isn't refused. Once the tab shows, the field is required again.
 - **The open tab hides: the card switches to Overview** (the type's first tab that shows). Nothing is lost: the field
   being typed in had saved as it changed.
-- **Where it is set:** the Configuration tab of the type editor. Each custom tab's header has **Show When** under its
-  name: off, it reads "Always shown" and a **Show When** button; on, it is an inline sentence **Show when [field]
-  [operator] [value]** with a remove button, edited in place. Overview reads "Always shown" with no button.
+- **Where it is set:** the Configuration tab of the type editor. Each custom tab has a **Show When** line under its
+  header: off, it reads "Shows on every card." and a **Show Only When…** button; on, a tinted box headed Show When
+  holds the condition (**[field] [operator] [value]**, picked from lists, or typed for text, a number or a day) with a
+  remove button, edited in place. A condition still missing its value says so, and Save waits for it. Overview's
+  header reads "Always shown" with no button.
 - An inherited type's tabs are its base's, Show When included; it changes them on the base.
 
 ## The States tab
@@ -95,8 +97,8 @@ in it; nothing is moved, split or orphaned, because cards, filters, automations 
 name.
 
 - A name is put in Title Case and cut to a column name's limit, as a column's rename is.
-- A name another state already has is refused in place ("Another state is called Done"), as two states never share a
-  name ([One name, one state](plan-board.md)).
+- A name another state already has is marked in place, and Save says "Give each state its own name.", as two states
+  never share a name ([One name, one state](plan-board.md)).
 - A blank name puts the old one back.
 - A state no board holds (listed under No Board) has no column to rename, so its name reads only.
 
@@ -106,8 +108,8 @@ Each state can have **Entry Rules**: up to four conditions, all of which a card 
 None by default.
 
 - Set in **Order**: each state's row has an **Entry Rules** button; open, the row unfolds the state's conditions in
-  place, each a **[field] [operator] [value]** sentence with a remove button, and **Add Rule**. A state with rules shows
-  them in brief under its name ("Needs POC Needed is ticked"). They save with the type.
+  place, each a **[field] [operator] [value]** sentence with a remove button, and **Add Rule**. A state with rules says
+  how many on its button ("2 Rules"), tinted so it stands out. They save with the type.
 - **Every door keeps them**, with one check on the server ([one check](#one-check)): dragging a card onto a column,
   the card's status track, its Status field and the phone's status pill, a board's keyboard moves and card menu, moving
   a selection of cards, a column removed with cards in it, automations, and agents (`change_items` moving a card or
@@ -132,8 +134,8 @@ layout that has one).
 - **A long name is cut** with an ellipsis in its box; its full name shows on hover (a tooltip) and is read in full by a
   screen reader.
 - **The current state** is filled in the brand colour with a dot before its name, and is announced as the current
-  step. It no longer says how long the card has been there ("Today", "4 days"): that shows in its tooltip ("In Review
-  for 4 days") and stays in the Card Story layout's time bar and the board's Age.
+  step. It no longer says how long the card has been there ("Today", "4 days"): that shows in its tooltip ("In Review,
+  for 4 days") and its spoken name, and stays in the Card Story layout's time bar and the board's Age.
 - **A tick means the card has been there.** A state shows a tick only when the card's history shows it in that state
   before (it moved into it or out of it), whether that state is before or after the current one. A state the card
   skipped (On Hold) shows no tick, wherever it sits. A card with no recorded history (an offline plan, a Practice card,
@@ -141,13 +143,17 @@ layout that has one).
 - **A state the card can't enter** (an Entry Rule unmet) is drawn muted with a lock, can't be pressed, and its tooltip
   and screen-reader name say what it needs ("POC, unavailable: needs POC Needed is ticked").
 - Pressing any other state moves the card there, with an Undo, as before.
-- The ticks and the marks follow the card live: a move (anyone's) reads the card's history again after a moment, and a
-  field change re-marks the states at once.
+- The track reads the card's history when the card opens (one request, shared with the Activity tab and a layout's
+  chat or story when they read it at the same time). The ticks and the marks follow the card live: a state this screen
+  sees the card leave is ticked at once, a move (anyone's) reads the history again after a moment, and a field change
+  re-marks the states at once.
+- **Pressing an unavailable state** moves nothing and says why in a message ("Can't move into POC until POC Needed is
+  ticked"); on a phone, Move to {next} does the same when the next state is unavailable.
 - **On a phone** the track folds to one bar of equal segments (current, visited, the rest), "Step 3 of 5" and **Move
-  to {next}**, where next is the next state the card can enter.
+  to {next}**, where next is the state after the current one, marked with a lock when the card can't enter it.
 
-Screen readers: each box is named "{name}, current", "{name}, visited", "{name}, not visited" or "{name}, unavailable:
-needs {what}", plus ", move here" where pressing moves the card.
+Screen readers: each box is named "{name}, current status, for 4 days" ("since today"), "{name}, visited", "{name},
+not visited" or "{name}, unavailable: needs {what}", plus ", move here" where pressing moves the card.
 
 ## Agents
 

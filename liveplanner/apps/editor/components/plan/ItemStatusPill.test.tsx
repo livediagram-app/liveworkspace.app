@@ -266,3 +266,33 @@ describe('the status pill for a Viewer', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
+
+// docs/specs/026-plan/card-conditions.md "Entry Rules": a column whose rules the card misses is offered, off, saying
+// what it needs.
+describe('the status pill: Entry Rules', () => {
+  it('turns off a column the card can’t enter, saying why', async () => {
+    const onSave = vi.fn();
+    render(
+      <ItemStatusPill
+        item={card('todo')}
+        type={{
+          ...TASK,
+          fields: [...TASK.fields, 'f-poc'],
+          custom: [{ id: 'f-poc', label: 'POC Needed', kind: 'checkbox' }],
+          entryConditions: { doing: [{ field: 'f-poc', op: 'ticked' }] },
+        }}
+        statuses={STATUSES}
+        canEdit
+        onSave={onSave}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Status: To Do' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Move Card' });
+    const row = within(sheet).getByRole('radio', { name: /In Progress/ });
+    expect((row as HTMLButtonElement).disabled).toBe(true);
+    expect(row.getAttribute('aria-description')).toBe(
+      "Can't move into In Progress until POC Needed is ticked",
+    );
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});

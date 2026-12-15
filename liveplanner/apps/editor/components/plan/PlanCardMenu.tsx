@@ -229,7 +229,7 @@ export function PlanCardMenuHost({
         .filter(
           (c) =>
             c.status !== status &&
-            typeStatusRefusal(plan.types, item.type, c.status, () => c.name) === null,
+            typeStatusRefusal(plan.types, item.type, c.status, () => c.name, item) === null,
         )
         .map((c) => ({ status: c.status, name: c.name, ...(c.color ? { color: c.color } : {}) }))}
       onOpen={() => plan.openItem(item.id)}

@@ -285,7 +285,7 @@ function holdsAs(kind: ConditionKind, c: FieldCondition, fields: Readonly<ItemFi
       return c.op === 'is' ? has : !has;
     }
     case 'any_of': {
-      const list = Array.isArray(c.value) ? c.value : [];
+      const list: readonly string[] = Array.isArray(c.value) ? (c.value as readonly string[]) : [];
       return idsOf(raw).some((v) => list.some((w) => same(v, w)));
     }
     case 'includes':

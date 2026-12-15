@@ -4,6 +4,8 @@ import {
   duplicateStatuses,
   mergeBoardStatuses,
   mergedStatusPatches,
+  renameStatusColumns,
+  stateNameOf,
   statusKey,
   statusNamed,
 } from './status-names';
@@ -97,5 +99,19 @@ describe('merging duplicate states', () => {
       { id: 'a', patch: { set: { status: 'todo' } } },
       { id: 'b', patch: { set: { trashedFrom: 'done' } } },
     ]);
+  });
+});
+
+// docs/specs/026-plan/card-conditions.md "Renaming a state": a state renamed by its id, never by name.
+describe('renaming a state', () => {
+  it('renames every column holding it, Title Case, keeping its state, and leaves the rest alone', () => {
+    const setup = presetSetup('kanban');
+    const status = setup.columns[0]!.status;
+    const next = renameStatusColumns(setup, new Map([[status, '  proof of concept ']]));
+    expect(next.columns[0]).toEqual({ ...setup.columns[0], name: 'Proof of Concept' });
+    expect(next.columns.slice(1)).toEqual(setup.columns.slice(1));
+    expect(renameStatusColumns(setup, new Map([['other', 'X']]))).toBe(setup);
+    expect(renameStatusColumns(setup, new Map([[status, '   ']]))).toBe(setup);
+    expect(stateNameOf('x'.repeat(60))).toHaveLength(40);
   });
 });

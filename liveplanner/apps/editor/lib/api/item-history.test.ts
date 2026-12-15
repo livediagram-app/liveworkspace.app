@@ -34,6 +34,18 @@ describe('fetchItemHistory', () => {
     ]);
   });
 
+  it('shares one request among the parts reading a card’s history at once, and asks again after', async () => {
+    vi.mocked(apiFetch).mockImplementation(async () => Response.json({ entries: [] }));
+    const [a, b] = await Promise.all([
+      fetchItemHistory(SCOPE, 'c1'),
+      fetchItemHistory(SCOPE, 'c1'),
+    ]);
+    expect(a).toBe(b);
+    expect(apiFetch).toHaveBeenCalledTimes(1);
+    await fetchItemHistory(SCOPE, 'c1');
+    expect(apiFetch).toHaveBeenCalledTimes(2);
+  });
+
   it('asks nothing of an offline plan', async () => {
     vi.mocked(isOfflineId).mockResolvedValue(true);
     expect(await fetchItemHistory(SCOPE, 'c1')).toBe('offline');

@@ -58,7 +58,9 @@ export function PlanSheetsHost({ plan }: { plan: PlanSlice }) {
           types={ctx.types}
           itemCount={ofType.length}
           nextNumber={nextCardNumber(ctx.items.values())}
-          onSave={(next, retyped) => {
+          onSave={(next, retyped, renames) => {
+            // Renamed states (card-conditions.md "Renaming a state"): their columns on every board, by id.
+            if (renames?.size) ctx.renameStates?.(renames);
             // A field whose type changed takes its cards' values and its filters with it, all or none, in the same
             // undo step (docs/specs/026-plan/item-types.md "Edit Field").
             const along = editing ? typeSaveAlong(editing, next, retyped, ctx) : undefined;

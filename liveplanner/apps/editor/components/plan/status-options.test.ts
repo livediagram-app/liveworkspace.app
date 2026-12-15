@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_TYPES, type ItemTypeDef, type StatusPhase } from '@liveplanner/items';
 import { PHASE_COLOURS } from '@liveplanner/plan-art';
-import { statusDotColour, statusOptionsOf, statusPillGroups } from './status-options';
+import { blockedNeeds, statusDotColour, statusOptionsOf, statusPillGroups } from './status-options';
 
 // docs/specs/026-plan/plan-board.md "status pill" and item-types.md "The statuses a type uses": the columns the Details
 // picker and the phone's status pill offer, split open from done, and the colour each one's dot takes.
@@ -66,5 +66,39 @@ describe('statusDotColour', () => {
   it('falls back to the stage’s colour, and Not Started’s for a status no board phases', () => {
     expect(statusDotColour('cancelled', [{}], PHASES)).toBe(PHASE_COLOURS.done);
     expect(statusDotColour('x', [], PHASES)).toBe(PHASE_COLOURS.todo);
+  });
+});
+
+// docs/specs/026-plan/card-conditions.md "Entry Rules": given the card's fields, a state whose rules it misses says
+// why, never the one it is in.
+describe('statusOptionsOf: Entry Rules', () => {
+  const ruled: ItemTypeDef = {
+    ...TASK,
+    statuses: undefined,
+    excludedStatuses: undefined,
+    fields: [...TASK.fields, 'f-poc'],
+    custom: [{ id: 'f-poc', label: 'POC Needed', kind: 'checkbox' }],
+    entryConditions: { done: [{ field: 'f-poc', op: 'ticked' }] },
+  };
+
+  it('marks the blocked state with its rule, and none once met or without fields', () => {
+    const done = statusOptionsOf(ruled, STATUSES, 'todo', { status: 'todo' }).find(
+      (o) => o.status === 'done',
+    );
+    expect(done).toEqual({
+      status: 'done',
+      name: 'Done',
+      blocked: "Can't move into Done until POC Needed is ticked",
+    });
+    expect(blockedNeeds(done!.blocked!)).toBe('POC Needed is ticked');
+    expect(
+      statusOptionsOf(ruled, STATUSES, 'done', { status: 'done' }).some((o) => o.blocked),
+    ).toBe(false);
+    expect(
+      statusOptionsOf(ruled, STATUSES, 'todo', { status: 'todo', 'f-poc': true }).some(
+        (o) => o.blocked,
+      ),
+    ).toBe(false);
+    expect(statusOptionsOf(ruled, STATUSES, 'todo').some((o) => o.blocked)).toBe(false);
   });
 });

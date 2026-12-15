@@ -109,7 +109,7 @@ export function ItemStatusPill({
       ],
     });
   };
-  const groups = statusPillGroups(statusOptionsOf(type, statuses, status), phases);
+  const groups = statusPillGroups(statusOptionsOf(type, statuses, status, item.fields), phases);
   return (
     <>
       <button

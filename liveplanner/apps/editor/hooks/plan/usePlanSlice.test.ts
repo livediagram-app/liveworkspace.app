@@ -151,6 +151,51 @@ describe('usePlanSlice', () => {
     expect(next[1]).toBe(tabs[1]);
   });
 
+  // docs/specs/026-plan/card-conditions.md "Renaming a state": by its id, on every board in every tab, one commit.
+  it('renames a state’s columns on every board, keeping its id', () => {
+    const commitTabs = vi.fn<NonNullable<Parameters<typeof usePlanSlice>[0]['commitTabs']>>();
+    const { result } = renderHook(() =>
+      usePlanSlice({
+        planItems,
+        itemTypes,
+        canEdit: true,
+        canVote: true,
+        teamPeople: participants,
+        presence,
+        statusNames,
+        commit: () => {},
+        commitTabs,
+        select: () => {},
+        announce: () => {},
+      }),
+    );
+    const board = (id: string, statuses: string[]) => ({
+      id,
+      type: 'shape',
+      shape: 'plan-board',
+      planBoard: { title: id, columns: statuses.map((s) => ({ id: s, status: s, name: s })) },
+    });
+    const tabs = [
+      { id: 't1', elements: [board('here', ['todo', 'done'])] },
+      { id: 't2', elements: [board('far', ['done'])] },
+      { id: 't3', elements: [board('none', ['todo'])] },
+    ] as unknown as Tab[];
+    result.current.context.renameStates?.(new Map([['done', 'shipped']]));
+    expect(commitTabs).toHaveBeenCalledTimes(1);
+    const next = commitTabs.mock.calls[0]![0](tabs);
+    const cols = (t: number) =>
+      (next[t]!.elements[0] as { planBoard: { columns: { status: string; name: string }[] } })
+        .planBoard.columns;
+    expect(cols(0)).toEqual([
+      { id: 'todo', status: 'todo', name: 'todo' },
+      { id: 'done', status: 'done', name: 'Shipped' },
+    ]);
+    expect(cols(1)).toEqual([{ id: 'done', status: 'done', name: 'Shipped' }]);
+    expect(next[2]).toBe(tabs[2]);
+    result.current.context.renameStates?.(new Map());
+    expect(commitTabs).toHaveBeenCalledTimes(1);
+  });
+
   // docs/specs/026-plan/items.md "Trash": many cards go as one write, one card as its own patch.
   it('sends many cards to the Trash as one write, skipping trashed and missing ones', () => {
     const write = vi.fn(async () => true);

@@ -365,7 +365,7 @@ export function PlanBoardHeader({
           {projection.unplaced.map((item) => {
             // Only the columns whose status the card's type uses (docs/specs/026-plan/item-types.md).
             const open = setup.columns.filter(
-              (c) => typeStatusRefusal(types, item.type, c.status, () => c.name) === null,
+              (c) => typeStatusRefusal(types, item.type, c.status, () => c.name, item) === null,
             );
             return (
               <div key={item.id} className="flex items-center gap-2 rounded px-1 py-1 text-[12px]">

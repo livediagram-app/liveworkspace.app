@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_TYPES, type ItemTypeDef } from './item-types';
-import { ITEM_TYPE_CATALOGUE_VERSION } from './type-catalogue';
+import { ITEM_TYPE_CATALOGUE_VERSION, type ItemTypeCatalogue } from './type-catalogue';
 import { applyCardTypeChanges } from './type-changes';
 import { listedCondition } from './type-change-conditions';
 
@@ -23,7 +23,7 @@ const WORK: ItemTypeDef = {
     { id: 't-poc', label: 'POC', fields: ['f-plan'] },
   ],
 };
-const stored = { version: ITEM_TYPE_CATALOGUE_VERSION, types: [WORK] };
+const stored: ItemTypeCatalogue = { version: ITEM_TYPE_CATALOGUE_VERSION, types: [WORK] };
 const statuses = [
   { status: 'todo', name: 'To Do' },
   { status: 'poc', name: 'Proof of Concept' },

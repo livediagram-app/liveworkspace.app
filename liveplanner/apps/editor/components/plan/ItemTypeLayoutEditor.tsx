@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import { useHandleReorder } from '@/components/primitives/useHandleReorder';
 import { FieldRow } from './ItemTypeFieldRow';
 import { TabGlyphButton } from './TabGlyphButton';
+import { TabShowWhen } from './TabShowWhen';
 import { fieldIconOf } from './CustomFieldKindParts';
 import {
   BUILT_IN_FIELD_IDS,
@@ -380,7 +381,28 @@ export function ItemTypeLayoutEditor({
                 />
               </>
             }
-            tag="Tab"
+            // Overview always shows (card-conditions.md "Show When"); every other tab may show only when.
+            tag={isKeptTab(t) ? 'Always shown' : 'Tab'}
+            intro={
+              isKeptTab(t) ? undefined : (
+                <TabShowWhen
+                  type={formulaDraft}
+                  tab={t}
+                  tabName={t.label.trim() || `Tab ${i + 1}`}
+                  readOnly={lockedLayout}
+                  onChange={(showWhen) =>
+                    onChange({
+                      ...draft,
+                      tabs: draft.tabs.map((x) => {
+                        if (x.id !== t.id) return x;
+                        const { showWhen: _was, ...rest } = x;
+                        return showWhen ? { ...rest, showWhen } : rest;
+                      }),
+                    })
+                  }
+                />
+              )
+            }
             actions={
               lockedLayout ? undefined : (
                 <>
@@ -459,6 +481,7 @@ export function ItemTypeLayoutEditor({
 function LayoutGroup({
   title,
   tag,
+  intro,
   actions,
   footer,
   empty,
@@ -466,6 +489,8 @@ function LayoutGroup({
 }: {
   title: React.ReactNode;
   tag: string;
+  // What shows above its rows: a tab's Show When.
+  intro?: React.ReactNode;
   actions?: React.ReactNode;
   footer?: React.ReactNode;
   empty?: string;
@@ -482,6 +507,7 @@ function LayoutGroup({
         {actions ? <div className="ml-auto flex shrink-0 items-center">{actions}</div> : null}
       </header>
       <div className="flex flex-col gap-1 px-2 pb-2">
+        {intro}
         {children != null ? (
           <ul className="flex flex-col gap-1">{children}</ul>
         ) : empty ? (

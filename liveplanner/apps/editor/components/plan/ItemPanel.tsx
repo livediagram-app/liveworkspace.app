@@ -31,6 +31,7 @@ import {
   ITEM_TITLE_MAX,
   requiredCustomFieldsOf,
   tabsOf,
+  tabShown,
   typeIn,
   type Item,
   type ItemFieldId,
@@ -308,7 +309,9 @@ function ItemPanelContent({
   const historyScope = useCardThreadsContext()?.threads.scope ?? null;
   const automationHistory = useAutomationHistory(historyScope, item);
   const setByAutomation = automationHistory.setBy;
-  const tabs = tabsOf(type);
+  // Its tabs, less any whose Show When the card doesn't meet (docs/specs/026-plan/card-conditions.md "Show When"): read
+  // from the card as everyone has it, so every viewer sees the same tabs; a hidden tab's values stay.
+  const tabs = tabsOf(type).filter((t) => tabShown(type, t, item.fields));
   const offered = new Set<string>(type.fields);
   // The fields in no tab, then any built-in field the item holds a value in that its type does not
   // offer. A custom field's value its type no longer offers stays stored, unshown.
@@ -345,6 +348,9 @@ function ItemPanelContent({
   );
   const [picked, setPicked] = useState<string>(shownTabs[0]!.id);
   const current = shownTabs.find((t) => t.id === picked) ?? shownTabs[0]!;
+  // The open tab hidden by its Show When: the card goes back to its first tab (Overview), and stays there when the tab
+  // shows again.
+  if (!shownTabs.some((t) => t.id === picked)) setPicked(shownTabs[0]!.id);
   const pick = (id: string) => {
     // Picking Activity reads the card's history (items.md "History" "Where it shows").
     if (id === ACTIVITY_TAB && current.id !== ACTIVITY_TAB) track('Plan', 'Toggled', 'ActivityOn');

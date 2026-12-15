@@ -22,23 +22,49 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type TrackStep = {
   status: string;
   name: string;
-  state: 'passed' | 'current' | 'ahead';
+  // Its own (current), one the card's history shows it has been in (visited, ticked), or one it never entered.
+  state: 'current' | 'visited' | 'unvisited';
   // A status the type leaves out that the card is still in: shown last, never offered.
   excluded?: true;
+  // A state whose Entry Rules the card misses (docs/specs/026-plan/card-conditions.md): why, in words.
+  blocked?: string;
 };
 
-/** The type's statuses in order, those before the card's own passed, its own current, the rest ahead. */
-export function statusTrack(options: readonly StatusOption[], current: string): TrackStep[] {
-  const at = options.findIndex((o) => o.status === current);
-  return options.map((o, i) => ({
+/** The type's statuses in order: the card's own current, those its history shows it in before visited, the rest not
+ *  (never ticked by position: a board need not go through every state). */
+export function statusTrack(
+  options: readonly StatusOption[],
+  current: string,
+  visited: ReadonlySet<string> = new Set(),
+): TrackStep[] {
+  return options.map((o) => ({
     status: o.status,
     name: o.name,
-    state: at < 0 || i > at ? 'ahead' : i === at ? 'current' : 'passed',
+    state: o.status === current ? 'current' : visited.has(o.status) ? 'visited' : 'unvisited',
     ...(o.excluded ? { excluded: true as const } : {}),
+    ...(o.blocked && o.status !== current ? { blocked: o.blocked } : {}),
   }));
 }
 
-/** The step after the current one a card can move to, if any ("Move to Review" on a phone). */
+/** The states a card has been in, by its history's moves (where each move came from and went to) and any it was seen
+ *  leaving here; its own left out. Empty with no history: nothing is ticked by position. */
+export function visitedStatuses(
+  entries: readonly ItemHistoryEntry[],
+  current: string,
+  seen: Iterable<string> = [],
+): Set<string> {
+  const out = new Set<string>(seen);
+  for (const e of entries)
+    for (const c of e.changes)
+      if (c.kind === 'moved') {
+        if (c.from) out.add(c.from);
+        if (c.to) out.add(c.to);
+      }
+  out.delete(current);
+  return out;
+}
+
+/** The step after the current one a card can move to, if any ("Move to Review" on a phone); blocked, it says why. */
 export function nextStep(steps: readonly TrackStep[]): TrackStep | null {
   const at = steps.findIndex((s) => s.state === 'current');
   if (at < 0) return steps.find((s) => !s.excluded) ?? null;

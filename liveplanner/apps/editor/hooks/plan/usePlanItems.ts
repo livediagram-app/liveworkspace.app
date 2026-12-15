@@ -154,6 +154,10 @@ export function refusalMessage(code: string, card?: string | null): string {
       return 'That card has too many fields to save';
     case 'status_excluded':
       return 'That card’s type doesn’t use that state';
+    // A state's Entry Rules (docs/specs/026-plan/card-conditions.md); the board and status bar refuse it first,
+    // naming the rule, so this is a race (someone changed the card or the rules meanwhile).
+    case 'status_condition':
+      return 'That card doesn’t meet the state’s Entry Rules yet';
     case 'field_required':
       return 'That field is required on this card type';
     case 'field_value_invalid':

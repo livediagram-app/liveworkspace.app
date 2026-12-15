@@ -9,7 +9,30 @@ import { API_BASE, apiFetch, apiHeaders, expectOk } from './core';
 import { historyWritten } from './history-written';
 import type { ItemsScope } from './items';
 
-export async function fetchItemHistory(
+// The reads in flight, by card and scope: the parts of one card panel that read its history at once (its status
+// track, its chat or story, its Activity) share one request (docs/specs/026-plan/card-conditions.md "The status
+// track").
+const inFlight = new Map<string, Promise<ItemHistoryEntry[] | 'offline'>>();
+
+export function fetchItemHistory(
+  scope: ItemsScope,
+  itemId: string,
+): Promise<ItemHistoryEntry[] | 'offline'> {
+  const key = [
+    scope.ownerId,
+    scope.projectId,
+    scope.tabId ?? '',
+    scope.shareCode ?? '',
+    itemId,
+  ].join('|');
+  const pending = inFlight.get(key);
+  if (pending) return pending;
+  const read = readItemHistory(scope, itemId).finally(() => inFlight.delete(key));
+  inFlight.set(key, read);
+  return read;
+}
+
+async function readItemHistory(
   scope: ItemsScope,
   itemId: string,
 ): Promise<ItemHistoryEntry[] | 'offline'> {
