@@ -168,7 +168,7 @@ describe('a team’s logo', () => {
     const badge = await screen.findByRole('button', { name: 'Change Team Logo' });
     expect(badge.querySelector('img')!.getAttribute('src')).toBe(LOGO);
     fireEvent.click(screen.getByRole('button', { name: 'Design options' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Team Logo · Set' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Change Logo' }));
     const dialog = await screen.findByRole('dialog', { name: 'Team Logo' });
     expect(dialog.querySelector('img[data-logo-current]')!.getAttribute('src')).toBe(LOGO);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Remove Logo' }));

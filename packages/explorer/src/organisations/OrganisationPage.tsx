@@ -297,7 +297,7 @@ function OrganisationView({
                 ...(canSetLogo
                   ? [
                       {
-                        label: organisation.logo ? 'Organisation Logo · Set' : 'Organisation Logo',
+                        label: organisation.logo ? 'Change Logo' : 'Organisation Logo',
                         icon: <ImageIcon />,
                         run: () => setAsking({ kind: 'logo' }),
                       },
