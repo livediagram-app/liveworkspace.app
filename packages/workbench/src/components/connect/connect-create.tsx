@@ -308,7 +308,7 @@ export function ConnectExplainer({ hostKind }: { hostKind: string }) {
       data-connect-explainer={fit}
       style={HERO_TOKEN_STYLE}
       className={`[color-scheme:light] dark:[color-scheme:dark] ${
-        chips ? 'mt-4' : 'mt-[18px] border-t border-[var(--cp-border)] pt-4'
+        chips ? 'mt-4 max-sm:mt-3' : 'mt-[18px] border-t border-[var(--cp-border)] pt-4'
       }`}
     >
       <h3 id={headingId} className={chips ? 'sr-only' : `mb-3 ${HEADING}`}>

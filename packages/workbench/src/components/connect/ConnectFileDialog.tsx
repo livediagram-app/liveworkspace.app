@@ -203,7 +203,7 @@ export function ConnectFileDialog({
       >
         <div
           key={step}
-          className={`flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-5 pb-5 max-sm:px-4 max-sm:pt-4 ${
+          className={`flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-5 pb-5 max-sm:px-4 max-sm:pt-4 max-sm:pb-4 ${
             forward ? 'animate-view-forward' : 'animate-view-back'
           } motion-reduce:animate-none`}
         >
