@@ -244,6 +244,30 @@ describe('the Space in the sidebar', () => {
 });
 
 describe('the view', () => {
+  // Work Tracker 1829: Offline's folder cards are the same prism folder as My Work's.
+  it('draws its folders as prism folders, lit by the app while they hold items, its menu marking the selected one', async () => {
+    writeThisBrowserStore(APP, {
+      items: [1, 2, 3, 4].map((n) => local(n, { folderId: 'a' })),
+      folders: [lf('a', 'Trips'), lf('e', 'Empty one'), lf('c', 'Child', 'e')],
+    });
+    page({ kind: 'offline' });
+    const card = await found('[data-local-folder-card="a"]');
+    expect(card.hasAttribute('data-prism')).toBe(true);
+    expect(card.hasAttribute('data-tinted')).toBe(true);
+    expect(card.style.getPropertyValue('--prism-back')).toContain('color-mix');
+    // The newest three items stand as papers.
+    expect(card.querySelectorAll('[data-prism-paper="item"]')).toHaveLength(3);
+    expect(card.querySelector('[data-folder-count]')!.textContent).toMatch(/^4 /);
+    // A folder holding only a folder: plain, counting the folder alone.
+    const holder = document.querySelector<HTMLElement>('[data-local-folder-card="e"]')!;
+    expect(holder.hasAttribute('data-tinted')).toBe(false);
+    expect(holder.querySelector('[data-prism-paper]')).toBeNull();
+    expect(holder.querySelector('[data-folder-count]')!.textContent).toBe('1 folder');
+    fireEvent.click(within(card).getByRole('button', { name: 'Menu for Trips' }));
+    await screen.findByRole('menu');
+    expect(card.getAttribute('data-selected')).toBe('true');
+  });
+
   it('shows the folders here as cards, then the items here, and opens a folder under its back bar', async () => {
     writeThisBrowserStore(APP, {
       items: [local(1), local(2, { folderId: 'a' }), local(3, { folderId: 'b' })],
