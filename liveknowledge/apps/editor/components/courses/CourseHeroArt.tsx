@@ -1,5 +1,5 @@
 // The hero art of New Course and of a course's three panels in Build (docs/specs/030-knowledgebase/courses.md "Study and Build";
-// liveworkspace/docs/specs/004-index/dialog-hero-header.md "Art"): Learners, Results and Settings each open from the
+// liveworkspace/docs/specs/004-index/dialog-hero-header.md "Art"): Learners, Results and Configure each open from the
 // course's bar at the view's foot as a popover, and each wears the hero band with art of its own. The popovers are
 // narrow, so each draws one bottom-right piece and no centre piece; every colour is a token, and each moves once.
 import {
@@ -156,7 +156,7 @@ export const courseResultsHeroArt: HeroArt = {
   ),
 };
 
-// Settings: the course's settings as a card of switches and a pass-mark slider, its handle in the accent.
+// Configure: the course's settings as a card of switches and a pass-mark slider, its handle in the accent.
 export const courseSettingsHeroArt: HeroArt = {
   name: 'course-settings',
   glyph: (

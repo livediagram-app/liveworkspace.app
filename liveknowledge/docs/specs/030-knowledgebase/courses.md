@@ -66,10 +66,12 @@ who can build a course will mostly take them. The Courses view therefore has two
 - Build opens a course to its content (the steps and their questions); its other parts sit at the view's bottom
   right, in the same cluster strip as livediagram's and liveplanner's corner buttons (named on a wide desktop, pressed
   while open), beside Study | Build, and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
-  who has started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Settings**
-  (title, description, pass mark, due date, AI marking, Open or Draft, Delete). Each popover wears the hero header
+  who has started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Configure**
+  (pass mark, AI marking, Open or Draft, Delete). Each popover wears the hero header
   with art of its own ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)),
-  as New Course and Add a Question do. The course's name in the header renames it in place.
+  as New Course and Add a Question do. The course's name in the header renames it in place, and its description
+  stands under the name, changed in place the same way (Add a Description when it has none); neither is in Configure
+  (Thomas, 2026-12-15).
 - **New Course** opens a dialog first (Thomas, 2026-12-15: "when I click new course I should have a modal to be able to
   name it and setup any basic settings"): Name (required), Description, Who It's For (Everyone in the Team or The
   Whole Organisation, each its name alone, no description under it; people one by one are chosen later in Learners), Due and Pass Mark (60 to 100%, 80% by default).

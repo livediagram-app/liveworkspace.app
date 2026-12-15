@@ -114,6 +114,8 @@ export function KnowledgeViewHeader({
   about,
   back,
   onRename,
+  onAboutChange,
+  aboutPlaceholder = 'Add a Description',
   children,
 }: {
   title: string;
@@ -121,10 +123,15 @@ export function KnowledgeViewHeader({
   back?: ViewBack | undefined;
   // Given, the name is a button that renames what the view has open (a course), in place.
   onRename?: ((name: string) => void) | undefined;
+  // Given, the line under the name is what the view has open describing itself (a course's description), changed in
+  // place as the name is; empty, it offers `aboutPlaceholder`.
+  onAboutChange?: ((about: string) => void) | undefined;
+  aboutPlaceholder?: string;
   children?: ReactNode;
 }) {
   const titleId = useId();
   const [renaming, setRenaming] = useState(false);
+  const [describing, setDescribing] = useState(false);
   const phone = useIsMobileViewport();
   const toolbarScale = useUiScale('toolbar');
   const band = phone ? undefined : Math.round(toolbarTopClearancePx(toolbarScale));
@@ -176,9 +183,35 @@ export function KnowledgeViewHeader({
               title
             )}
           </h1>
-          <p className="hidden truncate text-xs leading-4 text-slate-600 lg:block dark:text-slate-400">
-            {about}
-          </p>
+          {onAboutChange && describing ? (
+            <InlineRenameInput
+              initial={about}
+              ariaLabel="Description"
+              className="-mx-1.5 hidden w-full max-w-2xl rounded-md border border-brand-400 bg-white px-1.5 text-xs leading-4 text-slate-700 outline-none lg:block dark:bg-slate-900 dark:text-slate-200"
+              onCommit={(text) => {
+                setDescribing(false);
+                const next = text.trim();
+                if (next !== about) onAboutChange(next);
+              }}
+              onCancel={() => setDescribing(false)}
+            />
+          ) : onAboutChange ? (
+            <span className="hidden min-w-0 lg:flex">
+              <Tooltip label={about ? 'Change the description' : 'Describe it'}>
+                <button
+                  type="button"
+                  onClick={() => setDescribing(true)}
+                  className={`-mx-1.5 max-w-full truncate rounded-md px-1.5 text-left text-xs leading-4 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:hover:bg-slate-800 ${about ? 'text-slate-600 dark:text-slate-400' : 'text-slate-400 italic dark:text-slate-500'}`}
+                >
+                  {about || aboutPlaceholder}
+                </button>
+              </Tooltip>
+            </span>
+          ) : about ? (
+            <p className="hidden truncate text-xs leading-4 text-slate-600 lg:block dark:text-slate-400">
+              {about}
+            </p>
+          ) : null}
         </div>
         {children ? (
           <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">{children}</div>

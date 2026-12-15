@@ -62,8 +62,9 @@ export function CoursesView() {
 
   const builds = list.status === 'ready' && list.data.builds;
   // The open course names the header; a moment's Course while the list is still on its way.
-  const openTitle =
-    (list.status === 'ready' && list.data.courses.find((c) => c.id === open)?.title) || 'Course';
+  const openCourse =
+    list.status === 'ready' ? list.data.courses.find((c) => c.id === open) : undefined;
+  const openTitle = openCourse?.title || 'Course';
   const shownMode: CoursesMode = builds ? mode : 'learn';
 
   const setMode = (next: CoursesMode) => {
@@ -112,7 +113,16 @@ export function CoursesView() {
                   .catch((err: unknown) => toast.error(courseFailureText(err)))
             : undefined
         }
-        about={COURSES_ABOUT}
+        // An open course's description stands under its name, changed there in Build as the name is.
+        about={open ? (openCourse?.description ?? '') : COURSES_ABOUT}
+        onAboutChange={
+          open && builds && who && documentId
+            ? (description: string) =>
+                void apiChangeCourse(who, documentId, open, { description: description || null })
+                  .then(() => refresh())
+                  .catch((err: unknown) => toast.error(courseFailureText(err)))
+            : undefined
+        }
         back={
           open
             ? {

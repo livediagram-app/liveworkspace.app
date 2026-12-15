@@ -2,7 +2,7 @@
 
 // Building a course (docs/specs/030-knowledgebase/courses.md "Study and Build"): four tabs. Content holds the pages in
 // order and each page's questions, with Add a Question (the gallery) and Draft for Me; Learners who it is for and when
-// it is due; Results each person's progress and answers, with Export; Settings its title, pass mark, AI marking,
+// it is due; Results each person's progress and answers, with Export; Configure its pass mark, AI marking,
 // Open or Draft, and Delete. Questions an agent or the AI drafted wait as suggestions to Add or Dismiss.
 import { useCallback, useEffect, useMemo, useState, useId, type ReactElement } from 'react';
 import {
@@ -20,8 +20,6 @@ import {
   identityVars,
   SegmentedToggle,
   Switch,
-  TextArea,
-  TextInput,
 } from '@liveknowledge/ui';
 import { initialsOf } from '@/lib/identity';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
@@ -112,8 +110,8 @@ const PANELS: {
   },
   {
     value: 'settings',
-    label: 'Settings',
-    tip: 'Name, pass mark, AI marking and more.',
+    label: 'Configure',
+    tip: 'Pass mark, AI marking, Open or Draft, and Delete.',
     width: 440,
     art: courseSettingsHeroArt,
     Icon: SettingsClusterIcon,
@@ -1253,8 +1251,6 @@ function Settings({
   onDelete: () => void;
 }) {
   const { course } = data;
-  const [title, setTitle] = useState(course.title);
-  const [description, setDescription] = useState(course.description ?? '');
   const [confirming, setConfirming] = useState(false);
   // A pass mark set some other way (an agent, the CLI) still shows, as its own choice.
   const marks = PASS_MARKS.includes(course.passMark as (typeof PASS_MARKS)[number])
@@ -1262,37 +1258,6 @@ function Settings({
     : [...PASS_MARKS, course.passMark].sort((a, b) => a - b);
   return (
     <div className="flex flex-col gap-4">
-      <section className={`${CARD} flex flex-col gap-5`} aria-label="About the course">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">Name</span>
-          <TextInput
-            value={title}
-            maxLength={120}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => {
-              if (!title.trim()) setTitle(course.title);
-              else if (title.trim() !== course.title) change({ title: title.trim() });
-            }}
-          />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
-            Description{' '}
-            <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
-          </span>
-          <TextArea
-            rows={3}
-            value={description}
-            maxLength={500}
-            placeholder="What learners will know by the end."
-            onChange={(e) => setDescription(e.target.value)}
-            onBlur={() => {
-              if (description.trim() !== (course.description ?? ''))
-                change({ description: description.trim() || null });
-            }}
-          />
-        </label>
-      </section>
       <section className={`${CARD} flex flex-col gap-5`} aria-label="Passing">
         <div className="flex flex-col gap-2">
           <span
