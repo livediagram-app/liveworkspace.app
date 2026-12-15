@@ -208,6 +208,13 @@ Collaborate and Versioning; `ChromeToolsItem` gains `cornerOrder?`. `cluster-too
   button's old condition). The items are rebuilt while rendering only when their signature (every drawn field but the
   icon) changes, the toggles read through `useLatest`, and published through `usePublishToolsItems(key, …)`: a cluster
   rendering again redraws neither Tools nor the bar.
+- `seam?` (on `ClusterTool` and `ChromeToolsItem`): `PinnedToolsStrip` draws no hairline before a tool whose `seam`
+  matches the tool before it (`'pages'` on Contents, Photo, Inspect and Flow).
+- `openToolFromTools(id)` (`tools-door.ts`): a published tool's `onSelect` from `[data-tools-button]`, for a tour's
+  fallback (livediagram's `replay-dom.ts` `tidy-up`); liveplanner's `cardTypesDoor()` (`board-tracks.ts`) picks the
+  pinned button, else `[data-tools-item="card-types"]`, else `[data-tools-button]`.
+- liveplanner's `TrashSegment` renders `TrashDropTarget segment` while a card is dragged and marks itself shown
+  (`useTrashSegmentShown`); `CanvasChrome` draws the standalone `TrashDropTarget` only without it.
 - `CORNER_ORDER`: session 10, ai 15, pages 20 (+1, +2, +3 for a strip's later buttons), collaborate 30, tidyUp 40,
   layers 41, board 42, magnifier 50.
 - Builders: `collaborateClusterTool({ openCount, open, onToggle })` (`CollaborateClusterButton.tsx`; id `collaborate`,
