@@ -39,45 +39,127 @@ or wider, in the list's place on a phone and in every editor's panel, under the 
 "for <person>" (the person whose token it wrote with: **for You** when that is the reader). A read that fails keeps
 the row's latest comment, as before.
 
-## The picture: the card itself, not its board
+## A Plan card's row: the whole card, in place
 
-Under the verbs the pane shows a picture of what the row is about, in one rounded frame with a caption under it
-(the item, then where in it). For most rows that is the item's thumbnail. For a **Plan card's row** (one of a card's
-threads, or a card assigned to the reader) the board's thumbnail can't say which card it is, so the frame shows
-**the card itself**, as liveplanner draws a Detailed card (Work Tracker 1611):
+A row about a Plan card (one of a card's threads, a card assigned to the reader, a card moved, a card coming due) is
+read best on the card itself, in its own layout, with everything on it (Work Tracker 1862). So for these rows the
+reading pane **is the card**: liveplanner's own card panel, the component a board opens, never a copy, live and
+editable as the reader's role allows. The Inbox draws no picture of it and no copy of its thread under it.
 
-- Along the top, its type chip (the type's glyph and colour, and its name), its number ("WI-1592") and its priority
-  signal; then its title (up to two lines); the opening of its description (up to two lines); up to four of the
-  fields its type's Detailed face shows, each as its name and value ("App liveworkspace, liveplanner"); its labels
-  (up to four, then "+2"); and at the foot its status (the column's colour dot and name, a check on a done column)
-  and who has it. A part the type's Detailed face leaves off is left off here too, so the card reads as it does on
-  its board. The card sits centred in the frame, on the frame's soft ground, at most 26rem wide.
-- **At once, then whole.** The number, type, title and status the Inbox row already holds draw at once, with no
-  request. The rest comes from one read of that card from liveplanner, `GET /api/projects/:id/items/:card/preview`
-  ([items.md "In the Inbox"](../../../../liveplanner/docs/specs/026-plan/items.md#where-it-shows)), asked once the
-  choice has rested, as the thread is, and kept for the visit. While it reads, quiet placeholder lines stand where
-  the description and fields will be. The frame has one fixed height on every width (15rem; 13rem in the editor's
-  panel and on a phone), so nothing below it moves when the card arrives or when the picture changes.
-- **Only what the reader may see.** The read answers whoever may read the card (an Editor, a Participant and a
-  Viewer alike, since its board shows each of them all of it), and only what the card's Detailed face shows: never
-  a field its type hides, its comments, history or attachments. The pane's verbs don't change with it: a Viewer
-  still reads "You can view this plan but not reply or resolve."
-- **When the card can't be read** (deleted, in the Trash or archived; the reader lost access; a link confined to
-  one tab; liveplanner unreachable; an item only this browser holds; a page with no way to call liveplanner), the
-  frame shows the item's thumbnail instead, as before, with no error. With no thumbnail either, it keeps the card
-  drawn from the row alone.
-- **Other apps' rows** keep the item's thumbnail. A diagram shape's, a design element's or a page's own picture
-  would need each app to draw that element alone (the previews service draws whole items), which none can do from
-  the Inbox today; their row titles already name the element.
+### The strip
+
+A strip 56 px tall sits across the top of the pane, over the card:
+
+- **Why you're here**, in one line: the reason's icon and its sentence (**claude-code asked for your response** with
+  the AI chip, **Priya moved this to Selected for Development**, **Ana assigned this to you**, **Due tomorrow**),
+  then its age.
+- **Where**, under it: the plan's name › the board's name (› Board when the card sits on no board's tab).
+- **1 of N**, the row's place in the list as it is filtered now, with **Previous (K)** and **Next (J)**.
+- **Snooze (H)**, **Done (E)** (the strip's one filled button) and **Open in liveplanner** (↗, an icon button with
+  its name as a tooltip; ↵ too).
+
+Everything else (the card's type, number, status, title, tabs and Details) is the card's own, drawn by liveplanner.
+
+### Where it opens, and what it marks
+
+The pane opens the card where the row points, a **focus** worked out from the row with no extra request:
+
+| The row                                     | Focus                                      | What the card does                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One of the card's threads                   | `thread` (its id, from the row's element)  | Opens on the tab holding the thread's Comments field, unhides it from Resolved when it is resolved, scrolls to it and rings it amber with a **From your Inbox** tag. Its reply box takes the keyboard on **R**, already **Replying to** it. A resolved thread reads quieter, with **Reopen**; nothing waits on the reader, so **Done** clears it. On a layout that keeps the conversation elsewhere (Work and Conversation, Card Story), the mark lands where that layout keeps the thread. |
+| A card assigned to the reader               | `field` (the person field that names them) | Opens on the tab holding that field (Details when it has none), rings it with **Assigned to you**.                                                                                                                                                                                                                                                                                                                                                                                          |
+| A card coming due, or past due              | `due`                                      | Rings the Due field with **Due** and its day.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| A card moved by someone else (a new notice) | `status` (from, to)                        | Rings the status track's new box and dashes the one it left, with **Priya moved it here from Under Review · 3m ago**.                                                                                                                                                                                                                                                                                                                                                                       |
+
+The ring and its tag are the card's own (liveplanner draws them, so each layout puts them where it keeps that part),
+and they stay until the reader moves to another row. Every other part of the card works as it does on the board.
+
+### Status-move notices
+
+A card moved to another status by someone else now reaches **the person it is assigned to** as an Inbox row:
+**Priya moved your card**, the card's number and title, **Moved from Under Review**. liveplanner already tells the
+index each move (who, from, to, when: `card-moves`); the index keeps one notice per assignee who is not the mover,
+for 30 days, read with the rest of the Inbox (`cardNotices`, [one-explorer-contracts.md "Inbox"](one-explorer-contracts.md#inbox)).
+They are rows like any other: read and unread, Done and Snooze, counted in the badge while unread, under the
+**All** filter.
+
+### Live, editable, and only what the role allows
+
+- **The card is the plan's, live.** It joins the plan's room as the board does, so a change anyone makes shows at
+  once and a change made here reaches everyone. The reader's role on the plan decides what they can do, as on the
+  board: an Editor and a Participant edit the card and reply; a **Viewer** sees the whole card marked **View Only**,
+  nothing edits, and the thread says **You can view this plan but not reply or resolve.**
+- **The keys stay the Inbox's.** While no field of the card has the keyboard, J, K, E, H, R, ↵ and Escape reach the
+  Inbox. Inside a field they are the field's; Escape leaves the field and gives the keys back.
+
+### How the card gets here
+
+The Inbox never draws a card: it asks the page's host for the item's own view (`InboxHost.itemView(target, focus,
+on)`, `@liveworkspace/explorer`). A host without one keeps the reading pane as it was before (the picture and the
+thread, below), so an app that has no such view loses nothing.
+
+- **Everywhere but the open plan, a frame.** On liveworkspace.app, on every app's Explorer page and in every editor's
+  Explorer panel, the view is a frame of liveplanner's **card page** (`/embed/card?d=<plan>&card=<card>`,
+  [liveplanner workbench-embeds.md "The card page"](../../../../liveplanner/docs/specs/013-workspace/workbench-embeds.md#the-card-page)).
+  It signs in with a **card ticket**, the live embed ticket asked for one card
+  ([workbench.md "Live embed tickets"](../011-workbench/workbench.md#live-embed-tickets)): asked with the reader's own
+  token, bound to this page's origin, single use and a minute long, at the reader's own level on that plan and never
+  more. Frame and page talk by `postMessage`, each checking the other's origin and window: the page sends the card
+  and its focus (`inbox:focus`); the frame says when the card is drawn (`card:ready`), when it can't be
+  (`card:gone`, with why), when the reader acted in it (`card:acted`) and which Inbox key was pressed inside it
+  (`card:keys`).
+- **In liveplanner, the open plan in place.** In the editor's Explorer panel, a row on the plan open in the editor
+  draws the card from the editor's own plan, with no frame.
+- **Lazily.** The frame's code and the card load only when a card's row is shown; the Inbox's first paint waits for
+  neither. One frame is kept while the rows shown are on the same plan: J and K on that plan swap the card in place.
+
+### States
+
+- **Loading.** The strip draws at once from the row; under it a quiet skeleton of the card holds its place until the
+  card is drawn, so nothing moves.
+- **Deleted, or no access.** The card is in its plan's Trash, the plan is, or the reader can no longer open it: the
+  pane says which (**This card was deleted**, **You no longer have access to this plan**), keeps what the row holds
+  (its type, number, title, status and the latest comment), and offers Done and Open. A failure to reach liveplanner
+  says **Couldn't load this card** with **Try Again**.
+- **View only**, **resolved thread**: above.
+
+### On a phone
+
+The pane is a full sheet over the list: the strip is one row (Back to the Inbox, 1 of N, Done), the reason and
+place under it, then the card in its phone layout, its targets 44 px. The reply box sits at the sheet's foot,
+already Replying to the thread.
+
+### Where the card can't be shown here: the picture
+
+A host with no card view (an Offline plan's row, a page with no way to ask for a ticket, a guest on another app's
+address) keeps the pane as before: the verbs, the picture and the thread. The picture is the card as liveplanner
+draws a Detailed card (Work Tracker 1611): its type chip, number and priority; its title; the opening of its
+description; up to four of the fields its type's Detailed face shows; its labels; its status and who has it, read
+from `GET /api/projects/:id/items/:card/preview`
+([items.md "In the Inbox"](../../../../liveplanner/docs/specs/026-plan/items.md#where-it-shows)) and kept for the
+visit, in a frame of one fixed height (15rem; 13rem in the panel and on a phone). When it can't be read the frame
+shows the item's thumbnail. Other apps' rows keep the item's thumbnail.
 
 ## Acting in place, in every app, for every app's threads
 
 The pane's verbs:
 
-- **Reply** (r): a field under the thread and **Send** (⌘↵). The reply joins the thread at once.
-- **Resolve** (e): the thread is resolved in its app; the row leaves the list and the pane moves to the next row.
-- **Mark Unread** / **Mark Read** (u): an icon button at the end of the pane's place line, with its name as a tooltip; the row's read state, below.
+- **Reply** (r): a field under the thread and **Send** (⌘↵). The reply joins the thread at once. On a Plan card's
+  row the reply box is the card's own, on the thread.
+- **Resolve**: the thread is resolved in its app; the row leaves the list and the pane moves to the next row. On a
+  Plan card's row it is the thread's own Resolve, on the card.
+- **Done** (e): the row leaves the Inbox and the pane moves to the next one. Its work is not done in its app by it;
+  the row comes back when it changes (a new comment, the card handed over again). Kept by the index for the person,
+  on every device ("Done and Snooze", below).
+- **Snooze** (h): the row leaves the Inbox until 9:00 tomorrow, the reader's time, then comes back where its time
+  puts it.
+- **Mark Unread** / **Mark Read** (u): an icon button at the end of the pane's place line, with its name as a
+  tooltip; the row's read state, below.
 - **Open in <app>** (↵): always there, opening the row at its place in its app, as before.
+
+On a Plan card's row the strip holds Snooze, Done and Open; on any other row Done and Snooze are icon buttons at the
+end of the pane's place line, beside Mark Unread, with their keys in their tooltips. Mark Done on an action, which
+completes it in its app, stays a button of its own.
 
 Reply and Resolve work on **every app's threads from every page with the Inbox**: liveworkspace.app, each app's
 Explorer page and each editor's panel. On liveworkspace.app the page's workspace token is already addressed to
@@ -96,6 +178,18 @@ from the index (`GET /items/:id`, `item.access`, already read for its thumbnail)
 at `participate` or above; for a Viewer it says **You can view this <kind> but not reply or resolve.** under the
 verbs, and Open in the app stays. A refusal the pane could not foresee (a role changed since) says **Couldn't send
 your reply.** or **Couldn't resolve this thread.**, as before.
+
+## Done and Snooze, kept by the index
+
+Done and Snooze are the person's, kept by the index beside read state (`PUT /inbox/read` `done`, `undone`,
+`snooze`, `unsnooze`; `GET /inbox` `read.done` and `read.snoozed`, [blueprints/inbox.md "Read state"](blueprints/inbox.md#read-state)),
+so a row cleared in one app is cleared in every app and on every device.
+
+- **Done** keeps the row's time: the row is hidden while its time is no later than that, and lists again (unread)
+  once it changes.
+- **Snooze** keeps a time at most 30 days ahead: the row is hidden until then, and lists again as it was.
+- A row done or snoozed is neither listed nor counted in the badge. Mark All Read leaves both as they are.
+- The change shows at once and is sent in the background, as read state is; a guest's are the page's alone.
 
 ## Read and unread, kept by the index
 
@@ -169,11 +263,14 @@ absent. Worked out once, by `threadAiState` (`@liveworkspace/model-core/comment-
 
 ## Telemetry
 
-Through the host's `onTelemetry` (`Activity`): `Changed` `Read`, `Unread` and `ReadAll` for the read verbs, as
-`Activity·Added` (`Reply`) and `Activity·Resolved` (`Thread`) are for the others.
+Through the host's `onTelemetry` (`Activity`): `Changed` `Read`, `Unread` and `ReadAll` for the read verbs, `Changed`
+`Done` and `Snooze` for those two, as `Activity·Added` (`Reply`) and `Activity·Resolved` (`Thread`) are for the
+others.
 
 ## Not in scope
 
-- Snooze, Later, Done or archive of a row: a row leaves when its work is done in its app.
+- A mention inside a card's field: a card's fields take no mentions (only its comments do), so no such notice
+  exists; the pane's `field` focus is ready for one.
+- Choosing when a snooze ends (it is always 9:00 tomorrow), and a list of what is done or snoozed.
 - Reply and Resolve on an Offline row (only its editor reaches that store).
 - Read state for the editor's Inbox notices, which keep their own seen rows per browser ([inbox-notices.md](inbox-notices.md)).

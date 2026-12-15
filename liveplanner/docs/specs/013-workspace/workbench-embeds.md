@@ -155,6 +155,30 @@ the browser's own back and forward walk the frame's history. **New project** cre
 it in the frame, never `/new`. **Open in liveplanner** opens the current view or project in a full tab. A frame
 started on a folder shows that folder; its empty state is the Explorer's own, with New project and the templates.
 
+## The card page
+
+`/embed/card?d=<projectId>&card=<cardId>#ticket=<ticket>` is the Inbox's frame of one card (Work Tracker 1862;
+[inbox-reading.md "A Plan card's row"](../../../../liveworkspace/docs/specs/004-index/inbox-reading.md#a-plan-cards-row-the-whole-card-in-place)).
+It is the project scope's page in every way that matters to trust: the same ticket kind (a live embed's, asked for a
+card: [workbench.md "Live embed tickets"](../../../../liveworkspace/docs/specs/011-workbench/workbench.md#live-embed-tickets)),
+the same redemption, the same handshake bound to the ticket's origin (an app's page, or liveworkspace.app's), the same
+renewal and the same confinement to one project. Its level is the reader's own on the plan, capped at redemption
+and on every request, never more than their token reaches.
+
+- **What renders.** The editor loads the plan as a workbench frame does (its room, its items, threads and card
+  types), but draws no canvas, tab bar, header or palette: only the card, `ItemPanelEmbedded` in its type's layout
+  with its composer, filling the frame. Its theme follows the Inbox (`liveplanner:theme`).
+- **Which card.** The address names the first; `liveplanner:inbox-focus` (`inbox:focus`) names the card and its
+  focus after that, so the Inbox moves between cards of one plan without loading the frame again. A card on another
+  plan is a new frame with a new ticket.
+- **Its messages**, on the workbench vocabulary below, each checked against the bound origin and the parent window:
+  `liveplanner:inbox-focus` `{ cardId, focus }` to the page; `liveplanner:card-ready` `{ cardId, role }` once the card
+  is drawn; `liveplanner:card-gone` `{ cardId, reason: 'deleted' | 'no-access' }` when it can't be; `liveplanner:card-acted`
+  `{ cardId, verb: 'reply' | 'resolve' | 'edit' }` when the reader acts in it; `liveplanner:card-keys` `{ key }` for an
+  Inbox key (`j`, `k`, `e`, `h`, `Enter`, `Escape`) pressed while no field of the card has the keyboard.
+- **States.** Until the card is drawn the page shows the card's skeleton; a plan in the Trash or a card not in it
+  says `card-gone` and draws nothing more; an ended session says `liveplanner:ended` as any workbench page does.
+
 ## Workbench messages
 
 `window.postMessage` between the page and its workbench, each `{ type, v: 1, ... }`, sent only to the bound origin
