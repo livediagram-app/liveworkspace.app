@@ -1,19 +1,22 @@
 'use client';
 
 // Bento Hero (docs/specs/026-plan/plan-board.md "The card layouts"): the cover behind the title, then the card's parts
-// as tiles: its progress as rings, its dates as a strip of days, its people, pull requests, files and conversation,
-// and its Details; under the tiles the type's tabs, where everything is edited. A card with no cover gets a hero
+// as tiles: its description with its pictures' thumbnails, its progress as rings, its dates as a strip of days, its
+// people, pull requests, files and conversation, and its Details; under the tiles the type's tabs, where everything is edited. A card with no cover gets a hero
 // drawn from its type's colour and glyph. Four tiles a row on a wide screen, two at ~450 px, one on a phone.
 import {
   attachmentCover,
+  itemAttachments,
   itemAssignee,
   itemStatus,
   threadsInField,
   type ItemPerson,
 } from '@liveplanner/items';
 import { lucideGlyph } from '@liveplanner/ui';
-import { lucideMessageSquare, lucideUsers } from '@liveworkspace/icons/lucide';
-import { IMAGE_COVER_EDGE } from '@/lib/api/images';
+import { useMemo } from 'react';
+import { cardPreviewText } from '@liveplanner/project';
+import { lucideAlignLeft, lucideMessageSquare, lucideUsers } from '@liveworkspace/icons/lucide';
+import { IMAGE_COVER_EDGE, IMAGE_THUMB_EDGE } from '@/lib/api/images';
 import { PersonDisc } from '../PersonDisc';
 import { usePlan } from '../PlanContext';
 import { PlanTypeGlyph } from '../plan-type-glyph';
@@ -27,6 +30,9 @@ import type { CardParts } from './card-parts';
 
 const UsersIcon = lucideGlyph(lucideUsers, 13);
 const ChatIcon = lucideGlyph(lucideMessageSquare, 13);
+const TextIcon = lucideGlyph(lucideAlignLeft, 13);
+// The thumbnails the Description tile shows, after which it says how many more.
+export const DESCRIPTION_THUMBS_MAX = 4;
 
 const TILE =
   'flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900';
@@ -86,6 +92,7 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
         <div className={`px-4 pt-4 sm:px-6 ${maximised ? 'mx-auto max-w-[72rem]' : ''}`}>
           {parts.banner}
           <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+            <DescriptionTile parts={parts} />
             {progress}
             {dates}
             {people}
@@ -193,6 +200,84 @@ function Hero({
         <BlockedChips blockers={parts.blockers} onOpen={parts.onOpen} />
       </div>
     </div>
+  );
+}
+
+// The description tile (two tiles wide): the description's words, plain and clamped, and the card's pictures as
+// thumbnails under them (the cover first), the way to the tab where both are edited. Nothing when the type offers
+// no description and the card holds no pictures, or both are empty.
+export function DescriptionTile({ parts }: { parts: CardParts }) {
+  const raw = parts.item.fields['description'];
+  const text = typeof raw === 'string' ? raw : '';
+  const plain = useMemo(() => cardPreviewText(text), [text]);
+  const offered = parts.type.fields.includes('description');
+  const pictures = itemAttachments(parts.item)
+    .slice()
+    .sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)));
+  const words = offered ? plain : '';
+  if (!words && pictures.length === 0) return null;
+  const tab = parts.tabOf(words ? 'description' : 'attachments') ?? parts.tabOf('description');
+  const shown = pictures.slice(0, DESCRIPTION_THUMBS_MAX);
+  const more = pictures.length - shown.length;
+  return (
+    <section
+      aria-label="Description"
+      data-card-description-tile=""
+      className={`${TILE} min-[420px]:col-span-2`}
+    >
+      <h3 className={TILE_HEADING}>
+        <TextIcon aria-hidden />
+        Description
+      </h3>
+      {words ? (
+        <p className="line-clamp-4 text-[13px] leading-relaxed text-slate-700 [overflow-wrap:anywhere] dark:text-slate-200">
+          {words}
+        </p>
+      ) : null}
+      {shown.length ? (
+        <ul aria-label="Pictures" className="flex flex-wrap gap-2">
+          {shown.map((a) => (
+            <li key={a.id}>
+              <Thumb id={a.id} name={a.name} />
+            </li>
+          ))}
+          {more > 0 ? (
+            <li className="flex size-16 items-center justify-center rounded-lg bg-slate-100 text-[12px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              +{more}
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+      {tab ? (
+        <button
+          type="button"
+          onClick={() => parts.pickTab(tab)}
+          className="-mx-1.5 mt-auto w-fit cursor-pointer rounded-md px-1.5 py-1 text-[12px] font-medium text-brand-700 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 pointer-coarse:py-2 dark:text-brand-300 dark:hover:bg-brand-500/10"
+        >
+          {words ? 'Open Description' : 'Open Pictures'}
+        </button>
+      ) : null}
+    </section>
+  );
+}
+
+// One picture's thumbnail, a quiet square while it loads or when it cannot.
+function Thumb({ id, name }: { id: string; name: string }) {
+  const plan = usePlan();
+  const shown = useImageUrl(plan?.itemsScope, id, IMAGE_THUMB_EDGE);
+  return shown.state === 'shown' ? (
+    <img
+      src={shown.url}
+      alt={name}
+      draggable={false}
+      className="size-16 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+    />
+  ) : (
+    <span
+      role="img"
+      aria-label={name}
+      className="block size-16 rounded-lg bg-slate-100 dark:bg-slate-800"
+    />
   );
 }
 

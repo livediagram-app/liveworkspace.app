@@ -185,6 +185,26 @@ describe('Bento Hero', () => {
     expect(screen.getByRole('region', { name: 'Dates' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Conversation' })).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Title' })).toBeTruthy();
+    // No description and no pictures: no Description tile.
+    expect(document.querySelector('[data-card-description-tile]')).toBeNull();
+  });
+
+  it('shows the description and its pictures as a tile, edited on its tab', async () => {
+    const pictures = Array.from({ length: 6 }, (_, i) => ({
+      id: `img-${i}`,
+      name: `Shot ${i}.png`,
+      size: 1,
+      type: 'image/png',
+    }));
+    open(
+      cardOf({ description: '## Goal\nShip the **storage** layer', attachments: pictures }),
+      'bento-hero',
+    );
+    const tile = await screen.findByRole('region', { name: 'Description' });
+    expect(tile.textContent).toContain('Ship the storage layer');
+    expect(screen.getAllByRole('img', { name: /^Shot \d\.png$/ })).toHaveLength(4);
+    expect(tile.textContent).toContain('+2');
+    expect(screen.getByRole('button', { name: 'Open Description' })).toBeTruthy();
   });
 });
 

@@ -1,7 +1,8 @@
 'use client';
 
 // The Details column's parts every layout shares (docs/specs/026-plan/plan-board.md "The card layouts"): its pull
-// requests as small cards with a checks bar (a merged or closed one folded to one line), its files as chips, who
+// requests as small cards with a checks bar, its suites counted, opener and requested reviewers (a merged or closed
+// one folded to one line), its files as chips, who
 // made and changed it with the vote button, and the Blocked chip. Each draws nothing when the card has none.
 import {
   itemAttachments,
@@ -44,7 +45,8 @@ const BlockedIcon = lucideGlyph(lucideTriangleAlert, 13);
 const SECTION = 'mt-3 border-t border-slate-200/70 pt-3 dark:border-slate-700/60';
 const HEADING = 'mb-1.5 text-[12px] font-medium text-slate-500 dark:text-slate-400';
 
-// The checks bar: its colour and words by what GitHub last said (counts are not kept, so the bar is whole).
+// The checks bar: its colour and words by what GitHub last said. With the suites counted, the bar is one segment per
+// result, passing then running then failing, and its words count them; else the bar is whole.
 const CHECKS: Record<string, { bar: string; words: string }> = {
   passing: { bar: 'bg-emerald-500', words: 'Checks passing' },
   failing: { bar: 'bg-rose-500', words: 'Checks failing' },
@@ -53,6 +55,33 @@ const CHECKS: Record<string, { bar: string; words: string }> = {
     words: 'Checks running',
   },
 };
+const SEGMENTS = ['passing', 'running', 'failing'] as const;
+
+/** The checks bar's words: the suites counted when kept ("2 of 3 checks passing, 1 running"), else the fold. */
+export function checksWords(status: Pick<PullRequestStatus, 'checks' | 'suites'>): string | null {
+  if (!status.checks) return null;
+  const s = status.suites;
+  const total = s ? s.passing + s.failing + s.running : 0;
+  if (!s || total === 0) return CHECKS[status.checks]!.words;
+  const parts = [`${s.passing} of ${total} ${total === 1 ? 'check' : 'checks'} passing`];
+  if (s.running) parts.push(`${s.running} running`);
+  if (s.failing) parts.push(`${s.failing} failing`);
+  return parts.join(', ');
+}
+
+/** Who opened it and who a review is still requested from, in words, or null when neither is kept. */
+export function pullRequestPeopleWords(
+  status: Pick<PullRequestStatus, 'author' | 'reviewers'>,
+): string | null {
+  const parts: string[] = [];
+  if (status.author) parts.push(`Opened by ${status.author}`);
+  const r = status.reviewers ?? [];
+  if (r.length)
+    parts.push(
+      `Review requested from ${r.slice(0, 2).join(', ')}${r.length > 2 ? ` +${r.length - 2}` : ''}`,
+    );
+  return parts.length ? parts.join(' · ') : null;
+}
 
 /** The card's pull requests no field holds, each a small card; a merged or closed one folds to one line. */
 export function PullRequestCards({
@@ -126,6 +155,7 @@ function PullRequestCard({
       </li>
     );
   const checks = status.checks ? CHECKS[status.checks] : undefined;
+  const people = pullRequestPeopleWords(status);
   return (
     <li
       data-pull-request-card=""
@@ -151,18 +181,40 @@ function PullRequestCard({
         <div className="flex items-center gap-2">
           <span
             aria-hidden
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+            className="flex h-1.5 flex-1 gap-px overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           >
-            <span className={`block h-full w-full rounded-full ${checks.bar}`} />
+            {status.suites && segmentsTotal(status) > 0 ? (
+              SEGMENTS.filter((k) => status.suites![k] > 0).map((k) => (
+                <span
+                  key={k}
+                  data-checks-segment={k}
+                  style={{ flexGrow: status.suites![k] }}
+                  className={`block h-full basis-0 ${CHECKS[k]!.bar}`}
+                />
+              ))
+            ) : (
+              <span className={`block h-full w-full rounded-full ${checks.bar}`} />
+            )}
           </span>
           <span className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
-            {checks.words}
+            {checksWords(status)}
           </span>
         </div>
+      ) : null}
+      {people ? (
+        <p
+          data-pull-request-people=""
+          className="truncate text-[11px] text-slate-500 dark:text-slate-400"
+        >
+          {people}
+        </p>
       ) : null}
     </li>
   );
 }
+
+const segmentsTotal = (status: PullRequestStatus): number =>
+  status.suites ? status.suites.passing + status.suites.failing + status.suites.running : 0;
 
 export type FileChip = {
   key: string;

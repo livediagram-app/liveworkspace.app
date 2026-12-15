@@ -13,7 +13,15 @@ import { CardVoteProvider, type CardVote } from '../CardVoteContext';
 import { CardThreadsProvider } from '../threads/CardThreadsContext';
 import { contextOf, fakeThreads } from '../threads/thread-test-kit';
 import { CardComposer } from './CardComposer';
-import { BlockedChips, FileChips, MadeChanged, PullRequestCards, fileChipsOf } from './DetailParts';
+import {
+  BlockedChips,
+  FileChips,
+  MadeChanged,
+  PullRequestCards,
+  checksWords,
+  fileChipsOf,
+  pullRequestPeopleWords,
+} from './DetailParts';
 import { ProgressCards, ProgressRings, type Progress } from './ProgressParts';
 import { DateStripView, PresenceDiscs, TimeBar, WaitsOn } from './TimeParts';
 import { dateStripOf } from './card-layout-data';
@@ -135,6 +143,46 @@ describe('the Details parts', () => {
     expect(screen.getByText('Checks running')).toBeTruthy();
     expect(document.querySelector('[data-pull-request-card="folded"]')!.textContent).toMatch(
       /Merged/,
+    );
+  });
+
+  it('counts its suites in the bar and its words, and names its opener and requested reviewers', () => {
+    prs.list = [
+      {
+        ref: parsePullRequestUrl('https://github.com/o/r/pull/4')!,
+        status: {
+          ...status('open', 'failing'),
+          suites: { passing: 2, running: 0, failing: 1 },
+          author: 'maya',
+          reviewers: ['leo'],
+        },
+      },
+    ];
+    render(<PullRequestCards item={card('x')} type={TYPE} now={0} />);
+    expect(screen.getByText('2 of 3 checks passing, 1 failing')).toBeTruthy();
+    const segments = [...document.querySelectorAll('[data-checks-segment]')];
+    expect(segments.map((s) => s.getAttribute('data-checks-segment'))).toEqual([
+      'passing',
+      'failing',
+    ]);
+    expect(screen.getByText('Opened by maya · Review requested from leo')).toBeTruthy();
+  });
+
+  it('words the checks and the people from what is kept', () => {
+    expect(checksWords({})).toBeNull();
+    expect(checksWords({ checks: 'passing' })).toBe('Checks passing');
+    expect(checksWords({ checks: 'passing', suites: { passing: 0, running: 0, failing: 0 } })).toBe(
+      'Checks passing',
+    );
+    expect(checksWords({ checks: 'running', suites: { passing: 1, running: 1, failing: 0 } })).toBe(
+      '1 of 2 checks passing, 1 running',
+    );
+    expect(checksWords({ checks: 'passing', suites: { passing: 1, running: 0, failing: 0 } })).toBe(
+      '1 of 1 check passing',
+    );
+    expect(pullRequestPeopleWords({})).toBeNull();
+    expect(pullRequestPeopleWords({ reviewers: ['a', 'b', 'c', 'd'] })).toBe(
+      'Review requested from a, b +2',
     );
   });
 
