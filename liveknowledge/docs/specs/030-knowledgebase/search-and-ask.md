@@ -476,9 +476,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   and opens those same words in a dialog over it, a sheet on a phone. Its actions close it first (Open AI Settings
   opens over Pages). The key is read on the first press only, never on load. Ask's address followed from a link
   still shows them in the view.
-- **Offline, in the footer** (owner 2026-11-21): a knowledgebase kept Offline keeps the Ask, Insights and Connect
+- **Offline, in the footer** (owner 2026-11-21): a knowledgebase kept Offline keeps the Ask and Insights
   tabs, quieter and going nowhere. Hovering one (a long press on a phone, focus from the keyboard) shows "Ask Needs
-  Syncing" (or "Insights Needs Syncing", "Connect Needs Syncing"), why ("This knowledgebase is kept in this browser. Ask, Insights and Connect require your content to be synced to our servers.") and **Sync
+  Syncing" (or "Insights Needs Syncing"), why ("This knowledgebase is kept in this browser. Ask, Insights and Connect require your content to be synced to our servers.") and **Sync
   Knowledgebase**, the Share dialog's sync in place. Once it lands the tabs open as usual.
 - **A failure** is said in the answer's place in words with its next step: the key not accepted or the model not
   allowed (Open AI Settings for an Editor), no credit, the account's rate limit, Claude busy, a lost connection (Ask
@@ -524,10 +524,10 @@ share link's visitor, a page's link and a Community post's reader get pages alon
 ## The views
 
 - A knowledgebase has four views: **Pages** (the editor), **Ask**, **Insights**
-  ([Insights](insights.md)) and **Connect** ([Connect](mcp-connect.md), owner 2026-11-21). They are four
-  tabs at the left of the footer, **Pages | Ask | Insights | Connect** ([The page surface](page-surface.md) "The
-  footer"), on a phone too. A person can hide **Connect** with the X it shows while open, for themselves in every
-  knowledgebase; Settings brings it back ([Connect](mcp-connect.md) "Closing the tab").
+  ([Insights](insights.md)) and **Connect** ([Connect](mcp-connect.md), owner 2026-11-21). The first three are
+  tabs at the left of the footer, **Pages | Ask | Insights** ([The page surface](page-surface.md) "The footer"), on
+  a phone too. Connect has no tab (owner 2026-12-15, [Connect](mcp-connect.md) "No tab"): Insights' **Connect an
+  Agent** opens it, and while it is open no tab is the current one.
 - The view is in the address (`?view=ask`, `?view=insights`, `?view=connect`; none is Pages; `?view=ai`, its name before, still opens Insights), not the hash, which is the
   open page's. A reload keeps it, each change is a history entry, so Back returns to the view before, and each tab
   is a link.
@@ -539,7 +539,8 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   head ([The page surface](page-surface.md) "The footer"). The editor under them takes no key, press or focus.
 - **The way back** (owner 2026-11-25, Work Tracker 1467). A back chevron stands left of the view's name and its line
   in the header, the back bar's chevron ([Back bar](../004-interface-design/back-bar.md) "The header chevron"),
-  named and carded **Back to Pages**, **Back to Ask**, **Back to Insights** or **Back to Connect MCP**. It returns to
+  named and carded **Back to Pages**, **Back to Ask**, **Back to Insights** or **Back to Connect MCP** (a view opened
+  from Connect, as Insights is by its **Manage in Insights**). It returns to
   the view this one was opened from in this knowledgebase, as it was left: the open page and where it was scrolled,
   Ask's conversation, by taking the browser's Back over this view's own entry. Opened by its link, or from another
   knowledgebase, a view has nothing before it, and the chevron opens **Pages** (a history entry, as a footer tab is).

@@ -8,48 +8,32 @@ has the detail.
 Owner, 2026-11-21: "I would also like a tab at the bottom for MCP Connect, which guides the user through connecting to
 the MCP from the AI app so it can read and write to the knowledgebase".
 
-The knowledgebase's fourth view, after Insights: a guided setup, step by step, that connects an AI app to this
-knowledgebase over the MCP server, then shows it connected. It replaces the **Connect an Agent** dialog: AI
-Knowledge's **Connect an Agent** buttons open this view.
+A knowledgebase view, beside Insights: a guided setup, step by step, that connects an AI app to this knowledgebase
+over the MCP server, then shows it connected. It replaces the **Connect an Agent** dialog: Insights' **Connect an
+Agent** buttons open this view.
 
-## The tab
+## No tab
 
-- **Connect MCP**, with a plug icon, the fourth tab in the footer: **Pages | Ask | Insights | Connect MCP**
-  ([Search and Ask](search-and-ask.md) "The views"). Its address is `?view=connect`. Its hover card: "Connect an AI
-  App", "Connect Claude, ChatGPT, Cursor or another AI app so it can read and write these pages."
-- "Connect MCP" (owner 2026-11-22, was "Connect"): the tab and the view's heading say what it connects. On a phone
-  it keeps "Connect" (the others are Pages, Ask, AI).
-- **Signed out** (a share link's visitor included): a press opens a dialog over the knowledgebase, a sheet on a
-  phone, as Ask's gate does: "Sign In to Connect an AI App", why (connecting makes a token for your account), and
-  **Sign In**. The address followed from a link shows the same words in the view.
-- **Offline**: the tab stays, quieter and going nowhere; its hover card says "Connect Needs Syncing", the one
-  reason the other views give, and **Sync Knowledgebase**.
+Owner (Thomas), 2026-12-15: "you can remove the connect MCP tab btw on liveknowledge, its not helpful".
+
+- **Not in the footer.** The footer's tabs are **Pages | Ask | Insights** ([Search and Ask](search-and-ask.md) "The
+  views"). Connect was the fourth tab, **Connect MCP** (owner 2026-11-21, its name from 2026-11-22), until
+  2026-12-15. The X that hid it for one person, and the **Show Connect MCP** setting it wrote
+  ([User preferences](../007-editor/user-preferences.md)), went with it: there is no tab left to hide.
+- **The way in** is Insights' **Connect an Agent**, in its header and on Connected Agents' card ([Insights](insights.md)
+  "Connected agents"), every signed-in role's, not drawn signed out or Offline. The address `?view=connect` (a help
+  article, a bookmark, an older link) still opens the view.
+- **While it is open** no footer tab is the current one: the view's header names it, **Connect MCP**, and its back
+  chevron returns to the view it was opened from, Insights as a rule ([Search and Ask](search-and-ask.md) "The way
+  back"). A footer tab leaves it, as from any view.
+- **Signed out** (a share link's visitor included): Connect an Agent is not drawn, so the view is reached only by its
+  address, and it then says "Sign In to Connect an AI App", why (connecting makes a token for your account), and
+  **Sign In**.
+- **Offline**: Connect an Agent is not drawn; the address shows "No Connections to an Offline Knowledgebase".
 - Not offered where the views are not (an embed, zen mode, a workbench, the welcome flow, a Community visitor, a
   link confined to one page).
-
-### Closing the tab
-
-Owner, 2026-11-24: "let me remove the Connect MCP page from a Knowledgebase by clicking an X to the right of the name
-in the tab when it is open, but not when it is not open. Save a setting to my account [...] this affects just me
-across all knowledgebases".
-
-- **The X.** While Connect MCP is the open tab, an **X** sits right of its name, inside the tab; on any other view
-  the tab has no X. It is a button named "Hide Connect MCP", with the tooltip "Hide Connect MCP. Settings, Appearance
-  brings it back", a pointer cursor and the tabs' focus ring. On a phone it is the same, in the footer's view row, where the open tab alone shows its name ("Connect") beside its X and
-  the other views show their icons ([The page surface](page-surface.md) "The footer").
-- **Pressing it** hides the tab and moves to **Pages** in place (the view's address is replaced, so Back does not
-  return to a view that is gone), and turns off **Show Connect MCP**, an account setting of liveknowledge's own
-  ([User preferences](../007-editor/user-preferences.md) `showConnectMcp`): the tab is gone in every knowledgebase,
-  on every device the person signs in on, until they turn it back on in **Settings, Appearance, Interface**. Then it
-  returns in every knowledgebase.
-- **It is one person's.** Nobody else's tabs change: each person's footer reads their own setting.
-- **Signed out** (a guest, a share link's visitor): no X. Connect does not open for them (the gate above), and
-  where its address is followed from a link the view shows the sign-in words with no X: a guest has no account for
-  the choice to follow.
-- **Links still open it.** An address with `?view=connect` (a help article, a bookmark) and AI Knowledge's **Connect
-  an Agent** still open the view with the setting off: the tab shows while it is open, with its X, and leaves once
-  another view is chosen. The Connect tour's first step points at the tab, so with the tab hidden that step's card
-  shows without a spotlight; the later steps open the view and spotlight it as before.
+- **The Connect an AI Agent tour** starts at Insights' Connect an Agent, then opens the view
+  ([Get Started tours](../007-editor/knowledge-tours.md) "Connect an AI Agent").
 
 ## The view
 
@@ -118,7 +102,7 @@ view, as built"), measured in the blueprint.
 | Connect an app that suggests edits     | yes    | yes         | no     |
 | Open AI Editing (how far agents write) | yes    | no          | no     |
 
-Signed in only: a signed-out session gets the gate above. A knowledgebase kept Offline cannot be reached by any
+Signed in only: a signed-out session gets the sign-in words above. A knowledgebase kept Offline cannot be reached by any
 app.
 
 ## Not built

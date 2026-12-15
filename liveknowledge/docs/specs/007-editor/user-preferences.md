@@ -303,11 +303,6 @@ type UserPreferences = {
   // docked as a sidebar beside the canvas, or minimised to its cluster button.
   // Unset, or anything but 'button', is the sidebar (lib/contents-placement).
   contentsPlacement?: 'sidebar' | 'button';
-  // Show Connect MCP (../030-knowledgebase/mcp-connect.md "Closing the tab"): when false, the knowledgebase footer
-  // has no Connect MCP tab, in every knowledgebase, unless the Connect view is the one open. The tab's own X writes
-  // false; Settings, Appearance, Interface turns it back on. Missing / undefined / true === shown. liveknowledge's
-  // own scope, not every app's (it is not in ALL_SETTING_KEYS). Read through connectTabShown.
-  showConnectMcp?: boolean;
 };
 ```
 
@@ -544,7 +539,7 @@ and the dialog stays as the one complete, browsable index of them.
 
   **It is the central place to find every preference.** Categories:
   **Appearance** (theme, then an **Interface** section:
-  Button Labels, Show Connect MCP (liveknowledge's footer tab, `showConnectMcp`), and UI scale with a slider per part nested under it), **Keyboard**
+  Button Labels, and UI scale with a slider per part nested under it), **Keyboard**
   (the Keyboard Shortcuts on/off switch, then the full shortcut catalogue as
   collapsible groups), **Panels** (panel opacity, then a section for
   **Collaborate** (its panel switch, then the device-local Hide Participant Cursors switch, shown only while the tab draws other people's cursors, [Collaborator enhancements](../012-collaboration/collaborator-enhancements.md))),
@@ -860,9 +855,9 @@ liveknowledge's Settings (`apps/editor/components/dialogs/settings/settings-cata
 liveworkspace.app, `packages/settings/src/catalogues/liveknowledge.ts`) offer only what acts on its pages, the page
 tree, comments, Ask, Insights and the account:
 
-- **Appearance:** Theme, Button Labels, **Show Connect MCP** (the knowledgebase footer's Connect MCP tab, turned off
-  by its X, [Connect](../030-knowledgebase/mcp-connect.md) "Closing the tab"), UI Scale and its Panel, Toolbar and
-  Corner Buttons parts.
+- **Appearance:** Theme, Button Labels, UI Scale and its Panel, Toolbar and Corner Buttons parts. **Show Connect
+  MCP** went with the footer's Connect MCP tab (owner 2026-12-15, [Connect](../030-knowledgebase/mcp-connect.md)
+  "No tab"); a stored `showConnectMcp` is kept as stored, read by nothing.
 - **Keyboard:** Keyboard Shortcuts and All Shortcuts.
 - **Panels:** Panel Opacity, and Collaborate's Hide Cursors.
 - **Accessibility:** Reduce Motion.

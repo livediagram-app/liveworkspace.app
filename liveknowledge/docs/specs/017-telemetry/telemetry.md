@@ -194,6 +194,9 @@ For a feature liveknowledge does not have, the dashboard drops its events from t
 
 - **Custom themes:** `Theme·Created`, `Theme·Deleted`, `Theme·Changed·Custom` / `CustomEdited`, the `Sidebar.Themes` / `ExplorerPanel.Themes` row picks, the `custom-themes` / `themes-library` help articles and the `*CustomTheme(s)` api error routes.
 - **The in-editor AI assistant:** the whole `AI` category.
+- **The Connect MCP tab's X and Show Connect MCP** (removed 2026-12-15 with the footer's Connect tab,
+  [Connect](../030-knowledgebase/mcp-connect.md) "No tab"): `UI·Toggled·ConnectMcpTabOff` / `ConnectMcpTabOn`, and
+  their Show Connect MCP chart in Appearance Settings. The Connect view's own events carry on.
 - **Allow Writing and Stop Writing** on an agent's card in Insights (removed 2026-11-30, Work Tracker 1542, [AI Editing](../030-knowledgebase/ai-editing.md)): `UI·Used·AgentWriteAllowed` / `AgentWriteStopped`, and their two charts in Agent Access.
 - **The isometric view and pattern** ([Canvas and palette](../008-canvas/canvas-and-palette.md#isometric)): `Canvas·Used·Isometric`, `UI·Toggled·IsometricExport`, `Canvas·Changed·Isometric` (a pick of the pattern) and the `isometric-mode` help article. A tab saved wearing the pattern opens in Crosshatch.
 - **The Activity panel:** its help articles and its `UI` openings and toggles (`Activity`, `SettingsActivity`, `ActivityPanelOn` / `Off`, `ActivityRevertPreviewOn` / `Off`), and `Document·Reverted`.

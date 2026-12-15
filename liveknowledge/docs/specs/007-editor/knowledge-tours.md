@@ -86,8 +86,9 @@ in their eyebrow (**Your First Page tour**). Every tour's last card reads **You'
 
 A step **opens what it explains** where the control opens something (the page tree's sheet on a phone, a page's
 options menu, the Page Info panel, another view): it presses the real control, rings what opened, and closes it again
-as the step ends, however it ends. A step on another view (Ask, Insights, Connect) switches to it by its footer
-tab, as a press on the tab would; a step on Pages switches back. Ending a tour leaves the person on the view its last
+as the step ends, however it ends. A step on another view (Ask, Insights) switches to it by its footer
+tab, as a press on the tab would, and a step on Connect, which has no tab, opens it as Connect an Agent does; a step
+on Pages switches back. Ending a tour leaves the person on the view its last
 step showed: a person who just learned Ask is left on Ask to try it. The tours place nothing and change nothing of
 the knowledgebase: no page is made, no draft opened, nothing verified, shared or sent.
 
@@ -153,7 +154,9 @@ A session Ask turns away (no AI to answer it) sees only the steps it can reach; 
 
 For everyone signed in, Online, not on a phone (an AI app is set up on a computer). Help: **Connecting an Agent**.
 
-1. **Connect** (the footer's Connect tab): connects Claude, ChatGPT, Cursor or another AI app over MCP.
+1. **Connect an Agent** (Insights' header button; the footer has no Connect tab since 2026-12-15,
+   [Connect](../030-knowledgebase/mcp-connect.md) "No tab"): connects Claude, ChatGPT, Cursor or another AI app
+   over MCP.
 2. **Pick Your AI App** (the app cards, on the Connect view): its steps follow your pick.
 3. **Add liveknowledge** (the picked app's steps): copy the address, or press the button that opens the app's
    settings.
