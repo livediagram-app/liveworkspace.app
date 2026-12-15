@@ -38,7 +38,7 @@ browser's documents beside the index's ([liveworkspace/docs/specs/004-index/one-
   A browser that looks signed in waits for its session's own answer before creating, up to 15 seconds, so a
   signed-in person is never handed a document kept Offline; a guest never waits. The page's 5-second give-up on
   sign-in (it then carries on as a guest) is not that answer: a slow session would otherwise make the document Offline,
-  and the move prompt would then offer the document just made. Only a known account saves on liveknowledge; a session that
+  left in this browser until someone synced it. Only a known account saves on liveknowledge; a session that
   still hasn't answered after the wait keeps the document kept Offline, where nothing is lost.
 - There is no per-person override: no setting chooses the store.
 
