@@ -286,8 +286,9 @@ export function useCanvasChromePanels({
     if (sessionSegment && prev.segment === sessionSegment && prev.running && !sessionRunning)
       closeDockPanel();
   }, [sessionRunning, sessionSegment, closeDockPanel]);
+  // In Zen too, as the session tools' pinned buttons are (footer-tools-menu.md "Zen"); not while the welcome flow is up.
   const sessionPopoverEl =
-    !chromeHidden && sessionSegment && sessionTools && !sessionButtonGone ? (
+    !props.welcomeOpen && sessionSegment && sessionTools && !sessionButtonGone ? (
       <LazyPopover onError={closeDockPanel}>
         <SessionPopover
           segment={sessionSegment}
