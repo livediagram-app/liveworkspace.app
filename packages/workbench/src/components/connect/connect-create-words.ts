@@ -95,7 +95,7 @@ export const createButton = (kind: BesideKind): string => `Create ${kind.label}`
 
 /** The making checklist, its three lines in order. */
 export function makingSteps(kind: BesideKind, name: string): readonly [string, string, string] {
-  return [`Made ${name} in ${appName(kind.app)}`, 'Connecting it as a tab here', 'Opening it'];
+  return [`Making ${name} in ${appName(kind.app)}`, 'Connecting it as a tab here', 'Opening it'];
 }
 
 /** A failure on the name step, in words: what went wrong, and that nothing is left behind. */

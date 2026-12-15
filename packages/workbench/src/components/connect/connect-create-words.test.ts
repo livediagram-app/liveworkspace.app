@@ -55,7 +55,7 @@ describe('the wizard words', () => {
     expect(tabOptionsSummary('edit', true)).toBe('Editor · Both ways');
     expect(tabOptionsSummary('view', false)).toBe('Viewer · One way');
     expect(makingSteps(deck, 'Launch Deck')).toEqual([
-      'Made Launch Deck in livedocuments',
+      'Making Launch Deck in livedocuments',
       'Connecting it as a tab here',
       'Opening it',
     ]);

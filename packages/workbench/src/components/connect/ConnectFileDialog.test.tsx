@@ -265,7 +265,7 @@ describe('the name and template step', () => {
     await toNameStep('Diagram');
     fireEvent.submit(screen.getByRole('textbox', { name: 'Name' }).closest('form')!);
     const status = await screen.findByRole('status');
-    expect(status.textContent).toContain('Made Website Relaunch Diagram in livediagram');
+    expect(status.textContent).toContain('Making Website Relaunch Diagram in livediagram');
     expect(status.textContent).toContain('in progress');
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Creating' }).getAttribute('aria-busy')).toBe('true');

@@ -103,7 +103,7 @@ closes the dialog from any step, and closing leaves nothing behind.
    one way or both ways ("Editor · Both ways"), opening to the Connect list's own Role and Connect both files. For a
    new file, both ways starts on wherever the person may turn it on, since the file is their own; the role starts
    at Editor. Enter in the name, or **Create <Kind>**, makes it; an empty name cannot.
-4. **Making.** The body shows the kind's picture over a three-line checklist, "Made <name> in <app>", "Connecting it
+4. **Making.** The body shows the kind's picture over a three-line checklist, "Making <name> in <app>", "Connecting it
    as a tab here", "Opening it", each ticking as it happens (a polite live region); the button reads Creating and
    waits. Back is gone while it runs. Cancel or Escape stops it: whatever was made is taken away again.
 5. **Done.** The dialog closes, and the host's new connected tab is the open tab, its page ready with Open, as for
