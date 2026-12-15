@@ -20,6 +20,9 @@ export const baseConfig = defineConfig({
     // components, hooks) override this to 'jsdom'.
     environment: 'node',
     include: ['**/*.{test,spec}.{ts,tsx}'],
+    // A DOM test sees the jsdom its suite was written against: no matchMedia, no pointer capture
+    // (jsdom-baseline.js says why). A workspace's own setupFiles are added after this one.
+    setupFiles: [fileURLToPath(new URL('./jsdom-baseline.js', import.meta.url))],
     clearMocks: true,
     // Off CI, a run takes a quarter of the cores (Vitest's default is every core but one). Turbo runs two
     // workspaces at a time locally and several agents test at once on one laptop, so the default stacked

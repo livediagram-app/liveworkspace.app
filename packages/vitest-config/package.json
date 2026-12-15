@@ -14,6 +14,7 @@
       "default": "./index.js"
     },
     "./react-cleanup": "./react-cleanup.js",
+    "./jsdom-baseline": "./jsdom-baseline.js",
     "./cpu-time": {
       "types": "./cpu-time.d.ts",
       "default": "./cpu-time.js"

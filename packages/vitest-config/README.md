@@ -55,6 +55,9 @@ shard adds `--shard=n/3`).
 - `defineProject(overrides?)`: `baseConfig` merged with per-workspace overrides.
 - `@liveworkspace/vitest-config/react-cleanup`: a setup file that unmounts every tree React Testing
   Library rendered after each test.
+- `@liveworkspace/vitest-config/jsdom-baseline`: a setup file, loaded by `baseConfig` for every workspace,
+  that takes out what jsdom 31.2 added and the suites do not expect (`matchMedia`, pointer capture). A
+  config that does not build on `defineProject` lists it in its own `setupFiles`.
 - `@liveworkspace/vitest-config/cpu-time`: CPU-time measures (`cpuLeastMsOf`, the least of a few runs, for work
   of a few milliseconds), budgets, growth-ratio ceilings and `cpuGrowthRatio` (two sizes sampled in turns, best
   kept) for speed tests.
