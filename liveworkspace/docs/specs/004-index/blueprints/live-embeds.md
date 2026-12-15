@@ -17,6 +17,7 @@ Work Tracker 930; Embed File, its role and the new hosts and target, Work Tracke
 | embed ticket  | a workbench ticket on the embed pairing, minted by `POST embed-tickets`                                                        |
 | embed pairing | a `wb_pairings` row with `token_id = EMBED_TOKEN_ID` (`'embed'`)                                                               |
 | embed session | a view-level workbench session on the embed pairing                                                                            |
+| card ticket   | an embed ticket minted with `card`, for liveplanner's card page; on the card pairing (`CARD_EMBED_TOKEN_ID`, `'embed-card'`)   |
 | slot          | one of the page's `LIVE_EMBEDS_MAX` places (`live-embed-slots.ts`)                                                             |
 
 ## Data and persistence
@@ -59,11 +60,16 @@ fixed)`, handed to the face by `LiveEmbedTabProvider` (`@liveworkspace/workbench
 | body not a JSON object                                                   | `400 bad_request`                                                |
 | `target` not one of the five target apps                                 | `400 invalid_value`                                              |
 | `itemId` not 1 to 64 characters                                          | `400 invalid_value`                                              |
+| `card` given with a target other than liveplanner, or not 1 to 64 chars  | `400 invalid_value`                                              |
 | `origin` not an app's in this environment (loopback http in development) | `400 invalid_origin`                                             |
 | the reader's own grant: none / trashed / no answer                       | `404 not_found` / `410 <noun>_trashed` / `503 index_unavailable` |
 | minted                                                                   | `201 { ticket, path, expiresAt }`                                |
 
 - `path` is `/embed/workbench?d=<itemId>`; the client takes only a path starting `/embed/workbench?`.
+- With `card` (a card ticket, Work Tracker 1862): `embedPairing({ ..., card: true })` makes the card pairing (name
+  `CARD_EMBED_PAIRING_NAME`, "Inbox cards"), the ticket's role is the person's `access.level` (not `view`), `origin`
+  may also be one of `platformOrigins(environment)` (`@liveworkspace/sites`), and `path` is
+  `/embed/card?d=<itemId>&card=<cardId>`. Logged `embed-ticket-minted` with `card: true`.
 - The host frames `liveEmbedFramePath(path)`: the path with `live=1` (`LIVE_EMBED_FRAME_PARAM`) added
   (`packages/workbench/src/lib/editor-surface.ts`). Each target app's workbench page reads it with
   `workbenchSurfaceOf(search)`: `'live-embed'` with the flag, else `'workbench'`. `surfaceFlags('live-embed')` is
@@ -85,9 +91,14 @@ fixed)`, handed to the face by `LiveEmbedTabProvider` (`@liveworkspace/workbench
   the tab switcher alone, its menu fitted to the room above the switcher (Work Tracker 1600); livediagram's canvas
   lands on Fit to Screen in any embed (`embedMode`), never the phone focus.
 - Redeem (`POST sessions` at the target app) uses `sessionTokenFacts`: for `EMBED_TOKEN_ID`, read-only and no expiry
-  of its own, so the role is `view` and the session lasts `LIVE_EMBED_SESSION_TTL_MS`.
-- The app's session check (`POST internal/workbench/session`) uses `sessionTokenFacts` likewise: `level: 'view'`.
-- `GET pairings` leaves out embed pairings before the dead-token clean-up.
+  of its own, so the role is `view`; for `CARD_EMBED_TOKEN_ID`, not read-only and no expiry, so the role is the lower
+  of the ticket's and the grant's now. Either session lasts `LIVE_EMBED_SESSION_TTL_MS` (`isEmbedTokenId`).
+- The app's session check (`POST internal/workbench/session`) uses `sessionTokenFacts` likewise: `level: 'view'` for a
+  live embed's session, the session's role for a card's.
+- `GET pairings` leaves out embed and card pairings before the dead-token clean-up; `sweepLapsed` deletes either once
+  it has no ticket and no session.
+- `liveEmbedFrameAncestors(url)` (`@liveworkspace/sites`) answers for `/embed/workbench` with `live=1` (the apps'
+  origins) and for `/embed/card` (the apps' origins and `platformOrigins`), each in the frame's own environment.
 - Client (`packages/workbench/src/components/live-embed/`):
   - `requestLiveEmbedTicket(item, origin)`: `{ ok: true, ticket, path, expiresAt }`, or `{ ok: false, reason }` with
     `no-access` (no bearer, 401, 403, 404), `gone` (410), `failed` (anything else, a network error, a bad body).

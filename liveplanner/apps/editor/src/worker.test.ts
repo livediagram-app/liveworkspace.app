@@ -174,3 +174,27 @@ describe('a live embed frame', () => {
       expect(await csp(`https://www.liveplanner.app${path}`)).not.toContain('frame-ancestors');
   });
 });
+
+// The Inbox's card in place (liveworkspace/docs/specs/004-index/live-embeds.md "Framed by our apps alone", Work Tracker
+// 1862): the card page is framed by our apps' pages and liveworkspace.app's, and nobody else.
+describe('the card page', () => {
+  const res = (href: string) => worker.fetch(new Request(href), env().env);
+
+  it("names our apps' and liveworkspace.app's origins as its only frame-ancestors, keeping Trusted Types", async () => {
+    const r = await res('https://www.liveplanner.app/embed/card?d=plan-1&card=card-1');
+    const policy = r.headers.get('Content-Security-Policy')!;
+    expect(policy).toContain("require-trusted-types-for 'script'");
+    expect(policy).toMatch(/frame-ancestors 'self' .*https:\/\/www\.livedocuments\.app/);
+    expect(policy).toContain('https://www.liveworkspace.app');
+    expect(policy).not.toContain('frame-ancestors *');
+    expect(r.headers.get('X-Frame-Options')).toBeNull();
+  });
+
+  it("names staging's on staging", async () => {
+    const policy = (await res('https://staging.liveplanner.app/embed/card?d=p&card=c')).headers.get(
+      'Content-Security-Policy',
+    )!;
+    expect(policy).toContain('https://staging.liveworkspace.app');
+    expect(policy).not.toContain('https://www.');
+  });
+});

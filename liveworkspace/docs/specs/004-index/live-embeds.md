@@ -249,7 +249,10 @@ always asks for `light`. Its open-large overlay sends the host's appearance, as 
 **Framed by our apps alone.** A live embed's frame (`/embed/workbench` with `live=1`) is served with
 `Content-Security-Policy: frame-ancestors` naming the apps' own origins in the frame's environment (production's,
 staging's, or the local ports), so only a page of one of our apps can frame it; a workbench frame without `live=1`
-keeps its developer tools' framing, held by its ticket's origin as before. The other paths keep `X-Frame-Options: DENY`.
+keeps its developer tools' framing, held by its ticket's origin as before. liveplanner's card page (`/embed/card`, the
+Inbox's card in place, [Workbenches "A card ticket"](../011-workbench/workbench.md#live-embed-tickets)) is framed the
+same way, by the apps' origins and liveworkspace.app's own in its environment, and by nobody else. The other paths keep
+`X-Frame-Options: DENY`.
 
 Embeds never nest: a live embed on a page that is itself framed (a live embed's own frame, a share-code embed, a
 workbench) shows its snapshot and Open only, so two files embedding each other never open frames without end.

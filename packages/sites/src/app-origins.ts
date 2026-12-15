@@ -30,6 +30,17 @@ export function appOrigins(site: AppSiteId, environment: AppEnvironment): string
   return [`https://${site}`, `https://www.${site}`];
 }
 
+/** liveworkspace.app's own origins in `environment` (liveworkspace/docs/specs/011-workbench/workbench.md "A card
+ *  ticket"): its bare and www hosts in production, `staging.` on staging, its port in development. */
+export function platformOrigins(environment: AppEnvironment): string[] {
+  if (environment === 'development') {
+    const port = LOCAL_PORTS['liveworkspace.app'];
+    return [`http://localhost:${port}`, `http://127.0.0.1:${port}`];
+  }
+  if (environment === 'staging') return ['https://staging.liveworkspace.app'];
+  return ['https://liveworkspace.app', 'https://www.liveworkspace.app'];
+}
+
 /** `site`'s staging origin: `staging.<site>`. */
 export function stagingOrigin(site: SiteId): string {
   return `https://staging.${site}`;
@@ -101,6 +112,11 @@ export function isLiveEmbedFrameRequest(url: URL): boolean {
   );
 }
 
+/** Whether a request is for liveplanner's card page, the Inbox's card in place (workbench.md "A card ticket"). */
+export function isCardFrameRequest(url: URL): boolean {
+  return url.pathname === '/embed/card' || url.pathname === '/embed/card/';
+}
+
 const isLoopbackHost = (host: string) =>
   host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
 
@@ -108,14 +124,16 @@ const isLoopbackHost = (host: string) =>
  * The `frame-ancestors` sources for a live embed's frame served at `url` (live-embeds.md "Framed by our apps alone"),
  * or null for any other request: every app's origins in the environment the frame's own origin belongs to, so only a
  * page of one of our apps can frame it. Staging's apps on a staging frame; any local port on a loopback one (each
- * app's dev servers answer on more than their router's port); production's anywhere else.
+ * app's dev servers answer on more than their router's port); production's anywhere else. liveplanner's card page
+ * (`/embed/card`) is framed by liveworkspace.app's own origins as well, whose Inbox shows the card.
  */
 export function liveEmbedFrameAncestors(url: URL): string | null {
-  if (!isLiveEmbedFrameRequest(url)) return null;
+  const card = isCardFrameRequest(url);
+  if (!card && !isLiveEmbedFrameRequest(url)) return null;
   if (isLoopbackHost(url.hostname)) return "'self' http://localhost:* http://127.0.0.1:*";
   const environment: AppEnvironment = isStagingHost(url.host) ? 'staging' : 'production';
   const origins = REGISTERED_APP_SITES.flatMap((site) =>
     appOrigins(site.id as AppSiteId, environment),
   );
-  return ["'self'", ...origins].join(' ');
+  return ["'self'", ...origins, ...(card ? platformOrigins(environment) : [])].join(' ');
 }

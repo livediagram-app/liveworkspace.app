@@ -5,7 +5,7 @@
 import type { Env } from '../env.ts';
 import { hashApiToken, isApiTokenFormat } from '../tokens.ts';
 import { closeRooms } from './index-access.ts';
-import { EMBED_TOKEN_ID, workbenchStoreOf } from './store.ts';
+import { CARD_EMBED_TOKEN_ID, EMBED_TOKEN_ID, workbenchStoreOf } from './store.ts';
 
 type WaitUntil = (promise: Promise<unknown>) => void;
 
@@ -43,6 +43,9 @@ export async function sessionTokenFacts(
   now = Date.now(),
 ): Promise<{ readOnly: boolean; expiresAt: number } | null> {
   if (tokenId === EMBED_TOKEN_ID) return { readOnly: true, expiresAt: Number.POSITIVE_INFINITY };
+  // A card ticket's session keeps its own level (workbench.md "A card ticket"): capped by the grant at redemption.
+  if (tokenId === CARD_EMBED_TOKEN_ID)
+    return { readOnly: false, expiresAt: Number.POSITIVE_INFINITY };
   return liveTokenFacts(db, tokenId, userId, now);
 }
 

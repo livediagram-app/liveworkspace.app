@@ -13,6 +13,7 @@
 // for the earliest such moment, and cleared once nothing will. A store left with nothing deletes itself.
 
 import {
+  CARD_EMBED_TOKEN_ID,
   EMBED_TOKEN_ID,
   type ConsumedTicket,
   type EndedAccess,
@@ -250,16 +251,19 @@ export class WorkbenchCore {
     return row ? toPairing(row) : null;
   }
 
-  // A live embed's pairing for an app and host origin (workbench.md "Live embed tickets"), made on first use.
+  // A live embed's pairing for an app and host origin (workbench.md "Live embed tickets"), made on first use; with
+  // `card`, a card ticket's (workbench.md "A card ticket").
   async embedPairing(input: {
     personId: string;
     app: string;
     origin: string;
     now: number;
+    card?: boolean;
   }): Promise<WorkbenchPairingRow> {
     this.#ensure(input.personId);
     recordEmbedPairing(this.#sql, input);
-    const pairing = await this.findPairing(input.app, EMBED_TOKEN_ID, input.origin);
+    const tokenId = input.card ? CARD_EMBED_TOKEN_ID : EMBED_TOKEN_ID;
+    const pairing = await this.findPairing(input.app, tokenId, input.origin);
     if (!pairing) throw new Error('workbench: an embed pairing was not recorded');
     return pairing;
   }
@@ -522,7 +526,9 @@ export class WorkbenchCore {
 }
 
 export {
+  CARD_EMBED_TOKEN_ID,
   EMBED_TOKEN_ID,
+  isEmbedTokenId,
   WORKBENCH_SESSION_GRACE_MS,
   WORKBENCH_QUOTA_MAX,
   WORKBENCH_TICKET_PATTERN,
