@@ -186,7 +186,8 @@ function FilePaper({ item, size }: { item: ShownItem; size: DogEarSize }) {
   );
 }
 
-/** People in it now, on the preview's top-right corner: a near-opaque pill (no blur), named as the line says. */
+/** People in it now, on the preview's top-right corner beside the fold (clear of it as it grows on hover): a near-opaque
+ *  pill (no blur), named as the line says. */
 export function PreviewFaces({ line, small = false }: { line: FileLine; small?: boolean }) {
   if (!line.live || line.faces.length === 0) return null;
   return (
@@ -194,7 +195,7 @@ export function PreviewFaces({ line, small = false }: { line: FileLine; small?: 
       role="img"
       aria-label={line.text}
       data-file-faces=""
-      className="lw-dogear-corner right-[calc(var(--pad)+8px)] flex rounded-full bg-white/90 p-[3px] shadow-sm dark:bg-slate-800/90"
+      className="lw-dogear-corner right-[calc(var(--fold)*1.2+6px)] flex rounded-full bg-white/90 p-[3px] shadow-sm dark:bg-slate-800/90"
     >
       <Faces names={line.faces} size={small ? 18 : 22} />
     </span>
