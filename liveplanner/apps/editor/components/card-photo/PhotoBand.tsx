@@ -5,7 +5,8 @@
 // under a dark scrim carrying the title and Close, with its pills at its foot. While reading, a scan line sweeps it
 // (none with reduced motion: the pill alone).
 import { useEffect, useRef, type ReactNode } from 'react';
-import { CloseIcon } from '@liveplanner/ui';
+import { Callout } from '@liveworkspace/ui/callout';
+import { DialogCloseButton, SwitchRow } from '@liveplanner/ui';
 import { CameraIcon } from './photo-icons';
 
 export function ScanLine() {
@@ -73,19 +74,8 @@ export function PhotoScrim({
           {where}
         </p>
       </div>
-      <button
-        type="button"
-        aria-label="Close"
-        // A 44 px target on touch (touch-targets.md).
-        className={`touch-target relative flex size-8 shrink-0 items-center justify-center rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:size-11 ${
-          light
-            ? 'text-slate-500 hover:bg-black/5 focus-visible:outline-brand-700 dark:text-slate-400 dark:hover:bg-white/10'
-            : 'bg-slate-950/45 text-white hover:bg-slate-950/70 focus-visible:outline-white'
-        }`}
-        onClick={onClose}
-      >
-        <CloseIcon size={16} />
-      </button>
+      {/* The one shared close (close-button.md): the light circle on the tinted band, the dark one over a photo. */}
+      <DialogCloseButton onClick={onClose} tone={light ? 'light' : 'dark'} />
     </div>
   );
 }
@@ -95,14 +85,12 @@ export function Pill({
   children,
   onClick,
   role,
-  ariaChecked,
   disabled,
   className = '',
 }: {
   children: ReactNode;
   onClick?: () => void;
-  role?: 'switch' | 'status';
-  ariaChecked?: boolean;
+  role?: 'status';
   disabled?: boolean;
   className?: string;
 }) {
@@ -117,7 +105,6 @@ export function Pill({
     <button
       type="button"
       {...(role ? { role } : {})}
-      {...(ariaChecked !== undefined ? { 'aria-checked': ariaChecked } : {})}
       disabled={disabled}
       className={`${cls} transition hover:bg-slate-950/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-85`}
       onClick={onClick}
@@ -127,17 +114,31 @@ export function Pill({
   );
 }
 
-/** The switch drawn inside Keep Photo's pill. */
-export function SwitchMark({ on }: { on: boolean }) {
+/** Keep Photo on Card: the shared SwitchRow (one switch, switch-guard.test.ts) in the photo's dark pill. */
+export function KeepSwitch({
+  on,
+  disabled = false,
+  onChange,
+  children,
+}: {
+  on: boolean;
+  disabled?: boolean;
+  onChange: (next: boolean) => void;
+  children: ReactNode;
+}) {
   return (
-    <span
-      aria-hidden
-      className={`relative h-[18px] w-[30px] shrink-0 rounded-full ${on ? 'bg-violet-400' : 'bg-slate-500'}`}
+    <SwitchRow
+      checked={on}
+      disabled={disabled}
+      onChange={onChange}
+      track="start"
+      size="xs"
+      onColor="#a78bfa"
+      offColor="#64748b"
+      layout="inline-flex min-h-[34px] items-center gap-2 rounded-full bg-slate-950/75 px-3 text-[13px] font-semibold text-white transition hover:bg-slate-950/90 pointer-coarse:min-h-11 disabled:opacity-85"
     >
-      <span
-        className={`absolute top-[2px] size-[14px] rounded-full bg-white transition-[left] motion-reduce:transition-none ${on ? 'left-[14px]' : 'left-[2px]'}`}
-      />
-    </span>
+      {children}
+    </SwitchRow>
   );
 }
 
@@ -159,12 +160,9 @@ export function DropZone({
   return (
     <div className="flex flex-col items-center gap-3 px-6 pt-14">
       {lead ? (
-        <p
-          role="status"
-          className="m-0 max-w-full truncate rounded-lg bg-emerald-50 px-3 py-1.5 text-[13px] font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200"
-        >
+        <Callout tone="success" role="status" as="p" className="max-w-full">
           {lead}
-        </p>
+        </Callout>
       ) : null}
       <div
         className={`flex h-[110px] w-[300px] max-w-full flex-col items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed transition ${

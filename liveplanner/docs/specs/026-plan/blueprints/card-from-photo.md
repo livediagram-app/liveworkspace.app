@@ -103,7 +103,7 @@ that cannot write WebP (Safari) stores the card copy as JPEG.
   background; only an image rings and opens the dialog. A drop on a card (`[data-plan-card]`) is the card's own.
 - `CardPhotoDialog` (lazy), its state in `useCardPhotoRun` (`capture` → `reading` → `review` → `capture` with the
   run): `PhotoBand` (the header: drop zone, photo, scan line, pills), `PhotoChecklist` (the rows), `PhotoRunStrip`,
-  `photo-icons.tsx`; the phone's full-screen photo and sheets are the dialog's own `PhoneBody`;
+  `photo-icons.tsx`; the desktop layout in `CardPhotoDesktop`, the phone's full-screen photo and sheets in `CardPhotoPhone`, the parts both share (the review, Keep Photo on the shared `SwitchRow`, the Add Card row) in `photo-review-parts.tsx`, and their words in `card-photo-words.ts`;
   `card-photo-copies.ts` makes the AI copy and the card copy through `createBrowserImageCodec`, each drawn afresh so
   no EXIF survives; `card-photo-client.ts` posts the read; `card-photo-review.ts` holds the pure review model
   (rows from a reply, tick, change, switch type, the fields to write).

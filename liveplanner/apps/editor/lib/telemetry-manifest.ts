@@ -128,6 +128,10 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Note·Used',
   'Plan·Added',
   'Plan·Changed',
+  // Add from Photo's suggestions corrected (type CardFromPhotoSuggestion, docs/specs/026-plan/card-from-photo.md).
+  'Plan·Cleared',
+  // Add from Photo closed after a read with no card added (type CardFromPhoto).
+  'Plan·Closed',
   // An Incoming Webhook rule's secret copied from the once-shown field (type AutomationSecret).
   'Plan·Copied',
   'Plan·Created',

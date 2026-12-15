@@ -58,6 +58,8 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
   'form-drafts',
   // Plan AI (docs/specs/026-plan/plan-ai.md): `/plan-ai`.
   'plan-ai',
+  // Add from Photo's read (docs/specs/026-plan/card-from-photo.md): `/card-photo`.
+  'card-photo',
 ]);
 
 // The fixed words that appear BELOW a resource in the api's routes

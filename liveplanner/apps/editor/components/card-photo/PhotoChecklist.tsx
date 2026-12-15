@@ -6,7 +6,7 @@
 // uses; a changed value is the person's (no tick, no wash). An empty row reads "Not in the photo". The title is always
 // a text box: Enter in it adds the card.
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { CheckIcon } from '@liveplanner/ui';
+import { CheckIcon, isComposingKey } from '@liveplanner/ui';
 import type { ItemTypeDef } from '@liveplanner/items';
 import { personValue, type ReviewRow } from './card-photo-review';
 
@@ -162,7 +162,7 @@ function RowValue({
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           // Ctrl or ⌘ Enter is the dialog's (it adds from anywhere in the review): taking it here too added twice.
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.metaKey && !e.ctrlKey) {
+          if (e.key === 'Enter' && !isComposingKey(e) && !e.metaKey && !e.ctrlKey) {
             e.preventDefault();
             onEnter(e.shiftKey);
           }
@@ -222,6 +222,7 @@ function RowValue({
     onChange(read.value);
   };
   const keys = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'Escape') {
       e.stopPropagation();
       setEditing(false);
@@ -287,11 +288,8 @@ function RowValue({
       onBlur={(e) => done(listed ? splitLabels(e.target.value) : e.target.value)}
       onKeyDown={(e) => {
         keys(e);
-        if (e.key === 'Enter' && !e.nativeEvent.isComposing && TEXT_KINDS.has(r.kind)) {
-          e.preventDefault();
-          e.currentTarget.blur();
-        }
-        if (e.key === 'Enter' && listed) {
+        if (isComposingKey(e)) return;
+        if (e.key === 'Enter' && (TEXT_KINDS.has(r.kind) || listed)) {
           e.preventDefault();
           e.currentTarget.blur();
         }
