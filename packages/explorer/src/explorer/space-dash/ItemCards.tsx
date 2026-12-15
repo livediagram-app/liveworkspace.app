@@ -62,7 +62,7 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
       title="Comments Here"
       count={rows.length > 0 ? `${rows.length} open` : null}
       busy={inbox.loading}
-      link={<CardLink view={{ kind: 'inbox' }} label="Inbox" />}
+      link={<CardLink view={{ kind: 'inbox' }} label="Comments" />}
     >
       <Body
         loading={inbox.loading && !inbox.data}

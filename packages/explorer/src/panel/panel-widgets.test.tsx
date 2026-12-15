@@ -113,8 +113,8 @@ describe('Comments Here', () => {
     expect(rows[1]!.textContent).toContain('Priya · Board');
     expect(within(card).queryByText('Elsewhere')).toBeNull();
     expect(within(card).queryByText('Done with')).toBeNull();
-    // The heading leads to the Inbox.
-    expect(within(card).getByRole('link', { name: /Inbox/ })).toBeTruthy();
+    // The heading's Comments, as Option A names it, leads to the Inbox.
+    expect(within(card).getByRole('link', { name: /Comments/ })).toBeTruthy();
   });
 
   it('says so when nothing is open on the item', async () => {
