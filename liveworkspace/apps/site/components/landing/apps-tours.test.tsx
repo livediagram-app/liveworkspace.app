@@ -111,6 +111,35 @@ describe('the apps’ tours on the front door', () => {
   );
 });
 
+// Work Tracker 1855: from lg the copy spans the preview's row and the summary's row, and the open words run in a row of
+// their own under both columns, so opening them never moves the copy beside the preview, on either side.
+describe('the transcript beside the copy', () => {
+  /** The class of the first element in a section whose class matches. */
+  const classOf = (part: string, re: RegExp) =>
+    [...part.matchAll(/class="([^"]*)"/g)].map((m) => m[1]!).find((c) => re.test(c));
+
+  it.each(SITES.map((site, i) => [site, i % 2 === 1] as const))(
+    '%s (mirrored: %s): the words open under both columns, the copy stays put',
+    (site, mirrored) => {
+      const part = section(site);
+      const grid = classOf(part, /lg:grid /)!;
+      expect(grid).toContain('lg:grid-rows-[auto_2.75rem_auto]');
+      expect(grid).not.toContain('items-center');
+      const copy = classOf(part, /lg:row-span-2 lg:row-start-1/)!;
+      expect(copy).toContain('lg:self-center');
+      expect(copy).toContain(mirrored ? 'lg:col-start-2' : 'lg:col-start-1');
+      const figure = part.match(/<figure class="([^"]*)"/)![1]!;
+      expect(figure).toContain('lg:row-start-1');
+      expect(figure).toContain(mirrored ? 'lg:col-start-1' : 'lg:col-start-2');
+      const words = classOf(part, /lg:col-span-full/)!;
+      expect(words).toContain('lg:row-start-2');
+      const summary = part.match(/<summary class="([^"]*)"/)![1]!;
+      expect(summary).toContain('lg:w-[calc((100%-3.5rem)*6/11)]');
+      expect(summary.includes('lg:ml-auto')).toBe(!mirrored);
+    },
+  );
+});
+
 describe('the apps’ posters', () => {
   // The front door's copy of each app's poster is the app's own, byte for byte, so the two never drift apart.
   it.each(SITES)('%s: the same file as its own site’s', (site) => {

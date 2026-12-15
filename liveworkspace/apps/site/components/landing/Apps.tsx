@@ -57,10 +57,15 @@ export function Apps() {
                   }}
                 />
                 <div
-                  className={`relative flex flex-col p-6 sm:p-10 lg:grid lg:items-center lg:gap-14 lg:p-14 ${i % 2 ? 'lg:grid-cols-[6fr_5fr]' : 'lg:grid-cols-[5fr_6fr]'}`}
+                  className={`relative flex flex-col p-6 sm:p-10 lg:grid lg:grid-rows-[auto_2.75rem_auto] lg:gap-x-14 lg:p-14 ${i % 2 ? 'lg:grid-cols-[6fr_5fr]' : 'lg:grid-cols-[5fr_6fr]'}`}
                 >
-                  {/* Below lg the column dissolves so the tour can sit between the summary and the highlights. */}
-                  <div className={`contents lg:block ${i % 2 ? 'lg:order-2' : ''}`}>
+                  {/* Below lg the column dissolves so the tour can sit between the summary and the highlights. From lg
+                      the copy spans the preview's row and its transcript's summary row (2.75rem, the summary's
+                      height), centred on them, and the open transcript runs in the third row under both columns, so
+                      opening it never moves the copy (Work Tracker 1855). */}
+                  <div
+                    className={`contents lg:row-span-2 lg:row-start-1 lg:block lg:self-center ${i % 2 ? 'lg:col-start-2' : 'lg:col-start-1'}`}
+                  >
                     <div className="order-1">
                       <AppLogo app={app} />
                       <h3 className="mt-6 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
@@ -99,8 +104,13 @@ export function Apps() {
                       </a>
                     </div>
                   </div>
-                  <div className={`order-2 mt-8 lg:mt-0 ${i % 2 ? 'lg:order-1' : 'lg:order-none'}`}>
-                    <AppTour site={site} label={LABELS[site]} accent={app.deep} />
+                  <div className="order-2 mt-8 lg:contents">
+                    <AppTour
+                      site={site}
+                      label={LABELS[site]}
+                      accent={app.deep}
+                      mirrored={i % 2 === 1}
+                    />
                   </div>
                 </div>
               </article>

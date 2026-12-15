@@ -9,6 +9,10 @@ import { TourPreview } from './TourPreview';
 // docs/specs/006-media/tours.md "On liveworkspace.app's apps"): the tour playing as a muted preview, a "Watch the
 // tour" pill over it that opens the shared player with sound and chapters, and under it the tour in words and its
 // VideoObject, so the page's HTML and its Markdown for agents say what each app's video shows.
+//
+// From lg its parts are items of the section's grid (Apps.tsx): the preview in its column, the transcript's summary
+// right under it, and the open words in a row of their own under both columns, so opening them never moves the copy
+// beside the preview and leaves no gap beside them (Work Tracker 1855).
 
 export type AppTourSite = Exclude<TourSite, 'liveworkspace'>;
 
@@ -25,19 +29,24 @@ export function AppTour({
   site,
   label,
   accent,
+  mirrored = false,
 }: {
   site: AppTourSite;
   /** What the tour shows, in a line: the preview's description. */
   label: string;
   /** The app's deep shade, for the pill's play disc. */
   accent: string;
+  /** The section's preview is on the left, its copy on the right. */
+  mirrored?: boolean;
 }) {
   const tour = TOURS[site];
   const poster = tourPosterOf(site);
   const captionId = `${site}-tour-caption`;
   return (
-    <div>
-      <figure>
+    <div className="lg:contents">
+      <figure
+        className={`lg:row-start-1 lg:mb-3 lg:self-end ${mirrored ? 'lg:col-start-1' : 'lg:col-start-2'}`}
+      >
         <TourPreview
           site={site}
           poster={poster}
@@ -73,7 +82,8 @@ export function AppTour({
         site={site}
         pageUrl={PLATFORM_SITE.url}
         placement={{ poster, anchor: site }}
-        className="mt-3 px-1"
+        className="mt-3 px-1 lg:col-span-full lg:row-span-2 lg:row-start-2 lg:mt-0 lg:px-0"
+        summaryClassName={`lg:w-[calc((100%-3.5rem)*6/11)] lg:px-1 ${mirrored ? '' : 'lg:ml-auto'}`}
       />
     </div>
   );

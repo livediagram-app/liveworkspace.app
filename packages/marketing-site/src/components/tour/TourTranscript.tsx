@@ -19,6 +19,7 @@ export function TourTranscript({
   pageUrl,
   placement,
   className = '',
+  summaryClassName = '',
 }: {
   site: TourSite;
   /** The page's canonical address, for the structured data. */
@@ -26,6 +27,9 @@ export function TourTranscript({
   /** Where a page shows another site's tour (its poster and its part of the page), for the structured data. */
   placement?: TourPlacement;
   className?: string;
+  /** Lays the summary out apart from the words, for a page whose open words run wider than the summary's column
+   *  (liveworkspace.app's apps, where they run under both the copy and the preview). */
+  summaryClassName?: string;
 }) {
   const tour = TOURS[site];
   const transcript = transcriptFor(site);
@@ -33,7 +37,9 @@ export function TourTranscript({
   return (
     <div className={className}>
       <details className="group rounded-xl text-slate-700 dark:text-slate-300">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-semibold text-slate-800 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:text-slate-100 dark:focus-visible:outline-white [&::-webkit-details-marker]:hidden">
+        <summary
+          className={`flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-semibold text-slate-800 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:text-slate-100 dark:focus-visible:outline-white [&::-webkit-details-marker]:hidden ${summaryClassName}`}
+        >
           <svg
             viewBox="0 0 12 12"
             aria-hidden
