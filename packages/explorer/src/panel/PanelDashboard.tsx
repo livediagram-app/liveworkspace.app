@@ -386,7 +386,7 @@ export function PanelDashboard({
           >
             {/* On its own solid pill, so the card's rows under the zone never show through the words. */}
             <span className="rounded-full bg-white px-3 py-1 text-[13px] font-medium text-brand-700 shadow-sm ring-1 ring-brand-200 dark:bg-slate-900 dark:text-brand-200 dark:ring-brand-400/40">
-              {`Drop ${nameOf(dragging)} here`}
+              <span className="text-optical-line">{`Drop ${nameOf(dragging)} here`}</span>
             </span>
           </div>
         ) : null}
