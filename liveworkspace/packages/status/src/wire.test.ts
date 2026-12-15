@@ -179,6 +179,40 @@ describe('parseStatusHistory', () => {
     ).toEqual(history());
   });
 
+  it('keeps a good speed, and drops a bad one without losing the bars or the uptime', () => {
+    const good = {
+      ...history(),
+      speed: { recent: 3, usual: 28, services: { 'liveworkspace:site': [84, null] } },
+    };
+    expect(parseStatusHistory(good)).toEqual(good);
+    const uptime = { all: 99.5, groups: { liveworkspace: 99.5 } };
+    for (const speed of [
+      null,
+      'x',
+      { recent: 3, usual: 28 },
+      { recent: 0, usual: 28, services: {} },
+      { recent: 3, usual: '28', services: {} },
+      { recent: 3, usual: 28, services: [] },
+      { recent: 3, usual: 28, services: { a: [1] } },
+      { recent: 3, usual: 28, services: { a: [1, -1] } },
+      { recent: 3, usual: 28, services: { a: [Number.NaN, 1] } },
+      { recent: 3, usual: 28, services: { a: 'fast' } },
+    ]) {
+      const parsed = parseStatusHistory({ ...history(), uptime, speed });
+      expect(parsed).toEqual({ ...history(), uptime });
+      expect(parsed && 'speed' in parsed).toBe(false);
+    }
+  });
+
+  it('keeps the speed as stored when the window is sliced', () => {
+    const speed = {
+      recent: 3,
+      usual: 28,
+      services: { 'liveworkspace:site': [84, 80] as [number, number] },
+    };
+    expect(sliceHistory({ ...history(), speed }, 2).speed).toEqual(speed);
+  });
+
   it('starts an empty window 89 days back, so it holds 90', () => {
     const e = emptyHistory(NOW);
     expect(e.from).toBe('2026-07-28');

@@ -10,6 +10,13 @@ import {
   dayUptime,
   type IncidentEntry,
   parseStatusHistory,
+  rollUpSpeed,
+  SPEED_MIN_RECENT_CHECKS,
+  SPEED_MIN_USUAL_DAYS,
+  SPEED_RECENT_DAYS,
+  SPEED_USUAL_DAYS,
+  type SpeedLevel,
+  type SpeedRollup,
   STATE_OF_LETTER,
   type StateLetter,
   STATUS_API_PATH,
@@ -123,6 +130,60 @@ export function windowUptime(history: StatusHistory | null, groupId: string): nu
   const u = history?.uptime;
   if (!u) return null;
   return (groupId === 'all' ? u.all : u.groups[groupId]) ?? null;
+}
+
+/** A group's speed (liveworkspace/docs/specs/009-status/status.md "Performance"), or the page's (`'all'`), over the
+ *  services on the page (`ids`); neutral (level null) without the history or its `speed`. */
+export function windowSpeed(
+  history: StatusHistory | null,
+  groupId: string,
+  ids: readonly string[],
+): SpeedRollup {
+  return rollUpSpeed(history?.speed, groupId, ids);
+}
+
+export const SPEED_WORDS: Record<SpeedLevel | 'none', string> = {
+  normal: 'Performing Normally',
+  slow: 'Performing Slowly',
+  very: 'Performing Very Slowly',
+  none: 'Not Enough Data',
+};
+
+// "84 ms", "1.6 s": an answer time, as the page's formatMs writes it.
+const ms = (n: number) => (n < 1000 ? `${n} ms` : `${(n / 1000).toFixed(n < 10_000 ? 1 : 0)} s`);
+
+const days = (n: number) => (n === 1 ? 'day' : `${n} days`);
+
+/** What a performance badge's card says: the figure and its windows. `nameOf` names a service by its id. */
+export function speedDetail(
+  rollup: SpeedRollup,
+  history: StatusHistory | null,
+  nameOf: (id: string) => string,
+): string {
+  const recent = history?.speed?.recent ?? SPEED_RECENT_DAYS;
+  const usual = history?.speed?.usual ?? SPEED_USUAL_DAYS;
+  const windows = (r: number, u: number) =>
+    `${ms(r)} over the last ${days(recent)}, against a usual ${ms(u)} over the ${days(usual)} before`;
+  if (rollup.level === null)
+    return `Too few checks to judge the speed yet: it takes ${SPEED_MIN_RECENT_CHECKS} answered checks over the last ${days(recent)}, and ${SPEED_MIN_USUAL_DAYS} days with answers in the ${days(usual)} before, to compare them.`;
+  if (rollup.level === 'normal') {
+    const unjudged = rollup.total - rollup.judged;
+    return `Typical answer ${windows(rollup.recent!, rollup.usual!)}. ${
+      rollup.judged === 1
+        ? 'The one service judged is at its'
+        : `All ${rollup.judged} services judged are at their`
+    } usual speed${unjudged > 0 ? `; ${unjudged} more ${unjudged === 1 ? 'has' : 'have'} too few checks yet` : ''}.`;
+  }
+  const f = rollup.furthest!;
+  return `Furthest from its usual speed: ${nameOf(f.id)}, ${windows(f.recent, f.usual)}. ${rollup.slower} of ${rollup.judged} services slower than usual.`;
+}
+
+/** The page's Performance tile's hint: "142 ms typical, last 3 days". */
+export function speedHint(rollup: SpeedRollup, history: StatusHistory | null): string {
+  const recent = history?.speed?.recent ?? SPEED_RECENT_DAYS;
+  if (rollup.level === null) return 'too few checks yet';
+  if (rollup.level === 'normal') return `${ms(rollup.recent!)} typical, last ${days(recent)}`;
+  return `${rollup.slower} of ${rollup.judged} slower than usual`;
 }
 
 /** "45 min", "2 h 5 min", "3 d 4 h". */

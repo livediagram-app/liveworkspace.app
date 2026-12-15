@@ -1,5 +1,5 @@
 // One hourly run (liveworkspace/docs/specs/009-status/status.md "The hourly run"): check every service, then one D1 read batch (today's
-// checks so far, the open incidents, the window's days and closed incidents) and one write batch (this run's checks,
+// checks so far, the open incidents, the window's days (with their medians, for the speed) and closed incidents) and one write batch (this run's checks,
 // today's rollups, the incidents it changed, the prune and the two snapshots).
 
 import {
@@ -117,7 +117,7 @@ export async function runOnce(
     db.prepare(`SELECT ${INCIDENT_COLUMNS} FROM incidents WHERE ended_at IS NULL`),
     db
       .prepare(
-        'SELECT day, service, checks, up, slow, down, worst FROM daily WHERE day >= ? AND day < ?',
+        'SELECT day, service, checks, up, slow, down, p50, worst FROM daily WHERE day >= ? AND day < ?',
       )
       .bind(from, today),
     db

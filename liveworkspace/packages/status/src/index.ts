@@ -4,3 +4,4 @@
 export * from './services';
 export * from './judge';
 export * from './wire';
+export * from './speed';

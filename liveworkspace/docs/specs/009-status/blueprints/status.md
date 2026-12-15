@@ -21,6 +21,7 @@ Scope, by file:
 | `liveworkspace/apps/status/migrations/0001_status.sql` | `checks`, `daily`, `incidents`, `snapshots`                                                                                                                                          |
 | `liveworkspace/packages/status/src/services.ts`        | `statusGroups`, `allServices`, `probedServices`, `resolveProbeUrl`, `appOrigin`, `mcpOrigin`, `environmentOf`                                                                        |
 | `liveworkspace/packages/status/src/judge.ts`           | `SLOW_MS`, `TIMEOUT_MS`, `judgeAnswer`, `stateOf`, `deriveResults`, `worse`                                                                                                          |
+| `liveworkspace/packages/status/src/speed.ts`           | `SPEED_*` windows and minimums, `recentSpeed`, `usualSpeed`, `speedLevel`, `rollUpSpeed` (status.md "Performance")                                                                   |
 | `liveworkspace/packages/status/src/wire.ts`            | Paths, `HISTORY_DAYS`, `INCIDENTS_MAX`, `LETTER`, the wire types, day helpers, `uptimePercent`, `poolUptime`, `groupOfService`, `sliceHistory`, `parseStatusHistory`, `emptyHistory` |
 
 ## Domain and naming
@@ -76,7 +77,7 @@ app is never on the page. Paths starting `/` resolve on `PLATFORM_ORIGIN` (`reso
 4. One read batch:
    1. today's checks so far: `SELECT service, state, ms FROM checks WHERE at >= dayStart(today) AND at < at`;
    2. open incidents: `WHERE ended_at IS NULL`;
-   3. the window's earlier days: `daily WHERE day >= today - 89 AND day < today`;
+   3. the window's earlier days, with each day's `p50` for the speed: `daily WHERE day >= today - 89 AND day < today`;
    4. closed incidents: `WHERE ended_at >= dayStart(today - 89) ORDER BY started_at DESC LIMIT 50`.
 5. Today's rollup per service: its earlier checks plus this run's, through `rollupDay`.
 6. `stepIncidents(open, results, at)`.
@@ -121,7 +122,11 @@ For each service: `w` is one letter per day (`-` without checks), oldest first; 
 days under 1000; `p` is `uptimePercent(answered, checked)` across the window. `uptime` is `poolUptime` of the same
 per-service totals: `groups[groupOfService(id)]` and `all` each sum `answered` and `checks` over their services, then
 `uptimePercent`. `uptimePercent(a, n)` is null when `n` is 0, `100` when `a >= n`, else
-`min(99.99, round(a * 10000 / n) / 100)`. Incidents of the listed services
+`min(99.99, round(a * 10000 / n) / 100)`. `speed` is `{ recent: 3, usual: 28, services }`: for each listed
+service, from its rows with a `p50` by day index, `recentSpeed` of the last 3 (indices 87 to 89, today included) and
+`usualSpeed` of the 28 before (59 to 86), each day as `{ answered: up + slow, p50 }`. `recentSpeed` is the
+answered-weighted mean of the medians, rounded, null under 24 answered checks; `usualSpeed` the median of the days'
+medians (mean of the middle two, rounded), null under 7 days with answers. Incidents of the listed services
 open or ended inside the window, newest first, at most `INCIDENTS_MAX` (50), as `[service, started, ended, letter,
 checks, error]`.
 
@@ -143,20 +148,33 @@ put failed`).
 
 `sliceHistory` keeps the last `keep = clamp(days, 1, history.days)` days, re-indexes `u`, recomputes `p` as the mean
 of the days' uptimes (`uptimePercent(sum of tenths, days * 1000)`), recomputes `uptime` the same way with each day of
-each service as 1000 checks and its tenths answered, and keeps incidents open or ended inside the new window.
+each service as 1000 checks and its tenths answered, and keeps incidents open or ended inside the new window. `speed`
+is kept as stored: its windows don't depend on `days`.
+
+### Speed levels and roll-up (`speedLevel`, `rollUpSpeed`)
+
+`speedLevel([recent, usual])`: null when either is null; `very` when `recent >= 4500` or (`recent >= 3 * usual` and
+`recent - usual >= 750`); `slow` when `recent > 1500` or (`recent >= 1.5 * usual` and `recent - usual >= 200`); else
+`normal`. `rollUpSpeed(speed, groupId | 'all', ids?)` keeps the services of the group (by `groupOfService`) or all, and
+only those in `ids` when given (the page passes its listed services, so a retired id never counts): `level` the most
+severe judged level (null with none judged), `judged`, `total`, `slower` (judged and not `normal`), `recent` and
+`usual` the medians of the judged figures, and `furthest` the judged service with the highest
+`severity * 1e5 + recent / max(1, usual)`. The page builds each group's in `ServiceGroupCard` and the page's in
+`StatusBoard` (`windowSpeed`), and words them with `speedDetail` and `speedHint` (`lib/status/history.ts`).
 
 ## Interfaces and contracts
 
-| Route                                  | Auth | Answers                                                                                                          |
-| -------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------- |
-| `GET`/`HEAD /api/status`               | none | `200 StatusLatest` `{ v: 1, at, services: { id: [letter, code, ms, error?] } }`                                  |
-| `GET`/`HEAD /api/status/history?days=` | none | `200 StatusHistory` `{ v: 1, at, from, days, latest, services: { id: { p, w, u } }, incidents }`; `400 bad_days` |
-| either, over the limit after a miss    |      | `429 { error: 'rate_limited' }`, `Retry-After: 60`                                                               |
-| other methods                          |      | `405`, `Allow: GET, HEAD`                                                                                        |
-| other paths under `/api/status`        |      | `404 { error: 'not_found' }`; outside it `404 Not found`                                                         |
+| Route                                  | Auth | Answers                                                                                                                           |
+| -------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`/`HEAD /api/status`               | none | `200 StatusLatest` `{ v: 1, at, services: { id: [letter, code, ms, error?] } }`                                                   |
+| `GET`/`HEAD /api/status/history?days=` | none | `200 StatusHistory` `{ v: 1, at, from, days, latest, services: { id: { p, w, u } }, uptime?, speed?, incidents }`; `400 bad_days` |
+| either, over the limit after a miss    |      | `429 { error: 'rate_limited' }`, `Retry-After: 60`                                                                                |
+| other methods                          |      | `405`, `Allow: GET, HEAD`                                                                                                         |
+| other paths under `/api/status`        |      | `404 { error: 'not_found' }`; outside it `404 Not found`                                                                          |
 
 The page (`liveworkspace/apps/site`) reads both from its own origin; `parseStatusHistory` rejects anything not of
-this shape, such as a site's HTML 404.
+this shape, such as a site's HTML 404. A bad `uptime` or `speed` (not `{ recent > 0, usual > 0, services: { id: [ms or
+null, ms or null] } }`) is dropped alone, keeping the rest.
 
 ## Data and persistence
 
@@ -212,33 +230,38 @@ them apart.
 
 ## Testing
 
-| Test                                   | Pins                                                                                                                                                                                                                                                                                                                      |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/status/src/run.test.ts`          | a row per service, the rollup and both snapshots; each group's and the page's uptime; today re-rolled each run; consecutive non-up checks as one incident closed by the next up; a retired service's incident closed and unsent; the 90-day prune; midnight; probing when no results are given; one batch, all or nothing |
-| `apps/status/src/probe.test.ts`        | up with code and time; slow past 1.5 s; wrong code and HTML-for-JSON down; reach 2xx/3xx up, 4xx/5xx down; network and timeout down with no code; no body read, the method and user agent; six at a time, in order; targets per environment, every app by URL                                                             |
-| `apps/status/src/api.test.ts`          | empty before a run; the last run, cacheable; slicing and `bad_days`; repeats from the edge without D1; HEAD from the edge without a body; no cache in development; GET/HEAD and two paths only; bad stored JSON; the per-network limit on misses; the worst-case size                                                     |
-| `apps/status/src/rollup.test.ts`       | counts, percentiles, worst; empty days; nearest rank; the worst-case speed; incidents open, extend (first error kept), close on slow or up, untouched when unchecked, closed once unlisted                                                                                                                                |
-| `packages/status/src/judge.test.ts`    | expected codes and JSON; reach on the server; down, slow, up; state order; derived rooms and router; router down only when nothing answered                                                                                                                                                                               |
-| `packages/status/src/services.test.ts` | group order; each app's seven services; unique ids, derived on real checks; read only own origin or CORS routes; addresses per environment; path resolution; 27 requests a round                                                                                                                                          |
-| `packages/status/src/wire.test.ts`     | day uptime; UTC days; the uptime rounding (never a rounded-up 100, null without checks); pooled group and page uptime; slicing (never widening, at least a day, null uptime without checks, group uptime recomputed); the parser's accept, reject and a bad `uptime` dropped; the empty window                            |
+| Test                                   | Pins                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/status/src/run.test.ts`          | a row per service, the rollup and both snapshots; each group's and the page's uptime; each service's recent and usual speed from the days' medians, null with too few, days before the usual window ignored; today re-rolled each run; consecutive non-up checks as one incident closed by the next up; a retired service's incident closed and unsent; the 90-day prune; midnight; probing when no results are given; one batch, all or nothing |
+| `apps/status/src/probe.test.ts`        | up with code and time; slow past 1.5 s; wrong code and HTML-for-JSON down; reach 2xx/3xx up, 4xx/5xx down; network and timeout down with no code; no body read, the method and user agent; six at a time, in order; targets per environment, every app by URL                                                                                                                                                                                    |
+| `apps/status/src/api.test.ts`          | empty before a run; the last run, cacheable; slicing and `bad_days`; repeats from the edge without D1; HEAD from the edge without a body; no cache in development; GET/HEAD and two paths only; bad stored JSON; the per-network limit on misses; the worst-case size                                                                                                                                                                            |
+| `apps/status/src/rollup.test.ts`       | counts, percentiles, worst; empty days; nearest rank; the worst-case speed; incidents open, extend (first error kept), close on slow or up, untouched when unchecked, closed once unlisted                                                                                                                                                                                                                                                       |
+| `packages/status/src/judge.test.ts`    | expected codes and JSON; reach on the server; down, slow, up; state order; derived rooms and router; router down only when nothing answered                                                                                                                                                                                                                                                                                                      |
+| `packages/status/src/services.test.ts` | group order; each app's seven services; unique ids, derived on real checks; read only own origin or CORS routes; addresses per environment; path resolution; 27 requests a round                                                                                                                                                                                                                                                                 |
+| `packages/status/src/speed.test.ts`    | the weighted recent figure and its minimum; the usual median and its minimum; each level and its thresholds, null without a figure; the roll-up (most severe, medians, furthest, severity before ratio, neutral with nothing judged, only listed ids)                                                                                                                                                                                            |
+| `packages/status/src/wire.test.ts`     | day uptime; UTC days; the uptime rounding (never a rounded-up 100, null without checks); pooled group and page uptime; slicing (never widening, at least a day, null uptime without checks, group uptime recomputed); the parser's accept, reject and a bad `uptime` or `speed` dropped; `speed` kept when sliced; the empty window                                                                                                              |
 
 ## Constants and configuration
 
-| Constant              | Value                                                              | Where                          | Used by                        |
-| --------------------- | ------------------------------------------------------------------ | ------------------------------ | ------------------------------ |
-| `DAY_MS`              | `86_400_000`                                                       | `apps/status/src/config.ts`    | `RETENTION_MS`                 |
-| `RETENTION_DAYS`      | `90`                                                               | `config.ts`                    | the prune                      |
-| `RETENTION_MS`        | `RETENTION_DAYS * DAY_MS`                                          | `config.ts`                    | (exported for tests)           |
-| `PROBE_CONCURRENCY`   | `6`                                                                | `config.ts`                    | `probeAll`                     |
-| `CACHE_SECONDS`       | `120`                                                              | `config.ts`                    | read `Cache-Control`           |
-| `USER_AGENT`          | `'liveworkspace-status/1 (+https://www.liveworkspace.app/status)'` | `config.ts`                    | every probe                    |
-| `SLOW_MS`             | `1500`                                                             | `packages/status/src/judge.ts` | `stateOf`                      |
-| `TIMEOUT_MS`          | `10_000`                                                           | `judge.ts`                     | `probeOne`                     |
-| `STATUS_API_PATH`     | `'/api/status'`                                                    | `packages/status/src/wire.ts`  | the Worker's routing, the page |
-| `STATUS_HISTORY_PATH` | `'/history'`                                                       | `wire.ts`                      | the read                       |
-| `HISTORY_DAYS`        | `90`                                                               | `wire.ts`                      | the window, `parseDays`        |
-| `INCIDENTS_MAX`       | `50`                                                               | `wire.ts`                      | `buildHistory`                 |
-| `MCP_DEV_PORT`        | 3013 (the one MCP)                                                 | `services.ts`                  | liveworkspace's MCP row        |
+| Constant                  | Value                                                              | Where                          | Used by                        |
+| ------------------------- | ------------------------------------------------------------------ | ------------------------------ | ------------------------------ |
+| `DAY_MS`                  | `86_400_000`                                                       | `apps/status/src/config.ts`    | `RETENTION_MS`                 |
+| `RETENTION_DAYS`          | `90`                                                               | `config.ts`                    | the prune                      |
+| `RETENTION_MS`            | `RETENTION_DAYS * DAY_MS`                                          | `config.ts`                    | (exported for tests)           |
+| `PROBE_CONCURRENCY`       | `6`                                                                | `config.ts`                    | `probeAll`                     |
+| `CACHE_SECONDS`           | `120`                                                              | `config.ts`                    | read `Cache-Control`           |
+| `USER_AGENT`              | `'liveworkspace-status/1 (+https://www.liveworkspace.app/status)'` | `config.ts`                    | every probe                    |
+| `SLOW_MS`                 | `1500`                                                             | `packages/status/src/judge.ts` | `stateOf`                      |
+| `TIMEOUT_MS`              | `10_000`                                                           | `judge.ts`                     | `probeOne`                     |
+| `STATUS_API_PATH`         | `'/api/status'`                                                    | `packages/status/src/wire.ts`  | the Worker's routing, the page |
+| `STATUS_HISTORY_PATH`     | `'/history'`                                                       | `wire.ts`                      | the read                       |
+| `HISTORY_DAYS`            | `90`                                                               | `wire.ts`                      | the window, `parseDays`        |
+| `INCIDENTS_MAX`           | `50`                                                               | `wire.ts`                      | `buildHistory`                 |
+| `SPEED_RECENT_DAYS`       | `3`                                                                | `packages/status/src/speed.ts` | `buildHistory`, the page       |
+| `SPEED_USUAL_DAYS`        | `28`                                                               | `speed.ts`                     | `buildHistory`, the page       |
+| `SPEED_MIN_RECENT_CHECKS` | `24`                                                               | `speed.ts`                     | `recentSpeed`                  |
+| `SPEED_MIN_USUAL_DAYS`    | `7`                                                                | `speed.ts`                     | `usualSpeed`                   |
+| `MCP_DEV_PORT`            | 3013 (the one MCP)                                                 | `services.ts`                  | liveworkspace's MCP row        |
 
 | Setting             | Production                                                           | Staging                                 |
 | ------------------- | -------------------------------------------------------------------- | --------------------------------------- |

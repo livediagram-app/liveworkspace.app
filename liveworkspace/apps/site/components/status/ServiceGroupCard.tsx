@@ -12,9 +12,17 @@ import { type CSSProperties, memo } from 'react';
 import { AppLogo } from '@/components/landing/AppLogo';
 import { Wordmark } from '@/components/Wordmark';
 import { listedApps } from '@/lib/apps';
-import { windowUptime } from '@/lib/status/history';
+import { speedDetail, windowSpeed, windowUptime } from '@/lib/status/history';
 import { summarise, type ServiceView } from '@/lib/status/probe';
-import { formatAgo, formatMs, HOLD, ServiceIcon, StateBadge, UptimeFigure } from './status-ui';
+import {
+  formatAgo,
+  formatMs,
+  HOLD,
+  ServiceIcon,
+  SpeedBadge,
+  StateBadge,
+  UptimeFigure,
+} from './status-ui';
 import { UptimeBars } from './UptimeBars';
 
 const ArrowIcon = lucideGlyph(lucideArrowUpRight, 14);
@@ -22,7 +30,8 @@ const BrowserIcon = lucideGlyph(lucideUser, 13);
 const HourlyIcon = lucideGlyph(lucideCloud, 13);
 
 // One group of services (liveworkspace/docs/specs/010-site/site.md "Status"): liveworkspace's under its wordmark, or an app's under
-// its own logo (never a coloured dot), with the group's uptime over the stored window and its own summary, and a row
+// its own logo (never a coloured dot), with the group's uptime over the stored window, its performance (how fast its
+// services have been answering against their usual speed) and its own summary, and a row
 // per service. Each row has this visit's check and, when the hourly history is in, liveworkspace's last check and the
 // service's 90 days.
 // Memoised, with a clock that moves once a minute: the board's one-second tick re-renders none of it.
@@ -67,6 +76,15 @@ export const ServiceGroupCard = memo(function ServiceGroupCard({
           : `All ${summary.total} up`;
   // None without the history, an answer stored before uptime, or no checks in the window: never a default 100%.
   const uptime = history && history.at !== null ? windowUptime(history, group.id) : null;
+  // Neutral without the history's speed or with too few checks: never a false Normal.
+  const speed =
+    history && history.at !== null
+      ? windowSpeed(
+          history,
+          group.id,
+          group.services.map((s) => s.id),
+        )
+      : null;
   return (
     <section
       id={group.id}
@@ -96,6 +114,21 @@ export const ServiceGroupCard = memo(function ServiceGroupCard({
             // under the blurb and lifted every card below. Invisible, so never focused or read.
             <span aria-hidden data-uptime-pending className="invisible inline-flex">
               <UptimeFigure percent={100} days={90} />
+            </span>
+          ) : null}
+          {speed && history ? (
+            <SpeedBadge
+              level={speed.level}
+              detail={speedDetail(
+                speed,
+                history,
+                (id) => group.services.find((s) => s.id === id)?.name ?? id,
+              )}
+            />
+          ) : historyPending ? (
+            // The performance badge's room, as the Uptime chip's above.
+            <span aria-hidden data-speed-pending className="invisible inline-flex">
+              <SpeedBadge level="normal" detail="" />
             </span>
           ) : null}
           <StateBadge state={groupState} word={groupWords} />

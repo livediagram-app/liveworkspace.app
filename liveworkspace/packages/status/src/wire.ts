@@ -2,6 +2,7 @@
 // purpose, since the page reads every service's 90 days in one answer. The Worker builds these, the page reads them.
 
 import type { CheckError, CheckState } from './judge';
+import type { SpeedWindow } from './speed';
 
 // Where the Worker answers on liveworkspace.app, and its two reads under it.
 export const STATUS_API_PATH = '/api/status';
@@ -77,6 +78,9 @@ export type StatusHistory = {
   services: Record<string, ServiceHistory>;
   // Absent from an answer stored before it was added: the page then shows no group or page uptime.
   uptime?: WindowUptime;
+  // Each service's recent and usual answer times (speed.ts). Absent from an answer stored before it was added: the
+  // page then shows the neutral performance badge.
+  speed?: SpeedWindow;
   // Newest first.
   incidents: IncidentEntry[];
 };
@@ -204,10 +208,13 @@ export function parseStatusHistory(body: unknown): StatusHistory | null {
     )
       return null;
   for (const e of Object.values(h.latest)) if (!Array.isArray(e) || !LETTERS.has(e[0])) return null;
-  // A bad uptime costs only the uptime figures, never the bars.
-  if (h.uptime !== undefined && !isWindowUptime(h.uptime)) {
+  // A bad uptime or speed costs only its own figures, never the bars.
+  const badUptime = h.uptime !== undefined && !isWindowUptime(h.uptime);
+  const badSpeed = h.speed !== undefined && !isSpeedWindow(h.speed);
+  if (badUptime || badSpeed) {
     const rest = { ...h };
-    delete rest.uptime;
+    if (badUptime) delete rest.uptime;
+    if (badSpeed) delete rest.speed;
     return rest as StatusHistory;
   }
   return h as StatusHistory;
@@ -225,6 +232,24 @@ function isWindowUptime(u: unknown): u is WindowUptime {
     typeof groups === 'object' &&
     !Array.isArray(groups) &&
     Object.values(groups).every(isPercent)
+  );
+}
+
+const isMs = (v: unknown): boolean =>
+  v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
+
+function isSpeedWindow(v: unknown): v is SpeedWindow {
+  if (!v || typeof v !== 'object') return false;
+  const { recent, usual, services } = v as Partial<SpeedWindow>;
+  return (
+    typeof recent === 'number' &&
+    recent > 0 &&
+    typeof usual === 'number' &&
+    usual > 0 &&
+    !!services &&
+    typeof services === 'object' &&
+    !Array.isArray(services) &&
+    Object.values(services).every((s) => Array.isArray(s) && s.length === 2 && s.every(isMs))
   );
 }
 

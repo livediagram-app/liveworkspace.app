@@ -83,6 +83,7 @@ cut window has only those).
   "latest": { "liveworkspace:site": ["u", 200, 84] },
   "services": { "liveworkspace:site": { "p": 99.98, "w": "uu-sd", "u": [[4, 958]] } },
   "uptime": { "all": 99.97, "groups": { "liveworkspace": 99.98, "livediagram": 99.95 } },
+  "speed": { "recent": 3, "usual": 28, "services": { "liveworkspace:site": [84, 79] } },
   "incidents": [["livediagram:api", 1761300420000, 1761304020000, "d", 2, "timeout"]]
 }
 ```
@@ -102,7 +103,43 @@ cut window has only those).
   has none, and the page then shows no figure;
 - rounding, for `p` and `uptime` alike: percent to two places, and `100` only when every check answered. Short of
   that it is at most `99.99`, so one down check among 75,000 still reads `99.99`, never a rounded-up `100`;
-- an incident is `[service, started, ended or null while open, worst, checks, error]`.
+- an incident is `[service, started, ended or null while open, worst, checks, error]`;
+- `speed`: how fast each service has been answering lately against its own usual speed, for the page's performance
+  badges ("Performance" below). `{ "recent": 3, "usual": 28, "services": { "liveworkspace:site": [84, 79] } }`: the
+  two windows in days, and per service `[recent, usual]` in ms, each null when there are too few checks to say. It is
+  the same over any `days` (a sliced answer keeps it as stored). An answer stored before this field has none, and
+  the page then shows the neutral badge; a malformed one is dropped, never the rest of the answer.
+
+## Performance
+
+Uptime says whether a service answered; the performance badge says whether it has been answering at its usual
+speed. It is judged from answer times the run already stores, the `daily` rows' median (`p50`) over the checks that
+answered, so it needs no new table, column or query.
+
+- **Recent**: the last 3 days, today so far included. A service's recent figure is the mean of those days' medians,
+  each weighted by how many checks answered that day. It needs at least 24 answered checks (a day's worth); with
+  fewer it is null.
+- **Usual**: the 28 days before the recent ones. A service's usual figure is the median of those days' medians, each
+  day with at least one answered check. It needs at least 7 such days; with fewer it is null.
+- **Why these**: a day's median barely moves for one slow hour (it takes 12 slow hours in 24), and the recent mean
+  spreads even a slow day over three, so one slow hour, or one slow spell in an otherwise usual day, never flips the
+  badge. A median over 28 days is a usual speed a bad week can't drag. Three days still shows a real slowdown within
+  a day or two.
+- **Levels**, for a service with both figures (`speedLevel` in `@liveworkspace/status`), most severe first:
+  - **Performing Very Slowly**: recent at least 3 times its usual and at least 750 ms more, or recent of 4.5 s or
+    more (three times the slow line);
+  - **Performing Slowly**: recent at least 1.5 times its usual and at least 200 ms more, or recent over 1.5 s (the
+    slow line a single check is judged by);
+  - **Performing Normally**: anything else.
+    The ratio is against the service's own usual, so a service that is always 600 ms is normal at 600 ms; the floor in
+    ms keeps a fast service from crying wolf (80 ms to 130 ms is 1.6 times, and nobody notices). The fixed lines catch
+    a service whose usual is itself slow.
+- **Not enough data**: a service with either figure null is not judged. A group or the page with no judged service
+  shows a neutral badge, **Not Enough Data**, never Normal or Slow.
+- **Roll-up**: a group's level is the most severe level among its judged services, and the page's among every judged
+  service on the page, so a slowdown in one service is never averaged away; the badge's card names that service.
+  Derived services (the realtime rooms, the router) count like the rest, as they do for uptime. The figures a group
+  or the page shows when it is Normal are the medians of its judged services' recent and usual figures.
 
 Before the first run, or with no database, both answer `{"v":1,"at":null,…}` with nothing in them, and the page
 shows its live checks only.
@@ -176,6 +213,9 @@ Measured locally (`wrangler dev`, D1's own `rows_read` and `rows_written`, Octob
   hour's 35 checks from 90 days before, and once a day 35 days, so about 110 rows written a run. That is about
   93,000 rows read and 2,600 written a day per environment, well inside D1's free allowance.
 - **Rows**: 35 checks an hour, 840 a day, about 75,600 kept; 35 `daily` rows a day, 3,150 kept.
+- **Speed**: the `daily` read adds its `p50` column, from the same rows: no extra query or row read. About 25
+  bytes a service in the stored answer (under 1 KB for every service). The page works out the levels and roll-ups
+  from those numbers (fewer than 40 services, no sums over days), with no request of its own.
 - **Uptime**: each group's and the page's are summed from the same `daily` rows the snapshot already reads, in the
   same pass, so they add no query, no row read and no index; about 200 bytes to the stored answer (seven numbers).
 - **A read**: one row by primary key, then the edge cache for 2 minutes. `/api/status/history` for every service

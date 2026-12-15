@@ -8,8 +8,11 @@ import {
   hasRuns,
   incidentsByService,
   loadHistory,
+  speedDetail,
+  speedHint,
   stripSummary,
   uptimeLabel,
+  windowSpeed,
   windowUptime,
   windowWords,
 } from './history';
@@ -176,5 +179,58 @@ describe('the uptime figures', () => {
     expect(windowUptime(h, 'livedesign')).toBeNull();
     expect(windowUptime(sampleHistory(), 'livediagram')).toBeNull();
     expect(windowUptime(null, 'all')).toBeNull();
+  });
+});
+
+// liveworkspace/docs/specs/009-status/status.md "Performance": the words of a badge's card and the page tile's hint.
+describe('speed', () => {
+  const withSpeed = (services: Record<string, [number | null, number | null]>): StatusHistory => ({
+    ...sampleHistory(),
+    speed: { recent: 3, usual: 28, services },
+  });
+  const nameOf = (id: string) => `[${id}]`;
+  const ids = ['a:x', 'a:y', 'a:z'];
+
+  it('gives the typical answer and its windows when normal, saying how many were judged', () => {
+    const h = withSpeed({ 'a:x': [100, 90], 'a:y': [1200, 1150], 'a:z': [null, 100] });
+    const r = windowSpeed(h, 'a', ids);
+    expect(r.level).toBe('normal');
+    expect(speedDetail(r, h, nameOf)).toBe(
+      'Typical answer 650 ms over the last 3 days, against a usual 620 ms over the 28 days before. All 2 services judged are at their usual speed; 1 more has too few checks yet.',
+    );
+    expect(speedHint(r, h)).toBe('650 ms typical, last 3 days');
+    const one = withSpeed({ 'a:x': [100, 90] });
+    expect(speedDetail(windowSpeed(one, 'a', ids), one, nameOf)).toBe(
+      'Typical answer 100 ms over the last 3 days, against a usual 90 ms over the 28 days before. The one service judged is at its usual speed.',
+    );
+  });
+
+  it('names the service furthest from its usual speed when slower', () => {
+    const h = withSpeed({ 'a:x': [100, 90], 'a:y': [12_000, 1000] });
+    const r = windowSpeed(h, 'a', ids);
+    expect(r.level).toBe('very');
+    expect(speedDetail(r, h, nameOf)).toBe(
+      'Furthest from its usual speed: [a:y], 12 s over the last 3 days, against a usual 1.0 s over the 28 days before. 1 of 2 services slower than usual.',
+    );
+    expect(speedHint(r, h)).toBe('1 of 2 slower than usual');
+  });
+
+  it('says what it takes to judge when nothing can be, with or without the field', () => {
+    for (const h of [withSpeed({ 'a:x': [null, null] }), sampleHistory(), null]) {
+      const r = windowSpeed(h, 'a', ids);
+      expect(r.level).toBeNull();
+      expect(speedDetail(r, h, nameOf)).toBe(
+        'Too few checks to judge the speed yet: it takes 24 answered checks over the last 3 days, and 7 days with answers in the 28 days before, to compare them.',
+      );
+      expect(speedHint(r, h)).toBe('too few checks yet');
+    }
+  });
+
+  it('names a one-day window in the singular', () => {
+    const h: StatusHistory = {
+      ...sampleHistory(),
+      speed: { recent: 1, usual: 1, services: { 'a:x': [100, 100] } },
+    };
+    expect(speedHint(windowSpeed(h, 'a', ids), h)).toBe('100 ms typical, last day');
   });
 });

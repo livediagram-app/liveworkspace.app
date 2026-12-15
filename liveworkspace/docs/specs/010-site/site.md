@@ -620,6 +620,21 @@ window, the group shows no figure, never a default 100%. The figure and the page
 Uptime, Last 90 Days" (the window in days, from the history), and show those words in the shared tooltip on hover or
 focus. On a phone the figure wraps with the summary under the group's logo.
 
+**Performance**, beside each Uptime: whether the services have been answering at their usual speed, from the
+history's `speed` ([status.md "Performance"](../009-status/status.md#performance)): **Performing Normally**,
+**Performing Slowly** or **Performing Very Slowly**, each an icon and the words (green, amber, orange), never colour
+alone, and **Not Enough Data** in grey when nothing could be judged (an answer stored before the field, or too few
+checks), never a false Normal. A group's badge sits right after its Uptime chip ("99.95% Uptime", "Performing
+Normally", "All 7 up"); the page's is a **Performance** tile right after the Uptime tile, its hint the typical
+answer ("142 ms typical, last 3 days"). Each badge is a button: hovering, focusing or tapping it opens a card under
+it (above it in the hero, whose bottom would cut it off) with the level, the figure and its windows: when Normal, the
+typical (median) answer over the last 3 days against the usual over the 28 days before; when slower, the service
+furthest from its usual speed, by name, with its two figures, and how many services are slower than usual; when
+neutral, what it takes to judge. A second tap, Escape, or the pointer or focus leaving closes it. The card's words
+are also the badge's description to assistive tech. While the history is read, each header keeps the badge's room as
+it does the Uptime chip's, and the tile reads "—", so nothing moves when it lands. On a phone the tile spans both
+columns, and the badge wraps with the header's other chips. The legend says what the levels mean.
+
 Groups: liveworkspace first (its wordmark), then each app in `@liveworkspace/sites` order under its own logo,
 never a coloured dot, each with its own summary and an anchor (`#livediagram`). Under the summary, a jump link per
 group carries the group's state as the rows do, an icon and words ("All up", "1 slow", "2 down"), never a dot. The page follows the site's

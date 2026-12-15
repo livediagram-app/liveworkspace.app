@@ -10,6 +10,7 @@ import {
   lucideCpu,
   lucideFolder,
   lucideGlobe,
+  lucideHourglass,
   lucideImage,
   lucideInfo,
   lucideKey,
@@ -19,12 +20,14 @@ import {
   lucideRoute,
   lucideSignal,
   lucideSparkles,
+  lucideTimer,
   lucideTriangleAlert,
   lucideUsers,
 } from '@liveworkspace/icons/lucide';
 import { Tooltip } from '@liveworkspace/ui';
-import type { ReactNode } from 'react';
-import { formatUptime, uptimeLabel } from '@/lib/status/history';
+import { type KeyboardEvent, type ReactNode, useId, useState } from 'react';
+import type { SpeedLevel } from '@liveworkspace/status';
+import { formatUptime, SPEED_WORDS, uptimeLabel } from '@/lib/status/history';
 import type { Overall, ServiceState } from '@/lib/status/probe';
 import type { IconName } from '@liveworkspace/status';
 
@@ -193,6 +196,122 @@ export function UptimeFigure({
         {variant === 'chip' ? <span className="text-optical-line"> Uptime</span> : null}
       </span>
     </Tooltip>
+  );
+}
+
+type SpeedLook = { icon: ReturnType<typeof lucideGlyph>; chip: string; ink: string };
+
+// A performance level's look (liveworkspace/docs/specs/010-site/site.md "Status", "Performance"): an icon and the words
+// always, the colour only beside them. The chip's tints are the state badges'; `ink` is the page tile's words.
+export const SPEED_LOOK: Record<SpeedLevel | 'none', SpeedLook> = {
+  normal: {
+    icon: lucideGlyph(lucideTimer, 14),
+    chip: STATE_LOOK.up.badge,
+    ink: 'text-emerald-700 dark:text-emerald-300',
+  },
+  slow: {
+    icon: lucideGlyph(lucideHourglass, 14),
+    chip: STATE_LOOK.slow.badge,
+    ink: 'text-amber-700 dark:text-amber-300',
+  },
+  very: {
+    icon: lucideGlyph(lucideHourglass, 14),
+    chip: 'bg-orange-50 text-orange-800 ring-orange-600/25 dark:bg-orange-400/10 dark:text-orange-300 dark:ring-orange-400/25',
+    ink: 'text-orange-700 dark:text-orange-300',
+  },
+  none: {
+    icon: lucideGlyph(lucideTimer, 14),
+    chip: STATE_LOOK.checking.badge,
+    ink: 'text-slate-600 dark:text-slate-300',
+  },
+};
+
+// A performance badge (liveworkspace/docs/specs/010-site/site.md "Status", "Performance"): the level as an icon and
+// words, a button whose card (the level, the figure and its windows) opens on hover, focus or a tap, and closes on a
+// second tap, Escape, or the pointer or focus leaving. The card is placed against the nearest positioned ancestor (the
+// group header's chip row, the page tile), so it spans that rather than running off a phone's edge. Its words are the
+// button's description too, read whether or not the card is drawn.
+export function SpeedBadge({
+  level,
+  detail,
+  variant = 'chip',
+}: {
+  level: SpeedLevel | null;
+  detail: string;
+  // `chip` in a group's header, its card below; `plain` in the page's tile, its card above (the hero would cut it).
+  variant?: 'chip' | 'plain';
+}) {
+  const key = level ?? 'none';
+  const look = SPEED_LOOK[key];
+  const Icon = look.icon;
+  const words = SPEED_WORDS[key];
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  // Opened by a click or tap: the pointer leaving keeps it open, a second press closes it.
+  const [pinned, setPinned] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setPinned(false);
+  };
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'Escape' && open) {
+      e.stopPropagation();
+      close();
+    }
+  };
+  return (
+    <>
+      <button
+        type="button"
+        data-speed={key}
+        aria-expanded={open}
+        aria-describedby={`${id}-detail`}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setOpen(true);
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse' && !pinned) setOpen(false);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={close}
+        onClick={() => {
+          if (pinned) close();
+          else {
+            setPinned(true);
+            setOpen(true);
+          }
+        }}
+        onKeyDown={onKey}
+        className={
+          variant === 'chip'
+            ? `relative touch-target-y inline-flex shrink-0 cursor-default items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ring-1 ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lw-ink)] dark:focus-visible:outline-[var(--lw-ink-dark)] ${look.chip}`
+            : `inline-flex cursor-default items-center gap-1.5 rounded-md font-sans text-sm font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-white ${look.ink}`
+        }
+      >
+        <span aria-hidden className="inline-flex">
+          <Icon />
+        </span>
+        <span className="text-optical-line">{words}</span>
+      </button>
+      <span id={`${id}-detail`} hidden>
+        {detail}
+      </span>
+      {open ? (
+        <span
+          aria-hidden
+          data-speed-card
+          className={`pointer-events-none absolute inset-x-0 z-20 block w-auto rounded-xl border border-slate-200 bg-white p-3 text-left font-sans text-xs leading-relaxed font-normal whitespace-normal text-slate-600 shadow-lg shadow-slate-900/10 sm:left-auto sm:w-72 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:shadow-black/40 ${variant === 'chip' ? 'top-full mt-2' : 'bottom-full mb-2 sm:left-0'}`}
+        >
+          <span className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+            <span className={`inline-flex ${look.ink}`}>
+              <Icon />
+            </span>
+            {words}
+          </span>
+          <span className="mt-1 block">{detail}</span>
+        </span>
+      ) : null}
+    </>
   );
 }
 
