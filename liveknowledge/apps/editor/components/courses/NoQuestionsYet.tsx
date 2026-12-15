@@ -65,7 +65,7 @@ export function NoQuestionsYet({
         <Choice
           scene={<WriteScene />}
           title="Write a Question"
-          line="Pick a style, from Multiple Choice to a Sign-off, and write it yourself."
+          line="Pick a style and write it yourself."
           onPress={onWrite}
         />
         <Choice
@@ -73,8 +73,8 @@ export function NoQuestionsYet({
           title="Draft for Me"
           line={
             canDraft
-              ? 'AI reads the page and drafts three questions for you to add, change or dismiss.'
-              : 'This page holds as many questions as it can.'
+              ? 'AI drafts three for you to review.'
+              : 'This page has as many as it can hold.'
           }
           badge="AI"
           disabled={!canDraft}

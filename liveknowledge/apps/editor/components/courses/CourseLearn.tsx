@@ -179,7 +179,7 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
           <div className="min-w-0 xl:flex-1 xl:overflow-y-auto">
             <StepPage session={session} tab={step.tab} title={step.title} />
           </div>
-          <div className="flex min-w-0 flex-col gap-4 border-slate-200 px-4 pt-2 pb-8 sm:px-6 xl:w-[26rem] xl:shrink-0 xl:overflow-y-auto xl:border-l xl:px-5 xl:pt-5 xl:pb-24 2xl:w-[30rem] dark:border-slate-800">
+          <div className="flex min-w-0 flex-col gap-4 border-slate-200 px-4 pt-2 pb-8 sm:px-6 xl:w-[24rem] xl:shrink-0 xl:overflow-y-auto xl:border-l xl:px-5 xl:pt-5 xl:pb-24 2xl:w-[27rem] dark:border-slate-800">
             {step.check === 'read' || questions.length === 0 ? (
               <section className="flex flex-col items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50/60 p-5 sm:flex-row sm:items-center dark:border-brand-400/30 dark:bg-brand-500/10">
                 <span className="text-brand-700 dark:text-brand-300">

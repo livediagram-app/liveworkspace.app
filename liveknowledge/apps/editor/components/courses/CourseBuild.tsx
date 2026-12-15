@@ -514,7 +514,7 @@ function Content({
           </button>
         </div>
       </aside>
-      <div className="min-w-0 flex-1 border-slate-200 px-4 pt-5 pb-24 sm:px-6 lg:overflow-y-auto xl:order-3 xl:w-[28rem] xl:flex-none xl:border-l xl:px-5 2xl:w-[32rem] dark:border-slate-800">
+      <div className="min-w-0 flex-1 border-slate-200 px-4 pt-5 pb-24 sm:px-6 lg:overflow-y-auto xl:order-3 xl:w-[24rem] xl:flex-none xl:border-l xl:px-5 2xl:w-[27rem] dark:border-slate-800">
         {!step ? (
           <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-14 text-center dark:border-slate-700">
             <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
