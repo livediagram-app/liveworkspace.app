@@ -119,6 +119,9 @@ Jira), by an alias ("g suite", "ms teams", "office 365", "sfdc"), by what it is 
 group's name ("chat and meetings"). The MCP's `search_icons` names the Brands set in its description, so an agent
 drawing a tool landscape finds `brand-slack` as it finds `aws-lambda`.
 
+The Search panel ranks a mark whose name or alias is spelled whole above one whose keywords merely hold the words
+scattered: "ms teams" lists Microsoft Teams (its alias) before Basecamp (whose "teams" holds an "ms").
+
 ## Upkeep
 
 Brands redraw their marks (Atlassian in 2025, Microsoft 365). Refreshing is deliberate, never a batched Dependabot

@@ -66,6 +66,17 @@ The glyph takes its band from the moment editing starts, so the inline editor si
 A caption never disappears into its band: on a small icon the caption draws past its band, over the art, rather than
 being clipped.
 
+## The caption reads in whole words
+
+The caption is laid out by `fitIconCaption` (`fitIconCaption` in `../packages/element-model/src/svg-render-primitives.ts`,
+laid out on the canvas by `iconCaptionFit` in `../packages/workbench/src/components/canvas/icon-caption-fit.ts`). A
+caption wraps only between words, never inside one: "Confluence" never becomes "Confluenc" / "e". A word too wide for
+its band first steps the caption down to the largest size at which every word fits (no smaller than 10px); one still
+too wide there ends in an ellipsis. A caption is held to three lines. A centre caption hangs from the glyph's side of
+its band (a bottom caption from the band's top, a top caption from its foot), so a second line grows away from the
+mark, past the element's edge if it must, and never rides up over it. The canvas and every export (PNG, SVG, PDF) lay
+a caption out with the same helper and measure, so they break it at the same words.
+
 ## Connectors attach to the mark
 
 Arrow anchors on a Technology icon sit on the mark's rectangle (`techIconMarkBounds`, `shape-outline.ts`), not the

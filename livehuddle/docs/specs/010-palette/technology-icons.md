@@ -204,8 +204,9 @@ of the art and run a left/right caption under the mark. The caption gets the com
 of the glyph band and aligns within it so every combo reads cleanly:
 
 - **Centre captions** keep the full width and take the vertical band the
-  glyph doesn't: top → the top 36%, top-anchored; bottom → the bottom 36%,
-  bottom-anchored. Middle-centre is not a caption: see below.
+  glyph doesn't: top → the top 36%, hung from its foot; bottom → the bottom
+  36%, hung from its top, so each sits beside the mark and grows away from it.
+  Middle-centre is not a caption: see below.
 - **Left/right captions** are confined to their half of the box (text wraps
   at the half, never under the glyph) and are **vertically centred on the
   glyph's row** (the same 6–64% / full-height / 36–94% row the band uses for
@@ -224,11 +225,20 @@ the art itself.
 `iconCaptionBand` both return the whole box for it, and the editor's
 `iconBandClass` / `captionBandClass` mirror them, so exports match.
 
+**The caption reads in whole words** (`fitIconCaption` in `../packages/element-model/src/svg-render-primitives.ts`,
+laid out on the canvas by `iconCaptionFit` in `../packages/workbench/src/components/canvas/icon-caption-fit.ts`). A
+caption wraps only between words, never inside one: "Confluence" never becomes "Confluenc" / "e". A word too wide for
+its band first steps the caption down to the largest size at which every word fits (no smaller than 10px); one still
+too wide there ends in an ellipsis. A caption is held to three lines. A centre caption hangs from the glyph's side of
+its band (a bottom caption from the band's top, a top caption from its foot), so a second line grows away from the
+mark, past the element's edge if it must, and never rides up over it. The canvas and every export (PNG, SVG, PDF) lay
+a caption out with the same helper and measure, so they break it at the same words.
+
 **A caption never disappears into its band.** The band is a fraction of the
 box, so on a small icon (a 40px zone glyph has a ~14px bottom band) a fixed
 text size plus the padding preset is taller than the band. The caption then
-draws past its band, over the art, rather than being clipped to a sliver: an
-icon's caption does not clip, and it paints after the glyph, so it sits on top.
+draws past its band, away from the art, rather than being clipped to a sliver: an
+icon's caption does not clip.
 
 **While a label is typed, the glyph already holds its band.** The glyph moves
 aside for a caption from the moment editing starts, not once the first
