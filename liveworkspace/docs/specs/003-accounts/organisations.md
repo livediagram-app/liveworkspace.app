@@ -277,8 +277,9 @@ the sidebar (if we choose to add it there later)"). It is the same square logo a
 - **Who sets it.** The organisation's admins only, from **Organisation Logo** in its ⋯ menu ("Organisation Logo ·
   Set" once it has one), or by choosing its badge at the top of its page. A member, and a team's admin who is not
   the organisation's admin, sees it and cannot change it (`403 admin_only`; `404 not_found` for anyone outside it).
-- **Upload, crop, store.** PNG, JPEG, WebP or SVG, up to 5 MB, cropped to a square (drag and zoom) with a live preview
-  at its page's size and the sidebar's 24 px, stored as a 256 by 256 PNG or WebP data URL of at most 15 000
+- **Upload, crop, store.** PNG, JPEG, WebP or SVG, up to 5 MB, cropped to a square (drag and zoom, with Padding and a
+  Transparent, White or Colour Background, contrast checked: [accounts.md "Padding and background"](accounts.md#teams))
+  with a live preview at its page's size and the sidebar's 24 px, stored as a 256 by 256 PNG or WebP data URL of at most 15 000
   characters (an SVG drawn to pixels at the crop). The server checks the role, the body's size (`413 logo_too_large`)
   and that the logo is a square PNG or WebP of 64 to 256 pixels whose bytes match its type (`400 logo_invalid`).
 - **Where it is kept.** One `settings` row (owner `organisation:<id>`, scope `organisation-logo`): no new table, no

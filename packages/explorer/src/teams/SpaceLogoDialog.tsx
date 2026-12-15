@@ -2,9 +2,10 @@
 
 // Team Logo and Organisation Logo (liveworkspace/docs/specs/003-accounts/accounts.md "The team's logo", organisations.md
 // "The organisation's logo"): one dialog for both. It opens on the logo as it is (or the initials it stands in for)
-// with Upload or Replace and Remove Logo; a picked picture (PNG, JPEG, WebP or SVG, up to 5 MB, also dropped on it)
-// moves to the crop step, the square stage with zoom beside a live preview at the page's 56 px and the sidebar's
-// 24 px, and Save Logo keeps the crop as a 256 px square. A wrong or oversized file, and a refusal, say why in words.
+// with Upload or Replace, Adjust and Remove Logo; a picked picture (PNG, JPEG, WebP or SVG, up to 5 MB, also dropped
+// on it), or the logo it has (Adjust), moves to the crop step: the square stage with zoom, Padding and Background
+// (accounts.md "Padding and background") above a live preview at the page's 56 px and the sidebar's 24 px, and Save
+// Logo keeps the crop over its background as a 256 px square. A wrong or oversized file, and a refusal, say why.
 
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
 import { Button } from '@liveworkspace/ui';
@@ -21,14 +22,26 @@ import {
   encodeSquareLogo,
   logoFileProblem,
   browserLogoCodec,
+  readLook,
+  startingFill,
   type Crop,
+  type LogoFill,
+  type LogoLook,
 } from '@liveworkspace/settings-ui/square-logo';
 import { teamErrorMessage, type TeamResult } from '../data/teams';
 import { MUTED } from '../ui/classes';
 import { Dialog, DialogFooter } from '../ui/Dialog';
 import { initialsOf } from './team-details';
 
-type Picked = { url: string; image: HTMLImageElement; crop: Crop };
+type Picked = { url: string; image: HTMLImageElement; crop: Crop; look: LogoLook; fill: LogoFill };
+
+/** A stored logo's data URL as a Blob, so Adjust opens it the way a picked file opens. */
+function dataUrlBlob(url: string): Blob {
+  const comma = url.indexOf(',');
+  const type = url.slice(5, url.indexOf(';'));
+  const bytes = Uint8Array.from(atob(url.slice(comma + 1)), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type });
+}
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg';
 
@@ -68,20 +81,24 @@ export function SpaceLogoDialog({
     };
   }, [picked?.url]);
 
-  const pick = async (file: File | undefined) => {
+  const pick = async (file: Blob | undefined) => {
     if (!file) return;
     setError(null);
-    const problem = logoFileProblem(file);
+    const problem = file instanceof File ? logoFileProblem(file) : null;
     if (problem) return setError(problem);
     setBusy('read');
     try {
       const image = (await browserLogoCodec.decode(file)) as HTMLImageElement;
       const { width, height } = image;
       if (!width || !height) throw new Error('unreadable');
+      // Read once here, not per frame: whether it has transparent pixels, its edge's colour, its contrast.
+      const look = readLook(image);
       setPicked({
         url: URL.createObjectURL(file),
         image,
         crop: centredCrop({ width, height }, CROP_STAGE),
+        look,
+        fill: startingFill(look),
       });
     } catch {
       setError('That picture couldn’t be read. Choose another.');
@@ -105,7 +122,7 @@ export function SpaceLogoDialog({
     let logo: string;
     try {
       // The image's own size (an SVG with none drew at the box browserLogoCodec gave it), as the stage drew it.
-      logo = encodeSquareLogo(canvasDraw(picked.image, CROP_STAGE, picked.crop));
+      logo = encodeSquareLogo(canvasDraw(picked.image, CROP_STAGE, picked.crop, picked.fill));
     } catch {
       return setError(
         'That picture is too detailed to keep. Zoom in on part of it, or choose a simpler one.',
@@ -130,7 +147,7 @@ export function SpaceLogoDialog({
         title={title}
         subtitle={
           picked
-            ? 'Drag to move it, zoom to fit. The rounded square is what shows.'
+            ? 'Drag to move it, zoom or pad it to fit. The rounded square is what shows.'
             : `A square picture for ${name}, at the top of its page and beside its name.`
         }
         onClose={onClose}
@@ -154,6 +171,9 @@ export function SpaceLogoDialog({
               picture={pictureSize}
               crop={picked.crop}
               onCrop={(crop) => setPicked((p) => (p ? { ...p, crop } : p))}
+              fill={picked.fill}
+              onFill={(fill) => setPicked((p) => (p ? { ...p, fill } : p))}
+              look={picked.look}
               label={`Crop ${name}’s logo`}
             />
             <div
@@ -161,7 +181,13 @@ export function SpaceLogoDialog({
               data-logo-previews=""
             >
               <span className="flex min-w-0 items-center gap-2.5">
-                <CropPreview src={picked.url} picture={pictureSize} crop={picked.crop} size={56} />
+                <CropPreview
+                  src={picked.url}
+                  picture={pictureSize}
+                  crop={picked.crop}
+                  fill={picked.fill}
+                  size={56}
+                />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
                     <bdi>{name}</bdi>
@@ -176,6 +202,7 @@ export function SpaceLogoDialog({
                     src={picked.url}
                     picture={pictureSize}
                     crop={picked.crop}
+                    fill={picked.fill}
                     size={24}
                   />
                   <span className="truncate text-[13px] font-semibold text-brand-800 dark:text-brand-100">
@@ -218,7 +245,7 @@ export function SpaceLogoDialog({
             <span className="flex min-w-0 flex-1 flex-col gap-2">
               <span className={`text-[12.5px] leading-[18px] ${MUTED}`}>
                 {current
-                  ? `This is ${name}’s logo. Replace it, or remove it to show the ${who}’s initials.`
+                  ? `This is ${name}’s logo. Adjust its padding and background, replace it, or remove it to show the ${who}’s initials.`
                   : 'Drop a picture here, or choose one. PNG, JPEG, WebP or SVG, up to 5 MB.'}
               </span>
               <span className="flex flex-wrap gap-2">
@@ -231,6 +258,17 @@ export function SpaceLogoDialog({
                 >
                   {current ? 'Replace' : 'Upload a Picture'}
                 </Button>
+                {current ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy !== null}
+                    data-logo-adjust=""
+                    onClick={() => void pick(dataUrlBlob(current))}
+                  >
+                    Adjust
+                  </Button>
+                ) : null}
                 {current ? (
                   <Button
                     size="sm"

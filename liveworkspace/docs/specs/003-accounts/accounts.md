@@ -71,7 +71,24 @@ where the initials show, and on the sidebar"). A team has an optional square log
   are a document's roles, never a team's) sees the logo and cannot change it: the server answers `403 admin_only`.
 - **What it is.** A picture the person picks (PNG, JPEG, WebP or SVG, up to 5 MB), cropped to a square in the browser
   with a simple crop step (drag to move it, a slider or the wheel to zoom) and a live preview at the sidebar's size,
-  then stored as a 256 by 256 PNG or WebP data URL. An SVG is drawn to pixels at the crop, so no SVG (and no script
+  then stored as a 256 by 256 PNG or WebP data URL.
+- **Padding and background** (Work Tracker 1834; owner, 2026-12-15: "I find it punches in too close to a lot of
+  logos and might want to add padding to reduce the logo size", and "transparency in an image should be supported?
+  right now I always get a white background"). The crop step zooms out past edge to edge, down to the whole picture
+  at half the square, and while the picture is smaller than the square on a side it can be dragged anywhere within
+  it. A **Padding** switch beside zoom (None, Small, Medium, Large: the whole picture with 0, 8, 15 or 22% of the
+  square clear on each side, centred) is the quick way there; it shows the step the zoom is at, or none when the
+  slider, wheel or keys have put it between steps or cropped in. A **Background** switch picks what fills the square
+  behind the picture: **Transparent** (the default for a picture with transparent pixels; the stage shows a
+  checkerboard there), **White**, or a **Colour** (sampled from the main colour of the picture's edge, else slate 900, changed with a
+  colour well). An opaque picture starts on its edge's colour (white for a white-ground logo, so it looks as before).
+  Transparent stays transparent: the saved square keeps its alpha, and the logo shows the surface behind it in both
+  themes. **Contrast is checked**: with Transparent, when too little of the mark (under a quarter of its pixels)
+  reaches 3:1 against the dark theme's surface (slate 900) or the light theme's (white), a line under the switch says
+  so ("This logo is dark, so it will be hard to see in dark mode.") with one press to fix it (**Use White**, or **Use
+  Dark** for a light mark). The previews at 56 and 24 px and the saved square show the padding and background
+  exactly. **Adjust**, beside Replace, opens the logo it has in the crop step (at None, its own background), so
+  padding is added without finding the file again. An SVG is drawn to pixels at the crop, so no SVG (and no script
   in one) ever reaches the server. The encoder lowers WebP quality until it fits 15 000 characters (about 11 KB),
   then, for a very detailed picture, a smaller side (192, then 128): never under 128, twice the largest place it shows.
 - **What the server checks.** The admin role (`403 admin_only`, `404 not_found` for someone outside the team), that
@@ -90,7 +107,9 @@ where the initials show, and on the sidebar"). A team has an optional square log
   (`GET /api/account/brand-kit/team-logos`), kept for the page's life, never a request per team or per render; a save
   updates the kept logos at once.
 - **How it is drawn.** The shared square logo (`SquareLogo`, `@liveworkspace/settings-ui/square-logo`): the picture
-  filling a rounded square on a white ground with a hairline ring in both themes, at 20 or 24 px in the sidebar and
+  filling a rounded square with a hairline ring in both themes, on no ground of its own: a transparent logo shows the
+  surface behind it, and a logo saved with White or a colour carries that fill in its pixels (Work Tracker 1834;
+  logos saved before it drew on white and now show their own pixels, so an opaque one looks as it did), at 20 or 24 px in the sidebar and
   rail, 40 px in lists and 56 px (48 on a phone) at the top of a page. The team's name beside it names it, so the
   picture is decorative (`alt=""`).
 - **Audited.** Setting, replacing or removing it writes `team_logo_changed` (`detail.removed` `'true'` when removed)

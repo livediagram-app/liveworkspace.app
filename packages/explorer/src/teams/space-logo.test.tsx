@@ -124,15 +124,29 @@ const choose = (f: File) => {
   fireEvent.change(input, { target: { files: [f] } });
 };
 
+/** A 2D context whose pixels read as `rgba` everywhere (opaque white unless given), its fills recorded. */
+function canvas(rgba: [number, number, number, number] = [255, 255, 255, 255]) {
+  const ctx = {
+    fillStyle: '',
+    fills: [] as string[],
+    fillRect: vi.fn(() => ctx.fills.push(ctx.fillStyle)),
+    drawImage: vi.fn(),
+    getImageData: (_x: number, _y: number, w: number, h: number) => {
+      const data = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0; i < data.length; i += 4) data.set(rgba, i);
+      return { data };
+    },
+  };
+  return ctx as unknown as CanvasRenderingContext2D & { fills: string[] };
+}
+
 beforeEach(() => {
   localStorage.clear();
   // jsdom draws nothing: a decoded picture is a sized image, and the canvas answers a small WebP.
   vi.spyOn(browserLogoCodec, 'decode').mockImplementation(async () =>
     Object.assign(document.createElement('img'), { width: 400, height: 200 }),
   );
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-    drawImage: vi.fn(),
-  } as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(canvas());
   vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(SAVED);
   URL.createObjectURL = vi.fn(() => 'blob:picked');
   URL.revokeObjectURL = vi.fn();
@@ -154,6 +168,19 @@ describe('a team’s logo', () => {
     // The live preview at the page's size and the sidebar's.
     expect(dialog.querySelector('[data-logo-preview="56"]')).toBeTruthy();
     expect(dialog.querySelector('[data-logo-preview="24"]')).toBeTruthy();
+    // An opaque white-ground picture starts on White, as logos always looked; Large pads it.
+    const background = within(dialog).getByRole('group', { name: 'Background' });
+    expect(
+      within(background).getByRole('button', { name: 'White' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Large' }));
+    expect(
+      (await within(dialog).findByRole('button', { name: 'Large' })).getAttribute('aria-pressed'),
+    ).toBe('true');
+    // The previews show the padding: the 400 by 200 wordmark at 56% of the 56 px square, centred.
+    const preview = dialog.querySelector('[data-logo-preview="56"] img') as HTMLImageElement;
+    expect(parseFloat(preview.style.width)).toBeCloseTo(56 * 0.56);
+    expect(parseFloat(preview.style.left)).toBeCloseTo(56 * 0.22);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Logo' }));
     await waitFor(() => expect(host.setTeamLogo).toHaveBeenCalledWith('t1', SAVED));
     expect(await screen.findByText('Team logo saved.')).toBeTruthy();
@@ -239,6 +266,67 @@ describe('a team’s logo', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Choose Another' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Team Logo' })).toBeNull());
+  });
+});
+
+describe('a logo’s padding and background', () => {
+  it('starts a transparent picture on Transparent and saves it with nothing painted behind it', async () => {
+    const ctx = canvas([220, 38, 38, 128]);
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(ctx);
+    const host = fakeHost(details());
+    page({ kind: 'team', id: 't1' }, host);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a Team Logo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Team Logo' });
+    choose(file('mark.png', 'image/png'));
+    const stage = await within(dialog).findByRole('group', { name: 'Crop Design’s logo' });
+    expect(stage.getAttribute('data-logo-fill')).toBe('transparent');
+    expect(within(dialog).queryByRole('status')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Logo' }));
+    await waitFor(() => expect(host.setTeamLogo).toHaveBeenCalledWith('t1', SAVED));
+    expect(ctx.fills).toEqual([]);
+  });
+
+  it('says a dark transparent mark is hard to see in dark mode, and Use White saves it on white', async () => {
+    const ctx = canvas([15, 23, 42, 200]);
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(ctx);
+    const host = fakeHost(details());
+    page({ kind: 'team', id: 't1' }, host);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a Team Logo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Team Logo' });
+    choose(file('mark.png', 'image/png'));
+    expect((await within(dialog).findByRole('status')).textContent).toContain(
+      'hard to see in dark mode',
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Use White' }));
+    await waitFor(() => expect(within(dialog).queryByRole('status')).toBeNull());
+    expect(
+      (dialog.querySelector('[data-logo-preview="24"]') as HTMLElement).style.backgroundColor,
+    ).toBe('rgb(255, 255, 255)');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Logo' }));
+    await waitFor(() => expect(host.setTeamLogo).toHaveBeenCalled());
+    expect(ctx.fills[0]).toBe('#ffffff');
+  });
+
+  it('adjusts the logo it has: Adjust opens it in the crop step as saved, to pad it', async () => {
+    const host = fakeHost(details({ logo: LOGO }));
+    page({ kind: 'team', id: 't1' }, host);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change Team Logo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Team Logo' });
+    vi.mocked(browserLogoCodec.decode).mockImplementationOnce(async (blob) => {
+      // The saved logo's own bytes, as a WebP.
+      expect(blob.type).toBe('image/webp');
+      expect(blob.size).toBe(30);
+      return Object.assign(document.createElement('img'), { width: 256, height: 256 });
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Adjust' }));
+    // As saved: edge to edge (None), on its own white ground.
+    const padding = await within(dialog).findByRole('group', { name: 'Padding' });
+    expect(within(padding).getByRole('button', { name: 'None' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    fireEvent.click(within(padding).getByRole('button', { name: 'Small' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Logo' }));
+    await waitFor(() => expect(host.setTeamLogo).toHaveBeenCalledWith('t1', SAVED));
   });
 });
 
