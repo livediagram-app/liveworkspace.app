@@ -214,7 +214,9 @@ center`, or shrink-wrapped content (its in-flow children, text and gaps fill the
    names its intent.
 3. **Text, vertical.** For each own text node: `ctx.font` from its computed style;
    `baseline = firstClientRect.top + measureText('H').fontBoundingBoxAscent`;
-   `capMid = baseline - measureText('H').actualBoundingBoxAscent / 2`; offset `capMid - boxMidY`.
+   `capMid = baseline - capHeight / 2`; offset `capMid - boxMidY`. `capHeight` is `measureText('H').actualBoundingBoxAscent`
+   read with the font set 64 times its size and divided back: at the text's own size Chromium 160 on Linux reads a
+   whole-pixel bound (Liberation Mono's 8.26px H at 12px read 9, a lane count that paints centred read 0.55px high).
    Text rendered in capitals (by content, or `text-transform: uppercase`) is judged by its own ink
    instead (a third screenshot, hiding only the glyph fill). A tailed capital (Q, J) runs past the baseline
    by design, so for that reading it stands in as its tail-less twin (O, I: same cap shape and overshoot),

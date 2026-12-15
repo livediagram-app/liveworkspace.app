@@ -124,19 +124,26 @@ export function discover(args: { attr: string; shape: typeof SHAPE; tol: number 
     ascents.set(key, ascent);
     return ascent;
   };
+  // The face's cap height: its H, measured at 64 times the size and divided back. At the text's own size Chromium 160
+  // on Linux reads a whole-pixel bound (Liberation Mono's 8.26px H at 12px read 9), which set a lane count that
+  // paints centred 0.55px high; at 64 times the size a pixel is a 64th of what it was.
+  const CAP_SCALE = 64;
+  const capHeight = (cs: CSSStyleDeclaration): number => {
+    const size = parseFloat(cs.fontSize) * CAP_SCALE;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    return ctx.measureText('H').actualBoundingBoxAscent / CAP_SCALE;
+  };
   const capBand = (node: Text) => {
     // The rect is the em box under any `text-box` trim, so its top plus the face's layout ascent is the
     // layout baseline exactly.
     const host = node.parentElement!;
     const cs = getComputedStyle(host);
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const m = ctx.measureText('H');
     const range = document.createRange();
     range.selectNodeContents(node);
     const rect = range.getClientRects()[0];
     if (!rect) return null;
     const baseline = rect.top + layoutAscent(cs);
-    return { baseline, mid: baseline - m.actualBoundingBoxAscent / 2 };
+    return { baseline, mid: baseline - capHeight(cs) / 2 };
   };
   // Text that renders: a node under `display: none` (a label a container query hides) has no boxes, and its empty
   // rect at the viewport's origin once read as content hundreds of pixels off the shape's centre.
