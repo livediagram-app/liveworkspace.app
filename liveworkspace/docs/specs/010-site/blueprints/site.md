@@ -104,6 +104,13 @@ row is unchanged. With the card
 open, a tap on the logo is not intercepted and follows the link. Outside taps close it through `useClickOutside`, as
 before.
 
+### The current site's row (`packages/ui/src/SiteSwitcher.tsx`)
+
+A click on the current site's row, its preview pane or the phone's account strip is cancelled (`preventDefault`) and
+only closes the card when the link's address, resolved against the page's, is the page's own (origin, path and query;
+the hash ignored): `isThisPage(href)`. A modified click (Cmd, Ctrl, Shift, Alt or a middle button) is never
+cancelled. No header passes `hrefFor` on the Explorer, so every row there is the site's home (Work Tracker 1866).
+
 ### Old addresses
 
 `/account`, `/account/settings…` and `/account/tokens` send the browser to `/explorer?settings=<section>`, the anchor

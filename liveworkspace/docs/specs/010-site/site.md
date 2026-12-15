@@ -724,8 +724,8 @@ built once here. It is shown here and, through each switched-on app's router, at
   window's edge at 640 to 1023px. On a phone the Explorer's sections bar sits right
   under it, full width, and the two stay stuck to the top together as the page scrolls; the bar names the view on
   screen and opens the sidebar full screen ([one-explorer.md "The sidebar"](../004-index/one-explorer.md#the-sidebar), On a phone).
-  On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
-  view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
+  On the Explorer, the switcher's rows lead to each site's landing page, as on every other page
+  ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
   (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Google Drive's sync icon** (only while the person's Drive is connected; [drive.md](../005-drive/drive.md#the-explorers-sync-indicator)), **Settings**, **Notifications** (the bell) and
   **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), Search and

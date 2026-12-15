@@ -72,26 +72,22 @@ step for the Explorer or a landing page, one click away through the logo (Novemb
 
 ## On an Explorer page
 
-On the Explorer (`/explorer` and every view under it, on liveworkspace.app and on each app's own
-address), the switcher keeps you on the Explorer: each app's row goes to **that app's Explorer at
-the same view** (`livediagram.app/explorer/inbox` → `liveplanner.app/explorer/inbox`), and
-liveworkspace's row to liveworkspace.app's Explorer at that view, in no app (every app's work). The
-app whose address the page is on is the one marked; on liveworkspace.app it is liveworkspace.
+On the Explorer (`/explorer` and every view under it), each site's row goes to **that site's landing page**, its
+home (`liveplanner.app`), as it does on every other public page (Work Tracker 1866). The app whose address the page is
+on is the one marked; on liveworkspace.app it is liveworkspace.
 
-- **What carries over**: the path under `/explorer` and the query (`?id=` of a folder or team,
-  `?q=` of a search or lens, `?settings=`). Folders and teams are the account's, not an app's
-  ([one-explorer.md](../004-index/one-explorer.md)), so their ids open on every app.
-- **What doesn't**: the query that only speaks on arrival or hands over to one app (`from`,
-  `ended`, `trashed`, `title`, `convert`, `item`), and the hash. A view the target doesn't have
-  opens its Explorer's Home instead: Offline (`/explorer/offline`) on liveworkspace.app, which
-  can't read an app's offline list, and an app's Image Gallery (`/explorer/images`) or Shape
-  Libraries (`/explorer/shape-libraries`) where it keeps none (the registry's `imagesPath` and
-  `shapeLibrariesPath` say which apps do; liveworkspace.app shows the last app's).
-- **How**: `explorerSwitchHref(pathname, search)` in `@liveworkspace/sites` turns the page's
-  address into each site's link (null off the Explorer), and the shared `SiteSwitcher` takes it as
-  `hrefFor`. Only the Explorer's and the Community's headers pass one; every other header's switcher still goes to
-  each site's home. The links are worked out from the address the page already has, once per move
-  within the Explorer: no request.
+It used to open each app's Explorer at the same view. Since the Explorer lives on liveworkspace.app alone
+([one-explorer.md "One Explorer, on liveworkspace.app"](../004-index/one-explorer.md#one-explorer-on-liveworkspaceapp)),
+an app's `/explorer/…` sends the browser straight back to the same page on liveworkspace.app, so picking an app just
+reloaded the page the person was on (owner, 2026-12-15: "instead take me to that apps landing page"). Moving between
+the apps' work on the Explorer is the header's Which apps picker's job.
+
+## The current site's row
+
+The row of the site you're on is marked "here" (`aria-current="page"`). When it leads to the page already open (the
+same address, the hash aside), a click on it, on its preview pane or on the phone's liveworkspace strip only closes the
+card: it never reloads the page. Anywhere else (the Explorer, whose liveworkspace row leads to liveworkspace.app's
+home) it is a link like any other.
 
 ## On a Community page
 
