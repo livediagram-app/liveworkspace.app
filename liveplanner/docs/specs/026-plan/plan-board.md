@@ -818,7 +818,8 @@ In Plan mode:
       - **Picking** a column moves the card at once (the same save as the Details picker, so everyone sees it live),
         a light haptic tick where the device has one, and the sheet slides away. The pill eases to the new colour
         and name (at once with reduced motion), and a toast says "Moved to In Progress" with **Undo** for its few
-        seconds, putting the card back in the column it left. Picking the current column only closes the sheet. A
+        seconds, putting the card back in the column it left together with when it entered it, in one write, so its
+        days in that column read as before and never "Today" (as the card layouts' status track does). Picking the current column only closes the sheet. A
         swipe down, a press outside it or Escape closes it without a change; neither the press nor Escape closes the
         card (a clear scrim over the screen takes the press, so the panel's backdrop never sees it).
       - **Share roles**: an Editor and a Participant (who edit cards) move a card from it; a Viewer sees the pill

@@ -5,7 +5,6 @@
 // whoever may edit it (with an Undo, as the header pill's move has); a Viewer reads it. Below 640 px it folds to one
 // bar of segments, "Step 3 of 5" and Move to {next}.
 import {
-  STATUS_SINCE_FIELD,
   itemStatusSince,
   type Item,
   type ItemFieldValue,
@@ -18,6 +17,7 @@ import { haptic } from '@liveworkspace/workbench/lib/haptics';
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { statusOptionsOf } from '../status-options';
+import { undoStatusMove } from '../status-undo';
 import { daysBetween, daysText, nextStep, statusTrack, type TrackStep } from './card-layout-data';
 
 export function StatusTrack({
@@ -52,8 +52,7 @@ export function StatusTrack({
   const at = steps.findIndex((s) => s.state === 'current');
   const move = (to: TrackStep) => {
     if (!canEdit || to.state === 'current' || to.excluded) return;
-    const back = current || undefined;
-    const since = itemStatusSince(item);
+    const undo = undoStatusMove(item, current || undefined, onSave, onPatch);
     void onSave('status', to.status);
     haptic('snap');
     track('Plan', 'Changed', 'StatusFromHeader');
@@ -67,13 +66,7 @@ export function StatusTrack({
           ariaLabel: `Undo moving to ${to.name}`,
           onSelect: () => {
             // The old status and its stamp together: the step reads its old day count again, not Today.
-            if (onPatch)
-              onPatch(
-                back
-                  ? { set: { status: back, [STATUS_SINCE_FIELD]: since } }
-                  : { set: { [STATUS_SINCE_FIELD]: since }, clear: ['status'] },
-              );
-            else void onSave('status', back);
+            undo();
             toast.dismissAction(key);
           },
         },

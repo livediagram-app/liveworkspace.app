@@ -6,13 +6,20 @@
 // Someone who may not edit cards sees the pill without the chevron, and it does not open.
 import { useState } from 'react';
 import { ChevronDownIcon } from '@liveplanner/ui';
-import { itemTitle, type Item, type ItemFieldValue, type ItemTypeDef } from '@liveplanner/items';
+import {
+  itemTitle,
+  type Item,
+  type ItemFieldValue,
+  type ItemPatch,
+  type ItemTypeDef,
+} from '@liveplanner/items';
 import { haptic } from '@liveworkspace/workbench/lib/haptics';
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { usePlan } from './PlanContext';
 import { ItemStatusSheet, STATUS_PILL_ATTR } from './ItemStatusSheet';
 import { statusDotColour, statusOptionsOf, statusPillGroups } from './status-options';
+import { undoStatusMove } from './status-undo';
 
 const NO_BOARDS: readonly { colours?: ReadonlyMap<string, string> }[] = [];
 const NO_PHASES = new Map();
@@ -23,12 +30,15 @@ export function ItemStatusPill({
   statuses,
   canEdit,
   onSave,
+  onPatch,
 }: {
   item: Item;
   type: ItemTypeDef;
   statuses: readonly { status: string; name: string }[];
   canEdit: boolean;
   onSave: (field: string, value: ItemFieldValue | undefined) => void | Promise<boolean>;
+  // One write of several fields, so an Undo puts the status back with when the card entered it (status-undo.ts).
+  onPatch?: (patch: ItemPatch) => void;
 }) {
   const plan = usePlan();
   const toast = useToast();
@@ -78,7 +88,7 @@ export function ItemStatusPill({
     );
 
   const move = (next: string) => {
-    const back = status || undefined;
+    const undo = undoStatusMove(item, status || undefined, onSave, onPatch);
     void onSave('status', next);
     haptic('snap');
     track('Plan', 'Changed', 'StatusFromHeader');
@@ -92,7 +102,7 @@ export function ItemStatusPill({
           label: 'Undo',
           ariaLabel: `Undo moving to ${to}`,
           onSelect: () => {
-            void onSave('status', back);
+            undo();
             toast.dismissAction(key);
           },
         },

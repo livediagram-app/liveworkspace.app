@@ -154,6 +154,28 @@ describe('the status pill', () => {
     expect(onSave).toHaveBeenLastCalledWith('status', undefined);
   });
 
+  it('puts back the old column and its stamp in one write, so its days read as before', async () => {
+    const onPatch = vi.fn();
+    const onSave = vi.fn();
+    const since = Date.UTC(2026, 11, 10);
+    render(
+      <ItemStatusPill
+        item={{ ...card('todo'), fields: { ...card('todo').fields, statusSince: since } }}
+        type={TASK}
+        statuses={STATUSES}
+        canEdit
+        onSave={onSave}
+        onPatch={onPatch}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Status: To Do' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Done' }));
+    const spec = toast.action.mock.calls[0]![0] as { actions: { onSelect: () => void }[] };
+    act(() => spec.actions[0]!.onSelect());
+    expect(onPatch).toHaveBeenCalledWith({ set: { status: 'todo', statusSince: since } });
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
   it('only closes on the current column, on Escape, and on a press outside', async () => {
     const onSave = pill('doing');
     const button = screen.getByRole('button', { name: 'Status: In Progress' });
