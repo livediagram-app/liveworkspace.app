@@ -5,6 +5,7 @@ import {
   EXPLORER_POPOVER_HEIGHT,
   EXPLORER_POPOVER_WIDTH,
   ExplorerPanel,
+  ExplorerPanelHeaderSlot,
   explorerPath,
   useOpenItem,
   type RenderAppLogo,
@@ -89,7 +90,7 @@ function ExplorerImpl({
     [viewerId, accountUserId, accountDisplayName, communityOn, guestId],
   );
   const inboxBase = useMemo(() => explorerInboxHost(viewerId), [viewerId]);
-  // The pane's verbs: this app's threads, and an action on the open document's active tab.
+  // The Inbox's verbs: this app's threads, and an action on the open document's active tab.
   const inboxActions = useMemo(
     () =>
       explorerInboxActions(
@@ -163,13 +164,16 @@ function ExplorerImpl({
         popoverSheet={sheet}
         onMoveTo={NO_MOVE}
         headerActions={
-          sheet ? undefined : (
-            <ExplorerHeaderMenu
-              onNewDocument={onNewDocument}
-              actions={menuActions}
-              itemId={currentDocumentId}
-            />
-          )
+          <>
+            <ExplorerPanelHeaderSlot />
+            {sheet ? null : (
+              <ExplorerHeaderMenu
+                onNewDocument={onNewDocument}
+                actions={menuActions}
+                itemId={currentDocumentId}
+              />
+            )}
+          </>
         }
         popoverOpen={popoverOpen}
         onPopoverClose={onPopoverClose}
@@ -218,13 +222,13 @@ function ExplorerImpl({
           shareUrl={shareUrl}
           share={shareHost}
           inbox={inboxHost}
-          // The documents kept only in this browser, which no index list holds: Offline on the rail, in place.
+          // The documents kept only in this browser, which no index list holds: This card for one kept only here.
           thisBrowser={thisBrowser}
           itemMenu={itemMenu}
           // The Library section: the Image Gallery over this app's API.
           {...explorerLibrary}
           teamsHost={isSignedIn ? explorerTeamsHost : null}
-          // Side by side in a desktop popover; a phone's sheet stacks the chips over the pane.
+          // Two columns of widgets in a desktop popover; one on a phone's sheet.
           layout={sheet ? 'sheet' : 'side'}
           open={shown}
           // The sign-in note under the card.
@@ -233,7 +237,7 @@ function ExplorerImpl({
           footer={
             <ProductNavLinks
               current="editor"
-              className={`overflow-x-auto border-t border-slate-200 px-1.5 py-1 [scrollbar-width:none] dark:border-slate-700/70 ${sheet ? 'justify-evenly' : ''}`}
+              className={`overflow-x-auto px-1.5 py-1 [scrollbar-width:none] ${sheet ? 'justify-evenly' : ''}`}
             />
           }
         />

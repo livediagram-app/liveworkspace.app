@@ -34,7 +34,7 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
 2. The view's `folder` (`/explorer/offline?folder=`), the sidebar row in Spaces, its subtree and drops.
 3. The view: back bar, New Folder, folder cards, the shared empty state for an empty folder and an empty root.
 4. Move to Folder for live items; Sync keeping its place (in place, then the page's notes).
-5. Home's tile; the panel's rail order.
+5. Home's tile; the panel's rail order (the rail since retired: the panel is a mini dashboard, explorer-panel.md).
 
 ## Tests
 

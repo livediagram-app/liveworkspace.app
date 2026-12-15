@@ -3,8 +3,7 @@
 // What a team's admins and members do to it, and the dialogs that ask first (liveworkspace/docs/specs/004-index/
 // one-explorer.md "Teams are run in the Explorer"): change a role, remove someone (or withdraw or clear an
 // invitation), resend or renew an invitation, edit, leave or delete the team, and turn its join link on and off. One
-// hook, so the team's page (teams/page/) and the panel's Members card (TeamCard.tsx) act and word every question the
-// same way.
+// hook, so every part of the team's page (teams/page/) acts and words every question the same way.
 
 import {
   lazy,

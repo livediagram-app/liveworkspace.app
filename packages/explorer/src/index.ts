@@ -12,6 +12,7 @@ export {
   EXPLORER_POPOVER_HEIGHT,
   EXPLORER_POPOVER_WIDTH,
   ExplorerPanel,
+  ExplorerPanelHeaderSlot,
   type ExplorerPanelProps,
   type PanelLayout,
 } from './panel/ExplorerPanel';

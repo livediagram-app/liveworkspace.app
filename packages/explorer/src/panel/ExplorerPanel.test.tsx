@@ -7,17 +7,12 @@ import {
   EXPLORER_POPOVER_HEIGHT,
   EXPLORER_POPOVER_WIDTH,
   ExplorerPanel,
-  NEW_BUTTON_CHIP,
-  NEW_BUTTON_RAIL,
-  PANEL_BODY,
   type ExplorerPanelProps,
 } from './ExplorerPanel';
-import { PANE_CARD_PICTURE } from './pane-parts';
-import { panelSectionStorageKey } from './sections';
+import { panelLayoutKey } from './usePanelLayout';
 import type { ThisBrowserHost } from '../explorer/ThisBrowser';
 import type { ThisBrowserItem } from '../this-browser';
 import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing';
-import { hintOf } from '../test/hint';
 
 const itemHref: ExplorerPanelProps['itemHref'] = (item) => `/project/${item.id}`;
 
@@ -39,253 +34,66 @@ function renderPanel(
   return { onOpenExplorer };
 }
 
-const rail = () => screen.getByRole('navigation', { name: 'Explorer sections' });
-
 describe('<ExplorerPanel>', () => {
   beforeEach(() => localStorage.clear());
-
-  // livehuddle/docs/specs/012-collaboration/meetings.md "Starting a Meeting": livehuddle's New asks which.
-  it('opens livehuddle’s New on Create a Space and Start a Meeting', async () => {
-    const onCreate = vi.fn();
-    renderPanel(createFakeIndex({ items: [] }), { app: 'livehuddle', onCreate });
-    fireEvent.click(within(rail()).getByRole('button', { name: /New Space/ }));
-    const menu = await screen.findByRole('menu', { name: 'New' });
-    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Start a Meeting' }));
-    expect(onCreate).toHaveBeenLastCalledWith(
-      { folderId: null, teamId: null },
-      undefined,
-      'meeting',
-    );
-    fireEvent.click(within(rail()).getByRole('button', { name: /New Space/ }));
-    fireEvent.click(
-      within(await screen.findByRole('menu', { name: 'New' })).getByRole('menuitem', {
-        name: 'Create a Space',
-      }),
-    );
-    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null });
-  });
-
-  it('draws the rail as it always was: New, then Overview, Spaces and More under their titles', () => {
-    renderPanel(createFakeIndex({ items: [] }), { teams: [{ id: 't1', name: 'Design' }] });
-    const nav = within(rail());
-    expect(nav.getByRole('button', { name: /New Plan/ })).toBeTruthy();
-    expect(nav.getAllByRole('heading').map((h) => h.textContent)).toEqual([
-      'Overview',
-      'Spaces',
-      'More',
-    ]);
-    for (const name of ['Home', 'Inbox', 'Shared With Me', 'My Work', 'Design', 'Archived'])
-      expect(nav.getByRole('button', { name })).toBeTruthy();
-    // Each space's Library and Trash are in its pane, not on the rail (Work Tracker 1551).
-    expect(nav.queryByRole('button', { name: 'Trash' })).toBeNull();
-    expect(nav.queryByRole('button', { name: 'Library' })).toBeNull();
-  });
-
-  it('gives New the control height, never squeezed: 36 px, 44 px on touch; a chip on a phone', () => {
-    renderPanel(createFakeIndex({ items: [] }));
-    const desk = within(rail()).getByRole('button', { name: /New Plan/ });
-    for (const c of ['shrink-0', 'h-9', 'min-h-9', 'pointer-coarse:h-11', 'w-full'])
-      expect(desk.className.split(' ')).toContain(c);
-    expect(NEW_BUTTON_RAIL).toContain('pointer-coarse:h-11');
-    cleanup();
-    renderPanel(createFakeIndex({ items: [] }), { layout: 'sheet', open: true });
-    const chip = within(rail()).getByRole('button', { name: 'New' });
-    for (const c of ['shrink-0', ...NEW_BUTTON_CHIP.split(' ')])
-      expect(chip.className.split(' ')).toContain(c);
-    expect(chip.className).not.toContain('w-full');
-  });
-
-  it('fills the popover beside a desktop rail, and a phone sheet, never under 18rem', () => {
-    renderPanel(createFakeIndex({ items: [] }));
-    const side = document.querySelector<HTMLElement>('[data-panel-body="side"]')!;
-    expect(side.className).toContain(PANEL_BODY.side);
-    expect(PANEL_BODY.side).toContain('flex-1');
-    expect(PANEL_BODY.side).toContain('min-h-[18rem]');
-    // No fixed cap of its own any more: the host's popover sizes it.
-    expect(side.className).not.toMatch(/h-\[min\(/);
-    expect(document.querySelector('[data-explorer-panel]')!.className).toContain('flex-1');
-    cleanup();
-    renderPanel(createFakeIndex({ items: [] }), { layout: 'sheet', open: true });
-    expect(document.querySelector('[data-panel-body="sheet"]')!.className).toContain(
-      PANEL_BODY.sheet,
-    );
-  });
-
-  it("leaves the open item out of Home's Recent, from one request", async () => {
-    const items = [1, 2, 3].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i }));
-    const index = createFakeIndex({ items });
-    renderPanel(index, { current: items[0], currentId: items[0]!.id });
-    const grid = await screen.findByRole('list', { name: 'Recent' });
-    const names = within(grid)
-      .getAllByRole('button')
-      .map((b) => b.textContent);
-    expect(names.some((n) => n?.includes(items[0]!.title))).toBe(false);
-    expect(index.count('listItems')).toBe(1);
-  });
-
-  it('draws Most Used then Recent, each under its own heading with no Jump Back In title, See all on Recent', async () => {
-    const items = Array.from({ length: 12 }, (_, i) =>
-      makeItem(i + 1, { lastOpenedAt: 5_000_000 - i, ...(i < 6 ? { useOpens: 20 - i } : {}) }),
-    );
-    const index = createFakeIndex({ items });
-    const { onOpenExplorer } = renderPanel(index);
-    // The section and its heading draw while it loads (card placeholders, no list): wait for its cards.
-    await screen.findByRole('list', { name: 'Most Used' });
-    const used = screen.getByRole('region', { name: 'Most Used' });
-    const recent = screen.getByRole('region', { name: 'Recent' });
-    expect(used.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.queryByText('Jump Back In')).toBeNull();
-    // Four of each: the four most used, then the four latest opened of the rest (the fifth most used, asked as a
-    // spare for the open item and not needed, joins Recent by its last open; the sixth comes back as a recent one).
-    const names = (el: HTMLElement) =>
-      within(within(el).getByRole('list'))
-        .getAllByRole('listitem')
-        .map((c) => c.textContent);
-    expect(names(used)).toEqual(
-      [1, 2, 3, 4].map((k): unknown => expect.stringContaining(`Item ${k}`)),
-    );
-    expect(names(recent)).toEqual(
-      [5, 6, 7, 8].map((k): unknown => expect.stringContaining(`Item ${k}`)),
-    );
-    // A row of four ends on a full row at three across too.
-    for (const el of [used, recent])
-      expect(within(el).getByRole('list').className.split(' ')).toContain(
-        '@sm:@max-[44rem]:[&>li:nth-child(n+4)]:hidden',
-      );
-    expect(within(used).queryByRole('link', { name: 'See all' })).toBeNull();
-    fireEvent.click(within(recent).getByRole('link', { name: 'See all' }));
-    expect(onOpenExplorer).toHaveBeenCalledWith({ kind: 'recent' });
-    expect(index.count('listItems')).toBe(1);
-    expect(index.calls.find((c) => c.method === 'listItems')!.args[0]).toMatchObject({
-      view: 'recent',
-      used: 5,
-      limit: 14,
-    });
-  });
-
-  it('keeps Most Used on a full row when the open item is among the most used', async () => {
-    const items = Array.from({ length: 12 }, (_, i) =>
-      makeItem(i + 1, { lastOpenedAt: 5_000_000 - i, ...(i < 6 ? { useOpens: 20 - i } : {}) }),
-    );
-    const index = createFakeIndex({ items });
-    renderPanel(index, { current: items[0], currentId: items[0]!.id });
-    // The section and its heading draw while it loads (card placeholders, no list): wait for its cards.
-    await screen.findByRole('list', { name: 'Most Used' });
-    const used = screen.getByRole('region', { name: 'Most Used' });
-    const names = (el: HTMLElement) =>
-      within(within(el).getByRole('list'))
-        .getAllByRole('listitem')
-        .map((c) => c.textContent);
-    // The open item left out first, then cut to four: still a full row of four, two full rows of two.
-    expect(names(used)).toEqual(
-      [2, 3, 4, 5].map((k): unknown => expect.stringContaining(`Item ${k}`)),
-    );
-    expect(names(screen.getByRole('region', { name: 'Recent' }))).toEqual(
-      [6, 7, 8, 9].map((k): unknown => expect.stringContaining(`Item ${k}`)),
-    );
-    expect(index.count('listItems')).toBe(1);
-  });
-
-  it('leaves Most Used out while nothing is most used, and lets Recent fill two rows of four, the open one left out', async () => {
-    // Nothing most used yet: the recent ones must fill all eight, with one to spare for the open item.
-    const items = Array.from({ length: 12 }, (_, i) =>
-      makeItem(i + 1, { lastOpenedAt: 5_000_000 - i }),
-    );
-    const index = createFakeIndex({ items });
-    renderPanel(index, { current: items[0], currentId: items[0]!.id });
-    const grid = await screen.findByRole('list', { name: 'Recent' });
-    const cards = within(grid).getAllByRole('listitem');
-    expect(cards).toHaveLength(8);
-    expect(cards.some((c) => c.textContent?.includes(items[0]!.title))).toBe(false);
-    expect(screen.queryByRole('region', { name: 'Most Used' })).toBeNull();
-    // Eight are drawn: four across shows them all, two and three across their first six, ending on a full row.
-    expect(grid.className.split(' ')).toContain('@max-[44rem]:[&>li:nth-child(n+7)]:hidden');
-    expect(index.count('listItems')).toBe(1);
-  });
-
-  it('leaves Recent out when Most Used holds everything opened', async () => {
-    const items = [1, 2].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i, useOpens: 3 }));
-    renderPanel(createFakeIndex({ items }));
-    await screen.findByRole('list', { name: 'Most Used' });
-    expect(screen.queryByRole('region', { name: 'Recent' })).toBeNull();
-  });
-
-  it('draws each section\u2019s card placeholders under its heading while it loads, and one notice when it fails', async () => {
-    const index = createFakeIndex({ items: [makeItem(1, { lastOpenedAt: 1 })] });
-    index.hold.add('listItems');
-    renderPanel(index);
-    for (const name of ['Most Used', 'Recent']) {
-      const el = await screen.findByRole('region', { name });
-      expect(el.querySelectorAll('[data-pane-card-skeleton] > li')).toHaveLength(4);
-    }
-    index.hold.delete('listItems');
-    index.release();
-    await screen.findByRole('list', { name: 'Recent' });
-    cleanup();
-    const down = createFakeIndex({ items: [makeItem(1, { lastOpenedAt: 1 })] });
-    down.fail.set('listItems', new IndexError(500, 'unknown'));
-    renderPanel(down);
-    expect((await screen.findByRole('alert')).textContent).toContain('Home could not load.');
-    expect(screen.getAllByRole('alert')).toHaveLength(1);
-    expect(screen.queryByRole('region', { name: 'Most Used' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Recent' })).toBeNull();
-  });
-
-  it('runs its preview cards compact: two across, three from 24rem, four from 44rem', async () => {
-    const items = [1, 2].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i }));
-    renderPanel(createFakeIndex({ items }));
-    const grid = await screen.findByRole('list', { name: 'Recent' });
-    const classes = grid.className.split(' ');
-    for (const c of ['grid-cols-2', '@sm:grid-cols-3', '@[44rem]:grid-cols-4'])
-      expect(classes).toContain(c);
-    expect(classes).not.toContain('@[44rem]:grid-cols-3');
-  });
-
-  it('gives the rail room beside the pane, and the current card: 15rem wide', () => {
-    renderPanel(createFakeIndex({ items: [] }));
-    const classes = rail().className.split(' ');
-    expect(classes).toContain('w-60');
-    expect(classes).not.toContain('w-52');
-  });
+  afterEach(cleanup);
 
   it("names one popover size for every editor's panel", () => {
     expect(EXPLORER_POPOVER_WIDTH).toBe('w-[56rem]');
     expect(EXPLORER_POPOVER_HEIGHT).toBe('45rem');
   });
 
-  it('says Nothing else yet when the open item is the only one', async () => {
-    const only = makeItem(1, { lastOpenedAt: 5_000_000 });
-    renderPanel(createFakeIndex({ items: [only] }), { current: only, currentId: only.id });
-    expect(await screen.findByText('Nothing else yet')).toBeTruthy();
-    // One empty state for the pane, under no heading.
-    expect(screen.queryByRole('heading', { name: 'Recent' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Most Used' })).toBeNull();
-  });
-
-  it('says No files yet once, under no heading, with nothing opened at all', async () => {
-    renderPanel(createFakeIndex({ items: [] }));
-    expect(await screen.findByText('No files yet')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Recent' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Most Used' })).toBeNull();
-  });
-
-  // Beside a rail the current card heads the rail (owner, 2026-11-16) and the notice spans the top above it.
-  it('heads the rail with the current item, the notice spanning the top', () => {
+  // Work Tracker 1858: no rail, no pane and no Inbox list; a mini dashboard under This <Kind>.
+  it('draws no rail and no Inbox list: This Plan on top with the notice, then the widgets', async () => {
     const item = makeItem(1);
     renderPanel(createFakeIndex({ items: [item] }), {
       current: item,
+      currentId: item.id,
+      viewerId: 'user_me',
       notice: <p>Sign in note</p>,
     });
-    const card = screen.getByRole('region', { name: 'Current plan' });
-    expect(rail().contains(card)).toBe(true);
-    expect(card.compareDocumentPosition(screen.getByText('Sign in note'))).toBe(
-      Node.DOCUMENT_POSITION_PRECEDING,
+    expect(screen.queryByRole('navigation', { name: 'Explorer sections' })).toBeNull();
+    const top = screen.getByRole('region', { name: 'This Plan' });
+    const card = within(top).getByRole('region', { name: 'Current plan' });
+    expect(card.compareDocumentPosition(within(top).getByText('Sign in note'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
+    for (const name of ['Waiting on Me', 'Comments Here', 'Due Soon', 'Live Now'])
+      expect(await screen.findByRole('heading', { name })).toBeTruthy();
   });
 
-  // With nothing above the rail and pane, the popover header's rule is the only one: the body's own rule is drawn only
-  // under a top block that holds something.
-  // Work Tracker 1028: the card follows the editor's title, a header, collaborator's or agent's rename, with no read.
+  it("opens the Share dialog from This Plan's heading, for someone who may share it", async () => {
+    const item = makeItem(1);
+    renderPanel(createFakeIndex({ items: [item] }), { current: item, currentId: item.id });
+    const top = screen.getByRole('region', { name: 'This Plan' });
+    fireEvent.click(within(top).getByRole('button', { name: 'Share' }));
+    expect(await screen.findByRole('dialog', { name: /Share/ })).toBeTruthy();
+    cleanup();
+    const viewOnly = makeItem(2, { access: 'view' });
+    renderPanel(createFakeIndex({ items: [viewOnly] }), {
+      current: viewOnly,
+      currentId: viewOnly.id,
+    });
+    const other = screen.getByRole('region', { name: 'This Plan' });
+    expect(within(other).queryByRole('button', { name: 'Share' })).toBeNull();
+  });
+
+  it('opens the Inbox in the full Explorer from Waiting on Me and the foot', async () => {
+    const { onOpenExplorer } = renderPanel(createFakeIndex({ items: [] }), {
+      viewerId: 'user_me',
+    });
+    const waiting = await screen.findByRole('region', { name: 'Waiting on Me' });
+    fireEvent.click(within(waiting).getByRole('link', { name: /Inbox/ }));
+    expect(onOpenExplorer).toHaveBeenLastCalledWith({ kind: 'inbox' });
+    const foot = document.querySelector<HTMLAnchorElement>('[data-panel-inbox-link]')!;
+    expect(foot.getAttribute('href')).toBe('/explorer/inbox');
+    fireEvent.click(foot);
+    expect(onOpenExplorer).toHaveBeenCalledTimes(2);
+    // A new tab is the browser's own.
+    fireEvent.click(foot, { metaKey: true });
+    expect(onOpenExplorer).toHaveBeenCalledTimes(2);
+  });
+
   it("shows the editor's own title over the copy it read, following each rename without asking the index again", () => {
     const item = makeItem(1, { title: 'Old name' });
     const index = createFakeIndex({ items: [item] });
@@ -391,59 +199,6 @@ describe('<ExplorerPanel>', () => {
     ).toBeTruthy();
   });
 
-  it('draws the body’s top rule only under something', () => {
-    renderPanel(createFakeIndex({ items: [] }));
-    const body = document.querySelector('[data-panel-body]')!;
-    expect(body.className).toContain('[:not(:empty)+&]:border-t');
-    expect(body.className.split(' ')).not.toContain('border-t');
-    expect(body.previousElementSibling?.className).toContain('empty:hidden');
-  });
-
-  it('remembers the section picked, per app, and opens Home for the old Library or Trash', async () => {
-    const index = createFakeIndex({ items: [] });
-    renderPanel(index);
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Archived' }));
-    expect(localStorage.getItem(panelSectionStorageKey('liveplanner'))).toBe('archived');
-    await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 3, name: 'Archived' })).toBeTruthy(),
-    );
-    cleanup();
-    localStorage.setItem(panelSectionStorageKey('liveplanner'), 'trash');
-    renderPanel(index);
-    expect(screen.getByRole('heading', { level: 3, name: 'Home' })).toBeTruthy();
-  });
-
-  it("deletes from a space's Trash in the Explorer page's words: Delete Forever, the same confirmation", async () => {
-    const index = createFakeIndex({
-      items: [
-        makeItem(1, { trashedAt: Date.now(), trashReason: 'deleted' }),
-        makeItem(2, { trashedAt: Date.now(), trashReason: 'deleted', teamId: 't1' }),
-      ],
-    });
-    renderPanel(index, { teams: [{ id: 't1', name: 'Design' }] });
-    fireEvent.click(within(rail()).getByRole('button', { name: 'My Work' }));
-    // The space's Library, from its pane's header: its Trash is its one tab here, under a back bar to the space.
-    fireEvent.click(screen.getByRole('button', { name: 'Library' }));
-    expect(await screen.findByText('Item 1')).toBeTruthy();
-    // My Work's alone: the team's is in the team's.
-    expect(screen.queryByText('Item 2')).toBeNull();
-    expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
-      team: 'personal',
-    });
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete Forever' }));
-    const confirm = screen.getByRole('dialog');
-    expect(within(confirm).getByRole('heading').textContent).toBe(
-      'Delete “\u2068Item 1\u2069” for good?',
-    );
-    expect(within(confirm).getByText('This cannot be undone.')).toBeTruthy();
-  });
-
-  it("opens a phone's sheet on Home and remembers nothing", () => {
-    localStorage.setItem(panelSectionStorageKey('liveplanner'), 'trash');
-    renderPanel(createFakeIndex({ items: [] }), { layout: 'sheet', open: true });
-    expect(screen.getByRole('heading', { level: 3, name: 'Home' })).toBeTruthy();
-  });
-
   it("hands the open item's Delete to the host, and trashes any other itself", async () => {
     const items = [1, 2].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i }));
     const index = createFakeIndex({ items });
@@ -494,16 +249,6 @@ describe('<ExplorerPanel>', () => {
       await waitFor(() => expect(onArchivedCurrent).toHaveBeenCalledTimes(1));
     });
 
-    it('keeps any other item here, with the toast', async () => {
-      const { index, onArchivedCurrent } = setup();
-      fireEvent.click(within(rail()).getByRole('button', { name: 'My Work' }));
-      fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 2' }))[0]!);
-      fireEvent.click(await screen.findByRole('menuitem', { name: 'Move to Archived' }));
-      await waitFor(() => expect(index.count('archiveItem')).toBe(1));
-      expect(await screen.findByText('Moved “\u2068Item 2\u2069” to Archived.')).toBeTruthy();
-      expect(onArchivedCurrent).not.toHaveBeenCalled();
-    });
-
     it('says it here when the host takes none', async () => {
       const items = [makeItem(1, { lastOpenedAt: 5_000_000 })];
       const index = createFakeIndex({ items });
@@ -512,87 +257,6 @@ describe('<ExplorerPanel>', () => {
       fireEvent.click(await screen.findByRole('menuitem', { name: 'Move to Archived' }));
       expect(await screen.findByText('Moved “\u2068Item 1\u2069” to Archived.')).toBeTruthy();
     });
-  });
-
-  // Owner, 2026-12-09: no app filter. The panel lists every app's items, each with its mark, and draws no toggle.
-  it('lists every app’s items in My Work, each with its mark, and draws no app filter', async () => {
-    const index = createFakeIndex({
-      items: [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas', title: 'Flow' })],
-    });
-    renderPanel(index);
-    fireEvent.click(within(rail()).getByRole('button', { name: 'My Work' }));
-    expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(await screen.findByText('Flow')).toBeTruthy();
-    for (const c of index.calls.filter((c) => c.method === 'listItems'))
-      expect(c.args[0]).not.toHaveProperty('app');
-    expect(document.querySelector('[data-app-mark="livediagram"]')).toBeTruthy();
-    expect(document.querySelector('[data-app-mark="liveplanner"]')).toBeTruthy();
-    expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
-  });
-
-  it('has no Open Page: every section stays in the panel', () => {
-    renderPanel(createFakeIndex({ items: [] }), { teams: [{ id: 't1', name: 'Design' }] });
-    for (const name of ['Home', 'My Work', 'Design', 'Archived']) {
-      fireEvent.click(within(rail()).getByRole('button', { name }));
-      expect(screen.queryByRole('link', { name: /Open Page/ })).toBeNull();
-      expect(screen.queryByText('Open Page')).toBeNull();
-    }
-  });
-
-  it('offers New Folder as a named glyph, beside the name of the view in full', async () => {
-    const index = createFakeIndex({ items: [] });
-    renderPanel(index);
-    fireEvent.click(within(rail()).getByRole('button', { name: 'My Work' }));
-    const heading = screen.getByRole('heading', { level: 3, name: 'My Work' });
-    // Wraps rather than truncates: the name is never cut to "M…".
-    expect(heading.className).not.toMatch(/\btruncate\b/);
-    const button = screen.getByRole('button', { name: 'New Folder' });
-    // A glyph alone: the name is its label (and its tooltip), never words beside it.
-    expect(button.textContent).toBe('');
-    expect(button.querySelector('svg')).toBeTruthy();
-    fireEvent.click(button);
-    await waitFor(() => expect(index.count('createFolder')).toBe(1));
-    // Named as every other way of making one names it (menus.tsx, the Explorer's own button).
-    expect(index.calls.find((c) => c.method === 'createFolder')?.args[0]).toMatchObject({
-      name: 'New Folder',
-    });
-  });
-
-  it("names New Folder New Subfolder inside a folder, and the team's Members is a glyph too", () => {
-    renderPanel(createFakeIndex({ items: [] }), {
-      teams: [{ id: 't1', name: 'A team with a long name of its own' }],
-      teamsHost: {} as never,
-    });
-    fireEvent.click(
-      within(rail()).getByRole('button', { name: 'A team with a long name of its own' }),
-    );
-    expect(
-      screen.getByRole('heading', { level: 3, name: 'A team with a long name of its own' }),
-    ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'New Folder' }).textContent).toBe('');
-    expect(screen.getByRole('button', { name: 'Members' }).textContent).toBe('');
-  });
-
-  it("offers My Work's own menu, the sidebar's, with Use as Default for…", async () => {
-    renderPanel(createFakeIndex({ items: [] }));
-    fireEvent.click(within(rail()).getByRole('button', { name: 'My Work' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Menu for My Work' }));
-    const menu = await screen.findByRole('menu', { name: 'Actions for My Work' });
-    expect(
-      within(menu)
-        .getAllByRole('menuitem')
-        .map((m) => m.textContent),
-    ).toEqual(['Open', 'New Folder', 'Use as Default for…']);
-    fireEvent.click(within(menu).getByRole('menuitem', { name: /Use as Default for/ }));
-    expect(await screen.findByRole('dialog', { name: /Default/ })).toBeTruthy();
-  });
-
-  it("opens the same menu from a right-click on the rail's My Work", async () => {
-    renderPanel(createFakeIndex({ items: [] }));
-    fireEvent.contextMenu(within(rail()).getByRole('button', { name: 'My Work' }));
-    expect(await screen.findByRole('menu', { name: 'Actions for My Work' })).toBeTruthy();
-    fireEvent.contextMenu(within(rail()).getByRole('button', { name: 'Archived' }));
-    expect(screen.getAllByRole('menu')).toHaveLength(1);
   });
 });
 
@@ -621,56 +285,6 @@ describe("the panel's Offline", () => {
     ],
     itemHref: (item) => `/project/${item.id}`,
     ...over,
-  });
-
-  it('is on the rail with its count while this browser keeps any, and not otherwise', () => {
-    renderPanel(createFakeIndex({ items: [] }), { thisBrowser: host() });
-    const entry = within(rail()).getByRole('button', { name: 'Offline (2)' });
-    expect(entry.textContent).toContain('2');
-    cleanup();
-    renderPanel(createFakeIndex({ items: [] }), { thisBrowser: host({ items: [] }) });
-    expect(within(rail()).queryByRole('button', { name: /Offline/ })).toBeNull();
-    cleanup();
-    renderPanel(createFakeIndex({ items: [] }));
-    expect(within(rail()).queryByRole('button', { name: /Offline/ })).toBeNull();
-  });
-
-  it('opens its pane in place, listing the live ones, each opening in the editor', () => {
-    const open = vi.fn();
-    const { onOpenExplorer } = renderPanel(createFakeIndex({ items: [] }), {
-      thisBrowser: host({ open }),
-    });
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Offline (2)' }));
-    expect(screen.getByRole('heading', { level: 3, name: 'Offline' })).toBeTruthy();
-    const list = screen.getByRole('list', { name: 'Offline' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
-    expect(within(list).queryByText('Gone')).toBeNull();
-    fireEvent.click(within(list).getByRole('button', { name: 'Kept here' }));
-    expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'l1' }));
-    // Never a link out of the editor: the Explorer page is not asked for.
-    expect(onOpenExplorer).not.toHaveBeenCalled();
-    expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
-  });
-
-  it('syncs one in place for a person signed in, and deletes one after asking', async () => {
-    const sync = vi.fn();
-    const remove = vi.fn();
-    renderPanel(createFakeIndex({ items: [] }), { thisBrowser: host({ sync, remove }) });
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Offline (2)' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sync Plan: Kept here' }));
-    expect(sync).toHaveBeenCalledWith(expect.objectContaining({ id: 'l1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Also here' }));
-    expect(remove).not.toHaveBeenCalled();
-    const dialog = await screen.findByRole('dialog', { name: /Delete this plan/ });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
-    expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 'l2' }));
-  });
-
-  it('offers neither Sync nor Delete where the host gives none (a guest)', () => {
-    renderPanel(createFakeIndex({ items: [] }), { thisBrowser: host() });
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Offline (2)' }));
-    expect(screen.queryByRole('button', { name: /^Sync/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Delete/ })).toBeNull();
   });
 
   it('hands the open one to the host once archived from its Current card, saying nothing here', async () => {
@@ -881,37 +495,7 @@ describe("the panel's Offline", () => {
     expect(screen.queryByRole('region', { name: 'Current plan' })).toBeNull();
   });
 
-  it('drops the card picture when the rail would scroll, its pill moving beside "Updated" (Work Tracker 1205)', () => {
-    // A rail taller in content (100 px) than its room (jsdom's clientHeight, 0): it goes tight.
-    class Observer {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    }
-    vi.stubGlobal('ResizeObserver', Observer);
-    const rects = vi
-      .spyOn(Element.prototype, 'getBoundingClientRect')
-      .mockReturnValue({ top: 0, bottom: 100, height: 100 } as DOMRect);
-    try {
-      renderPanel(createFakeIndex({ items: [] }), {
-        thisBrowser: host(),
-        currentId: 'fresh',
-        currentOffline: true,
-        currentTitle: 'Untitled Plan',
-      });
-      const rail = screen.getByRole('navigation', { name: 'Explorer sections' });
-      expect(rail.hasAttribute('data-rail-tight')).toBe(true);
-      const card = screen.getByRole('region', { name: 'Current plan' });
-      expect(card.querySelector('[data-current-picture]')).toBeNull();
-      expect(within(card).getByText('Offline')).toBeTruthy();
-      expect(within(card).getByText('Updated just now')).toBeTruthy();
-    } finally {
-      rects.mockRestore();
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it("draws the current card's picture in the pane cards' 16:9 frame, full width (Work Tracker 1293)", () => {
+  it("draws the current card's picture in a 16:9 frame, 64 px tall, beside its name", () => {
     renderPanel(createFakeIndex({ items: [] }), {
       thisBrowser: host(),
       currentId: 'fresh',
@@ -919,263 +503,43 @@ describe("the panel's Offline", () => {
       currentTitle: 'Untitled Plan',
     });
     const card = screen.getByRole('region', { name: 'Current plan' });
-    const frame = card.querySelector<HTMLElement>('[data-current-picture]')!;
-    // The same frame as Home's and Spaces' cards: 16:9 across the card, no fixed height (it was h-24, 96 px).
-    for (const c of PANE_CARD_PICTURE.split(' ')) expect(frame.className.split(' ')).toContain(c);
-    expect(frame.className.split(' ')).not.toContain('h-24');
-    expect(frame.style.height).toBe('');
-    expect(frame.firstElementChild!.className.split(' ')).toContain('aspect-[16/9]');
-    // Flush with the card, as a pane card's picture is: no padding round it.
-    expect(card.className.split(' ')).not.toContain('p-1.5');
-    expect(card.className.split(' ')).toContain('overflow-hidden');
-    cleanup();
-    // A phone's sheet draws it as a row over the chips: the same 16:9 picture at the row's height (it was 80 by 56).
-    renderPanel(createFakeIndex({ items: [] }), {
-      layout: 'sheet',
-      open: true,
-      thisBrowser: host(),
-      currentId: 'fresh',
-      currentOffline: true,
-      currentTitle: 'Untitled Plan',
-    });
-    const row = screen.getByRole('region', { name: 'Current plan' });
-    const thumb = row.querySelector<HTMLElement>('[data-current-thumb]')!.className.split(' ');
-    for (const c of ['aspect-[16/9]', 'h-14']) expect(thumb).toContain(c);
-    expect(thumb).not.toContain('w-20');
-  });
-
-  it('shrinks the frame on a short rail but keeps the picture 16:9 inside it, never squashed (Work Tracker 1293)', () => {
-    class Observer {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    }
-    vi.stubGlobal('ResizeObserver', Observer);
-    // Every block 100 px tall in a 224 px wide card (16:9: 126 px), in a rail with 80 px of room.
-    const rects = vi
-      .spyOn(Element.prototype, 'getBoundingClientRect')
-      .mockReturnValue({ top: 0, bottom: 100, height: 100, width: 224 } as DOMRect);
-    const drawn = vi
-      .spyOn(Element.prototype, 'getClientRects')
-      .mockReturnValue([{}] as unknown as DOMRectList);
-    const room = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(80);
-    try {
-      renderPanel(createFakeIndex({ items: [] }), {
-        thisBrowser: host(),
-        currentId: 'fresh',
-        currentOffline: true,
-        currentTitle: 'Untitled Plan',
-      });
-      const card = screen.getByRole('region', { name: 'Current plan' });
-      const frame = card.querySelector<HTMLElement>('[data-current-picture]')!;
-      expect(frame.style.height).toBe('79px');
-      expect(frame.className.split(' ')).toContain('overflow-hidden');
-      expect(frame.className.split(' ')).toContain('items-center');
-      const picture = frame.firstElementChild!.className.split(' ');
-      expect(picture).toContain('aspect-[16/9]');
-      expect(picture).not.toContain('h-full');
-    } finally {
-      rects.mockRestore();
-      drawn.mockRestore();
-      room.mockRestore();
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it('says when each changed in words, its full date on hover, and the page’s sentence with none', async () => {
-    const now = Date.now();
-    renderPanel(createFakeIndex({ items: [] }), {
-      thisBrowser: host({ items: [local('l1', 'Kept here', { updatedAt: now - 3 * 3_600_000 })] }),
-    });
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Offline (1)' }));
-    const when = screen.getByText('Changed 3 hours ago');
-    expect(when.tagName).toBe('TIME');
-    expect(await hintOf(when)).toBe(
-      new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
-        now - 3 * 3_600_000,
-      ),
-    );
-    cleanup();
-    // A stored date no Date can hold still reads, with no full date.
-    renderPanel(createFakeIndex({ items: [] }), {
-      thisBrowser: host({ items: [local('l1', 'Kept here', { updatedAt: 9e15 })] }),
-    });
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Offline (1)' }));
-    expect(screen.getByText('Changed').tagName).toBe('SPAN');
-  });
-
-  it('lists the opened ones in Home’s Recent beside the index’s, with the pill and its menu', async () => {
-    const indexed = makeItem(1, { lastOpenedAt: 1_000 });
-    const open = vi.fn();
-    const remove = vi.fn();
-    renderPanel(createFakeIndex({ items: [indexed] }), {
-      thisBrowser: host({
-        open,
-        remove,
-        items: [
-          local('l1', 'Kept here', { lastOpenedAt: 2_000 }),
-          local('l2', 'Never opened'),
-          local('l3', 'Gone', { trashedAt: 5, lastOpenedAt: 3_000 }),
-        ],
-      }),
-    });
-    const grid = await screen.findByRole('list', { name: 'Recent' });
-    const cards = within(grid).getAllByRole('listitem');
-    // Last opened first: this browser's, then the index's; never the unopened or trashed one.
-    expect(cards.map((c) => c.textContent)).toEqual([
-      expect.stringContaining('Kept here'),
-      expect.stringContaining(indexed.title),
-    ]);
-    expect(within(cards[0]!).getByText('Offline')).toBeTruthy();
-    expect(cards[0]!.hasAttribute('data-this-browser-card')).toBe(true);
-    fireEvent.click(within(cards[0]!).getByRole('button', { name: 'Kept here' }));
-    expect(open).toHaveBeenCalledWith(expect.objectContaining({ id: 'l1' }));
-    fireEvent.click(within(cards[0]!).getByRole('button', { name: 'Menu for Kept here' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /Delete Plan/ }));
-    const dialog = await screen.findByRole('dialog', {
-      name: /Delete this plan from this browser/,
-    });
-    expect(dialog.textContent).toContain('Nothing in your account changes.');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    expect(remove).not.toHaveBeenCalled();
-  });
-
-  it('never says No files yet while this browser keeps opened ones, and leaves the open one out', async () => {
-    renderPanel(createFakeIndex({ items: [] }), {
-      thisBrowser: host({ items: [local('l1', 'Kept here', { lastOpenedAt: 2_000 })] }),
-    });
-    const grid = await screen.findByRole('list', { name: 'Recent' });
-    expect(within(grid).getByText('Kept here')).toBeTruthy();
-    expect(screen.queryByText('No files yet')).toBeNull();
-    cleanup();
-    // The open one is the only one: nothing else, as for the index's.
-    renderPanel(createFakeIndex({ items: [] }), {
-      thisBrowser: host({ items: [local('l1', 'Kept here', { lastOpenedAt: 2_000 })] }),
-      currentId: 'l1',
-    });
-    expect(await screen.findByText('Nothing else yet')).toBeTruthy();
-    expect(screen.getByText('The other files you open will gather here.')).toBeTruthy();
+    const frame = card.querySelector<HTMLElement>('[data-current-picture]')!.className.split(' ');
+    for (const c of ['aspect-[16/9]', 'h-16']) expect(frame).toContain(c);
   });
 });
 
-describe('<ExplorerPanel> Inbox filter', () => {
-  beforeEach(() => localStorage.clear());
-
-  it('puts the filter dropdown in the header row once the Inbox has rows, and it filters', async () => {
-    const index = createFakeIndex({ items: [] });
-    index.inbox.actions.push({
-      app: 'liveplanner',
-      itemId: 'p1',
-      itemTitle: 'Plan',
-      itemTeamId: null,
-      tabId: 't1',
-      tabName: 'Board',
-      elementId: 'e1',
-      actionId: 'a1',
-      elementLabel: '',
-      name: 'Chase the quote',
-      description: '',
-      status: 'open',
-      assigneeId: 'user_me',
-      assigneeName: 'Me',
-      assignerId: 'user_ada',
-      assignerName: 'Ada',
-      teamId: null,
-      card: null,
-      createdAt: 1,
-      updatedAt: 2,
-    });
-    renderPanel(index, { viewerId: 'user_me' });
-    fireEvent.click(within(rail()).getByRole('button', { name: /^Inbox/ }));
-    const select = await screen.findByRole<HTMLSelectElement>('combobox', {
-      name: 'Inbox filter',
-    });
-    // In the heading's row, not in the scrolling body.
-    expect(select.closest('[data-explorer-pane]')).toBeNull();
-    fireEvent.change(select, { target: { value: 'waiting' } });
-    expect(select.value).toBe('waiting');
+// Work Tracker 1461: renamed in another tab, a widget's rows show the new name on coming back, as the Current card
+// does, with no reopening; a read that fails then keeps the rows; a closed panel asks nothing.
+describe('<ExplorerPanel> widgets on a return to the page', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem(panelLayoutKey(null), JSON.stringify({ main: ['recent'], side: [] }));
   });
-
-  // Work Tracker 1404 (owner, 2026-11-24): the Inbox lists every app's rows, each with the logo of the app it opens,
-  // and the rail's badge counts what it lists.
-  it("lists every app's rows under This App, each with its app's logo, and counts them all", async () => {
-    const index = createFakeIndex({ items: [] });
-    const mine = (app: 'liveplanner' | 'livediagram' | 'livedocuments', id: string) => ({
-      app,
-      itemId: `i-${id}`,
-      itemTitle: 'Plan',
-      itemTeamId: null,
-      tabId: 't1',
-      tabName: 'Board',
-      elementId: id,
-      actionId: id,
-      elementLabel: '',
-      name: `Action ${id}`,
-      description: '',
-      status: 'open' as const,
-      assigneeId: 'user_me',
-      assigneeName: 'Me',
-      assignerId: 'user_ada',
-      assignerName: 'Ada',
-      teamId: null,
-      card: null,
-      createdAt: 1,
-      updatedAt: 2,
-    });
-    index.inbox.actions.push(
-      mine('liveplanner', 'a1'),
-      mine('livediagram', 'a2'),
-      mine('livedocuments', 'a3'),
-    );
-    renderPanel(index, { viewerId: 'user_me' });
-    fireEvent.click(await within(rail()).findByRole('button', { name: 'Inbox (3)' }));
-    const list = await screen.findByRole('listbox', { name: /^Inbox/ });
-    const rows = await within(list).findAllByRole('option');
-    expect(rows).toHaveLength(3);
-    expect(
-      rows.map((r) => r.querySelector('[data-app-mark]')?.getAttribute('data-app-mark')).sort(),
-    ).toEqual(['livediagram', 'livedocuments', 'liveplanner']);
-    // The read named no app, and nothing draws an app filter.
-    const asked = index.calls.filter((c) => c.method === 'inbox');
-    expect(asked.length).toBeGreaterThan(0);
-    for (const c of asked) expect(c.args[0]).toEqual({});
-    expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
-    // The reading pane names the chosen row's app by its logo too.
-    fireEvent.click(rows[0]!);
-    const pane = await screen.findByRole('navigation', { name: 'Where it is' });
-    expect(pane.querySelector('[data-app-mark]')).toBeTruthy();
-  });
-});
-
-// Work Tracker 1461 (a follow-up of #2297): renamed in another tab, the pane's rows show the new name on coming back,
-// as the Current card does, with no reopening; a read that fails then keeps the rows; a closed panel asks nothing.
-describe('<ExplorerPanel> lists on a return to the page', () => {
   afterEach(leaveReturnClock);
 
-  it('reads Home again while the panel shows, keeping its rows when that read fails', async () => {
+  it('reads Recent again while the panel shows, keeping its rows when that read fails', async () => {
     const items = [1, 2].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i }));
     const index = createFakeIndex({ items });
     renderPanel(index, { open: true });
-    const grid = await screen.findByRole('list', { name: 'Recent' });
-    expect(within(grid).getByText(items[0]!.title)).toBeTruthy();
+    expect(await screen.findByText(items[0]!.title)).toBeTruthy();
+    const reads = index.count('listItems');
     index.items[0]!.title = 'Renamed in another tab';
     act(() => comeBackToPage());
     expect(await screen.findByText('Renamed in another tab')).toBeTruthy();
-    expect(index.count('listItems')).toBe(2);
+    expect(index.count('listItems')).toBeGreaterThan(reads);
     index.fail.set('listItems', new IndexError(503, 'unavailable'));
     act(() => comeBackToPage());
-    await waitFor(() => expect(index.count('listItems')).toBe(3));
     await act(async () => {});
     expect(screen.getByText('Renamed in another tab')).toBeTruthy();
-    expect(screen.queryByText('Home could not load.')).toBeNull();
   });
 
   it('asks nothing on a return while the panel is closed', async () => {
     const index = createFakeIndex({ items: [makeItem(1, { lastOpenedAt: 5_000_000 })] });
     renderPanel(index, { open: false });
-    await screen.findByRole('list', { name: 'Recent' });
+    await screen.findByText('Item 1');
+    const reads = index.count('listItems');
     act(() => comeBackToPage());
     await act(async () => {});
-    expect(index.count('listItems')).toBe(1);
+    expect(index.count('listItems')).toBe(reads);
   });
 });

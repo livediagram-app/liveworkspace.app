@@ -1,5 +1,5 @@
 // Teams run in the Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "Teams are run in the Explorer"): New Team from the
-// sidebar and the panel's rail, the team card (its members, roles, removals, Invite, Invite by Link, Edit, Leave and
+// sidebar, the team card (its members, roles, removals, Invite, Invite by Link, Edit, Leave and
 // Delete), the last-admin rule, and what loads when.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
@@ -10,9 +10,7 @@ import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
 import { Explorer } from '../explorer/Explorer';
 import { landOnMyWork } from '../explorer/TeamPane';
-import { ExplorerPanel } from '../panel/ExplorerPanel';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
-import { memberFill } from './TeamCard';
 import { lastAdmin, memberName, orderMembers, removalCopy } from './rules';
 
 /** New Team's Organisation Name field, after turning Add to Organisation on. */
@@ -456,10 +454,6 @@ describe('a team’s view', () => {
     expect(disc('m2').style.backgroundColor).toBe(rgb(avatarFill('Ann Lee', '#2563eb')));
     expect(disc('m2').textContent).toBe('AL');
     expect(disc('m1').style.backgroundColor).toBe(rgb(avatarFill('Sam Doe', null)));
-    // The member row's fill and the account button's are one function of the same account.
-    for (const color of ['#f97316', '#2563eb', null]) {
-      expect(memberFill({ color }, 'Ada Quinn')).toBe(avatarFill('Ada Quinn', color));
-    }
   });
 
   it('isolates the organisation, names and addresses, so right-to-left text turns nothing else around', async () => {
@@ -922,105 +916,6 @@ describe('New Team', () => {
     const design = screen.getByRole('treeitem', { name: 'Design' });
     expect(design.getAttribute('aria-label')).toBe('Design');
     expect(within(design).queryByText('2')).toBeNull();
-  });
-});
-
-describe('teams in the editor’s panel', () => {
-  beforeEach(() => localStorage.clear());
-  afterEach(() => teamChanges.reset());
-
-  function panel(host: TeamsHost | null) {
-    render(
-      <ExplorerPanel
-        app="liveplanner"
-        client={createFakeIndex({ items: [] }).client}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-        teams={[{ id: 't1', name: 'Design' }]}
-        teamsHost={host}
-      />,
-    );
-  }
-  const rail = () => within(screen.getByRole('navigation', { name: 'Explorer sections' }));
-
-  it('asks nothing about teams until Members opens, then runs the team in a dialog', async () => {
-    const host = fakeHost();
-    panel(host);
-    fireEvent.click(rail().getByRole('button', { name: 'Design' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Members' }));
-    expect(await screen.findByRole('dialog', { name: 'Design members' })).toBeTruthy();
-    expect(await card()).toBeTruthy();
-    expect(host.myTeams).not.toHaveBeenCalled();
-    expect(host.team).toHaveBeenCalledTimes(1);
-  });
-
-  it('lands on the rail’s Home after deleting the team from Members', async () => {
-    const host = fakeHost();
-    panel(host);
-    fireEvent.click(rail().getByRole('button', { name: 'Design' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Members' }));
-    await card();
-    fireEvent.click(screen.getByRole('button', { name: 'Design options' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete Team' }));
-    const ask = await screen.findByRole('dialog', { name: 'Delete Team?' });
-    fireEvent.click(within(ask).getByRole('button', { name: 'Delete Team' }));
-    await waitFor(() => expect(host.remove).toHaveBeenCalledWith('t1'));
-    await waitFor(() =>
-      expect(document.activeElement).toBe(rail().getByRole('button', { name: /^Home/ })),
-    );
-    expect(screen.queryByRole('dialog', { name: 'Design members' })).toBeNull();
-  });
-
-  it('makes a team from New Team on the rail, and opens it', async () => {
-    const host = fakeHost();
-    panel(host);
-    fireEvent.click(rail().getByRole('button', { name: 'New Team' }));
-    const form = await screen.findByRole('dialog', { name: 'New Team' });
-    fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
-    fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
-    expect(await rail().findByRole('button', { name: 'Ops' })).toBeTruthy();
-    expect(rail().getByRole('button', { name: 'Ops' }).getAttribute('aria-current')).toBe('true');
-  });
-
-  // Work Tracker 1071, in each app's editor panel (the one shared panel and host every app passes).
-  it.each(['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'] as const)(
-    'in %s, says an unconfirmed team may have been made, and Refresh opens it',
-    async (app) => {
-      const host = fakeHost(details(), {
-        create: vi.fn(async () => ({ ok: false as const, error: 'team_create_unconfirmed' })),
-        myTeams: vi.fn(async () => ({
-          teams: [{ id: 't-ops', name: 'Ops', memberCount: 1 }],
-          invitations: [],
-        })),
-      });
-      render(
-        <ExplorerPanel
-          app={app}
-          client={createFakeIndex({ items: [] }).client}
-          itemHref={(i) => `/p/${i.id}`}
-          onCreate={vi.fn()}
-          teams={[{ id: 't1', name: 'Design' }]}
-          teamsHost={host}
-        />,
-      );
-      fireEvent.click(rail().getByRole('button', { name: 'New Team' }));
-      const form = await screen.findByRole('dialog', { name: 'New Team' });
-      fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
-      fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
-      const alert = await within(form).findByRole('alert');
-      await waitFor(() =>
-        expect(alert.textContent).toContain('The team may have been made. Refresh to check.'),
-      );
-      fireEvent.click(within(alert).getByRole('button', { name: 'Refresh' }));
-      expect(await rail().findByRole('button', { name: 'Ops' })).toBeTruthy();
-    },
-  );
-
-  it('offers neither without a TeamsHost', () => {
-    panel(null);
-    expect(rail().queryByRole('button', { name: 'New Team' })).toBeNull();
-    fireEvent.click(rail().getByRole('button', { name: 'Design' }));
-    expect(screen.queryByRole('button', { name: 'Members' })).toBeNull();
   });
 });
 

@@ -3,7 +3,7 @@
 // Offline in the Explorer: the host app's items kept only in this browser (this-browser.ts), where the host can
 // read them (the Explorer served on the app's own address). They show as liveplanner's own Explorer showed them: a
 // sidebar row with their count, a view of their own (`/explorer/offline`), an offline group in the Trash, and
-// among Recent in Home's Most Used and Recent. The editor's Explorer panel has the same view (panel/PanelThisBrowser.tsx). Each
+// among Recent in Home's Most Used and Recent. The editor's Explorer panel shows the open one as its This <Kind>. Each
 // opens in its app's editor, which does the rest (rename, restore): the index never sees them, so the Explorer only
 // lists them. Where the app moves them into the account, each live row also has Sync: in place in the editor's panel
 // (`sync`), or, on the Explorer page, a hand-over to the app's editor (this-browser.ts `thisBrowserConvertHref`).

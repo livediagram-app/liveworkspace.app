@@ -1,11 +1,10 @@
 // What a folder holds, at a glance (one-explorer.md "What a folder holds, at a glance", Work Tracker 1517): the app
-// badges, the stacked and empty glyphs, the words they say, and the same parts on the cards, rows and panel.
+// badges, the stacked and empty glyphs, the words they say, and the same parts on the cards and rows.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { App, Folder } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { Explorer } from './Explorer';
-import { ExplorerPanel } from '../panel/ExplorerPanel';
 import {
   FolderAppBadges,
   FolderGlyph,
@@ -202,7 +201,7 @@ describe('FolderGlyph', () => {
   });
 });
 
-describe('on the Explorer and its panel', () => {
+describe('on the Explorer', () => {
   beforeEach(() => localStorage.removeItem('liveworkspace:explorer-view-mode'));
 
   // A folder of a plan, with a subfolder holding a canvas and a document; an empty folder beside it.
@@ -378,29 +377,4 @@ describe('on the Explorer and its panel', () => {
       const name = within(cell).getByText('f1');
       expect(name.compareDocumentPosition(wrapper) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
-
-  it("and on the editor panel's folder cards, Empty said on the empty one", async () => {
-    const index = data();
-    render(
-      <ExplorerPanel
-        app="liveplanner"
-        client={index.client}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-      />,
-    );
-    fireEvent.click(
-      within(screen.getByRole('navigation', { name: 'Explorer sections' })).getByRole('button', {
-        name: 'My Work',
-      }),
-    );
-    await waitFor(() =>
-      expect(document.querySelector('[data-folder-apps]')?.getAttribute('data-folder-apps')).toBe(
-        'liveplanner livediagram livedocuments',
-      ),
-    );
-    expect(document.querySelector('[data-folder-glyph="stack"]')).toBeTruthy();
-    expect(document.querySelector('[data-folder-glyph="empty"]')).toBeTruthy();
-    expect(screen.getByText('Empty')).toBeTruthy();
-  });
 });

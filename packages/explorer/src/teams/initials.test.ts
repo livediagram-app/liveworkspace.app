@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialsOf as teamInitials } from './TeamCard';
+import { initialsOf as teamInitials } from './team-details';
 
 // A team's name that starts with an emoji keeps it whole in its disc: half of a surrogate pair draws as a
 // replacement character. People's initials are model-core's initialsOf, which skips emoji and punctuation.

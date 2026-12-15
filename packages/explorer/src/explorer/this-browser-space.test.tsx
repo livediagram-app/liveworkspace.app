@@ -19,7 +19,6 @@ import {
 import type { ExplorerView } from '../views';
 import { Explorer } from './Explorer';
 import { useThisBrowserList, type ThisBrowserHost } from './ThisBrowser';
-import { panelSectionGroups } from '../panel/sections';
 import { sameNameFolder } from './this-browser-space/space';
 import { EXPANDED_KEY } from './sidebar/expansion';
 
@@ -566,12 +565,6 @@ describe('the phone', () => {
     fireEvent.click(bar);
     const drawer = await screen.findByRole('dialog', { name: 'Menu' });
     expect(within(drawer).getAllByRole('treeitem', { name: /^Offline/ }).length).toBeGreaterThan(0);
-  });
-
-  it("puts Offline last among the panel rail's spaces", () => {
-    const groups = panelSectionGroups([{ id: 't1', name: 'Team' }], { thisBrowser: true });
-    expect(groups[1]!.sections.map((s) => s.kind)).toEqual(['mine', 'team', 'offline']);
-    expect(groups[2]!.sections.some((s) => s.kind === 'offline')).toBe(false);
   });
 
   it('makes local folders through the store helper the menus use', () => {

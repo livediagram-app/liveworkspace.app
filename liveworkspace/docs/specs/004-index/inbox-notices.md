@@ -70,9 +70,9 @@ item's rows reach the index only when its outbox drains (at least 60 seconds apa
   read is more than 15 seconds old. A browser left on a page overnight reads nothing after its first 10 quiet
   minutes.
 - **The Explorer's Inbox listens too.** The Inbox's list and badge (`useInbox`, on the Explorer page and in the
-  editor's panel) take each new answer: it becomes the list as it is, with no request of its own (the Inbox lists every
-  app's rows, as the watch reads them). So the editor's count,
-  the panel's rail and the Explorer's sidebar move together, live.
+  editor's panel's widgets) take each new answer: it becomes the list as it is, with no request of its own (the Inbox
+  lists every app's rows, as the watch reads them). So the editor's count, the panel's Inbox link and Waiting on Me,
+  and the Explorer's sidebar move together, live.
 - A failed read keeps what was there; the next read is the next turn.
 
 ## How a notice looks
@@ -104,7 +104,7 @@ gutter. It takes no focus. While it shows it holds the notice slot, so a suggest
 
 - **Dismiss**, Escape while it has focus, or following one of its links.
 - **On its own** after 15 seconds, held while the pointer is on it, focus is in it, or a dialog is open.
-- **Opening the Inbox**: while the Inbox list is on screen (the Explorer page or the editor's panel), every row it
+- **Opening the Inbox**: while the Inbox list is on screen (the Explorer page), every row it
   lists counts as read, and an open notice closes.
 
 Whatever way it goes, its rows are **seen** in this browser: they never notify again, in this tab or any other of the
@@ -120,7 +120,7 @@ unread, [inbox-reading.md](inbox-reading.md#read-and-unread-kept-by-the-index),
 [one-explorer-contracts.md "Inbox"](one-explorer-contracts.md#inbox), over every app's rows) as a small brand badge
 at its corner, `9+` past nine, nothing at 0; the button's name says it ("Explorer, 3 in Inbox"). It moves with each
 read. The Inbox lists every app's rows wherever it is shown (the owner, 2026-11-24, Work Tracker 1404, replacing the
-editor's own-app count of 2026-11-19), so the count follows the list: the button, the editor's panel's rail and the
+editor's own-app count of 2026-11-19), so the count follows the list: the button, the editor's panel's Inbox link and the
 Explorer page's sidebar draw one number, and a badge never counts a row the list leaves out. A row done from the Inbox's pane (resolved) leaves the
 count at once and after a reload, while the index still lists it ([one-explorer-contracts.md "What the reading pane
 can do"](one-explorer-contracts.md#inbox)).

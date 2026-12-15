@@ -17,6 +17,7 @@ import {
   type HistoryQuery,
   type ItemEvent,
   type HomeLayout,
+  type ItemCall,
   type ItemPresence,
   type LiveNowItem,
   PINS_MAX,
@@ -113,6 +114,8 @@ export type FakeIndex = {
   // Home's dashboard: the pinned ids in order, the saved layout, Live Now's rows and the live calls by item id.
   pins: string[];
   home: { layout: HomeLayout | null; live: LiveNowItem[]; calls: Record<string, ItemPresence> };
+  // Each item's live call, as GET /items/:id/calls answers it (the editors' panel's Here Now).
+  itemCalls: Record<string, ItemCall>;
 };
 
 const abortError = () => new DOMException('The operation was aborted.', 'AbortError');
@@ -135,6 +138,7 @@ export function createFakeIndex(
 ): FakeIndex {
   const pins = seed.pins ?? [];
   const home = { layout: seed.layout ?? null, live: seed.live ?? [], calls: seed.calls ?? {} };
+  const itemCalls: Record<string, ItemCall> = {};
   const audit = seed.audit ?? [];
   const auditFiles = seed.auditFiles ?? [];
   const items = seed.items ?? [];
@@ -362,6 +366,11 @@ export function createFakeIndex(
         const { slice, next } = page(folders, query.limit, query.cursor);
         return { folders: slice.map((f) => ({ ...f })), nextCursor: next };
       }),
+    itemCalls: (itemId: string, options: { signal?: AbortSignal } = {}) =>
+      answer('itemCalls', [itemId], options.signal, () => ({
+        live: itemCalls[itemId] ?? null,
+        meetings: [],
+      })),
     listPins: (options: { signal?: AbortSignal } = {}) =>
       answer('listPins', [], options.signal, () => ({ pins: pinnedItems() })),
     // A space's Dashboard (space-dash.ts), worked out from the seeded items and events: the space's live items, never a
@@ -466,6 +475,10 @@ export function createFakeIndex(
               editor: e.actorId ? { id: e.actorId, name: e.actorName ?? null } : null,
               item: { ...byId.get(e.itemId!)! },
             })),
+          // Live Now's rows, every space's: the seeded ones.
+          ...(home.live.length > 0
+            ? { live: home.live.map((l) => ({ ...l, item: { ...l.item } })) }
+            : {}),
         };
       }),
 
@@ -747,5 +760,6 @@ export function createFakeIndex(
     count: (method) => calls.filter((c) => c.method === method).length,
     pins,
     home,
+    itemCalls,
   };
 }
