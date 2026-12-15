@@ -218,9 +218,8 @@ offers none. Home's Start a Project bar keeps the overlapping logos (`KitMarks`)
 #### The way back
 
 A page below another (a folder, Recent) leads its title with **Back**, the back bar's
-chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01), except a
-folder inside a space, which names its path on one quiet line over Back and its name ([A folder keeps its space's
-head](#a-folder-keeps-its-spaces-head), owner, 2026-12-15). Back opens
+chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01; again for a
+folder under its space's head, owner, 2026-12-15: "I never asked you to add a breadcrumb"). Back opens
 the level above, always, never the browser's history (owner, Work Tracker 1634: it did the browser's Back, so a folder
 reached by a link, a search or another app went back there rather than up): a folder's parent folder, and from a
 top-level folder its space's root (My Work, the team's page, Offline); Recent's Home. Each step up is an ordinary
@@ -1135,22 +1134,22 @@ space's page on Files:
   the page's heading.
 - **The tabs stay, Files lit**, with the list's controls at the bar's right end from `lg` as on Files. Pressing Files
   there opens the space's Files root; every other tab goes where it always does.
-- **Then the path and the folder**: one quiet line, `Files › Parent › …` (the folder itself left out: it is the heading
-  under it), each step a button that opens that level, then Back and the folder's name, the page's `h1`. Back opens the
-  level above, as [The way back](#the-way-back) says. Then the toolbar and the folder's files, as before.
+- **Then the folder**: Back and the folder's name, the page's `h1`, as before. Back opens the level above, as
+  [The way back](#the-way-back) says. There is **no breadcrumb** (owner, 2026-12-15: "I never asked you to add a
+  breadcrumb"): the space's head says where the folder is, and Back goes up. Then the toolbar and the folder's files.
 - **Nothing moves going in and out of folders**: the head and tabs are the same elements from the space's Files to a
-  folder and between folders, so they never flash, fade or redraw; only the path, the title and the list change.
+  folder and between folders, so they never flash, fade or redraw; only the title and the list change.
 - **No extra reads**: the head reads the team's details the page already holds (`useTeamDetails`'s last read).
   Moving from the space into a folder, or between folders, asks for nothing more; a folder opened straight from a link
   reads what the space's Files tab opened from a link reads, once.
 - **Who sees what**: a team folder's head is the team's page's, so a person not in the team sees the not-found card
   alone, never the team's name, members or actions, and an organisation's admin who entered the team sees what its
   page shows them.
-- **The phone**: the same head, its buttons filling the width under the name, the tabs scrolling sideways, then the
-  path, Back, the folder's name and New on one line.
+- **The phone**: the same head, its buttons filling the width under the name, the tabs scrolling sideways, then
+  Back, the folder's name and New on one line.
 
 Built once in the shared Explorer (`explorer/ItemsPane.tsx` and `ThisBrowserPane.tsx` draw a folder inside
-`space-tabs/SpacePage.tsx`; `PaneHeader`'s `path` line), so it shows in every app's Explorer and the site's.
+`space-tabs/SpacePage.tsx`), so it shows in every app's Explorer and the site's.
 
 #### One set of widgets
 

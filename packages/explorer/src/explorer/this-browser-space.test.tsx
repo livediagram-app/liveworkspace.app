@@ -213,7 +213,7 @@ describe('the Space in the sidebar', () => {
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline', folder: 'a' }, expect.anything());
   });
 
-  it('keeps Offline’s head and tabs over a folder, its path from Files (Work Tracker 1836)', async () => {
+  it('keeps Offline’s head and tabs over a folder (Work Tracker 1836)', async () => {
     writeThisBrowserStore(APP, {
       items: [local(1, { folderId: 'b' })],
       folders: [lf('a', 'Trips'), lf('b', 'Rome', 'a')],
@@ -224,9 +224,8 @@ describe('the Space in the sidebar', () => {
     expect((await screen.findByRole('tab', { name: /Files/ })).getAttribute('aria-selected')).toBe(
       'true',
     );
-    const path = within(screen.getByRole('navigation', { name: 'Folder path' }));
-    expect(path.getAllByRole('button').map((b) => b.textContent)).toEqual(['Files', 'Trips']);
-    fireEvent.click(path.getByRole('button', { name: 'Trips' }));
+    expect(document.querySelector('[data-folder-path]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'offline', folder: 'a' },
       expect.anything(),

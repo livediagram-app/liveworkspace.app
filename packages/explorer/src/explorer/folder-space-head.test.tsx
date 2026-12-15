@@ -1,10 +1,10 @@
 // A folder keeps its space's head (liveworkspace/docs/specs/004-index/one-explorer.md "A folder keeps its space's
 // head", Work Tracker 1836): inside a team's or My Work's folder the space's own header and tabs stay, Files lit, then
-// the path from Files, Back and the folder's name as the page's heading. The badge and name open the space (never the
-// logo's dialog), the path's steps and Files open their levels, the head is the same element going in and out of
+// Back and the folder's name as the page's heading, with no breadcrumb (owner, 2026-12-15). The badge and name open the
+// space (never the logo's dialog), Files opens the space's root, the head is the same element going in and out of
 // folders, and it reads no team details the page doesn't already hold.
 import type { Folder } from '@liveworkspace/index-client';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TeamDetails, TeamsHost } from '../data/teams';
 import { teamChanges } from '../data/teamChanges';
@@ -86,11 +86,11 @@ function page(
   };
 }
 
-const path = () => within(screen.getByRole('navigation', { name: 'Folder path' }));
-const pathSteps = () =>
-  path()
-    .getAllByRole('button')
-    .map((b) => b.textContent);
+// No breadcrumb row: Back and the folder's name alone under the tabs (owner, 2026-12-15).
+const noPath = () => {
+  expect(screen.queryByRole('navigation', { name: /path/i })).toBeNull();
+  expect(document.querySelector('[data-folder-path]')).toBeNull();
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -103,7 +103,7 @@ afterEach(() => {
 });
 
 describe('a team’s folder', () => {
-  it('keeps the team’s header and tabs, Files lit, over the path and the folder’s name', async () => {
+  it('keeps the team’s header and tabs, Files lit, over Back and the folder’s name', async () => {
     page({ kind: 'team', id: 'team1', folderId: 't1' });
     // The folder's name is the page's heading; the team's name opens the team.
     expect(await screen.findByRole('heading', { level: 1, name: 'Team Specs' })).toBeTruthy();
@@ -114,25 +114,20 @@ describe('a team’s folder', () => {
     expect(screen.getByRole('button', { name: /Invite People/ })).toBeTruthy();
     const files = screen.getByRole('tab', { name: /Files/ });
     expect(files.getAttribute('aria-selected')).toBe('true');
-    expect(pathSteps()).toEqual(['Files']);
+    noPath();
     // Back stays, beside the folder's name.
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
   });
 
-  it('in a nested folder names each level above, each opening it', async () => {
+  it('in a nested folder keeps the header, Back opening the folder above', async () => {
     const { onNavigate } = page({ kind: 'team', id: 'team1', folderId: 't2' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Team Drafts' })).toBeTruthy();
     await screen.findByRole('button', { name: 'Open Design' });
-    expect(pathSteps()).toEqual(['Files', 'Team Specs']);
-    fireEvent.click(path().getByRole('button', { name: 'Team Specs' }));
+    noPath();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 'team1', folderId: 't1' },
       '/explorer/team?id=team1&folder=t1',
-    );
-    fireEvent.click(path().getByRole('button', { name: 'Files' }));
-    expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 'team1', tab: 'files' },
-      '/explorer/team?id=team1&tab=files',
     );
   });
 
@@ -214,7 +209,7 @@ describe('a team’s folder', () => {
 });
 
 describe('a My Work folder', () => {
-  it('keeps My Work’s head and tabs over the path and the folder’s name', async () => {
+  it('keeps My Work’s head and tabs over Back and the folder’s name', async () => {
     const { onNavigate } = page({ kind: 'folder', id: 'f2' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Drafts' })).toBeTruthy();
     const open = await screen.findByRole('button', { name: 'Open My Work' });
@@ -222,9 +217,7 @@ describe('a My Work folder', () => {
     expect((await screen.findByRole('tab', { name: /Files/ })).getAttribute('aria-selected')).toBe(
       'true',
     );
-    expect(pathSteps()).toEqual(['Files', 'Specs']);
-    fireEvent.click(path().getByRole('button', { name: 'Files' }));
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
+    noPath();
     fireEvent.click(open);
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'dashboard' }, '/explorer/dashboard');
     fireEvent.click(document.querySelector('[data-space-open]')!);
@@ -233,10 +226,9 @@ describe('a My Work folder', () => {
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
   });
 
-  it('keeps My Work’s name as the heading on its own Files, with no path', async () => {
+  it('keeps My Work’s name as the heading on its own Files', async () => {
     page({ kind: 'all' });
     expect(await screen.findByRole('heading', { level: 1, name: 'My Work' })).toBeTruthy();
-    expect(screen.queryByRole('navigation', { name: 'Folder path' })).toBeNull();
     expect(document.querySelector('[data-space-open]')).toBeNull();
   });
 
@@ -244,6 +236,6 @@ describe('a My Work folder', () => {
     page({ kind: 'folder', id: 't2' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Team Drafts' })).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Open Design' })).toBeTruthy();
-    expect(pathSteps()).toEqual(['Files', 'Team Specs']);
+    noPath();
   });
 });

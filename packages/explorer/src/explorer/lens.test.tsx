@@ -259,8 +259,7 @@ describe('the toolbar row', () => {
   beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
 
   const toolbar = () => document.querySelector<HTMLElement>('[data-pane-toolbar]');
-  // The row itself, under a folder's path line where there is one.
-  const row = () => toolbar()!.querySelector<HTMLElement>(':scope > [data-pane-row]')!;
+  const row = () => toolbar()!.firstElementChild as HTMLElement;
 
   it('puts the chips on the left of the controls’ row, and setting or clearing a filter moves nothing', async () => {
     const index = createFakeIndex({

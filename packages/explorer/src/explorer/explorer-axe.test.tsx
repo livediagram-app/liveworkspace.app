@@ -55,7 +55,7 @@ describe.each(['list', 'card'] as const)('the Explorer in its %s layout', (mode)
     expect(await axeViolations()).toEqual([]);
   });
 
-  it('has none inside a folder, under its space’s head with the path line (Work Tracker 1836)', async () => {
+  it('has none inside a folder, under its space’s head (Work Tracker 1836)', async () => {
     const index = createFakeIndex({
       items: [makeItem(1, { title: 'Zebra', folderId: 'f2' })],
       folders: [folder('f1', 'Specs'), { ...folder('f2', 'Drafts'), parentId: 'f1' }],
@@ -63,7 +63,6 @@ describe.each(['list', 'card'] as const)('the Explorer in its %s layout', (mode)
     page(index, { kind: 'folder', id: 'f2' });
     await screen.findByText('Zebra');
     await screen.findByRole('button', { name: 'Open My Work' });
-    expect(screen.getByRole('navigation', { name: 'Folder path' })).toBeTruthy();
     expect(await axeViolations()).toEqual([]);
   });
 

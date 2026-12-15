@@ -4,7 +4,7 @@
 // Search, the Trash): its header, its folder rows from the folder tree, and its items from one paged list,
 // in the chosen layout. As livediagram's: cards by default; Shared With Me is a fixed list and the Trash its
 // own grouped page, neither with the layout toggle; New Folder only where folders live. A folder is drawn inside its
-// space's page on Files, under the space's head and tabs, with its path over its name (one-explorer.md "A folder keeps
+// space's page on Files, under the space's head and tabs, with Back and its name under them (one-explorer.md "A folder keeps
 // its space's head", Work Tracker 1836).
 
 import { MoreFailed } from './MoreFailed';
@@ -351,7 +351,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
 
   // My Work's root and a space's Trash are tabs of the space's page (one-explorer.md "A space's tabs"): the page's
   // header names the space, so the pane's own title and back bar step aside. Offline's Trash is drawn elsewhere. A
-  // folder is drawn on its space's Files tab, keeping its own title, Back and the path over them (one-explorer.md "A
+  // folder is drawn on its space's Files tab, keeping its own title and Back (one-explorer.md "A
   // folder keeps its space's head"); the same page element as the space's Files, so the head never redraws.
   const folderSpace = folderSpaceOf(view, folders);
   const spaceTab: { space: TrashSpace; tab: 'files' | 'trash' } | null =
@@ -368,7 +368,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       <PaneHeader
         title={ownTitle ? title : undefined}
         crumbs={ownTitle ? crumbs : []}
-        path={folderSpace !== null}
         onCreateItem={createItem}
         onCreateFolder={createFolder}
         folderLabel={folderLabel}

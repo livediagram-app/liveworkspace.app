@@ -468,7 +468,7 @@ Files, so React keeps the team's page (`TeamPage`, its `useTeamDetails` read and
 of folders: no redraw, no skeleton and no second read of the team. `space.ts` `inFolderView` tells the head it is in a
 folder: `space-tabs/SpaceTitle.tsx` draws the name as a button ("Open <space>") and the badge as a mouse-only press
 target (`OpenSpaceMark`), both opening the space (`hooks.ts` `useOpenSpace`), and the lit Files tab opens the Files
-root. `PaneHeader`'s `path` draws the levels above (`Files › …`) on one line over Back and the folder's name.
+root. Under the tabs stay Back and the folder's name, with no breadcrumb (owner, 2026-12-15).
 
 **A space's tabs replace its Library rows (2026-12-02).** Every space's page carries Files, Assets and Trash tabs
 (`packages/explorer/src/explorer/space-tabs/`), and the sidebar's Library rows (`sidebar/SpaceLibraryRows.tsx`,

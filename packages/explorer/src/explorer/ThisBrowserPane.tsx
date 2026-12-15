@@ -43,7 +43,7 @@ export function ThisBrowserPane({
 }: {
   folder: string | null;
   /** Drawn inside Offline's page, which names the space over its tabs: its root has no title of its own, and a folder
-   *  names its path from Files over its name (one-explorer.md "A folder keeps its space's head"). */
+   *  has its name and Back under them (one-explorer.md "A folder keeps its space's head"). */
   inSpacePage?: boolean;
 }) {
   const { words, kind, view, app, navigate, setRenamingId } = useExplorer();
@@ -91,7 +91,6 @@ export function ThisBrowserPane({
         // A folder not there (deleted, another browser's link) shows the root under Offline's name.
         title={open?.name ?? (inSpacePage && !folder ? undefined : BROWSER_STORAGE_COPY.label)}
         crumbs={inSpacePage && !open ? [] : crumbs}
-        path={inSpacePage}
         onCreateFolder={host ? () => create(here, setRenamingId) : undefined}
         chips={host && holdsHere ? <LensBar parsed={parsed} /> : undefined}
         below={
