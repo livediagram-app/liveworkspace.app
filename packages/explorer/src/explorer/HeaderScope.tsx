@@ -9,6 +9,7 @@ import { lazy, Suspense, useState } from 'react';
 import { APPS, type App } from '@liveworkspace/index-client';
 import { siteOf } from '../words';
 import { useExplorer } from './context';
+import { LOGO_BOX } from '../ui/classes';
 
 const ALL_APPS = 'All Apps';
 
@@ -49,7 +50,7 @@ export function HeaderScope() {
     return (
       <span
         key={a}
-        className={`${i === 0 ? 'flex' : WIDE_ONLY} size-6 items-center justify-center rounded-full bg-white ring-2 ring-white dark:bg-slate-900 dark:ring-slate-900`}
+        className={`${i === 0 ? 'flex' : WIDE_ONLY} size-6 items-center justify-center rounded-full bg-white ring-2 ring-white dark:bg-slate-900 dark:ring-slate-900 ${LOGO_BOX}`}
       >
         {logoIcon}
       </span>

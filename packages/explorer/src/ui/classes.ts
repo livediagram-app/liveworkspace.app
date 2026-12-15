@@ -101,3 +101,9 @@ export const LIST_HEADER =
 
 /** The ring a drop target wears while something is dragged over it. */
 export const DROP_TARGET_RING = 'ring-2 ring-brand-400 ring-inset';
+
+/** A host's logo fills the box it is handed. The host's mark is an SVG with a viewBox and no size of its own, and Safari
+ *  lays an unsized SVG out at its default 300px, so the switch's logo stood over the header, the hero's Help and its
+ *  close on an iPhone (Work Tracker 1832); Chromium happened to shrink it to the box. Not clipped: the disc is round
+ *  and would cut the prism's side corners. */
+export const LOGO_BOX = '[&>svg]:size-full [&>svg]:shrink-0';
