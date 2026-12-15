@@ -213,6 +213,28 @@ describe('the Space in the sidebar', () => {
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline', folder: 'a' }, expect.anything());
   });
 
+  it('keeps Offline’s head and tabs over a folder, its path from Files (Work Tracker 1836)', async () => {
+    writeThisBrowserStore(APP, {
+      items: [local(1, { folderId: 'b' })],
+      folders: [lf('a', 'Trips'), lf('b', 'Rome', 'a')],
+    });
+    const { onNavigate } = page({ kind: 'offline', folder: 'b' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Rome' })).toBeTruthy();
+    const open = await screen.findByRole('button', { name: 'Open Offline' });
+    expect((await screen.findByRole('tab', { name: /Files/ })).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    const path = within(screen.getByRole('navigation', { name: 'Folder path' }));
+    expect(path.getAllByRole('button').map((b) => b.textContent)).toEqual(['Files', 'Trips']);
+    fireEvent.click(path.getByRole('button', { name: 'Trips' }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'offline', folder: 'a' },
+      expect.anything(),
+    );
+    fireEvent.click(open);
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'offline' }, expect.anything());
+  });
+
   it('makes a folder from its menu, named in the row', async () => {
     writeThisBrowserStore(APP, { items: [local(1)], folders: [] });
     page({ kind: 'all' });
