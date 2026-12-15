@@ -62,8 +62,11 @@ changes answered and dropped; never the instruction, the tab or the reply.
   `@liveworkspace/ask/ai-turn-views`' (`marker="plan-ai"` keeps the `data-plan-ai-*` hooks), as livedesign's Model AI's
   are.
 - `usePlanAiHost`: `hostInputOf(ctx, plan)` from the editor's context (the open tab, the tabs, the form and dashboard
-  actions, the sheet store through `sheetStoreOf`) and the plan's card writes; `planAiRoleOf(isReadOnly,
-canEditCards)`; `latest()` builds the host from the newest values.
+  actions, the sheet store through `sheetStoreOf`) and the plan's card writes; `latest()` builds the host from the
+  newest values.
+- `plan-ai-role.ts` `planAiRoleOf(isReadOnly, canEditCards)`, re-exported by `usePlanAiHost`: a module with no imports
+  but a type, so the Tools row, which every plan loads, names the role without pulling the sheet store and its zod
+  schemas into the editor's first load (constructing a zod object probes `Function('')`, a Trusted Types violation).
 - `plan-ai-host.ts` `planAiTabOf(input)`: a tab's kind, name, `read()` and `apply(changes)`, null on a canvas tab.
 - `plan-ai-read.ts`: each kind as text (`readBoard`, `readSheet` over `readRange`, `readFormTab`, `readDashboard`),
   each cut by `withinBound` to `PLAN_AI_TAB_MAX` with a line saying what was left out. Linear in the tab.

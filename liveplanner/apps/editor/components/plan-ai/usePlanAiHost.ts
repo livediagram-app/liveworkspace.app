@@ -13,14 +13,11 @@ import { sheetRefusalMessage, sheetStoreOf } from '@/components/sheets/sheet-sto
 import { dashboardOf } from '@/hooks/plan/usePlanTabActions';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { planAiTabOf, type PlanAiHostInput, type PlanAiTab } from './plan-ai-host';
+import { planAiRoleOf } from './plan-ai-role';
+
+export { planAiRoleOf };
 
 type EditorContext = ReturnType<typeof useEditorContext>;
-
-/** The person's role as the editor knows it: an Editor, a Participant (cards and cells), else a Viewer. */
-export function planAiRoleOf(isReadOnly: boolean, canEditCards: boolean): PlanAiRole {
-  if (!isReadOnly) return 'edit';
-  return canEditCards ? 'participate' : 'view';
-}
 
 export function hostInputOf(
   ctx: EditorContext,

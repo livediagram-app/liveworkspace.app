@@ -14,7 +14,7 @@ import { isPlanAiKind, type PlanAiRole } from '@liveplanner/items';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { usePlan } from '@/components/plan/PlanContext';
 import { usePlanTabKind } from '@/hooks/plan/plan-cover-store';
-import { planAiRoleOf } from './usePlanAiHost';
+import { planAiRoleOf } from './plan-ai-role';
 
 export const PLAN_AI_TOOL_ID = 'edit-with-ai';
 
