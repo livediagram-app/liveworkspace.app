@@ -218,7 +218,9 @@ offers none. Home's Start a Project bar keeps the overlapping logos (`KitMarks`)
 #### The way back
 
 A page below another (a folder, Recent) leads its title with **Back**, the back bar's
-chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01). Back opens
+chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01), except a
+folder inside a space, which names its path on one quiet line over Back and its name ([A folder keeps its space's
+head](#a-folder-keeps-its-spaces-head), owner, 2026-12-15). Back opens
 the level above, always, never the browser's history (owner, Work Tracker 1634: it did the browser's Back, so a folder
 reached by a link, a search or another app went back there rather than up): a folder's parent folder, and from a
 top-level folder its space's root (My Work, the team's page, Offline); Recent's Home. Each step up is an ordinary
@@ -1094,8 +1096,8 @@ between them, the same on every space and in every app's Explorer:
   with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), beside it a
   "Sync Enabled" pill with Google Drive's logo while their Google Drive is connected, which opens Settings › Cloud Sync
   ([drive.md](../005-drive/drive.md#my-works-sync-enabled-pill), Work Tracker 1782), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
-  disc, **Offline** and "Kept in this browser only". Inside a folder the page is the folder's, with no tabs, as a
-  team's folder always was.
+  disc, **Offline** and "Kept in this browser only". Inside a folder the head and tabs stay, Files lit
+  ([below](#a-folder-keeps-its-spaces-head)).
 - **The toolbar**: under the tabs, one row: the lens's chips (Made by AI, Edited, People, ...) on the left and the
   layout switch, Help and Create on the right (Work Tracker 1607), as every list's toolbar is
   ([explorer-filters.md](../../../liveplanner/docs/specs/013-workspace/explorer-filters.md#the-chip-row)); a view
@@ -1116,6 +1118,39 @@ between them, the same on every space and in every app's Explorer:
 - **Loaded when opened.** Nothing about a space's assets is read until its Assets tab or its Dashboard is open, and
   My Work's Usage list loads from its own chunk when its tab opens ("The sections most visits never open load when
   shown", below).
+
+#### A folder keeps its space's head
+
+Owner, 2026-12-15 (Work Tracker 1836): "when I am in a folder in a space, we don't have the team header anymore, I want
+to keep that it helps me to know where I am, put it above the folder name etc, make sure it looks nice." Of the three
+directions drawn (the full header with the tabs, a compact space bar, the space merged into the path) the owner chose
+the first, on desktop and phone alike. A folder sits inside its space's Files tab, so the page in a folder is the
+space's page on Files:
+
+- **The space's own head, unchanged**: a team's header (its badge, name, plan, facts line, the members' discs, Copy
+  Link, Invite People and the ⋯ menu, as [A team's page](#a-teams-page)), My Work's or Offline's disc, name and line.
+  An organisation's team wears its own header, the organisation named in its line. In a folder the badge and the name
+  **open the space** (its first tab, the Dashboard; Offline's Files), each a button named "Open <space>", and never
+  the logo's dialog (an admin changes the logo from the space's own page or the ⋯ menu); the space's name is no longer
+  the page's heading.
+- **The tabs stay, Files lit**, with the list's controls at the bar's right end from `lg` as on Files. Pressing Files
+  there opens the space's Files root; every other tab goes where it always does.
+- **Then the path and the folder**: one quiet line, `Files › Parent › …` (the folder itself left out: it is the heading
+  under it), each step a button that opens that level, then Back and the folder's name, the page's `h1`. Back opens the
+  level above, as [The way back](#the-way-back) says. Then the toolbar and the folder's files, as before.
+- **Nothing moves going in and out of folders**: the head and tabs are the same elements from the space's Files to a
+  folder and between folders, so they never flash, fade or redraw; only the path, the title and the list change.
+- **No extra reads**: the head reads the team's details the page already holds (`useTeamDetails`'s last read).
+  Moving from the space into a folder, or between folders, asks for nothing more; a folder opened straight from a link
+  reads what the space's Files tab opened from a link reads, once.
+- **Who sees what**: a team folder's head is the team's page's, so a person not in the team sees the not-found card
+  alone, never the team's name, members or actions, and an organisation's admin who entered the team sees what its
+  page shows them.
+- **The phone**: the same head, its buttons filling the width under the name, the tabs scrolling sideways, then the
+  path, Back, the folder's name and New on one line.
+
+Built once in the shared Explorer (`explorer/ItemsPane.tsx` and `ThisBrowserPane.tsx` draw a folder inside
+`space-tabs/SpacePage.tsx`; `PaneHeader`'s `path` line), so it shows in every app's Explorer and the site's.
 
 #### One set of widgets
 
@@ -2089,7 +2124,7 @@ which was called Library until then. A tab is part of the address, so Back retur
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
-- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does), its name, its plan ("Free Plan", or the Pro tier, with
+- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does; inside one of its folders the badge and name open the team instead, [A folder keeps its space's head](#a-folder-keeps-its-spaces-head)), its name, its plan ("Free Plan", or the Pro tier, with
   Pro on), and one line: the organisation · how many members · how many invited · "You're an admin". At the right,
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the
