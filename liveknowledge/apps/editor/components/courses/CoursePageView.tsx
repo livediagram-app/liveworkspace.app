@@ -27,7 +27,8 @@ import {
 } from '@liveknowledge/document';
 import { useEditorChrome, useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useAppearance } from '@/hooks/ui/useAppearance';
-import { articleSchema } from '@/lib/article/article-schema';
+import { articleListMarkers } from '@liveknowledge/document';
+import { articleSchema, listAttr, numberAttr } from '@/lib/article/article-schema';
 import { blocksToDoc } from '@/lib/article/article-convert';
 import { articleStyleVars } from '@/lib/article/article-style-vars';
 import { articleFlowClass } from '@/components/canvas/article/read-mode-selection';
@@ -107,6 +108,28 @@ function PageWriting({ tab, head, meta }: { tab: Tab; head: ReactNode; meta: Rea
     if (!el || !hosts) return;
     const doc = blocksToDoc(blocks ?? []);
     el.replaceChildren(serializer.serializeFragment(doc.content));
+    // A list item's marker (•, 1., a.) is a decoration in the editor (article-plugins.ts), not in the schema's DOM:
+    // set here from the same rule, so lists read as Pages draws them.
+    const listed: {
+      id: string;
+      type: string;
+      list?: 'bullet' | 'numbered' | 'todo';
+      level?: number;
+    }[] = [];
+    doc.forEach((node) =>
+      listed.push(
+        node.type === articleSchema.nodes.list_item
+          ? {
+              id: node.attrs.id as string,
+              type: 'list',
+              list: listAttr(node.attrs),
+              level: numberAttr(node.attrs, 'level'),
+            }
+          : { id: node.attrs.id as string, type: node.type.name },
+      ),
+    );
+    for (const [id, marker] of articleListMarkers(listed))
+      el.querySelector(`[data-block-id="${CSS.escape(id)}"]`)?.setAttribute('data-marker', marker);
     const first = el.firstElementChild;
     if (first && doc.firstChild?.attrs.style === 'title') {
       el.insertBefore(hosts.head, first);
