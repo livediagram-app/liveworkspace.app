@@ -21,8 +21,15 @@ export const HEARING_MARGIN_PX = 160;
 /** How far either side of a wall or a stage's edge a person may be counted on the other side. */
 export const EDGE_MARGIN_PX = 64;
 
-/** Where a walker last said they stand: the tab and their feet. */
-export type Placed = { readonly tabId: string; readonly at: CallPoint };
+/**
+ * Where a walker last said they stand: the tab and their feet, and the Meeting they are in, if any
+ * (docs/specs/012-collaboration/meetings.md "Hearing in a Meeting").
+ */
+export type Placed = {
+  readonly tabId: string;
+  readonly at: CallPoint;
+  readonly meeting?: string | null;
+};
 
 /** A tab's calls: its visible rooms and stages, and its Podiums (venue-pieces.md "Speaking from the Podium"). */
 export type TabCalls = {
@@ -123,6 +130,12 @@ export function hearingVerdict(
   const p = world.placed.get(publisher);
   if (!s || !p) return world.grace ? 'heard' : 'unplaced';
   if (s.tabId !== p.tabId) return 'apart';
+  // A Meeting comes before everything else (meetings.md "Hearing in a Meeting"): its group hears each other whole,
+  // and nobody across its edge, either way, whatever the stage, a let-speak or the walls would say.
+  const inMeeting = s.meeting ?? null;
+  const theirMeeting = p.meeting ?? null;
+  if (inMeeting !== null || theirMeeting !== null)
+    return inMeeting === theirMeeting ? 'heard' : 'apart';
   // A stage reaches the whole tab, and so does a hand let speak by someone who still may.
   if (speaksFromStage(world, publisher)) return 'heard';
   const letter = world.letBy.get(publisher);

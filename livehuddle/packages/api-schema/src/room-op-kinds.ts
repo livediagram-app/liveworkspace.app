@@ -51,6 +51,11 @@ export const PRESENCE_OP_KINDS = [
   // knocker, as a shove is.
   'avatar-knock',
   'avatar-knock-answer',
+  // A side meeting's invite and its answer (docs/specs/012-collaboration/meetings.md "The wire"): a moment, each
+  // ADDRESSED to one person as a nudge is. An invite from an Editor or a Participant, an answer from any level; the
+  // room holds each sender and invitee to one invite per 5 seconds.
+  'meeting-invite',
+  'meeting-invite-answer',
   // A ring of a Reception Desk's bell (docs/specs/009-elements/workday-pieces.md "The wire"): a moment, from any level,
   // broadcast like a knock; each receiver checks it stands in earshot.
   'avatar-bell',

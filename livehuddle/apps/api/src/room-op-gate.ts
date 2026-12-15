@@ -10,6 +10,8 @@ import {
   parseAvatarHand,
   parseAvatarKnock,
   parseAvatarKnockAnswer,
+  parseMeetingInvite,
+  parseMeetingInviteAnswer,
   parseAvatarLetSpeak,
   parseAvatarPush,
   parseAvatarSay,
@@ -144,6 +146,12 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   if (opKind === 'avatar-push' && !(parsed = parseAvatarPush(op))) return DROP;
   if (opKind === 'avatar-knock' && !(parsed = parseAvatarKnock(op))) return DROP;
   if (opKind === 'avatar-knock-answer' && !(parsed = parseAvatarKnockAnswer(op))) return DROP;
+  // A side meeting's invite and its answer (docs/specs/012-collaboration/meetings.md "Share roles"): inviting is taking
+  // part, so never a Viewer's; answering is anyone's, a Viewer may listen in. A malformed one reaches nobody. The room
+  // throttles invites per pair and addresses both next.
+  if (opKind === 'meeting-invite' && (level === 'view' || !(parsed = parseMeetingInvite(op))))
+    return DROP;
+  if (opKind === 'meeting-invite-answer' && !(parsed = parseMeetingInviteAnswer(op))) return DROP;
   // A ring of a Reception Desk's bell (docs/specs/009-elements/workday-pieces.md "Share roles"): presence from any
   // level, as a knock is, a Viewer at the front desk above all; a malformed one reaches nobody. The room throttles it next.
   if (opKind === 'avatar-bell' && !(parsed = parseAvatarBell(op))) return DROP;

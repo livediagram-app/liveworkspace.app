@@ -246,6 +246,16 @@ export function roomMessage(
       // A knock (docs/specs/012-collaboration/knock.md): one per sender per 10 seconds, then broadcast below; each
       // receiver checks it stands in the room. Its answer is addressed to the knocker, as a shove is.
       if (opKind === 'avatar-knock' && !room.knocks.allow(sender.id, Date.now())) return;
+      // A side meeting's invite (docs/specs/012-collaboration/meetings.md "Side meetings"): one per sender and invitee
+      // per 5 seconds, then addressed below with its answer.
+      if (
+        opKind === 'meeting-invite' &&
+        !room.meetingInvites.allow(
+          `${sender.id}>${(msg.op as { targetId: string }).targetId}`,
+          Date.now(),
+        )
+      )
+        return;
       // A ring of the bell, likewise one per sender per 5 seconds, then broadcast; each receiver checks its earshot.
       if (opKind === 'avatar-bell' && !room.bells.allow(sender.id, Date.now())) return;
       // A game's moment, at most GAME_EVENT_CAP per sender per second (social-pieces.md "A cap per sender"): a fast
@@ -260,7 +270,9 @@ export function roomMessage(
       if (
         opKind === 'avatar-push' ||
         opKind === 'avatar-let-speak' ||
-        opKind === 'avatar-knock-answer'
+        opKind === 'avatar-knock-answer' ||
+        opKind === 'meeting-invite' ||
+        opKind === 'meeting-invite-answer'
       ) {
         const targetId = (msg.op as { targetId?: unknown }).targetId;
         if (typeof targetId === 'string') {
