@@ -168,3 +168,36 @@ describe('holdOpen (Work Tracker #668)', () => {
     expect(frames).toEqual([]);
   });
 });
+
+// Work Tracker 1845: Tidy Up is a corner tool someone may unpin. Pinned, the replay presses its button; unpinned, it
+// opens Tidy Up from Tools, as a press on its icon would, hung from the Tools button.
+describe('the Tidy Up openable', () => {
+  it('presses the pinned button, else opens Tidy Up from Tools', async () => {
+    const { usePublishClusterTools } =
+      await import('@liveworkspace/workbench/components/chrome/cluster-tools');
+    const { render, cleanup } = await import('@testing-library/react');
+    const { tidyUpClusterTool } = await import('../canvas/corner-tools');
+    const onToggle = vi.fn();
+    function Corner() {
+      usePublishClusterTools('corner-tools', [tidyUpClusterTool({ open: false, onToggle })]);
+      return null;
+    }
+    render(<Corner />);
+    const tools = document.createElement('button');
+    tools.setAttribute('data-tools-button', '');
+    document.body.append(tools);
+    // Unpinned: no button of its own, so Tools opens it.
+    OPENABLES['tidy-up']!.toggle();
+    expect(onToggle).toHaveBeenCalledWith(tools);
+    // Pinned: its own button is pressed.
+    const pinned = document.createElement('button');
+    pinned.setAttribute('data-tour-id', 'tidy-up');
+    const pressed = vi.fn();
+    pinned.addEventListener('click', pressed);
+    document.body.append(pinned);
+    OPENABLES['tidy-up']!.toggle();
+    expect(pressed).toHaveBeenCalled();
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    cleanup();
+  });
+});
