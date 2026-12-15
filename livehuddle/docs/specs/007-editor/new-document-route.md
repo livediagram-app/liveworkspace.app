@@ -52,6 +52,13 @@ or the blank before anything is made. An unknown category shows the start on its
 - A link that says what to make (`?template=`, `?blank=1`, `?start=blank`) wins over `?category=`: it is made at
   once, as before.
 
+### A Meeting
+
+`/new?as=meeting` (the Explorer's Start a Meeting, with `folder` and `team` as usual) makes a Space named **Untitled
+Meeting** whose one tab carries the blank Space's Avatar Pad and `opensAs: 'meeting'`, its start closed, and opens it
+straight into the Meeting view ([Meetings](../012-collaboration/meetings.md#starting-a-meeting)). A template or category
+in the same link is ignored: a Meeting starts from nothing.
+
 ## Path scheme
 
 Editor URLs use a path segment rather than a query string. `output:

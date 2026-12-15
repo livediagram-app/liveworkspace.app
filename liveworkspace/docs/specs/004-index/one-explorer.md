@@ -191,6 +191,13 @@ The lines say what the option makes, or, where it matters more, where it lands:
 | New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                        |
 | New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                               |
 
+**An app with two ways to make** (`APP_CREATE_VARIANTS`, Work Tracker 1824): livehuddle's New is two rows, its app tile
+on each: **Create a Space** (its own line) and under it **Start a Meeting**, "A video call grid, no Space to build"
+(livehuddle's [Meetings](../../../../livehuddle/docs/specs/012-collaboration/meetings.md)). The second row's pick hands the
+host `onCreate(placement, app, 'meeting')`; livehuddle's Explorer opens `/new?as=meeting` with the placement, and
+liveworkspace.app's opens the same on livehuddle's address (`newItemHref(app, placement, variant)`). Every other app keeps
+its one row.
+
 Where New offers every app (liveworkspace.app in no app, `createChoices`), each app's row keeps its app's line in every
 place, since six rows all saying "Saved to My Work" would no longer tell the apps apart; New Folder's line still says
 where. The order is the apps', then New Folder or New Subfolder, then a hairline, then New Project.
