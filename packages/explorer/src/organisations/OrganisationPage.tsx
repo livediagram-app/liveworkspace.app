@@ -52,11 +52,11 @@ import { JoinRequestsTab } from './JoinRequestsTab';
 import {
   AddTeamDialog,
   InvitePeopleDialog,
-  MergeDialog,
   RenameOrganisationDialog,
   teamsToBringIn,
 } from './OrganisationDialogs';
 import { ImportPeopleDialog } from './ImportPeopleDialog';
+import { MergeDialog } from './MergeDialog';
 import { PeopleTab } from './PeopleTab';
 import { RestrictMembersDialog } from './RestrictMembersDialog';
 import { AiInTeamsDialog } from './AiInTeamsDialog';
@@ -579,6 +579,7 @@ function OrganisationView({
       ) : asking?.kind === 'merge' ? (
         <MergeDialog
           organisation={organisation}
+          into={{ teams: page.teams.length, people: organisation.people }}
           onClose={() => setAsking(null)}
           onDone={() => {
             changed();
