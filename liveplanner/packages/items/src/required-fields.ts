@@ -5,6 +5,11 @@ import type { ItemFields, ItemFieldValue } from './item';
 import type { CustomFieldDef, CustomFieldKind, ItemTypeDef } from './item-types';
 import { isTimeSpent } from './duration-fields';
 import { isNewerField } from './newer-fields';
+import { hiddenTabFields } from './field-conditions';
+
+// A type as the checks read it: its tabs, when given, leave out a field on a tab the card hides (Show When,
+// docs/specs/026-plan/card-conditions.md "Hidden tabs keep their values").
+type RequiredScope = Pick<ItemTypeDef, 'fields' | 'custom'> & Partial<Pick<ItemTypeDef, 'tabs'>>;
 
 // Every kind but a Checkbox, which reads unticked as empty, so a required one could never be left unticked, a
 // Calculated field, which nobody fills in (item-types.md "Calculated fields"), and an Image, which is added once the
@@ -41,21 +46,25 @@ export function isEmptyFieldValue(v: ItemFieldValue | undefined): boolean {
 
 // The required fields `fields` leaves empty, in the type's order.
 export function missingRequiredFields(
-  type: Pick<ItemTypeDef, 'fields' | 'custom'>,
+  type: RequiredScope,
   fields: Readonly<ItemFields>,
 ): CustomFieldDef[] {
-  return requiredCustomFieldsOf(type).filter((f) => isEmptyFieldValue(fields[f.id]));
+  const hidden = hiddenTabFields(type, fields);
+  return requiredCustomFieldsOf(type).filter(
+    (f) => !hidden.has(f.id) && isEmptyFieldValue(fields[f.id]),
+  );
 }
 
 // The first required field `before` has a value for and `after` leaves empty: emptying a value is refused, while a
 // card that was already empty (made before the field was required) is left alone.
 export function requiredCleared(
-  type: Pick<ItemTypeDef, 'fields' | 'custom'>,
+  type: RequiredScope,
   before: Readonly<ItemFields>,
   after: Readonly<ItemFields>,
 ): CustomFieldDef | undefined {
+  const hidden = hiddenTabFields(type, after);
   return requiredCustomFieldsOf(type).find(
-    (f) => !isEmptyFieldValue(before[f.id]) && isEmptyFieldValue(after[f.id]),
+    (f) => !hidden.has(f.id) && !isEmptyFieldValue(before[f.id]) && isEmptyFieldValue(after[f.id]),
   );
 }
 

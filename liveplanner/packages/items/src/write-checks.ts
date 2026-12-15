@@ -27,6 +27,7 @@ import type { ItemWrite } from './store';
 import { isTimeSpent } from './duration-fields';
 import { readTimeOp } from './time-tracking';
 import { blockingCycleOf, blockingLoopMessage, type BlockingChange } from './blocked-by';
+import { entryConditionsRefused, entryRefusalText } from './field-conditions';
 
 export function readItemPlace(raw: unknown): ItemPlace | ItemRejection {
   if (raw === undefined) return {};
@@ -147,6 +148,25 @@ export function statusExcluded(
   if (undo || !status || itemStatus(before) === status || isTrashed(next)) return false;
   if (isTrashed(before) && before.fields[TRASHED_FROM_FIELD] === status) return false;
   return !typeAllowsStatus(typeIn(types, next.type), status);
+}
+
+// A move into a state whose Entry Rules the card does not meet (docs/specs/026-plan/card-conditions.md "One check"): the
+// words naming what it needs, else null. The api's, the offline store's and (for its words) the editor's one check; the
+// same moves are exempt as for a left-out status (statusExcluded).
+export function statusEntryRefusal(
+  types: readonly ItemTypeDef[],
+  next: Item,
+  before: Item,
+  undo: boolean,
+): string | null {
+  const status = itemStatus(next);
+  const type = typeIn(types, next.type);
+  const unmet = entryConditionsRefused(type, next, before, {
+    undo,
+    restored: isTrashed(before) && before.fields[TRASHED_FROM_FIELD] === status,
+    trashed: isTrashed(next),
+  });
+  return unmet.length ? entryRefusalText(type, unmet) : null;
 }
 
 // A Calculated field given a value (docs/specs/026-plan/item-types.md "Calculated fields"): its id, else null. Only a
@@ -312,6 +332,8 @@ export function writtenItemsRefusal(
     const was = had.get(next.id);
     if (was && statusExcluded(types, next, was, write.undo === true))
       return { error: 'status_excluded', id: next.id };
+    const entry = was && statusEntryRefusal(types, next, was, write.undo === true);
+    if (entry) return { error: 'status_condition', id: next.id, field: 'status', message: entry };
     const field = write.undo === true ? null : calculatedWritten(types, next, was);
     if (field) return { error: 'field_calculated', id: next.id, field };
     const timed = timeSpentWritten(types, next, was);

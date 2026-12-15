@@ -8,6 +8,7 @@ import type { CardSlot } from './card-display';
 import type { PlanGlyphId } from './glyphs';
 import type { FormulaResult } from './formula/limits';
 import type { CardPanelLayout } from './card-panel-layouts';
+import type { FieldCondition } from './field-conditions';
 
 export type ItemFieldId =
   | 'title'
@@ -249,6 +250,9 @@ export interface ItemTypeTab {
   fields: readonly string[];
   // Its icon (docs/specs/026-plan/item-types.md "Tab icons"); absent, its default (tab-glyphs.ts).
   glyph?: PlanGlyphId;
+  // Show When (docs/specs/026-plan/card-conditions.md): the tab shows only on a card meeting it; absent, always.
+  // Never on Overview (field-conditions.ts FIXED_TAB_ID).
+  showWhen?: FieldCondition;
 }
 
 export interface ItemTypeDef {
@@ -285,6 +289,9 @@ export interface ItemTypeDef {
   // The Default State (docs/specs/026-plan/item-types.md "An item type"): the status a card of this type is made in
   // when nothing else gives it one (a board's column always does). Absent: none.
   defaultStatus?: string;
+  // Entry Rules (docs/specs/026-plan/card-conditions.md "Entry Rules"): by status id, the conditions a card must meet
+  // to move into that state. Absent: none for any state.
+  entryConditions?: Readonly<Record<string, readonly FieldCondition[]>>;
   // What its cards show at each card size (docs/specs/026-plan/item-types.md "Card display"); a size left out takes
   // the type's default (typeCardDisplay).
   display?: Partial<Record<CardSize, Partial<Record<CardSlot, readonly CardField[]>>>>;

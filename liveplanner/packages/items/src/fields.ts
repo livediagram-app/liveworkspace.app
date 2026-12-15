@@ -105,6 +105,9 @@ export type ItemRejection =
   | 'place_invalid'
   // A status the item's card type leaves out (docs/specs/026-plan/item-types.md "An item type").
   | 'status_excluded'
+  // A move into a state whose Entry Rules the card does not meet (docs/specs/026-plan/card-conditions.md "Entry
+  // Rules"); the refusal carries the words naming what it needs.
+  | 'status_condition'
   // A required custom field left empty by a new card, or emptied (docs/specs/026-plan/item-types.md "Required
   // fields").
   | 'field_required'

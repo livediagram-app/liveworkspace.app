@@ -24,6 +24,7 @@ export const INHERITED_PARTS = [
   'statuses',
   'excludedStatuses',
   'defaultStatus',
+  'entryConditions',
   'assigneeNotifies',
   'colourField',
   'fieldLabels',

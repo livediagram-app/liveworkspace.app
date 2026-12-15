@@ -45,6 +45,12 @@ import { statusNamed } from './status-names';
 import { REQUIRED_TYPE_FIELDS, TYPE_REQUIRED_FIELDS } from './type-required-fields';
 import { inheritanceProblem, withInheritance } from './type-inheritance';
 import { HEX_COLOUR, isObj } from './validate';
+import {
+  readEntryConditions,
+  readFieldCondition,
+  tabTakesCondition,
+  type FieldCondition,
+} from './field-conditions';
 import { CUSTOM_FIELD_KEYS, ITEM_TYPE_KEYS, ITEM_TYPE_TAB_KEYS, newerKeysOf } from './stored-keys';
 import { DETAILS_GLYPH_DEFAULT, defaultTabGlyph, storedGlyph } from './tab-glyphs';
 import {
@@ -276,11 +282,20 @@ function readTabs(
     }
     // Its icon ("Tab icons"): one this build doesn't know, or the default, reads as the default and stores nothing.
     const glyph = storedGlyph(t['glyph'], defaultTabGlyph({ id }));
+    // Show When (docs/specs/026-plan/card-conditions.md): a write refuses one that is not a condition, or one on
+    // Overview; a read drops it, so the tab always shows.
+    let showWhen: FieldCondition | undefined;
+    if (t['showWhen'] !== undefined && t['showWhen'] !== null) {
+      const read = readFieldCondition(t['showWhen']);
+      if (read && tabTakesCondition({ id })) showWhen = read;
+      else if (newer === 'refuse') return `${at}.tabs[${i}].showWhen`;
+    }
     tabs.push({
       id,
       label,
       fields: tabFields,
       ...(glyph ? { glyph } : {}),
+      ...(showWhen ? { showWhen } : {}),
       ...newerOf(t, ITEM_TYPE_TAB_KEYS, newer),
     });
   }
@@ -504,6 +519,15 @@ function readType(input: unknown, at: string, newer: NewerFields): ItemTypeDef |
       return `${at}.defaultStatus`;
     defaultStatus = d;
   }
+  // Its Entry Rules (docs/specs/026-plan/card-conditions.md "Entry Rules"): a write refuses a malformed one, a read
+  // drops them; a state with none stores no key.
+  let entryConditions: Record<string, FieldCondition[]> | undefined;
+  if (input['entryConditions'] !== undefined) {
+    const read = readEntryConditions(input['entryConditions'], ITEM_STATUS_MAX);
+    if (read) {
+      if (Object.keys(read).length) entryConditions = read;
+    } else if (newer === 'refuse') return `${at}.entryConditions`;
+  }
   // Its own names for built-in fields (built-in-field-labels.ts): a field it lacks, or a built-in's own name, dropped.
   const fieldLabels = readFieldLabels(input['fieldLabels'], fields);
   if (fieldLabels === null) return `${at}.fieldLabels`;
@@ -564,6 +588,7 @@ function readType(input: unknown, at: string, newer: NewerFields): ItemTypeDef |
     ...(statuses ? { statuses } : {}),
     ...(excludedStatuses ? { excludedStatuses } : {}),
     ...(defaultStatus ? { defaultStatus } : {}),
+    ...(entryConditions ? { entryConditions } : {}),
     ...(display ? { display } : {}),
     ...(input['assigneeNotifies'] === false ? { assigneeNotifies: false } : {}),
     ...(fieldLabels ? { fieldLabels } : {}),

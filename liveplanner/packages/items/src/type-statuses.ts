@@ -128,10 +128,24 @@ export function mergeTypeStatuses(
   let changed = false;
   const types = typesOf(catalogue).map((t): ItemTypeDef => {
     const d = t.defaultStatus;
-    if (!touches(t.statuses) && !touches(t.excludedStatuses) && !(d && merged.has(d))) return t;
+    const rules = t.entryConditions;
+    const rulesTouched = !!rules && Object.keys(rules).some((s) => merged.has(s));
+    if (
+      !touches(t.statuses) &&
+      !touches(t.excludedStatuses) &&
+      !(d && merged.has(d)) &&
+      !rulesTouched
+    )
+      return t;
     changed = true;
     return {
       ...t,
+      // A merged state's Entry Rules go with it, unless the kept state has its own.
+      ...(rules && rulesTouched
+        ? {
+            entryConditions: mergedRules(rules, merged),
+          }
+        : {}),
       ...(t.statuses ? { statuses: remap(t.statuses) } : {}),
       ...(t.excludedStatuses ? { excludedStatuses: remap(t.excludedStatuses) } : {}),
       ...(d && merged.has(d) ? { defaultStatus: merged.get(d)! } : {}),
@@ -140,4 +154,18 @@ export function mergeTypeStatuses(
   if (!changed) return null;
   const checked = validateItemTypeCatalogue({ ...catalogue, types });
   return checked.ok ? checked.catalogue : null;
+}
+
+// Entry Rules keyed by state, each merged state's taken to the state it merges into when that one has none.
+function mergedRules<T>(
+  rules: Readonly<Record<string, T>>,
+  merged: ReadonlyMap<string, string>,
+): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const [s, list] of Object.entries(rules)) if (!merged.has(s)) out[s] = list;
+  for (const [s, list] of Object.entries(rules)) {
+    const to = merged.get(s);
+    if (to && !(to in out)) out[to] = list;
+  }
+  return out;
 }
