@@ -119,7 +119,10 @@ export function useToolGate(): ToolGate | null {
 // back from signing in with a tool asked open. One ask at a time, kept a while so a row that arrives a moment after
 // the page (its door waits on the plan) still finds it; Tools takes it once it lists that row.
 export const TOOLS_REQUEST_TTL_MS = 20_000;
-export type ToolsViewRequest = { id: string; at: number };
+/** An ask for Tools' home screen rather than a tool (a pinned button's Choose Pinned Tools…). */
+export const TOOLS_HOME = '';
+/** `from`: the pinned button it was asked from, which Tools hangs from (footer-tools-menu.md "The pinned bar"). */
+export type ToolsViewRequest = { id: string; at: number; from?: HTMLElement | null };
 let request: ToolsViewRequest | null = null;
 const requestListeners = new Set<() => void>();
 
@@ -128,8 +131,8 @@ function emitRequest(next: ToolsViewRequest | null) {
   for (const l of requestListeners) l();
 }
 
-export function requestToolsView(id: string, now = Date.now()): void {
-  emitRequest({ id, at: now });
+export function requestToolsView(id: string, now = Date.now(), from?: HTMLElement | null): void {
+  emitRequest(from ? { id, at: now, from } : { id, at: now });
 }
 
 /** Tools took the ask (or it went stale). */
