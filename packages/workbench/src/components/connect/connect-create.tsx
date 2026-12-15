@@ -17,11 +17,11 @@ import {
   type Level,
 } from '@liveworkspace/index-client';
 import { lucideGlyph, Spinner, SwitchRow } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import {
   lucideCheck,
   lucideChevronDown,
   lucideChevronRight,
-  lucideCircleAlert,
   lucideFolder,
   lucideInfo,
 } from '@liveworkspace/icons/lucide';
@@ -52,7 +52,6 @@ import { ConnectRolePicker } from './ConnectRolePicker';
 const CheckGlyph = lucideGlyph(lucideCheck, 12);
 const ChevronGlyph = lucideGlyph(lucideChevronRight, 16);
 const ChevronDownGlyph = lucideGlyph(lucideChevronDown, 14);
-const AlertGlyph = lucideGlyph(lucideCircleAlert, 18);
 const InfoGlyph = lucideGlyph(lucideInfo, 18);
 const FolderGlyph = lucideGlyph(lucideFolder, 16);
 
@@ -548,15 +547,9 @@ export function NameStep({
         ) : null}
       </div>
       {error ? (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl bg-rose-50 px-3 py-2.5 text-[13px] leading-[1.45] text-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
-        >
-          <span className="mt-px shrink-0">
-            <AlertGlyph />
-          </span>
-          <span>{error}</span>
-        </div>
+        <Callout tone="error" size="md" role="alert">
+          {error}
+        </Callout>
       ) : null}
     </form>
   );
