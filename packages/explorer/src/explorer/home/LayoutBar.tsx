@@ -6,7 +6,7 @@
 // tabs; elsewhere they keep a row of their own over the widgets. Pressing Edit Layout puts focus on the first arranging
 // control, and leaving (Done, Cancel or Escape) puts it back on Edit Layout, so the keyboard never drops to the page.
 
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@liveworkspace/ui';
 import { AddWidgetIcon, LayoutIcon, ResetIcon } from './home-icons';
@@ -16,6 +16,9 @@ export function LayoutBar({
   isDefault,
   hint,
   slot = null,
+  start = null,
+  hintShown = false,
+  touch = false,
   onStart,
   onReset,
   onAdd,
@@ -32,6 +35,12 @@ export function LayoutBar({
   hint: string;
   /** The tab bar's slot to stand in (from `lg` under a space's tabs); null keeps the bar's own row. */
   slot?: HTMLElement | null;
+  /** The start button's own words and icon (the editors' panel's "Edit Widgets"); null for Edit Layout. */
+  start?: { label: string; icon: ReactNode } | null;
+  /** In the slot, the hint shown at every width (the panel's header has the room), not only from `2xl`. */
+  hintShown?: boolean;
+  /** Every control at least 44 px tall (a phone's sheet). */
+  touch?: boolean;
   onStart: () => void;
   onReset: () => void;
   onAdd: () => void;
@@ -57,37 +66,40 @@ export function LayoutBar({
   }, [editing]);
 
   const inBar = slot !== null;
+  const tall = touch ? 'min-h-11' : undefined;
   const controls = editing ? (
     <>
       <p
         id={hintId}
         className={
-          inBar
-            ? 'sr-only text-[13px] text-slate-600 2xl:not-sr-only 2xl:mr-1 2xl:whitespace-nowrap dark:text-slate-300'
-            : 'mr-auto text-[13px] text-slate-600 dark:text-slate-300'
+          inBar && hintShown
+            ? 'mr-1 hidden truncate text-[13px] text-slate-600 xl:block dark:text-slate-300'
+            : inBar
+              ? 'sr-only text-[13px] text-slate-600 2xl:not-sr-only 2xl:mr-1 2xl:whitespace-nowrap dark:text-slate-300'
+              : 'mr-auto text-[13px] text-slate-600 dark:text-slate-300'
         }
       >
         {hint}
       </p>
-      <Button variant="ghost" size="sm" disabled={isDefault} onClick={onReset}>
+      <Button variant="ghost" size="sm" className={tall} disabled={isDefault} onClick={onReset}>
         <ResetIcon size={14} />
         {inBar ? <span className="max-xl:sr-only">Reset</span> : 'Reset'}
       </Button>
-      <Button variant="secondary" size="sm" onClick={onAdd}>
+      <Button variant="secondary" size="sm" className={tall} onClick={onAdd}>
         <AddWidgetIcon size={14} />
         Add Widget
       </Button>
-      <Button variant="ghost" size="sm" onClick={onCancel}>
+      <Button variant="ghost" size="sm" className={tall} onClick={onCancel}>
         Cancel
       </Button>
-      <Button size="sm" onClick={onDone}>
+      <Button size="sm" className={tall} onClick={onDone}>
         Done
       </Button>
     </>
   ) : (
-    <Button variant="ghost" size="sm" onClick={onStart}>
-      <LayoutIcon size={14} />
-      Edit Layout
+    <Button variant="ghost" size="sm" className={tall} onClick={onStart}>
+      {start ? start.icon : <LayoutIcon size={14} />}
+      {start ? start.label : 'Edit Layout'}
     </Button>
   );
   const marked = { [marker]: '' };
@@ -100,7 +112,7 @@ export function LayoutBar({
         aria-label="Layout"
         aria-describedby={editing ? hintId : undefined}
         data-layout-in-tabs=""
-        className="flex items-center gap-2"
+        className="flex min-w-0 items-center gap-2"
         {...marked}
       >
         {controls}
