@@ -210,8 +210,11 @@ article can reach 100 just by being verified"), so a verified page with nothing 
   2026-11-22: no Score Breakdown row, and no "Health Score" word after the score's word). Likewise pressing the
   Verified panel anywhere but its own controls opens and closes Page Details, its chevron the keyboard's way in. Open, it lists the eight factors in the table's order, each with its points of its maximum
   ("8 / 10") and, where it is short, why ("Edited since verified", "Under 50 words") and what would raise it. Where a fix is a press away it is a small button on the
-  row: **Verify** (Verification, and Freshness when the review is due), **Set an Owner** (opens the Owner picker
-  beside it), **Add a Heading** (opens the page for editing if it is not, then puts an empty level-two heading after the block
+  row: **Verify** (Verification, and Freshness when the review is due), **Set an Owner** (opens an owner picker
+  hanging from the button itself, below it or above it when there is no room below, following it as the rail scrolls
+  and kept on screen on a phone: Nobody, then the same people the Owner row offers, the owner ticked; a pick sets the
+  owner and closes it, and the Owner row and the score follow. Work Tracker 1861: it used to open the Owner row's own
+  list, far down the rail inside the folded Page Details), **Add a Heading** (opens the page for editing if it is not, then puts an empty level-two heading after the block
   the caret is in, under the title when the writing was not yet clicked into, the caret in it). Open issues each
   have a way to them for anyone who can read the page (owner 2026-11-22: a conflict could not be found from here):
   **Show Conflicts** (Insights' Needs Attention at Disagreements), **Show Comments** (scrolls to the page's

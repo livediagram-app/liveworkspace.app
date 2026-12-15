@@ -54,7 +54,7 @@ answers questions about a canvas and changes nothing; Draw with AI changes it.
   - a whole tab: "Add a retry loop where it can fail", "Make the decisions diamonds", "Tidy the layout".
 - **The box** is the shared Ask box (`AskComposer`) with its AI pill (`AnswerWith`), "Describe a diagram or a change"
   ("Refine it, or ask for more" once a turn is there), Enter to send, Stop while a turn runs, **New Chat** to clear the
-  thread. With Pro on and built-in AI, "Uses 2 AI credits" under it.
+  thread. With Pro on and built-in AI, the pill says the cost, "Built-In AI · 2 credits".
 - **A turn** is the person's prompt as a bubble, then the AI's words with the sparkle ("Drawing…" while it works, the
   plan, the gate and any repair together), then:
   - **a small edit** (at most `AI_DRAW_PREVIEW_MIN_CHANGES - 1` elements added, changed or removed) is written at once:

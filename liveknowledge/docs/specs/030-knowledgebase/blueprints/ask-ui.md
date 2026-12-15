@@ -296,8 +296,9 @@ Knowledgebase’s Key')`. On a server with no built-in AI (`settings.builtIn` fa
   `key` whatever the stored choice, and `AnswerWith` gets `builtIn={false}`, so the menu holds the key alone. Its
   built-in row reads "Included, 30 questions a person a day" (`builtInDetail`; short enough not to be cut in the 400px menu). Its `manage` is
   `useKnowledgeAiSource`'s `act`. A pick sends `UI·Changed·AskAiBuiltIn` or `UI·Changed·AskAiKey` and sets
-  `askAiChoiceStore` for this person and knowledgebase. With Pro on and built-in AI answering, `useAiCreditsLine`
-  is the box's `cost`. Nothing about which AI answers is drawn outside the box (no `KnowledgeAiSource`, no picker).
+  `askAiChoiceStore` for this person and knowledgebase. With Pro on and built-in AI answering, `useAiCreditsCost`
+  gives the pill its `credits` (`AI_CREDIT_COSTS.knowledgeAsk`, "Built-In AI · 1 credit"; none once the month is used)
+  and, once an answer told the month, "· 962 left this month" after the built-in row's detail. Nothing about which AI answers is drawn outside the box (no `KnowledgeAiSource`, no picker).
 - **Which answered.** The `done` event's `provider` is kept on the turn (`AskTurnView.provider`); with a key set the
   answer card shows `answeredByLabel(turn, settings)` (`data-ask-answered-by`) at the end of its trust line.
 - **The route** (`knowledge-ask-route.ts`) reads `body.ai`: `'built-in'` runs built-in AI whatever key is stored

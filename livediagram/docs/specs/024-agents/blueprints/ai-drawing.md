@@ -179,8 +179,8 @@ only when replay is on.
   closes the start first) and Edit with AI on the single and multi selection bars (not read-only).
 - `AiDrawTool`: signed out → `AiSignedOut`; Offline → the Callout with Sync; not an Editor → the Callout with
   `AI_DRAW_WORDS.forbidden`; else the session: scope line (`aiDrawScope`), try list (`AI_DRAW_SUGGESTIONS` by scope),
-  turns (`AiTurn` with `working="Drawing…"` and the preview or the discarded line as `extra`), the box with its pill
-  and "Uses 2 AI credits" when Pro is on and built-in AI answers.
+  turns (`AiTurn` with `working="Drawing…"` and the preview or the discarded line as `extra`), the box with its pill,
+  "Built-In AI · 2 credits" (`AnswerWith` `credits`) when Pro is on and built-in AI answers.
 - `useAiDrawRun`: `ask` posts the prompt, the selection on the tab, the last `AI_DRAW_TURNS_MAX` written, not undone
   turns (prompt, summary, touched ids); a small draft is applied at once, a large one kept as `preview`. A follow-up
   while the newest turn's preview waits discards it and sends `<earlier>\n<new>` (cut to the prompt cap) with the new

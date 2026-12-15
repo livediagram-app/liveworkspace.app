@@ -297,6 +297,12 @@ NOT_READ_LISTED (10), total }`, each page `{ tab, title, touchedAt? }`. One pass
 - **The editor** (`components/knowledge/PageHealthScore.tsx`, `usePageHealthScore.ts`): the facts are read from the
   chrome store as primitives (the band, the heading count, the broken link count, against the editor's tab ids), so
   a typing commit that crosses no band renders nothing; `pageHealth` runs in a `useMemo` over them and the clock.
+  Set an Owner is `OwnerPickerButton` (`components/knowledge/OwnerPicker.tsx`): a pointer `AnchoredPopover` hung from
+  the button (placed below or above it by `placeAnchored`, kept in place on every scroll and resize), holding a
+  `single` `OptionRows` of Nobody and `ownerOptionsOf(people, owner, name)`, the Owner row's own list. The fix is
+  `fixes.owner`, `{ owner, options, onSet }`, from `usePageHealthScore(page, people, nameOf)`, there only with
+  `rights.editFields` (Work Tracker 1861: it used to call `showPicker` on the Owner row's `select`, which opened far
+  down the rail, inside the folded Page Details).
 
 ## Page Insights
 
