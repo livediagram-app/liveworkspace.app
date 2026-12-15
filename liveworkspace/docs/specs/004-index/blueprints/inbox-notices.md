@@ -122,7 +122,9 @@ names the button ("Explorer, 3 in Inbox"), `notices` is the layer (a `Portal`) t
 The card is placed from `[data-corner-actions]`'s bottom (8 px below it, read when it shows and on resize), else
 12 px from the top. On a phone (the editors' `phone:` variant: under 640 px wide, or a touch screen under 500 px
 tall) it spans `left: 16px; right: 16px`. `z-index: var(--z-modal)`, but it is never drawn over a dialog: while
-`[aria-modal="true"]` (the shared Dialog, workbench and canvas modals) or `dialog[open]` is in the page, the layer
+`[aria-modal="true"]` (the shared Dialog, workbench and canvas modals) or `dialog[open]` is in the page, or a
+template start panel is open (`covered`: `useEditorInbox` passes `useStartPanelOpen()`, the workbench's
+`start-panel-open.ts`, which each editor's start sets), the layer
 draws nothing and holds the timer (`hold(true, 'dialog')`). A `MutationObserver` on `document.body` (child lists,
 and the `aria-modal` and `open` attributes) watches for that only while a notice is waiting or showing, so the
 canvas's own DOM changes cost nothing otherwise. Lowering the card to `--z-overlay` instead would still draw it over

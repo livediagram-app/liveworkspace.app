@@ -123,6 +123,11 @@ is the count alone ([On opening a file](#on-opening-a-file)); a row that arrives
 - **Never over a dialog.** While a dialog is open over the page (a modal such as Share, or a canvas modal such as
   livedesign's Start Making Pages), a notice waits: it is not drawn and its 15 seconds do not run. It shows when the
   dialog closes, with its full time.
+- **Never over a start panel.** The editors' template start (livediagram's Start Diagramming and every app's like it,
+  liveplanner's Start Planning) is not a modal, so the canvas's bars stay in reach and it carries no `aria-modal`;
+  a notice waits for it all the same, as a dialog's does, and shows once it closes (`setStartPanelOpen`, the signal
+  the tours and walking already wait on). Opening a new file shows the start, so the count on opening a file comes
+  after the reader picks a template or closes it.
 
 ## How a notice goes away
 
