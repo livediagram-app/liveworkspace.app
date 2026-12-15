@@ -1,7 +1,7 @@
 'use client';
 
-// What a team's view needs before its card (./TeamCard.tsx) loads: the team's members, read when it opens, its
-// headline and a name's initials. Kept out of the card's module so the card, its dialogs and menus load only when a
+// What a team's view needs before its page (./page/TeamView.tsx) loads: the team's members, read when it opens, its
+// headline and a name's initials. Kept out of the page's module so the page, its dialogs and menus load only when a
 // team view draws (liveworkspace/docs/specs/010-site/blueprints/site.md "Performance and limits").
 
 import { useCallback, useEffect, useState } from 'react';

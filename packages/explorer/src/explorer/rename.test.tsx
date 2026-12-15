@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { ExplorerPanel } from '../panel/ExplorerPanel';
+import { panelLayoutKey } from '../panel/usePanelLayout';
 import { Explorer } from './Explorer';
 import type { ExplorerView } from '../views';
 
@@ -94,6 +95,8 @@ describe('rename', () => {
     const items = [1, 2].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i }));
     const index = createFakeIndex({ items });
     const onRenameCurrent = vi.fn();
+    // Item 2 on the panel's Recent widget.
+    localStorage.setItem(panelLayoutKey(null), JSON.stringify({ main: ['recent'], side: [] }));
     render(
       <ExplorerPanel
         app="liveplanner"
