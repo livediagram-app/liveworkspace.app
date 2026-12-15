@@ -8,7 +8,8 @@ The engineering of [../organisations.md](../organisations.md).
   `team.organisationId`, and the move of every existing team into an organisation of its own (`org_<teamId>`).
 - `src/organisations/shared.ts`: limits, ids, the `organisation_changed` event statement, name cleaning.
 - `src/organisations/reads.ts`: an account's organisations (`listMyOrganisations`), one organisation's page
-  (`readOrganisation`: teams, people, requests, by role), the authority check (`organisationRole`), the internal read
+  (`readOrganisation`: teams, people, requests, by role), Merge Organisations' choices (`readMergeChoices`: the other
+  organisations the reader runs, each with its live teams and its people counted once, in one statement), the authority check (`organisationRole`), the internal read
   for the subscription service (`organisationBilling`: admins, teams with members, seats counted once).
 - `src/organisations/writes.ts`: making one with a team, renaming, admins (`addOrganisationAdmin`,
   `removeOrganisationAdmin` with the last-admin guard in the statement), adding a team directly, requests and their
