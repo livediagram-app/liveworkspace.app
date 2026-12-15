@@ -70,7 +70,11 @@ export function QuestionCard({
           : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-md dark:border-slate-700/70 dark:bg-slate-900 dark:hover:border-slate-600 dark:hover:shadow-black/40'
       }`}
     >
-      <div className="flex items-start gap-3 p-3.5">
+      {/* The whole head opens and closes the card; Edit and the chevron are its buttons for the keyboard. */}
+      <div
+        className="flex cursor-pointer items-start gap-3 p-3.5"
+        onClick={() => setOpen((o) => !o)}
+      >
         {suggested ? (
           <span
             aria-hidden
@@ -87,10 +91,7 @@ export function QuestionCard({
           </span>
         )}
         {/* The prompt opens and closes the card too, as a larger target than the chevron. */}
-        <div
-          className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1.5"
-          onClick={() => setOpen((o) => !o)}
-        >
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <p className="text-[14.5px] leading-snug font-semibold text-pretty text-slate-900 dark:text-slate-50">
             {q.prompt}
           </p>
@@ -112,7 +113,7 @@ export function QuestionCard({
             </span>
           ) : null}
         </div>
-        <span className="flex shrink-0 gap-0.5">
+        <span className="flex shrink-0 gap-0.5" onClick={(e) => e.stopPropagation()}>
           <IconAction label={`Edit question ${number}`} disabled={busy} onClick={onEdit}>
             <EditIcon />
           </IconAction>
