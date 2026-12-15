@@ -3,7 +3,7 @@
 // source `template`. Every kit part of livedocuments names a template this file builds, so a renamed or retired template
 // fails here, never in a person's run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kitPartsOf } from '@liveworkspace/index-client';
+import { BESIDE_KIND_IDS, BESIDE_KINDS, kitPartsOf } from '@liveworkspace/index-client';
 import { parseDocumentEnvelope } from '@livedocuments/document';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
@@ -86,6 +86,18 @@ describe('the template file', () => {
         tabsOf(templateDocumentFile(part.template, 'Apollo')!)[0]!.name,
         part.template,
       ).not.toBe('Tab 1');
+    }
+  });
+
+  it("builds every template Connect File's wizard lists for livedocuments (Work Tracker 1814)", () => {
+    const templates = BESIDE_KIND_IDS.flatMap((id) =>
+      BESIDE_KINDS[id].app === 'livedocuments' ? BESIDE_KINDS[id].templates : [],
+    );
+    expect(templates.length).toBeGreaterThan(0);
+    for (const template of templates) {
+      const file = templateDocumentFile(template.id, `Website Relaunch ${template.title}`);
+      expect(file, template.id).not.toBeNull();
+      expect(readDocumentFile(file!).ok, template.id).toBe(true);
     }
   });
 
