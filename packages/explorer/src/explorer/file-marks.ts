@@ -5,7 +5,10 @@
 import type { Item } from '@liveworkspace/index-client';
 import { relativeSince } from '../time';
 import { kindWords } from '../words';
+import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 import { daysLeft } from './trash-days';
+
+const DAY_MS = 86_400_000;
 
 export type FileMarkKey = 'team' | 'shared' | 'public' | 'ai' | 'pinned' | 'view' | 'archived';
 export type FileMark = { key: FileMarkKey; label: string };
@@ -58,8 +61,9 @@ export function kindWordOf(item: Pick<Item, 'app' | 'summary'>): string {
 
 /** "Deletes in 12 days", "Deletes in 1 day", "Deletes today": a deleted item's countdown to its own `purgeAt`. */
 export function deletesIn(item: Pick<Item, 'trashedAt' | 'purgeAt'>, now: number): string {
+  // Its last day is the last 24 hours before it goes: the day count rounds up, so it would still say "1 day" there.
+  if (trashPurgeDueAt(item.trashedAt ?? now, item.purgeAt) - now < DAY_MS) return 'Deletes today';
   const days = daysLeft(item.trashedAt ?? now, now, item.purgeAt);
-  if (days <= 0) return 'Deletes today';
   return days === 1 ? 'Deletes in 1 day' : `Deletes in ${days} days`;
 }
 

@@ -79,6 +79,7 @@ describe('deletesIn', () => {
     expect(deletesIn(item(12), NOW)).toBe('Deletes in 12 days');
     expect(deletesIn(item(1), NOW)).toBe('Deletes in 1 day');
     expect(deletesIn(item(0), NOW)).toBe('Deletes today');
+    expect(deletesIn(item(0.1), NOW)).toBe('Deletes today');
   });
 });
 
