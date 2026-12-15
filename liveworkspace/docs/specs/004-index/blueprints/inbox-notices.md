@@ -93,9 +93,19 @@ sets each key's `at` (never lowering it); `prune(keys)` keeps only keys the Inbo
 `SEEN_MAX` (500) keys, the oldest let go. Every other tab hears a write through the `storage` event; a write that
 cannot be made (private mode, full) keeps the marks in memory for the page.
 
+### The count on opening a file (`seen.ts`, `useInboxNotices.tsx`)
+
+`localStorage['liveworkspace:inbox-notices:<viewerId>:open-count']`: the count the last opening notice showed
+(`openCountFor(viewerId)`, `createOpenCount`), removed when a read counts 0. The hook keeps, per notice center, the
+address path whose first read it has taken (`location.pathname`); the first visible answer on a new path is the
+opening: its fresh rows are marked seen, and `center.offerCount(n, href)` shows the count when `n > 0` and `n` is not
+the stored count. `href` is `/explorer/inbox?at=<key>`, the newest unread row (`inboxUnread`, `inbox-count.ts`, the
+rows `inboxCount` counts). Every later answer on that path takes the rows path below.
+
 ### The notice (`center.ts`)
 
-One per page. `offer(rows)`: rows not on screen join the notice (newest first) and its timer restarts
+One per page. A notice is `{ id, rows, count? }`: `count` (`{ n, href }`) is the opening's, drawn as the count alone
+with no rows; `offer(rows)` over it replaces it. `offer(rows)`: rows not on screen join the notice (newest first) and its timer restarts
 (`NOTICE_SHOW_MS`, 15 s, held while any `hold(true, reason)` stands: `pointer` for the pointer or focus on it,
 `dialog` while a dialog is open); each joins `seen` at once, so no other tab shows it. `dismiss()`
 clears it; `forget(keys)` drops rows another tab or the Inbox marked seen, closing the notice when none is left. A
@@ -159,17 +169,17 @@ past the first quiet ten minutes.
 
 ## Testing
 
-| Test                                                               | Pins                                                                                |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `packages/explorer/src/inbox-notices/watch.test.ts`                | one read across tabs, turns, hidden and idle pauses, coming back, the hour budget   |
-| `packages/explorer/src/inbox-notices/rows.test.ts`                 | each kind, own moves never, the 24 h cut, the first watch, card threads once        |
-| `packages/explorer/src/explorer/inbox/updates.test.tsx`            | an update's notice once at `firstAt`, its words, a review come due, the signature   |
-| `packages/explorer/src/inbox-notices/seen-center.test.ts`          | marks, pruning, the cap, other tabs hearing; grouping, the timer, holding, forget   |
-| `packages/explorer/src/inbox-notices/notices-ui.test.tsx`          | the card for one row and a group, links, Dismiss, Escape, reduced motion, the badge |
-| `packages/explorer/src/data/useInbox-watch.test.tsx`               | the list taking the watch's answers                                                 |
-| `packages/explorer/src/explorer/inbox-at.test.tsx`                 | `?at=` choosing the row; the list marking rows seen                                 |
-| `packages/workbench/src/components/chrome/useEditorInbox.test.tsx` | off for a guest and livehuddle; on for an account                                   |
-| `liveworkspace/apps/index/src/inbox-shares.test.ts`                | a grant in `shares`, with who; old, Trash and unreachable ones not                  |
+| Test                                                               | Pins                                                                                                      |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `packages/explorer/src/inbox-notices/watch.test.ts`                | one read across tabs, turns, hidden and idle pauses, coming back, the hour budget                         |
+| `packages/explorer/src/inbox-notices/rows.test.ts`                 | each kind, own moves never, the 24 h cut, the first watch, card threads once                              |
+| `packages/explorer/src/explorer/inbox/updates.test.tsx`            | an update's notice once at `firstAt`, its words, a review come due, the signature                         |
+| `packages/explorer/src/inbox-notices/seen-center.test.ts`          | marks, pruning, the cap, other tabs hearing; grouping, the timer, holding, forget                         |
+| `packages/explorer/src/inbox-notices/notices-ui.test.tsx`          | the card for one row, a group and the count on opening, links, Dismiss, Escape, reduced motion, the badge |
+| `packages/explorer/src/data/useInbox-watch.test.tsx`               | the list taking the watch's answers                                                                       |
+| `packages/explorer/src/explorer/inbox-at.test.tsx`                 | `?at=` choosing the row; the list marking rows seen                                                       |
+| `packages/workbench/src/components/chrome/useEditorInbox.test.tsx` | off for a guest and livehuddle; on for an account                                                         |
+| `liveworkspace/apps/index/src/inbox-shares.test.ts`                | a grant in `shares`, with who; old, Trash and unreachable ones not                                        |
 
 ## Constants and configuration
 

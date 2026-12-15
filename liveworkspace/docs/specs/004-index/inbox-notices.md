@@ -16,9 +16,31 @@ what arrived and from whom, with a link to it. The Inbox itself is unchanged ([o
 - Not in Zen mode, an embed or the workbench frame: the editor's menu card (the Explorer button) is not drawn there,
   and the notices go with it. The rows wait in the Inbox and its count.
 
+## On opening a file
+
+Opening a file does not list what arrived while the reader was away: one short notice counts what waits (the owner,
+2026-12-15, Work Tracker 1864: "I want it simpler like 'You have X unread inbox items', Open Inbox").
+
+- It reads **You have 3 unread Inbox items** (**You have 1 unread Inbox item** for one), with the Inbox icon,
+  **Open Inbox** on the foot row and the close button at the top right. No quote, no who, no place.
+- The number is the Explorer button's count ([The count](#the-count)): what waits on the reader and is unread, over
+  every app's rows. **Open Inbox** opens the Inbox at the newest of those unread rows (`/explorer/inbox?at=<key>` on
+  this address, whose Inbox lists every app's rows).
+- It is the editor's first Inbox read for the file (in a visible tab): at most once per file opened (a page, or a
+  move to another file's address), never when nothing is unread, and not again for the count it last showed. That
+  count is kept per person in this browser, so opening file after file with the same 3 waiting says it once; it is
+  forgotten once the count is 0, so the next unread row is counted again.
+- The rows that read would have notified (below) are seen at once, so none of them arrives a read later as a notice
+  of its own.
+- Everything else is as for a notice below: the toast stack, its 15 seconds, held by the pointer, focus or a dialog,
+  announced once, Escape or Dismiss (`UI·Removed·InboxNotice`), Open Inbox (`UI·Opened·InboxNotice`).
+
+From then on, while the file is open, a row that arrives notifies as below, naming who and what: news worth its
+detail as it happens.
+
 ## What notifies
 
-A row notifies when it is **new to this browser**: its key at its time has not been shown, dismissed or read here
+A row that arrives **while a file is open** notifies when it is **new to this browser**: its key at its time has not been shown, dismissed or read here
 before. Each kind, and what it says:
 
 | Kind           | When                                                                                                                                      | Says                                                                       | Link                 |
@@ -82,7 +104,8 @@ pops up"): it stands on the tab bar, the dock and the bottom-right cluster as ev
 show, and wears the toast's stacked card (white or slate-900, its border and shadow). It never pops up at the top of
 the screen (the owner, 2026-11-24: "there is an ugly inbox one that appears in the top of the screen, all toasts /
 notifications should appear in the same place"). As wide as its words on a computer (20rem to 36rem, as every stacked card); on a phone it spans the screen with a 16 px
-gutter. It takes no focus. While it shows it holds the notice slot, so a suggestion waits for it.
+gutter. It takes no focus. While it shows it holds the notice slot, so a suggestion waits for it. The notice on opening a file
+is the count alone ([On opening a file](#on-opening-a-file)); a row that arrives after reads:
 
 - **One row**: the kind's icon, who and what as its title (**Priya mentioned you**), the comment's first line in
   quotes under it at the card's full width, where there is one (an `@handle` of the reader, of who mentioned them or
@@ -90,7 +113,8 @@ gutter. It takes no focus. While it shows it holds the notice slot, so a suggest
   written, as in the comment's chips), the item (› the tab › the element, or › the card, as its Inbox row names them,
   so rows on one canvas tell apart) in small text, and one action on the foot row: **Open in Inbox** (or **Open**
   for a share). A close button (**Dismiss**, with its tooltip) at the top right.
-- **Several rows** that arrive in one read, or while a notice is still on screen, are one notice: **3 New in Your
+- **Several rows** that arrive in one read, or while a notice is still on screen, are one notice (a row arriving over
+  the count on opening a file takes its place): **3 New in Your
   Inbox**, then up to three lines (each who and what, then the item, each a link to its own place), **and 2 more**
   past three, and **Open Inbox** on the foot row.
 - Light and dark from the page's theme. It enters as a toast does (rises 8 px and fades in), and only fades with
