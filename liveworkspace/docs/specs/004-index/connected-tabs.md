@@ -63,10 +63,73 @@ or a Community visitor's). Elsewhere the sidebar has no such entry.
 press from anywhere rather than New Tab, then Connect File. It is the liveworkspace logo (the platform's prism, drawn
 small, its light or dark look following the bar's) in a button the size of Add tab, its tooltip "Connect a File". It
 shows on a desktop only, where the strip has room: on a phone or a narrow window it is gone and Connect File stays on
-the start screen. It shows where the start screen's entry would, and only there. A press opens the same Connect list
-(role, both ways, Find a file, Recent) in a centred dialog under the dialog hero header ([dialog-hero-header.md](dialog-hero-header.md): two files joined by a link, the title Connect File and its line), in every app, liveknowledge's sidebar Connect File too; a connection made there adds its tab at the end of the bar,
+the start screen. It shows where the start screen's entry would, and only there. A press opens the **Connect File
+wizard** ([below](#the-connect-file-wizard)) in a centred dialog under the dialog hero header ([dialog-hero-header.md](dialog-hero-header.md): two files joined by a link, the title Connect File and its line), in every app, liveknowledge's sidebar Connect File too: its first step
+offers Create Something New or Connect an Existing File, the second of which is the same Connect list (role, both
+ways, Find a file, Recent) as the start screen's. A connection made there adds its tab at the end of the bar,
 loose, and opens it, as from the start screen, with no empty tab to give way. Closing the dialog leaves nothing
 behind. livediagram, liveplanner, livedocuments and livedesign offer it (Work Tracker 1374); livehuddle does not yet.
+The start screen's own Connect File stays the Connect list alone: the start screen around it is already where the
+app makes something new.
+
+## The Connect File wizard
+
+Connect File from the tab bar (and liveknowledge's sidebar) is a short wizard, so a person in one file can start
+something new in any app beside it without leaving (Work Tracker 1814; owner, 2026-12-15, Direction A of the design
+canvas: two doors, then a picture gallery). Every step sits in the same dialog, at one height, under the same hero
+header; from the second step on the header's Back stands in the title mark's place and goes one step back. Escape
+closes the dialog from any step, and closing leaves nothing behind.
+
+1. **Two doors.** Two large choices side by side (stacked on a phone), each a real button with a picture above its
+   words: **Create Something New**, chosen by default and focused first ("A deck, diagram, design or more, made beside
+   this <host kind> and connected in one go."), with a chip naming the suggested kind ("Suggested: Slide Deck"); and
+   **Connect an Existing File** ("Pick from your recent files across every app, or find one by name."), its picture
+   three recent-file rows. The arrow keys move between them, Enter or Continue goes on, and a click on a door goes
+   on at once.
+2. **The gallery** (Create). Title Create Something New, its line saying where the new file lands. First, under
+   **Suggested for this <host kind>**, one wide row: the kind most likely wanted beside this file, its picture, its
+   name, its app and one line. Then, under **Every App**, a grid of the other kinds (three across, two on a phone),
+   each its picture in its app's colours, its name, its app and a one-line hint. The kinds, and the suggestion for
+   each host app, are data (`BESIDE_KINDS`, `BESIDE_SUGGESTED`, below): Slide Deck, Article and Infographic
+   (livedocuments), Diagram (livediagram), Plan (liveplanner), Design (livedesign) and Knowledgebase (liveknowledge).
+   A plan suggests a Slide Deck, a diagram a Plan, a document a Plan, a design a Slide Deck and a knowledgebase a
+   Diagram; a host whose template offers a file beside it ([below](#a-file-made-beside-it)) suggests that kind and
+   starts on its offered template. livehuddle's Spaces are not in the gallery: livehuddle has no Connect File yet.
+   The arrow keys move through the kinds in reading order, Enter picks one.
+3. **Name and template.** Title New <Kind>, its line "<app> · from a template or blank". **Name**, prefilled
+   "<host title> <noun>" ("Website Relaunch Deck", the host's part cut so the whole fits a title) and focused with its
+   text selected; **Start From**, the kind's templates as a row of choices, Blank (or the kind's plainest start)
+   chosen first; **Made in**, where the file lands (below); and **Tab Options**, folded, its summary the role and
+   one way or both ways ("Editor · Both ways"), opening to the Connect list's own Role and Connect both files. For a
+   new file, both ways starts on wherever the person may turn it on, since the file is their own; the role starts
+   at Editor. Enter in the name, or **Create <Kind>**, makes it; an empty name cannot.
+4. **Making.** The body shows the kind's picture over a three-line checklist, "Made <name> in <app>", "Connecting it
+   as a tab here", "Opening it", each ticking as it happens (a polite live region); the button reads Creating and
+   waits. Back is gone while it runs. Cancel or Escape stops it: whatever was made is taken away again.
+5. **Done.** The dialog closes, and the host's new connected tab is the open tab, its page ready with Open, as for
+   any connection. A toast says "<name> made and connected as a tab."
+
+**Connect an Existing File** is the Connect list exactly as the start screen draws it (role, both ways, Find a
+file, Recent, a template's Suggested row), under the title Connect an Existing File and today's line, reached from the
+first step and left by Back. Its empty state ("No recent files yet") offers Create Something New beside Open
+Explorer, which goes to the gallery.
+
+**Where the new file lands.** In the host's team and folder when the person may make files there (they own the
+host, or are a joined member of its team); else (they reach the host through a link) at the top of their own My Work.
+The name step says which before Create is pressed: "Made in the same place as <host title>", or, with a note above
+the name, "You reach <host title> through a link, so this <noun> is made in your My Work. <host title> still gets its
+tab." The index decides, from the host's row and the person's own access, never from what the editor says.
+
+**When it fails.** The name step shows the failure in words under the form ("The deck could not be made just now.
+Nothing was saved and no tab was added. Try Again."), its button Try Again, and nothing is left behind: a file the
+template door made whose connection was refused is deleted for good by the index; one whose host tab could not go
+in (or whose making was cancelled) has its connection taken back and is deleted for good by the editor.
+
+**Who may.** As for [a file made beside it](#a-file-made-beside-it): the wizard is offered only where connecting can
+work, and the index checks every step.
+
+**Telemetry.** A file made here is a connection, counted as Connecting counts one (`Tab·Added·Connected` or
+`Tab·Added·ConnectedBoth`).
 
 Who may connect:
 
@@ -93,8 +156,9 @@ Tracker 1281). An offer is only ever a choice: nothing is made in another app un
   and Connect File still lists any other. The rest of the list is unchanged.
 - **Pressed**, one request makes the file and connects it (`POST /items/:id/beside`): the index makes a new item of
   the person's own through the target app's template door ([kits.md](kits.md) "The apps' door"), named
-  "<host title> Plan" (capped as any title), from the offered template, in the host's folder when the host is the
-  person's own in their My Work, else at the top of their My Work. It then connects that item to the host as
+  "<host title> Plan" (capped as any title), from the offered template, where the wizard's files land ([Where the new
+  file lands](#the-connect-file-wizard)): the host's team and folder when the person may make files there, else the
+  top of their My Work. It then connects that item to the host as
   Connecting does, at the role chosen above and both ways when the switch is on. The host's tab goes in and becomes
   the open tab, as for any connection. The row shows "Making" while it runs, and the rest of the list waits.
 - **Who may.** As for connecting (Editor on the whole host, never a tab-scoped link, both ways only for who manages it), signed in: a guest cannot
@@ -102,12 +166,17 @@ Tracker 1281). An offer is only ever a choice: nothing is made in another app un
 - **When it fails.** Nothing is made when the template door fails, and the row says "The plan could not be made just
   now. Try again." When the connection is refused (the host's or the plan's limits), the plan just made is deleted
   for good (an empty starter, made a moment ago) and the row says why, as a file's row does. When the host's tab add
-  fails afterwards, the connection is taken back as for any connect, and the plan stays in the person's My Work.
+  fails afterwards, the connection is taken back as for any connect, and the plan is deleted for good, as the
+  wizard's files are.
 - **Limits.** Each press makes an item, so it counts against the same per-person limit as starting a kit
   (`KIT_RUN_LIMITER`, 10 a minute, kits.md "Limits").
 - **The catalogue.** The offers are data in `packages/index-client` (`BESIDE_OFFERS`), read by the editors (to show
   the row) and by the index (to make the file), and the index makes only these: today one, `plan`, liveplanner's
-  `project-planner` named "Plan". A test in liveplanner checks the template exists, as for kits' parts.
+  `project-planner` named "Plan". A test in liveplanner checks the template exists, as for kits' parts. The wizard's
+  kinds are data beside them (`BESIDE_KINDS`: each kind's app, name, noun, hint and templates, the first its plainest
+  start), and the same request makes one (`{ kind, template, name }` in place of `offer`); the index makes only a
+  listed kind from one of its listed templates, and each app's template door test checks every template listed for it
+  exists.
 - **Telemetry.** It is a connection: `Tab·Added·Connected` or `Tab·Added·ConnectedBoth`, as Connecting counts it.
 
 A connection stands once its tab is in the host. The host app tells the index when it has put the tab in (it

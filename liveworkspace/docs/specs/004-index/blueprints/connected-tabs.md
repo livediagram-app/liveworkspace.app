@@ -95,26 +95,45 @@ Body `ConnectionInput { targetId, tabId, level?, both? }` (`readConnectionInput`
 
 ### Making beside it (`POST /items/:id/beside`, the person's token and the host's grant)
 
-Spec "A file made beside it" (Work Tracker 1281). Body `BesideInput { offer, tabId, level?, both? }`
+Spec "A file made beside it" (Work Tracker 1281) and "The Connect File wizard" (Work Tracker 1814). Body
+`BesideInput`: `{ offer, tabId, level?, both? }` (a template's offer) or `{ kind, template?, name?, tabId, level?,
+both? }` (a wizard's kind: `kind` one of `BESIDE_KIND_IDS`, `template` one of that kind's `templates` (its first when
+left out), `name` a title of at most `TITLE_MAX` once trimmed (`besideName(host title, kind.noun)` when left out))
 (`readBesideInput`, `packages/index-client` `beside.ts`; else `400 invalid_body`). `liveworkspace/apps/index/src/beside.ts`.
 
 1. A person, by their own token (`401`); an app acting for one `403 forbidden`; a guest `403 sign_in_required`.
 2. Over `KIT_RUN_LIMITER` (key `beside:<person>`): `429 rate_limited`, `Retry-After: 60`, before anything is read.
 3. The host's grant and the host as Making's steps 3 (`hostForConnect`, shared with Making).
-4. The offer's app's template door (`POST <app>/api/internal/items/from-template`, `KIT_CREATE_TIMEOUT_MS`):
-   `{ owner: person, folderId, name: besideTitle(host title, offer), template }`, `folderId` the host's folder when
-   the host is the person's own and in no team, else null. The answer's item must be live, the person's own, in no
-   team, of the offer's app: else `503 unavailable`, nothing made.
-5. Making's steps 5 to 11 with that item as the target (`connectTo`, shared with Making). An answer other than `201`
+4. Where it lands (`besidePlace`): the person's own access to the host (`accessTo` without a share). Not through a
+   link (its owner, or a joined member of its team): the host's `team_id` and `folder_id`; else no team and the
+   top of their My Work.
+5. The kind's (or the offer's) app's template door (`POST <app>/api/internal/items/from-template`,
+   `KIT_CREATE_TIMEOUT_MS`): `{ owner: person, folderId, name, template }`, `folderId` the host's folder when it
+   lands in the person's own space, else null. The answer's item must be live, the person's own, in no team, of the
+   kind's app: else `503 unavailable`, nothing made.
+6. Landing in a team: one batch sets the item's `team_id`, `scope` and `folder_id` (the host's), with a `moved`
+   event in the team's audit log, and the owner's Drive mirror is touched for both spaces, as a move does. A failure
+   purges the item and answers `503 unavailable`.
+7. Making's steps 5 to 11 with that item as the target (`connectTo`, shared with Making). An answer other than `201`
    purges the made item (`purgeRows`, as Remove Files) and is passed on.
-6. `201 ConnectionMade`, as Making answers: the editor's add then runs as for Connect File (`connectFile`'s take-back).
+8. `201 ConnectionMade`, as Making answers: the editor's add then runs as for Connect File (`connectFile`'s take-back).
 
 The editor's side: `ConnectFilePanel`'s `offer` (a `BesideOffer`) shows `ConnectPicker`'s Suggested row
 (`ConnectOfferRow`); its press calls `makeBeside` (`connect-file.ts`), which is `connectFile` with
 `client.makeBeside` in place of `makeConnection`. A failure's words: `connectErrorWords` (`unavailable`: "The plan could
 not be made just now. Try again."). livedocuments' `useConnectStart` passes the offer from `besideOfferOf(tabs)`
 (`@livedocuments/templates`), which reads the article flows the offering templates write (`art-design-doc`,
-`art-status`), and none while a tab is connected to the offer's app.
+`art-status`), and none while a tab is connected to the offer's app. When the host's tab add fails after a file was
+made (or the wizard was cancelled meanwhile), `makeBeside` takes the connection back and purges the made item
+(`client.deleteItem(id)` then `deleteItem(id, { fromTrash: true })`), so no file is left behind.
+
+The wizard (`packages/workbench/src/components/connect/`): `ConnectFileDialog` holds the step (`doors`, `gallery`,
+`name`, `making`, `connect`) and draws `ConnectDoors`, `CreateGallery` and `CreateNameStep` (`connect-create.tsx`)
+or the `ConnectFilePanel` under one `HeroDialogHeader`, whose `onBack` goes one step back. Its host props add
+`hostApp` (the suggestion) and `hostTitle` (the name). Each kind's picture is `@liveworkspace/ui/work-art`'s miniature
+of it in its app's brand ramp (`.lw-work-art`, `@liveworkspace/explorer/work-art.css`, which every editor's globals
+import). The words: `connect-create-words.ts`. liveknowledge's sidebar `ConnectFileDialog` is the shared one with its
+own line and its row add.
 
 ### Confirming (`PUT /app/items/:id/connections/:cid?tab=` with the host app's key)
 
