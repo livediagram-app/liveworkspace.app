@@ -95,7 +95,7 @@ export async function moves(ctx: PlanRouteContext, projectId: string): Promise<R
         const before = stored.get(id)!;
         if (excludedStatus(caller, next, before, undo))
           return rejectedFor(id, 'status_excluded', 'status');
-        const entry = entryRefused(caller, next, before, undo);
+        const entry = await entryRefused(ctx.env, caller, next, before, undo);
         if (entry) return rejectedFor(id, 'status_condition', 'status', entry);
         const calculated = calculatedSet(caller, next, before, undo);
         if (calculated) return rejectedFor(id, 'field_calculated', calculated);

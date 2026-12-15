@@ -129,7 +129,8 @@ describe('the States tab: renames and Entry Rules', () => {
     const name = screen.getByRole('textbox', { name: 'State 3 name' });
     fireEvent.change(name, { target: { value: 'to do' } });
     expect(name.getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByText('Give each state its own name.')).toBeTruthy();
+    const why = screen.getByText('Give each state its own name.');
+    expect(name.getAttribute('aria-describedby')).toBe(why.id);
     fireEvent.change(name, { target: { value: 'shipped' } });
     save();
     expect(onSave.mock.lastCall![0].statuses).toEqual(['todo', 'doing', 'done']);

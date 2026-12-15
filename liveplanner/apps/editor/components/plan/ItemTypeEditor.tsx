@@ -82,6 +82,9 @@ const retypesOf = (d: LayoutDraft) =>
 const retypedIds = (d: LayoutDraft): Record<string, string> =>
   Object.fromEntries(retypesOf(d).map(([id, def]) => [def.id, id]));
 
+// What stops Save while two states share a name; the clashing name boxes are described by it.
+const CLASH_PROBLEM = 'Give each state its own name.';
+
 export function ItemTypeEditor({
   type,
   template,
@@ -325,6 +328,7 @@ export function ItemTypeEditor({
       ? { message: 'A template’s values break a card’s limits.' }
       : null);
   // A condition still to finish (a value to pick): a tab's Show When is Configuration's, an Entry Rule States'.
+  const problemId = useId();
   const showWhenUnfinished = tabs.some((t) => t.showWhen && !readFieldCondition(t.showWhen));
   const rulesUnfinished = Object.values(entry).some((l) => l.some((c) => !readFieldCondition(c)));
   const conditionProblem = showWhenUnfinished
@@ -332,7 +336,7 @@ export function ItemTypeEditor({
     : rulesUnfinished
       ? 'Finish the Entry Rule, or remove it.'
       : renameClashes.size
-        ? 'Give each state its own name.'
+        ? CLASH_PROBLEM
         : null;
   const problem = !draft.label
     ? 'Give the type a name.'
@@ -408,6 +412,8 @@ export function ItemTypeEditor({
     choices,
     renamable: onBoards,
     clashes: renameClashes,
+    // A clashing name box is described by the line beside Save that says why it stops it.
+    describedBy: problem === CLASH_PROBLEM && draft.label ? problemId : undefined,
     onRename: (status: string, name: string) =>
       setRenames((was) => {
         const next = new Map(was);
@@ -584,7 +590,10 @@ export function ItemTypeEditor({
             </Button>
           ) : null}
           {problem && draft.label ? (
-            <span className="self-center text-[12px] text-rose-600 dark:text-rose-400">
+            <span
+              id={problemId}
+              className="self-center text-[12px] text-rose-600 dark:text-rose-400"
+            >
               {problem}
             </span>
           ) : null}

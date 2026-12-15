@@ -17,7 +17,7 @@ import {
   conditionText,
   readFieldCondition,
   type ConditionKind,
-  type ConditionOp,
+  type FieldConditionOp,
   type FieldCondition,
 } from './field-conditions';
 import type { FaceRead } from './type-change-face';
@@ -38,14 +38,14 @@ export interface EntryRulesInput {
 const no = (message: string): { ok: false; message: string } => ({ ok: false, message });
 
 // An operator by id or by its words ("ticked", "is ticked", "is_not", ">").
-const SYMBOLS: Readonly<Record<string, ConditionOp>> = {
+const SYMBOLS: Readonly<Record<string, FieldConditionOp>> = {
   '=': 'eq',
   '==': 'eq',
   '!=': 'ne',
   '>': 'gt',
   '<': 'lt',
 };
-function opOf(input: string, kind: ConditionKind): ConditionOp | null {
+function opOf(input: string, kind: ConditionKind): FieldConditionOp | null {
   const raw = input.trim();
   if (SYMBOLS[raw]) return SYMBOLS[raw];
   const k = statusKey(raw);
@@ -128,7 +128,7 @@ export function conditionFrom(
   return { ok: true, value: read };
 }
 
-function valueRule(op: ConditionOp): string {
+function valueRule(op: FieldConditionOp): string {
   if (op === 'any_of') return 'a list of 1 to 20 values';
   if (op === 'eq' || op === 'ne' || op === 'gt' || op === 'lt') return 'a number';
   if (op === 'before' || op === 'after') return 'a day, YYYY-MM-DD';
@@ -163,7 +163,7 @@ export function withEntryRules(
 // A condition as an agent reads it back: field by name, a status by its column's name, and its words.
 export type ListedCondition = {
   field: string;
-  op: ConditionOp;
+  op: FieldConditionOp;
   value?: string | number | string[];
   text: string;
 };

@@ -119,6 +119,59 @@ describe('PlanCardMenu', () => {
     expect(screen.queryByRole('button', { name: 'Move to Done' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Move to To Do' })).toBeNull();
   });
+
+  // docs/specs/026-plan/card-conditions.md "Entry Rules": a state the card can't enter yet stays listed, turned off.
+  it('lists a column whose Entry Rules the card misses turned off, saying what it needs', () => {
+    const types = ITEM_TYPES.map((t) =>
+      t.id === 'task'
+        ? {
+            ...t,
+            fields: [...t.fields, 'f-poc'],
+            custom: [{ id: 'f-poc', label: 'POC Needed', kind: 'checkbox' as const }],
+            entryConditions: { poc: [{ field: 'f-poc', op: 'ticked' as const }] },
+          }
+        : t,
+    );
+    const at = (ticked: boolean) => ({
+      id: 'i1',
+      type: 'task',
+      key: 1,
+      rev: 1,
+      fields: { title: 'T', status: 'todo', ...(ticked ? { 'f-poc': true } : {}) },
+    });
+    const setup = {
+      columns: [
+        { status: 'todo', name: 'To Do' },
+        { status: 'poc', name: 'POC' },
+      ],
+    } as unknown as PlanBoardSetup;
+    const onClose = vi.fn();
+    const host = (ticked: boolean) => (
+      <PlanCardMenuHost
+        menu={{ itemId: 'i1', at: { x: 0, y: 0 } }}
+        plan={
+          {
+            items: new Map([['i1', at(ticked) as unknown as Item]]),
+            types,
+          } as unknown as PlanContextValue
+        }
+        setup={setup}
+        canEdit
+        onClose={onClose}
+      />
+    );
+    const { rerender } = render(host(false));
+    const locked = screen.getByText('Move to POC').closest('[aria-disabled]')!;
+    expect(locked.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Move to POC' })).toBeNull();
+    expect(locked.textContent).toContain('(needs POC Needed is ticked)');
+    fireEvent.click(locked);
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(host(true));
+    expect(
+      screen.getByRole('button', { name: 'Move to POC' }).getAttribute('aria-disabled'),
+    ).toBeNull();
+  });
 });
 
 // docs/specs/026-plan/plan-board.md "All Cards": the one column of an All Cards or Archive board names no state, so a

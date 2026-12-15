@@ -43,10 +43,10 @@ export const CONDITION_OP_IDS = [
   'after',
   'includes',
 ] as const;
-export type ConditionOp = (typeof CONDITION_OP_IDS)[number];
+export type FieldConditionOp = (typeof CONDITION_OP_IDS)[number];
 
 // The operators each kind offers, in the order the picker lists them (the spec's table).
-export const CONDITION_OPS: Readonly<Record<ConditionKind, readonly ConditionOp[]>> = {
+export const CONDITION_OPS: Readonly<Record<ConditionKind, readonly FieldConditionOp[]>> = {
   checkbox: ['ticked', 'not_ticked'],
   choice: ['is', 'is_not', 'any_of', 'empty', 'not_empty'],
   multichoice: ['is', 'is_not', 'any_of', 'empty', 'not_empty'],
@@ -61,7 +61,7 @@ export const CONDITION_OPS: Readonly<Record<ConditionKind, readonly ConditionOp[
 };
 
 // How each operator reads in a sentence ("POC Needed is ticked", "Estimate is more than 3").
-export const CONDITION_OP_WORDS: Readonly<Record<ConditionOp, string>> = {
+export const CONDITION_OP_WORDS: Readonly<Record<FieldConditionOp, string>> = {
   ticked: 'is ticked',
   not_ticked: 'is not ticked',
   is: 'is',
@@ -80,8 +80,13 @@ export const CONDITION_OP_WORDS: Readonly<Record<ConditionOp, string>> = {
 };
 
 // The operators that take no value.
-const NO_VALUE: ReadonlySet<ConditionOp> = new Set(['ticked', 'not_ticked', 'empty', 'not_empty']);
-export const conditionTakesValue = (op: ConditionOp): boolean => !NO_VALUE.has(op);
+const NO_VALUE: ReadonlySet<FieldConditionOp> = new Set([
+  'ticked',
+  'not_ticked',
+  'empty',
+  'not_empty',
+]);
+export const conditionTakesValue = (op: FieldConditionOp): boolean => !NO_VALUE.has(op);
 
 // The limits on one condition's value, and how many Entry Rules a state holds (blueprint DEFAULTS).
 export const CONDITION_TEXT_MAX = 100;
@@ -93,7 +98,7 @@ export const STATE_ENTRY_CONDITIONS_MAX = 4;
 // after; text otherwise: an option, a status id, a priority id, a person or card id, a label).
 export interface FieldCondition {
   field: string;
-  op: ConditionOp;
+  op: FieldConditionOp;
   value?: string | number | readonly string[];
 }
 
@@ -184,7 +189,7 @@ export function readFieldCondition(input: unknown): FieldCondition | null {
   const { field, op, value } = input;
   if (typeof field !== 'string' || !FIELD_PATTERN.test(field)) return null;
   if (typeof op !== 'string' || !(CONDITION_OP_IDS as readonly string[]).includes(op)) return null;
-  const o = op as ConditionOp;
+  const o = op as FieldConditionOp;
   if (!conditionTakesValue(o)) return { field, op: o };
   if (o === 'any_of') {
     if (!Array.isArray(value) || value.length < 1 || value.length > CONDITION_ANY_OF_MAX)

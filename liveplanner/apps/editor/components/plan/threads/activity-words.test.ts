@@ -82,6 +82,8 @@ describe('changeLine', () => {
       'Changed the type Task → unknown-type',
     );
     expect(words({ kind: 'set', field: 'description' })).toBe('Edited the Description');
+    expect(words({ kind: 'set', field: 'f-gone' })).toBe('Edited a removed field');
+    expect(words({ kind: 'set', field: 'f-gone', value: true })).toBe('Set a removed field to Yes');
     // A Session tab's outcomes (docs/specs/026-plan/session-tabs.md "History").
     expect(
       (['refined', 'skipped', 'flagged'] as const).map((outcome) =>
@@ -206,11 +208,29 @@ describe('valueText and fieldName', () => {
     expect(valueText(ctx, 'f-done', 'odd')).toBe('odd');
   });
 
-  it('names fields by the card’s type, then the built-in names, then as they are', () => {
+  it('names fields by the card’s type, the built-in names, another type’s, then as a removed field', () => {
     expect(fieldName(ctx, 'f-size')).toBe('T-Shirt Size');
     expect(fieldName(ctx, 'start')).toBe('Start Date');
     expect(fieldName(ctx, 'color')).toBe('Colour');
-    expect(fieldName(ctx, 'f-gone')).toBe('f-gone');
+    // A custom field no type holds any more never reads as its id.
+    expect(fieldName(ctx, 'f-gone')).toBe('a removed field');
+    expect(
+      fieldName(
+        {
+          ...ctx,
+          types: [
+            ...ctx.types,
+            {
+              ...ctx.types[0]!,
+              id: 'other',
+              custom: [{ id: 'f-gone', label: 'Old Name', kind: 'text' }],
+            },
+          ],
+        },
+        'f-gone',
+      ),
+    ).toBe('Old Name');
+    expect(fieldName(ctx, 'mystery')).toBe('mystery');
     expect(fieldName({ ...ctx, type: undefined }, 'title')).toBe('Title');
   });
 });

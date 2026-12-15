@@ -90,7 +90,7 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
       for (const [id, next] of nexts) {
         if (excludedStatus(caller, next, stored.get(id)!, undo))
           return rejectedFor(id, 'status_excluded', 'status');
-        const entry = entryRefused(caller, next, stored.get(id)!, undo);
+        const entry = await entryRefused(ctx.env, caller, next, stored.get(id)!, undo);
         if (entry) return rejectedFor(id, 'status_condition', 'status', entry);
         const calculated = calculatedSet(caller, next, stored.get(id), undo);
         if (calculated) return rejectedFor(id, 'field_calculated', calculated);

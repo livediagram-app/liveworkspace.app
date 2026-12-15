@@ -76,8 +76,18 @@ const BUILT_IN_NAMES: Readonly<Record<string, string>> = {
 const custom = (ctx: ActivityContext, field: string): CustomFieldDef | undefined =>
   ctx.type?.custom?.find((f) => f.id === field);
 
+// What a custom field no type holds any more reads as: never its raw id (custom ids start "f-").
+export const REMOVED_FIELD = 'a removed field';
+
+// A field's name: the card's type's, the built-in one, the name another type still gives it (its last known name, a
+// card since moved to another type), else "a removed field" for a custom field no type holds.
 export function fieldName(ctx: ActivityContext, field: string): string {
-  return custom(ctx, field)?.label ?? BUILT_IN_NAMES[field] ?? field;
+  return (
+    custom(ctx, field)?.label ??
+    BUILT_IN_NAMES[field] ??
+    ctx.types.flatMap((ty) => ty.custom ?? []).find((f) => f.id === field)?.label ??
+    (field.startsWith('f-') ? REMOVED_FIELD : field)
+  );
 }
 
 const statusName = (ctx: ActivityContext, status: string) => ctx.statusNames.get(status) ?? status;
@@ -139,8 +149,13 @@ function setLine(
   value: ItemHistoryValue | undefined,
   previous: PreviousValue,
 ): ActivityLine {
-  if (value === undefined)
-    return { glyph: 'edited', parts: [t('Edited the '), s(fieldName(ctx, field))] };
+  if (value === undefined) {
+    const name = fieldName(ctx, field);
+    return {
+      glyph: 'edited',
+      parts: [t(name === REMOVED_FIELD ? 'Edited ' : 'Edited the '), s(name)],
+    };
+  }
   // An earlier value the same as this one (two values cut to the same 80 characters) tells nothing.
   const before =
     previous !== undefined && previous !== null && !sameValue(previous, value) ? previous : null;

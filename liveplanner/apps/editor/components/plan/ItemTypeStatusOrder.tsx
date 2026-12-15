@@ -33,6 +33,8 @@ export type StateRules = {
   onRename: (status: string, name: string) => void;
   // A state whose drafted name another has: its row says so.
   clashes?: ReadonlySet<string> | undefined;
+  // The id of the line saying why a clash stops Save, which a clashing name box is described by.
+  describedBy?: string | undefined;
   // An inherited type takes its base's rules: read only.
   readOnly?: boolean | undefined;
 };
@@ -128,11 +130,12 @@ export function ItemTypeStatusOrder({
                 <input
                   aria-label={`State ${i + 1} name`}
                   aria-invalid={rules.clashes?.has(s.status) || undefined}
-                  className={`min-w-0 flex-1 truncate rounded-md border bg-transparent px-1.5 py-0.5 text-[13px] font-medium text-slate-800 focus:bg-white focus:outline-none dark:text-slate-100 dark:focus:bg-slate-900 ${
-                    // A clash stays red while it is typed, not only once the box loses focus.
+                  aria-describedby={rules.clashes?.has(s.status) ? rules.describedBy : undefined}
+                  className={`min-w-0 flex-1 truncate rounded-md border bg-white px-1.5 py-0.5 text-[13px] font-medium text-slate-800 focus:outline-none dark:bg-slate-900 dark:text-slate-100 ${
+                    // A field at rest, as the editor's other boxes are; a clash stays red while it is typed.
                     rules.clashes?.has(s.status)
                       ? 'border-rose-400 focus:border-rose-500 dark:border-rose-500 dark:focus:border-rose-400'
-                      : 'border-transparent hover:border-slate-300 focus:border-brand-500 dark:hover:border-slate-600'
+                      : 'border-slate-200 hover:border-slate-300 focus:border-brand-500 dark:border-slate-700 dark:hover:border-slate-600'
                   }`}
                   value={s.name}
                   maxLength={40}

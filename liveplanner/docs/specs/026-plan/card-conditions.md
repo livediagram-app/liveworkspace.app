@@ -114,8 +114,9 @@ None by default.
   the card's status track, its Status field and the phone's status pill, a board's keyboard moves and card menu, moving
   a selection of cards, a column removed with cards in it, automations, and agents (`change_items` moving a card or
   setting its status).
-- **A refused move says why**, naming what is missing: "Can't move into POC until POC Needed is ticked". A drag snaps
-  back; a selection's refused cards stay where they are and the rest move ("1 card stayed: ..."); an automation's run
+- **A refused move says why**, naming the state and what is missing: "Can't move into POC until POC Needed is
+  ticked" (a state no board shows is "that state"). A drag snaps back; a card's menu lists the state turned off with
+  what it needs ("Move to POC", "(needs POC Needed is ticked)") rather than leaving it out; a selection's refused cards stay where they are and the rest move ("1 card stayed: ..."); an automation's run
   fails at that step with the same words.
 - **Cards already in a state are unaffected** when a rule is added to it; they move on and back as before (moving
   out is never refused).
@@ -139,7 +140,10 @@ layout that has one).
 - **A tick means the card has been there.** A state shows a tick only when the card's history shows it in that state
   before (it moved into it or out of it), whether that state is before or after the current one. A state the card
   skipped (On Hold) shows no tick, wherever it sits. A card with no recorded history (an offline plan, a Practice card,
-  or history not read yet) shows no ticks: never by position.
+  or history not read yet) shows no ticks: never by position. The states come from the history as kept, before its
+  quick changes are grouped for Activity: one person's moves within a minute read there as one move (Idea to Doing),
+  and a move straight back cancels out, but every state they passed through (To Do, Done) still shows a tick, after a
+  reload too.
 - **A state the card can't enter** (an Entry Rule unmet) is drawn muted with a lock, can't be pressed, and its tooltip
   and screen-reader name say what it needs ("POC, unavailable: needs POC Needed is ticked").
 - Pressing any other state moves the card there, with an Undo, as before.
@@ -163,8 +167,9 @@ not visited" or "{name}, unavailable: needs {what}", plus ", move here" where pr
   same name keeps its own) and a state's Entry Rules with `entryRules` (each state's whole list; an empty list clears
   it). A Show When on Overview or on a tab named Details is refused, as is a field the type lacks, a field that can't
   be tested, or an operator its kind doesn't offer, each saying what it can be.
-- `change_items` moving a card, or setting its status, into a state whose Entry Rules it doesn't meet is refused with
-  the rule it misses ("Can't move into that state until POC Needed is ticked"): set the field first, then move it.
+- `change_items` moving a card, or setting its status, into a state whose Entry Rules it doesn't meet is refused
+  naming the state and the rule it misses ("Can't move into POC until POC Needed is ticked"; "that state" where no
+  board shows it): set the field first, then move it.
 
 ## One check
 

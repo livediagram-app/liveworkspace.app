@@ -36,20 +36,25 @@ Derived from [Card conditions, state names and the status track](../card-conditi
   after `status_excluded`.
 - The api's `entryRefused(caller, next, before, undo)` (`apps/api/src/routes/item-route-kit.ts`) answers
   `400 { error: 'status_condition', field: 'status', message }`; called in `writeItem` (`item-routes.ts`), the moves
-  route and the patches route, beside `excludedStatus`.
+  route and the patches route, beside `excludedStatus`. `entryRefused` (`item-route-kit.ts`) names the state only
+  once a move is refused: `statusNameIn` (`db/tab-outlines.ts`) reads the first board column of that status, in tab
+  order, in SQL.
 - Automations: `apply` case `move` (`packages/items/src/automation/plan-actions.ts`) fails with `entryRefusalText` when unmet.
 - Editor moves: `typeStatusRefusal`, `moveStatusRefusal` and `cardsMovingRefused` (`hooks/plan/status-refusal.ts`)
   take the item and add the entry check; every drag, keyboard move, menu, selection move and column removal already
-  goes through them.
+  goes through them. The card menu (`PlanCardMenu.tsx`) leaves out a state the type excludes and lists one whose
+  rules are unmet as a disabled row, its `why` "(needs ...)" from `blockedNeeds`.
 - Status options (`status-options.ts`): `statusOptionsOf(type, statuses, status, fields?)` marks `blocked` with the
   refusal words; the Status field and the phone's pill disable those rows.
 - State rename: the type editor keeps `renames: Map<statusId, name>`; on Save `PlanSheetsHost` calls
   `plan.renameStates(renames)`, which maps every tab's `plan-board` elements through `renameStatusColumns` in one
   `commitTabs` (one undo step).
 - Status track (`StatusTrack.tsx`): `statusTrack(options, current, visited)`, the options from `statusOptionsOf` with
-  the card's fields (so `blocked` rides on them); `visited` is `visitedStatuses(history.entries, current, left)`, the
+  the card's fields (so `blocked` rides on them); `visited` is `visitedStatuses(history.visited, current, left)`, the
   history from `useCardHistory` (read while the track shows) and `left` the states this screen saw the card leave, so
-  a move ticks at once. Concurrent reads of one card's history (the track, a layout's chat or story, Activity) share one
+  a move ticks at once. `history.visited` is the history route's `visited`: `visitedStates(stored)`
+  (`item-history.ts`) over the entries as kept, before `groupHistory` merges one person's quick moves (Idea, To Do,
+  Doing reads as Idea to Doing) or cancels a move straight back, so a state passed through keeps its tick. Concurrent reads of one card's history (the track, a layout's chat or story, Activity) share one
   request in `fetchItemHistory`.
 
 ## Interfaces and contracts
@@ -126,7 +131,8 @@ text }]`. Fields named as people say them (`fieldKeyOf`), values for status, per
 - `write-checks` test: `status_condition`.
 - Agent verbs: showWhen set, kept, cleared, refused on Overview; entryRules set and listed; refusal words.
 - Editor: `ItemPanel` tab hides and shows live, switches to Overview; `StatusTrack` equal boxes, no "Today", ticks from
-  history, blocked step; `ItemTypeEditor.conditions` Show When, rename and rules; status refusal with rules; `card-layout-data` visited.
+  history, blocked step; `ItemTypeEditor.conditions` Show When, rename and rules; status refusal with rules; `card-layout-data` visited;
+  `item-history` `visitedStates` and the history route's `visited` across quick moves and a cancel-out; the card menu's turned-off row.
 
 ## Constants and configuration
 

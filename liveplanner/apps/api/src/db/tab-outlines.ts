@@ -45,3 +45,26 @@ export async function tabOutlines(
     ...(byTab.has(t.id) ? { sheetIds: byTab.get(t.id)! } : {}),
   }));
 }
+
+// A state's name as the plan's boards name it, the first board in tab order winning (docs/specs/026-plan/
+// card-conditions.md "One check": a refusal names the state), or undefined where no board shows it. Read in SQL, only
+// when a move is refused.
+export async function statusNameIn(
+  env: PlanEnv,
+  projectId: string,
+  status: string,
+): Promise<string | undefined> {
+  const row = await env.PLAN_DB.prepare(
+    `SELECT json_extract(c.value, '$.name') AS name
+       FROM tabs t JOIN plan_tabs dt ON dt.tab_id = t.id,
+            json_each(t.data, '$.elements') e, json_each(e.value, '$.planBoard.columns') c
+      WHERE dt.plan_id = ?
+        AND json_extract(e.value, '$.shape') = 'plan-board'
+        AND json_extract(c.value, '$.status') = ?
+      ORDER BY dt.order_index, t.id, e.key, c.key
+      LIMIT 1`,
+  )
+    .bind(projectId, status)
+    .first<{ name: unknown }>();
+  return typeof row?.name === 'string' && row.name ? row.name : undefined;
+}

@@ -966,9 +966,30 @@ describe('Entry Rules', () => {
       },
     ],
   };
-  const words = "Can't move into that state until POC Needed is ticked";
+  const words = "Can't move into Proof of Concept until POC Needed is ticked";
+  // A second board shows the state, by the name the refusal gives it.
+  const showPoc = () => {
+    const setup = presetSetup('bug-triage');
+    const columns = [{ ...setup.columns[0]!, status: 'poc', name: 'Proof of Concept' }];
+    const board = {
+      id: 'b2',
+      type: 'shape',
+      shape: 'plan-board',
+      x: 0,
+      y: 0,
+      width: 800,
+      height: 500,
+    };
+    sql.sql
+      .prepare(`INSERT INTO tabs (id, name, data, updated_at) VALUES ('t3', 'POC', ?, 1)`)
+      .run(JSON.stringify({ elements: [{ ...board, planBoard: { ...setup, columns } }] }));
+    sql.sql.exec(
+      `INSERT INTO plan_tabs (plan_id, tab_id, order_index, added_at) VALUES ('d1', 't3', 2, 1)`,
+    );
+  };
 
-  it('refuses a move, a patch and a batch into the state, naming the rule, until it is met', async () => {
+  it('refuses a move, a patch and a batch into the state, naming it and the rule, until it is met', async () => {
+    showPoc();
     expect(
       (await call({ method: 'PUT', path: '/item-types', body: { itemTypes: rules } })).status,
     ).toBe(200);
@@ -994,6 +1015,16 @@ describe('Entry Rules', () => {
     );
     expect((await call({ path: `/items/${t.id}/move`, body: { status: 'poc' } })).status).toBe(200);
     expect((await add({ title: 'U', status: 'poc' })).status).toBe(201);
+  });
+
+  it('calls a state no board shows "that state"', async () => {
+    await call({ method: 'PUT', path: '/item-types', body: { itemTypes: rules } });
+    const t = (await add({ title: 'T', status: 'todo' })).body.item;
+    const moved = await call({ path: `/items/${t.id}/move`, body: { status: 'poc' } });
+    expect(moved.body).toMatchObject({
+      error: 'status_condition',
+      message: "Can't move into that state until POC Needed is ticked",
+    });
   });
 
   it('leaves a card already in the state alone, and lets an undo put one back', async () => {

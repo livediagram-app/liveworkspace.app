@@ -13,6 +13,7 @@ import {
   requiredClearedBy,
   statusExcluded,
   statusEntryRefusal,
+  itemStatus,
   repeatChanged,
   typesOf,
   withTypeChangeFields,
@@ -28,7 +29,8 @@ import {
   type ItemWriteBounds,
 } from '@liveplanner/items';
 import { itemWriteBounds } from './item-bounds';
-import { getProject, getTab, listItems } from '../db';
+import { getProject, getTab, listItems, statusNameIn } from '../db';
+import type { PlanEnv } from '../types';
 import { getParticipant } from '../person/profiles';
 import { redactItemsForCommunity } from '../community-redact';
 import { forbidden, json, notFound } from '../responses';
@@ -130,14 +132,20 @@ export function excludedStatus(
   return statusExcluded(typesOf(caller.doc?.itemTypes), next, before, undo);
 }
 // A move into a state whose Entry Rules the card misses (docs/specs/026-plan/card-conditions.md "One check"):
-// statusEntryRefusal against the project's types, the words naming what it needs, or null.
-export function entryRefused(
+// statusEntryRefusal against the project's types, the words naming the state and what it needs, or null. The state's
+// name is read only for a refusal, so a move that passes reads nothing more.
+export async function entryRefused(
+  env: PlanEnv,
   caller: ItemCaller,
   next: Item,
   before: Item,
   undo: boolean,
-): string | null {
-  return statusEntryRefusal(typesOf(caller.doc?.itemTypes), next, before, undo);
+): Promise<string | null> {
+  const types = typesOf(caller.doc?.itemTypes);
+  if (!statusEntryRefusal(types, next, before, undo)) return null;
+  const status = itemStatus(next);
+  const name = status ? await statusNameIn(env, caller.projectId, status) : undefined;
+  return statusEntryRefusal(types, next, before, undo, name);
 }
 // A Calculated field given a value (docs/specs/026-plan/item-types.md "Calculated fields"): calculatedWritten
 // against the project's types, its id or null. An undo never is: it puts back what was there.

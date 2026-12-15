@@ -18,7 +18,7 @@ import {
   linkTypesOf,
   readFieldCondition,
   type ConditionKind,
-  type ConditionOp,
+  type FieldConditionOp,
   type FieldCondition,
   type Item,
   type ItemPerson,
@@ -68,7 +68,7 @@ export function conditionOptions(
 // A new condition's value for `op` on a field: the first option where one is picked, nothing where it is typed.
 function startValue(
   kind: ConditionKind,
-  op: ConditionOp,
+  op: FieldConditionOp,
   options: readonly { id: string }[],
 ): FieldCondition['value'] {
   if (!conditionTakesValue(op)) return undefined;
@@ -132,7 +132,7 @@ export function FieldConditionRow({
     const v = startValue(k, op, conditionOptions(type, field, k, choices));
     onChange({ field, op, ...(v !== undefined ? { value: v } : {}) });
   };
-  const pickOp = (op: ConditionOp) => {
+  const pickOp = (op: FieldConditionOp) => {
     if (!kind) return;
     // A value the new operator reads the same way stays (is to is not); else it starts again.
     const sameShape =
@@ -175,7 +175,7 @@ export function FieldConditionRow({
             selectClassName="w-full text-[13px]"
             value={value.op}
             disabled={readOnly}
-            onChange={(e) => pickOp(e.target.value as ConditionOp)}
+            onChange={(e) => pickOp(e.target.value as FieldConditionOp)}
           >
             {ops.map((op) => (
               <option key={op} value={op}>
@@ -233,7 +233,7 @@ function ConditionValue({
   onChange,
 }: {
   kind: ConditionKind;
-  op: ConditionOp;
+  op: FieldConditionOp;
   value: FieldCondition['value'];
   options: readonly { id: string; name: string }[];
   invalid: boolean;
