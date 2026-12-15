@@ -218,7 +218,7 @@ export function ExplorerShell() {
   // the Explorer's first reports (its effects run before this component's) already count for the right one.
   setExplorerSender(arrived.app);
   // Home's banner (synced for an account) and whether events may be sent.
-  const settings = useExplorerSettings(app, identity?.kind ?? null);
+  const settings = useExplorerSettings(app, identity?.kind ?? null, identity?.sub ?? null);
   // On an app's own address, the app's returning visitor once the person is known, as its editor counts it (once a
   // day at most, whichever page opens first).
   // A sign-up through an app lands here with its welcome never opened: it opens once, on liveworkspace.app, coming back
