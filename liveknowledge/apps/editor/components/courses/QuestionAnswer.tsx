@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import type { LearnerQuestion, QuestionAnswer, QuestionBody } from '@liveknowledge/api-schema';
 import { QUESTION_STYLE_NAMES } from '@liveknowledge/api-schema';
 import { Button } from '@liveknowledge/ui';
+import { Spinner } from '@/components/palette/template-picker-icons';
 import { STYLE_ICONS, TickIcon } from './course-icons';
 
 const choiceClass = (on: boolean, mark?: 'right' | 'wrong') =>
@@ -111,6 +112,7 @@ export function QuestionAnswer({
   onAnswer: (answer: QuestionAnswer) => void;
 }) {
   const [retrying, setRetrying] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => initialDraft(question));
   const mine = retrying ? undefined : question.mine;
   const Icon = STYLE_ICONS[question.body.style];
@@ -127,9 +129,11 @@ export function QuestionAnswer({
       : [];
   const locked = !!mine || busy;
 
+  // Trying again stays on until the new mark arrives (the parent keys this question by its answer's time, so the new
+  // answer mounts it afresh): the wrong answer before it never flashes back while the check runs.
   const press = () => {
     if (!answer) return;
-    setRetrying(false);
+    setChecking(true);
     onAnswer(answer);
   };
 
@@ -427,7 +431,14 @@ export function QuestionAnswer({
       {verdict}
       {!mine ? (
         <div className="mt-4 flex justify-end">
-          <Button variant="primary" size="sm" disabled={!answer || busy} onClick={press}>
+          <Button
+            variant="primary"
+            size="sm"
+            busy={checking && busy}
+            disabled={!answer || (busy && !checking)}
+            onClick={press}
+          >
+            {checking && busy ? <Spinner /> : null}
             {body.style === 'sign_off'
               ? 'Ask for Sign-off'
               : body.style === 'confirm_read'

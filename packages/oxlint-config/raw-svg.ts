@@ -41,6 +41,7 @@ export const ICON_ART_ALLOWLIST = [
   '**/components/plan/AddFieldTileArt.tsx',
   // A course's Add a Question tiles: each question style drawn as the question it asks.
   '**/components/courses/QuestionStyleScene.tsx',
+  '**/components/courses/NoQuestionsArt.tsx',
   // A start header's band and title mark: the app's Explorer hero motif, drawn in the start palette.
   '**/components/start/StartHeaderBand.tsx',
   '**/components/start/StartTitleMark.tsx',

@@ -16,6 +16,7 @@ import {
 } from '../sidebar-view-tokens';
 
 export * from './insights';
+export * from './courses';
 
 // ---- Ask (search-and-ask.md "Ask") ----------------------------------------------------------------------------
 

@@ -56,6 +56,7 @@ import {
   FORMAT_PAINTER,
   ASK,
   INSIGHTS,
+  COURSES,
   VERIFICATION,
   KNOWLEDGE_SEARCH,
   PAGE_NAVIGATION,
@@ -263,6 +264,7 @@ export const LIVEKNOWLEDGE: TelemetryAppConfig = {
       metrics: [
         ASK,
         INSIGHTS,
+        COURSES,
         VERIFICATION,
         KNOWLEDGE_SEARCH,
         PAGE_NAVIGATION,

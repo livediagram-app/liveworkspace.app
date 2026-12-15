@@ -131,8 +131,10 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
   };
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-8 lg:flex-row lg:items-start">
-      <aside className="lg:sticky lg:top-6 lg:w-72 lg:shrink-0" aria-label="Course">
+    // Wide, three panels: the pages down the left, the page in the middle, its check down the right; narrower, the
+    // check goes under the page; on a phone, all stack.
+    <div className="grid gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[17rem_minmax(0,1fr)_25rem]">
+      <aside className="lg:sticky lg:top-6 lg:row-span-2" aria-label="Course">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700/70 dark:bg-slate-900">
           <div className="flex items-start justify-between gap-2">
             <h2 className="text-[16px] font-semibold text-slate-900 dark:text-slate-50">
@@ -189,70 +191,72 @@ export function CourseLearn({ session, courseId }: { session: AskSession; course
           </ol>
         </div>
       </aside>
-      <div className="min-w-0 flex-1">
-        {step ? (
-          <>
-            <StepPage session={session} tab={step.tab} title={step.title} />
-            <div className="mt-6 flex flex-col gap-4">
-              {step.check === 'read' || questions.length === 0 ? (
-                <section className="flex flex-col items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50/60 p-5 sm:flex-row sm:items-center dark:border-brand-400/30 dark:bg-brand-500/10">
-                  <span className="text-brand-700 dark:text-brand-300">
-                    {step.mine?.done ? <DoneIcon /> : <ReadIcon />}
-                  </span>
-                  <p className="flex-1 text-[14px] text-slate-700 dark:text-slate-200">
-                    {step.mine?.done
-                      ? 'You’ve read this page.'
-                      : 'Read the page, then confirm you have.'}
-                  </p>
-                  {!step.mine?.done ? (
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => void confirmRead()}
-                    >
-                      I’ve Read This
-                    </Button>
-                  ) : null}
-                </section>
-              ) : (
-                <>
-                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400">
-                    Check What Stuck
-                  </h2>
-                  {questions.map((q, i) => (
-                    <QuestionAnswer
-                      key={`${q.id}:${q.mine?.at ?? 0}`}
-                      question={q}
-                      number={i + 1}
-                      busy={busy}
-                      onAnswer={(a) => void answer(q.id, a)}
-                    />
-                  ))}
-                </>
-              )}
-              {next && step.mine?.done ? (
-                <div className="flex justify-end">
-                  <Button variant="secondary" size="sm" onClick={() => setOpen(next.id)}>
-                    <span>Next: {next.title}</span>
-                    <NextIcon />
-                  </Button>
-                </div>
-              ) : null}
+      {step ? (
+        <>
+          <div className="min-w-0">
+            <div className="mx-auto w-full max-w-3xl">
+              <StepPage session={session} tab={step.tab} title={step.title} />
             </div>
-          </>
-        ) : (
-          <p className="py-16 text-center text-sm text-slate-600 dark:text-slate-300">
-            This course has no pages yet.
-          </p>
-        )}
-      </div>
+          </div>
+          <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-6 xl:max-h-[calc(100dvh-9rem)] xl:overflow-y-auto xl:pb-2">
+            {step.check === 'read' || questions.length === 0 ? (
+              <section className="flex flex-col items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50/60 p-5 sm:flex-row sm:items-center dark:border-brand-400/30 dark:bg-brand-500/10">
+                <span className="text-brand-700 dark:text-brand-300">
+                  {step.mine?.done ? <DoneIcon /> : <ReadIcon />}
+                </span>
+                <p className="flex-1 text-[14px] text-slate-700 dark:text-slate-200">
+                  {step.mine?.done
+                    ? 'You’ve read this page.'
+                    : 'Read the page, then confirm you have.'}
+                </p>
+                {!step.mine?.done ? (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void confirmRead()}
+                  >
+                    I’ve Read This
+                  </Button>
+                ) : null}
+              </section>
+            ) : (
+              <>
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400">
+                  Check What Stuck
+                </h2>
+                {questions.map((q, i) => (
+                  <QuestionAnswer
+                    key={`${q.id}:${q.mine?.at ?? 0}`}
+                    question={q}
+                    number={i + 1}
+                    busy={busy}
+                    onAnswer={(a) => void answer(q.id, a)}
+                  />
+                ))}
+              </>
+            )}
+            {next && step.mine?.done ? (
+              <div className="flex justify-end">
+                <Button variant="secondary" size="sm" onClick={() => setOpen(next.id)}>
+                  <span>Next: {next.title}</span>
+                  <NextIcon />
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <p className="py-16 text-center text-sm text-slate-600 dark:text-slate-300">
+          This course has no pages yet.
+        </p>
+      )}
     </div>
   );
 }
 
 /** The step's page as it reads now, from its Markdown. */
-function StepPage(props: { session: AskSession; tab: string; title: string }) {
+export function StepPage(props: { session: AskSession; tab: string; title: string }) {
   // A new page, a new load: keyed, it starts blank rather than showing the last page's words.
   return <StepPageBody key={props.tab} {...props} />;
 }

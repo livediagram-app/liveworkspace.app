@@ -87,6 +87,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone filtered the Explorer's Inbox to Form Responses: forms with responses they haven't seen.",
   'Activity|Changed|Updates':
     "Someone filtered the Explorer's Inbox to Updates: changes to the pages and sections they watch.",
+  'Activity|Changed|Courses':
+    "Someone filtered the Explorer's Inbox to Courses: the courses they were asked to complete.",
+  'Activity|Selected|Course':
+    "Someone started or continued a course they were asked to complete, from the Explorer's Inbox.",
   'Activity|Selected|Update':
     "Someone opened a page they watch from an update in the Explorer's Inbox, from its reading pane.",
   'Activity|Added|Reply':

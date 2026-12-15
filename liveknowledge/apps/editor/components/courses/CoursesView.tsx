@@ -9,14 +9,16 @@ import { Button, SegmentedToggle } from '@liveknowledge/ui';
 import { KnowledgeViewHeader } from '@/components/ask/KnowledgeViewFrame';
 import { useAskSession } from '@/components/ask/useAskSession';
 import { useToast } from '@/hooks/ui/useToast';
-import { apiCourses, apiCreateCourse, courseFailureText } from '@/lib/api/courses';
+import { apiChangeCourse, apiCourses, apiCreateCourse, courseFailureText } from '@/lib/api/courses';
 import { track } from '@/lib/telemetry';
+import { showCourse, useOpenCourse } from '@/lib/knowledge-ask/course-address';
 import { setCoursesMode, useCoursesMode, type CoursesMode } from '@/lib/knowledge-ask/courses-mode';
 import type { CoursesResponse } from '@liveknowledge/api-schema';
 import { AddIcon, BuildIcon, LearnIcon } from './course-icons';
 import { CourseList } from './CourseList';
 import { CourseLearn } from './CourseLearn';
 import { CourseBuild } from './CourseBuild';
+import { NewCourseDialog, type NewCourse } from './NewCourseDialog';
 
 const COURSES_ABOUT =
   'Courses made from these pages: read each page, answer a few questions, and see who has finished.';
@@ -28,7 +30,8 @@ export function CoursesView() {
   const session = useAskSession();
   const toast = useToast();
   const mode = useCoursesMode();
-  const [open, setOpen] = useState<string | null>(null);
+  const open = useOpenCourse();
+  const setOpen = (id: string | null) => showCourse(id);
   const [list, setList] = useState<ListState>({ status: 'loading' });
   const [turn, setTurn] = useState(0);
   const refresh = useCallback(() => setTurn((t) => t + 1), []);
@@ -51,24 +54,40 @@ export function CoursesView() {
   }, [who, documentId, offline, turn]);
 
   const builds = list.status === 'ready' && list.data.builds;
+  // The open course names the header; a moment's Course while the list is still on its way.
+  const openTitle =
+    (list.status === 'ready' && list.data.courses.find((c) => c.id === open)?.title) || 'Course';
   const shownMode: CoursesMode = builds ? mode : 'learn';
 
   const setMode = (next: CoursesMode) => {
     setCoursesMode(next);
-    setOpen(null);
     refresh();
     track('UI', 'Used', next === 'build' ? 'CoursesBuildMode' : 'CoursesLearnMode');
   };
 
-  const create = async () => {
+  const [naming, setNaming] = useState(false);
+  const [making, setMaking] = useState(false);
+
+  // Made, then its basics set, then opened in Build: one step for the person.
+  const create = async (basics: NewCourse) => {
     if (!who || !documentId) return;
+    setMaking(true);
     try {
-      const made = await apiCreateCourse(who, documentId, 'Untitled Course');
+      const made = await apiCreateCourse(who, documentId, basics.title, basics.description);
+      const { audience, dueAt, passMark } = basics;
+      const settled = await apiChangeCourse(who, documentId, made.course.id, {
+        audience,
+        passMark,
+        ...(dueAt ? { dueAt } : {}),
+      });
       track('UI', 'Used', 'CourseCreated');
+      setNaming(false);
       refresh();
-      setOpen(made.course.id);
+      setOpen(settled.course.id);
     } catch (err) {
       toast.error(courseFailureText(err));
+    } finally {
+      setMaking(false);
     }
   };
 
@@ -77,7 +96,7 @@ export function CoursesView() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <KnowledgeViewHeader
-        title={open ? 'Course' : 'Courses'}
+        title={open ? openTitle : 'Courses'}
         about={COURSES_ABOUT}
         back={
           open
@@ -114,7 +133,7 @@ export function CoursesView() {
           />
         ) : null}
         {shownMode === 'build' && !open ? (
-          <Button variant="primary" size="xs" onClick={() => void create()}>
+          <Button variant="primary" size="xs" onClick={() => setNaming(true)}>
             <AddIcon />
             <span>New Course</span>
           </Button>
@@ -135,6 +154,7 @@ export function CoursesView() {
                 setOpen(null);
                 refresh();
               }}
+              onChanged={refresh}
             />
           ) : (
             <CourseLearn key={open} session={session} courseId={open} />
@@ -144,11 +164,18 @@ export function CoursesView() {
             state={list}
             mode={shownMode}
             onOpen={setOpen}
-            onCreate={() => void create()}
+            onCreate={() => setNaming(true)}
             onRetry={refresh}
           />
         )}
       </div>
+      {naming ? (
+        <NewCourseDialog
+          busy={making}
+          onCreate={(basics) => void create(basics)}
+          onClose={() => setNaming(false)}
+        />
+      ) : null}
     </div>
   );
 }

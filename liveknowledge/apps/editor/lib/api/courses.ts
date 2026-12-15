@@ -6,6 +6,7 @@ import type {
   BuilderQuestion,
   CourseChange,
   CourseMine,
+  CourseCreate,
   CourseResponse,
   CourseResultsResponse,
   CoursesResponse,
@@ -35,12 +36,17 @@ const EXPECTED = new Set([
   'wrong_style',
   'not_signer',
   'courses_too_fast',
+  'reminded_today',
 ]);
 const expected = (code: string | null) => code !== null && EXPECTED.has(code);
 
 const url = (documentId: string, path = '') =>
   knowledgeUrl(documentId, `courses${path ? `/${path}` : ''}`);
 const one = (course: string, rest = '') => `${encodeURIComponent(course)}${rest ? `/${rest}` : ''}`;
+
+/** How long a call the AI answers may take (Draft for Me, a Short Answer marked by AI): the model writes for
+ *  longer than the knowledgebase's usual limit allows. */
+export const COURSE_AI_TIMEOUT_MS = 90_000;
 
 async function send<T>(
   who: KnowledgeCaller,
@@ -49,12 +55,17 @@ async function send<T>(
   action: string,
   body?: unknown,
   signal?: AbortSignal,
+  timeoutMs?: number,
 ): Promise<T> {
   const res = await apiFetch(target, {
     method,
     headers: await knowledgeHeaders(who, body !== undefined),
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    signal: knowledgeSignal(signal),
+    signal: timeoutMs
+      ? signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])
+        : AbortSignal.timeout(timeoutMs)
+      : knowledgeSignal(signal),
   });
   return expectOk<T>(res, action, expected);
 }
@@ -78,8 +89,16 @@ export const apiCourse = (
     signal,
   );
 
-export const apiCreateCourse = (who: KnowledgeCaller, documentId: string, title: string) =>
-  send<CourseResponse>(who, 'POST', url(documentId), 'create course', { title });
+export const apiCreateCourse = (
+  who: KnowledgeCaller,
+  documentId: string,
+  title: string,
+  description?: string,
+) =>
+  send<CourseResponse>(who, 'POST', url(documentId), 'create course', {
+    title,
+    ...(description ? { description } : {}),
+  } satisfies CourseCreate);
 
 export const apiChangeCourse = (
   who: KnowledgeCaller,
@@ -179,14 +198,32 @@ export const apiDraftQuestions = (
   course: string,
   request: DraftRequest,
 ) =>
-  send<DraftResult>(who, 'POST', url(documentId, one(course, 'draft')), 'draft questions', request);
+  send<DraftResult>(
+    who,
+    'POST',
+    url(documentId, one(course, 'draft')),
+    'draft questions',
+    request,
+    undefined,
+    COURSE_AI_TIMEOUT_MS,
+  );
 
 export const apiAnswer = (
   who: KnowledgeCaller,
   documentId: string,
   course: string,
   answer: AnswerSubmit,
-) => send<AnswerResult>(who, 'POST', url(documentId, one(course, 'answers')), 'answer', answer);
+) =>
+  // A Short Answer the AI marks waits on the model.
+  send<AnswerResult>(
+    who,
+    'POST',
+    url(documentId, one(course, 'answers')),
+    'answer',
+    answer,
+    undefined,
+    answer.answer.style === 'short_answer' ? COURSE_AI_TIMEOUT_MS : undefined,
+  );
 
 export const apiStepRead = (
   who: KnowledgeCaller,
@@ -215,6 +252,10 @@ export const apiMark = (
   course: string,
   mark: MarkSubmit,
 ) => send<{ ok: true }>(who, 'PUT', url(documentId, one(course, 'marks')), 'mark answer', mark);
+
+/** Remind: asks the course's audience again, a new Inbox notice for each person not yet passed. */
+export const apiRemindCourse = (who: KnowledgeCaller, documentId: string, course: string) =>
+  send<CourseResponse>(who, 'POST', url(documentId, one(course, 'remind')), 'remind course');
 
 /** A step's page as Markdown, to read inside the course. */
 export const apiStepPage = (
@@ -250,6 +291,8 @@ export function courseFailureText(err: unknown): string {
       return 'Sign in to take a course.';
     case 'courses_too_fast':
       return 'Too many answers in a minute. Try again shortly.';
+    case 'reminded_today':
+      return 'People were asked about this course in the last day. Remind again tomorrow.';
     case 'forbidden':
       return 'Only an Editor can do that.';
     case 'not_found':

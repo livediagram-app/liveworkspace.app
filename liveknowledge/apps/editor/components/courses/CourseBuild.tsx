@@ -18,6 +18,7 @@ import { Button, SegmentedToggle } from '@liveknowledge/ui';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
 import { sameTabsForBar } from '@/app/document/[id]/editor-view-bars';
 import { PagePickerDialog } from '@/components/ask/PagePickerDialog';
+import { Spinner } from '@/components/palette/template-picker-icons';
 import type { AskSession } from '@/components/ask/useAskSession';
 import { useKnowledgePeople } from '@/components/knowledge/usePageKnowledge';
 import { useToast } from '@/hooks/ui/useToast';
@@ -33,6 +34,7 @@ import {
   apiDraftQuestions,
   apiMark,
   apiRemoveQuestion,
+  apiRemindCourse,
   apiRemoveStep,
   courseFailureText,
   courseResultsCsvUrl,
@@ -40,8 +42,10 @@ import {
 import { apiHeaders } from '@/lib/api/core';
 import { track } from '@/lib/telemetry';
 import { AddQuestionGallery } from './AddQuestionGallery';
+import { StepPage } from './CourseLearn';
 import { AddIcon, DraftIcon, ExportIcon, RemoveIcon, STYLE_ICONS } from './course-icons';
 import { ProgressBar, StatusPill, dayText } from './course-parts';
+import { NoQuestionsYet } from './NoQuestionsYet';
 import { QuestionEditor, emptyBody, type QuestionDraft } from './QuestionEditor';
 
 type Tab = 'content' | 'learners' | 'results' | 'settings';
@@ -50,10 +54,13 @@ export function CourseBuild({
   session,
   courseId,
   onDeleted,
+  onChanged,
 }: {
   session: AskSession;
   courseId: string;
   onDeleted: () => void;
+  // A change the list shows too (its title in the header, Draft or Open).
+  onChanged: () => void;
 }) {
   const { who, documentId } = session;
   const toast = useToast();
@@ -88,6 +95,7 @@ export function CourseBuild({
       () => apiChangeCourse(who, documentId, courseId, c),
       (d) => {
         setData(d);
+        onChanged();
         after?.();
       },
     );
@@ -99,11 +107,34 @@ export function CourseBuild({
   const { course } = data;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-8">
+    <div className="px-4 py-5 sm:px-6">
+      {/* The header names the course; here, its parts and whether it is open. */}
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="min-w-0 flex-1 truncate text-xl font-semibold text-slate-900 dark:text-slate-50">
-          {course.title}
-        </h2>
+        <div className="flex min-w-0 flex-1 overflow-x-auto">
+          <SegmentedToggle<Tab>
+            label="Course"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'content', label: 'Content', description: 'The pages and their questions.' },
+              {
+                value: 'learners',
+                label: 'Learners',
+                description: 'Who the course is for, and when it is due.',
+              },
+              {
+                value: 'results',
+                label: 'Results',
+                description: 'Who has started and passed, and their answers.',
+              },
+              {
+                value: 'settings',
+                label: 'Settings',
+                description: 'Title, pass mark, AI marking and more.',
+              },
+            ]}
+          />
+        </div>
         <StatusPill status={course.state === 'draft' ? 'draft' : 'open'} />
         {course.state === 'draft' ? (
           <Button
@@ -129,31 +160,6 @@ export function CourseBuild({
           </Button>
         )}
       </div>
-      <div className="mt-4 flex overflow-x-auto">
-        <SegmentedToggle<Tab>
-          label="Course"
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'content', label: 'Content', description: 'The pages and their questions.' },
-            {
-              value: 'learners',
-              label: 'Learners',
-              description: 'Who the course is for, and when it is due.',
-            },
-            {
-              value: 'results',
-              label: 'Results',
-              description: 'Who has started and passed, and their answers.',
-            },
-            {
-              value: 'settings',
-              label: 'Settings',
-              description: 'Title, pass mark, AI marking and more.',
-            },
-          ]}
-        />
-      </div>
       <div className="mt-5">
         {tab === 'content' ? (
           <Content
@@ -165,7 +171,21 @@ export function CourseBuild({
             setData={setData}
           />
         ) : tab === 'learners' ? (
-          <Learners data={data} busy={busy} change={change} />
+          <Learners
+            data={data}
+            busy={busy}
+            change={change}
+            onRemind={() =>
+              run(
+                () => apiRemindCourse(who, documentId, courseId),
+                (d) => {
+                  setData(d);
+                  track('UI', 'Used', 'CourseReminded');
+                  toast.success('Asked again. Everyone not yet passed has it in their Inbox.');
+                },
+              )
+            }
+          />
         ) : tab === 'results' ? (
           <Results session={session} data={data} />
         ) : (
@@ -216,6 +236,8 @@ function Content({
   const [picking, setPicking] = useState(false);
   const [selected, setSelected] = useState<string | null>(data.steps[0]?.id ?? null);
   const [gallery, setGallery] = useState(false);
+  // Draft for Me takes the AI a few seconds: its button spins and says so meanwhile (busy-buttons.md).
+  const [drafting, setDrafting] = useState(false);
   const [editing, setEditing] = useState<{ id: string | null; draft: QuestionDraft } | null>(null);
   const step = data.steps.find((s) => s.id === selected) ?? data.steps[0];
   const questions = useMemo(
@@ -265,9 +287,13 @@ function Content({
   };
 
   const draftForMe = () => {
-    if (!step) return;
+    if (!step || drafting) return;
+    setDrafting(true);
     run(
-      () => apiDraftQuestions(who, documentId, courseId, { step: step.id, count: 3 }),
+      () =>
+        apiDraftQuestions(who, documentId, courseId, { step: step.id, count: 3 }).finally(() =>
+          setDrafting(false),
+        ),
       async (result) => {
         if (result.outcome === 'drafted') {
           track('UI', 'Used', 'QuestionsDrafted');
@@ -278,7 +304,9 @@ function Content({
               ? 'No AI can draft here. Add a key in AI Settings, or turn AI on for your team.'
               : result.outcome === 'out_of_credits'
                 ? 'No more drafts today. Try tomorrow, or add your own key.'
-                : 'The AI couldn’t draft questions from this page. Try again.',
+                : result.outcome === 'too_little'
+                  ? `There isn’t enough on ${step.title} to ask about yet. Write more on the page, or write a question yourself.`
+                  : 'The AI couldn’t draft questions from this page. Try again.',
           );
         await reload();
       },
@@ -287,7 +315,10 @@ function Content({
 
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-      <aside className="lg:w-72 lg:shrink-0" aria-label="Pages in this course">
+      <aside
+        className="lg:sticky lg:top-5 lg:w-[17rem] lg:shrink-0"
+        aria-label="Pages in this course"
+      >
         <div className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700/70 dark:bg-slate-900">
           <p className="px-1.5 pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400">
             Pages ({data.steps.length})
@@ -341,7 +372,7 @@ function Content({
           </Button>
         </div>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 xl:order-3 xl:w-[28rem] xl:flex-none 2xl:w-[32rem]">
         {!step ? (
           <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-14 text-center dark:border-slate-700">
             <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
@@ -441,6 +472,14 @@ function Content({
                     onSave={save}
                     onCancel={() => setEditing(null)}
                   />
+                ) : questions.length === 0 ? (
+                  <NoQuestionsYet
+                    pageTitle={step.title}
+                    drafting={drafting}
+                    canDraft={!busy}
+                    onWrite={() => setGallery(true)}
+                    onDraft={draftForMe}
+                  />
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -455,11 +494,12 @@ function Content({
                     <Button
                       variant="secondary"
                       size="sm"
-                      disabled={busy || questions.length >= 10}
+                      busy={drafting}
+                      disabled={!drafting && (busy || questions.length >= 10)}
                       onClick={draftForMe}
                     >
-                      <DraftIcon />
-                      <span>Draft for Me</span>
+                      {drafting ? <Spinner /> : <DraftIcon />}
+                      <span>{drafting ? 'Drafting…' : 'Draft for Me'}</span>
                     </Button>
                   </div>
                 )}
@@ -473,6 +513,16 @@ function Content({
           </div>
         )}
       </div>
+      {/* Wide, the page itself in the middle and its questions down the right, to write against (courses.md
+          "Writing questions"). */}
+      {step ? (
+        <aside
+          aria-label={`${step.title}, as learners read it`}
+          className="hidden min-w-0 flex-1 xl:order-2 xl:sticky xl:top-5 xl:block xl:max-h-[calc(100dvh-10rem)] xl:overflow-y-auto"
+        >
+          <StepPage session={session} tab={step.tab} title={step.title} />
+        </aside>
+      ) : null}
       {picking ? (
         <PagePickerDialog
           title="Add a Page"
@@ -603,7 +653,17 @@ function Answers({ q }: { q: BuilderQuestion }) {
   return null;
 }
 
-function Learners({ data, busy, change }: { data: CourseResponse; busy: boolean; change: Change }) {
+function Learners({
+  data,
+  busy,
+  change,
+  onRemind,
+}: {
+  data: CourseResponse;
+  busy: boolean;
+  change: Change;
+  onRemind: () => void;
+}) {
   const { course } = data;
   const { people } = useKnowledgePeople();
   const [chosen, setChosen] = useState<string[]>(course.people ?? []);
@@ -702,10 +762,30 @@ function Learners({ data, busy, change }: { data: CourseResponse; busy: boolean;
           ) : null}
         </div>
       </section>
-      <p className="text-[13px] text-slate-600 dark:text-slate-300">
-        {course.counts.assigned} assigned · {course.counts.started} started · {course.counts.passed}{' '}
-        passed
-      </p>
+      <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center dark:border-slate-700/70 dark:bg-slate-900">
+        <div className="flex-1">
+          <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
+            In their Inbox
+          </h3>
+          <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-300">
+            {course.state === 'open'
+              ? 'Everyone it is for has it in their Inbox until they pass. Remind asks them again.'
+              : 'Opening the course puts it in the Inbox of everyone it is for.'}
+          </p>
+          <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">
+            {course.counts.assigned} assigned · {course.counts.started} started ·{' '}
+            {course.counts.passed} passed
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={busy || course.state !== 'open'}
+          onClick={onRemind}
+        >
+          Remind
+        </Button>
+      </section>
     </div>
   );
 }

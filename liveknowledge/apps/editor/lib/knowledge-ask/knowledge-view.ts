@@ -79,9 +79,10 @@ export function knowledgeViewOf(search: string): KnowledgeView {
   return Object.hasOwn(FORMER, named) ? FORMER[named]! : 'pages';
 }
 
-/** The query a view keeps of its own (Insights' topic and Needs Attention's filter, insights.md "A topic's page"):
+/** The query a view keeps of its own (Insights' topic and Needs Attention's filter, insights.md "A topic's page";
+ *  the course open in Courses, courses.md "Where it shows"):
  *  dropped whenever an address is made for a view, so another view's address never carries them. */
-const VIEW_QUERY_PARAMS = ['topic', 'show'] as const;
+const VIEW_QUERY_PARAMS = ['topic', 'show', 'course'] as const;
 
 /** The address of a view: `href` with its `view` set, or taken out for Pages, and `query` (the view's own pairs)
  *  set after the view's old ones are dropped. The path, the rest of the query and the hash are kept. */

@@ -1,0 +1,31 @@
+'use client';
+
+// The course open in the Courses view, in the address (docs/specs/030-knowledgebase/courses.md "Where it shows"):
+// `?view=courses&course=<id>`, so an Inbox row, a link or Back lands on the course itself.
+import { useSyncExternalStore } from 'react';
+import { showKnowledgeView, subscribeKnowledgeView } from './knowledge-view';
+
+export const COURSE_PARAM = 'course';
+const ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/** The course an address names; null for the list, or for anything that is not an id. */
+export function courseOf(search: string): string | null {
+  const named = new URLSearchParams(search).get(COURSE_PARAM);
+  return named !== null && ID.test(named) ? named : null;
+}
+
+const search = () => window.location.search;
+const serverSearch = () => '';
+
+/** The open course, re-rendering on a press, Back or Forward. */
+export function useOpenCourse(): string | null {
+  return courseOf(useSyncExternalStore(subscribeKnowledgeView, search, serverSearch));
+}
+
+/** Opens a course (a new entry, so Back returns to the list), or the list for null. */
+export function showCourse(id: string | null, opts: { replace?: boolean } = {}): void {
+  showKnowledgeView('courses', {
+    query: id ? { [COURSE_PARAM]: id } : {},
+    ...(opts.replace ? { replace: true } : {}),
+  });
+}
