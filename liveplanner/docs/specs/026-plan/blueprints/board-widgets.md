@@ -219,6 +219,13 @@ false`), More named, then dotted. Each step is one linear pass, at most five, so
 - Empty zone for an editor (`BoardWidgetZone`, `widgets.length === 0 && canEdit`): one `ZoneButton` with its words,
   **+** "Add Widgets" (accessible name the same), opening the picker as the **+** does; selected or not, in a header
   band or on the canvas. The last widget taken off moves the focus to it.
+- One zone, one **+** (Work Tracker 1852): the empty zone and the zone with widgets are one render, its children in
+  fixed slots (pinned Filter, row, More, the **+**, Edit Widgets, measuring layer, picker), each slot `null` where it
+  does not apply, so React keeps the same `<button data-widget-add>` (its `words` size while empty) and the same
+  `BoardWidgetPicker` across the first widget added and the last taken off. The picker's anchor never unmounts, so it
+  stays under the **+** with its search, scroll and focus; losing `canEdit` while it is open (a phone width) closes it.
+- `AnchoredPopover` (packages/workbench) places nothing while its anchor is out of the page (`!anchor.isConnected`):
+  it keeps its last place (or stays off-screen if it had none), never the 0,0 a detached element's rect reads.
 - Edit Widgets: after the **+**, while `widgets.length > 0` and `canEdit`, a 28 px button (a pencil, `lucideGlyph(lucidePencil, 14)` drawn at 10, `Tooltip`
   "Edit Widgets", `aria-pressed={false}`); in edit mode it is `CheckIcon` drawn at 12 in `palette.focus` on a tint of it, named
   "Done Editing Widgets", `aria-pressed`. Both glyphs are sized by their ink to match the **+** (14 px box, ink 14 of 24 units) and take its stroke weight. Its state (`editing`) lives in `BoardWidgetZone`, never saved; it ends on

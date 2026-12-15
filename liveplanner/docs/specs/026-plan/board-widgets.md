@@ -229,7 +229,10 @@ A team that opens the same slice every standup ("My Bugs", "Due This Week") save
 
 - **Add**: the zone's **+** opens the **widget gallery** under it (see below). Picking a widget adds it at the end
   of the header and the gallery stays open, so several can be added in a row; picking one already on the board takes
-  it off. The + pressed again, Escape or a press outside closes it.
+  it off. The + pressed again, Escape or a press outside closes it. The gallery stays hung from the + while widgets
+  come and go, the first one added to an empty header and the last one taken off included: the empty header's **Add
+  Widgets** and the **+** are one control, so the gallery never loses what it hangs from, keeps its place and its
+  focus, and never lands in a corner of the screen.
 - **Reorder**: drag a widget left or right along the zone; the others make way at the bar, and it lands there.
   From the keyboard, a focused widget moves with Alt+← and Alt+→, and the focus stays on it for the next move.
 - **Remove**: **Edit Widgets** puts the zone in **edit mode**: every widget shows a × at its top right, on any
