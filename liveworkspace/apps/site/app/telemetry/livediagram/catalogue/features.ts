@@ -887,14 +887,6 @@ export const ACTION_SIGN_IN_NUDGE = opened(
   (t) => t === 'ActionSignInNudge',
 );
 
-// The move prompt after signing in (docs/specs/014-identity/auth-and-guest-access.md "Moving documents kept Offline
-// after signing in"); charted with Offline Mode on the Dashboard.
-export const LOCAL_MOVE_OFFERED = opened(
-  'Move Prompt Shown',
-  'Someone signed in with documents kept only in this browser and was offered to move them to the account.',
-  (t) => t === 'LocalMovePrompt',
-);
-
 // The offer to move retired parts to the other apps (docs/specs/006-document/offline-mode.md "Moving retired parts to
 // the other apps"); charted with Offline Mode on the Dashboard.
 export const RETIRED_PARTS_OFFERED = opened(

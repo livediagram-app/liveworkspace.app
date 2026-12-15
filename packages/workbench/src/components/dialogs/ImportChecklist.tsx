@@ -8,8 +8,7 @@ const BOX = 'h-4 w-4 shrink-0 cursor-pointer';
 export type ImportChecklistRow = { key: string; name: string; detail: string };
 
 /**
- * The move prompt's list after signing in (docs/specs/014-identity/auth-and-guest-access.md): what
- * was found, each with a checkbox, all ticked, under the name it will get and a one-line detail;
+ * An import's list (the draw.io and Microsoft Whiteboard imports): what was found, each with a checkbox, all ticked, under the name it will get and a one-line detail;
  * Select all; a note about what will be left out; Back and Import.
  */
 export function ImportChecklist({

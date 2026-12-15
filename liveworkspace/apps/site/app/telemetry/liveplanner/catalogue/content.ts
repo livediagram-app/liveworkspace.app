@@ -7,7 +7,7 @@ import { TRACKER_SOURCE_NAMES } from '@liveplanner/items';
 import { canonicalElementType, PALETTE_KINDS, type PaletteTab } from '../palette-types';
 import type { Metric, MetricStack } from '../../_shared/metric-series';
 import { chart } from '../../_shared/catalogue-helpers';
-import { ANIMATED_BACKGROUNDS, LOCAL_MOVE_OFFERED, TIDY_UP_OPENED } from './features';
+import { ANIMATED_BACKGROUNDS, TIDY_UP_OPENED } from './features';
 
 // The Element types that are a table's rows and columns, not elements, and
 // the table's own switches (docs/specs/017-telemetry/telemetry.md).
@@ -163,38 +163,12 @@ export const SAVED_TO_CLOUD = chart(
   { types: ['SavedToCloud'], rising: 'neutral' },
 );
 
-// The move prompt after signing in (docs/specs/014-identity/auth-and-guest-access.md "Moving projects kept Offline
-// after signing in"): offered (homed with the other opens, features.ts), taken, or put off.
-// Each project it moves is a Saved to Cloud.
-export const LOCAL_MOVE_ACCEPTED = chart(
-  'UI',
-  'Selected',
-  'Move Prompt Accepted',
-  'Move, pressed on that prompt. Each project it moved also counts in Saved to Cloud.',
-  { types: ['LocalMovePrompt'] },
-);
-
-export const LOCAL_MOVE_DISMISSED = chart(
-  'UI',
-  'Closed',
-  'Move Prompt Put Off',
-  'Not Now on that prompt: asked again only when there are more projects to move.',
-  { types: ['LocalMovePrompt'], rising: 'neutral' },
-);
-
 export const OFFLINE_MODE: MetricStack = {
   stack: true,
   title: 'Offline Mode',
   blurb:
-    'Projects kept only in this browser (where a guest starts): made there, taken offline from the cloud, synced back up, and the offer to move them after signing in.',
-  members: [
-    CREATED_OFFLINE,
-    TAKEN_OFFLINE,
-    SAVED_TO_CLOUD,
-    LOCAL_MOVE_OFFERED,
-    LOCAL_MOVE_ACCEPTED,
-    LOCAL_MOVE_DISMISSED,
-  ],
+    'Projects kept only in this browser (where a guest starts): made there, taken offline from the cloud, and synced back up.',
+  members: [CREATED_OFFLINE, TAKEN_OFFLINE, SAVED_TO_CLOUD],
 };
 
 // Tab lifecycle.
