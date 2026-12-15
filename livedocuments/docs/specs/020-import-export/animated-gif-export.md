@@ -73,6 +73,10 @@ The GIF card opens an options-and-download panel, like PNG's, with the shared ba
   headers and toolbars, the laser. The panel clears the person's own
   selection as it opens, so no element is ringed; a collaborator's selection colour is drawn into the element itself
   on the canvas, so it shows in the GIF while it lasts (a known gap).
+- **Every page, stacked or not.** A stacked tab (flashcards by default, or slides and infographic pages stacked from
+  Contents Options) draws only its page in front on the canvas, so while the GIF panel is open the canvas sets the
+  tab's pages side by side behind the dialog, the page in front staying where it is, and stacks them again as the
+  panel closes. Nothing is stored: the tab stays stacked.
 - **Fonts and images travel in the file**, as in every image export.
 - **Reduce Motion** never stills the GIF: the file is made to move, and it plays on screens that are not the
   exporter's. The panel's preview, which is still, is unaffected.
@@ -88,7 +92,7 @@ The GIF card opens an options-and-download panel, like PNG's, with the shared ba
 
 - **The browser will not draw the page** (it refuses to read back a drawn frame): "This browser couldn't draw the
   page into a GIF. Try Chrome, Edge or Firefox, or export a PNG." The GIF card stays; nothing downloads.
-- **The page is not on the canvas** (it was deleted while the dialog was open): "That page is no longer in the
+- **The page is not on the canvas** (it was deleted while the dialog was open, and never because the tab is stacked): "That page is no longer in the
   tab." The page picker drops it.
 - **Out of memory or any other failure**: "Couldn't make the GIF. Try a smaller size or a shorter hold."
 - **Cancel** discards everything made so far; nothing downloads.
