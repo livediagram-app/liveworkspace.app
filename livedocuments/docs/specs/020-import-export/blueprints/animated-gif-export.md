@@ -81,8 +81,8 @@ longSide)`, at least 1.
    `[data-page-id]`; every outermost `[data-element-id]` whose screen box misses this page's (a frame then
    draws one page's DOM, not the whole deck's); and every node matching `GIF_OMIT_SELECTOR`: `[data-gif-omit]`
    (the `GifOmit` wrapper round the drafts, cursors, laser, agent overlays and avatars; the
-   first-page kind choice and the in-page layout card), `[data-selection-grips]` and
-   `[data-comment-trigger]`. Page title bars and the add-page button sit outside the page's box and are cropped.
+   first-page kind choice and the in-page layout card), `[data-selection-grips]`,
+   `[data-comment-trigger]`, and the build-step and lock badges (`[data-build-badge]`, `[data-lock-badge]`). Page title bars and the add-page button sit outside the page's box and are cropped.
 4. **Animation table**, read inside `withFullMotion` (below): for each kept node and each of `''`, `'::before'`,
    `'::after'` whose computed `animation-name` is not `none`, a row `{ id, pseudo, delaysMs[] }` from the computed
    `animation-delay` list (`parseDelays`), the twin tagged `data-gif-id="<id>"` (one tag a node, its index).
