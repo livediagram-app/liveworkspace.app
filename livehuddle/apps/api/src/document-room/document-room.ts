@@ -5,16 +5,8 @@ import * as crossApp from './automations/cross-app-door';
 import type { ItemTier } from '@liveworkspace/subscription';
 import type { PutAwayRefusal } from '@liveworkspace/index-app';
 import { DurableObject } from 'cloudflare:workers';
-import {
-  BELL_THROTTLE_MS,
-  MEETING_INVITE_THROTTLE_MS,
-  createGameEventThrottle,
-  createKnockThrottle,
-  createNudgeLedger,
-  ROOM_PING,
-  ROOM_PONG,
-  type AccessLevel,
-} from '@livehuddle/api-schema';
+import { createRoomThrottles } from './room-throttles';
+import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@livehuddle/api-schema';
 import type { RoomParticipantWrites } from '../room-participant';
 import { RoomLedgerStore } from '@liveworkspace/api-kit/room-ledger-store';
 import {
@@ -326,20 +318,8 @@ export class DocumentRoom extends DurableObject<Env> {
   });
   // Who may hear whom, and who may let a hand speak, as the server sees it (docs/specs/012-collaboration/
   // meeting-rooms-and-stage.md "Trust"; calls/room-calls.ts): what the mint route asks before a subscription.
-  // Knocks pass one per sender per window (docs/specs/012-collaboration/knock.md "The wire"): memory only.
-  readonly knocks = createKnockThrottle();
-  // Rings of a Reception Desk's bell pass one per sender per 5 seconds (docs/specs/009-elements/workday-pieces.md "The
-  // wire"), the knock's throttle with its own window: memory only.
-  readonly bells = createKnockThrottle(BELL_THROTTLE_MS);
-  // A side meeting's invites pass one per sender and invitee per 5 seconds (docs/specs/012-collaboration/meetings.md
-  // "Side meetings"), the knock's throttle keyed by the pair: memory only, pruned as it goes.
-  readonly meetingInvites = createKnockThrottle(MEETING_INVITE_THROTTLE_MS);
-  // Game moments pass at most GAME_EVENT_CAP per sender per second (docs/specs/009-elements/social-pieces.md "A cap
-  // per sender"), well above a fast rally: memory only.
-  readonly gameEvents = createGameEventThrottle();
-  // Nudges pass once per 2 minutes per sender and target (docs/specs/012-collaboration/nudge.md "The wire"): memory
-  // only, keyed by stable identity so a second tab or a reconnect does not reopen the window.
-  readonly nudges = createNudgeLedger();
+  // Knocks, bells, side-meeting invites, game moments and nudges, each throttled per sender (room-throttles.ts).
+  readonly throttles = createRoomThrottles();
   readonly calls = new RoomCalls({
     now: () => Date.now(),
     sessions: () => callSessions(this),
