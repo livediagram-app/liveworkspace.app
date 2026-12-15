@@ -1,7 +1,5 @@
 import { handTemplatePick, readTemplatePick } from '@liveworkspace/explorer';
 import { SyncStillSavingError, takeCloudOffline } from '@/lib/offline/offline-convert';
-import { dismissLocalMove } from '@liveworkspace/workbench/lib/offline/local-move-dismissal';
-import { offlineListProjects } from '@/lib/offline/offline-store';
 import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -39,11 +37,6 @@ export function useTakeOfflineInPlace(deps: {
     }
     // A template picked now has no server folder to go to.
     if (readTemplatePick()?.itemId === projectId) handTemplatePick(null);
-    // Kept here on purpose: the move prompt after signing in never offers it back (local-move-dismissal.ts).
-    await offlineListProjects().then(
-      (kept) => dismissLocalMove(ownerId, kept.length),
-      () => {},
-    );
     latest.current.refreshProjectList(ownerId);
     debugLog('[offline] taken offline in place');
     track('Project', 'Moved', 'TakenOffline');

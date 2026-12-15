@@ -38,7 +38,7 @@ browser's projects beside the index's ([liveworkspace/docs/specs/004-index/one-e
   A browser that looks signed in waits for its session's own answer before creating, up to 15 seconds, so a
   signed-in person is never handed a project kept Offline; a guest never waits. The page's 5-second give-up on
   sign-in (it then carries on as a guest) is not that answer: otherwise a slow session would make the project Offline,
-  and the move prompt would offer the project just made. Only a known account saves on liveplanner; a session that
+  left in this browser until someone synced it. Only a known account saves on liveplanner; a session that
   still hasn't answered after the wait keeps the project kept Offline, where nothing is lost.
 - There is no per-person override: no setting chooses the store ([User preferences](../007-editor/user-preferences.md)).
 

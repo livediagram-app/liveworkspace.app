@@ -97,8 +97,6 @@ export type WorkbenchBindings = {
   panelLayoutEvent: string;
   /** The sessionStorage key of the search handed to the next start panel (`<product>:v2:start-query`). */
   startQueryKey: string;
-  /** The localStorage prefix of the move prompt's Not Now, per account (`<product>:v2:local-move-dismissed:`). */
-  localMoveDismissedPrefix: string;
   /** The localStorage list of closed empty-tab cards (`<product>:v2:empty-card-dismissed`), where the editor has them. */
   emptyCardDismissedKey?: string;
   /** The localStorage key of the Format panel's configuration (`<product>:v2:format-config`), where it has one. */
@@ -142,7 +140,6 @@ export const WORKBENCH_DEFAULTS: Readonly<Required<WorkbenchBindings>> = Object.
   panelPresenceEvent: 'workbench:panel-presence',
   panelLayoutEvent: 'workbench:panel-layout-changed',
   startQueryKey: 'workbench:v2:start-query',
-  localMoveDismissedPrefix: 'workbench:v2:local-move-dismissed:',
   emptyCardDismissedKey: 'workbench:v2:empty-card-dismissed',
   formatConfigKey: 'workbench:v2:format-config',
   spotlightConfigKey: 'workbench:v2:spotlight-config',
@@ -206,9 +203,6 @@ export const workbench = {
   },
   get startQueryKey(): string {
     return current().startQueryKey;
-  },
-  get localMoveDismissedPrefix(): string {
-    return current().localMoveDismissedPrefix;
   },
   get hideCursorsKey(): string {
     return current().hideCursorsKey;

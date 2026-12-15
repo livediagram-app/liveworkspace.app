@@ -502,7 +502,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      path as its own subpath, with its tests: about 10,200 lines in `packages/workbench` and about 24,900 fewer across
      the editors. Where copies differed, the newer one won. Where a module held a product key or event name, it now
      reads a binding (`openSettingsEvent`, `panelPresenceEvent`, `panelLayoutEvent`, `startQueryKey`,
-     `localMoveDismissedPrefix`, and the optional `emptyCardDismissedKey`, `formatConfigKey` and `spotlightConfigKey`),
+     and the optional `emptyCardDismissedKey`, `formatConfigKey` and `spotlightConfigKey`),
      with the values unchanged in each `lib/workbench-keys.ts`. A value only one component reads became a prop
      (`E2EAuthBridge`'s `sessionKey`). A drag type that a product's drop targets match lives beside `ICON_DND_MIME` in
      that product's `lib/icons.ts`. `useCanvasLongTaskLog` takes the editor's gesture reader, and livediagram's `crc32`

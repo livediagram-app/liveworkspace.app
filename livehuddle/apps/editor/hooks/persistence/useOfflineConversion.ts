@@ -13,7 +13,6 @@ import {
   syncFailureMessage,
   takeCloudOffline,
 } from '@/lib/offline/offline-convert';
-import { offlineListDocuments } from '@/lib/offline/offline-store';
 
 export const { useOfflineConversions, useOfflineConversion } = createOfflineConversion({
   useOptionalEditorContext,
@@ -24,5 +23,4 @@ export const { useOfflineConversions, useOfflineConversion } = createOfflineConv
   saveOfflineToCloud,
   syncFailureMessage,
   takeCloudOffline,
-  offlineListDocuments,
 });

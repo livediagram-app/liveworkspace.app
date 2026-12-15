@@ -413,13 +413,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             A space kept only in your browser goes with it, so share it or sign in first. Share
-            syncs a space online in one step, and after you sign in livehuddle offers to move every
-            browser-only space into your account. Spaces saved to your account are never touched.
-            See <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
+            syncs a space online in one step, and once you are signed in Sync Space moves it into
+            your account. Spaces saved to your account are never touched. See{' '}
+            <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'A space kept only in your browser goes with it, so share it or sign in first. Share syncs a space online in one step, and after you sign in livehuddle offers to move every browser-only space into your account. Spaces saved to your account are never touched. See Offline Mode.',
+          'A space kept only in your browser goes with it, so share it or sign in first. Share syncs a space online in one step, and once you are signed in Sync Space moves it into your account. Spaces saved to your account are never touched. See Offline Mode.',
       },
       {
         q: 'Is my work saved automatically?',

@@ -605,14 +605,6 @@ export const NEW_VERSION_OFFERED = opened(
   (t) => t === 'NewVersionPrompt',
 );
 
-// The move prompt after signing in (docs/specs/014-identity/auth-and-guest-access.md "Moving documents kept Offline
-// after signing in"); charted with Offline Mode on the Dashboard.
-export const LOCAL_MOVE_OFFERED = opened(
-  'Move Prompt Shown',
-  'Someone signed in with documents kept only in this browser and was offered to move them to the account.',
-  (t) => t === 'LocalMovePrompt',
-);
-
 // The Automations screen (docs/specs/013-workspace/automations.md "Telemetry"): the screen itself, its Sign In and Sync
 // gates, Describe a Rule and each template, by its id.
 export const AUTOMATIONS_OPENED = opened(

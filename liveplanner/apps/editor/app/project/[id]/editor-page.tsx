@@ -18,7 +18,6 @@ import { OpeningScreen } from '@/components/chrome/OpeningScreen';
 // "Offline"); its recovery tools are the lazy part.
 import { LoadErrorCard } from '@/components/chrome/LoadErrorCard';
 import { ConversionHandoff } from '@/components/dialogs/ConversionHandoff';
-import { LocalMovePrompt } from '@/components/dialogs/LocalMovePrompt';
 import { EditorContext } from './EditorContext';
 import { EditorView } from './EditorView';
 import { useEditorState } from './useEditorState';
@@ -280,9 +279,6 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
           <EditorView />
         </CommentReactionsProvider>
       </MentionContext.Provider>
-      {/* Moving this browser's projects kept Offline after signing in
-          (docs/specs/014-identity/auth-and-guest-access.md); never inside someone else's page. */}
-      {appChrome ? <LocalMovePrompt /> : null}
       {/* A Take Offline or Sync the Explorer page handed over in the address. */}
       <ConversionHandoff />
     </EditorContext.Provider>

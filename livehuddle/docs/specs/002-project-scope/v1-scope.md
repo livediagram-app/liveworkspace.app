@@ -110,8 +110,7 @@ livehuddle keeps every feature the platform gives all its apps, and cuts only wh
 2026-11-02; [Open decisions](../005-project-roadmap/open-decisions.md) D3 settled as (b)):
 
 - **Offline Mode** ([Offline Mode](../006-document/offline-mode.md)): a Space kept Offline, a guest's default,
-  with Take Offline and Sync Space to move it either way, and the prompt that offers to move Offline's Spaces into
-  the account after signing in.
+  with Take Offline and Sync Space to move it either way; signing in leaves it Offline.
 - **Google Drive sync** (above), the platform service
   ([Google Drive sync](../../../../liveworkspace/docs/specs/005-drive/drive.md)).
 - **The Community** ([Community](../025-community/community.md)): publishing a Space to the gallery at

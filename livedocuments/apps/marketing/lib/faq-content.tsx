@@ -483,13 +483,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             A document kept only in your browser goes with it, so share it or sign in first. Share
-            syncs a document online in one step, and after you sign in livedocuments offers to move
-            every browser-only document into your account. Documents saved to your account are never
-            touched. See <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
+            syncs a document online in one step, and once you are signed in Sync Document moves it
+            into your account. Documents saved to your account are never touched. See{' '}
+            <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'A document kept only in your browser goes with it, so share it or sign in first. Share syncs a document online in one step, and after you sign in livedocuments offers to move every browser-only document into your account. Documents saved to your account are never touched. See Offline Mode.',
+          'A document kept only in your browser goes with it, so share it or sign in first. Share syncs a document online in one step, and once you are signed in Sync Document moves it into your account. Documents saved to your account are never touched. See Offline Mode.',
       },
       {
         q: 'Is my work saved automatically?',

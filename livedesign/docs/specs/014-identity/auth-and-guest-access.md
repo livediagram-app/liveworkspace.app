@@ -182,7 +182,7 @@ A guest's new design is **Offline** by default ([Offline Mode](../006-design/off
 **Why.** A guest cloud design belongs to the guest whose token this browser keeps in `localStorage`. Clearing site data loses that token, and with it every design under it: the server keeps the rows for good, but nobody can reach them again. Many first visits are someone trying the product out, so most of those rows are orphans the moment they are written. A design kept Offline is exactly as durable for a guest (the same clear wipes IndexedDB), costs the server nothing, and opens without a round trip ([Offline Mode → Instant open](../006-design/offline-mode.md#instant-open)).
 
 - **Signed-in people are unchanged.** Their default stays livedesign.
-- **Moving to the server is always the guest's own act**: Sync Design (from the Share dialog, which explains why first, [Offline Mode → Sharing a design kept Offline](../006-design/offline-mode.md#sharing-an-offline-design), or the Explorer), or the prompt after signing in (below). No guest design is uploaded silently.
+- **Moving to the server is always the guest's own act**: Sync Design (from the Share dialog, which explains why first, [Offline Mode → Sharing a design kept Offline](../006-design/offline-mode.md#sharing-an-offline-design), or the Explorer). Signing in moves nothing and offers nothing ([below](#moving-offline-designs-after-signing-in)). No guest design is uploaded silently.
 - **Nothing is purged.** Guest cloud designs already on the server stay where they are; this changes where new ones start, not what happens to old ones.
 
 ### Who is a guest, before sign-in answers
@@ -219,12 +219,7 @@ asking the api.
 
 ### Moving offline designs after signing in
 
-Signing in never moves a design kept Offline by itself ([Offline Mode → Auth / guest interaction](../006-design/offline-mode.md#auth--guest-interaction)). Instead, once auth has settled signed in, the editor and Offline's page (`/offline`) check this browser's designs kept Offline. If there are any, it offers to move them:
-
-- **Move Offline Designs to Your Account?** A dialog lists each design kept Offline (name, last edited), every one ticked, with **Move** and **Not Now**.
-- **Move** runs Sync Design ([Offline Mode → Save to server](../006-design/offline-mode.md#save-to-server-offline--cloud)) on each ticked design in turn, showing progress. A design that fails stays Offline and is named in the result; the rest move.
-- **Not Now** is remembered for this account in this browser (`livedesign:v2:local-move-dismissed:<userId>`), with the count of designs kept Offline at the time. The dialog comes back only when that count grows, so a person who keeps a deliberate design kept Offline is not asked again about it. Taking a design offline counts the same way: the count is remembered as it lands, so a design taken offline on purpose is never offered back.
-- The same move is always reachable by hand: **Sync Design** on any design kept Offline.
+Signing in never moves a design kept Offline by itself, and nothing offers to: no dialog opens after signing in ([Offline Mode → Auth / guest interaction](../006-design/offline-mode.md#auth--guest-interaction)). Each design kept Offline stays in this browser until the person moves it by hand with **Sync Design** on it ([Offline Mode → Save to server](../006-design/offline-mode.md#save-to-server-offline--cloud)), from the Explorer's Offline view, the design's own menu or the Share dialog. A prompt offering the move on every sign-in only interrupted, so there is none.
 
 ## Implications for how we build
 
