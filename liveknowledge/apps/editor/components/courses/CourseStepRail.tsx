@@ -186,7 +186,7 @@ export function CourseStepRail<S extends RailStep>({
                     />
                   ) : null}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className="pointer-events-none flex min-w-0 flex-1 flex-col gap-1.5">
                   <span
                     aria-hidden
                     className={`relative block aspect-[16/10] overflow-hidden rounded-lg transition ${
