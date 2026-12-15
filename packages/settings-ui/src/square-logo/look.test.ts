@@ -45,6 +45,27 @@ describe('analyseLogo', () => {
     expect(sampledColour(look)).toBe('#1e3a8a');
   });
 
+  it('takes the edge’s main colour, not a mix with a mark that reaches the edge, so padding shows no ring', () => {
+    // An orange ground with a white band down the left column: the average would be a paler orange.
+    const px = picture(8, [234, 88, 12, 255], [234, 88, 12, 255]);
+    for (let y = 0; y < 8; y++) px.set([255, 255, 255, 255], y * 8 * 4);
+    expect(analyseLogo(px, 8, 8).edge).toBe('#ea580c');
+  });
+
+  it('starts a picture whose edge has no main colour on White, as before', () => {
+    // Blue, white and green columns: of the edge's 28 pixels, 12 blue, 6 white and 10 green, none of them half.
+    const px = new Uint8ClampedArray(8 * 8 * 4);
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++)
+        px.set(
+          x < 3 ? [37, 99, 235, 255] : x < 6 ? [255, 255, 255, 255] : [22, 163, 74, 255],
+          (y * 8 + x) * 4,
+        );
+    const look = analyseLogo(px, 8, 8);
+    expect(look.edge).toBeNull();
+    expect(startingFill(look)).toBe(WHITE);
+  });
+
   it('reads a transparent dark mark: Transparent to start, hard to see in dark mode, fixed by White', () => {
     const look = analyseLogo(picture(8, CLEAR, [15, 23, 42, 255]), 8, 8);
     expect(look).toEqual({ transparent: true, edge: null, onLight: true, onDark: false });

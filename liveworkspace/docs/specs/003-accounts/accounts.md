@@ -80,7 +80,7 @@ where the initials show, and on the sidebar"). A team has an optional square log
   square clear on each side, centred) is the quick way there; it shows the step the zoom is at, or none when the
   slider, wheel or keys have put it between steps or cropped in. A **Background** switch picks what fills the square
   behind the picture: **Transparent** (the default for a picture with transparent pixels; the stage shows a
-  checkerboard there), **White**, or a **Colour** (sampled from the picture's edge, else slate 900, changed with a
+  checkerboard there), **White**, or a **Colour** (sampled from the main colour of the picture's edge, else slate 900, changed with a
   colour well). An opaque picture starts on its edge's colour (white for a white-ground logo, so it looks as before).
   Transparent stays transparent: the saved square keeps its alpha, and the logo shows the surface behind it in both
   themes. **Contrast is checked**: with Transparent, when too little of the mark (under a quarter of its pixels)

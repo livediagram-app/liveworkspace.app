@@ -17,7 +17,7 @@ const LEAST_SHARE = 0.25;
 export type LogoLook = {
   /** Any pixel is less than fully opaque. */
   transparent: boolean;
-  /** The edge's average colour, when most of the edge is opaque; else null. */
+  /** The edge's main colour, when most of the edge is opaque and half of that is one colour; else null. */
   edge: string | null;
   /** The mark stands out on the light theme's surface (white), and on the dark theme's (slate 900). */
   onLight: boolean;
@@ -32,7 +32,9 @@ export function analyseLogo(pixels: ArrayLike<number>, width: number, height: nu
   let transparent = false;
   let edgeCount = 0;
   let edgeOpaque = 0;
-  const edgeSum = { r: 0, g: 0, b: 0 };
+  // The edge's colours, near ones together (16 steps a channel), so the ground wins over a mark that reaches the edge:
+  // an average would mix them into a colour the picture doesn't have, and the padding would show as a ring.
+  const edgeBins = new Map<number, { n: number; r: number; g: number; b: number }>();
   let mark = 0;
   let light = 0;
   let dark = 0;
@@ -50,9 +52,13 @@ export function analyseLogo(pixels: ArrayLike<number>, width: number, height: nu
         edgeCount++;
         if (a >= 250) {
           edgeOpaque++;
-          edgeSum.r += r;
-          edgeSum.g += g;
-          edgeSum.b += b;
+          const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+          const bin = edgeBins.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
+          bin.n++;
+          bin.r += r;
+          bin.g += g;
+          bin.b += b;
+          edgeBins.set(key, bin);
         }
       }
       if (a < 128) continue;
@@ -71,8 +77,10 @@ export function analyseLogo(pixels: ArrayLike<number>, width: number, height: nu
     }
   }
   let edge: string | null = null;
-  if (edgeCount && edgeOpaque * 2 >= edgeCount) {
-    const avg = { r: edgeSum.r / edgeOpaque, g: edgeSum.g / edgeOpaque, b: edgeSum.b / edgeOpaque };
+  let main: { n: number; r: number; g: number; b: number } | null = null;
+  for (const bin of edgeBins.values()) if (!main || bin.n > main.n) main = bin;
+  if (edgeCount && edgeOpaque * 2 >= edgeCount && main && main.n * 2 >= edgeOpaque) {
+    const avg = { r: main.r / main.n, g: main.g / main.n, b: main.b / main.n };
     // A near-white edge is white, so the White step shows as chosen.
     edge = Math.min(avg.r, avg.g, avg.b) >= 248 ? WHITE : rgbToHex(avg);
   }
