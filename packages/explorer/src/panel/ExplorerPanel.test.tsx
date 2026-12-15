@@ -44,6 +44,27 @@ const rail = () => screen.getByRole('navigation', { name: 'Explorer sections' })
 describe('<ExplorerPanel>', () => {
   beforeEach(() => localStorage.clear());
 
+  // livehuddle/docs/specs/012-collaboration/meetings.md "Starting a Meeting": livehuddle's New asks which.
+  it('opens livehuddle’s New on Create a Space and Start a Meeting', async () => {
+    const onCreate = vi.fn();
+    renderPanel(createFakeIndex({ items: [] }), { app: 'livehuddle', onCreate });
+    fireEvent.click(within(rail()).getByRole('button', { name: /New Space/ }));
+    const menu = await screen.findByRole('menu', { name: 'New' });
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Start a Meeting' }));
+    expect(onCreate).toHaveBeenLastCalledWith(
+      { folderId: null, teamId: null },
+      undefined,
+      'meeting',
+    );
+    fireEvent.click(within(rail()).getByRole('button', { name: /New Space/ }));
+    fireEvent.click(
+      within(await screen.findByRole('menu', { name: 'New' })).getByRole('menuitem', {
+        name: 'Create a Space',
+      }),
+    );
+    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null });
+  });
+
   it('draws the rail as it always was: New, then Overview, Spaces and More under their titles', () => {
     renderPanel(createFakeIndex({ items: [] }), { teams: [{ id: 't1', name: 'Design' }] });
     const nav = within(rail());

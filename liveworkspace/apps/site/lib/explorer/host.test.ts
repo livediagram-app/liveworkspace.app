@@ -70,6 +70,7 @@ describe("every app's addresses", () => {
       'https://www.liveplanner.app/new?folder=f1&team=t1',
     );
     expect(newItemHref('livedesign', null)).toBe('https://www.livedesign.app/new');
+    expect(newItemHref('livehuddle', null, 'meeting')).toMatch(/\/new\?as=meeting$/);
     expect(startHref('livedesign', 'category=blank-pages')).toBe(
       'https://www.livedesign.app/new?category=blank-pages',
     );

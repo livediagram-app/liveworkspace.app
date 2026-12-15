@@ -268,8 +268,8 @@ export function ExplorerShell() {
   );
   // New makes the chosen app's kind, where the page offers every app's (newApps), else this app's.
   const onCreate = useCallback(
-    (placement: Placement, chosen?: AppName) =>
-      window.location.assign(newItemHref(chosen ?? app, placement)),
+    (placement: Placement, chosen?: AppName, variant?: string) =>
+      window.location.assign(newItemHref(chosen ?? app, placement, variant)),
     [app],
   );
   const teams = useMemo(() => teamsOfToken(identity?.token ?? null), [identity]);
