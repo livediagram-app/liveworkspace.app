@@ -175,6 +175,11 @@ describe('Merge Organisations', () => {
     // A press inside the list keeps it open.
     fireEvent.pointerDown(options[2]!);
     expect(screen.getByRole('listbox')).toBeTruthy();
+    // A press elsewhere in the dialog closes it too (the dialog stops presses inside it from bubbling).
+    fireEvent.pointerDown(screen.getByText('Its admins become admins here.'));
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    fireEvent.click(picker);
+    await screen.findByRole('listbox');
     fireEvent.pointerDown(document.body);
     await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
     expect(picker.textContent).toContain(LONG);

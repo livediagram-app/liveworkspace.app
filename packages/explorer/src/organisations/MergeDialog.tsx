@@ -187,14 +187,15 @@ function MergePicker({
     setOpen(false);
   };
 
-  // A press anywhere outside closes it, choosing nothing.
+  // A press anywhere outside closes it, choosing nothing. Heard in the capture phase: the dialog stops a press
+  // inside it from bubbling (its backdrop's own close), so a press on its title or text never reached the document.
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
   }, [open]);
 
   // The active option stays in sight in a long list.
