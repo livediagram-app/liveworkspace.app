@@ -8,6 +8,15 @@ import type { MergeChoice, MyTeams, OrganisationRef, TeamsHost } from '../data/t
 import { TeamsProvider } from '../teams/context';
 import { MergeDialog, teamsAndPeople } from './MergeDialog';
 
+// Pro on or off for a test, and billing's merge (check, then move) as the subscription service answers it.
+const pro = vi.hoisted(() => ({ on: false, organisationMerge: vi.fn(async () => {}) }));
+vi.mock('@liveworkspace/subscription-ui', async (original) => ({
+  ...(await original<typeof import('@liveworkspace/subscription-ui')>()),
+  proOn: () => pro.on,
+  useBilling: () =>
+    pro.on ? { organisations: { organisationMerge: pro.organisationMerge } } : null,
+}));
+
 const INTO = { id: 'org_into', name: 'Just Eat Takeaway.com Group Design and Research' };
 const LONG = 'liveworkspace Product and Engineering Studio of the Northern Hemisphere';
 const LOGO = `data:image/png;base64,${'A'.repeat(40)}`;
@@ -65,7 +74,7 @@ describe('Merge Organisations', () => {
     const picker = await screen.findByRole('combobox', {
       name: /^Merge\s*liveworkspace .* Hemisphere\s*4 teams · 23 people\s*Closes after$/,
     });
-    expect(mergeChoices.mock.calls[0]![0]).toBe(INTO.id);
+    expect(mergeChoices).toHaveBeenCalledWith(INTO.id, expect.any(AbortSignal));
     // Merge first, then Into, in the document's order.
     expect(
       row('from').compareDocumentPosition(row('into')) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -182,7 +191,7 @@ describe('Merge Organisations', () => {
 
   it('shows the names alone while the counts load, and when they can’t be read', async () => {
     let fail: (e: Error) => void = () => {};
-    setup(
+    const { mergeChoices } = setup(
       ORGS,
       {},
       () =>
@@ -192,6 +201,7 @@ describe('Merge Organisations', () => {
     );
     const picker = await screen.findByRole('combobox', { name: /Merge/ });
     expect(picker.querySelector('[data-merge-counts-loading]')).not.toBeNull();
+    await waitFor(() => expect(mergeChoices).toHaveBeenCalled());
     fail(new Error('offline'));
     await waitFor(() => expect(picker.querySelector('[data-merge-counts-loading]')).toBeNull());
     expect(picker.textContent).not.toContain('teams');
@@ -212,6 +222,51 @@ describe('Merge Organisations', () => {
     // The footer's answer is Close (the header has its own).
     fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it('says a refusal under the rows and stays open', async () => {
+    const { onClose } = setup([ORGS[0]!, ORGS[1]!], {
+      mergeOrganisations: vi.fn(async () => ({
+        ok: false as const,
+        error: 'organisation_team_limit' as const,
+      })),
+    });
+    await waitFor(() => expect(row('from').textContent).toContain(LONG));
+    fireEvent.click(screen.getByRole('button', { name: 'Merge' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'An organisation can have up to 200 teams.',
+    );
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('with Pro on, checks and moves the billing first, and stops when billing refuses', async () => {
+    pro.on = true;
+    try {
+      const { mergeOrganisations } = setup([ORGS[0]!, ORGS[1]!]);
+      await waitFor(() => expect(row('from').textContent).toContain(LONG));
+      pro.organisationMerge.mockRejectedValueOnce(new Error('offline'));
+      fireEvent.click(screen.getByRole('button', { name: 'Merge' }));
+      expect((await screen.findByRole('alert')).textContent).toContain('Couldn’t reach billing');
+      expect(mergeOrganisations).not.toHaveBeenCalled();
+      pro.organisationMerge.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Merge' }));
+      await waitFor(() => expect(mergeOrganisations).toHaveBeenCalledWith(INTO.id, 'org_a'));
+      expect(pro.organisationMerge.mock.calls).toEqual([
+        ['org_a', INTO.id, true],
+        ['org_a', INTO.id],
+      ]);
+    } finally {
+      pro.on = false;
+    }
+  });
+
+  it('keeps focus on the picker when an option is pressed', async () => {
+    setup();
+    const picker = await screen.findByRole('combobox', { name: /Merge/ });
+    fireEvent.click(picker);
+    const option = within(await screen.findByRole('listbox')).getAllByRole('option')[1]!;
+    // The press's default (moving focus) is held back.
+    expect(fireEvent.mouseDown(option)).toBe(false);
   });
 
   it('words the counts in the singular and plural', () => {

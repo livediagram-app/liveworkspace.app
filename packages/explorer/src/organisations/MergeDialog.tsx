@@ -140,7 +140,7 @@ function RowTag({
       }`}
     >
       {tone === 'closes' ? <CloseIcon size={12} /> : <CheckIcon size={12} />}
-      {children}
+      <span className="text-optical-line">{children}</span>
     </span>
   );
 }
