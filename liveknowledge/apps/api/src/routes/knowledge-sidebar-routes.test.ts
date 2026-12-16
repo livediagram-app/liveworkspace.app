@@ -19,10 +19,19 @@ vi.mock('../room-client', async (original) => ({
   relayPages: vi.fn(async () => 1),
 }));
 const NAMES: Record<string, string> = { user_o: 'Olu', user_p: 'Priya', user_v: 'Vic' };
+// Priya keeps the colour Automatic picks (no preference); the others chose one.
+const COLORS: Record<string, string> = { user_o: '#84cc16', user_v: '#123456' };
+const profileReads = vi.hoisted(() => ({ calls: [] as string[][] }));
 vi.mock('../person/profiles', async (original) => ({
   ...(await original<typeof import('../person/profiles')>()),
-  getParticipant: async (_env: unknown, id: string) =>
-    NAMES[id] ? { id, name: NAMES[id], color: '#123456' } : null,
+  getParticipants: async (_env: unknown, ids: readonly string[]) => {
+    profileReads.calls.push([...ids]);
+    return new Map(
+      ids
+        .filter((id) => NAMES[id])
+        .map((id) => [id, { id, name: NAMES[id]!, ...(COLORS[id] ? { color: COLORS[id] } : {}) }]),
+    );
+  },
 }));
 
 let clock = Date.UTC(2026, 11, 9, 9);
@@ -36,6 +45,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
+  profileReads.calls.length = 0;
 });
 
 const activity = async (who: Who, query = '') => {
@@ -105,6 +115,36 @@ describe('the activity log', () => {
     const [entry] = (await activity('participant')).entries;
     expect(entry).toMatchObject({ tab: 'deploys', kind: 'verified', mine: true, trashed: false });
     expect(entry?.actor).toEqual({ name: 'Priya', agent: false });
+    expect(JSON.stringify(entry)).not.toContain('color');
+  });
+
+  it('names an agent for its owner, with the owner’s colour, and a person with theirs (Work Tracker 1900)', async () => {
+    const env = kit.db.env;
+    await noteActivity(env, { tabs: ['deploys'], kind: 'saved', who: { id: OWNER }, now: clock });
+    await noteActivity(env, {
+      tabs: ['rollbacks'],
+      kind: 'saved',
+      who: { id: OWNER, agent: 'Claude' },
+      now: clock + 1000,
+    });
+    // An agent whose owner nobody can name keeps its own name and no colour.
+    await noteActivity(env, {
+      tabs: ['holidays'],
+      kind: 'moved',
+      who: { id: 'user_gone', agent: 'Claude' },
+      now: clock + 2000,
+    });
+    vi.setSystemTime(clock + 3000);
+    const { entries } = await activity('viewer');
+    expect(entries.map((e) => e.actor)).toEqual([
+      { name: 'Claude', agent: true },
+      { name: 'Claude', agent: true, owner: 'Olu', color: '#84cc16' },
+      { name: 'Olu', agent: false, color: '#84cc16' },
+    ]);
+    // One profiles read for the page of rows, each person once.
+    expect(profileReads.calls).toHaveLength(1);
+    expect([...profileReads.calls[0]!].sort()).toEqual([OWNER, 'user_gone'].sort());
+    expect(JSON.stringify(entries)).not.toContain(OWNER);
   });
 
   it('marks a page in the Trash, and keeps nothing past the kept days', async () => {
@@ -137,6 +177,8 @@ describe('the activity log', () => {
     );
     expect(moved).toMatchObject({ actor: { agent: true }, mine: false, trashed: true });
     expect(moved?.actor.name).not.toBe('Olu');
+    // Named for the person whose token it used, in their colour, as the page header names it (Work Tracker 1900).
+    expect(moved?.actor).toMatchObject({ owner: 'Olu', color: '#84cc16' });
   });
 
   it('credits a page a person moved to the Trash to them', async () => {
