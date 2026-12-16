@@ -18,8 +18,8 @@ describe('a team’s name in a sentence', () => {
 
 describe('where teams are', () => {
   it('opens a team, and the invitations, in the Explorer', () => {
-    expect(teamPath('abc-123')).toBe('/explorer/team?id=abc-123');
-    expect(teamPath('a b')).toBe('/explorer/team?id=a%20b');
+    expect(teamPath('abc-123')).toBe('/explorer/team?id=abc-123&tab=files');
+    expect(teamPath('a b')).toBe('/explorer/team?id=a%20b&tab=files');
     expect(INVITES_PATH).toBe('/explorer/invites');
   });
 

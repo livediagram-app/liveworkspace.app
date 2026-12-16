@@ -12,6 +12,7 @@ import { dashProFeatures } from '../explorer/space-dash/pro-offer';
 import type { OrganisationBilling, OrganisationTeamBilling } from '@liveworkspace/subscription';
 import type { OrganisationPage as Page, OrganisationTeam } from '../data/teams';
 import { useExplorer } from '../explorer/context';
+import { teamFilesView } from '../views';
 import { RowMenu } from '../teams/page/PeopleList';
 import { FindField } from '../ui/FindField';
 import { MUTED } from '../ui/classes';
@@ -81,7 +82,7 @@ export function TeamsTab({
           {shown.map((team) => {
             const row = pro.get(team.id);
             const opens = Boolean(team.myRole || admin);
-            const open = () => navigate({ kind: 'team', id: team.id });
+            const open = () => navigate(teamFilesView(team.id));
             return (
               <OrgRow
                 key={team.id}

@@ -1105,12 +1105,20 @@ between them, the same on every space and in every app's Explorer:
 | **Courses**                          | none                                       | `/explorer/team?id=<id>&tab=courses`, while it has any open course ([A space's Courses tab](#a-spaces-courses-tab)) | none                                                     |
 | **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`             | as before ([A team's page](#a-teams-page))                                                                          | none                                                     |
 
-- **Order**: Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), Files, Assets (a team's **Brand** one of its
-  kinds), then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
-  **A space opens on its Dashboard** (owner, 2026-12-10, Work Tracker 1673): the sidebar's My Work and team rows, a
-  team made or joined, and Search's team results open it; Offline, which has none, opens on Files.
+- **Order**: Files, then Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), a team's Courses (while it
+  has one), Assets (a team's **Brand** one of its kinds), then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
+  **A space opens on its Files** (owner, 2026-12-16, Work Tracker 1895: "most of the time I actually want to go and
+  find a file rather than look at the dashboard"; it opened on its Dashboard from 2026-12-10, Work Tracker 1673): the
+  sidebar's My Work and team rows, a team's ⋯ menu's Open, a team made or joined, an invitation accepted, an
+  organisation's Teams tab, Search's team results (the Explorer's and every editor's), the space's badge and name in
+  one of its folders, the Trash's team crumb and an emptied Trash all open Files. **Addresses keep their meaning**: a
+  team's Dashboard is still `/explorer/team?id=<id>` and My Work's `/explorer/dashboard`, so an old link or a
+  bookmark to a Dashboard opens the Dashboard; the doors above name Files (`&tab=files`, `/explorer/all`). Nothing is
+  remembered between visits to pick a tab. An organisation's page has neither tab (its Teams tab stays its first).
+  Offline, which has no Dashboard, opens on Files as before.
   **A space with no files still has its Dashboard** (owner, 2026-12-13): a new team and an empty My Work show the
-  Dashboard tab first and open on it like any other space, each card in its own zero state (Recently Changed's
+  Dashboard tab after Files, open on Files like any other space (its empty state, with New), and the Dashboard keeps
+  each card in its own zero state (Recently Changed's
   make-something empty state with New, "No activity yet", Files 0, an empty Trash), never a blank or a broken figure.
   Nothing reads whether a space holds files to decide its tabs.
   Files counts what its root lists once loaded whole (items and
@@ -1269,7 +1277,7 @@ space's page on Files:
 - **The space's own head, unchanged**: a team's header (its badge, name, plan, facts line, the members' discs, Copy
   Link, Invite People and the ⋯ menu, as [A team's page](#a-teams-page)), My Work's or Offline's disc, name and line.
   An organisation's team wears its own header, the organisation named in its line. In a folder the badge and the name
-  **open the space** (its first tab, the Dashboard; Offline's Files), each a button named "Open <space>", and never
+  **open the space** (its first tab, Files at its root), each a button named "Open <space>", and never
   the logo's dialog (an admin changes the logo from the space's own page or the ⋯ menu); the space's name is no longer
   the page's heading.
 - **The tabs stay, Files lit**, with the list's controls at the bar's right end from `lg` as on Files. Pressing Files
@@ -1356,14 +1364,15 @@ the rows on the page, the counts staying every app's.
 
 #### A space's Dashboard
 
-The first tab of My Work and of every team, and the one the space opens on (owner, 2026-12-10, Work Tracker 1673:
+The second tab of My Work and of every team, after Files (Work Tracker 1895; it was the first, and the one the space opened on, from 2026-12-10, Work Tracker 1673:
 design A, "Bento overview", picked from three): what is going on in the space at a glance, each part of it leading to
 the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy-panes.ts` `SpaceDashboard`).
 
 - **Where it lives.** My Work's at `/explorer/dashboard`; a team's at the team's own address,
   `/explorer/team?id=<id>` (its Files moved to `&tab=files`). An older team link that carries a lens (`q`) and no tab
-  is Files, where a lens belongs. A breadcrumb back from a folder, Open Containing Folder, a moved item's Open and the
-  editor panel's space go to Files, where the folders are; the sidebar's space rows go to the Dashboard. The space's
+  is Files, where a lens belongs. A breadcrumb back from a folder, Open Containing Folder, a moved item's Open, the
+  editor panel's space and the sidebar's space rows all go to Files, where the folders are (Work Tracker 1895); the
+  Dashboard tab, and a link that names it, go to the Dashboard. The space's
   header is as on its other tabs; the sidebar keeps the space's row lit.
 - **The stats**, one row of cards over the widgets, each a real number or left out (a card is never a guess, owner's
   design note): **Files** (the live items in the space, "+12 this week" for those made in the past seven days),
@@ -2288,12 +2297,13 @@ organisation.
 
 #### A team's page
 
-`/explorer/team?id=<id>` opens on **Dashboard**, the first tab ([A space's Dashboard](#a-spaces-dashboard));
-`&tab=files`, `&tab=people`, `&tab=usage` and `&tab=audit` open the others, `&tab=assets&kind=brand` (and the older `&tab=brand`) its Brand, and Assets and Trash are the team's Assets and Trash
+`/explorer/team?id=<id>` is its **Dashboard** ([A space's Dashboard](#a-spaces-dashboard)), the second tab; every door
+into the team names `&tab=files`, the first tab, which it opens on (Work Tracker 1895, [A space's tabs](#a-spaces-tabs));
+`&tab=people`, `&tab=usage` and `&tab=audit` open the others, `&tab=assets&kind=brand` (and the older `&tab=brand`) its Brand, and Assets and Trash are the team's Assets and Trash
 addresses ([A space's tabs](#a-spaces-tabs)) (an unknown tab, Audit Log for a Member, Usage with Pro
 off or before the subscription service answers, or an older link's `&tab=library`, is the Dashboard; an older link
-with a lens and no tab is Files). Until November 2026 the page opened on People, and until December 2026 on Files,
-which was called Library until then. A tab is part of the address, so Back returns to it; the Files lens
+with a lens and no tab is Files). Until November 2026 the page opened on People, then on Files (called Library until
+then), from 2026-12-10 to 2026-12-16 on its Dashboard, and since then on Files again. A tab is part of the address, so Back returns to it; the Files lens
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
@@ -2306,8 +2316,8 @@ are as on every view.
   rather than alone on a line under it.
 - **The open tab stays in view**: on a phone the tabs scroll sideways, and the open one is scrolled fully into view
   when it opens and again when the counts land (their badges widen the tabs; People was left cut at the edge).
-- **Tabs**, in this order: Dashboard, Files (how many items and folders its root lists, once the list is loaded whole, so a
-  library of folders alone never reads 0; owner, Work Tracker 1504), Assets (its Brand among its kinds, where the host
+- **Tabs**, in this order: Files (how many items and folders its root lists, once the list is loaded whole, so a
+  library of folders alone never reads 0; owner, Work Tracker 1504), Dashboard, Courses (while it has one), Assets (its Brand among its kinds, where the host
   can read a team's kit), Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.
 - **People**: Invite by Email (admins), then one card: the chips **Everyone**, **Admins**, **Members** and
@@ -2334,6 +2344,11 @@ are as on every view.
   tall (44px to a thumb) with one corner radius, left aligned with the cards below. Help leaves the row: on a phone it is the **Help**
   row of the team's ⋯ menu, beside Invite People. The kind chips, when there are two kinds or more, sit on their
   own row under it, scrolling sideways. From `sm` up the toolbar is as above, unchanged.
+  **No room is kept for kind chips that aren't there** (owner, 2026-12-16, Work Tracker 1898: "there's no badges, but
+  the space is still used up"): a root of folders alone, of one kind of file, or with nothing in it draws no chip row
+  at all, so the folders sit straight under the tabs. While the root is still loading (its counts not yet known) the
+  row keeps its height, so the chips arriving never push the list down; a root counted before keeps its last counts
+  while it reads again, so going back to it never collapses and reopens the row.
 - **Usage** (owner, 2026-11-25; with Pro on, for everyone in the team): the team's usage against its limits, the
   same list as Settings' Your Usage (`UsageList`): a line saying everything in the team's library counts toward
   them, then each limit by group with its meter or its words, and on Free what Pro for Teams allows. It reads the

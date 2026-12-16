@@ -109,7 +109,10 @@ describe('Invites', () => {
     );
     await waitFor(() => expect(answer).toHaveBeenCalledWith('i1', true));
     await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't9' }, '/explorer/team?id=t9'),
+      expect(onNavigate).toHaveBeenCalledWith(
+        { kind: 'team', id: 't9', tab: 'files' },
+        '/explorer/team?id=t9&tab=files',
+      ),
     );
     expect(onTeamsChanged).toHaveBeenCalled();
     expect(await screen.findByText('You joined Ops Crew.')).toBeTruthy();

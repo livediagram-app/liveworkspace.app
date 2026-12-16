@@ -26,7 +26,7 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-// My Work opens on its Dashboard (one-explorer.md "A space's Dashboard"), files or none; its list is the Files tab.
+// My Work opens on its Files, its first tab (Work Tracker 1895); pressing the open tab again keeps it.
 async function showMyWorkFiles(page: Page): Promise<void> {
   await showView(page, 'My Work');
   await page.getByRole('tab', { name: FILES_TAB }).click();

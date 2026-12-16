@@ -16,6 +16,7 @@ import {
 } from '../ui/icons';
 import { useExplorer } from './context';
 import { teamKey } from './sidebar/expansion';
+import { teamFilesView } from '../views';
 import { useTeams } from '../teams/context';
 import { useTeamDetails } from '../teams/team-details';
 import { lastAdmin } from '../teams/rules';
@@ -35,7 +36,7 @@ export function TeamMenu({
   onClose: () => void;
   onRename?: (folderId: string) => void;
 }) {
-  const { folders, navigate, expansion, setRenamingId } = useExplorer();
+  const { folders, navigate, expansion, setRenamingId, view } = useExplorer();
   const { host: teamsHost } = useTeams();
   const [load] = useTeamDetails(team.id);
   const rename = onRename ?? setRenamingId;
@@ -52,7 +53,8 @@ export function TeamMenu({
   const open = (kind: TeamPageAsk) =>
     run(() => {
       askTeamPage(team.id, kind);
-      navigate({ kind: 'team', id: team.id });
+      // Its page opens the dialog where it already stands (any tab); from elsewhere the team opens on Files.
+      if (!(view.kind === 'team' && view.id === team.id)) navigate(teamFilesView(team.id));
     });
   return (
     <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${team.name}`}>
@@ -60,7 +62,7 @@ export function TeamMenu({
       <MenuActionRow
         label="Open"
         icon={<OpenIcon />}
-        onClick={run(() => navigate({ kind: 'team', id: team.id }))}
+        onClick={run(() => navigate(teamFilesView(team.id)))}
       />
       <MenuActionRow
         label="New Folder"

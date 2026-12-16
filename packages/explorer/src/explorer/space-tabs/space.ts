@@ -1,6 +1,6 @@
 // A space's tabs (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): which space a view is in, which
-// tab it is, and where each tab goes. Files, Assets and Trash are every space's, and My Work and each team open on a
-// Dashboard (one-explorer.md "A space's Dashboard"); a team's page adds People, Usage and Audit Log, and its Brand as a
+// tab it is, and where each tab goes. Files, Assets and Trash are every space's, every space opening on Files, its first
+// tab (Work Tracker 1895), and My Work and each team have a Dashboard after it (one-explorer.md "A space's Dashboard"); a team's page adds People, Usage and Audit Log, and its Brand as a
 // kind of its Assets folder (Work Tracker 1720). Each tab is its own address, the Assets kinds and the Trash keeping the
 // Library pages' old ones.
 
@@ -12,8 +12,8 @@ import { LOCAL_ROW_KEY, MY_WORK, teamKey } from '../sidebar/expansion';
 
 /** Every tab a space's page can show, in the order they are drawn. */
 const SPACE_TABS = [
-  'dashboard',
   'files',
+  'dashboard',
   'courses',
   'assets',
   'trash',

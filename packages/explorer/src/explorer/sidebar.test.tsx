@@ -410,7 +410,7 @@ describe('the keyboard tree', () => {
     expect(document.activeElement).toBe(myWork);
 
     key(myWork, 'Enter');
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'dashboard' }, '/explorer/dashboard');
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
   });
 
   it('jumps to the next row starting with a typed letter, wrapping', async () => {

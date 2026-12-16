@@ -38,6 +38,24 @@ One shared helper makes it, so every app says it the same way (`useUndoableActio
   that closes a panel never takes the toast with it ([Toasts](../016-notifications/toasts.md) "Keyboard and screen
   readers"). It stands beside an open Tools popover, never over its controls.
 
+## Where the open item's delete lands
+
+Deleting the item open in an editor (`@liveworkspace/workbench/lib/open-item-delete-undo`, every editor: livediagram,
+livedocuments, liveplanner, livedesign, liveknowledge and livehuddle) leaves for **the folder the item was in**, not
+Explorer Home (owner, 2026-12-16, Work Tracker 1896: "I'm probably doing cleanup"):
+
+- **Read before the delete.** The editor asks the index where the item lives (`getItem`) before it deletes, so the
+  place never rests on reading an item already in the Trash. A read that fails (offline, refused) changes nothing
+  else: the delete goes ahead and the editor leaves for Explorer Home, as before.
+- **The place.** A team's item opens its team folder (`/explorer/team?id=<team>&folder=<folder>`), or the team's Files
+  at its root (`&tab=files`); the person's own opens its folder (`/explorer/folder?id=<folder>`) or My Work's Files
+  (`/explorer/all`); one they reach only through a link opens Shared With Me (`/explorer/shared`). The address carries
+  `trashed=<id>&title=<name>` as before, so the Undo is offered on arrival and the list, read on arrival, no longer
+  holds the item.
+- **A folder gone or out of reach** (deleted, or moved, in another tab meanwhile) gives way, on that arrival only, to its
+  space's Files root (My Work's or the team's), in place of the address, with the Undo still offered. A folder link
+  opened any other way still says "Folder not found".
+
 ## Focus
 
 A row deleted from the keyboard never leaves focus on the page itself, where F6 would have nowhere to hand it back
@@ -79,7 +97,7 @@ Paths are relative to the monorepo root. "Undo toast" rows no longer ask.
 | Delete a slide that frames elements         | livediagram `components/panels/SlideDeckPanel.tsx`                                                                                      | the slide at its place in the deck                                                       |
 | Delete a page (and its subpages)            | liveknowledge `hooks/persistence/useTabActions.ts` (`deleteTab`)                                                                        | the pages in their places in the tree, and the links on other pages that pointed at them |
 | Clear Dashboard, Start Over as a layout     | liveplanner `components/plan/dashboard/DashboardSettings.tsx`                                                                           | the layout and every slot's content                                                      |
-| Delete the open item (from its editor)      | every editor, `@liveworkspace/workbench/lib/open-item-delete-undo`                                                                      | the item, from the Trash (the Explorer offers the Undo on arrival)                       |
+| Delete the open item (from its editor)      | every editor, `@liveworkspace/workbench/lib/open-item-delete-undo`                                                                      | the item, from the Trash (the Explorer offers the Undo on arrival, in its folder)        |
 | Move to the Trash, Change Folder (Explorer) | `packages/explorer/src/data/useItemActions.ts`                                                                                          | already Undo toasts, no confirm                                                          |
 
 ### Permanent: the confirm stays
