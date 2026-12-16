@@ -41,9 +41,9 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   **Clear Label Filter**, which clears the filter in the tree as well. Where no page of the labels matches, "No Pages
   Match" as before. The api takes the labels as `labels` (each a label's id or its name, ignoring case; any of them
   matches) and looks only at those pages' passages, so a filter never empties the twenty results the index answers; a
-  label the knowledgebase does not have is `400 unknown_label`, naming the labels it has. An agent's search with a
-  label that finds nothing is not recorded as a question nobody could answer: the rest of the knowledgebase was not
-  searched.
+  label the knowledgebase does not have is `400 unknown_label`, naming the labels it has. No search that finds
+  nothing, scoped or not, is recorded as a question nobody could answer ([Insights](insights.md#questions-nobody-could-answer),
+  Work Tracker 1884).
 
 - **From Explorer Home.** The **Ask Knowledge** widget reads `GET /api/documents/<id>/search` and `…/pages` from any
   app's Explorer, as the person, by the token the Inbox's cross-app verbs use (the workspace token traded for
@@ -228,8 +228,9 @@ A person can turn every AI feature off for their account, in Settings › AI
   answer, health, Always in Context's list), not made by AI for this person: Draft a Page goes without AI as below,
   and its AI Settings button goes. Pages that disagree come from the knowledgebase's background check, which no
   person starts.
-- **Draft a Page** still makes the page from an unanswered question in Insights, with no AI call: the question is its
-  first heading, as where no AI answers.
+- **Draft a Page** makes no AI call and no page: it says AI is off and offers **Write Page**, a page titled from the
+  question for the person to write, as where no AI answers ([Insights](insights.md#questions-nobody-could-answer)
+  "No draft, no page").
 - **Back as it was** the moment AI is on again, in every open tab, with no reload.
 - **The server refuses too.** Ask, Draft a Page, Describe to Set Up, Describe the Structure, the knowledge diagram and
   Describe a Rule refuse a No AI person with `403 ai_off` and "AI is turned off for your account. Turn it back on in
@@ -461,8 +462,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), its line "The answer becomes a subpage of the page you pick, its sources
   linked."; its art, shared with Always in Context's Add a Page, is the tree with one page chosen (Work Tracker 1706).
 - **Draft a Page** makes a top-level page titled from the question whose first line is "Draft,
-  Not Verified", then the question as a heading, then a draft from one more Ask call. If that call fails the page
-  holds the mark and the heading alone. The draft's Ask call counts against the limits like any question. A title
+  Not Verified", then the question as a heading, then a draft from one more Ask call. If that call fails, or answers
+  nothing to draft from, no page is made: a toast says why and offers **Write Page**, the question's page for the
+  person to write ([Insights](insights.md#questions-nobody-could-answer) "No draft, no page"). The draft's Ask call counts against the limits like any question. A title
   made from a question (here and Save as Page) drops a closing full stop, since a Knowledge Gap is a sentence and a
   title has none; a question mark stays.
 - **The conversation lasts as long as the browser tab**: leaving Ask to read a cited page and coming back finds it,

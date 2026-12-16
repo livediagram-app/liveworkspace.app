@@ -258,7 +258,14 @@ http, https and mailto links only), marks it loaded and its layout this editor's
 `withPageAdded` through `commitTabs`, so the autosave stores it. A refusal of the tree (500 pages, depth) is its own
 words. `saveAnswerAsPage` writes the answer without markers and `## Sources` with a page link for each cited page
 still in the tab list. `draftPageForQuestion` writes `*Draft, Not Verified*`, `## <question>` (escaped) and the
-draft. Telemetry: `Tab·Created·FromAnswer` and `FromGap`.
+draft; with no draft's words it is `writePageForQuestion`, the page titled from the question and nothing else.
+`useDraftPage(session, hasAi, aiOn)` asks only when `hasAi && aiOn && rights.askOff === null`, then `noDraftReason`
+(AI off, Offline, signed out, no AI, an `error` outcome, or a `done` whose text is blank or that cites no source and
+names gaps) decides: with a reason no page is made, and a warning `toast.action` (`important`, keyed
+`draft-page-none-<questionKey>`) reads "No draft for “<question>”. <reason>" with **Write Page**, which makes the
+`writePageForQuestion` page, settles the question (`apiDismissKnowledgeQuestion` for `rights.resolve`), asks for title
+focus (`wantTitleFocus`) and opens it. Telemetry: `Tab·Created·FromAnswer` and `FromGap` (a drafted page or a Write
+Page one).
 
 ### States, in the conversation's place
 

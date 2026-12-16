@@ -203,7 +203,7 @@ synchronous stretch as its write.
 | Page Verified            | `savePageFields` (Verify, the knowledge PUT, a step) when `verifiedAt` changes        | `tab`, `by`, `role`                           |
 | Page Owner Changed       | `savePageFields` when the owner changes, Verify of an ownerless page included         | `tab`, `by`, `role`                           |
 | Review Due               | the `review-email` work (`queueReviewsDue`), owed once a rule first hears it          | `tab`; nobody                                 |
-| Unanswered Question      | Ask, an agent's empty search, report_gap: `newQuestions` before the log's write       | `question`, `by`, `role`                      |
+| Unanswered Question      | Ask, an agent's report_gap: `newQuestions` before the log's write                     | `question`, `by`, `role`                      |
 | Pages Disagree           | `conflict-check.ts` after the conflicts' insert                                       | `tab`, `question`, `other.tab`                |
 | Agent Suggested a Change | `knowledge-suggestion-routes.ts`, a token's suggestion only                           | `tab`, `suggestion.reason`, `by`              |
 
