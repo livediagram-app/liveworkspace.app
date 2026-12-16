@@ -3,7 +3,10 @@
 // Taking a course (docs/specs/030-knowledgebase/courses.md "Study and Build"): its pages in order down the side (a
 // strip across the top on a phone), the open page as it reads now, then its check: its questions, or I've Read
 // This. Each answer is the learner's own, marked by the api; the course's progress and Passed follow. In Preview as a
-// Learner (an Editor, or any Draft) the api marks each answer without keeping it, and progress lives here only.
+// Learner (an Editor, or any Draft) the api marks each answer without keeping it, and progress lives here only. A
+// Sign-off the caller signs shows who is waiting for them, with Signed Off and Decline (courses.md "Sign-off"); while
+// a sign-off is in play (the learner's own waits, or the signer has its step open), the course is read again every
+// SIGN_OFF_POLL_MS while the tab is visible (useSignOffPoll), so it lands without a reload.
 import { noteCoursePassed } from '@/lib/knowledge-ask/courses-to-do';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
@@ -18,10 +21,13 @@ import { useToast } from '@/hooks/ui/useToast';
 import {
   apiAnswer,
   apiCourse,
+  apiMark,
   apiPreviewAnswer,
   apiStepRead,
   courseFailureText,
 } from '@/lib/api/courses';
+import type { SignOffAnswer } from './SignOffAsks';
+import { signsOnStep, useSignOffPoll, waitsOnSignOff } from './useSignOffPoll';
 import { track } from '@/lib/telemetry';
 import { DoneIcon, EditIcon, NextIcon, ReadIcon } from './course-icons';
 import { ProgressBar, StatusPill, dueText } from './course-parts';
@@ -50,7 +56,12 @@ function settlePreview(d: CourseResponse): CourseResponse {
   const steps = d.steps.map((s) => {
     if (s.check === 'read') return s;
     const own = questions.filter((q) => q.step === s.id);
-    const done = own.length > 0 && own.every((q) => q.mine && q.mine.mark !== 'wrong');
+    // A Sign-off counts once signed off, never while it waits (courses.md "Sign-off").
+    const done =
+      own.length > 0 &&
+      own.every((q) =>
+        q.body.style === 'sign_off' ? q.mine?.mark === 'right' : q.mine && q.mine.mark !== 'wrong',
+      );
     return { ...s, mine: { done } };
   });
   const live = steps.filter((s) => !s.missing);
@@ -83,11 +94,14 @@ export function CourseLearn({
   session,
   courseId,
   preview = false,
+  startStep,
   onBackToEdit,
   onBack,
 }: {
   session: AskSession;
   courseId: string;
+  /** The page to open first (a sign-off's Open Request), when the course has it. */
+  startStep?: string;
   /** Preview as a Learner: nothing is kept. A Draft is always a preview. */
   preview?: boolean;
   onBackToEdit?: () => void;
@@ -114,17 +128,88 @@ export function CourseLearn({
           const previewing = preview || d.course.state === 'draft';
           setPreviewing(previewing);
           setData(previewing ? freshPreview(d) : d);
-          // The first page not yet done, else the first.
-          setOpen((held) => held ?? (d.steps.find((s) => !s.mine?.done) ?? d.steps[0])?.id ?? null);
+          // The page asked for, else the first page not yet done, else the first.
+          setOpen(
+            (held) =>
+              held ??
+              d.steps.find((s) => s.id === startStep)?.id ??
+              (d.steps.find((s) => !s.mine?.done) ?? d.steps[0])?.id ??
+              null,
+          );
         })
         .catch((err: unknown) => !signal?.aborted && setFailed(problemOf(err))),
-    [who, documentId, courseId, preview],
+    [who, documentId, courseId, preview, startStep],
   );
   useEffect(() => {
     const abort = new AbortController();
     void load(abort.signal);
     return () => abort.abort();
   }, [load]);
+
+  // While a sign-off is in play (the learner's own waits, or the open step holds one the reader signs), read the
+  // course again now and then, so Signed Off, a decline or a new ask lands without a reload (useSignOffPoll).
+  const polling = !previewing && (waitsOnSignOff(data) || signsOnStep(data, open));
+  // What is on screen, for the read's callback (whether this read is the one that passes the course).
+  const shown = useRef(data);
+  useEffect(() => {
+    shown.current = data;
+  }, [data]);
+  const reread = useCallback(
+    (signal: AbortSignal) =>
+      void apiCourse(who, documentId, courseId, false, signal)
+        .then((d) => {
+          if (signal.aborted) return;
+          if (d.course.mine.passed && !shown.current?.course.mine.passed) {
+            track('UI', 'Used', 'CoursePassed');
+            noteCoursePassed(documentId);
+            toast.success(`You passed ${d.course.title}.`);
+          }
+          setData(d);
+        })
+        // A missed read is tried again at the next tick; the course on screen stays.
+        .catch(() => {}),
+    [who, documentId, courseId, toast],
+  );
+  useSignOffPoll(polling, reread);
+
+  // The signer's Signed Off or Decline on one learner's ask: the ask leaves the list at once.
+  const [signing, setSigning] = useState<string | null>(null);
+  const signOff = async (questionId: string, a: SignOffAnswer, name: string) => {
+    setSigning(a.ask);
+    try {
+      await apiMark(who, documentId, courseId, {
+        question: questionId,
+        ask: a.ask,
+        mark: a.mark,
+        ...(a.note ? { note: a.note } : {}),
+      });
+      track('UI', 'Used', a.mark === 'right' ? 'SignedOff' : 'SignOffDeclined');
+      toast.success(
+        a.mark === 'right' ? `Signed off for ${name}.` : `Declined. ${name} can ask again.`,
+      );
+    } catch (err) {
+      // Already answered (another tab, or a second press): it leaves the list all the same.
+      if ((err as { code?: string } | null)?.code !== 'not_waiting') {
+        toast.error(courseFailureText(err));
+        setSigning(null);
+        return;
+      }
+      toast.info(`${name}’s sign-off was already answered.`);
+    }
+    setData((d) =>
+      d
+        ? {
+            ...d,
+            questions: d.questions.map((q) =>
+              q.id === questionId && 'waiting' in q && q.waiting
+                ? { ...q, waiting: q.waiting.filter((w) => w.ask !== a.ask) }
+                : q,
+            ),
+          }
+        : d,
+    );
+    setSigning(null);
+  };
 
   const step = data?.steps.find((s) => s.id === open);
   const questions = useMemo(
@@ -408,6 +493,17 @@ export function CourseLearn({
                       busy={busy}
                       onAnswer={(a) => void answer(q.id, a)}
                       onShowMe={() => showMe(q)}
+                      signing={signing}
+                      onSignOff={
+                        previewing
+                          ? undefined
+                          : (a) =>
+                              void signOff(
+                                q.id,
+                                a,
+                                q.waiting?.find((w) => w.ask === a.ask)?.name ?? 'them',
+                              )
+                      }
                     />
                   ))}
                 </>

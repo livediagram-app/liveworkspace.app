@@ -36,3 +36,17 @@ export const PANEL_PARAM = 'panel';
 export function resultsAsked(search: string): boolean {
   return new URLSearchParams(search).get(PANEL_PARAM) === 'results';
 }
+
+export const STEP_PARAM = 'step';
+
+/** A link's ask to open a course in Study at one of its pages (`&step=<id>`, a sign-off's Open Request in the Inbox,
+ *  courses.md "Where it shows"): read once, then dropped from the address. Null for none, or for anything not an id. */
+export function stepOf(search: string): string | null {
+  const named = new URLSearchParams(search).get(STEP_PARAM);
+  return named !== null && ID.test(named) ? named : null;
+}
+
+/** The page an address asks to open (`stepOf`), re-rendering as the address changes. */
+export function useAskedStep(): string | null {
+  return stepOf(useSyncExternalStore(subscribeKnowledgeView, search, serverSearch));
+}

@@ -24,6 +24,7 @@ import {
   courseOf,
   resultsAsked,
   showCourse,
+  useAskedStep,
   useOpenCourse,
 } from '@/lib/knowledge-ask/course-address';
 import { type CourseProblemKind, problemOf } from './CourseProblem';
@@ -66,6 +67,18 @@ export function CoursesView() {
 
   // A card's Start or Edit: the course opens in that mode, remembered for Back and a reload.
   const [startPanel, setStartPanel] = useState<CoursePanel | undefined>();
+  // A sign-off's Open Request (`&step=<id>`): the course in Study at that page, an Editor too. Read once, then
+  // dropped from the address (courses.md "Where it shows").
+  const askedStep = useAskedStep();
+  const [startStep, setStartStep] = useState<string | null>(null);
+  // Kept once the address drops it, so the course opens there whichever mode it mounts in.
+  if (askedStep && askedStep !== startStep) setStartStep(askedStep);
+  useEffect(() => {
+    if (!askedStep) return;
+    setCoursesMode('learn');
+    const asked = courseOf(window.location.search);
+    if (asked) showCourse(asked, { replace: true });
+  }, [askedStep]);
 
   useEffect(() => {
     if (!who || !documentId || offline) return;
@@ -218,6 +231,7 @@ export function CoursesView() {
               key={`${open}:${previewing}`}
               session={session}
               courseId={open}
+              startStep={askedStep ?? startStep ?? undefined}
               preview={previewing}
               onBackToEdit={builds ? () => enter(open, 'build') : undefined}
               onBack={() => setOpen(null)}

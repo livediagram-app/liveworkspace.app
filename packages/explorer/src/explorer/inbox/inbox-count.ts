@@ -8,6 +8,7 @@ import {
   courseKey,
   isInboxRowUnread,
   requestKey,
+  signOffKey,
   suggestionKey,
   threadKey,
 } from '@liveworkspace/index-client';
@@ -20,6 +21,7 @@ import type {
   InboxAutomationNotice,
   InboxCallInvite,
   InboxCourse,
+  InboxSignOff,
   InboxUpdate,
 } from '@liveworkspace/index-client';
 import type { Located } from '../../types';
@@ -40,6 +42,8 @@ export type InboxSections = {
   notices: InboxAutomationNotice[];
   // Courses asked of the person and not passed (liveknowledge's Courses): listed under Courses, counted.
   courses: InboxCourse[];
+  // Sign-offs waiting on the person as their signer (liveknowledge's Courses): listed under Courses, counted.
+  signOffs: InboxSignOff[];
 };
 
 const NONE: InboxSections = {
@@ -53,6 +57,7 @@ const NONE: InboxSections = {
   calls: [],
   notices: [],
   courses: [],
+  signOffs: [],
 };
 
 /** A card thread shared between two plans reaches the reader through both: one row, the newer (its element is the
@@ -95,6 +100,7 @@ export function inboxSections(data: InboxData | null, viewerId: string | null): 
     calls: data.calls ?? [],
     notices: data.notices ?? [],
     courses: data.courses ?? [],
+    signOffs: data.signOffs ?? [],
   };
 }
 
@@ -137,6 +143,8 @@ export function inboxUnread(
   for (const r of s.suggestions) add(suggestionKey(r), r.createdAt);
   // A course asked of them, until they pass (one-explorer-contracts.md "Inbox", "Courses").
   for (const r of s.courses) add(courseKey(r), r.askedAt);
+  // A sign-off waiting on them, until they answer it (one-explorer-contracts.md "Inbox", "Sign-offs").
+  for (const r of s.signOffs) add(signOffKey(r), r.askedAt);
   for (const t of s.threads) {
     if (ownLatestComment(t, viewerId)) continue;
     if (threadNeedsYou(threadReason(t, viewerId))) add(threadKey(t), t.latestAt);
@@ -173,6 +181,7 @@ export type InboxReason =
   | { kind: 'update'; label: string }
   | { kind: 'call'; label: 'Invited you to a call' }
   | { kind: 'course'; label: 'Asked you to complete a course' }
+  | { kind: 'signoff'; label: 'Asked you to sign off' }
   | { kind: 'automation'; label: 'Automation' };
 
 /** Why a thread is on the page: an agent's open ask first (it names what is wanted); then a mention, the most direct

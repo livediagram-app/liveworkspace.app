@@ -9498,6 +9498,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "mark": {
             "$ref": "#/components/schemas/AnswerMark"
           },
+          "note": {
+            "description": "A declined Sign-off's note from its signer.",
+            "type": "string"
+          },
           "tries": {
             "type": "number"
           }
@@ -9527,6 +9531,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "step": {
         "type": "string"
+      },
+      "waiting": {
+        "description": "A Sign-off the caller signs: who is waiting for them, oldest first (empty while nobody is). Absent on every other question, and to anyone but its signer.",
+        "items": {
+          "$ref": "#/components/schemas/SignOffAsk"
+        },
+        "type": "array"
       }
     },
     "required": [
@@ -9978,13 +9989,19 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "MarkSubmit": {
     "additionalProperties": false,
-    "description": "`PUT .../courses/<id>/marks`: an Editor marks a Short Answer; the named signer signs off.",
+    "description": "`PUT .../courses/<id>/marks`: an Editor marks a Short Answer (`person`, the learner); the named signer signs off (`right`) or declines (`wrong`, with an optional `note`) an ask (`ask`, from `waiting`).",
     "properties": {
+      "ask": {
+        "type": "string"
+      },
       "mark": {
         "enum": [
           "right",
           "wrong"
         ],
+        "type": "string"
+      },
+      "note": {
         "type": "string"
       },
       "person": {
@@ -9995,7 +10012,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
-      "person",
       "question",
       "mark"
     ],
@@ -14675,6 +14691,30 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "incoming",
       "outgoing",
       "omitted"
+    ],
+    "type": "object"
+  },
+  "SignOffAsk": {
+    "additionalProperties": false,
+    "description": "One learner waiting for the caller to sign off (courses.md \"Sign-off\"), as the signer sees them on the step: their name and when they asked. `ask` names the ask for `PUT .../marks`, never the learner's account id.",
+    "properties": {
+      "ask": {
+        "type": "string"
+      },
+      "at": {
+        "type": "number"
+      },
+      "color": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "ask",
+      "name",
+      "at"
     ],
     "type": "object"
   },

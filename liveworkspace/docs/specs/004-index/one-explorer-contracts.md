@@ -1149,11 +1149,16 @@ learners}]}`, the item's whole set of **open courses** (liveknowledge's
   team of the item's team's organisation, read by the index, which the app cannot see), `askedBy` (`{id, name}`, the
   person who opened the course or last pressed Remind, a name cut to 80 characters; absent for none), `askedAt` (epoch
   ms, when they did: a later `askedAt` asks again), and `learners` (each person who started it, at most
-  `COURSE_LEARNERS_MAX` (2,000), newest first: `{personId, done, total, startedAt, passedAt?}`, `done` 0 to `total`).
+  `COURSE_LEARNERS_MAX` (2,000), newest first: `{personId, done, total, startedAt, passedAt?}`, `done` 0 to `total`),
+  and `signOffs` (absent for none; Work Tracker 1880): each Sign-off waiting on its signer, at most
+  `COURSE_SIGN_OFFS_MAX` (500), oldest ask first: `{questionId, stepId, learnerId, learnerName, signerId, what,
+askedAt}`, ids 1 to 128 characters, `learnerId` and `signerId` accounts and never the same, `learnerName` cut to 80
+  characters and `what` (what the signer confirms) to 300, one per `(questionId, learnerId)`.
   204; 400 `invalid_courses` naming the first fault; 403 `wrong_app`; 404 for an item the index does not hold. One
-  batch replaces the item's `item_courses` and `item_course_learners` rows. Read by the Inbox (below) and a team's and an
+  batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Read by the Inbox (below) and a team's and an
   organisation's Courses tab ([Courses in a space](#courses-in-a-space)). A push asks nothing of the event
-  log. An item trashed or deleted takes its rows with it; an account closed leaves every `learners` and `people`.
+  log. An item trashed or deleted takes its rows with it; an account closed leaves every `learners` and `people`, and
+  every sign-off it asked or was asked.
 - `PUT /app/items/:id/events`: `{events: [{type: 'edited', actorId, actorName?, agent?, at}]}`, up to 100: who
   wrote to the item and when, for its History and Most Used. Each person's `edited` lands on one event per
   item and UTC day (a later report moves its time on), and counts that day as one of their use days (one open
@@ -1547,6 +1552,17 @@ courseId, title, steps, done, dueAt?, askedBy?, askedAt}` (`done` my own pages d
   (↵), opening the knowledgebase at the course (`itemHref` with `?view=courses&course=<courseId>`). **Courses** joins
   the filter while one is listed (or it is the choice) (`Activity·Changed` `Courses`). A new `askedAt` notifies once
   ([inbox-notices.md](inbox-notices.md)): **Bo asked you to complete a course**, its title.
+- **Sign-offs** (liveknowledge's [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md), Work
+  Tracker 1880): `signOffs` answers each Sign-off waiting on me (`signOffs` of the courses push, `signerId` mine), on
+  items I reach or, for an `organisation` course, on any item of my organisation, not in the Trash, newest `askedAt`
+  first, at most the read's limit, each `{id, app, itemId, itemTitle, itemTeamId, courseId, courseTitle, stepId,
+questionId, learnerId, learnerName, what, askedAt}`. One indexed query, from `item_course_sign_offs (signer_id,
+asked_at)`. A row is **who** (the learner), its age; **what** (what they confirm) and the item; and **why** as a
+  graduation cap and **Asked you to sign off**, with the course's title. It asks something of me, so it is semibold and
+  counted in the badge until I sign off or decline, when the next push drops it. Its pane: who asked and when, what I
+  confirm, the course, and **Open Request** (↵), opening the knowledgebase at the course's step in Study
+  (`?view=courses&course=<courseId>&step=<stepId>`), where Signed Off and Decline are. It is listed under **Courses**.
+  A new ask notifies once ([inbox-notices.md](inbox-notices.md)): **Bo asked you to sign off**, what they confirm.
 - **Updates** (liveknowledge's [Watching](../../../../liveknowledge/docs/specs/030-knowledgebase/watching.md)):
   `updates` answers the rows pushed for me (`people` holds me) in the last `INBOX_UPDATES_MS` (14 days), on items I
   reach (as a thread: owner, scope or a live link, a link scoped to one tab reaching that tab's rows alone) and not in

@@ -15,15 +15,18 @@ import {
   COURSE_TITLE_MAX,
   type CourseLearnerPush,
   type CoursePush,
+  type CourseSignOffPush,
 } from '@liveworkspace/index-client';
 import { getDocument } from '../db';
 import { indexAppClient } from '../index-service';
 import { getParticipant } from '../person/profiles';
 import type { DocumentDTO, DocumentEnv } from '../types';
+import { signOffPushesOf } from './course-sign-offs';
 import {
   allCourses,
   allLearners,
   allSteps,
+  questionsOf,
   stepsDoneOf,
   type Course,
   type Learner,
@@ -41,6 +44,8 @@ export function coursePushOf(
   learners: readonly Learner[],
   done: readonly { step: string; person: string }[],
   askedByName: string | undefined,
+  /** Its sign-offs waiting on their signers (course-sign-offs.ts). */
+  signOffs: readonly CourseSignOffPush[] = [],
 ): CoursePush | null {
   const live = new Set(
     steps.filter((s) => s.course === course.id && tabs.has(s.tab)).map((s) => s.id),
@@ -84,6 +89,7 @@ export function coursePushOf(
       : {}),
     askedAt: course.askedAt ?? course.updatedAt,
     learners: learnerPushes,
+    ...(signOffs.length > 0 ? { signOffs: [...signOffs] } : {}),
   };
 }
 
@@ -98,6 +104,16 @@ export async function coursePushes(env: DocumentEnv, document: DocumentDTO): Pro
     Promise.all(open.map((c) => stepsDoneOf(env, c.id))),
   ]);
   const tabs = new Set(document.tabs.map((t) => t.id));
+  // Each course's sign-offs waiting on their signers, on its pages still there (courses.md "Sign-off").
+  const signOffs = await Promise.all(
+    open.map(async (c) =>
+      signOffPushesOf(
+        env,
+        await questionsOf(env, c.id),
+        new Set(steps.filter((s) => s.course === c.id && tabs.has(s.tab)).map((s) => s.id)),
+      ),
+    ),
+  );
   const askers = [...new Set(open.flatMap((c) => (c.askedBy ? [c.askedBy] : [])))];
   const names = new Map(
     await Promise.all(
@@ -113,6 +129,7 @@ export async function coursePushes(env: DocumentEnv, document: DocumentDTO): Pro
         learners.get(c.id) ?? [],
         done[i]!,
         c.askedBy ? names.get(c.askedBy) : undefined,
+        signOffs[i],
       ),
     )
     .filter((p): p is CoursePush => p !== null && !(p.audience === 'people' && !p.people?.length))

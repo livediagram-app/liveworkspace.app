@@ -30,6 +30,7 @@ export type Refusal =
   | 'no_steps'
   | 'wrong_style'
   | 'not_signer'
+  | 'not_waiting'
   | 'courses_too_fast'
   | 'reminded_today'
   | 'audience_not_allowed'
@@ -68,6 +69,10 @@ export const REFUSALS: Record<Refusal, { status: number; message: string }> = {
   no_steps: { status: 409, message: 'Add a page to the course before opening it.' },
   wrong_style: { status: 400, message: "That answer does not fit this question's style." },
   not_signer: { status: 403, message: 'Only the person named on this Sign-off signs it off.' },
+  not_waiting: {
+    status: 409,
+    message: 'This sign-off has already been answered. Nobody is waiting on it now.',
+  },
   courses_too_fast: { status: 429, message: 'Too many answers in a minute. Try again shortly.' },
   reminded_today: {
     status: 429,

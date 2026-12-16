@@ -7,7 +7,8 @@
 // they manage (request-access.md "In the Inbox") asks something of them, so it counts, as does an agent's suggested
 // edit waiting on a page of theirs (one-explorer-contracts.md "Inbox", "Suggested edits"). An update on a page they
 // watch (liveknowledge's Watching) asks nothing: it is listed under its own filter and never counted. A course asked of
-// them (liveknowledge's Courses) asks something until they pass: it is listed under Courses and counted.
+// them (liveknowledge's Courses) asks something until they pass: it is listed under Courses and counted, as is a
+// sign-off waiting on them, until they sign it off or decline it.
 
 import type {
   InboxAccessRequest,
@@ -16,6 +17,7 @@ import type {
   InboxCallInvite,
   InboxCourse,
   InboxForm,
+  InboxSignOff,
   InboxSuggestion,
   InboxThread,
   InboxUpdate,
@@ -61,6 +63,9 @@ export const COURSE_REASON: InboxReason = {
   kind: 'course',
   label: 'Asked you to complete a course',
 };
+
+/** A sign-off's reason. */
+export const SIGN_OFF_REASON: InboxReason = { kind: 'signoff', label: 'Asked you to sign off' };
 
 /** A rule's notice's reason. */
 export const AUTOMATION_REASON: InboxReason = { kind: 'automation', label: 'Automation' };
@@ -159,6 +164,13 @@ export type InboxCourseEntry = {
   row: InboxCourse;
   at: number;
 };
+export type InboxSignOffEntry = {
+  key: string;
+  kind: 'SignOff';
+  forMe: false;
+  row: InboxSignOff;
+  at: number;
+};
 export type InboxEntry =
   | InboxActionEntry
   | InboxThreadEntry
@@ -168,7 +180,8 @@ export type InboxEntry =
   | InboxUpdateEntry
   | InboxCallEntry
   | InboxNoticeEntry
-  | InboxCourseEntry;
+  | InboxCourseEntry
+  | InboxSignOffEntry;
 
 /** The filter bar's choices. `mine`: assigned to me; `waiting`: assigned by me; `comments`: threads (mentions, on my
  *  items, replies); `forms`: forms with new responses; `requests`: access requests on items I manage; `suggestions`:
@@ -244,6 +257,7 @@ function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> {
     case 'AutomationNotice':
       return 'notices';
     case 'Course':
+    case 'SignOff':
       return 'courses';
   }
 }
@@ -277,6 +291,7 @@ export {
   callKey,
   courseKey,
   noticeKey,
+  signOffKey,
   withoutSettled,
 } from './inbox-keys';
 import {
@@ -287,6 +302,7 @@ import {
   noticeKey,
   readOf,
   requestKey,
+  signOffKey,
   suggestionKey,
   threadKey,
   updateKey,
@@ -378,6 +394,9 @@ export function inboxEntries(s: InboxSections): InboxEntry[] {
   }
   for (const r of s.courses) {
     out.push({ key: courseKey(r), kind: 'Course', forMe: false, row: r, at: r.askedAt });
+  }
+  for (const r of s.signOffs) {
+    out.push({ key: signOffKey(r), kind: 'SignOff', forMe: false, row: r, at: r.askedAt });
   }
   return out.sort((a, b) => b.at - a.at);
 }

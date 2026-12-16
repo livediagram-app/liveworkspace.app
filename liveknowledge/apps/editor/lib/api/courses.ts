@@ -36,6 +36,7 @@ const EXPECTED = new Set([
   'no_steps',
   'wrong_style',
   'not_signer',
+  'not_waiting',
   'courses_too_fast',
   'reminded_today',
   'last_step',
@@ -319,6 +320,10 @@ export function courseFailureText(err: unknown): string {
       return 'Only an Editor can do that.';
     case 'not_found':
       return 'That is no longer here. It may have been deleted.';
+    case 'not_signer':
+      return 'Only the person named on this sign-off can sign it off.';
+    case 'not_waiting':
+      return 'That sign-off was already answered.';
     default:
       return 'That didn’t work. Check your connection and try again.';
   }

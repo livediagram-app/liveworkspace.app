@@ -17,12 +17,7 @@
 
 import { AiChip as SharedAiChip } from '@liveworkspace/ui/ai-comment-marks';
 import { memo, type ReactNode } from 'react';
-import {
-  cardNumber,
-  type CardColumn,
-  type InboxCourse,
-  type InboxThread,
-} from '@liveworkspace/index-client';
+import { cardNumber, type CardColumn, type InboxThread } from '@liveworkspace/index-client';
 import { actionDueWords } from '@liveworkspace/index-client/action-due';
 import { PictureDisc, Tooltip } from '@liveworkspace/ui';
 import { DAY_MONTH, MEDIUM_DATE_TIME } from '@liveworkspace/ui/date-format';
@@ -51,6 +46,7 @@ import { AppMark, CardStatusChip } from '../badges';
 import { SIDEBAR_LABELS } from '../../views';
 import { siteOf } from '../../words';
 import { ThisBrowserPill } from '../ThisBrowser';
+import { CourseTags, DueTag, courseWords } from './InboxRowTags';
 import { useExplorer } from '../context';
 import { useExtras } from '../extras';
 import {
@@ -58,6 +54,7 @@ import {
   AUTOMATION_REASON,
   CALL_REASON,
   COURSE_REASON,
+  SIGN_OFF_REASON,
   SUGGESTION_REASON,
   actionReason,
   formReason,
@@ -304,6 +301,26 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
         latest: null,
       };
     }
+    case 'SignOff': {
+      // A sign-off waiting on the reader (liveknowledge's Courses): the learner who asked, what they confirm as what,
+      // and the course after the item. It asks something until they answer it, so it is semibold.
+      const r = e.row;
+      const name = nameOf(r.learnerName);
+      return {
+        person: { id: r.learnerId, name },
+        who: name ?? 'Someone',
+        needsYou: true,
+        cardNumber: null,
+        title: nameOf(r.what) ?? 'Sign-off',
+        reason: SIGN_OFF_REASON,
+        item,
+        where: nameOf(r.courseTitle) ? [r.courseTitle.trim()] : [],
+        cardType: null,
+        column: null,
+        local: false,
+        latest: null,
+      };
+    }
     case 'Suggestion': {
       // An agent's suggested edit on a page of the reader's: the agent as the app names them, the page as what.
       const r = e.row;
@@ -371,6 +388,7 @@ export function reasonIcon(kind: InboxReason['kind'], size = 12): ReactNode {
     case 'call':
       return <VideoIcon size={size} />;
     case 'course':
+    case 'signoff':
       return <GraduationCapIcon size={size} />;
     case 'suggestion':
       return <PencilIcon size={size} />;
@@ -545,72 +563,7 @@ export function AiChip({ forYou }: { forYou: boolean }) {
   return <SharedAiChip forYou={forYou} data-inbox-ai="" />;
 }
 
-/** An action's or card's due day, as its editor says it ("Due today", "Due Thu 3 Dec"), in the reader's zone: red
- *  once past, and the word "Due" carries it, so it never rests on colour alone. Nothing until the clock is read. */
-export function DueTag({ due }: { due: string }) {
-  const now = useNow();
-  const words = now ? actionDueWords(due, now) : null;
-  if (!words) return null;
-  const past = words.tone === 'past';
-  return (
-    <>
-      <span
-        data-inbox-due={words.tone}
-        className={`shrink-0 font-medium ${
-          past ? 'text-red-700 dark:text-red-300' : 'text-slate-600 dark:text-slate-300'
-        }`}
-      >
-        {words.text}
-      </span>
-      <span aria-hidden className="shrink-0 text-slate-300 dark:text-slate-600">
-        ·
-      </span>
-    </>
-  );
-}
-
-/** A course's due date and the reader's progress, as its row says them: "Due 18 Dec" (or "Overdue", once its day
- *  has passed) and "2 of 5 pages" once they have started. */
-export function courseWords(
-  c: Pick<InboxCourse, 'dueAt' | 'done' | 'steps'>,
-  now: number,
-): string[] {
-  const words: string[] = [];
-  if (c.dueAt !== undefined) {
-    words.push(now > 0 && c.dueAt < now ? 'Overdue' : `Due ${DAY_MONTH.format(c.dueAt)}`);
-  }
-  if (c.done > 0) words.push(`${c.done} of ${c.steps} ${c.steps === 1 ? 'page' : 'pages'}`);
-  return words;
-}
-
-/** A course row's tags (`courseWords`): an overdue course's in red, and the word carries it, so it never rests on
- *  colour alone. */
-function CourseTags({ course }: { course: InboxCourse }) {
-  const now = useNow();
-  const words = courseWords(course, now);
-  if (words.length === 0) return null;
-  return (
-    <>
-      {words.map((w) => (
-        <span key={w} className="contents">
-          <span
-            data-inbox-course-tag={w === 'Overdue' ? 'overdue' : ''}
-            className={`shrink-0 font-medium ${
-              w === 'Overdue'
-                ? 'text-red-700 dark:text-red-300'
-                : 'text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            {w}
-          </span>
-          <span aria-hidden className="shrink-0 text-slate-300 dark:text-slate-600">
-            ·
-          </span>
-        </span>
-      ))}
-    </>
-  );
-}
+export { DueTag, courseWords } from './InboxRowTags';
 
 /** Why the row is here: an icon and its words, so it never rests on colour alone. */
 export function Status({ reason }: { reason: InboxReason }) {

@@ -10,6 +10,7 @@ import {
   type CourseStep,
   type CourseSummary,
   type LearnerQuestion,
+  type SignOffAsk,
 } from '@liveknowledge/api-schema';
 import { learnerBody, scoreOf } from '../knowledge/course-marking';
 import {
@@ -29,6 +30,7 @@ import {
   type Step,
 } from '../knowledge/courses-store';
 import { audienceChoices } from '../knowledge/course-audiences';
+import { asksBySigner, signedBy } from '../knowledge/course-sign-offs';
 import { audienceOf, namesOf } from '../knowledge/reading-people';
 import { json } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
@@ -160,6 +162,8 @@ export function learnerQuestion(
   q: Question,
   person: string | null,
   answer: Answer | undefined,
+  /** For a Sign-off the caller signs: who is waiting for them (courses.md "Sign-off"). */
+  waiting?: SignOffAsk[],
 ): LearnerQuestion {
   return {
     id: q.id,
@@ -183,9 +187,12 @@ export function learnerQuestion(
             // The key comes once they have it right, to show what they chose was right; never a Short Answer's
             // model. A wrong answer gets no key, so Try Again is a real try.
             ...(answer.mark === 'right' && q.body.style !== 'short_answer' ? { key: q.body } : {}),
+            // A declined Sign-off says what still needs doing, in the signer's words.
+            ...(answer.mark === 'wrong' && answer.note ? { note: answer.note } : {}),
           },
         }
       : {}),
+    ...(waiting ? { waiting } : {}),
   };
 }
 
@@ -245,12 +252,17 @@ export async function courseAnswer(
     mineRow?.passedAt,
     now,
   );
+  // The Sign-offs the caller signs, on pages still there: who is waiting for them on each (courses.md "Sign-off").
+  const asks =
+    person && !(builds && asBuild)
+      ? await asksBySigner(ctx.env, signedBy(questions, person, new Set(live.map((s) => s.id))))
+      : new Map<string, SignOffAsk[]>();
   const shownQuestions =
     builds && asBuild
       ? questions.map(builderQuestion)
       : questions
           .filter((q) => q.status === 'live')
-          .map((q) => learnerQuestion(q, person, answered.get(q.id)));
+          .map((q) => learnerQuestion(q, person, answered.get(q.id), asks.get(q.id)));
   return {
     course: {
       ...summaryOf(course, live.length, courseCounts(course, audience.ids, learners), mine),

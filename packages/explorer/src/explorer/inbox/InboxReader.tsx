@@ -123,7 +123,13 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   // A course opens the knowledgebase at the course (liveknowledge's courses.md "The address"): Start Course before
   // the reader starts, Continue after.
   const course = entry.kind === 'Course' ? entry.row : null;
-  const href = course ? withQuery(itemAt, { view: 'courses', course: course.courseId }) : itemAt;
+  // A sign-off opens the course in Study at the page that holds it, where its signer signs off or declines.
+  const signOff = entry.kind === 'SignOff' ? entry.row : null;
+  const href = course
+    ? withQuery(itemAt, { view: 'courses', course: course.courseId })
+    : signOff
+      ? withQuery(itemAt, { view: 'courses', course: signOff.courseId, step: signOff.stepId })
+      : itemAt;
   const isThread = entry.kind === 'Thread' || entry.kind === 'CardThread';
   // The item, for its thumbnail where the host draws one, and for the reader's share role on a thread
   // (inbox-reading.md "Share roles"): Reply and Resolve need Participant or more; a Viewer reads it and opens it.
@@ -433,8 +439,14 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
           }
         >
           <span ref={openRef} data-inbox-open="" className="inline-flex items-center gap-1.5">
-            {course ? <GraduationCapIcon size={14} /> : <OpenIcon size={14} />}
-            {course ? (course.done > 0 ? 'Continue' : 'Start Course') : `Open in ${site.name}`}
+            {course || signOff ? <GraduationCapIcon size={14} /> : <OpenIcon size={14} />}
+            {course
+              ? course.done > 0
+                ? 'Continue'
+                : 'Start Course'
+              : signOff
+                ? 'Open Request'
+                : `Open in ${site.name}`}
             <kbd className={KBD} aria-hidden>
               ↵
             </kbd>

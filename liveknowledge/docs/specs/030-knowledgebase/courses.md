@@ -55,7 +55,28 @@ Ten, in five groups, each a tile in the Add a Question gallery:
   (Thomas, 2026-12-16). Out of credits, it waits too. With no AI and nobody marking, it never counts against the learner (decided: a course never fails
   someone on a question nobody can mark).
 - **Sign-off** names who signs (one person the Editor picks) and what they confirm; the learner asks for it, the
-  signer sees it in their Inbox and on the step, and presses Signed Off. A learner can never sign their own.
+  signer sees it in their Inbox and on the step, and presses Signed Off. A learner can never sign their own. In full
+  (Work Tracker 1880, after the Courses help found a Sign-off nobody could sign):
+  - **Asking.** The learner presses **Ask for Sign-off**: the answer waits, "Asked. Waiting for Ana to sign off."
+  - **The signer's Inbox.** Each waiting ask is a row in the signer's Inbox, **Bo asked you to sign off**, what they
+    confirm and the course, counted until it is answered (below, "Where it shows"). **Open Request** opens the course
+    in Study at the step that holds it (`&step=<id>`).
+  - **On the step.** The signer, opening the step, sees **Waiting for You** above the question's words: each learner
+    who asked, by name, with when they asked, oldest first, each with **Signed Off** and **Decline**. Decline opens a
+    note in place ("What still needs doing?", up to 300 characters, optional) with **Decline** and **Cancel**. Nothing
+    else about the learners shows: never another question's answers, never a learner who has not asked.
+  - **Signed Off** marks the answer right; the step and the course follow as any answer's do, so the last sign-off a
+    learner waits on can pass the course. Until then the step is not done: a Sign-off counts once it is signed off,
+    never while it waits (unlike a Short Answer waiting to be marked, which never holds a learner back), so no course
+    passes on an ask nobody has signed (decided).
+  - **Decline** marks it wrong, keeping the note. The learner sees "Not signed off yet.", the signer's note in their
+    words ("Ana: …"), and **Ask Again**, which asks afresh (the note goes; a decline never ends the course).
+  - **Who.** Only the named signer, signed in and in person, signs off or declines (`403 not_signer` for anyone else,
+    an Editor included; `course_needs_person` for a token or guest), and only an ask that waits (`409 not_waiting`).
+  - **Seeing it land.** While a learner's own sign-off waits and the course is on screen, Study reads the course again
+    every 30 seconds (only while the tab is visible), so Signed Off or a decline lands without a reload, with a toast
+    when the course passes. The same holds for the signer while the step open holds a Sign-off they sign, so a new ask
+    joins Waiting for You. Either way, the course is read at once when the tab is shown again.
 - A course **passes** when every step is done and the share of marked questions answered right is at least the pass
   mark. A learner may **try again** any step whose questions they got wrong (decided: unlimited tries; Results shows
   how many each took).
@@ -248,10 +269,13 @@ who can build a course will mostly take them. The Courses view therefore has two
   pass, whose **Start Course** opens this knowledgebase at the course in Study. **Remind** asks again (a new notice).
   The knowledgebase pushes its open courses to the index (`PUT /app/items/:id/courses`,
   [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "What an
-  item pushes"), which resolves Everyone and The Organisation to people and keeps the rows. A sign-off to give and a
-  Short Answer to mark wait in the course's Results (not the Inbox, for now).
+  item pushes"), which resolves Everyone and The Organisation to people and keeps the rows. A **sign-off to give** is
+  pushed with its course (`signOffs`: each waiting ask of a live question on a live page, its learner by id and name,
+  its signer's id and what they confirm), and the index makes it the signer's row, **Bo asked you to sign off**, until
+  it is answered. A Short Answer to mark waits in the course's Results (not the Inbox, for now).
 - **The address** `?view=courses&course=<id>` opens a course: in Study for anyone, in Build for an Editor whose mode
-  is Build.
+  is Build. `&step=<id>` (a sign-off's Open Request) opens it in Study at that page, an Editor too; it is read once
+  and dropped from the address.
 - **A team's and an organisation's Courses tab** in the Explorer (owner, 2026-12-15): specified by liveworkspace
   ([A space's Courses tab](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#a-spaces-courses-tab)), read
   from the courses and learners liveknowledge already pushes to the index, each with its description. Its Results
@@ -275,7 +299,7 @@ assigned to them, decided), never the rest of the knowledgebase.
 | Choose who it's for                     | yes (Everyone, Org: admins) | no               | no               | no                       | no    | Chosen People          |
 | See names, answers, Results, export     | yes                         | no               | no               | no                       | no    | with an Editor's token |
 | Mark a Short Answer, Remind             | yes                         | no               | no               | no                       | no    | no                     |
-| Sign off                                | the named signer, in person | the named signer | the named signer | the named signer         | no    | no                     |
+| Sign off or decline                     | the named signer, in person | the named signer | the named signer | the named signer         | no    | no                     |
 
 Every gate is enforced in the api, with a test per role.
 
@@ -284,7 +308,8 @@ Every gate is enforced in the api, with a test per role.
 50 courses a knowledgebase (`courses_full`, 409); 60 steps a course (`steps_full`, 409); 10 questions a step
 (`questions_full`, 409); 8 options or items a question; 200 chosen people (`too_many_people`, 400); 30 answers a
 minute a person (`courses_too_fast`, 429); Draft for Me 20 a day and AI marking 300 a day a knowledgebase on
-built-in AI credits, and AI marks a learner's answer to one question 5 times at most.
+built-in AI credits, and AI marks a learner's answer to one question 5 times at most. A decline's note is at most 300
+characters; a course's push carries at most 500 waiting sign-offs, the oldest asks first.
 
 ## When something goes wrong
 
@@ -314,6 +339,7 @@ dashboard's Courses stack counts them all.
   `QuestionAnsweredWaiting`; `SignOffAsked`; `QuestionRetried` (Try Again); `CoursePassageShown` (Show Me); a page
   done once, `StepDone` (never again on a later try); `CoursePassed`, by an answer or by I've Read This.
 - **Results** (`UI·Used`): `ShortAnswerMarked`, `CourseExported`.
+- **Signing off** (`UI·Used`): the signer's `SignedOff` and `SignOffDeclined`.
 - **When something goes wrong**: each panel shown, `Error·Warning` `CourseProblem.<Courses|Course|Results>.<Failed|Gone>`,
   and its Try Again, `UI·Used·CourseProblemRetried`; a failed read or write, the api client's `Error·Api`
   (`Http<status>.<Action>.<Code>`, the CSV export's `ExportCourseResults` among them); a crash on a course route,

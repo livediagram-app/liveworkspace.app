@@ -22,6 +22,7 @@ import {
   callKey,
   courseKey,
   noticeKey,
+  signOffKey,
 } from '../explorer/inbox/sections';
 import { withQuery } from '../place';
 import type { SeenStore } from './seen';
@@ -38,6 +39,7 @@ export type NoticeKind =
   | 'update'
   | 'call'
   | 'course'
+  | 'signoff'
   | 'automation';
 
 export type NoticeRow = {
@@ -295,6 +297,26 @@ export function noticeRows(
       place: c.itemTitle,
       detail: c.title || null,
       href: withQuery(itemHref(c.app, c.itemId, here), { view: 'courses', course: c.courseId }),
+    });
+  }
+  // A sign-off a learner asks of the reader (liveknowledge's Courses): once per ask, so asking again after a decline
+  // tells them again. Its link opens the course in Study at the page that holds it.
+  for (const o of data.signOffs ?? []) {
+    out.push({
+      key: signOffKey(o),
+      at: o.askedAt,
+      kind: 'signoff',
+      app: o.app,
+      who: o.learnerName || SOMEONE,
+      verb: 'asked you to sign off',
+      quote: firstLine(o.what),
+      place: o.itemTitle,
+      detail: o.courseTitle || null,
+      href: withQuery(itemHref(o.app, o.itemId, here), {
+        view: 'courses',
+        course: o.courseId,
+        step: o.stepId,
+      }),
     });
   }
   // A rule's Notify step (automations.md): the rule as who, the text's first line as the quote.

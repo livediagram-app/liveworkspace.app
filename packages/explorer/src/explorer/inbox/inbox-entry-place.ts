@@ -30,6 +30,7 @@ export function entryPlace(e: InboxEntry): ItemPlace {
       // The item itself, where its Share dialog is.
       return {};
     case 'Course':
+    case 'SignOff':
       // The item itself; the pane adds the course's own query (`withQuery`).
       return {};
     case 'CallInvite':
@@ -54,7 +55,8 @@ export function entryTarget(e: InboxEntry): InboxTarget | null {
     e.kind === 'Update' ||
     e.kind === 'CallInvite' ||
     e.kind === 'AutomationNotice' ||
-    e.kind === 'Course'
+    e.kind === 'Course' ||
+    e.kind === 'SignOff'
   )
     return null;
   if (e.kind === 'Suggestion') {

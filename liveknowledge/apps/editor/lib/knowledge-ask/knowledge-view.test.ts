@@ -63,6 +63,14 @@ describe('the view an address names', () => {
     );
     expect(knowledgeViewHref('/document/d1?view=ask#t=p1', 'pages')).toBe('/document/d1#t=p1');
   });
+
+  it("drops a sign-off's &step once the course is shown again (read once)", () => {
+    expect(
+      knowledgeViewHref('/document/d1?view=courses&course=c1&step=s1#t=p1', 'courses', {
+        course: 'c1',
+      }),
+    ).toBe('/document/d1?view=courses&course=c1#t=p1');
+  });
 });
 
 describe('showing a view', () => {

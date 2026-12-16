@@ -21,6 +21,7 @@ import type { DocumentEnv } from '../types';
 import { knowledgeDb } from './knowledge-db';
 
 type Exec = (query: string) => unknown;
+type ExecRows = (query: string) => { toArray(): Record<string, unknown>[] };
 
 /** The schema step (document-schema.ts V53). Additive, IF NOT EXISTS. */
 export function coursesSchemaStep(exec: Exec): void {
@@ -54,6 +55,7 @@ export function coursesSchemaStep(exec: Exec): void {
     tries INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL, PRIMARY KEY (question, person)
   )`);
   exec('CREATE INDEX IF NOT EXISTS course_answers_course ON course_answers (course, person)');
+  // (A declined Sign-off's note is step 55's column, `courseAnswerNoteStep`.)
   exec(`CREATE TABLE IF NOT EXISTS course_step_done (
     step TEXT NOT NULL, person TEXT NOT NULL, course TEXT NOT NULL, at INTEGER NOT NULL,
     again INTEGER NOT NULL DEFAULT 0,
@@ -72,6 +74,19 @@ export function coursesSchemaStep(exec: Exec): void {
     DELETE FROM course_questions WHERE step IN (SELECT id FROM course_steps WHERE tab = OLD.id);
     DELETE FROM course_steps WHERE tab = OLD.id;
   END`);
+}
+
+/** The schema step (document-schema.ts V55): a declined Sign-off's note from its signer (courses.md "Sign-off"), and
+ *  an index for the asks waiting on a question. Asks before its ALTER, so it runs again harmlessly. */
+export function courseAnswerNoteStep(exec: ExecRows): void {
+  const have = new Set(
+    exec('PRAGMA table_info(course_answers)')
+      .toArray()
+      .map((c) => String(c.name)),
+  );
+  if (have.size > 0 && !have.has('note')) exec('ALTER TABLE course_answers ADD COLUMN note TEXT');
+  if (have.size > 0)
+    exec('CREATE INDEX IF NOT EXISTS course_answers_waiting ON course_answers (question, mark)');
 }
 
 // ---- Rows ----
@@ -119,6 +134,8 @@ export type Answer = {
   mark: AnswerMark;
   tries: number;
   at: number;
+  /** A declined Sign-off's note from its signer. */
+  note?: string;
 };
 
 export type Learner = { person: string; startedAt: number; passedAt?: number };
@@ -497,24 +514,48 @@ export async function answersOf(
         .prepare('SELECT * FROM course_answers WHERE course = ? AND person = ?')
         .bind(course, person)
     : db.prepare('SELECT * FROM course_answers WHERE course = ?').bind(course);
-  const { results } = await stmt.all<{
-    question: string;
-    person: string;
-    step: string;
-    answer: string;
-    mark: AnswerMark;
-    tries: number;
-    at: number;
-  }>();
-  return (results ?? []).map((r) => ({
-    question: r.question,
-    person: r.person,
-    step: r.step,
-    answer: json<QuestionAnswer>(r.answer, { style: 'confirm_read', confirmed: true }),
-    mark: r.mark,
-    tries: r.tries,
-    at: r.at,
-  }));
+  const { results } = await stmt.all<AnswerRow>();
+  return (results ?? []).map(answerOfRow);
+}
+
+type AnswerRow = {
+  question: string;
+  person: string;
+  step: string;
+  answer: string;
+  mark: AnswerMark;
+  tries: number;
+  at: number;
+  note?: string | null;
+};
+
+const answerOfRow = (r: AnswerRow): Answer => ({
+  question: r.question,
+  person: r.person,
+  step: r.step,
+  answer: json<QuestionAnswer>(r.answer, { style: 'confirm_read', confirmed: true }),
+  mark: r.mark,
+  tries: r.tries,
+  at: r.at,
+  ...(r.note ? { note: r.note } : {}),
+});
+
+/** The answers still waiting on these questions (a Sign-off's asks), oldest first: one read through the waiting
+ *  index, at most `limit`. */
+export async function waitingAnswersOf(
+  env: DocumentEnv,
+  questions: readonly string[],
+  limit: number,
+): Promise<Answer[]> {
+  if (questions.length === 0) return [];
+  const { results } = await knowledgeDb(env)
+    .prepare(
+      `SELECT * FROM course_answers WHERE mark = 'waiting'
+         AND question IN (SELECT value FROM json_each(?)) ORDER BY at, question, person LIMIT ?`,
+    )
+    .bind(JSON.stringify(questions), limit)
+    .all<AnswerRow>();
+  return (results ?? []).map(answerOfRow);
 }
 
 /** How many times the person has answered the question: 0 before their first. */
@@ -544,22 +585,28 @@ export async function putAnswer(
       `INSERT INTO course_answers (question, person, course, step, answer, mark, tries, at)
          VALUES (?, ?, ?, ?, ?, ?, 1, ?)
        ON CONFLICT (question, person) DO UPDATE SET answer = excluded.answer, mark = excluded.mark,
-         tries = course_answers.tries + 1, at = excluded.at`,
+         tries = course_answers.tries + 1, at = excluded.at, note = NULL`,
     )
     .bind(a.question, a.person, a.course, a.step, JSON.stringify(a.answer), a.mark, now)
     .run();
 }
 
-/** An Editor's mark on a Short Answer, or a Sign-off signed: the mark alone changes. */
+/** An Editor's mark on a Short Answer, or a Sign-off signed or declined (with the signer's note, or none): the mark
+ *  and the note change. `waitingOnly` changes it only while it waits, so two presses never answer one ask twice. */
 export async function setMark(
   env: DocumentEnv,
   question: string,
   person: string,
   mark: AnswerMark,
+  opts: { note?: string; waitingOnly?: boolean } = {},
 ): Promise<boolean> {
   const res = await knowledgeDb(env)
-    .prepare('UPDATE course_answers SET mark = ? WHERE question = ? AND person = ?')
-    .bind(mark, question, person)
+    .prepare(
+      `UPDATE course_answers SET mark = ?, note = ? WHERE question = ? AND person = ?${
+        opts.waitingOnly ? " AND mark = 'waiting'" : ''
+      }`,
+    )
+    .bind(mark, opts.note ?? null, question, person)
     .run();
   return (res.meta.changes ?? 0) > 0;
 }
