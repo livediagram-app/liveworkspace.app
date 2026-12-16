@@ -325,8 +325,23 @@ const AGENT_WRITE_GRANT_UI = new Set(['Used|AgentWriteAllowed', 'Used|AgentWrite
 // docs/specs/030-knowledgebase/mcp-connect.md "No tab"). The Connect view's own events carry on.
 const CONNECT_MCP_TAB_UI = new Set(['Toggled|ConnectMcpTabOn', 'Toggled|ConnectMcpTabOff']);
 
+// The sidebar's For You (removed 2026-12-16, Work Tracker 1893, docs/specs/030-knowledgebase/sidebar-views.md "No For
+// You"): the switch to it, every row, action, snooze and undo in it (`ForYou<Kind><Action>`), the page a question's
+// Write made from it, and a page's first suggestion opened from its Review. Pages and Recent carry on.
+const FOR_YOU_EVENTS = new Set([
+  'UI|Changed|SidebarViewForYou',
+  'Tab|Created|FromForYou',
+  'UI|Opened|SuggestionFromForYou',
+]);
+
+function isRetiredForYou(category: string, action: string, type: string | null): boolean {
+  if (FOR_YOU_EVENTS.has(`${category}|${action}|${type ?? ''}`)) return true;
+  return category === 'UI' && action === 'Used' && (type ?? '').startsWith('ForYou');
+}
+
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
   if (isCutFromFork(category, action, type)) return true;
+  if (isRetiredForYou(category, action, type)) return true;
   if (category === 'UI' && AGENT_WRITE_GRANT_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && CONNECT_MCP_TAB_UI.has(`${action}|${type ?? ''}`)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;

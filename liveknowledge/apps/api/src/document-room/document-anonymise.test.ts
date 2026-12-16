@@ -33,6 +33,7 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
         ('deploys', '${CLOSED}', '${CLOSED}', 'human', NULL, 1, 1),
         ('deploys', '${GUEST}', '${GUEST}', 'human', NULL, 2, 2),
         ('deploys', 'ai:Coding Agent', '${CLOSED}', 'ai', 'Coding Agent', 3, 3),
+        ('deploys', 'ai:${CLOSED}:Coding Agent', '${CLOSED}', 'ai', 'Coding Agent', 5, 5),
         ('deploys', '${OTHER}', '${OTHER}', 'human', NULL, 4, 4),
         ('holidays', '${OTHER}', '${OTHER}', 'human', NULL, 1, 1);
       INSERT INTO page_approvals (tab, state, requested_by, requested_at, decided_by, decided_at) VALUES
@@ -63,11 +64,12 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
       { tab: 'holidays', created_by: OTHER, updated_by: OTHER },
       { tab: 'rollbacks', created_by: OTHER, updated_by: ANONYMISED_PERSON },
     ]);
-    // The account and its guest on one page become one anonymised writer; an agent they ran keeps its row.
+    // The account and its guest on one page become one anonymised writer; an agent they ran keeps one row, its key
+    // (which named them: page-editors.ts editorKey) naming the anonymised person, an old `ai:<name>` row folded in.
     expect(
       rows("SELECT who, by, kind FROM page_editors WHERE tab = 'deploys' ORDER BY who"),
     ).toEqual([
-      { who: 'ai:Coding Agent', by: ANONYMISED_PERSON, kind: 'ai' },
+      { who: `ai:${ANONYMISED_PERSON}:Coding Agent`, by: ANONYMISED_PERSON, kind: 'ai' },
       { who: ANONYMISED_PERSON, by: ANONYMISED_PERSON, kind: 'human' },
       { who: OTHER, by: OTHER, kind: 'human' },
     ]);
