@@ -4,6 +4,7 @@
 // (lists.test.ts "query plans").
 
 import {
+  LIST_COUNT_CAP,
   LIVE_NOW_MINUTES,
   USE_WINDOW_DAYS,
   type App,
@@ -12,6 +13,7 @@ import {
   type ItemOwner,
   type ItemSource,
   type ItemView,
+  type ListCounts,
   type MineCount,
 } from '@liveworkspace/index-client';
 import { archivedScope, personalScope, scopesOf, teamScope, type Person } from './auth';
@@ -69,6 +71,9 @@ export type ListSpec = ListFilters & {
   newest?: number;
   // A first page only: also Home's dashboard (home-dash.ts), Live Now over the past hour.
   dash?: boolean;
+  // A first page of `all` or `unsorted` only: also how many items the whole list holds, by app (a space root's kind
+  // chips and Files count, buildListCountsQuery).
+  counts?: boolean;
 };
 
 type BuiltQuery = { sql: string; args: unknown[] };
@@ -398,6 +403,7 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   const withAny = first && spec.any === true;
   const withNewest = first && (spec.newest ?? 0) > 0;
   const withDash = first && spec.dash === true;
+  const withCounts = first && spec.counts === true;
   // The page, and what Home asks beside it, in one round trip; the items decorated together.
   const statements = [db.prepare(sql).bind(...args)];
   if (withUsed) {
@@ -428,6 +434,11 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
       buildLayoutQuery(person),
     ])
       statements.push(db.prepare(q.sql).bind(...q.args));
+  }
+  const countsAt = statements.length;
+  if (withCounts) {
+    const counts = buildListCountsQuery(person, spec, now);
+    for (const q of [counts.total, counts.apps]) statements.push(db.prepare(q.sql).bind(...q.args));
   }
   const answers = await db.batch(statements);
   const [listed, usedRows] = [answers[0], withUsed ? answers[1] : undefined] as [
@@ -517,7 +528,32 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
       layout: layoutOf(layout),
     };
   }
+  if (withCounts) {
+    out.counts = listCountsOf(
+      (answers[countsAt] as D1Result<{ n: number }>).results[0]?.n ?? 0,
+      (answers[countsAt + 1] as D1Result<CountRow>).results,
+    );
+  }
   return out;
+}
+
+type CountRow = { app: App; n: number };
+
+/** The two counts as the answer's: one row past the cap says there are more (the list's own, or the space's walk by
+ *  app), the numbers then the cap's. */
+export function listCountsOf(total: number, rows: readonly CountRow[]): ListCounts {
+  const apps: ListCounts['apps'] = {};
+  let walked = 0;
+  for (const { app, n } of rows) {
+    apps[app] = n;
+    walked += n;
+  }
+  return {
+    apps,
+    appsMore: walked > LIST_COUNT_CAP,
+    total: Math.min(total, LIST_COUNT_CAP),
+    more: total > LIST_COUNT_CAP,
+  };
 }
 
 /** An item with its marks: its newest edit and its live call, null with none. */
@@ -537,7 +573,30 @@ type ListAnswer = {
   any?: boolean;
   newest?: Item[];
   dash?: HomeDash;
+  counts?: ListCounts;
 };
+
+/**
+ * A space root's counts (`counts`), not only its first page, each stopped one row past LIST_COUNT_CAP so it costs at
+ * most LIST_COUNT_CAP + 1 rows of the space's index range however large the space:
+ * - `total`: the page's own statement (the same index walk, reach and filters, so it counts exactly what paging the
+ *   list would show) with no cursor, counted (the All chip and the Files tab).
+ * - `apps`: the space's whole list at every depth (`view=all` in the same scopes and filters: the statement an app
+ *   chip's Opens in lists, which adds only `apps` to it), grouped by app, so a chip counts what pressing it lists.
+ */
+export function buildListCountsQuery(
+  person: Person,
+  spec: ListSpec,
+  now = Date.now(),
+): { total: BuiltQuery; apps: BuiltQuery } {
+  const { cursor: _cursor, ...whole } = spec;
+  const page = buildListQuery(person, { ...whole, limit: LIST_COUNT_CAP }, now);
+  const space = buildListQuery(person, { ...whole, view: 'all', limit: LIST_COUNT_CAP }, now);
+  return {
+    total: { sql: `SELECT COUNT(*) AS n FROM (${page.sql})`, args: page.args },
+    apps: { sql: `SELECT app, COUNT(*) AS n FROM (${space.sql}) GROUP BY app`, args: space.args },
+  };
+}
 
 /**
  * Home's pill: the live items in every scope the person has (their own and each joined team's, in the app asked;

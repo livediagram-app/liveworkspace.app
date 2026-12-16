@@ -79,7 +79,7 @@ export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
  *  on this page (`shown`), else, on another tab (the Dashboard once its own answer has landed, or Trash, Assets or
  *  Usage opened straight from its address), the space's root read once to count it, so the tabs read the same however
  *  the page was reached and the count never leaves an empty room after Files. Null while unknown,
- *  or for a root too long to read whole (the Files list shows no count then either). Offline counts nothing here. */
+ *  or for a root past the index's count cap (the Files list shows no count then either). Offline counts nothing here. */
 export function useFilesCount(
   space: TrashSpace,
   tab: SpaceTab,
@@ -102,8 +102,10 @@ export function useFilesCount(
     const controller = new AbortController();
     list
       .load(null, controller.signal)
-      .then(({ items, nextCursor }) => {
+      .then(({ items, nextCursor, counts }) => {
+        // A root longer than one page: the index's count of it whole (Work Tracker 1899), none past its cap.
         if (nextCursor === null) setRead({ key, items: items.filter(list.belongs).length });
+        else if (counts && !counts.more) setRead({ key, items: counts.total });
       })
       .catch(() => {
         // A count is a nicety: the tab goes without one.

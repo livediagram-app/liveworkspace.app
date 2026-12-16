@@ -11,16 +11,29 @@ export const LIBRARY_SORTS: readonly { id: LibrarySort; label: string }[] = [
   { id: 'name', label: 'Name' },
 ];
 
+export type KindCount = { kind: Kind; count: number | null };
+
 /** How many of the loaded items open in each app, in the chips' order, the kinds with none left out. */
-export function kindCounts(items: readonly { app: string }[]): { kind: Kind; count: number }[] {
+export function kindCounts(items: readonly { app: string }[]): KindCount[] {
+  const apps: Record<string, number> = {};
+  for (const item of items) apps[item.app] = (apps[item.app] ?? 0) + 1;
+  return kindCountsOf(apps);
+}
+
+/**
+ * The chips from the index's counts of a whole root (`counts`, Work Tracker 1899), in the chips' order, the kinds with
+ * none left out. Past the index's cap (`more`) the counts are only of the root's newest items, so each kind is listed
+ * with no number.
+ */
+export function kindCountsOf(apps: Partial<Record<string, number>>, more = false): KindCount[] {
   const counts = new Map<string, number>();
-  for (const item of items) {
-    const kind = APP_KINDS[item.app as keyof typeof APP_KINDS];
-    if (kind) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  for (const [app, n] of Object.entries(apps)) {
+    const kind = APP_KINDS[app as keyof typeof APP_KINDS];
+    if (kind && n) counts.set(kind, (counts.get(kind) ?? 0) + n);
   }
   return OPENS_IN_VALUES.filter((kind) => counts.has(kind)).map((kind) => ({
     kind,
-    count: counts.get(kind)!,
+    count: more ? null : counts.get(kind)!,
   }));
 }
 

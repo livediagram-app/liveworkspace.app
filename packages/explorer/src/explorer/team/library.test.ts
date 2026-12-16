@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { kindCounts, readLibrarySort, sortLibrary, writeLibrarySort } from './library';
+import {
+  kindCounts,
+  kindCountsOf,
+  readLibrarySort,
+  sortLibrary,
+  writeLibrarySort,
+} from './library';
 
 const item = (id: string, title: string, updatedAt: number, app = 'liveplanner') => ({
   id,
@@ -22,6 +28,20 @@ describe('a team’s Library', () => {
       { kind: 'canvas', count: 1 },
       { kind: 'plan', count: 2 },
     ]);
+  });
+
+  // Work Tracker 1899: a root longer than a page counts from the index's counts of it whole.
+  it('counts each kind from the index’s counts of a whole root, and leaves the numbers out past its cap', () => {
+    const apps = { liveplanner: 240, livediagram: 3, livedocuments: 0, unknown: 4 };
+    expect(kindCountsOf(apps)).toEqual([
+      { kind: 'canvas', count: 3 },
+      { kind: 'plan', count: 240 },
+    ]);
+    expect(kindCountsOf(apps, true)).toEqual([
+      { kind: 'canvas', count: null },
+      { kind: 'plan', count: null },
+    ]);
+    expect(kindCountsOf({})).toEqual([]);
   });
 
   it('sorts by last change or by name, ties by id', () => {
