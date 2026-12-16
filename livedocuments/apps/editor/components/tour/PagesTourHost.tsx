@@ -177,7 +177,7 @@ export function PagesTourHost() {
           onShown: () => track('UI', 'Opened', 'PagesTourOffer'),
           seen,
           icon: <PagesTourGlyph />,
-          // Its length in steps, for the page it would tour, loaded and counted only as Get Started opens.
+          // Its length in steps, for the page it would tour, loaded and counted only as Learn opens.
           length: async () => {
             const page =
               pickTourPage((kind) => !pagesKindSeen(prefsRef.current, kind)) ??

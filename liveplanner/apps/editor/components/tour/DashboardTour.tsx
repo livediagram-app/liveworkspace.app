@@ -146,7 +146,7 @@ export function useDashboardTourOffer({
           },
           onShown: () => track('UI', 'Opened', 'DashboardTourOffer'),
           seen: planTrackSeen(ctx.userPreferences, 'dashboards'),
-          // Its own start panel, drawn as the Get Started popover (TourStart).
+          // Its own start panel, drawn as the Learn popover (TourStart).
           ownPanel: true,
         }
       : null,

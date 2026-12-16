@@ -68,7 +68,7 @@ export function WatchItBuiltHost() {
   // rendering (React's pattern for state that follows other values), so it never paints a frame stale.
   if (run && run.topic === null && (!ready || run.mode !== mode)) setRun(null);
 
-  // The Get Started button toggles it, as Tools does: a press while the panel is open closes it.
+  // The Learn button toggles it, as Tools does: a press while the panel is open closes it.
   const open = () => {
     if (run && run.topic === null) return setRun(null);
     if (!mode || run || otherTour) return;
@@ -93,7 +93,7 @@ export function WatchItBuiltHost() {
 
   const close = useCallback(() => setRun(null), []);
   const ended = useCallback(
-    // Finishing a topic (Your Turn, or Done on its last chapter) or More Topics goes back to Get Started (owner,
+    // Finishing a topic (Your Turn, or Done on its last chapter) or More Topics goes back to Learn (owner,
     // 2026-11-17); only a skip closes it.
     (how: ReplayEnd) =>
       setRun((r) => (how !== 'skipped' && r ? { mode: r.mode, topic: null } : null)),
@@ -111,7 +111,7 @@ export function WatchItBuiltHost() {
           start: open,
           onShown: () => track('UI', 'Opened', 'TourOffer'),
           seen: owed === 0,
-          // Its own Get Started popover of lessons (WatchStartPanel).
+          // Its own Learn popover of lessons (WatchStartPanel).
           ownPanel: true,
         }
       : null,

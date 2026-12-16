@@ -262,7 +262,7 @@ export const CATALOGUE: AppCatalogue = {
       tile: 'tours',
       sectionNotes: {
         'Offer Again':
-          'Start a tour from the Get Started button in the bottom bar, left of Tools: it offers the tour for what you are working on. A switch is on until you have taken its tour; switch one back on and close Settings to take it again now.',
+          'Start a tour from the Learn button in the bottom bar, left of Tools: it offers the tour for what you are working on. A switch is on until you have taken its tour; switch one back on and close Settings to take it again now.',
       },
       rows: [
         {

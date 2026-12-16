@@ -43,7 +43,7 @@ export const articles: Article[] = [
     slug: 'diagram-tour',
     title: 'Watch It Built',
     description:
-      'Pick a Diagram topic from Get Started and watch a cursor build it with the real controls. Nothing is saved.',
+      'Pick a Diagram topic from the Learn button and watch a cursor build it with the real controls. Nothing is saved.',
     keywords:
       'tour walkthrough guide onboarding get started watch it built replay learn tutorial intro diagram mode topics example cursor',
     category: 'Getting Started',
@@ -334,7 +334,7 @@ export const articles: Article[] = [
     slug: 'draw-tour',
     title: 'Watch It Built in Draw',
     description:
-      "Short replays of Draw mode's dock from the Get Started button: pick a topic and watch a cursor draw, nothing saved.",
+      "Short replays of Draw mode's dock from the Learn button: pick a topic and watch a cursor draw, nothing saved.",
     keywords:
       'draw tour tour walkthrough onboarding intro introduction getting started guide tutorial first time learn draw mode whiteboard sketch pen pens marker markers highlighter eraser path tool shapes sticky dock settings background cursor shape recognition replay rerun settings accessibility',
     category: 'Canvas',
@@ -346,7 +346,7 @@ export const articles: Article[] = [
     slug: 'workshop-tour',
     title: 'Watch It Built in Workshop',
     description:
-      'Short replays of Workshop mode from the Get Started button: a cursor adds votes, stickies and reactions and runs a timer, nothing saved.',
+      'Short replays of Workshop mode from the Learn button: a cursor adds votes, stickies and reactions and runs a timer, nothing saved.',
     keywords:
       'workshop tour facilitate tour tour walkthrough onboarding intro introduction show me around getting started guide tutorial first time learn workshop mode session retro workshop timer vote poll session strip collaborate share participant replay rerun settings accessibility',
     category: 'Canvas',

@@ -3,7 +3,7 @@
 // and the mode switch, Diagram / Draw / Workshop), the palette strip (the selection mode with its chevron, then the
 // icon-only categories Shapes, Text, Pen · Diagrams, Containers · Icons, Tech · Library and Search), the corner card
 // top-right (Share, Sign In), the corner cluster bottom-right (Undo | Redo, Cleanup · Layers · Theme, zoom) and the
-// bottom bar (the tab card, +, Get Started, Tools, Settings, notifications, appearance).
+// bottom bar (the tab card, +, Learn, Tools, Settings, notifications, appearance).
 //
 // The card, the lucide glyph, the corner card and the bottom bar's tabs and right-hand buttons are the same as
 // livehuddle's and drawn once in its kit; this file adds what is livediagram's own. A whole top row needs a scene
@@ -418,14 +418,14 @@ export function CornerCluster({
 
 // --- The bottom bar ----------------------------------------------------------
 
-/** The Get Started pill, its left edge at x and its middle on cy: the brand play disc and the name on a white pill. */
+/** The Learn pill, its left edge at x and its middle on cy: the brand play disc and the name on a white pill. */
 export function GetStarted({ x, cy }: { x: number; cy: number }) {
   return (
     <g>
       <rect
         x={x}
         y={cy - 7.5}
-        width={58}
+        width={46}
         height={15}
         rx={7.5}
         className="fill-white stroke-slate-200"
@@ -439,15 +439,15 @@ export function GetStarted({ x, cy }: { x: number; cy: number }) {
         strokeLinejoin="round"
       />
       <Label x={x + 15} y={cy + 0.5} size={9} tone="body">
-        Get Started
+        Learn
       </Label>
     </g>
   );
 }
 
 /** The bottom bar across a scene `w` wide with its top at y: the tabs (`tabs`, the first open unless `active`
- *  says), +, then Get Started, Tools, Settings, notifications and the appearance switch at the right. `compact` drops
- *  Get Started and the Tools and Settings names, as a narrow window does. */
+ *  says), +, then Learn, Tools, Settings, notifications and the appearance switch at the right. `compact` drops
+ *  Learn and the Tools and Settings names, as a narrow window does. */
 export function BottomBar({
   y,
   w,

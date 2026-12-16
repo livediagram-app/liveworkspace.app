@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// The bottom bar's right-hand cluster (docs/specs/007-editor/editor-app.md "Tab bar"): Get Started, when a tour is on
+// The bottom bar's right-hand cluster (docs/specs/007-editor/editor-app.md "Tab bar"): Learn, when a tour is on
 // offer, leads it, immediately left of Tools, then Settings; with no tour on offer, Tools leads. Version History is a
 // row inside Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md).
 
@@ -40,11 +40,11 @@ function Bar({ onOpenHistory }: { onOpenHistory?: () => void }) {
 }
 
 describe('ChromeControls order', () => {
-  it('puts Get Started first, immediately left of Tools, then Settings', () => {
+  it('puts Learn first, immediately left of Tools, then Settings', () => {
     render(<Bar />);
     act(() => publishTourOffer('draw', { id: 'draw', name: 'Draw', rank: 1, start: () => {} }));
     const order = controls();
-    expect(order[0]).toBe('Get Started, Start Draw Tour');
+    expect(order[0]).toBe('Learn, Start Draw Tour');
     expect(order[1]).toBe('Tools');
     expect(order.indexOf('Settings')).toBeGreaterThan(1);
     expect(order).not.toContain('Search');
@@ -53,7 +53,7 @@ describe('ChromeControls order', () => {
   it('leads with Tools while no tour is on offer', () => {
     render(<Bar />);
     expect(controls()[0]).toBe('Tools');
-    expect(controls().some((c) => c?.startsWith('Get Started'))).toBe(false);
+    expect(controls().some((c) => c?.startsWith('Learn'))).toBe(false);
   });
 });
 

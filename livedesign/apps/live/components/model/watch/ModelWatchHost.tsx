@@ -1,8 +1,8 @@
 'use client';
 
 // 3D Watch It Built (docs/specs/032-model/model-pages.md "Watch It Built"): on a model page an Editor can change,
-// offered on the footer's Get Started button until every topic is taken (then Settings › Tours › 3D Model Tour offers
-// it again). A press opens Get Started with the
+// offered on the footer's Learn button until every topic is taken (then Settings › Tours › 3D Model Tour offers
+// it again). A press opens Learn with the
 // topics; a pick marks it taken and plays it (ModelWatchPlayer); its end or More Topics comes back to the topics.
 import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';

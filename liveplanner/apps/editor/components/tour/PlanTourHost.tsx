@@ -31,7 +31,7 @@ const KIND_TRACKS: Record<Kind, readonly BoardSheetTrack[]> = {
 };
 
 // A board's tracks on its start panel (plan-tour.md "Starting a tour").
-// Each track's missions are counted for its Get Started badge ("5 missions"), as livediagram's lessons give their length.
+// Each track's missions are counted for its Learn badge ("5 missions"), as livediagram's lessons give their length.
 const BOARD_TRACK_COPY: Record<
   (typeof BOARD_TRACKS)[number],
   { title: string; line: string; missions: number }
@@ -148,7 +148,7 @@ export function PlanTourHost() {
   // A press: the start panel, for the board the person sees (read from what is drawn). Nothing runs until a track is
   // picked there.
   const start = () => {
-    // The Get Started button toggles its popover, as Tools does.
+    // The Learn button toggles its popover, as Tools does.
     if (runRef.current?.track === null) return close();
     if (active || otherTour || !offerKind) return;
     const boardId = visiblePlanWork(boardIds, boardRoot);

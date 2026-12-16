@@ -174,7 +174,7 @@ describe('WatchItBuiltHost', () => {
     expect(writeUserPreferences).toHaveBeenCalledWith({ watchTopics: ['look'] }, 'me');
     expect(r.getByTestId('player')).toBeTruthy();
     expect(shown.player).toMatchObject({ card: { id: 'look' }, hasMore: true });
-    // Your Turn: the topic done, Get Started comes back for the next one.
+    // Your Turn: the topic done, Learn comes back for the next one.
     act(() => shown.player!.onEnded('completed'));
     expect(r.queryByTestId('player')).toBeNull();
     expect(r.getByTestId('panel')).toBeTruthy();

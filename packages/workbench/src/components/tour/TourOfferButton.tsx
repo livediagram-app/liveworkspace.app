@@ -40,7 +40,7 @@ export function TourOfferButton({ labelled = true }: { labelled?: boolean }) {
   // The button, held in state so the popover can hang from it in render.
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [listOpen, setListOpen] = useState(false);
-  // Each tour's length, asked for as Get Started opens (some load their steps to count them).
+  // Each tour's length, asked for as Learn opens (some load their steps to count them).
   const [lengths, setLengths] = useState<Record<string, string>>({});
   useEffect(() => {
     if (!listOpen) return;
@@ -56,13 +56,13 @@ export function TourOfferButton({ labelled = true }: { labelled?: boolean }) {
   }, [listOpen, offers]);
   if (!offer) return null;
   // A press: the host's own lessons when it is the only tour on offer and has them (it toggles them itself), else the
-  // Get Started popover of every tour on offer, a pick starting it (toggled by a second press, as Tools is).
+  // Learn popover of every tour on offer, a pick starting it (toggled by a second press, as Tools is).
   const own = offers.length === 1 && offers[0]!.ownPanel === true;
   const press = () => {
     if (own) offer.start();
     else setListOpen((o) => !o);
   };
-  // The button reads Get Started in every app, with no hover card; which tour it starts is in its accessible name.
+  // The button reads Learn in every app, with no hover card; which tour it starts is in its accessible name.
   const label = offer.label ?? startTourLabel(offer.name);
   return (
     <>
@@ -71,7 +71,7 @@ export function TourOfferButton({ labelled = true }: { labelled?: boolean }) {
         ref={setAnchor}
         onClick={press}
         aria-expanded={own ? undefined : listOpen}
-        aria-label={`Get Started, ${label}`}
+        aria-label={`Learn, ${label}`}
         data-tour-offer={offer.id}
         className={`relative touch-target ml-0.5 flex h-7 min-w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-1.5 text-slate-600 transition duration-micro hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:ml-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white ${CHROME_TOUCH_GAP} ${labelled ? 'sm:pl-1 sm:pr-2.5' : ''}`}
       >
@@ -82,9 +82,7 @@ export function TourOfferButton({ labelled = true }: { labelled?: boolean }) {
           <PlayGlyph style={{ translate: `${PLAY_GLYPH_SHIFT_PX}px 0` }} />
         </span>
         {labelled ? (
-          <span className="hidden whitespace-nowrap text-xs font-medium sm:inline">
-            Get Started
-          </span>
+          <span className="hidden whitespace-nowrap text-xs font-medium sm:inline">Learn</span>
         ) : null}
       </button>
       {listOpen && !own && anchor ? (
@@ -102,7 +100,7 @@ export function TourOfferButton({ labelled = true }: { labelled?: boolean }) {
   );
 }
 
-// A tour on offer as a Get Started row: its words, what it shows, its glyph.
+// A tour on offer as a Learn row: its words, what it shows, its glyph.
 function topicOf(o: TourOffer, length: string | undefined) {
   return {
     id: o.id,

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Get Started standing alone (docs/specs/007-editor/watch-it-built.md "The start panel"): with no footer button to hang
+// Learn standing alone (docs/specs/007-editor/watch-it-built.md "The start panel"): with no footer button to hang
 // from, in the player's place, the mode's topics to pick from, focus on the first as it opens, and its close or Escape
 // to close it.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -27,7 +27,7 @@ const mount = (onPick = vi.fn(), onClose = vi.fn()) => {
 describe('WatchStartPanel', () => {
   it('asks what to learn and focuses the first topic', () => {
     mount();
-    expect(screen.getByRole('dialog', { name: 'Get Started' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Learn' })).toBeTruthy();
     expect(screen.getByText('Quick tutorials to get you going.')).toBeTruthy();
     expect(document.activeElement?.getAttribute('data-tour-topic')).toBe('a');
   });

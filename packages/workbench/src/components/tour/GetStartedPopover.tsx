@@ -1,8 +1,8 @@
 'use client';
 
-// Get Started (livediagram/docs/specs/007-editor/watch-it-built.md "The start panel", every app's tours alike): the
-// popover the footer's Get Started button opens, as Tools does. It wears the dialog hero header (art `get-started`),
-// titled Get Started, its close in the top right corner, then the lessons or tours to pick from, each with its glyph and
+// Learn (livediagram/docs/specs/007-editor/watch-it-built.md "The start panel", every app's tours alike): the
+// popover the footer's Learn button opens, as Tools does. It wears the dialog hero header (art `get-started`),
+// titled Learn, its close in the top right corner, then the lessons or tours to pick from, each with its glyph and
 // its length in a badge where it has one. Escape or a press outside closes it; on a phone it is a drawer across the
 // screen's foot (PopoverOrSheet). Every app opens it: livediagram's Watch It Built and liveplanner's tracks with their
 // own lessons, and any other app with the tours on offer (GetStartedButtonPopover).
@@ -17,7 +17,7 @@ const WIDTH_PX = 420;
 /** The footer button it hangs from. */
 export const GET_STARTED_BUTTON = '[data-tour-offer]';
 
-/** The Get Started button on show now, or null (then a host draws its own panel elsewhere). */
+/** The Learn button on show now, or null (then a host draws its own panel elsewhere). */
 export function getStartedAnchor(): HTMLElement | null {
   return typeof document === 'undefined'
     ? null
@@ -50,7 +50,7 @@ export function GetStartedBody<Id extends string>({
       <HeroDialogHeader
         art={getStartedHeroArt}
         titleId={titleId}
-        title="Get Started"
+        title="Learn"
         subtitle="Quick tutorials to get you going."
         // The title and its line stop short of the art in the bottom right and the close above it.
         className="max-sm:pr-[4.5rem] sm:pr-[7.5rem]"
@@ -83,7 +83,7 @@ export function GetStartedPopover<Id extends string>({
   idAttribute?: `data-${string}`;
 }) {
   return (
-    <PopoverOrSheet anchor={anchor} name="Get Started" width={WIDTH_PX} onClose={onClose}>
+    <PopoverOrSheet anchor={anchor} name="Learn" width={WIDTH_PX} onClose={onClose}>
       {(sheet) => (
         <GetStartedBody
           topics={topics}
