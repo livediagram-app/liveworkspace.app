@@ -144,7 +144,8 @@ export function PlanBoardView({
     [setup, plan?.practiceIds],
   );
   // The board's filter (docs/specs/026-plan/board-widgets.md "The board's filter"): kept on the board and shared with
-  // everyone on it, resolved for this viewer today; an Editor or a Participant changes it, a Viewer only sees it.
+  // everyone on it, resolved for this viewer today; an Editor or a Participant changes it, a Viewer only sees it, and a
+  // guest's changes are their own.
   const today = todayNumber(useToday());
   const finished = useMemo(
     () => (drawnFull ? finishedStatuses(drawnFull) : NO_FINISHED),
@@ -160,6 +161,8 @@ export function PlanBoardView({
     finished,
     canChange: canFilter,
     write: (filter) => setBoardFilter?.(element.id, filter),
+    // A guest's filter is their own, kept on this browser, never the board's (Work Tracker 1890).
+    own: plan?.guest ? element.id : null,
   });
   // A phone draws the board its own way (phone-board.ts); a slot board has no widgets, so no quick filter either.
   const phone = useIsMobileViewport();

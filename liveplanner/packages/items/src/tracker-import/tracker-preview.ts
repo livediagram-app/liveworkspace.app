@@ -151,12 +151,22 @@ export function trackerPreview(input: {
     const field = typed.fieldOf.get(extra.key);
     if (!field) continue;
     const cards = creates.filter((c) => has(c.fields, field.id)).length;
-    fields.push({
-      from: extra.from ?? extra.label,
-      to: field.label,
-      isNew: typed.newFields.has(field.id),
-      cards,
-    });
+    const from = extra.from ?? extra.label;
+    const isNew = typed.newFields.has(field.id);
+    // A source field that fills a built-in too (Trello's Members: the Assignee and the Members field) is one row
+    // naming both, never the same source field listed twice (Work Tracker 1892).
+    const same = fields.findIndex((f) => f.from === from);
+    if (same >= 0) {
+      const row = fields[same]!;
+      fields[same] = {
+        from,
+        to: `${row.to} and ${field.label}`,
+        isNew,
+        cards: Math.max(row.cards, cards),
+      };
+      continue;
+    }
+    fields.push({ from, to: field.label, isNew, cards });
   }
   const commentCount = creates.reduce((n, c) => n + c.importedComments.length, 0);
   const roomy = creates.length <= input.room;

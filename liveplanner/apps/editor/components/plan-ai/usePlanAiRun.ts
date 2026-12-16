@@ -18,7 +18,7 @@ import {
 import { DraftRefusal } from '@/components/describe/draft-client';
 import type { UndoMark } from '@/hooks/plan/useItemUndo';
 import { track } from '@/lib/telemetry';
-import { askPlanAi } from './plan-ai-client';
+import { askPlanAi, planAiTodayOf } from './plan-ai-client';
 import type { PlanAiTab } from './plan-ai-host';
 import { droppedLine, NOTHING_APPLIED, replyShown, type PlanAiApplied } from './plan-ai-lines';
 import {
@@ -98,6 +98,8 @@ export function usePlanAiRun(opts: {
             ...(turns.length ? { turns } : {}),
             ...(o.teamId ? { teamId: o.teamId } : {}),
             ...(o.builtIn ? { ai: 'built-in' as const } : {}),
+            // The person's today in their time zone, so the AI judges overdue against it (Work Tracker 1891).
+            ...planAiTodayOf(new Date()),
           },
           abort.signal,
         );

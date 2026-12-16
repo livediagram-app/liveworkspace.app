@@ -153,6 +153,8 @@ export type PlanContextValue = {
   // The board's filter (docs/specs/026-plan/board-widgets.md "The board's filter"): sets or clears only
   // `planBoard.filter`, so a Participant's commit passes the participant rule. Absent outside a project.
   setBoardFilter?: (boardId: string, filter: BoardFilter | undefined) => void;
+  // Someone without an account (a guest): their board filter is their own, never the board's (Work Tracker 1890).
+  guest?: boolean;
   // Delete Status: the state's columns off every board but `exceptBoardId` (the one deleting it updates itself).
   removeStatusColumns: (status: string, exceptBoardId: string) => void;
   // Renamed states, by id (docs/specs/026-plan/card-conditions.md "Renaming a state"): every board's columns holding

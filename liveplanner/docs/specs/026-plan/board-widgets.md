@@ -69,6 +69,10 @@ header; they are not in the palette.
     marking a press it holds with its dot when there is no room for the name. A press (a value pressed or released, a word typed in the Filter, a count changing) moves
     a widget into More, or turns the Filter compact, only when the row would otherwise overflow, and releasing it
     brings nothing back until the room changes (the window resized, a panel opened, widgets added or taken off).
+  - A widget that grows in a header sized by its content (the Filter's Save appearing as its first word is typed)
+    first asks the header for the room it now needs, the row as it was; it moves a widget into More only when the
+    header cannot give that room. So typing in the Filter one key at a time keeps the focus and every key (Work
+    Tracker 1890 follow-up).
   - Nothing a widget opens moves the row: a field widget's **+n** legend opens and closes with the row as it was.
 - Widgets are drawn for the header: the same height (28 px), a quiet border, the board's own theme colours,
   each led by a picture of what it measures (its glyph, a ring, a split bar, column bars or pips).
@@ -154,6 +158,14 @@ or a reload: a team in a standup looks at the same slice.
   from a Participant's board change). A **Viewer** sees it applied, read-only: the Filter's words cannot be typed, its
   chips have no cross, and Clear Filter, Add Filter, Only Mine, the widget presses, Show all and the saved filter chips
   are not offered or are disabled. The room never relays a Viewer's change.
+- **A guest's filter is their own** (Work Tracker 1890): someone opening another person's shared plan without an
+  account (a share link's guest) sees the board's filter until they change it,
+  and from then works their own: their words, chips, Only Mine, widget presses, a saved filter they apply and Show all
+  narrow their screen alone, are never written to the board, and nobody else sees them. It is kept for that board on
+  their browser (switching tabs and reloading keep it). Signing in makes them an Editor or Participant like any other,
+  whose changes are shared again. The plan's **owner** is never a guest here, account or not: the owner of a This
+  Browser plan who shares it live changes the board's filter for everyone, as any Editor does. Saving, renaming and deleting a saved filter stay the set-up changes of roles that
+  may change the board, as they were.
 - **Where it stands down**: on a phone and in a Dashboard slot, where widgets are not shown, the board shows every
   card (as before): nothing on screen would say why cards are missing.
 - **Saved filters** stay as they are: applying one sets the board's filter for everyone.

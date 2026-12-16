@@ -224,6 +224,26 @@ describe('a turn', () => {
     expect(messages(1)[0]!.content).toContain('never answer changes');
   });
 
+  // Work Tracker 1891: a card due on 16 Dec was called overdue on 11 Dec, the model guessing today.
+  it('tells the AI the person’s today in their time zone, else the api’s own date', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.UTC(2026, 11, 11, 23, 30));
+    try {
+      await ask({ ...BODY, today: '2026-12-12', timeZone: 'Australia/Sydney' });
+      expect(messages(0)[0]!.content).toContain(
+        "Today is Saturday 12 December 2026 (2026-12-12) in the person's time zone (Australia/Sydney).",
+      );
+      // An older editor sends no day; a day far from the api's is not trusted.
+      await ask(BODY);
+      expect(messages(1)[0]!.content).toContain('Today is Friday 11 December 2026 (2026-12-11).');
+      await ask({ ...BODY, today: '2025-01-01', timeZone: 'Europe/London' });
+      expect(messages(2)[0]!.content).toContain('Today is Friday 11 December 2026 (2026-12-11).');
+      expect(messages(2)[0]!.content).not.toContain('Europe/London');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('sends the last turns back', async () => {
     const turns = [{ instruction: 'Add a card', reply: 'Added #3.' }, { bad: true }];
     await ask({ ...BODY, turns });

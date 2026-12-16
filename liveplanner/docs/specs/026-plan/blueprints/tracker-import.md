@@ -121,7 +121,9 @@ known)` where `known` grows with each new person, so one name is one person.
 - `TrackerImportPlan.creates: TrackerCreate[]` = `ItemCreate & { id: string; comments: TrackerCommentOut[] }`.
 - `trackerPreview` (in the plan): `{ source, sourceName, title, cards, columns: { name, cards }[], fields: { from,
 to, isNew, cards }[], people: { matched, onPlan, named }, comments: { count, cards }, skips: { reason, label, count }[],
-fits, reason?, summary }` with `summary` the footer line.
+fits, reason?, summary }` with `summary` the footer line. An extra whose source name (`from`, else its label) is a
+  row's already joins that row: its `to` becomes "{built-in} and {field}", `isNew` the extra's, `cards` the larger count
+  (Trello's Members: "Members → Assignee and Members", one row).
 
 ## Package `@liveplanner/project`: `src/imported-thread.ts`
 

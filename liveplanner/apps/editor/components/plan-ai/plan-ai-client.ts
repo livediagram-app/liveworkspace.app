@@ -8,6 +8,7 @@ import {
   type PlanAiRequest,
   type PlanAiResponse,
 } from '@liveplanner/api-schema';
+import { dayKey, todayNumber } from '@liveplanner/items';
 import { API_BASE, apiFetch, apiHeaders, expectOk } from '@/lib/api/core';
 import { DraftRefusal, refusalOf } from '@/components/describe/draft-client';
 
@@ -31,4 +32,16 @@ export async function askPlanAi(
     if (refusal) throw refusal;
   }
   return expectOk<PlanAiResponse>(res, 'ask Plan AI');
+}
+
+/** The person's today as the ask sends it (Work Tracker 1891): their own calendar day, and their time zone when the
+ *  browser names one. */
+export function planAiTodayOf(now: Date): Pick<PlanAiRequest, 'today' | 'timeZone'> {
+  let timeZone: string | undefined;
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    timeZone = undefined;
+  }
+  return { today: dayKey(todayNumber(now)), ...(timeZone ? { timeZone } : {}) };
 }

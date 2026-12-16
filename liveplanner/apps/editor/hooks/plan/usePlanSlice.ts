@@ -92,6 +92,8 @@ export function usePlanSlice(opts: {
   cardLink?: (itemId: string) => string;
   // During a warm paint, the room the board keeps for the kept role's strips (PlanContextValue.warmRights).
   warmRights?: WarmRights;
+  // Someone without an account: their board filter stays theirs (Work Tracker 1890).
+  guest?: boolean;
 }) {
   const { planItems, itemTypes, canEdit, canVote, presence } = opts;
   const canEditCards = opts.canEditCards ?? canEdit;
@@ -384,6 +386,7 @@ export function usePlanSlice(opts: {
       updateBoard,
       editBoard,
       setBoardFilter,
+      guest: !!opts.guest,
       removeStatusColumns,
       renameStates,
       updateView,
@@ -442,6 +445,7 @@ export function usePlanSlice(opts: {
       updateBoard,
       editBoard,
       setBoardFilter,
+      opts.guest,
       removeStatusColumns,
       renameStates,
       updateView,

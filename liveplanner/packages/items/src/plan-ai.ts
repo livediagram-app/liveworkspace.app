@@ -121,6 +121,14 @@ export interface PlanAiAsk {
   turns?: readonly PlanAiTurn[];
   /** Built-in AI answers: a shorter reply, and the instructions say so. */
   builtIn?: boolean;
+  /** The person's today (their calendar day, `YYYY-MM-DD`) and time zone, for what is overdue (Work Tracker 1891). */
+  today?: PlanAiToday;
+}
+
+/** The person's calendar day and, when known, their IANA time zone. */
+export interface PlanAiToday {
+  day: string;
+  timeZone?: string;
 }
 
 /** The reply read: the words, and the changes the role may make (`dropped`: how many it answered that it may not). */
@@ -234,10 +242,91 @@ const BUILT_IN_RULE =
   'Keep the reply short: start a sheet with one "set" of at most 15 rows and a few formats, and say in "reply" ' +
   'that the person can ask for more.';
 
-const system = (kind: PlanAiKind, role: PlanAiRole, builtIn: boolean): string =>
-  'You help a person with one tab of their plan in a project planner: you answer questions about it and make the ' +
-  `changes they ask for. ${DATA_RULE} ${KIND_TASK[kind]} ${ROLE_RULE[role]} ${REPLY_RULE}` +
-  (builtIn ? ` ${BUILT_IN_RULE}` : '');
+// A bulk ask over a board's cards reaches every one that matches, or says which it could not (Work Tracker 1891).
+const BOARD_BULK_RULE =
+  'When the instruction is about every card that matches something ("assign the unassigned To Do cards", "move ' +
+  'every overdue card"), go through the cards the tab lists for it one by one and make a change for each that ' +
+  'matches, missing none: a card the tab marks Unassigned has no assignee, one it marks Overdue is overdue. If the ' +
+  'tab says cards were left out, or more changes are needed than a turn makes, make those you can and name in ' +
+  '"reply" the cards you could not reach.';
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A `YYYY-MM-DD` that names a real day, as its UTC date; else null. */
+export function planAiDay(day: unknown): Date | null {
+  if (typeof day !== 'string') return null;
+  const m = ISO_DAY.exec(day);
+  if (!m) return null;
+  const at = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return at.toISOString().slice(0, 10) === day ? at : null;
+}
+
+const DAY_MS = 86_400_000;
+const ZONE_MAX = 64;
+
+/** A zone `Intl` reads, else undefined. */
+function readableZone(zone: unknown): string | undefined {
+  if (typeof zone !== 'string' || !zone || zone.length > ZONE_MAX) return undefined;
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone: zone }).resolvedOptions().timeZone;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The today a request names, checked: its day when readable and within a day of `now`'s UTC date (every zone's
+ *  today is), else `now`'s UTC date; its zone when `Intl` reads it, else none. */
+export function planAiToday(day: unknown, zone: unknown, now: number): PlanAiToday {
+  const own = new Date(now).toISOString().slice(0, 10);
+  const at = planAiDay(day);
+  const near = at && Math.abs(at.getTime() - Date.parse(own)) <= DAY_MS;
+  const timeZone = near ? readableZone(zone) : undefined;
+  return { day: near ? (day as string) : own, ...(timeZone ? { timeZone } : {}) };
+}
+
+/** The date rule: today, in words and as written, in the person's zone, and what overdue means against it. */
+export function planAiTodayRule(today: PlanAiToday): string {
+  const at = planAiDay(today.day);
+  if (!at) return '';
+  const words = `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
+  const zone = today.timeZone ? ` in the person's time zone (${today.timeZone})` : '';
+  return (
+    `Today is ${words} (${today.day})${zone}. Judge every date against today: a card is overdue only when its Due ` +
+    'is before today and it is not in a done column; a card due today or later is not overdue.'
+  );
+}
+
+const system = (
+  kind: PlanAiKind,
+  role: PlanAiRole,
+  builtIn: boolean,
+  today: PlanAiToday | undefined,
+): string => {
+  const date = today ? planAiTodayRule(today) : '';
+  return (
+    'You help a person with one tab of their plan in a project planner: you answer questions about it and make the ' +
+    `changes they ask for. ${DATA_RULE} ${KIND_TASK[kind]}` +
+    (kind === 'board' ? ` ${BOARD_BULK_RULE}` : '') +
+    (date ? ` ${date}` : '') +
+    ` ${ROLE_RULE[role]} ${REPLY_RULE}` +
+    (builtIn ? ` ${BUILT_IN_RULE}` : '')
+  );
+};
 
 const SCHEMA: Obj = {
   type: 'object',
@@ -279,7 +368,7 @@ export function planAiRequest(
   };
   return {
     messages: [
-      { role: 'system', content: system(ask.kind, ask.role, !!ask.builtIn) },
+      { role: 'system', content: system(ask.kind, ask.role, !!ask.builtIn, ask.today) },
       { role: 'user', content: JSON.stringify(data) },
     ],
     response_format: {
