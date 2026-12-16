@@ -47,6 +47,20 @@ export interface Env {
   // `ai` asks the real check instead (a logged-in `wrangler dev` reaches Workers AI). Read only when ENVIRONMENT is
   // `development`.
   FORUM_CHECK_LOCAL?: string;
+  // Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"), every one a Worker secret: the
+  // Feedback rule's Incoming Webhook address and its secret (without either every report answers 503), and for a
+  // screenshot the media service's liveplanner key (MEDIA_KEY_LIVEPLANNER's value) and the Feedback plan's owner as the
+  // service names it (`user_…` or `team:<id>`).
+  FEEDBACK_WEBHOOK_URL?: string;
+  FEEDBACK_WEBHOOK_SECRET?: string;
+  FEEDBACK_MEDIA_KEY?: string;
+  FEEDBACK_MEDIA_OWNER?: string;
+  // Per-network and per-person budget for feedback, counted at the edge. Optional: absent allows all.
+  FEEDBACK_RATE_LIMITER?: RateLimiter;
+  // The media service, which a screenshot is stored through: its binding (a fetch to its route on this zone would
+  // stall), else MEDIA_URL (production's when unset; a local `wrangler dev` names its own).
+  MEDIA?: { fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> };
+  MEDIA_URL?: string;
 }
 
 // Each app's key by name, exhaustive over the apps, so a new app can never fall through to another's key.
