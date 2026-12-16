@@ -267,7 +267,9 @@ plan.
   Trash) that its conditions match, as a card trigger runs for one card. A number the plan has no card for, or a
   card in the Trash, is passed over: card numbers are the plan's own, so a call can only reach this plan's cards.
   With **no cards named**, the rule runs **once with no card**, and only if its steps need none: no conditions, and
-  only **Create Card** (without copying from or linking to the triggering card) and the outgoing actions. A rule
+  only **Create Card** (without copying from or linking to the triggering card; its title, Description and fields
+  filled from the payload, [Create Card's Description and fields](#create-cards-description-and-fields)) and the
+  outgoing actions. A rule
   whose steps need a card, called with none, logs one **Skipped** run, "No cards named: this rule's steps need a
   card". The builder says which a rule is under its address: "Name cards in the call to run on them; with none, it
   runs once with no card." or "Its steps change a card, so the call must name cards." In a run with no card,
@@ -508,7 +510,8 @@ waits for ("Set a field Today", "to a column"), beside the step's "Pick a field"
 | **Flag**, **Unflag**            | flags or unflags the card                                                                                 |
 | **Archive**                     | archives the card                                                                                         |
 | **Create Card**                 | adds a card of a chosen type, with a title (values allowed), to a column, optionally copying the          |
-|                                 | triggering card's assignee, labels and due date, and optionally linking it through a Card field           |
+|                                 | triggering card's assignee, labels and due date, and optionally linking it through a Card field;          |
+|                                 | optionally with a Description and some of its type's fields set from text (values allowed; below)         |
 | **Send Email**                  | emails the assignee, whoever triggered it, a chosen person, or 1 to 10 **typed-in addresses**,            |
 |                                 | with a subject and a short body (values allowed) and a link to the card; a person of the plan             |
 |                                 | gets it only with an account, and the email                                                               |
@@ -544,6 +547,46 @@ waits for ("Set a field Today", "to a column"), beside the step's "Pick a field"
 | **Summarise Card** (AI)         | writes a short plain-text summary of the card to a comment, or to a text field (below)                    |
 | **Suggest Card Type** (AI)      | picks one of the plan's card types from the card's text, and sets it or comments the suggestion           |
 | **Triage** (AI)                 | sets the priority and adds up to 3 of the plan's labels, from the card's text                             |
+
+### Create Card's Description and fields
+
+A Create Card step may also fill in the new card, so a rule that makes cards from something outside the plan (an
+Incoming Webhook's payload, a form's answers, an email) lands them complete: "Create a Feedback card in Received with
+its Description and 5 fields set".
+
+- **Description**: text (values allowed, up to 2,000 characters as written), filled in when the card is made and cut
+  at the Description's 10,000 characters. Text that fills in to nothing leaves the Description empty.
+- **Set Fields**: up to **20** of the chosen card type's custom fields, each once, each from text (values allowed, up
+  to 2,000 characters as written). Only these kinds take one, read from the filled-in text (spaces at either end
+  dropped):
+  - **Text** and **Long Text**: the text, cut at the field's limit (2,000 characters for Text, 10,000 for Long Text).
+  - **Choice**: the option whose name the text is, any case; the field keeps the option as the type names it. Text
+    that is no option leaves the field empty. A rule never adds an option.
+  - **Link**: an `http://` or `https://` address; anything else leaves the field empty.
+  - **Email**: an email address as an Email field keeps one (`name@domain.tld`, no spaces, up to 254 characters);
+    anything else leaves the field empty.
+  - **Image**: the id of a picture at liveworkspace's media service (1 to 200 characters, each a letter, a digit, `-`
+    or `_`), stored as the field's value as a person's upload is
+    ([Image fields](item-types.md#image-fields)); anything else leaves the field empty. A rule records no grant for
+    the picture, so a caller can never make a plan serve a picture it names: the picture shows to whoever the media
+    service's own read rule lets see it, its owner and, for a team's picture, the team's members (liveworkspace's
+    feedback uploads its screenshot as the Feedback plan's owner, so that plan's people see it). Someone viewing
+    through a share link sees no picture a rule placed unless someone uploads it on the card.
+- **Empty is never a failure.** Text that fills in to nothing (a webhook's `""`, a value the payload lacks) leaves its
+  field empty, and so does text a field can't take: the card is still made, and the run's line says which fields were
+  left empty and why ("Create Feedback "Slow board" (left empty: Feeling, no such option)"). Only a field the card
+  type requires, left empty, fails the run, as any Create Card missing it does.
+- **What is checked on save.** A field the chosen type holds but whose kind is none of the above (a Number, a Person,
+  a Card field) is refused, naming it ("Priority Score is a Number field: Create Card sets Text, Long Text, Choice,
+  Link, Email and Image fields"), and so is a field of another type ("A Feedback card has no Severity"). A field gone
+  from the plan since is not a refusal: the rule needs attention, and a run fails on it as a Set Field's does ("Field
+  f-feeling is gone").
+- **In the builder**, Create Card's panel has, under **Title**, a **Description** field and then **Set Fields**: a row
+  per field, the field's name over its text (each with **Insert a Value**, as the title's) and a **Remove {Field}**
+  button, then an **Add Field** picker offering the card type's fields of the kinds above not yet set. Changing the
+  card type drops the rows the new type lacks. A type with no such field shows no Set Fields.
+- It works in every rule that may hold Create Card, not only an Incoming Webhook's: a card trigger's title, Description
+  and fields can read `{{card.…}}` values too.
 
 ### Wait
 
@@ -1702,8 +1745,9 @@ answered, and what is offered follows the plan's **owner**, never the person loo
 | Incoming Webhook call body       | 16 KB, JSON                                     |
 | Incoming Webhook calls per rule  | 60 a minute                                     |
 | Cards one call names             | 10                                              |
-| A webhook value                  | 5 names deep, 500 characters                    |
+| A webhook value                  | 5 names deep, 2,000 characters                  |
 | Addresses one Send Email types   | 10                                              |
+| Fields one Create Card sets      | 20                                              |
 | Emails to typed-in addresses     | 50 per plan per UTC day                         |
 | Snapshots kept for rules         | 5                                               |
 | A snapshot step's name           | 120 characters                                  |

@@ -117,6 +117,7 @@ function actionNames(
         { kind: 'type', id: a.type },
         ...(a.status ? [{ kind: 'column' as const, id: a.status }] : []),
         ...(a.linkField ? [{ kind: 'field' as const, id: a.linkField }] : []),
+        ...(a.fields ?? []).map((f) => ({ kind: 'field' as const, id: f.field })),
       ];
     case 'email':
     case 'mention':

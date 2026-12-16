@@ -31,6 +31,7 @@ import {
 import {
   ITEM_CHECKLIST_MAX,
   ITEM_CHECKLIST_TEXT_MAX,
+  ITEM_DESCRIPTION_MAX,
   ITEM_LABELS_MAX,
   ITEM_TITLE_MAX,
 } from '../limits';
@@ -73,6 +74,8 @@ import { branchWords, notifyChip, waitWords } from './sentence';
 import { addressWords } from '@liveworkspace/automations';
 import { Failed, fail, failGone, fieldKind, setValueOf } from './set-value';
 import { planAi } from './ai-steps';
+import { createFieldValue, isCreateFieldKind } from './create-fields';
+import type { ItemTypeDef } from '../item-types';
 import {
   walkOf,
   type Plan,
@@ -321,8 +324,44 @@ function createCard(a: Extract<AutomationAction, { kind: 'create_card' }>, w: Wa
     if (!def) return noCardField(a.linkField, type.label, w);
     fields[a.linkField] = def.multiple ? [plan.card.id] : plan.card.id;
   }
+  const empty = fillCreated(a, fields, type, w);
   plan.created.push({ type: type.id, ...(a.status ? { status: a.status } : {}), fields });
-  plan.line(`Create ${typeName(o, type.id)} "${fields['title'] as string}"`);
+  const note = empty.length ? ` (left empty: ${empty.join('; ')})` : '';
+  plan.line(`Create ${typeName(o, type.id)} "${fields['title'] as string}"${note}`);
+}
+
+// Create Card's Description and fields (spec "Create Card's Description and fields"), each from its filled-in text:
+// written into `fields`, the ones left empty for a reason answered ("Feeling, no such option"). A field gone from the
+// plan fails the run, as a Set Field's does.
+function fillCreated(
+  a: Extract<AutomationAction, { kind: 'create_card' }>,
+  fields: ItemFields,
+  type: ItemTypeDef,
+  w: Walk,
+): string[] {
+  const fill = (text: string) => fillValues(text, { ...w.values, card: w.plan.card });
+  if (a.description !== undefined) {
+    const description = cutText(fill(a.description).trim(), ITEM_DESCRIPTION_MAX);
+    if (description) fields['description'] = description;
+  }
+  const empty: string[] = [];
+  for (const set of a.fields ?? []) {
+    if (!planHasField(w.ctx.outline, set.field)) failGone({ kind: 'field', id: set.field });
+    const def = type.custom?.find((f) => f.id === set.field);
+    const name = fieldName(w.ctx.outline, set.field, type);
+    if (!def || !type.fields.includes(def.id)) {
+      empty.push(`${name}, not on a ${type.label} card`);
+      continue;
+    }
+    if (!isCreateFieldKind(def.kind)) {
+      empty.push(`${name}, a field a rule never sets`);
+      continue;
+    }
+    const read = createFieldValue(def, fill(set.text));
+    if ('value' in read) fields[def.id] = read.value;
+    else if (read.empty) empty.push(`${name}, ${read.empty}`);
+  }
+  return empty;
 }
 
 // A Card field the card's type lacks: gone from the plan (its id kept for agents), else named.

@@ -13,7 +13,8 @@ import { webhookPathOf, type WebhookValue, type WebhookValues } from './webhook-
 // Limits (spec "Runs, limits and loops").
 export const WEBHOOK_BODY_MAX = 16 * 1024;
 export const WEBHOOK_CALLS_PER_MINUTE = 60;
-export const WEBHOOK_VALUE_MAX = 500;
+// 2,000 characters: room for a paragraph of feedback text (Work Tracker 1583), and the 16 KB body bounds them all.
+export const WEBHOOK_VALUE_MAX = 2_000;
 // The secret: `lwh_` and base64url of 64 random bytes (86 characters), so it is longer than HMAC-SHA256's 64-byte
 // block and HMAC(secret) is HMAC(SHA-256(secret)) (RFC 2104 §2): the item keeps only the hash and still checks a
 // signature keyed with the secret.

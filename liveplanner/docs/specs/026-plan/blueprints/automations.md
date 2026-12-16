@@ -824,7 +824,7 @@ type WebhookValues = Record<string, string | number | boolean>;  // incoming.ts,
   Participant or agent, and nobody to assign).
 - `incoming.ts` (pure): the constants `WEBHOOK_BODY_MAX = 16_384`, `WEBHOOK_CARDS_MAX = 10`,
   `WEBHOOK_CALLS_PER_MINUTE = 60`, `WEBHOOK_PATH_DEPTH_MAX = 5`, `WEBHOOK_PATH_NAME_MAX = 64`,
-  `WEBHOOK_VALUE_MAX = 500`; `webhookPathOf(name)` (the segments of `webhook.<path>`, or null; a split and one
+  `WEBHOOK_VALUE_MAX = 2_000`; `webhookPathOf(name)` (the segments of `webhook.<path>`, or null; a split and one
   anchored character-class test per segment, never a backtracking pattern), `webhookPathsIn(steps)` (every
   `{{webhook.…}}` the steps' text names), `webhookValues(payload, paths)` (each path read: a string cut at 500, a
   number, a boolean; anything else left out), `readHookBody(raw)` (`{ cards: number[] | null; payload }` or
@@ -1474,6 +1474,60 @@ email-optout.ts`): static, reads `?p=&t=`, one **Unsubscribe** button that POSTs
 - **Cost**: a run with no addresses email pays nothing new. One with one pays at most 10 primary-key reads and two
   writes on the room's SQLite, and one email per address in the background; the day's table keeps two rows, the
   addresses table at most 50 new rows a day.
+
+## Create Card's Description and fields (Work Tracker 1583)
+
+Spec: automations.md "Create Card's Description and fields". So an Incoming Webhook rule (liveworkspace's Feedback
+plan's "Feedback From the Apps") makes a whole card from the payload.
+
+- **Shape** (`packages/items/src/automation/types.ts`): Create Card gains `description?: string` and `fields?:
+AutomationCreateField[]`, `AutomationCreateField = { field: string; text: string }` (a custom field id; text with
+  values). `AUTOMATION_CREATE_FIELDS_MAX = 20`. Both absent on every rule saved before; nothing migrates.
+- **The check** (`validate.ts`): `description` is read as text (values of the rule's place, up to
+  `AUTOMATION_TEXT_MAX`, empty allowed and then dropped); `fields` a list of 1 to 20 (an empty list dropped), each
+  `{ field: id, text }` with text 1 to `AUTOMATION_TEXT_MAX` (values allowed), a field named twice refused at
+  `steps.N.fields.I.field` ("sets each field once"). A list past 20 is refused at `steps.N.fields`.
+- **On save, against the plan's types** (`set-field-check.ts`): `ruleSetsFields` is also true for a rule whose Create
+  Card (top level; Create Card is never in a branch or an If) holds `fields`, so the route (`automation-routes.ts`
+  `bodyOf`, Test on a Card's `testSetFieldRefusal`), the copy (`automation-copy.ts`) and a drafted plan's rules
+  (`plan-draft-rules.ts`) all read the types and call `setFieldRefusal`, which also answers `createFieldRefusal`: with
+  the type found, a field it lacks while another type holds it is refused at `steps.N.fields.I.field` ("A Feedback
+  card has no Severity"), a field it holds of another kind refused there too ("Score is a Number field: Create Card
+  sets Text, Long Text, Choice, Link, Email and Image fields"). A type or field the plan lacks altogether is left to
+  attention (`attention.ts` names each `fields[].field` as a `field` need).
+- **Reading a value** (new `create-fields.ts`, pure): `CREATE_FIELD_KINDS = ['text', 'longtext', 'choice', 'link',
+'email', 'image']`, `CREATE_FIELD_KIND_WORDS`, `isWebAddress(text)` (no white space, `new URL` in a try, the
+  protocol `http:` or `https:`, a host), `isMediaImageId(text)` (1 to `MEDIA_IMAGE_ID_MAX` = 200, the api's
+  `IMAGE_ID_MAX`, each character checked left to right against `A-Z a-z 0-9 - _`; no pattern), and
+  `createFieldValue(def, filled)`: `{ value }` or `{ empty: reason }` where filled text trimmed to `''` is `{ empty:
+'' }` (no reason, no note), Text cut at `AUTOMATION_TEXT_MAX`, Long Text at `ITEM_LONG_TEXT_MAX`, Choice the option
+  whose name equals it case-insensitively (`"no such option"` otherwise), Link `isWebAddress` (`"not a web address"`),
+  Email `isEmailAddress` (`"not an email address"`), Image `imageFieldValue(def, [id])` when `isMediaImageId` (`"not a
+picture id"`). No grant is recorded for the picture (`card_image_grants` is written only by a person's upload).
+- **The run** (`plan-actions.ts` `createCard`): after the title, the Description is `cutText(fill(description).trim(),
+ITEM_DESCRIPTION_MAX)` when not empty; then each field: the plan lacks it, `failGone({ kind: 'field' })`; the type
+  lacks it or its kind is not in `CREATE_FIELD_KINDS`, left empty with a note; else `createFieldValue` on the filled
+  text (values read against the triggering card, or nothing in a cardless run). The line stays `Create <Type>
+"<title>"`, followed by ` (left empty: Feeling, no such option; Page, not a web address)` when any field with text
+  was left empty for a reason. The api (`automation-writes.ts` `createCard`) writes `planned.fields` unchanged: a
+  required field left empty fails there as before.
+- **Readers kept in step**: `named.ts` names `fields[].field` through `typeField(type, …)` (the type named first), so
+  the CLI's `rule add` takes field names; `ai-draft.ts` drafts `description` (`AUTOMATION_TEXT_MAX`) and each field's
+  text like the title; `rule-format.ts` names `"description"?` and `"fields"?:[{"field","text"}, up to 20]`;
+  `sentence.ts` `actionChip` reads "Create Feedback (Description and 5 Fields)" ("1 Field", "Description" alone,
+  "5 Fields" alone); `incoming.ts` `runsWithoutCard` is unchanged (fields never read the triggering card but by
+  values, which read nothing there). `webhookPathsIn` already walks every string of a step. The OpenAPI schema is
+  regenerated (`pnpm --filter @liveplanner/api gen:openapi`).
+- **The builder** (`apps/editor/components/automations/step-panels/CreateCardPanel.tsx`): under **Title**, a
+  **Description** `ValueTextField` (multiline, Insert a Value as the title's); then **Set Fields**: a row per field,
+  each a `ValueTextField` labelled with the field's name and a **Remove {Field}** ghost button (44 px on a phone,
+  32 px from `sm`), then an **Add Field** select listing the chosen type's fields of those kinds not yet set
+  (hidden when none is left or 20 are set). Changing the card type drops the fields the new type lacks. A field the
+  type no longer holds keeps its row, labelled "A Field No Longer Here".
+- **Tests**: `create-fields.test.ts` (each kind, empty, unknown option, bad address and email, image ids, Several
+  Images), `validate.test.ts`, `set-field-check.test.ts`, `plan-actions.test.ts` (a webhook run filling every field,
+  empty strings, the note), `named.test.ts`, `sentence.test.ts`, `ai-draft.test.ts`, `rule-format.test.ts`,
+  `attention.test.ts`, and the editor's `CreateCardPanel.test.tsx` (Add Field, Remove, Insert a Value).
 
 ## Put away (Work Tracker 785)
 

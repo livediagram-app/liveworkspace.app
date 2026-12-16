@@ -257,6 +257,11 @@ export type AutomationRecipient = { assignee: true } | { trigger: true } | { per
 // Send Email's: a person as above, or 1 to 10 typed-in addresses (lower case, each once; email-addresses.ts).
 export type AutomationEmailRecipient = AutomationRecipient | { addresses: string[] };
 
+// One field a Create Card sets on the new card: a custom field id and its text (values allowed).
+export type AutomationCreateField = { field: string; text: string };
+// The most fields one Create Card sets (automations.md "Limits").
+export const AUTOMATION_CREATE_FIELDS_MAX = 20;
+
 export type AutomationAction =
   | { kind: 'move'; status: string }
   | { kind: 'set_field'; field: string; value: AutomationSetValue }
@@ -276,6 +281,10 @@ export type AutomationAction =
       copy?: ('assignee' | 'labels' | 'due')[];
       // A Card field on the new card that points back at the triggering card.
       linkField?: string;
+      // The new card's Description and some of its custom fields, each from text with values (automations.md
+      // "Create Card's Description and fields"; create-fields.ts reads each).
+      description?: string;
+      fields?: AutomationCreateField[];
     }
   | { kind: 'email'; to: AutomationEmailRecipient; subject: string; body: string }
   // `map`: explicit source field to new-type field mappings (item-types.md "Explicit mappings"); absent on older rules.

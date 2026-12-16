@@ -1,9 +1,18 @@
 'use client';
 
-// Create a Card (docs/specs/026-plan/automations.md "Actions"): its card type, title (values allowed), column, what
-// it copies from the triggering card, and a Card field on the new card that points back at it.
+// Create a Card (docs/specs/026-plan/automations.md "Actions", "Create Card's Description and fields"): its card type,
+// title, Description and some of its fields (each text with values), column, what it copies from the triggering card,
+// and a Card field on the new card that points back at it.
 
-import type { AutomationAction } from '@liveplanner/items';
+import {
+  AUTOMATION_CREATE_FIELDS_MAX,
+  AUTOMATION_TEXT_MAX,
+  isCreateFieldKind,
+  type AutomationAction,
+  type AutomationCreateField,
+  type ItemTypeDef,
+} from '@liveplanner/items';
+import { Button, CloseIcon } from '@liveplanner/ui';
 import type { AutomationOutline } from '../automation-outline';
 import { ValueTextField } from '@liveworkspace/automations-ui/ValueInsert';
 import {
@@ -36,6 +45,15 @@ export function CreateCardPanel({
   const cardFields = (type?.custom ?? []).filter((f) => f.kind === 'card');
   const { status: _s, ...noStatus } = action;
   const { linkField: _l, ...noLink } = action;
+  const { description: _d, ...noDescription } = action;
+  // A new type keeps only the fields it holds (none left: no list).
+  const retyped = (id: string): CreateCard => {
+    const next = { ...noLink, type: id };
+    const to = outline.types.find((t) => t.id === id);
+    const kept = (action.fields ?? []).filter((f) => to?.fields.includes(f.field));
+    const { fields: _f, ...bare } = next;
+    return kept.length ? { ...bare, fields: kept } : bare;
+  };
   return (
     <div className="flex flex-col gap-4">
       <PanelField label="Card Type">
@@ -43,7 +61,7 @@ export function CreateCardPanel({
           <PanelSelect
             id={id}
             value={action.type}
-            onChange={(e) => onChange({ ...noLink, type: e.target.value })}
+            onChange={(e) => onChange(retyped(e.target.value))}
           >
             {type ? null : <option value={action.type}>A card type no longer here</option>}
             {outline.types.map((t) => (
@@ -61,6 +79,23 @@ export function CreateCardPanel({
         value={action.title}
         invalid={invalid}
         onChange={(title) => onChange({ ...action, title })}
+      />
+      <ValueTextField
+        label="Description"
+        maxLength={AUTOMATION_TEXT_MAX}
+        value={action.description ?? ''}
+        onChange={(description) =>
+          onChange(description ? { ...action, description } : noDescription)
+        }
+      />
+      <SetFields
+        type={type}
+        fields={action.fields ?? []}
+        invalid={invalid}
+        onChange={(fields) => {
+          const { fields: _f, ...bare } = action;
+          onChange(fields.length ? { ...bare, fields } : bare);
+        }}
       />
       <PanelField label="Column">
         {(id) => (
@@ -113,5 +148,88 @@ export function CreateCardPanel({
         </PanelField>
       ) : null}
     </div>
+  );
+}
+
+// The fields of a type a Create Card may set: its custom Text, Long Text, Choice, Link, Email and Image fields.
+export const settableFields = (type: Pick<ItemTypeDef, 'fields' | 'custom'> | undefined) =>
+  type
+    ? (type.custom ?? []).filter((f) => type.fields.includes(f.id) && isCreateFieldKind(f.kind))
+    : [];
+
+// Set Fields: a row per field (its name, its text with Insert a Value, Remove), then Add Field.
+function SetFields({
+  type,
+  fields,
+  invalid,
+  onChange,
+}: {
+  type: Pick<ItemTypeDef, 'fields' | 'custom'> | undefined;
+  fields: readonly AutomationCreateField[];
+  invalid: boolean;
+  onChange: (next: AutomationCreateField[]) => void;
+}) {
+  const settable = settableFields(type);
+  const free = settable.filter((f) => !fields.some((s) => s.field === f.id));
+  const canAdd = free.length > 0 && fields.length < AUTOMATION_CREATE_FIELDS_MAX;
+  if (fields.length === 0 && settable.length === 0) return null;
+  const set = (i: number, text: string) =>
+    onChange(fields.map((f, j) => (j === i ? { ...f, text } : f)));
+  return (
+    <fieldset className="flex flex-col gap-2" data-create-fields="">
+      <legend className="mb-1.5 text-[12px] font-semibold text-slate-700 dark:text-slate-200">
+        Set Fields
+      </legend>
+      {fields.length ? (
+        <ol className="flex flex-col gap-2">
+          {fields.map((f, i) => {
+            const def = settable.find((d) => d.id === f.field);
+            const name = def?.label ?? 'A Field No Longer Here';
+            return (
+              <li key={f.field} className="flex items-end gap-1.5">
+                <div className="min-w-0 flex-1">
+                  <ValueTextField
+                    label={name}
+                    multiline={def?.kind === 'longtext'}
+                    maxLength={AUTOMATION_TEXT_MAX}
+                    value={f.text}
+                    invalid={invalid && !f.text.trim()}
+                    onChange={(text) => set(i, text)}
+                  />
+                </div>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="mb-0.5 size-11 shrink-0 px-0 sm:size-9"
+                  aria-label={`Remove ${name}`}
+                  onClick={() => onChange(fields.filter((_, j) => j !== i))}
+                >
+                  <CloseIcon size={14} aria-hidden />
+                </Button>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+      {canAdd ? (
+        <PanelSelect
+          aria-label="Add Field"
+          value=""
+          onChange={(e) => {
+            if (e.target.value) onChange([...fields, { field: e.target.value, text: '' }]);
+          }}
+        >
+          <option value="">Add Field…</option>
+          {free.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label}
+            </option>
+          ))}
+        </PanelSelect>
+      ) : null}
+      <p className="text-[12px] text-slate-500 dark:text-slate-400">
+        A value the field can’t take, or one that is empty, leaves the field empty.
+      </p>
+    </fieldset>
   );
 }

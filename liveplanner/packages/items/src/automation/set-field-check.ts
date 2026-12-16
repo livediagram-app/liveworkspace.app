@@ -1,13 +1,15 @@
 // Automations: a Set Field step checked against the plan's card types when a rule is saved (docs/specs/026-plan/
 // automations.md "Actions"; blueprint automations.md "Files"). A Checkbox field (Flagged and Archived too) is set to
 // Yes or No, or from a value filled in or another field: any other text, a number, a day or a list is refused,
-// naming the field and the step, as readRuleBody refuses a part. The api reads the plan's types only for a rule that
-// holds a Set Field. Pure.
+// naming the field and the step, as readRuleBody refuses a part. A Create Card's fields are checked against its card
+// type too (automations.md "Create Card's Description and fields"). The api reads the plan's types only for a rule
+// that holds a Set Field or a Create Card that sets fields. Pure.
 
 import type { ItemTypeDef } from '../item-types';
 import { typeFieldLabel } from '../built-in-field-labels';
 import type { AutomationAction, AutomationRuleBody, AutomationStep } from './types';
 import { checkboxOf, fieldKind } from './set-value';
+import { CREATE_FIELD_KIND_WORDS, CREATE_FIELD_KINDS, isCreateFieldKind } from './create-fields';
 
 type SetField = Extract<AutomationAction, { kind: 'set_field' }>;
 
@@ -27,14 +29,51 @@ function setFieldsOf(steps: readonly AutomationStep[]): { a: SetField; path: str
   return out;
 }
 
-/** Whether the rule holds a Set Field anywhere (so its save reads the plan's types). */
+// Each Create Card that sets fields, with its path (Create Card is a top-level step only).
+const createsWithFields = (steps: readonly AutomationStep[]) =>
+  steps.flatMap((s, i) =>
+    s.kind === 'create_card' && s.fields?.length ? [{ a: s, path: `steps.${i}` }] : [],
+  );
+
+/** Whether the rule holds a Set Field anywhere, or a Create Card that sets fields (so its save reads the plan's
+ *  types). */
 export const ruleSetsFields = (rule: AutomationRuleBody): boolean =>
-  setFieldsOf(rule.steps).length > 0;
+  setFieldsOf(rule.steps).length > 0 || createsWithFields(rule.steps).length > 0;
+
+const KINDS_SAID = CREATE_FIELD_KINDS.map((k) => CREATE_FIELD_KIND_WORDS[k]);
+const SETS = `Create Card sets ${KINDS_SAID.slice(0, -1).join(', ')} and ${KINDS_SAID.at(-1)} fields`;
+
+/** The first field a Create Card sets that its card type can never take (another type's field, or a kind it never
+ *  sets), as a refusal; null when every one can. A type or field the plan lacks is attention's, not a refusal. */
+export function createFieldRefusal(
+  rule: AutomationRuleBody,
+  types: readonly Pick<ItemTypeDef, 'id' | 'label' | 'fields' | 'custom'>[],
+): { path: string; message: string } | null {
+  for (const { a, path } of createsWithFields(rule.steps)) {
+    const type = types.find((t) => t.id === a.type);
+    if (!type) continue;
+    for (const [i, set] of (a.fields ?? []).entries()) {
+      const def = type.custom?.find((f) => f.id === set.field);
+      const at = `${path}.fields.${i}.field`;
+      if (!def || !type.fields.includes(def.id)) {
+        const other = types.flatMap((t) => t.custom ?? []).find((f) => f.id === set.field);
+        if (other) return { path: at, message: `A ${type.label} card has no ${other.label}` };
+        continue;
+      }
+      if (!isCreateFieldKind(def.kind))
+        return {
+          path: at,
+          message: `${def.label} is a ${CREATE_FIELD_KIND_WORDS[def.kind] ?? def.kind} field: ${SETS}`,
+        };
+    }
+  }
+  return null;
+}
 
 /** The first Set Field whose value its field can never hold, as a refusal; null when every one can. */
 export function setFieldRefusal(
   rule: AutomationRuleBody,
-  types: readonly Pick<ItemTypeDef, 'custom'>[],
+  types: readonly Pick<ItemTypeDef, 'id' | 'label' | 'fields' | 'custom'>[],
 ): { path: string; message: string } | null {
   for (const { a, path } of setFieldsOf(rule.steps)) {
     const def = types.flatMap((t) => t.custom ?? []).find((f) => f.id === a.field);
@@ -46,5 +85,5 @@ export function setFieldRefusal(
       message: `${def?.label ?? typeFieldLabel(undefined, a.field)} is a Checkbox: set it to Yes or No`,
     };
   }
-  return null;
+  return createFieldRefusal(rule, types);
 }

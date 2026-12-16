@@ -5,6 +5,7 @@ import {
   type AutomationRule,
   type AutomationRun,
   type Item,
+  type ItemTypeDef,
 } from '@liveplanner/items';
 import type { AutomationSecretResponse, AutomationsListResponse } from '@liveplanner/api-schema';
 import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
@@ -452,6 +453,96 @@ describe('a call', () => {
       result: 'skipped',
       reason: "No cards named: this rule's steps need a card",
     });
+  });
+
+  // docs/specs/026-plan/automations.md "Create Card's Description and fields".
+  it('fills a made card’s Description and fields from the payload, empty strings leaving them empty', async () => {
+    const feedback: ItemTypeDef = {
+      id: 'feedback',
+      label: 'Feedback',
+      newTitle: 'New feedback',
+      glyph: 'task',
+      color: '#2563eb',
+      fields: ['title', 'description', 'status', 'f-shot', 'f-mail', 'f-feeling', 'f-page', 'f-n'],
+      custom: [
+        { id: 'f-shot', label: 'Screenshot', kind: 'image' },
+        { id: 'f-mail', label: 'Email Address', kind: 'email' },
+        { id: 'f-feeling', label: 'Feeling', kind: 'choice', options: ['Okay', 'Love It'] },
+        { id: 'f-page', label: 'Page', kind: 'link' },
+        { id: 'f-n', label: 'Score', kind: 'number' },
+      ],
+    };
+    await w.send('PUT', '/api/projects/A/item-types', {
+      itemTypes: { version: defaultCatalogue().version, types: [feedback] },
+    });
+    const step = (fields: { field: string; text: string }[]) => ({
+      kind: 'create_card' as const,
+      type: 'feedback',
+      title: '{{webhook.title}}',
+      description: '{{webhook.description}}',
+      fields,
+    });
+    const refused = await w.call('POST', '', {
+      name: 'Bad',
+      trigger: { kind: 'incoming_webhook' },
+      conditions: [],
+      steps: [step([{ field: 'f-n', text: '{{webhook.n}}' }])],
+      chain: false,
+      timeZone: 'UTC',
+    });
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toMatchObject({
+      error: 'automation_invalid',
+      path: 'steps.0.fields.0.field',
+    });
+    const rule = await incoming({
+      name: 'Feedback',
+      steps: [
+        step([
+          { field: 'f-shot', text: '{{webhook.screenshot}}' },
+          { field: 'f-mail', text: '{{webhook.email}}' },
+          { field: 'f-feeling', text: '{{webhook.feeling}}' },
+          { field: 'f-page', text: '{{webhook.page}}' },
+        ]),
+      ],
+    });
+    const { secret } = await secretOf(rule.id);
+    const send = (body: object) =>
+      hook(rule.id, { headers: bearer(secret), body: JSON.stringify(body) });
+    await send({
+      title: 'Slow',
+      description: 'Takes ages',
+      feeling: 'love it',
+      screenshot: '3f2a9c1e-7b4d-4e8a-9c0f-1a2b3c4d5e6f',
+      email: 'ana@example.com',
+      page: 'https://www.liveplanner.app/p/1',
+    });
+    await drain();
+    await send({
+      title: 'Quiet',
+      description: '',
+      feeling: '',
+      screenshot: '',
+      email: '',
+      page: '',
+    });
+    await drain();
+    const items = await w.items('A');
+    expect(items.find((i) => i.fields['title'] === 'Slow')?.fields).toMatchObject({
+      description: 'Takes ages',
+      'f-shot': '3f2a9c1e-7b4d-4e8a-9c0f-1a2b3c4d5e6f',
+      'f-mail': 'ana@example.com',
+      'f-feeling': 'Love It',
+      'f-page': 'https://www.liveplanner.app/p/1',
+    });
+    const quiet = items.find((i) => i.fields['title'] === 'Quiet')!;
+    for (const f of ['description', 'f-shot', 'f-mail', 'f-feeling', 'f-page'])
+      expect(quiet.fields[f]).toBeUndefined();
+    expect((await runs()).slice(0, 2).map((r) => r.result)).toEqual(['done', 'done']);
+    // No grant for the picture: only a person's upload records one.
+    expect(
+      plan().db.prepare('SELECT COUNT(*) AS n FROM card_image_grants').get() as { n: number },
+    ).toEqual({ n: 0 });
   });
 
   it('is refused a person: Who Did It and whoever triggered it can’t be saved on one', async () => {
