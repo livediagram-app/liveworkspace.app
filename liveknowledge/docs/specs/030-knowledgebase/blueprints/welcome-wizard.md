@@ -128,7 +128,7 @@ theme catalogue (`themeSwatch`), set as an inline `background`, never markup.
   semibold, truncated) and an 18px radio (`border-slate-500` unchosen; chosen `bg-brand-700` with a white tick, in
   the dark `bg-brand-400` with a slate-900 tick). Chosen: `border-brand-600 bg-brand-50` and a 3px `brand-600/18`
   ring (dark `border-brand-400 bg-brand-400/12`, ring `brand-400/28`). Focus: `outline-2 outline-offset-2
-  outline-brand-600` on the box (`has-[:focus-visible]`), `dark:outline-brand-300`. 6 rows of 48px and 8px gaps
+outline-brand-600` on the box (`has-[:focus-visible]`), `dark:outline-brand-300`. 6 rows of 48px and 8px gaps
   (328px) fit the steady body on a desktop.
 - AI Editing: `AiEditingChoices` and `AGENTS_NOTE`, unchanged.
 - Review Period: `ReviewPeriodRows` (with `asked` null; its `className` makes it `grid-cols-2` under `sm`, a column
