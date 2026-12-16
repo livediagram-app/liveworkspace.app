@@ -43,6 +43,16 @@ describe('ClosingCta', () => {
     expect(band.querySelector('[class*="lg:grid-cols"]')).toBeNull();
   });
 
+  it('stacks its two buttons full width on a phone, side by side from sm', () => {
+    renderBand('sky');
+    const links = screen.getAllByRole('link');
+    const row = links[0]!.parentElement!;
+    expect(row.className).toContain('flex-col');
+    expect(row.className).toContain('sm:flex-row');
+    expect(row.className).toContain('sm:justify-center');
+    for (const a of links) expect(a.className).toContain('justify-center');
+  });
+
   it('splits around the picture, which leads on a phone, and drops the checks there', () => {
     renderBand('violet', <span data-testid="art" />);
     const band = screen.getByRole('region', { name: 'Your next idea is one click away' });

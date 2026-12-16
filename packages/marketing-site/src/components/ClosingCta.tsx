@@ -7,7 +7,8 @@ import { lucideGlyph } from '@liveworkspace/ui';
 // fading down and the app's own colour pooling behind the invitation: an eyebrow, the heading, one line, the white
 // pill and its quiet partner, and the three checks. A template page hands in `art`, its picture: the band splits,
 // the words on the left and the template on the right, lit by the app colour; on a phone the picture comes first
-// and the checks drop out. Without art it is the landing pages' one centred column, as it always was.
+// and the checks drop out. Without art it is the landing pages' one centred column, as it always was. Below sm,
+// either way, the two buttons run the full width, one over the other.
 
 const ChevronIcon = lucideGlyph(lucideChevronRight, 16);
 const CheckIcon = lucideGlyph(lucideCheck, 16);
@@ -134,18 +135,18 @@ export function ClosingCta({
             {lead}
           </p>
           <div
-            className={`mt-8 flex flex-wrap justify-center gap-3${split ? ' lg:justify-start' : ''}`}
+            className={`mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center${split ? ' lg:justify-start' : ''}`}
           >
             <a
               href={primary.href}
-              className={`inline-flex h-12 items-center gap-1.5 rounded-full bg-white px-6 text-base font-semibold text-[#0b1026] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${tone.primary}`}
+              className={`inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-white px-6 text-base font-semibold text-[#0b1026] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${tone.primary}`}
             >
               <span className="text-optical-centre">{primary.label}</span>
               <ChevronIcon aria-hidden />
             </a>
             <a
               href={secondary.href}
-              className="inline-flex h-12 items-center rounded-full border border-white/20 px-6 text-base font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex h-12 items-center justify-center rounded-full border border-white/20 px-6 text-base font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <span className="text-optical-centre">{secondary.label}</span>
             </a>

@@ -101,7 +101,7 @@ Owner, 2026-11-21: "Each section on the landing page needs a drill-in page like 
 
 ### Closing CTA
 
-`StartDrawingCta`, on the deep band with the lime glow: "Start Your Knowledgebase", one line, **Start a Knowledgebase** (`/new`, `Home.Closing`) and **Browse Templates** (`/#templates`), then three ticks (Free for Everyone, Open Source, Works Offline). The band is `ClosingCta` (`../packages/marketing-site/src/components/ClosingCta.tsx`), shared by every product: this file passes its words, its tone and its checks (`CLOSING`), and the template pages end on the same band.
+`StartDrawingCta`, on the deep band with the lime glow: "Start Your Knowledgebase", one line, **Start a Knowledgebase** (`/new`, `Home.Closing`) and **Browse Templates** (`/#templates`), then three ticks (Free for Everyone, Open Source, Works Offline). The band is `ClosingCta` (`../packages/marketing-site/src/components/ClosingCta.tsx`), shared by every product: this file passes its words, its tone and its checks (`CLOSING`), and the template pages end on the same band. Below `sm` its two buttons run the full width, one over the other.
 
 ## Tone and brand
 
