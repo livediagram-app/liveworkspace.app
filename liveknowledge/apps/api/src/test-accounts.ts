@@ -47,6 +47,8 @@ export type FakeAccounts = {
   telemetry: TelemetryBatch['events'];
   // Answer every internal call with this status instead (an outage, a refusal).
   failWith: number | null;
+  // People who turned No AI on (ai-keys.md "No AI"): their key door and No AI door both say off.
+  aiOff: Set<string>;
 };
 
 const INTERNAL = '/api/account/internal';
@@ -72,6 +74,7 @@ export function stubAccounts(): FakeAccounts {
     madeTeams: [],
     documentCounts: new Map(),
     allowances: new Map(),
+    aiOff: new Set(),
     pushes: [],
     calls: [],
     telemetry: [],
@@ -175,6 +178,16 @@ export function stubAccounts(): FakeAccounts {
             role: people.find((p) => p.userId === userId)!.role,
           }));
         return answer({ teams });
+      }
+      case '/ai-off': {
+        const off = fake.aiOff.has(body.owner as string);
+        return answer({ off, by: off ? 'account' : null });
+      }
+      case '/ai-key': {
+        // No key of their own or their team's; off for a person with No AI on.
+        const owner = typeof body.owner === 'string' ? body.owner : null;
+        if (owner && fake.aiOff.has(owner)) return answer({ error: 'ai_off', by: 'account' }, 403);
+        return answer({ source: null });
       }
       case '/teams/organisation': {
         // A team's organisation for one person: none here, and its admins are the joined members with role admin.

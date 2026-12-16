@@ -208,6 +208,13 @@ export async function markShortAnswer(
   if (ai.builtIn) {
     const [counter] = await rowsOf<{ used: number }>(env, readCounter(MARK_SCOPE, dayOf(now)));
     if ((counter?.used ?? 0) >= COURSE_MARKS_PER_DAY) return null;
+    // Built-in AI spends a credit a mark, as Draft for Me does; the knowledgebase's own key spends none. Out of
+    // credits, the answer waits for a person.
+    const meta = await readDocumentMeta(env, documentId);
+    if (meta) {
+      const credit = await spendBuiltInCredit(env, meta, 'knowledgeCourseMark', 'edit');
+      if (!credit.ok) return null;
+    }
     await runAll(env, [bumpCounter(MARK_SCOPE, dayOf(now))]);
   }
   try {
