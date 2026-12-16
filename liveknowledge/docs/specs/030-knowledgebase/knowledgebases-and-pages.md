@@ -65,7 +65,7 @@ Web](publishing.md)): its "public site", never its "Public".
 - A tree is never a cycle: one read from storage is cut at its first page, which keeps the rest of it as its
   subpages. Reading is forgiving and every edit is checked: a move, an indent or an add that would break a limit
   is refused and changes nothing.
-- The tree is the Pages view of the left sidebar, beside For You and Recent ([The sidebar's views](sidebar-views.md)), replacing the tab bar: 264 px wide up to a 1,439 px window, stepping up to 272, 296
+- The tree is the Pages view of the left sidebar, beside Recent ([The sidebar's views](sidebar-views.md)), replacing the tab bar: 264 px wide up to a 1,439 px window, stepping up to 272, 296
   and 320 px from 1,440, 1,520 and 1,600 px, and resizable by dragging its right edge (double-click resets; the width
   is kept per browser), the shared rule in
   [Sidebar width](../../../../liveworkspace/docs/specs/011-workbench/sidebar-width.md). A title still cut off shows
@@ -91,6 +91,19 @@ Web](publishing.md)): its "public site", never its "Public".
   scroll stops there rather than moving the page behind (owner 2026-11-25, Work Tracker 1459: a two-finger scroll
   over the sidebar did nothing). Opening a page leaves the list scrolled where it was.
 - The bottom bar keeps what else stood in it (Tools, Settings, the appearance), where it stood.
+- **Who is on a page** shows in its row: the faces of the people and agents there (an agent wears the agent mark in its
+  owner's colour, [Agent presence](../024-agents/agent-presence.md)). **An agent working under a closed page shows on
+  that page's row** (owner 2026-12-16, Work Tracker 1883: "if a folder is collapsed always show it at the folder
+  level if its working on a child beneath it"): while a page with subpages is closed, an agent on any page beneath it,
+  at any depth, shows on the closed page's row, after the row's own faces. Opening the page moves the mark back down
+  to the page the agent is on (or to the next closed page on the way); closing it moves it up again. Several agents
+  beneath one closed page show as one mark, the first agent's face with a count of the rest ("+1"); hovering or
+  focusing it names who and where ("Working beneath: Priya Shah's Agent on Runbook; Sam Lee's Agent on
+  Expenses and Payroll"), and that sentence is its accessible name. An agent already on the closed page's own row is
+  not repeated in the mark. The mark goes when the agent stops, as its face on a page does. People are not rolled up:
+  a reader's face stays on the page they are on. In the phone's Pages sheet alike. Other products' collapsible
+  containers (the tab folders of livediagram, livedocuments, liveplanner, livedesign and livehuddle) already carry the
+  presence of their tucked-away tabs, agents included, on the folder's chip; the Explorer shows no presence.
 - The tree is a real tree for the keyboard (WAI-ARIA tree view), one Tab stop for the whole tree: Up and Down move
   through the rows, Home and End to the first and the last, Right opens a page or enters it, Left closes it or goes
   to its parent, Enter opens the page, F2 renames it, the menu key or Shift+F10 opens its menu, and typing a page's
