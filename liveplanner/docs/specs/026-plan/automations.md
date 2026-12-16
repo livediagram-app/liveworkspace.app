@@ -554,6 +554,10 @@ A Create Card step may also fill in the new card, so a rule that makes cards fro
 Incoming Webhook's payload, a form's answers, an email) lands them complete: "Create a Feedback card in Received with
 its Description and 5 fields set".
 
+In an Incoming Webhook rule the builder's Create Card panel offers nothing that needs a triggering card: no **Copy From
+This Card**, no **Link Back In**, and its Column's empty choice reads **The Card Type's Default Column** (where the
+new card goes with none chosen) rather than The Same Column.
+
 - **Description**: text (values allowed, up to 2,000 characters as written), filled in when the card is made and cut
   at the Description's 10,000 characters. Text that fills in to nothing leaves the Description empty.
 - **Set Fields**: up to **20** of the chosen card type's custom fields, each once, each from text (values allowed, up

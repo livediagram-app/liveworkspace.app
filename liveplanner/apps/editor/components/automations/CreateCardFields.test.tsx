@@ -48,12 +48,10 @@ const rule: AutomationRuleBody = {
   trigger: { kind: 'incoming_webhook' },
 };
 
-function Panel({ start }: { start: CreateCard }) {
+function Panel({ start, incoming = true }: { start: CreateCard; incoming?: boolean }) {
   const [a, setA] = useState(start);
   return (
-    <RuleContextProvider
-      value={{ incoming: true, ruleId: 'r1', hook: undefined, now: 0, body: rule }}
-    >
+    <RuleContextProvider value={{ incoming, ruleId: 'r1', hook: undefined, now: 0, body: rule }}>
       <CreateCardPanel
         action={a}
         outline={PLAN}
@@ -149,5 +147,17 @@ describe('Create Card’s Description and Set Fields', () => {
     const remove = await screen.findByRole('button', { name: 'Remove Email Address' });
     expect(remove.className).toContain('size-11');
     expect(remove.className).toContain('sm:size-9');
+  });
+
+  it('offers no card to copy from or share a column with in an Incoming Webhook rule', () => {
+    render(<Panel start={START} />);
+    expect(options('Column')[0]).toBe("The Card Type's Default Column");
+    expect(options('Column')).not.toContain('The Same Column');
+    expect(screen.queryByText('Copy From This Card')).toBeNull();
+    cleanup();
+    // A card trigger keeps both.
+    render(<Panel start={START} incoming={false} />);
+    expect(options('Column')[0]).toBe('The Same Column');
+    expect(screen.getByText('Copy From This Card')).toBeTruthy();
   });
 });

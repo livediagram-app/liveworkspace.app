@@ -15,6 +15,7 @@ import {
 import { Button, CloseIcon } from '@liveplanner/ui';
 import type { AutomationOutline } from '../automation-outline';
 import { ValueTextField } from '@liveworkspace/automations-ui/ValueInsert';
+import { useRuleContext } from '@liveworkspace/automations-ui/rule-context';
 import {
   ChipToggles,
   PanelField,
@@ -41,6 +42,10 @@ export function CreateCardPanel({
   outline: AutomationOutline;
   invalid: boolean;
 }) {
+  // An Incoming Webhook rule runs with no card when its call names none, the only way a Create Card rule of it runs
+  // (automations.md "Incoming Webhook"): there is no card to share a column with or copy from, so the panel offers
+  // neither. With no column chosen the new card goes to its type's default column.
+  const cardless = useRuleContext().incoming;
   const type = outline.types.find((t) => t.id === action.type);
   const cardFields = (type?.custom ?? []).filter((f) => f.kind === 'card');
   const { status: _s, ...noStatus } = action;
@@ -106,7 +111,9 @@ export function CreateCardPanel({
               onChange(e.target.value ? { ...action, status: e.target.value } : noStatus)
             }
           >
-            <option value="">The Same Column</option>
+            <option value="">
+              {cardless ? "The Card Type's Default Column" : 'The Same Column'}
+            </option>
             {action.status && !outline.columns.some((c) => c.status === action.status) ? (
               <option value={action.status}>A column no longer here</option>
             ) : null}
@@ -118,13 +125,15 @@ export function CreateCardPanel({
           </PanelSelect>
         )}
       </PanelField>
-      <ChipToggles
-        label="Copy From This Card"
-        options={COPIES}
-        value={action.copy ?? []}
-        onChange={(copy) => onChange({ ...action, copy: copy as Copy[] })}
-      />
-      {cardFields.length > 0 ? (
+      {cardless ? null : (
+        <ChipToggles
+          label="Copy From This Card"
+          options={COPIES}
+          value={action.copy ?? []}
+          onChange={(copy) => onChange({ ...action, copy: copy as Copy[] })}
+        />
+      )}
+      {cardFields.length > 0 && !cardless ? (
         <PanelField
           label="Link Back In"
           hint="A Card field on the new card that points at this one."
