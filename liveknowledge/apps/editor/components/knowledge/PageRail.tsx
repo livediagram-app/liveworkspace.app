@@ -130,7 +130,6 @@ function PageRailSections({ docked }: { docked: boolean }) {
   const writing = useEditorChrome((s) => writingOf(s.activeTab), sameWriting);
   const page = usePageKnowledge();
   const { people, nameOf } = useKnowledgePeople();
-  const score = usePageHealthScore(page);
   const reading = useCurrentHeading(writing.headings);
   // The heading picked in On This Page is current at once and stays so through its scroll, until the reader scrolls
   // the page themselves (WI-1359).
@@ -185,6 +184,7 @@ function PageRailSections({ docked }: { docked: boolean }) {
     (id: string | undefined) => (id ? colors?.[id] : undefined),
     [colors],
   );
+  const score = usePageHealthScore(page, people, nameOf, colorOf);
   const activity = (
     <PageActivity
       now={page.now}

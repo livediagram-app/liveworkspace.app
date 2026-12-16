@@ -6,6 +6,16 @@ import type { AskAiChoice } from './ask-ai-choice';
 
 export const BUILT_IN_LABEL = 'Built-In AI';
 
+/** What the next question costs, inside the AI pill after its name: "1 credit", "2 credits" (Work Tracker 1863). */
+export const pillCreditsWords = (credits: number): string =>
+  `${credits.toLocaleString('en')} credit${credits === 1 ? '' : 's'}`;
+
+/** The pill's spoken name: which AI answers, and what a question on it costs where it does. */
+export const answerWithName = (label: string, credits: number | null): string =>
+  credits === null
+    ? `Answer With: ${label}`
+    : `Answer With: ${label}, uses ${credits.toLocaleString('en')} AI credit${credits === 1 ? '' : 's'}`;
+
 /** The app's item in a sentence ("canvas", "plan") and as a title ("Canvas"). */
 export const itemWords = (app: AppName): { noun: string; lower: string } => {
   const { noun } = APP_ITEMS[app];

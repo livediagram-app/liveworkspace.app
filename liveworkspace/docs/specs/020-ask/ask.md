@@ -212,8 +212,9 @@ AI also spends **1 AI credit** (`AI_CREDIT_COSTS.ask`), as liveknowledge's Ask d
   be checked. Try again in a moment." A service out of reach lets the question through, as every spend does.
 - **A key spends no credits**, the person's or their team's. Nor does anything with Pro off: the route makes no call
   to the index or the subscription service, and the tool shows nothing new.
-- **The tool says the cost** with Pro on, while the next question runs on built-in AI: a quiet "Uses 1 AI credit"
-  under the field. Nothing with Pro off, or on a key.
+- **The tool says the cost** with Pro on, while the next question runs on built-in AI: inside the AI pill, after its
+  name, "Built-In AI · 1 credit" (the pill's spoken name "Answer With: Built-In AI, uses 1 AI credit"), never a row of
+  its own under the field (Work Tracker 1863). Nothing with Pro off, or on a key.
 
 ## In each app
 

@@ -15,7 +15,7 @@ import {
 } from '@liveworkspace/ask/composer';
 import { AiSignedOut, AiTryList, AiTurn } from '@liveworkspace/ask/ai-turn-views';
 import { useAiSource, type AiSourceEvent } from '@liveworkspace/settings-ui/ai-source';
-import { AI_CREDIT_COSTS, usesAiCredits } from '@liveworkspace/subscription';
+import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { Callout } from '@liveworkspace/ui/callout';
 import {
@@ -299,13 +299,11 @@ function AiDrawSession({ documentId }: { documentId: string }) {
           onAsk={send}
           onStop={run.stop}
           onNewChat={turns.length > 0 ? run.clear : null}
-          cost={
-            proOn() && view.using === 'built-in' ? usesAiCredits(AI_CREDIT_COSTS.diagramDraw) : null
-          }
           pill={
             <AnswerWith
               app="livediagram"
               view={view}
+              credits={proOn() ? AI_CREDIT_COSTS.diagramDraw : null}
               manage={act}
               onPick={(next) => {
                 track('UI', 'Changed', next === 'built-in' ? 'AskAiBuiltIn' : 'AskAiKey');

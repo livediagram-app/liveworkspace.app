@@ -386,7 +386,10 @@ describe('Ask AI, AI credits (020-ask "AI credits")', () => {
     unmount();
     setProForTests(true);
     const on = render(<AskTool host={hostOf()} ctx={ctx} />);
-    expect(screen.getByText('Uses 1 AI credit')).toBeTruthy();
+    // In the AI pill (Work Tracker 1863), never a row of its own under the box.
+    const pill = screen.getByRole('button', { name: 'Answer With: Built-In AI, uses 1 AI credit' });
+    expect(pill.querySelector('[data-ask-credits]')!.textContent).toBe('·1 credit');
+    expect(screen.queryByText('Uses 1 AI credit')).toBeNull();
     on.unmount();
     mocks.line = {
       kind: 'key',

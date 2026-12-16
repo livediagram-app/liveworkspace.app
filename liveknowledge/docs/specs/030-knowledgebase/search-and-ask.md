@@ -450,8 +450,10 @@ share link's visitor, a page's link and a Community post's reader get pages alon
     the key that applies: the knowledgebase's key opens AI Settings for an Editor; built-in AI, a person's own key or
     a first key open Settings › AI over the view. A team's key, or the knowledgebase's for a Participant or a Viewer,
     has no such action.
-  - **With Pro on and built-in AI answering**, the box's foot says the cost ("Uses 1 AI credit · 480 left this
-    month"); once the month is used the notice under the box says so instead.
+  - **With Pro on and built-in AI answering**, the AI pill says the cost after its name ("Built-In AI · 1 credit",
+    Work Tracker 1863), and once an answer has told the month, Answer With's Built-In AI row adds what is left
+    ("Included, uses AI credits · 480 left this month"). Once the month is used the pill drops the cost and the
+    notice under the box says so instead.
   - Under the box, one quiet line: answers come from the knowledgebase and its connected items, so check the
     sources.
 - **Save as Page** makes a subpage of a page the person chooses, titled from the question, holding the answer

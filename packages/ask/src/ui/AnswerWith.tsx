@@ -1,7 +1,8 @@
 'use client';
 
 // Which AI answers, in the question field (liveworkspace/docs/specs/020-ask/ask.md "Choosing which AI answers"): a
-// pill that says it ("Built-In AI", or the key's model and whose it is), opening Answer With, where the person picks
+// pill that says it ("Built-In AI", or the key's model and whose it is), and with Pro on what a built-in question costs
+// ("Built-In AI · 1 credit", never a row of its own under the box: Work Tracker 1863), opening Answer With, where the person picks
 // between built-in AI and the key that applies, and goes to Settings › AI to add or change a key. The choice applies
 // to the next question, mid-chat too.
 import { useState } from 'react';
@@ -14,7 +15,13 @@ import {
 } from '@liveworkspace/workbench/components/primitives/OptionRows';
 import type { AskAiChoice } from './ask-ai-choice';
 import { AlertIcon, KeyIcon, MenuChevronIcon } from './ask-icons';
-import { BUILT_IN_LABEL, builtInDetail, type AskAiView } from './ask-words';
+import {
+  BUILT_IN_LABEL,
+  answerWithName,
+  builtInDetail,
+  pillCreditsWords,
+  type AskAiView,
+} from './ask-words';
 
 const ANSWER_WITH_WIDTH_PX = 400;
 
@@ -32,6 +39,7 @@ export function AnswerWith({
   onPick,
   builtIn = true,
   builtInDetail: detail,
+  credits = null,
 }: {
   app: AppName;
   view: AskAiView;
@@ -39,6 +47,9 @@ export function AnswerWith({
   builtIn?: boolean;
   /** Built-in AI's row's words, in place of "Included with <app>, with daily limits". */
   builtInDetail?: string;
+  /** What the next question costs on built-in AI, with Pro on (`AI_CREDIT_COSTS`); null with Pro off or once the
+   *  month is used. Shown only while built-in AI answers: a key spends none. */
+  credits?: number | null;
   /** Opens Settings › AI; null for someone who cannot change what applies (a member of a team with a key). */
   manage: (() => void) | null;
   onPick: (choice: AskAiChoice) => void;
@@ -53,6 +64,7 @@ export function AnswerWith({
       />
     );
   const failed = view.using === 'failed';
+  const cost = view.using === 'built-in' && credits !== null && credits > 0 ? credits : null;
   const rows: OptionRow[] = [
     ...(builtIn || !view.key
       ? [
@@ -97,7 +109,7 @@ export function AnswerWith({
         data-ask-ai={view.using}
         aria-haspopup="dialog"
         aria-expanded={anchor !== null}
-        aria-label={`Answer With: ${view.label}`}
+        aria-label={answerWithName(view.label, cost)}
         onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
         className={`${PILL} ${failed ? '!bg-amber-100 !text-amber-900 dark:!bg-amber-500/20 dark:!text-amber-100' : ''}`}
       >
@@ -111,6 +123,17 @@ export function AnswerWith({
           )}
         </span>
         <span className="text-optical-line min-w-0 truncate">{view.label}</span>
+        {cost !== null ? (
+          <span
+            data-ask-credits=""
+            className="text-optical-line shrink-0 whitespace-nowrap font-medium text-slate-600 dark:text-slate-300"
+          >
+            <span aria-hidden className="mr-1.5">
+              ·
+            </span>
+            {pillCreditsWords(cost)}
+          </span>
+        ) : null}
         <MenuChevronIcon aria-hidden className="shrink-0" />
       </button>
       {anchor ? (

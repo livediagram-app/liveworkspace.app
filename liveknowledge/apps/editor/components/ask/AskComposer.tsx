@@ -51,8 +51,9 @@ export function AskComposer({
   manageAi: boolean;
   /** The last answer's failure: a key the provider refused turns the pill to Key Needs Attention. */
   failure: KnowledgeCallFailure | null;
-  /** With Pro on and built-in AI answering, what the next question costs. */
-  cost: string | null;
+  /** With Pro on, what the next question costs on built-in AI (`useAiCreditsCost`): in the AI pill, and what is left
+   *  after Built-In AI's row in Answer With. */
+  cost: { credits: number; left: string | null } | null;
 }) {
   const { line, act } = useKnowledgeAiSource({ state: ai, who, documentId, manageAi, failure });
   const choice = useAskAiChoice(who, documentId);
@@ -77,13 +78,19 @@ export function AskComposer({
         maxFieldHeight={MAX_FIELD_HEIGHT_PX}
         // Opening Ask leaves the caret where it was: on a phone the keyboard would cover the chats.
         autoFocus={false}
-        cost={view.using === 'built-in' ? cost : null}
         pill={
           <AnswerWith
             app="liveknowledge"
             view={view}
             builtIn={builtIn}
-            builtInDetail={tier ? BUILT_IN_CREDITS_DETAIL : BUILT_IN_DETAIL}
+            builtInDetail={
+              tier
+                ? cost?.left
+                  ? `${BUILT_IN_CREDITS_DETAIL} · ${cost.left}`
+                  : BUILT_IN_CREDITS_DETAIL
+                : BUILT_IN_DETAIL
+            }
+            credits={cost?.credits ?? null}
             manage={act}
             onPick={(next) => {
               track('UI', 'Changed', next === 'built-in' ? 'AskAiBuiltIn' : 'AskAiKey');

@@ -34,6 +34,7 @@ import type { PageStamp } from '@/lib/knowledge/page-makers';
 import { AiWriterMark } from '@liveworkspace/ui/ai-writer-mark';
 import { AN_AGENT, agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { ReadByAgentsButton } from './ReadByAgents';
+import { ownerOptionsOf } from './owner-options';
 import { Collapse } from './Collapse';
 import type { PageAgentReads } from '@liveknowledge/api-schema';
 import type { KnowledgePerson } from './usePageKnowledge';
@@ -467,10 +468,7 @@ export function PageHealthCard({
   const verifier = nameOf(verifiedBy);
   // An owner outside the people the editor offers still shows as chosen, by the name the page's health read brought
   // (owner 2026-11-22: "Someone Else" for a known teammate), else "Someone Else".
-  const ownerOptions =
-    owner && !people.some((p) => p.id === owner)
-      ? [...people, { id: owner, name: ownerName ?? 'Someone Else' }]
-      : people;
+  const ownerOptions = ownerOptionsOf(people, owner, ownerName);
   // Verification off (a Review Period of Never, verification.md): no state panel, no Last Verified, no Review Due,
   // no Verify. Owner and the Review Period stay, so the period can be set again from here.
   const panel = trust.state === 'off' ? undefined : trust.state;

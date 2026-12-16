@@ -76,17 +76,17 @@ costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowled
   conflict checks, drafted pages, Describe to Set Up, Describe Structure and Send to Diagram run on built-in AI, each
   spending AI credits from the owner's month (a question 1, Describe to Set Up 2). Your own key never spends a credit." Your Own Key
   is offered on every tier, with no Pro mark.
-- **What people see.** Under the Ask box, beside Set Up and in Describe Structure, a quiet line says what the next one
-  costs: "Uses 1 AI credit" under Ask and in Describe Structure, "Uses 2 AI credits" beside Set Up; Ask's AI menu
-  says "Included, uses AI credits" for Built-In AI. With Pro off these say the daily allowance, as before. Conflict checks start themselves after an edit, so AI Knowledge's Conflicts
+- **What people see.** Ask's AI pill, beside Set Up and in Describe Structure, says what the next one costs: "Built-In
+  AI · 1 credit" in Ask's pill (Work Tracker 1863), a quiet "Uses 1 AI credit" in Describe Structure, "Uses 2 AI
+  credits" beside Set Up; Ask's AI menu says "Included, uses AI credits" for Built-In AI. With Pro off these say the daily allowance, as before. Conflict checks start themselves after an edit, so AI Knowledge's Conflicts
   card says "Each check after an edit uses 1 AI credit." on built-in AI. Once an answer has
-  told the owner (or a member of the owning team; nobody else is sent the figures, 019 "What a collaborator is told") their month, the line adds "· 962 left this month" (the Ask stream's
+  told the owner (or a member of the owning team; nobody else is sent the figures, 019 "What a collaborator is told") their month, the line adds "· 962 left this month" (in Ask, the Built-In AI row of its AI menu) (the Ask stream's
   `X-AI-Credits: <used>/<limit>` header, and the setup answer's `credits`). On a key, the line reads as it does
   today. When the credits are used, a notice replaces the line: "This month's AI credits are used. They start again
   on 1 December. Add your own Claude key to ask now, or Pro gives 500 a month." (in Describe to Set Up, "...to set
   up now..."). Add a Key opens AI Settings for an Editor. Upgrade to Pro follows the shared action rules. A
   collaborator who may not act reads "The owner's AI credits for this month are used." The notice takes the line's
-  place (no "Uses 1 AI credit" under it); its button is the upgrade offer, else Add a Key, and with both Add a Key
+  place (no "Uses 1 AI credit" under it, and no cost in Ask's pill); its button is the upgrade offer, else Add a Key, and with both Add a Key
   follows its sentence. The refused question's own card says "This Month's AI Credits Are Used", "They start again on
   1 December.", never that something went wrong.
 

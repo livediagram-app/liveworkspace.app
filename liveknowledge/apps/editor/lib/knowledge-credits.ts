@@ -40,11 +40,16 @@ export const subscribe = (listener: () => void) => {
   };
 };
 
+/** "962 left this month", once an answer has told the month; null before. */
+export function creditsLeftWords(state: CreditsState | null): string | null {
+  if (!state) return null;
+  return `${Math.max(0, state.limit - state.used).toLocaleString('en-US')} left this month`;
+}
+
 /** "Uses 2 AI credits" (the operation's cost), then "· 962 left this month" once an answer has told the month. */
 export function creditsLine(state: CreditsState | null, cost = 1): string {
-  if (!state) return usesAiCredits(cost);
-  const left = Math.max(0, state.limit - state.used).toLocaleString('en-US');
-  return `${usesAiCredits(cost)} · ${left} left this month`;
+  const left = creditsLeftWords(state);
+  return left ? `${usesAiCredits(cost)} · ${left}` : usesAiCredits(cost);
 }
 
 /** The first of next month in UTC, "1 December", when the credits start again. */

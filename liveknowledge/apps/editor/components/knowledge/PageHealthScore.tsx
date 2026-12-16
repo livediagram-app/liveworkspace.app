@@ -13,6 +13,7 @@ import {
   type PageHealthScore as Score,
 } from '@liveknowledge/knowledge';
 import { Collapse } from './Collapse';
+import { OwnerPickerButton, type OwnerChoice } from './OwnerPicker';
 import {
   CheckIcon,
   CommentFixIcon,
@@ -23,8 +24,14 @@ import {
   SuggestionFixIcon,
 } from './knowledge-icons';
 
-/** The fixes this person may make, each absent where they may not. */
-export type PageHealthFixes = Partial<Record<PageHealthFix, () => void>>;
+/** The fixes this person may make, each absent where they may not. Set an Owner opens its own picker, so it carries
+ *  the choice rather than a press. */
+export type PageHealthFixes = Partial<Record<Exclude<PageHealthFix, 'owner'>, () => void>> & {
+  owner?: OwnerChoice;
+};
+
+const FIX_BUTTON =
+  'inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-brand-600 aria-expanded:border-brand-300 aria-expanded:bg-brand-50 aria-expanded:text-brand-800 phone:min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/20 dark:hover:text-brand-100 dark:aria-expanded:border-brand-400/60 dark:aria-expanded:bg-brand-500/20 dark:aria-expanded:text-brand-100';
 
 // The word's tone, from the trust palette: green as Verified, amber as Review Due, rose as a refusal.
 export const HEALTH_TONE: Record<PageHealthLabel, { ink: string; fill: string; chip: string }> = {
@@ -151,8 +158,9 @@ export function PageHealthScore({
         <div>
           <ul className="flex flex-col gap-2.5 pt-3" aria-label="Score Breakdown">
             {health.factors.map((f) => {
-              const fix = f.fix ? fixes[f.fix] : undefined;
               const Icon = f.fix ? FIX_ICONS[f.fix] : null;
+              const owner = f.fix === 'owner' ? fixes.owner : undefined;
+              const fix = f.fix && f.fix !== 'owner' ? fixes[f.fix] : undefined;
               return (
                 <li key={f.factor} data-health-factor={f.factor} className="text-xs">
                   <div className="flex items-center justify-between gap-2">
@@ -196,12 +204,13 @@ export function PageHealthScore({
                         ) : null}
                         {f.raise}
                       </span>
-                      {fix && f.fix && Icon ? (
-                        <button
-                          type="button"
-                          onClick={fix}
-                          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-brand-600 phone:min-h-11 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/20 dark:hover:text-brand-100"
-                        >
+                      {owner && Icon ? (
+                        <OwnerPickerButton choice={owner} className={FIX_BUTTON}>
+                          <Icon />
+                          {FIX_WORDS.owner}
+                        </OwnerPickerButton>
+                      ) : fix && f.fix && Icon ? (
+                        <button type="button" onClick={fix} className={FIX_BUTTON}>
                           <Icon />
                           {FIX_WORDS[f.fix]}
                         </button>

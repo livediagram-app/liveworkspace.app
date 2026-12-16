@@ -20,7 +20,6 @@ vi.mock('@liveworkspace/ask/composer', () => ({
     followUp,
     onAsk,
     onNewChat,
-    cost,
     pill,
   }: {
     label: string;
@@ -28,7 +27,6 @@ vi.mock('@liveworkspace/ask/composer', () => ({
     followUp: boolean;
     onAsk: (q: string) => boolean;
     onNewChat: (() => void) | null;
-    cost: string | null;
     pill: ReactNode;
   }) => (
     <div>
@@ -36,7 +34,6 @@ vi.mock('@liveworkspace/ask/composer', () => ({
       <button type="button" onClick={() => onAsk(composer.text)}>
         {followUp ? followUpLabel : label}
       </button>
-      {cost ? <p>{cost}</p> : null}
       {onNewChat ? (
         <button type="button" onClick={onNewChat}>
           New Chat
@@ -44,8 +41,8 @@ vi.mock('@liveworkspace/ask/composer', () => ({
       ) : null}
     </div>
   ),
-  AnswerWith: ({ onPick }: { onPick: (c: string) => void }) => (
-    <button type="button" onClick={() => onPick('built-in')}>
+  AnswerWith: ({ onPick, credits }: { onPick: (c: string) => void; credits?: number | null }) => (
+    <button type="button" data-credits={credits ?? ''} onClick={() => onPick('built-in')}>
       Pill Built-in
     </button>
   ),
@@ -190,7 +187,11 @@ describe('the tool', () => {
     expect(screen.getByText('Describe It, AI Draws It')).toBeTruthy();
     expect(screen.getByText('Draws on this empty tab')).toBeTruthy();
     expect(screen.getByText('A login flow with error handling')).toBeTruthy();
-    expect(screen.getByText('Uses 2 AI credits')).toBeTruthy();
+    // The cost sits in the AI pill (Work Tracker 1863), not a row under the box.
+    expect(screen.getByRole('button', { name: 'Pill Built-in' }).getAttribute('data-credits')).toBe(
+      '2',
+    );
+    expect(screen.queryByText('Uses 2 AI credits')).toBeNull();
   });
 
   it('writes a small edit at once, sends the selection, and its Undo reverts the changeset', async () => {

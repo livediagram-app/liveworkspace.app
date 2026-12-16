@@ -7,7 +7,7 @@
 import { AI_CREDIT_COSTS, TIER_LIMITS, isOwnerScope } from '@liveworkspace/subscription';
 import { useOwnerView, useUpgrade } from '@liveworkspace/subscription-ui';
 import { Callout } from '@liveworkspace/ui/callout';
-import { creditsLine, creditsUsedSentence } from '@/lib/knowledge-credits';
+import { creditsLeftWords, creditsLine, creditsUsedSentence } from '@/lib/knowledge-credits';
 import { useAiCredits } from '@/lib/use-ai-credits';
 import { useOpenKnowledgeTier } from '@/lib/use-knowledge-tier';
 
@@ -20,6 +20,18 @@ export function useAiCreditsLine(
   const tier = useOpenKnowledgeTier();
   const credits = useAiCredits(documentId);
   return tier ? creditsLine(credits, AI_CREDIT_COSTS[operation]) : null;
+}
+
+/** Ask's cost on built-in AI with Pro on, for its AI pill (Work Tracker 1863: "Built-In AI · 1 credit", never a row
+ *  under the box), and what is left once an answer told the month, for Answer With's Built-In AI row. Null with Pro
+ *  off, and once the month is used (the notice under the box says it then). */
+export function useAiCreditsCost(
+  documentId: string | null | undefined,
+): { credits: number; left: string | null } | null {
+  const tier = useOpenKnowledgeTier();
+  const credits = useAiCredits(documentId);
+  if (!tier || credits?.usedUp) return null;
+  return { credits: AI_CREDIT_COSTS.knowledgeAsk, left: creditsLeftWords(credits) };
 }
 
 /** The owner's month is used, with Pro on: the notice takes the quiet line's place, so the line goes. */
