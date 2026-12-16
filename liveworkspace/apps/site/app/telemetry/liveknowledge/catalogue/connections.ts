@@ -81,6 +81,12 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
     'Making, renaming, recolouring and deleting a knowledgebase’s labels, by name.',
   ),
   mcpTool('LabelPage', 'Label Page', 'Putting labels on a page or taking them off, by name.'),
+  mcpTool('ListCourses', 'List Courses', 'Listing a knowledgebase’s courses and who each is for.'),
+  mcpTool(
+    'AssignCourse',
+    'Assign Course',
+    'Choosing who a course is for: the team, chosen people by name, or the organisation.',
+  ),
   mcpTool('TrashPage', 'Trash Page', 'Moving a page, with the pages under it, to the page Trash.'),
   mcpTool('ListPageTrash', 'List Page Trash', 'Listing what is in the page Trash.'),
   mcpTool('RestorePage', 'Restore Page', 'Putting a page back from the page Trash.'),

@@ -19,6 +19,12 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   },
   { type: 'Label', command: 'label', what: 'putting labels on a page or taking them off' },
   {
+    type: 'Courses',
+    command: 'courses',
+    what: 'listing a knowledgebase’s courses and who each is for',
+  },
+  { type: 'Assign', command: 'assign', what: 'choosing who a course is for, by name' },
+  {
     type: 'Trash',
     command: 'trash',
     what: 'moving a page to the page Trash, or listing the Trash',
