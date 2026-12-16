@@ -127,9 +127,10 @@ export function CoursesView() {
     setMaking(true);
     try {
       const made = await apiCreateCourse(who, documentId, basics.title, basics.description);
-      const { audience, dueAt, passMark } = basics;
+      const { audience, people, dueAt, passMark } = basics;
       const settled = await apiChangeCourse(who, documentId, made.course.id, {
         ...(audience ? { audience } : {}),
+        ...(audience === 'people' ? { people } : {}),
         passMark,
         ...(dueAt ? { dueAt } : {}),
       });

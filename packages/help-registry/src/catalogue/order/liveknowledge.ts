@@ -29,6 +29,7 @@ export const ORDER: readonly string[] = [
   'knowledgebase/page-health',
   'knowledgebase/knowledge-health-and-reminders',
   'knowledgebase/required-reading',
+  'knowledgebase/courses',
   'knowledgebase/building-a-course',
   'knowledgebase/course-question-styles',
   'knowledgebase/taking-a-course',

@@ -12,7 +12,7 @@ import {
 import { namesOf } from '../knowledge/reading-people';
 import { json } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
-import { audienceIds, liveSteps, titleOfTab } from './knowledge-course-guards';
+import { audienceIds, isOfAudience, liveSteps, titleOfTab } from './knowledge-course-guards';
 import { builderQuestion } from './knowledge-course-views';
 
 // ---- Results ----
@@ -38,8 +38,11 @@ export async function resultsRoute(
     learners.map((l) => l.person),
   );
   const assigned = new Set((await audienceIds(document, ctx.env, course, [])).ids);
-  const names = await namesOf(ctx.env, audience.ids, audience);
-  const rows: CourseResultRow[] = audience.ids.map((person) => {
+  // Chosen People lists the chosen alone; anyone else who started (taken off the list, or who took it unasked) keeps
+  // their row, apart from the audience (courses.md "Assigning"): their answers are never dropped from Results.
+  const ids = [...new Set([...audience.ids, ...learners.map((l) => l.person)])];
+  const names = await namesOf(ctx.env, ids, audience);
+  const rows: CourseResultRow[] = ids.map((person) => {
     const own = answers.filter((a) => a.person === person);
     const ownDone = new Set(done.filter((d) => d.person === person).map((d) => d.step));
     const learner = learners.find((l) => l.person === person);
@@ -49,7 +52,7 @@ export async function resultsRoute(
       person,
       name: named.name,
       ...(named.color ? { color: named.color } : {}),
-      assigned: assigned.has(person),
+      assigned: isOfAudience(course, assigned, person),
       ...(learner ? { started: learner.startedAt } : {}),
       ...(learner?.passedAt ? { passed: learner.passedAt } : {}),
       done: live.filter((s) => ownDone.has(s.id)).length,
@@ -70,7 +73,13 @@ export async function resultsRoute(
     };
   });
   // Not yet passed first, then by name.
-  rows.sort((a, b) => Number(!!a.passed) - Number(!!b.passed) || a.name.localeCompare(b.name));
+  // The audience first, then anyone apart from it; within each, not yet passed first, then by name.
+  rows.sort(
+    (a, b) =>
+      Number(!a.assigned) - Number(!b.assigned) ||
+      Number(!!a.passed) - Number(!!b.passed) ||
+      a.name.localeCompare(b.name),
+  );
   if (!csv)
     return json({
       rows,

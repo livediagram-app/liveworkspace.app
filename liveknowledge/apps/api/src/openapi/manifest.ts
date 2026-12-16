@@ -967,7 +967,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      'The course, its steps (pages, in order) and its questions. A learner gets each question without its answer key until they answered it; `?as=build` gives whoever builds the keys and the suggestions. A Draft is 404 to everyone else, and every course to a guest.',
+      'The course, its steps (pages, in order) and its questions. A learner gets each question without its answer key until they answered it; `?as=build` gives whoever builds the keys, the suggestions and `candidates` (the people Chosen People may name, with their names). A Draft is 404 to everyone else, and every course to a guest.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: 'CourseResponse',
@@ -979,7 +979,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Change the title, description, pass mark, due date, audience, AI marking, Open or Draft, or the steps' order. An Editor; opening is a person's (409 `no_steps` with no pages).",
+      "Change the title, description, pass mark, due date, audience (`people` with Chosen People's account ids, at most 200), AI marking, Open or Draft, or the steps' order. An Editor; opening is a person's (409 `no_steps` with no pages), and choosing Everyone or The Organisation an admin's in person (403 `audience_not_allowed`).",
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'CourseChange',

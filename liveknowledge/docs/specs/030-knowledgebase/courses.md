@@ -112,13 +112,18 @@ who can build a course will mostly take them. The Courses view therefore has two
   (Thomas, 2026-12-15).
 - **New Course** is a two-step wizard (Thomas, 2026-12-15), its steps numbered under the hero header as Describe to Set
   Up's are. **Basics** first (Thomas, 2026-12-15: "when I click new course I should have a modal to be able to
-  name it and setup any basic settings"): Name (required), Description, Who It's For (Everyone in the Team or The
-  Whole Organisation, each its name alone, no description under it; people one by one are chosen later in Learners), Due and Pass Mark (60 to 100%, 80% by default).
+  name it and setup any basic settings"): Name (required), Description, Who It's For (Everyone in the Team, Chosen
+  People or The Whole Organisation, each its name alone, no description under it), Due and Pass Mark (60 to 100%, 80%
+  by default). **Chosen People** (Work Tracker 1872; Thomas: "I should also be able to choose who in that team I want
+  to do the training") opens the people picker under the three: a search box, then the team's people as a checklist
+  (me first), filtered by name as I type, any number ticked up to 200, with "3 chosen" and Clear under it. Next stays
+  off until at least one is ticked. The same picker is Learners' Chosen People, so the people can be changed later.
   Each choice is offered only where it can mean something (Thomas, 2026-12-15): **Everyone in the Team** only for a
   knowledgebase owned by a team, to an admin of that team (or of its organisation), and **The Whole Organisation** only for one whose team is in an organisation, to an
   admin of that organisation. A choice that isn't open shows greyed, with one line under the choices saying why; the
-  api refuses it too (`403 audience_not_allowed`). A course made, or duplicated, by an Editor who may not pick its
-  audience starts as theirs alone (people one by one, them), to be given out in Learners. Next (or Enter in Name) goes on to **Pages**: the knowledgebase's
+  api refuses it too (`403 audience_not_allowed`). Chosen People is always open to an Editor. When neither of the
+  other two is, New Course starts on Chosen People with me ticked. A course made, or duplicated, by an Editor who may
+  not pick its audience starts as theirs alone (Chosen People, them), to be given out in Learners. Next (or Enter in Name) goes on to **Pages**: the knowledgebase's
   page tree with a filter, each page ticked on or off, and beside it the Reading Order, the pages in the order ticked,
   each with Move Up, Move Down and Remove. At least one page is needed (Create Course stays off until then; it says
   how many when more than one). Create Course makes it as a Draft with those pages and opens it in Build.
@@ -174,14 +179,29 @@ who can build a course will mostly take them. The Courses view therefore has two
   MCP tool or CLI command answers.
 - An agent may read a course, its questions with their answers, and progress counts. It reads who has passed only
   with an Editor's token, as an Editor would.
+- An agent with an Editor's connection may change who a course is for (Work Tracker 1872): MCP `list_courses` lists
+  the courses (id, title, state, who it is for, counts) and `assign_course` sets Everyone in the Team, The Whole
+  Organisation or Chosen People, naming people by name or account id, the whole list (`people`) or a change to it
+  (`add`, `remove`). The CLI's `courses` and `assign` do the same. The api checks as it does a person's: Everyone and The
+  Organisation need an admin in person (`403 audience_not_allowed` through a token, which is no admin), Chosen People
+  is open. A builder's `GET courses/<c>?as=build` carries `candidates`, the team's joined members (a personal
+  knowledgebase's owner) and anyone already chosen, each with their name, so a name resolves to one person; a name two
+  people share, or nobody has, is refused in words, naming who can be chosen.
 
 ## Assigning
 
 - A course's **audience** is **Everyone** (the team's joined members, as Required Reading's), **Chosen People** (up to
-  200), or **The Organisation** (every member of the knowledgebase's organisation, below). Who may pick each is as New Course
+  200, picked from the team's people by name, with a search), or **The Organisation** (every member of the knowledgebase's organisation, below). Who may pick each is as New Course
   says: Everyone needs a team's knowledgebase; The Organisation needs that team to be in an organisation and the
   Editor to be one of its admins (asked of accounts each time, liveworkspace/docs/specs/003-accounts/organisations.md).
   A course already set to one keeps it; only choosing it again is checked.
+- **Chosen People** is for the case where most of the team needn't take it (an onboarding course for whoever just
+  joined). Only the chosen are asked: they alone get the Inbox row and the course in their Learning list, count as
+  assigned (the For number, Not Started, Overdue) and see Assigned to You. Learners changes who at any time: tick more
+  and Save Chosen People asks the new ones (the index adds their rows on the next push), untick and they leave the
+  audience. Someone taken off keeps every answer and step they gave (nothing is deleted): Results still lists them,
+  apart from the audience, as anyone who takes a course they were not given, and putting them back counts their
+  progress again.
 - The **due date** is optional. Before it, a person not yet passed is reminded once (Remind, as Required Reading's: an
   Editor presses it, once a week a person, under Knowledgebase Reviews' switch and its daily ceiling). After it, they
   show as **Overdue**.
@@ -207,6 +227,11 @@ who can build a course will mostly take them. The Courses view therefore has two
 | A team lead (team admin) in the Explorer | their team's people on the space's Courses tab                           |
 | An organisation admin                    | each team's counts on the organisation's Courses tab (Thomas, answer 3B) |
 
+- **Every count is the audience alone** (Work Tracker 1872): assigned, started and passed on the card, Learners' For,
+  Results' Passed N of M and Started, `list_courses` and the CLI's `courses`. Someone who took a course without being
+  asked, or was taken off Chosen People, is listed in Results under **Apart From the Audience**, after the audience,
+  with their answers, and counted nowhere. The Organisation asks every member of every team in it, so each learner
+  counts there as they start.
 - Names and answers leave the api only for those rows; everyone else gets counts and their own state.
 - **Export**: Results' CSV, one row a learner (name, email for Editors who know it, started, finished, score, passed,
   per-step marks).
@@ -248,6 +273,7 @@ assigned to them, decided), never the rest of the knowledgebase.
 | See Open courses and counts             | yes                         | yes              | yes              | yes                      | no    | yes                    |
 | Take a course, answer, ask for sign-off | yes                         | yes              | yes              | yes                      | no    | no                     |
 | Build: create, change, delete, open     | yes                         | no               | no               | no                       | no    | suggestions only       |
+| Choose who it's for                     | yes (Everyone, Org: admins) | no               | no               | no                       | no    | Chosen People          |
 | See names, answers, Results, export     | yes                         | no               | no               | no                       | no    | with an Editor's token |
 | Mark a Short Answer, Remind             | yes                         | no               | no               | no                       | no    | no                     |
 | Sign off                                | the named signer, in person | the named signer | the named signer | the named signer         | no    | no                     |

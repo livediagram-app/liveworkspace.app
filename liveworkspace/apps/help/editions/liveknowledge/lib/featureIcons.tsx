@@ -71,6 +71,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   'knowledge-health-and-reminders': lucide(lucideShieldCheck),
   'required-reading': lucide(lucideBookOpen),
   // ---- Courses ----
+  // A route of three steps ending in a flag: the Courses section as a whole.
+  courses: (
+    <Glyph>
+      <circle cx="5" cy="18" r="2" />
+      <path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4M18 3v6l4-2z" />
+    </Glyph>
+  ),
   'building-a-course': lucide(lucideGraduationCap),
   'course-question-styles': lucide(lucideListChecks),
   // A page with a tick on it: a learner's page done.

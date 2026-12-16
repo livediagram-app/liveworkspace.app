@@ -28,6 +28,7 @@ import {
 import { __forgetReadingTeams } from '../knowledge/reading-people';
 import { ACCOUNTS_ON, stubAccounts, type FakeAccounts } from '../test-accounts';
 import { fakeClaude, knowledgeKit, OWNER, type Kit, type Who } from './knowledge-test-kit';
+import { courseCounts } from './knowledge-course-guards';
 
 // docs/specs/030-knowledgebase/courses.md: building is an Editor's, an agent's writes are suggestions, learning is a
 // person's in person (never an agent's), Drafts are hidden from learners, marking, Passed, Results and the bounds.
@@ -377,6 +378,153 @@ describe('guarding', () => {
     const csv = await (await kit.call('editor', 'GET', `${base}/${id}/results?format=csv`)).text();
     expect(csv).not.toMatch(/(^|,)=HYPERLINK/m);
     expect(csv).toContain(`"'=HYPERLINK(""http://x"")"`);
+  });
+});
+
+describe('choosing people (Work Tracker 1872)', () => {
+  const listOf = async (who: Who, id: string) =>
+    (await (await kit.call(who, 'GET', base)).json<CoursesResponse>()).courses.find(
+      (c) => c.id === id,
+    )!;
+  const resultsOf = async (id: string) =>
+    (await (await kit.call('editor', 'GET', `${base}/${id}/results`)).json<CourseResultsResponse>())
+      .rows;
+
+  it('asks only the chosen, and keeps the answers of someone taken off', async () => {
+    const { id, q } = await course();
+    const chose = await kit.call('editor', 'PUT', `${base}/${id}`, {
+      audience: 'people',
+      people: ['user_v', 'user_v'],
+    });
+    expect((await chose.json<CourseResponse>()).course).toMatchObject({
+      audience: 'people',
+      people: ['user_v'],
+      counts: { assigned: 1 },
+    });
+    expect((await listOf('viewer', id)).mine.assigned).toBe(true);
+    const priya = await listOf('participant', id);
+    expect(priya.mine.assigned).toBe(false);
+    expect(priya.counts.assigned).toBe(1);
+    await kit.call('viewer', 'POST', `${base}/${id}/answers`, {
+      question: q.id,
+      answer: { style: 'multiple_choice', picked: ['b'] },
+    });
+    expect((await resultsOf(id)).find((r) => r.person === 'user_v')).toMatchObject({
+      assigned: true,
+      score: 100,
+    });
+
+    // Taken off: no longer asked or counted, their answer kept.
+    await kit.call('editor', 'PUT', `${base}/${id}`, { audience: 'people', people: ['user_p'] });
+    expect((await listOf('viewer', id)).mine).toMatchObject({ assigned: false, score: 100 });
+    const priyaNow = await listOf('participant', id);
+    expect(priyaNow.mine.assigned).toBe(true);
+    // Counted: the audience alone, so the one who left is not started, nor counted toward it.
+    expect(priyaNow.counts).toEqual({ assigned: 1, started: 0, passed: 0 });
+    const built = await (
+      await kit.call('editor', 'GET', `${base}/${id}?as=build`)
+    ).json<CourseResponse>();
+    expect(built.course.counts).toEqual({ assigned: 1, started: 0, passed: 0 });
+    // Listed apart, after the audience.
+    expect((await resultsOf(id)).map((r) => [r.person, r.assigned])).toEqual([
+      ['user_p', true],
+      ['user_v', false],
+    ]);
+    expect((await resultsOf(id)).find((r) => r.person === 'user_v')).toMatchObject({
+      assigned: false,
+      score: 100,
+    });
+
+    // Put back: their progress counts again.
+    await kit.call('editor', 'PUT', `${base}/${id}`, {
+      audience: 'people',
+      people: ['user_p', 'user_v'],
+    });
+    const back = await listOf('viewer', id);
+    expect(back.counts).toMatchObject({ assigned: 2, started: 1 });
+    expect(back.mine).toMatchObject({ assigned: true, score: 100 });
+  });
+
+  it('refuses Chosen People with nobody, or past the most', async () => {
+    const { id } = await course();
+    for (const people of [[], undefined, ['not an id']]) {
+      expect(
+        await errorOf(
+          await kit.call('editor', 'PUT', `${base}/${id}`, { audience: 'people', people }),
+        ),
+      ).toBe('invalid_change');
+    }
+    const many = Array.from({ length: 201 }, (_, i) => `user_${i}`);
+    expect(
+      await errorOf(
+        await kit.call('editor', 'PUT', `${base}/${id}`, { audience: 'people', people: many }),
+      ),
+    ).toBe('too_many_people');
+  });
+
+  it('names the team to whoever builds, and lets an agent choose people but not the whole team', async () => {
+    const { id } = await course();
+    const build = await (
+      await kit.call('editor', 'GET', `${base}/${id}?as=build`)
+    ).json<CourseResponse>();
+    expect(build.candidates).toEqual([
+      { id: OWNER, name: 'Olu' },
+      { id: 'user_p', name: 'Priya' },
+    ]);
+    // A learner, or a builder reading as a learner, is given no one.
+    expect(
+      (await (await kit.call('viewer', 'GET', `${base}/${id}?as=build`)).json<CourseResponse>())
+        .candidates,
+    ).toBeUndefined();
+    expect(
+      (await (await kit.call('editor', 'GET', `${base}/${id}`)).json<CourseResponse>()).candidates,
+    ).toBeUndefined();
+
+    const agent = await kit.call('agent', 'PUT', `${base}/${id}`, {
+      audience: 'people',
+      people: ['user_p', 'user_v'],
+    });
+    expect(agent.status).toBe(200);
+    // Someone chosen outside the team is named too, so a name still finds them.
+    const after = await (
+      await kit.call('agent', 'GET', `${base}/${id}?as=build`)
+    ).json<CourseResponse>();
+    expect(after.candidates?.map((c) => c.id)).toEqual([OWNER, 'user_p', 'user_v']);
+    expect(
+      await errorOf(await kit.call('agent', 'PUT', `${base}/${id}`, { audience: 'everyone' })),
+    ).toBe('audience_not_allowed');
+    expect(
+      await errorOf(
+        await kit.call('participant', 'PUT', `${base}/${id}`, {
+          audience: 'people',
+          people: ['user_p'],
+        }),
+      ),
+    ).toBe('forbidden');
+  });
+});
+
+describe('courseCounts', () => {
+  const learners = [
+    { person: 'a', startedAt: 1, passedAt: 2 },
+    { person: 'z', startedAt: 1 },
+  ];
+  it('counts the audience alone, and every learner of The Organisation', () => {
+    expect(courseCounts({ audience: 'people' }, ['a', 'b'], learners)).toEqual({
+      assigned: 2,
+      started: 1,
+      passed: 1,
+    });
+    expect(courseCounts({ audience: 'everyone' }, ['b'], learners)).toEqual({
+      assigned: 1,
+      started: 0,
+      passed: 0,
+    });
+    expect(courseCounts({ audience: 'organisation' }, ['a', 'b'], learners)).toEqual({
+      assigned: 3,
+      started: 2,
+      passed: 1,
+    });
   });
 });
 

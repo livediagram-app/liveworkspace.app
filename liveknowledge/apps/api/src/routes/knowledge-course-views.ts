@@ -2,6 +2,7 @@
 import {
   COURSES_MAX,
   type AnswerMark,
+  type CourseCandidate,
   type BuilderQuestion,
   type CourseMine,
   type CourseResponse,
@@ -28,9 +29,17 @@ import {
   type Step,
 } from '../knowledge/courses-store';
 import { audienceChoices } from '../knowledge/course-audiences';
+import { audienceOf, namesOf } from '../knowledge/reading-people';
 import { json } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
-import { audienceIds, buildsOf, liveSteps, personOf, titleOfTab } from './knowledge-course-guards';
+import {
+  audienceIds,
+  buildsOf,
+  courseCounts,
+  liveSteps,
+  personOf,
+  titleOfTab,
+} from './knowledge-course-guards';
 
 /** The caller's own progress on a course. */
 export function mineOf(
@@ -86,11 +95,7 @@ export async function listCourses(route: KnowledgeRoute): Promise<Response> {
       summaryOf(
         course,
         courseSteps.length,
-        {
-          assigned: audience.ids.length,
-          started: its.length,
-          passed: its.filter((l) => l.passedAt).length,
-        },
+        courseCounts(course, audience.ids, its),
         mineOf(
           course,
           courseSteps,
@@ -248,22 +253,46 @@ export async function courseAnswer(
           .map((q) => learnerQuestion(q, person, answered.get(q.id)));
   return {
     course: {
-      ...summaryOf(
-        course,
-        live.length,
-        {
-          assigned: audience.ids.length,
-          started: learners.length,
-          passed: learners.filter((l) => l.passedAt).length,
-        },
-        mine,
-      ),
+      ...summaryOf(course, live.length, courseCounts(course, audience.ids, learners), mine),
       ...(builds && course.audience === 'people' ? { people: course.people } : {}),
       aiMarking: course.aiMarking,
     },
     steps: outSteps,
     questions: shownQuestions,
     builds,
-    ...(builds && asBuild ? { audiences: await audienceChoices(ctx.env, document, person) } : {}),
+    ...(builds && asBuild
+      ? {
+          audiences: await audienceChoices(ctx.env, document, person),
+          candidates: await candidatesOf(route, course, now),
+        }
+      : {}),
   };
+}
+
+/** Whom Chosen People may name, by name (courses.md "Agents build, people answer"): the team's joined members (a
+ *  personal knowledgebase's owner), then anyone chosen already who is not among them. The team read is Required
+ *  Reading's, kept a minute; one profile read names the rest. */
+async function candidatesOf(
+  route: KnowledgeRoute,
+  course: Course,
+  now: number,
+): Promise<CourseCandidate[]> {
+  const { ctx, document } = route;
+  const team = await audienceOf(
+    ctx.env,
+    document,
+    {
+      tab: course.id,
+      audience: 'everyone',
+      people: [],
+      setBy: course.createdBy,
+      askedAt: course.createdAt,
+      round: 1,
+    },
+    [],
+    now,
+  );
+  const ids = [...new Set([...team.ids, ...(course.audience === 'people' ? course.people : [])])];
+  const named = await namesOf(ctx.env, ids, team);
+  return ids.map((id) => ({ id, name: named.get(id)?.name ?? 'Someone' }));
 }

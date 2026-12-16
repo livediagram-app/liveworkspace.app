@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import { type CourseAudience, type CourseResponse } from '@liveknowledge/api-schema';
 import { Button, DateInput } from '@liveknowledge/ui';
-import { useKnowledgePeople } from '@/components/knowledge/usePageKnowledge';
 import { audienceNote, canPick } from './audience-choices';
-import { SmallTickIcon } from './course-icons';
+import { CoursePeoplePicker } from './CoursePeoplePicker';
 import { CARD, CARD_LINE, CARD_TITLE, type Change } from './course-build-parts';
 
 const AUDIENCE_CHOICES: { value: CourseAudience; label: string }[] = [
@@ -26,7 +25,6 @@ export function Learners({
   onRemind: () => void;
 }) {
   const { course } = data;
-  const { people } = useKnowledgePeople();
   const [audience, setAudience] = useState<CourseAudience>(course.audience);
   const [chosen, setChosen] = useState<string[]>(course.people ?? []);
   const saved = course.people ?? [];
@@ -88,39 +86,8 @@ export function Learners({
         ) : null}
         {audience === 'people' ? (
           <div className="mt-5">
-            <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
-              People in this team
-            </p>
-            <ul className="mt-2 flex max-h-72 flex-col gap-0.5 overflow-y-auto">
-              {people.map((p) => {
-                const on = chosen.includes(p.id);
-                return (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={on}
-                      onClick={() =>
-                        setChosen((c) => (on ? c.filter((x) => x !== p.id) : [...c, p.id]))
-                      }
-                      className="flex min-h-9 w-full items-center gap-3 rounded-lg px-2 text-left text-[14px] text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 dark:text-slate-100 dark:hover:bg-slate-800/60"
-                    >
-                      <span
-                        aria-hidden
-                        className={`flex size-4 shrink-0 items-center justify-center rounded border ${on ? 'border-brand-700 bg-brand-700 text-white dark:border-brand-600 dark:bg-brand-600' : 'border-slate-300 dark:border-slate-600'}`}
-                      >
-                        {on ? <SmallTickIcon /> : null}
-                      </span>
-                      {p.name}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <span className="text-[12.5px] text-slate-500 tabular-nums dark:text-slate-400">
-                {chosen.length} chosen
-              </span>
+            <CoursePeoplePicker chosen={chosen} onChange={setChosen} candidates={data.candidates} />
+            <div className="mt-2 flex justify-end">
               <Button
                 variant="primary"
                 size="xs"

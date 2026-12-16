@@ -3927,6 +3927,23 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "CourseCandidate": {
+    "additionalProperties": false,
+    "description": "One person Chosen People may name, as whoever builds a course sees them.",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name"
+    ],
+    "type": "object"
+  },
   "CourseChange": {
     "additionalProperties": false,
     "description": "`PUT .../courses/<id>`: any of these. `steps` reorders the steps (every step id, in the new order).",
@@ -4053,6 +4070,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "builds": {
         "type": "boolean"
+      },
+      "candidates": {
+        "description": "For whoever builds, with `?as=build`: the people Chosen People may name (courses.md \"Agents build, people answer\"): the team's joined members (a personal knowledgebase's owner) and anyone chosen already, by name.",
+        "items": {
+          "$ref": "#/components/schemas/CourseCandidate"
+        },
+        "type": "array"
       },
       "course": {
         "additionalProperties": false,

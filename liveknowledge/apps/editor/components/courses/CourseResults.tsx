@@ -100,15 +100,30 @@ export function Results({ session, data }: { session: AskSession; data: CourseRe
         ))}
       </div>
     );
-  const passed = ready.rows.filter((r) => r.passed).length;
-  const started = ready.rows.filter((r) => r.started).length;
+  const { passed, of, started } = resultFigures(ready.rows);
+  const asked = ready.rows.filter((r) => r.assigned);
+  const apart = ready.rows.filter((r) => !r.assigned);
+  const list = (rows: typeof ready.rows) => (
+    <ul className="flex flex-col divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-700/70 dark:bg-slate-900">
+      {rows.map((r) => (
+        <li key={r.person}>
+          <ResultRow
+            row={r}
+            questions={ready.questions}
+            open={openRow === r.person}
+            onToggle={() => setOpenRow((o) => (o === r.person ? null : r.person))}
+          />
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <dl className="flex gap-8">
           {(
             [
-              ['Passed', `${passed}`, `of ${ready.rows.length}`],
+              ['Passed', `${passed}`, `of ${of}`],
               ['Started', `${started}`, ''],
               ['Pass mark', `${data.course.passMark}%`, ''],
             ] as const
@@ -209,18 +224,26 @@ export function Results({ session, data }: { session: AskSession; data: CourseRe
           }
         />
       ) : (
-        <ul className="flex flex-col divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-700/70 dark:bg-slate-900">
-          {ready.rows.map((r) => (
-            <li key={r.person}>
-              <ResultRow
-                row={r}
-                questions={ready.questions}
-                open={openRow === r.person}
-                onToggle={() => setOpenRow((o) => (o === r.person ? null : r.person))}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          {asked.length ? list(asked) : null}
+          {apart.length ? (
+            <section aria-labelledby="results-apart" className="flex flex-col gap-2">
+              <div>
+                <h3
+                  id="results-apart"
+                  className="text-[13px] font-semibold text-slate-900 dark:text-slate-50"
+                >
+                  Apart From the Audience
+                </h3>
+                <p className="text-[12.5px] text-slate-500 dark:text-slate-400">
+                  Took it without being asked, or was taken off the list. Their answers are kept,
+                  and not counted above.
+                </p>
+              </div>
+              {list(apart)}
+            </section>
+          ) : null}
+        </>
       )}
     </div>
   );
@@ -259,11 +282,6 @@ function ResultRow({
             <span className="block truncate font-medium text-slate-900 dark:text-slate-50">
               {r.name}
             </span>
-            {!r.assigned ? (
-              <span className="block text-[11.5px] text-slate-500 dark:text-slate-400">
-                Took it without being asked
-              </span>
-            ) : null}
           </span>
         </span>
         <span className="flex items-center gap-2">
@@ -339,4 +357,19 @@ function MarkChip({ mark }: { mark: 'right' | 'wrong' | 'waiting' }) {
       <span className="text-optical-centre">{look[0]}</span>
     </span>
   );
+}
+
+/** Results' figures (courses.md "Progress and who sees it"): the audience alone. Anyone apart from it is listed, never
+ *  counted, so Passed's "of" matches Learners' For. */
+export function resultFigures(rows: CourseResultsResponse['rows']): {
+  passed: number;
+  of: number;
+  started: number;
+} {
+  const asked = rows.filter((r) => r.assigned);
+  return {
+    passed: asked.filter((r) => r.passed).length,
+    of: asked.length,
+    started: asked.filter((r) => r.started).length,
+  };
 }

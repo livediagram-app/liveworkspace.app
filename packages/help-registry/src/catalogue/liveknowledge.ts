@@ -321,6 +321,17 @@ export const articles: Article[] = [
   },
   // ---- Knowledgebase: Courses (Work Tracker 1874) ----
   {
+    slug: 'courses',
+    title: 'Courses',
+    description:
+      'What a course is, who it is for, and where to start: build one, take one, assign one.',
+    keywords:
+      'courses course overview training onboarding learning who it is for everyone in the team chosen people pick people choose people whole organisation',
+    ...KNOWLEDGEBASE,
+    group: 'Courses',
+    ...APPS,
+  },
+  {
     slug: 'building-a-course',
     title: 'Building a Course',
     description:
@@ -448,7 +459,7 @@ export const articles: Article[] = [
     description:
       "An agent reads, searches and suggests. How far an Editor's agent writes is the Knowledgebase's AI Editing.",
     keywords:
-      'agents permissions scopes read suggest write reads suggests edits edits unverified pages edits any page connected agents change verified review due protected what an agent sees ai editing suggest edits only edit unverified pages edit any page remove verification labels label pages tag tags list_knowledge_labels change_knowledge_labels label_knowledge_page suggest a removal removed from the page',
+      'agents permissions scopes read suggest write reads suggests edits edits unverified pages edits any page connected agents change verified review due protected what an agent sees ai editing suggest edits only edit unverified pages edit any page remove verification labels label pages tag tags list_knowledge_labels change_knowledge_labels label_knowledge_page suggest a removal removed from the page courses list_knowledge_courses assign_knowledge_course',
     ...KNOWLEDGEBASE,
     group: 'Insights',
     ...APPS,
