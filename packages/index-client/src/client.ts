@@ -36,6 +36,7 @@ import type {
   Item,
   ItemListQuery,
   MineCount,
+  ListCounts,
   SharedListQuery,
   Page,
   PlacementDefault,
@@ -146,7 +147,8 @@ function listQuery(query: ItemListQuery | SharedListQuery): Query {
   for (const [key, value] of Object.entries(query)) {
     if (key === 'q' && typeof value === 'string') out[key] = indexSearchText(value) || undefined;
     else if (Array.isArray(value)) out[key] = value.length > 0 ? value.join(',') : undefined;
-    else if (key === 'deep' || key === 'any' || key === 'dash') out[key] = value ? 1 : undefined;
+    else if (key === 'deep' || key === 'any' || key === 'dash' || key === 'counts')
+      out[key] = value ? 1 : undefined;
     else out[key] = value as Query[string];
   }
   return out;
@@ -251,6 +253,7 @@ export function createIndexClient({
         Page<Item, 'items'> & {
           mostUsed?: Item[];
           mine?: MineCount;
+          counts?: ListCounts;
           any?: boolean;
           newest?: Item[];
           dash?: HomeDash;

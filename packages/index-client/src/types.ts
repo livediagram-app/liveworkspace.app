@@ -502,10 +502,16 @@ export type ItemListQuery = ItemFilters & {
   newest?: number;
   // A first page only: also Home's dashboard (home-dash.ts), Live Now over the past hour, as `dash=1`.
   dash?: boolean;
+  // A first page of `all` or `unsorted` only: also how many items the whole list holds, by app, as `counts` (`counts=1`).
+  counts?: boolean;
 };
 
 /** The count of every space's items beside a first page (`mine`): up to the cap asked, and whether there are more. */
 export type MineCount = { count: number; more: boolean };
+
+/** How many items a whole list holds beside its first page (`counts`): by app (an app with none left out) and in all,
+ *  counted up to LIST_COUNT_CAP; `more` past it, the counts then those of the list's first LIST_COUNT_CAP. */
+export type ListCounts = { apps: Partial<Record<App, number>>; total: number; more: boolean };
 
 export type SharedListQuery = ItemFilters & { app?: App; limit?: number; cursor?: string };
 

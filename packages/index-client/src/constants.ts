@@ -105,6 +105,8 @@ export const INDEX_ID_MAX = 128;
 // Lists are paged.
 export const LIST_LIMIT_DEFAULT = 50;
 export const LIST_LIMIT_MAX = 200;
+// How far a list's `counts` (`counts=1`, a space root's kind chips and Files count) walk: past it the answer says `more`.
+export const LIST_COUNT_CAP = 2000;
 
 // An item's pushed summary, as JSON.
 export const SUMMARY_MAX_BYTES = 2048;

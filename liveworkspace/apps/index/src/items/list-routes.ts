@@ -181,6 +181,14 @@ export async function parseListSpec(
     if (dash !== '1') return badRequest('invalid_dash');
     spec.dash = true;
   }
+  // A space root's counts, beside its first page (lists.ts `buildListCountsQuery`): `counts=1`, on the lists a Files
+  // root reads (`all`, `unsorted`) only.
+  const counts = params.get('counts');
+  if (counts !== null) {
+    if (counts !== '1' || (spec.view !== 'all' && spec.view !== 'unsorted'))
+      return badRequest('invalid_query');
+    spec.counts = true;
+  }
   return spec;
 }
 
