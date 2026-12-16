@@ -240,6 +240,52 @@ describe('mergePlanOf', () => {
       ['Goal 2', 'f-owner', false],
     ]);
   });
+
+  it('leaves cards in the Trash out of the links it lists, while still moving their links', () => {
+    const keep = item({ title: 'Keep' });
+    const from = item({ title: 'From' });
+    const live = item({ title: 'Live', 'f-related': [from.id] }, { type: 'bug' });
+    const binned = item(
+      { title: 'Binned', status: TRASH_STATUS, 'f-related': [from.id] },
+      { type: 'bug' },
+    );
+    const all = [keep, from, live, binned];
+    expect(mergePlanOf(keep, from, types, all).links.map((l) => l.card.id)).toEqual([live.id]);
+    expect(mergeLinkPatches(all, types, from.id, keep).map((p) => p.id)).toEqual([
+      live.id,
+      binned.id,
+    ]);
+  });
+
+  it('names the merged-away type’s own filled fields, a Long Text and a Checklist field among them', () => {
+    const story: ItemTypeDef = {
+      id: 'story',
+      label: 'Story',
+      newTitle: 'New story',
+      glyph: 'story',
+      color: '#7c3aed',
+      fields: ['title', 'f-acceptance', 'f-tests', 'f-empty'],
+      custom: [
+        { id: 'f-acceptance', label: 'Acceptance Criteria', kind: 'longtext' },
+        { id: 'f-tests', label: 'Test Steps', kind: 'checklist' },
+        { id: 'f-empty', label: 'Left Empty', kind: 'checklist' },
+      ],
+    };
+    const keep = item({ title: 'Task' });
+    const from = item(
+      {
+        title: 'Story',
+        'f-acceptance': 'Given a list, when offline, then edits queue.',
+        'f-tests': [{ id: 't1', text: 'Go offline', done: false }],
+        'f-empty': [],
+      },
+      { type: 'story' },
+    );
+    expect(mergePlanOf(keep, from, [...types, story], []).notCarried).toEqual([
+      'Acceptance Criteria',
+      'Test Steps',
+    ]);
+  });
 });
 
 describe('every field kind', () => {
@@ -340,6 +386,42 @@ describe('every field kind', () => {
       ['k-tags', 'labels', true],
     ]);
     expect(rowOf(plan.rows, 'estimate')?.label).toBe('Estimate');
+  });
+
+  it('names every kind the kept type lacks under Not carried over, but never time spent, votes or comments', () => {
+    const from = item(
+      {
+        title: 'A',
+        'k-dur': 2,
+        'k-time': 2,
+        'k-long': 'b',
+        'k-text': 'b',
+        'k-check': [{ id: 'y', text: 'b' }],
+        'k-risk': 'high',
+        'k-num': 2,
+        'k-one': 'c2',
+        'k-img': 'i2',
+        'k-votes': 2,
+        'k-comments': 2,
+        'k-tags': ['b'],
+      },
+      { type: 'kinds' },
+    );
+    const notCarried = mergePlanOf(item({ title: 'Task' }), from, all, []).notCarried;
+    expect(notCarried).toEqual(
+      expect.arrayContaining([
+        'Length',
+        'Notes',
+        'Code',
+        'Steps',
+        'Risk',
+        'Score',
+        'Owner',
+        'Photo',
+        'Tags',
+      ]),
+    );
+    for (const never of ['Time Spent', 'Votes', 'Chat']) expect(notCarried).not.toContain(never);
   });
 
   it('says how many pictures or rows are too many, by kind', () => {

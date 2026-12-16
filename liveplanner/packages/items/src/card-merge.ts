@@ -4,7 +4,7 @@
 // picked. Pure, shared by the editor (which sends the write) and the api (which moves any link the editor missed).
 import type { Item, ItemFieldValue, ItemFields } from './item';
 import { itemTitle } from './item';
-import { TRASHED_FROM_FIELD, TRASH_STATUS } from './board-model';
+import { TRASHED_FROM_FIELD, TRASH_STATUS, isTrashed } from './board-model';
 import { builtInFieldName, typeFieldLabel } from './built-in-field-labels';
 import { linkTypesOf, type CustomFieldDef, type ItemTypeDef } from './item-types';
 import { customFieldOf, typeAllowsStatus, typeIn } from './type-catalogue';
@@ -329,8 +329,9 @@ function trimLinks(
   return typeof v === 'string' && drop.includes(v) ? undefined : v;
 }
 
-// Every card (but the pair) linking to `from` through a Card field of its type, and whether the link can move to
-// the kept card.
+// Every card (but the pair, and any in the Trash) linking to `from` through a Card field of its type, and whether
+// the link can move to the kept card. A card in the Trash is not listed, though mergeLinkPatches moves its link too,
+// so a card restored later points at the kept card.
 function linksTo(
   from: Item,
   keep: Item,
@@ -339,7 +340,7 @@ function linksTo(
 ): MergeLink[] {
   const out: MergeLink[] = [];
   for (const card of items) {
-    if (card.id === from.id) continue;
+    if (card.id === from.id || isTrashed(card)) continue;
     const type = typeIn(types, card.type);
     for (const def of type.custom ?? []) {
       if (def.kind !== 'card' || !type.fields.includes(def.id)) continue;

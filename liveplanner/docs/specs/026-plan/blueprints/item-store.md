@@ -1140,7 +1140,7 @@ home gone) leaves the thread on `from` alone, logged `[items] merge.thread.kept`
   that is not tab-scoped. `mergeItems` sends the one write, opens the kept card and tracks `Plan · Merged · Cards`.
 - `PlanSheetsHost` draws `components/plan/merge/MergeCardsFlow` first while `merging` is set: the `CardPickerDialog`
   (other live cards, a locked one off, wearing `mergeIntoHeroArt`), then `MergeCardsDialog` (a `HeroDialogHeader`
-  wearing `mergeViewHeroArt`, both in `merge/MergeHeroArt.tsx`, held to the art rules in `hero-art-rules.test.tsx`;
+  wearing `mergeViewHeroArt`, both in `apps/editor/components/plan/merge/MergeHeroArt.tsx`, held to the art rules in `hero-art-rules.test.tsx`;
   a fixed `sm:h-[min(46rem,88vh)]` so picks never resize it; `NoBreakRefs` keeps card numbers whole) keyed by the pair (Swap Sides remounts it, resetting
   the picks). Rows are `role="radiogroup"` with roving `tabIndex` radios (arrow keys move and pick); values draw
   through `MergeValue` and the Activity tab's `ValueChip`; words live in `merge-words.ts`.

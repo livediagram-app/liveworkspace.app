@@ -1312,11 +1312,14 @@ matches never moves the window.
     add." (or "Neither card has comment threads yet.").
   - **Links**: "{n} cards link to {from} ({refs}): they will link to {kept} instead." (or "No card links to {from}.").
     A link through a field that cannot take the kept card's type is named instead: "#5's Parent links to Projects
-    only, so it stays on {from}."
+    only, so it stays on {from}." A card in the Trash is neither listed nor counted, though its link moves with the
+    rest, so a card restored later points at the kept card.
 - **Different card types** offer only the fields both types have (a built-in field both offer, a custom field by its
   id on both). The fields only the merged-away card's type has, and that it fills, are named in an amber note, **Not
   carried over**: "Severity and Steps to Reproduce are Bug fields. Task cards don't have them, so they stay on BUG-31
-  in the Trash." A status the kept card's type leaves out is a choice turned off, saying "Task cards can't be in
+  in the Trash." Every kind the view offers is named this way when the kept type lacks it (a Long Text such as
+  Acceptance Criteria, a Checklist field, a Card, Image or Labels field among them); a Time Spent, Votes, Comments or
+  Calculated field never is. A status the kept card's type leaves out is a choice turned off, saying "Task cards can't be in
   that state", and so is an empty side of a field the kept card's type requires ("Bug cards need Severity").
 - **Nothing differs**: no rows; the view says **These cards match field for field** and "Merging only moves {from}'s
   comments and links over.", with the Moves Over lines under it.
