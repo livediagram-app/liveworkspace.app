@@ -62,7 +62,7 @@ Every error the CLI prints names what was wrong and suggests one command that fi
 
 ## Pipes, Files and Output
 
-**The command stops early under `| head`.** That is expected: the reader closed the pipe, and the CLI ends quietly with exit `0` and no error.
+**The command exits 141 under `| head`.** That is expected: the reader closed the pipe early, and the CLI stops quietly as other shell tools do.
 
 **Nothing happens in CI.** The CLI never asks for input in a pipe. Set the token variable and pass every option the command needs.
 

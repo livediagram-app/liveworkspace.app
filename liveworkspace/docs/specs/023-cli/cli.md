@@ -85,7 +85,7 @@ apply to every app; each app's own names (`LIVEDIAGRAM_DEBUG`, …) keep working
   command's failure (exit 6). Other 429s (an AI quota) are not retried. Bulk commands (`export --all`) keep their own
   longer wait on top.
 - **A closed pipe ends quietly.** Output piped into a reader that stops early (`| head`) ends the command with exit
-  0 and nothing on stderr, never a stack trace (Work Tracker 1881). Any other write error still surfaces.
+  141, as a shell tool does, never a stack trace.
 
 ## The CLI docs
 
