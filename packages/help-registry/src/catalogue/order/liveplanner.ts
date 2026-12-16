@@ -76,6 +76,7 @@ export const ORDER: readonly string[] = [
   'plan/card-rules',
   'plan/card-templates',
   'plan/select-cards',
+  'plan/merge-cards',
   'plan/card-activity',
   'plan/session-tabs',
   'plan/session-tabs/set-up-a-session',

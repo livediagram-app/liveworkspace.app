@@ -355,6 +355,18 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'merge-cards',
+    title: 'Merge Cards',
+    description:
+      'Fold a duplicate card into another, picking each field from either side; comments and links move over.',
+    keywords:
+      'merge merging combine duplicate duplicates dedupe de-duplicate deduplicate two cards same card fold into keep both pick side by side compare left right labels checklist attachments links related blocked by comments threads undo trash',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'card-activity',
     title: 'Card Activity',
     description:
