@@ -328,11 +328,26 @@ export type MarkSubmit = { person: string; question: string; mark: 'right' | 'wr
 const str = (v: unknown, max: number): v is string =>
   typeof v === 'string' && v.trim().length > 0 && v.length <= max;
 
+const fields = (v: unknown): Record<string, unknown> | null =>
+  v !== null && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+
+const isChoice = (v: unknown): v is Choice => {
+  const c = fields(v);
+  return c !== null && str(c.id, 40) && str(c.text, QUESTION_TEXT_MAX);
+};
+
+const isPair = (v: unknown): v is Pair => {
+  const p = fields(v);
+  return (
+    p !== null && str(p.id, 40) && str(p.left, QUESTION_TEXT_MAX) && str(p.right, QUESTION_TEXT_MAX)
+  );
+};
+
 const choices = (v: unknown, min: number): v is Choice[] =>
   Array.isArray(v) &&
   v.length >= min &&
   v.length <= QUESTION_OPTIONS_MAX &&
-  v.every((c) => c && typeof c === 'object' && str(c.id, 40) && str(c.text, QUESTION_TEXT_MAX)) &&
+  v.every(isChoice) &&
   new Set(v.map((c) => c.id)).size === v.length;
 
 /** Why a question body can't be stored, in words for the form; null when it can. */
@@ -346,9 +361,13 @@ export function questionBodyProblem(body: unknown): string | null {
         return 'Write the scenario.';
       if (!choices(b.options, 2))
         return `Give 2 to ${QUESTION_OPTIONS_MAX} options, each with words.`;
-      const ids = new Set((b.options as Choice[]).map((o) => o.id));
-      const correct = b.correct;
-      if (!Array.isArray(correct) || correct.length === 0 || !correct.every((c) => ids.has(c)))
+      const ids = new Set<string>(b.options.map((o) => o.id));
+      const correct: unknown = b.correct;
+      if (
+        !Array.isArray(correct) ||
+        correct.length === 0 ||
+        !correct.every((c) => typeof c === 'string' && ids.has(c))
+      )
         return 'Mark the right answer.';
       if ((b.style === 'scenario' || b.multi !== true) && correct.length !== 1)
         return 'Mark one right answer.';
@@ -364,15 +383,8 @@ export function questionBodyProblem(body: unknown): string | null {
       return Array.isArray(b.pairs) &&
         b.pairs.length >= 2 &&
         b.pairs.length <= 6 &&
-        b.pairs.every(
-          (p) =>
-            p &&
-            typeof p === 'object' &&
-            str(p.id, 40) &&
-            str(p.left, QUESTION_TEXT_MAX) &&
-            str(p.right, QUESTION_TEXT_MAX),
-        ) &&
-        new Set((b.pairs as Pair[]).map((p) => p.id)).size === b.pairs.length
+        b.pairs.every(isPair) &&
+        new Set(b.pairs.map((p) => p.id)).size === b.pairs.length
         ? null
         : 'Give 2 to 6 pairs, each with both sides.';
     case 'fill_the_gap':
@@ -389,7 +401,7 @@ export function questionBodyProblem(body: unknown): string | null {
     case 'spot_it': {
       if (!choices(b.passages, 2))
         return `Give 2 to ${QUESTION_OPTIONS_MAX} passages from the page.`;
-      return (b.passages as Choice[]).some((p) => p.id === b.correct)
+      return b.passages.some((p) => p.id === b.correct)
         ? null
         : 'Mark the passage that answers it.';
     }
