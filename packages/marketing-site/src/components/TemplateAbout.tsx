@@ -66,7 +66,7 @@ export function TemplateAbout({
       <div className="mt-9 grid gap-4 lg:grid-cols-6">
         {useFor ? (
           <div
-            className={`relative flex flex-col gap-5 overflow-hidden lg:min-h-[18.75rem] ${TILE} ${usedBy ? 'lg:col-span-4' : 'lg:col-span-6'}`}
+            className={`relative flex flex-col gap-5 overflow-hidden md:max-lg:grid md:max-lg:grid-cols-[minmax(0,1fr)_15rem] md:max-lg:content-start md:max-lg:gap-x-8 lg:min-h-[18.75rem] ${TILE} ${usedBy ? 'lg:col-span-4' : 'lg:col-span-6'}`}
           >
             <h3 className={TILE_LABEL}>
               <ForIcon aria-hidden />
@@ -75,10 +75,11 @@ export function TemplateAbout({
             <p className="relative z-10 text-lg leading-normal font-medium text-pretty text-slate-900 sm:text-[1.375rem] lg:max-w-[26rem] dark:text-slate-100">
               {useFor}
             </p>
-            {/* The template itself, peeking in from the corner on a wide screen, under the words below one. */}
+            {/* The template itself, peeking in from the corner on a wide screen, beside the words on a tablet and
+                under them on a phone. */}
             <span
               aria-hidden
-              className="mt-auto block w-full max-w-sm rounded-2xl border border-slate-200 bg-slate-50 p-2 lg:absolute lg:-right-6 lg:-bottom-9 lg:mt-0 lg:w-[17rem] lg:max-w-none lg:-rotate-4 dark:border-slate-700 dark:bg-slate-800"
+              className="mt-auto block w-full max-w-sm rounded-2xl border border-slate-200 bg-slate-50 p-2 md:max-lg:col-start-2 md:max-lg:row-span-2 md:max-lg:row-start-1 md:max-lg:mt-0 md:max-lg:self-center lg:absolute lg:-right-6 lg:-bottom-9 lg:mt-0 lg:w-[17rem] lg:max-w-none lg:-rotate-4 dark:border-slate-700 dark:bg-slate-800"
             >
               <TemplatePreviewPlate kind={page.kind} className="sm:p-3" />
             </span>
