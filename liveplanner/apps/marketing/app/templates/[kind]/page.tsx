@@ -11,6 +11,7 @@ import {
 } from '@liveworkspace/marketing-site/lib/template-pages';
 
 import { Breadcrumb } from '@/components/Breadcrumb';
+import { CLOSING } from '@/components/StartPlanningCta';
 import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
@@ -75,6 +76,7 @@ export default async function TemplatePageRoute({ params }: { params: Promise<{ 
           Preview={TemplatePagePreview}
           steps={TEMPLATE_STEPS}
           closingLead={TEMPLATE_CLOSING_LEAD}
+          closing={CLOSING}
           comparison={comparisonFor(page)}
         />
       </main>
