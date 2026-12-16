@@ -78,6 +78,11 @@ export function FeedbackDialog({
   const [email, setEmail] = useState(sender.email ?? '');
   const [phase, setPhase] = useState<Phase>('editing');
   const [error, setError] = useState<string | null>(null);
+  // A refusal is said under the email row, often below the body's fold: bring it into view so Send never looks dead.
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [error]);
   const [emailTouched, setEmailTouched] = useState(false);
 
   const phaseRef = useRef(phase);
@@ -288,7 +293,11 @@ export function FeedbackDialog({
                   ) : null}
                 </div>
                 {error ? (
-                  <p role="alert" className="text-sm text-rose-700 dark:text-rose-400">
+                  <p
+                    ref={errorRef}
+                    role="alert"
+                    className="text-sm text-rose-700 dark:text-rose-400"
+                  >
                     {error}
                   </p>
                 ) : null}
