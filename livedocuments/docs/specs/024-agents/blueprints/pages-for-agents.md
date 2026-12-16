@@ -16,7 +16,7 @@ function and a test here; nothing here adds design.
 | the engine        | `applyPageChanges(tab, changes, ctx)`, `applyArticleWrite(tab, write, ctx)`                                                                                                                   | `packages/edit-operations/src/pages/`                                                                |
 | pure page edits   | `pageAdded`, `pageRenamed`, `pageResized`, `pageTurned`, `pageBackgroundSet`, `pageLockSet`, `pageLaidOut`, `pageMovedTo`, `pageDuplicated`, `pageRemoved`; `pagesSharing`, `pageLockRefuses` | `packages/document/src/pages-edits.ts`                                                               |
 | Markdown in / out | `articleFromMarkdown(text, current?)`, `articleToMarkdown(flow)`, `articleWordCount`, `articleTitleOf`, `ARTICLE_MARKDOWN_MAX`                                                                | `../packages/article/src/article-markdown-io.ts`                                                     |
-| paste reading     | `parseMarkdownBlocks`, `parseInline`, `looksLikeMarkdown`, `plainTextBlocks` (moved)                                                                                                          | `../packages/article/src/article-markdown.ts`                                                        |
+| paste reading     | `parseMarkdownBlocks`, `parseInline`, `looksLikeMarkdown`, `plainTextBlocks` (moved); marks read by `readInlineRuns`                                                                          | `../packages/article/src/article-markdown.ts`, `article-inline-reader.ts`                            |
 | layout build      | `buildPageLayout(layout, page)` (moved)                                                                                                                                                       | `packages/templates/src/page-layout-build.ts`                                                        |
 | page paint        | `withBackgroundPatch`, `sameFill`, `PAGE_GRADIENT_ANGLE` (moved)                                                                                                                              | `packages/document/src/page-paint.ts`                                                                |
 | summaries         | `pageSummaries`, `articleSummaries`, `describeBackground`                                                                                                                                     | `packages/api-schema/src/pages-summary.ts`                                                           |
@@ -128,9 +128,16 @@ which change 1 made the page it added; nothing deleted.`; otherwise `pageRemoved
 - `articleToMarkdown`: front matter from the first `title` / `subtitle` blocks, then each block: paragraph by style
   (`#`, `##`, `###`, `>`, body), list by level (two spaces a level, `-`, `1.`, `- [ ]` / `- [x]`), code fenced,
   divider `---`, page break `\pagebreak`, zone `[zone <id>]`; runs: `**b**`, `*i*`, `~~s~~`, `` `code` ``,
-  `[text](href)` (read with unescaped parentheses balanced one deep in `href`), emphasis kept inside a run's own
-  spaces (a link's brackets around them, `runMarkdown`'s `lead` / `tail`; a heading's edge line break written as a
-  space); bold read holding an italic of its own character and italic a bold (`INLINE`); Markdown's characters escaped with a backslash, and a
+  `[text](href)` (read with unescaped parentheses balanced one deep in `href`); each mark one span over every run it
+  covers (`spansOf`: a mark open over the run before stays open, of those a run opens the longer-lasting goes outside;
+  a plain space between two bold or italic runs takes their mark, `bridgedRuns`), emphasis kept inside its span's own
+  spaces (a link's brackets around them, only a held line break floating out; `spanMarkdown`'s `lead` / `tail`; a
+  heading's edge line break written as a space), a span holding only white space written without its marks;
+  marks read by `readInlineRuns` (`article-inline-reader.ts`): atoms first (code spans by CommonMark's backtick runs,
+  links whose text holds no bracket, `[[Title]]` page links of at most 200 characters), then `*` / `_` / `~~` runs
+  left to right round them, bold holding an italic of its own character and italic a bold, `***` taking its nesting
+  from the first run that closes after it, an `_` never inside a word, a mark opening before no space and closing after
+  none; linear, each failed closer search remembering the runs it reached and what it had open there; Markdown's characters escaped with a backslash, and a
   block's text that would open a heading, quote, list or divider escaped at the line start; a line break inside a
   body paragraph, a quote or a list item prints as a backslash hard break (`brokenMarkdown`: the quote's next line
   led by `> `, the item's by its indent and as many spaces as its marker and space), inside a heading or code as a

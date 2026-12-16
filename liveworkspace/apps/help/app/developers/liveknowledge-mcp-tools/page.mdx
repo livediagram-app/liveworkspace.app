@@ -90,7 +90,7 @@ liveknowledge has 39 tools in all, and the same ten core tools as every app. An 
 ## Good to Know
 
 - Every read an agent makes is counted for [Connected Agents](/help/knowledgebase/connecting-an-agent/), under the name its client gives.
-- A search that finds nothing is recorded as a question nobody could answer.
+- A search that finds nothing is not recorded as a question: when an agent finds a real gap it reports one with `report_knowledge_gap`, which shows under Questions Nobody Could Answer.
 - The tool descriptions tell an agent what to do: call `get_knowledge_context` first, prefer a verified passage, say so when it relies on a stale one, and report a gap rather than guess.
 
 </ArticleLayout>

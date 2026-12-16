@@ -152,6 +152,7 @@ export async function handleAsk({ ctx, document, grant }: KnowledgeRoute): Promi
     return refused(403, 'sign_in_required', 'Sign in to ask this knowledgebase a question.');
   const body = (await ctx.request.json().catch(() => null)) as Record<string, unknown> | null;
   const question = typeof body?.question === 'string' ? body.question : '';
+  const drafting = body?.draft === true;
   // `labels`: answer only from the pages carrying any of them (search-and-ask.md "By label"), refused before anything
   // is counted.
   const scope = labelScopeOf(document, labelsOfBody(body?.labels));
@@ -276,8 +277,9 @@ export async function handleAsk({ ctx, document, grant }: KnowledgeRoute): Promi
           return passage ? [{ ...sourceOf(passage), number: n.number, reason: n.reason }] : [];
         });
         // Each part the pages did not cover is a question nobody could answer (insights.md); not under a label
-        // scope, which asked only some of the pages (search-and-ask.md "By label").
-        const recorded = scope ? [] : read.gaps;
+        // scope, which asked only some of the pages (search-and-ask.md "By label"), nor for Draft a Page's own call,
+        // whose question is logged already (Work Tracker 1884).
+        const recorded = scope || drafting ? [] : read.gaps;
         const gaps = recorded.flatMap((gap) => {
           const key = questionKey(gap);
           return key ? upsertQuestion(key, gap, asker, now) : [];

@@ -40,6 +40,27 @@ describe('the Library kind chips', () => {
     expect(plan.querySelector('[data-app-mark="liveplanner"]')).not.toBeNull();
   });
 
+  // Work Tracker 1899: past the index's cap the counts are only of the newest items.
+  it('reads "2,000+" on All past the index’s cap, each app with no number', () => {
+    render(
+      <KindChips
+        counts={[
+          { kind: 'canvas', count: null },
+          { kind: 'plan', count: null },
+        ]}
+        total={2000}
+        more
+        lens=""
+        parsed={parseLens('', context)}
+        onLens={vi.fn()}
+        lensContext={context}
+      />,
+    );
+    expect(screen.getByRole('button', { name: /^All\s*2,000\+$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^livediagram$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^liveplanner$/ })).toBeTruthy();
+  });
+
   it('a pick sets Opens in, and picking it again clears it', () => {
     const onLens = renderChips();
     fireEvent.click(screen.getByRole('button', { name: /liveplanner/ }));

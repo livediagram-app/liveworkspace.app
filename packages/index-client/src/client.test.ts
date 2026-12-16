@@ -80,6 +80,17 @@ describe('createIndexClient', () => {
     ]);
   });
 
+  it("asks a Files root's counts as 1, and sends none when not asked", async () => {
+    const { seen, doFetch } = fakeFetch(() => Response.json({ items: [], nextCursor: null }));
+    const client = createIndexClient({ getToken: () => 'tok', fetch: doFetch });
+    await client.listItems({ view: 'unsorted', team: 't1', counts: true });
+    await client.listItems({ view: 'unsorted', team: 't1', counts: false });
+    expect(seen.map((s) => s.url)).toEqual([
+      '/api/index/items?view=unsorted&team=t1&counts=1',
+      '/api/index/items?view=unsorted&team=t1',
+    ]);
+  });
+
   it('builds each path, method and body', async () => {
     const { seen, doFetch } = fakeFetch((s) =>
       s.method === 'DELETE' || s.url.includes('/open')

@@ -52,8 +52,8 @@ starts for neither those nor their replies.
 | **Page Verified**            | Trust    | someone verifies a page ([Verification](../030-knowledgebase/verification.md))            | a page (optional) |
 | **Review Due**               | Trust    | a verified page's review comes due (verified + the Review Period); once per review        | a page (optional) |
 | **Page Owner Changed**       | Trust    | someone gives a page a new owner, or takes its owner away                                 | a page (optional) |
-| **Unanswered Question**      | Insights | a question nobody's pages answer is asked for the first time (Ask, an agent's search      | nothing           |
-|                              |          | that found nothing, `report_gap`); like questions are one                                 |                   |
+| **Unanswered Question**      | Insights | a question nobody's pages answer is asked for the first time (Ask, an agent's             | nothing           |
+|                              |          | `report_gap`); like questions are one                                                     |                   |
 | **Pages Disagree**           | Insights | the conflict check finds a new pair of pages stating opposite facts                       | a page (optional) |
 | **Agent Suggested a Change** | Insights | an agent with the suggest scope suggests an edit to a page                                | a page (optional) |
 | **Agent Made Changes**       | Insights | an agent (an API token) writes a page: `create_page`, `write_page`, a changeset           | a page (optional) |

@@ -51,7 +51,15 @@ vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
 const toast = vi.hoisted(() => ({
   error: vi.fn(),
   info: vi.fn(),
-  action: vi.fn<(offer: { message: string }) => void>(),
+  action:
+    vi.fn<
+      (offer: {
+        key: string;
+        message: string;
+        actions?: { label: string; onSelect: () => void }[];
+      }) => void
+    >(),
+  dismissAction: vi.fn<(key: string) => void>(),
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('@/lib/knowledge/go-to-block', () => ({ BLOCK_HIT_MS: 1600, goToBlock: vi.fn() }));
@@ -82,6 +90,9 @@ import {
   showInsightsTopic,
   type InsightsTopic,
 } from '@/lib/knowledge-ask/insights-topic';
+import type { EditorChromeStore } from '@/app/document/[id]/EditorContext';
+import type { Tab } from '@liveknowledge/document';
+import { wantsTitleFocus } from '@/lib/page-title-focus';
 import { InsightsView } from './InsightsView';
 
 const VERIFIED_AT = new Date(2026, 10, 8).getTime();
@@ -664,17 +675,44 @@ describe('an Editor’s actions', () => {
     await open('edit', { commitTabs });
     fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
     await waitFor(() => expect(commitTabs).toHaveBeenCalledTimes(1));
-    expect(ask.apiAskKnowledge.mock.calls[0]![2]).toEqual({ question: 'Who approves a release?' });
+    expect(ask.apiAskKnowledge.mock.calls[0]![2]).toEqual({
+      question: 'Who approves a release?',
+      draft: true,
+    });
     expect(toast.action.mock.calls[0]![0].message).toBe('Drafted “Who approves a release?”');
   });
 
-  it('drafts the page with no Ask call when there is no key', async () => {
+  // Work Tracker 1884: with no AI it made a page of the mark and the question alone, left empty.
+  it('makes no page and no Ask call when no AI answers here; Write Page makes one to write', async () => {
     api.apiKnowledgeOverview.mockResolvedValue(full({ hasKey: false, hasAi: false }));
-    const commitTabs = vi.fn();
-    await open('edit', { commitTabs });
+    // As the editor does: the tree commits, and the store holds the new page only after the next render.
+    let store: EditorChromeStore | null = null;
+    const commitTabs = vi.fn((map: (tabs: Tab[]) => Tab[]) => {
+      setTimeout(() => store!.set({ ...store!.get(), tabs: map(store!.get().tabs) }), 0);
+    });
+    store = (await open('edit', { commitTabs })).store;
     fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
-    await waitFor(() => expect(commitTabs).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(toast.action).toHaveBeenCalledTimes(1));
     expect(ask.apiAskKnowledge).not.toHaveBeenCalled();
+    expect(commitTabs).not.toHaveBeenCalled();
+    const offer = toast.action.mock.calls[0]![0];
+    expect(offer.message).toBe(
+      'No draft for “Who approves a release?”. No AI is set up here to write one.',
+    );
+    act(() => offer.actions![0]!.onSelect());
+    expect(commitTabs).toHaveBeenCalledTimes(1);
+    // The toast closes; once the page is in the store it opens, Pages showing, the caret asked into its title.
+    expect(toast.dismissAction).toHaveBeenCalledWith(offer.key);
+    await waitFor(() => expect(vi.mocked(goToBlock)).toHaveBeenCalled());
+    const added = vi.mocked(goToBlock).mock.calls.at(-1)![1];
+    expect(store.get().tabs.find((t) => t.id === added)?.name).toBe('Who approves a release?');
+    expect(window.location.search).toBe('');
+    expect(wantsTitleFocus(added)).toBe(true);
+    // The question settles and Insights reads again, so its row leaves at once.
+    await waitFor(() =>
+      expect(api.apiDismissKnowledgeQuestion).toHaveBeenCalledWith(WHO, 'd1', 'approv releas'),
+    );
+    await waitFor(() => expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(2));
   });
 
   it('accepts and dismisses a suggestion, and says in words when one no longer fits', async () => {

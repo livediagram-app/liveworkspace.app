@@ -162,6 +162,23 @@ describe('the Trash tab (Work Tracker 1716)', () => {
     expect(filesTab()?.textContent).toBe('Files3');
   });
 
+  // Work Tracker 1899: a root longer than one page was never counted, on Files nor on another tab.
+  it('counts a My Work root longer than one page on its Files tab, from Files and from the Trash', async () => {
+    const index = createFakeIndex({
+      items: [...Array.from({ length: 250 }, (_, i) => makeItem(i + 1)), binned(900)],
+    });
+    const filesTab = () => document.querySelector<HTMLElement>('[data-space-tab="files"]');
+    page({ kind: 'trash' }, index);
+    expect(await screen.findByRole('tab', { name: 'Trash', selected: true })).toBeTruthy();
+    await waitFor(() => expect(filesTab()?.textContent).toBe('Files250'));
+    cleanup();
+    page(
+      { kind: 'all' },
+      createFakeIndex({ items: Array.from({ length: 250 }, (_, i) => makeItem(i + 1)) }),
+    );
+    await waitFor(() => expect(filesTab()?.textContent).toBe('Files250'));
+  });
+
   it('comes back at once when something is deleted, before the index answers, and goes if it refuses', async () => {
     const index = createFakeIndex({ items: [makeItem(1, { title: 'Plan' })] });
     page({ kind: 'all' }, index);

@@ -50,6 +50,7 @@ import { useIsPhone, useViewMode } from './useViewMode';
 import { KindChips, KindChipsPlaceholder, kindChipsShown, SortMenu } from './team/LibraryToolbar';
 import {
   kindCounts,
+  kindCountsOf,
   readLibrarySort,
   sortLibrary,
   writeLibrarySort,
@@ -162,8 +163,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     if (!onFolderShown || !shownId || state.loading) return;
     onFolderShown({ folderId: shownId, name: shownName, itemCount: shownCount });
   }, [onFolderShown, shownId, shownName, shownCount, state.loading]);
-  // A team's Library tab (its root): Sort (Last Changed or Name) orders the cards, and each kind chip counts the
-  // library while it is loaded whole and unfiltered, kept while a chip narrows it.
+  // A team's Library tab (its root): Sort (Last Changed or Name) orders the cards; All counts the whole root and each
+  // kind chip what pressing it lists (the team's items of that kind at every depth), kept while a chip narrows it.
   const teamRoot = view.kind === 'team' && !view.folderId;
   const [librarySort, setLibrarySort] = useState<LibrarySort>(readLibrarySort);
   const libraryItems = useMemo(
@@ -172,26 +173,36 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   );
   // A space's root (a team's, My Work's) counts for its Files tab.
   const spaceRoot = teamRoot || view.kind === 'all';
-  const whole = spaceRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
-  // The counts of the last whole listing of this place, kept while a later read loads.
+  const read = spaceRoot && !lensOn && !state.loading && !state.error;
+  const whole = read && !state.hasMore;
+  // The root's counts: the index's, of the whole root however many pages it runs to (read beside its first page, less
+  // what was taken out since; Work Tracker 1899), else the loaded list's once it is whole (an index that sends none).
+  const indexCounts = read ? state.counts : null;
+  const fresh = useMemo(
+    () =>
+      indexCounts
+        ? {
+            kinds: kindCountsOf(indexCounts.apps, indexCounts.appsMore),
+            total: indexCounts.total,
+            more: indexCounts.more,
+          }
+        : whole
+          ? { kinds: kindCounts(state.items), total: state.items.length, more: false }
+          : null,
+    [indexCounts, whole, state.items],
+  );
+  // The counts of the last counted read of this place, kept while a later read loads.
   const [counted, setCounted] = useState<{
     key: string;
+    sig: string;
     kinds: ReturnType<typeof kindCounts>;
     total: number;
+    more: boolean;
     folders: number;
   } | null>(null);
-  if (
-    whole &&
-    (counted?.key !== viewKey ||
-      counted.total !== state.items.length ||
-      counted.folders !== folderRows.length)
-  ) {
-    setCounted({
-      key: viewKey,
-      kinds: kindCounts(state.items),
-      total: state.items.length,
-      folders: folderRows.length,
-    });
+  const sig = fresh ? countsSig(fresh, folderRows.length) : '';
+  if (fresh && (counted?.key !== viewKey || counted.sig !== sig)) {
+    setCounted({ key: viewKey, sig, ...fresh, folders: folderRows.length });
   }
   const libraryCounts = counted?.key === viewKey ? counted : null;
   // A space's Trash loaded whole, unfiltered, tells its Trash tab how many it holds (data/trash-count.ts): an emptied
@@ -211,7 +222,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   }, [client, trashWhole, trashTeam, trashShown]);
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
-  const libraryTabCount = libraryCounts ? libraryCounts.total + libraryCounts.folders : null;
+  // Past the index's cap the tab shows none, as before.
+  const libraryTabCount =
+    libraryCounts && !libraryCounts.more ? libraryCounts.total + libraryCounts.folders : null;
   useFirstLoadFanIn(root, !state.loading);
   // The same view's list drawn another way (a layout, a team library's sort, a filter or Which apps) never fans in.
   useEndFanInOnChange(`${mode}|${librarySort}|${list?.key ?? ''}`);
@@ -300,6 +313,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       <KindChips
         counts={kinds}
         total={libraryCounts?.total ?? null}
+        more={libraryCounts?.more ?? false}
         lens={q}
         parsed={parsed}
         lensContext={lensContext}
@@ -453,6 +467,14 @@ export function ItemsPane({ view }: { view: ItemsView }) {
 }
 
 const NO_FOLDERS: Folder[] = [];
+
+/** What a root's counts say, as one string: a new read that counts the same keeps what is drawn. */
+function countsSig(
+  c: { kinds: ReturnType<typeof kindCounts>; total: number; more: boolean },
+  folders: number,
+): string {
+  return `${c.total}|${c.more ? 1 : 0}|${folders}|${c.kinds.map((k) => `${k.kind}:${k.count ?? ''}`).join(',')}`;
+}
 
 /** The space a folder view is in (a team's, or My Work's), or null for any other view. */
 function folderSpaceOf(view: ExplorerView, folders: FolderStore): TrashSpace | null {

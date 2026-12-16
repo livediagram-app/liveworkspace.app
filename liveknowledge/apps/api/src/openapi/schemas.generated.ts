@@ -1570,6 +1570,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "ai": {
         "$ref": "#/components/schemas/AskAiChoice"
       },
+      "draft": {
+        "description": "Draft a Page's own call (insights.md \"Questions nobody could answer\"): its answer drafts a page for a question already logged, so the parts it finds uncovered are not logged again (their words, the model's, made a second row Write Page could not settle).",
+        "type": "boolean"
+      },
       "labels": {
         "description": "Answer only from the pages carrying any of these labels, each an id or a name (search-and-ask.md \"By label\").",
         "items": {
