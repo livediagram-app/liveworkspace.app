@@ -83,7 +83,8 @@ describe('a page link in Markdown', () => {
     const flow = {
       blocks: [para([{ text: 'See ' }, { text: 'Deploys', page: 'deploys', b: true }])],
     };
-    expect(articleToMarkdown(flow).trim()).toBe('See [[Deploys]]');
+    // Its marks go round the brackets, never inside them (Work Tracker 1894: they were dropped).
+    expect(articleToMarkdown(flow).trim()).toBe('See **[[Deploys]]**');
   });
 
   it('shows the current title, and Deleted Page for a page that is gone', () => {
@@ -163,6 +164,24 @@ describe('a page link in Markdown', () => {
     expect((back[0] as { runs: ArticleRun[] }).runs).toEqual(
       (flow.blocks[0] as { runs: ArticleRun[] }).runs,
     );
+  });
+
+  // Work Tracker 1894: bold round a page link was written `**See** [[Deploys]] **now**`, the link's bold dropped.
+  it('keeps bold and italic round a page link, and the Markdown, through a round trip', () => {
+    for (const markdown of [
+      '**See [[Deploys]] now**\n',
+      '*See [[Deploys]] and `make ship`*\n',
+      '- ***[[Setup]]:*** run `pnpm i` first\n',
+    ]) {
+      const blocks = withPageLinksResolved(blocksOf(markdown), pageByTitleIn(PAGES));
+      expect(articleToMarkdown({ blocks })).toBe(markdown);
+    }
+    const blocks = withPageLinksResolved(blocksOf('**See [[Deploys]] now**'), pageByTitleIn(PAGES));
+    expect((blocks[0] as { runs: ArticleRun[] }).runs).toEqual([
+      { text: 'See ', b: true },
+      { text: 'Deploys', b: true, page: 'deploys' },
+      { text: ' now', b: true },
+    ]);
   });
 
   it('reads a long line of brackets in linear time', () => {

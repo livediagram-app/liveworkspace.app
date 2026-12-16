@@ -354,3 +354,95 @@ describe('list items over several lines', () => {
     ]);
   });
 });
+
+// Work Tracker 1894: marks read left to right round inline code, links and page links (article-inline-reader).
+describe('marks round code and links', () => {
+  it('reads bold and italic holding inline code, even code holding the mark', () => {
+    expect(parseInline('**Worktree `node_modules`:**')).toEqual([
+      { text: 'Worktree ', b: true },
+      { text: 'node_modules', b: true, code: true },
+      { text: ':', b: true },
+    ]);
+    expect(parseInline('*see `a*b` here*')).toEqual([
+      { text: 'see ', i: true },
+      { text: 'a*b', i: true, code: true },
+      { text: ' here', i: true },
+    ]);
+    expect(parseInline('**a `**` b**')).toEqual([
+      { text: 'a ', b: true },
+      { text: '**', b: true, code: true },
+      { text: ' b', b: true },
+    ]);
+  });
+
+  it('reads bold round a page link as one bold, never reading marks inside its title', () => {
+    expect(parseInline('**see [[Setup *Guide*]] now**')).toEqual([
+      { text: 'see [[Setup *Guide*]] now', b: true },
+    ]);
+  });
+
+  it('gives a link precedence over a mark that would cross it', () => {
+    expect(parseInline('*a [b* c](https://x.dev)')).toEqual([
+      { text: '*a ' },
+      { text: 'b* c', href: 'https://x.dev' },
+    ]);
+  });
+
+  it('joins runs split by an earlier writer, never reading empty marks', () => {
+    expect(parseInline('**Worktree** **`node_modules`****:**')).toEqual([
+      { text: 'Worktree', b: true },
+      { text: ' ' },
+      { text: 'node_modules', b: true, code: true },
+      { text: ':', b: true },
+    ]);
+    expect(parseInline('**a****b**')).toEqual([{ text: 'ab', b: true }]);
+    expect(parseInline('a **** b')).toEqual([{ text: 'a **** b' }]);
+  });
+
+  it('reads which of bold and italic is outer from the first to close', () => {
+    expect(parseInline('***a*b**')).toEqual([
+      { text: 'a', b: true, i: true },
+      { text: 'b', b: true },
+    ]);
+    expect(parseInline('***a**b*')).toEqual([
+      { text: 'a', b: true, i: true },
+      { text: 'b', i: true },
+    ]);
+    expect(parseInline('**x*y****z*')).toEqual([
+      { text: 'x', b: true },
+      { text: 'y', b: true, i: true },
+      { text: 'z', i: true },
+    ]);
+  });
+
+  it('opens no mark before a space and closes none after one', () => {
+    expect(parseInline('5 * 3 * 2 and ** a **')).toEqual([{ text: '5 * 3 * 2 and ** a **' }]);
+    expect(parseInline('**5 * 3**')).toEqual([{ text: '5 * 3', b: true }]);
+  });
+
+  // Each shape is built to make a search for a closer fail and the next one search again: one remembers where it
+  // found nothing, so the reading stays linear. Measured 10 to 130 ms each for 120,000 to 480,000 characters.
+  it('reads long worst-case lines in linear time', () => {
+    const n = 20_000;
+    let took = 0;
+    for (const text of [
+      '**a '.repeat(n),
+      '_a '.repeat(n),
+      '**a ***b '.repeat(n),
+      '***a **b '.repeat(n),
+      '*a **b ***c '.repeat(n),
+      '__a __b '.repeat(n),
+      '**a *'.repeat(n / 2) + 'x' + '* a**'.repeat(n / 2),
+      '*a **'.repeat(n / 2) + 'x' + '** a*'.repeat(n / 2),
+      '**`a` '.repeat(n),
+      '**[[a]] '.repeat(n),
+      '[a](b "'.repeat(n),
+      '[a `](x)` '.repeat(n),
+      '`a ``b '.repeat(n),
+      '~~a ~b '.repeat(n),
+      '*_'.repeat(3 * n),
+    ])
+      took += cpuMsOf(() => parseInline(text));
+    expect(took).toBeLessThan(cpuBudgetMs(2_000));
+  });
+});
