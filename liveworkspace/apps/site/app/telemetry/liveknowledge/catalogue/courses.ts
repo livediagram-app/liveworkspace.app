@@ -105,8 +105,8 @@ export const COURSE_RESULTS = chart(
   'UI',
   'Used',
   'Course Results Used',
-  'An Editor marked a Short Answer in Results, or exported the Results as CSV.',
-  { types: ['ShortAnswerMarked', 'CourseExported'] },
+  'An Editor marked a Short Answer in Results, or exported the Results as CSV; or a signer signed off a Sign-off, or declined it.',
+  { types: ['ShortAnswerMarked', 'CourseExported', 'SignedOff', 'SignOffDeclined'] },
 );
 
 export const COURSES: MetricStack = {

@@ -3,7 +3,8 @@
 // One question as a learner answers it (docs/specs/030-knowledgebase/courses.md "Question styles"): the control for its
 // style, Check, then what the api marked: right with the explanation, wrong with only the passage to look at again (the
 // api sends no key with a wrong answer, so Try Again is a real try), or Waiting
-// for a Short Answer nobody has marked yet and a Sign-off not yet signed. A wrong answer can be tried again.
+// for a Short Answer nobody has marked yet and a Sign-off not yet signed. A wrong answer can be tried again; a declined
+// Sign-off shows its signer's note and asks again. To its signer, a Sign-off is who is waiting for them (SignOffAsks).
 import { track } from '@/lib/telemetry';
 import { useMemo, useState } from 'react';
 import type { LearnerQuestion, QuestionAnswer, QuestionBody } from '@liveknowledge/api-schema';
@@ -12,6 +13,7 @@ import { Button, lucideGlyph } from '@liveknowledge/ui';
 import { lucideLocateFixed, lucideRotateCcw } from '@liveworkspace/icons/lucide';
 import { Spinner } from '@/components/palette/template-picker-icons';
 import { STYLE_ICONS, TickIcon } from './course-icons';
+import { SignOffAsks, type SignOffAnswer } from './SignOffAsks';
 
 const ShowMeIcon = lucideGlyph(lucideLocateFixed, 14);
 const TryAgainIcon = lucideGlyph(lucideRotateCcw, 14);
@@ -113,6 +115,8 @@ export function QuestionAnswer({
   busy,
   onAnswer,
   onShowMe,
+  onSignOff,
+  signing = null,
 }: {
   question: LearnerQuestion;
   number: number;
@@ -120,6 +124,10 @@ export function QuestionAnswer({
   onAnswer: (answer: QuestionAnswer) => void;
   /** Scrolls the page to the passage and lights it. */
   onShowMe?: () => void;
+  /** A Sign-off the caller signs: Signed Off or Decline on one learner's ask. */
+  onSignOff?: (answer: SignOffAnswer) => void;
+  /** The ask being signed off or declined now. */
+  signing?: string | null;
 }) {
   const [retrying, setRetrying] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -163,6 +171,35 @@ export function QuestionAnswer({
   };
 
   const body = question.body;
+  // The signer's own Sign-off: who is waiting for them, never an ask of their own.
+  if (body.style === 'sign_off' && question.waiting && onSignOff)
+    return (
+      <section
+        aria-label={`Question ${number}`}
+        data-sign-off-signer=""
+        className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700/70 dark:bg-slate-900"
+      >
+        <p className="flex items-center gap-2 text-[12.5px] text-slate-500 dark:text-slate-400">
+          <span aria-hidden className="text-brand-700 dark:text-brand-300">
+            <Icon />
+          </span>
+          <span className="sr-only">{QUESTION_STYLE_NAMES[body.style]}: </span>
+          You sign this off.
+        </p>
+        <h3 className="mt-2 text-[17px] font-semibold leading-snug text-slate-900 dark:text-slate-50">
+          {question.prompt}
+        </h3>
+        <div className="mt-4">
+          <SignOffAsks
+            asks={question.waiting}
+            what={body.what}
+            busy={signing}
+            onAnswer={onSignOff}
+          />
+        </div>
+      </section>
+    );
+  const declined = body.style === 'sign_off' && mine?.mark === 'wrong';
   const control = (() => {
     switch (body.style) {
       case 'multiple_choice':
@@ -410,21 +447,38 @@ export function QuestionAnswer({
       className={`mt-4 rounded-xl px-4 py-3 text-[14px] leading-relaxed ${
         mine.mark === 'right'
           ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100'
-          : mine.mark === 'wrong'
-            ? 'bg-red-50 text-red-900 dark:bg-red-500/10 dark:text-red-100'
-            : 'bg-slate-50 text-slate-700 dark:bg-slate-800/60 dark:text-slate-200'
+          : declined
+            ? // Not a wrong answer: something still to do, then ask again.
+              'bg-amber-50 text-amber-950 dark:bg-amber-400/10 dark:text-amber-100'
+            : mine.mark === 'wrong'
+              ? 'bg-red-50 text-red-900 dark:bg-red-500/10 dark:text-red-100'
+              : 'bg-slate-50 text-slate-700 dark:bg-slate-800/60 dark:text-slate-200'
       }`}
     >
       <p className="font-semibold">
         {mine.mark === 'right'
-          ? 'That’s right.'
-          : mine.mark === 'wrong'
-            ? 'Not quite.'
-            : body.style === 'sign_off'
-              ? `Asked. Waiting for ${body.signerName ?? 'them'} to sign off.`
-              : 'Sent. Waiting to be marked.'}
+          ? body.style === 'sign_off'
+            ? `Signed off by ${body.signerName ?? 'your signer'}.`
+            : 'That’s right.'
+          : declined
+            ? 'Not signed off yet.'
+            : mine.mark === 'wrong'
+              ? 'Not quite.'
+              : body.style === 'sign_off'
+                ? `Asked. Waiting for ${body.signerName ?? 'them'} to sign off.`
+                : 'Sent. Waiting to be marked.'}
       </p>
-      {mine.mark === 'wrong' ? (
+      {declined ? (
+        <p className="mt-1">
+          {mine.note ? (
+            <>
+              <span className="font-medium">{body.signerName ?? 'Your signer'}:</span> “{mine.note}”
+            </>
+          ) : (
+            `${body.signerName ?? 'Your signer'} declined it for now. Ask again once it’s done.`
+          )}
+        </p>
+      ) : mine.mark === 'wrong' ? (
         <p className="mt-1">
           {question.passage
             ? 'Have another look at this part of the page, then try again.'
@@ -448,7 +502,23 @@ export function QuestionAnswer({
               <span>Show Me</span>
             </Button>
           ) : null}
-          {mine.mark === 'wrong' ? (
+          {declined ? (
+            // Asking again is the answer itself: the new ask mounts this question afresh, waiting.
+            <Button
+              variant="secondary"
+              size="xs"
+              busy={checking && busy}
+              disabled={busy && !checking}
+              onClick={() => {
+                track('UI', 'Used', 'QuestionRetried');
+                setChecking(true);
+                onAnswer({ style: 'sign_off', request: true });
+              }}
+            >
+              {checking && busy ? <Spinner /> : <TryAgainIcon />}
+              <span>Ask Again</span>
+            </Button>
+          ) : mine.mark === 'wrong' ? (
             <Button
               variant="secondary"
               size="xs"
