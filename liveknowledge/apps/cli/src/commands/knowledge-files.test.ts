@@ -278,6 +278,19 @@ describe('export <knowledgebase> <dir>', () => {
     expect(out).toContain('2 of 3 pages');
   });
 
+  it('names every page it cannot read, keeping the exit of the first refusal', async () => {
+    const { route } = host();
+    const limited: Route = async (request, url) =>
+      url.pathname.endsWith('/tabs/rollbacks') || url.pathname.endsWith('/tabs/holidays')
+        ? Response.json({ error: 'slow_down' }, { status: 429 })
+        : route(request, url);
+    const { code, out, err } = await cli(['export', 'Handbook', 'o'], limited);
+    expect(code).toBe(6);
+    expect(err).toContain('page "Rollbacks" (rollbacks) not exported');
+    expect(err).toContain('page "Holidays" (holidays) not exported');
+    expect(out).toContain('1 of 3 pages');
+  });
+
   it('needs a knowledgebase and a folder, or --all with --to', async () => {
     const { route } = host();
     const none = await cli(['export', 'Handbook'], route);
