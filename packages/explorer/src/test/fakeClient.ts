@@ -163,6 +163,7 @@ export function createFakeIndex(
     calls: [],
     notices: [],
     courses: [],
+    signOffs: [],
   };
 
   function answer<T>(
@@ -578,6 +579,7 @@ export function createFakeIndex(
         calls: (inbox.calls ?? []).filter((c) => !query.app || c.app === query.app),
         notices: (inbox.notices ?? []).filter((n) => !query.app || n.app === query.app),
         courses: (inbox.courses ?? []).filter((c) => !query.app || c.app === query.app),
+        signOffs: (inbox.signOffs ?? []).filter((o) => !query.app || o.app === query.app),
         // The read state the index keeps for an account (inbox-reading.md), when a test sets it.
         ...(inbox.read ? { read: { before: inbox.read.before, at: { ...inbox.read.at } } } : {}),
       })),

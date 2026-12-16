@@ -58,6 +58,7 @@ import {
   AUTOMATION_REASON,
   CALL_REASON,
   COURSE_REASON,
+  SIGN_OFF_REASON,
   SUGGESTION_REASON,
   actionReason,
   formReason,
@@ -304,6 +305,26 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
         latest: null,
       };
     }
+    case 'SignOff': {
+      // A sign-off waiting on the reader (liveknowledge's Courses): the learner who asked, what they confirm as what,
+      // and the course after the item. It asks something until they answer it, so it is semibold.
+      const r = e.row;
+      const name = nameOf(r.learnerName);
+      return {
+        person: { id: r.learnerId, name },
+        who: name ?? 'Someone',
+        needsYou: true,
+        cardNumber: null,
+        title: nameOf(r.what) ?? 'Sign-off',
+        reason: SIGN_OFF_REASON,
+        item,
+        where: nameOf(r.courseTitle) ? [r.courseTitle.trim()] : [],
+        cardType: null,
+        column: null,
+        local: false,
+        latest: null,
+      };
+    }
     case 'Suggestion': {
       // An agent's suggested edit on a page of the reader's: the agent as the app names them, the page as what.
       const r = e.row;
@@ -371,6 +392,7 @@ export function reasonIcon(kind: InboxReason['kind'], size = 12): ReactNode {
     case 'call':
       return <VideoIcon size={size} />;
     case 'course':
+    case 'signoff':
       return <GraduationCapIcon size={size} />;
     case 'suggestion':
       return <PencilIcon size={size} />;

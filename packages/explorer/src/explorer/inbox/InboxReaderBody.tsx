@@ -73,6 +73,9 @@ export function Byline({ entry, facts: f }: { entry: InboxEntry; facts: EntryFac
     case 'Course':
       sentence = `${who} asked you to complete a course`;
       break;
+    case 'SignOff':
+      sentence = `${who} asked you to sign off`;
+      break;
   }
   return (
     <p
@@ -294,6 +297,23 @@ export function Body({
               ? `${r.done} of ${r.steps} ${r.steps === 1 ? 'page' : 'pages'} done`
               : `Not started · ${r.steps} ${r.steps === 1 ? 'page' : 'pages'}`}
           </dd>
+          <dt className="text-slate-500 dark:text-slate-400">In</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200">{f.item}</dd>
+        </dl>
+      );
+    }
+    case 'SignOff': {
+      // A sign-off waiting on the reader (one-explorer-contracts.md "Inbox", "Sign-offs"): what they confirm and the
+      // course; Open Request is the pane's open link (InboxReader), where Signed Off and Decline are.
+      const r = entry.row;
+      return (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm" data-inbox-sign-off="">
+          <dt className="text-slate-500 dark:text-slate-400">You confirm</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200" data-inbox-sign-off-what="">
+            {r.what}
+          </dd>
+          <dt className="text-slate-500 dark:text-slate-400">Course</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200">{r.courseTitle}</dd>
           <dt className="text-slate-500 dark:text-slate-400">In</dt>
           <dd className="m-0 text-slate-700 dark:text-slate-200">{f.item}</dd>
         </dl>

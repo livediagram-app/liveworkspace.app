@@ -44,13 +44,20 @@ function kindIcon(row: NoticeRow, size = 16): ReactNode {
     update: <EyeIcon size={size} />,
     call: <VideoIcon size={size} />,
     course: <GraduationCapIcon size={size} />,
+    signoff: <GraduationCapIcon size={size} />,
     automation: <ZapIcon size={size} />,
   };
   return icons[row.kind];
 }
 
 const linkWords = (row: NoticeRow) =>
-  row.kind === 'share' ? 'Open' : row.kind === 'course' ? 'Open Course' : 'Open in Inbox';
+  row.kind === 'share'
+    ? 'Open'
+    : row.kind === 'course'
+      ? 'Open Course'
+      : row.kind === 'signoff'
+        ? 'Open Request'
+        : 'Open in Inbox';
 const placeWords = (row: NoticeRow) => (row.detail ? `${row.place} › ${row.detail}` : row.place);
 
 /** The opening's title: "You have 3 unread Inbox items", "You have 1 unread Inbox item". */
