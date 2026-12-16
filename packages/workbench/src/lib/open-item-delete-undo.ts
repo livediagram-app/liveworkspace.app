@@ -2,11 +2,13 @@
 // liveworkspace/docs/specs/022-interface-design/undo-not-confirm.md): from the command palette or any menu in the
 // Explorer panel. It asks nothing first, since the item waits in the Trash: it is tombstoned (so neither the autosave
 // debounce nor the unload flush can write it back while it goes), the index moves it to the Trash, and the editor
-// leaves for the Explorer, which offers the Undo on arrival. The shared Explorer takes the item from its address
+// leaves for the Explorer at the folder the item was in (liveworkspace/docs/specs/022-interface-design/undo-not-confirm.md
+// "Where the open item's delete lands", Work Tracker 1896), which offers the Undo on arrival. The shared Explorer takes the item from its address
 // (`?trashed=<id>&title=<name>`, dropped from the address once read); the workbench frame's Explorer takes it from
 // sessionStorage, kept for one page load and only for a moment, so a later visit offers nothing.
 //
 // One module for every editor: each binds its own handoff key, tombstones and telemetry (its lib/*-delete-undo.ts).
+import type { Item } from '@liveworkspace/index-client';
 import { indexClient } from './index-client';
 import { explorerHref } from './explorer-href';
 
@@ -16,6 +18,34 @@ export const DELETE_HANDOFF_MAX_AGE_MS = 30_000;
 type Handoff = { id: string; name?: string; at: number };
 
 export type TrashedItem = { id: string; title: string | null };
+
+type ItemPlace = Pick<Item, 'teamId' | 'folderId' | 'sharedVia'>;
+
+/** The Explorer's address (path under /explorer, and its query) of the place that holds an item: its folder, or its
+ *  space's Files at the root; Shared With Me for one reached only through a link. The address forms are the
+ *  Explorer's own (`explorerPath` in @liveworkspace/explorer's views.ts). */
+export function placeAddressOf(place: ItemPlace): { path: string; query: URLSearchParams } {
+  if (place.teamId) {
+    const query = new URLSearchParams({ id: place.teamId });
+    if (place.folderId) query.set('folder', place.folderId);
+    else query.set('tab', 'files');
+    return { path: 'team', query };
+  }
+  if (place.sharedVia) return { path: 'shared', query: new URLSearchParams() };
+  if (place.folderId) return { path: 'folder', query: new URLSearchParams({ id: place.folderId }) };
+  return { path: 'all', query: new URLSearchParams() };
+}
+
+/** Where the open item lives, read before it is deleted, so the way back never rests on reading a trashed item; null
+ *  when the index can't say (offline, refused), and the editor leaves for Explorer Home as before. */
+async function placeOf(id: string): Promise<ItemPlace | null> {
+  try {
+    const { item } = await indexClient.getItem(id);
+    return { teamId: item.teamId, folderId: item.folderId, sharedVia: item.sharedVia };
+  } catch {
+    return null;
+  }
+}
 
 export type OpenItemDeleteUndoConfig = {
   // The sessionStorage key the workbench frame's Explorer reads ("livediagram:deleted-document").
@@ -84,6 +114,7 @@ export function openItemDeleteUndo(config: OpenItemDeleteUndoConfig): OpenItemDe
     leave = (href) => window.location.assign(href),
   ) => {
     markDeleted(id);
+    const place = await placeOf(id);
     try {
       await indexClient.deleteItem(id);
     } catch {
@@ -92,9 +123,13 @@ export function openItemDeleteUndo(config: OpenItemDeleteUndoConfig): OpenItemDe
     }
     onDeleted();
     if (hands) handOff(id, name);
-    const params = new URLSearchParams({ trashed: id });
-    if (name) params.set('title', name);
-    leave(explorerHref('', `?${params}`));
+    // The folder it was in, the Undo riding its address; Explorer Home when its place couldn't be read.
+    const { path, query } = place
+      ? placeAddressOf(place)
+      : { path: '', query: new URLSearchParams() };
+    query.set('trashed', id);
+    if (name) query.set('title', name);
+    leave(explorerHref(path, `?${query}`));
     return true;
   };
 
