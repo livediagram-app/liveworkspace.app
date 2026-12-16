@@ -1920,7 +1920,9 @@ folders, Libraries and Trash, and Offline are the full Explorer's, one link away
 - **Its widgets are the dashboards' own.** Every widget is a space Dashboard's card (`space-dash/DashCard.tsx`, its
   light from `dash-art.tsx`, its heading link from `DashLink.tsx`, its rows as Recently Changed's), or the very widget
   Home and the space dashboards draw for it (Live Now, My Cards, a Folder, Ask Knowledge, `home/AddedWidget.tsx`),
-  never a look-alike. A heading's link opens the full Explorer at that view: Waiting on Me's, Due Soon's and Comments
+  never a look-alike. Every widget here has one title row: Home's own widgets take the dashboard cards' heading (14 px
+  semibold, the count a quiet number after it, not a pill), asked for by the panel (`home/heading-look.ts`); on Home
+  they keep Home's (Work Tracker 1868). A heading's link opens the full Explorer at that view: Waiting on Me's, Due Soon's and Comments
   Here's **Inbox** (the Inbox has no view of cards alone, so Due Soon's leads there too).
 - **The layout.** On top, across the panel, **This <Kind>** ("This Diagram", "This Plan"): the open item's card
   ("This <Kind>" below), always first, never moved or removed. Under it two columns, **Left** and **Right**, of the
