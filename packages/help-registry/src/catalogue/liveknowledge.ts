@@ -318,6 +318,17 @@ export const articles: Article[] = [
     group: 'Trust',
     ...APPS,
   },
+  {
+    slug: 'courses',
+    title: 'Courses',
+    description:
+      'Turn pages into a course people take, choose who it is for, and see who has passed.',
+    keywords:
+      'courses course training onboarding learning quiz questions pass mark due date learners assign audience who it is for everyone in the team chosen people pick people choose people whole organisation results export study build list_knowledge_courses assign_knowledge_course',
+    ...KNOWLEDGEBASE,
+    group: 'Trust',
+    ...APPS,
+  },
   // ---- Knowledgebase: Finding Things ----
   {
     slug: 'searching-a-knowledgebase',
@@ -391,7 +402,7 @@ export const articles: Article[] = [
     description:
       "An agent reads, searches and suggests. How far an Editor's agent writes is the Knowledgebase's AI Editing.",
     keywords:
-      'agents permissions scopes read suggest write reads suggests edits edits unverified pages edits any page connected agents change verified review due protected what an agent sees ai editing suggest edits only edit unverified pages edit any page remove verification labels label pages tag tags list_knowledge_labels change_knowledge_labels label_knowledge_page suggest a removal removed from the page',
+      'agents permissions scopes read suggest write reads suggests edits edits unverified pages edits any page connected agents change verified review due protected what an agent sees ai editing suggest edits only edit unverified pages edit any page remove verification labels label pages tag tags list_knowledge_labels change_knowledge_labels label_knowledge_page suggest a removal removed from the page courses list_knowledge_courses assign_knowledge_course',
     ...KNOWLEDGEBASE,
     group: 'Insights',
     ...APPS,

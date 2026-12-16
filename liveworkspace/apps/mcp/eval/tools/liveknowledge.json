@@ -651,6 +651,91 @@
     }
   },
   {
+    "name": "list_courses",
+    "title": "List the courses",
+    "description": "The knowledgebase’s courses (pages to read with questions, which people take and pass): each one’s id, title, state (open once its people are asked), who it is for (everyone in the team, chosen people or the whole organisation), how many pages it reads, its due date and how many it is for, have started and have passed. An Editor’s connection also sees those not open yet. assign_course changes who one is for.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string",
+          "description": "The knowledgebase id (from find_documents)."
+        }
+      },
+      "required": ["documentId"],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": { "readOnlyHint": true, "openWorldHint": false }
+  },
+  {
+    "name": "assign_course",
+    "title": "Choose who a course is for",
+    "description": "Set who a course is for: everyone in the team, the whole organisation, or chosen people, named by name (as the team knows them, ignoring case) or account id. people replaces the list; add and remove change it as it stands (someone taken off keeps their answers, shown apart). Only the chosen are asked: an open course puts it in their Inbox and Learning list and counts their progress. A name nobody has, or two people share, is refused naming who can be chosen. everyone and organisation need an admin in person, so a connection is refused them unless the course already is. Only for an Editor’s connection with the write scope.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string",
+          "description": "The knowledgebase id (from find_documents)."
+        },
+        "course": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The course: its id, or its title when one course alone has that title (list_courses)."
+        },
+        "audience": {
+          "description": "Who it is for. everyone and organisation need an admin in person, so a connection is refused them unless the course is already so; people is always open. Left out with people, add or remove, it is people.",
+          "type": "string",
+          "enum": ["everyone", "people", "organisation"]
+        },
+        "people": {
+          "description": "Chosen People, the whole list: who it is for from now on.",
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "A person by their name as the team knows them (ignoring case), or their account id."
+          }
+        },
+        "add": {
+          "description": "Chosen People to add to the list as it stands.",
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "A person by their name as the team knows them (ignoring case), or their account id."
+          }
+        },
+        "remove": {
+          "description": "Chosen People to take off the list as it stands. Their answers are kept, shown apart from the audience.",
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "A person by their name as the team knows them (ignoring case), or their account id."
+          }
+        }
+      },
+      "required": ["documentId", "course"],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "trash_page",
     "title": "Move a page to the Trash",
     "description": "Move a page, with every page under it, to the knowledgebase’s page Trash, as Delete in the editor does. Name it by id or title; a title several pages share is refused, naming each page’s id. The answer says how many pages moved; they stay restorable for 30 days with restore_page (list_page_trash lists them). Nothing is deleted for good. Only for an Editor’s connection; a knowledgebase keeps at least one page, and a locked page is a person’s to unlock first. Confirm with the user first.",
