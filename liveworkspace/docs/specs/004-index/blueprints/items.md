@@ -117,12 +117,15 @@ page: `mostUsed` (items opened in the last 14 days with `useOpens`, `useDays` an
 then id, hidden ones left out), `mine { count, more }` (the live items in every scope the person has: their own and
 each joined team's, each item in one scope so counted once), `any` and `newest` (Home's New, below). One batch; the page, Most Used and
 `newest` decorated together.
-`counts` (`buildListCountsQuery`, `counts=1`, a first page of `all` or `unsorted` only, else `400 invalid_query`) is the
-page's own statement with no cursor and `LIMIT LIST_COUNT_CAP + 1` (2,001), wrapped in `SELECT app, COUNT(*) ... GROUP BY
-app`: the same index walk, reach and filters as the list, so it counts exactly what paging through the list would show,
-and stops at the cap however large the space. The answer is `counts: { apps: {[app]: n}, total, more }`, `more` past the
-cap (the walk's newest 2,000 are counted then). A space's Files root asks it (its kind chips and Files tab count, Work
-Tracker 1899); the Explorer takes off what the overlay has removed since (a Trash, a move out) until the next read.
+`counts` (`buildListCountsQuery`, `counts=1`, a first page of `all` or `unsorted` with no folder only, else `400
+invalid_query`) is two statements in the page's batch, each stopped at `LIMIT LIST_COUNT_CAP + 1` (2,001) however large
+the space: `total`, the page's own statement with no cursor wrapped in `COUNT(*)` (the same index walk, reach and
+filters, so it counts exactly what paging the list would show); and `apps`, the same spec as `view=all` (the space at
+every depth, the statement an app chip's Opens in lists, which only adds `apps` to it) wrapped in `SELECT app, COUNT(*)
+... GROUP BY app`. The answer is `counts: { apps: {[app]: n}, appsMore, total, more }`, each `more` past its cap. A
+space's Files root asks it (All and its Files tab count `total`, each app chip `apps`, Work Tracker 1899); the Explorer
+takes off what the overlay has removed since until the next read (off `total` each row out of the root, off `apps` each
+that left the space).
 `any` is two existence checks, each stopping at its first row: a live item in the person's scopes (in `app`), or one
 reached through a live link they opened.
 
@@ -270,7 +273,7 @@ A page is one statement on an index starting with the person, a scope or a folde
 and the person's links each in order and stops at the page, so it never gathers everything they reach (at 80,000
 reachable items, a page went from 757 ms to under 2 ms, and `any` from 220 ms to under 0.01 ms, in the local bench).
 Decoration is one batch of four statements. Home's five reads (`used`, `mine`, `any`, `newest`, `dash`) and a Files root's
-`counts` ride on the first page; `counts` reads at most 2,001 rows of the space's own index range;
+`counts` ride on the first page; `counts` reads at most 2,001 rows of each of two of the space's own index ranges;
 `newest` reads at most 4 rows a scope (1.5 ms for 50,000 items in 51 scopes among 100,000 rows: `newest.test.ts`).
 `dash` adds three bounded statements to the batch and one after it (Home's whole read with `dash=1`, 100,000 items
 in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A folder preview is two statements for up to 60 folders; a lookup is one read and one decoration for up to 200 ids.
