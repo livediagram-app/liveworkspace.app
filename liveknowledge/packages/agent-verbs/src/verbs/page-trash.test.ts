@@ -90,6 +90,22 @@ describe('trash', () => {
     ]);
   });
 
+  it('passes on the api refusing a title two pages share, and a locked page', async () => {
+    for (const [error, status] of [
+      ['ambiguous', 400],
+      ['page_locked', 409],
+    ] as const) {
+      const api = fakeApi({
+        [base]: { document: { id: DOC_A, name: 'Handbook' } },
+        [`${base}/trash/Holidays`]: () => Response.json({ error, message: error }, { status }),
+      });
+      const ctx = contextOf(api, [], []) as unknown as VerbContext;
+      await expect(run(trash, ctx, { doc: DOC_A, page: 'Holidays' })).rejects.toMatchObject({
+        status,
+      });
+    }
+  });
+
   it('says the Trash is empty', async () => {
     const { ctx } = setup({ [`${base}/trash`]: { pages: [] } });
     expect(trash.text!((await run(trash, ctx, { doc: DOC_A })) as never)).toEqual([

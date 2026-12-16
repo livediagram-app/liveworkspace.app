@@ -24,9 +24,10 @@ The `liveknowledge` command reads and writes a Knowledgebase from a terminal, a 
 ```bash
 npm install -g liveworkspace
 liveknowledge auth login
+liveknowledge auth status
 ```
 
-`auth login` signs you in in your browser, once, for every app; a script sends an [API token](/help/account-and-data/api-tokens/) in `LIVEWORKSPACE_TOKEN` instead. [The CLI](/help/developers/cli/) has the rest of installing and signing in, and the pages under it cover what every app's CLI shares: [scripting and exit codes](/help/developers/cli/scripting/), [sign-in, profiles and privacy](/help/developers/cli/sign-in-profiles-and-privacy/), [coding agents](/help/developers/cli/coding-agents/) and [troubleshooting](/help/developers/cli/troubleshooting/).
+`auth login` signs you in in your browser, once, for every app, and `auth status` checks who you are signed in as; a script sends an [API token](/help/account-and-data/api-tokens/) in `LIVEWORKSPACE_TOKEN` instead. [The CLI](/help/developers/cli/) has the rest of installing and signing in, and the pages under it cover what every app's CLI shares: [scripting and exit codes](/help/developers/cli/scripting/), [sign-in, profiles and privacy](/help/developers/cli/sign-in-profiles-and-privacy/), [coding agents](/help/developers/cli/coding-agents/) and [troubleshooting](/help/developers/cli/troubleshooting/).
 
 ## The Commands
 
@@ -52,7 +53,7 @@ Every command takes the Knowledgebase first: its name, the start of its id, or i
 | `restore <kb> <page>`                       | Brings a page back from the page Trash, by its id or title, with its subpages  |
 | `ai-editing <kb> <suggest\|unverified\|any> [--unverifies on\|off]` | Sets what agents may change in a Knowledgebase, only when its person asks; an Editor's connection only, and shown in History |
 | `import <path> [--name <n> \| --to <kb> [--into <page>]] [--source markdown\|notion] [--dry-run]` | A Markdown folder, a `.zip` or a Notion export into a new or existing Knowledgebase |
-| `export <kb> <dir>`                         | The Knowledgebase as a folder of Markdown (`--to <dir>` works too)            |
+| `export <kb> <dir>`                         | The Knowledgebase as a folder of Markdown (`--to <dir>` works too). A rate-limited page is waited for; one it still cannot read is named on stderr and the exit is not 0. The last line says `<n> of <m> pages` |
 
 Add `--json` to any command for its answer as JSON, or `-q` for the bare result (ids, or the Markdown alone). A switch turns off with `--no-` in front of it (`--no-mark-used`). Wherever a command takes a Knowledgebase, it also takes its ref, such as `knowledgebase:9f2c41d0-…`, as [`liveworkspace find`](/help/developers/cli/#find-across-every-app) and the MCP server print them; a ref of another app's kind is refused, naming that app.
 

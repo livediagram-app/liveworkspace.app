@@ -38,7 +38,9 @@ export class ApiError extends Error {
   readonly body: string;
   // The body's `error`, when it is JSON naming one.
   readonly code: string | null;
-  constructor(status: number, body: string) {
+  // The answer's Retry-After in milliseconds, when it gave one in seconds: how long a refused read should wait.
+  readonly retryAfterMs: number | null;
+  constructor(status: number, body: string, retryAfter: string | null = null) {
     super(
       `api ${status}: ${body.length > API_ERROR_BODY_MAX ? `${body.slice(0, API_ERROR_BODY_MAX)}…` : body}`,
     );
@@ -46,6 +48,8 @@ export class ApiError extends Error {
     this.status = status;
     this.body = body;
     this.code = errorCodeOf(body);
+    const seconds = retryAfter === null || retryAfter.trim() === '' ? NaN : Number(retryAfter);
+    this.retryAfterMs = Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds * 1000) : null;
   }
 }
 
@@ -88,7 +92,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     if (!res.ok) {
       if (res.status >= 500) options.onFailure?.(`Http${res.status}`);
       const body = await res.text().catch(() => '');
-      throw new ApiError(res.status, body);
+      throw new ApiError(res.status, body, res.headers.get('Retry-After'));
     }
     return res;
   };
