@@ -26,7 +26,7 @@ library): it only moves the design to the Trash, so a question would guard nothi
 - From a list (the Explorer, the editor's Explorer panel, `/new`), the row leaves at once, and Undo puts it back where it
   was. A delete that fails puts the row back and says "Could not delete “Roadmap”. Try again." (logged
   `[explorer] delete-failed, row restored`).
-- Deleting the design open in the editor takes the editor to the Explorer, which offers the same toast on arrival:
+- Deleting the design open in the editor takes the editor to the Explorer at the folder it was in (Work Tracker 1896, [undo-not-confirm.md "Where the open item's delete lands"](../../../../liveworkspace/docs/specs/022-interface-design/undo-not-confirm.md#where-the-open-items-delete-lands)), at its address with `&trashed=<id>&title=<name>`, which offers the same toast on arrival:
   the delete, with the design's name, is handed over in `sessionStorage` for 30 seconds (`handOffDeleteUndo`, `takeDeleteUndo`,
   `useDeleteUndoHandoff`).
 - Moving the design open in the editor to Archived (from the Explorer panel's menus or Change Folder's Archived)
