@@ -24,6 +24,9 @@ test('the account menu walks by keyboard and returns focus', async ({ page, page
   await expect(menu).toBeVisible();
   await expect(menu).toHaveAccessibleName(/Ariel Keys/);
   await expect(trigger).toHaveAttribute('aria-controls', (await menu.getAttribute('id'))!);
+  // Explorer leads every account menu (Work Tracker 1877), so it takes focus on open.
+  await expect(menu.getByRole('menuitem', { name: 'Explorer' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Account' })).toBeFocused();
   await page.keyboard.press('s');
   await expect(menu.getByRole('menuitem', { name: 'Sign Out' })).toBeFocused();
