@@ -205,17 +205,18 @@ describe('a bulk ask over every card in a column', () => {
       .filter((l) => l.endsWith('| Unassigned'))
       .map((l) => ({ op: 'set', item: /^- (\S+)/.exec(l)![1], fields: { Assignee: 'Sam Lee' } }));
     expect(changes).toHaveLength(15);
-    const a = actions();
+    const patchItems = vi.fn();
+    const a = actions({ patchItems });
     const out = await applyBoardChanges({
       setup: SETUP,
       items,
       types: TYPES,
-      changes: changes as never,
+      changes,
       actions: a,
     });
     expect(out.lines.filter((l) => !l.ok)).toEqual([]);
-    expect(a.patchItems).toHaveBeenCalledTimes(1);
-    const patched = (a.patchItems.mock.calls[0]![0] as { id: string }[]).map((p) => p.id);
+    expect(patchItems).toHaveBeenCalledTimes(1);
+    const patched = (patchItems.mock.calls[0]![0] as { id: string }[]).map((p) => p.id);
     expect(patched.sort()).toEqual(Array.from({ length: 15 }, (_, i) => `u${i}`).sort());
   });
 });

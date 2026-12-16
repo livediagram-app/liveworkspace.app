@@ -224,6 +224,35 @@ describe('useBoardFilter', () => {
       });
     });
 
+    it('reads the other board’s own filter when another board takes its place, and shares once signed in', () => {
+      const board = sharedBoard();
+      board.write({ text: 'shared' });
+      localStorage.setItem('liveplanner:board-filter-own:board-2', '{"priority":"low"}');
+      const hook = renderHook(
+        ({ own }) =>
+          useBoardFilter({
+            stored: board.get(),
+            mine: 'gus',
+            today: 20_000,
+            soonDays: 2,
+            finished: NO_FINISHED,
+            canChange: true,
+            write: board.write,
+            own,
+          }),
+        { initialProps: { own: 'board-1' as string | null } },
+      );
+      expect(hook.result.current.quick).toEqual({ text: 'shared' });
+      hook.rerender({ own: 'board-2' });
+      expect(hook.result.current.quick).toEqual({ priority: 'low' });
+      // Signed in: the board's filter again, and changes written for everyone.
+      hook.rerender({ own: null });
+      expect(hook.result.current.quick).toEqual({ text: 'shared' });
+      board.writes.length = 0;
+      act(() => hook.result.current.setQuick({ type: 'bug' }));
+      expect(board.writes).toEqual([{ type: 'bug' }]);
+    });
+
     it('a guest Viewer still only reads', () => {
       const board = sharedBoard();
       board.write({ text: 'login' });
