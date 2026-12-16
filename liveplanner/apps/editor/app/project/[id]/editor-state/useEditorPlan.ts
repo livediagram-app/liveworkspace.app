@@ -48,7 +48,7 @@ export function useEditorPlan(
   viewportSlice: EditorViewportSlice,
   editingSlice: EditorEditingSlice,
 ) {
-  const { accountUserId, workbenchMode } = env;
+  const { accountUserId, authLoaded, workbenchMode } = env;
   const { activeId, setActiveId, setSelectedId } = selectionSlice;
   const {
     commitTabs,
@@ -213,6 +213,8 @@ export function useEditorPlan(
   const warmRights = useMemo(() => (warmRole ? warmRightsOf(warmRole) : undefined), [warmRole]);
   const plan = usePlanSlice({
     warmRights,
+    // Without an account once sign-in is known, a guest: their board filter stays theirs (Work Tracker 1890).
+    guest: authLoaded && !accountUserId,
     planItems,
     pullRequests,
     itemTypes,

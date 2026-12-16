@@ -186,8 +186,8 @@ Stored on the element, shared by everyone, undone like any element edit:
   applying one (an Editor or a Participant) sets the board's filter for everyone.
 - **The board's filter** (the quick filter): what the Filter, Only Mine and the other widgets narrow the board to is
   kept on the set-up and shared live with everyone on the board, and is still there after a tab switch or a reload.
-  An Editor or a Participant changes it; a Viewer sees it applied, read-only ([Board
-  widgets](board-widgets.md#the-boards-filter)).
+  An Editor or a Participant changes it; a Viewer sees it applied, read-only; a guest (no account) narrows their own
+  screen alone, kept on their browser, never the board's ([Board widgets](board-widgets.md#the-boards-filter)).
 - **Hide writing**: off, or on: each person's cards on this board are face-down to everyone else until the board
   is revealed. It hides the face, not the data; it is a facilitation aid, not a privacy boundary.
 

@@ -385,6 +385,12 @@ write })` answers `{ quick, setQuick, showAll }`: `quick` is the stored filter r
   a change of the words alone waits `BOARD_FILTER_TYPING_MS` (400) after the last key, anything else writes at once
   (flushing waiting words first); unmounting flushes. `showAll()` clears the filter at once (no typing pause). `PlanBoardView` passes `canChange = interactive &&
 canEditCards`, `write = plan.setBoardFilter(element.id, ·)`.
+- **A guest's own** (Work Tracker 1890): with `own: boardId` (`PlanBoardView` passes it when `plan.guest`, set by
+  `useEditorPlan` from no `accountUserId` once auth has loaded) nothing is ever written: `setQuick` and `showAll` keep
+  the viewer's filter in `localStorage` under `liveplanner:board-filter-own:<boardId>` (`board-filter-own.ts`,
+  `boardFilterFrom` of it, `{}` once cleared, read back through `readBoardFilter`) and `quick` resolves it in place of
+  the stored one; with none kept, the stored one shows. Typing still waits for its pause, so a keystroke writes no
+  storage. Nothing changes on the room side: the room relays an Editor's or Participant's change as ever.
 - **Read-only** (a Viewer): `WidgetContext.canFilter` and `FilterPress.canFilter` false disable every narrowing press
   (Only Mine, People, Unassigned, Card Types, Due Soon, Priorities, field values, saved filter chips) and hide Show all;
   `BoardFilterField` passes `readOnly` to `FilterSearchBox` (workbench), which makes the words `readOnly`, drops the

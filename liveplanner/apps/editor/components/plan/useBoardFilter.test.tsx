@@ -30,7 +30,13 @@ function sharedBoard() {
 }
 
 // One person with the board open: their id and whether they may change the filter.
-function client(board: ReturnType<typeof sharedBoard>, mine: string, canChange = true) {
+// `own`: a guest's board id (no account), whose filter is their own (Work Tracker 1890).
+function client(
+  board: ReturnType<typeof sharedBoard>,
+  mine: string,
+  canChange = true,
+  own: string | null = null,
+) {
   const hook = renderHook(
     ({ stored }) =>
       useBoardFilter({
@@ -41,6 +47,7 @@ function client(board: ReturnType<typeof sharedBoard>, mine: string, canChange =
         finished: NO_FINISHED,
         canChange,
         write: board.write,
+        own,
       }),
     { initialProps: { stored: board.get() } },
   );
@@ -53,6 +60,7 @@ describe('useBoardFilter', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    localStorage.clear();
   });
 
   it('two people on one board converge: a chip or Only Mine one presses shows for the other at once', () => {
@@ -148,5 +156,83 @@ describe('useBoardFilter', () => {
     });
     expect(board.writes).toHaveLength(0);
     expect(viewer.result.current.quick).toEqual({ text: 'login', mine: 'val' });
+  });
+
+  // Work Tracker 1890: filter words a guest typed were saved for everyone on the board.
+  describe('a guest (no account)', () => {
+    it('types a filter that stays theirs: the other client never sees it, and nothing is written', () => {
+      const board = sharedBoard();
+      const guest = client(board, 'gus', true, 'board-1');
+      const ann = client(board, 'ann');
+      act(() => guest.result.current.setQuick({ text: 'login' }));
+      act(() => {
+        vi.advanceTimersByTime(BOARD_FILTER_TYPING_MS);
+      });
+      act(() => guest.result.current.setQuick({ ...guest.result.current.quick, priority: 'high' }));
+      expect(guest.result.current.quick).toEqual({ text: 'login', priority: 'high' });
+      expect(board.writes).toEqual([]);
+      expect(ann.result.current.quick).toEqual({});
+      // Leaving mid-word writes nothing to the board either.
+      act(() => guest.result.current.setQuick({ text: 'half' }));
+      guest.stop();
+      guest.unmount();
+      expect(board.writes).toEqual([]);
+      expect(ann.result.current.quick).toEqual({});
+    });
+
+    it("sees the board's filter until they change it, then keeps their own after a remount", () => {
+      const board = sharedBoard();
+      const ann = client(board, 'ann');
+      act(() => ann.result.current.setQuick({ type: 'bug' }));
+      const guest = client(board, 'gus', true, 'board-1');
+      expect(guest.result.current.quick).toEqual({ type: 'bug' });
+      act(() => guest.result.current.setQuick({ priority: 'low' }));
+      expect(guest.result.current.quick).toEqual({ priority: 'low' });
+      // A teammate's change goes on reaching everyone with an account, not the guest's own screen.
+      act(() => ann.result.current.setQuick({ type: 'task' }));
+      expect(guest.result.current.quick).toEqual({ priority: 'low' });
+      guest.stop();
+      guest.unmount();
+      const again = client(board, 'gus', true, 'board-1');
+      expect(again.result.current.quick).toEqual({ priority: 'low' });
+      // Show All clears their own, not the board's.
+      act(() => again.result.current.showAll());
+      expect(again.result.current.quick).toEqual({});
+      expect(ann.result.current.quick).toEqual({ type: 'task' });
+      expect(board.get()).toEqual({ type: 'task' });
+      const third = client(board, 'gus', true, 'board-1');
+      expect(third.result.current.quick).toEqual({});
+    });
+
+    it('keeps each board its own, and reads a broken kept value as none', () => {
+      const board = sharedBoard();
+      board.write({ text: 'shared' });
+      const one = client(board, 'gus', true, 'board-1');
+      act(() => one.result.current.setQuick({ text: 'mine' }));
+      act(() => {
+        vi.advanceTimersByTime(BOARD_FILTER_TYPING_MS);
+      });
+      const two = client(board, 'gus', true, 'board-2');
+      expect(two.result.current.quick).toEqual({ text: 'shared' });
+      localStorage.setItem('liveplanner:board-filter-own:board-3', '{not json');
+      expect(client(board, 'gus', true, 'board-3').result.current.quick).toEqual({
+        text: 'shared',
+      });
+      localStorage.setItem('liveplanner:board-filter-own:board-4', '{"evil":1}');
+      expect(client(board, 'gus', true, 'board-4').result.current.quick).toEqual({
+        text: 'shared',
+      });
+    });
+
+    it('a guest Viewer still only reads', () => {
+      const board = sharedBoard();
+      board.write({ text: 'login' });
+      board.writes.length = 0;
+      const viewer = client(board, 'val', false, 'board-1');
+      act(() => viewer.result.current.setQuick({ text: 'x' }));
+      act(() => viewer.result.current.showAll());
+      expect(viewer.result.current.quick).toEqual({ text: 'login' });
+      expect(localStorage.getItem('liveplanner:board-filter-own:board-1')).toBeNull();
+    });
   });
 });
