@@ -108,6 +108,30 @@ describe('BoardSelectionBar', () => {
     expect(screen.queryByRole('button', { name: 'Move to Trash' })).toBeNull();
   });
 
+  // items.md "Merging cards": Merge… for exactly two, an Editor's, the first in reading order merged into the other.
+  it('offers an Editor Merge… for two cards, opening the merge view on them', () => {
+    const plan = { ...planOf(true), startMerge: vi.fn() };
+    const onClear = vi.fn();
+    bar(plan, onClear);
+    pick('Merge…');
+    expect(plan.startMerge).toHaveBeenCalledWith('a', 'b');
+    expect(onClear).toHaveBeenCalled();
+    cleanup();
+    bar(planOf(true));
+    expect(screen.queryByRole('button', { name: 'Merge…' })).toBeNull();
+    cleanup();
+    render(
+      <BoardSelectionBar
+        plan={plan}
+        setup={setup}
+        ordered={['a']}
+        palette={planPalette('light')}
+        onClear={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Merge…' })).toBeNull();
+  });
+
   it('moves every card to a column as one write, in order', () => {
     const plan = planOf(false);
     bar(plan);

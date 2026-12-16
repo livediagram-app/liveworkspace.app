@@ -46,7 +46,9 @@ export type ActivityGlyph =
   | 'restore'
   | 'type'
   // A Session tab's outcome (docs/specs/026-plan/session-tabs.md "History").
-  | 'session';
+  | 'session'
+  // A merge (docs/specs/026-plan/items.md "Merging cards").
+  | 'merge';
 
 export type ActivityLine = { glyph: ActivityGlyph; parts: ActivityPart[] };
 
@@ -254,6 +256,25 @@ export function changeLine(
       return setLine(ctx, change.field, change.value, previous);
     case 'session':
       return { glyph: 'session', parts: [t(sessionOutcomeLine(ctx, change))] };
+    case 'merged':
+      return {
+        glyph: 'merge',
+        parts: [
+          t('Merged '),
+          { chip: change.from.ref },
+          ...(change.from.title ? [s(` “${change.from.title}”`)] : []),
+          t(' into this card'),
+        ],
+      };
+    case 'mergedInto':
+      return {
+        glyph: 'merge',
+        parts: [
+          t('Merged into '),
+          { chip: change.into.ref },
+          ...(change.into.title ? [s(` “${change.into.title}”`)] : []),
+        ],
+      };
     case 'cleared': {
       const name = s(fieldName(ctx, change.field));
       return {

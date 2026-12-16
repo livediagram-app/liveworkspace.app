@@ -35,6 +35,8 @@ function verbOf(change: ItemHistoryChange): Verb {
       return change.field === 'title' ? 'Renamed' : 'Edited';
     // An agent never runs a session; a session entry it somehow carried reads as an edit.
     case 'session':
+    case 'merged':
+    case 'mergedInto':
     case 'cleared':
     case 'type':
       return 'Edited';

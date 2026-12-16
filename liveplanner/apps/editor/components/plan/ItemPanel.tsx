@@ -43,6 +43,7 @@ import {
   hiddenValueCount,
   hiddenValuesOf,
   itemStatus,
+  isTrashed,
 } from '@liveplanner/items';
 import { Chip, DialogCloseButton } from '@liveplanner/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
@@ -509,6 +510,9 @@ function ItemPanelContent({
           onCopyLink={onCopyLink}
           repeat={repeat.menu}
           runRules={canEdit ? runRules : null}
+          onMerge={
+            plan?.startMerge && !isTrashed(item) ? () => plan.startMerge?.(item.id) : undefined
+          }
         />
       )}
       {onMaximise && !mobile ? (

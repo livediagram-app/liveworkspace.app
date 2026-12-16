@@ -1,13 +1,13 @@
 'use client';
 
 // The item panel's `⋯` menu (docs/specs/026-plan/plan-board.md "Open an item"): Duplicate, Flag (or Remove
-// Flag), Archive (or Restore), Repeat (or Edit Repeat and Stop Repeating, items.md "Repeating cards") and Edit Card
+// Flag), Archive (or Restore), Merge Into… (items.md "Merging cards"), Repeat (or Edit Repeat and Stop Repeating, items.md "Repeating cards") and Edit Card
 // Type for someone who may edit, then Copy Card Link and Help for everyone, then
 // Trash last for an editor, as icon-left rows beside
 // the panel's Close, so the header keeps only the item's type, its key and the two buttons.
 import { useState } from 'react';
 import { DuplicateIcon, PlanCardsIcon, TrashIcon, lucideGlyph } from '@liveplanner/ui';
-import { lucideLink } from '@liveworkspace/icons/lucide';
+import { lucideLink, lucideMerge } from '@liveworkspace/icons/lucide';
 import { EllipsisTriggerButton } from '@liveworkspace/workbench/components/primitives/EllipsisTriggerButton';
 import { HelpMarkIcon, openHelpArticle } from '@/components/primitives/HelpArticleLink';
 import {
@@ -20,6 +20,7 @@ import { PlanBoardTileArt } from './plan-tile-art';
 import { PlanTypeGlyph } from './plan-type-glyph';
 
 const LinkIcon = lucideGlyph(lucideLink, 14);
+const MergeIcon = lucideGlyph(lucideMerge, 14);
 
 export function ItemPanelMenu({
   itemRef,
@@ -35,6 +36,7 @@ export function ItemPanelMenu({
   onCopyLink,
   repeat,
   runRules,
+  onMerge,
 }: {
   // Its number as people see it ("WI-12": item-types.md "Card number prefixes").
   itemRef: string;
@@ -57,6 +59,8 @@ export function ItemPanelMenu({
   repeat?: { repeating: boolean; onRepeat: () => void; onStopRepeat: () => void } | null;
   // Run Rule (docs/specs/026-plan/automations.md "On cards"): an Editor's, while a Run from a Card rule is on.
   runRules?: RunRuleChoices | null;
+  // Merge Into… (docs/specs/026-plan/items.md "Merging cards"): an Editor's; absent, no row.
+  onMerge?: (() => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
   // Held in state so the menu anchors on its first render.
@@ -117,6 +121,14 @@ export function ItemPanelMenu({
                 </>
               ) : null}
               {runRules ? <RunRuleMenu choices={runRules} close={() => setOpen(false)} /> : null}
+              {onMerge && canRetire ? (
+                <MenuActionRow
+                  plain
+                  label="Merge Into…"
+                  icon={<MergeIcon />}
+                  onClick={run(onMerge)}
+                />
+              ) : null}
               {onEditType && canRetire ? (
                 <MenuActionRow
                   plain

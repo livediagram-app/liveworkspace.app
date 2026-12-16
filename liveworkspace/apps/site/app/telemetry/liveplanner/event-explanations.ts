@@ -798,6 +798,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone searched the functions a Sheet formula can use, from the toolbar’s function picker.',
   'Plan|Selected|Cards':
     'Someone started selecting several cards on a board, to change them together. Counted once per selection, not per card.',
+  'Plan|Merged|Cards':
+    'Someone merged one card into another, picking each field from either side; its comments and links moved to the card kept and it went to the Trash.',
   'Plan|Moved|Cards':
     'Someone moved several selected cards at once, by dragging them as a group, a keyboard move or Move To.',
   'Plan|Changed|Cards':
@@ -2871,6 +2873,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Plan|Moved':
     'Someone moved a card on a Plan board to another column, row or place, or archived it (Archive).',
   'Plan|Restored': 'Someone brought an archived card back onto the boards.',
+  'Plan|Merged': 'Someone merged one card into another.',
   'Plan|Started': 'Someone started something running on a plan, like a card’s timer.',
   'Plan|Ended': 'Someone stopped something running on a plan, like a card’s timer.',
   'Plan|Removed':

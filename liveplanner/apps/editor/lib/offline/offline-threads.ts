@@ -237,6 +237,22 @@ export function threadsAfterItemWrite(
       return result.thread ? [result.thread] : [];
     });
   }
+  // A merge adds the kept card to every thread the merged-away card is on (items.md "Merging cards").
+  if (write.kind === 'patches' && write.merge) {
+    const { keep, from } = write.merge;
+    const kept = made.find((m) => m.id === keep);
+    const card = { projectId, itemId: keep, key: kept?.key ?? null };
+    // The kept card's threads so far: one past its limit stays on the merged-away card alone.
+    let onKeep = threadsOnCard(threads, projectId, keep).length;
+    return threads.map((t) => {
+      if (!threadsOnCard([t], projectId, from).length) return t;
+      if (threadsOnCard([t], projectId, keep).length || onKeep >= CARD_THREADS_MAX) return t;
+      const result = applyThreadChange(t, { kind: 'addCard', card }, Date.now());
+      if (!result.ok || !result.thread) return t;
+      onKeep += 1;
+      return result.thread;
+    });
+  }
   if (write.kind !== 'create') return [...threads];
   let out = [...threads];
   for (const create of write.creates as readonly ItemCreate[]) {

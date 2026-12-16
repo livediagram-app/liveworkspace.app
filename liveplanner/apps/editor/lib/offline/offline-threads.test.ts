@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { CardThread } from '@liveplanner/project';
+import { CARD_THREADS_MAX, type CardThread } from '@liveplanner/project';
 import { __setOfflineBackend, offlineGetRecord, offlinePutRecord } from './offline-store';
 import { memBackend, testRecord } from './offline-test-utils';
 import { offlineFetchItems } from './offline-items';
@@ -279,5 +279,52 @@ describe('offline threads', () => {
     expect(
       threadsAfterItemWrite(back, { kind: 'move', id: A, move: { status: 'x' } }, 'd1', []),
     ).toEqual(back);
+  });
+
+  // items.md "Merging cards": a merge adds the kept card to the merged-away card's threads, once, within its limit.
+  it('adds the kept card to the merged-away card’s threads in an offline merge', async () => {
+    const C = 'item-cccc';
+    await withCards(A, B, C);
+    const own = await started(B, 'Only on B');
+    const both = await started(A, 'On both');
+    await writeThread(scope, { kind: 'addToCard', threadId: both.id, itemId: B }, who);
+    const other = await started(C, 'Elsewhere');
+    await writeItem(
+      scope,
+      {
+        kind: 'patches',
+        patches: [{ id: B, patch: { set: { status: 'trash' } } }],
+        merge: { keep: A, from: B },
+      },
+      ME,
+    );
+    const after = await fetchThreads(scope);
+    const cardsOf = (id: string) =>
+      after
+        .find((t) => t.id === id)!
+        .cards.map((c) => c.itemId)
+        .sort();
+    expect(cardsOf(own.id)).toEqual([A, B]);
+    expect(cardsOf(both.id).filter((x) => x === A)).toHaveLength(1);
+    expect(cardsOf(other.id)).toEqual([C]);
+  });
+
+  it('leaves a thread on the merged-away card alone once the kept card is full', () => {
+    const thread = (id: string, items: string[]): CardThread =>
+      ({
+        id,
+        home: 'd1',
+        cards: items.map((itemId) => ({ projectId: 'd1', itemId, key: 1 })),
+        comments: [],
+      }) as unknown as CardThread;
+    const full = Array.from({ length: CARD_THREADS_MAX }, (_, i) => thread(`t${i}`, [A]));
+    const extra = thread('extra', [B]);
+    const out = threadsAfterItemWrite(
+      [...full, extra],
+      { kind: 'patches', patches: [], merge: { keep: A, from: B } },
+      'd1',
+      [],
+    );
+    expect(out.find((t) => t.id === 'extra')!.cards.map((c) => c.itemId)).toEqual([B]);
   });
 });

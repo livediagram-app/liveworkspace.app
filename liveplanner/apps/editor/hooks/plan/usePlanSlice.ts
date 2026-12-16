@@ -158,6 +158,9 @@ export function usePlanSlice(opts: {
   const [editingType, setEditingType] = useState<ItemTypeEditing | null>(null);
   // A new type filled from this one (Duplicate), or none.
   const [typeTemplateId, setTypeTemplateId] = useState<string | null>(null);
+  // A merge being set up (docs/specs/026-plan/items.md "Merging cards"): the card merged away, and the card kept once
+  // picked (the picker shows until then).
+  const [merging, setMerging] = useState<{ from: string; keep: string | null } | null>(null);
   // Add Card Type from a board's Add a Card menu: the board the new type is for (useTypeForBoard).
   const forBoard = useTypeForBoard(commitOn);
   const { setTypeForBoard } = forBoard;
@@ -202,6 +205,7 @@ export function usePlanSlice(opts: {
     patchItems,
     reshapeValues,
     trashItem,
+    mergeItems,
     restoreItem,
     emptyTrash,
     requiredGate,
@@ -232,6 +236,13 @@ export function usePlanSlice(opts: {
     [commitTabsRef, planTabs],
   );
 
+  // Merge Into… (docs/specs/026-plan/items.md "Merging cards"): an Editor's, on a session reaching every card (a link
+  // confined to one tab never merges: a merge moves links across the plan).
+  const mayMerge = canEdit && !planItems.scope?.tabId;
+  const startMerge = useCallback(
+    (fromId: string, keepId?: string) => setMerging({ from: fromId, keep: keepId ?? null }),
+    [],
+  );
   const {
     updateBoard,
     editBoard,
@@ -404,6 +415,7 @@ export function usePlanSlice(opts: {
       removeFieldFilters,
       restoreItem,
       emptyTrash,
+      ...(mayMerge ? { startMerge, mergeItems } : {}),
       statusNames: opts.statusNames,
       statusPhases: opts.statusPhases ?? NO_PHASES,
       statusTypes: opts.statusTypes ?? NO_STATUS_TYPES,
@@ -463,6 +475,9 @@ export function usePlanSlice(opts: {
       removeFieldFilters,
       restoreItem,
       emptyTrash,
+      mayMerge,
+      startMerge,
+      mergeItems,
       opts.statusNames,
       opts.statusPhases,
       opts.statusTypes,
@@ -507,6 +522,11 @@ export function usePlanSlice(opts: {
     endPractice: planItems.endPractice,
     capturePractice: planItems.capturePractice,
     editingType,
+    // A merge being set up (MergeCardsFlow), and its end.
+    merging,
+    pickMergeKeep: (keep: string) => setMerging((m) => (m ? { ...m, keep } : m)),
+    swapMerge: () => setMerging((m) => (m && m.keep ? { from: m.keep, keep: m.from } : m)),
+    closeMerge: () => setMerging(null),
     // A new card waiting for its required fields (RequiredFieldsDialog), and its answer.
     requiredFields: requiredGate.request,
     settleRequiredFields: requiredGate.settle,
