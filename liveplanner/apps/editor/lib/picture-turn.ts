@@ -53,7 +53,7 @@ export async function turnedPicture(
   if (isJpegBytes(bytes)) {
     const turned = withJpegOrientation(bytes, orientationAfter(jpegOrientation(bytes), turn));
     if (turned)
-      return new File([turned as Uint8Array<ArrayBuffer>], renamed(name, 'jpg'), {
+      return new File([turned], renamed(name, 'jpg'), {
         type: 'image/jpeg',
       });
   }

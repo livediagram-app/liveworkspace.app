@@ -2,7 +2,7 @@
 
 // An Image field (docs/specs/026-plan/item-types.md "Image fields"): one picture, uploaded into liveworkspace's media
 // service and kept on the card as its id. The card panel's control (ImageFieldControl: a drop zone, then the picture
-// with Replace and Remove) and the card face's thumbnail (ImageThumb). Both read the picture through the same cached,
+// with Rotate Left, Rotate Right and Flip on the left of its row and Replace and Remove on the right) and the card face's thumbnail (ImageThumb). Both read the picture through the same cached,
 // authenticated fetch (apiImageUrl), so a picture shown on a board and in its panel is fetched once.
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { storedImageIds, type ItemFieldValue } from '@liveplanner/items';
@@ -27,6 +27,7 @@ import { track } from '@/lib/telemetry';
 import { usePlan } from './PlanContext';
 import { useImageUrl, useSeen } from './use-image-url';
 import { UploadRing, uploadPercent, uploadingWords } from './UploadRing';
+import { PICTURE_TURNS, PictureTurnButtons, usePictureTurn } from './PictureTurns';
 
 const AddIcon = lucideGlyph(lucideImagePlus, 20);
 const BrokenIcon = lucideGlyph(lucideImage, 18);
@@ -41,7 +42,7 @@ const imageIdOf = (value: ItemFieldValue | undefined): string | null =>
 const QUIET_BUTTON =
   'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none pointer-coarse:h-11 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50';
 
-/** The card panel's Image field: a drop zone to add a picture, or the picture with Replace and Remove. */
+/** The card panel's Image field: a drop zone to add a picture, or the picture with its turns, Replace and Remove. */
 export function ImageFieldControl({
   id,
   label,
@@ -56,8 +57,12 @@ export function ImageFieldControl({
   disabled: boolean;
   onSave: (value: ItemFieldValue | undefined) => void;
 }) {
-  const scope = usePlan()?.itemsScope;
+  const plan = usePlan();
+  const scope = plan?.itemsScope;
   const imageId = imageIdOf(value);
+  // Rotate Left, Rotate Right and Flip (item-types.md "Turning a picture"): the turned picture is a new one, saved as
+  // Replace saves it, one undo step.
+  const turns = usePictureTurn(scope, plan?.announce);
   const shown = useImageUrl(scope, imageId);
   const fileRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -74,9 +79,10 @@ export function ImageFieldControl({
   const canUpload = !disabled && !unavailable && !!scope;
 
   const upload = async (file: File | undefined) => {
-    if (!file || !scope || uploading) return;
+    if (!file || !scope || uploading || turns.turning) return;
     setError(null);
     setLimit(null);
+    turns.clear();
     setUploading(true);
     setSent(undefined);
     const stop = new AbortController();
@@ -141,8 +147,9 @@ export function ImageFieldControl({
       }}
     />
   );
-  const message = unavailable ? "Image uploads aren't available here." : error;
-  const limitNotice = <ImageUploadLimit refusal={limit} onChooseAnother={choose} />;
+  const message = unavailable ? "Image uploads aren't available here." : (error ?? turns.error);
+  const limitNotice = <ImageUploadLimit refusal={limit ?? turns.limit} onChooseAnother={choose} />;
+  const turningWords = PICTURE_TURNS.find((t) => t.turn === turns.turning)?.saving;
 
   if (!imageId) {
     if (disabled) return <p className="text-[13px] text-slate-500 dark:text-slate-400">None</p>;
@@ -224,41 +231,55 @@ export function ImageFieldControl({
             className="h-full w-full animate-pulse bg-slate-200/70 motion-reduce:animate-none dark:bg-slate-700/60"
           />
         )}
-        {uploading ? (
+        {uploading || turningWords ? (
           <span className="absolute inset-0 flex items-center justify-center gap-2 bg-white/75 text-[12px] font-medium text-slate-700 dark:bg-slate-900/75 dark:text-slate-200">
-            <UploadRing progress={sent} className="h-4 w-4" />
-            {uploadingWords(sent)}
+            <UploadRing progress={uploading ? sent : undefined} className="h-4 w-4" />
+            {uploading ? uploadingWords(sent) : turningWords}
           </span>
         ) : null}
       </div>
       {disabled ? null : (
-        <div className="flex items-center gap-1">
-          <Button
-            variant="none"
-            className={QUIET_BUTTON}
-            disabled={!canUpload}
-            busy={uploading}
-            onClick={choose}
-          >
-            <ReplaceIcon />
-            Replace
-          </Button>
-          {uploading ? (
-            cancelButton
-          ) : (
-            <button
-              type="button"
+        // The turns on the left, Replace and Remove on the right (Work Tracker 1903).
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <PictureTurnButtons
+            turning={turns.turning}
+            disabled={!scope || uploading || shown.state !== 'shown'}
+            onTurn={(turn) => {
+              setError(null);
+              setLimit(null);
+              void turns.run(imageId, turn, (image) => onSave(image.id));
+            }}
+          />
+          <div className="flex items-center gap-1">
+            <Button
+              variant="none"
               className={QUIET_BUTTON}
-              onClick={() => {
-                setError(null);
-                setLimit(null);
-                onSave(undefined);
-              }}
+              disabled={!canUpload}
+              busy={uploading || turns.turning !== null}
+              onClick={choose}
             >
-              <RemoveIcon />
-              Remove
-            </button>
-          )}
+              <ReplaceIcon />
+              Replace
+            </Button>
+            {uploading ? (
+              cancelButton
+            ) : (
+              <Button
+                variant="none"
+                className={QUIET_BUTTON}
+                busy={turns.turning !== null}
+                onClick={() => {
+                  setError(null);
+                  setLimit(null);
+                  turns.clear();
+                  onSave(undefined);
+                }}
+              >
+                <RemoveIcon />
+                Remove
+              </Button>
+            )}
+          </div>
         </div>
       )}
       {message ? (

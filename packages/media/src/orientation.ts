@@ -166,7 +166,10 @@ export function jpegOrientation(bytes: Uint8Array): number {
  * Orientation written straight after the start of image (none for 1), and every other byte copied as it was, so the
  * picture's pixels are untouched. Null when `bytes` are not a JPEG whose header can be walked.
  */
-export function withJpegOrientation(bytes: Uint8Array, orientation: number): Uint8Array | null {
+export function withJpegOrientation(
+  bytes: Uint8Array,
+  orientation: number,
+): Uint8Array<ArrayBuffer> | null {
   if (!isJpegBytes(bytes)) return null;
   const segments = headerSegments(bytes);
   if (!segments) return null;
