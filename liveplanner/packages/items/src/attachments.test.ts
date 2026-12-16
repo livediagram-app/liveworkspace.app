@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  withAttachmentTurned,
   attachmentCover,
   attachmentName,
   attachmentSizeText,
@@ -171,5 +172,59 @@ describe('Attachments on a type', () => {
       items: [],
     });
     expect(named).toMatchObject({ ok: false, message: 'Attachments are added in the card panel.' });
+  });
+});
+
+describe('withAttachmentTurned', () => {
+  const a = {
+    id: 'a',
+    name: 'photo.webp',
+    size: 10,
+    type: 'image/webp' as const,
+    cover: true as const,
+  };
+  const b = { id: 'b', name: 'b.png', size: 20, type: 'image/png' as const };
+
+  it('swaps the entry in place, keeping its name and cover', () => {
+    expect(withAttachmentTurned([b, a], 'a', { id: 'a2', size: 12.4, type: 'image/webp' })).toEqual(
+      [b, { id: 'a2', name: 'photo.webp', size: 12, type: 'image/webp', cover: true }],
+    );
+  });
+
+  it('follows a changed type in the name', () => {
+    const turned = withAttachmentTurned([a], 'a', { id: 'p', size: 5, type: 'image/png' });
+    expect(turned[0]!.name).toBe('photo.png');
+    const jpeg = { id: 'j', name: 'shot.PNG', size: 5, type: 'image/png' as const };
+    expect(
+      withAttachmentTurned([jpeg], 'j', { id: 'k', size: 5, type: 'image/jpeg' })[0]!.name,
+    ).toBe('shot.jpg');
+    const kept = { id: 'j', name: 'shot.jpeg', size: 5, type: 'image/png' as const };
+    expect(
+      withAttachmentTurned([kept], 'j', { id: 'k', size: 5, type: 'image/jpeg' })[0]!.name,
+    ).toBe('shot.jpeg');
+    const bare = { id: 'n', name: 'scan', size: 5, type: 'image/webp' as const };
+    expect(withAttachmentTurned([bare], 'n', { id: 'm', size: 0, type: 'image/png' })[0]).toEqual({
+      id: 'm',
+      name: 'scan',
+      size: 1,
+      type: 'image/png',
+    });
+  });
+
+  it('drops a twin already holding the turned picture, keeping its cover', () => {
+    const plain = { ...a, cover: undefined };
+    delete plain.cover;
+    const twin = { ...b, cover: true as const };
+    expect(
+      withAttachmentTurned([plain, twin], 'a', { id: 'b', size: 20, type: 'image/png' }),
+    ).toEqual([{ id: 'b', name: 'photo.png', size: 20, type: 'image/png', cover: true }]);
+  });
+
+  it('keeps the entry when the turn lands on the same picture', () => {
+    expect(withAttachmentTurned([b], 'b', { id: 'b', size: 20, type: 'image/png' })).toEqual([b]);
+  });
+
+  it('is the same list when the picture is not there', () => {
+    expect(withAttachmentTurned([b], 'x', { id: 'y', size: 1, type: 'image/png' })).toEqual([b]);
   });
 });

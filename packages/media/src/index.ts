@@ -19,6 +19,7 @@ export * from './placeable-pictures';
 export * from './previews';
 export * from './embed-read-only';
 export * from './oembed';
+export * from './orientation';
 export * from './share-page';
 export { fetchShareCard, type ShareCardAnswer, type ShareCardOptions } from './share-card';
 export * from './sniff';

@@ -124,3 +124,38 @@ export function attachmentSizeText(bytes: number): string {
   const mb = bytes / (1024 * 1024);
   return `${mb < 10 ? mb.toFixed(1).replace(/\.0$/, '') : Math.round(mb)} MB`;
 }
+
+/** A name whose extension follows `type`: "photo.webp" as a PNG is "photo.png"; a name with no extension, or one
+ *  already right, is kept. */
+function nameForType(name: string, type: PictureAttachmentType): string {
+  const dot = name.lastIndexOf('.');
+  if (dot <= 0) return name;
+  const ext = type === 'image/jpeg' ? 'jpg' : type.slice(6);
+  const now = name.slice(dot + 1).toLowerCase();
+  if (now === ext || (ext === 'jpg' && now === 'jpeg')) return name;
+  return attachmentName(`${name.slice(0, dot)}.${ext}`);
+}
+
+/** `list` with picture `id` turned (items.md "Attachments", item-types.md "Turning a picture"): its entry keeps its
+ *  place, name and cover and takes the turned picture's id, size and type (the name's extension following a changed
+ *  type). Another entry already holding the turned picture goes, its cover kept, so no picture is there twice. The
+ *  same list when `id` isn't there. */
+export function withAttachmentTurned(
+  list: readonly ItemAttachment[],
+  id: string,
+  turned: { id: string; size: number; type: PictureAttachmentType },
+): ItemAttachment[] {
+  const at = list.findIndex((a) => a.id === id);
+  if (at < 0) return [...list];
+  const twin = turned.id === id ? undefined : list.find((a) => a.id === turned.id);
+  const was = list[at]!;
+  const cover = was.cover || twin?.cover;
+  const entry: ItemAttachment = {
+    id: turned.id,
+    name: was.type === turned.type ? was.name : nameForType(was.name, turned.type),
+    size: Math.max(1, Math.round(turned.size)),
+    type: turned.type,
+    ...(cover ? { cover: true as const } : {}),
+  };
+  return list.flatMap((a, i) => (i === at ? [entry] : a === twin ? [] : [a]));
+}

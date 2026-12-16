@@ -211,6 +211,20 @@ now), [id]).ids)` per landed file; "N images added" announced at the end. The ca
   `ImageThumb` `more` (held less one), drawing "+N" after the first picture and naming it "{Field}: N images". Every
   remove and move tracks `Plan · Removed · CardImage` and `Plan · Moved · CardImage`. Still to come: the agents'
   writes (plan-agents blueprint "Pictures").
+- Turning a picture (spec "Turning a picture"; Work Tracker 1903): `@liveworkspace/media` `orientation.ts` holds the
+  pure JPEG half: `exifOrientation` and `orientationSegment` (moved from the media service's `jpeg-strip.ts`, which
+  imports them), `jpegOrientation(bytes)` (the first Exif APP1's Orientation before the first scan, 1 when none),
+  `orientationAfter(orientation, turn)` (EXIF 1..8 read as a mirror then quarter turns, `turn` `left | right | flip`
+  composed on the displayed picture) and `withJpegOrientation(bytes, orientation)` (every Exif APP1 before the scan
+  dropped, one `orientationSegment` written after SOI unless 1; every other byte copied; null when not a JPEG). The
+  editor's `apps/editor/lib/picture-turn.ts` `turnedPicture(blob, turn, name)` answers a File: a JPEG through those, anything
+  else drawn on a canvas by `turnMatrix(turn, w, h)` and encoded PNG, or JPEG 0.92 past `MAX_IMAGE_BYTES`.
+  `apps/editor/lib/api/images.ts` `apiTurnImage(scope, id, turn, name)` reads `apiImageOriginal`, turns and `apiUploadImage`s it
+  (refusals as `ImageUploadError`, an unreadable original as `unreadable`). `apps/editor/components/plan/PictureTurns.tsx` draws
+  the three buttons (`Tooltip`, `aria-label`, `pointer-coarse:` 44 px) and `usePictureTurn` keeps the busy turn,
+  error and limit; `ImageFieldControl` puts them left of Replace and Remove (`justify-between`) and saves the new id;
+  `AttachmentsField`'s row menu adds the three rows for a picture and swaps the entry by
+  `withAttachmentTurned(list, id, image)` (`packages/items` attachments.ts).
 - Blocked By (spec "Blocked By"; `blocked-by.ts`): `CustomFieldDef.blocks` (kept by `readCustomField` only as true on a
   `card` field); `isBlocksField(f)`; `blocksFieldsOf(type)` (the type's offered Blocks fields, in field order);
   `blockerIdsOf(item, type)` (every id its Blocks fields hold, each once, through `linkedCardIds`, never itself);
