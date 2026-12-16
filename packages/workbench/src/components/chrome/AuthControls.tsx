@@ -4,7 +4,8 @@
 // `live-app.md` in livedesign):
 //
 //   - signed out → a "Sign in" action that returns here after sign-in
-//   - signed in  → the account's picture (over its two initials, as liveworkspace.app's) and first name, opening a menu with Account and Sign Out
+//   - signed in  → the account's picture (over its two initials, as liveworkspace.app's) and first name, opening a menu with
+//     Explorer (every account menu's first item, from @liveworkspace/account-menu), Account and Sign Out
 //
 // It reads the deferred auth context the AuthProvider supplies, so it works anywhere under the provider. While the
 // session is still loading (first paint, before the token request answers) it renders nothing, so the header doesn't
@@ -15,6 +16,11 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  ExplorerIcon,
+  EXPLORER_ITEM_LABEL,
+  explorerHrefHere,
+} from '@liveworkspace/account-menu/explorer-item';
 import { lucideUser } from '@liveworkspace/icons/lucide';
 import {
   Glyph,
@@ -150,6 +156,20 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
           {displayName ? (
             <div role="separator" className="my-1 h-px bg-slate-100 dark:bg-slate-700" />
           ) : null}
+          {/* Explorer first, as in every account menu: the one Explorer on liveworkspace.app, the same label and icon
+              (liveworkspace/docs/specs/010-site/site.md "The header", Work Tracker 1877). */}
+          <a
+            href={explorerHrefHere()}
+            role="menuitem"
+            tabIndex={-1}
+            onClick={closeMenu}
+            className={MENU_ITEM}
+          >
+            <span aria-hidden className={MENU_ICON}>
+              <ExplorerIcon className="size-[15px]" />
+            </span>
+            {EXPLORER_ITEM_LABEL}
+          </a>
           {/* Account (docs/specs/007-editor/user-preferences.md): identity, email notifications and account deletion
               all live in the Settings dialog, so this opens it on its Account category, in place when the host can. */}
           {onOpenAccount ? (

@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { avatarColour } from '@liveworkspace/account-menu/initials';
+import { EXPLORER_ITEM_LABEL, explorerHrefHere } from '@liveworkspace/account-menu/explorer-item';
 import { announceProfileSaved } from '@liveworkspace/settings-ui/profile-events';
 import { configureWorkbench, resetWorkbenchForTests, WORKBENCH_DEFAULTS } from '../../bindings';
 import {
@@ -93,6 +94,17 @@ describe('AuthControls', () => {
     renderControls(signedIn({ email: 'w@example.com' }));
     openMenu();
     expect(screen.getAllByText('w@example.com')).toHaveLength(1);
+  });
+
+  it('leads with the Explorer, the same item as every account menu, closing as it goes', () => {
+    renderControls(signedIn({ firstName: 'Webber' }));
+    openMenu();
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((i) => i.textContent)).toEqual([EXPLORER_ITEM_LABEL, 'Account', 'Sign Out']);
+    expect(items[0]!.getAttribute('href')).toBe(explorerHrefHere());
+    expect(items[0]!.querySelectorAll('svg rect')).toHaveLength(4);
+    fireEvent.click(items[0]!);
+    expect(screen.queryByRole('menu')).toBeNull();
   });
 
   it('opens Settings on Account in place when the host can', () => {

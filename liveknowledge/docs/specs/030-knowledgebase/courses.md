@@ -49,7 +49,10 @@ Ten, in five groups, each a tile in the Add a Question gallery:
   purpose"). The api sends the key and the explanation only with a right answer.
 - **Short Answer** is marked by the knowledgebase's AI (built-in, or its own key, as [Search and Ask](search-and-ask.md))
   when the course allows, else by a person: an Editor marks it Right or Wrong in Results, and until they do it counts
-  as **Waiting**. With no AI and nobody marking, it never counts against the learner (decided: a course never fails
+  as **Waiting**. On built-in AI each mark spends 1 AI credit (`AI_CREDIT_COSTS.knowledgeCourseMark`) from whoever
+  pays for the knowledgebase's AI, as Draft for Me does; on the knowledgebase's own key it spends none. AI never marks
+  when AI is off for the learner, their team or their organisation (No AI): the answer waits for a person instead
+  (Thomas, 2026-12-16). Out of credits, it waits too. With no AI and nobody marking, it never counts against the learner (decided: a course never fails
   someone on a question nobody can mark).
 - **Sign-off** names who signs (one person the Editor picks) and what they confirm; the learner asks for it, the
   signer sees it in their Inbox and on the step, and presses Signed Off. A learner can never sign their own.
@@ -281,7 +284,8 @@ Every gate is enforced in the api, with a test per role.
 
 50 courses a knowledgebase (`courses_full`, 409); 60 steps a course (`steps_full`, 409); 10 questions a step
 (`questions_full`, 409); 8 options or items a question; 200 chosen people (`too_many_people`, 400); 30 answers a
-minute a person (`courses_too_fast`, 429); Draft for Me 20 a day a knowledgebase on built-in AI credits.
+minute a person (`courses_too_fast`, 429); Draft for Me 20 a day and AI marking 300 a day a knowledgebase on
+built-in AI credits, and AI marks a learner's answer to one question 5 times at most.
 
 ## When something goes wrong
 

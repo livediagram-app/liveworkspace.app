@@ -9,6 +9,12 @@ import {
   useMenu,
   useMenuButton,
 } from '@liveworkspace/ui';
+import {
+  ExplorerIcon,
+  EXPLORER_ITEM_HINT,
+  EXPLORER_ITEM_LABEL,
+  explorerHrefHere,
+} from './explorer-item';
 import { ACCOUNT_TRIGGER_CLASS, GUEST_LABEL, GuestAvatar } from './face';
 import { ITEM, ItemBody, type IconComponent } from './menu-item';
 import { AccountProBadge, ProItem } from './pro-parts';
@@ -16,7 +22,7 @@ import { avatarFill, initials } from './initials';
 import { ACCOUNT_PALETTE } from './palette';
 
 // The account control (liveworkspace/docs/specs/010-site/site.md "The header"). Signed in: the person's avatar (their Google picture
-// over their initials, liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures") and name, opening a menu of the Explorer (liveworkspace.app's header only), Settings and Sign
+// over their initials, liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures") and name, opening a menu of the Explorer, Settings and Sign
 // out. Signed out: the same trigger as **Guest**, on a neutral avatar, opening Sign in (the primary), Create account
 // and, where a guest has settings (the Explorer on an app's address), Settings. One component for liveworkspace.app's
 // header, the Explorer on any address and every app's marketing header.
@@ -69,7 +75,7 @@ type SignedIn = {
   onPrepareSettings?: () => void;
   // Where Settings goes without `onOpenSettings`: a path on the same address (`SETTINGS_HREF` when not given).
   settingsHref?: string;
-  // The Explorer, on liveworkspace.app's own header (on an app's address the app's Explorer is a click away already).
+  // Where Explorer goes: the one on liveworkspace.app from this page (`explorerHrefHere`) when not given.
   explorerHref?: string;
   guest?: undefined;
 };
@@ -77,7 +83,7 @@ type SignedIn = {
 type Guest = { guest: GuestAccount };
 
 /** The account control. Signed in: Settings opens the panel in place (`onOpenSettings`) or links to `settingsHref`,
- *  and `explorerHref` adds the Explorer; `onSignOut` ends the session, resolving false when it was refused (the menu stays open). As a guest
+ *  Explorer always leads (to `explorerHref`, or `explorerHrefHere()`); `onSignOut` ends the session, resolving false when it was refused (the menu stays open). As a guest
  *  (`guest`): Sign in, Create account and, where given, Settings. */
 export function AccountMenu(props: Common & (SignedIn | Guest)) {
   const { openOnMount = false, focusOnMount = false } = props;
@@ -187,14 +193,13 @@ export function AccountMenu(props: Common & (SignedIn | Guest)) {
             guest && <GuestItems guest={guest} settingsIcon={SettingsIcon} close={close} />
           ) : (
             <>
-              {account.explorerHref ? (
-                <PageItem
-                  href={account.explorerHref}
-                  label="Explorer"
-                  hint="Your work in every app"
-                  icon={ExplorerIcon}
-                />
-              ) : null}
+              {/* Signed in, every account menu leads with the Explorer (Work Tracker 1877). */}
+              <PageItem
+                href={account.explorerHref ?? explorerHrefHere()}
+                label={EXPLORER_ITEM_LABEL}
+                hint={EXPLORER_ITEM_HINT}
+                icon={ExplorerIcon}
+              />
               {account.onOpenSettings ? (
                 <SettingsItem
                   icon={SettingsIcon}
@@ -344,27 +349,6 @@ function SettingsItem({
     >
       <ItemBody icon={icon} label="Settings" hint={hint} />
     </button>
-  );
-}
-
-// Four tiles: the Explorer, every app's work in one place. The icon set has no such glyph.
-function ExplorerIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect x="3" y="3" width="7" height="7" rx="1.5" />
-      <rect x="14" y="3" width="7" height="7" rx="1.5" />
-      <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      <rect x="14" y="14" width="7" height="7" rx="1.5" />
-    </svg>
   );
 }
 

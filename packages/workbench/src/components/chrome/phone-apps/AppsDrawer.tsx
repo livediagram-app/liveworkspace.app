@@ -10,7 +10,6 @@ import { inCallWords } from '@liveworkspace/index-client';
 import {
   lucideChevronRight,
   lucideCopy,
-  lucideFolder,
   lucideLink,
   lucidePresentation,
   lucideShare2,
@@ -18,9 +17,14 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { CountBadge, DialogCloseButton, Glyph, PictureDisc, lucideGlyph } from '@liveworkspace/ui';
 import { APP_ITEMS } from '@liveworkspace/sites';
+import {
+  EXPLORER_ITEM_LABEL,
+  ExplorerIcon,
+  explorerItemHrefHere,
+} from '@liveworkspace/account-menu/explorer-item';
 import { useToast } from '../../../hooks/ui/useToast';
 import { accountAvatarFill, accountInitials } from '../../../lib/account-avatar';
-import { explorerHref, explorerItemHref } from '../../../lib/explorer-href';
+import { explorerHref } from '../../../lib/explorer-href';
 import { useDeferredAuth } from '../../providers/deferred-auth';
 import { useItemCallAction } from '../../item-call/useItemCallAction';
 import { useItemCalls } from '../../item-call/item-call-store';
@@ -32,7 +36,6 @@ import { inboxBadgeWords, phoneAppsTiles, type PhoneAppsTileId } from './phone-a
 import { PhoneAppsSectionClose, usePhoneAppsSectionNode } from './phone-apps-section';
 
 const TILE_ICON = 24;
-const ExplorerGlyph = lucideGlyph(lucideFolder, TILE_ICON);
 const CallGlyph = lucideGlyph(lucideVideo, TILE_ICON);
 const ShareGlyph = lucideGlyph(lucideShare2, TILE_ICON);
 const PresentGlyph = lucideGlyph(lucidePresentation, TILE_ICON);
@@ -100,11 +103,13 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
     switch (id) {
       case 'explorer':
         return (
-          <a key={id} href={explorerItemHref(itemId)} data-apps-tile={id} className={TILE}>
+          // The account menu's Explorer item (@liveworkspace/account-menu/explorer-item, Work Tracker 1877): its
+          // label and four-tile icon, straight to the liveworkspace Explorer on the open item's place.
+          <a key={id} href={explorerItemHrefHere(itemId)} data-apps-tile={id} className={TILE}>
             <span className={TILE_GLYPH}>
-              <ExplorerGlyph aria-hidden />
+              <ExplorerIcon className="size-6" />
             </span>
-            Explorer
+            {EXPLORER_ITEM_LABEL}
           </a>
         );
       case 'call':

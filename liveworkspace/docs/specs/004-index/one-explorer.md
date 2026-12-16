@@ -588,10 +588,16 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   only the items it has room to show, so the widgets after it get the rest.
   - Wide: app filter chips (All, then one chip per app with items here, each the app's prism mark and its logotype,
     "live" in the app's colour, with how many as the shared count pill, `CountBadge`: neutral, brand on the chosen
-    chip, in both looks) over a grid of preview cards (the card grid's columns), showing only
-    the whole rows that fit the panel's height. Each card is the item's preview, its name, "Opened 2 hours ago · My
-    Work", its ⋯ menu and a pin button. The chosen chip is kept in this browser.
-  - Narrow: rows (thumbnail, name, when and where, pin button), and the chips as a compact row of app marks.
+    chip, in both looks) over a grid of the Explorer's file cards, compact (the dog-ear sheet, [The file card: a
+    dog-ear sheet](#the-file-card-a-dog-ear-sheet), as Pinned's tiles are; Work Tracker 1876), showing only the whole
+    rows that fit the panel's height. Each card is the item's preview standing in its sheet, the faces of who is in
+    it on the preview's corner and the red Live mark on its other, the brand dot and its name with its ⋯ menu, the
+    line "Opened 2 hours ago · My Work" (the file card's own line in its place when someone else changed it since you
+    looked, or people are in it now), and the coin row: the app's coin, its marks (two, then "+N") and, at the end, the
+    pin button, which says Pinned itself (filled while pinned), so the Pinned mark is left out. An Offline item is the
+    same sheet in the host's light, its browser for a picture, with no coin row.
+  - Narrow: rows (the dog-ear thumbnail, the app's mark, the brand dot, the name and its bare marks, when and where,
+    pin button), and the chips as a compact row of app marks.
   - **See All** at the heading's right opens the Recent view.
 - **Inbox.** The person's Inbox, newest first, from the Explorer's one Inbox read (no request of its own).
   - Narrow: the newest four, one line each: the sender's avatar with a small badge for the kind (a mention, a reply,
@@ -650,8 +656,9 @@ set to show, whatever the sections above already hold, and takes nothing from th
   team or My Work, and **Open** opens the folder. A person may add several, each its own folder (at most four).
   - Its items, last changed first, from one items read of the folder (`GET /items?folder=`), its subfolders as a
     quiet line under them ("3 folders inside"), every app's.
-  - Wide: preview cards in a grid (thumbnail, name, when it changed), up to eight. Narrow: rows (thumbnail, name,
-    when it changed), up to five.
+  - Wide: the Explorer's file cards, compact, in a grid (the dog-ear sheet as Recent's: its preview, name, ⋯ menu,
+    the file card's line and its coin row), up to eight. Narrow: rows (the dog-ear thumbnail, name, when it changed),
+    up to five.
   - Empty: an open folder, **This folder is empty**, "New items saved here show up on Home." with **Open Folder**.
   - A folder deleted or out of reach: **This folder is gone**, with **Change Folder** and **Remove**. Outside Edit
     Layout, Change Folder and Remove save the layout at once.
@@ -975,9 +982,13 @@ what differs), and the frost's budget.
 - **List and Home.** A List row draws the same: a small dog-ear thumbnail, the app's glyph, the brand dot, the name
   and the bare marks, then the faces and the same line in its Updated column; a folder row's Updated reads in the
   same sentence case ("12 min ago"). Shared With Me's rows are the same, leaving out Shared and View only, which the
-  list and its Role chip already say. Home's Pinned tiles are the same card, compact (its Live mark stays on the
-  preview's top-left corner); a phone's mini tiles drop the line and the coins, their preview standing down to a
-  one-line pocket that leads with the app's glyph.
+  list and its Role chip already say. Home's Pinned tiles, Recent's cards and a Folder widget's are the same card,
+  compact (the Live mark stays on the preview's top-left corner), their preview standing down into the pocket's top so
+  a stretched row never opens a band between them (112 px tall at the card's least height); a phone's mini tiles drop
+  the line and the coins, their preview standing down to a one-line pocket that leads with the app's glyph. Every
+  small picture of an item on Home and in its dialogs (Recent's, Live Now's, a Folder widget's and Before That's rows,
+  Replace a Pin's and Pick a Knowledgebase's choices) is the List row's dog-ear thumbnail, its fold in the app's
+  colour. Continue's large preview is the hero's own frame, not a card, and keeps it.
 - **Cost.** The card asks nothing of its own: its marks and words come from the list read (`lastEdit`, `call`,
   `access`, `purgeAt`, `summary`) and the pins store, read once a page. Its one blur is the pocket's, under the
   folder's budget; the faces and the capsule are near-opaque fills.

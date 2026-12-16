@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountMenu, SIGN_OUT_REFUSED } from './AccountMenu';
 import { AppAccountMenu } from './AppAccountMenu';
+import { explorerHrefHere } from './explorer-item';
 import { APP_TOKEN_ASK_TIMEOUT_MS, appAccountOf, appSignOut, resetAppAccount } from './app-account';
 import { ACCOUNT_TRIGGER_BOX } from './face';
 import { avatarColour } from './initials';
@@ -118,11 +119,14 @@ describe('AppAccountMenu', () => {
     fireEvent.click(trigger);
     const items = screen.getAllByRole('menuitem');
     expect(items.map((i) => i.textContent)).toEqual([
+      'ExplorerYour work in every app',
       'SettingsProfile, emails, API tokens',
       'Sign OutEvery app in this browser',
     ]);
+    // The Explorer item leads, as in every account menu (Work Tracker 1877).
+    expect(items[0]!.getAttribute('href')).toBe(explorerHrefHere());
     // A marketing page has no Settings panel: the app's own Explorer on this address opens it, never liveworkspace.app.
-    expect(items[0]!.getAttribute('href')).toBe('/explorer?settings=all');
+    expect(items[1]!.getAttribute('href')).toBe('/explorer?settings=all');
   });
 
   it('paints the avatar in the colour cookie, and in the name-picked colour without one, with no request', () => {
@@ -356,7 +360,7 @@ describe('AccountMenu signed in', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Ada, account menu' }));
-    const settings = screen.getAllByRole('menuitem')[0]!;
+    const settings = screen.getByRole('menuitem', { name: /^Settings/ });
     expect(settings.tagName).toBe('BUTTON');
     expect(settings.getAttribute('href')).toBeNull();
     expect(settings.getAttribute('aria-haspopup')).toBe('dialog');
@@ -398,7 +402,7 @@ describe('AccountMenu signed in', () => {
     expect(screen.getByRole('menu').getAttribute('aria-label')).toBe('Account');
   });
 
-  it('offers the Explorer only where it is given (liveworkspace.app), and never API tokens', () => {
+  it('leads with the Explorer signed in, at the address given, and never API tokens', () => {
     const { unmount } = render(<AccountMenu {...signedIn} explorerHref="/explorer" />);
     fireEvent.click(screen.getByRole('button', { name: 'Ada, account menu' }));
     const items = screen.getAllByRole('menuitem');
@@ -411,10 +415,11 @@ describe('AccountMenu signed in', () => {
     unmount();
     render(<AccountMenu {...signedIn} settingsHref="/explorer?settings=all&x=1" />);
     fireEvent.click(screen.getByRole('button', { name: 'Ada, account menu' }));
-    expect(screen.queryByText('Explorer')).toBeNull();
-    expect(screen.getAllByRole('menuitem')[0]!.getAttribute('href')).toBe(
-      '/explorer?settings=all&x=1',
-    );
+    // Not given: the one Explorer, from this page (explorer-item.test.ts holds every app's address).
+    const after = screen.getAllByRole('menuitem');
+    expect(after[0]!.textContent).toBe('ExplorerYour work in every app');
+    expect(after[0]!.getAttribute('href')).toBe(explorerHrefHere());
+    expect(after[1]!.getAttribute('href')).toBe('/explorer?settings=all&x=1');
   });
 });
 

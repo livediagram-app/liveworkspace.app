@@ -102,9 +102,14 @@ Settings and Sign out do. **Settings never leaves the address the person is on**
 button (`onOpenSettings`, with `onPrepareSettings` fetching the panel's code when the pointer or focus reaches it)
 wherever the surface has the panel: this site's header (its own lazily loaded panel), and the Explorer, here and on
 an app's address (the Explorer's panel). A surface with no panel of its own, an app's marketing page, links instead
-to that app's own Explorer on the same address with the panel open (`/explorer?settings=all`, `settingsHref`). Only
-liveworkspace.app's header adds **Explorer** (`explorerHref`): on an app's address the app's own Explorer is a click
-away already. The control keeps its own colours, light and dark: custom properties its root sets
+to that app's own Explorer on the same address with the panel open (`/explorer?settings=all`, `settingsHref`). Signed in, the
+menu's first item is **Explorer** everywhere (Work Tracker 1877): this header, the Explorer, every app's marketing
+pages and, in the editors' own account menu (`AuthControls` in `@liveworkspace/workbench`), every editor, with the
+same label and four-tile icon (`ExplorerIcon`). It goes to the one Explorer on liveworkspace.app
+(`explorerHrefHere()`: `/explorer` on liveworkspace.app itself, else `explorerUrl(<app>)` from
+`@liveworkspace/sites` on the matching liveworkspace origin, so it opens with that app's logo), never through the
+app's own `/explorer` redirect; `explorerHref` overrides it. A guest's menu has no Explorer: it would only ask them to
+sign in, which the menu already offers. The control keeps its own colours, light and dark: custom properties its root sets
 (`palette.ts`), read only by its classes, with no `dark:` class of its own. The dark variant weighs no more than a
 plain class, so a page's own stylesheet loaded after the site's (the telemetry dashboard's, the Explorer's, the
 Community's) could otherwise repaint it with a light class it emits again; this way the menu looks the same whatever

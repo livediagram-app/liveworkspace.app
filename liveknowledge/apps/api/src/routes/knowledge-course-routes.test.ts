@@ -27,7 +27,7 @@ import {
 } from '../knowledge/course-marking';
 import { __forgetReadingTeams } from '../knowledge/reading-people';
 import { ACCOUNTS_ON, stubAccounts, type FakeAccounts } from '../test-accounts';
-import { knowledgeKit, OWNER, type Kit, type Who } from './knowledge-test-kit';
+import { fakeClaude, knowledgeKit, OWNER, type Kit, type Who } from './knowledge-test-kit';
 import { courseCounts } from './knowledge-course-guards';
 
 // docs/specs/030-knowledgebase/courses.md: building is an Editor's, an agent's writes are suggestions, learning is a
@@ -525,5 +525,44 @@ describe('courseCounts', () => {
       started: 2,
       passed: 1,
     });
+  });
+});
+
+describe('AI marking', () => {
+  it('marks a Short Answer on the knowledgebase’s key, and leaves it waiting once the learner has No AI on', async () => {
+    kit = await knowledgeKit({ ...ACCOUNTS_ON, AI_KEY_SECRET: 'test-ai-key-secret' });
+    kit.db.sql.prepare(`UPDATE document SET team_id = ? WHERE id = 'kb'`).run(TEAM);
+    await kit.call('editor', 'PUT', '/api/documents/kb/ai/key', {
+      key: 'sk-ant-test-0123456789abcdefghij-4f2a',
+    });
+    const claude = fakeClaude('right');
+    // The model's calls go to the fake model; the accounts stand-in keeps the rest.
+    const accounts = globalThis.fetch;
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input instanceof Request ? input.url : input).includes('anthropic')
+        ? claude.fetch(input, init)
+        : accounts(input, init),
+    );
+    const { id, deploys } = await course('editor', false);
+    await kit.call('editor', 'PUT', `${base}/${id}`, { aiMarking: true });
+    const q = await (
+      await kit.call('editor', 'POST', `${base}/${id}/questions`, {
+        step: deploys.id,
+        prompt: 'Why roll back first?',
+        body: { style: 'short_answer', model: 'It stops the harm before the fix.' },
+      })
+    ).json<BuilderQuestion>();
+    await kit.call('editor', 'PUT', `${base}/${id}`, { state: 'open' });
+    const answer = () =>
+      kit.call('viewer', 'POST', `${base}/${id}/answers`, {
+        question: q.id,
+        answer: { style: 'short_answer', text: 'To stop the damage quickly.' },
+      });
+    expect((await (await answer()).json<AnswerResult>()).question.mine?.mark).toBe('right');
+    expect(claude.sent).toHaveLength(1);
+    fake.aiOff.add('user_v');
+    expect((await (await answer()).json<AnswerResult>()).question.mine?.mark).toBe('waiting');
+    expect(claude.sent).toHaveLength(1);
+    vi.unstubAllGlobals();
   });
 });

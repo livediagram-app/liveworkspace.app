@@ -168,7 +168,7 @@ the canvas, listing their own space and their teams'; Everyone opens Share on it
 Community is off), except on a team's canvas. An offline canvas offers Private alone. Touch screens and phones never open it; a
 press opens Share as before.
 
-Only the pages that stand in for a canvas (loading, not found, and a create that failed) keep a bar: `EditorHeader` in `../packages/workbench/src/components/chrome/`, bound in `apps/*/components/chrome/EditorHeader.tsx` with this app's logo and account control. It holds the logo, which goes to the Explorer, and the account control (`AuthControls` in the same folder: Sign in, or the account's picture and first name opening Account and Sign Out), and nothing else.
+Only the pages that stand in for a canvas (loading, not found, and a create that failed) keep a bar: `EditorHeader` in `../packages/workbench/src/components/chrome/`, bound in `apps/*/components/chrome/EditorHeader.tsx` with this app's logo and account control. It holds the logo, which goes to the Explorer, and the account control (`AuthControls` in the same folder: Sign in, or the account's picture and first name opening Explorer (the one on liveworkspace.app, as every account menu's first item: [site.md "The header"](../../../../liveworkspace/docs/specs/010-site/site.md#the-header)), Account and Sign Out), and nothing else.
 
 The account menu's **Account** item opens the host page's own Settings dialog on the Account category, in place (the editor via `openSettingsOn('account')`, the Explorer via its settings state); it navigates to `/explorer?settings=account` only when the host passes no handler.
 

@@ -4,8 +4,8 @@
 // FolderCard). Rows are memoised on their item: the overlay hands a new object only to the item that
 // changed, and the context's callbacks are stable, so a rename or a star re-renders one row, not the list.
 
-import { memo, useCallback, useMemo } from 'react';
-import type { Folder, FolderPreview } from '@liveworkspace/index-client';
+import { memo, useCallback, useMemo, type ReactNode } from 'react';
+import type { App, Folder, FolderPreview } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { CountBadge, Tooltip } from '@liveworkspace/ui';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
@@ -342,20 +342,46 @@ export const FolderRow = memo(function FolderRow({
 
 // A row's snapshot as a small dog-ear sheet (the file card's, one-explorer.md "The file card: a dog-ear sheet"), its
 // corner folded in its app's colour; the kind's icon where the host draws none for this item (another app's, say).
-const ROW_THUMB_BOX =
-  'lw-dogear-thumb h-7 w-9 shrink-0 [&>[data-thumb-sheet]]:border [&>[data-thumb-sheet]]:border-slate-200 [&>[data-thumb-sheet]]:bg-slate-50 dark:[&>[data-thumb-sheet]]:border-slate-700 dark:[&>[data-thumb-sheet]]:bg-slate-900/40';
+const THUMB_SHEET =
+  '[&>[data-thumb-sheet]]:border [&>[data-thumb-sheet]]:border-slate-200 [&>[data-thumb-sheet]]:bg-slate-50 dark:[&>[data-thumb-sheet]]:border-slate-700 dark:[&>[data-thumb-sheet]]:bg-slate-900/40';
+
+/** A small dog-ear sheet holding a picture: a List row's, and every small one on Home (its rows and its dialogs'
+ *  choices). `className` sizes it; `fold` is how far its corner turns (9 px, a row's). */
+export function DogEarThumb({
+  app,
+  className = 'h-7 w-9',
+  fold,
+  children,
+}: {
+  app: App;
+  className?: string;
+  fold?: number;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      data-row-thumb=""
+      className={`lw-dogear-thumb shrink-0 ${THUMB_SHEET} ${className}`}
+      style={{
+        ['--fold-b' as string]: siteOf(app).accent,
+        ...(fold ? { ['--fold' as string]: `${fold}px` } : null),
+      }}
+    >
+      <span data-thumb-sheet="">{children}</span>
+    </span>
+  );
+}
 
 export function RowThumb({ item }: { item: ShownItem }) {
   const { renderThumbnail } = useExplorer();
   const thumb = renderThumbnail?.(item, 'row');
   return thumb ? (
-    <span
-      data-row-thumb=""
-      className={`${ROW_THUMB_BOX} ${item.trashedAt ? 'opacity-60 grayscale' : ''}`}
-      style={{ ['--fold-b' as string]: siteOf(item.app).accent }}
+    <DogEarThumb
+      app={item.app}
+      className={`h-7 w-9 ${item.trashedAt ? 'opacity-60 grayscale' : ''}`}
     >
-      <span data-thumb-sheet="">{thumb}</span>
-    </span>
+      {thumb}
+    </DogEarThumb>
   ) : (
     <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded text-slate-400">
       <ItemIcon />

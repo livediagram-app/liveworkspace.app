@@ -16,7 +16,7 @@ import { Tooltip } from '@liveworkspace/ui';
 import { AppMark, MadeByAiBadge } from '../badges';
 import { useExplorer } from '../context';
 import { ItemMenu } from '../menus';
-import { useItemBits } from '../rows';
+import { DogEarThumb, useItemBits } from '../rows';
 import { PinIcon, PinnedIcon } from './home-icons';
 import { usePins } from './pins';
 import type { LiveInfo } from './live-info';
@@ -130,6 +130,22 @@ export const HomePreview = memo(function HomePreview({
     </span>
   );
 });
+
+/** A Home row's picture (Recent's, Live Now's, a Folder widget's, Before That's) and a dialog's choice: the item's
+ *  preview on the List row's small dog-ear sheet, its corner folded in its app's colour. */
+export function HomeThumb({
+  item,
+  className = 'h-10 w-14',
+}: {
+  item: ShownItem;
+  className?: string;
+}) {
+  return (
+    <DogEarThumb app={item.app} className={className} fold={11}>
+      <HomePreview item={item} className="h-full w-full" />
+    </DogEarThumb>
+  );
+}
 
 /** The name row's lead: the app's mark. */
 export function NameLead({ item }: { item: ShownItem }) {
