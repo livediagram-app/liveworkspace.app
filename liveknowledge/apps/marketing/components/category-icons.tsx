@@ -31,6 +31,13 @@ export const CATEGORY_ICONS: Record<string, Icon> = {
       <path d="M5.75 8l1.6 1.7 3-3.4" />
     </>,
   ),
+  // Courses: a graduation cap, as the editor's Courses tab wears.
+  courses: glyph(
+    <>
+      <path d="M1.5 6L8 3l6.5 3L8 9z" />
+      <path d="M4.25 7.4v3.1c2 1.7 5.5 1.7 7.5 0V7.4M14.5 6v3.5" />
+    </>,
+  ),
   // Ask: a speech bubble holding a question mark.
   ask: glyph(
     <>

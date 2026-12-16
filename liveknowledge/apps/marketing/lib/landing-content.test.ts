@@ -3,11 +3,20 @@ import { getLandingSection, LANDING_SECTION_IDS, LANDING_SECTIONS } from './land
 
 // docs/specs/019-marketing/marketing-site.md "Feature sections".
 describe('the landing sections', () => {
-  it('tell the story in order: pages, trust, Ask, agents, import, the workspace', () => {
-    expect(LANDING_SECTION_IDS).toEqual(['pages', 'trust', 'ask', 'agents', 'import', 'workspace']);
+  it('tell the story in order: pages, trust, courses, Ask, agents, import, the workspace', () => {
+    expect(LANDING_SECTION_IDS).toEqual([
+      'pages',
+      'trust',
+      'courses',
+      'ask',
+      'agents',
+      'import',
+      'workspace',
+    ]);
     expect(LANDING_SECTIONS.map((s) => s.title)).toEqual([
       'Pages That Stay Organised',
       'Trust Built Into Every Page',
+      'Know Your Policies Landed',
       'Ask, With Sources',
       'The Knowledgebase Your Agents Read',
       'Bring Everything With You',
@@ -39,6 +48,26 @@ describe('the landing sections', () => {
       /built-in AI, included, or your own Claude or OpenAI key/,
     );
     expect(getLandingSection('ask')!.description).toMatch(/does not guess/);
+  });
+
+  // Work Tracker 1873: the Courses beat (Landing L1) was specified with Courses but never built, and nothing noticed.
+  // The order test above pins its id; this pins what it must say and where it leads.
+  it('keep the Courses beat, naming the MCP server and the CLI, with its page’s cards on the Courses help', () => {
+    const courses = getLandingSection('courses')!;
+    expect(courses.label).toBe('Courses');
+    const words = [courses.description, ...courses.points].join(' ');
+    expect(words).toMatch(/MCP server/);
+    expect(words).toMatch(/\bCLI\b|command line/);
+    expect(words).toMatch(/only people answer/);
+    const help = new Set(courses.items.map((i) => i.href));
+    for (const slug of [
+      'building-a-course',
+      'taking-a-course',
+      'course-question-styles',
+      'assigning-a-course',
+      'courses-for-agents',
+    ])
+      expect(help).toContain(`/help/knowledgebase/${slug}/`);
   });
 
   it('find a section by id, else undefined', () => {
