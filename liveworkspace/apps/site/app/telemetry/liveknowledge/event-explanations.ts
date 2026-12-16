@@ -1415,10 +1415,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone pressed Show Me in a Sankey's Flows dialog, starting its tour of writing flows.",
   'UI|Started|ShareTour':
     'Someone pressed Show Me in the Share dialog, starting its tour of issuing and managing passes.',
-  // The Get Started tours (liveknowledge/docs/specs/007-editor/knowledge-tours.md).
+  // The Learn tours (liveknowledge/docs/specs/007-editor/knowledge-tours.md).
   'UI|Opened|KnowledgeToursOffer':
-    'The Get Started button showed in the footer while a tour was still untaken, once per visit.',
-  'UI|Opened|KnowledgeTours': 'Someone pressed Get Started and opened the list of tours.',
+    'The Learn button showed in the footer while a tour was still untaken, once per visit.',
+  'UI|Opened|KnowledgeTours': 'Someone pressed Learn and opened the list of tours.',
   'UI|Started|FirstPageTour': 'Someone started the Your First Page tour.',
   'UI|Ended|FirstPageTourCompleted': 'Someone finished the Your First Page tour.',
   'UI|Ended|FirstPageTourSkipped': 'Someone closed the Your First Page tour before its end.',

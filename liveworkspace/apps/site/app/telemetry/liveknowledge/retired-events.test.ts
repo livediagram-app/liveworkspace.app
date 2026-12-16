@@ -187,7 +187,7 @@ describe('isRetiredEvent', () => {
     // The Pages tour and the Show Me tours of cut surfaces.
     expect(isRetiredEvent('UI', 'Opened', 'PagesTourOffer')).toBe(true);
     expect(isRetiredEvent('UI', 'View', 'PagesTourStepSlideContents')).toBe(true);
-    // The element tours went for the Get Started tours; the Flows dialog's Show Me and the new tours stay.
+    // The element tours went for the Learn tours; the Flows dialog's Show Me and the new tours stay.
     expect(isRetiredEvent('UI', 'Started', 'SankeyTour')).toBe(true);
     expect(isRetiredEvent('UI', 'View', 'StackTourStepOutro')).toBe(true);
     expect(isRetiredEvent('UI', 'Toggled', 'ElementToursSeenOn')).toBe(true);

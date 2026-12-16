@@ -299,7 +299,7 @@ const FORK_ONLY_PREFIXES: readonly [string, RegExp][] = [
     'UI|*',
     /^(?:PagesTour|SlidesTour|SlideTour|InfographicTour|ArticleTour|FlashcardTour|FlashcardsTour|TabStyleTour)/,
   ],
-  // The canvas element tours (docs/specs/007-editor/element-tours.md, retired for the Get Started tours): each
+  // The canvas element tours (docs/specs/007-editor/element-tours.md, retired for the Learn tours): each
   // element's offer, start, steps, ends and switch, and the switch over them all. The Flows dialog's own Show Me
   // (SankeyFlowsTour) stays.
   [

@@ -12,28 +12,85 @@ export const COURSES_OPENED = openedChart(
   (t) => t === 'CoursesView',
 );
 
-export const COURSES_MODE = chart(
+export const COURSES_ENTERED = chart(
   'UI',
   'Used',
-  'Courses Mode Switched',
-  'Someone who can build switched the Courses view between Learn and Build.',
-  { types: ['CoursesLearnMode', 'CoursesBuildMode'], rising: 'neutral' },
+  'Courses Entered',
+  'A course opened from its card: to Study it, to Edit it, or to Preview it as a learner would.',
+  { types: ['CourseStudied', 'CourseEdited', 'CoursePreviewed'], rising: 'neutral' },
+);
+
+export const COURSE_PARTS_OPENED = openedChart(
+  'Course Panels Opened',
+  "An Editor opened a course's Learners, Results or Configure.",
+  (t) => t === 'CourseLearners' || t === 'CourseResults' || t === 'CourseConfigure',
 );
 
 export const COURSES_MADE = chart(
   'UI',
   'Used',
   'Courses Made',
-  'An Editor made a course, deleted one, or asked its learners again (Remind).',
-  { types: ['CourseCreated', 'CourseDeleted', 'CourseReminded'] },
+  'An Editor made a course, copied one, opened one to learners or moved it back to Draft, changed its pages, deleted one, or asked its learners again (Remind).',
+  {
+    types: [
+      'CourseCreated',
+      'CourseDuplicated',
+      'CourseOpenedToLearners',
+      'CourseMovedToDraft',
+      'CoursePagesChanged',
+      'CourseDeleted',
+      'CourseReminded',
+    ],
+  },
 );
 
 export const COURSE_QUESTIONS = chart(
   'UI',
   'Used',
   'Course Questions Written',
-  'A question written from the Add a Question gallery, or drafted for review by Draft for Me.',
-  { types: ['QuestionAdded', 'QuestionsDrafted'] },
+  'A question written from the Add a Question gallery, changed or deleted, or drafted for review by Draft for Me.',
+  { types: ['QuestionAdded', 'QuestionEdited', 'QuestionDeleted', 'QuestionsDrafted'] },
+);
+
+export const COURSE_DRAFTS_REFUSED = chart(
+  'UI',
+  'Used',
+  'Draft for Me Without a Draft',
+  'Draft for Me came back with nothing: no AI here, no drafts left today, too little on the page, or the model failed.',
+  {
+    types: [
+      'QuestionsDraftNoAi',
+      'QuestionsDraftNoCredits',
+      'QuestionsDraftTooLittle',
+      'QuestionsDraftFailed',
+    ],
+    rising: 'bad',
+  },
+);
+
+export const COURSE_ANSWERS = chart(
+  'UI',
+  'Used',
+  'Course Questions Answered',
+  'A learner answered a question (right, wrong, or waiting to be marked), asked for a Sign-off, tried again, or used Show Me to find the answer on the page.',
+  {
+    types: [
+      'QuestionAnsweredRight',
+      'QuestionAnsweredWrong',
+      'QuestionAnsweredWaiting',
+      'SignOffAsked',
+      'QuestionRetried',
+      'CoursePassageShown',
+    ],
+  },
+);
+
+export const COURSE_PROBLEM_RETRIED = chart(
+  'UI',
+  'Used',
+  'Course Problems Retried',
+  "Try Again pressed on a course that didn't load.",
+  { types: ['CourseProblemRetried'], rising: 'bad' },
 );
 
 export const COURSE_PROGRESS = chart(
@@ -59,11 +116,15 @@ export const COURSES: MetricStack = {
     'Learning from the pages: courses made and asked of people, questions written by hand or drafted by AI, and pages done and courses passed.',
   members: [
     COURSES_OPENED,
-    COURSES_MODE,
+    COURSES_ENTERED,
+    COURSE_PARTS_OPENED,
     COURSES_MADE,
     COURSE_QUESTIONS,
+    COURSE_DRAFTS_REFUSED,
+    COURSE_ANSWERS,
     COURSE_PROGRESS,
     COURSE_RESULTS,
+    COURSE_PROBLEM_RETRIED,
   ],
   headline: [COURSES_MADE, COURSE_QUESTIONS, COURSE_PROGRESS],
 };

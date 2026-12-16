@@ -119,7 +119,7 @@ const IMAGE_SEARCH_WARNINGS = [
   ),
 ];
 
-// The Get Started tours' steps, as knowledgeTourStepType makes them (apps/editor KnowledgeToursHost.tsx,
+// The Learn tours' steps, as knowledgeTourStepType makes them (apps/editor KnowledgeToursHost.tsx,
 // docs/specs/007-editor/knowledge-tours.md "Telemetry"): each tour's token, then each step of its plan, then its
 // closing card (`done`).
 const pascal = (id: string) =>

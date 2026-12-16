@@ -123,8 +123,8 @@ export const WELCOME_DIALOG_CLOSED = chart(
   { types: ['Welcome'] },
 );
 
-// The Get Started tours (docs/specs/007-editor/knowledge-tours.md "Telemetry"): six tours of liveknowledge itself, picked
-// from the Get Started list in the footer. One stack for them all: offered, the list opened, started (and started per
+// The Learn tours (docs/specs/007-editor/knowledge-tours.md "Telemetry"): six tours of liveknowledge itself, picked
+// from the Learn list in the footer. One stack for them all: offered, the list opened, started (and started per
 // tour), steps, how they end. The element tours and the Pages tour are retired (element-tours.md, pages-tour.md).
 const KNOWLEDGE_TOURS = [
   { token: 'FirstPage', title: 'Your First Page' },
@@ -140,8 +140,8 @@ const knowledgeTourTokens = (suffix = ''): string[] =>
 export const KNOWLEDGE_TOURS_STARTED = chart(
   'UI',
   'Started',
-  'Get Started Tours Started',
-  'A tour picked from the Get Started list, or rerun from Settings.',
+  'Learn Tours Started',
+  'A tour picked from the Learn list, or rerun from Settings.',
   { types: knowledgeTourTokens() },
 );
 
@@ -154,32 +154,32 @@ export const KNOWLEDGE_TOURS_BY_TOUR: Metric[] = KNOWLEDGE_TOURS.map((t) =>
 export const KNOWLEDGE_TOUR_STEPS_VIEWED = chart(
   'UI',
   'View',
-  'Get Started Tour Steps Viewed',
-  'A step of a Get Started tour shown.',
+  'Learn Tour Steps Viewed',
+  'A step of a Learn tour shown.',
   { typeIn: (t) => (t ?? '').startsWith('KnowledgeTourStep') },
 );
 
 export const KNOWLEDGE_TOURS_COMPLETED = chart(
   'UI',
   'Ended',
-  'Get Started Tours Completed',
-  'A Get Started tour run to its closing card and Done.',
+  'Learn Tours Completed',
+  'A Learn tour run to its closing card and Done.',
   { types: knowledgeTourTokens('Completed') },
 );
 
 export const KNOWLEDGE_TOURS_SKIPPED = chart(
   'UI',
   'Ended',
-  'Get Started Tours Skipped',
-  'A Get Started tour closed before its end.',
+  'Learn Tours Skipped',
+  'A Learn tour closed before its end.',
   { types: knowledgeTourTokens('Skipped'), rising: 'neutral' },
 );
 
 export const KNOWLEDGE_TOURS_STACK: MetricStack = {
   stack: true,
-  title: 'Get Started Tours',
+  title: 'Learn Tours',
   blurb:
-    'The six tours of liveknowledge, from the Get Started list in the footer: offered, opened, started, stepped through, finished or skipped.',
+    'The six tours of liveknowledge, from the Learn list in the footer: offered, opened, started, stepped through, finished or skipped.',
   members: [
     KNOWLEDGE_TOURS_OFFERED,
     KNOWLEDGE_TOURS_LISTED,

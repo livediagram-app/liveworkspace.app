@@ -111,11 +111,11 @@ export const ACCESSIBILITY_SETTINGS = settingsStack('Accessibility Settings', 'M
   toggle('UI', 'ReduceMotionOn', 'ReduceMotionOff', 'Reduce Motion', 'Turning animation down.'),
 ]);
 
-// Getting Started: the Get Started tours' switches, one over them all and one per tour (knowledge-tours.md "Settings").
+// Getting Started: the Learn tours' switches, one over them all and one per tour (knowledge-tours.md "Settings").
 // Each switch's tokens track its PREFERENCE, so switching a tour on is `…SeenOff`.
 export const TOURS_SETTINGS = settingsStack(
   'Getting Started Settings',
-  'The Get Started tours switched back on or off.',
+  'The Learn tours switched back on or off.',
   [
     // Suggest Other Apps (liveworkspace/docs/specs/016-notifications/suggestions.md), the same switch in every app.
     toggle(
@@ -129,8 +129,8 @@ export const TOURS_SETTINGS = settingsStack(
       category: 'UI',
       action: 'Toggled',
       typeIn: (type) => /^[A-Z][A-Za-z]*Tours?Seen(On|Off)$/.test(type ?? ''),
-      title: 'Get Started Tours',
-      blurb: 'The Get Started tours switched back on or off, all at once or one tour’s.',
+      title: 'Learn Tours',
+      blurb: 'The Learn tours switched back on or off, all at once or one tour’s.',
       rising: 'neutral',
     },
   ],
