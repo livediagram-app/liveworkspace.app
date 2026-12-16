@@ -262,8 +262,8 @@ describe('a card, and the boards that show it', () => {
 describe('questions from the card type’s fields', () => {
   it('offers the fields no question asks, with their count and names', () => {
     render(<Harness start={formWith()} tabs={[board(MIXED)]} />);
-    const add = screen.getByRole('button', { name: /Add Questions for Work Item’s Fields/ });
-    expect(add.textContent).toContain('5');
+    // Five custom fields and the built-in Priority and Due (forms.md "Questions from the card type's fields").
+    const add = screen.getByRole('button', { name: 'Add Questions for Work Item’s Fields, 7' });
     fireEvent.click(add);
     expect(addTypeQuestions).toHaveBeenCalledTimes(1);
   });
