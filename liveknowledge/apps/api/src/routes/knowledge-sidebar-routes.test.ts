@@ -129,6 +129,26 @@ describe('the activity log', () => {
     expect(entries.some((e) => e.tab === 'deploys' && e.kind === 'saved')).toBe(false);
   });
 
+  it('credits a page an agent moved to the Trash to the agent and its owner, never "You"', async () => {
+    const res = await kit.call('agent', 'DELETE', '/api/documents/kb/tabs/holidays');
+    expect(res.status).toBeLessThan(300);
+    const moved = (await activity('editor')).entries.find(
+      (e) => e.tab === 'holidays' && e.kind === 'deleted',
+    );
+    expect(moved).toMatchObject({ actor: { agent: true }, mine: false, trashed: true });
+    expect(moved?.actor.name).not.toBe('Olu');
+  });
+
+  it('credits a page a person moved to the Trash to them', async () => {
+    expect(
+      (await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/holidays')).status,
+    ).toBeLessThan(300);
+    const moved = (await activity('editor')).entries.find(
+      (e) => e.tab === 'holidays' && e.kind === 'deleted',
+    );
+    expect(moved).toMatchObject({ actor: { agent: false }, mine: true });
+  });
+
   it('pages with before and limit, and says when there is more', async () => {
     for (let i = 0; i < 5; i++)
       await noteActivity(kit.db.env, {

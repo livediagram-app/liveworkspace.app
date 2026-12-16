@@ -92,7 +92,8 @@ Recent reads the knowledgebase's own log, kept in its Durable Object (`page_acti
   saved, a version restored, moved, deleted, approved, rejected; never a review coming due, which nobody did), and where a page is verified or agents suggest edits on it,
   whether or not anybody watches.
 - A person's saves of one page within an hour fold into one row with a count, as the Inbox's updates do. Who is kept
-  as their id, their name at the time and whether they were an agent (an agent's name).
+  as their id, their name at the time and whether they were an agent (an agent's name). A page an agent moves to the
+  Trash is the agent's row, under the person it acts for, as its saves are: never "You".
 - Kept 30 days and at most 2,000 rows; a page deleted for good takes its rows with it.
 
 ## The api

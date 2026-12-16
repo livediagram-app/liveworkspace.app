@@ -14,19 +14,25 @@ export type Remover = {
   owner: string | null;
   author: Awaited<ReturnType<typeof authorOf>>;
   name: string;
+  /** An agent's token's name when an agent removes them (its owner is `owner`), else null. */
+  agent: string | null;
 };
 
 export async function removerOf(ctx: DocumentRouteContext): Promise<Remover> {
   const owner = ctx.resolveOwner();
   const author = owner !== null ? await authorOf(ctx, owner) : SOMEONE;
-  return { owner, author, name: ctx.token ? ctx.token.name || 'An agent' : author.name };
+  const agent = ctx.token ? ctx.token.name || 'An agent' : null;
+  return { owner, author, name: agent ?? author.name, agent };
 }
 
-/** Pages gone to the Trash, as their watchers hear it (watching.md "Deleted"). */
+/** Pages gone to the Trash, as their watchers hear it (watching.md "Deleted"). An agent's is credited to the agent
+ *  and the person it acts for, as its saves are (watch-notes.ts writerActor), so Recent never reads it as "You". */
 export const watchedDelete = (tabs: readonly string[], by: Remover) => ({
   tabs,
   kind: 'deleted' as const,
-  actor: () => (by.owner ? { id: by.owner, name: by.name } : null),
+  actor: Object.assign(() => (by.owner ? { id: by.owner, name: by.name } : null), {
+    ...(by.agent && by.owner ? { who: { id: by.owner, agent: by.agent } } : {}),
+  }),
 });
 
 /** The tab out of the knowledgebase. `keepLast` refuses its last tab (`last`); null when the tab is not here.
