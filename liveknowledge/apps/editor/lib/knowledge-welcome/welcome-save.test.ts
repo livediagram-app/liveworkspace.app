@@ -144,13 +144,19 @@ describe('the steps and words', () => {
   it('has AI Editing only where it may be set', () => {
     expect(welcomeSteps(true)).toEqual(['theme', 'ai', 'review']);
     expect(welcomeSteps(false)).toEqual(['theme', 'review']);
-    expect(welcomeSubtitle(3)).toMatch(/^Three quick choices/);
-    expect(welcomeSubtitle(2)).toMatch(/^Two quick choices/);
+    expect(welcomeSubtitle(3)).toBe('Three quick choices. Change any of them later.');
+    expect(welcomeSubtitle(2)).toBe('Two quick choices. Change either one later.');
   });
 
   it('names the knowledgebase once it has a name', () => {
     expect(welcomeTitle('Team Handbook')).toBe('Welcome to Team Handbook');
     expect(welcomeTitle('Untitled Knowledgebase')).toBe('Welcome to Your Knowledgebase');
+    // A template's placeholder name is still untitled (Work Tracker 1860).
+    expect(welcomeTitle('Untitled Project Brief')).toBe('Welcome to Your Knowledgebase');
+    expect(welcomeTitle('untitled')).toBe('Welcome to Your Knowledgebase');
+    // A name that only has the word later on is a name.
+    expect(welcomeTitle('Untitledness Notes')).toBe('Welcome to Untitledness Notes');
+    expect(welcomeTitle('The Untitled Project')).toBe('Welcome to The Untitled Project');
     expect(welcomeTitle('  ')).toBe('Welcome to Your Knowledgebase');
     expect(welcomeTitle(null)).toBe('Welcome to Your Knowledgebase');
   });

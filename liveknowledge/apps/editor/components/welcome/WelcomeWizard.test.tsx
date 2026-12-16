@@ -12,6 +12,7 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 import { track } from '@/lib/telemetry';
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
+import { LISTED_THEMES } from '@/lib/knowledge-style/knowledge-looks';
 import { knowledgeStyleStore } from '@/lib/knowledge-style/knowledge-style-store';
 import { offerWelcome, welcomeOffered } from '@/lib/knowledge-welcome/welcome-offer';
 import type { WelcomeDoors } from '@/lib/knowledge-welcome/welcome-save';
@@ -99,6 +100,45 @@ describe('the welcome wizard', () => {
     // The steps' row goes straight to any step.
     fireEvent.click(within(steps).getByRole('button', { name: /Review Period/ }));
     await heading('How Often Should Pages Be Reviewed?');
+  });
+
+  it('draws the Theme step calm: a plain hero, and a box a theme with its chip, name and radio, no pictures', async () => {
+    const { dialog } = open();
+    // The band is plain paper: no pieces, no texture (Work Tracker 1860).
+    expect(dialog.querySelector('[data-welcome-hero]')).toBeNull();
+    await heading('Choose a Theme');
+    expect(
+      screen.getByText('It colours the headings, links and quotes on every page.'),
+    ).toBeTruthy();
+    const group = screen.getByRole('radiogroup', { name: 'Choose a Theme' });
+    const boxes = group.querySelectorAll('[data-welcome-theme]');
+    expect(boxes).toHaveLength(LISTED_THEMES.length);
+    for (const box of boxes) {
+      const swatch = box.querySelector<HTMLElement>('[data-welcome-swatch]');
+      expect(swatch?.style.background).toMatch(/gradient/);
+      // No miniature page: the only drawing is the chosen radio's tick.
+      expect(box.querySelectorAll('svg').length).toBeLessThanOrEqual(1);
+    }
+    expect(within(group).getAllByRole('radio')).toHaveLength(LISTED_THEMES.length);
+    // The arrow keys move the choice, as a radio group's do.
+    const lime = within(group).getByRole<HTMLInputElement>('radio', { name: 'Lime' });
+    expect(lime.closest('label')?.querySelectorAll('svg')).toHaveLength(1);
+    expect(lime.getAttribute('name')).toBe(
+      within(group).getByRole('radio', { name: 'Ocean' }).getAttribute('name'),
+    );
+  });
+
+  it('names a template’s untitled knowledgebase Your Knowledgebase', () => {
+    const session: WelcomeSession = {
+      documentId: DOC,
+      name: 'Untitled Project Brief',
+      who: { ownerId: 'user_o', shareCode: null },
+      offline: false,
+      aiOffered: true,
+      pages: () => [],
+    };
+    render(<WelcomeWizard session={session} doors={doorsFor() as unknown as WelcomeDoors} />);
+    expect(screen.getByRole('dialog', { name: 'Welcome to Your Knowledgebase' })).toBeTruthy();
   });
 
   it('kept Offline, has two steps and no AI Editing', async () => {
