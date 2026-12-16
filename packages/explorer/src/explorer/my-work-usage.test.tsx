@@ -60,7 +60,7 @@ describe('My Work’s Usage tab', () => {
     const onNavigate = open({ kind: 'all' });
     const usage = await screen.findByRole('tab', { name: 'Usage' });
     // After the Trash, which shows only while it holds something (Work Tracker 1716): here it holds nothing.
-    expect(tabNames().slice(-2)).toEqual(['files', 'usage']);
+    expect(tabNames().slice(-2)).toEqual(['dashboard', 'usage']);
     fireEvent.click(usage);
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'usage' }, '/explorer/usage');
   });

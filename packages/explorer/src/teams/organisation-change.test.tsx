@@ -378,7 +378,8 @@ describe('the sidebar’s team menu', () => {
     const onNavigate = page({ kind: 'team', id: 't1' }, fakeHost());
     expect(await screen.findByRole('button', { name: 'Design options' })).toBeTruthy();
     await choose(action);
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't1' }, expect.any(String));
+    // Already on the team's page: it stays on the tab it is on.
+    expect(onNavigate).not.toHaveBeenCalled();
     // Taken once its dialog closes: the page opening again opens nothing.
     await escape(dialog);
     await waitFor(() => expect(screen.queryByRole('dialog', { name: dialog })).toBeNull());
@@ -392,7 +393,10 @@ describe('the sidebar’s team menu', () => {
   it.each(actions)('opens %s from another page, with the team’s page', async (action, dialog) => {
     const onNavigate = page({ kind: 'all' }, fakeHost());
     await choose(action);
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't1' }, expect.any(String));
+    expect(onNavigate).toHaveBeenCalledWith(
+      { kind: 'team', id: 't1', tab: 'files' },
+      '/explorer/team?id=t1&tab=files',
+    );
     cleanup();
     page({ kind: 'team', id: 't1' }, fakeHost());
     await escape(dialog);

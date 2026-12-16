@@ -12,9 +12,10 @@ export function isolatedName(name: string): string {
   return `\u2068${name}\u2069`;
 }
 
-/** A team's view in the Explorer. */
+/** A team's view in the Explorer: its Files, the tab a team opens on (one-explorer.md "A space's tabs", Work Tracker
+ *  1895). */
 export function teamPath(id: string): string {
-  return `/explorer/team?id=${encodeURIComponent(id)}`;
+  return `/explorer/team?id=${encodeURIComponent(id)}&tab=files`;
 }
 
 export function memberCountLabel(count: number): string {

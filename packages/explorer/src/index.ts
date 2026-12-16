@@ -42,6 +42,7 @@ export {
   explorerPath,
   retiredAddressOf,
   sameView,
+  teamFilesView,
   viewFromLocation,
   DEFAULT_BASE_PATH,
   SIDEBAR_LABELS,

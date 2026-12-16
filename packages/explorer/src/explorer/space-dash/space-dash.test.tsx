@@ -142,7 +142,7 @@ afterEach(() => {
 });
 
 describe('My Work’s Dashboard', () => {
-  it('is the tab My Work opens on: counts, the last changed with who changed them, and Activity', async () => {
+  it('is My Work’s second tab, after Files: counts, the last changed with who changed them, and Activity', async () => {
     const index = createFakeIndex({
       items: [
         makeItem(1, { title: 'Q3 Roadmap', updatedAt: NOW - 12 * MIN, createdAt: NOW - 2 * MIN }),
@@ -161,8 +161,8 @@ describe('My Work’s Dashboard', () => {
     renderDash({ kind: 'dashboard' }, index);
     const tabs = await screen.findAllByRole('tab');
     // Its Trash holds nothing: no Trash tab (Work Tracker 1716).
-    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['dashboard', 'files']);
-    expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['files', 'dashboard']);
+    expect(tabs[1]!.getAttribute('aria-selected')).toBe('true');
 
     const recent = await region('Recently Changed');
     expect(await within(recent).findByText('Q3 Roadmap')).toBeTruthy();

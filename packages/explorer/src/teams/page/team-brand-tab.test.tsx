@@ -105,7 +105,7 @@ describe('a team’s Brand, in its Assets folder', () => {
     );
     expect(await screen.findByText('Item 1')).toBeTruthy();
     // No Brand tab in the strip: Brand is a kind of the folder.
-    expect(tabsOf()).toEqual(['dashboard', 'files', 'assets', 'trash', 'people']);
+    expect(tabsOf()).toEqual(['files', 'dashboard', 'assets', 'trash', 'people']);
     expect(kindsOf()).toEqual(['gallery', 'brand']);
     expect(document.querySelector('[data-space-tab="brand"]')).toBeNull();
     // The chip unfolds the folder (owner, 2026-12-12); a kind opens its page.
@@ -121,7 +121,7 @@ describe('a team’s Brand, in its Assets folder', () => {
   it('makes the folder where the host keeps no other kind, Brand alone in it', async () => {
     const onNavigate = page({ kind: 'team', id: 't1' }, host('member'));
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(tabsOf()).toEqual(['dashboard', 'files', 'assets', 'trash', 'people']);
+    expect(tabsOf()).toEqual(['files', 'dashboard', 'assets', 'trash', 'people']);
     expect(kindsOf()).toEqual(['brand']);
     fireEvent.click(screen.getByRole('tab', { name: 'Assets' }));
     expect(onNavigate).not.toHaveBeenCalled();

@@ -41,7 +41,14 @@ import {
 import { inboxBadge } from './inbox/inbox-count';
 import { teamsInboxCount } from '../organisations/inbox-count';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
-import { explorerPath, sameView, SIDEBAR_LABELS, withLens, type ExplorerView } from '../views';
+import {
+  explorerPath,
+  sameView,
+  SIDEBAR_LABELS,
+  teamFilesView,
+  withLens,
+  type ExplorerView,
+} from '../views';
 import { useExplorer } from './context';
 import { BrowserIcon, useHostExtras } from './host';
 import { ThisBrowserSpaceRow } from './this-browser-space/ThisBrowserSpaceRow';
@@ -265,7 +272,7 @@ function TeamRow({
       onContextMenu={menu.onContextMenu}
       trailing={menu.trailing}
       selected={selected}
-      onActivate={() => navigate({ kind: 'team', id: team.id })}
+      onActivate={() => navigate(teamFilesView(team.id))}
       depth={0}
       dropTo={{ teamId: team.id, folderId: null }}
       expandable={roots.length > 0}
@@ -370,7 +377,7 @@ export function Sidebar() {
           label={SIDEBAR_LABELS.myWork}
           // Lit on every one of its tabs (Files, Assets, Trash), and while folded over a folder inside it.
           selected={tabKey === MY_WORK || inFolded(MY_WORK)}
-          onActivate={() => navigate({ kind: 'dashboard' })}
+          onActivate={() => navigate({ kind: 'all' })}
           depth={0}
           dropTo={MY_WORK_ROOT}
           expandable={myRoots.length > 0}
@@ -421,7 +428,7 @@ export function Sidebar() {
           <NewTeamDialog
             organisation={newTeam === true ? null : newTeam}
             onClose={() => setNewTeam(false)}
-            onMade={(team) => navigate({ kind: 'team', id: team.id })}
+            onMade={(team) => navigate(teamFilesView(team.id))}
           />
         ) : null}
       </SidebarGroup>
