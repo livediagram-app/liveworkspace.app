@@ -5,6 +5,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InboxCourse } from '@liveworkspace/index-client';
+import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import { createFakeIndex } from '../../test/fakeClient';
 import type { InboxData } from '../../data/useInbox';
 import { noticeRows } from '../../inbox-notices/rows';
@@ -112,7 +113,7 @@ describe('the model', () => {
 
   it('says when a course is due, or overdue, and how far the reader is', () => {
     expect(courseWords(course({ dueAt: new Date(2026, 11, 18, 9).getTime() }), NOW)).toEqual([
-      'Due 18 Dec',
+      `Due ${DAY_MONTH.format(new Date(2026, 11, 18, 9))}`,
     ]);
     expect(courseWords(course({ dueAt: NOW - DAY, done: 2 }), NOW)).toEqual([
       'Overdue',
@@ -167,7 +168,7 @@ describe('the row and the pane', () => {
     expect(row.getAttribute('data-inbox-key')).toBe('c:liveknowledge:kb-1:co_1');
     expect(row.querySelector('[data-inbox-reason="course"]')).toBeTruthy();
     expect(within(row).getByText('Asked you to complete a course')).toBeTruthy();
-    expect(within(row).getByText('Due 18 Dec')).toBeTruthy();
+    expect(within(row).getByText(`Due ${DAY_MONTH.format(NOW + 3 * DAY)}`)).toBeTruthy();
     const pane = document.querySelector('[data-inbox-reader="Course"]') as HTMLElement;
     expect(within(pane).getByText('Bo asked you to complete a course')).toBeTruthy();
     expect(within(pane).getByText('Not started · 5 pages')).toBeTruthy();
