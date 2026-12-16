@@ -1045,14 +1045,18 @@ assignerName?, teamId, doneById?, due?, card?, createdAt, updatedAt}]}`. `due` i
   is newer than every person's ([inbox-reading.md "AI comments"](inbox-reading.md#ai-comments)).
 - The same collab push carries the tab's **suggested edits** where the app has them (liveknowledge: an agent's edit
   waiting on a page, its `030-knowledgebase/insights.md` "Edits suggested by agents"): `suggestions?: [{id,
-ownerId, agent, reason, kind: 'replace' | 'append', before, after, createdAt}]`, at most 50
+ownerId, agent, reason, kind: 'replace' | 'append' | 'remove', before, after, createdAt}]`, at most 50
   (`COLLAB_MAX_SUGGESTIONS`, the knowledgebase's own cap), replacing that tab's suggestion rows as `threads` replace
   its threads; absent is none, so an app that has no suggestions never sends the field and a tab whose page is gone
   pushes none. `ownerId` is the person the suggestion waits on: the page's owner, or null for a page with no owner,
-  which the index reads as the item's owner. `agent` is who suggested it as the app names them ("Claude"); `before` is
-  the passage it replaces (empty for `append`, Markdown added at the page's end) and `after` what it puts there, each
+  which the index reads as the item's owner. `agent` is who suggested it as the app names them ("Claude"); `kind` is
+  how it changes the page: `replace` swaps the passage `before` for `after`, `append` adds `after` (Markdown) at the
+  page's end (`before` empty), and `remove` takes the passage `before` out (`after` empty; an agent's suggestion with
+  only a before, Work Tracker 1680). `before` and `after` are each
   cut to 2,000 characters (`COLLAB_SUGGESTION_TEXT_MAX`) and `reason` to 500, so the Inbox shows the change without
-  holding the page's writing; the whole suggestion stays in the app, which accepts it. A suggestion leaves the Inbox
+  holding the page's writing; the whole suggestion stays in the app, which accepts it. A malformed suggestion (an
+  unknown `kind`, a bad id or time) is dropped and logged, never the push refused, so it can't keep the tab's threads
+  and actions from the Inbox (Work Tracker 1856). A suggestion leaves the Inbox
   with the push after it is accepted or dismissed, or its page is deleted (the tab's push then holds none), and with its
   item when the item is trashed. A suggestion makes no event, no email and no webhook: the app's own Automations hear
   it ("Agent Suggested a Change").
@@ -1502,7 +1506,8 @@ livehuddle-inbox-cleanup.sql`, Work Tracker 736): it deletes the `collab_threads
 agent, reason, kind, before, after, createdAt}`. Its row reads the agent ("Claude"), **Suggested an edit** with the
   violet pencil, and the page (`tabName`); it is counted in the badge, as it asks something of me. Its pane names the
   agent and when, quotes the reason, and shows the change as the lines it removes (struck, rose, a minus) and adds
-  (blue, a plus), with **Accept**, **Dismiss** and Open in the app, which opens the page with the suggestion's popover
+  (blue, a plus), headed **The Change**, **Added at the End of the Page** for an `append` (only added lines) or
+  **Removed from the Page** for a `remove` (only removed lines), with **Accept**, **Dismiss** and Open in the app, which opens the page with the suggestion's popover
   open (`ItemPlace.suggestionId`, written `#t=<tab>&suggestion=<id>` by `placeHash`). Accept and Dismiss go through the
   app's own suggestion routes, as Reply and Resolve go through its comment routes: liveknowledge's `POST
 /api/documents/:id/suggestions/:suggestionId/accept` and `…/dismiss`, a person's alone (an API token is refused

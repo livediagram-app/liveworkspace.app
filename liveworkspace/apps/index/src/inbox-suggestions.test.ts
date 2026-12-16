@@ -111,7 +111,82 @@ describe('Inbox suggested edits', () => {
     });
   });
 
-  it('cut long texts, and refuse a malformed suggestion or too many', async () => {
+  // Work Tracker 1856: liveknowledge pushes `remove` for an agent's suggestion with only a before (Work Tracker 1680).
+  // Before 1856 the index took only `replace` and `append`, so this push was refused 400 and the tab parked.
+  it('take a removal suggestion and list it with what it removes', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const res = await push(item.id, 'p1', [
+      suggestion({ id: 'gone', kind: 'remove', before: 'The old rota.', after: '' }),
+    ]);
+    expect(res.status).toBe(204);
+    const [s] = (await inbox(ada.auth)).suggestions!;
+    expect(s).toMatchObject({
+      suggestionId: 'gone',
+      kind: 'remove',
+      before: 'The old rota.',
+      after: '',
+    });
+  });
+
+  it('drop a malformed suggestion, keeping the tab’s threads, actions and other suggestions', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const res = await asApp(`/app/items/${item.id}/collab/p1`, {
+      tabName: 'Page p1',
+      threads: [
+        {
+          elementId: 'el-1',
+          elementLabel: 'Intro',
+          resolved: false,
+          commentCount: 1,
+          participantIds: ['user_a', 'user_b'],
+          mentionedIds: [],
+          latestText: 'Is this right?',
+          latestAuthorName: 'Ada',
+          firstAt: 1,
+          latestAt: 2,
+        },
+      ],
+      actions: [
+        {
+          elementId: 'el-1',
+          actionId: 'act-1',
+          elementLabel: 'Intro',
+          name: 'Check the rota',
+          status: 'open',
+          assigneeId: 'user_b',
+          assignerId: 'user_a',
+          teamId: null,
+          createdAt: 1,
+          updatedAt: 2,
+        },
+      ],
+      suggestions: [
+        suggestion({ id: 'odd', kind: 'rewrite' as never }),
+        suggestion({ id: '' }),
+        null,
+        suggestion({ id: 'fine' }),
+      ],
+    });
+    expect(res.status).toBe(204);
+    const rows = (table: string) =>
+      h.db.sql.prepare(`SELECT count(*) AS n FROM ${table} WHERE item_id = ?`).get(item.id);
+    expect(rows('collab_threads')).toEqual({ n: 1 });
+    expect(rows('collab_actions')).toEqual({ n: 1 });
+    expect((await inbox(ada.auth)).suggestions!.map((s) => s.suggestionId)).toEqual(['fine']);
+    expect(warn).toHaveBeenCalledWith('[collab] suggestion dropped', {
+      app: 'liveplanner',
+      itemId: item.id,
+      tabId: 'p1',
+      index: 0,
+    });
+    expect(warn).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
+  });
+
+  it('cut long texts, and drop a malformed suggestion, but refuse too many', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);
     await push(item.id, 'p1', [
@@ -121,14 +196,25 @@ describe('Inbox suggested edits', () => {
     expect(s!.before).toHaveLength(COLLAB_SUGGESTION_TEXT_MAX);
     expect(s!.after).toHaveLength(COLLAB_SUGGESTION_TEXT_MAX);
     expect(s!.reason).toHaveLength(500);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     for (const bad of [
       [suggestion({ kind: 'rewrite' as never })],
       [suggestion({ id: '' })],
       [suggestion({ createdAt: -1 })],
-      Array.from({ length: COLLAB_MAX_SUGGESTIONS + 1 }, (_, i) => suggestion({ id: `s${i}` })),
     ]) {
-      expect(await body(await push(item.id, 'p1', bad))).toEqual({ error: 'invalid_collab' });
+      expect((await push(item.id, 'p1', bad)).status).toBe(204);
+      expect((await inbox(ada.auth)).suggestions).toEqual([]);
     }
+    warn.mockRestore();
+    expect(
+      await body(
+        await push(
+          item.id,
+          'p1',
+          Array.from({ length: COLLAB_MAX_SUGGESTIONS + 1 }, (_, i) => suggestion({ id: `s${i}` })),
+        ),
+      ),
+    ).toEqual({ error: 'invalid_collab' });
   });
 
   it('leave with a trashed item, and filter by app', async () => {

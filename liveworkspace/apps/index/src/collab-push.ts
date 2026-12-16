@@ -81,13 +81,15 @@ export async function pushCollab(
     if (!action) return badRequest('invalid_collab');
     actions.set(`${action.elementId}\u0000${action.actionId}`, action);
   }
-  // Keyed by id: a repeated one keeps its last entry.
+  // Keyed by id: a repeated one keeps its last entry. A malformed one is dropped and logged, never the push refused:
+  // a refusal parks the tab in its app's outbox, and its threads and actions would stop reaching the Inbox with it
+  // (blueprints/inbox.md "The pushes", Work Tracker 1856).
   const suggestions = new Map<string, CollabSuggestionInput>();
-  for (const value of suggestionBody) {
+  suggestionBody.forEach((value: unknown, index: number) => {
     const suggestion = parseSuggestion(value);
-    if (!suggestion) return badRequest('invalid_collab');
-    suggestions.set(suggestion.id, suggestion);
-  }
+    if (suggestion) suggestions.set(suggestion.id, suggestion);
+    else console.warn('[collab] suggestion dropped', { app, itemId, tabId, index });
+  });
   // Who is in each open thread, for the Inbox's "where I commented or am mentioned".
   const people: [string, string][] = [];
   for (const t of threads.values()) {
