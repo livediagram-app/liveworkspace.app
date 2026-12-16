@@ -1,11 +1,13 @@
 'use client';
 
-// New Course (courses.md "Making a course"): name it and set the basics before it opens in Build. Who it's for, when
-// it's due and the pass mark can all change later in Learners and Settings; choosing people one by one happens there,
-// once there are pages to take.
+// New Course (courses.md "Making a course"): name it and set the basics before it opens in Build. Who it's for
+// (Everyone in the Team, Chosen People with the people picker, or The Whole Organisation), when it's due and the pass
+// mark can all change later in Learners and Settings.
 import { useId, useState } from 'react';
 import type { CourseAudience, CourseAudienceChoices } from '@liveknowledge/api-schema';
+import { useEditorChrome } from '@/app/document/[id]/EditorContext';
 import { audienceNote, canPick } from './audience-choices';
+import { CoursePeoplePicker } from './CoursePeoplePicker';
 import {
   Button,
   DateInput,
@@ -23,8 +25,10 @@ import { WizardSteps } from '@/components/wizard/WizardSteps';
 export type NewCourse = {
   title: string;
   description?: string;
-  /** None when neither may be picked here: people are chosen later in Learners. */
-  audience?: Exclude<CourseAudience, 'people'>;
+  /** None from an older api's dialog; Chosen People names `people`. */
+  audience?: CourseAudience;
+  /** Chosen People's account ids, at least one. */
+  people?: string[];
   dueAt?: number;
   passMark: number;
   /** The pages it reads, in order: at least one (a course is never empty). */
@@ -35,8 +39,9 @@ const STEPS = ['Basics', 'Pages'] as const;
 
 const PASS_MARKS = [60, 70, 80, 90, 100] as const;
 
-const AUDIENCES: { value: Exclude<CourseAudience, 'people'>; label: string }[] = [
+const AUDIENCES: { value: CourseAudience; label: string }[] = [
   { value: 'everyone', label: 'Everyone in the Team' },
+  { value: 'people', label: 'Chosen People' },
   { value: 'organisation', label: 'The Whole Organisation' },
 ];
 
@@ -56,13 +61,18 @@ export function NewCourseDialog({
   const hintId = useId();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [audience, setAudience] = useState<NewCourse['audience']>(
+  const me = useEditorChrome((s) => s.accountUserId ?? null);
+  // Everyone in the Team where this Editor may pick it, else The Whole Organisation, else Chosen People with them
+  // ticked: who the course would be for anyway (courses.md "Making a course").
+  const [audience, setAudience] = useState<CourseAudience>(
     canPick(choices, 'everyone')
       ? 'everyone'
       : canPick(choices, 'organisation')
         ? 'organisation'
-        : undefined,
+        : 'people',
   );
+  const [chosen, setChosen] = useState<string[]>(() => (audience === 'people' && me ? [me] : []));
+  const needsPeople = audience === 'people' && chosen.length === 0;
   const note = audienceNote(choices);
   const noteId = useId();
   const [due, setDue] = useState<string | undefined>();
@@ -73,7 +83,7 @@ export function NewCourseDialog({
   const [pages, setPages] = useState<string[]>([]);
 
   const next = () => {
-    if (name) setStep(1);
+    if (name && !needsPeople) setStep(1);
   };
   const submit = () => {
     if (!name || busy || pages.length === 0) return;
@@ -82,6 +92,7 @@ export function NewCourseDialog({
       title: name,
       description: description.trim() || undefined,
       audience,
+      ...(audience === 'people' ? { people: chosen } : {}),
       // The end of the chosen day where the person is, so "due Friday" means all of Friday.
       dueAt: due ? new Date(`${due}T23:59:59`).getTime() : undefined,
       passMark,
@@ -145,12 +156,12 @@ export function NewCourseDialog({
               role="radiogroup"
               aria-label="Who It’s For"
               aria-describedby={note ? noteId : undefined}
-              className="grid gap-2 sm:grid-cols-2"
+              className="grid gap-2 sm:grid-cols-3"
             >
               {AUDIENCES.map(({ value, label }) => {
                 const on = audience === value;
                 // Greyed, not hidden, so the choice is known; the line under the two says why.
-                const open = canPick(choices, value);
+                const open = value === 'people' || canPick(choices, value);
                 return (
                   <button
                     key={value}
@@ -159,7 +170,7 @@ export function NewCourseDialog({
                     aria-checked={on}
                     aria-disabled={!open || undefined}
                     onClick={() => (open ? setAudience(value) : undefined)}
-                    className={`flex rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-micro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
+                    className={`flex rounded-xl border px-3.5 py-3 text-left motion-safe:transition-colors motion-safe:duration-micro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                       !open
                         ? 'cursor-not-allowed border-dashed border-slate-200 opacity-55 dark:border-slate-700'
                         : on
@@ -193,6 +204,11 @@ export function NewCourseDialog({
               >
                 {note}
               </p>
+            ) : null}
+            {audience === 'people' ? (
+              <div className="mt-1">
+                <CoursePeoplePicker chosen={chosen} onChange={setChosen} />
+              </div>
             ) : null}
           </fieldset>
           <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -235,7 +251,7 @@ export function NewCourseDialog({
             <Button variant="secondary" onClick={onClose}>
               Cancel
             </Button>
-            <Button variant="primary" disabled={!name} onClick={next}>
+            <Button variant="primary" disabled={!name || needsPeople} onClick={next}>
               Next: Pages
             </Button>
           </>
