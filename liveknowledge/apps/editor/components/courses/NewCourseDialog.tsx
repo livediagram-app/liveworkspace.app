@@ -80,10 +80,16 @@ export function NewCourseDialog({
   const name = title.trim();
   // Two steps: the basics, then its pages, at least one, in the order picked.
   const [step, setStep] = useState<0 | 1>(0);
+  // Whether Basics has scrolled under the steps (Pages scrolls inside its own lists).
+  const [scrolled, setScrolled] = useState(false);
+  const stuck = scrolled && step === 0;
   const [pages, setPages] = useState<string[]>([]);
 
   const next = () => {
-    if (name && !needsPeople) setStep(1);
+    if (!name || needsPeople) return;
+    // Basics comes back unscrolled.
+    setScrolled(false);
+    setStep(1);
   };
   const submit = () => {
     if (!name || busy || pages.length === 0) return;
@@ -112,14 +118,22 @@ export function NewCourseDialog({
         }
         onClose={onClose}
       />
-      <div className="px-6 pt-4">
+      {/* The steps stay put while Basics scrolls under them: once it has, a hairline sets them off from what passes
+          beneath, as the editor's other sticky headers do. */}
+      <div
+        data-steps-edge={stuck ? 'stuck' : undefined}
+        className={`border-b px-6 pt-4 pb-3 motion-safe:transition-colors motion-safe:duration-micro ${
+          stuck ? 'border-slate-200 dark:border-slate-700/80' : 'border-transparent'
+        }`}
+      >
         <WizardSteps steps={STEPS} at={step} />
       </div>
       {step === 1 ? (
         <CoursePagesStep picked={pages} onChange={setPages} />
       ) : (
         <form
-          className="flex h-[31rem] max-h-[calc(100dvh-15rem)] min-h-0 flex-col gap-5 overflow-y-auto px-6 py-5"
+          onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+          className="flex h-[31rem] max-h-[calc(100dvh-15rem)] min-h-0 flex-col gap-5 overflow-y-auto px-6 pt-2 pb-5"
           onSubmit={(e) => {
             e.preventDefault();
             next();

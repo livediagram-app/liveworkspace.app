@@ -59,6 +59,21 @@ describe('NewCourseDialog', () => {
     );
   });
 
+  it('sets the steps off with a hairline once Basics scrolls under them', async () => {
+    open(ALL);
+    const steps = () => document.querySelector('[data-wizard-steps]')!.parentElement!;
+    expect(steps().getAttribute('data-steps-edge')).toBeNull();
+    expect(steps().className).toContain('border-transparent');
+    const form = document.querySelector('form')!;
+    form.scrollTop = 40;
+    fireEvent.scroll(form);
+    await waitFor(() => expect(steps().getAttribute('data-steps-edge')).toBe('stuck'));
+    expect(steps().className).toContain('border-slate-200');
+    form.scrollTop = 0;
+    fireEvent.scroll(form);
+    await waitFor(() => expect(steps().getAttribute('data-steps-edge')).toBeNull());
+  });
+
   it('sends no people for the whole team', async () => {
     const onCreate = open(ALL);
     fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'All' } });
