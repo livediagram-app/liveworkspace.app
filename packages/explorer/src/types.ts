@@ -88,7 +88,11 @@ export type WorkspaceTelemetryType =
   | 'Organisation.AiOn'
   | 'Organisation.Unrestricted'
   | 'Organisation.TeamRemoved'
-  | 'Organisation.UpgradeTeam';
+  | 'Organisation.UpgradeTeam'
+  | 'Courses.Opened'
+  | 'Courses.Results'
+  | 'Courses.Unread'
+  | 'Courses.Retry';
 export type WorkspaceTelemetry = (type: WorkspaceTelemetryType) => void;
 
 export type HomeTelemetry = (
