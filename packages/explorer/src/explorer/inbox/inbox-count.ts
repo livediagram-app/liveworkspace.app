@@ -109,19 +109,30 @@ export const threadNeedsYou = (reason: InboxReason | null): boolean =>
  *  while it is unread (inbox-reading.md "Read and unread"); nothing while the Inbox is not read yet. Drawn as a badge only above 0 (`inboxBadge`). Every app's rows, as the Inbox lists them: the
  *  page's sidebar, the panel's rail and the editor's menu button count the same (inbox-notices.md "The count"). */
 export function inboxCount(data: InboxData | null, viewerId: string | null): number | undefined {
-  if (!data) return undefined;
+  return data ? inboxUnread(data, viewerId).length : undefined;
+}
+
+/** The rows `inboxCount` counts, each by its Inbox key and time, newest first: the notice on opening a file counts
+ *  them and opens the Inbox at the first (inbox-notices.md "On opening a file"). */
+export function inboxUnread(
+  data: InboxData | null,
+  viewerId: string | null,
+): { key: string; at: number }[] {
+  if (!data) return [];
   const s = inboxSections(data, viewerId);
   const read = data.read;
-  const unread = (key: string, at: number) => isInboxRowUnread(key, at, read);
-  let n = 0;
-  for (const a of s.forMe) if (unread(actionKey(a), a.updatedAt)) n++;
-  for (const r of s.requests) if (unread(requestKey(r), r.askedAt)) n++;
-  for (const r of s.suggestions) if (unread(suggestionKey(r), r.createdAt)) n++;
+  const out: { key: string; at: number }[] = [];
+  const add = (key: string, at: number) => {
+    if (isInboxRowUnread(key, at, read)) out.push({ key, at });
+  };
+  for (const a of s.forMe) add(actionKey(a), a.updatedAt);
+  for (const r of s.requests) add(requestKey(r), r.askedAt);
+  for (const r of s.suggestions) add(suggestionKey(r), r.createdAt);
   for (const t of s.threads) {
     if (ownLatestComment(t, viewerId)) continue;
-    if (threadNeedsYou(threadReason(t, viewerId)) && unread(threadKey(t), t.latestAt)) n++;
+    if (threadNeedsYou(threadReason(t, viewerId))) add(threadKey(t), t.latestAt);
   }
-  return n;
+  return out.sort((a, b) => b.at - a.at);
 }
 
 /** The sidebar's and the rail's Inbox badge: the count, or nothing at 0 and while unread, so an Inbox with nothing

@@ -25,6 +25,7 @@ import type { Located } from '../../types';
 export {
   inboxBadge,
   inboxCount,
+  inboxUnread,
   inboxSections,
   inboxTotal,
   ownLatestComment,
