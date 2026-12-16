@@ -154,12 +154,13 @@ or a reload: a team in a standup looks at the same slice.
   from a Participant's board change). A **Viewer** sees it applied, read-only: the Filter's words cannot be typed, its
   chips have no cross, and Clear Filter, Add Filter, Only Mine, the widget presses, Show all and the saved filter chips
   are not offered or are disabled. The room never relays a Viewer's change.
-- **A guest's filter is their own** (Work Tracker 1890): someone at the board without an
-  account (a share link's guest, or a This Browser plan's guest owner) sees the board's filter until they change it,
+- **A guest's filter is their own** (Work Tracker 1890): someone opening another person's shared plan without an
+  account (a share link's guest) sees the board's filter until they change it,
   and from then works their own: their words, chips, Only Mine, widget presses, a saved filter they apply and Show all
   narrow their screen alone, are never written to the board, and nobody else sees them. It is kept for that board on
   their browser (switching tabs and reloading keep it). Signing in makes them an Editor or Participant like any other,
-  whose changes are shared again. Saving, renaming and deleting a saved filter stay the set-up changes of roles that
+  whose changes are shared again. The plan's **owner** is never a guest here, account or not: the owner of a This
+  Browser plan who shares it live changes the board's filter for everyone, as any Editor does. Saving, renaming and deleting a saved filter stay the set-up changes of roles that
   may change the board, as they were.
 - **Where it stands down**: on a phone and in a Dashboard slot, where widgets are not shown, the board shows every
   card (as before): nothing on screen would say why cards are missing.

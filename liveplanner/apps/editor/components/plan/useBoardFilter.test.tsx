@@ -5,6 +5,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_FILTER_TYPING_MS, type BoardFilter } from '@liveplanner/items';
+import { filterIsOwn } from './board-filter-own';
 import { useBoardFilter } from './useBoardFilter';
 
 const NO_FINISHED: readonly string[] = [];
@@ -263,6 +264,42 @@ describe('useBoardFilter', () => {
       act(() => viewer.result.current.showAll());
       expect(viewer.result.current.quick).toEqual({ text: 'login' });
       expect(localStorage.getItem('liveplanner:board-filter-own:board-1')).toBeNull();
+    });
+  });
+
+  // The plan's owner is never a guest here: a This Browser plan's owner, with no account, shares their filter live.
+  describe('who works their own filter', () => {
+    const who = { authLoaded: true, accountUserId: null, hydrated: true, isOwner: false };
+
+    it('is someone opening another person’s plan without an account', () => {
+      expect(filterIsOwn(who)).toBe(true);
+    });
+
+    it('is never the plan’s owner, an account, or anyone before sign-in and the plan have loaded', () => {
+      expect(filterIsOwn({ ...who, isOwner: true })).toBe(false);
+      expect(filterIsOwn({ ...who, accountUserId: 'user_a' })).toBe(false);
+      expect(filterIsOwn({ ...who, authLoaded: false })).toBe(false);
+      expect(filterIsOwn({ ...who, hydrated: false })).toBe(false);
+    });
+
+    it('a This Browser plan’s owner without an account shares their filter with the guest who joined', () => {
+      const board = sharedBoard();
+      const owner = client(
+        board,
+        'olga',
+        true,
+        filterIsOwn({ ...who, isOwner: true }) ? 'board-1' : null,
+      );
+      const guest = client(board, 'gus', true, filterIsOwn(who) ? 'board-1' : null);
+      act(() => owner.result.current.setQuick({ priority: 'high' }));
+      expect(board.writes).toEqual([{ priority: 'high' }]);
+      expect(guest.result.current.quick).toEqual({ priority: 'high' });
+      act(() => guest.result.current.setQuick({ text: 'mine' }));
+      act(() => {
+        vi.advanceTimersByTime(BOARD_FILTER_TYPING_MS);
+      });
+      expect(board.writes).toHaveLength(1);
+      expect(owner.result.current.quick).toEqual({ priority: 'high' });
     });
   });
 });

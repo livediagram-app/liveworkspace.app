@@ -7,6 +7,18 @@ import {
   writeLocalStorageSafe,
 } from '@liveworkspace/workbench/lib/local-storage-safe';
 
+// Whether this person's board filter is their own: someone opening another person's shared plan without an account.
+// The plan's owner is never a guest here, account or not (a This Browser plan's owner shares their filter live as
+// any Editor does); until sign-in and the plan have loaded, nobody is.
+export function filterIsOwn(input: {
+  authLoaded: boolean;
+  accountUserId: string | null | undefined;
+  hydrated: boolean;
+  isOwner: boolean;
+}): boolean {
+  return input.authLoaded && !input.accountUserId && input.hydrated && !input.isOwner;
+}
+
 const OWN_PREFIX = 'liveplanner:board-filter-own:';
 
 export const boardFilterOwnKey = (boardId: string): string => `${OWN_PREFIX}${boardId}`;
