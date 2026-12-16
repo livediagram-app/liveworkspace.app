@@ -579,7 +579,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Search a knowledgebase: page titles first, then passages of the writing, verified pages preferred, each with its matched words marked. At most 20 results; a query is at most 200 characters. Every role, a share link's visitor included; rate-limited per caller. An agent's results count as reads of their pages, and its search that finds nothing is logged as a question nobody could answer.",
+      "Search a knowledgebase: page titles first, then passages of the writing, verified pages preferred, each with its matched words marked. At most 20 results; a query is at most 200 characters. Every role, a share link's visitor included; rate-limited per caller. An agent's results count as reads of their pages; a search that finds nothing logs no question (an agent reports a gap with report_gap).",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [
