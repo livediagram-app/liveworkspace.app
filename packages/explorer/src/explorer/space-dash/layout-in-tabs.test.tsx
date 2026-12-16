@@ -117,8 +117,12 @@ describe('Edit Layout on a wide screen', () => {
     // Add Widget still opens its gallery from there.
     fireEvent.click(within(end).getByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await within(end).findByRole('button', { name: 'Add Widget' }));
-    expect(await screen.findByRole('dialog', { name: 'Add Widget' })).toBeTruthy();
-  });
+    // The gallery is a lazy chunk: its first import is transformed on demand, which a busy runner can take past
+    // findBy's default second, so wait for it for longer.
+    expect(
+      await screen.findByRole('dialog', { name: 'Add Widget' }, { timeout: 10000 }),
+    ).toBeTruthy();
+  }, 30000);
 
   it('has none in one column, and a pane that narrows while arranging leaves it', async () => {
     stubWide(true);
