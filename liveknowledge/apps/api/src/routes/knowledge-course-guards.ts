@@ -4,9 +4,10 @@ import {
   COURSE_ANSWERS_PER_MINUTE,
   COURSE_PEOPLE_MAX,
   COURSES_MAX,
+  type CourseCounts,
   type QuestionAuthor,
 } from '@liveknowledge/api-schema';
-import type { Course, Step } from '../knowledge/courses-store';
+import type { Course, Learner, Step } from '../knowledge/courses-store';
 import { pageCreatorOf, readerOf } from '../knowledge/knowledge-caller';
 import { audienceOf } from '../knowledge/reading-people';
 import { audienceChoices } from '../knowledge/course-audiences';
@@ -131,6 +132,34 @@ export async function audienceIds(
     round: 1,
   } satisfies Requirement;
   return audienceOf(env, document, requirement, starters, Date.now());
+}
+
+/** Whether a learner is one of the course's audience: on its list (the team, or the chosen), or anyone at all for The
+ *  Organisation, which asks every member of every team in it and counts each as they start. */
+export const isOfAudience = (
+  course: Pick<Course, 'audience'>,
+  audience: ReadonlySet<string>,
+  person: string,
+): boolean => course.audience === 'organisation' || audience.has(person);
+
+/** A course's counts (courses.md "Progress and who sees it"): its audience alone. Someone who took it without being
+ *  asked, or was taken off Chosen People, keeps their row in Results, apart, and is never counted. */
+export function courseCounts(
+  course: Pick<Course, 'audience'>,
+  audience: readonly string[],
+  learners: readonly Learner[],
+): CourseCounts {
+  const asked = new Set(audience);
+  const counted = learners.filter((l) => isOfAudience(course, asked, l.person));
+  const assigned =
+    course.audience === 'organisation'
+      ? new Set([...audience, ...counted.map((l) => l.person)]).size
+      : asked.size;
+  return {
+    assigned,
+    started: counted.length,
+    passed: counted.filter((l) => l.passedAt).length,
+  };
 }
 
 export const readBody = async (request: Request): Promise<Record<string, unknown> | null> => {

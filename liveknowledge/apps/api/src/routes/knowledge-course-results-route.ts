@@ -12,7 +12,7 @@ import {
 import { namesOf } from '../knowledge/reading-people';
 import { json } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
-import { audienceIds, liveSteps, titleOfTab } from './knowledge-course-guards';
+import { audienceIds, isOfAudience, liveSteps, titleOfTab } from './knowledge-course-guards';
 import { builderQuestion } from './knowledge-course-views';
 
 // ---- Results ----
@@ -52,7 +52,7 @@ export async function resultsRoute(
       person,
       name: named.name,
       ...(named.color ? { color: named.color } : {}),
-      assigned: assigned.has(person),
+      assigned: isOfAudience(course, assigned, person),
       ...(learner ? { started: learner.startedAt } : {}),
       ...(learner?.passedAt ? { passed: learner.passedAt } : {}),
       done: live.filter((s) => ownDone.has(s.id)).length,
@@ -73,7 +73,13 @@ export async function resultsRoute(
     };
   });
   // Not yet passed first, then by name.
-  rows.sort((a, b) => Number(!!a.passed) - Number(!!b.passed) || a.name.localeCompare(b.name));
+  // The audience first, then anyone apart from it; within each, not yet passed first, then by name.
+  rows.sort(
+    (a, b) =>
+      Number(!a.assigned) - Number(!b.assigned) ||
+      Number(!!a.passed) - Number(!!b.passed) ||
+      a.name.localeCompare(b.name),
+  );
   if (!csv)
     return json({
       rows,

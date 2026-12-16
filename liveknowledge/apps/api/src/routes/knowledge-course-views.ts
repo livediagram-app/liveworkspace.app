@@ -32,7 +32,14 @@ import { audienceChoices } from '../knowledge/course-audiences';
 import { audienceOf, namesOf } from '../knowledge/reading-people';
 import { json } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
-import { audienceIds, buildsOf, liveSteps, personOf, titleOfTab } from './knowledge-course-guards';
+import {
+  audienceIds,
+  buildsOf,
+  courseCounts,
+  liveSteps,
+  personOf,
+  titleOfTab,
+} from './knowledge-course-guards';
 
 /** The caller's own progress on a course. */
 export function mineOf(
@@ -88,11 +95,7 @@ export async function listCourses(route: KnowledgeRoute): Promise<Response> {
       summaryOf(
         course,
         courseSteps.length,
-        {
-          assigned: audience.ids.length,
-          started: its.length,
-          passed: its.filter((l) => l.passedAt).length,
-        },
+        courseCounts(course, audience.ids, its),
         mineOf(
           course,
           courseSteps,
@@ -250,16 +253,7 @@ export async function courseAnswer(
           .map((q) => learnerQuestion(q, person, answered.get(q.id)));
   return {
     course: {
-      ...summaryOf(
-        course,
-        live.length,
-        {
-          assigned: audience.ids.length,
-          started: learners.length,
-          passed: learners.filter((l) => l.passedAt).length,
-        },
-        mine,
-      ),
+      ...summaryOf(course, live.length, courseCounts(course, audience.ids, learners), mine),
       ...(builds && course.audience === 'people' ? { people: course.people } : {}),
       aiMarking: course.aiMarking,
     },

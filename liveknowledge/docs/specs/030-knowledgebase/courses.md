@@ -224,6 +224,11 @@ who can build a course will mostly take them. The Courses view therefore has two
 | A team lead (team admin) in the Explorer | their team's people on the space's Courses tab                           |
 | An organisation admin                    | each team's counts on the organisation's Courses tab (Thomas, answer 3B) |
 
+- **Every count is the audience alone** (Work Tracker 1872): assigned, started and passed on the card, Learners' For,
+  Results' Passed N of M and Started, `list_courses` and the CLI's `courses`. Someone who took a course without being
+  asked, or was taken off Chosen People, is listed in Results under **Apart From the Audience**, after the audience,
+  with their answers, and counted nowhere. The Organisation asks every member of every team in it, so each learner
+  counts there as they start.
 - Names and answers leave the api only for those rows; everyone else gets counts and their own state.
 - **Export**: Results' CSV, one row a learner (name, email for Editors who know it, started, finished, score, passed,
   per-step marks).

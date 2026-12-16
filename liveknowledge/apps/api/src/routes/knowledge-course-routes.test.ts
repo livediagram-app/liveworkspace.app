@@ -28,6 +28,7 @@ import {
 import { __forgetReadingTeams } from '../knowledge/reading-people';
 import { ACCOUNTS_ON, stubAccounts, type FakeAccounts } from '../test-accounts';
 import { knowledgeKit, OWNER, type Kit, type Who } from './knowledge-test-kit';
+import { courseCounts } from './knowledge-course-guards';
 
 // docs/specs/030-knowledgebase/courses.md: building is an Editor's, an agent's writes are suggestions, learning is a
 // person's in person (never an agent's), Drafts are hidden from learners, marking, Passed, Results and the bounds.
@@ -416,7 +417,19 @@ describe('choosing people (Work Tracker 1872)', () => {
     // Taken off: no longer asked or counted, their answer kept.
     await kit.call('editor', 'PUT', `${base}/${id}`, { audience: 'people', people: ['user_p'] });
     expect((await listOf('viewer', id)).mine).toMatchObject({ assigned: false, score: 100 });
-    expect((await listOf('participant', id)).mine.assigned).toBe(true);
+    const priyaNow = await listOf('participant', id);
+    expect(priyaNow.mine.assigned).toBe(true);
+    // Counted: the audience alone, so the one who left is not started, nor counted toward it.
+    expect(priyaNow.counts).toEqual({ assigned: 1, started: 0, passed: 0 });
+    const built = await (
+      await kit.call('editor', 'GET', `${base}/${id}?as=build`)
+    ).json<CourseResponse>();
+    expect(built.course.counts).toEqual({ assigned: 1, started: 0, passed: 0 });
+    // Listed apart, after the audience.
+    expect((await resultsOf(id)).map((r) => [r.person, r.assigned])).toEqual([
+      ['user_p', true],
+      ['user_v', false],
+    ]);
     expect((await resultsOf(id)).find((r) => r.person === 'user_v')).toMatchObject({
       assigned: false,
       score: 100,
@@ -488,5 +501,29 @@ describe('choosing people (Work Tracker 1872)', () => {
         }),
       ),
     ).toBe('forbidden');
+  });
+});
+
+describe('courseCounts', () => {
+  const learners = [
+    { person: 'a', startedAt: 1, passedAt: 2 },
+    { person: 'z', startedAt: 1 },
+  ];
+  it('counts the audience alone, and every learner of The Organisation', () => {
+    expect(courseCounts({ audience: 'people' }, ['a', 'b'], learners)).toEqual({
+      assigned: 2,
+      started: 1,
+      passed: 1,
+    });
+    expect(courseCounts({ audience: 'everyone' }, ['b'], learners)).toEqual({
+      assigned: 1,
+      started: 0,
+      passed: 0,
+    });
+    expect(courseCounts({ audience: 'organisation' }, ['a', 'b'], learners)).toEqual({
+      assigned: 3,
+      started: 2,
+      passed: 1,
+    });
   });
 });
