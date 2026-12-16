@@ -4,13 +4,13 @@ import { helpMetadata } from '@/lib/seo';
 export const metadata = helpMetadata({
   title: 'Explorer Panel',
   description:
-    'The Explorer inside the editor: browse your library and open another piece of work without leaving the one you are in.',
+    'The Explorer inside the editor: a small dashboard of the widgets you choose, about the work you are in and what is waiting for you.',
   path: '/help/explorer/explorer-panel/',
 });
 
-<ArticleLayout path="explorer/explorer-panel" title="Explorer Panel" description="The Explorer inside the editor: browse your library and open another piece of work without leaving the one you are in." categoryTitle="Explorer" categorySlug="explorer">
+<ArticleLayout path="explorer/explorer-panel" title="Explorer Panel" description="The Explorer inside the editor: a small dashboard of the widgets you choose, about the work you are in and what is waiting for you." categoryTitle="Explorer" categorySlug="explorer">
 
-The **Explorer panel** is the Explorer inside the editor. Press the **menu button** (☰) in the top-left corner of the <Noun /> and it opens under the button; press the button again, click anywhere outside it or press Escape, and it closes. While it is open, the rest of the window dims so the panel stands out; on a computer or tablet it opens wide and tall, nearly the height of the window, and on a phone it fills the screen below the button. It reads the same library as the [full-page Explorer](/help/explorer/explorer-page/), and like it always shows every app's items, each with its app's logo, so you can browse your library, catch up on what happened and open another <Noun /> without leaving the one you are on.
+The **Explorer panel** is the Explorer inside the editor. Press the **menu button** (☰) in the top-left corner of the <Noun /> and it opens under the button; press the button again, click anywhere outside it or press Escape, and it closes. While it is open, the rest of the window dims so the panel stands out; on a computer or tablet it opens wide and tall, nearly the height of the window, and on a phone it fills the screen below the button. It is a small dashboard: the <Noun /> you are in across the top, and under it the widgets you choose, the same widgets as on [Home and a space's Dashboard](/help/explorer/explorer-page/). It reads the same library as the full-page Explorer, so a rename or a move shows in both at once.
 
 <AppNote app="liveplanner">
   The menu button sits at the top left of the plan, beside the logo.
@@ -18,30 +18,38 @@ The **Explorer panel** is the Explorer inside the editor. Press the **menu butto
 
 ## What the panel shows
 
-- **The current <Noun />** at the top: its name, its visibility badge (**Private**, **Shared**, **Team**, **Public** or **Offline**) and its **⋯** menu. **Click the name to rename it** in place: Enter saves, Escape keeps the old name. A <Noun /> saved only in this browser shows here too, with the **Offline** badge; its **⋯** menu offers **Open**, **Sync <Noun capital />** (when you are signed in), **Move to Folder**, **Move to Archived** and **Delete <Noun capital />**, which removes it for good.
-- **The rail** down the left lists every section, grouped as on the Explorer page: **Overview** (Home, Inbox, Shared With Me), **Spaces** (My Work, each of your teams, then Offline while this browser keeps any <Noun plural />, and **New Team** last when you are signed in) and **More** (Archived).
-- **The pane** on the right shows the section you pick, a page at a time; **Show more** loads the next page. **Home** shows the <Noun plural /> you were last in, and the **Inbox** opens right there too. Choosing an Inbox row shows it in place of the list, with **Back** to return, so you can reply or resolve without leaving the <Noun />. **My Work** and each team list their folders and <Noun plural />; a folder opens right there in the pane, and picking a <Noun /> opens it in the editor, while an item from another liveworkspace app opens on that app's site (one with no picture yet shows that app's logo). The pane's header holds the section's title and **New Folder** (**New Subfolder** inside a folder), which makes a folder in My Work or the team you are looking at, then the **Library** button, with a team's **Members** beside it. The **Library** button shows that space's Library in the pane, its pages on tabs with the space's **Trash** last; **Back** returns to the space. While you drag one of the space's <Noun plural />, the button turns into that space's Trash: drop it there to delete it.
-- The panel opens on **Home** and then remembers the section you last picked.
-- **Offline**, last among the spaces, shows how many <Noun plural /> are saved only in this browser and opens their page ([Offline Mode](/help/privacy-and-security/offline-mode/)). It appears only while there is at least one (or one of its folders, or something in its Trash). It lists all of its <Noun plural />, whichever folder holds them, and its Library holds its Trash.
-- Along the foot are <AppName />'s other places: **Home**, **Explorer**, **Community** (when it is on) and **Help**.
+- **This <Noun capital />** at the top: its picture, its name, its visibility badge (**Private**, **Shared**, **Team**, **Public** or **Offline**) and its **⋯** menu, with **Share** at the card's top right when you may share it. **Click the name to rename it** in place: Enter saves, Escape keeps the old name. A <Noun /> saved only in this browser shows here too, with the **Offline** badge; its **⋯** menu offers **Open**, **Sync <Noun capital />** (when you are signed in), **Move to Folder**, **Move to Archived** and **Delete <Noun capital />**, which removes it for good.
+- **Your widgets** under it, in two columns where the panel has the room and one on a phone. <NotFor app="livehuddle">Until you change them they are **Waiting on Me** and **Comments Here** on the left, **Due Soon** and **Live Now** on the right.</NotFor><AppNote app="livehuddle">Until you change them they are **Live Now**; the Inbox's widgets are not offered here.</AppNote>
+- Along the foot are <AppName />'s other places: **Home**, **Explorer**, **Community** (when it is on) and **Help**<NotFor app="livehuddle">, and at the right the **Inbox**, with how many things wait for you</NotFor>.
+
+The panel lists no folders and no Inbox of its own: a widget's heading link (**Inbox**, **See All**), the foot's links and **Open Containing Folder** open the full-page Explorer at that place.
+
+## The widgets
 
 <NotFor app="livehuddle">
 
-See [Inbox](/help/explorer/activity/) for the Inbox.
-
-My Work's Library holds your <Per livediagram={<><a href="/help/explorer/image-gallery/">Image Gallery</a>, your <a href="/help/explorer/shape-libraries/">Shape Libraries</a>, your <a href="/help/collaboration/walkthroughs/">Walkthroughs</a></>} livedesign={<><a href="/help/explorer/image-gallery/">Image Gallery</a> (upload an image, see which designs use each one), your <a href="/help/collaboration/walkthroughs/">Walkthroughs</a></>} liveplanner={<a href="/help/collaboration/walkthroughs/">Walkthroughs</a>} all={<><a href="/help/explorer/image-gallery/">Image Gallery</a>, your <a href="/help/collaboration/walkthroughs/">Walkthroughs</a></>} /> and your Trash<Per livediagram=", each on a tab of its own" livedocuments=", each on a tab of its own" liveknowledge=", each on a tab of its own" all="" />.
+- **Comments Here**: the open comment threads and actions on the <Noun /> you are in, newest first. Pick one to go to it.
+- **Here Now**: who is in a call about the <Noun /> you are in, with **Join**, and who else edited it in the past hour.
+- **Waiting on Me** and **Due Soon**: what the [Inbox](/help/explorer/activity/) holds for you, across every space. The heading's **Inbox** link opens it.
 
 </NotFor>
 
 <AppNote app="livehuddle">
-  The rail has no Inbox: **Overview** is Home and Shared With Me, and the group of places is
-  **Spaces**. **Archived** opens in the pane, and My Work's Library holds your
-  [Image Gallery](/help/explorer/image-gallery/) and your Trash.
+  **Here Now** shows who is in a call about the Space you are in, with **Join**, and who else
+  edited it in the past hour.
 </AppNote>
 
-It is the same data as the full page: a rename or a move shows in both at once. Each <Noun /> has the same menu as on the Explorer page, from its **⋯** button or a right-click, so **Change Folder**, **Share** and the rest work here too. **Open Containing Folder** opens the item's folder right here in the pane and rings the item, without leaving the <Noun /> you are in. **History** is left out of the panel's menus: for the <Noun /> you are in, find it under **Tools** in the footer, beside **Automations…**. The panel's menu adds **Take Offline**, which moves a <Noun /> into this browser ([Offline Mode](/help/privacy-and-security/offline-mode/)); **Sync <Noun capital />** moves one back to your account. Drag one of your own <Noun plural /> onto a folder in the pane, or onto **My Work** or a team in the rail, to file it there; rest it on a section in the rail for a moment and that section opens.
+- **Live Now**: what is being worked on right now, and by whom (the <Noun /> you are in left out).
+- **Recent**: what you opened last, the <Noun /> you are in left out.
+- Any widget you can add to Home: **My Cards**, **Form Responses**, **Automations**, **Folder**, **Ask Knowledge**, **Recently Changed**, **Calls**, **Activity**, **Shared by Link** and **Trash**.
 
-In **Change Folder**, **New Team** makes a team on the spot and files the <Noun /> into it.
+## Choosing your widgets
+
+Press **Edit Widgets** in the panel's header (**Edit** on a phone). Each widget gets a bar: drag it by its **grip** to another place or the other column (a dashed outline shows where it will land), or focus the grip and use the arrow keys; **×** removes it. **This <Noun capital />** stays first. **Add Widget** opens the gallery, with the panel's own **This Item** widgets first; a new widget lands at the top of the right column. **Reset** puts the default set back. **Done** saves, and **Cancel** or Escape leaves without saving. On a phone each widget folds to its bar while you arrange them, and the buttons sit at the foot of the panel.
+
+Your choice is kept in this browser, for you: someone else signed in on the same browser keeps their own.
+
+Each <Noun /> has the same menu as on the Explorer page, from its **⋯** button or a right-click, so **Change Folder**, **Share** and the rest work here too. **History** is left out of the panel's menus: for the <Noun /> you are in, find it under **Tools** in the footer, beside **Automations…**. The panel's menu adds **Take Offline**, which moves a <Noun /> into this browser ([Offline Mode](/help/privacy-and-security/offline-mode/)); **Sync <Noun capital />** moves one back to your account.
 
 <ForApps app="livedesign,livedocuments,livehuddle">
 
@@ -49,12 +57,12 @@ History and Automations <Per livedesign={<>sit in the editor's <strong>Tools</st
 
 </ForApps>
 
-The **⋯** button in the panel's header, beside the help button, opens a menu with **New <Noun capital />** and **Open Explorer** (the full-page library, opened where this <Noun /> lives), then **Share** and **Export** for the <Noun /> you are in, then **Search**, <NotFor app="liveplanner">**GitHub** (the open-source code), </NotFor>**Licences** and **Settings**. On a phone the panel has no header menu, since everything in it is a tap away already.
+The **⋯** button in the panel's header, beside **Edit Widgets** and the help button, opens a menu with **New <Noun capital />** and **Open Explorer** (the full-page library, opened where this <Noun /> lives), then **Share** and **Export** for the <Noun /> you are in, then **Search**, <NotFor app="liveplanner">**GitHub** (the open-source code), </NotFor>**Licences** and **Settings**. On a phone the panel has no header menu, since everything in it is a tap away already.
 
 ## When you will see it
 
 - **In the editor**, to jump to another <Noun /> without going back to the library. Zen mode hides the menu button with the rest of the chrome.
-- **On a phone**, the panel opens under the menu button across the screen: the sections become a row of chips over the pane.
+- **On a phone**, the panel opens under the menu button across the screen, its widgets in one column.
 - **When a <Noun /> can't be opened**, it stays available beside the error screen, so you can pick another <Noun />.
 
 Like everywhere else in the Explorer, the panel works whether or not you are signed in.

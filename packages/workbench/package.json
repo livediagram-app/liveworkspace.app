@@ -722,8 +722,6 @@
     "./lib/modal-guard": "./src/lib/modal-guard.ts",
     "./lib/motion-preference": "./src/lib/motion-preference.ts",
     "./lib/move-row": "./src/lib/move-row.ts",
-    "./lib/offline/local-move-dismissal": "./src/lib/offline/local-move-dismissal.ts",
-    "./lib/offline/local-move-showing": "./src/lib/offline/local-move-showing.ts",
     "./lib/offline/offline-store-core": "./src/lib/offline/offline-store-core.ts",
     "./lib/online-status": "./src/lib/online-status.ts",
     "./lib/open-edit": "./src/lib/open-edit.ts",

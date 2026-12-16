@@ -75,8 +75,7 @@ export async function isOfflineId(id: string): Promise<boolean> {
 }
 
 // How many designs this browser holds (the local Trash included), off the same cached index: a
-// cheap upper bound that lets a caller skip reading every record (the move prompt after signing in,
-// docs/specs/014-identity/auth-and-guest-access.md) when there is nothing, or nothing new, to offer.
+// cheap upper bound that lets a caller (the Inbox's offline read) skip reading every record when there is nothing.
 export async function offlineIdCount(): Promise<number> {
   return (await loadIds()).size;
 }

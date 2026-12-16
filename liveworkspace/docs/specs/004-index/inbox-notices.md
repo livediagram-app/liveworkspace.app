@@ -16,9 +16,31 @@ what arrived and from whom, with a link to it. The Inbox itself is unchanged ([o
 - Not in Zen mode, an embed or the workbench frame: the editor's menu card (the Explorer button) is not drawn there,
   and the notices go with it. The rows wait in the Inbox and its count.
 
+## On opening a file
+
+Opening a file does not list what arrived while the reader was away: one short notice counts what waits (the owner,
+2026-12-15, Work Tracker 1864: "I want it simpler like 'You have X unread inbox items', Open Inbox").
+
+- It reads **You have 3 unread Inbox items** (**You have 1 unread Inbox item** for one), with the Inbox icon,
+  **Open Inbox** on the foot row and the close button at the top right. No quote, no who, no place.
+- The number is the Explorer button's count ([The count](#the-count)): what waits on the reader and is unread, over
+  every app's rows. **Open Inbox** opens the Inbox at the newest of those unread rows (`/explorer/inbox?at=<key>` on
+  this address, whose Inbox lists every app's rows).
+- It is the editor's first Inbox read for the file (in a visible tab): at most once per file opened (a page, or a
+  move to another file's address), never when nothing is unread, and not again for the count it last showed. That
+  count is kept per person in this browser, so opening file after file with the same 3 waiting says it once; it is
+  forgotten once the count is 0, so the next unread row is counted again.
+- The rows that read would have notified (below) are seen at once, so none of them arrives a read later as a notice
+  of its own.
+- Everything else is as for a notice below: the toast stack, its 15 seconds, held by the pointer, focus or a dialog,
+  announced once, Escape or Dismiss (`UI·Removed·InboxNotice`), Open Inbox (`UI·Opened·InboxNotice`).
+
+From then on, while the file is open, a row that arrives notifies as below, naming who and what: news worth its
+detail as it happens.
+
 ## What notifies
 
-A row notifies when it is **new to this browser**: its key at its time has not been shown, dismissed or read here
+A row that arrives **while a file is open** notifies when it is **new to this browser**: its key at its time has not been shown, dismissed or read here
 before. Each kind, and what it says:
 
 | Kind           | When                                                                                                                                                         | Says                                                                       | Link                 |
@@ -71,9 +93,9 @@ item's rows reach the index only when its outbox drains (at least 60 seconds apa
   read is more than 15 seconds old. A browser left on a page overnight reads nothing after its first 10 quiet
   minutes.
 - **The Explorer's Inbox listens too.** The Inbox's list and badge (`useInbox`, on the Explorer page and in the
-  editor's panel) take each new answer: it becomes the list as it is, with no request of its own (the Inbox lists every
-  app's rows, as the watch reads them). So the editor's count,
-  the panel's rail and the Explorer's sidebar move together, live.
+  editor's panel's widgets) take each new answer: it becomes the list as it is, with no request of its own (the Inbox
+  lists every app's rows, as the watch reads them). So the editor's count, the panel's Inbox link and Waiting on Me,
+  and the Explorer's sidebar move together, live.
 - A failed read keeps what was there; the next read is the next turn.
 
 ## How a notice looks
@@ -83,7 +105,8 @@ pops up"): it stands on the tab bar, the dock and the bottom-right cluster as ev
 show, and wears the toast's stacked card (white or slate-900, its border and shadow). It never pops up at the top of
 the screen (the owner, 2026-11-24: "there is an ugly inbox one that appears in the top of the screen, all toasts /
 notifications should appear in the same place"). As wide as its words on a computer (20rem to 36rem, as every stacked card); on a phone it spans the screen with a 16 px
-gutter. It takes no focus. While it shows it holds the notice slot, so a suggestion waits for it.
+gutter. It takes no focus. While it shows it holds the notice slot, so a suggestion waits for it. The notice on opening a file
+is the count alone ([On opening a file](#on-opening-a-file)); a row that arrives after reads:
 
 - **One row**: the kind's icon, who and what as its title (**Priya mentioned you**), the comment's first line in
   quotes under it at the card's full width, where there is one (an `@handle` of the reader, of who mentioned them or
@@ -91,7 +114,8 @@ gutter. It takes no focus. While it shows it holds the notice slot, so a suggest
   written, as in the comment's chips), the item (› the tab › the element, or › the card, as its Inbox row names them,
   so rows on one canvas tell apart) in small text, and one action on the foot row: **Open in Inbox** (or **Open**
   for a share). A close button (**Dismiss**, with its tooltip) at the top right.
-- **Several rows** that arrive in one read, or while a notice is still on screen, are one notice: **3 New in Your
+- **Several rows** that arrive in one read, or while a notice is still on screen, are one notice (a row arriving over
+  the count on opening a file takes its place): **3 New in Your
   Inbox**, then up to three lines (each who and what, then the item, each a link to its own place), **and 2 more**
   past three, and **Open Inbox** on the foot row.
 - Light and dark from the page's theme. It enters as a toast does (rises 8 px and fades in), and only fades with
@@ -100,12 +124,17 @@ gutter. It takes no focus. While it shows it holds the notice slot, so a suggest
 - **Never over a dialog.** While a dialog is open over the page (a modal such as Share, or a canvas modal such as
   livedesign's Start Making Pages), a notice waits: it is not drawn and its 15 seconds do not run. It shows when the
   dialog closes, with its full time.
+- **Never over a start panel.** The editors' template start (livediagram's Start Diagramming and every app's like it,
+  liveplanner's Start Planning) is not a modal, so the canvas's bars stay in reach and it carries no `aria-modal`;
+  a notice waits for it all the same, as a dialog's does, and shows once it closes (`setStartPanelOpen`, the signal
+  the tours and walking already wait on). Opening a new file shows the start, so the count on opening a file comes
+  after the reader picks a template or closes it.
 
 ## How a notice goes away
 
 - **Dismiss**, Escape while it has focus, or following one of its links.
 - **On its own** after 15 seconds, held while the pointer is on it, focus is in it, or a dialog is open.
-- **Opening the Inbox**: while the Inbox list is on screen (the Explorer page or the editor's panel), every row it
+- **Opening the Inbox**: while the Inbox list is on screen (the Explorer page), every row it
   lists counts as read, and an open notice closes.
 
 Whatever way it goes, its rows are **seen** in this browser: they never notify again, in this tab or any other of the
@@ -121,7 +150,7 @@ unread, [inbox-reading.md](inbox-reading.md#read-and-unread-kept-by-the-index),
 [one-explorer-contracts.md "Inbox"](one-explorer-contracts.md#inbox), over every app's rows) as a small brand badge
 at its corner, `9+` past nine, nothing at 0; the button's name says it ("Explorer, 3 in Inbox"). It moves with each
 read. The Inbox lists every app's rows wherever it is shown (the owner, 2026-11-24, Work Tracker 1404, replacing the
-editor's own-app count of 2026-11-19), so the count follows the list: the button, the editor's panel's rail and the
+editor's own-app count of 2026-11-19), so the count follows the list: the button, the editor's panel's Inbox link and the
 Explorer page's sidebar draw one number, and a badge never counts a row the list leaves out. A row done from the Inbox's pane (resolved) leaves the
 count at once and after a reload, while the index still lists it ([one-explorer-contracts.md "What the reading pane
 can do"](one-explorer-contracts.md#inbox)).

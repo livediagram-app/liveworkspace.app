@@ -1,5 +1,5 @@
 // A team's logo and the store that reads it load in their own chunk (brand-kit.md "A team's logo is its icon",
-// one-explorer.md "Cost and performance"): a static import of either from the sidebar, the rail or the teams context
+// one-explorer.md "Cost and performance"): a static import of either from the sidebar or the teams context
 // put them back in /explorer's first load and over its budget (PR #2655); this test fails on that.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +13,6 @@ describe('the team logo’s chunk', () => {
   it.each([
     ['../explorer/Sidebar.tsx', '../teams/'],
     ['../explorer/SidebarRow.tsx', '../teams/'],
-    ['../panel/Rail.tsx', '../teams/'],
     ['./context.tsx', './'],
     ['./lazy-team-logo.tsx', './'],
   ])('%s imports neither TeamLogo nor team-logos statically', (file, at) => {

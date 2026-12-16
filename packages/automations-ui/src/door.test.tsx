@@ -3,7 +3,6 @@
 // row counts the rules set up, on or off, turns amber for one that paused, and opens whichever stands before the person.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { usePublishLocalMoveShowing } from '@liveworkspace/workbench/lib/offline/local-move-showing';
 import { useAutomationsAccess } from './AutomationsContext';
 import {
   AUTOMATIONS_FIRST_READ_MS,
@@ -172,41 +171,28 @@ describe('the host and the footer’s row', () => {
     expect(window.location.search + window.location.hash).toBe('?x=2#t=1');
   });
 
-  it('waits on arrival while the move prompt after signing in is up, never stacked on it', () => {
-    function MovePrompt({ up }: { up: boolean }) {
-      usePublishLocalMoveShowing(up);
-      return null;
-    }
+  it('opens on arrival back from signing in at once, waiting on no other dialog', async () => {
     window.history.replaceState(null, '', '/item/i1?automations=1');
     const gate: AutomationsGate = { kind: 'sync', ready: true, sync: async () => {} };
     const { plumbing } = fakeKit(fakeClient());
-    const ui = (up: boolean, scope: AutomationsScope | null) => (
-      <>
-        <MovePrompt up={up} />
-        <AutomationsHost
-          plumbing={plumbing}
-          scope={scope}
-          gate={scope ? null : gate}
-          signedIn
-          Screen={Screen}
-          Gate={Gate}
-        >
-          <Row />
-        </AutomationsHost>
-      </>
+    const ui = (scope: AutomationsScope | null) => (
+      <AutomationsHost
+        plumbing={plumbing}
+        scope={scope}
+        gate={scope ? null : gate}
+        signedIn
+        Screen={Screen}
+        Gate={Gate}
+      >
+        <Row />
+      </AutomationsHost>
     );
-    const { rerender } = render(ui(true, null));
+    const { rerender } = render(ui(null));
+    expect(await screen.findByRole('dialog', { name: 'Gate sync' })).toBeTruthy();
+    // Synced by hand: the scope arrives and the screen opens on it in place of the gate.
+    rerender(ui(SCOPE));
+    expect(await screen.findByRole('dialog', { name: 'Automations' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Gate sync' })).toBeNull();
-    // Answered (Not Now): the gate the arrival asked for opens.
-    rerender(ui(false, null));
-    expect(screen.getByRole('dialog', { name: 'Gate sync' })).toBeTruthy();
-    // Up again, then the item moved with the rest: the screen opens once it goes, not the gate.
-    rerender(ui(true, null));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    rerender(ui(true, SCOPE));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    rerender(ui(false, SCOPE));
-    expect(screen.getByRole('dialog', { name: 'Automations' })).toBeTruthy();
   });
 
   it('hands an app’s own parts the scope and the way in', () => {

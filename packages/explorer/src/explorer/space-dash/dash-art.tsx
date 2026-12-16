@@ -30,6 +30,9 @@ const CARD_APP: Record<string, BrandApp> = {
   forms: 'liveplanner',
   automations: 'livedesign',
   used: 'liveknowledge',
+  // The editors' panel's own (one-explorer.md "The editors' panel: a mini dashboard").
+  'comments-here': 'livedocuments',
+  'here-now': 'livehuddle',
 };
 
 // Any other card (a folder or knowledgebase widget, named by its id): an app picked from its id, so it keeps its light.
@@ -45,6 +48,9 @@ function appFor(id: string): BrandApp {
   const own = CARD_APP[id];
   if (own) return own;
   if (id.startsWith('knowledge-')) return 'liveknowledge';
+  // The panel's This <Kind>, `this-<app>`: lit in the open item's app's own colour.
+  const app = id.startsWith('this-') ? (id.slice(5) as BrandApp) : null;
+  if (app && app in BRAND_APPS) return app;
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
   return ANY[Math.abs(h) % ANY.length]!;

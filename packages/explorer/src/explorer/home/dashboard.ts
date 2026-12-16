@@ -141,10 +141,20 @@ export function homeDashboard<T extends { id: string }, U extends { id: string }
   return parts;
 }
 
-/** Whether a widget can move up, down, or across, in a layout. */
-export type WidgetPlace = { column: keyof HomeLayout; index: number; size: number };
+/** A widget of layout `L`. */
+type WidgetOf<L extends WidgetColumns> = L['main'][number];
 
-export function placeOf(layout: HomeLayout, widget: HomeWidgetId): WidgetPlace | null {
+/** Two columns of widgets, main (left) and side (right), each top to bottom: Home's layout, and the editors' panel's
+ *  (panel/panel-layout.ts). The moves below work on either. */
+export type WidgetColumns<W extends string = string> = { main: W[]; side: W[] };
+
+/** Whether a widget can move up, down, or across, in a layout. */
+export type WidgetPlace = { column: 'main' | 'side'; index: number; size: number };
+
+export function placeOf<W extends string>(
+  layout: WidgetColumns<W>,
+  widget: NoInfer<W>,
+): WidgetPlace | null {
   for (const column of ['main', 'side'] as const) {
     const index = layout[column].indexOf(widget);
     if (index >= 0) return { column, index, size: layout[column].length };
@@ -153,21 +163,21 @@ export function placeOf(layout: HomeLayout, widget: HomeWidgetId): WidgetPlace |
 }
 
 /** The layout with `widget` moved to `index` of `column` (clamped), every other widget keeping its order. */
-export function moveWidget(
-  layout: HomeLayout,
-  widget: HomeWidgetId,
-  column: keyof HomeLayout,
+export function moveWidget<L extends WidgetColumns>(
+  layout: L,
+  widget: WidgetOf<L>,
+  column: 'main' | 'side',
   index: number,
-): HomeLayout {
+): L {
   const main = layout.main.filter((w) => w !== widget);
   const side = layout.side.filter((w) => w !== widget);
   const target = column === 'main' ? main : side;
   target.splice(Math.max(0, Math.min(index, target.length)), 0, widget);
-  return { main, side };
+  return { ...layout, main, side };
 }
 
 /** One step up or down within its column (a no-op at either end). */
-export function stepWidget(layout: HomeLayout, widget: HomeWidgetId, by: -1 | 1): HomeLayout {
+export function stepWidget<L extends WidgetColumns>(layout: L, widget: WidgetOf<L>, by: -1 | 1): L {
   const at = placeOf(layout, widget);
   if (!at) return layout;
   const to = at.index + by;
@@ -176,7 +186,7 @@ export function stepWidget(layout: HomeLayout, widget: HomeWidgetId, by: -1 | 1)
 }
 
 /** To the end of the other column. */
-export function crossWidget(layout: HomeLayout, widget: HomeWidgetId): HomeLayout {
+export function crossWidget<L extends WidgetColumns>(layout: L, widget: WidgetOf<L>): L {
   const at = placeOf(layout, widget);
   if (!at) return layout;
   const column = at.column === 'main' ? 'side' : 'main';
@@ -185,16 +195,21 @@ export function crossWidget(layout: HomeLayout, widget: HomeWidgetId): HomeLayou
 
 /** The layout with an added widget at the top of a column (the side column unless `toMain`); one already in it stays
  *  where it is. */
-export function addWidget(layout: HomeLayout, widget: HomeWidgetId, toMain: boolean): HomeLayout {
+export function addWidget<L extends WidgetColumns>(
+  layout: L,
+  widget: WidgetOf<L>,
+  toMain: boolean,
+): L {
   if (placeOf(layout, widget)) return layout;
   return toMain
-    ? { main: [widget, ...layout.main], side: [...layout.side] }
-    : { main: [...layout.main], side: [widget, ...layout.side] };
+    ? { ...layout, main: [widget, ...layout.main], side: [...layout.side] }
+    : { ...layout, main: [...layout.main], side: [widget, ...layout.side] };
 }
 
 /** The layout without `widget`. */
-export function removeWidget(layout: HomeLayout, widget: HomeWidgetId): HomeLayout {
+export function removeWidget<L extends WidgetColumns>(layout: L, widget: WidgetOf<L>): L {
   return {
+    ...layout,
     main: layout.main.filter((w) => w !== widget),
     side: layout.side.filter((w) => w !== widget),
   };
@@ -202,17 +217,17 @@ export function removeWidget(layout: HomeLayout, widget: HomeWidgetId): HomeLayo
 
 /** The layout with `from` swapped for `to` in its place (a widget's Change Folder); where `to` is already in it, `from`
  *  just leaves. */
-export function replaceWidget(
-  layout: HomeLayout,
-  from: HomeWidgetId,
-  to: HomeWidgetId,
-): HomeLayout {
+export function replaceWidget<L extends WidgetColumns>(
+  layout: L,
+  from: WidgetOf<L>,
+  to: WidgetOf<L>,
+): L {
   if (placeOf(layout, to)) return removeWidget(layout, from);
-  const swap = (list: HomeWidgetId[]) => list.map((w) => (w === from ? to : w));
-  return { main: swap(layout.main), side: swap(layout.side) };
+  const swap = (list: WidgetOf<L>[]) => list.map((w) => (w === from ? to : w));
+  return { ...layout, main: swap(layout.main), side: swap(layout.side) };
 }
 
-export const sameLayout = (a: HomeLayout, b: HomeLayout) =>
+export const sameLayout = (a: WidgetColumns, b: WidgetColumns) =>
   a.main.join() === b.main.join() && a.side.join() === b.side.join();
 
 /** The ids in `order` with `id` moved by `by` places (pins' Move Earlier and Later). */

@@ -61,8 +61,8 @@ Explorer; its fixed notices (the Drive reconnect notice) stand on it.
 Dark mode follows the host's `.dark` variant. The empty-state art animates only if the host theme defines
 `animate-empty-ring` and `animate-empty-float`; liveplanner's theme does. Without them it stands still.
 
-Every list with nothing to show says so with that one empty state (`EmptyState` from `@liveworkspace/ui`): the views, the
-panel's panes, and Home ("No <items> yet", once for the whole view), on a phone as on a desktop. No list draws an empty
+Every list with nothing to show says so with that one empty state (`EmptyState` from `@liveworkspace/ui`): the views
+and Home ("No <items> yet", once for the whole view), on a phone as on a desktop. No list draws an empty
 box of its own.
 
 ## API
@@ -197,29 +197,27 @@ uses it for the open document.
 
 ### `<ExplorerPanel>`
 
-The content of the editor's floating Explorer panel. The host wraps it in its own movable panel. It shows:
+The content of the editor's floating Explorer panel, a mini dashboard (liveworkspace/docs/specs/004-index/one-explorer.md
+"The editors' panel: a mini dashboard", Work Tracker 1858). The host wraps it in its own movable panel. It shows:
 
-- the current item, which can be renamed and has the item menu;
-- a rail with Home, Inbox, Shared With Me, My Work, each team, New Team (with a `teamsHost`),
-  Offline (with a `thisBrowser` host, its count beside it, while this browser keeps any), Library (where the host
-  has a `gallery` or `shapeLibraries`) and Trash, plus New and Open Explorer. Every entry opens its pane in place;
-  there is no Open Page;
-- each pane's header: the section's name in full (it wraps, never truncates), then quiet glyphs, each named by its
-  `aria-label` and tooltip: New Folder (New Subfolder inside a folder) in a space, a team's Members, the ⋯ menu, and
-  the app switch with the hosts' logos;
-- a team's pane, whose Members button opens the team card in a dialog (with a `teamsHost`);
-- the Library's pages as tabs;
-- Offline's pane: the live items kept only in this browser, each opening with the host's `open`, with Sync
-  (`sync`, for a person signed in) and Delete, asked first (`remove`) where the host gives them;
-- the chosen section as compact rows, paged.
+- This <Kind>: the current item, in a space Dashboard's card, which can be renamed and has the item menu, with Share
+  in the card's heading for someone who may share it;
+- the person's widgets in a left and a right column (one on a phone's sheet), each a dashboard's own card
+  (`panel/PanelWidget.tsx`): Comments Here, Here Now and Recent (`explorer/space-dash/ItemCards.tsx`), Waiting on Me
+  and Due Soon (`MoreCards.tsx`, their headings leading to the Inbox), Live Now (Home's), and any of Home's added
+  kinds (`home/AddedWidget.tsx`); each a chunk of its own;
+- Edit Widgets, which the host's header holds (`ExplorerPanelHeaderSlot` among its `headerActions`; without one it
+  keeps a row of its own): Home's `LayoutBar`, `WidgetEditBar` and Add Widget, saved per person in this browser
+  (`panel/usePanelLayout.ts`, `liveworkspace:explorer-panel-layout:<person>`);
+- the host's `footer`, with the Inbox link and its count at its end (`panel/PanelInboxLink.tsx`; none where the app
+  has no Inbox).
 
-My Work carries the sidebar's own menu (`MyWorkMenu`): from the ⋯ in its pane's header, or a right-click on its
-rail entry. Folders carry the folder menu, and items the item menu, as on the page.
+Every view a widget, a menu or the foot leads to opens the full Explorer through `onOpenExplorer`.
 
 Props: `app`, `client`, `itemHref`, `onCreate`, `current?`, `onOpenExplorer?(view)`, `thisBrowser?` (a
 `ThisBrowserHost`: `items` from `useThisBrowserList(app)`, `itemHref`, and the panel's `open`, `sync` and `remove`),
 `onTrashCurrent?(item)` (the
-host trashes the item open in its editor itself, from any of the panel's menus or a drop on its Trash),
+host trashes the item open in its editor itself, from any of the panel's menus),
 `onArchivedCurrent?(item)` (the item open in its editor went to Archived, from any of the panel's menus or Change
 Folder's Archived: the panel says nothing and the host leaves for the Explorer, which says it with `archivedOnArrival`),
 `onRenameCurrent?(title)` (the open item was renamed, from its pencil or any menu's Rename, so the editor's title
@@ -228,9 +226,8 @@ field once, for the editors' Rename command; the host clears it when told it was
 the search"), and the same optional props as `<Explorer>`.
 
 Its size: `EXPLORER_POPOVER_WIDTH` (`w-[56rem]`) and `EXPLORER_POPOVER_HEIGHT` (`45rem`) are the editors' popover,
-passed to each editor's movable panel so the size lives once. In it the rail is 15rem, headed by the current item's compact card, and the pane's preview cards
-(Home's Recent cards and folders) are compact: two across, three from a 24rem pane, four from 44rem (so in the 56rem popover, whose pane is about 40rem, three: each card keeps room for its name and its "Offline" chip with the time beside it)
-(liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: its size and the scrim"). Each card's picture
+passed to each editor's movable panel so the size lives once: the widgets sit in two columns from a 34rem panel
+(liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini dashboard"). This <Kind>'s picture
 is the host's `renderThumbnail`, which should load only once it scrolls into view, as every editor's does.
 
 Rename works in place wherever an item shows: list rows, cards, Details rows, Home's Recent and the panel.
@@ -298,8 +295,7 @@ const teamsHost = createTeamsHost({
 deleted). Each write answers `{ ok: true, value }` or `{ ok: false, error }`, the account API's code, which the
 Explorer words (`teamErrorMessage`). One client, `data/teams.ts`; no host writes its own.
 
-- **New Team.** A plain plus at the far right of the sidebar's Spaces heading (signed in, with a `teamsHost`); the
-  panel's rail has New Team under Spaces. It opens the team dialog (`teams/TeamFormDialog.tsx`: name, optional organisation) and,
+- **New Team.** A plain plus at the far right of the sidebar's Spaces heading (signed in, with a `teamsHost`). It opens the team dialog (`teams/TeamFormDialog.tsx`: name, optional organisation) and,
   made, opens the team. The Move dialog's New Team tile is the same `create`, name only, filing the item into it.
   A guest sees the sign-in nudge in New Team's place.
 - **A team's page** (`teams/page/TeamView.tsx`, lazy from `explorer/TeamPane.tsx`): the header (badge, name, plan,
@@ -309,13 +305,9 @@ Explorer words (`teamErrorMessage`). One client, `data/teams.ts`; no host writes
   Resend, Withdraw, Invite Again, Remove), and the side cards (`TeamSideCards.tsx`: Invite Link, Plan, What Each
   Role Can Do, Leave Team). The sums and words are pure (`teams/page/people.ts`). Library: `ItemsPane` draws the
   list under a toolbar of kind chips and Sort (`explorer/team/`). Actions and their questions are one hook,
-  `teams/useTeamActions.tsx`, shared with the panel's members card.
-- **The members card** (`teams/TeamCard.tsx`), in the panel's Members dialog: a header line (organisation, joined
-  members, invited), Invite by Link and the ⋯ menu, one row per member, the admins' role selects and ×, and the
-  admins' invite footer. The last-admin rule shapes both as the server keeps it (`teams/rules.ts`): the only joined
-  admin's row is pinned, and Leave is offered to them only when they are alone (it then deletes the team, and says
-  so). Removing words itself by who goes: Remove Member, Withdraw Invite, Remove from List, Leave Team. A team the
-  person is not in is a not-found card.
+  `teams/useTeamActions.tsx`.
+- **The last-admin rule** shapes the People tab as the server keeps it (`teams/rules.ts`): the only joined admin's
+  row is pinned, and Leave is offered to them only when they are alone (it then deletes the team, and says so).
 - **The Audit Log** (`explorer/audit/AuditLog.tsx`), a team page's tab, for its admins alone
   ([team-audit-log.md](../../liveworkspace/docs/specs/004-index/team-audit-log.md#the-audit-log-on-a-teams-page)):
   read when the tab opens, then the Person, Event, From and To filters, the rows by day with Show Older Events, and
@@ -325,19 +317,18 @@ Explorer words (`teamErrorMessage`). One client, `data/teams.ts`; no host writes
 - **Invites** (`explorer/InvitesPane.tsx`): Accept opens the team, Decline takes the card away; each says so in a toast.
 - **What loads.** The page reads `myTeams` once as it opens (member counts, Invites and its badge, and the team
   list, which then replaces the token's). A team's card reads `team(id)` when its view opens and after each change
-  there. The panel reads nothing about teams until its Members dialog opens. A team made, joined, renamed, left or
-  deleted is laid over the list at once for the page's life (`data/teamChanges.ts`), shared by the page and the
-  panel, until the host's renewed token says the same.
+  there. The panel reads nothing about teams. A team made, joined, renamed, left or deleted is laid over the list at
+  once for the page's life (`data/teamChanges.ts`), until the host's renewed token says the same.
 
 ## Drag and drop
 
-On the page and in the panel, an item the person manages (their own or a team's; never one reached through a
+On the page, an item the person manages (their own or a team's; never one reached through a
 link, nor one being renamed) drags from its row, card or Details row.
 
-- **Onto a place.** It drops on a folder (in the sidebar, as a row or card in the pane, or a card in the panel),
-  on My Work (the root) or on a team, in the sidebar or the panel's rail. The drop takes Change Folder's path (the
+- **Onto a place.** It drops on a folder (in the sidebar, or as a row or card in the pane), on My Work (the root) or
+  on a team in the sidebar. The drop takes Change Folder's path (the
   same optimistic move, rollback and toast: "Moved “X” to Y." with an Undo). Dropping where it already is does
-  nothing. The place wears a brand ring while the drag is over it, and a closed sidebar row (or a rail entry) opens
+  nothing. The place wears a brand ring while the drag is over it, and a closed sidebar row opens
   once a drag rests on it for 800 ms.
 - **Onto the Trash.** While anything drags, the Trash wakes as a target: dashed, reading "Drop to Trash"; filled
   with the brand colour, its bin's lid tipped and reading "Let go to trash it" while the drag is over it; one short
@@ -427,7 +418,7 @@ reads that page once. Scrolling never asks again on its own.
 | Home                  | One items read: Recent's page, carrying Most Used's via `used`, Continue's newest made via `newest`, Live Now and the pins and saved layout via `dash=<minutes>`, the hero's count of every space via `mine` and the first-run question via `any` (`data/homeReads.ts`; `homeReads.test.tsx` counts them). Changing Live Now's window asks again; the Inbox widget reuses the sidebar's Inbox read. Pins are read on their own (`GET /pins`) only where an item's menu needs them away from Home. |
 | Folder cards and rows | One `GET /folders/previews` per batch of up to 60 cards (or list rows on screen) not yet answered, for their mosaics and counts ("1 folder · 5 plans"); again after an item changes place.                                                                                                                                                                                                                                                                                                        |
 | Home's hero           | The count of every space the person is in (My Work and each team) while it shows, counted by the index up to 200 ("200+" past that) beside Home's items read, so no request of its own, plus the live items this browser keeps where the host can read them (they are never in the index, so none counts twice). The Inbox pill reuses the sidebar's Inbox. None when the hero is hidden.                                                                                                         |
-| Teams                 | The page: the person's teams and invitations once as it opens (`myTeams`), with a `teamsHost` and signed in, and again when the person comes back to the tab (at most once in 30 s, `useReturnToTab`), so a team they were removed from elsewhere leaves the sidebar. A team's members and join link when its card shows, and after a change there. The panel: nothing until its Members dialog opens.                                                                                            |
+| Teams                 | The page: the person's teams and invitations once as it opens (`myTeams`), with a `teamsHost` and signed in, and again when the person comes back to the tab (at most once in 30 s, `useReturnToTab`), so a team they were removed from elsewhere leaves the sidebar. A team's members and join link when its card shows, and after a change there. The panel: nothing.                                                                                                                           |
 
 Nothing is fetched per row, or per folder.
 

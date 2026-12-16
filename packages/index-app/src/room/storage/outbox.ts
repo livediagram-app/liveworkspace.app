@@ -178,6 +178,9 @@ export type RoomSummaryShape = {
   contentWhen?: readonly string[];
   // The stored `doc_stats` read (a retired mode dropped, say); by default its JSON, or null when it does not parse.
   readStats?: (raw: string | null | undefined) => ContentSummary['stats'];
+  // An SQL expression over the first tab's `t.data` the summary carries as `lead` (livedocuments' first page kind,
+  // for the Explorer's "Slide deck"). Read from that one tab alone; left out, nothing more is read.
+  leadSql?: string;
 };
 
 function parsedStats(raw: string | null | undefined): ContentSummary['stats'] {
@@ -202,7 +205,17 @@ export async function readRoomContentSummary(
   const when = (shape.contentWhen ?? [])
     .map((c) => `\n                   WHEN ${c} THEN 1`)
     .join('');
-  const [tabs, stats, item, community] = await db.batch([
+  const lead = shape.leadSql
+    ? [
+        db
+          .prepare(
+            `SELECT ${shape.leadSql} AS lead FROM ${linkTable} lt JOIN tabs t ON t.id = lt.tab_id
+            WHERE lt.${itemColumn} = ? ORDER BY lt.order_index ASC LIMIT 1`,
+          )
+          .bind(itemId),
+      ]
+    : [];
+  const [tabs, stats, item, community, leadRow] = await db.batch([
     db
       .prepare(
         `SELECT lt.tab_id, COALESCE(t.element_count, -1) AS element_count,
@@ -218,6 +231,7 @@ export async function readRoomContentSummary(
     db.prepare(`SELECT ${shape.statsSql}`).bind(itemId),
     db.prepare(`SELECT saved_at, owner_id FROM ${itemTable} WHERE id = ?`).bind(itemId),
     db.prepare(COMMUNITY_LISTED_QUERY),
+    ...lead,
   ]);
   const tabRows = tabs!.results as {
     tab_id: string;
@@ -240,6 +254,9 @@ export async function readRoomContentSummary(
       stats: (shape.readStats ?? parsedStats)(rawStats),
       hasContent,
       communityListed: community!.results.length > 0,
+      ...(leadRow
+        ? { lead: (leadRow.results[0] as { lead?: unknown } | undefined)?.lead?.toString() ?? null }
+        : {}),
     },
     savedAt: head?.saved_at ?? 0,
     ownerId: head?.owner_id || null,

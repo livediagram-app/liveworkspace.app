@@ -3,7 +3,6 @@
 import { useConfirm } from '../ui/useConfirm';
 import { useToast } from '../ui/useToast';
 import { toastName } from '../../lib/toast-name';
-import { dismissLocalMove } from '../../lib/offline/local-move-dismissal';
 
 // The open editor, where there is one: its id and its in-place moves (useSyncInPlace, useTakeOfflineInPlace).
 type OpenEditor = {
@@ -24,7 +23,6 @@ export type OfflineConversionDeps = {
   saveOfflineToCloud: (offlineId: string, ownerId: string) => Promise<unknown>;
   syncFailureMessage: (e: unknown) => string;
   takeCloudOffline: (id: string, ownerId: string, shareCode: string | null) => Promise<unknown>;
-  offlineListDocuments: () => Promise<readonly unknown[]>;
 };
 
 // Offline Mode conversions (docs/specs/006-document/offline-mode.md) for the menus that offer them: the editor's
@@ -45,7 +43,6 @@ export function createOfflineConversion({
   saveOfflineToCloud,
   syncFailureMessage,
   takeCloudOffline,
-  offlineListDocuments,
 }: OfflineConversionDeps) {
   function useOfflineConversions(ownerId: string | null) {
     const confirm = useConfirm();
@@ -90,11 +87,6 @@ export function createOfflineConversion({
           return;
         }
         await takeCloudOffline(liveDoc.id, ownerId, liveDoc.shareCode ?? null);
-        // Kept here on purpose: the move prompt after signing in never offers it back (local-move-dismissal.ts).
-        await offlineListDocuments().then(
-          (kept) => dismissLocalMove(ownerId, kept.length),
-          () => {},
-        );
         trackMoved('TakenOffline');
       } catch (e) {
         // Stays on the server (aborts roll the local copy back). A conversion already running

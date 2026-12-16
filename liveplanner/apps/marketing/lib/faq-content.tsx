@@ -589,7 +589,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'What happens to my plans if I clear my browser data?',
-        a: 'A plan kept only in your browser goes with it, so share it or sign in first. Share syncs a plan online in one step, and after you sign in liveplanner offers to move every browser-only plan into your account. Plans saved to your account are never touched.',
+        a: 'A plan kept only in your browser goes with it, so share it or sign in first. Share syncs a plan online in one step, and once you are signed in Sync Plan moves it into your account. Plans saved to your account are never touched.',
       },
       {
         q: 'Is my work saved automatically?',

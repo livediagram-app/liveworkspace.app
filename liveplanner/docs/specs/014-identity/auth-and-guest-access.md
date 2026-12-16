@@ -194,7 +194,7 @@ A guest's new project is **Offline** by default ([Offline Mode](../006-project/o
 
 - **Signed-in people are unchanged.** Their default stays liveplanner.
 - **A `/new?folder=` / `?team=` link stays on liveplanner**: it names a place on the server, so the create goes there whoever is creating.
-- **Moving to the server is always the guest's own act**: Sync Project (from the Share dialog, which explains why first, [Offline Mode → Sharing a project kept Offline](../006-project/offline-mode.md#sharing-an-offline-project), or the Explorer), or the prompt after signing in (below). No guest project is uploaded silently. A project synced as a guest is then a guest cloud project, and moves to the account at sign-in with the rest ([Guest → account](#guest--account)).
+- **Moving to the server is always the guest's own act**: Sync Project (from the Share dialog, which explains why first, [Offline Mode → Sharing a project kept Offline](../006-project/offline-mode.md#sharing-an-offline-project), or the Explorer). Signing in moves nothing and offers nothing ([below](#moving-offline-projects-after-signing-in)). No guest project is uploaded silently. A project synced as a guest is then a guest cloud project, and moves to the account at sign-in with the rest ([Guest → account](#guest--account)).
 - **Nothing is purged.** Guest cloud projects already on the server stay where they are; this changes where new ones start, not what happens to old ones.
 
 ### Who is a guest, before sign-in answers
@@ -227,12 +227,7 @@ asking the api.
 
 ### Moving offline projects after signing in
 
-Signing in never moves a project kept Offline by itself ([Offline Mode → Auth / guest interaction](../006-project/offline-mode.md#auth--guest-interaction)). Instead, once auth has settled signed in, a page that shows the Explorer or the editor checks this browser's projects kept Offline. If there are any, it offers to move them:
-
-- **Move Offline Projects to Your Account?** A dialog lists each project kept Offline (name, last edited), every one ticked, with **Move** and **Not Now**.
-- **Move** runs Sync Project ([Offline Mode → Save to server](../006-project/offline-mode.md#save-to-server-offline--cloud)) on each ticked project in turn, showing progress. A project that fails stays Offline and is named in the result; the rest move.
-- **Not Now** is remembered for this account in this browser (`liveplanner:v2:local-move-dismissed:<userId>`), with the count of projects kept Offline at the time. The dialog comes back only when that count grows, so a person who keeps a deliberate project kept Offline is not asked again about it.
-- The same move is always reachable by hand: **Sync Project** on any project kept Offline.
+Signing in never moves a project kept Offline by itself, and nothing offers to: no dialog opens after signing in ([Offline Mode → Auth / guest interaction](../006-project/offline-mode.md#auth--guest-interaction)). Each project kept Offline stays in this browser until the person moves it by hand with **Sync Project** on it ([Offline Mode → Save to server](../006-project/offline-mode.md#save-to-server-offline--cloud)), from the Explorer's Offline view, the project's own menu or the Share dialog. A prompt offering the move on every sign-in only interrupted, so there is none.
 
 ## Implications for how we build
 

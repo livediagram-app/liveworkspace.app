@@ -1,7 +1,7 @@
 // A team's logo as its icon (liveworkspace/docs/specs/003-accounts/brand-kit.md "A team's logo is its icon", Work
 // Tracker 1766; accounts.md "The team's logo", Work Tracker 1790): read once for every team and kept, its own square
 // logo first, else its brand kit's (the dark logo in dark mode when set, fitted on its own ground), in the sidebar's
-// team row and the editor panel's rail; a team with no logo keeps the team glyph. The organisations' square logos ride
+// team row; a team with no logo keeps the team glyph. The organisations' square logos ride
 // the same read (organisations.md "The organisation's logo", Work Tracker 1789).
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +14,6 @@ import {
 } from '../data/teams';
 import { teamChanges } from '../data/teamChanges';
 import { Explorer } from '../explorer/Explorer';
-import { ExplorerPanel } from '../panel/ExplorerPanel';
 import { createFakeIndex } from '../test/fakeClient';
 import { OrganisationPicture, TeamLogo } from './TeamLogo';
 import { TeamsProvider } from './context';
@@ -267,7 +266,7 @@ const TEAMS = [
   { id: 't2', name: 'Sales' },
 ];
 
-describe('in the sidebar and the rail', () => {
+describe('in the sidebar', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => {
     cleanup();
@@ -321,26 +320,6 @@ describe('in the sidebar and the rail', () => {
     const sales = await within(nav).findByRole('treeitem', { name: 'Sales' });
     await waitFor(() => expect(sales.querySelector('img')?.getAttribute('src')).toBe(OWN));
     expect(sales.querySelectorAll('img')).toHaveLength(1);
-  });
-
-  it('wears it on the editor panel’s rail entry', async () => {
-    const host = teamsHost({ t2: kit(LIGHT, null) });
-    render(
-      <ExplorerPanel
-        app="liveplanner"
-        client={createFakeIndex({ items: [] }).client}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-        onOpenExplorer={vi.fn()}
-        teams={TEAMS}
-        teamsHost={host}
-      />,
-    );
-    const rail = within(screen.getByRole('navigation', { name: 'Explorer sections' }));
-    const sales = rail.getByRole('button', { name: 'Sales' });
-    await waitFor(() => expect(sales.querySelector('img')?.getAttribute('src')).toBe(LIGHT));
-    expect(rail.getByRole('button', { name: 'Design' }).querySelector('img')).toBeNull();
-    expect(host.teamLogos).toHaveBeenCalledTimes(1);
   });
 });
 

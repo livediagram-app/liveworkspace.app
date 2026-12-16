@@ -493,13 +493,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             A design kept only in your browser goes with it, so share it or sign in first. Share
-            syncs a design online in one step, and after you sign in livedesign offers to move every
-            browser-only design into your account. Designs saved to your account are never touched.
-            See <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
+            syncs a design online in one step, and once you are signed in Sync Design moves it into
+            your account. Designs saved to your account are never touched. See{' '}
+            <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'A design kept only in your browser goes with it, so share it or sign in first. Share syncs a design online in one step, and after you sign in livedesign offers to move every browser-only design into your account. Designs saved to your account are never touched. See Offline Mode.',
+          'A design kept only in your browser goes with it, so share it or sign in first. Share syncs a design online in one step, and once you are signed in Sync Design moves it into your account. Designs saved to your account are never touched. See Offline Mode.',
       },
       {
         q: 'Is my work saved automatically?',

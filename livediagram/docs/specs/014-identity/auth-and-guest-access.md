@@ -228,7 +228,7 @@ A guest's new document is **Offline** by default ([Offline Mode](../006-document
 **Why.** A guest cloud document is keyed to the guest token held in this browser's `localStorage`. Clearing site data loses that token, and with it every document under its guest: the server keeps the rows for good, but nobody can reach them again. Many first visits are someone trying the product out, so most of those rows are orphans the moment they are written. A document kept Offline is exactly as durable for a guest (the same clear wipes IndexedDB), costs the server nothing, and opens without a round trip ([Offline Mode → Instant open](../006-document/offline-mode.md#instant-open)).
 
 - **Signed-in people are unchanged.** Their default stays livediagram.
-- **Moving to the server is always the guest's own act**: Sync Canvas (from the Share dialog, which explains why first, [Offline Mode → Sharing a document kept Offline](../006-document/offline-mode.md#sharing-an-offline-document), or the Explorer), or the prompt after signing in (below). No guest document is uploaded silently.
+- **Moving to the server is always the guest's own act**: Sync Canvas (from the Share dialog, which explains why first, [Offline Mode → Sharing a document kept Offline](../006-document/offline-mode.md#sharing-an-offline-document), or the Explorer). Signing in moves nothing and offers nothing ([below](#moving-offline-documents-after-signing-in)). No guest document is uploaded silently.
 - **Nothing is purged.** Guest cloud documents already on the server stay where they are; this changes where new ones start, not what happens to old ones.
 
 ### Who is a guest, before sign-in answers
@@ -262,12 +262,7 @@ asking the api.
 
 ### Moving offline documents after signing in
 
-Signing in never moves a document kept Offline by itself ([Offline Mode → Auth / guest interaction](../006-document/offline-mode.md#auth--guest-interaction)). Instead, once auth has settled signed in, a page that shows the Explorer or the editor checks this browser's documents kept Offline. If there are any, it offers to move them:
-
-- **Move Offline Canvases to Your Account?** A dialog lists each document kept Offline (name, last edited), every one ticked, with **Move** and **Not Now**.
-- **Move** runs Sync Canvas ([Offline Mode → Save to server](../006-document/offline-mode.md#save-to-server-offline--cloud)) on each ticked document in turn, showing progress. A document that fails stays Offline and is named in the result; the rest move.
-- **Not Now** is remembered for this account in this browser (`livediagram:v2:local-move-dismissed:<userId>`), with the count of documents kept Offline at the time. The dialog comes back only when that count grows, so a person who keeps a deliberate document kept Offline is not asked again about it.
-- The same move is always reachable by hand: **Sync Canvas** on any document kept Offline.
+Signing in never moves a document kept Offline by itself, and nothing offers to: no dialog opens after signing in ([Offline Mode → Auth / guest interaction](../006-document/offline-mode.md#auth--guest-interaction)). Each document kept Offline stays in this browser until the person moves it by hand with **Sync Canvas** on it ([Offline Mode → Save to server](../006-document/offline-mode.md#save-to-server-offline--cloud)), from the Explorer's Offline view, the document's own menu or the Share dialog. A prompt offering the move on every sign-in only interrupted, so there is none.
 
 ## Implications for how we build
 

@@ -17,7 +17,6 @@ vi.mock('@/lib/api/plan-grants', () => ({
   planGrantRefusalDomains: () => null,
 }));
 vi.mock('./EditorView', () => ({ EditorView: () => <p>the editor</p> }));
-vi.mock('@/components/dialogs/LocalMovePrompt', () => ({ LocalMovePrompt: () => null }));
 vi.mock('@/components/dialogs/ConversionHandoff', () => ({ ConversionHandoff: () => null }));
 vi.mock('@/components/chrome/EditorHeader', () => ({
   EditorHeader: () => <header />,

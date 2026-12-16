@@ -7,6 +7,7 @@ import {
   EXPLORER_POPOVER_HEIGHT,
   EXPLORER_POPOVER_WIDTH,
   ExplorerPanel,
+  ExplorerPanelHeaderSlot,
   explorerPath,
   useOpenItem,
   type RenderAppLogo,
@@ -148,15 +149,19 @@ function ExplorerImpl({
         // On a phone it opens as a sheet: edge to edge, down to the tab bar.
         popoverSheet={sheet}
         onMoveTo={NO_MOVE}
-        // A phone's sheet drops the ⋯ menu: every entry is a tap away there already.
+        // The panel's Edit Widgets stands first, in its slot. A phone's sheet drops the ⋯ menu: every entry is a tap away
+        // there already.
         headerActions={
-          sheet ? undefined : (
-            <ExplorerHeaderMenu
-              onNewDocument={onNewDocument}
-              actions={menuActions}
-              itemId={currentDocumentId}
-            />
-          )
+          <>
+            <ExplorerPanelHeaderSlot />
+            {sheet ? null : (
+              <ExplorerHeaderMenu
+                onNewDocument={onNewDocument}
+                actions={menuActions}
+                itemId={currentDocumentId}
+              />
+            )}
+          </>
         }
         popoverOpen={popoverOpen}
         onPopoverClose={onPopoverClose}
@@ -208,7 +213,7 @@ function ExplorerImpl({
           viewerId={accountUserId ?? null}
           shareUrl={shareUrl}
           share={shareHost}
-          // The canvases kept only in this browser, which no index list holds: Offline on the rail, in place.
+          // The canvases kept only in this browser, which no index list holds: This card for one kept only here.
           thisBrowser={thisBrowser}
           onOrganise={trackOrganise}
           itemMenu={itemMenu}
@@ -216,7 +221,7 @@ function ExplorerImpl({
           // Each space's Library pages, a team's too, as liveworkspace.app's Explorer has them.
           spaces={library.spaces}
           imports={explorerImports}
-          // Side by side in a desktop popover; a phone's sheet stacks the chips over the pane.
+          // Two columns of widgets in a desktop popover; one on a phone's sheet.
           layout={sheet ? 'sheet' : 'side'}
           open={shown}
           // The sign-in note under the card.
@@ -225,7 +230,7 @@ function ExplorerImpl({
           footer={
             <ProductNavLinks
               current="editor"
-              className={`overflow-x-auto border-t border-slate-200 px-1.5 py-1 [scrollbar-width:none] dark:border-slate-700/70 ${sheet ? 'justify-evenly' : ''}`}
+              className={`overflow-x-auto px-1.5 py-1 [scrollbar-width:none] ${sheet ? 'justify-evenly' : ''}`}
             />
           }
         />

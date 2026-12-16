@@ -625,7 +625,6 @@ Explorer view, the same control at the right end of the Explorer's bottom bar li
 | Bottom bar: Settings, Appearance                                        | `ExplorerShell.tsx`, `ChromeControls`                                 | Absent; Search stays; Open in livedesign at the right end   |
 | Settings dialog, `?settings=` links, `useOpenSettingsRequests`          | `useExplorerState.ts`, `ExplorerShell`, `useExplorerSettingsPanel.ts` | Never opens                                                 |
 | Search panel's settings rows                                            | `ExplorerShell.tsx`                                                   | `[]`                                                        |
-| `LocalMovePrompt`                                                       | `ExplorerShell.tsx`                                                   | Not rendered                                                |
 | Teams administration: New team, the Invites row and view, team settings | `sidebar/*`, `TeamLibraryHeader`, views                               | Absent (WB62)                                               |
 | Every `window.location.assign`, `<a href>`, `router.push`/`replace`     | the Explorer                                                          | Through `assignAppLocation` / `useAppNavigation`: the frame |
 

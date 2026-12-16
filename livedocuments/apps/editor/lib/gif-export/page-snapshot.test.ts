@@ -23,7 +23,7 @@ function canvas() {
       <div data-canvas-content>
         <div data-page-id="p1"><span class="spin">on p1</span></div>
         <div data-page-id="p2"><span class="spin">on p2</span></div>
-        <div data-element-id="near">near</div>
+        <div data-element-id="near">near<div data-build-badge="1">build-badge</div><div data-lock-badge>lock-badge</div></div>
         <div data-element-id="far">far<div data-element-id="inner">inner</div></div>
         <div data-gif-omit><span class="spin">cursor</span></div>
         <div data-selection-grips>grips</div>
@@ -78,6 +78,8 @@ describe('a page snapshot', () => {
     expect(svg).not.toContain('far');
     expect(svg).not.toContain('cursor');
     expect(svg).not.toContain('grips');
+    expect(svg).not.toContain('build-badge');
+    expect(svg).not.toContain('lock-badge');
   });
 
   it('pins each animation, a pseudo-element’s too, at the frame’s moment', async () => {

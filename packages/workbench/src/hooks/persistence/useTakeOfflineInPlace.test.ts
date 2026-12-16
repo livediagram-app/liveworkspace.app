@@ -6,17 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // document offline with no reload: it waits for the pending save, closes the room before the server delete, and a
 // failure opens it again.
 
-const { convert, track, pick, dismiss } = vi.hoisted(() => ({
+const { convert, track, pick } = vi.hoisted(() => ({
   convert: {
     takeCloudOffline:
       vi.fn<(id: string, ownerId: string, shareCode: string | null) => Promise<unknown>>(),
   },
   track: vi.fn(),
   pick: { read: vi.fn(), hand: vi.fn() },
-  dismiss: vi.fn(),
-}));
-vi.mock('../../lib/offline/local-move-dismissal', () => ({
-  dismissLocalMove: dismiss,
 }));
 vi.mock('@liveworkspace/explorer', async (orig) => ({
   ...(await orig<typeof import('@liveworkspace/explorer')>()),
@@ -32,7 +28,6 @@ const SYNC_SAVE_WAIT_MS = 5_000;
 const useTakeOfflineInPlace = createTakeOfflineInPlace({
   SyncStillSavingError,
   takeCloudOffline: (...args) => convert.takeCloudOffline(...args),
-  offlineListDocuments: () => Promise.resolve([{ id: 'doc-1' }]),
   trackTakenOffline: () => void track('Document', 'Moved', 'TakenOffline'),
   SYNC_SAVE_WAIT_MS,
 });
@@ -68,7 +63,6 @@ describe('useTakeOfflineInPlace', () => {
     expect(convert.takeCloudOffline).toHaveBeenCalledExactlyOnceWith('doc-1', 'user-1', null);
     expect(order).toEqual(['stored:false', 'convert']);
     expect(pick.hand).toHaveBeenCalledWith(null);
-    expect(dismiss).toHaveBeenCalledWith('user-1', 1);
     expect(deps.refreshDocumentList).toHaveBeenCalledWith('user-1');
     expect(track).toHaveBeenCalledWith('Document', 'Moved', 'TakenOffline');
   });

@@ -389,7 +389,7 @@ there is no New Page or knowledgebase rename. Tested a role at a time in `PageTr
 
 1. **The copy sweep, what is left.** Done: every string a person reads in the editor says "page" and
    "Knowledgebase" (controls, toasts, dialogs and their running prose, the 404 card through the shared card's
-   `noun`, the Share dialog's Offline panel, the sign-in prompt's Move Offline Knowledgebases, the write failures,
+   `noun`, the Share dialog's Offline panel, the write failures,
    the command names, the link labels, version history, the settings catalogue and liveworkspace.app's copy of it,
    regenerated). Kept on purpose: "Word document" (a `.docx` is one), the flowchart shape named Document, telemetry
    types (`Document`, `Tab`), the settings category id `documents` and its `/documents` alias, and keywords that

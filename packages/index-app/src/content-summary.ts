@@ -12,6 +12,8 @@ export type ContentSummary = {
   hasContent: boolean;
   // Listed in the public Community (the outbox's readContentSummary); absent where it was not read.
   communityListed?: boolean;
+  // What the room's `leadSql` read from its first tab (livedocuments: its first page's kind); absent where not read.
+  lead?: string | null;
 };
 
 // No tab, or a counted tab with no elements. A count not yet known is not empty: its thumbnail is asked for.

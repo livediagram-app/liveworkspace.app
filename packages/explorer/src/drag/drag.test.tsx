@@ -5,7 +5,6 @@ import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import type { Folder } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { Explorer } from '../explorer/Explorer';
-import { ExplorerPanel } from '../panel/ExplorerPanel';
 import { DRAG_HOVER_OPEN_MS, FOLDER_DRAG_MIME, ITEM_DRAG_MIME } from './drag';
 import { EXPANDED_KEY } from '../explorer/sidebar/expansion';
 
@@ -289,58 +288,6 @@ describe('drag and drop on the Explorer page', () => {
     });
     expect(sections().getByRole('treeitem', { name: 'Q3' })).toBeTruthy();
     fireEvent.dragEnd(row, { dataTransfer: dt });
-  });
-});
-
-describe('drag and drop in the panel', () => {
-  beforeEach(() => localStorage.clear());
-
-  it('drops a card on My Work in the rail, and hands the open item to the host when dropped on the Trash', async () => {
-    const items = [1, 2].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i, folderId: 'f1' }));
-    const index = createFakeIndex({ items, folders: [folder('f1')] });
-    const onTrashCurrent = vi.fn(async () => true);
-    render(
-      <ExplorerPanel
-        app="liveplanner"
-        client={index.client}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-        current={items[1]}
-        currentId="item-2"
-        onTrashCurrent={onTrashCurrent}
-      />,
-    );
-    const rail = within(screen.getByRole('navigation', { name: 'Explorer sections' }));
-    const grid = await screen.findByRole('list', { name: 'Recent' });
-    const card = within(grid).getAllByRole('listitem')[0]!;
-    dragOnto(card, rail.getByRole('button', { name: 'My Work' }));
-    await waitFor(() =>
-      expect(index.calls.find((c) => c.method === 'updateItem')?.args).toEqual([
-        'item-1',
-        { folderId: null },
-      ]),
-    );
-    // The open item, dragged from My Work, goes through the host.
-    fireEvent.click(rail.getByRole('button', { name: 'My Work' }));
-    const folderCard = await screen.findByRole('button', { name: 'Specs' });
-    fireEvent.click(folderCard);
-    await waitFor(() =>
-      expect(screen.getAllByText('Item 2').some((el) => el.closest('li'))).toBe(true),
-    );
-    const row = screen
-      .getAllByText('Item 2')
-      .map((el) => el.closest('li'))
-      .find(Boolean)!;
-    // My Work's Trash is its pane's Library button while one of its items drags.
-    const library = screen.getByRole('button', { name: 'Library' });
-    const dt = transfer();
-    fireEvent.dragStart(row, { dataTransfer: dt });
-    expect(library.getAttribute('data-trash-bin')).toBe('waiting');
-    expect(within(library).getByRole('status').textContent).toBe('Drop to Trash');
-    fireEvent.dragEnd(row, { dataTransfer: dt });
-    dragOnto(row, library);
-    await waitFor(() => expect(onTrashCurrent).toHaveBeenCalled());
-    expect(index.count('deleteItem')).toBe(0);
   });
 });
 

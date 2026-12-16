@@ -5,7 +5,7 @@
 // Dashboard's card shell; Home draws the Inbox-based ones across every space. Nothing here reads on its own: the
 // Inbox's rows are the Explorer's one Inbox read, the rest the Dashboard's one read, each narrowed to its space.
 
-import { memo, useMemo, type ReactNode } from 'react';
+import { memo, useMemo, type MouseEvent, type ReactNode } from 'react';
 import { CompactEmptyState } from '@liveworkspace/ui';
 import {
   APP_KINDS,
@@ -46,11 +46,11 @@ import {
 } from './more-cards-model';
 
 /** The most rows each of these cards lists; the rest wait in the Inbox or the space's views. */
-const SHOWN = 6;
+export const SHOWN = 6;
 
 /** A card's body: its skeleton's room, so the cards under it never move when the read lands; a message in its
  *  middle, or the rows. */
-function Body({
+export function Body({
   loading,
   failed,
   failedWords,
@@ -64,7 +64,7 @@ function Body({
   children: ReactNode | null;
 }) {
   return (
-    <div data-space-dash-room="" className="grid [&>*]:[grid-area:1/1]">
+    <div data-space-dash-room="" className="grid grid-cols-[minmax(0,1fr)] [&>*]:[grid-area:1/1]">
       <RowsSkeleton ghost={!loading} />
       {loading ? null : failed ? (
         <div className="self-center">
@@ -80,13 +80,14 @@ function Body({
 }
 
 /** A row that opens a place in an item: an Inbox row's (a comment, an action, a form, a notice). */
-const PlaceRow = memo(function PlaceRow({
+export const PlaceRow = memo(function PlaceRow({
   app,
   itemId,
   place,
   icon,
   title,
   line,
+  onOpen,
 }: {
   app: App;
   itemId: string;
@@ -94,6 +95,8 @@ const PlaceRow = memo(function PlaceRow({
   icon: ReactNode;
   title: string;
   line: string;
+  /** Opens it another way than a link's (a place in the item open in the editor: a full load, as the Inbox does). */
+  onOpen?: (href: string, e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { itemHref, Link } = useExplorer();
   const href = itemHref({ id: itemId, app, kind: APP_KINDS[app], sharedVia: null }, place);
@@ -101,6 +104,7 @@ const PlaceRow = memo(function PlaceRow({
     <li className="min-w-0">
       <Link
         href={href}
+        onClick={onOpen ? (e) => onOpen(href, e) : undefined}
         aria-label={`${title}, ${line}`}
         className={`flex h-12 min-w-0 items-center gap-3 rounded-[10px] px-1.5 transition duration-micro hover:bg-slate-50 dark:hover:bg-slate-700/50 ${FOCUS_ROW}`}
       >
@@ -127,7 +131,7 @@ const PlaceRow = memo(function PlaceRow({
 });
 
 /** A row that is an item, with its ⋯ menu, right-click, rename and drag, as Recently Changed's. */
-const ItemRow = memo(function ItemRow({ item, line }: { item: ShownItem; line: ReactNode }) {
+export const ItemRow = memo(function ItemRow({ item, line }: { item: ShownItem; line: ReactNode }) {
   const handle = useHomeItem(item);
   const { Link, bits, title } = handle;
   return (
@@ -169,10 +173,10 @@ const ItemRow = memo(function ItemRow({ item, line }: { item: ShownItem; line: R
   );
 });
 
-const count = (n: number) => (n > 0 ? String(n) : null);
+export const count = (n: number) => (n > 0 ? String(n) : null);
 
 /** Waiting on Me: what asks something of the reader in this space, the newest first. */
-export function WaitingCard({ space }: { space: DashSpace }) {
+export function WaitingCard({ space, link }: { space: DashSpace; link?: ReactNode }) {
   const { inbox, viewerId, inScope } = useExplorer();
   const now = useNow();
   const rows = useMemo(
@@ -180,7 +184,13 @@ export function WaitingCard({ space }: { space: DashSpace }) {
     [inbox.data, viewerId, space, inScope],
   );
   return (
-    <DashCard id="waiting" title="Waiting on Me" count={count(rows.length)} busy={inbox.loading}>
+    <DashCard
+      id="waiting"
+      title="Waiting on Me"
+      count={count(rows.length)}
+      busy={inbox.loading}
+      link={link}
+    >
       <Body
         loading={inbox.loading && !inbox.data}
         failed={inbox.error && !inbox.data}
@@ -259,7 +269,7 @@ function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
 }
 
 /** Due Soon: the reader's open cards due within a week or already past, the soonest first. */
-export function DueSoonCard({ space }: { space: DashSpace }) {
+export function DueSoonCard({ space, link }: { space: DashSpace; link?: ReactNode }) {
   const { inbox, viewerId, inScope } = useExplorer();
   const now = useNow();
   const cards = useMemo(
@@ -267,7 +277,13 @@ export function DueSoonCard({ space }: { space: DashSpace }) {
     [inbox.data, viewerId, space, inScope, now],
   );
   return (
-    <DashCard id="due" title="Due Soon" count={count(cards.length)} busy={inbox.loading}>
+    <DashCard
+      id="due"
+      title="Due Soon"
+      count={count(cards.length)}
+      busy={inbox.loading}
+      link={link}
+    >
       <Body
         loading={inbox.loading && !inbox.data}
         failed={inbox.error && !inbox.data}

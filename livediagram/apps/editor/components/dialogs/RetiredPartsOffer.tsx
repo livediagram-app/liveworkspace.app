@@ -18,20 +18,11 @@ const RETIRED_PARTS_NOT_NOW_HINT = 'You can move them later from Settings › Ac
 
 let offeredThisLoad = false;
 
-export function RetiredPartsOffer({
-  ownerId,
-  onBusyChange,
-}: {
-  ownerId: string | null;
-  // True until the check has answered, and while the dialog is up: the move prompt after signing in waits for it,
-  // so the two are never shown at once.
-  onBusyChange?: (busy: boolean) => void;
-}) {
+export function RetiredPartsOffer({ ownerId }: { ownerId: string | null }) {
   const move = useRetiredPartsMove(ownerId);
   const { offer } = move;
   // Already answered when this page load has offered, or this browser said Not Now: nothing to check.
   const [checked, setChecked] = useState(() => offeredThisLoad || retiredPartsOfferDismissed());
-  const busy = !checked || move.phase.kind !== 'idle';
 
   useEffect(() => {
     if (!ownerId || checked || offeredThisLoad) return;
@@ -41,8 +32,6 @@ export function RetiredPartsOffer({
       .catch((err: unknown) => debugLog(`[retired-parts] count failed: ${String(err)}`))
       .finally(() => setChecked(true));
   }, [ownerId, checked, offer]);
-
-  useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
 
   return (
     <RetiredPartsDialog

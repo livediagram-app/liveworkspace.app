@@ -81,8 +81,8 @@ longSide)`, at least 1.
    `[data-page-id]`; every outermost `[data-element-id]` whose screen box misses this page's (a frame then
    draws one page's DOM, not the whole deck's); and every node matching `GIF_OMIT_SELECTOR`: `[data-gif-omit]`
    (the `GifOmit` wrapper round the drafts, cursors, laser, agent overlays and avatars; the
-   first-page kind choice and the in-page layout card), `[data-selection-grips]` and
-   `[data-comment-trigger]`. Page title bars and the add-page button sit outside the page's box and are cropped.
+   first-page kind choice and the in-page layout card), `[data-selection-grips]`,
+   `[data-comment-trigger]`, and the build-step and lock badges (`[data-build-badge]`, `[data-lock-badge]`). Page title bars and the add-page button sit outside the page's box and are cropped.
 4. **Animation table**, read inside `withFullMotion` (below): for each kept node and each of `''`, `'::before'`,
    `'::after'` whose computed `animation-name` is not `none`, a row `{ id, pseudo, delaysMs[] }` from the computed
    `animation-delay` list (`parseDelays`), the twin tagged `data-gif-id="<id>"` (one tag a node, its index).
@@ -165,6 +165,15 @@ making(progress) | error(code)`, `estimate` = `{ bytes, previewUrl } | null`, an
 page's, and the preview's) is the dialog's `page`, picked with the dialog's `onPick`. `loops = scope === 'all' &&
 pages.length > 1`; the transition is `config.transition`, its length `SLIDE_SPEEDS[config.speed].ms`.
 
+- **Every page shown**: while the panel is mounted it holds `holdEveryPageShown()` (`lib/gif-export/every-page-shown.ts`,
+  a count of holders with a `useSyncExternalStore` hook). `EditorCanvasHost` reads `useEveryPageShown()` and, while it
+  is held, gives the canvas `everyPageView(pagesMode)`: the view without its `cardStage`, so a stacked tab's world
+  layers (sheets, writing, elements) draw every page at its place in the row (the page in front's place does not
+  move) instead of the page in front alone. Released on unmount, the stack comes back. Without it a stacked tab's
+  other pages have no `[data-page-id]` node and every snapshot of them failed as `page-missing` (Work Tracker 1859).
+  Before snapshotting, the estimate and the make wait for the chosen pages' nodes (`whenPagesShown(ids)`: checked every
+  16 ms on a timer, at most `GIF_PAGES_SHOWN_WAIT_MS` 2000 ms), so the first estimate after the panel opens never runs
+  before the canvas has drawn them; a page still missing after the wait is `page-missing`.
 - **Capture**, once per panel: `collectCss(document.styleSheets)`, `embeddedFontFaceCss(gifFontIds(tab, pages))` and
   one `createImageInliner()`.
 - **Estimate**: 250 ms after the options settle (D47), snapshot each chosen page whose stillness is not yet known
@@ -198,17 +207,18 @@ transition and Auto-advance are read, never written.
 
 ## Errors and edge cases
 
-| Case                                  | Handling                                                                                                     |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Browser refuses the read-back         | `tainted` -> "This browser couldn't draw the page into a GIF. Try Chrome, Edge or Firefox, or export a PNG." |
-| Page deleted mid-dialog               | `page-missing` -> "That page is no longer in the tab."                                                       |
-| Image decode fails, worker fails, OOM | `failed` -> "Couldn't make the GIF. Try a smaller size or a shorter hold."                                   |
-| Holds add up past 3 minutes           | Download disabled, the Too long line                                                                         |
-| Cancel                                | Abort, `cancel` to the worker, worker terminated, phase idle                                                 |
-| Dialog closed mid-make                | As Cancel (effect cleanup)                                                                                   |
-| One page tab with All pages           | `loops` false: no transition                                                                                 |
-| An image fails to inline              | Transparent pixel; export continues                                                                          |
-| Hold below twice the transition       | Transition shortened to half the hold                                                                        |
+| Case                                       | Handling                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Browser refuses the read-back              | `tainted` -> "This browser couldn't draw the page into a GIF. Try Chrome, Edge or Firefox, or export a PNG." |
+| Page deleted mid-dialog                    | `page-missing` -> "That page is no longer in the tab."                                                       |
+| Stacked tab (only its page in front drawn) | Every page shown while the panel is open (`everyPageView`); never `page-missing`                             |
+| Image decode fails, worker fails, OOM      | `failed` -> "Couldn't make the GIF. Try a smaller size or a shorter hold."                                   |
+| Holds add up past 3 minutes                | Download disabled, the Too long line                                                                         |
+| Cancel                                     | Abort, `cancel` to the worker, worker terminated, phase idle                                                 |
+| Dialog closed mid-make                     | As Cancel (effect cleanup)                                                                                   |
+| One page tab with All pages                | `loops` false: no transition                                                                                 |
+| An image fails to inline                   | Transparent pixel; export continues                                                                          |
+| Hold below twice the transition            | Transition shortened to half the hold                                                                        |
 
 ## Security and trust
 
@@ -267,29 +277,31 @@ frames=<n>`, `done frames=<written> bytes=<n> ms=<n>`, `cancelled`, `failed <cod
 
 ## Testing
 
-| Rule                                                                      | Test                                                   |
-| ------------------------------------------------------------------------- | ------------------------------------------------------ |
-| 15 fps, exact centisecond holds                                           | `gif-timeline.test.ts`                                 |
-| Transition frames, easing, outgoing clock, loop seam                      | `gif-timeline.test.ts`                                 |
-| Still page is one frame (plus transition)                                 | `gif-timeline.test.ts`, `make-gif.test.ts`             |
-| One page: no transition                                                   | `gif-timeline.test.ts`                                 |
-| Hold default from Auto-advance, clamped                                   | `gif-timeline.test.ts`, `GifExportPanel.test.tsx`      |
-| 3 minute cap                                                              | `gif-timeline.test.ts`, `GifExportPanel.test.tsx`      |
-| Frame size by long side; size label                                       | `gif-timeline.test.ts`                                 |
-| Pin rules; reduced-motion CSS dropped or unwrapped; grouping rules kept   | `snapshot-css.test.ts`                                 |
-| Full motion for the read, restored after                                  | `snapshot-css.test.ts`                                 |
-| Other pages, off-page elements and editor chrome left out; class stripped | `page-snapshot.test.ts` (jsdom)                        |
-| Crop transform, delay parsing, page-missing                               | `page-snapshot.test.ts`                                |
-| Pictures, canvases, embeds and style URLs inlined; one read a URL         | `snapshot-media.test.ts` (jsdom)                       |
-| White paper; Fade / Slide / None composition                              | `page-frames.test.ts` (a fake 2D context)              |
-| Loop extension, frames, merge of equal frames, sample size                | `gif-encode-core.test.ts`                              |
-| Shared page palette; a colour always the same entry                       | `gif-encode-core.test.ts`, `gif-encode.worker.test.ts` |
-| Palette samples per page; transition frames keep their own                | `make-gif.test.ts`, `gif-encoder.test.ts`              |
-| Worker session: transfer, done, failed, error, cancel; on-page fallback   | `gif-encoder.test.ts`                                  |
-| Make: progress, finish, cancel between frames, error mapping              | `make-gif.test.ts`                                     |
-| GIF card after SVG; never on a selection export                           | `ExportTabDialog.pages.test.tsx`                       |
-| Panel: defaults, transition line, estimate + warning, Too long, download  | `GifExportPanel.test.tsx`                              |
-| Panel: name, telemetry (both labels), progress + Cancel, the three errors | `GifExportPanel.test.tsx`                              |
+| Rule                                                                       | Test                                                   |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 15 fps, exact centisecond holds                                            | `gif-timeline.test.ts`                                 |
+| Transition frames, easing, outgoing clock, loop seam                       | `gif-timeline.test.ts`                                 |
+| Still page is one frame (plus transition)                                  | `gif-timeline.test.ts`, `make-gif.test.ts`             |
+| One page: no transition                                                    | `gif-timeline.test.ts`                                 |
+| Hold default from Auto-advance, clamped                                    | `gif-timeline.test.ts`, `GifExportPanel.test.tsx`      |
+| 3 minute cap                                                               | `gif-timeline.test.ts`, `GifExportPanel.test.tsx`      |
+| Frame size by long side; size label                                        | `gif-timeline.test.ts`                                 |
+| Pin rules; reduced-motion CSS dropped or unwrapped; grouping rules kept    | `snapshot-css.test.ts`                                 |
+| Full motion for the read, restored after                                   | `snapshot-css.test.ts`                                 |
+| Other pages, off-page elements and editor chrome left out; class stripped  | `page-snapshot.test.ts` (jsdom)                        |
+| Crop transform, delay parsing, page-missing                                | `page-snapshot.test.ts`                                |
+| Stacked tab: every page drawn while the panel is open, a stack again after | `every-page-shown.test.ts`, `GifExportPanel.test.tsx`  |
+| Waiting for the pages; page-missing only for a page really gone            | `every-page-shown.test.ts`                             |
+| Pictures, canvases, embeds and style URLs inlined; one read a URL          | `snapshot-media.test.ts` (jsdom)                       |
+| White paper; Fade / Slide / None composition                               | `page-frames.test.ts` (a fake 2D context)              |
+| Loop extension, frames, merge of equal frames, sample size                 | `gif-encode-core.test.ts`                              |
+| Shared page palette; a colour always the same entry                        | `gif-encode-core.test.ts`, `gif-encode.worker.test.ts` |
+| Palette samples per page; transition frames keep their own                 | `make-gif.test.ts`, `gif-encoder.test.ts`              |
+| Worker session: transfer, done, failed, error, cancel; on-page fallback    | `gif-encoder.test.ts`                                  |
+| Make: progress, finish, cancel between frames, error mapping               | `make-gif.test.ts`                                     |
+| GIF card after SVG; never on a selection export                            | `ExportTabDialog.pages.test.tsx`                       |
+| Panel: defaults, transition line, estimate + warning, Too long, download   | `GifExportPanel.test.tsx`                              |
+| Panel: name, telemetry (both labels), progress + Cancel, the three errors  | `GifExportPanel.test.tsx`                              |
 
 ## Assets and external resources
 

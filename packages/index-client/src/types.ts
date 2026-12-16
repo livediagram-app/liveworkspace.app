@@ -20,6 +20,7 @@ import type { InboxAccessRequest, InboxShare } from './access-requests';
 import type { InboxUpdate } from './updates';
 import type { InboxCourse } from './courses';
 import type { InboxCallInvite } from './item-calls';
+import type { ItemEditor, ItemPresence } from './home-dash';
 
 export type ItemSummary = {
   elements?: number;
@@ -33,8 +34,14 @@ export type ItemSummary = {
   hasContent?: boolean;
   // Anyone can find it: listed in a public gallery (livediagram's Community). The Explorer's Public badge.
   public?: boolean;
+  // livedocuments: its first tab's first page's kind, once one is chosen (one-explorer-contracts.md "What an item
+  // pushes"): the Explorer calls it a slide deck, an article, an infographic or flashcards.
+  pageKind?: string;
   [k: string]: unknown;
 };
+
+/** An item's newest `edited` event: who wrote and when (the list read's `lastEdit`). */
+export type ItemLastEdit = { editor: ItemEditor; at: number };
 
 export type TrashReason = 'deleted' | 'empty';
 
@@ -79,6 +86,10 @@ export type Item = {
   useOpens?: number;
   // Most Used only: the opens on each of the window's UTC days, the oldest first and today last (Home's day chart).
   useHistory?: number[];
+  // `GET /items` (every view but the Trash), for the file card's marks: its newest `edited` event, and the live call
+  // about it or in it now; null with none. Absent from any other read.
+  lastEdit?: ItemLastEdit | null;
+  call?: ItemPresence | null;
 };
 
 export type Folder = {

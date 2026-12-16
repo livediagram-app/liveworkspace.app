@@ -1,14 +1,12 @@
 import { handTemplatePick, readTemplatePick } from '@liveworkspace/explorer';
-import { dismissLocalMove } from '../../lib/offline/local-move-dismissal';
 import { debugLog } from '../../lib/debug-log';
 import { useLatest } from '../ui/useLatest';
 
 // What each editor hands in, once, at module scope in its `useTakeOfflineInPlace.ts`: its offline store's
-// conversion and list (lib/offline), its telemetry, and how long Sync in place waits for a save (useSyncInPlace).
+// conversion (lib/offline), its telemetry, and how long Sync in place waits for a save (useSyncInPlace).
 export type TakeOfflineInPlaceDeps = {
   SyncStillSavingError: new () => Error;
   takeCloudOffline: (id: string, ownerId: string, shareCode: string | null) => Promise<unknown>;
-  offlineListDocuments: () => Promise<readonly unknown[]>;
   // Counts the move (Document·Moved·TakenOffline), named by the editor so its telemetry manifest sees it.
   trackTakenOffline: () => void;
   SYNC_SAVE_WAIT_MS: number;
@@ -24,7 +22,6 @@ const SAVE_POLL_MS = 100;
 export function createTakeOfflineInPlace({
   SyncStillSavingError,
   takeCloudOffline,
-  offlineListDocuments,
   trackTakenOffline,
   SYNC_SAVE_WAIT_MS,
 }: TakeOfflineInPlaceDeps) {
@@ -53,11 +50,6 @@ export function createTakeOfflineInPlace({
       }
       // A template picked now has no server folder to go to.
       if (readTemplatePick()?.itemId === documentId) handTemplatePick(null);
-      // Kept here on purpose: the move prompt after signing in never offers it back (local-move-dismissal.ts).
-      await offlineListDocuments().then(
-        (kept) => dismissLocalMove(ownerId, kept.length),
-        () => {},
-      );
       latest.current.refreshDocumentList(ownerId);
       debugLog('[offline] taken offline in place');
       trackTakenOffline();

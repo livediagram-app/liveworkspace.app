@@ -275,6 +275,27 @@ describe('readContentSummary', () => {
     expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(true);
   });
 
+  it("reads the first tab's first page kind as its lead, and none before one is chosen", async () => {
+    const db = document();
+    const deck = { kind: 'slide', id: 'p1', orientation: 'landscape' };
+    await upsertTab(
+      db.env,
+      'P',
+      { id: 'd', name: 'Deck', elements: [], pages: [deck] } as never,
+      0,
+    );
+    await upsertTab(
+      db.env,
+      'P',
+      { id: 'a', name: 'Essay', elements: [], pages: [{ kind: 'article', id: 'p2' }] } as never,
+      1,
+    );
+    expect((await readContentSummary(db.env, 'P')).summary.lead).toBe('slide');
+    const plain = document();
+    await upsertTab(plain.env, 'P', { id: 't', name: 'T', elements: [] }, 0);
+    expect((await readContentSummary(plain.env, 'P')).summary.lead).toBeNull();
+  });
+
   it('is empty for a document of empty tabs', async () => {
     const db = document();
     await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [] }, 0);
@@ -291,5 +312,14 @@ describe('itemSummaryOf', () => {
       empty: true,
       hasContent: true,
     });
+  });
+
+  it('carries the leading page kind as `pageKind`, and nothing for none or an unknown one', () => {
+    const blank = { firstTabCount: 1, tabCounts: {}, stats: null, hasContent: true };
+    expect(itemSummaryOf({ ...blank, lead: 'slide' }).pageKind).toBe('slide');
+    expect(itemSummaryOf({ ...blank, lead: 'article' }).pageKind).toBe('article');
+    expect(itemSummaryOf({ ...blank, lead: null })).not.toHaveProperty('pageKind');
+    expect(itemSummaryOf({ ...blank, lead: 'poster' })).not.toHaveProperty('pageKind');
+    expect(itemSummaryOf(blank).mode).toBe('pages');
   });
 });

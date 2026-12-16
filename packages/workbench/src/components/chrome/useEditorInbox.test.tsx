@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { configureWorkbench, resetWorkbenchForTests, WORKBENCH_DEFAULTS } from '../../bindings';
 import { indexClient } from '../../lib/index-client';
@@ -9,6 +9,7 @@ import {
   type DeferredAuthState,
 } from '../providers/deferred-auth';
 import { useEditorInbox } from './useEditorInbox';
+import { setStartPanelOpen } from '../start/start-panel-open';
 
 // The editor's door to Inbox notices (liveworkspace/docs/specs/004-index/inbox-notices.md "Who sees them, and
 // where"): the signed-in account's own Inbox through this site's index client, nothing for a guest, and the
@@ -64,6 +65,16 @@ describe('useEditorInbox', () => {
     expect(screen.getByTestId('notices')).toBeTruthy();
     (options.onTelemetry as (e: string) => void)('Opened');
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'InboxNotice');
+  });
+
+  // inbox-notices.md "Never over a start panel": the start is no modal, so the notices hear it by its own signal.
+  it('covers the notices while a template start panel is open', () => {
+    renderAs({ isSignedIn: true, userId: 'user_1' });
+    expect(seen.options.at(-1)).toMatchObject({ covered: false });
+    act(() => setStartPanelOpen(true));
+    expect(seen.options.at(-1)).toMatchObject({ covered: true });
+    act(() => setStartPanelOpen(false));
+    expect(seen.options.at(-1)).toMatchObject({ covered: false });
   });
 
   it('is nobody’s for a guest, and off when the editor says so', () => {

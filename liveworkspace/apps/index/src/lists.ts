@@ -23,9 +23,9 @@ import {
   buildPinsQuery,
   editorOf,
   layoutOf,
-  liveCallsOf,
   type LiveNowRow,
 } from './home-dash';
+import { itemMarksOf, type ItemMarks } from './item-marks';
 import { decorate, ITEM_COLUMNS, LIVE_LINK, type ItemRow } from './rows';
 import { holdsWord } from './title-match';
 
@@ -452,8 +452,22 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
     seen.add(r.id);
     all.push(r);
   }
-  const decorated = await decorate(env, person, all);
-  const byId = new Map(decorated.map((item) => [item.id, item]));
+  // The file card's marks (item-marks.ts), read beside the decoration: every view but the Trash, and a person's own
+  // Explorer only (never the Drive mirror's or the export's read).
+  const withMarks = spec.view !== 'trash' && !person.drive && !person.export;
+  const [decorated, marks] = await Promise.all([
+    decorate(env, person, all),
+    withMarks
+      ? itemMarksOf(
+          env,
+          all.map((r) => r.id),
+          now,
+        )
+      : null,
+  ]);
+  const byId = new Map(
+    decorated.map((item) => [item.id, marks ? withItemMarks(item, marks) : item]),
+  );
   const items = page.flatMap((r) => byId.get(r.id) ?? []);
   const out: ListAnswer = {
     items,
@@ -481,8 +495,8 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   if (withAny) out.any = Boolean((answers[anyAt] as D1Result<{ found: number }>).results[0]?.found);
   if (withNewest) out.newest = newestList.flatMap((r) => byId.get(r.id) ?? []);
   if (withDash) {
-    // The calls of every item in the answer: one statement after the batch, asked only when there is any.
-    const presence = await liveCallsOf(env, [...byId.keys()], now);
+    // The calls of every item in the answer: read with the marks (a dashboard is never the Trash's).
+    const presence = marks?.calls ?? {};
     const layout = (answers[dashAt + 2] as D1Result<{ layout: string }>).results[0]?.layout;
     out.dash = {
       pins: pinRows.flatMap((r) => byId.get(r.id) ?? []),
@@ -504,6 +518,15 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
     };
   }
   return out;
+}
+
+/** An item with its marks: its newest edit and its live call, null with none. */
+function withItemMarks(item: Item, marks: ItemMarks): Item {
+  return {
+    ...item,
+    lastEdit: marks.lastEdit.get(item.id) ?? null,
+    call: marks.calls[item.id] ?? null,
+  };
 }
 
 type ListAnswer = {

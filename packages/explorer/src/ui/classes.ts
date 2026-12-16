@@ -41,13 +41,6 @@ export const WIDE_LIST = '@[100rem]:max-w-[88rem]';
 /** The Trash: a name and its two actions a row, so it stops sooner (64rem) once the pane passes 100rem. */
 export const WIDE_TRASH = '@[100rem]:max-w-[64rem]';
 
-export const CARD_SHELL =
-  'group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-brand-300 hover:shadow dark:border-slate-700 dark:bg-slate-800 dark:hover:border-brand-500/50';
-
-/** A fixed-height letterbox, so every card is the same height whatever its picture. */
-export const CARD_PREVIEW =
-  'flex h-36 w-full items-center sm:h-48 justify-center overflow-hidden border-b border-slate-100 bg-slate-50/70 dark:border-slate-700/60 dark:bg-slate-900/30';
-
 // A solid brand control's dark-mode fill is the design system's (it hovers a step deeper, never lighter, so white
 // text keeps its contrast).
 export { SOLID_BRAND_DARK_CONTROL } from '@liveworkspace/ui';

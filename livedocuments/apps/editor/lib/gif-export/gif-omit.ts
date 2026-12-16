@@ -9,4 +9,7 @@ export const GIF_OMIT_SELECTOR = [
   '[data-selection-grips]',
   // Comment pins (indicator-items).
   '[data-comment-trigger]',
+  // The build-step and lock badges beside an element (element-parts.tsx): marks for the person editing, not the page.
+  '[data-build-badge]',
+  '[data-lock-badge]',
 ].join(',');

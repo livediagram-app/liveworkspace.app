@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createNoticeCenter, NOTICE_SHOW_MS } from './center';
 import type { NoticeRow } from './rows';
-import { SEEN_MAX, createSeenStore, seenStorageKey, seenStoreFor } from './seen';
+import { SEEN_MAX, createSeenStore, openCountFor, seenStorageKey, seenStoreFor } from './seen';
 
 function memory() {
   const store = new Map<string, string>();
@@ -124,6 +124,8 @@ describe('seen rows', () => {
   it('is one store per person on the page', () => {
     expect(seenStoreFor('u9')).toBe(seenStoreFor('u9'));
     expect(seenStoreFor('u9')).not.toBe(seenStoreFor('u8'));
+    expect(openCountFor('u9')).toBe(openCountFor('u9'));
+    expect(openCountFor('u9')).not.toBe(openCountFor('u8'));
   });
 });
 
@@ -159,6 +161,26 @@ describe('the notice', () => {
     vi.advanceTimersByTime(NOTICE_SHOW_MS - 1);
     expect(c.current()).not.toBeNull();
     vi.advanceTimersByTime(1);
+    expect(c.current()).toBeNull();
+  });
+
+  it('the count on opening a file is a notice of its own, timed, and rows arriving take its place', () => {
+    const c = createNoticeCenter();
+    c.offer([row('a', 1)]);
+    const before = c.current()!.id;
+    c.offerCount({ n: 3, href: '/explorer/inbox?at=a' });
+    expect(c.current()).toMatchObject({ rows: [], count: { n: 3 } });
+    expect(c.current()!.id).not.toBe(before);
+    // Rows seen elsewhere leave it alone: it holds none.
+    c.forget(() => true);
+    expect(c.current()!.count).toEqual({ n: 3, href: '/explorer/inbox?at=a' });
+    const counted = c.current()!.id;
+    c.offer([row('b', 2)]);
+    expect(c.current()!.count).toBeUndefined();
+    expect(c.current()!.rows.map((r) => r.key)).toEqual(['b']);
+    expect(c.current()!.id).not.toBe(counted);
+    c.offerCount({ n: 1, href: '/explorer/inbox?at=b' });
+    vi.advanceTimersByTime(NOTICE_SHOW_MS);
     expect(c.current()).toBeNull();
   });
 
