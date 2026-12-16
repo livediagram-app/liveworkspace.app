@@ -377,13 +377,13 @@ describe('a call', () => {
     expect(threadTexts(a.id)).toEqual([`Build ${status} by Incoming webhook`]);
   });
 
-  it('reads a path 5 deep, cuts a long string at 500, and reads nothing for an object or a 6-deep path', async () => {
+  it('reads a path 5 deep, cuts a long string, and reads nothing for an object or a 6-deep path', async () => {
     const a = await w.make('A', { title: 'One' });
     const rule = await incoming({
       steps: [
         {
           kind: 'comment',
-          text: '[{{webhook.a.b.c.d.e}}][{{webhook.long}}][{{webhook.a}}][{{webhook.list.1}}]',
+          text: '[{{webhook.a.b.c.d.e}}][{{webhook.a}}][{{webhook.list.1}}][{{webhook.long}}]',
         },
       ],
     });
@@ -403,7 +403,9 @@ describe('a call', () => {
     });
     expect((await hook(rule.id, { body, headers: bearer(secret) })).status).toBe(202);
     await drain();
-    expect(threadTexts(a.id)).toEqual([`[deep][${'y'.repeat(500)}][][true]`]);
+    // The 15,000-character value is cut at 2,000 on the way in, then the comment at its own 2,000.
+    const [text] = threadTexts(a.id);
+    expect(text).toBe(`[deep][][true][${'y'.repeat(2_000 - '[deep][][true]['.length)}`);
     // The waiting run kept only what the rule names, never the whole body.
     expect(logged.join('')).not.toContain('yyyyyyyyyy');
   });
