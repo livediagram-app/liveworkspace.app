@@ -19,6 +19,7 @@ import {
 } from '@liveplanner/items';
 import type { AnswerValue } from './answers';
 import { effectiveTarget } from './mapping';
+import { priorityOfPick } from './built-in-targets';
 import {
   promptOf,
   questionsOf,
@@ -82,8 +83,11 @@ export function asOption(pick: string, field: Pick<CustomFieldDef, 'options'>): 
 // `value` as `field` keeps it.
 function fieldValue(q: FormQuestion, value: AnswerValue, field: CustomFieldDef): ItemFieldValue {
   switch (field.kind) {
+    // The card's own Priority keeps a level's id (built-in-targets.ts); a Choice field the option as it spells it.
     case 'choice':
-      return asOption(value as string, field);
+      return field.id === 'priority'
+        ? priorityOfPick(value as string)
+        : asOption(value as string, field);
     // A level as its id, "high" (item-types.md "Risk"): fieldTakes maps only a question whose every option is one,
     // and the answer is one of its options.
     case 'risk':

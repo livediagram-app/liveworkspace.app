@@ -30,6 +30,7 @@ import {
   UNTITLED_FORM,
 } from './limits';
 import { isBuiltInFixedId } from './fixed';
+import { isBuiltInTargetId } from './built-in-targets';
 import { checkAnswer } from './answers';
 import {
   CALLOUT_TONES,
@@ -96,7 +97,9 @@ function readTarget(v: unknown): AnswerTarget | undefined {
   if (v['to'] === 'title') return { to: 'title' };
   if (v['to'] === 'field' && typeof v['fieldId'] === 'string') {
     const fieldId = v['fieldId'];
-    if (CUSTOM_FIELD_ID_PATTERN.test(fieldId)) return { to: 'field', fieldId };
+    // A custom field's id, or a built-in an answer may go to (built-in-targets.ts).
+    if (CUSTOM_FIELD_ID_PATTERN.test(fieldId) || isBuiltInTargetId(fieldId))
+      return { to: 'field', fieldId };
   }
   // Description is the default, so it is never stored.
   return undefined;

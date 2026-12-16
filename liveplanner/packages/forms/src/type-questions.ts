@@ -13,6 +13,7 @@ import {
 } from '@liveplanner/items';
 import { PROMPT_MAX, QUESTIONS_MAX, RATING_SCALE_MAX, RATING_SCALE_MIN } from './limits';
 import { effectiveTarget, titleTakenBy } from './mapping';
+import { builtInTargetField } from './built-in-targets';
 import { questionsOf, type FormDefinition, type FormQuestion, type QuestionType } from './model';
 import { readOptions } from './read';
 
@@ -50,12 +51,22 @@ export const TYPE_QUESTION_KINDS: Partial<Record<CustomFieldKind, QuestionType>>
 export type TypeQuestionField =
   { kind: 'title' } | { kind: 'description' } | { kind: 'field'; field: CustomFieldDef };
 
-// The fields of `type` a form can ask for, in order: Title, Description (when the type has it), then each custom
-// field of a kind in the table, in the type's field order.
+// The built-ins a form asks for, each as its stand-in (built-in-targets.ts): Priority a Single Choice of the four
+// levels, Start and Due a Date. The built-in Labels and Checklist have no options to offer a respondent, so none is
+// asked for (Answer Goes To still maps one).
+export const TYPE_QUESTION_BUILT_INS: readonly string[] = ['priority', 'start', 'due'];
+
+// The fields of `type` a form can ask for, in order: Title, Description (when the type has it), then each of
+// TYPE_QUESTION_BUILT_INS and each custom field of a kind in the table, in the type's field order.
 export function typeQuestionFields(type: ItemTypeDef): TypeQuestionField[] {
   const out: TypeQuestionField[] = [{ kind: 'title' }];
   if (type.fields.includes('description')) out.push({ kind: 'description' });
   for (const id of type.fields) {
+    const builtIn = TYPE_QUESTION_BUILT_INS.includes(id) ? builtInTargetField(type, id) : undefined;
+    if (builtIn) {
+      out.push({ kind: 'field', field: builtIn });
+      continue;
+    }
     const field = type.custom?.find((f) => f.id === id);
     if (!field || isNewerField(field) || !TYPE_QUESTION_KINDS[field.kind]) continue;
     if (field.kind === 'duration' && field.timeSpent) continue;

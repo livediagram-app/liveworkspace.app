@@ -10,11 +10,14 @@ import {
   canGoToTitle,
   columnForType,
   destinationType,
+  fieldTakes,
   formStarter,
+  isBuiltInTargetId,
   newFieldFor,
   questionsOf,
   setTarget,
   starterBaseType,
+  targetFieldsOf,
   type FormDefinition,
   type FormQuestion,
 } from '@liveplanner/forms';
@@ -291,7 +294,13 @@ export function setGoesTo(d: FormDraft, q: FormQuestion, goesTo: string): FormRe
       'goes_to_needs_board',
       'Responses go nowhere yet: set respondsTo to a board before mapping answers to card fields.',
     );
-  let field = type.custom?.find((f) => f.label.trim().toLowerCase() === where.toLowerCase());
+  // A custom field by its name, else a built-in an answer may go to (Priority, Start, Due, Labels, Checklist): an
+  // answer for Priority is the card's own Priority, never a second field of that name (Work Tracker 1889).
+  let field =
+    type.custom?.find((f) => f.label.trim().toLowerCase() === where.toLowerCase()) ??
+    targetFieldsOf(type).find(
+      (f) => isBuiltInTargetId(f.id) && f.label.trim().toLowerCase() === where.toLowerCase(),
+    );
   // One source per field: a field set automatically takes no answer (forms.md "Filled in automatically").
   if (field && d.form.destination!.fixed?.[field.id])
     return refuse(
@@ -317,6 +326,12 @@ export function setGoesTo(d: FormDraft, q: FormQuestion, goesTo: string): FormRe
     return refuse(
       'field_does_not_fit',
       `The ${type.label} field "${field.label}" is hidden from the card type: show it again with change_card_types, or name another field.`,
+    );
+  // The built-in Priority keeps only one of its four levels (the other built-ins take every answer their kind maps).
+  if (field?.id === 'priority' && !fieldTakes(q, field))
+    return refuse(
+      'field_does_not_fit',
+      `${field.label} takes Urgent, High, Medium or Low: give "${q.prompt}" those options (and no Other), or name another field.`,
     );
   if (field && q.other && (field.kind === 'choice' || field.kind === 'multichoice'))
     return refuse(
