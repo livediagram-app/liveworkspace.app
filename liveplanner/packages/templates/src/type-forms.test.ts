@@ -147,6 +147,11 @@ describe('which types are suggested', () => {
     expect(typeFormName(task)).toBe('Task Form');
     expect(typeFormName(type('candidate', 'Candidate'))).toBe('Job Application Form');
     expect(typeFormName(type('x', '  '))).toBe('Card Form');
+    // A template's copy of a ready-made type, or one made by hand, is named by its name.
+    expect(typeFormName(type('sb-bug', 'Bug'))).toBe('Bug Report Form');
+    expect(typeFormName(type('hp-candidate', 'Candidate'))).toBe('Job Application Form');
+    expect(typeFormName(type('t-1', 'Feature'))).toBe('Feature Request Form');
+    expect(typeFormName(type('constructor', 'Constructor'))).toBe('Constructor Form');
     expect(typeFormQuestions(task)).toEqual(['short', 'paragraph', 'single', 'date']);
   });
 });

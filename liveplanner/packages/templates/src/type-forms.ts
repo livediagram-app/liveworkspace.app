@@ -20,10 +20,12 @@ import { boardsOf } from './form-start';
 // The most For You forms Start Planning offers: a plan with many card types never floods Forms.
 export const TYPE_FORMS_MAX = 3;
 
-// A form's name for a ready-made type whose responses have a better name than "<Type> Form", by type id.
+// A form's name for a type whose responses have a better name than "<Type> Form", by type id or, for a template's
+// copy (`sb-bug`, `hp-candidate`) or a type made by hand, by its name.
 const TYPE_FORM_NAMES: Readonly<Record<string, string>> = {
   bug: 'Bug Report Form',
   candidate: 'Job Application Form',
+  feature: 'Feature Request Form',
   ticket: 'Support Request Form',
 };
 
@@ -44,7 +46,13 @@ export type SuggestedTypeForm = {
 
 // What a form for `type` is called: its ready-made name, else "<Type> Form".
 export function typeFormName(type: Pick<ItemTypeDef, 'id' | 'label'>): string {
-  return (TYPE_FORM_NAMES[type.id] ?? `${type.label.trim() || 'Card'} Form`).slice(0, NAME_MAX);
+  const label = type.label.trim();
+  const named = Object.hasOwn(TYPE_FORM_NAMES, type.id)
+    ? TYPE_FORM_NAMES[type.id]
+    : Object.hasOwn(TYPE_FORM_NAMES, label.toLowerCase())
+      ? TYPE_FORM_NAMES[label.toLowerCase()]
+      : undefined;
+  return (named ?? `${label || 'Card'} Form`).slice(0, NAME_MAX);
 }
 
 type PlacedBoard = { tab: Tab; setup: PlanBoardSetup };
