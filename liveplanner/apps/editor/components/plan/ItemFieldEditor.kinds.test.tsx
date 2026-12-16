@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ITEM_TYPES, type Item, type ItemTypeDef } from '@liveplanner/items';
 import { ItemFieldEditor, labelsItsControl, type ItemFieldContext } from './ItemFieldEditor';
 import { customKindPill, isBuiltInKindPill } from './CustomKindPill';
@@ -272,6 +272,16 @@ describe('an Image field', () => {
       (b) => b.getAttribute('aria-label') ?? b.textContent,
     );
     expect(order).toEqual(['Rotate Left', 'Rotate Right', 'Flip', 'Replace', 'Remove']);
+    // One line however narrow: the row never wraps, and in a narrow column (the Details side) Replace and Remove are
+    // their icons, named by aria-label, their words shown only where the row's container has room.
+    const row = group.parentElement!;
+    expect(row.className).not.toContain('flex-wrap');
+    expect(row.parentElement!.className).toContain('@container/picture-row');
+    for (const name of ['Replace', 'Remove']) {
+      const word = within(screen.getByRole('button', { name })).getByText(name);
+      expect(word.className).toContain('hidden');
+      expect(word.className).toContain('@min-[18rem]/picture-row:inline');
+    }
     fireEvent.click(screen.getByRole('button', { name: 'Rotate Right' }));
     expect(api.turn).toHaveBeenCalledWith(SCOPE, 'img_1', 'right', undefined);
     expect(await screen.findByText('Rotating…')).toBeTruthy();

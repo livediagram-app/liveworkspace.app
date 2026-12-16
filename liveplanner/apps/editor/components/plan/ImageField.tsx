@@ -6,7 +6,7 @@
 // authenticated fetch (apiImageUrl), so a picture shown on a board and in its panel is fetched once.
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { storedImageIds, type ItemFieldValue } from '@liveplanner/items';
-import { Button, lucideGlyph } from '@liveplanner/ui';
+import { Button, lucideGlyph, Tooltip } from '@liveplanner/ui';
 import {
   lucideImage,
   lucideImagePlus,
@@ -41,6 +41,12 @@ const imageIdOf = (value: ItemFieldValue | undefined): string | null =>
 
 const QUIET_BUTTON =
   'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none pointer-coarse:h-11 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50';
+
+// Under the picture, a button's word shows only where the row has room for every word on one line (Work Tracker 1903:
+// the card panel's Details column is about 176 px); narrower, the button is its icon, named by its tooltip and
+// aria-label, so the row never wraps.
+const ROW_BUTTON = `${QUIET_BUTTON} min-w-8 justify-center pointer-coarse:min-w-11`;
+const ROW_WORD = 'hidden whitespace-nowrap @min-[18rem]/picture-row:inline';
 
 /** The card panel's Image field: a drop zone to add a picture, or the picture with its turns, Replace and Remove. */
 export function ImageFieldControl({
@@ -239,47 +245,65 @@ export function ImageFieldControl({
         ) : null}
       </div>
       {disabled ? null : (
-        // The turns on the left, Replace and Remove on the right (Work Tracker 1903), still on the right when a narrow
-        // column (the card panel's Details side) wraps them onto a second line.
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <PictureTurnButtons
-            turning={turns.turning}
-            disabled={!scope || uploading || shown.state !== 'shown'}
-            onTurn={(turn) => {
-              setError(null);
-              setLimit(null);
-              void turns.run(imageId, turn, (image) => onSave(image.id));
-            }}
-          />
-          <div className="ml-auto flex items-center gap-1">
-            <Button
-              variant="none"
-              className={QUIET_BUTTON}
-              disabled={!canUpload}
-              busy={uploading || turns.turning !== null}
-              onClick={choose}
-            >
-              <ReplaceIcon />
-              Replace
-            </Button>
-            {uploading ? (
-              cancelButton
-            ) : (
-              <Button
-                variant="none"
-                className={QUIET_BUTTON}
-                busy={turns.turning !== null}
-                onClick={() => {
-                  setError(null);
-                  setLimit(null);
-                  turns.clear();
-                  onSave(undefined);
-                }}
-              >
-                <RemoveIcon />
-                Remove
-              </Button>
-            )}
+        // The turns on the left, Replace and Remove on the right (Work Tracker 1903), always on one line: a narrow
+        // column (the card panel's Details side) draws Replace and Remove as their icons (ROW_WORD).
+        <div className="@container/picture-row">
+          <div className="flex items-center justify-between gap-2">
+            <PictureTurnButtons
+              turning={turns.turning}
+              disabled={!scope || uploading || shown.state !== 'shown'}
+              onTurn={(turn) => {
+                setError(null);
+                setLimit(null);
+                void turns.run(imageId, turn, (image) => onSave(image.id));
+              }}
+            />
+            <div className="ml-auto flex items-center gap-1">
+              <Tooltip label="Replace">
+                <Button
+                  variant="none"
+                  aria-label="Replace"
+                  className={ROW_BUTTON}
+                  disabled={!canUpload}
+                  busy={uploading || turns.turning !== null}
+                  onClick={choose}
+                >
+                  <ReplaceIcon />
+                  <span className={ROW_WORD}>Replace</span>
+                </Button>
+              </Tooltip>
+              {uploading ? (
+                <Tooltip label="Cancel Upload">
+                  <button
+                    type="button"
+                    aria-label="Cancel Upload"
+                    className={ROW_BUTTON}
+                    onClick={cancelUpload}
+                  >
+                    <CancelIcon />
+                    <span className={ROW_WORD}>Cancel</span>
+                  </button>
+                </Tooltip>
+              ) : (
+                <Tooltip label="Remove">
+                  <Button
+                    variant="none"
+                    aria-label="Remove"
+                    className={ROW_BUTTON}
+                    busy={turns.turning !== null}
+                    onClick={() => {
+                      setError(null);
+                      setLimit(null);
+                      turns.clear();
+                      onSave(undefined);
+                    }}
+                  >
+                    <RemoveIcon />
+                    <span className={ROW_WORD}>Remove</span>
+                  </Button>
+                </Tooltip>
+              )}
+            </div>
           </div>
         </div>
       )}
