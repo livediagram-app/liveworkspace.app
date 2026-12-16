@@ -199,6 +199,21 @@ export async function readItems(env: PlanEnv, projectId: string, ids: string[]):
   return (res.results ?? []).map(itemFromRow);
 }
 
+// The cards whose fields name `id` anywhere (a merge's links, docs/specs/026-plan/items.md "Merging cards"): the id
+// as a JSON string, so a card id inside a longer one never matches. The caller reads which field holds it.
+export async function readItemsMentioning(
+  env: PlanEnv,
+  projectId: string,
+  id: string,
+): Promise<Item[]> {
+  const res = await env.PLAN_DB.prepare(
+    `SELECT ${COLUMNS} FROM items WHERE plan_id = ? AND instr(fields, ?) > 0`,
+  )
+    .bind(projectId, JSON.stringify(id))
+    .all<ItemRow>();
+  return (res.results ?? []).map(itemFromRow);
+}
+
 // Every card write raises the store's rev and marks the project saved (`saved_at`), as a tab write does: a card is
 // part of the project, so the Explorer's "Updated" line, its snapshot (docs/specs/006-project/project-snapshots.md:
 // a board draws its cards) both follow it. Both in the projects statement the write runs anyway.

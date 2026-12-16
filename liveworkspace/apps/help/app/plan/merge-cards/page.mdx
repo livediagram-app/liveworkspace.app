@@ -1,0 +1,55 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Merge Cards',
+  description:
+    'Merge one card into another: compare them side by side, pick each field from either card (or keep both lists), and move comments and links to the card you keep.',
+  path: '/help/plan/merge-cards/',
+});
+
+<ArticleLayout
+  path="plan/merge-cards"
+  title="Merge Cards"
+  description="Two cards about the same thing become one, and you choose what it keeps."
+  categoryTitle="Plan"
+  categorySlug="plan"
+>
+
+When two [cards](/help/plan/cards/) describe the same thing, say the same bug reported twice, **merge** one into the other. You compare them side by side, pick each field from either card, and the card you merge away goes to the Trash. Its comments and the links other cards have to it move to the card you keep, so nothing is lost. Nothing is guessed for you: every value the kept card ends with is one you saw and left picked.
+
+## Start a Merge
+
+- Right-click a card (or hold your finger on it on a phone) and choose **Merge Into…**, or choose **Merge Into…** from the **⋯** menu in an open card. Then pick the card to keep. A card someone else is editing can't be picked until they're done.
+- Or [select](/help/plan/select-cards/) exactly two cards on a board and press **Merge…** in the selection bar. The first of the two on the board is merged into the other; **Swap Sides** turns that round.
+
+## Pick What the Kept Card Keeps
+
+The merge view shows the two cards side by side: the one going to the Trash on the left, the one you keep on the right. Each field the two cards hold differently gets a row, marked with an amber dot, and each side of the row is a choice:
+
+- Pick the **left** or the **right** value. For a field the kept card leaves empty, the other card's value starts picked; otherwise the kept card's does.
+- On a list (labels, checklist rows, attachments and pictures, people, linked cards), **Keep Both** keeps every entry from both cards, the kept card's first, each once: a label with the same name, a checklist row with the same text or a file already there isn't added twice. When both lists together are more than a card can hold, Keep Both is turned off and says so.
+- With the keyboard, Tab moves between rows and the arrow keys move between a row's choices.
+
+Fields the two cards already agree on fold away under "**3 fields match**"; open it to check them. Swap Sides keeps the card on the other side instead.
+
+When the two cards are of **different types**, only the fields both types share are offered. A field only the other type has (a Bug's Severity on a Task, say) can't be carried over, and the view names each one, so you know it stays on the merged-away card in the Trash.
+
+## What Moves Over
+
+Under **Moves Over**, the view says what happens without a choice:
+
+- **Comments**: every comment thread on the merged-away card is added to the kept card too, with its replies in date order. A thread already on both shows once.
+- **Links**: a card linking to the merged-away card (in a Parent, Related, Blocked By or any other card field) links to the kept card instead. A field that can't hold the kept card's type (a Parent that takes Projects only, when you keep a Task) keeps its link to the merged-away card, and the view says which.
+
+Press **Merge Cards**. The kept card opens with its new values, and its **Activity** tab reads "Merged TSK-12 into this card". The merged-away card goes to the [Trash](/help/plan/cards/), where its Activity reads "Merged into TSK-8".
+
+## Undo a Merge
+
+A merge is one step: one **Undo** puts both cards and every moved link back as they were, and brings the merged-away card out of the Trash. Comment threads added to the kept card stay on both cards. Restoring the merged-away card from the Trash later brings it back on its own, without undoing the kept card's values.
+
+## Who Can
+
+Only an Editor of the whole plan can merge, since a merge changes two cards and every card that links to them. A Participant or Viewer doesn't see **Merge Into…**, and a link that opens one tab of the plan can't merge. Everyone viewing the board sees the merge land as one change, never half of it.
+
+</ArticleLayout>

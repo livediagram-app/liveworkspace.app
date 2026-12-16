@@ -553,6 +553,7 @@ export function EditorView() {
                                                     </ChangesetRevealContext.Provider>
                                                     {ctx.plan.openItemId ||
                                                     ctx.plan.editingType ||
+                                                    ctx.plan.merging ||
                                                     ctx.plan.requiredFields ? (
                                                       // Its own boundary: a card that fails to draw must not take the board
                                                       // with it (load-recovery.md "Offline"), and closes (PlanSheetsArea).

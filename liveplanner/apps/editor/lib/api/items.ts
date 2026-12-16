@@ -172,13 +172,18 @@ async function postInChunks(
   // What every request carries beside its items (a tally's Votes field).
   extra: Record<string, unknown> = {},
   confirm = false,
+  // What only the first request carries (a merge, which names the cards its first part holds).
+  firstExtra: Record<string, unknown> = {},
 ): Promise<ItemWriteAnswer> {
   const answer: ItemWriteAnswer = { upserts: [], removed: [], rev: -1 };
+  let first = true;
   for (const items of createBatches(entries)) {
+    const own = first ? firstExtra : {};
+    first = false;
     const res = await apiFetch(itemsUrl(scope, path, confirm), {
       method: 'POST',
       headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
-      body: JSON.stringify(undoBody({ items, ...extra }, undo)),
+      body: JSON.stringify(undoBody({ items, ...extra, ...own }, undo)),
     });
     const partial = res.ok ? null : await landedOf(res);
     try {
@@ -269,6 +274,8 @@ export async function writeItem(
         write.undo,
         {},
         confirm,
+        // A merge (docs/specs/026-plan/items.md "Merging cards"): the api moves the threads and records it.
+        write.merge ? { merge: write.merge } : {},
       );
     case 'move':
       return one(

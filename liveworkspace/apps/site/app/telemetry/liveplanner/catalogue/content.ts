@@ -761,6 +761,16 @@ export const PLAN_CARDS_SELECTED = chart(
   'A selection of several cards started on a board, to move or change them together. Once per selection, not per card.',
 );
 
+// Merging cards (docs/specs/026-plan/items.md "Merging cards", in the liveplanner folder): one card folded into
+// another from Merge Into… or the selection bar, picking each property from either side.
+export const PLAN_CARDS_MERGED = chart(
+  'Plan',
+  'Merged',
+  'Cards Merged',
+  'One card merged into another, its picked values, comments and links moved to the kept card and itself sent to the Trash.',
+  { types: ['Cards'] },
+);
+
 export const PLAN_SAVED_FILTERS_USED = chart(
   'Plan',
   'Used',
@@ -1758,6 +1768,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_REMOVED,
   PLAN_HIDDEN_VALUES,
   PLAN_CARDS_SELECTED,
+  PLAN_CARDS_MERGED,
   PLAN_SAVED_FILTERS_USED,
   PLAN_SAVED_FILTERS_RENAMED,
   PLAN_FLAGS,

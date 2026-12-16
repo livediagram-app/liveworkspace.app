@@ -355,6 +355,43 @@ describe('readStoredHistory', () => {
     ).toEqual({ at: 5, by: SAM, tag: 'session', changes: [outcome] });
   });
 
+  // docs/specs/026-plan/items.md "Merging cards": each side names the other card by number and title.
+  it('reads a merge back on either card, and leaves out one without its other card', () => {
+    const merged = { kind: 'merged', from: { ref: 'TSK-12', title: 'Login broken' } };
+    const into = { kind: 'mergedInto', into: { ref: 'TSK-8', title: 'Login fails' } };
+    const bad = [
+      { kind: 'merged' },
+      { kind: 'merged', from: 'TSK-12' },
+      { kind: 'mergedInto', into: { ref: 'TSK-8' } },
+      { kind: 'mergedInto', into: { title: 'x' } },
+    ];
+    expect(
+      readStoredHistory({
+        ...row,
+        tag: undefined,
+        changes: JSON.stringify([merged, into, ...bad]),
+      }),
+    ).toEqual({ at: 5, by: SAM, changes: [merged, into] });
+  });
+
+  it('keeps two merges into one card grouped as two, by the card each came from', () => {
+    const at = 1_000_000;
+    const grouped = groupHistory([
+      { at: at + 1000, by: SAM, changes: [{ kind: 'merged', from: { ref: 'TSK-2', title: 'B' } }] },
+      { at, by: SAM, changes: [{ kind: 'merged', from: { ref: 'TSK-1', title: 'A' } }] },
+    ]);
+    expect(grouped[0]!.changes).toHaveLength(2);
+    const into = groupHistory([
+      {
+        at: at + 1000,
+        by: SAM,
+        changes: [{ kind: 'mergedInto', into: { ref: 'TSK-2', title: 'B' } }],
+      },
+      { at, by: SAM, changes: [{ kind: 'mergedInto', into: { ref: 'TSK-1', title: 'A' } }] },
+    ]);
+    expect(into[0]!.changes).toEqual([{ kind: 'mergedInto', into: { ref: 'TSK-2', title: 'B' } }]);
+  });
+
   it('skips a row that does not parse', () => {
     expect(readStoredHistory({ ...row, at: '5' })).toBeNull();
     expect(readStoredHistory({ ...row, by: '{' })).toBeNull();

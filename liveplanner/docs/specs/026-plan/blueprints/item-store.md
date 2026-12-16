@@ -1089,6 +1089,74 @@ side's length and branch. An item step's closures send the inverse writes (`inve
 the touched keys, the old status and neighbour, a delete for a create, a restoring create for a delete, one `patches` of each item's inverse for a `patches`, and for a `moves` one `moves` putting each card back before the card it sat before (`inverseMoves`: the cards restored from the last in each column to the first, so each one's old neighbour is back in place first; a card that had no status then loses it in one `patches`)), and redo
 replays the write with the keys the first write was given. Votes push nothing.
 
+## Merging cards
+
+Derived from [Items](../items.md) "Merging cards" (Work Tracker 1902). No new table, secret or binding: a merge is a
+`patches` write carrying a marker, and its threads ride the existing `card_thread_links`.
+
+### Pure core (`packages/items/src/card-merge.ts`)
+
+- `mergePlanOf(keep, from, types, items)` answers the merge view: `rows` (a `MergeRow` per field both types offer
+  with the same kind, built-in or custom by id, whose values differ: `kind` for drawing, `list` for Keep Both,
+  `bothOff` past the field's limit, `fromOff` for a status the kept type leaves out or an empty side of a required
+  field, `initial`), `matching` (the folded fields), `notCarried` (the merged-away type's own filled fields) and
+  `links` (cards holding `from` in a Card field, `movable` when the field's `linkTypesOf` takes the kept type). A
+  Card value is trimmed of the pair's ids before comparing; a long text also compares its `<field>Rich` runs. Not
+  offered: comments, votes, Votes, Comments and Calculated fields, a Time Spent duration, archived, flagged, example,
+  statusSince, repeat, trashedFrom.
+- `bothValues(kind, keep, from, selfId)`: Keep Both's list, the kept entries first, deduplicated by `entryKey`
+  (labels and options lowercased, checklist rows by text, objects by id); one cover among attachments.
+- `mergePatches(keep, from, plan, picks, types, items)`: the write, in this order so a chunked send carries the pair
+  (and the marker) in its first request: the kept card's patch (`mergeKeepPatch` plus the removal of its own link to
+  `from`), the merged-away card's `{ status: 'trash', trashedFrom }`, then `mergeLinkPatches` (one patch per linking
+  card, each Card field rewritten `from` to keep once, the self link dropped, an unmovable field left).
+- `readItemMerge(raw)`: the body's `merge`, null when absent, `'invalid'` unless two different ids.
+- `ItemWrite` `patches` gains `merge?: ItemMerge`; `inverseItemWrites` never carries it (Undo is a plain `patches`),
+  redo replays it.
+- History: `ItemHistoryChange` gains `{ kind: 'merged', from: { ref, title } }` and
+  `{ kind: 'mergedInto', into: { ref, title } }` (title cut to 80), read back only with both names
+  (`mergeChangeReads`); grouping keys them `merged:<ref>` and `mergedInto`.
+
+### Api (`apps/api/src/routes/item-merge.ts`, wired into `item-patches-route.ts`)
+
+`POST /items/patches` with `merge`: after the usual reads and the scope check, `prepareMerge` refuses an agent's
+token (403), a tab-scoped link (403 `merge_needs_every_card`), a non-Editor (403), a write that does not trash
+`from` (400 `merge_invalid`) and a missing card (404); an unreadable marker is 400. It then reads every card naming
+`from` (`readItemsMentioning`: `instr(fields, '"<id>"')`, one query) and adds `mergeLinkPatches` for the cards the
+editor did not send, so a link made a moment before moves too. When no patch touches the kept card (the two matched,
+or every pick was its own) it puts an empty one first, and the route stamps the kept card (`mergeStamped`: now, by the
+caller) so its `merged` entry is always written, at this write's time. `writeItemsWithRetry` takes
+`history.extra(after)`, put before the field changes of the kept card's (`merged`) and the merged-away card's
+(`mergedInto`) entries. Once the write lands with `from` in it, `moveMergedThreads` adds the kept card to each
+thread on `from` not already on it, as Add Thread to Card does (`linkThread`, then the home's `addCard` change,
+locally or through `PlanRoom.threadWrite`; an `addCard` refused unlinks again). A refusal (20 cards, 50 threads, a
+home gone) leaves the thread on `from` alone, logged `[items] merge.thread.kept`. Logs: `[items] merge.refused`
+`{ error }`, `[items] merge.links.added` `{ count }`, `[items] merged` `{ projectId, cards, threads }`.
+
+### Editor
+
+- `usePlanSlice` holds `merging: { from, keep | null } | null` with `pickMergeKeep`, `swapMerge`, `closeMerge`;
+  the context offers `startMerge(fromId, keepId?)` and `mergeItems(merge, patches)` only to an Editor on a session
+  that is not tab-scoped. `mergeItems` sends the one write, opens the kept card and tracks `Plan · Merged · Cards`.
+- `PlanSheetsHost` draws `components/plan/merge/MergeCardsFlow` first while `merging` is set: the `CardPickerDialog`
+  (other live cards, a locked one off, wearing `mergeIntoHeroArt`), then `MergeCardsDialog` (a `HeroDialogHeader`
+  wearing `mergeViewHeroArt`, both in `apps/editor/components/plan/merge/MergeHeroArt.tsx`, held to the art rules in `hero-art-rules.test.tsx`;
+  a fixed `sm:h-[min(46rem,88vh)]` so picks never resize it; `NoBreakRefs` keeps card numbers whole) keyed by the pair (Swap Sides remounts it, resetting
+  the picks). Rows are `role="radiogroup"` with roving `tabIndex` radios (arrow keys move and pick); values draw
+  through `MergeValue` and the Activity tab's `ValueChip`; words live in `merge-words.ts`.
+- Entries: `PlanCardMenu` `onMerge` (before Trash), `ItemPanelMenu` `onMerge` (an Editor's, not on a trashed card),
+  `BoardSelectionBar` **Merge…** at exactly two (board reading order: the first merged into the second).
+- `useEditorPlanData` refetches threads after an own merge write; the room's thread ops tell everyone else.
+- `lib/api/items.ts` `postInChunks(…, firstExtra)` carries the marker on the first request only.
+- Offline: `threadsAfterItemWrite` adds the kept card to the merged-away card's threads in the record, within
+  `CARD_THREADS_MAX`.
+
+### Edge cases
+
+- A link the api added (the race above) is not in the editor's inverse, so Undo leaves that one link on the kept card.
+- Either card trashed or deleted by someone else while the view is open closes it (`MergeCardsFlow`).
+- A merge refused part-way (a chunked write) lands nothing past the refusal, as any `patches` write.
+
 ## Repeats
 
 Derived from [Items](../items.md) "Repeating cards".

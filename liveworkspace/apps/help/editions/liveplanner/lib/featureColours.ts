@@ -21,6 +21,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'card-rules': '#b45309',
   'card-templates': '#0e7490',
   'select-cards': '#4338ca',
+  'merge-cards': '#0f766e',
   'card-activity': '#be185d',
   'session-tabs': '#6d28d9',
   'set-up-a-session': '#475569',

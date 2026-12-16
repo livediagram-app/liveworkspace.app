@@ -144,6 +144,16 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M6 5.6l1.2 1.1 2-2.2M6 12.6l1.2 1.1 2-2.2M12 5.5h6M12 12.5h6M7 19.25h11" />
     </Glyph>
   ),
+  // Two cards, the left one's arrow folding into the right one: one card merged into another.
+  'merge-cards': (
+    <Glyph>
+      <rect x="2.5" y="4" width="8" height="10" rx="1.2" />
+      <rect x="13.5" y="10" width="8" height="10" rx="1.2" strokeWidth="2.2" />
+      <path d="M6.5 14v2.5a2 2 0 002 2h3" />
+      <path d="M10 16.5l2 2-2 2" />
+      <path d="M5 7.5h3M16 13.5h3M16 16.5h3" />
+    </Glyph>
+  ),
   // A card with a clock turning back over its corner: the card's own history.
   'card-activity': (
     <Glyph>

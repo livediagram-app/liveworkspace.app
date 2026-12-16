@@ -19,6 +19,8 @@ describe('aiRunWords', () => {
     ['Restored by AI', [{ kind: 'unarchived' }]],
     ['Flagged by AI', [{ kind: 'flagged' }]],
     ['Unflagged by AI', [{ kind: 'unflagged' }]],
+    ['Edited by AI', [{ kind: 'merged', from: { ref: 'TSK-2', title: 'B' } }]],
+    ['Edited by AI', [{ kind: 'mergedInto', into: { ref: 'TSK-1', title: 'A' } }]],
   ])('reads %s', (words, changes) => {
     expect(aiRunWords(run(changes))).toBe(words);
   });

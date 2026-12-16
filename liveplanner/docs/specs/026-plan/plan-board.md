@@ -665,7 +665,7 @@ In Plan mode:
 - **Right-click a card** for its menu (icon-left rows in sentence case, **Trash** last and styled as the rest, as the item panel's ⋯ menu): **Open**, **Duplicate** (a copy right after it, without its votes, the built-in's or any Votes field's; a new card, so its Age starts at the copy and it is never an example card),
   **Archive** (or **Restore**; [Items](items.md#archive)),
   **Edit Card Type** (the card's type in the type editor),
-  **Move to** another column of the board (on an All Cards board a state any board names, on an Archive board none, as the selection bar's Move To), **Select** (starts [selecting several cards](#several-cards-at-once) with this one), and **Trash** (to the [Trash](items.md#trash), restorable there). Someone who may only view gets
+  **Move to** another column of the board (on an All Cards board a state any board names, on an Archive board none, as the selection bar's Move To), **Select** (starts [selecting several cards](#several-cards-at-once) with this one), **Merge Into…** (an Editor's: [Merging cards](items.md#merging-cards)), and **Trash** (to the [Trash](items.md#trash), restorable there). Someone who may only view gets
   Open alone; a Participant gets Open, Duplicate, Move to, Select and Flag (or Remove Flag), as the item panel's ⋯ menu gives it; a face-down card has no menu. It is the shared context menu, so it opens at the pointer, stays
   inside the window as it grows and is a bottom sheet on a phone, as the element menu is.
 - **Open an item**: clicking a card opens the **item panel**, a wide modal over the canvas, arranged as its type's
@@ -747,7 +747,7 @@ In Plan mode:
     always opens the card as its sheet, whatever the preference says, as that layout already fills it. Pressing
     it is tracked as `UI · Toggled · CardMaximisedOn` or `CardMaximisedOff`, before the preference is saved.
   - **Header**: the type (a picker, with its glyph), the key, a **⋯** menu of **Duplicate** (a copy right after
-    it, without its votes, as the card menu's), **Flag** (or **Remove Flag**), **Archive** (or **Restore**) and **Edit Card Type** (closing the panel and opening the card's type in the type
+    it, without its votes, as the card menu's), **Flag** (or **Remove Flag**), **Archive** (or **Restore**), **Merge Into…** (an Editor's: [Merging cards](items.md#merging-cards)) and **Edit Card Type** (closing the panel and opening the card's type in the type
     editor), then, after a separator, **Copy Card Link** (the card's address, below) and **Help** (opening the Cards article), then, after another, **Trash** (to the Trash) at the bottom of the list, as icon-left rows, then **Maximise Card** on a desktop (above), then the close button. Someone who
     may only view gets a ⋯ of Copy Card Link and Help.
   - **Its address**: while a card is open, the page's address names it beside the tab pin, as
@@ -1007,6 +1007,8 @@ change them together.
     **Clear** empties it on them all.
   - **Flag** (or **Remove Flag**, when every selected card is flagged).
   - **Archive** (or **Restore**, when every selected card is archived) and **Move to Trash**: an Editor's alone.
+  - **Merge…**, only when exactly two cards are selected: opens the merge view on them, the first in the board's reading
+    order merged into the other (Swap Sides flips them) ([Merging cards](items.md#merging-cards)). An Editor's alone.
   - A card whose type does not offer the field changed (Assign on a Note with no Assignee) is left as it is, and so
     is one the change cannot take: a card already holding a card's most labels (12) is given no other, and **Clear**
     leaves a field its type requires as it is, so the rest of the selection still changes in the one write; a

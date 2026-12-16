@@ -42,6 +42,22 @@ describe('writeItem patches', () => {
     expect(answer.rev).toBe(2);
   });
 
+  // items.md "Merging cards": the merge rides the first request alone, which holds the two cards.
+  it('carries a merge on its first request only', async () => {
+    const fetch = vi.fn(async (_url: string, init: RequestInit) => {
+      const { items } = sentJson(init) as { items: { id: string }[] };
+      return Response.json({ items: items.map((i) => ({ id: i.id, rev: 2 })), rev: 1 });
+    });
+    vi.stubGlobal('fetch', fetch);
+    const patches = Array.from({ length: ITEM_BULK_MAX + 1 }, (_, n) => ({
+      id: `i${n}`,
+      patch: { set: { parent: 'i0' } },
+    }));
+    await writeItem(scope, { kind: 'patches', patches, merge: { keep: 'i0', from: 'i1' } }, by);
+    const sent = fetch.mock.calls.map(([, init]) => sentJson(init) as { merge?: unknown });
+    expect(sent.map((b) => b.merge)).toEqual([{ keep: 'i0', from: 'i1' }, undefined]);
+  });
+
   // A card's fields hold up to 64 KB (items.md "Limits", Work Tracker 944): 200 full ones would pass the api's 8 MB
   // request cap, so a batch is cut by size too.
   it('cuts a batch of large changes under the api’s request cap', async () => {
