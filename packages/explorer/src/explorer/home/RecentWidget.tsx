@@ -2,7 +2,8 @@
 
 // Recent on Home's dashboard (one-explorer.md "The movable widgets"): what the person opened or made lately and no
 // section above shows, newest first. Wide, app chips (each app's prism and logotype, with how many) over a grid
-// of preview cards; narrow, rows. Recent is the dashboard's elastic widget: beside a taller column it shows the whole
+// of the Explorer's file cards, compact (the dog-ear sheet, HomeFileCard); narrow, rows with the dog-ear thumbnail.
+// Recent is the dashboard's elastic widget: beside a taller column it shows the whole
 // rows of cards that fit the height it is given (never a cut card), at least two (four rows narrow); alone, three rows
 // of cards (eight rows narrow). The chosen chip is kept in this browser.
 
@@ -25,14 +26,17 @@ import { ThisBrowserItemMenu, useThisBrowserItems } from '../ThisBrowser';
 import { activityKind, type Activity } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelLink } from './DashPanel';
+import { DOG_EAR_OPEN, DogEar } from '../FileCard';
+import { ChangedDot, FileLineText, MarkBare, useFileFacts } from '../FileMarks';
+import { PRISM_MENU_BUTTON } from '../FolderPrism';
+import { DogEarThumb } from '../rows';
+import { COMPACT_NAME, HomeFileCard } from './HomeFileCard';
 import {
-  AiMark,
   HomeItemMenu,
   HomeItemName,
-  HomePreview,
+  HomeThumb,
   ItemLine,
   NameLead,
-  LiveMark,
   PinButton,
   useHomeItem,
   type LiveInfo,
@@ -47,8 +51,8 @@ const TAIL_MIN = 200;
 
 export const RECENT_APP_KEY = 'liveworkspace:explorer-home-recent-app';
 const readRecentApp = () => readStored(RECENT_APP_KEY);
-// A card's height and the gaps, for whole rows: the grid's rows are this tall.
-const CARD_H = 184;
+// A card's height and the gaps, for whole rows: the grid's rows are this tall (the compact dog-ear sheet's least height).
+const CARD_H = 196;
 const CARD_MIN_W = 188;
 const ROW_H = 60;
 const GAP = 12;
@@ -344,88 +348,74 @@ const RecentCard = memo(function RecentCard({
   wide: boolean;
   live: LiveInfo | null;
 }) {
+  const now = useNow();
+  if (wide)
+    return (
+      <HomeFileCard
+        item={item}
+        words={(place) => placeLine(activity, place, now)}
+        live={live}
+        pin
+      />
+    );
+  return <RecentRow item={item} activity={activity} />;
+});
+
+/** A narrow Recent's row: the List row's dog-ear thumbnail, the app's mark, the brand dot, the name and its bare marks
+ *  (Pinned left out: the pin button says it), when and where, the pin button and the menu. */
+function RecentRow({ item, activity }: { item: ShownItem; activity: Activity<Candidate> }) {
   const handle = useHomeItem(item);
   const { Link, bits, title } = handle;
   const now = useNow();
-  const line = placeLine(activity, bits.place?.label ?? null, now);
-  if (!wide)
-    return (
-      <div
-        data-item-card={item.id}
-        className="group relative min-w-0"
-        onContextMenu={handle.menu.onContextMenu}
-        {...handle.drag}
-      >
-        <Link
-          href={bits.href}
-          aria-label={title}
-          className={`flex min-h-14 min-w-0 items-center gap-3 rounded-[14px] p-2 pr-20 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
-        >
-          <span className="h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-100 dark:border-slate-700">
-            <HomePreview item={item} className="h-full w-full" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <NameLead item={item} />
-              <HomeItemName
-                handle={handle}
-                item={item}
-                className="text-sm font-semibold leading-5 text-[#17153a] dark:text-slate-100"
-              />
-              <AiMark item={item} />
-            </span>
-            <ItemLine>{line}</ItemLine>
-          </span>
-        </Link>
-        <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
-          <PinButton item={item} />
-          <HomeItemMenu handle={handle} item={item} />
-        </span>
-      </div>
-    );
+  const { marks, line } = useFileFacts(item);
+  const bare = marks.filter((mark) => mark.key !== 'pinned');
   return (
     <div
       data-item-card={item.id}
       className="group relative min-w-0"
-      style={{ height: '100%', minHeight: CARD_H }}
       onContextMenu={handle.menu.onContextMenu}
       {...handle.drag}
     >
       <Link
         href={bits.href}
         aria-label={title}
-        className={`flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-micro hover:border-brand-300 hover:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-brand-300)_25%,transparent),0_18px_36px_-16px_color-mix(in_oklab,var(--color-brand-600)_45%,transparent)] motion-safe:hover:-translate-y-0.5 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-brand-400/60 ${FOCUS_RING}`}
+        className={`flex min-h-14 min-w-0 items-center gap-3 rounded-[14px] p-2 pr-20 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
       >
-        <span className="relative block flex-1 border-b border-slate-100 dark:border-slate-700">
-          <HomePreview item={item} className="absolute inset-0 [&>*]:h-full [&>*]:w-full" />
-          {live && now ? (
-            <span className="pointer-events-none absolute left-2 top-2">
-              <LiveMark live={live} now={now} />
-            </span>
-          ) : null}
-        </span>
-        <span className="flex min-w-0 flex-col gap-0.5 px-3 py-2.5">
+        <HomeThumb item={item} />
+        <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
             <NameLead item={item} />
+            {line?.changed ? <ChangedDot className="size-[7px]" /> : null}
             <HomeItemName
               handle={handle}
               item={item}
-              className="text-[13.5px] font-semibold leading-5 text-[#17153a] dark:text-slate-100"
+              className="text-sm font-semibold leading-5 text-[#17153a] dark:text-slate-100"
             />
-            <AiMark item={item} />
+            {bare.length ? (
+              <span data-file-marks="" className="flex shrink-0 items-center gap-1.5">
+                {bare.map((mark) => (
+                  <MarkBare key={mark.key} mark={mark} size={12} />
+                ))}
+              </span>
+            ) : null}
           </span>
-          <ItemLine>{line}</ItemLine>
+          {line && (line.live || line.changed) ? (
+            <FileLineText line={line} className="text-xs leading-[18px]" />
+          ) : (
+            <ItemLine>{placeLine(activity, bits.place?.label ?? null, now)}</ItemLine>
+          )}
         </span>
       </Link>
-      <span className="absolute right-2 top-2 flex items-center gap-1">
+      <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
         <PinButton item={item} />
         <HomeItemMenu handle={handle} item={item} />
       </span>
     </div>
   );
-});
+}
 
-/** An Offline item among Recent's: its picture is the browser it lives in, Offline's own menu. */
+/** An Offline item among Recent's: the same sheet in the host's light, its picture the browser it lives in, Offline's
+ *  own menu; no coin row (it has no marks: it lives only here). */
 const LocalRecentCard = memo(function LocalRecentCard({
   item,
   activity,
@@ -435,6 +425,7 @@ const LocalRecentCard = memo(function LocalRecentCard({
   activity: Activity<Candidate>;
   wide: boolean;
 }) {
+  const { app } = useExplorer();
   const { host } = useThisBrowserItems();
   const menu = useRowMenu();
   const drag = useThisBrowserDrag(item);
@@ -442,63 +433,87 @@ const LocalRecentCard = memo(function LocalRecentCard({
   const title = item.title || 'Untitled';
   const line = placeLine(activity, SIDEBAR_LABELS.thisBrowser, now);
   const href = host?.itemHref(item);
-  const trigger = (
-    <>
-      <EllipsisTriggerButton
-        {...menu.triggerProps}
-        reveal
-        size="md"
-        label={`Menu for ${title}`}
-        className={`bg-white/90 shadow-sm ring-1 ring-slate-200 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100 dark:bg-slate-900/90 dark:ring-slate-700 ${FOCUS_RING}`}
-      />
-      {menu.open ? (
-        <ThisBrowserItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />
-      ) : null}
-    </>
+  const theMenu = menu.open ? (
+    <ThisBrowserItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />
+  ) : null;
+  const where = (
+    <span className="sr-only" data-this-browser="">
+      {SIDEBAR_LABELS.thisBrowser}
+    </span>
   );
+  if (wide)
+    return (
+      <DogEar
+        attrs={{
+          'data-item-card': item.id,
+          'data-this-browser-card': '',
+          'data-home-card': '',
+          onContextMenu: menu.onContextMenu,
+          ...drag,
+        }}
+        app={app}
+        size="compact"
+        selected={menu.open}
+        ghost={drag.draggable ? `${title} was here` : undefined}
+        opener={(paper) => (
+          <a href={href} aria-label={title} className={DOG_EAR_OPEN} data-prism-open="">
+            {paper}
+            {where}
+          </a>
+        )}
+        paper={<LocalItemPreview item={item} iconSize={28} className="size-full" />}
+        pocket={
+          <>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className={`block min-w-0 flex-1 truncate ${COMPACT_NAME}`}>{title}</span>
+              <span className="pointer-events-auto -my-1.5 flex shrink-0">
+                <EllipsisTriggerButton
+                  {...menu.triggerProps}
+                  label={`Menu for ${title}`}
+                  className={PRISM_MENU_BUTTON}
+                />
+              </span>
+            </div>
+            <ItemLine>{line}</ItemLine>
+          </>
+        }
+      >
+        {theMenu}
+      </DogEar>
+    );
   return (
     <div
       data-item-card={item.id}
       data-this-browser-card=""
       className="group relative min-w-0"
-      style={wide ? { height: '100%', minHeight: CARD_H } : undefined}
       onContextMenu={menu.onContextMenu}
       {...drag}
     >
       <a
         href={href}
         aria-label={title}
-        className={
-          wide
-            ? `flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-micro hover:border-brand-300 dark:border-slate-700 dark:bg-slate-800 ${FOCUS_RING}`
-            : `flex min-h-14 min-w-0 items-center gap-3 rounded-[14px] p-2 pr-12 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`
-        }
+        className={`flex min-h-14 min-w-0 items-center gap-3 rounded-[14px] p-2 pr-12 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
       >
-        <span
-          className={
-            wide
-              ? 'relative block flex-1 border-b border-slate-100 dark:border-slate-700'
-              : 'h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-100 dark:border-slate-700'
-          }
-        >
-          <LocalItemPreview
-            item={item}
-            iconSize={wide ? 28 : 16}
-            className={wide ? 'absolute inset-0' : 'h-full w-full'}
-          />
-          <span className="sr-only" data-this-browser="">
-            {SIDEBAR_LABELS.thisBrowser}
-          </span>
-        </span>
-        <span className={`flex min-w-0 flex-col gap-0.5 ${wide ? 'px-3 py-2.5' : 'flex-1'}`}>
-          <span className="truncate text-[13.5px] font-semibold leading-5 text-[#17153a] dark:text-slate-100">
+        <DogEarThumb app={app} className="h-10 w-14" fold={11}>
+          <LocalItemPreview item={item} iconSize={16} className="h-full w-full" />
+        </DogEarThumb>
+        {where}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-sm font-semibold leading-5 text-[#17153a] dark:text-slate-100">
             {title}
           </span>
           <ItemLine>{line}</ItemLine>
         </span>
       </a>
-      <span className={`absolute right-2 ${wide ? 'top-2' : 'top-1/2 -translate-y-1/2'}`}>
-        {trigger}
+      <span className="absolute right-2 top-1/2 -translate-y-1/2">
+        <EllipsisTriggerButton
+          {...menu.triggerProps}
+          reveal
+          size="md"
+          label={`Menu for ${title}`}
+          className={`bg-white/90 shadow-sm ring-1 ring-slate-200 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100 dark:bg-slate-900/90 dark:ring-slate-700 ${FOCUS_RING}`}
+        />
+        {theMenu}
       </span>
     </div>
   );
