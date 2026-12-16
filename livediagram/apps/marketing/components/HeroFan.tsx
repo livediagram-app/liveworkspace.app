@@ -24,8 +24,9 @@ import { createLabelPrefix } from '@/lib/create-label';
 // hidden once script runs (<html data-hero-deal>) until the shuffled hand deals in over it. It holds
 // still while the pointer or focus is on it, while the hero is off screen or the tab hidden, and under
 // reduced motion (which still deals a shuffled hand, without the motion). The fan clips only its foot
-// (clip-path, and overflow-x for a phone's width), so a card lifted on hover rises over its top
-// without losing its title.
+// (clip-path), so a card lifted on hover rises over its top without losing its title. The sides a
+// phone would scroll to are clipped by the hero's band (Hero.tsx), never here: on Safari a fan with
+// both overflow-x and clip-path cut the raised tour card's top off while each swap ran (Work Tracker 1875).
 
 // How long each hand holds before the next card swaps, and how long a card takes to flick out.
 export const HERO_FAN_SWAP_MS = 3200;
@@ -187,7 +188,7 @@ export function HeroFan({ tour }: { tour: ReactNode }) {
       onBlur={(e) => {
         if (!rootRef.current?.contains(e.relatedTarget)) setHeld(false);
       }}
-      className="hero-fan mt-12 flex h-36 shrink-0 justify-center gap-2 overflow-x-clip px-4 pt-3 [clip-path:inset(-24rem_0_0_0)] sm:mt-28 sm:h-56 sm:gap-5"
+      className="hero-fan mt-12 flex h-36 shrink-0 justify-center gap-2 px-4 pt-3 [clip-path:inset(-24rem_0_0_0)] sm:mt-28 sm:h-56 sm:gap-5"
     >
       {slots.map((kind, i) => {
         // The tour's card holds still through swaps and shuffles; it springs in only with the first hand.

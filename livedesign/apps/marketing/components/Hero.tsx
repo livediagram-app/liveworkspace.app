@@ -20,7 +20,9 @@ export function Hero() {
     // From `sm` it fills the first screen under the header, up to a cap (hero-tall.css in
     // @liveworkspace/marketing-site), the extra shared above and below the copy; on a phone it fills the
     // screen under the header, the fan along its foot.
-    <section className="hero-band hero-tall relative bg-(--hero-bg) text-(--hero-ink) max-sm:flex max-sm:min-h-[calc(100svh-72px)] max-sm:flex-col xl:[--hero-tall-floor:47.5rem] xl:[--hero-tall-above:6] xl:[--hero-tall-below:5] xl:bg-[#fdeef0] xl:dark:bg-[#0c0507]">
+    // The band clips its sides (overflow-x), so the fan along its foot never makes a phone scroll sideways;
+    // the fan clips only its foot, the two kept apart for Safari (HeroFan.tsx).
+    <section className="hero-band hero-tall relative overflow-x-clip bg-(--hero-bg) text-(--hero-ink) max-sm:flex max-sm:min-h-[calc(100svh-72px)] max-sm:flex-col xl:[--hero-tall-floor:47.5rem] xl:[--hero-tall-above:6] xl:[--hero-tall-below:5] xl:bg-[#fdeef0] xl:dark:bg-[#0c0507]">
       <div aria-hidden className="hero-band-dots pointer-events-none absolute inset-0 xl:hidden" />
       {/* From `xl` this row spans the collage's cards, so only the card in it takes the pointer. */}
       <div
