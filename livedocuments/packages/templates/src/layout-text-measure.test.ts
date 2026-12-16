@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   describeBoxedExport,
   fitTextToColumn,
@@ -62,6 +63,14 @@ function blockLines(el: TextElement): number | null {
   return n > 0 && Math.abs(Math.ceil(n * lineH) + 2 - el.height) < 0.5 ? n : null;
 }
 
+// The two sweeps below build all 165 page and slide layouts on three page shapes and set long words over every text:
+// about 0.7 s of CPU each locally, spread evenly over the layouts (no one hot spot), and the whole file took 9.6 s on a
+// busy CI runner under coverage (Work Tracker 1901), past vitest's 5 s default. So each has an explicit timeout well above
+// what a shared runner needs, and a CPU budget (not wall-clock time, which a busy runner stretches) that still fails a
+// real slowdown in the measuring code.
+const SWEEP_TIMEOUT_MS = 30_000;
+const SWEEP_CPU_BUDGET_MS = 4_000;
+
 const CONTENT = PAGE_LAYOUTS.filter((l) => l.category === 'content');
 
 describe('a layout stack measured as the canvas sets it', () => {
@@ -116,34 +125,43 @@ describe('a layout text typed over keeps to its column', () => {
     }
   });
 
-  it('never grows any layout text, slide or infographic, into a neighbour or out of its page', () => {
-    for (const layout of [...PAGE_LAYOUTS, ...SLIDE_LAYOUTS])
-      for (const box of Object.values(BOXES)) {
-        const els = layout.build(box);
-        const around = [...roomBoxesOf(els), box];
-        for (const el of texts(els)) {
-          const typed = longer(el);
-          const grown = growTextToLabel(el, typed, around);
-          if (grown === typed) continue;
-          // A text set inside the page's content box stays in it (one a layout bleeds past the margin is not held).
-          if (el.x >= box.x - 0.5 && el.x + el.width <= box.x + box.width + 0.5) {
-            expect(grown.x + grown.width, layout.id).toBeLessThanOrEqual(box.x + box.width + 0.5);
-            expect(grown.x, layout.id).toBeGreaterThanOrEqual(box.x - 0.5);
+  it(
+    'never grows any layout text, slide or infographic, into a neighbour or out of its page',
+    { timeout: SWEEP_TIMEOUT_MS },
+    () => {
+      const cpu = cpuMsOf(() => {
+        for (const layout of [...PAGE_LAYOUTS, ...SLIDE_LAYOUTS])
+          for (const box of Object.values(BOXES)) {
+            const els = layout.build(box);
+            const around = [...roomBoxesOf(els), box];
+            for (const el of texts(els)) {
+              const typed = longer(el);
+              const grown = growTextToLabel(el, typed, around);
+              if (grown === typed) continue;
+              // A text set inside the page's content box stays in it (one a layout bleeds past the margin is not held).
+              if (el.x >= box.x - 0.5 && el.x + el.width <= box.x + box.width + 0.5) {
+                expect(grown.x + grown.width, layout.id).toBeLessThanOrEqual(
+                  box.x + box.width + 0.5,
+                );
+                expect(grown.x, layout.id).toBeGreaterThanOrEqual(box.x - 0.5);
+              }
+              for (const other of els) {
+                if (other.id === el.id || other.type === 'arrow') continue;
+                const o = other as TextElement;
+                const clearBefore =
+                  Math.min(el.x + el.width, o.x + o.width) - Math.max(el.x, o.x) <= 0.5 ||
+                  Math.min(el.y + el.height, o.y + o.height) - Math.max(el.y, o.y) <= 0.5;
+                const clearAfter =
+                  Math.min(grown.x + grown.width, o.x + o.width) - Math.max(grown.x, o.x) <= 0.5 ||
+                  Math.min(el.y + el.height, o.y + o.height) - Math.max(el.y, o.y) <= 0.5;
+                if (clearBefore) expect(clearAfter, `${layout.id} "${el.label}"`).toBe(true);
+              }
+            }
           }
-          for (const other of els) {
-            if (other.id === el.id || other.type === 'arrow') continue;
-            const o = other as TextElement;
-            const clearBefore =
-              Math.min(el.x + el.width, o.x + o.width) - Math.max(el.x, o.x) <= 0.5 ||
-              Math.min(el.y + el.height, o.y + o.height) - Math.max(el.y, o.y) <= 0.5;
-            const clearAfter =
-              Math.min(grown.x + grown.width, o.x + o.width) - Math.max(grown.x, o.x) <= 0.5 ||
-              Math.min(el.y + el.height, o.y + o.height) - Math.max(el.y, o.y) <= 0.5;
-            if (clearBefore) expect(clearAfter, `${layout.id} "${el.label}"`).toBe(true);
-          }
-        }
-      }
-  });
+      });
+      expect(cpu).toBeLessThan(cpuBudgetMs(SWEEP_CPU_BUDGET_MS));
+    },
+  );
 
   it('still grows a text in open room, as a free text sized to its words does', () => {
     const box = BOXES.wide;
@@ -198,47 +216,54 @@ describe('a layout text typed over grows into its free room before shrinking', (
     }
   });
 
-  it('never grows a typed-over layout text into a neighbour or out of its page', () => {
-    for (const layout of [...PAGE_LAYOUTS, ...SLIDE_LAYOUTS])
-      for (const box of Object.values(BOXES)) {
-        const els = layout.build(box);
-        const b = box.bleed;
-        const page = {
-          x: box.x - b,
-          y: box.y - b,
-          width: box.width + 2 * b,
-          height: box.height + 2 * b,
-        };
-        const room = [...roomBoxesOf(els), page, box];
-        for (const el of texts(els)) {
-          const tall = growTextToRoom(
-            { ...el, label: `${el.label} and a great many more words besides` },
-            room,
-          );
-          if (tall.height === el.height) continue;
-          // It stays in its page, and in the content box when it was set inside it.
-          const within = (
-            r: { x: number; y: number; width: number; height: number },
-            t: { x: number; y: number; width: number; height: number },
-          ) =>
-            t.x >= r.x - 0.5 &&
-            t.y >= r.y - 0.5 &&
-            t.x + t.width <= r.x + r.width + 0.5 &&
-            t.y + t.height <= r.y + r.height + 0.5;
-          if (within(page, el)) expect(within(page, tall), layout.id).toBe(true);
-          if (within(box, el)) expect(within(box, tall), layout.id).toBe(true);
-          for (const other of els) {
-            if (other.id === el.id || other.type === 'arrow') continue;
-            const o = other as TextElement;
-            const across = Math.min(el.x + el.width, o.x + o.width) - Math.max(el.x, o.x) > 0.5;
-            const meets = (y: number, h: number) =>
-              across && Math.min(y + h, o.y + o.height) - Math.max(y, o.y) > 0.5;
-            if (!meets(el.y, el.height))
-              expect(meets(tall.y, tall.height), `${layout.id} "${el.label}"`).toBe(false);
+  it(
+    'never grows a typed-over layout text into a neighbour or out of its page',
+    { timeout: SWEEP_TIMEOUT_MS },
+    () => {
+      const cpu = cpuMsOf(() => {
+        for (const layout of [...PAGE_LAYOUTS, ...SLIDE_LAYOUTS])
+          for (const box of Object.values(BOXES)) {
+            const els = layout.build(box);
+            const b = box.bleed;
+            const page = {
+              x: box.x - b,
+              y: box.y - b,
+              width: box.width + 2 * b,
+              height: box.height + 2 * b,
+            };
+            const room = [...roomBoxesOf(els), page, box];
+            for (const el of texts(els)) {
+              const tall = growTextToRoom(
+                { ...el, label: `${el.label} and a great many more words besides` },
+                room,
+              );
+              if (tall.height === el.height) continue;
+              // It stays in its page, and in the content box when it was set inside it.
+              const within = (
+                r: { x: number; y: number; width: number; height: number },
+                t: { x: number; y: number; width: number; height: number },
+              ) =>
+                t.x >= r.x - 0.5 &&
+                t.y >= r.y - 0.5 &&
+                t.x + t.width <= r.x + r.width + 0.5 &&
+                t.y + t.height <= r.y + r.height + 0.5;
+              if (within(page, el)) expect(within(page, tall), layout.id).toBe(true);
+              if (within(box, el)) expect(within(box, tall), layout.id).toBe(true);
+              for (const other of els) {
+                if (other.id === el.id || other.type === 'arrow') continue;
+                const o = other as TextElement;
+                const across = Math.min(el.x + el.width, o.x + o.width) - Math.max(el.x, o.x) > 0.5;
+                const meets = (y: number, h: number) =>
+                  across && Math.min(y + h, o.y + o.height) - Math.max(y, o.y) > 0.5;
+                if (!meets(el.y, el.height))
+                  expect(meets(tall.y, tall.height), `${layout.id} "${el.label}"`).toBe(false);
+              }
+            }
           }
-        }
-      }
-  });
+      });
+      expect(cpu).toBeLessThan(cpuBudgetMs(SWEEP_CPU_BUDGET_MS));
+    },
+  );
 });
 
 // docs/specs/008-canvas/canvas-and-palette.md "Text in a column" (Work Tracker 1742): a figure typed over with one far
