@@ -26,6 +26,7 @@ import { VISUALISATION_INFO } from '@/components/palette/palette-plan-view-tiles
 import type { SuggestedDashboard } from '@/lib/suggested-dashboards';
 import { SHEET_TEMPLATES } from '@liveplanner/sheets';
 import { FORM_STARTERS, type StarterId } from '@liveplanner/forms';
+import type { SuggestedTypeForm } from '@liveplanner/templates';
 import type { PlacedSheetStart } from '@/lib/sheet-seeds';
 import { SESSION_KIND_LOOKS } from '@/components/session/session-kinds';
 
@@ -62,7 +63,9 @@ export type StartItem = {
   | { kind: 'board'; preset: PlanBoardPresetId }
   | { kind: 'sheet'; start: PlacedSheetStart | null }
   // A form, from one of its starters (docs/specs/030-forms/forms.md "Starting a form").
-  | { kind: 'form'; starter: StarterId }
+  | { kind: 'form'; starter: StarterId; typeForm?: undefined }
+  // A For You form for one of the plan's own card types (forms.md "For You"; type-forms.ts), badged For You.
+  | { kind: 'form'; typeForm: SuggestedTypeForm; starter?: undefined }
   // Opens the Describe a Form dialog (docs/specs/030-forms/describe-a-form.md "Where it starts"), one of Forms' cards.
   | { kind: 'describe-form' }
   | { kind: 'dashboard'; layout: DashboardPresetId; suggestion?: undefined }
@@ -411,12 +414,26 @@ function boardTypes(preset: PlanBoardPresetId): Pick<StartItem, 'types' | 'types
   return { types: types.map((t) => ({ label: t.label, color: t.color })) };
 }
 
+// What people look for any form by.
+const FORM_KEYWORDS = [
+  'form',
+  'survey',
+  'questionnaire',
+  'responses',
+  'submissions',
+  'intake',
+  'google forms',
+];
+
 export function startItems({
   hasCards,
   suggestions = [],
+  typeForms = [],
 }: {
   hasCards: boolean;
   suggestions?: readonly SuggestedDashboard[];
+  // For You forms for the plan's own card types (suggestedTypeForms), leading Forms.
+  typeForms?: readonly SuggestedTypeForm[];
 }): StartItem[] {
   // Every board type, the Archive among them (just before All Cards): a fresh plan's way back to its archived cards.
   const boards: StartItem[] = PLAN_BOARD_TILES.map((t) => ({
@@ -444,18 +461,26 @@ export function startItems({
     name: f.name,
     // A starter's line is a short phrase in the form builder; here it sits among sentences.
     line: `${f.line}.`,
-    keywords: [
-      'form',
-      'survey',
-      'questionnaire',
-      'responses',
-      'submissions',
-      'intake',
-      'google forms',
+    keywords: FORM_KEYWORDS,
+  }));
+  // The plan's own card types' forms first, each its type as a chip and how many questions it asks.
+  const yours: StartItem[] = typeForms.map((f) => ({
+    id: `form:${f.id}`,
+    kind: 'form',
+    typeForm: f,
+    name: f.name,
+    line: f.line,
+    types: [
+      { label: f.typeLabel, color: f.color },
+      {
+        label: `${f.questions.length} ${f.questions.length === 1 ? 'Question' : 'Questions'}`,
+        color: '',
+      },
     ],
+    keywords: [...FORM_KEYWORDS, 'suggested', 'yours', 'card type'],
   }));
   // Describe a Form right after Blank Form, the other way to start from nothing.
-  const forms: StartItem[] = [starters[0]!, DESCRIBE_FORM_ITEM, ...starters.slice(1)];
+  const forms: StartItem[] = [...yours, starters[0]!, DESCRIBE_FORM_ITEM, ...starters.slice(1)];
   // Status Breakdown is retired: Start Planning never makes one (plan-views.md "Visualisations").
   const visualisations: StartItem[] = PLAN_PALETTE_VISUALISATIONS.map((v) => ({
     id: `visualisation:${v}`,

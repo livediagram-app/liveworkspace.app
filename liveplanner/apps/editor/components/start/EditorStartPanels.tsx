@@ -237,6 +237,8 @@ export function EditorStartPanels() {
           onSuggestedDashboard={ctx.planTabs.startSuggestedDashboard}
           onVisualisation={ctx.planTabs.startVisualisationTab}
           onForm={ctx.forms.startForm}
+          // For You forms for the plan's own card types (forms.md "For You"): an Editor's, as every choice here is.
+          onTypeForm={ctx.forms.startTypeForm}
           // A Session tab (session-tabs.md "Making one"): set up first, an Editor's as every choice here is.
           onSession={ctx.plan ? setSettingUpSession : undefined}
           // The one Import dialog, on its list (plan-tabs.md "The Import dialog"): an Editor's, as its tools are.

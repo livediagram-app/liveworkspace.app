@@ -470,14 +470,15 @@ Date.now())` writes `fixedCardFields` after the answers; `publishProblems` adds 
 ## 8b. For You forms (`packages/templates/src/type-forms.ts`)
 
 - `suggestedTypeForms({ tabs, types, cardCounts })` → `SuggestedTypeForm[]` (`{ id: 'type-form:<typeId>', typeId,
-name, line, color, questions: QuestionType[], tabId }`): every live board (`boardsOf`) in tab order; its named
+name, line, color, typeLabel, questions: QuestionType[] }`, the line naming the home board's tab): every live board (`boardsOf`) in tab order; its named
   types (`addTypes`) and each type with cards (`cardCounts`, by type id) that the board takes (`boardTakesType`), the
   first board for each; less every type a Form tab sends to (`readForm(tab.form)`'s `destination.typeId` and its
   `typeRules`' `typeId`s); sorted by card count, most first (stable, so ties keep board order); the first
   `TYPE_FORMS_MAX` (3). Empty for no boards. `typeFormName(type)`: `TYPE_FORM_NAMES` by ready-made id (`bug` "Bug
   Report Form", `feature` "Feature Request Form", `candidate` "Job Application Form"), else "<Label> Form", capped at 80. Its questions are `typeQuestionFields(type)`'s, so the card's count and picture match what is made.
 - `planTypeForm({ type, formTab, tabs, types, heading?, random? })` → `{ form } | null`: the first board taking the
-  type (`boardTakesType`) with a column it uses (`columnForType(columns, type, undefined)`), else null; the form
+  type (`boardTakesType`) with a column it uses (`columnForType(columns, type, undefined)`), else null (`homeOf`, which
+  `suggestedTypeForms` uses too, so a type using none of its boards' columns is never suggested); the form
   `FORM_VERSION`, heading the given one (the tab's own name) or `typeFormName`, one empty section, destination `{ tabId,
 typeId, status }`, then `withTypeQuestions` (`newFormPartId`). No type, board or field is written.
 - Live: `useTypeFormActions` (`apps/editor/hooks/forms/`) gives `startTypeForm(typeId)`: the active, unlocked tab

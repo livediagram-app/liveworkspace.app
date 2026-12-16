@@ -155,7 +155,7 @@ with a form for each of the plan's own card types, badged **For You** (as a Dash
   (`TYPE_FORMS_MAX`), so a plan with many types never floods Forms.
 - **The card**: named for the type, "<Type> Form" ("Task Form"); a ready-made type with a better name for what its
   form collects takes that ("Bug Report Form" for a Bug, "Feature Request Form" for a Feature, "Job Application Form"
-  for a Candidate). Its line: "Each response adds a <Type> card to <Board>." Its chips: the type (its colour's dot) and
+  for a Candidate). Its line: "Each response adds a <Type> card to <Board>." (the board's tab, as the tab bar names it). Its chips: the type (its colour's dot) and
   how many questions it asks ("5 Questions"). Its picture is a form drawn from those questions, its cover the type's
   colour (lifted on a dark tab, as a card type's chip is), with the board badge a board starter's picture has. A search
   finds it by its name, the type's name and the Forms words.
