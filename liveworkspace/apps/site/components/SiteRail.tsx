@@ -1,12 +1,8 @@
 'use client';
 
-import { Suspense, lazy } from 'react';
 import { SiteAppearanceToggle } from '@/lib/appearance/appearance-hooks';
+import FeedbackButton from '@liveworkspace/feedback/button';
 import { useCopiedFlash } from '@liveworkspace/ui';
-
-// Send Feedback's smiley, its own chunk: the home page's first load stays in its budget (site.md "Performance and
-// limits"). Until it arrives an empty square of the button's size holds its place, so nothing moves.
-const FeedbackButton = lazy(() => import('@liveworkspace/feedback/button'));
 
 // The rail pinned to the page's right edge (liveworkspace/docs/specs/010-site/site.md "The rail"), as on the apps'
 // sites: on the home page a Share card (plain share-intent links, no SDKs or tracking, and Copy
@@ -118,9 +114,7 @@ export function SiteRail({ share = false }: { share?: boolean }) {
         <SiteAppearanceToggle look="rail" />
         {/* Send Feedback, directly under the switch (liveworkspace/docs/specs/007-community/feedback.md). */}
         <span aria-hidden="true" className="my-0.5 h-px w-5 bg-slate-200 dark:bg-slate-700" />
-        <Suspense fallback={<span aria-hidden="true" className="h-8 w-8 shrink-0" />}>
-          <FeedbackButton app="liveworkspace" look="rail" />
-        </Suspense>
+        <FeedbackButton app="liveworkspace" look="rail" />
       </div>
     </div>
   );
