@@ -29,7 +29,14 @@ export type ActivityEntry = {
   /** When the latest of them was made (ms). */
   at: number;
   /** Who made it, by the name they had then; an agent by its own name. No person's id is sent. */
-  actor: { name: string; agent: boolean };
+  actor: {
+    name: string;
+    agent: boolean;
+    /** For an agent, the name of the person it acted for, where anybody can name them (Work Tracker 1900). */
+    owner?: string;
+    /** The person's colour preference, an agent's its owner's, where they set one. */
+    color?: string;
+  };
   /** Made by the caller (an agent acting for them counts as theirs only when `agent` is false). */
   mine: boolean;
   /** The page is in the Trash now. */

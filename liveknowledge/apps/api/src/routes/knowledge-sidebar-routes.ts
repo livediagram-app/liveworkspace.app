@@ -4,7 +4,7 @@
 // For You's `GET for-you` went with it (Work Tracker 1893).
 // The dispatcher (knowledge-routes.ts) has already refused a link confined to one page.
 import type { ActivityEntry, ActivityResponse } from '@liveknowledge/api-schema';
-import { getParticipant } from '../person/profiles';
+import { getParticipants } from '../person/profiles';
 import { json, methodNotAllowed } from '../responses';
 import { accountOf } from '../knowledge/knowledge-caller';
 import { activityLimitOf, readActivity, type ActivityRow } from '../knowledge/page-activity';
@@ -12,22 +12,35 @@ import type { KnowledgeRoute } from './knowledge-routes';
 
 /** The answer marks the caller's own rows, under an address the same for everyone: never kept by a browser. */
 const PRIVATE = { 'Cache-Control': 'private, no-store' };
-/** The most distinct people whose names one read of the log looks up. */
-const NAMES_MAX = 40;
+/** The most distinct people whose names and colours one read of the log looks up. */
+const PEOPLE_MAX = 40;
 
-/** The names of the people the rows name by id alone, looked up once each. */
-async function namesOf(
+type Person = { name: string; color?: string | undefined };
+
+/** The people the rows name by id (each writer, and each agent's owner), their name and colour preference, in one
+ *  profiles read for the page of rows, never a read per row (Work Tracker 1900). A failed read names no one. */
+async function peopleOf(
   route: KnowledgeRoute,
   rows: readonly ActivityRow[],
-): Promise<Map<string, string>> {
-  const ids = [...new Set(rows.filter((r) => !r.agent && !r.actorName).map((r) => r.actorId))];
-  const found = await Promise.all(
-    ids.slice(0, NAMES_MAX).map(async (id) => {
-      const person = await getParticipant(route.ctx.env, id).catch(() => null);
-      return [id, person?.name ?? ''] as const;
-    }),
+): Promise<Map<string, Person>> {
+  const ids = [...new Set(rows.map((r) => r.actorId))].slice(0, PEOPLE_MAX);
+  const found = await getParticipants(route.ctx.env, ids).catch(
+    () => new Map<string, { name: string; color?: string }>(),
   );
-  return new Map(found.filter(([, name]) => name !== ''));
+  const people = new Map<string, Person>();
+  for (const [id, p] of found) people.set(id, { name: p.name.trim(), color: p.color });
+  return people;
+}
+
+/** Who a row names: a person by the name the change was made under, an agent by its own with its owner's name; the
+ *  colour is the person's, an agent's its owner's, where they set one. */
+function actorOf(row: ActivityRow, people: ReadonlyMap<string, Person>): ActivityEntry['actor'] {
+  const person = people.get(row.actorId);
+  const name = row.actorName || person?.name || '';
+  const color = person?.color ? { color: person.color } : {};
+  if (row.agent)
+    return { name: row.agent, agent: true, ...(name ? { owner: name } : {}), ...color };
+  return { name: name || 'Someone', agent: false, ...color };
 }
 
 async function handleActivity(route: KnowledgeRoute): Promise<Response> {
@@ -38,7 +51,7 @@ async function handleActivity(route: KnowledgeRoute): Promise<Response> {
     before: before === null ? undefined : Number(before),
     limit: activityLimitOf(params.get('limit')),
   });
-  const names = await namesOf(route, rows);
+  const people = await peopleOf(route, rows);
   const linked = new Map(document.tabs.map((t) => [t.id, t.name] as const));
   const me = accountOf(ctx);
   const entries: ActivityEntry[] = rows.map((row) => ({
@@ -48,9 +61,7 @@ async function handleActivity(route: KnowledgeRoute): Promise<Response> {
     kind: row.kind,
     count: row.count,
     at: row.at,
-    actor: row.agent
-      ? { name: row.agent, agent: true }
-      : { name: row.actorName || names.get(row.actorId) || 'Someone', agent: false },
+    actor: actorOf(row, people),
     mine: me !== null && row.actorId === me && !row.agent,
     // A page in the Trash is out of the tab list and keeps its rows; a page deleted for good took them with it.
     trashed: !linked.has(row.tab),

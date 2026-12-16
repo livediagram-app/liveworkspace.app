@@ -58,7 +58,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "agent": {
             "type": "boolean"
           },
+          "color": {
+            "description": "The person's colour preference, an agent's its owner's, where they set one.",
+            "type": "string"
+          },
           "name": {
+            "type": "string"
+          },
+          "owner": {
+            "description": "For an agent, the name of the person it acted for, where anybody can name them (Work Tracker 1900).",
             "type": "string"
           }
         },
