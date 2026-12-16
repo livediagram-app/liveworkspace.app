@@ -982,7 +982,8 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     upload, keeps the field as it was and says nothing. With a picture, the picture itself, fitted to the row's width and at most 12
     rem (192 px) tall on a soft grey ground, and under it one row: on its left **Rotate Left**, **Rotate Right** and
     **Flip** (icons, each with its name as tooltip and accessible name), on its right **Replace** and **Remove** (each
-    an icon and its word); its accessible name is "{Field}: image". A picture that cannot be read (deleted at the
+    an icon and its word; where the row is under 18 rem, as in the card panel's Details column, just the icon, named
+    by its tooltip and accessible name, so the row never wraps); its accessible name is "{Field}: image". A picture that cannot be read (deleted at the
     service, or not shown to this person) draws a quiet broken-image tile saying "This image can't be shown", with
     Replace and Remove still there and the turns disabled.
   - <a id="turning-a-picture"></a>**Turning a picture** (Work Tracker 1903): Rotate Left and Rotate Right turn the
