@@ -370,7 +370,7 @@ export const articles: Article[] = [
     description:
       'What an agent can do with courses over the MCP server and the command line, and why only people answer them.',
     keywords:
-      'course courses learn learning training quiz quizzes test lesson onboarding e-learning elearning lms agent agents ai mcp model context protocol claude cursor cli command line terminal list_courses assign_course api token automation',
+      'course courses learn learning training quiz quizzes test lesson onboarding e-learning elearning lms agent agents ai mcp model context protocol claude cursor cli command line terminal list_knowledge_courses assign_knowledge_course api token automation',
     ...KNOWLEDGEBASE,
     group: 'Courses',
     ...APPS,

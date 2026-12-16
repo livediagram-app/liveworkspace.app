@@ -326,10 +326,10 @@ export function AgentsCoursesArt() {
         width={110}
         height={13}
         rx={3.5}
-        className="fill-slate-800 dark:fill-slate-950"
+        className="fill-slate-800 dark:fill-slate-700"
       />
       <Txt x={54} y={23} size={6.2} weight={600} mono tone="brand">
-        list_courses
+        list_knowledge_courses
       </Txt>
       <rect
         x={48}
@@ -337,10 +337,10 @@ export function AgentsCoursesArt() {
         width={110}
         height={13}
         rx={3.5}
-        className="fill-slate-800 dark:fill-slate-950"
+        className="fill-slate-800 dark:fill-slate-700"
       />
       <Txt x={54} y={40} size={6.2} weight={600} mono tone="brand">
-        assign_course
+        assign_knowledge_course
       </Txt>
       <Arrow x1={164} x2={190} y={30} delay={0.6} />
       <Sheet x={196} y={12} w={86} h={36} lime>

@@ -136,7 +136,8 @@ export function CoursesArt() {
             width={272}
             height={30}
             rx={9}
-            className="fill-slate-900 dark:fill-slate-950"
+            strokeWidth={1.5}
+            className="fill-slate-900 stroke-slate-900 dark:fill-slate-800 dark:stroke-slate-600"
           />
           <text x={250} y={31} fontSize={11.5} fontFamily={MONO} className="fill-brand-300">
             $ liveknowledge courses Handbook

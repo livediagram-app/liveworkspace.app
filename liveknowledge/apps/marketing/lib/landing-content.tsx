@@ -216,7 +216,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
   {
     // Landing L1 of the Courses designs (docs/specs/030-knowledgebase/courses.md); Courses grow out of Required
     // Reading, so the beat follows Verification. Its agent line holds only what agents do with courses (the MCP's
-    // list_courses and assign_course, the CLI's courses and assign): people alone answer.
+    // list_knowledge_courses and assign_knowledge_course, the CLI's courses and assign): people alone answer.
     id: 'courses',
     label: 'Courses',
     title: 'Know Your Policies Landed',
@@ -255,7 +255,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       {
         title: 'Take It Page by Page',
         description:
-          'Read the page, then answer. A wrong answer says Not Quite and points back to the passage, never giving the answer away, and Show Me lights it on the page.',
+          'Read the page, then answer. A wrong answer says Not quite and points back to the passage, never giving the answer away, and Show Me lights it on the page.',
         art: <CoursesCardArt.TakeItArt />,
         href: '/help/knowledgebase/taking-a-course/',
       },

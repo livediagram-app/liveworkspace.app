@@ -23,14 +23,14 @@ What an agent writes waits for a person:
 
 ## Over the MCP Server
 
-- **list_courses** lists the Knowledgebase's courses: each one's id and title, Draft or open, who it is for, its due date, and how many it is for, have started and have passed. An Editor's connection sees Drafts too.
-- **assign_course** sets who a course is for. Chosen people are named by name or account id, as the whole list or as people to add and remove. **Everyone in the Team** and **The Whole Organisation** need an admin in person, so a connection is refused them.
+- `list_knowledge_courses` lists the Knowledgebase's courses: each one's id and title, Draft or open, who it is for, its due date, and how many it is for, have started and have passed. An Editor's connection sees Drafts too.
+- `assign_knowledge_course` sets who a course is for. Chosen people are named by name or account id, as the whole list or as people to add and remove. **Everyone in the Team** and **The Whole Organisation** need an admin in person, so a connection is refused them.
 
-Both work for an Editor's connection; assigning needs the write scope.
+Both work for an Editor's connection; assigning needs the write scope. The [MCP tools](/help/developers/liveknowledge-mcp-tools/) and [What Agents Can Do](/help/knowledgebase/what-agents-can-do/) list every tool.
 
 ## On the Command Line
 
-The liveknowledge command line does the same:
+The [liveknowledge command line](/help/developers/liveknowledge-cli/) does the same:
 
 - `liveknowledge courses Handbook` lists the courses of the Handbook Knowledgebase.
 - `liveknowledge assign Handbook Onboarding --people "Bo Chen,Zoe Park"` gives the Onboarding course to two people; `--add` and `--remove` change the list as it stands.
