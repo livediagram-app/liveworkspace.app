@@ -44,7 +44,8 @@ export function makersOf(
     // A person's colour from their name, an agent's from its owner's, so the two read as one person's.
     const colourOf = ai ? owner : isGuestName(name) ? undefined : name;
     return {
-      key: `${ai ? 'ai' : 'p'}:${ai ? s.agent : s.by}`,
+      // Two people's agents of one name are two discs (Work Tracker 1888): an agent's key names its owner.
+      key: ai ? `ai:${s.by}:${s.agent ?? ''}` : `p:${s.by}`,
       name,
       ai,
       role: i === 0 ? 'Created' : 'Edited',

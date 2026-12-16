@@ -124,6 +124,29 @@ describe('an agent wears its owner’s colour (Work Tracker 1888)', () => {
     }
   });
 
+  it("draws two people's agents of one name as two discs, each in its owner's colour", () => {
+    const makers = makersOf(
+      [
+        { by: 'u1', at: 1, kind: 'ai', agent: 'Claude' },
+        { by: 'u2', at: 2, kind: 'ai', agent: 'Claude' },
+      ],
+      nameOf,
+      { u1: '#ec4899' },
+    );
+    expect(new Set(makers.map((m) => m.key)).size).toBe(2);
+    render(<PageMakersStackView makers={makers} />);
+    expect(
+      screen
+        .getByRole('img', { name: 'Claude for Priya Shah, Created' })
+        .style.getPropertyValue('--identity'),
+    ).toBe('#ec4899');
+    expect(
+      screen
+        .getByRole('img', { name: 'Claude for Sam Lee, Edited' })
+        .style.getPropertyValue('--identity'),
+    ).toBe(automaticPresenceColour('Sam Lee').value);
+  });
+
   it('keeps the brand tint for an agent whose owner nobody here can name', () => {
     const makers = makersOf([{ by: 'g9', at: 1, kind: 'ai', agent: 'Claude' }], nameOf);
     expect(makers[0]!.color).toBeUndefined();

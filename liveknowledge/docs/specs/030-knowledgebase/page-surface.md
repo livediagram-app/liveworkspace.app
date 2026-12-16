@@ -133,7 +133,7 @@ shows their name."
   Created", "Claude for Priya Shah, Edited" (an agent names the person it acted for: [Verification](verification.md)
   "Made by a person or an agent").
 - **Kept.** One row a page and writer, `page_editors` (schema step V33), written in the same batch as the creator and
-  last change (`page_authors`) on every write that counts; a person is one row, each agent its own. Page Health
+  last change (`page_authors`) on every write that counts; a person is one row, each agent its own, keyed by the person it acts for and its name, so two people's agents of one name (both "Claude") are two rows and two discs, each its owner's (Work Tracker 1888). A row written before that is keyed by the agent's name alone and names whoever wrote through it last; it is read as it is and folded into its owner's newer row of that agent, with no migration. Page Health
   returns them as `editors`, the first writer first, 12 at most. A page not saved since the table began shows none.
 - **Roles.** Everyone who can read the page sees it. Offline there is no Page Health, so no stack.
 
