@@ -86,6 +86,22 @@ describe('config', () => {
     expect(planOfWebhook('not a url')).toBeNull();
   });
 
+  it("treats wrangler.toml's empty vars as not set: 503 until the rule's address and the owner are filled", () => {
+    // The address and owner ship as "" (plain vars, filled by PR); the secrets are set apart.
+    const shipped = { FEEDBACK_WEBHOOK_URL: '', FEEDBACK_MEDIA_OWNER: '' };
+    expect(
+      feedbackConfig({ ...shipped, FEEDBACK_WEBHOOK_SECRET: 's', FEEDBACK_MEDIA_KEY: 'k' }),
+    ).toBeNull();
+    expect(
+      feedbackConfig({
+        ...shipped,
+        FEEDBACK_WEBHOOK_URL: ` ${HOOK} `,
+        FEEDBACK_WEBHOOK_SECRET: 's',
+        FEEDBACK_MEDIA_KEY: 'k',
+      }),
+    ).toMatchObject({ webhookUrl: HOOK, planId: 'plan-1', media: null });
+  });
+
   it('needs the address and the secret; the media pair is optional', () => {
     expect(feedbackConfig({})).toBeNull();
     expect(feedbackConfig({ FEEDBACK_WEBHOOK_URL: HOOK })).toBeNull();

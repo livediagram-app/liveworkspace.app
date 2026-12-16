@@ -107,8 +107,9 @@ Community is switched on), JSON, with the person's access token when signed in.
   media configuration a report with a screenshot is **503**.
 - **The forward**: a signed call to the configured Incoming Webhook address, as liveplanner's spec describes: JSON
   under 16 KB, `X-Liveworkspace-Timestamp` and `X-Liveplanner-Signature: sha256=<hex>` (HMAC-SHA256 of
-  `<timestamp>.<body>`), keyed with the rule's secret. The address is the Worker's `FEEDBACK_WEBHOOK_URL` and the
-  secret its `FEEDBACK_WEBHOOK_SECRET`, both Worker secrets, never in the repository or the browser. Without either,
+  `<timestamp>.<body>`), keyed with the rule's secret. The address is the Worker's `FEEDBACK_WEBHOOK_URL`, a plain var in its
+  wrangler.toml (it names only the plan and the rule, and the signature protects the call), and the secret its
+  `FEEDBACK_WEBHOOK_SECRET`, a Worker secret, never in the repository or the browser. Without either,
   every report is **503**. The body:
 
   ```json

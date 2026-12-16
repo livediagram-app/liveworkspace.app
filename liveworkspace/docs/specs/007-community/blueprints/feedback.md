@@ -71,14 +71,14 @@ FEEDBACK_MEDIA_OWNER, document: <plan id from the webhook address>, … })` over
 
 ## Configuration
 
-| Name                      | Kind      | What                                                                              |
-| ------------------------- | --------- | --------------------------------------------------------------------------------- |
-| `FEEDBACK_WEBHOOK_URL`    | secret    | the Feedback rule's Incoming Webhook address                                      |
-| `FEEDBACK_WEBHOOK_SECRET` | secret    | that rule's secret (`lwh_…`)                                                      |
-| `FEEDBACK_MEDIA_KEY`      | secret    | the media service's liveplanner key (`MEDIA_KEY_LIVEPLANNER`'s value)             |
-| `FEEDBACK_MEDIA_OWNER`    | secret    | the Feedback plan's owner as the media service names it (`user_…` or `team:<id>`) |
-| `FEEDBACK_RATE_LIMITER`   | ratelimit | 5 a minute per key                                                                |
-| `MEDIA`                   | service   | `liveworkspace-media` (`-staging`): a fetch to its route on this zone would stall |
+| Name                      | Kind      | What                                                                                                |
+| ------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| `FEEDBACK_WEBHOOK_URL`    | var       | the Feedback rule's Incoming Webhook address, in wrangler.toml; empty until the rule exists         |
+| `FEEDBACK_WEBHOOK_SECRET` | secret    | that rule's secret (`lwh_…`)                                                                        |
+| `FEEDBACK_MEDIA_KEY`      | secret    | the media service's liveplanner key (`MEDIA_KEY_LIVEPLANNER`'s value)                               |
+| `FEEDBACK_MEDIA_OWNER`    | var       | the Feedback plan's owner as the media service names it (`user_…` or `team:<id>`), in wrangler.toml |
+| `FEEDBACK_RATE_LIMITER`   | ratelimit | 5 a minute per key                                                                                  |
+| `MEDIA`                   | service   | `liveworkspace-media` (`-staging`): a fetch to its route on this zone would stall                   |
 
 ## Behaviour and state
 
@@ -94,7 +94,7 @@ FEEDBACK_MEDIA_OWNER, document: <plan id from the webhook address>, … })` over
 ## Security and trust
 
 - Text never reaches the pixels: it is transparent in the drawn copy; bars and pixelation only mark where it was.
-- The secret, the media key and the plan owner live only in Worker secrets; the browser never sees the webhook.
+- The rule's secret and the media key live only in Worker secrets; the address and the plan owner are plain vars (no secret in either, and the signature protects the call). The browser never sees the webhook.
 - The app comes from the Origin outside development, so a page cannot file as another app.
 - The logs carry the outcome and the app only.
 

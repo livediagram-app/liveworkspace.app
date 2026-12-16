@@ -23,10 +23,8 @@ workers_dev = false
 #   COMMUNITY_KEY_LIVEKNOWLEDGE    shared with liveknowledge's api Worker as COMMUNITY_KEY
 # Each also opens that app's sweep door, so the sweep needs no other secret.
 # Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"):
-#   FEEDBACK_WEBHOOK_URL    the Feedback board rule's Incoming Webhook address
-#   FEEDBACK_WEBHOOK_SECRET that rule's secret (lwh_...); without the two every report answers 503
+#   FEEDBACK_WEBHOOK_SECRET the Feedback board rule's secret (lwh_...); without it every report answers 503
 #   FEEDBACK_MEDIA_KEY      the media service's MEDIA_KEY_LIVEPLANNER value, to store a screenshot as the plan's picture
-#   FEEDBACK_MEDIA_OWNER    the Feedback plan's owner as the media service names it (user_... or team:<id>)
 [vars]
 ENVIRONMENT = "production"
 # Where each app answers the sweep's door (/api/internal/items/community-states), called with that app's key above
@@ -41,6 +39,14 @@ APP_ORIGIN_LIVEKNOWLEDGE = "https://www.liveknowledge.app"
 # checked offline against `${ACCOUNTS_URL}/api/auth`'s keys, addressed to any app API, as the index and Drive check them.
 ACCOUNTS_URL = "https://www.liveworkspace.app"
 INDEX_AUDIENCES = "https://livediagram.app/api,https://liveplanner.app/api,https://livedocuments.app/api,https://livedesign.app/api,https://livehuddle.app/api,https://liveknowledge.app/api"
+# Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"), plain values, not secrets: the
+# signature (FEEDBACK_WEBHOOK_SECRET) protects the call, and the address holds only the plan and rule ids.
+# FEEDBACK_WEBHOOK_URL: the Feedback board rule's Incoming Webhook address
+# (https://liveplanner.app/api/hooks/automations/<plan>/<rule>); empty until the rule exists, and every report
+# answers 503 while it is. FEEDBACK_MEDIA_OWNER: the Feedback plan's owner as the media service names it (user_...
+# or team:<id>); empty until filled in by PR, and a report with a screenshot answers 503 while it is.
+FEEDBACK_WEBHOOK_URL = ""
+FEEDBACK_MEDIA_OWNER = ""
 
 # Every five minutes: the sweep checks each app's posts checked longest ago against the index, through the app, and the
 # Forum's posts waiting for the check are asked again.
@@ -100,6 +106,9 @@ APP_ORIGIN_LIVEHUDDLE = "https://staging.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://staging.liveknowledge.app"
 ACCOUNTS_URL = "https://staging.liveworkspace.app"
 INDEX_AUDIENCES = "https://staging.livediagram.app/api,https://staging.liveplanner.app/api,https://staging.livedocuments.app/api,https://staging.livedesign.app/api,https://staging.livehuddle.app/api,https://staging.liveknowledge.app/api"
+# Send Feedback: a staging plan's rule and its owner, as above; empty until set by PR.
+FEEDBACK_WEBHOOK_URL = ""
+FEEDBACK_MEDIA_OWNER = ""
 
 [env.staging.triggers]
 crons = ["*/5 * * * *"]
