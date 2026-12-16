@@ -50,6 +50,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { apiRefusalOf, fieldNamer } from './api-refusal';
+import { withChecklistRows } from './checklist-rows';
 import {
   addedPictureIds,
   checkPictureGrants,
@@ -270,7 +271,14 @@ export async function applyItemChanges(
   // A Calculated field is worked out, never given (docs/specs/026-plan/item-types.md "Calculated fields"): refused
   // before the write, by name. A field that holds several given [], null or "" comes back in `clear`
   // (docs/specs/026-plan/plan-agents.md "Clearing a field").
-  const fieldsFor = (input: Readonly<Record<string, unknown>>, type: ItemTypeDef) => {
+  const fieldsFor = (given: Readonly<Record<string, unknown>>, type: ItemTypeDef) => {
+    // The CLI's --fields hands a checklist over as text or loose rows (checklist-rows.ts).
+    const input =
+      door === 'cli'
+        ? withChecklistRows(given, type, (message) => {
+            throw new Stop('value_invalid', message);
+          })
+        : given;
     const { fields, clear = [] } = must(resolveFields(input, type, naming()));
     // A built-in field the type doesn't offer is never stored on the card (plan-agents.md "Naming things as people
     // do", Work Tracker 1616): the type, its Filter and its sort could not see it.

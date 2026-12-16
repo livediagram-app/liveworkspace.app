@@ -76,7 +76,11 @@ on the CLI's host that its token reads.
 the title by default, and `--connect-tabs`) records where in another app a card came from, checked by the MCP's own
 `sentFrom` schema; `item set --move-following` moves the cards a re-dated one blocks; and `--fields` takes a JSON list,
 object or `null` as that value (`checklist='[{"text":"a","done":false}]'`, `owners='["Sam","Ana"]'`, `due=null`),
-any other value as before. A card added with no column starts where the editor's New {Type} puts it
+any other value as before. A Checklist field (the built-in one or a custom one) takes that JSON list of `{text, done}`
+rows (a missing `done` is not done, a bare string is a row), or one row per line (newline separated, each not done,
+blank lines dropped): `--fields 'Acceptance Criteria=Ship it'$'\n''Test it'`. The CLI turns either into rows before the api's
+limits (50 rows of 200 characters) apply, which are unchanged; a value in neither form is refused naming both forms
+(Work Tracker 1882). A card added with no column starts where the editor's New {Type} puts it
 ([Plan for agents](../026-plan/plan-agents.md)).
 
 **Flags.** `item add` and `item set` take `--fields flagged=true` to flag a card ([Flags](../026-plan/items.md#flags)),
