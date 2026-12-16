@@ -74,7 +74,8 @@ export function DashPanel({
         <CardLight id={id} />
       </Suspense>
       {editBar}
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-2 pt-3.5">
+      {/* `pt-4`: the heading 16px from the top, as from the side, the space dashboards' cards' rhythm (Work Tracker 1868). */}
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-2 pt-4">
         <h2 id={headingId} className={`flex min-w-0 items-center gap-2 ${HEADING}`}>
           {icon}
           <span className="truncate">{title}</span>
