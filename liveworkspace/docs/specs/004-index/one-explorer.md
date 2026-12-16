@@ -904,9 +904,12 @@ Explorer and liveworkspace.app (`explorer/FolderPrism.tsx`):
   ring, 3 px out. Under reduced motion nothing moves or fans: the border, light and chip carry the states.
 - **Contrast.** The name and count are the widgets' ink and slate-600 (slate-100 and slate-300 in dark) on a pocket
   at least 84% opaque, so they meet WCAG AA over every app's light in either theme (a test checks the worst case).
-- **The frost stays cheap.** The pocket's backdrop blur is the costly part, so it is drawn only for cards on screen
-  and never while the page scrolls; there, and for a person who asks for less transparency, the pocket is a near
-  opaque fill of the same colour instead.
+- **The frost stays cheap, and steady.** The pocket's backdrop blur is the costly part, so it is drawn only for
+  cards on screen or within a screen's height of it; further off, and for a person who asks for less transparency,
+  the pocket is a near opaque fill of the same colour instead. It never changes while the page scrolls: switching
+  the blur off for a scroll and on again in each pause made the papers behind flash through the pocket under a
+  finger on an iPad (Work Tracker 1867), and the screen's height of margin means a card has its frost before a
+  fling brings it into view.
 - **Rows.** In the List and Details layouts a folder's glyph is filled with a gradient of the first three apps'
   colours inside it (slate for one holding only folders; the muted outline for an empty one), 18 px.
 - **No empty row.** A folder with no app's items (empty, or holding only folders) has no badges, so its pocket holds
@@ -953,7 +956,9 @@ what differs), and the frost's budget.
   corner in a near-opaque pill (no blur), named with the same words as the line.
 - **On a phone, a capsule.** With more than two marks on a phone card, the marks leave the coin row and fold into one
   capsule on the preview's top-left corner, each glyph bare and named, so the row never overflows.
-- **States.** Hovered (a pointer), the card rises 2 px, its light brightens and its fold lifts. Keyboard focus is the
+- **States.** Hovered (a pointer), the card rises 2 px, its light brightens and its fold lifts: the cut grows with
+  the fold, so the corner the fold leaves bare shows what is behind the card, never the sheet or its preview's
+  corner (Work Tracker 1871). Keyboard focus is the
   Explorer's brand ring, drawn on the sheet's own edge so it follows the fold. Its menu open (the ⋯ or a
   right-click), it wears the brand ring, a brand tick before the name and the brand wash on the pocket, as a folder
   does. Dragged onto a folder, its place in the grid holds as an empty dashed slot saying "<title> was here" while
