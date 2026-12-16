@@ -40,7 +40,7 @@ height (its body scrolls), and on a phone a sheet docked to the bottom edge (`ph
    your device". It steps the window aside and lays the capture overlay over the page (below). Once taken, the tile
    becomes the preview: the very image that will be sent, "Text hidden. This is exactly what we'll see.", with
    **Retake** (the overlay again) and **Remove**. While it is drawn the tile says "Blocking Out Text…"; a capture that
-   fails says "That part of the screen couldn't be captured." and the tile stays, so it can be tried again.
+   fails says "That part of the screen couldn't be captured. Try again." and the tile stays, so it can be tried again.
 5. **You Can Reply to Me by Email**: a row with the house iOS-style switch (`Switch`), "We'll only use it to answer
    this feedback", off by default. On, an email field opens under it: filled from the account when signed in,
    editable, empty otherwise. The address is sent only while the switch is on; with it on, the address must look like
