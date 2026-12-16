@@ -1238,6 +1238,120 @@ Items follow the project's access ([Auth and guest access](../014-identity/auth-
 - **Sync to cloud** sends the items and threads with the project; **Take offline** fetches every item and thread
   first, all or nothing.
 
+## Merging cards
+
+Two cards that describe the same thing are made one by **merging** one into the other (owner, 2026-12-16, Work
+Tracker 1902: "merge one card into another, then I can compare the properties on the cards on each side and choose
+which ones to pick, no AI needed"). A person picks the card to **keep**; the other, the **merged-away** card, gives it
+the values chosen, its comment threads and the links other cards hold to it, then goes to the Trash. Nothing is
+guessed or written by AI: every value the kept card ends with is one the person saw on one side and left picked.
+
+| Term                 | Means                                                                      | Never called             |
+| -------------------- | -------------------------------------------------------------------------- | ------------------------ |
+| **merge**            | One card folded into another, as one write and one undo step               | combine, dedupe, join    |
+| **kept card**        | The card that stays, with its id, number, type and history                 | target, master, winner   |
+| **merged-away card** | The card that goes to the Trash once its values, threads and links move on | source, duplicate, loser |
+
+### Where it starts
+
+- **Merge Into…** in a card's menu on a board (a right-click, a long press on a phone) and in the card panel's ⋯ menu
+  (every card layout), on any card, of any type. It opens the **card picker** (the dialog Add Thread to Card and Link
+  Existing draw), titled **Merge Into…**, "Pick the card to keep. This card goes to the Trash once its values, comments
+  and links move over.", listing this plan's other cards (not archived, not in the Trash) of every type, each naming
+  its type; a card someone else is editing is listed off, "Sam is editing it". Picking one opens the merge view.
+- **Merge…** in the board's selection bar when exactly two cards are selected (an Editor's, beside Archive and Move to
+  Trash): it opens the merge view on the two, the first in the board's reading order merged away into the
+  other (Swap Sides flips them). It is not shown
+  for one card or three and more.
+- **Who**: an Editor of the plan, as Trash is: merging rewrites both cards and every card linking to the merged-away
+  one, and sends a card to the Trash. A Participant, a Viewer, a link visitor confined to one tab, a Community visitor
+  and an agent see no Merge Into…, and the api refuses their merge (403). A card someone else holds (the card lock) is
+  never merged: its menu keeps only Open, and the picker lists it off.
+
+### The merge view
+
+A dialog (the widest, 960 px; a tall sheet on a phone) named **Merge {from} into {kept}** ("Merge TSK-12 into TSK-8"),
+with "Pick what {kept} keeps from each side. {from} goes to the Trash, and its comments and links move over." under
+it.
+
+- **The two cards side by side**, as headers over two columns: the merged-away card on the left, tagged **To the
+  Trash**, the kept card on the right, tagged **Kept**, each with its type tile, number and title (cut with an
+  ellipsis, the whole in a tooltip). **Swap Sides** between them makes the other card the one kept, and resets every
+  pick.
+- **One row per property that differs**, in the kept card's type's field order: the field's name, an amber dot
+  marking the difference (and "differs" said to a screen reader), then the left value and the right value, each a
+  choice (`role="radio"` in a group named after the field) drawn as the card panel shows the value: text (cut to five
+  lines), a status chip with its stage dot, a priority in its colour, people as discs and names, labels and options as
+  chips, a checklist's rows (ticked ones struck through), attachments by name (the cover marked), a Several Images
+  field by its count of pictures, linked cards as their number and title, a date as the viewer reads it. A long list
+  shows its first six, then "+3 more". An empty side reads **Empty**. The picked side carries the brand ring and a check; the other is
+  quieter. Arrow keys move between a row's choices, Space or a press picks.
+- **Lists can keep both.** A row whose field holds a list (Labels, a Labels or Multiple Choice field, a Checklist,
+  Attachments, a Several Images field, a Person or Card field that holds several) also offers **Keep Both** under its
+  name: the kept card then holds the kept card's entries, then the merged-away card's not already there, never one
+  twice (labels and options by their text, case aside; checklist rows by their text, a row on both keeping the kept
+  card's tick; pictures, people and cards by id). With Keep Both picked both sides carry the ring. When the two
+  together would pass the field's limit (12 labels, 50 checklist rows, 20 pictures, a Several field's values), Keep
+  Both is off, saying so ("Together they hold 14 values; a card holds 12").
+- **What is picked to start**: the kept card's value, except where it is empty and the merged-away card's is not (that
+  value then), and Keep Both for a list both cards fill. So a merge made without touching a row loses nothing either
+  side holds where the kept card had nothing.
+- **Identical values are collapsed**: the fields both cards hold the same value in (or both leave empty) are not rows;
+  a closed **{n} fields match** disclosure under the rows names them ("Parent, Estimate, Card Colour"), and opens to
+  list them, each with its one value, read-only.
+- **Fields the view does not offer**, each kept as the kept card holds it: Card Type (the kept card keeps its type),
+  Created and Last Edited (stamped by the write), Votes and any Votes field (written only by a tally), a Time Spent
+  field (written only by its time entries), Calculated fields (worked out, never stored), the Archived and Flagged
+  marks, and the card's Repeat.
+- **Moves over**, under the rows, as quiet lines that need no choice:
+  - **Comments**: "{n} comment threads end up on {kept}: {a} from {from}, {b} already there." (or "Neither card has
+    comment threads yet.").
+  - **Links**: "{n} cards link to {from} ({refs}): they will link to {kept} instead." (or "No card links to {from}.").
+    A link through a field that cannot take the kept card's type is named instead: "#5's Parent links to Projects
+    only, so it stays on {from}."
+- **Different card types** offer only the fields both types have (a built-in field both offer, a custom field by its
+  id on both). The fields only the merged-away card's type has, and that it fills, are named in an amber note, **Not
+  carried over**: "Severity and Steps to Reproduce are Bug fields. Task cards don't have them, so they stay on BUG-31
+  in the Trash." A status the kept card's type leaves out is a choice turned off, saying "Task cards can't be in
+  that state", and so is an empty side of a field the kept card's type requires ("Bug cards need Severity").
+- **Nothing differs**: no rows; the view says **These cards match field for field** and "Merging only moves {from}'s
+  comments and links over.", with the Moves over lines under it.
+- **The footer**: the count of differences ("5 differences", "Nothing to choose") and "Undo puts it all back", then
+  **Cancel** and **Merge Cards** (primary). Escape and Cancel close with nothing written. On a phone the rows stack:
+  the field's name (and Keep Both) on a line, the two choices side by side under it, each tagged with its card's
+  number; the headers shorten to number and tag.
+
+### What a merge does
+
+**Merge Cards** sends one write, `POST /items/patches` with `merge: { keep, from }`, which the plan applies as one
+batch: one store revision, one room op, one undo step.
+
+- **The kept card** takes each picked value from the merged-away card (a Description or Long Text with its formatting),
+  and Keep Both's lists.
+- **Links move**: every card holding the merged-away card in a Card field (Parent, Blocked By, Related, any other) holds
+  the kept card there instead, once (a field holding several drops the duplicate), in the same write. A link that
+  would make the kept card point at itself is dropped. A field whose types do not include the kept card's type keeps
+  its link to the merged-away card. The plan also rewrites any such link the editor did not send (one made a moment
+  before by someone else), so none is left behind.
+- **The merged-away card goes to the Trash**, as Trash does (its status kept to restore), keeping its own values, its
+  pictures and its history, so Restore in the Trash brings it back whole.
+- **Comment threads**: every thread on the merged-away card is added to the kept card (Add Thread to Card), so the
+  kept card shows its own threads and the merged-away card's together, ordered by their activity as ever, and each
+  thread keeps its comments in date order. Nothing is copied and no comment is dropped: the threads stay on the
+  merged-away card too (shared, "On 2 cards"). A thread already on 20 cards, or a kept card already on 50 threads,
+  keeps the thread on the merged-away card alone, logged.
+- **History**: the kept card's entry reads "Merged TSK-12 “Fix login redirect loop” into this card" beside the fields
+  it set; the merged-away card's reads "Merged into TSK-8" and "Moved to the Trash". An Activity line names the other
+  card by its number and title as they were.
+- **Undo** (one step) puts every card the merge wrote back: the kept card's values, each moved link, and the merged-away
+  card out of the Trash into its old column. The threads it brought stay on the kept card too (thread writes are
+  outside Undo), shown as shared. Redo merges again.
+- **Live**: everyone viewing the plan sees the merge land at once, as one change: the kept card changes, the links move
+  and the merged-away card leaves its board together; its open panel elsewhere closes as for any trashed card.
+- **Offline plans** merge the same way in their own record, threads included.
+- After a merge the kept card opens in the panel, and "Merged TSK-12 into TSK-8" is announced. Telemetry:
+  `Plan · Merged · Cards`.
+
 ## Copies and exports
 
 - **Duplicate** copies the item store with the project (same ids, same keys), without the cards' history
