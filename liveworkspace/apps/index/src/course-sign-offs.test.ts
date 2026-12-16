@@ -65,7 +65,7 @@ describe('sign-offs in the courses push', () => {
     expect((await push(item.id, [course({ signOffs: [signOff({ askedAt })] })])).status).toBe(204);
     const row = {
       id: `${item.id}:c1:q1:user_b`,
-      app: 'liveplanner',
+      app: 'liveplanner' as const,
       itemId: item.id,
       itemTitle: 'Handbook',
       itemTeamId: 'team1',
