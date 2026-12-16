@@ -8484,6 +8484,66 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "from": {
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "title"
+            ],
+            "type": "object"
+          },
+          "kind": {
+            "const": "merged",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "from"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "into": {
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "title"
+            ],
+            "type": "object"
+          },
+          "kind": {
+            "const": "mergedInto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "into"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
           "duplicateOf": {
             "type": "string"
           },
@@ -9550,6 +9610,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "type": "object"
         },
         "type": "array"
+      },
+      "merge": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "keep": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keep",
+          "from"
+        ],
+        "type": "object"
       },
       "undo": {
         "const": true,

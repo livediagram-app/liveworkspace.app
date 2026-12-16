@@ -5,7 +5,13 @@
 // or still busy after the last attempt) carries them (`items`, `rev`, as a success's answer), so the caller keeps
 // them rather than taking the whole request as unwritten, and never sends a landed tally again.
 import type { ItemsResponse } from '@liveplanner/api-schema';
-import { ITEM_WRITE_RETRIES, type Item, type ItemHistoryTag } from '@liveplanner/items';
+import {
+  ITEM_WRITE_RETRIES,
+  historyChangesOf,
+  type Item,
+  type ItemHistoryChange,
+  type ItemHistoryTag,
+} from '@liveplanner/items';
 import { fieldsGrowth, planFullFor, readItems, updateItemsAtRev } from '../db';
 import { appendItemHistory } from '../db/item-history';
 import { json } from '../responses';
@@ -44,13 +50,14 @@ async function withLanded(
 
 // The written items, or a refusal (carrying any that landed). An id gone since is left out of the retry. `history`:
 // each landed card's history entry is kept, with its tag (docs/specs/026-plan/items.md "History"); a tally keeps none.
+// `extra`: changes a card's entry carries beside what the write changed (a merge's, items.md "Merging cards").
 export async function writeItemsWithRetry<T extends { id: string }>(
   ctx: PlanRouteContext,
   caller: ItemCaller,
   projectId: string,
   wanted: T[],
   build: BuildItems<T>,
-  history?: { tag?: ItemHistoryTag },
+  history?: { tag?: ItemHistoryTag; extra?: (after: Item) => ItemHistoryChange[] },
 ): Promise<{ done: Map<string, Item>; rev: number } | Response> {
   const done = new Map<string, Item>();
   let pending = wanted;
@@ -83,7 +90,13 @@ export async function writeItemsWithRetry<T extends { id: string }>(
     const landed = [...nexts.values()].filter((i) => written.landed.has(i.id));
     if (landed.length) relay(ctx, projectId, landed, [], rev, caller.owner);
     if (landed.length && history) {
-      const writes = landed.map((after) => ({ before: stored.get(after.id)!, after }));
+      const writes = landed.map((after) => {
+        const before = stored.get(after.id)!;
+        const extra = history.extra?.(after) ?? [];
+        return extra.length
+          ? { before, after, changes: [...extra, ...historyChangesOf(before, after)] }
+          : { before, after };
+      });
       await appendItemHistory(ctx.env, projectId, writes, history.tag, writeSource(ctx, projectId));
     }
     for (const item of landed) done.set(item.id, item);

@@ -1423,7 +1423,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Items',
     summary:
-      'Change up to 200 items in one write: each an item id with fields to set, fields to clear and optionally a new type. Every item is checked first, so one refusal (naming its item) changes nothing.',
+      "Change up to 200 items in one write: each an item id with fields to set, fields to clear and optionally a new type. Every item is checked first, so one refusal (naming its item) changes nothing. With `merge` (`keep`, `from`: an Editor merging one card into another, never an agent token or a tab link), the write must send `from` to the Trash; the api also moves every link to `from` onto `keep`, records the merge on both cards and adds `from`'s comment threads to `keep`.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [ITEM_TAB_QUERY],
