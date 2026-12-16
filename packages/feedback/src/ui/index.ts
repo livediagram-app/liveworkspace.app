@@ -2,4 +2,4 @@
 // mount, which reads the workbench's session, is `@liveworkspace/feedback/control`.
 export { FeedbackButton, FEEDBACK_LABEL } from './FeedbackButton';
 export type { FeedbackSender } from './FeedbackDialog';
-export { FEEDBACK_UI_ATTR } from './capture';
+export { FEEDBACK_UI_ATTR } from './attr';

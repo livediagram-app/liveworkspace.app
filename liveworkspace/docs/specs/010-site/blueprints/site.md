@@ -323,6 +323,11 @@ it was. Measured from production builds: main at #2619 220,658 bytes (215.5 KiB,
 (216.5 KiB, 13 scripts), 1,003 bytes for six previews over a budget main had kept 526 bytes under. The budget is
 217 KiB; the next addition to the front door's first load needs its own saving.
 
+**Send Feedback keeps `/` within 217 KiB (2026-12-16, Work Tracker 1583).** The rail's smiley
+(`components/SiteRail.tsx`) is its own chunk, `lazy(() => import('@liveworkspace/feedback/button'))`, with an empty
+square of its size holding its place, and the window a further chunk on first use. Imported eagerly it put the front
+door at 217.3 KiB; lazy, 222,198 bytes (217.0 KiB), 10 bytes under.
+
 **The Explorer's header menus raise `/explorer` to 390 KiB (2026-12-08, Work Tracker 1631).** In no app the
 Explorer's header carries the site header's Product and Support menus (`components/HeaderMenus.tsx`, the same
 component). Imported statically, the two buttons took `/explorer` from 396,914 bytes (387.6 KiB, 23 scripts) on main

@@ -60,3 +60,6 @@ export function FeedbackButton({
     </>
   );
 }
+
+// For a page that loads the button as its own chunk (`lazy(() => import('@liveworkspace/feedback/button'))`).
+export default FeedbackButton;

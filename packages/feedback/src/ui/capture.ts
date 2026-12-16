@@ -9,10 +9,10 @@ import {
   type FeedbackScreenshot,
   type FeedbackScreenshotType,
 } from '../index';
+import { FEEDBACK_UI_ATTR } from './attr';
 import { mediaBoxes, paintBars, pixelate, textBoxes } from './redact';
 
-/** The attribute every piece of Send Feedback's own UI wears, so a capture never holds the window or the overlay. */
-export const FEEDBACK_UI_ATTR = 'data-feedback-ui';
+export { FEEDBACK_UI_ATTR };
 
 // The copy's one added style: every text transparent, in HTML and SVG, including generated content, placeholders and
 // a broken picture's alt text. Important, so it wins over the inline styles the copy carries.
