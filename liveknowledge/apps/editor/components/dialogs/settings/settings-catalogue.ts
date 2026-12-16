@@ -316,7 +316,7 @@ function uiScalePartRow(
   };
 }
 
-// The Get Started tours' switches (docs/specs/007-editor/knowledge-tours.md "Settings"): one over them all, on while any
+// The Learn tours' switches (docs/specs/007-editor/knowledge-tours.md "Settings"): one over them all, on while any
 // is untaken (off takes every one, on forgets every record), and one per tour nested under it (off takes it, on
 // forgets it). Each is INVERTED against its stored preference: the switch asks "offer me this tour?", the preference
 // records "taken". The telemetry tokens track the PREFERENCE, not the switch: switching ON is '<Tour>SeenOff'.
@@ -327,7 +327,7 @@ function knowledgeToursSwitch(): SettingsToggleRowSpec {
     kind: 'toggle',
     key: 'knowledgeToursSeen',
     section: KNOWLEDGE_TOURS_SECTION,
-    label: 'Get Started Tours',
+    label: 'Learn Tours',
     description: 'All six tours at once.',
     keywords: 'tour tours walkthrough tutorial get started onboarding learn replay show me',
     event: { category: 'UI', on: 'KnowledgeToursSeenOff', off: 'KnowledgeToursSeenOn' },
@@ -529,7 +529,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
     ],
   },
   {
-    // The Get Started tours (docs/specs/007-editor/knowledge-tours.md "Settings"): started from the footer's Get Started
+    // The Learn tours (docs/specs/007-editor/knowledge-tours.md "Settings"): started from the footer's Learn
     // button, each switch on until its tour is taken. Nothing else lives here: the element tours and the Pages tour are
     // retired (element-tours.md, pages-tour.md).
     id: 'tours',
@@ -538,7 +538,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
     aliases: ['/tours'],
     sectionNotes: {
       [KNOWLEDGE_TOURS_SECTION]: {
-        note: 'Start a tour from Get Started in the bottom bar. A switch is on until you have taken its tour.',
+        note: 'Start a tour from Learn in the bottom bar. A switch is on until you have taken its tour.',
       },
     },
     rows: [

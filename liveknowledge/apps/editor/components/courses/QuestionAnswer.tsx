@@ -4,29 +4,35 @@
 // style, Check, then what the api marked: right with the explanation, wrong with only the passage to look at again (the
 // api sends no key with a wrong answer, so Try Again is a real try), or Waiting
 // for a Short Answer nobody has marked yet and a Sign-off not yet signed. A wrong answer can be tried again.
+import { track } from '@/lib/telemetry';
 import { useMemo, useState } from 'react';
 import type { LearnerQuestion, QuestionAnswer, QuestionBody } from '@liveknowledge/api-schema';
 import { QUESTION_STYLE_NAMES } from '@liveknowledge/api-schema';
-import { Button } from '@liveknowledge/ui';
+import { Button, lucideGlyph } from '@liveknowledge/ui';
+import { lucideLocateFixed, lucideRotateCcw } from '@liveworkspace/icons/lucide';
 import { Spinner } from '@/components/palette/template-picker-icons';
 import { STYLE_ICONS, TickIcon } from './course-icons';
 
+const ShowMeIcon = lucideGlyph(lucideLocateFixed, 14);
+const TryAgainIcon = lucideGlyph(lucideRotateCcw, 14);
+
 const choiceClass = (on: boolean, mark?: 'right' | 'wrong') =>
-  `flex w-full cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-left text-[14px] transition-colors duration-micro ${
+  `flex w-full cursor-pointer items-center gap-3 disabled:cursor-default rounded-xl border px-4 py-3 text-left text-[14px] transition-colors duration-micro ${
     mark === 'right'
       ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:border-emerald-400/70 dark:bg-emerald-500/10 dark:text-emerald-100'
       : mark === 'wrong'
         ? 'border-red-400 bg-red-50 text-red-900 dark:border-red-400/70 dark:bg-red-500/10 dark:text-red-100'
         : on
           ? 'border-brand-500 bg-brand-50 font-medium text-slate-900 dark:border-brand-400 dark:bg-brand-500/10 dark:text-slate-50'
-          : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600'
+          : // Once answered, the answers not chosen step back, so nothing still looks pressable.
+            'border-slate-200 bg-white text-slate-800 hover:border-slate-300 disabled:opacity-55 disabled:hover:border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 dark:disabled:hover:border-slate-700'
   }`;
 
 function Radio({ on, square = false }: { on: boolean; square?: boolean }) {
   return (
     <span
       aria-hidden
-      className={`flex h-4 w-4 shrink-0 items-center justify-center border ${square ? 'rounded' : 'rounded-full'} ${on ? 'border-brand-600 bg-brand-600 text-white dark:border-brand-400 dark:bg-brand-400 dark:text-slate-900' : 'border-slate-300 dark:border-slate-600'}`}
+      className={`flex h-4 w-4 shrink-0 items-center justify-center border ${square ? 'rounded' : 'rounded-full'} ${on ? 'border-brand-700 bg-brand-700 text-white dark:border-brand-600 dark:bg-brand-600' : 'border-slate-300 dark:border-slate-600'}`}
     >
       {on ? (
         square ? (
@@ -106,11 +112,14 @@ export function QuestionAnswer({
   number,
   busy,
   onAnswer,
+  onShowMe,
 }: {
   question: LearnerQuestion;
   number: number;
   busy: boolean;
   onAnswer: (answer: QuestionAnswer) => void;
+  /** Scrolls the page to the passage and lights it. */
+  onShowMe?: () => void;
 }) {
   const [retrying, setRetrying] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -137,6 +146,21 @@ export function QuestionAnswer({
     setChecking(true);
     onAnswer(answer);
   };
+  // One answer to pick (True or False, a single choice, Scenario, Spot It): picking it is the answer, no Check
+  // (Thomas, 2026-12-15).
+  const oneTap =
+    question.body.style === 'true_false' ||
+    question.body.style === 'scenario' ||
+    question.body.style === 'spot_it' ||
+    (question.body.style === 'multiple_choice' && !(question.body as { multi?: boolean }).multi);
+  const pick = (next: Draft) => {
+    setDraft(next);
+    if (!oneTap) return;
+    const a = answerOf(question, next);
+    if (!a) return;
+    setChecking(true);
+    onAnswer(a);
+  };
 
   const body = question.body;
   const control = (() => {
@@ -159,13 +183,17 @@ export function QuestionAnswer({
             ) : null}
             {options.map((o) => {
               const on = picked.includes(o.id);
+              // With the key (a right answer) every right one shows; without it (a wrong one) only the pick, as wrong,
+              // so the right answer is never given away.
               const mark = mine?.key
                 ? right.has(o.id)
                   ? 'right'
                   : on
                     ? 'wrong'
                     : undefined
-                : undefined;
+                : mine?.mark === 'wrong' && on
+                  ? 'wrong'
+                  : undefined;
               return (
                 <button
                   key={o.id}
@@ -175,17 +203,17 @@ export function QuestionAnswer({
                   disabled={locked}
                   className={choiceClass(on, mark)}
                   onClick={() =>
-                    setDraft((d) =>
-                      'picked' in d
-                        ? {
-                            picked: multi
-                              ? d.picked.includes(o.id)
-                                ? d.picked.filter((x) => x !== o.id)
-                                : [...d.picked, o.id]
-                              : [o.id],
-                          }
-                        : d,
-                    )
+                    multi
+                      ? setDraft((d) =>
+                          'picked' in d
+                            ? {
+                                picked: d.picked.includes(o.id)
+                                  ? d.picked.filter((x) => x !== o.id)
+                                  : [...d.picked, o.id],
+                              }
+                            : d,
+                        )
+                      : pick({ picked: [o.id] })
                   }
                 >
                   <Radio on={on} square={multi} />
@@ -209,7 +237,9 @@ export function QuestionAnswer({
             {[true, false].map((v) => {
               const mark =
                 key === undefined
-                  ? undefined
+                  ? mine?.mark === 'wrong' && value === v
+                    ? 'wrong'
+                    : undefined
                   : v === key
                     ? 'right'
                     : value === v
@@ -223,7 +253,7 @@ export function QuestionAnswer({
                   aria-checked={value === v}
                   disabled={locked}
                   className={`${choiceClass(value === v, mark)} justify-center font-medium`}
-                  onClick={() => setDraft({ value: v })}
+                  onClick={() => pick({ value: v })}
                 >
                   {v ? 'True' : 'False'}
                 </button>
@@ -256,7 +286,7 @@ export function QuestionAnswer({
                 key={id}
                 className={`${choiceClass(false, key ? (key[i] === id ? 'right' : 'wrong') : undefined)} cursor-default`}
               >
-                <span className="w-5 text-center text-[13px] font-semibold text-slate-400">
+                <span className="w-5 text-center text-[13px] font-semibold text-slate-500 dark:text-slate-400">
                   {i + 1}
                 </span>
                 <span className="flex-1">{byId.get(id)}</span>
@@ -372,6 +402,8 @@ export function QuestionAnswer({
     }
   })();
 
+  // The passage once the answer is marked (never while it waits).
+  const showable = !!question.passage && !!mine && mine.mark !== 'waiting';
   const verdict = mine ? (
     <div
       role="status"
@@ -407,18 +439,30 @@ export function QuestionAnswer({
           “{question.passage}”
         </blockquote>
       ) : null}
-      {mine.mark === 'wrong' ? (
-        <Button
-          variant="secondary"
-          size="xs"
-          className="mt-3"
-          onClick={() => {
-            setDraft(initialDraft(question));
-            setRetrying(true);
-          }}
-        >
-          Try Again
-        </Button>
+      {/* Show Me and Try Again, one row of the same buttons. */}
+      {(showable && onShowMe) || mine.mark === 'wrong' ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {showable && onShowMe ? (
+            <Button variant="secondary" size="xs" onClick={onShowMe}>
+              <ShowMeIcon />
+              <span>Show Me</span>
+            </Button>
+          ) : null}
+          {mine.mark === 'wrong' ? (
+            <Button
+              variant="secondary"
+              size="xs"
+              onClick={() => {
+                track('UI', 'Used', 'QuestionRetried');
+                setDraft(initialDraft(question));
+                setRetrying(true);
+              }}
+            >
+              <TryAgainIcon />
+              <span>Try Again</span>
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   ) : null;
@@ -440,7 +484,13 @@ export function QuestionAnswer({
       </h3>
       <div className="mt-4">{control}</div>
       {verdict}
-      {!mine ? (
+      {!mine && oneTap && checking && busy ? (
+        <p className="mt-3 flex items-center gap-2 text-[12.5px] text-slate-500 dark:text-slate-400">
+          <Spinner />
+          Checking…
+        </p>
+      ) : null}
+      {!mine && !oneTap ? (
         <div className="mt-4 flex justify-end">
           <Button
             variant="primary"

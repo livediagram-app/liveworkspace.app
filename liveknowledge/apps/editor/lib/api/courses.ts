@@ -2,6 +2,7 @@
 // (lib/api/knowledge.ts), the refusals the interface words itself kept out of the failure report.
 import type {
   AnswerResult,
+  PreviewAnswerResult,
   AnswerSubmit,
   BuilderQuestion,
   CourseChange,
@@ -37,6 +38,8 @@ const EXPECTED = new Set([
   'not_signer',
   'courses_too_fast',
   'reminded_today',
+  'last_step',
+  'audience_not_allowed',
 ]);
 const expected = (code: string | null) => code !== null && EXPECTED.has(code);
 
@@ -109,6 +112,10 @@ export const apiChangeCourse = (
 
 export const apiDeleteCourse = (who: KnowledgeCaller, documentId: string, course: string) =>
   send<{ ok: true }>(who, 'DELETE', url(documentId, one(course)), 'delete course');
+
+/** Duplicate: a Draft copy of the course, its pages and live questions (courses.md "The overview"). */
+export const apiDuplicateCourse = (who: KnowledgeCaller, documentId: string, course: string) =>
+  send<CourseResponse>(who, 'POST', url(documentId, one(course, 'duplicate')), 'duplicate course');
 
 export const apiAddStep = (
   who: KnowledgeCaller,
@@ -223,6 +230,21 @@ export const apiAnswer = (
     answer,
     undefined,
     answer.answer.style === 'short_answer' ? COURSE_AI_TIMEOUT_MS : undefined,
+  );
+
+/** Preview as a Learner: an Editor's answer, marked and never kept. */
+export const apiPreviewAnswer = (
+  who: KnowledgeCaller,
+  documentId: string,
+  course: string,
+  answer: AnswerSubmit,
+) =>
+  send<PreviewAnswerResult>(
+    who,
+    'POST',
+    url(documentId, one(course, 'answers')),
+    'preview answer',
+    { ...answer, preview: true },
   );
 
 export const apiStepRead = (

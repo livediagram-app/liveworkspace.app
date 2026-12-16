@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// The Get Started tours' way in (docs/specs/007-editor/knowledge-tours.md "Where it appears", "Taken, on every device",
-// "Settings"): the footer's Get Started button while any tour on offer is untaken, its list of them, a pick running
+// The Learn tours' way in (docs/specs/007-editor/knowledge-tours.md "Where it appears", "Taken, on every device",
+// "Settings"): the footer's Learn button while any tour on offer is untaken, its list of them, a pick running
 // one, the taken record kept per person, skip and the Settings rerun. Nothing starts on its own.
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -53,7 +53,7 @@ vi.mock('@liveworkspace/workbench/components/tour/GetStartedPopover', () => ({
     onPick: (id: string) => void;
     onClose: () => void;
   }) => (
-    <div role="dialog" aria-label="Get Started">
+    <div role="dialog" aria-label="Learn">
       {topics.map((t) => (
         <button key={t.id} type="button" data-taken={t.taken} onClick={() => onPick(t.id)}>
           {t.title}
@@ -142,7 +142,7 @@ afterEach(() => {
   resetTourOffersForTests();
 });
 
-describe('the Get Started button', () => {
+describe('the Learn button', () => {
   it('offers the tours on the footer button, as one list, and starts nothing on its own', async () => {
     mount();
     await flush();
@@ -195,7 +195,7 @@ describe('a tour', () => {
     expect(stage.helpHref).toBe('/help/knowledgebase/owners-and-verifying/');
     expect(stage.ariaPrefix).toBe('Trust a Page tour');
     // The list is gone while it runs.
-    expect(screen.queryByRole('dialog', { name: 'Get Started' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Learn' })).toBeNull();
   });
 
   it('ends as skipped, kept taken, and is ticked in the list after', async () => {
@@ -258,7 +258,7 @@ describe('Settings rerun', () => {
     act(() => stage.engine!.stop());
     act(() => requestKnowledgeToursRelaunch(['trust', 'ask']));
     await flush();
-    expect(screen.getByRole('dialog', { name: 'Get Started' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Learn' })).toBeTruthy();
   });
 
   it('ignores a tour this person is not offered', async () => {

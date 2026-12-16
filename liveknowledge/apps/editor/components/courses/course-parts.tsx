@@ -43,7 +43,7 @@ export function StatusPill({ status }: { status: CourseStatus }) {
     <span
       className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${pill.className}`}
     >
-      {pill.label}
+      <span className="text-optical-centre">{pill.label}</span>
     </span>
   );
 }
@@ -68,7 +68,7 @@ export function ProgressBar({
       className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
     >
       <span
-        className={`block h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${passed ? 'bg-emerald-500' : 'bg-brand-600 dark:bg-brand-400'}`}
+        className={`block h-full rounded-full transition-[width] duration-250 motion-reduce:transition-none ${passed ? 'bg-emerald-500' : 'bg-brand-600 dark:bg-brand-400'}`}
         style={{ width: `${pct}%` }}
       />
     </span>

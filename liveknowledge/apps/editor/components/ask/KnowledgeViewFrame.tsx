@@ -116,6 +116,7 @@ export function KnowledgeViewHeader({
   onRename,
   onAboutChange,
   aboutPlaceholder = 'Add a Description',
+  aboutMax,
   children,
 }: {
   title: string;
@@ -127,6 +128,8 @@ export function KnowledgeViewHeader({
   // place as the name is; empty, it offers `aboutPlaceholder`.
   onAboutChange?: ((about: string) => void) | undefined;
   aboutPlaceholder?: string;
+  /** The longest description it takes (a course's, COURSE_DESCRIPTION_MAX); a name's length by default. */
+  aboutMax?: number;
   children?: ReactNode;
 }) {
   const titleId = useId();
@@ -187,6 +190,7 @@ export function KnowledgeViewHeader({
             <InlineRenameInput
               initial={about}
               ariaLabel="Description"
+              maxLength={aboutMax}
               className="-mx-1.5 hidden w-full max-w-2xl rounded-md border border-brand-400 bg-white px-1.5 text-xs leading-4 text-slate-700 outline-none lg:block dark:bg-slate-900 dark:text-slate-200"
               onCommit={(text) => {
                 setDescribing(false);
@@ -201,7 +205,7 @@ export function KnowledgeViewHeader({
                 <button
                   type="button"
                   onClick={() => setDescribing(true)}
-                  className={`-mx-1.5 max-w-full truncate rounded-md px-1.5 text-left text-xs leading-4 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:hover:bg-slate-800 ${about ? 'text-slate-600 dark:text-slate-400' : 'text-slate-400 italic dark:text-slate-500'}`}
+                  className={`-mx-1.5 max-w-full truncate rounded-md px-1.5 text-left text-xs leading-4 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:hover:bg-slate-800 ${about ? 'text-slate-600 dark:text-slate-400' : 'text-slate-500 italic dark:text-slate-400'}`}
                 >
                   {about || aboutPlaceholder}
                 </button>

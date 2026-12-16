@@ -68,9 +68,9 @@ describe('the document page’s first load', () => {
     expect(src).not.toMatch(/^import\s+\{[^}]*\btemplateCanvasOverrides\b/m);
   });
 
-  // The Get Started tours (docs/specs/007-editor/knowledge-tours.md "Performance"): the host is its own chunk, in after the
+  // The Learn tours (docs/specs/007-editor/knowledge-tours.md "Performance"): the host is its own chunk, in after the
   // first paint, and the steps' words load only at a press, so neither is in the document page's first load.
-  it('keeps the Get Started tours out of the first load', () => {
+  it('keeps the Learn tours out of the first load', () => {
     const page = staticClosure('app/document/[id]/editor-page.tsx');
     expect(page.has('components/tour/KnowledgeToursHost.tsx')).toBe(false);
     expect(page.has('components/tour/knowledge-tour-steps.ts')).toBe(false);

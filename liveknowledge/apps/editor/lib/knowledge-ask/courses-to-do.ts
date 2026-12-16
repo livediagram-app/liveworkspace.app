@@ -21,6 +21,11 @@ export function coursesToDoOf(data: CoursesResponse): number {
   return data.courses.filter((c) => c.state === 'open' && !c.mine.passed).length;
 }
 
+/** A course just passed in Study: one fewer at once, before the list is read again. */
+export function noteCoursePassed(documentId: string): void {
+  if (held?.documentId === documentId && held.count > 0) set({ documentId, count: held.count - 1 });
+}
+
 /** The Courses view's list, as it loads, keeps the badge true. */
 export function publishCoursesToDo(documentId: string, data: CoursesResponse): void {
   set({ documentId, count: coursesToDoOf(data) });

@@ -56,7 +56,7 @@ export async function enableDebugLogs(context: BrowserContext): Promise<void> {
   );
 }
 
-// The Get Started tours (docs/specs/007-editor/knowledge-tours.md) put a Get Started button in the footer while any is
+// The Learn tours (docs/specs/007-editor/knowledge-tours.md) put a Learn button in the footer while any is
 // untaken; they have their own unit tests. Marked taken for every page of the context, so the footer is as specs expect.
 export async function markModeToursSeen(context: BrowserContext): Promise<void> {
   await context.addInitScript(() => {
@@ -138,7 +138,7 @@ export async function untilHydrated(locator: Locator): Promise<void> {
 }
 
 // Tours never start or offer themselves (docs/specs/007-editor/knowledge-tours.md "Where it appears": the footer's
-// Get Started button is the one way in), so there is nothing to dismiss: kept so the specs that call it need not change.
+// Learn button is the one way in), so there is nothing to dismiss: kept so the specs that call it need not change.
 export async function dismissQuickTour(_page: Page): Promise<void> {}
 
 // A blank document straight away: /new?blank=1, the document Start Blank links to

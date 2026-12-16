@@ -1,4 +1,4 @@
-// The Get Started tours' steps (docs/specs/007-editor/knowledge-tours.md "The tours"; blueprint knowledge-tours.md):
+// The Learn tours' steps (docs/specs/007-editor/knowledge-tours.md "The tours"; blueprint knowledge-tours.md):
 // each step's words, its anchor and what it opens. Loaded at a press, so none of this copy is in the editor's first
 // load (knowledge-tours-lazy-load.test.ts). Which steps a person sees is the step plan's (lib/knowledge-tours.ts),
 // filtered by who they are, then by what is on screen as the tour starts.

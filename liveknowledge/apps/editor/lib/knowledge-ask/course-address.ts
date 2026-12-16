@@ -29,3 +29,10 @@ export function showCourse(id: string | null, opts: { replace?: boolean } = {}):
     ...(opts.replace ? { replace: true } : {}),
   });
 }
+
+export const PANEL_PARAM = 'panel';
+
+/** A link's ask to open a course's Results (`&panel=results`, a team's Courses tab's Results): read once, then left. */
+export function resultsAsked(search: string): boolean {
+  return new URLSearchParams(search).get(PANEL_PARAM) === 'results';
+}

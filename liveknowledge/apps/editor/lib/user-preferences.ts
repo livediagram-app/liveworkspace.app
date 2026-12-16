@@ -145,11 +145,11 @@ export type UserPreferences = {
   notifyActionAssigned?: boolean;
   // "A teammate @-mentioned me in a comment" (docs/specs/012-collaboration/comment-mentions.md).
   notifyMentions?: boolean;
-  // The Get Started tours taken (docs/specs/007-editor/knowledge-tours.md "Taken, on every device"), each once, in the
-  // order taken: the Get Started list's Done ticks, whether the button is drawn, and Settings' row per tour (inverted).
+  // The Learn tours taken (docs/specs/007-editor/knowledge-tours.md "Taken, on every device"), each once, in the
+  // order taken: the Learn list's Done ticks, whether the button is drawn, and Settings' row per tour (inverted).
   // Read through lib/knowledge-tours.
   knowledgeTours?: KnowledgeTourId[];
-  // Counts every Get Started tour as taken: Settings' Get Started Tours switch, off, writes it.
+  // Counts every Learn tour as taken: Settings' Learn Tours switch, off, writes it.
   knowledgeToursSeen?: boolean;
   // Retired with their tours (docs/specs/007-editor/pages-tour.md, element-tours.md): read by nothing here, kept as
   // stored. upgradeLegacyPreferences (@liveknowledge/api-schema) still folds the retired Power user mode into the first.

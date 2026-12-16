@@ -6,6 +6,7 @@
 // drag or menu. Each is a real link to the view's address (so it opens in a new tab, and Back returns),
 // marked `aria-current` when it is the view showing; a plain press moves in place, as a new history entry. Connect has
 // no tab (mcp-connect.md "No tab"): while it is open, none of these is current.
+import { courseOf, showCourse } from '@/lib/knowledge-ask/course-address';
 import type { MouseEvent, ReactNode } from 'react';
 import { HoverCard } from '@liveknowledge/ui';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
@@ -65,6 +66,8 @@ function pressed(
   if (view === current) {
     // Insights' own tab, pressed on a topic's page, goes back to its dashboard (insights.md "A topic's page").
     if (view === 'insights') backToInsightsDashboard();
+    // Courses' own tab, pressed with a course open, goes back to the overview (courses.md "The overview").
+    if (view === 'courses' && courseOf(window.location.search)) showCourse(null);
     return;
   }
   // Ask this session cannot use opens its gate over the knowledgebase, not a view to leave for (AskGate).

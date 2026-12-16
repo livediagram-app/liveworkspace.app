@@ -239,7 +239,7 @@ function CoursePage({ tab, who }: { tab: Tab; who: KnowledgeCaller | null }) {
 /** A page's shape while it loads: a title, a meta row and lines, where they will be. */
 function PageSkeleton({ label }: { label: string }) {
   return (
-    <div aria-busy aria-label={label} className={`${COLUMN} pt-12`}>
+    <div role="status" aria-busy aria-label={label} className={`${COLUMN} pt-12`}>
       <div className="h-9 w-2/3 animate-pulse rounded-md bg-slate-100 dark:bg-slate-800" />
       <div className="mt-4 h-4 w-1/3 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
       <div className="mt-8 flex flex-col gap-3">

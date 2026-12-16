@@ -3,6 +3,7 @@
 // Writing one question (docs/specs/030-knowledgebase/courses.md "Writing questions"): its prompt, the answers its style
 // takes and which are right, an explanation shown after answering, and the passage on the page it is about. The same
 // check the api makes (questionBodyProblem) says what is missing before Save.
+import { useRowMotion } from '@liveworkspace/workbench/hooks/ui/useRowMotion';
 import { useId, useState } from 'react';
 import {
   QUESTION_OPTIONS_MAX,
@@ -73,59 +74,66 @@ function ChoiceRows({
   placeholder: string;
   ordered?: boolean;
 }) {
+  // Answers come and go by sliding (motion.md "Rows that come and go"); rows pad their own foot, not a list gap.
+  const motion = useRowMotion();
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col">
       {items.map((item, i) => (
-        <div key={item.id} className="flex items-center gap-2">
-          {onCorrect ? (
+        <div key={item.id} {...motion.rowProps(i)}>
+          <div className="flex items-center gap-2 pb-2">
+            {onCorrect ? (
+              <button
+                type="button"
+                role={multi ? 'checkbox' : 'radio'}
+                aria-checked={correct?.includes(item.id) ?? false}
+                aria-label={`Answer ${i + 1} is right`}
+                onClick={() =>
+                  onCorrect(
+                    multi
+                      ? correct?.includes(item.id)
+                        ? correct.filter((c) => c !== item.id)
+                        : [...(correct ?? []), item.id]
+                      : [item.id],
+                  )
+                }
+                className={`flex size-5 shrink-0 items-center justify-center border motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${multi ? 'rounded' : 'rounded-full'} ${correct?.includes(item.id) ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500' : 'border-slate-300 hover:border-emerald-500 dark:border-slate-600 dark:hover:border-emerald-400'}`}
+              >
+                {correct?.includes(item.id) ? <TickIcon /> : null}
+              </button>
+            ) : ordered ? (
+              <span className="w-5 text-center text-[12px] font-semibold text-slate-500 dark:text-slate-400">
+                {i + 1}
+              </span>
+            ) : null}
+            <input
+              className={INPUT}
+              value={item.text}
+              placeholder={`${placeholder} ${i + 1}`}
+              aria-label={`${placeholder} ${i + 1}`}
+              onChange={(e) =>
+                onChange(items.map((x) => (x.id === item.id ? { ...x, text: e.target.value } : x)))
+              }
+            />
             <button
               type="button"
-              role={multi ? 'checkbox' : 'radio'}
-              aria-checked={correct?.includes(item.id) ?? false}
-              aria-label={`Answer ${i + 1} is right`}
-              onClick={() =>
-                onCorrect(
-                  multi
-                    ? correct?.includes(item.id)
-                      ? correct.filter((c) => c !== item.id)
-                      : [...(correct ?? []), item.id]
-                    : [item.id],
-                )
-              }
-              className={`flex size-5 shrink-0 items-center justify-center border motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${multi ? 'rounded' : 'rounded-full'} ${correct?.includes(item.id) ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500' : 'border-slate-300 hover:border-emerald-500 dark:border-slate-600 dark:hover:border-emerald-400'}`}
+              aria-label={`Remove ${placeholder.toLowerCase()} ${i + 1}`}
+              disabled={items.length <= 2}
+              onClick={() => motion.leave(i, () => onChange(items.filter((x) => x.id !== item.id)))}
+              className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-800"
             >
-              {correct?.includes(item.id) ? <TickIcon /> : null}
+              <RemoveIcon />
             </button>
-          ) : ordered ? (
-            <span className="w-5 text-center text-[12px] font-semibold text-slate-400">
-              {i + 1}
-            </span>
-          ) : null}
-          <input
-            className={INPUT}
-            value={item.text}
-            placeholder={`${placeholder} ${i + 1}`}
-            aria-label={`${placeholder} ${i + 1}`}
-            onChange={(e) =>
-              onChange(items.map((x) => (x.id === item.id ? { ...x, text: e.target.value } : x)))
-            }
-          />
-          <button
-            type="button"
-            aria-label={`Remove ${placeholder.toLowerCase()} ${i + 1}`}
-            disabled={items.length <= 2}
-            onClick={() => onChange(items.filter((x) => x.id !== item.id))}
-            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-800"
-          >
-            <RemoveIcon />
-          </button>
+          </div>
         </div>
       ))}
       {items.length < QUESTION_OPTIONS_MAX ? (
         <button
           type="button"
           className="flex items-center gap-1.5 self-start rounded-md px-2 py-1 text-[13px] font-medium text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10"
-          onClick={() => onChange([...items, { id: nid(), text: '' }])}
+          onClick={() => {
+            motion.enter(items.length);
+            onChange([...items, { id: nid(), text: '' }]);
+          }}
         >
           <AddIcon />
           Add {placeholder}
@@ -153,6 +161,7 @@ export function QuestionEditor({
   onSave: (draft: QuestionDraft) => void;
   onCancel: () => void;
 }) {
+  const pairMotion = useRowMotion();
   const [d, setD] = useState<QuestionDraft>(initial);
   const [tried, setTried] = useState(false);
   // A new selection on the page lands in the passage (courses.md "Writing questions"), once each.
@@ -270,60 +279,65 @@ export function QuestionEditor({
         );
       case 'match_pairs':
         return (
-          <div className="flex flex-col gap-2">
-            <span className={LABEL}>
+          <div className="flex flex-col">
+            <span className={`${LABEL} pb-2`}>
               Each term and what it means. Learners see the meanings shuffled.
             </span>
             {body.pairs.map((p, i) => (
-              <div key={p.id} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-                <input
-                  className={INPUT}
-                  value={p.left}
-                  placeholder={`Term ${i + 1}`}
-                  aria-label={`Term ${i + 1}`}
-                  onChange={(e) =>
-                    setBody({
-                      ...body,
-                      pairs: body.pairs.map((x) =>
-                        x.id === p.id ? { ...x, left: e.target.value } : x,
-                      ),
-                    })
-                  }
-                />
-                <input
-                  className={INPUT}
-                  value={p.right}
-                  placeholder="Means"
-                  aria-label={`Meaning ${i + 1}`}
-                  onChange={(e) =>
-                    setBody({
-                      ...body,
-                      pairs: body.pairs.map((x) =>
-                        x.id === p.id ? { ...x, right: e.target.value } : x,
-                      ),
-                    })
-                  }
-                />
-                <button
-                  type="button"
-                  aria-label={`Remove pair ${i + 1}`}
-                  disabled={body.pairs.length <= 2}
-                  onClick={() =>
-                    setBody({ ...body, pairs: body.pairs.filter((x) => x.id !== p.id) })
-                  }
-                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-800"
-                >
-                  <RemoveIcon />
-                </button>
+              <div key={p.id} {...pairMotion.rowProps(i)}>
+                <div className="grid grid-cols-[1fr_1fr_auto] gap-2 pb-2">
+                  <input
+                    className={INPUT}
+                    value={p.left}
+                    placeholder={`Term ${i + 1}`}
+                    aria-label={`Term ${i + 1}`}
+                    onChange={(e) =>
+                      setBody({
+                        ...body,
+                        pairs: body.pairs.map((x) =>
+                          x.id === p.id ? { ...x, left: e.target.value } : x,
+                        ),
+                      })
+                    }
+                  />
+                  <input
+                    className={INPUT}
+                    value={p.right}
+                    placeholder="Means"
+                    aria-label={`Meaning ${i + 1}`}
+                    onChange={(e) =>
+                      setBody({
+                        ...body,
+                        pairs: body.pairs.map((x) =>
+                          x.id === p.id ? { ...x, right: e.target.value } : x,
+                        ),
+                      })
+                    }
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove pair ${i + 1}`}
+                    disabled={body.pairs.length <= 2}
+                    onClick={() =>
+                      pairMotion.leave(i, () =>
+                        setBody({ ...body, pairs: body.pairs.filter((x) => x.id !== p.id) }),
+                      )
+                    }
+                    className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-800"
+                  >
+                    <RemoveIcon />
+                  </button>
+                </div>
               </div>
             ))}
             {body.pairs.length < 6 ? (
               <button
                 type="button"
                 className="flex items-center gap-1.5 self-start rounded-md px-2 py-1 text-[13px] font-medium text-brand-700 hover:bg-brand-50 dark:text-brand-300"
-                onClick={() =>
-                  setBody({ ...body, pairs: [...body.pairs, { id: nid(), left: '', right: '' }] })
-                }
+                onClick={() => {
+                  pairMotion.enter(body.pairs.length);
+                  setBody({ ...body, pairs: [...body.pairs, { id: nid(), left: '', right: '' }] });
+                }}
               >
                 <AddIcon />
                 Add Pair

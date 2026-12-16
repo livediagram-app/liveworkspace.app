@@ -68,7 +68,7 @@ type BottomBarProps = {
 };
 
 // The editor's bottom bar (docs/specs/030-knowledgebase/page-surface.md "The footer"): the knowledgebase's three
-// views as tabs at its left (Pages | Ask | Courses | Insights, KnowledgeViewTabs), then Get Started, Tools, Settings, the
+// views as tabs at its left (Pages | Ask | Courses | Insights, KnowledgeViewTabs), then Learn, Tools, Settings, the
 // notification list and the appearance at its right. A bar of the editor's column, under everything that scrolls:
 // it never floats over the writing. The pages themselves are the page tree, down the editor's left. It also draws
 // the canvas right-click menu.
@@ -107,7 +107,7 @@ export function BottomBar({
         {/* The three views, standing on the bar's foot as the other editors' tabs do. */}
         <KnowledgeViewTabs />
         <div aria-hidden className="min-w-0 flex-1 phone:hidden" />
-        {/* Shared right-hand cluster (Get Started, Tools, Settings, the notification list, the appearance), reused by
+        {/* Shared right-hand cluster (Learn, Tools, Settings, the notification list, the appearance), reused by
             the Explorer's bottom bar (docs/specs/007-editor/editor-app.md). Labelled here on desktop. On a phone the
             cluster stands behind More, without the list and the appearance (CHROME_PHONE_HIDDEN_PAIR). */}
         {phone ? (

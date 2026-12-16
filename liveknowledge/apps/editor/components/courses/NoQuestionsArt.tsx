@@ -27,7 +27,7 @@ export function WriteScene() {
           width="26"
           height="26"
           viewBox="0 0 26 26"
-          className="absolute -right-4 -bottom-2 transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+          className="absolute -right-4 -bottom-2 transition-transform duration-150 group-hover:-translate-x-1 group-hover:-translate-y-0.5 motion-reduce:transition-none"
         >
           <path
             d="M5 21l2.5-6.5L18 4l4 4L11.5 18.5Z"
@@ -68,7 +68,7 @@ export function DraftScene() {
         />
         <path
           d="M25 2.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z"
-          className={`${tone.line} fill-current ${tone.label} origin-center transition-transform duration-500 group-hover:rotate-90 motion-reduce:transition-none`}
+          className={`${tone.line} fill-current ${tone.label} origin-center transition-transform duration-150 group-hover:rotate-90 motion-reduce:transition-none`}
           style={{ transformBox: 'fill-box' }}
         />
       </svg>

@@ -1,4 +1,4 @@
-// What a Get Started tour's steps open and close (docs/specs/007-editor/knowledge-tours.md "The tours"; blueprint
+// What a Learn tour's steps open and close (docs/specs/007-editor/knowledge-tours.md "The tours"; blueprint
 // knowledge-tours.md "Interfaces and contracts"): another view, by its footer tab; the page tree (a phone's Pages
 // sheet, or a folded tree on a computer); Page Info where it is folded away. Each is opened by pressing the real
 // control, as a person would, and the run remembers what it opened so `tidy` puts it back as the tour ends. Every

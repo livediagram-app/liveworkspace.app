@@ -4,7 +4,9 @@
 // order and each page's questions, with Add a Question (the gallery) and Draft for Me; Learners who it is for and when
 // it is due; Results each person's progress and answers, with Export; Configure its pass mark, AI marking,
 // Open or Draft, and Delete. Questions an agent or the AI drafted wait as suggestions to Add or Dismiss.
-import { useCallback, useEffect, useMemo, useState, useId, type ReactElement } from 'react';
+import { reportApiError } from '@/lib/api/error-report';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useCallback, useEffect, useMemo, useRef, useState, useId, type ReactElement } from 'react';
 import {
   type BuilderQuestion,
   type CourseAudience,
@@ -13,12 +15,16 @@ import {
   type CourseResultsResponse,
   type QuestionStyle,
 } from '@liveknowledge/api-schema';
-import { Button, DateInput, IDENTITY_FILL, identityVars, Switch } from '@liveknowledge/ui';
+import {
+  Button,
+  CompactEmptyState,
+  DateInput,
+  IDENTITY_FILL,
+  identityVars,
+  Switch,
+  SwitchRow,
+} from '@liveknowledge/ui';
 import { initialsOf } from '@/lib/identity';
-import { useEditorChrome } from '@/app/document/[id]/EditorContext';
-import { sameTabsForBar } from '@/app/document/[id]/editor-view-bars';
-import { PagePickerDialog } from '@/components/ask/PagePickerDialog';
-import { Spinner } from '@/components/palette/template-picker-icons';
 import type { AskSession } from '@/components/ask/useAskSession';
 import { useKnowledgePeople } from '@/components/knowledge/usePageKnowledge';
 import { useToast } from '@/hooks/ui/useToast';
@@ -30,7 +36,6 @@ import {
   apiChangeStep,
   apiCourse,
   apiCourseResults,
-  apiDeleteCourse,
   apiDraftQuestions,
   apiMark,
   apiRemoveQuestion,
@@ -44,6 +49,9 @@ import { track } from '@/lib/telemetry';
 import { AddQuestionGallery } from './AddQuestionGallery';
 import { StepPage } from './CourseLearn';
 import { QuestionCard } from './QuestionCard';
+import { Presence, useNewIds } from './Presence';
+import { audienceNote, canPick } from './audience-choices';
+import { AddMoreQuestions, draftCountFor } from './AddMoreQuestions';
 import {
   AddIcon,
   ChevronIcon,
@@ -54,6 +62,8 @@ import {
   LearnersClusterIcon,
   ResultsClusterIcon,
   SettingsClusterIcon,
+  PeopleIcon,
+  HelpIcon,
 } from './course-icons';
 import { createPortal } from 'react-dom';
 import { PopoverOrSheet } from '@liveworkspace/workbench/components/primitives/PopoverOrSheet';
@@ -70,6 +80,8 @@ import {
 } from './CourseHeroArt';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
 import { ProgressBar, dayText } from './course-parts';
+import { CoursePagesDialog } from './CoursePagesDialog';
+import { CourseProblem, type CourseProblemKind, problemOf } from './CourseProblem';
 import { CourseStepRail } from './CourseStepRail';
 import { NoQuestionsYet } from './NoQuestionsYet';
 import { QuestionEditor, emptyBody, type QuestionDraft } from './QuestionEditor';
@@ -104,7 +116,7 @@ const PANELS: {
   {
     value: 'settings',
     label: 'Configure',
-    tip: 'Pass mark, AI marking and Delete.',
+    tip: 'Pass mark and AI marking.',
     width: 440,
     art: courseSettingsHeroArt,
     Icon: SettingsClusterIcon,
@@ -114,36 +126,65 @@ const PANELS: {
 export function CourseBuild({
   session,
   courseId,
-  onDeleted,
   onChanged,
+  onBack,
   partsSlot,
   actionsSlot,
+  startPanel,
 }: {
   session: AskSession;
   courseId: string;
+  /** Opened from a card's ⋯ menu straight to Learners or Results. */
+  startPanel?: 'learners' | 'results';
   // Where its parts' switch and Open to Learners go (CoursesView's bottom right and header).
   partsSlot: HTMLElement | null;
   actionsSlot: HTMLElement | null;
-  onDeleted: () => void;
   // A change the list shows too (its title in the header, Draft or Open).
   onChanged: () => void;
+  /** Back to the overview, from a course that couldn't be shown. */
+  onBack?: () => void;
 }) {
   const { who, documentId } = session;
   const toast = useToast();
   const [data, setData] = useState<CourseResponse | null>(null);
   // Learners, Results and Settings open over the course from the bottom right; the content stays open beneath.
   const [panel, setPanel] = useState<{ which: Panel; anchor: HTMLElement } | null>(null);
+  // From a card's Results or Learners: that panel opens over the course as soon as its button is there.
+  const started = useRef(false);
+  // Its button is drawn into the slot by the render that shows the course, so it is looked for a frame later.
+  useEffect(() => {
+    if (!startPanel || started.current || !data || !partsSlot) return;
+    const frame = requestAnimationFrame(() => {
+      const label = PANELS.find((p) => p.value === startPanel)?.label;
+      const button = [...partsSlot.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === label || b.getAttribute('aria-label') === label,
+      );
+      if (!button) return;
+      started.current = true;
+      setPanel({ which: startPanel, anchor: button });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [startPanel, data, partsSlot]);
   const openPanel = panel ? PANELS.find((p) => p.value === panel.which) : undefined;
   const panelTitleId = useId();
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
 
+  const [failed, setFailed] = useState<CourseProblemKind | null>(null);
+  const loaded = useLatest(data !== null);
   const load = useCallback(
     () =>
       apiCourse(who, documentId, courseId, true)
-        .then(setData)
-        .catch((err) => toast.error(courseFailureText(err))),
-    [who, documentId, courseId, toast],
+        .then((d) => {
+          setFailed(null);
+          setData(d);
+        })
+        .catch((err: unknown) => {
+          // Already loaded: keep the course and say why in a toast. Never loaded: the problem panel.
+          if (loaded.current) toast.error(courseFailureText(err));
+          else setFailed(problemOf(err));
+        }),
+    [who, documentId, courseId, toast, loaded],
   );
   useEffect(() => {
     void load();
@@ -170,6 +211,18 @@ export function CourseBuild({
       },
     );
 
+  if (!data && failed)
+    return (
+      <CourseProblem
+        what="course"
+        kind={failed}
+        onRetry={() => {
+          setFailed(null);
+          void load();
+        }}
+        onBack={onBack}
+      />
+    );
   if (!data)
     return (
       <div className="mx-auto mt-6 h-64 max-w-5xl animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60" />
@@ -207,9 +260,20 @@ export function CourseBuild({
                   icon={<p.Icon />}
                   divided={i > 0}
                   popoverOpen={panel?.which === p.value}
-                  onTogglePopover={(button) =>
-                    setPanel(panel?.which === p.value ? null : { which: p.value, anchor: button })
-                  }
+                  onTogglePopover={(button) => {
+                    const opening = panel?.which !== p.value;
+                    if (opening)
+                      track(
+                        'UI',
+                        'Opened',
+                        p.value === 'learners'
+                          ? 'CourseLearners'
+                          : p.value === 'results'
+                            ? 'CourseResults'
+                            : 'CourseConfigure',
+                      );
+                    setPanel(opening ? { which: p.value, anchor: button } : null);
+                  }}
                 />
               ))}
             </ClusterStrip>,
@@ -296,24 +360,10 @@ export function CourseBuild({
                 ) : panel.which === 'results' ? (
                   <Results session={session} data={data} />
                 ) : (
-                  <Settings
-                    data={data}
-                    busy={busy}
-                    change={change}
-                    onDelete={() =>
-                      run(
-                        () => apiDeleteCourse(who, documentId, courseId),
-                        () => {
-                          track('UI', 'Used', 'CourseDeleted');
-                          toast.success(`${course.title} deleted.`);
-                          onDeleted();
-                        },
-                      )
-                    }
-                  />
+                  <Settings data={data} busy={busy} change={change} />
                 )}
               </div>
-              {/* Centred on the band's row with a hero header's inset, as Get Started's close; last in the DOM, so
+              {/* Centred on the band's row with a hero header's inset, as Learn's close; last in the DOM, so
                   opening focuses the panel's first control. */}
               <div className="absolute right-4 top-7 sm:right-6">
                 <DialogCloseButton onClick={() => setPanel(null)} />
@@ -347,7 +397,6 @@ function Content({
   const { who, documentId } = session;
   const toast = useToast();
   const courseId = data.course.id;
-  const pages = useEditorChrome((s) => s.tabs, sameTabsForBar);
   const { people } = useKnowledgePeople();
   const [picking, setPicking] = useState(false);
   const [selected, setSelected] = useState<string | null>(data.steps[0]?.id ?? null);
@@ -356,6 +405,8 @@ function Content({
   const [removing, setRemoving] = useState<string | null>(null);
   const [quote, setQuote] = useState<{ text: string; at: number } | undefined>();
   const [deleting, setDeleting] = useState<BuilderQuestion | null>(null);
+  const [goingStep, setGoingStep] = useState<string | null>(null);
+  const [going, setGoing] = useState<string | null>(null);
   // Draft for Me takes the AI a few seconds: its button spins and says so meanwhile (busy-buttons.md).
   const [drafting, setDrafting] = useState(false);
   const [editing, setEditing] = useState<{ id: string | null; draft: QuestionDraft } | null>(null);
@@ -364,15 +415,32 @@ function Content({
     () => (data.questions as BuilderQuestion[]).filter((q) => q.step === step?.id),
     [data.questions, step?.id],
   );
-  const pickable = useMemo(() => pages.map((p) => ({ ...p, name: p.name || 'Untitled' })), [pages]);
-  const inCourse = new Set(data.steps.map((s) => s.tab));
+  // Questions that arrive while the page is open (added, or drafted by AI) grow in.
+  const freshQuestions = useNewIds(questions.map((q) => q.id));
 
-  const addPage = (tab: string) =>
+  // Course Pages: the pages ticked, in order. New ones join first (so the course never empties), unticked ones leave,
+  // then the order is set; one reload shows it all.
+  const savePages = (tabs: string[]) =>
     run(
-      () => apiAddStep(who, documentId, courseId, tab),
+      async () => {
+        const had = new Map(data.steps.map((s) => [s.tab, s.id]));
+        let latest = data;
+        for (const tab of tabs)
+          if (!had.has(tab)) latest = await apiAddStep(who, documentId, courseId, tab);
+        for (const s of data.steps)
+          if (!tabs.includes(s.tab)) await apiRemoveStep(who, documentId, courseId, s.id);
+        const idOf = new Map(latest.steps.map((s) => [s.tab, s.id]));
+        const order = tabs.map((t) => idOf.get(t)).filter((x): x is string => !!x);
+        return apiChangeCourse(who, documentId, courseId, { steps: order });
+      },
       (d) => {
+        track('UI', 'Used', 'CoursePagesChanged');
         setData(d);
-        setSelected(d.steps.at(-1)?.id ?? null);
+        const added = d.steps.find((s) => !data.steps.some((x) => x.tab === s.tab));
+        setSelected(
+          (now) =>
+            added?.id ?? (d.steps.some((s) => s.id === now) ? now : (d.steps[0]?.id ?? null)),
+        );
         setPicking(false);
       },
     );
@@ -399,7 +467,7 @@ function Content({
             })
           : apiAddQuestion(who, documentId, courseId, { step: step.id, ...fields, body }),
       async () => {
-        if (!editing?.id) track('UI', 'Used', 'QuestionAdded');
+        track('UI', 'Used', editing?.id ? 'QuestionEdited' : 'QuestionAdded');
         setEditing(null);
         await reload();
       },
@@ -411,14 +479,27 @@ function Content({
     setDrafting(true);
     run(
       () =>
-        apiDraftQuestions(who, documentId, courseId, { step: step.id, count: 3 }).finally(() =>
-          setDrafting(false),
-        ),
+        apiDraftQuestions(who, documentId, courseId, {
+          step: step.id,
+          count: Math.max(1, draftCountFor(questions.length)),
+        }).finally(() => setDrafting(false)),
       async (result) => {
         if (result.outcome === 'drafted') {
           track('UI', 'Used', 'QuestionsDrafted');
           toast.success(`${result.questions.length} questions drafted. Add the ones you want.`);
-        } else
+        } else {
+          // Why no draft came: no AI here, the day's drafts used, too little on the page, or the model failed.
+          track(
+            'UI',
+            'Used',
+            result.outcome === 'no_ai'
+              ? 'QuestionsDraftNoAi'
+              : result.outcome === 'out_of_credits'
+                ? 'QuestionsDraftNoCredits'
+                : result.outcome === 'too_little'
+                  ? 'QuestionsDraftTooLittle'
+                  : 'QuestionsDraftFailed',
+          );
           toast.info(
             result.outcome === 'no_ai'
               ? 'No AI can draft here. Add a key in AI Settings, or turn AI on for your team.'
@@ -428,28 +509,48 @@ function Content({
                   ? `There isn’t enough on ${step.title} to ask about yet. Write more on the page, or write a question yourself.`
                   : 'The AI couldn’t draft questions from this page. Try again.',
           );
+        }
         await reload();
       },
     );
   };
 
   // Up or down one place; the server takes the whole new order.
-  const removeQuestion = (id: string) =>
+  // A question leaves by shrinking out (Presence); only once it has gone is it removed on the server.
+  const removeQuestion = (id: string) => {
+    setDeleting(null);
+    setGoing(id);
+  };
+  const dropQuestion = (id: string) =>
     run(
-      () => apiRemoveQuestion(who, documentId, courseId, id),
-      () => {
-        setDeleting(null);
-        return reload();
+      () =>
+        apiRemoveQuestion(who, documentId, courseId, id).catch((err: unknown) => {
+          setGoing(null);
+          throw err;
+        }),
+      async () => {
+        track('UI', 'Used', 'QuestionDeleted');
+        await reload();
+        setGoing(null);
       },
     );
 
-  const removeStep = (id: string) =>
+  // A page leaves the sidebar by shrinking away; once it has gone the server lets it go.
+  const removeStep = (id: string) => {
+    setRemoving(null);
+    setGoingStep(id);
+  };
+  const dropStep = (id: string) =>
     run(
-      () => apiRemoveStep(who, documentId, courseId, id),
+      () =>
+        apiRemoveStep(who, documentId, courseId, id).catch((err: unknown) => {
+          setGoingStep(null);
+          throw err;
+        }),
       (d) => {
         setData(d);
         setSelected(d.steps[0]?.id ?? null);
-        setRemoving(null);
+        setGoingStep(null);
       },
     );
 
@@ -471,6 +572,8 @@ function Content({
             }}
             edit={{
               busy,
+              leaving: goingStep,
+              left: dropStep,
               moveTo: (id, to) => {
                 const order = data.steps.map((x) => x.id).filter((x) => x !== id);
                 order.splice(to, 0, id);
@@ -493,7 +596,7 @@ function Content({
                 <>
                   {suggested ? (
                     <span className="rounded-full bg-violet-50 px-1.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">
-                      {suggested} new
+                      <span className="text-optical-centre">{suggested} new</span>
                     </span>
                   ) : null}
                   <StepCheckNote check={s.check} count={live} />
@@ -530,72 +633,78 @@ function Content({
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Wide, the page is in the middle under its own title; here it would say it twice. A page leaves the
-                  course from its row in the sidebar (Remove, or ⋯ Remove From Course). */}
-              <h3 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-slate-900 xl:sr-only dark:text-slate-50">
-                {step.title}
-              </h3>
-            </div>
+            {/* Wide, the page is in the middle under its own title; here it would say it twice, so it is for screen
+                readers alone and takes no room (no gap above the first card). */}
+            <h3 className="min-w-0 truncate text-[17px] font-semibold text-slate-900 xl:sr-only dark:text-slate-50">
+              {step.title}
+            </h3>
             {step.check === 'questions' ? (
               <>
                 {/* A question being edited is edited in its own place: its card gives way to the editor. */}
-                {questions.map((q, i) =>
-                  editing?.id === q.id ? (
-                    <QuestionEditor
-                      key={q.id}
-                      initial={editing.draft}
-                      people={people}
-                      pageTitle={step.title}
-                      quote={quote}
-                      busy={busy}
-                      onSave={save}
-                      onCancel={() => setEditing(null)}
-                    />
-                  ) : (
-                    <QuestionCard
-                      key={q.id}
-                      q={q}
-                      number={i + 1}
-                      busy={busy}
-                      onEdit={() =>
-                        setEditing({
-                          id: q.id,
-                          draft: {
-                            prompt: q.prompt,
-                            explanation: q.explanation ?? '',
-                            passage: q.passage ?? '',
-                            body: q.body,
-                          },
-                        })
-                      }
-                      onAdd={() =>
-                        run(
-                          () =>
-                            apiChangeQuestion(who, documentId, courseId, q.id, { status: 'live' }),
-                          () => reload(),
-                        )
-                      }
-                      onRemove={() =>
-                        // A suggestion goes at once; a live question asks first, as its answers go too.
-                        q.status === 'suggested' ? removeQuestion(q.id) : setDeleting(q)
-                      }
-                    />
-                  ),
-                )}
+                {questions.map((q, i) => (
+                  <Presence
+                    key={q.id}
+                    appear={freshQuestions.has(q.id)}
+                    leaving={going === q.id}
+                    onLeft={() => dropQuestion(q.id)}
+                  >
+                    {editing?.id === q.id ? (
+                      <QuestionEditor
+                        initial={editing.draft}
+                        people={people}
+                        pageTitle={step.title}
+                        quote={quote}
+                        busy={busy}
+                        onSave={save}
+                        onCancel={() => setEditing(null)}
+                      />
+                    ) : (
+                      <QuestionCard
+                        q={q}
+                        number={i + 1}
+                        busy={busy}
+                        onEdit={() =>
+                          setEditing({
+                            id: q.id,
+                            draft: {
+                              prompt: q.prompt,
+                              explanation: q.explanation ?? '',
+                              passage: q.passage ?? '',
+                              body: q.body,
+                            },
+                          })
+                        }
+                        onAdd={() =>
+                          run(
+                            () =>
+                              apiChangeQuestion(who, documentId, courseId, q.id, {
+                                status: 'live',
+                              }),
+                            () => reload(),
+                          )
+                        }
+                        onRemove={() =>
+                          // A suggestion goes at once; a live question asks first, as its answers go too.
+                          q.status === 'suggested' ? removeQuestion(q.id) : setDeleting(q)
+                        }
+                      />
+                    )}
+                  </Presence>
+                ))}
                 {/* A new question's editor comes last; while any is open, the ways to add wait. */}
                 {editing ? (
                   questions.some((q) => q.id === editing.id) ? null : (
-                    <QuestionEditor
-                      key={editing.id ?? editing.draft.body.style}
-                      initial={editing.draft}
-                      people={people}
-                      pageTitle={step.title}
-                      quote={quote}
-                      busy={busy}
-                      onSave={save}
-                      onCancel={() => setEditing(null)}
-                    />
+                    <Presence key={editing.id ?? editing.draft.body.style} appear>
+                      <QuestionEditor
+                        initial={editing.draft}
+                        people={people}
+                        pageTitle={step.title}
+                        quote={quote}
+                        busy={busy}
+                        onSave={save}
+                        onCancel={() => setEditing(null)}
+                      />
+                    </Presence>
                   )
                 ) : questions.length === 0 ? (
                   <NoQuestionsYet
@@ -609,27 +718,14 @@ function Content({
                     }
                   />
                 ) : (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      disabled={questions.length >= 10}
-                      onClick={() => setGallery(true)}
-                    >
-                      <AddIcon />
-                      <span>Add a Question</span>
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      busy={drafting}
-                      disabled={!drafting && (busy || questions.length >= 10)}
-                      onClick={draftForMe}
-                    >
-                      {drafting ? <Spinner /> : <DraftIcon />}
-                      <span>{drafting ? 'Drafting…' : 'Draft for Me'}</span>
-                    </Button>
-                  </div>
+                  <AddMoreQuestions
+                    count={questions.length}
+                    pageTitle={step.title}
+                    drafting={drafting}
+                    busy={busy}
+                    onWrite={() => setGallery(true)}
+                    onDraft={draftForMe}
+                  />
                 )}
               </>
             ) : (
@@ -703,14 +799,15 @@ function Content({
         onCancel={() => setRemoving(null)}
       />
       {picking ? (
-        <PagePickerDialog
-          title="Add a Page"
-          about="Pick a page from this knowledgebase. It joins the course at the end."
-          confirmLabel="Add Page"
-          pages={pickable}
-          disabledReason={(p) => (inCourse.has(p.id) ? 'Already in this course' : undefined)}
+        <CoursePagesDialog
+          initial={data.steps.map((s) => s.tab)}
+          questionsOn={(tab) => {
+            const id = data.steps.find((s) => s.tab === tab)?.id;
+            return (data.questions as BuilderQuestion[]).filter((q) => q.step === id).length;
+          }}
+          titleOf={(tab) => data.steps.find((s) => s.tab === tab)?.title ?? 'A page'}
           busy={busy}
-          onPick={addPage}
+          onSave={savePages}
           onClose={() => setPicking(false)}
         />
       ) : null}
@@ -771,22 +868,32 @@ function Learners({
         <h3 id="learners-who" className={CARD_TITLE}>
           Who It’s For
         </h3>
-        <div className="mt-4 flex flex-col gap-2" role="radiogroup" aria-labelledby="learners-who">
+        <div
+          className="mt-4 flex flex-col gap-2"
+          role="radiogroup"
+          aria-labelledby="learners-who"
+          aria-describedby={audienceNote(data.audiences) ? 'learners-who-note' : undefined}
+        >
           {AUDIENCE_CHOICES.map(({ value, label }) => {
             const on = audience === value;
+            // Greyed, not hidden, when this Editor may not pick it; the course's own choice always stays pickable.
+            const allowed =
+              value === 'people' || value === course.audience || canPick(data.audiences, value);
             return (
               <button
                 key={value}
                 type="button"
                 role="radio"
                 aria-checked={on}
+                aria-disabled={!allowed || undefined}
                 disabled={busy}
                 onClick={() => {
+                  if (!allowed) return;
                   setAudience(value);
                   // Chosen People waits for its people; the others save at once.
                   if (value !== 'people') change({ audience: value });
                 }}
-                className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${on ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'}`}
+                className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${!allowed ? 'cursor-not-allowed border-dashed border-slate-200 opacity-55 dark:border-slate-700' : on ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'}`}
               >
                 <RadioDot on={on} />
                 <span className="text-[14px] font-semibold text-slate-900 dark:text-slate-50">
@@ -796,6 +903,14 @@ function Learners({
             );
           })}
         </div>
+        {audienceNote(data.audiences) ? (
+          <p
+            id="learners-who-note"
+            className="mt-2 text-[12.5px] leading-snug text-slate-500 dark:text-slate-400"
+          >
+            {audienceNote(data.audiences)}
+          </p>
+        ) : null}
         {audience === 'people' ? (
           <div className="mt-5">
             <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
@@ -817,7 +932,7 @@ function Learners({
                     >
                       <span
                         aria-hidden
-                        className={`flex size-4 shrink-0 items-center justify-center rounded border ${on ? 'border-brand-600 bg-brand-600 text-white dark:border-brand-400 dark:bg-brand-400 dark:text-slate-900' : 'border-slate-300 dark:border-slate-600'}`}
+                        className={`flex size-4 shrink-0 items-center justify-center rounded border ${on ? 'border-brand-700 bg-brand-700 text-white dark:border-brand-600 dark:bg-brand-600' : 'border-slate-300 dark:border-slate-600'}`}
                       >
                         {on ? <SmallTickIcon /> : null}
                       </span>
@@ -945,7 +1060,11 @@ function Results({ session, data }: { session: AskSession; data: CourseResponse 
         headers: await apiHeaders(who.ownerId, { share: who.shareCode }),
         credentials: 'include',
       });
-      if (!res.ok) throw new Error(String(res.status));
+      // Not through the api client (a file, not JSON), so its failure is reported here as the client would.
+      if (!res.ok) {
+        reportApiError(res.status, 'ExportCourseResults');
+        throw new Error(String(res.status));
+      }
       const blob = await res.blob();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -978,26 +1097,19 @@ function Results({ session, data }: { session: AskSession; data: CourseResponse 
 
   if (results === 'failed')
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <p className="text-[14px] text-slate-700 dark:text-slate-200">
-          The results couldn’t be loaded.
-        </p>
-        <Button
-          variant="secondary"
-          size="sm"
-          className="mt-4"
-          onClick={() => {
-            setResults(null);
-            setTurn((t) => t + 1);
-          }}
-        >
-          Try Again
-        </Button>
-      </div>
+      <CourseProblem
+        what="results"
+        kind="failed"
+        compact
+        onRetry={() => {
+          setResults(null);
+          setTurn((n) => n + 1);
+        }}
+      />
     );
   if (!ready)
     return (
-      <div className="flex flex-col gap-3" aria-busy aria-label="Loading results">
+      <div className="flex flex-col gap-3" role="status" aria-busy aria-label="Loading results">
         {[0, 1, 2].map((i) => (
           <div
             key={i}
@@ -1104,16 +1216,16 @@ function Results({ session, data }: { session: AskSession; data: CourseResponse 
         </section>
       ) : null}
       {ready.rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-14 text-center dark:border-slate-700">
-          <p className="text-[15px] font-semibold text-slate-900 dark:text-slate-50">
-            No one has started yet
-          </p>
-          <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-300">
-            {data.course.state === 'open'
+        <CompactEmptyState
+          className="rounded-2xl border border-dashed border-slate-300 py-10 dark:border-slate-700"
+          icon={<PeopleIcon />}
+          title="No Learners Started"
+          description={
+            data.course.state === 'open'
               ? 'Each person shows here as they start, with their answers.'
-              : 'Open it to learners, and each person shows here as they start.'}
-          </p>
-        </div>
+              : 'Open it to learners, and each person shows here as they start.'
+          }
+        />
       ) : (
         <ul className="flex flex-col divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-700/70 dark:bg-slate-900">
           {ready.rows.map((r) => (
@@ -1159,7 +1271,7 @@ function ResultRow({
             style={r.color ? identityVars(r.color) : undefined}
             className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${r.color ? IDENTITY_FILL : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-200'}`}
           >
-            {initialsOf(r.name)}
+            <span className="text-optical-centre">{initialsOf(r.name)}</span>
           </span>
           <span className="min-w-0">
             <span className="block truncate font-medium text-slate-900 dark:text-slate-50">
@@ -1202,7 +1314,7 @@ function ResultRow({
       {open ? (
         <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/30">
           {answered.length === 0 ? (
-            <p className="text-[13px] text-slate-500 dark:text-slate-400">No answers yet.</p>
+            <CompactEmptyState size="small" icon={<HelpIcon />} title="No Answers" />
           ) : (
             <ol className="flex flex-col gap-2.5">
               {answered.map((q) => {
@@ -1242,24 +1354,13 @@ function MarkChip({ mark }: { mark: 'right' | 'wrong' | 'waiting' }) {
     <span
       className={`mt-px w-16 shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold ${look[1]}`}
     >
-      {look[0]}
+      <span className="text-optical-centre">{look[0]}</span>
     </span>
   );
 }
 
-function Settings({
-  data,
-  busy,
-  change,
-  onDelete,
-}: {
-  data: CourseResponse;
-  busy: boolean;
-  change: Change;
-  onDelete: () => void;
-}) {
+function Settings({ data, busy, change }: { data: CourseResponse; busy: boolean; change: Change }) {
   const { course } = data;
-  const [confirming, setConfirming] = useState(false);
   // The mark as the slider stands while it is dragged, else the course's own; and what it means in questions.
   const [dragMark, setDragMark] = useState<number | null>(null);
   const mark = dragMark ?? course.passMark;
@@ -1295,7 +1396,7 @@ function Settings({
             onPointerUp={commitMark}
             onKeyUp={commitMark}
             onBlur={commitMark}
-            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-brand-600 dark:bg-slate-700 dark:accent-brand-400"
+            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-brand-600 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:bg-slate-700 dark:accent-brand-400 dark:focus-visible:ring-offset-slate-900"
             style={{
               backgroundImage: `linear-gradient(to right, var(--color-brand-500) ${((mark - 50) / 50) * 100}%, transparent 0)`,
             }}
@@ -1321,7 +1422,15 @@ function Settings({
           </span>
         </p>
       </section>
-      <section className={`${CARD} flex items-start gap-3`} aria-label="Marking">
+      {/* The whole card is the switch: a press anywhere on it turns AI marking on or off. */}
+      <SwitchRow
+        checked={course.aiMarking}
+        disabled={busy}
+        onChange={(aiMarking) => change({ aiMarking })}
+        track="none"
+        layout="flex w-full items-center gap-3 text-left"
+        className={`${CARD} cursor-pointer transition-colors duration-micro hover:border-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-default dark:hover:border-brand-400/70`}
+      >
         <span
           aria-hidden
           className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
@@ -1336,40 +1445,8 @@ function Settings({
             With this knowledgebase’s AI. Off, they wait for you in Results.
           </span>
         </span>
-        <Switch
-          checked={course.aiMarking}
-          disabled={busy}
-          size="sm"
-          label="AI Marks Short Answers"
-          onChange={(aiMarking) => change({ aiMarking })}
-        />
-      </section>
-      <section className={CARD} aria-labelledby="settings-delete">
-        <div className="flex items-start gap-4">
-          <div className="min-w-0 flex-1">
-            <h3 id="settings-delete" className={CARD_TITLE}>
-              Delete This Course
-            </h3>
-            <p className={CARD_LINE}>
-              Its questions and everyone’s answers go too. The pages stay.
-            </p>
-          </div>
-          <Button variant="secondary" size="sm" disabled={busy} onClick={() => setConfirming(true)}>
-            Delete Course
-          </Button>
-        </div>
-      </section>
-      <ConfirmDialog
-        open={confirming}
-        title="Delete This Course?"
-        message={`${course.title}, its questions and everyone’s answers are deleted. The pages stay in the knowledgebase. This cannot be undone.`}
-        confirmLabel="Delete Course"
-        onConfirm={() => {
-          setConfirming(false);
-          onDelete();
-        }}
-        onCancel={() => setConfirming(false)}
-      />
+        <Switch presentational checked={course.aiMarking} size="sm" />
+      </SwitchRow>
     </div>
   );
 }
@@ -1378,18 +1455,21 @@ function Settings({
 function StepCheckNote({ check, count }: { check: 'questions' | 'read'; count: number }) {
   if (check === 'read')
     return (
-      <span className="text-slate-400 dark:text-slate-500">
+      <span className="text-slate-400">
         <ReadIcon />
         <span className="sr-only">Confirm I’ve Read</span>
       </span>
     );
-  const words = count === 1 ? '1 question' : `${count} questions`;
+  const words = count === 0 ? 'No questions' : count === 1 ? '1 question' : `${count} questions`;
   return (
     <span
+      role="img"
+      aria-label={words}
       className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums ${count ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200'}`}
     >
-      <span aria-hidden>{count}</span>
-      <span className="sr-only">{count ? words : 'No questions yet'}</span>
+      <span aria-hidden className="text-optical-centre">
+        {count}
+      </span>
     </span>
   );
 }

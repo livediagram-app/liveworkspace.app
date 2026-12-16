@@ -60,9 +60,9 @@ describe('SettingsCategoryPane desktop-only rows', () => {
 describe('SettingsCategoryPane tours', () => {
   const TOURS = SETTINGS_CATEGORIES.find((c) => c.id === 'tours')!;
 
-  // docs/specs/007-editor/knowledge-tours.md "Settings": Getting Started holds the Get Started tours alone, under
+  // docs/specs/007-editor/knowledge-tours.md "Settings": Getting Started holds the Learn tours alone, under
   // Offer Again, each tour nested under the switch over them all. No Pages tour and no element's Show Me.
-  it('offers the Get Started tours alone', () => {
+  it('offers the Learn tours alone', () => {
     render(
       <SettingsCategoryPane
         category={TOURS}
@@ -73,7 +73,7 @@ describe('SettingsCategoryPane tours', () => {
     for (const gone of ['Pages Tours', 'Slides Tour', 'Article Tour', 'Sankey Diagram', 'Pyramid'])
       expect(screen.queryByRole('switch', { name: gone })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Show Me/ })).toBeNull();
-    expect(screen.getByRole('switch', { name: 'Get Started Tours' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Learn Tours' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Trust a Page' })).toBeTruthy();
   });
 

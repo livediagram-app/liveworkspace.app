@@ -36,7 +36,7 @@ export const HELP_ARTICLES = {
   formatPainter: 'knowledgebase/writing-on-a-page',
   // AI
   connectAiTool: 'knowledgebase/connecting-an-agent',
-  // The Get Started tours' closing cards and Settings rows (docs/specs/007-editor/knowledge-tours.md).
+  // The Learn tours' closing cards and Settings rows (docs/specs/007-editor/knowledge-tours.md).
   firstPage: 'knowledgebase/writing-on-a-page',
   pageTree: 'knowledgebase/the-page-tree',
   ask: 'knowledgebase/ask',

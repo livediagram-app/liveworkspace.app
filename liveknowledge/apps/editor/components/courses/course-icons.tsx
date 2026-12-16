@@ -29,6 +29,7 @@ import {
   lucideType,
   lucideUsers,
   lucideX,
+  lucidePencil,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveknowledge/ui';
 import type { QuestionStyle } from '@liveknowledge/api-schema';
@@ -54,6 +55,7 @@ export const DueIcon = lucideGlyph(lucideCalendar, 14);
 export const ExportIcon = lucideGlyph(lucideDownload, 14);
 export const GripIcon = lucideGlyph(lucideGripVertical, 14);
 export const ReadIcon = lucideGlyph(lucideEye, 14);
+export const EditIcon = lucideGlyph(lucidePencil, 14);
 
 /** Each style's glyph, as its tile and its chip wear it. */
 export const STYLE_ICONS: Record<QuestionStyle, ReturnType<typeof lucideGlyph>> = {

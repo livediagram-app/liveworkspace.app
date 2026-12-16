@@ -4,7 +4,8 @@
 // it's due and the pass mark can all change later in Learners and Settings; choosing people one by one happens there,
 // once there are pages to take.
 import { useId, useState } from 'react';
-import type { CourseAudience } from '@liveknowledge/api-schema';
+import type { CourseAudience, CourseAudienceChoices } from '@liveknowledge/api-schema';
+import { audienceNote, canPick } from './audience-choices';
 import {
   Button,
   DateInput,
@@ -16,28 +17,38 @@ import {
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { newCourseHeroArt } from './CourseHeroArt';
+import { CoursePagesStep } from './CoursePagesStep';
+import { WizardSteps } from '@/components/wizard/WizardSteps';
 
 export type NewCourse = {
   title: string;
   description?: string;
-  audience: Exclude<CourseAudience, 'people'>;
+  /** None when neither may be picked here: people are chosen later in Learners. */
+  audience?: Exclude<CourseAudience, 'people'>;
   dueAt?: number;
   passMark: number;
+  /** The pages it reads, in order: at least one (a course is never empty). */
+  pages: string[];
 };
+
+const STEPS = ['Basics', 'Pages'] as const;
 
 const PASS_MARKS = [60, 70, 80, 90, 100] as const;
 
-const AUDIENCES: { value: NewCourse['audience']; label: string }[] = [
+const AUDIENCES: { value: Exclude<CourseAudience, 'people'>; label: string }[] = [
   { value: 'everyone', label: 'Everyone in the Team' },
   { value: 'organisation', label: 'The Whole Organisation' },
 ];
 
 export function NewCourseDialog({
   busy,
+  choices,
   onCreate,
   onClose,
 }: {
   busy: boolean;
+  /** Which audiences this Editor may pick; a greyed one says why under them. */
+  choices?: CourseAudienceChoices;
   onCreate: (course: NewCourse) => void;
   onClose: () => void;
 }) {
@@ -45,14 +56,29 @@ export function NewCourseDialog({
   const hintId = useId();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [audience, setAudience] = useState<NewCourse['audience']>('everyone');
+  const [audience, setAudience] = useState<NewCourse['audience']>(
+    canPick(choices, 'everyone')
+      ? 'everyone'
+      : canPick(choices, 'organisation')
+        ? 'organisation'
+        : undefined,
+  );
+  const note = audienceNote(choices);
+  const noteId = useId();
   const [due, setDue] = useState<string | undefined>();
   const [passMark, setPassMark] = useState<number>(80);
   const name = title.trim();
+  // Two steps: the basics, then its pages, at least one, in the order picked.
+  const [step, setStep] = useState<0 | 1>(0);
+  const [pages, setPages] = useState<string[]>([]);
 
+  const next = () => {
+    if (name) setStep(1);
+  };
   const submit = () => {
-    if (!name || busy) return;
+    if (!name || busy || pages.length === 0) return;
     onCreate({
+      pages,
       title: name,
       description: description.trim() || undefined,
       audience,
@@ -68,118 +94,161 @@ export function NewCourseDialog({
         art={newCourseHeroArt}
         titleId={titleId}
         title="New Course"
-        subtitle="Name it and set the basics. Pages and questions come next."
+        subtitle={
+          step === 0
+            ? 'Name it and set the basics, then pick its pages.'
+            : 'Pick the pages it reads, in order. Questions come next, in Build.'
+        }
         onClose={onClose}
       />
-      <form
-        className="flex min-h-0 flex-col gap-5 overflow-y-auto px-6 py-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit();
-        }}
-      >
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">Name</span>
-          <TextInput
-            autoFocus
-            value={title}
-            maxLength={120}
-            placeholder="Team Policies Check"
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
-            Description{' '}
-            <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
-          </span>
-          <TextArea
-            rows={2}
-            value={description}
-            maxLength={500}
-            placeholder="What learners will know by the end."
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </label>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-[13px] font-medium text-slate-800 dark:text-slate-200">
-            Who It’s For
-          </legend>
-          <div role="radiogroup" aria-label="Who It’s For" className="grid gap-2 sm:grid-cols-2">
-            {AUDIENCES.map(({ value, label }) => {
-              const on = audience === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setAudience(value)}
-                  className={`flex rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-micro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
-                    on
-                      ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10'
-                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  <span className="flex items-center gap-2 text-[14px] font-semibold text-slate-900 dark:text-slate-50">
-                    <span
-                      aria-hidden
-                      className={`grid size-4 shrink-0 place-items-center rounded-full border ${
-                        on
-                          ? 'border-brand-600 dark:border-brand-400'
-                          : 'border-slate-300 dark:border-slate-600'
-                      }`}
-                    >
-                      {on ? (
-                        <span className="size-2 rounded-full bg-brand-600 dark:bg-brand-400" />
-                      ) : null}
-                    </span>
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-        <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="px-6 pt-4">
+        <WizardSteps steps={STEPS} at={step} />
+      </div>
+      {step === 1 ? (
+        <CoursePagesStep picked={pages} onChange={setPages} />
+      ) : (
+        <form
+          className="flex h-[31rem] max-h-[calc(100dvh-15rem)] min-h-0 flex-col gap-5 overflow-y-auto px-6 py-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            next();
+          }}
+        >
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">Name</span>
+            <TextInput
+              autoFocus
+              value={title}
+              maxLength={120}
+              placeholder="Team Policies Check"
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
-              Due <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
+              Description{' '}
+              <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
             </span>
-            <DateInput value={due} onCommit={setDue} hintId={hintId} />
-            <span id={hintId} className="text-[12px] text-slate-500 dark:text-slate-400">
-              Learners see it, and late ones are flagged.
-            </span>
-          </label>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
-              Pass Mark
-            </span>
-            <SegmentedToggle<string>
-              label="Pass Mark"
-              value={String(passMark)}
-              onChange={(v) => setPassMark(Number(v))}
-              options={PASS_MARKS.map((m) => ({
-                value: String(m),
-                label: `${m}%`,
-                description: `Learners pass with ${m}% of questions right.`,
-              }))}
+            <TextArea
+              rows={2}
+              value={description}
+              maxLength={500}
+              placeholder="What learners will know by the end."
+              onChange={(e) => setDescription(e.target.value)}
             />
-            <span className="text-[12px] text-slate-500 dark:text-slate-400">
-              Unlimited tries; their latest answer counts.
-            </span>
+          </label>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-[13px] font-medium text-slate-800 dark:text-slate-200">
+              Who It’s For
+            </legend>
+            <div
+              role="radiogroup"
+              aria-label="Who It’s For"
+              aria-describedby={note ? noteId : undefined}
+              className="grid gap-2 sm:grid-cols-2"
+            >
+              {AUDIENCES.map(({ value, label }) => {
+                const on = audience === value;
+                // Greyed, not hidden, so the choice is known; the line under the two says why.
+                const open = canPick(choices, value);
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    aria-disabled={!open || undefined}
+                    onClick={() => (open ? setAudience(value) : undefined)}
+                    className={`flex rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-micro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
+                      !open
+                        ? 'cursor-not-allowed border-dashed border-slate-200 opacity-55 dark:border-slate-700'
+                        : on
+                          ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10'
+                          : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 text-[14px] font-semibold text-slate-900 dark:text-slate-50">
+                      <span
+                        aria-hidden
+                        className={`grid size-4 shrink-0 place-items-center rounded-full border ${
+                          on
+                            ? 'border-brand-600 dark:border-brand-400'
+                            : 'border-slate-300 dark:border-slate-600'
+                        }`}
+                      >
+                        {on ? (
+                          <span className="size-2 rounded-full bg-brand-600 dark:bg-brand-400" />
+                        ) : null}
+                      </span>
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {note ? (
+              <p
+                id={noteId}
+                className="text-[12.5px] leading-snug text-slate-500 dark:text-slate-400"
+              >
+                {note}
+              </p>
+            ) : null}
+          </fieldset>
+          <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
+                Due{' '}
+                <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
+              </span>
+              <DateInput value={due} onCommit={setDue} hintId={hintId} />
+              <span id={hintId} className="text-[12px] text-slate-500 dark:text-slate-400">
+                Learners see it, and late ones are flagged.
+              </span>
+            </label>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
+                Pass Mark
+              </span>
+              <SegmentedToggle<string>
+                label="Pass Mark"
+                value={String(passMark)}
+                onChange={(v) => setPassMark(Number(v))}
+                options={PASS_MARKS.map((m) => ({
+                  value: String(m),
+                  label: `${m}%`,
+                  description: `Learners pass with ${m}% of questions right.`,
+                }))}
+              />
+              <span className="text-[12px] text-slate-500 dark:text-slate-400">
+                Unlimited tries; their latest answer counts.
+              </span>
+            </div>
           </div>
-        </div>
-        {/* Enter in Name submits; the footer's button does the same. */}
-        <button type="submit" hidden aria-hidden tabIndex={-1} />
-      </form>
+          {/* Enter in Name goes on to Pages; the footer's Next does the same. */}
+          <button type="submit" hidden aria-hidden tabIndex={-1} />
+        </form>
+      )}
       <DialogFooter>
-        <Button variant="secondary" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button variant="primary" disabled={!name} busy={busy} onClick={submit}>
-          Create Course
-        </Button>
+        {step === 0 ? (
+          <>
+            <Button variant="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button variant="primary" disabled={!name} onClick={next}>
+              Next: Pages
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={() => setStep(0)}>
+              Back
+            </Button>
+            <Button variant="primary" disabled={pages.length === 0} busy={busy} onClick={submit}>
+              {pages.length > 1 ? `Create Course With ${pages.length} Pages` : 'Create Course'}
+            </Button>
+          </>
+        )}
       </DialogFooter>
     </Dialog>
   );

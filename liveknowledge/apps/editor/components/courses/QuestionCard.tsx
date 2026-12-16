@@ -15,17 +15,16 @@ import {
   lucideChevronDown,
   lucideLink,
   lucideLightbulb,
-  lucidePencil,
   lucideQuote,
   lucideSparkles,
   lucideTrash2,
 } from '@liveworkspace/icons/lucide';
-import { STYLE_ICONS } from './course-icons';
+import { EditIcon, STYLE_ICONS } from './course-icons';
+import { Collapse } from '@/components/knowledge/Collapse';
 
 const TickIcon = lucideGlyph(lucideCheck, 12);
 const ChipTickIcon = lucideGlyph(lucideCheck, 13);
 const ChevronIcon = lucideGlyph(lucideChevronDown, 16);
-const EditIcon = lucideGlyph(lucidePencil, 14);
 const DeleteIcon = lucideGlyph(lucideTrash2, 14);
 const WhyIcon = lucideGlyph(lucideLightbulb, 13);
 const QuoteIcon = lucideGlyph(lucideQuote, 13);
@@ -105,12 +104,15 @@ export function QuestionCard({
               <span className="font-semibold text-brand-700 dark:text-brand-300">{by}</span>
             ) : null}
           </p>
-          {!open && summary ? (
-            <span className="mt-0.5 inline-flex max-w-full items-center gap-1.5 self-start rounded-lg bg-brand-50 px-2.5 py-1 text-[12.5px] font-semibold text-brand-800 dark:bg-brand-500/15 dark:text-brand-200">
-              <ChipTickIcon />
-              <span className="truncate">{summary}</span>
-              <span className="sr-only"> is the right answer</span>
-            </span>
+          {/* The right answer's chip folds away as the card opens, and back as it closes. */}
+          {summary ? (
+            <Collapse open={!open} id={`${bodyId}-chip`}>
+              <span className="mt-0.5 inline-flex max-w-full items-center gap-1.5 self-start rounded-lg bg-brand-50 px-2.5 py-1 text-[12.5px] font-semibold text-brand-800 dark:bg-brand-500/15 dark:text-brand-200">
+                <ChipTickIcon />
+                <span className="truncate">{summary}</span>
+                <span className="sr-only"> is the right answer</span>
+              </span>
+            </Collapse>
           ) : null}
         </div>
         <span className="flex shrink-0 gap-0.5" onClick={(e) => e.stopPropagation()}>
@@ -129,9 +131,9 @@ export function QuestionCard({
           </IconAction>
         </span>
       </div>
-      {open ? (
+      {/* The answer key slides open and shut (Collapse), never appearing or vanishing at once. */}
+      <Collapse open={open} id={bodyId}>
         <div
-          id={bodyId}
           className={`flex flex-col gap-3 border-t px-3.5 pt-3 pb-3.5 ${suggested ? 'border-dashed border-brand-400/50' : 'border-slate-200 dark:border-slate-700/70'}`}
         >
           <AnswerKey q={q} />
@@ -162,7 +164,7 @@ export function QuestionCard({
             </div>
           )}
         </div>
-      ) : null}
+      </Collapse>
     </article>
   );
 }
@@ -256,7 +258,7 @@ const ROW_RIGHT = `${ROW} border-brand-300 bg-brand-50/70 text-slate-900 dark:bo
 const MARK =
   'flex size-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold';
 const MARK_PLAIN = `${MARK} bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400`;
-const MARK_RIGHT = `${MARK} bg-brand-600 text-white dark:bg-brand-500`;
+const MARK_RIGHT = `${MARK} bg-brand-700 text-white dark:bg-brand-600`;
 const TWO_UP = 'grid gap-1.5 @[34rem]:grid-cols-2';
 
 /** One answer as the learner's row: lettered, the right one tinted, ticked and named Right in words. */
@@ -337,7 +339,7 @@ function AnswerKey({ q }: { q: BuilderQuestion }) {
             className={`${ROW_PLAIN} grid grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)]`}
           >
             <span className="font-semibold text-slate-900 dark:text-slate-50">{pair.left}</span>
-            <span aria-hidden className="flex text-slate-400 dark:text-slate-500">
+            <span aria-hidden className="flex text-slate-400">
               <PairIcon />
             </span>
             <span>

@@ -134,7 +134,7 @@ function Choice({
           {title}
           {badge ? (
             <span className="rounded-full bg-brand-50 px-1.5 py-px text-[10px] font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
-              {badge}
+              <span className="text-optical-centre">{badge}</span>
             </span>
           ) : null}
         </span>

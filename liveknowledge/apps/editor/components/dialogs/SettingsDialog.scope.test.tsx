@@ -80,7 +80,7 @@ describe('SettingsDialog This app or All', () => {
   });
 });
 
-// The Get Started tours (docs/specs/007-editor/knowledge-tours.md "Settings"): rows turned on from off rerun on close.
+// The Learn tours (docs/specs/007-editor/knowledge-tours.md "Settings"): rows turned on from off rerun on close.
 describe('SettingsDialog tours on close', () => {
   it('reruns only the tours newly offered again', async () => {
     const { requestKnowledgeToursRelaunch } = await import('@/lib/knowledge-tours');
