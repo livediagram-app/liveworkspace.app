@@ -53,6 +53,7 @@ before. Each kind, and what it says:
 | Update         | a page the reader watches changed, someone else's change ([Watching](../../../../liveknowledge/docs/specs/030-knowledgebase/watching.md))                    | **Priya changed a page you watch**, the page and what changed (**Edited**) | the Inbox at the row |
 | Call invite    | someone in a call about an item invited the reader ([Start a Call Here](item-calls.md#invites))                                                              | **Ana invited you to a call**, the item                                    | the Inbox at the row |
 | Course         | a course in liveknowledge asks the reader to complete it, someone else asking ([Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md)) | **Bo asked you to complete a course**, its title                           | the course           |
+| Sign-off       | a learner asks the reader to sign off a Sign-off in a liveknowledge course ([Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md))    | **Bo asked you to sign off**, what they confirm                            | the course's step    |
 | Automation     | a rule's Notify step named the reader ([Automations](../018-automations/automations.md))                                                                     | **Weekly Check sent you a notice**, the text's first line                  | the Inbox at the row |
 
 An Update notifies once per row, whatever its time: its row folds an hour of changes and its time moves with each, and
