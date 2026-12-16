@@ -68,7 +68,9 @@ import { closeAiSettings, useAiSettingsOpen } from '@/lib/knowledge-ask/ai-setti
 import { recentQuestionsKey } from '@/lib/knowledge-ask/recent-questions';
 import { handArrival } from '@/lib/knowledge-home/arrival-handoff';
 import { AskView } from './AskView';
-import { BUILT_IN_DETAIL } from './AskComposer';
+import { BUILT_IN_CREDITS_DETAIL, BUILT_IN_DETAIL } from './AskComposer';
+import { setKnowledgeTier } from '@/lib/knowledge-tier';
+import { forgetAiCreditsForTests, noteAiCredits } from '@/lib/knowledge-credits';
 import { ROLES, chromeValue, renderInEditor, type Role } from './test-chrome';
 
 const settings = (over: Partial<KnowledgeAiSettings> = {}): KnowledgeAiSettings => ({
@@ -195,6 +197,29 @@ describe('when this session cannot ask', () => {
     fireEvent.click(within(menu).getByRole('button', { name: 'Setup Key' }));
     expect(openSettings).toHaveBeenCalledWith('ai');
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'AiSourceSettings');
+  });
+
+  // Work Tracker 1863: with Pro on, the cost is in the pill ("Built-In AI · 1 credit"), never a row under the box, and
+  // what is left this month follows Built-In AI's row in Answer With.
+  it('says the cost of a built-in question inside the pill with Pro on', async () => {
+    setKnowledgeTier('d1', { pagesMax: 100, historyDays: 30, owner: 'u1' });
+    noteAiCredits('d1', { used: 47, limit: 50 });
+    try {
+      api.apiKnowledgeAi.mockResolvedValue(settings({ hasKey: false, keyHint: '' }));
+      await open('view');
+      const box = document.querySelector<HTMLElement>('[data-ask-composer]')!;
+      const pill = within(box).getByRole('button', {
+        name: 'Answer With: Built-In AI, uses 1 AI credit',
+      });
+      expect(pill.textContent).toBe('Built-In AI·1 credit');
+      expect(screen.queryByText(/^Uses 1 AI credit/)).toBeNull();
+      fireEvent.click(pill);
+      const menu = await screen.findByRole('dialog', { name: 'Answer With' });
+      expect(within(menu).getByText(`${BUILT_IN_CREDITS_DETAIL} · 3 left this month`)).toBeTruthy();
+    } finally {
+      setKnowledgeTier('d1', null);
+      forgetAiCreditsForTests();
+    }
   });
 
   it('offers the key alone, in the pill, on a server with a key and no built-in AI', async () => {

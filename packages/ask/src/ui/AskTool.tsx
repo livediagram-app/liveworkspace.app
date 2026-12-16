@@ -15,7 +15,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { useAiSource, type AiSourceEvent } from '@liveworkspace/settings-ui/ai-source';
-import { AI_CREDIT_COSTS, usesAiCredits } from '@liveworkspace/subscription';
+import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import {
   ButtonContent,
@@ -416,11 +416,11 @@ function AskThread({
                 }
               : null
           }
-          cost={proOn() && view.using === 'built-in' ? usesAiCredits(AI_CREDIT_COSTS.ask) : null}
           pill={
             <AnswerWith
               app={host.app}
               view={view}
+              credits={proOn() ? AI_CREDIT_COSTS.ask : null}
               manage={act}
               onPick={(next) => {
                 workbench.track('UI', 'Changed', next === 'built-in' ? 'AskAiBuiltIn' : 'AskAiKey');

@@ -103,15 +103,15 @@ describe('the question box', () => {
     expect(props.onStop).toHaveBeenCalled();
   });
 
-  it('offers New Chat and the cost only when handed them', () => {
+  it('offers New Chat only when handed it, and has no cost row of its own', () => {
     const { rerender, props } = box();
     expect(screen.queryByRole('button', { name: 'New Chat' })).toBeNull();
-    expect(document.querySelector('[data-ask-credits]')).toBeNull();
     const onNewChat = vi.fn();
-    rerender(<AskComposer {...props} onNewChat={onNewChat} cost="Uses 1 AI credit" />);
+    rerender(<AskComposer {...props} onNewChat={onNewChat} />);
     fireEvent.click(screen.getByRole('button', { name: 'New Chat' }));
     expect(onNewChat).toHaveBeenCalled();
-    expect(document.querySelector('[data-ask-credits]')!.textContent).toBe('Uses 1 AI credit');
+    // The cost is the AI pill's (Work Tracker 1863).
+    expect(document.querySelector('[data-ask-credits]')).toBeNull();
   });
 
   it('grows with its writing up to the cap', () => {
@@ -193,6 +193,49 @@ describe('the AI pill for an app of its own', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Answer With: Built-In AI' }));
     const menu = await screen.findByRole('dialog', { name: 'Answer With' });
     expect(within(menu).getAllByRole('radio')).toHaveLength(1);
+  });
+
+  // Work Tracker 1863: the cost of a built-in question is in the pill, "Built-In AI · 1 credit", and said in its name.
+  it('says what a built-in question costs inside the pill, and nothing on a key or with none', () => {
+    const builtIn = askAiView({ kind: 'built-in', canChange: true }, 'built-in');
+    const { rerender } = render(
+      <AnswerWith app="liveknowledge" view={builtIn} manage={null} onPick={vi.fn()} credits={1} />,
+    );
+    const pill = screen.getByRole('button', { name: 'Answer With: Built-In AI, uses 1 AI credit' });
+    expect(pill.textContent).toBe('Built-In AI·1 credit');
+    rerender(
+      <AnswerWith app="livediagram" view={builtIn} manage={null} onPick={vi.fn()} credits={2} />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Answer With: Built-In AI, uses 2 AI credits' })
+        .textContent,
+    ).toBe('Built-In AI·2 credits');
+    // Pro off, or the month used: no cost.
+    rerender(
+      <AnswerWith
+        app="liveknowledge"
+        view={builtIn}
+        manage={null}
+        onPick={vi.fn()}
+        credits={null}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Answer With: Built-In AI' })).toBeTruthy();
+    expect(document.querySelector('[data-ask-credits]')).toBeNull();
+    // A key spends none, whatever the host hands.
+    rerender(
+      <AnswerWith
+        app="liveknowledge"
+        view={askAiView(key, 'key')}
+        manage={null}
+        onPick={vi.fn()}
+        credits={1}
+      />,
+    );
+    expect(document.querySelector('[data-ask-credits]')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Answer With: Claude Fable 5.2 (Its Own Key)' }),
+    ).toBeTruthy();
   });
 });
 

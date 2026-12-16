@@ -37,7 +37,6 @@ export function AskComposer({
   onStop,
   onNewChat = null,
   pill,
-  cost = null,
   maxFieldHeight = MAX_FIELD_HEIGHT_PX,
   autoFocus = true,
 }: {
@@ -53,10 +52,9 @@ export function AskComposer({
   onStop: () => void;
   /** New Chat, once there is a turn; null leaves it out. */
   onNewChat?: (() => void) | null;
-  /** Which AI answers: the AI pill (`AnswerWith`), at the lower row's left. */
+  /** Which AI answers, and with Pro on what a built-in question costs: the AI pill (`AnswerWith`), at the lower
+   *  row's left. */
   pill: ReactNode;
-  /** What the next question costs, with Pro on and built-in AI answering: "Uses 1 AI credit". */
-  cost?: string | null;
   maxFieldHeight?: number;
   /** Put the caret in the field when the box first shows. */
   autoFocus?: boolean;
@@ -171,11 +169,6 @@ export function AskComposer({
         )}
       </div>
       <VoiceInputNote voice={voice} />
-      {cost ? (
-        <p data-ask-credits="" className="text-[12px] leading-4 text-slate-600 dark:text-slate-400">
-          {cost}
-        </p>
-      ) : null}
     </form>
   );
 }
