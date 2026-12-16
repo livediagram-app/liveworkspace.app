@@ -282,11 +282,6 @@ function ResultRow({
             <span className="block truncate font-medium text-slate-900 dark:text-slate-50">
               {r.name}
             </span>
-            {!r.assigned ? (
-              <span className="block text-[11.5px] text-slate-500 dark:text-slate-400">
-                Took it without being asked
-              </span>
-            ) : null}
           </span>
         </span>
         <span className="flex items-center gap-2">
