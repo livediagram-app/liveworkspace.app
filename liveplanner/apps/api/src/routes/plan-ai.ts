@@ -31,6 +31,7 @@ import {
   PLAN_AI_WORDS,
   isPlanAiKind,
   planAiRequest,
+  planAiToday,
   readPlanAi,
   type PlanAiAsk,
   type PlanAiRole,
@@ -190,6 +191,8 @@ async function askPlanAi(ctx: RouteContext): Promise<Response> {
     role,
     turns: turnsOf(body['turns']),
     ...(keyed ? {} : { builtIn: true }),
+    // The person's today in their zone, checked against the api's own date (Work Tracker 1891).
+    today: planAiToday(body['today'], body['timeZone'], started),
   };
   const defer = (p: Promise<unknown>) => ctx.waitUntil?.(p);
   const asked = await askForDraft({

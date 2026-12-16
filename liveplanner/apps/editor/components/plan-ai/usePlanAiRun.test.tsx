@@ -26,7 +26,10 @@ import {
 // changes are made, a Viewer's never are.
 
 const asked = vi.hoisted(() => ({ fn: vi.fn() }));
-vi.mock('./plan-ai-client', () => ({ askPlanAi: asked.fn }));
+vi.mock('./plan-ai-client', () => ({
+  askPlanAi: asked.fn,
+  planAiTodayOf: () => ({ today: '2026-12-11', timeZone: 'Europe/London' }),
+}));
 const tracked = vi.hoisted(() => [] as string[]);
 vi.mock('@/lib/telemetry', () => ({ track: (...a: string[]) => tracked.push(a.join('·')) }));
 
@@ -105,6 +108,9 @@ describe('usePlanAiRun', () => {
       instruction: 'Move the brief to Done',
       teamId: 'team1',
       ai: 'built-in',
+      // The person's today in their zone (Work Tracker 1891).
+      today: '2026-12-11',
+      timeZone: 'Europe/London',
     });
     expect(tab.apply).toHaveBeenCalledWith(answer().changes);
     expect(last()).toMatchObject({ reply: 'Done.', steps: 2, provider: 'built-in' });

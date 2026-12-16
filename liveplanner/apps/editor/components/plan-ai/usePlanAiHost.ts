@@ -5,7 +5,7 @@
 // last word). `latest` builds the host from the newest values when a turn's changes come back, so they are made on
 // the tab as it is then, not as it was when the turn was sent.
 import { useMemo } from 'react';
-import { isPlanAiKind, type PlanAiKind, type PlanAiRole } from '@liveplanner/items';
+import { isPlanAiKind, todayNumber, type PlanAiKind, type PlanAiRole } from '@liveplanner/items';
 import { tabKindOf } from '@liveplanner/project';
 import type { useEditorContext } from '@/app/project/[id]/EditorContext';
 import type { PlanContextValue } from '@/components/plan/PlanContext';
@@ -46,6 +46,8 @@ export function hostInputOf(
               }),
         }
       : null,
+    // Read when a turn is sent: the person's own calendar day, for the board's Overdue marks (Work Tracker 1891).
+    today: todayNumber(new Date()),
     changeForm: ctx.forms.changeForm,
     renameForm: ctx.forms.renameForm,
     changeDashboard: (change) => void ctx.planTabs.changeDashboard(change, 'DashboardRow'),

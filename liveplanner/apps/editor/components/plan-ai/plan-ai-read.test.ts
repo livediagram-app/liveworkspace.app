@@ -9,7 +9,14 @@ import {
   PLAN_AI_SOME_MADE,
   replyShown,
 } from './plan-ai-lines';
-import { readBoard, readDashboard, readFormTab, valueText, withinBound } from './plan-ai-read';
+import {
+  LEFT_OUT_NAMED,
+  readBoard,
+  readDashboard,
+  readFormTab,
+  valueText,
+  withinBound,
+} from './plan-ai-read';
 import { ITEMS, SETUP, TYPES, card } from './plan-ai-fixtures';
 
 // What Plan AI is sent of a tab (docs/specs/026-plan/plan-ai.md "What it may change").
@@ -136,6 +143,93 @@ describe('readBoard', () => {
     const bare = readBoard({ setup: { ...SETUP, columns: [], addTypes: [] }, items, types: TYPES });
     expect(bare).toContain('Columns, left to right: none');
     expect(bare).toContain('- none yet');
+  });
+});
+
+// Work Tracker 1891: a card due on 16 Dec was called overdue on 11 Dec, and "assign the unassigned To Do cards" missed
+// one. The read says today's Overdue and Unassigned outright, and names the cards a cut left out.
+describe('readBoard for a bulk ask', () => {
+  const day = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+  const SAM = { id: 'p-sam', name: 'Sam Lee', color: '#2563eb' };
+  const items = new Map(
+    [
+      card('a', 1, { title: 'Launch', status: 'todo', due: '2026-12-16' }),
+      card('b', 2, { title: 'Late', status: 'todo', due: '2026-12-10', assignee: SAM }),
+      card('c', 3, { title: 'Today', status: 'todo', due: '2026-12-11', assignee: SAM }),
+      card('d', 4, { title: 'Shipped', status: 'done', due: '2026-12-01', assignee: SAM }),
+      card('e', 5, { title: 'Bug', status: 'todo', 'f-sev': 'Low' }, { type: 'bug' }),
+    ].map((i) => [i.id, i]),
+  );
+  const text = readBoard({
+    setup: { ...SETUP, addTypes: ['task', 'bug'] },
+    items,
+    types: TYPES,
+    today: day('2026-12-11'),
+  });
+  const line = (title: string) => text.split('\n').find((l) => l.includes(` ${title} |`))!;
+
+  it('marks done columns, and Overdue only before today outside them', () => {
+    expect(text).toContain('Columns, left to right: To Do, Done (done)');
+    expect(line('Late')).toContain('| Overdue');
+    expect(line('Launch')).not.toContain('Overdue');
+    expect(line('Today')).not.toContain('Overdue');
+    expect(line('Shipped')).not.toContain('Overdue');
+  });
+
+  it('marks every card of a type with an Assignee and none as Unassigned, so none is missed', () => {
+    expect(line('Launch')).toContain('| Unassigned');
+    expect(line('Late')).toContain('Assignee: Sam Lee');
+    expect(line('Late')).not.toContain('Unassigned');
+    // A Bug has no Assignee field: never Unassigned.
+    expect(line('Bug')).not.toContain('Unassigned');
+    expect(text.split('\n').filter((l) => l.includes('Unassigned'))).toHaveLength(1);
+  });
+
+  it('marks nothing overdue without today', () => {
+    expect(readBoard({ setup: SETUP, items, types: TYPES })).not.toContain('Overdue');
+  });
+
+  it('lists every card of a column, however many, when they fit', () => {
+    const many = new Map(
+      Array.from({ length: 120 }, (_, i) => {
+        const c = card(`m${i}`, i + 1, { title: `Card ${i}`, status: 'todo' });
+        return [c.id, c] as const;
+      }),
+    );
+    const read = readBoard({ setup: SETUP, items: many, types: TYPES });
+    expect(read).toContain('Column "To Do" (120 cards):');
+    expect(read.split('\n').filter((l) => l.endsWith('| Unassigned'))).toHaveLength(120);
+    expect(read).not.toContain('left out');
+  });
+
+  it('names the cards a cut leaves out, up to its bound', () => {
+    const big = new Map(
+      Array.from({ length: 400 }, (_, i) => {
+        const c = card(`c${i}`, i + 1, {
+          title: `Card ${i} ${'words '.repeat(10)}`,
+          status: 'todo',
+          description: 'x'.repeat(400),
+        });
+        return [c.id, c] as const;
+      }),
+    );
+    const read = readBoard({ setup: SETUP, items: big, types: TYPES });
+    expect(read.length).toBeLessThanOrEqual(PLAN_AI_TAB_MAX);
+    const cut = read.split('\n').pop()!;
+    expect(cut).toMatch(
+      /^\(\d+ more lines of cards left out: too many to send\. Cards left out: \S*\d/,
+    );
+    const named = /Cards left out: (.*?)(?: and (\d+) more)?\.\)$/.exec(cut)!;
+    expect(named[1]!.split(', ')).toHaveLength(LEFT_OUT_NAMED);
+    const kept = read.split('\n').filter((l) => l.includes(' | type ')).length;
+    expect(LEFT_OUT_NAMED + Number(named[2])).toBe(400 - kept);
+  });
+
+  it('keeps a plain cut line for what is not a board', () => {
+    const lines = Array.from({ length: 4000 }, (_, i) => `row ${i} ${'x'.repeat(20)}`);
+    expect(withinBound(['Head'], lines, 'rows').split('\n').pop()).toMatch(
+      /^\(\d+ more rows left out: too many to send\.\)$/,
+    );
   });
 });
 

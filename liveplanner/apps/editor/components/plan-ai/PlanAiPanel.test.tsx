@@ -65,7 +65,10 @@ vi.mock('@liveworkspace/workbench/lib/open-settings', () => ({ requestOpenSettin
 const tracked = vi.hoisted(() => [] as string[]);
 vi.mock('@/lib/telemetry', () => ({ track: (...a: string[]) => tracked.push(a.join('·')) }));
 const asked = vi.hoisted(() => ({ fn: vi.fn() }));
-vi.mock('./plan-ai-client', () => ({ askPlanAi: asked.fn }));
+vi.mock('./plan-ai-client', () => ({
+  askPlanAi: asked.fn,
+  planAiTodayOf: () => ({ today: '2026-12-11' }),
+}));
 
 import { PlanAiToolView } from './PlanAiPanel';
 import { DraftRefusal } from '@/components/describe/draft-client';

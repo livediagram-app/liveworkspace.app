@@ -16,6 +16,10 @@ export interface PlanAiRequest {
   teamId?: string;
   // The person picked built-in AI in the pill, though a key applies.
   ai?: 'built-in';
+  // The person's calendar day (`YYYY-MM-DD`) and IANA time zone, for what is overdue (Work Tracker 1891). The api
+  // keeps a day within one of its own UTC date, else uses its own.
+  today?: string;
+  timeZone?: string;
 }
 
 export interface PlanAiResponse {

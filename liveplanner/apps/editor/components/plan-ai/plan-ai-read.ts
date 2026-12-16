@@ -5,6 +5,8 @@
 import {
   boardShowsType,
   cardRefOrKey,
+  dayNumber,
+  isDoneColumn,
   isArchived,
   isItemPerson,
   isTrashed,
@@ -17,6 +19,7 @@ import {
   type ItemFieldId,
   type ItemTypeDef,
   type PlanBoardSetup,
+  type PlanColumn,
 } from '@liveplanner/items';
 import {
   QUESTION_TYPES,
@@ -50,17 +53,34 @@ export function valueText(value: unknown, items?: ReadonlyMap<string, Item>): st
   return null;
 }
 
-/** Text kept within the bound: lines until the next would pass it, then a line saying how many were left out. */
+/** The most left-out cards a board's cut line names by number. */
+export const LEFT_OUT_NAMED = 20;
+// Room kept for the cut line: its count, and up to LEFT_OUT_NAMED card numbers (each at most a 6-letter prefix and 5
+// digits, with a comma).
+const CUT_ROOM = 120;
+const NAMED_ROOM = CUT_ROOM + LEFT_OUT_NAMED * 14;
+
+/** Text kept within the bound: lines until the next would pass it, then a line saying how many were left out. With
+ *  `names` (each line's card number, null for a line of no card), that line names the cards left out, up to
+ *  LEFT_OUT_NAMED of them, so a bulk ask can say which it could not reach (Work Tracker 1891). */
 export function withinBound(
   head: readonly string[],
   lines: readonly string[],
   what: string,
+  names?: readonly (string | null)[],
 ): string {
   const out = [...head];
   let size = out.join('\n').length;
+  const room = PLAN_AI_TAB_MAX - (names ? NAMED_ROOM : CUT_ROOM);
   for (const [i, line] of lines.entries()) {
-    if (size + line.length + 1 > PLAN_AI_TAB_MAX - 120) {
-      out.push(`(${lines.length - i} more ${what} left out: too many to send.)`);
+    if (size + line.length + 1 > room) {
+      const left = names ? names.slice(i).filter((n): n is string => !!n) : [];
+      const shown = left.slice(0, LEFT_OUT_NAMED);
+      const more = left.length - shown.length;
+      const named = shown.length
+        ? ` Cards left out: ${shown.join(', ')}${more ? ` and ${more} more` : ''}.`
+        : '';
+      out.push(`(${lines.length - i} more ${what} left out: too many to send.${named})`);
       break;
     }
     out.push(line);
@@ -93,16 +113,26 @@ function typeLine(type: ItemTypeDef): string {
   return `- ${type.label}: ${fields.length ? fields.join('; ') : 'only a title'}`;
 }
 
+// What a card's line says beyond its fields, so a bulk ask needs no inference (Work Tracker 1891): Unassigned when its
+// type has an Assignee and it has none, Overdue when its Due is before today in a column that is not done.
+type CardMarks = { done: boolean; today: number | undefined };
+
 function cardLine(
   item: Item,
   types: readonly ItemTypeDef[],
   items: ReadonlyMap<string, Item>,
+  marks: CardMarks,
 ): string {
   const type = typeIn(types, item.type);
   const parts = [`${cardRefOrKey(item, types)} ${itemTitle(item)}`, `type ${type.label}`];
   for (const [key, label] of BUILT_IN_SHOWN) {
     const v = valueText(item.fields[key], items);
     if (v) parts.push(`${label}: ${v}`);
+    else if (key === 'assignee' && type.fields.includes('assignee')) parts.push('Unassigned');
+  }
+  if (marks.today !== undefined && !marks.done) {
+    const due = dayNumber(item.fields['due']);
+    if (due !== undefined && due < marks.today) parts.push('Overdue');
   }
   for (const field of type.custom ?? []) {
     const v = valueText(item.fields[field.id], items);
@@ -115,17 +145,20 @@ function cardLine(
   return `- ${parts.join(' | ')}`;
 }
 
-/** A board: its columns, the card types it takes with their fields, and its cards by column. */
+/** A board: its columns (done ones marked), the card types it takes with their fields, and its cards by column.
+ *  `today` (the person's day number) marks the overdue cards. */
 export function readBoard(input: {
   setup: PlanBoardSetup;
   items: ReadonlyMap<string, Item>;
   types: readonly ItemTypeDef[];
+  today?: number;
 }): string {
-  const { setup, items, types } = input;
+  const { setup, items, types, today } = input;
   const taken = types.filter((t) => boardShowsType(setup, t.id, types));
+  const columnName = (c: PlanColumn) => (isDoneColumn(setup, c) ? `${c.name} (done)` : c.name);
   const head = [
     `Board "${setup.title}"`,
-    `Columns, left to right: ${setup.columns.map((c) => c.name).join(', ') || 'none'}`,
+    `Columns, left to right: ${setup.columns.map(columnName).join(', ') || 'none'}`,
     'Card types it takes, each with the fields its cards have (every card has a Title):',
     ...(taken.length ? taken.map(typeLine) : ['- none yet']),
   ];
@@ -140,6 +173,7 @@ export function readBoard(input: {
     byStatus.set(status, list);
   }
   const lines: string[] = [];
+  const names: (string | null)[] = [];
   for (const column of setup.columns) {
     const cards = (byStatus.get(column.status) ?? []).sort((a, b) =>
       a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : 0,
@@ -147,9 +181,14 @@ export function readBoard(input: {
     lines.push(
       `Column "${column.name}" (${cards.length} ${cards.length === 1 ? 'card' : 'cards'}):`,
     );
-    for (const item of cards) lines.push(cardLine(item, types, items));
+    names.push(null);
+    const marks = { done: isDoneColumn(setup, column), today };
+    for (const item of cards) {
+      lines.push(cardLine(item, types, items, marks));
+      names.push(cardRefOrKey(item, types));
+    }
   }
-  return withinBound(head, lines, 'lines of cards');
+  return withinBound(head, lines, 'lines of cards', names);
 }
 
 /** A sheet: its title and size, and each row's cells that hold anything, as typed (a formula with what it shows). */
