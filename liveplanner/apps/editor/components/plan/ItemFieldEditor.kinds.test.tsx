@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ITEM_TYPES, type Item, type ItemTypeDef } from '@liveplanner/items';
 import { ItemFieldEditor, labelsItsControl, type ItemFieldContext } from './ItemFieldEditor';
 import { customKindPill, isBuiltInKindPill } from './CustomKindPill';
@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   upload: vi.fn(),
   url: vi.fn(),
   release: vi.fn(),
+  turn: vi.fn(),
 }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.mock('@/lib/api/images', async () => {
@@ -23,6 +24,7 @@ vi.mock('@/lib/api/images', async () => {
     apiUploadImage: api.upload,
     apiImageUrl: api.url,
     releaseImageUrl: api.release,
+    apiTurnImage: api.turn,
   };
 });
 const SCOPE = { ownerId: 'o1', projectId: 'p1', shareCode: null, tabId: null };
@@ -34,6 +36,7 @@ beforeEach(() => {
   api.upload.mockReset();
   api.url.mockReset().mockResolvedValue('blob:pic');
   api.release.mockReset();
+  api.turn.mockReset();
 });
 afterEach(cleanup);
 
@@ -254,6 +257,76 @@ describe('an Image field', () => {
     expect(api.url).not.toHaveBeenCalledWith(SCOPE, 'img_3', expect.anything());
   });
 
+  // item-types.md "Turning a picture" (Work Tracker 1903).
+  it('turns the picture from the left of its row, saving the turned picture and announcing it', async () => {
+    const announce = vi.fn();
+    plan.value = { ...(plan.value as object), announce };
+    let finish: (v: unknown) => void = () => {};
+    api.turn.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    const c = ctx(make({ 'f-shot': 'img_1' }));
+    render(<ItemFieldEditor f="f-shot" ctx={c} />);
+    await screen.findByRole('img', { name: 'Shot: image' });
+    const group = screen.getByRole('group', { name: 'Turn image' });
+    // The turns come first in the row, before Replace and Remove.
+    const order = Array.from(group.parentElement!.querySelectorAll('button')).map(
+      (b) => b.getAttribute('aria-label') ?? b.textContent,
+    );
+    expect(order).toEqual(['Rotate Left', 'Rotate Right', 'Flip', 'Replace', 'Remove']);
+    // One line however narrow: the row never wraps, and in a narrow column (the Details side) Replace and Remove are
+    // their icons, named by aria-label, their words shown only where the row's container has room.
+    const row = group.parentElement!;
+    expect(row.className).not.toContain('flex-wrap');
+    expect(row.parentElement!.className).toContain('@container/picture-row');
+    for (const name of ['Replace', 'Remove']) {
+      const word = within(screen.getByRole('button', { name })).getByText(name);
+      expect(word.className).toContain('hidden');
+      expect(word.className).toContain('@min-[18rem]/picture-row:inline');
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate Right' }));
+    expect(api.turn).toHaveBeenCalledWith(SCOPE, 'img_1', 'right', undefined);
+    expect(await screen.findByText('Rotating…')).toBeTruthy();
+    // One turn at a time; Remove waits too.
+    fireEvent.click(screen.getByRole('button', { name: 'Flip' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(api.turn).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Remove' }).getAttribute('aria-busy')).toBe('true');
+    await act(async () => finish({ id: 'img_2' }));
+    expect(c.onSave).toHaveBeenCalledTimes(1);
+    expect(c.onSave).toHaveBeenCalledWith('f-shot', 'img_2');
+    expect(announce).toHaveBeenCalledWith('Image rotated right');
+    expect(screen.queryByText('Rotating…')).toBeNull();
+  });
+
+  it('flips, and says a turn that failed', async () => {
+    const { ImageUploadError } = await import('@/lib/api/images');
+    api.turn.mockRejectedValueOnce(new ImageUploadError('unreadable'));
+    const c = ctx(make({ 'f-shot': 'img_1' }));
+    render(<ItemFieldEditor f="f-shot" ctx={c} />);
+    await screen.findByRole('img', { name: 'Shot: image' });
+    fireEvent.click(screen.getByRole('button', { name: 'Flip' }));
+    expect(await screen.findByText("The image couldn't be turned. Try again.")).toBeTruthy();
+    expect(c.onSave).not.toHaveBeenCalled();
+    api.turn.mockRejectedValueOnce(new ImageUploadError('gallery_full'));
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate Left' }));
+    expect(
+      await screen.findByText('Your image gallery is full. Delete some images and try again.'),
+    ).toBeTruthy();
+    expect(api.turn).toHaveBeenLastCalledWith(SCOPE, 'img_1', 'left', undefined);
+    api.turn.mockResolvedValueOnce({ id: 'img_3' });
+    fireEvent.click(screen.getByRole('button', { name: 'Flip' }));
+    await flush();
+    expect(c.onSave).toHaveBeenCalledWith('f-shot', 'img_3');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('turns nothing that can’t be shown', async () => {
+    api.url.mockResolvedValue(null);
+    render(<ItemFieldEditor f="f-shot" ctx={ctx(make({ 'f-shot': 'img_1' }))} />);
+    expect(await screen.findByText("This image can't be shown")).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Rotate Left' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Replace' })).toBeTruthy();
+  });
+
   it('says a picture it can’t read can’t be shown, and a Viewer sees no controls', async () => {
     api.url.mockResolvedValue(null);
     render(
@@ -261,6 +334,8 @@ describe('an Image field', () => {
     );
     expect(await screen.findByText("This image can't be shown")).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Replace' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Rotate Left' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Turn image' })).toBeNull();
     cleanup();
     render(<ItemFieldEditor f="f-shot" ctx={ctx(make({}), { canEdit: false })} />);
     expect(screen.getByText('None')).toBeTruthy();

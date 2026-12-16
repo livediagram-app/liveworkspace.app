@@ -28,6 +28,8 @@
 // EOI is kept: a phone's second picture (MPF, a gain map) with its own
 // Exif and GPS, or a motion photo's video, would carry them past us.
 
+import { exifOrientation, orientationSegment } from '@liveworkspace/media';
+
 const SOI = 0xd8;
 const EOI = 0xd9;
 const SOS = 0xda; // Start of Scan — switches to raw entropy-coded stream.
@@ -40,8 +42,6 @@ const ascii = (text: string) => Array.from(text, (c) => c.charCodeAt(0));
 const EXIF_ID = ascii('Exif\0\0');
 const ICC_ID = ascii('ICC_PROFILE\0');
 const ADOBE_ID = ascii('Adobe');
-const ORIENTATION_TAG = 0x0112;
-const SHORT = 3;
 
 // Whether the segment's payload (after its length bytes) opens with `id`.
 function opensWith(src: Uint8Array, payloadStart: number, payloadEnd: number, id: number[]) {
@@ -62,75 +62,9 @@ function isMetadata(marker: number): boolean {
   return (marker >= 0xe0 && marker <= 0xef) || marker === 0xfe;
 }
 
-/**
- * The Orientation (2..8) an Exif APP1 payload's first IFD holds, or null: none, the default 1,
- * or an Exif too broken to read (never an error: the picture is fine without it).
- */
-export function exifOrientation(src: Uint8Array, start: number, end: number): number | null {
-  if (!opensWith(src, start, end, EXIF_ID)) return null;
-  const tiff = start + EXIF_ID.length;
-  if (tiff + 8 > end) return null;
-  const little = src[tiff] === 0x49 && src[tiff + 1] === 0x49; // "II"
-  const big = src[tiff] === 0x4d && src[tiff + 1] === 0x4d; // "MM"
-  if (!little && !big) return null;
-  const u16 = (at: number) =>
-    little ? src[at]! | (src[at + 1]! << 8) : (src[at]! << 8) | src[at + 1]!;
-  const u32 = (at: number) =>
-    little
-      ? (src[at]! | (src[at + 1]! << 8) | (src[at + 2]! << 16) | (src[at + 3]! << 24)) >>> 0
-      : ((src[at]! << 24) | (src[at + 1]! << 16) | (src[at + 2]! << 8) | src[at + 3]!) >>> 0;
-  if (u16(tiff + 2) !== 42) return null;
-  const ifd = tiff + u32(tiff + 4);
-  if (ifd + 2 > end) return null;
-  const entries = u16(ifd);
-  for (let n = 0; n < entries; n++) {
-    const entry = ifd + 2 + n * 12;
-    if (entry + 12 > end) return null;
-    if (u16(entry) !== ORIENTATION_TAG) continue;
-    if (u16(entry + 2) !== SHORT || u32(entry + 4) !== 1) return null;
-    const value = u16(entry + 8);
-    return value >= 2 && value <= 8 ? value : null;
-  }
-  return null;
-}
-
-/** A minimal Exif APP1 segment (marker included) holding the Orientation tag alone. */
-export function orientationSegment(orientation: number): number[] {
-  const payload = [
-    ...EXIF_ID,
-    // TIFF header, big-endian: "MM", 42, the first IFD at offset 8.
-    0x4d,
-    0x4d,
-    0x00,
-    0x2a,
-    0x00,
-    0x00,
-    0x00,
-    0x08,
-    // IFD0: one entry, Orientation, SHORT, count 1, the value left-justified in its four bytes.
-    0x00,
-    0x01,
-    0x01,
-    0x12,
-    0x00,
-    SHORT,
-    0x00,
-    0x00,
-    0x00,
-    0x01,
-    0x00,
-    orientation & 0xff,
-    0x00,
-    0x00,
-    // No next IFD.
-    0x00,
-    0x00,
-    0x00,
-    0x00,
-  ];
-  const len = payload.length + 2;
-  return [0xff, APP1, (len >> 8) & 0xff, len & 0xff, ...payload];
-}
+// The Orientation read and written back: shared with the editors that turn a picture (@liveworkspace/media
+// orientation.ts).
+export { exifOrientation, orientationSegment };
 
 // Strip metadata from a JPEG byte buffer. Returns the rewritten
 // buffer. If the input doesn't start with the JPEG SOI marker (i.e.

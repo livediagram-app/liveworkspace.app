@@ -182,8 +182,11 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
   **Cover** tag on the cover. A **PDF**'s row shows a file glyph in the same square (nothing is fetched to draw
   it) and "PDF · 1.2 MB"; pressing it opens the PDF in the browser's own viewer in a new tab, and its menu holds
   Open, Download and Remove (a PDF is never a cover). Pressing the row **opens** the picture full size in a new browser tab. Its **⋯** menu
-  holds **Open**, **Download** (saves it under its name), **Set as Cover** (or **Remove Cover** on the cover) and
-  **Remove**. A Viewer, and a link visitor who only reads, sees the rows and opens and downloads them; the menu
+  holds **Open**, **Download** (saves it under its name), **Set as Cover** (or **Remove Cover** on the cover),
+  **Rotate Left**, **Rotate Right**, **Flip** and **Remove**. The turns are a picture's alone (never a PDF's) and work
+  as an Image field's ([Turning a picture](item-types.md#turning-a-picture)): the row keeps its place, name and Cover
+  tag and takes the turned picture's id, size and type (a name's extension follows a type that changed), in one undo
+  step, so a turned cover is drawn turned on the card. A Viewer, and a link visitor who only reads, sees the rows and opens and downloads them; the menu
   then holds only Open and Download.
 - **Removing** takes the picture off the card (one undo step, as any field change). When nothing else uses it, it
   leaves storage, and the uploader's Image Gallery, 15 minutes later ("Removed pictures", below); an undo within

@@ -980,9 +980,30 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     a ring that fills by the bytes sent (**Uploading 40%** once the browser says how far it has got, below) and
     takes no other file; **Cancel** under it (named "Cancel Upload"; in place of Remove, beside Replace, while a replacement uploads) stops the
     upload, keeps the field as it was and says nothing. With a picture, the picture itself, fitted to the row's width and at most 12
-    rem (192 px) tall on a soft grey ground, and under it **Replace** and **Remove** (each an icon and its word); its
-    accessible name is "{Field}: image". A picture that cannot be read (deleted at the service, or not shown to this
-    person) draws a quiet broken-image tile saying "This image can't be shown", with Replace and Remove still there.
+    rem (192 px) tall on a soft grey ground, and under it one row: on its left **Rotate Left**, **Rotate Right** and
+    **Flip** (icons, each with its name as tooltip and accessible name), on its right **Replace** and **Remove** (each
+    an icon and its word; where the row is under 18 rem, as in the card panel's Details column, just the icon, named
+    by its tooltip and accessible name, so the row never wraps); its accessible name is "{Field}: image". A picture that cannot be read (deleted at the
+    service, or not shown to this person) draws a quiet broken-image tile saying "This image can't be shown", with
+    Replace and Remove still there and the turns disabled.
+  - <a id="turning-a-picture"></a>**Turning a picture** (Work Tracker 1903): Rotate Left and Rotate Right turn the
+    picture a quarter turn each press; Flip mirrors it left to right. A turn is a new picture: the editor reads the
+    stored original, turns it and uploads the result as a Replace would (`POST /api/images?p=`), and the field takes
+    its id in one write, one undo step (Undo puts the picture before it back). The picture before is left as it was,
+    so another card, a copy of the plan or another app placing the same file never turns with it, and it leaves storage
+    as a replaced one does ("Removed pictures" in items.md). **Quality is never lost to turning**: a JPEG keeps its
+    bytes exactly and only its Exif Orientation is rewritten (the media service keeps that one tag, media.md
+    "Uploads"), so ten turns are the same pixels as none; any other picture is redrawn turned and stored as a lossless
+    PNG (a GIF keeps its first frame), and only one whose PNG would pass the upload limit is stored once as a JPEG at
+    0.92, whose later turns are lossless. Because the turned picture is an ordinary picture, the card face's
+    thumbnail, its cover, the panel, every collaborator, exports and agents' reads all show it the right way round
+    and at its turned aspect ratio, with nothing for them to honour. While a turn saves, the picture carries a
+    spinner ("Rotating…" or "Flipping…") and the row is disabled; the change is announced ("Image rotated right",
+    "Image flipped"). A turn that fails says "The image couldn't be turned. Try again." under the control (and a
+    tier's limit its shared notice, as an upload's). Only people who can edit the card see the turns: a Viewer, and
+    a link visitor who only reads, sees the picture alone. On a touch screen each button is 44 px. A Several Images
+    field's thumbnails have Remove but no Replace, so they take no turns; a card's Attachments take them from each
+    picture's menu (items.md "Attachments").
   - **The control** of a **Several Images** field: a grid of square thumbnails (cropped to fill, 4 to a row in the
     panel's main column, 3 in a narrow one and 3 on a touch screen, whose grip and cross are always shown and would
     otherwise cover most of a small tile; each at least 72 px), in the field's order, then a dashed **Add Images**

@@ -29,6 +29,7 @@ import {
   shownUrl,
 } from '@liveworkspace/workbench/lib/image-display';
 import { isOfflineId } from '../offline/offline-store';
+import { turnedPicture, type PictureTurn } from '../picture-turn';
 import {
   API_BASE,
   ApiError,
@@ -259,6 +260,24 @@ export async function apiImageOriginal(scope: ImagesScope, imageId: string): Pro
   } catch {
     return null;
   }
+}
+
+/**
+ * Picture `imageId` turned a quarter left or right, or mirrored (docs/specs/026-plan/item-types.md "Turning a
+ * picture"): its stored original read, turned (picture-turn.ts, never lossy twice) and uploaded as a new picture, whose
+ * summary it answers for the field to take. The picture before is left as it was. Throws ImageUploadError as an upload
+ * does, and `unreadable` when the original can't be read or turned.
+ */
+export async function apiTurnImage(
+  scope: ImagesScope,
+  imageId: string,
+  turn: PictureTurn,
+  name = 'image',
+): Promise<ImageSummary> {
+  const original = await apiImageOriginal(scope, imageId);
+  const turned = original ? await turnedPicture(original, turn, name) : null;
+  if (!turned) throw new ImageUploadError('unreadable');
+  return (await apiUploadImage(scope, turned)).image;
 }
 
 /** Gives back a URL apiImageUrl handed out. */
