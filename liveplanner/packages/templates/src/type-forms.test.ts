@@ -183,6 +183,8 @@ describe('the form a suggestion makes', () => {
   it('keeps a required field required, and takes the tab’s own name', () => {
     const form = planTypeForm({ type: bug, tabs, types, heading: ' Report a Bug ' })!;
     expect(form.heading).toBe('Report a Bug');
+    // Every card needs a title: the Title question is required.
+    expect(questionsOf(form)[0]).toMatchObject({ prompt: 'Title', required: true });
     expect(questionsOf(form).find((q) => q.prompt === 'Severity')).toMatchObject({
       required: true,
       goesTo: { to: 'field', fieldId: 'f-sev' },

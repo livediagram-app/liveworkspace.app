@@ -82,8 +82,15 @@ export function questionFromField(
   type: ItemTypeDef,
   id: string,
 ): FormQuestion {
+  // Required: every card needs a title, so a response never makes a card named only by its number.
   if (f.kind === 'title')
-    return { id, type: 'short', prompt: typeFieldLabel(type, 'title'), goesTo: { to: 'title' } };
+    return {
+      id,
+      type: 'short',
+      prompt: typeFieldLabel(type, 'title'),
+      required: true,
+      goesTo: { to: 'title' },
+    };
   if (f.kind === 'description')
     return { id, type: 'paragraph', prompt: typeFieldLabel(type, 'description') };
   const { field } = f;

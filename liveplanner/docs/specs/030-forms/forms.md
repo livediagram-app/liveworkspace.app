@@ -439,7 +439,7 @@ What a Response Makes, Set Automatically) stays closed until opened.
 
   | Field               | Question                                             |
   | ------------------- | ---------------------------------------------------- |
-  | Title               | Short Answer, to Title                               |
+  | Title               | Short Answer, to Title, required                     |
   | Description         | Paragraph, to Description                            |
   | Text                | Short Answer                                         |
   | Long Text           | Paragraph                                            |
@@ -460,7 +460,9 @@ What a Response Makes, Set Automatically) stays closed until opened.
   | Labels, Checklist   | Multiple Choice, the field's options                 |
 
   Each question is worded as the type names the field, and a [required field](../026-plan/item-types.md#required-fields)
-  makes a required question. Fields a respondent cannot sensibly fill are left out: Status (the destination's
+  makes a required question. The Title question is always required, so no response makes a card named only by its
+  number; this holds for every way these questions are made (a type picked on an empty form, Add Questions for
+  {Type}'s Fields, a For You form). Fields a respondent cannot sensibly fill are left out: Status (the destination's
   column sets it), Assignee and the custom Person kind (a respondent has no account to name, and the plan's people
   are not public), Estimate, Colour (the card's own), the built-in Labels and Checklist (they have no options to offer
   a respondent; Answer Goes To still maps a question to either), Attachments and the custom Image kind, Comments,
@@ -698,7 +700,10 @@ Every question's answer is kept on the response's card. **Answer Goes To** offer
 
 - **Description** (the default): the answer is written into the card's Description under its prompt, in form order:
   each unmapped answered question a bold line of the prompt, then the answer (choices joined by commas, a Rating as
-  "4 / 5", a Checkbox as Yes or No). Unanswered questions are left out.
+  "4 / 5", a Checkbox as Yes or No). Unanswered questions are left out. A **Paragraph** answer that is the only one
+  landing in Description is written as it is, with no heading: a card's Description reading "Description" in bold
+  above its own text says nothing. A short answer alone keeps its prompt, which it needs to be read ("+1 555 0199"
+  alone is no one's).
 - **Title**: Short Answer, Email, Phone, Number, Single Choice and Date questions may map to Title; one question at most
   (picking it for one unmaps it from another, saying so).
 - **A field** of the destination card type whose kind takes the answer (below): a custom field, or one of the

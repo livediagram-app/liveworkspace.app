@@ -157,8 +157,8 @@ export function responseCard(
 ): ResponseCard {
   const fields: ItemFields = {};
   let title: string | undefined;
-  let plain = '';
-  const runs: { text: string; bold?: true }[] = [];
+  // The answers landing in Description, in form order.
+  const described: { prompt: string; text: string; prose: boolean }[] = [];
   for (const q of questionsOf(form)) {
     const value = answers.get(q.id);
     if (value === undefined) continue;
@@ -168,13 +168,11 @@ export function responseCard(
     } else if (target.to === 'field' && target.field) {
       fields[target.field.id] = fieldValue(q, value, target.field);
     } else {
-      const block = `${plain ? '\n\n' : ''}`;
-      const prompt = promptOf(q);
-      const text = answerText(q, value);
-      if (block) runs.push({ text: block });
-      runs.push({ text: prompt, bold: true });
-      runs.push({ text: `\n${text}` });
-      plain += `${block}${prompt}\n${text}`;
+      described.push({
+        prompt: promptOf(q),
+        text: answerText(q, value),
+        prose: q.type === 'paragraph',
+      });
     }
   }
   const answered = title?.trim();
@@ -184,6 +182,18 @@ export function responseCard(
       : answered || (number === null ? form.heading : numberedTitle(form.heading, number)),
     ITEM_TITLE_MAX,
   );
+  // A Paragraph answer landing there alone is the Description, as written (a heading "Description" inside the card's
+  // Description says nothing); otherwise each answer sits under its prompt in bold, which a short answer needs to be
+  // read ("+1 555 0199" alone is no one's).
+  const runs: { text: string; bold?: true }[] =
+    described.length === 1 && described[0]!.prose
+      ? [{ text: described[0]!.text }]
+      : described.flatMap((d, i) => [
+          ...(i ? [{ text: '\n\n' }] : []),
+          { text: d.prompt, bold: true as const },
+          { text: `\n${d.text}` },
+        ]);
+  const plain = runs.map((r) => r.text).join('');
   if (plain) {
     if (plain.length <= ITEM_DESCRIPTION_MAX) {
       fields['description'] = plain;

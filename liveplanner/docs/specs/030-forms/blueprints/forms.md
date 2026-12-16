@@ -211,7 +211,8 @@ what New Field (`AnswerGoesTo`), `newFieldLabel`'s callers and the agents' `setG
 - `title`: the Title answer as text (blank falls back), else `` `${heading} #${number}` ``, capped at ITEM_TITLE_MAX.
   For `preview`: `PREVIEW_TITLE_PREFIX` (`'Preview: '`) then the Title answer, else the heading. A null `number` (not
   `preview`) names the card after the heading alone.
-- `description`: each unmapped (or broken) answer in form order, `prompt\nanswer`, blocks split by a blank line;
+- `description`: each unmapped (or broken) answer in form order, `prompt\nanswer`, blocks split by a blank line
+  (a lone `paragraph` answer is the answer alone, one plain run, no prompt);
   `descriptionRich` the same runs with the prompts bold. Past ITEM_DESCRIPTION_MAX: the plain text cut with `…`, no
   runs.
 - a mapped field: currency rounded to 2 dp, Long Text from picks one a line, Text from any answer's text, a rating
@@ -418,7 +419,7 @@ responses, now })`: `switched_off | no_destination | closes_at | limit`.
   `TYPE_QUESTION_BUILT_INS` (`priority`, `start`, `due`, as `builtInTargetField`) and each custom field whose kind is
   in the table), `typeQuestionsToAdd(form, type)` (those no question asks: Title while none goes to Title, Description while
   no answer resolves there, a field no `effectiveTarget` reaches and `destination.fixed` does not set),
-  `questionFromField(field, type, id)` (prompt `typeFieldLabel`/the field's label capped at `PROMPT_MAX`, `required`
+  `questionFromField(field, type, id)` (Title `required`; prompt `typeFieldLabel`/the field's label capped at `PROMPT_MAX`, `required`
   from the field, options through `readOptions`, a Rating's `ratingScaleOf` clamped to the question's range,
   `withTime` for a timed range, `goesTo`), and `withTypeQuestions(form, type, newId)` (appended to the last section,
   capped at `QUESTIONS_MAX`; the same form when none). `setDestinationType` commits the type, then, on a form with no
