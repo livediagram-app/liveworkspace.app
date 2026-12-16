@@ -1,4 +1,5 @@
 import {
+  lucideSmile,
   lucideAppWindow,
   lucideBraces,
   lucideChartColumn,
@@ -23,6 +24,11 @@ import { Glyph } from './featureIcons';
  * below them. Outline glyphs at h-6 w-6, `currentColor`; a slug missing here falls back to a page glyph.
  */
 export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
+  'send-feedback': (
+    <Glyph>
+      <Prims prims={lucideSmile} />
+    </Glyph>
+  ),
   // ---- liveknowledge's own ----
   // A book: the Knowledgebase.
   'what-is-liveknowledge': (
