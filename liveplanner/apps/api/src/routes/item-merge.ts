@@ -5,6 +5,7 @@
 import {
   TRASH_STATUS,
   cardRefOrKey,
+  heldStampPerson,
   mergeCardName,
   mergeLinkPatches,
   typesOf,
@@ -12,6 +13,7 @@ import {
   type ItemHistoryChange,
   type ItemMerge,
   type ItemPatchOf,
+  type WriteContext,
 } from '@liveplanner/items';
 import type { CardRef } from '@liveplanner/project';
 import { readItems, readItemsMentioning } from '../db';
@@ -72,8 +74,11 @@ export async function prepareMerge(
   if (missed.length) console.info('[items] merge.links.added', { count: missed.length });
   const keepName = mergeCardName(cardRefOrKey(keep, types), keep);
   const fromName = mergeCardName(cardRefOrKey(from, types), from);
+  // The kept card records the merge even when it takes nothing from the other side (the two matched, or every pick was
+  // its own): an empty patch still writes it, so its history gains the `merged` entry.
+  const touched = [...wanted, ...missed].some((w) => w.id === keep.id);
   return {
-    patches: [...wanted, ...missed],
+    patches: [...(touched ? [] : [{ id: keep.id, patch: {} }]), ...wanted, ...missed],
     history: (after) =>
       after.id === keep.id
         ? [{ kind: 'merged', from: fromName }]
@@ -82,6 +87,13 @@ export async function prepareMerge(
           : [],
   };
 }
+
+/** The kept card as the merge leaves it: edited now, by the person merging, whatever it took from the other side. */
+export const mergeStamped = (item: Item, { now, by }: Pick<WriteContext, 'now' | 'by'>): Item => ({
+  ...item,
+  updatedAt: now,
+  updatedBy: heldStampPerson(by, [item]),
+});
 
 const defer = (ctx: PlanRouteContext) => (p: Promise<unknown>) => {
   if (ctx.waitUntil) ctx.waitUntil(p);

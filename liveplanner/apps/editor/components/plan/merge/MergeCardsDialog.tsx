@@ -18,15 +18,7 @@ import {
   type MergePick,
   type MergeRow,
 } from '@liveplanner/items';
-import {
-  Button,
-  Chip,
-  DialogCloseButton,
-  DialogFooter,
-  DialogHeader,
-  Tooltip,
-  lucideGlyph,
-} from '@liveplanner/ui';
+import { Button, Chip, Tooltip, lucideGlyph } from '@liveplanner/ui';
 import {
   lucideArrowLeftRight,
   lucideCheck,
@@ -34,11 +26,13 @@ import {
   lucideMessagesSquare,
   lucideTriangleAlert,
 } from '@liveworkspace/icons/lucide';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { CardTypeTile } from '../CardTypeTile';
 import type { PlanContextValue } from '../PlanContext';
 import { useCardThreadsContext } from '../threads/CardThreadsContext';
 import type { ActivityContext } from '../threads/activity-words';
+import { mergeViewHeroArt } from './MergeHeroArt';
 import { MergeValue } from './MergeValue';
 import {
   differencesText,
@@ -56,6 +50,24 @@ const LinkIcon = lucideGlyph(lucideLink, 14);
 const WarnIcon = lucideGlyph(lucideTriangleAlert, 14);
 
 // The label column beside the two sides, from sm up; on a phone the label sits on its own line above them.
+// A sentence with its card numbers kept whole: "US-15" never breaks at its hyphen.
+const REF = /([^\s(),:;]+-\d+)/;
+export function NoBreakRefs({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(REF).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="whitespace-nowrap">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 const GRID = 'grid grid-cols-2 gap-2 sm:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,1fr)]';
 
 function CardHead({
@@ -74,30 +86,35 @@ function CardHead({
   const title = itemTitle(item) || 'Untitled';
   return (
     <div
-      className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 ${
+      data-merge-head={kept ? 'keep' : 'from'}
+      className={`flex min-w-0 flex-col gap-1 rounded-xl border px-2.5 py-2 ${
         kept
           ? 'border-brand-300 bg-brand-50/60 dark:border-brand-500/50 dark:bg-brand-500/10'
           : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
       }`}
     >
-      <CardTypeTile color={type.color} glyph={type.glyph} size={20} />
-      <span className="shrink-0 text-[12px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
-        {refText}
-      </span>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="shrink-0 max-sm:hidden">
+          <CardTypeTile color={type.color} glyph={type.glyph} size={18} />
+        </span>
+        <span className="shrink-0 whitespace-nowrap text-[12px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+          {refText}
+        </span>
+        <Chip
+          className={`ml-auto whitespace-nowrap px-2 py-0.5 text-[11px] font-semibold ${
+            kept
+              ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/25 dark:text-brand-200'
+              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+          }`}
+        >
+          {tag}
+        </Chip>
+      </div>
       <Tooltip label={title}>
-        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-900 max-sm:sr-only dark:text-slate-100">
+        <span className="block min-w-0 truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
           {title}
         </span>
       </Tooltip>
-      <Chip
-        className={`ml-auto px-2 py-0.5 text-[11px] font-semibold ${
-          kept
-            ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/25 dark:text-brand-200'
-            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-        }`}
-      >
-        {tag}
-      </Chip>
     </div>
   );
 }
@@ -139,11 +156,15 @@ function SideOption({
             : 'border-slate-200 bg-white opacity-75 hover:border-slate-300 hover:opacity-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600'
       }`}
     >
-      <span className="text-[11px] font-medium tabular-nums text-slate-500 sm:hidden dark:text-slate-400">
+      <span className="max-w-full truncate whitespace-nowrap text-[11px] font-medium tabular-nums text-slate-500 sm:hidden dark:text-slate-400">
         {refText}
       </span>
       <MergeValue row={row} value={side === 'from' ? row.from : row.keep} ctx={ctx} />
-      {why ? <span className="text-[11px] text-slate-500 dark:text-slate-400">{why}</span> : null}
+      {why ? (
+        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          <NoBreakRefs text={why} />
+        </span>
+      ) : null}
       <span
         aria-hidden
         className={`absolute right-2.5 top-2.5 flex size-[18px] items-center justify-center rounded-full border-[1.5px] ${
@@ -231,7 +252,7 @@ function MergeRowView({
             data-merge-both=""
             aria-describedby={row.bothOff ? offId : undefined}
             onClick={() => !row.bothOff && onPick('both')}
-            className={`ml-auto inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none pointer-coarse:h-8 sm:ml-0 ${
+            className={`ml-auto inline-flex h-7 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-full border px-2.5 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none pointer-coarse:h-8 sm:ml-0 ${
               both
                 ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-200'
                 : row.bothOff
@@ -248,7 +269,7 @@ function MergeRowView({
             id={offId}
             className="basis-full text-[11px] text-slate-500 dark:text-slate-400 sm:basis-auto"
           >
-            {row.bothOff}
+            <NoBreakRefs text={row.bothOff} />
           </span>
         ) : null}
       </div>
@@ -373,14 +394,16 @@ export function MergeCardsDialog({
       titleId={titleId}
       size="3xl"
       phoneSheet="tall"
-      className="max-h-[90vh]"
+      // A steady height: picking a side or opening the matches never moves the window; the body scrolls.
+      className="sm:h-[min(46rem,88vh)]"
     >
-      <DialogHeader
-        title={<span id={titleId}>{mergeTitle(fromRef, keepRef)}</span>}
-        subtitle={mergeSubtitle(fromRef, keepRef)}
-      >
-        <DialogCloseButton onClick={onClose} />
-      </DialogHeader>
+      <HeroDialogHeader
+        art={mergeViewHeroArt}
+        titleId={titleId}
+        title={mergeTitle(fromRef, keepRef)}
+        subtitle={mergeSubtitle(keepRef)}
+        onClose={onClose}
+      />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 sm:px-6">
         <div className="sticky top-0 z-10 -mx-1 bg-white px-1 pb-2 pt-3 dark:bg-slate-900">
           <div className={GRID}>
@@ -401,7 +424,7 @@ export function MergeCardsDialog({
                 type="button"
                 onClick={onSwap}
                 aria-label={`Swap Sides: keep ${fromRef} instead`}
-                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-[12px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none pointer-coarse:h-9 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
+                className="inline-flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 text-[12px] font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none pointer-coarse:h-9 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
               >
                 <SwapIcon aria-hidden />
                 <span className="text-optical-line">Swap Sides</span>
@@ -429,7 +452,8 @@ export function MergeCardsDialog({
               These cards match field for field
             </p>
             <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">
-              Merging only moves {fromRef}’s comments and links over.
+              Merging only moves <span className="whitespace-nowrap">{fromRef}’s</span> comments and
+              links over.
             </p>
           </div>
         )}
@@ -484,38 +508,46 @@ export function MergeCardsDialog({
             ) : null}
           </div>
         ) : null}
-        <h3 className="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          Moves over
+        <h3 className="mb-2 mt-5 text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+          Moves Over
         </h3>
         <div className="flex flex-col gap-2">
           <Note icon={<ThreadsIcon />}>
-            {threadsLine(fromOnly, keepThreads.length, fromRef, keepRef)}
+            <NoBreakRefs text={threadsLine(fromOnly, keepThreads.length, fromRef, keepRef)} />
           </Note>
           <Note icon={<LinkIcon />}>
             {links.map((line) => (
-              <p key={line}>{line}</p>
+              <p key={line}>
+                <NoBreakRefs text={line} />
+              </p>
             ))}
           </Note>
           {lost ? (
             <Note icon={<WarnIcon />} tone="warn">
               <span className="font-semibold">Not carried over. </span>
-              {lost}
+              <NoBreakRefs text={lost} />
             </Note>
           ) : null}
         </div>
       </div>
-      <DialogFooter>
-        <span className="mr-auto min-w-0 text-[12px] text-slate-500 dark:text-slate-400">
-          {differencesText(merge.rows.length)}
-          <span className="max-sm:hidden"> · Undo puts it all back</span>
+      {/* Cancel at the left, the count beside it, Merge Cards at the right; on a phone the count takes its own line
+          above the two buttons, so nothing crowds or clips. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-100 px-4 py-3 sm:flex-nowrap sm:px-6 sm:py-4 dark:border-slate-800">
+        <span className="min-w-0 basis-full truncate whitespace-nowrap text-[12px] text-slate-500 sm:order-2 sm:flex-1 sm:basis-auto dark:text-slate-400">
+          {differencesText(merge.rows.length)} · Undo puts it all back
         </span>
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="secondary" onClick={onClose} className="whitespace-nowrap sm:order-1">
           Cancel
         </Button>
-        <Button onClick={() => void doMerge()} disabled={busy} aria-busy={busy || undefined}>
+        <Button
+          onClick={() => void doMerge()}
+          disabled={busy}
+          aria-busy={busy || undefined}
+          className="ml-auto whitespace-nowrap sm:order-3"
+        >
           {busy ? 'Merging…' : 'Merge Cards'}
         </Button>
-      </DialogFooter>
+      </div>
     </Dialog>
   );
 }

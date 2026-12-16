@@ -3,19 +3,23 @@
 // Merge Into… (docs/specs/026-plan/items.md "Where it starts"): the card picker naming the card to keep, then the
 // merge view on the pair. Drawn by PlanSheetsHost while a merge is being set up; either card gone closes it.
 import { useEffect, useMemo } from 'react';
-import { isArchived, isTrashed } from '@liveplanner/items';
+import { cardRefOrKey, isArchived, isTrashed } from '@liveplanner/items';
 import type { PlanSlice } from '@/hooks/plan/usePlanSlice';
 import { CardPickerDialog, type CardPickerRow } from '../CardPickerDialog';
 import { byNewestChange, pickCardOf, useCardPickerSearch } from '../card-picker';
 import { MergeCardsDialog } from './MergeCardsDialog';
+import { mergeIntoHeroArt } from './MergeHeroArt';
 
 export const MERGE_PICKER_TITLE = 'Merge Into…';
-export const MERGE_PICKER_TEXT =
-  'Pick the card to keep. This card goes to the Trash once its values, comments and links move over.';
+// One line under the title: the band never grows.
+export const mergePickerText = (fromRef: string) =>
+  `Pick the card to keep; ${fromRef} goes to the Trash.`;
 
 function MergeIntoPicker({ plan }: { plan: PlanSlice }) {
   const ctx = plan.context;
   const from = plan.merging?.from;
+  const fromItem = from ? ctx.items.get(from) : undefined;
+  const fromRef = fromItem ? cardRefOrKey(fromItem, ctx.types) : '';
   const cards = useMemo<CardPickerRow[]>(() => {
     const out: CardPickerRow[] = [];
     for (const item of ctx.items.values()) {
@@ -32,7 +36,8 @@ function MergeIntoPicker({ plan }: { plan: PlanSlice }) {
   return (
     <CardPickerDialog
       title={MERGE_PICKER_TITLE}
-      description={MERGE_PICKER_TEXT}
+      description={mergePickerText(fromRef)}
+      art={mergeIntoHeroArt}
       cards={shown}
       query={query}
       onQuery={setQuery}

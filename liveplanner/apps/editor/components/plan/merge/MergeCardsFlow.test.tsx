@@ -111,6 +111,14 @@ const picked = (field: string) =>
     .filter((r) => r.getAttribute('aria-checked') === 'true')
     .map((r) => r.getAttribute('data-merge-option') ?? 'both');
 
+// A sentence the view draws with its card numbers in no-break spans: matched on the element holding all of it.
+const sentence =
+  (text: string, within = false) =>
+  (_: string, el: Element | null) =>
+    !!el &&
+    (within ? !!el.textContent?.endsWith(text) : el.textContent === text) &&
+    [...el.children].every((c) => !c.textContent?.includes(text));
+
 describe('Merge Into… picker', () => {
   it('lists the other live cards, a locked one turned off, and picks the card to keep', async () => {
     const plan = sliceOf({ from: 'from', keep: null });
@@ -161,7 +169,7 @@ describe('the merge view', () => {
     expect(picked('description')).toEqual(['from']);
     expect(picked('labels').sort()).toEqual(['both', 'from', 'keep']);
     expect(screen.getByRole('radiogroup', { name: 'Title, differs' })).toBeTruthy();
-    expect(screen.getByText('7 differences')).toBeTruthy();
+    expect(screen.getByText('7 differences · Undo puts it all back')).toBeTruthy();
     // The matching field, folded and opened.
     const fold = screen.getByRole('button', { name: /1 field matches/ });
     expect(fold.getAttribute('aria-expanded')).toBe('false');
@@ -171,7 +179,7 @@ describe('the merge view', () => {
     // What moves over.
     expect(
       screen.getByText(
-        `${ref(linker)}’s Parent links to Projects only, so it stays on ${ref(from)}.`,
+        sentence(`${ref(linker)}’s Parent links to Projects only, so it stays on ${ref(from)}.`),
       ),
     ).toBeTruthy();
     expect(screen.getByText('Neither card has comment threads yet.')).toBeTruthy();
@@ -252,7 +260,7 @@ describe('the merge view', () => {
   it('says when two cards match field for field', async () => {
     render(<MergeCardsFlow plan={sliceOf({ from: 'lone', keep: 'twin' })} />);
     expect(await screen.findByText('These cards match field for field')).toBeTruthy();
-    expect(screen.getByText('Nothing to choose')).toBeTruthy();
+    expect(screen.getByText('Nothing to choose · Undo puts it all back')).toBeTruthy();
   });
 
   it('offers only the shared fields between two types, and names what the other type loses', async () => {
@@ -265,8 +273,10 @@ describe('the merge view', () => {
     ).toEqual(['title']);
     expect(
       screen.getByText(
-        `Severity and Steps to Reproduce are Bug fields. Task cards don’t have them, so they stay on ${ref(bugCard)} in the Trash.`,
-        { exact: false },
+        sentence(
+          `Severity and Steps to Reproduce are Bug fields. Task cards don’t have them, so they stay on ${ref(bugCard)} in the Trash.`,
+          true,
+        ),
       ),
     ).toBeTruthy();
   });
@@ -284,8 +294,12 @@ describe('the merge view', () => {
     );
     expect(
       await screen.findByText(
-        `2 comment threads end up on ${ref(keep)}: 1 from ${ref(from)}, 1 already there.`,
+        sentence(`2 comment threads end up on ${ref(keep)}: 1 from ${ref(from)}, 1 already there.`),
       ),
     ).toBeTruthy();
+    // Card numbers in a sentence never break at their hyphen.
+    expect(
+      screen.getAllByText(ref(from)).some((el) => el.className.includes('whitespace-nowrap')),
+    ).toBe(true);
   });
 });

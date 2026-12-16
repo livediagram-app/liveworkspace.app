@@ -1123,7 +1123,9 @@ Derived from [Items](../items.md) "Merging cards" (Work Tracker 1902). No new ta
 token (403), a tab-scoped link (403 `merge_needs_every_card`), a non-Editor (403), a write that does not trash
 `from` (400 `merge_invalid`) and a missing card (404); an unreadable marker is 400. It then reads every card naming
 `from` (`readItemsMentioning`: `instr(fields, '"<id>"')`, one query) and adds `mergeLinkPatches` for the cards the
-editor did not send, so a link made a moment before moves too. `writeItemsWithRetry` takes
+editor did not send, so a link made a moment before moves too. When no patch touches the kept card (the two matched,
+or every pick was its own) it puts an empty one first, and the route stamps the kept card (`mergeStamped`: now, by the
+caller) so its `merged` entry is always written, at this write's time. `writeItemsWithRetry` takes
 `history.extra(after)`, put before the field changes of the kept card's (`merged`) and the merged-away card's
 (`mergedInto`) entries. Once the write lands with `from` in it, `moveMergedThreads` adds the kept card to each
 thread on `from` not already on it, as Add Thread to Card does (`linkThread`, then the home's `addCard` change,
@@ -1137,7 +1139,9 @@ home gone) leaves the thread on `from` alone, logged `[items] merge.thread.kept`
   the context offers `startMerge(fromId, keepId?)` and `mergeItems(merge, patches)` only to an Editor on a session
   that is not tab-scoped. `mergeItems` sends the one write, opens the kept card and tracks `Plan · Merged · Cards`.
 - `PlanSheetsHost` draws `components/plan/merge/MergeCardsFlow` first while `merging` is set: the `CardPickerDialog`
-  (other live cards, a locked one off), then `MergeCardsDialog` keyed by the pair (Swap Sides remounts it, resetting
+  (other live cards, a locked one off, wearing `mergeIntoHeroArt`), then `MergeCardsDialog` (a `HeroDialogHeader`
+  wearing `mergeViewHeroArt`, both in `merge/MergeHeroArt.tsx`, held to the art rules in `hero-art-rules.test.tsx`;
+  a fixed `sm:h-[min(46rem,88vh)]` so picks never resize it; `NoBreakRefs` keeps card numbers whole) keyed by the pair (Swap Sides remounts it, resetting
   the picks). Rows are `role="radiogroup"` with roving `tabIndex` radios (arrow keys move and pick); values draw
   through `MergeValue` and the Activity tab's `ValueChip`; words live in `merge-words.ts`.
 - Entries: `PlanCardMenu` `onMerge` (before Trash), `ItemPanelMenu` `onMerge` (an Editor's, not on a trashed card),

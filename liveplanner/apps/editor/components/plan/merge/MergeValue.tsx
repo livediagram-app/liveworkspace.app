@@ -204,7 +204,7 @@ export function MergeValue({
             const card = ctx.items.get(id);
             return (
               <span key={id} className="flex min-w-0 items-baseline gap-1.5 text-[13px]">
-                <span className="shrink-0 text-[12px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="shrink-0 whitespace-nowrap text-[12px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   {card ? cardRefOrKey(card, ctx.types) : ''}
                 </span>
                 <span className="truncate text-slate-800 dark:text-slate-100">

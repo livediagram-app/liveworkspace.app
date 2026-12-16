@@ -1256,8 +1256,8 @@ guessed or written by AI: every value the kept card ends with is one the person 
 
 - **Merge Into…** in a card's menu on a board (a right-click, a long press on a phone) and in the card panel's ⋯ menu
   (every card layout), on any card, of any type. It opens the **card picker** (the dialog Add Thread to Card and Link
-  Existing draw), titled **Merge Into…**, "Pick the card to keep. This card goes to the Trash once its values, comments
-  and links move over.", listing this plan's other cards (not archived, not in the Trash) of every type, each naming
+  Existing draw) under a hero header of its own (a card with an arrow curving into a second, ringed in the accent),
+  titled **Merge Into…**, "Pick the card to keep; {from} goes to the Trash.", listing this plan's other cards (not archived, not in the Trash) of every type, each naming
   its type; a card someone else is editing is listed off, "Sam is editing it". Picking one opens the merge view.
 - **Merge…** in the board's selection bar when exactly two cards are selected (an Editor's, beside Archive and Move to
   Trash): it opens the merge view on the two, the first in the board's reading order merged away into the
@@ -1270,13 +1270,16 @@ guessed or written by AI: every value the kept card ends with is one the person 
 
 ### The merge view
 
-A dialog (the widest, 960 px; a tall sheet on a phone) named **Merge {from} into {kept}** ("Merge TSK-12 into TSK-8"),
-with "Pick what {kept} keeps from each side. {from} goes to the Trash, and its comments and links move over." under
-it.
+A dialog (the widest, 960 px; a tall sheet on a phone) under a hero header of its own (the illustrated band every
+dialog wears: two cards side by side, bracketed, an arrow to one card ringed in the accent), named **Merge {from} into
+{kept}** ("Merge TSK-12 into TSK-8"), with "Pick what {kept} keeps from each side." under it. Its height is set when it
+opens (up to 46 rem, never past 88% of the screen) and the body scrolls inside it, so picking a side or opening the
+matches never moves the window.
 
 - **The two cards side by side**, as headers over two columns: the merged-away card on the left, tagged **To the
-  Trash**, the kept card on the right, tagged **Kept**, each with its type tile, number and title (cut with an
-  ellipsis, the whole in a tooltip). **Swap Sides** between them makes the other card the one kept, and resets every
+  Trash**, the kept card on the right, tagged **Kept**, each with its type tile, number and tag on one line and its
+  title on the next (cut with an ellipsis on one line, the whole in a tooltip). Numbers, tags and chips never break
+  inside a word, and a card number in any line of the view never breaks at its hyphen. **Swap Sides** between them makes the other card the one kept, and resets every
   pick.
 - **One row per property that differs**, in the kept card's type's field order: the field's name, an amber dot
   marking the difference (and "differs" said to a screen reader), then the left value and the right value, each a
@@ -1303,7 +1306,7 @@ it.
   Created and Last Edited (stamped by the write), Votes and any Votes field (written only by a tally), a Time Spent
   field (written only by its time entries), Calculated fields (worked out, never stored), the Archived and Flagged
   marks, and the card's Repeat.
-- **Moves over**, under the rows, as quiet lines that need no choice:
+- **Moves Over** (a Title Case heading, as every section label), under the rows, as quiet lines that need no choice:
   - **Comments**: "{n} comment threads end up on {kept}: {a} from {from}, {b} already there." (or "Neither card has
     comment threads yet.").
   - **Links**: "{n} cards link to {from} ({refs}): they will link to {kept} instead." (or "No card links to {from}.").
@@ -1315,11 +1318,12 @@ it.
   in the Trash." A status the kept card's type leaves out is a choice turned off, saying "Task cards can't be in
   that state", and so is an empty side of a field the kept card's type requires ("Bug cards need Severity").
 - **Nothing differs**: no rows; the view says **These cards match field for field** and "Merging only moves {from}'s
-  comments and links over.", with the Moves over lines under it.
-- **The footer**: the count of differences ("5 differences", "Nothing to choose") and "Undo puts it all back", then
-  **Cancel** and **Merge Cards** (primary). Escape and Cancel close with nothing written. On a phone the rows stack:
-  the field's name (and Keep Both) on a line, the two choices side by side under it, each tagged with its card's
-  number; the headers shorten to number and tag.
+  comments and links over.", with the Moves Over lines under it.
+- **The footer**: **Cancel** at the left, then the count of differences ("5 differences", "Nothing to choose") and
+  "Undo puts it all back", then **Merge Cards** (primary) at the right. Escape and Cancel close with nothing written.
+  On a phone the count takes its own line above Cancel and Merge Cards, so nothing crowds or clips. On a phone the
+  rows stack: the field's name (and Keep Both) on a line, the two choices side by side under it, each tagged with its
+  card's number; the headers keep number, tag and title (the type tile left out), the title cut on one line.
 
 ### What a merge does
 
@@ -1341,7 +1345,8 @@ batch: one store revision, one room op, one undo step.
   merged-away card too (shared, "On 2 cards"). A thread already on 20 cards, or a kept card already on 50 threads,
   keeps the thread on the merged-away card alone, logged.
 - **History**: the kept card's entry reads "Merged TSK-12 “Fix login redirect loop” into this card" beside the fields
-  it set; the merged-away card's reads "Merged into TSK-8" and "Moved to the Trash". An Activity line names the other
+  it set, and it is written even when the kept card takes nothing from the other side (the two matched, or every pick
+  was its own): the merge stamps the kept card as edited by the person merging, then; the merged-away card's reads "Merged into TSK-8" and "Moved to the Trash". An Activity line names the other
   card by its number and title as they were.
 - **Undo** (one step) puts every card the merge wrote back: the kept card's values, each moved link, and the merged-away
   card out of the Trash into its old column. The threads it brought stay on the kept card too (thread writes are

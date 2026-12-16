@@ -152,6 +152,34 @@ describe('a merge', () => {
     });
   });
 
+  it.each([
+    ['the two cards match field for field', { title: 'Login fails', status: 'todo' }],
+    [
+      'every pick is the kept card’s own',
+      { title: 'Login broken', status: 'doing', priority: 'low' },
+    ],
+  ])('records the merge on the kept card when %s', async (_, fromFields) => {
+    const keep = await make({ title: 'Login fails', status: 'todo' });
+    const from = await make(fromFields);
+    tick();
+    relayed = [];
+    expect((await merge(keep, from)).status).toBe(200);
+    const kept = (await call<ItemHistoryResponse>('GET', `/items/${keep.id}/history`)).body;
+    expect(kept.entries[0]!.changes).toEqual([
+      {
+        kind: 'merged',
+        from: { ref: expect.stringMatching(new RegExp(`-${from.key}$`)), title: fromFields.title },
+      },
+    ]);
+    const after = await read(keep.id);
+    expect(after.fields).toEqual(keep.fields);
+    expect(after.updatedAt).toBe(clock);
+    // Still one room op, the kept card in it.
+    const ops = relayed.filter((r) => r.op?.kind === 'items');
+    expect(ops).toHaveLength(1);
+    expect(ops[0]!.op!.upserts!.map((u) => u.id).sort()).toEqual([keep.id, from.id].sort());
+  });
+
   it('adds the merged-away card’s threads to the kept card, leaving one already there', async () => {
     const keep = await make({ title: 'Keep', status: 'todo' });
     const from = await make({ title: 'From', status: 'todo' });

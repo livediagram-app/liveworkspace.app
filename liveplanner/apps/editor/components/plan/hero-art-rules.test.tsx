@@ -8,6 +8,7 @@ import { describeFormHeroArt, describePlanHeroArt } from '@/components/describe/
 import { syncGateHeroArt } from '@/components/dialogs/SyncGateHeroArt';
 import { practiceSheetHeroArt } from '@/components/tour/PracticeSheetHeroArt';
 import { addFieldHeroArt } from './AddFieldHeroArt';
+import { mergeIntoHeroArt, mergeViewHeroArt } from './merge/MergeHeroArt';
 import { cardPickerHeroArt } from './CardPickerHeroArt';
 import { itemTypeEditorHeroArt } from './ItemTypeEditorHeroArt';
 import { repeatHeroArt } from './RepeatHeroArt';
@@ -22,6 +23,8 @@ const arts: { file: string; art: HeroArt }[] = [
   { file: 'plan/ItemTypeEditorHeroArt.tsx', art: itemTypeEditorHeroArt },
   { file: 'plan/RepeatHeroArt.tsx', art: repeatHeroArt },
   { file: 'plan/RequiredFieldsHeroArt.tsx', art: requiredFieldsHeroArt },
+  { file: 'plan/merge/MergeHeroArt.tsx', art: mergeIntoHeroArt },
+  { file: 'plan/merge/MergeHeroArt.tsx', art: mergeViewHeroArt },
   { file: 'describe/DescribeHeroArt.tsx', art: describePlanHeroArt },
   { file: 'describe/DescribeHeroArt.tsx', art: describeFormHeroArt },
   { file: 'dialogs/SyncGateHeroArt.tsx', art: syncGateHeroArt },

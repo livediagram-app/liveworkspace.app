@@ -23,9 +23,7 @@ const refOf = (id: string) => `TSK-${id}`;
 describe('merge words', () => {
   it('names the merge and what it does', () => {
     expect(mergeTitle('TSK-12', 'TSK-8')).toBe('Merge TSK-12 into TSK-8');
-    expect(mergeSubtitle('TSK-12', 'TSK-8')).toBe(
-      'Pick what TSK-8 keeps from each side. TSK-12 goes to the Trash, and its comments and links move over.',
-    );
+    expect(mergeSubtitle('TSK-8')).toBe('Pick what TSK-8 keeps from each side.');
     expect(differencesText(0)).toBe('Nothing to choose');
     expect(differencesText(1)).toBe('1 difference');
     expect(differencesText(5)).toBe('5 differences');

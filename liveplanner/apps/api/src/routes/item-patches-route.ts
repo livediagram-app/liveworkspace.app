@@ -37,7 +37,7 @@ import {
 } from './item-route-kit';
 import { writeItemsWithRetry } from './item-write-loop';
 import { historyTagOf } from './item-history-route';
-import { moveMergedThreads, prepareMerge } from './item-merge';
+import { mergeStamped, moveMergedThreads, prepareMerge } from './item-merge';
 
 // A refusal that names the item it is about.
 function rejectedFor(id: string, error: ItemRejection, field?: string, message?: string): Response {
@@ -93,6 +93,10 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
         const at = nexts.get(id) ?? stored.get(id)!;
         nexts.set(id, applyPatch(at, mappedWrite(caller, at, patch, undo), { now, by }));
       }
+      // The kept card is edited by the merge even when it takes no value from the other side: stamped now, so its
+      // history's `merged` entry carries this write's time and person.
+      const kept = merge ? nexts.get(merge.keep) : undefined;
+      if (merge && kept) nexts.set(merge.keep, mergeStamped(kept, { now, by }));
       // Every item is checked before any of this attempt's batch is written.
       for (const [id, next] of nexts) {
         if (excludedStatus(caller, next, stored.get(id)!, undo))

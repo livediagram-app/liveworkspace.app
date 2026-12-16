@@ -6,8 +6,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 export const mergeTitle = (fromRef: string, keepRef: string) => `Merge ${fromRef} into ${keepRef}`;
 
-export const mergeSubtitle = (fromRef: string, keepRef: string) =>
-  `Pick what ${keepRef} keeps from each side. ${fromRef} goes to the Trash, and its comments and links move over.`;
+export const mergeSubtitle = (keepRef: string) => `Pick what ${keepRef} keeps from each side.`;
 
 /** The footer's count: "5 differences", or "Nothing to choose". */
 export const differencesText = (n: number) =>
