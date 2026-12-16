@@ -62,7 +62,10 @@ Between the switch and the tree, one row holds the **quick filters** at its left
 What changed in the knowledgebase, newest first, from its activity log (below), 30 days of it.
 
 - Grouped under **Today**, **Yesterday**, **This Week** and **Earlier**.
-- A row: who (a person's disc in their colour with their two initials, as their avatar shows them, an agent's rounded square in violet with its initial), the page's
+- A row: who, on the same disc as the page header's makers ([Page surface](page-surface.md) "Who made the page"): a
+  person by their two initials on their colour (their own preference, else the one Automatic picks from their name),
+  an agent as the sparkle on its owner's colour and named for them, "Claude for Ada" (Work Tracker 1900); an agent
+  whose owner nobody can name keeps the brand tint and its own name. Then the page's
   title, and what happened in words ("Edited", "Edited 4 times", "Verified", "Moved", "Moved to the Trash",
   "Approved", "Rejected", "Suggested 2 edits"), then the time ("10m", "3h", "Mon", "4 Nov").
   The person's own rows name them "You".
@@ -100,8 +103,10 @@ Recent reads the knowledgebase's own log, kept in its Durable Object (`page_acti
 
 - `GET /api/documents/:id/activity?before=<at>&limit=<n>` (every role, the whole knowledgebase only): the log's rows,
   newest first, `limit` at most 100 (default 40), with `more` when older ones exist. Each row: `tab`, `title`, `kind`,
-  `count`, `at`, `actor` (`{ name, agent }`, the name the change was made under), `mine` (the caller's own) and
-  `trashed`. No person's id is sent.
+  `count`, `at`, `actor` (`{ name, agent, owner?, color? }`: the name the change was made under; for an agent, `owner`
+  is the name of the person it acted for; `color` is the person's colour preference, an agent's its owner's, where
+  they set one), `mine` (the caller's own) and `trashed`. No person's id is sent. The names and colours come from one
+  batched profiles read for the page of rows (40 people at most), never a read per row.
 - `GET /api/documents/:id/for-you`, which fed For You alone, is removed with it (Work Tracker 1893): it answers 404.
 
 ## Share roles
