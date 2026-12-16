@@ -24,7 +24,7 @@ export function FolderAgentsMark({ beneath }: { beneath: AgentsBeneath<Participa
         {rest > 0 ? (
           <span
             aria-hidden
-            className="ml-0.5 text-[11px] font-semibold leading-none tabular-nums text-slate-600 dark:text-slate-300"
+            className="ml-2 text-[11px] font-semibold leading-none tabular-nums text-slate-600 dark:text-slate-300"
           >
             +{rest}
           </span>
