@@ -206,14 +206,16 @@ export function useItemList({
   const { items, counts } = useMemo(() => {
     if (!raw) return { items: EMPTY, counts: readCounts };
     const out: ShownItem[] = [];
-    // The loaded rows the overlay has taken out since the read, by app: the counts drop them at once.
+    // The loaded rows the overlay has taken out since the read: the list's count drops each at once, and its app's
+    // count (the space at every depth) each that left the space (a Trash, an archive, a move to another space), not
+    // one moved into a folder of it.
     const taken: Partial<Record<Item['app'], number>> = {};
     let dropped = 0;
     for (const item of raw) {
       const shown = overlay.apply(item);
       if (shown.gone || (belongs && !belongs(shown))) {
-        taken[item.app] = (taken[item.app] ?? 0) + 1;
         dropped++;
+        if (leftSpace(item, shown)) taken[item.app] = (taken[item.app] ?? 0) + 1;
         continue;
       }
       if (out.length === cap) {
@@ -245,7 +247,15 @@ export function useItemList({
 
 const EMPTY: ShownItem[] = [];
 
-/** `counts` less the rows taken out, by app (an app left with none drops out); the same object when none were. */
+/** Whether a row the overlay took out of a list left its space too, rather than moving within it. */
+const leftSpace = (item: Item, shown: ShownItem) =>
+  Boolean(shown.gone) ||
+  shown.trashedAt !== null ||
+  Boolean(shown.archivedAt) ||
+  (shown.teamId ?? null) !== (item.teamId ?? null);
+
+/** `counts` less the rows taken out: `dropped` off the list's count, `out` off each app's (an app left with none drops
+ *  out); the same object when none were. */
 export function countsLess(
   counts: ListCounts,
   out: Partial<Record<Item['app'], number>>,
@@ -257,7 +267,7 @@ export function countsLess(
     const left = n - (out[app] ?? 0);
     if (left > 0) apps[app] = left;
   }
-  return { apps, total: Math.max(0, counts.total - dropped), more: counts.more };
+  return { ...counts, apps, total: Math.max(0, counts.total - dropped) };
 }
 
 /**

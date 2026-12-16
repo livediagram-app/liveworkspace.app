@@ -163,8 +163,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     if (!onFolderShown || !shownId || state.loading) return;
     onFolderShown({ folderId: shownId, name: shownName, itemCount: shownCount });
   }, [onFolderShown, shownId, shownName, shownCount, state.loading]);
-  // A team's Library tab (its root): Sort (Last Changed or Name) orders the cards, and each kind chip counts the whole
-  // root, unfiltered, kept while a chip narrows it.
+  // A team's Library tab (its root): Sort (Last Changed or Name) orders the cards; All counts the whole root and each
+  // kind chip what pressing it lists (the team's items of that kind at every depth), kept while a chip narrows it.
   const teamRoot = view.kind === 'team' && !view.folderId;
   const [librarySort, setLibrarySort] = useState<LibrarySort>(readLibrarySort);
   const libraryItems = useMemo(
@@ -182,7 +182,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     () =>
       indexCounts
         ? {
-            kinds: kindCountsOf(indexCounts.apps, indexCounts.more),
+            kinds: kindCountsOf(indexCounts.apps, indexCounts.appsMore),
             total: indexCounts.total,
             more: indexCounts.more,
           }

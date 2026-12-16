@@ -72,6 +72,7 @@ describe('useItemList', () => {
     expect(index.calls[0]!.args[0]).toMatchObject({ view: 'unsorted', team: 't1', counts: true });
     expect(result.current.counts).toEqual({
       apps: { livediagram: 150, liveplanner: 300 },
+      appsMore: false,
       total: 450,
       more: false,
     });
@@ -87,11 +88,21 @@ describe('useItemList', () => {
     });
     expect(result.current.counts).toEqual({
       apps: { livediagram: 149, liveplanner: 300 },
+      appsMore: false,
       total: 449,
       more: false,
     });
     act(() => undo());
     expect(result.current.counts?.total).toBe(450);
+    // A move into one of the team's folders leaves the root but not the team: All drops, its app's count stays.
+    act(() => {
+      undo = overlay.patch('item-1', { folderId: 'f1' });
+    });
+    expect(result.current.counts).toMatchObject({
+      apps: { livediagram: 150, liveplanner: 300 },
+      total: 449,
+    });
+    act(() => undo());
   });
 
   it('asks no counts of a folder, nor of a root with a lens', async () => {

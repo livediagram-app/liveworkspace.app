@@ -302,12 +302,12 @@ export function createFakeIndex(
           const own = select({ view: 'all', app: query.app }).length;
           result.mine = { count: Math.min(own, query.mine), more: own > query.mine };
         }
-        // A space root's counts beside its first page: the whole list, by app (the index's cap never reached here).
+        // A space root's counts beside its first page: the root's list in all, and each app's items in the whole space
+        // (the list an app chip's Opens in reads), the index's cap never reached here.
         if (query.counts && !query.cursor) {
           const apps: ListCounts['apps'] = {};
-          const all = select(query);
-          for (const i of all) apps[i.app] = (apps[i.app] ?? 0) + 1;
-          result.counts = { apps, total: all.length, more: false };
+          for (const i of select({ ...query, view: 'all' })) apps[i.app] = (apps[i.app] ?? 0) + 1;
+          result.counts = { apps, appsMore: false, total: select(query).length, more: false };
         }
         if (query.any && !query.cursor)
           result.any = select({ view: 'search', app: query.app }).length > 0;

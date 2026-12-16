@@ -318,14 +318,18 @@ describe('a team’s view', () => {
           ...(i < 10 ? { app: 'livediagram' as const, kind: 'canvas' as const } : {}),
         }),
       );
+      // Five plans in the folder: a chip counts what pressing it lists (the team at every depth), All the root.
+      const filed = Array.from({ length: 5 }, (_, i) =>
+        makeItem(500 + i, { teamId: 't1', folderId: 'fa' }),
+      );
       page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
-        client: createFakeIndex({ items, folders: [teamFolder] }).client,
+        client: createFakeIndex({ items: [...items, ...filed], folders: [teamFolder] }).client,
       });
       const row = await screen.findByRole('group', { name: 'Show' });
       const chip = (name: RegExp) => within(row).getByRole('button', { name });
       expect(chip(/^All\s*250$/)).toBeTruthy();
       expect(chip(/^livediagram\s*10$/)).toBeTruthy();
-      expect(chip(/^liveplanner\s*240$/)).toBeTruthy();
+      expect(chip(/^liveplanner\s*245$/)).toBeTruthy();
       // Its Files tab counts the whole root too: 250 items and the folder.
       await waitFor(() =>
         expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files251'),

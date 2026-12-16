@@ -438,7 +438,7 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   const countsAt = statements.length;
   if (withCounts) {
     const counts = buildListCountsQuery(person, spec, now);
-    statements.push(db.prepare(counts.sql).bind(...counts.args));
+    for (const q of [counts.total, counts.apps]) statements.push(db.prepare(q.sql).bind(...q.args));
   }
   const answers = await db.batch(statements);
   const [listed, usedRows] = [answers[0], withUsed ? answers[1] : undefined] as [
@@ -528,21 +528,32 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
       layout: layoutOf(layout),
     };
   }
-  if (withCounts) out.counts = listCountsOf((answers[countsAt] as D1Result<CountRow>).results);
+  if (withCounts) {
+    out.counts = listCountsOf(
+      (answers[countsAt] as D1Result<{ n: number }>).results[0]?.n ?? 0,
+      (answers[countsAt + 1] as D1Result<CountRow>).results,
+    );
+  }
   return out;
 }
 
 type CountRow = { app: App; n: number };
 
-/** The grouped rows as the answer's counts: one past the cap in all says there are more, the counts then the cap's. */
-export function listCountsOf(rows: readonly CountRow[]): ListCounts {
+/** The two counts as the answer's: one row past the cap says there are more (the list's own, or the space's walk by
+ *  app), the numbers then the cap's. */
+export function listCountsOf(total: number, rows: readonly CountRow[]): ListCounts {
   const apps: ListCounts['apps'] = {};
-  let total = 0;
+  let walked = 0;
   for (const { app, n } of rows) {
     apps[app] = n;
-    total += n;
+    walked += n;
   }
-  return { apps, total: Math.min(total, LIST_COUNT_CAP), more: total > LIST_COUNT_CAP };
+  return {
+    apps,
+    appsMore: walked > LIST_COUNT_CAP,
+    total: Math.min(total, LIST_COUNT_CAP),
+    more: total > LIST_COUNT_CAP,
+  };
 }
 
 /** An item with its marks: its newest edit and its live call, null with none. */
@@ -566,15 +577,25 @@ type ListAnswer = {
 };
 
 /**
- * A space root's counts (`counts`): how many items the whole list holds in each app, not only its first page. The
- * page's own statement (the same index walk, reach and filters, so it counts exactly what paging would show) with no
- * cursor, stopped one row past LIST_COUNT_CAP and grouped by app, so it costs at most LIST_COUNT_CAP + 1 rows of the
- * space's index range however large the space. Past the cap the counts are those of the list's newest rows.
+ * A space root's counts (`counts`), not only its first page, each stopped one row past LIST_COUNT_CAP so it costs at
+ * most LIST_COUNT_CAP + 1 rows of the space's index range however large the space:
+ * - `total`: the page's own statement (the same index walk, reach and filters, so it counts exactly what paging the
+ *   list would show) with no cursor, counted (the All chip and the Files tab).
+ * - `apps`: the space's whole list at every depth (`view=all` in the same scopes and filters: the statement an app
+ *   chip's Opens in lists, which adds only `apps` to it), grouped by app, so a chip counts what pressing it lists.
  */
-export function buildListCountsQuery(person: Person, spec: ListSpec, now = Date.now()): BuiltQuery {
+export function buildListCountsQuery(
+  person: Person,
+  spec: ListSpec,
+  now = Date.now(),
+): { total: BuiltQuery; apps: BuiltQuery } {
   const { cursor: _cursor, ...whole } = spec;
   const page = buildListQuery(person, { ...whole, limit: LIST_COUNT_CAP }, now);
-  return { sql: `SELECT app, COUNT(*) AS n FROM (${page.sql}) GROUP BY app`, args: page.args };
+  const space = buildListQuery(person, { ...whole, view: 'all', limit: LIST_COUNT_CAP }, now);
+  return {
+    total: { sql: `SELECT COUNT(*) AS n FROM (${page.sql})`, args: page.args },
+    apps: { sql: `SELECT app, COUNT(*) AS n FROM (${space.sql}) GROUP BY app`, args: space.args },
+  };
 }
 
 /**

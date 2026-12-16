@@ -509,9 +509,15 @@ export type ItemListQuery = ItemFilters & {
 /** The count of every space's items beside a first page (`mine`): up to the cap asked, and whether there are more. */
 export type MineCount = { count: number; more: boolean };
 
-/** How many items a whole list holds beside its first page (`counts`): by app (an app with none left out) and in all,
- *  counted up to LIST_COUNT_CAP; `more` past it, the counts then those of the list's first LIST_COUNT_CAP. */
-export type ListCounts = { apps: Partial<Record<App, number>>; total: number; more: boolean };
+/** A space root's counts beside its first page (`counts`), each up to LIST_COUNT_CAP: `total`, how many the whole
+ *  list holds (`more` past the cap); `apps`, the space's items at every depth by app (an app with none left out), what
+ *  each app's Opens in lists (`appsMore` past the cap, the numbers then those of its newest). */
+export type ListCounts = {
+  apps: Partial<Record<App, number>>;
+  appsMore: boolean;
+  total: number;
+  more: boolean;
+};
 
 export type SharedListQuery = ItemFilters & { app?: App; limit?: number; cursor?: string };
 

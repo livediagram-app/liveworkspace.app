@@ -1,6 +1,6 @@
 // A space root's counts beside its first page (`counts=1`, lists.ts `buildListCountsQuery`, Work Tracker 1899): how
-// many items the whole root holds in each app, not only the page, in the same reach as the list, and bounded however
-// large the space.
+// many items the whole root holds (All), and how many the space holds in each app at every depth (what an app chip's
+// Opens in lists), not only the page, in the same reach as the lists, and bounded however large the space.
 import type { Item, ListCounts } from '@liveworkspace/index-client';
 import { LIST_COUNT_CAP } from '@liveworkspace/index-client';
 import type { SQLInputValue } from 'node:sqlite';
@@ -28,13 +28,14 @@ async function pagedThrough(auth: string, query: string) {
 }
 
 describe("a space root's counts", () => {
-  it('count the whole team root past one page, by app, as paging through it would', async () => {
+  it('count the whole root past one page, and each app team-wide, as paging through each list would', async () => {
     const ada = await person('user_lc_a', { teams: [{ id: 'team1' }] });
     const bob = await person('user_lc_b', { teams: [{ id: 'team1' }] });
     for (let i = 0; i < 3; i++) await makeItem(ada.auth, { teamId: 'team1', title: `Plan ${i}` });
     await makeItem(bob.auth, { teamId: 'team1', app: 'livediagram', title: 'Canvas' });
     await makeItem(bob.auth, { teamId: 'team1', app: 'livediagram', title: 'Canvas 2' });
-    // Not the root's: one in a folder, one in the Trash, one of Ada's own, one in another team.
+    // Not the root's: one in a folder (an app chip counts it, All doesn't); and counted nowhere: one in the Trash, one of
+    // Ada's own, one in another team.
     const folder = await body<{ folder: { id: string } }>(
       await call('/folders', {
         method: 'POST',
@@ -53,11 +54,15 @@ describe("a space root's counts", () => {
     expect(first.items).toHaveLength(2);
     expect(first.nextCursor).not.toBeNull();
     expect(first.counts).toEqual({
-      apps: { liveplanner: 3, livediagram: 2 },
+      apps: { liveplanner: 4, livediagram: 2 },
+      appsMore: false,
       total: 5,
       more: false,
     });
-    expect(first.counts!.apps).toEqual(await pagedThrough(ada.auth, 'view=unsorted&team=team1'));
+    // All counts the root's list; each app the list its chip's Opens in reads (the team at every depth).
+    const root = await pagedThrough(ada.auth, 'view=unsorted&team=team1');
+    expect(first.counts!.total).toBe(Object.values(root).reduce((a, b) => a + b, 0));
+    expect(first.counts!.apps).toEqual(await pagedThrough(ada.auth, 'view=all&team=team1'));
     // Another member counts the same; one outside the team is refused, as the list is.
     expect((await list(bob.auth, 'view=unsorted&team=team1&counts=1')).counts).toEqual(
       first.counts,
@@ -68,13 +73,44 @@ describe("a space root's counts", () => {
     // My Work's root: Ada's own alone.
     expect((await list(ada.auth, 'view=unsorted&team=personal&counts=1')).counts).toEqual({
       apps: { liveplanner: 1 },
+      appsMore: false,
       total: 1,
       more: false,
     });
     // The app asked narrows them, as it narrows the list.
     expect(
       (await list(ada.auth, 'view=unsorted&team=team1&app=livediagram&counts=1')).counts,
-    ).toEqual({ apps: { livediagram: 2 }, total: 2, more: false });
+    ).toEqual({ apps: { livediagram: 2 }, appsMore: false, total: 2, more: false });
+  });
+
+  it("count a chip's plans as its lens lists them, folders' plans included", async () => {
+    const ada = await person('user_lc_f', { teams: [{ id: 'team1' }] });
+    const folder = await body<{ folder: { id: string } }>(
+      await call('/folders', {
+        method: 'POST',
+        auth: ada.auth,
+        body: { name: 'F', teamId: 'team1' },
+      }),
+    );
+    const sub = await body<{ folder: { id: string } }>(
+      await call('/folders', {
+        method: 'POST',
+        auth: ada.auth,
+        body: { name: 'G', teamId: 'team1', parentId: folder.folder.id },
+      }),
+    );
+    await makeItem(ada.auth, { teamId: 'team1' });
+    await makeItem(ada.auth, { teamId: 'team1', app: 'livediagram' });
+    for (let i = 0; i < 3; i++)
+      await makeItem(ada.auth, { teamId: 'team1', folderId: folder.folder.id });
+    await makeItem(ada.auth, { teamId: 'team1', folderId: sub.folder.id });
+    const counts = (await list(ada.auth, 'view=unsorted&team=team1&counts=1')).counts!;
+    // What pressing Plans lists: the plan lens (`apps=liveplanner`) over the whole team.
+    const plans = await list(ada.auth, 'view=all&team=team1&apps=liveplanner&limit=200');
+    expect(counts.apps.liveplanner).toBe(plans.items.length);
+    expect(counts.apps.liveplanner).toBe(5);
+    // All lists the root: its two items (and its folder, counted by the Explorer from its folder tree).
+    expect(counts.total).toBe(2);
   });
 
   it('stay right after a delete and an add', async () => {
@@ -84,14 +120,21 @@ describe("a space root's counts", () => {
     const counts = async () => (await list(ada.auth, 'view=unsorted&team=team1&counts=1')).counts;
     expect(await counts()).toEqual({
       apps: { liveplanner: 1, livediagram: 1 },
+      appsMore: false,
       total: 2,
       more: false,
     });
     await call(`/items/${one.id}`, { method: 'DELETE', auth: ada.auth });
-    expect(await counts()).toEqual({ apps: { livediagram: 1 }, total: 1, more: false });
+    expect(await counts()).toEqual({
+      apps: { livediagram: 1 },
+      appsMore: false,
+      total: 1,
+      more: false,
+    });
     await makeItem(ada.auth, { teamId: 'team1', app: 'livedocuments' });
     expect(await counts()).toEqual({
       apps: { livediagram: 1, livedocuments: 1 },
+      appsMore: false,
       total: 2,
       more: false,
     });
@@ -101,10 +144,18 @@ describe("a space root's counts", () => {
     const ada = await person('user_lc_e');
     await makeItem(ada.auth);
     await makeItem(ada.auth);
+    const mine = await body<{ folder: { id: string } }>(
+      await call('/folders', { method: 'POST', auth: ada.auth, body: { name: 'F' } }),
+    );
     const plain = await list(ada.auth, 'view=unsorted&team=personal');
     expect(plain.counts).toBeUndefined();
     const first = await list(ada.auth, 'view=all&limit=1&counts=1');
-    expect(first.counts).toEqual({ apps: { liveplanner: 2 }, total: 2, more: false });
+    expect(first.counts).toEqual({
+      apps: { liveplanner: 2 },
+      appsMore: false,
+      total: 2,
+      more: false,
+    });
     const next = await list(ada.auth, `view=all&limit=1&counts=1&cursor=${first.nextCursor}`);
     expect(next.items).toHaveLength(1);
     expect(next.counts).toBeUndefined();
@@ -113,6 +164,8 @@ describe("a space root's counts", () => {
       'view=all&counts=true',
       'view=recent&counts=1',
       'view=trash&counts=1',
+      // A folder's list is no space root.
+      `view=all&folder=${mine.folder.id}&counts=1`,
     ]) {
       expect((await call(`/items?${q}`, { auth: ada.auth })).status, q).toBe(400);
     }
@@ -120,14 +173,19 @@ describe("a space root's counts", () => {
   });
 
   it('say there are more past the cap', () => {
-    expect(listCountsOf([])).toEqual({ apps: {}, total: 0, more: false });
+    expect(listCountsOf(0, [])).toEqual({ apps: {}, appsMore: false, total: 0, more: false });
     expect(
-      listCountsOf([
+      listCountsOf(12, [
         { app: 'liveplanner', n: LIST_COUNT_CAP },
         { app: 'livediagram', n: 1 },
       ]),
     ).toEqual({
       apps: { liveplanner: LIST_COUNT_CAP, livediagram: 1 },
+      appsMore: true,
+      total: 12,
+      more: false,
+    });
+    expect(listCountsOf(LIST_COUNT_CAP + 1, [])).toMatchObject({
       total: LIST_COUNT_CAP,
       more: true,
     });
@@ -147,12 +205,14 @@ describe('the bound', () => {
       { view: 'unsorted' as const, scopes: ['t:teambig'], limit: 200 },
       { view: 'all' as const, scopes: ['p:user_lc_big'], limit: 200, app: 'liveplanner' as const },
     ]) {
-      const { sql, args } = buildListCountsQuery(ada, spec);
-      const lines = plan(sql, args);
-      expect(
-        lines.filter((l) => /\bSCAN (i|items)\b(?! USING)/.test(l)),
-        lines.join('\n'),
-      ).toEqual([]);
+      const counts = buildListCountsQuery(ada, spec);
+      for (const { sql, args } of [counts.total, counts.apps]) {
+        const lines = plan(sql, args);
+        expect(
+          lines.filter((l) => /\bSCAN (i|items)\b(?! USING)/.test(l)),
+          lines.join('\n'),
+        ).toEqual([]);
+      }
     }
   });
 
@@ -177,7 +237,11 @@ describe('the bound', () => {
     const big = await person('user_lc_big', { teams: [{ id: 'teambig' }] });
     const first = await list(big.auth, 'view=unsorted&team=teambig&counts=1');
     expect(first.items).toHaveLength(50);
-    expect(first.counts).toMatchObject({ total: LIST_COUNT_CAP, more: true });
+    expect(first.counts).toMatchObject({
+      total: LIST_COUNT_CAP,
+      more: true,
+      appsMore: true,
+    });
     expect(Object.keys(first.counts!.apps).sort()).toEqual(['livediagram', 'liveplanner']);
   }, 30_000);
 });
