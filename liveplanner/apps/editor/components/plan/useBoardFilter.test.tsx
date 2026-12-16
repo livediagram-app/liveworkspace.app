@@ -228,6 +228,7 @@ describe('useBoardFilter', () => {
       const board = sharedBoard();
       board.write({ text: 'shared' });
       localStorage.setItem('liveplanner:board-filter-own:board-2', '{"priority":"low"}');
+      const first: { own: string | null } = { own: 'board-1' };
       const hook = renderHook(
         ({ own }) =>
           useBoardFilter({
@@ -240,7 +241,7 @@ describe('useBoardFilter', () => {
             write: board.write,
             own,
           }),
-        { initialProps: { own: 'board-1' as string | null } },
+        { initialProps: first },
       );
       expect(hook.result.current.quick).toEqual({ text: 'shared' });
       hook.rerender({ own: 'board-2' });

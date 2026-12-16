@@ -131,8 +131,9 @@ export function TrackerPreviewView({
                 <tr key={`${f.from}:${f.to}`} className="text-slate-700 dark:text-slate-200">
                   <td className="truncate px-3 py-1.5">{f.from}</td>
                   <td className="px-3 py-1.5">
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate">{f.to}</span>
+                    {/* Wraps on a phone rather than cutting a two-field name ("Assignee and Members"). */}
+                    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{f.to}</span>
                       {f.isNew ? (
                         <span className="shrink-0 rounded bg-brand-50 px-1.5 py-px text-[10px] font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
                           New Field
