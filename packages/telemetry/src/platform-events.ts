@@ -81,6 +81,10 @@ export const WORKSPACE_TELEMETRY_PICKS = [
   'Organisation.Unrestricted',
   'Organisation.TeamRemoved',
   'Organisation.UpgradeTeam',
+  'Courses.Opened',
+  'Courses.Results',
+  'Courses.Unread',
+  'Courses.Retry',
 ] as const;
 export type WorkspaceTelemetryPick = (typeof WORKSPACE_TELEMETRY_PICKS)[number];
 

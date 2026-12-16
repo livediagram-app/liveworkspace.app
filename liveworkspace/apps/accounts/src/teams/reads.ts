@@ -350,3 +350,36 @@ export async function listMembers(db: D1Database, teamId: string): Promise<Membe
     sentAt: member.sentAt ?? null,
   }));
 }
+
+// The organisation a team is in now, and whether this person is one of its admins (organisations.md "A team's
+// organisation, for one person"): for an app that offers something only the organisation's admins may do in the
+// team's work. Null for no such live team; `organisation` null for a team on its own or one still waiting on a request.
+// `teamAdmin`: whether they are an admin of the team itself (a joined member with the admin role), or of its
+// organisation, for what only a team's admins may do in its work.
+export async function teamOrganisationFor(
+  db: D1Database,
+  teamId: string,
+  userId: string,
+): Promise<{
+  organisation: { id: string; name: string } | null;
+  admin: boolean;
+  teamAdmin: boolean;
+} | null> {
+  const row = await db
+    .prepare(
+      `SELECT o.id AS id, o.name AS name,
+              EXISTS (SELECT 1 FROM organisation_admin a WHERE a.organisationId = o.id AND a.userId = ?2) AS admin,
+              EXISTS (SELECT 1 FROM team_member m WHERE m.teamId = t.id AND m.userId = ?2 AND m.status = 'joined'
+                        AND m.role = 'admin') AS team_admin
+       FROM team t LEFT JOIN organisation o ON o.id = t.organisationId AND o.deletedAt IS NULL
+       WHERE t.id = ?1 AND t.deletedAt IS NULL`,
+    )
+    .bind(teamId, userId)
+    .first<{ id: string | null; name: string | null; admin: number | null; team_admin: number }>();
+  if (!row) return null;
+  const admin = !!(row.id && row.name) && row.admin === 1;
+  const teamAdmin = row.team_admin === 1 || admin;
+  return row.id && row.name
+    ? { organisation: { id: row.id, name: row.name }, admin, teamAdmin }
+    : { organisation: null, admin: false, teamAdmin };
+}

@@ -19,6 +19,7 @@ import {
   TEAM_AUDIT_NEXT_CURSOR_HEADER,
   type App,
 } from './constants';
+import type { SpaceCourses } from './courses';
 import type { AutomationTargetDescription } from './automation-steps';
 import type {
   CreateFolderInput,
@@ -389,6 +390,12 @@ export function createIndexClient({
         },
         signal: options.signal,
       }),
+
+    // A team's or an organisation's Courses tab (one-explorer-contracts.md "Courses in a space").
+    spaceCourses: (
+      space: { team: string } | { organisation: string },
+      options: RequestOptions = {},
+    ) => call<SpaceCourses>('/space-courses', { query: space, signal: options.signal }),
 
     // Where New files an item
     listPlacementDefaults: () => call<{ defaults: PlacementDefault[] }>('/placement-defaults'),

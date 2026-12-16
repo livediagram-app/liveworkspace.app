@@ -39,6 +39,8 @@ export type CourseLearnerPush = {
 export type CoursePush = {
   id: string;
   title: string;
+  /** What it covers, cut to COURSE_DESCRIPTION_MAX; absent for none. */
+  description?: string;
   steps: number;
   dueAt?: number;
   audience: CourseAudience;
@@ -67,3 +69,70 @@ export type InboxCourse = {
   askedBy?: { id: string; name: string };
   askedAt: number;
 };
+
+// ---- A space's Courses tab (one-explorer-contracts.md "Courses in a space") ----
+
+/** The most courses one space's read answers. */
+export const SPACE_COURSES_MAX = 200;
+/** A course's description as the index keeps it, at most. */
+export const COURSE_DESCRIPTION_MAX = 500;
+
+/** Where a space's people are with one course. They don't overlap: once the due date has gone, everyone not passed is
+ *  overdue (started or not); before it, each not passed is in progress (started) or not started. */
+export type SpaceCourseCounts = {
+  assigned: number;
+  passed: number;
+  inProgress: number;
+  overdue: number;
+  notStarted: number;
+};
+
+/** One course as a team's or an organisation's Courses tab shows it. */
+export type SpaceCourse = {
+  /** The knowledgebase it is in, for its link. */
+  item: { id: string; title: string; app: App };
+  course: string;
+  title: string;
+  description?: string;
+  /** How many pages. */
+  steps: number;
+  dueAt?: number;
+  audience: CourseAudience;
+  /** For `people`: how many it names. */
+  people?: number;
+  /** The reader's own place in it, when it is theirs: pages done of `total`, and when they started and passed. */
+  mine?: { done: number; total: number; startedAt?: number; passedAt?: number };
+  /** The space's progress (its admins only): a team's people, or the organisation's. */
+  counts?: SpaceCourseCounts;
+  /** An organisation's admins only: the same, team by team. */
+  teams?: ({ id: string; name: string } & SpaceCourseCounts)[];
+};
+
+/** `GET /space-courses?team=<id>` or `?organisation=<id>`. */
+export type SpaceCourses = {
+  courses: SpaceCourse[];
+  /** Whether the reader runs the space (its progress then shown). */
+  admin: boolean;
+  /** The space's name, for "Everyone in <team>". */
+  name: string;
+};
+
+/** A course's people as they stand: counted from the learners who started it among `assigned`, as of `now`. */
+export function spaceCourseCounts(
+  assigned: number,
+  started: number,
+  passed: number,
+  dueAt: number | undefined,
+  now: number,
+): SpaceCourseCounts {
+  const open = Math.max(0, assigned - passed);
+  const late = dueAt !== undefined && dueAt < now;
+  const inProgress = late ? 0 : Math.min(open, Math.max(0, started - passed));
+  return {
+    assigned,
+    passed,
+    inProgress,
+    overdue: late ? open : 0,
+    notStarted: late ? 0 : open - inProgress,
+  };
+}

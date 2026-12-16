@@ -9,6 +9,7 @@ import {
   COURSE_PEOPLE_MAX,
   COURSE_STEPS_MAX,
   COURSE_TITLE_MAX,
+  COURSE_DESCRIPTION_MAX,
   COURSES_PUSH_MAX,
   isCourseAudience,
   type App,
@@ -59,6 +60,12 @@ export function parseCourse(value: unknown, at = 'course'): Parsed<CoursePush> {
     return fault(`${at}.id`);
   const title = clip(c.title, COURSE_TITLE_MAX);
   if (title === null) return fault(`${at}.title`);
+  let description: string | undefined;
+  if (c.description !== undefined) {
+    const cut = clip(c.description, COURSE_DESCRIPTION_MAX);
+    if (cut === null) return fault(`${at}.description`);
+    description = cut;
+  }
   if (!isCount(c.steps) || c.steps < 1 || c.steps > COURSE_STEPS_MAX) return fault(`${at}.steps`);
   if (c.dueAt !== undefined && !isTime(c.dueAt)) return fault(`${at}.dueAt`);
   if (!isCourseAudience(c.audience)) return fault(`${at}.audience`);
@@ -97,6 +104,7 @@ export function parseCourse(value: unknown, at = 'course'): Parsed<CoursePush> {
     ok: {
       id: c.id,
       title,
+      ...(description ? { description } : {}),
       steps: c.steps,
       ...(c.dueAt !== undefined ? { dueAt: Math.floor(c.dueAt) } : {}),
       audience: c.audience,
@@ -172,6 +180,7 @@ export async function pushCourses(
     courses.map((c) => ({
       id: c.id,
       title: c.title,
+      description: c.description ?? null,
       steps: c.steps,
       dueAt: c.dueAt ?? null,
       audience: c.audience,
@@ -194,8 +203,10 @@ export async function pushCourses(
     db.prepare('DELETE FROM item_courses WHERE item_id = ?').bind(item.id),
     db
       .prepare(
-        `INSERT INTO item_courses (item_id, course_id, app, title, steps, due_at, audience, asked_by, asked_at)
-         SELECT ?1, json_extract(value, '$.id'), ?2, json_extract(value, '$.title'), json_extract(value, '$.steps'),
+        `INSERT INTO item_courses
+           (item_id, course_id, app, title, description, steps, due_at, audience, asked_by, asked_at)
+         SELECT ?1, json_extract(value, '$.id'), ?2, json_extract(value, '$.title'),
+           json_extract(value, '$.description'), json_extract(value, '$.steps'),
            json_extract(value, '$.dueAt'), json_extract(value, '$.audience'), json_extract(value, '$.askedBy'),
            json_extract(value, '$.askedAt')
          FROM json_each(?3)`,

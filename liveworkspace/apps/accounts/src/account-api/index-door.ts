@@ -6,6 +6,7 @@ import { USER_ID } from '../ids.ts';
 import { MAX_PROFILE_IDS, readProfiles } from '../profiles.ts';
 import { teamsClaim } from '../teams.ts';
 import { listMyOrganisations } from '../organisations/reads.ts';
+import { isOrganisationId } from '../organisations/shared.ts';
 import { error, json, readBody } from './http.ts';
 
 // --- The index, with the key it shares with accounts (INDEX_MERGE_KEY) ---
@@ -58,6 +59,75 @@ export async function handleIndexOrganisationTeams(request: Request, env: Env): 
     .bind(teamId)
     .all<{ id: string }>();
   return json({ teams: results.map((r) => r.id) });
+}
+
+// The most members a space's read names per team: a course's progress counts at most this many there.
+export const SPACE_MEMBERS_MAX = 2000;
+
+// POST /api/account/index/space-members {userId, teamId | organisationId}: who is in a space now, for a team's or an
+// organisation's Courses tab (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Courses in a space").
+// `{admin, teams: [{id, name, members}]}`: a team's one team, or every live team of an organisation; `admin` whether the
+// person runs it (a team's admin role, or its organisation's admin; an organisation's admin). 404 when they are not in
+// it now (an organisation: in none of its teams and not its admin). Ids only, no names or addresses.
+export async function handleIndexSpaceMembers(request: Request, env: Env): Promise<Response> {
+  const refused = await refuseIndexCall(request, env);
+  if (refused) return refused;
+  const { userId, teamId, organisationId } = await readBody(request);
+  if (typeof userId !== 'string' || !USER_ID.test(userId)) return error(400, 'invalid_user');
+  const db = env.AUTH_DB;
+  let teams: { id: string; name: string }[];
+  let admin: boolean;
+  if (typeof teamId === 'string' && teamId.length > 0 && teamId.length <= 128) {
+    const row = await db
+      .prepare(
+        `SELECT t.id, t.name,
+           (SELECT m.role FROM team_member m WHERE m.teamId = t.id AND m.userId = ?2 AND m.status = 'joined') AS role,
+           EXISTS (SELECT 1 FROM organisation_admin a WHERE a.organisationId = t.organisationId AND a.userId = ?2)
+             AS runs
+         FROM team t WHERE t.id = ?1 AND t.deletedAt IS NULL`,
+      )
+      .bind(teamId, userId)
+      .first<{ id: string; name: string; role: string | null; runs: number }>();
+    if (!row || (row.role === null && row.runs !== 1)) return error(404, 'not_found');
+    teams = [{ id: row.id, name: row.name }];
+    admin = row.role === 'admin' || row.runs === 1;
+  } else if (isOrganisationId(organisationId)) {
+    const [teamRows, runs, inOne] = await Promise.all([
+      db
+        .prepare(
+          `SELECT t.id, t.name FROM team t JOIN organisation o ON o.id = t.organisationId AND o.deletedAt IS NULL
+           WHERE t.organisationId = ? AND t.deletedAt IS NULL ORDER BY t.name LIMIT 200`,
+        )
+        .bind(organisationId)
+        .all<{ id: string; name: string }>(),
+      db
+        .prepare('SELECT 1 AS y FROM organisation_admin WHERE organisationId = ? AND userId = ?')
+        .bind(organisationId, userId)
+        .first<{ y: number }>(),
+      db
+        .prepare(
+          `SELECT 1 AS y FROM team_member m JOIN team t ON t.id = m.teamId
+           WHERE t.organisationId = ? AND t.deletedAt IS NULL AND m.userId = ? AND m.status = 'joined' LIMIT 1`,
+        )
+        .bind(organisationId, userId)
+        .first<{ y: number }>(),
+    ]);
+    if (!runs && !inOne) return error(404, 'not_found');
+    teams = teamRows.results ?? [];
+    admin = !!runs;
+  } else return error(400, 'invalid_space');
+  const members = await Promise.all(
+    teams.map((t) =>
+      db
+        .prepare(
+          `SELECT userId FROM team_member WHERE teamId = ? AND status = 'joined' ORDER BY userId LIMIT ${SPACE_MEMBERS_MAX}`,
+        )
+        .bind(t.id)
+        .all<{ userId: string }>()
+        .then((r) => (r.results ?? []).map((m) => m.userId)),
+    ),
+  );
+  return json({ admin, teams: teams.map((t, i) => ({ ...t, members: members[i] })) });
 }
 
 // The index's doors: a POST with the key it shares with accounts, or a refusal.
