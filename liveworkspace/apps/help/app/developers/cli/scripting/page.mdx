@@ -52,7 +52,6 @@ In a terminal, only `link init` without `--folder` or `--doc` asks you anything 
 | `5`   | Conflict: what you are changing changed since you read it, or someone is holding it                                                         | Read again, then retry                                  |
 | `6`   | Rate limited, still, after the CLI's own retries                                                                                            | Wait a minute and retry                                 |
 | `7`   | Network or server failure                                                                                                                   | Retry later                                             |
-| `141` | The reader of a pipe stopped early (`\| head`)                                                                                              | Nothing: it is how shell tools end in that case         |
 
 Codes `5`, `6` and `7` are the ones worth retrying automatically; `1` to `4` need a fix. [Errors and Rate Limits](/help/developers/errors-and-rate-limits/) has the status codes behind them.
 
@@ -62,7 +61,7 @@ The CLI is subject to the same limits as any API client, per token: on the hoste
 
 ## A Closed Pipe Ends Quietly
 
-Piping into a reader that stops early, such as `| head -3`, ends the command with exit `141`, as other shell tools do, never a stack trace.
+Piping into a reader that stops early, such as `| head -3`, ends the command quietly with exit `0`, never a stack trace.
 
 ## Flags and Words
 

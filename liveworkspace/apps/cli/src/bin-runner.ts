@@ -6,8 +6,6 @@ import { format } from 'node:util';
 import { UPDATE_CHECK_ARG, type BinUpdate } from './update-check';
 
 export const EXIT_GRACE_MS = 250;
-// What a shell reports for a command its pipe's reader stopped (128 + SIGPIPE).
-export const EXIT_SIGPIPE = 141;
 
 type Run<Io> = (argv: string[], io: Io) => Promise<number>;
 
@@ -21,11 +19,11 @@ export type BinOptions = {
 export async function runBin<Io>(run: Run<Io>, io: Io, options: BinOptions = {}): Promise<void> {
   const { proc = process, cons = console, update } = options;
   // A reader that stops early (`| head`) closes the pipe: the rest of the output has nowhere to go, so the command
-  // ends quietly with the shell's own code for it (128 + SIGPIPE), never an unhandled EPIPE stack.
+  // ends quietly with 0 (what `head` asked for), never an unhandled EPIPE stack. Any other stream error still throws.
   for (const stream of [proc.stdout, proc.stderr])
     stream.on?.('error', (err: NodeJS.ErrnoException) => {
       if (err.code !== 'EPIPE') throw err;
-      proc.exit(EXIT_SIGPIPE);
+      proc.exit(0);
     });
   // stdout carries data only (each product's CLI blueprint I1): a shared module's console line would break --json.
   // Its log and info lines go to stderr; its debug lines are a developer's, never a CLI user's.
