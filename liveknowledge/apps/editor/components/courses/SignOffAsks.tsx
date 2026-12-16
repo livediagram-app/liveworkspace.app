@@ -14,6 +14,14 @@ import { agoText } from '@/lib/knowledge-ask/writing-words';
 import { Spinner } from '@/components/palette/template-picker-icons';
 
 const SignIcon = lucideGlyph(lucideCheck, 14);
+
+// "Asked 25 min ago": an ask is answered within the hour, so its first hour counts in minutes (agoText says "just now").
+function askedAgo(at: number, now: number): string {
+  const minutes = Math.floor(Math.max(0, now - at) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  return agoText(at, now);
+}
 const DeclineIcon = lucideGlyph(lucideX, 14);
 
 export type SignOffAnswer = { ask: string; mark: 'right' | 'wrong'; note?: string };
@@ -76,7 +84,7 @@ export function SignOffAsks({
                   className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-slate-900"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <span className="flex min-w-0 flex-1 basis-40 items-center gap-2.5">
                       <span
                         aria-hidden
                         style={a.color ? identityVars(a.color) : undefined}
@@ -89,12 +97,12 @@ export function SignOffAsks({
                           {a.name}
                         </span>
                         <span className="block text-[12px] text-slate-500 dark:text-slate-400">
-                          Asked {agoText(a.at, at)}
+                          Asked {askedAgo(a.at, at)}
                         </span>
                       </span>
                     </span>
                     {!open ? (
-                      <span className="flex shrink-0 gap-2">
+                      <span className="ml-auto flex shrink-0 gap-2">
                         <Button
                           variant="secondary"
                           size="xs"

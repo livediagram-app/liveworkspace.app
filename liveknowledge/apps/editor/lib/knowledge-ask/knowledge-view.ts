@@ -75,7 +75,7 @@ export function knowledgeViewOf(search: string): KnowledgeView {
 /** The query a view keeps of its own (Insights' topic and Needs Attention's filter, insights.md "A topic's page";
  *  the course open in Courses and a link's ask for its Results, `panel`, courses.md "Where it shows"):
  *  dropped whenever an address is made for a view, so another view's address never carries them. */
-const VIEW_QUERY_PARAMS = ['topic', 'show', 'course', 'panel'] as const;
+const VIEW_QUERY_PARAMS = ['topic', 'show', 'course', 'panel', 'step'] as const;
 
 /** The address of a view: `href` with its `view` set, or taken out for Pages, and `query` (the view's own pairs)
  *  set after the view's old ones are dropped. The path, the rest of the query and the hash are kept. */

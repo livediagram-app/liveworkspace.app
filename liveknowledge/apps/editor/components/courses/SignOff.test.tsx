@@ -22,7 +22,7 @@ const signOff = (over: Partial<LearnerQuestion> = {}): LearnerQuestion => ({
 });
 const ASKS = [
   { ask: 'a1', name: 'Vic Lee', color: '#0ea5e9', at: NOW - 2 * 3_600_000 },
-  { ask: 'a2', name: 'Bo Chen', at: NOW - 60_000 },
+  { ask: 'a2', name: 'Bo Chen', at: NOW - 25 * 60_000 },
 ];
 
 describe('SignOffAsks', () => {
@@ -40,7 +40,7 @@ describe('SignOffAsks', () => {
     expect(screen.getByText('You confirm:')).toBeTruthy();
     expect(screen.getByText('2 people')).toBeTruthy();
     expect(screen.getByText('Asked 2 hours ago')).toBeTruthy();
-    expect(screen.getByText('Asked just now')).toBeTruthy();
+    expect(screen.getByText('Asked 25 min ago')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Sign off for Vic Lee' }));
     expect(onAnswer).toHaveBeenCalledWith({ ask: 'a1', mark: 'right' });
   });
