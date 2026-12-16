@@ -141,6 +141,8 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Plan·Exported',
   'Plan·Imported',
   'Plan·Linked',
+  // One card merged into another (type Cards, docs/specs/026-plan/items.md "Merge Into").
+  'Plan·Merged',
   'Plan·Moved',
   'Plan·Opened',
   // Automations (docs/specs/026-plan/automations.md "Telemetry"): Run Rule on a card ('Ran', type AutomationManual).
