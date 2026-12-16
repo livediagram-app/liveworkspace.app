@@ -240,7 +240,13 @@ export type CourseResponse = {
   builds: boolean;
   /** For whoever builds: which audiences they may assign. */
   audiences?: CourseAudienceChoices;
+  /** For whoever builds, with `?as=build`: the people Chosen People may name (courses.md "Agents build, people
+   *  answer"): the team's joined members (a personal knowledgebase's owner) and anyone chosen already, by name. */
+  candidates?: CourseCandidate[];
 };
+
+/** One person Chosen People may name, as whoever builds a course sees them. */
+export type CourseCandidate = { id: string; name: string };
 
 /** `POST .../courses`: a new course, a Draft. */
 export type CourseCreate = { title: string; description?: string };

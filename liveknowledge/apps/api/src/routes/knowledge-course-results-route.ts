@@ -38,8 +38,11 @@ export async function resultsRoute(
     learners.map((l) => l.person),
   );
   const assigned = new Set((await audienceIds(document, ctx.env, course, [])).ids);
-  const names = await namesOf(ctx.env, audience.ids, audience);
-  const rows: CourseResultRow[] = audience.ids.map((person) => {
+  // Chosen People lists the chosen alone; anyone else who started (taken off the list, or who took it unasked) keeps
+  // their row, apart from the audience (courses.md "Assigning"): their answers are never dropped from Results.
+  const ids = [...new Set([...audience.ids, ...learners.map((l) => l.person)])];
+  const names = await namesOf(ctx.env, ids, audience);
+  const rows: CourseResultRow[] = ids.map((person) => {
     const own = answers.filter((a) => a.person === person);
     const ownDone = new Set(done.filter((d) => d.person === person).map((d) => d.step));
     const learner = learners.find((l) => l.person === person);

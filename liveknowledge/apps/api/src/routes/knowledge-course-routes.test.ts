@@ -379,3 +379,114 @@ describe('guarding', () => {
     expect(csv).toContain(`"'=HYPERLINK(""http://x"")"`);
   });
 });
+
+describe('choosing people (Work Tracker 1872)', () => {
+  const listOf = async (who: Who, id: string) =>
+    (await (await kit.call(who, 'GET', base)).json<CoursesResponse>()).courses.find(
+      (c) => c.id === id,
+    )!;
+  const resultsOf = async (id: string) =>
+    (await (await kit.call('editor', 'GET', `${base}/${id}/results`)).json<CourseResultsResponse>())
+      .rows;
+
+  it('asks only the chosen, and keeps the answers of someone taken off', async () => {
+    const { id, q } = await course();
+    const chose = await kit.call('editor', 'PUT', `${base}/${id}`, {
+      audience: 'people',
+      people: ['user_v', 'user_v'],
+    });
+    expect((await chose.json<CourseResponse>()).course).toMatchObject({
+      audience: 'people',
+      people: ['user_v'],
+      counts: { assigned: 1 },
+    });
+    expect((await listOf('viewer', id)).mine.assigned).toBe(true);
+    const priya = await listOf('participant', id);
+    expect(priya.mine.assigned).toBe(false);
+    expect(priya.counts.assigned).toBe(1);
+    await kit.call('viewer', 'POST', `${base}/${id}/answers`, {
+      question: q.id,
+      answer: { style: 'multiple_choice', picked: ['b'] },
+    });
+    expect((await resultsOf(id)).find((r) => r.person === 'user_v')).toMatchObject({
+      assigned: true,
+      score: 100,
+    });
+
+    // Taken off: no longer asked or counted, their answer kept.
+    await kit.call('editor', 'PUT', `${base}/${id}`, { audience: 'people', people: ['user_p'] });
+    expect((await listOf('viewer', id)).mine).toMatchObject({ assigned: false, score: 100 });
+    expect((await listOf('participant', id)).mine.assigned).toBe(true);
+    expect((await resultsOf(id)).find((r) => r.person === 'user_v')).toMatchObject({
+      assigned: false,
+      score: 100,
+    });
+
+    // Put back: their progress counts again.
+    await kit.call('editor', 'PUT', `${base}/${id}`, {
+      audience: 'people',
+      people: ['user_p', 'user_v'],
+    });
+    const back = await listOf('viewer', id);
+    expect(back.counts).toMatchObject({ assigned: 2, started: 1 });
+    expect(back.mine).toMatchObject({ assigned: true, score: 100 });
+  });
+
+  it('refuses Chosen People with nobody, or past the most', async () => {
+    const { id } = await course();
+    for (const people of [[], undefined, ['not an id']]) {
+      expect(
+        await errorOf(
+          await kit.call('editor', 'PUT', `${base}/${id}`, { audience: 'people', people }),
+        ),
+      ).toBe('invalid_change');
+    }
+    const many = Array.from({ length: 201 }, (_, i) => `user_${i}`);
+    expect(
+      await errorOf(
+        await kit.call('editor', 'PUT', `${base}/${id}`, { audience: 'people', people: many }),
+      ),
+    ).toBe('too_many_people');
+  });
+
+  it('names the team to whoever builds, and lets an agent choose people but not the whole team', async () => {
+    const { id } = await course();
+    const build = await (
+      await kit.call('editor', 'GET', `${base}/${id}?as=build`)
+    ).json<CourseResponse>();
+    expect(build.candidates).toEqual([
+      { id: OWNER, name: 'Olu' },
+      { id: 'user_p', name: 'Priya' },
+    ]);
+    // A learner, or a builder reading as a learner, is given no one.
+    expect(
+      (await (await kit.call('viewer', 'GET', `${base}/${id}?as=build`)).json<CourseResponse>())
+        .candidates,
+    ).toBeUndefined();
+    expect(
+      (await (await kit.call('editor', 'GET', `${base}/${id}`)).json<CourseResponse>()).candidates,
+    ).toBeUndefined();
+
+    const agent = await kit.call('agent', 'PUT', `${base}/${id}`, {
+      audience: 'people',
+      people: ['user_p', 'user_v'],
+    });
+    expect(agent.status).toBe(200);
+    // Someone chosen outside the team is named too, so a name still finds them.
+    const after = await (
+      await kit.call('agent', 'GET', `${base}/${id}?as=build`)
+    ).json<CourseResponse>();
+    expect(after.candidates?.map((c) => c.id)).toEqual([OWNER, 'user_p', 'user_v']);
+    expect(
+      await errorOf(await kit.call('agent', 'PUT', `${base}/${id}`, { audience: 'everyone' })),
+    ).toBe('audience_not_allowed');
+    expect(
+      await errorOf(
+        await kit.call('participant', 'PUT', `${base}/${id}`, {
+          audience: 'people',
+          people: ['user_p'],
+        }),
+      ),
+    ).toBe('forbidden');
+  });
+});
