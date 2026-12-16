@@ -28,6 +28,7 @@ import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 const EXPORT_CONCURRENCY = 2;
 export const EXPORT_RATE_RETRY_MS = 60_000;
+export const EXPORT_RATE_RETRY_MAX_MS = 120_000;
 const EXPORT_RATE_RETRIES = 3;
 
 type ExportFormat = (typeof EXPORT_FORMATS)[number];
@@ -58,7 +59,8 @@ function formatsOf(list: string): ExportFormat[] {
   return [...new Set(asked.filter(isFormat))];
 }
 
-// A read, waiting out the token's rate limit: a 429 is tried again after a minute, at most three times (E24).
+// A read, waiting out the token's rate limit: a 429 is tried again after the api's Retry-After (a minute where it gives
+// none), never less than a second and never more than two minutes, at most three times (E24).
 export async function patiently<T>(ctx: VerbContext, read: () => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt += 1) {
     try {
@@ -66,8 +68,12 @@ export async function patiently<T>(ctx: VerbContext, read: () => Promise<T>): Pr
     } catch (err) {
       if (!(err instanceof ApiError) || err.status !== 429 || attempt >= EXPORT_RATE_RETRIES)
         throw err;
-      ctx.log(`export rate limited, retry ${attempt + 1} in ${EXPORT_RATE_RETRY_MS} ms`);
-      await ctx.sleep(EXPORT_RATE_RETRY_MS);
+      const ms = Math.min(
+        Math.max(err.retryAfterMs ?? EXPORT_RATE_RETRY_MS, 1_000),
+        EXPORT_RATE_RETRY_MAX_MS,
+      );
+      ctx.log(`export rate limited, retry ${attempt + 1} in ${ms} ms`);
+      await ctx.sleep(ms);
     }
   }
 }

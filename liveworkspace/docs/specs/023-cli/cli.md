@@ -10,7 +10,7 @@ this spec owns what they share: the package, the entry, sign-in, the config, upd
 - **One install, one sign-in.** One `lwt_` token already reaches every app, and the one MCP is one connection. Five
   packages meant five installs, five sign-ins and five update notices for the same account.
 - **One release.** One version and one publish, so no app's CLI drifts behind the shared core.
-- **Nothing to chase down later.** Only `@livediagram/cli` was ever published. The other four never are.
+- **Nothing to chase down later.** Only `@livediagram/cli` was ever published. The other four never are. The help centre follows (Work Tracker 1887): every `npm install` it gives names `liveworkspace`, the CLI pages say that one install brings every app's command, each shows `auth login` and `auth status`, and `lib/guards/npm-install-packages.test.ts` fails on an install line naming an unpublished package.
 
 ## Commands
 

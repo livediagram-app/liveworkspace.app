@@ -51,6 +51,10 @@ words). The page tools replace livedocuments' element and page-layout tools:
 - **Trash for agents** (owner 2026-12-07, Work Tracker 1626): `trash_page` moves a page and its subpages to the page
   Trash through `POST trash/<page>`, as the editor's Delete does, and `list_page_trash` and `restore_page` let an agent
   undo its own move. No tool deletes a page forever or empties the Trash: those stay a person's, in the editor.
+  The CLI does what the tools do (Work Tracker 1885): `liveknowledge trash <kb> <page>` moves a page and its subpages
+  in (by id or a title one page alone has; an ambiguous title and a locked page are refused as the api refuses them),
+  `trash <kb>` with no page lists the page Trash, and `restore <kb> <page>` brings one back. All three are in
+  `liveknowledge --help` and the knowledgebase guide.
 - **Moving drafts with `suggest`** (owner 2026-11-24, [Moving pages with the suggest scope](#moving-pages-with-the-suggest-scope)):
   an agent that made pages with `create_page` arranges them with `move_page`.
 - **What two pages disagree on** (owner 2026-11-24, [Conflicts for agents](#conflicts-for-agents)): every

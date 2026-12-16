@@ -58,6 +58,14 @@ describe('createApiClient', () => {
     expect(await api.text('/x')).toEqual({ body: 'outline', etag: 'W/"3"' });
   });
 
+  it('reads a Retry-After in seconds into retryAfterMs, and ignores one it cannot', () => {
+    expect(new ApiError(429, '', '7').retryAfterMs).toBe(7_000);
+    expect(new ApiError(429, '', '0.5').retryAfterMs).toBe(500);
+    for (const header of [null, '', 'Wed, 21 Oct 2026 07:28:00 GMT', '0', '-3'])
+      expect(new ApiError(429, '', header).retryAfterMs).toBeNull();
+    expect(new ApiError(500, 'x').retryAfterMs).toBeNull();
+  });
+
   it('throws an ApiError with the status, the cut body and its error code; reports only 5xx', async () => {
     const failures: string[] = [];
     const status = { value: 404, body: JSON.stringify({ error: 'not_found' }) };

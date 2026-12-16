@@ -182,7 +182,7 @@ describe('export <knowledgebase> <dir>', () => {
       'docs/kb/pictures/img_1.png',
       'docs/kb/deploys/rollbacks.md',
       'docs/kb/holidays.md',
-      '1 knowledgebase · 4 files',
+      '3 of 3 pages · 1 knowledgebase · 4 files',
     ]);
     expect(await io.files.read('docs/kb/deploys.md')).toBe(
       '---\ntitle: "Deploys"\n---\n\n# Deploys\n\n' +
@@ -242,6 +242,53 @@ describe('export <knowledgebase> <dir>', () => {
     TABS.holidays = page('holidays', 'Holidays', [
       para('b1', [{ text: 'Last week of December.' }]),
     ]);
+  });
+
+  it('waits out a rate-limited page read for the api’s Retry-After, then writes the page', async () => {
+    const { route } = host();
+    let refused = 0;
+    const limited: Route = async (request, url) => {
+      if (url.pathname.endsWith('/tabs/rollbacks') && refused++ < 2)
+        return Response.json(
+          { error: 'slow_down' },
+          { status: 429, headers: { 'Retry-After': '7' } },
+        );
+      return route(request, url);
+    };
+    const { code, io, out } = await cli(['export', 'Handbook', 'o'], limited);
+    expect(code).toBe(0);
+    expect(io.slept).toEqual([7_000, 7_000]);
+    expect(await io.files.read('o/deploys/rollbacks.md')).toContain('# Rollbacks');
+    expect(out).toContain('3 of 3 pages');
+  });
+
+  it('names a page it still cannot read on stderr, writes the rest and exits non-zero', async () => {
+    const { route } = host();
+    const limited: Route = async (request, url) =>
+      url.pathname.endsWith('/tabs/rollbacks')
+        ? Response.json({ error: 'slow_down' }, { status: 429 })
+        : route(request, url);
+    const { code, io, out, err } = await cli(['export', 'Handbook', 'o'], limited);
+    expect(code).toBe(6);
+    // Three waits of a minute, then it gives up on the page.
+    expect(io.slept).toEqual([60_000, 60_000, 60_000]);
+    expect(err).toContain('page "Rollbacks" (rollbacks) not exported');
+    expect(await io.files.read('o/holidays.md')).toContain('# Holidays');
+    expect(await io.files.read('o/deploys/rollbacks.md')).toBeNull();
+    expect(out).toContain('2 of 3 pages');
+  });
+
+  it('names every page it cannot read, keeping the exit of the first refusal', async () => {
+    const { route } = host();
+    const limited: Route = async (request, url) =>
+      url.pathname.endsWith('/tabs/rollbacks') || url.pathname.endsWith('/tabs/holidays')
+        ? Response.json({ error: 'slow_down' }, { status: 429 })
+        : route(request, url);
+    const { code, out, err } = await cli(['export', 'Handbook', 'o'], limited);
+    expect(code).toBe(6);
+    expect(err).toContain('page "Rollbacks" (rollbacks) not exported');
+    expect(err).toContain('page "Holidays" (holidays) not exported');
+    expect(out).toContain('1 of 3 pages');
   });
 
   it('needs a knowledgebase and a folder, or --all with --to', async () => {

@@ -310,7 +310,7 @@ export const exportAll = defineVerb({
   files: true,
   summary: 'A knowledgebase as a folder of Markdown; or every one to files',
   description:
-    'export <knowledgebase> <dir> writes a knowledgebase as a folder of Markdown to keep beside a repository: one file a page, a page’s subpages in a folder of its name, links between pages as relative links, and its pictures as files under pictures/. Pages are read and written one at a time. export --all --to <dir> writes every knowledgebase the token can read instead: <slug>.liveknowledge.json (json, the default), and per page <slug>/<page-slug>.svg, .png or .md. Prints the paths written, then the totals.',
+    'export <knowledgebase> <dir> writes a knowledgebase as a folder of Markdown to keep beside a repository: one file a page, a page’s subpages in a folder of its name, links between pages as relative links, and its pictures as files under pictures/. Pages are read and written one at a time. export --all --to <dir> writes every knowledgebase the token can read instead: <slug>.liveknowledge.json (json, the default), and per page <slug>/<page-slug>.svg, .png or .md. Prints the paths written, then the totals. A page the api still refuses after waiting out the rate limit is named on stderr and the exit is non-zero.',
   behaviour: 'read',
   local: true,
   input: z.object({
@@ -326,10 +326,16 @@ export const exportAll = defineVerb({
       .default('json')
       .describe(`With --all: a comma-separated list of ${EXPORT_FORMATS.join(', ')}`),
   }),
-  output: z.object({ paths: z.array(z.string()), documents: z.number(), exit: z.number() }),
-  text: ({ paths, documents }) => [
+  output: z.object({
+    paths: z.array(z.string()),
+    documents: z.number(),
+    exit: z.number(),
+    // One knowledgebase's pages written of the pages it holds; a page the api refused is named on stderr.
+    pages: z.object({ written: z.number(), total: z.number() }).optional(),
+  }),
+  text: ({ paths, documents, pages }) => [
     ...paths,
-    `${documents} knowledgebase${documents === 1 ? '' : 's'} · ${paths.length} file${paths.length === 1 ? '' : 's'}`,
+    `${pages ? `${pages.written} of ${pages.total} pages · ` : ''}${documents} knowledgebase${documents === 1 ? '' : 's'} · ${paths.length} file${paths.length === 1 ? '' : 's'}`,
   ],
   quiet: ({ paths }) => paths,
   exitCode: ({ exit }) => exit,
@@ -339,7 +345,7 @@ export const exportAll = defineVerb({
       'liveknowledge export Handbook docs/handbook',
       'liveknowledge export --all --to backup --format json,md',
     ],
-    prints: 'the paths written, then <n> knowledgebases · <m> files',
+    prints: 'the paths written, then <n> of <m> pages · 1 knowledgebase · <k> files',
   },
 });
 
