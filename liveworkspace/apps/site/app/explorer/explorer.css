@@ -28,6 +28,9 @@
 /* Pro's own parts (the badge, the meters, the upgrade dialog), which the account menu and the Settings panel draw. */
 @source '../../../../../packages/subscription-ui/src';
 @source not '../../../../../packages/subscription-ui/src/**/*.test.tsx';
+/* Send Feedback's smiley in the bottom bar, its window and capture overlay (@liveworkspace/feedback). */
+@source '../../../../../packages/feedback/src';
+@source not '../../../../../packages/feedback/src/**/*.test.tsx';
 /* The app's own Delete Account dialog the panel opens on an app's address (Work Tracker 1228), for the same reason. */
 @source '../../../../../packages/workbench/src/components/dialogs/DeleteAccountDialog.tsx';
 /* The Search panel's Ask AI mode (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): its row, chip, toggle

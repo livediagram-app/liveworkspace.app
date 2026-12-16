@@ -27,6 +27,9 @@
 @source '../../../packages/ui/src';
 /* The design system every app shares (@liveworkspace/ui), which the product's ui re-exports. */
 @source '../../../../packages/ui/src';
+/* Send Feedback's smiley under the light and dark switch, its window and capture overlay. */
+@source '../../../../packages/feedback/src';
+@source not '../../../../packages/feedback/src/**/*.test.tsx';
 @source '../../../../packages/brand/src';
 /* The comparison pages' shared components (packages/comparisons), in this app's brand ramp. */
 @source '../../../../packages/comparisons/src';

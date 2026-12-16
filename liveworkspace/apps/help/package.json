@@ -36,6 +36,7 @@
     "@liveplanner/ui": "workspace:*",
     "@liveworkspace/agent-markdown": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
+    "@liveworkspace/feedback": "workspace:*",
     "@liveworkspace/help-registry": "workspace:*",
     "@liveworkspace/help-site": "workspace:*",
     "@liveworkspace/icons": "workspace:^",

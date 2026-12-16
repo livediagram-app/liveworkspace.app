@@ -1,6 +1,7 @@
 'use client';
 
 import { SiteAppearanceToggle } from '@/lib/appearance/appearance-hooks';
+import { FeedbackButton } from '@liveworkspace/feedback/ui';
 import { useCopiedFlash } from '@liveworkspace/ui';
 
 // The rail pinned to the page's right edge (liveworkspace/docs/specs/010-site/site.md "The rail"), as on the apps'
@@ -111,6 +112,9 @@ export function SiteRail({ share = false }: { share?: boolean }) {
       ) : null}
       <div role="toolbar" aria-label="Appearance" className={`${RAIL_CARD} py-1.5`}>
         <SiteAppearanceToggle look="rail" />
+        {/* Send Feedback, directly under the switch (liveworkspace/docs/specs/007-community/feedback.md). */}
+        <span aria-hidden="true" className="my-0.5 h-px w-5 bg-slate-200 dark:bg-slate-700" />
+        <FeedbackButton app="liveworkspace" look="rail" />
       </div>
     </div>
   );

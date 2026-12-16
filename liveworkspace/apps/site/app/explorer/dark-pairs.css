@@ -50,7 +50,6 @@
 @source inline("dark:bg-white/[0.04]");
 @source inline("dark:bg-white/[0.06]");
 @source inline("dark:border-brand-300");
-@source inline("dark:border-brand-500/30");
 @source inline("dark:border-emerald-500/50");
 @source inline("dark:border-slate-300");
 @source inline("dark:border-white/20");
@@ -60,7 +59,6 @@
 @source inline("dark:focus:ring-slate-400/30");
 @source inline("dark:from-emerald-500/[0.08]");
 @source inline("dark:from-slate-500/15");
-@source inline("dark:hover:bg-brand-400");
 @source inline("dark:hover:bg-slate-800/40");
 @source inline("dark:hover:bg-slate-900");
 @source inline("dark:hover:bg-white/15");

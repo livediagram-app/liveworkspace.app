@@ -1,6 +1,7 @@
 'use client';
 
 import { ShareRail as SharedRail } from '@liveworkspace/ui';
+import { FeedbackButton } from '@liveworkspace/feedback/ui';
 import { SiteAppearanceToggle } from './appearance/SiteAppearanceToggle';
 import { SITE_PITCH, SITE_URL as SHARE_URL } from './site';
 
@@ -16,6 +17,7 @@ export function ShareRail(props: { share?: boolean; wide?: boolean }) {
       text={SHARE_TEXT}
       emailSubject="You should try livehuddle"
       appearance={<SiteAppearanceToggle look="rail" />}
+      feedback={<FeedbackButton app="livehuddle" look="rail" />}
       {...props}
     />
   );
