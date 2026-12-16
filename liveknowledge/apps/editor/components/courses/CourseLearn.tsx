@@ -5,8 +5,8 @@
 // This. Each answer is the learner's own, marked by the api; the course's progress and Passed follow. In Preview as a
 // Learner (an Editor, or any Draft) the api marks each answer without keeping it, and progress lives here only. A
 // Sign-off the caller signs shows who is waiting for them, with Signed Off and Decline (courses.md "Sign-off"); while
-// the learner's own sign-off waits, the course is read again every SIGN_OFF_POLL_MS while the tab is visible, so it
-// lands without a reload.
+// a sign-off is in play (the learner's own waits, or the signer has its step open), the course is read again every
+// SIGN_OFF_POLL_MS while the tab is visible (useSignOffPoll), so it lands without a reload.
 import { noteCoursePassed } from '@/lib/knowledge-ask/courses-to-do';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
@@ -27,6 +27,7 @@ import {
   courseFailureText,
 } from '@/lib/api/courses';
 import type { SignOffAnswer } from './SignOffAsks';
+import { signsOnStep, useSignOffPoll, waitsOnSignOff } from './useSignOffPoll';
 import { track } from '@/lib/telemetry';
 import { DoneIcon, EditIcon, NextIcon, ReadIcon } from './course-icons';
 import { ProgressBar, StatusPill, dueText } from './course-parts';
@@ -38,16 +39,6 @@ import { CourseProblem, type CourseProblemKind, problemOf } from './CourseProble
 import { findPassage, markPassage, showPassage, type PassageTone } from './course-passage';
 
 const PreviewIcon = lucideGlyph(lucideEye, 16);
-
-/** How often Study reads the course again while the learner's own sign-off waits (courses.md "Sign-off"). */
-export const SIGN_OFF_POLL_MS = 30_000;
-
-/** Whether the learner has a Sign-off of their own waiting on its signer. */
-export const waitsOnSignOff = (d: CourseResponse | null): boolean =>
-  !!d &&
-  (d.questions as LearnerQuestion[]).some(
-    (q) => q.body.style === 'sign_off' && q.mine?.mark === 'waiting',
-  );
 
 /** A preview starts afresh: no answers, nothing done. */
 function freshPreview(d: CourseResponse): CourseResponse {
@@ -155,22 +146,19 @@ export function CourseLearn({
     return () => abort.abort();
   }, [load]);
 
-  // While the learner's own sign-off waits, read the course again now and then, so Signed Off or a decline lands
-  // without a reload; only while the tab is shown, and never in a preview.
-  const waiting = !previewing && waitsOnSignOff(data);
+  // While a sign-off is in play (the learner's own waits, or the open step holds one the reader signs), read the
+  // course again now and then, so Signed Off, a decline or a new ask lands without a reload (useSignOffPoll).
+  const polling = !previewing && (waitsOnSignOff(data) || signsOnStep(data, open));
   // What is on screen, for the read's callback (whether this read is the one that passes the course).
   const shown = useRef(data);
   useEffect(() => {
     shown.current = data;
   }, [data]);
-  useEffect(() => {
-    if (!waiting) return;
-    const abort = new AbortController();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      apiCourse(who, documentId, courseId, false, abort.signal)
+  const reread = useCallback(
+    (signal: AbortSignal) =>
+      void apiCourse(who, documentId, courseId, false, signal)
         .then((d) => {
-          if (abort.signal.aborted) return;
+          if (signal.aborted) return;
           if (d.course.mine.passed && !shown.current?.course.mine.passed) {
             track('UI', 'Used', 'CoursePassed');
             noteCoursePassed(documentId);
@@ -179,13 +167,10 @@ export function CourseLearn({
           setData(d);
         })
         // A missed read is tried again at the next tick; the course on screen stays.
-        .catch(() => {});
-    }, SIGN_OFF_POLL_MS);
-    return () => {
-      abort.abort();
-      window.clearInterval(timer);
-    };
-  }, [waiting, who, documentId, courseId, toast]);
+        .catch(() => {}),
+    [who, documentId, courseId, toast],
+  );
+  useSignOffPoll(polling, reread);
 
   // The signer's Signed Off or Decline on one learner's ask: the ask leaves the list at once.
   const [signing, setSigning] = useState<string | null>(null);

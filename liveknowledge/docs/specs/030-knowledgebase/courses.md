@@ -75,7 +75,8 @@ Ten, in five groups, each a tile in the Add a Question gallery:
     an Editor included; `course_needs_person` for a token or guest), and only an ask that waits (`409 not_waiting`).
   - **Seeing it land.** While a learner's own sign-off waits and the course is on screen, Study reads the course again
     every 30 seconds (only while the tab is visible), so Signed Off or a decline lands without a reload, with a toast
-    when the course passes.
+    when the course passes. The same holds for the signer while the step open holds a Sign-off they sign, so a new ask
+    joins Waiting for You. Either way, the course is read at once when the tab is shown again.
 - A course **passes** when every step is done and the share of marked questions answered right is at least the pass
   mark. A learner may **try again** any step whose questions they got wrong (decided: unlimited tries; Results shows
   how many each took).

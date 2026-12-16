@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { CourseResponse, LearnerQuestion } from '@liveknowledge/api-schema';
 import { stepOf } from '@/lib/knowledge-ask/course-address';
 import { QuestionAnswer } from './QuestionAnswer';
 import { SignOffAsks } from './SignOffAsks';
-import { waitsOnSignOff } from './CourseLearn';
+import { SIGN_OFF_POLL_MS, signsOnStep, useSignOffPoll, waitsOnSignOff } from './useSignOffPoll';
 
 // A Sign-off in Study (courses.md "Sign-off", Work Tracker 1880): its signer sees who is waiting and signs off or
 // declines with a note in place; the learner sees a decline's note and asks again, and Signed Off once it lands.
@@ -166,9 +166,47 @@ describe('waitsOnSignOff and stepOf', () => {
     expect(waitsOnSignOff(course([signOff({ mine: { ...waiting, mark: 'right' } })]))).toBe(false);
   });
 
+  it('polls for the signer only on a step holding a Sign-off they sign', () => {
+    expect(signsOnStep(null, 's1')).toBe(false);
+    expect(signsOnStep(course([signOff({ waiting: [] })]), null)).toBe(false);
+    expect(signsOnStep(course([signOff({ waiting: [] })]), 's1')).toBe(true);
+    expect(signsOnStep(course([signOff({ waiting: [] })]), 's2')).toBe(false);
+    // The learner's own Sign-off carries no waiting list.
+    expect(signsOnStep(course([signOff()]), 's1')).toBe(false);
+  });
+
   it('reads a step asked for in the address, and nothing that is no id', () => {
     expect(stepOf('?view=courses&course=c1&step=s-1_a')).toBe('s-1_a');
     expect(stepOf('?view=courses&course=c1')).toBeNull();
     expect(stepOf('?step=../x')).toBeNull();
+  });
+});
+
+describe('useSignOffPoll', () => {
+  it('reads every 30 seconds while active and shown, again when shown, and stops when done', () => {
+    vi.useFakeTimers();
+    let state: DocumentVisibilityState = 'visible';
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => state);
+    const read = vi.fn();
+    const { rerender, unmount } = renderHook(({ on }) => useSignOffPoll(on, read), {
+      initialProps: { on: false },
+    });
+    act(() => void vi.advanceTimersByTime(SIGN_OFF_POLL_MS));
+    expect(read).not.toHaveBeenCalled();
+    rerender({ on: true });
+    act(() => void vi.advanceTimersByTime(SIGN_OFF_POLL_MS));
+    expect(read).toHaveBeenCalledTimes(1);
+    // Hidden: no reads; shown again: one at once.
+    state = 'hidden';
+    act(() => void vi.advanceTimersByTime(SIGN_OFF_POLL_MS));
+    expect(read).toHaveBeenCalledTimes(1);
+    state = 'visible';
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(read).toHaveBeenCalledTimes(2);
+    unmount();
+    act(() => void vi.advanceTimersByTime(SIGN_OFF_POLL_MS));
+    expect(read).toHaveBeenCalledTimes(2);
+    visibility.mockRestore();
+    vi.useRealTimers();
   });
 });
