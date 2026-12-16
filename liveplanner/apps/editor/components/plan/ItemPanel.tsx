@@ -468,7 +468,6 @@ function ItemPanelContent({
           statuses={statuses}
           canEdit={canEdit}
           onSave={onSave}
-          onPatch={onPatch}
         />
       ) : null}
       {isFlagged(item) ? (

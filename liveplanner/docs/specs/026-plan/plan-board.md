@@ -818,9 +818,10 @@ In Plan mode:
         it, ticked and marked "(not used by Task)", and cannot be picked back.
       - **Picking** a column moves the card at once (the same save as the Details picker, so everyone sees it live),
         a light haptic tick where the device has one, and the sheet slides away. The pill eases to the new colour
-        and name (at once with reduced motion), and a toast says "Moved to In Progress" with **Undo** for its few
-        seconds, putting the card back in the column it left together with when it entered it, in one write, so its
-        days in that column read as before and never "Today" (as the card layouts' status track does). Picking the current column only closes the sheet. A
+        and name (at once with reduced motion). No toast follows: the pill itself shows where the card went, and a
+        move is undone with the canvas's Undo (Ctrl/Cmd+Z, or the Undo button), which puts back its old column with
+        when it entered it ([Items](items.md#undo)) (the owner, 2026-12-16: the move's toast was "too noisy and
+        annoying", Work Tracker 1870). Picking the current column only closes the sheet. A
         swipe down, a press outside it or Escape closes it without a change; neither the press nor Escape closes the
         card (a clear scrim over the screen takes the press, so the panel's backdrop never sees it).
       - **Share roles**: an Editor and a Participant (who edit cards) move a card from it; a Viewer sees the pill
@@ -1046,8 +1047,8 @@ box:
   segments of one width. A tick marks only a state the card's history shows it in; its own is filled in the brand
   colour with a dot, how long it has been there on its tooltip and spoken name, never in the box; a state whose Entry
   Rules it misses is locked ([Card conditions](card-conditions.md#the-status-track)). Pressing a segment moves the
-  card there with an Undo toast, as the header pill does; Undo puts back its old status together with when it entered
-  it (an Editor and a Participant; a Viewer's track is read-only, its segments not buttons). On a phone it folds to a
+  card there, with no toast, as the header pill does; the canvas's Undo puts back its old status together with when it
+  entered it (an Editor and a Participant; a Viewer's track is read-only, its segments not buttons). On a phone it folds to a
   row of equal bars, "Step 3 of 5" and **Move to {next}**. A card in no status the track names shows "Not on a
   board"; a type that uses no statuses has no track.
 - **Blocked**: "Blocked by WI-131" in orange (and "+2" when more block it, every blocker named in its tooltip) at the

@@ -27,7 +27,6 @@ export function CommandCenter({ parts }: { parts: CardParts }) {
           statuses={parts.statuses}
           canEdit={parts.canEdit}
           onSave={parts.onSave}
-          onPatch={parts.onPatch}
           now={parts.now}
           compact={mobile}
           end={blocked}
