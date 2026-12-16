@@ -15,6 +15,12 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'page-health': '#059669',
   'knowledge-health-and-reminders': '#15803d',
   'required-reading': '#4f46e5',
+  // ---- Courses ----
+  'building-a-course': '#4d7c0f',
+  'course-question-styles': '#0d9488',
+  'taking-a-course': '#16a34a',
+  'assigning-a-course': '#7c3aed',
+  'courses-for-agents': '#0284c7',
   // ---- Finding Things ----
   'searching-a-knowledgebase': '#0891b2',
   'page-labels': '#0d9488',

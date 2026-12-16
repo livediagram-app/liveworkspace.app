@@ -1,0 +1,44 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'The Ten Question Styles',
+  description:
+    'The ten course question styles, from Multiple Choice and Scenario to Match Pairs, Short Answer, Spot It and Sign-off: what each asks and how it is marked.',
+  path: '/help/knowledgebase/course-question-styles/',
+});
+
+<ArticleLayout path="knowledgebase/course-question-styles" title="The Ten Question Styles" description="Multiple Choice, True or False, Scenario, Put in Order, Match Pairs, Fill the Gap, Short Answer, Spot It, Confirm I’ve Read and Sign-off." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+When you press **Write a Question** on a course's page, **Add a Question** opens a gallery of ten styles in five groups. Every question has the question itself, an optional **Why** shown after a right answer, and an optional passage: the words on the page it is about, which a wrong answer points back to. See [Building a Course](/help/knowledgebase/building-a-course/) for where questions are written.
+
+## Pick an Answer
+
+- **Multiple Choice**: one right answer, or every one that applies. Write each **Answer**, then choose the right one with its circle; turn on **More than one answer is right** to tick several. The learner chooses one answer, or every right one.
+- **True or False**: a statement from the page to judge. Choose **It's True** or **It's False**.
+- **Scenario**: a short story, then what would you do? Write **The situation** and the choices, and mark the right one. The learner chooses what they would do.
+
+## Arrange
+
+- **Put in Order**: the steps of a process, written in the right order. Learners see them shuffled and move each one up or down into order.
+- **Match Pairs**: two to six pairs, each a **Term** and what it **Means**. The learner matches each one to its pair.
+
+## Type an Answer
+
+- **Fill the Gap**: write \_\_\_ in the question where the gap goes, and list the accepted answers, one a line. Case and spacing are ignored. The learner types the missing word or number.
+- **Short Answer**: the learner answers in a sentence or two. Write a model answer. With **AI Marks Short Answers** on in **Configure**, the Knowledgebase's AI marks against it; otherwise you mark each answer **Right** or **Wrong** in **Results**. An answer nobody has marked never counts against the learner.
+
+## On the Page
+
+- **Spot It**: give two or more passages from the page and mark the one that answers the question. The learner chooses that passage.
+- **Confirm I've Read**: nothing to mark. The learner ticks that they read and understood the page and presses **Confirm**, as with Required Reading.
+
+## From a Person
+
+- **Sign-off**: someone confirms it was done for real, such as a laptop set up or a safety walk-round. Choose **Who signs off** and write **What they confirm**. The learner presses **Ask for Sign-off**, and the step waits for that person. A learner can never sign off their own.
+
+## How Questions Are Marked
+
+True or False, a single-answer Multiple Choice, Scenario and Spot It are marked the moment the learner picks; the others have a **Check** button. A course passes when every page is done and the share of marked questions answered right reaches the pass mark. Learners may try a wrong question again as often as they like, and each question counts its latest answer.
+
+</ArticleLayout>

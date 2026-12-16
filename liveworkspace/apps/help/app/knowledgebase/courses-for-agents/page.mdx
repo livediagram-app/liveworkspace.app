@@ -1,0 +1,44 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Courses for Agents',
+  description:
+    'What an AI agent can do with a Knowledgebase’s courses over the MCP server and the liveknowledge command line, and why only people answer them.',
+  path: '/help/knowledgebase/courses-for-agents/',
+});
+
+<ArticleLayout path="knowledgebase/courses-for-agents" title="Courses for Agents" description="What an agent can do with courses over the MCP server and the command line, and why only people answer them." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+An agent connected to a Knowledgebase can help run its courses: list them with their progress, and choose who takes one. It can never take a course. First [connect the agent](/help/knowledgebase/connecting-an-agent/).
+
+## Agents Build, People Answer
+
+Every answer, confirmation and sign-off comes from a person, signed in, about their own attempt. A request from an agent, a token or a guest to answer is refused, whatever it says, and no MCP tool or command answers a course.
+
+What an agent writes waits for a person:
+
+- A course an agent makes is a **Draft**, marked **Made by an agent: check it before opening**. Only an Editor opens it to learners.
+- Questions an agent adds wait as suggestions, like **Draft for Me**'s, until an Editor presses **Add to Course**.
+
+## Over the MCP Server
+
+- **list_courses** lists the Knowledgebase's courses: each one's id and title, Draft or open, who it is for, its due date, and how many it is for, have started and have passed. An Editor's connection sees Drafts too.
+- **assign_course** sets who a course is for. Chosen people are named by name or account id, as the whole list or as people to add and remove. **Everyone in the Team** and **The Whole Organisation** need an admin in person, so a connection is refused them.
+
+Both work for an Editor's connection; assigning needs the write scope.
+
+## On the Command Line
+
+The liveknowledge command line does the same:
+
+- `liveknowledge courses Handbook` lists the courses of the Handbook Knowledgebase.
+- `liveknowledge assign Handbook Onboarding --people "Bo Chen,Zoe Park"` gives the Onboarding course to two people; `--add` and `--remove` change the list as it stands.
+
+Everything else a course offers is in the api, which the command line reaches with `liveknowledge api`: for example `liveknowledge api GET /documents/<id>/courses`. Through it an Editor's agent can make a Draft course, add pages to it and add questions, each question waiting as a suggestion.
+
+## What an Agent Can See
+
+An agent reads a course, its pages and its questions with their answers, and the counts of who has started and passed. It sees who has passed by name only through an Editor's connection, as an Editor would.
+
+</ArticleLayout>

@@ -75,12 +75,13 @@ export const categories: Category[] = [
     slug: 'knowledgebase',
     title: 'Knowledgebase',
     description:
-      'Everything a Knowledgebase does: the page tree, writing, links, verified pages, search, Ask, Insights, style, settings, import and export.',
+      'Everything a Knowledgebase does: the page tree, writing, links, verified pages, courses, search, Ask, Insights, style, settings, import and export.',
     articleCount: 24,
     kind: 'feature',
     groups: [
       'Pages',
       'Trust',
+      'Courses',
       'Finding Things',
       'Insights',
       'Style and Settings',
@@ -316,6 +317,62 @@ export const articles: Article[] = [
       'required reading read confirm confirmation acknowledge acknowledgement attest policy compliance code of conduct security handbook mandatory must read remind reminder read again',
     ...KNOWLEDGEBASE,
     group: 'Trust',
+    ...APPS,
+  },
+  // ---- Knowledgebase: Courses (Work Tracker 1874) ----
+  {
+    slug: 'building-a-course',
+    title: 'Building a Course',
+    description:
+      'Make a course from pages you already keep: pick pages in reading order, add questions or Draft for Me, preview it and open it to learners.',
+    keywords:
+      'course courses learn learning training quiz quizzes test lesson onboarding e-learning elearning lms build make create new course author editor pages reading order questions draft for me ai preview open to learners build mode',
+    ...KNOWLEDGEBASE,
+    group: 'Courses',
+    ...APPS,
+  },
+  {
+    slug: 'taking-a-course',
+    title: 'Taking a Course',
+    description:
+      'Read each page, answer its questions, try again when one is wrong, and see your progress, what is due and what you have passed.',
+    keywords:
+      'course courses learn learning training quiz quizzes test lesson onboarding e-learning elearning lms take study answer progress pass passed score try again show me read again overdue due date your learning inbox assigned to me',
+    ...KNOWLEDGEBASE,
+    group: 'Courses',
+    ...APPS,
+  },
+  {
+    slug: 'course-question-styles',
+    title: 'The Ten Question Styles',
+    description:
+      'Multiple Choice, True or False, Scenario, Put in Order, Match Pairs, Fill the Gap, Short Answer, Spot It, Confirm I’ve Read and Sign-off.',
+    keywords:
+      'course courses learn learning training quiz quizzes test lesson onboarding e-learning elearning lms question styles types kinds multiple choice true false scenario put in order match pairs fill the gap blank short answer spot it confirm read sign off signoff',
+    ...KNOWLEDGEBASE,
+    group: 'Courses',
+    ...APPS,
+  },
+  {
+    slug: 'assigning-a-course',
+    title: 'Assigning a Course and Tracking Progress',
+    description:
+      'Give a course to the team, the whole organisation or chosen people, set a due date, remind them, and see who has passed in Results.',
+    keywords:
+      'course courses learn learning training quiz quizzes test lesson onboarding e-learning elearning lms assign assignment audience everyone team organisation organization chosen people due date deadline remind reminder results progress tracking report export csv overdue mark short answers team lead admin',
+    ...KNOWLEDGEBASE,
+    group: 'Courses',
+    ...APPS,
+  },
+  {
+    slug: 'courses-for-agents',
+    title: 'Courses for Agents',
+    description:
+      'What an agent can do with courses over the MCP server and the command line, and why only people answer them.',
+    keywords:
+      'course courses learn learning training quiz quizzes test lesson onboarding e-learning elearning lms agent agents ai mcp model context protocol claude cursor cli command line terminal list_courses assign_course api token automation',
+    ...KNOWLEDGEBASE,
+    group: 'Courses',
     ...APPS,
   },
   // ---- Knowledgebase: Finding Things ----
