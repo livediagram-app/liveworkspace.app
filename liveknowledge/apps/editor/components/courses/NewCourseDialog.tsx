@@ -178,10 +178,11 @@ export function NewCourseDialog({
                           : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'
                     }`}
                   >
-                    <span className="flex items-center gap-2 text-[14px] font-semibold text-slate-900 dark:text-slate-50">
+                    {/* Three to a row from a tablet up, so a longer name takes two lines: the mark stays on the first. */}
+                    <span className="flex items-start gap-2 text-[13.5px] leading-snug font-semibold text-slate-900 dark:text-slate-50">
                       <span
                         aria-hidden
-                        className={`grid size-4 shrink-0 place-items-center rounded-full border ${
+                        className={`mt-px grid size-4 shrink-0 place-items-center rounded-full border ${
                           on
                             ? 'border-brand-600 dark:border-brand-400'
                             : 'border-slate-300 dark:border-slate-600'
