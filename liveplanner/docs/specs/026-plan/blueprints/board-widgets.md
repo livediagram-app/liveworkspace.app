@@ -187,7 +187,11 @@ false`), More named, then dotted. Each step is one linear pass, at most five, so
   the previous `pinned`, `filter` and `shown` with the widths as they are now, More counted with
   `MORE_LABEL_MAX_PX` when it names a held press, else `MORE_DOT_PX` (`named: false`); null when even that overflows,
   and then `fitWidgets` runs afresh. A fit made before the zone first read its presses (`pressed` null) is never
-  recorded, so a board mounting with a press fits afresh. Each fit also writes `data-widget-zone-min` on the zone:
+  recorded, so a board mounting with a press fits afresh. Before either, `asksForRoom(prev, room, need)`: while the
+  previous fit fits everything, the room is the `need` it asked for (to 0.5 px) and the widgets now need more
+  (`zoneNeed`), the fit is the previous one with the new `need` and nothing else changes; the new fit re-runs the
+  effect, which measures again in the room the header then gives (the spec's grown widget: the Filter's Save, whose
+  move to the pin and back used to remount the Filter and drop its field's focus). Each fit also writes `data-widget-zone-min` on the zone:
   `zoneMinWidth` (compact Filter, More, its dot, the controls and their gaps; no Filter, More, dot and controls;
   never more than every widget), what the header's card type chips may not take from it (plan-board.md
   blueprint, use-chips-fit.ts). The compact Filter ghost is drawn whenever the board has a Filter, for that width.
@@ -319,6 +323,8 @@ false`), More named, then dotted. Each step is one linear pass, at most five, so
 | fitWidgets: fit, order, pressed reserve, 1,000 widgets in CPU   | zone-overflow.test.ts                                          |
 | Narrow rooms (364, 300 px): compact Filter, dot, Filter in More | zone-overflow.test.ts, BoardWidgetZone.overflow.test.tsx       |
 | A press at 990 px keeps the row (keptFit); zoneMinWidth         | zone-overflow.test.ts                                          |
+| A grown widget asks for room first (asksForRoom, zoneNeed)      | zone-overflow.test.ts                                          |
+| Typing in the Filter key by key keeps the focus and every key   | BoardWidgetZone.typing.test.tsx                                |
 | The compact Filter: count, name, its panel, a Viewer            | CompactBoardFilter.test.tsx                                    |
 | +n opens and closes without scrolling its row (preventScroll)   | packages/workbench AnchoredPopover.focus.test.tsx              |
 | Field shapes, views, keys, cap, boardFields, state, toggle      | packages/items/src/field-widgets.test.ts                       |

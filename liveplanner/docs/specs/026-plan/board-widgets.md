@@ -69,6 +69,10 @@ header; they are not in the palette.
     marking a press it holds with its dot when there is no room for the name. A press (a value pressed or released, a word typed in the Filter, a count changing) moves
     a widget into More, or turns the Filter compact, only when the row would otherwise overflow, and releasing it
     brings nothing back until the room changes (the window resized, a panel opened, widgets added or taken off).
+  - A widget that grows in a header sized by its content (the Filter's Save appearing as its first word is typed)
+    first asks the header for the room it now needs, the row as it was; it moves a widget into More only when the
+    header cannot give that room. So typing in the Filter one key at a time keeps the focus and every key (Work
+    Tracker 1890 follow-up).
   - Nothing a widget opens moves the row: a field widget's **+n** legend opens and closes with the row as it was.
 - Widgets are drawn for the header: the same height (28 px), a quiet border, the board's own theme colours,
   each led by a picture of what it measures (its glyph, a ring, a split bar, column bars or pips).

@@ -6,6 +6,7 @@ import {
   MORE_DOT_PX,
   MORE_LABEL_MAX_PX,
   FITS_ALL,
+  asksForRoom,
   fitWidgets,
   keptFit,
   moreLabel,
@@ -14,6 +15,7 @@ import {
   slotInList,
   zoneLayout,
   zoneMinWidth,
+  zoneNeed,
 } from './zone-overflow';
 import { MORE_PANEL_MAX_PX, MORE_PANEL_MIN_PX, moreName, morePanelWidth } from './ZoneMore';
 
@@ -319,5 +321,33 @@ describe('presses and More', () => {
     expect(morePanelWidth(0)).toBe(MORE_PANEL_MIN_PX);
     expect(morePanelWidth(250)).toBe(268);
     expect(morePanelWidth(2000)).toBe(MORE_PANEL_MAX_PX);
+  });
+});
+
+// A widget grown past the room the zone last asked for (the Filter's Save as words are typed): ask for room first.
+describe('asksForRoom', () => {
+  // count, progress, filter, mine and the two buttons: 500 + 56, and five gaps.
+  const need = zoneNeed(base);
+  const fitted = { ...FITS_ALL, need: 556 };
+
+  it('adds every widget, the buttons and the gaps between them', () => {
+    expect(need).toBe(586);
+  });
+
+  it('asks while its room is the width it asked for and the widgets now need more', () => {
+    expect(asksForRoom(fitted, 556, need)).toBe(true);
+  });
+
+  it('fits at once when the room is not its own ask, the widgets still fit, or it already overflows', () => {
+    expect(asksForRoom(fitted, 520, need)).toBe(false);
+    expect(asksForRoom(fitted, 556, 556)).toBe(false);
+    expect(asksForRoom({ ...fitted, need: 0 }, 556, need)).toBe(false);
+    expect(
+      asksForRoom(
+        { ...fitWidgets({ ...base, room: 556, pressed: new Set() }), need: 556 },
+        556,
+        need,
+      ),
+    ).toBe(false);
   });
 });
