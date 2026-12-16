@@ -43,10 +43,11 @@ import { TeamNotFound } from './TeamPane';
 import { SpacePage } from './space-tabs/SpacePage';
 import { SPACE_TAB_LABELS } from './space-tabs/space';
 import { NotFoundCard } from './NotFoundCard';
+import { folderFallbackOf, useArrivedFromDelete } from './delete-arrival';
 import { PaneHeader, type Crumb } from './PaneHeader';
 import { viewTitle } from './view-title';
 import { useIsPhone, useViewMode } from './useViewMode';
-import { KindChips, SortMenu } from './team/LibraryToolbar';
+import { KindChips, KindChipsPlaceholder, kindChipsShown, SortMenu } from './team/LibraryToolbar';
 import {
   kindCounts,
   readLibrarySort,
@@ -228,9 +229,20 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // empty Files tab offers New Folder beside New too (Work Tracker 1659), so a team's folders are made from its own page.
   const inFolder = view.kind === 'folder' || (view.kind === 'team' && Boolean(view.folderId));
   const folderLabel = inFolder ? 'New Subfolder' : 'New Folder';
+  // A folder gone or out of reach (My Work's or a team's: the index answers 404 for both).
+  const folderMissing = inFolder && state.error && state.missing;
+  // Landed here by an editor's delete (delete-arrival.ts): a folder gone meanwhile gives way to its space's Files root,
+  // in place of the address, the Undo still offered.
+  const fromDelete = useArrivedFromDelete(view);
+  const { navigate } = ctx;
+  useEffect(() => {
+    const to = folderMissing && fromDelete ? folderFallbackOf(view) : null;
+    if (to) navigate(to, { replace: true });
+    // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`, as above
+  }, [folderMissing, fromDelete, viewKey, navigate]);
   const body = teamGone ? (
     <TeamNotFound />
-  ) : state.error && state.missing && view.kind === 'folder' ? (
+  ) : folderMissing ? (
     // A folder deleted or moved out of reach (a stale link, another tab): no retry brings it back.
     <NotFoundCard title="Folder not found">
       {`This folder was deleted, or it is somewhere you can’t reach. Head back to your own ${words.lowerMany}.`}
@@ -281,6 +293,21 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     // The team's own header and tabs stand over the Library: its toolbar is the kind chips, Sort, the layout and New;
     // on a phone one row (the scope chip, Sort as an icon, New), the kind chips under it (Work Tracker 1516).
     const teamMode = mode === 'list' ? 'card' : mode;
+    // The kind chips' row only while it has chips (two kinds or more), or while the first read that counts them loads:
+    // a root of folders alone, or of one kind, keeps no empty row over its list (Work Tracker 1898).
+    const kinds = libraryCounts?.kinds ?? null;
+    const kindRow = kindChipsShown(kinds) ? (
+      <KindChips
+        counts={kinds}
+        total={libraryCounts?.total ?? null}
+        lens={q}
+        parsed={parsed}
+        lensContext={lensContext}
+        onLens={(next) => ctx.navigate(withLens(view, next), { replace: true })}
+      />
+    ) : kinds === null && state.loading && !teamGone ? (
+      <KindChipsPlaceholder />
+    ) : undefined;
     const teamBody =
       mode === 'list' &&
       body &&
@@ -297,16 +324,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       <div ref={root} data-explorer-view={view.kind}>
         <SpacePage space={{ team: view.id }} tab="files" filesCount={libraryTabCount}>
           <PaneHeader
-            leading={
-              <KindChips
-                counts={libraryCounts?.kinds ?? null}
-                total={libraryCounts?.total ?? null}
-                lens={q}
-                parsed={parsed}
-                lensContext={lensContext}
-                onLens={(next) => ctx.navigate(withLens(view, next), { replace: true })}
-              />
-            }
+            leading={kindRow}
             onCreateItem={createItem}
             onCreateFolder={createFolder}
             folderLabel={folderLabel}
@@ -561,7 +579,7 @@ function heading(
           view.team
             ? {
                 name: teamName(view.team) ?? 'Team',
-                onClick: () => navigate({ kind: 'team', id: view.team! }),
+                onClick: () => navigate(teamFilesView(view.team!)),
               }
             : { name: SIDEBAR_LABELS.myWork, onClick: () => navigate({ kind: 'all' }) },
           { name: SIDEBAR_LABELS.trash },
