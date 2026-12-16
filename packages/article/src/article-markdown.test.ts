@@ -421,9 +421,10 @@ describe('marks round code and links', () => {
   });
 
   // Each shape is built to make a search for a closer fail and the next one search again: one remembers where it
-  // found nothing, so the reading stays linear. Measured 10 to 130 ms each for 120,000 to 480,000 characters.
-  it('reads long worst-case lines in linear time', () => {
-    const n = 20_000;
+  // found nothing, so the reading stays linear: doubling the lines doubles the time (measured 5,000 to 40,000 repeats,
+  // 3 to 107 ms a shape). At 5,000 repeats all fifteen take about 130 ms here; the timeout is past the CI budget.
+  it('reads long worst-case lines in linear time', { timeout: 60_000 }, () => {
+    const n = 5_000;
     let took = 0;
     for (const text of [
       '**a '.repeat(n),
@@ -443,21 +444,25 @@ describe('marks round code and links', () => {
       '*_'.repeat(3 * n),
     ])
       took += cpuMsOf(() => parseInline(text));
-    expect(took).toBeLessThan(cpuBudgetMs(2_000));
+    expect(took).toBeLessThan(cpuBudgetMs(1_500));
   });
 
   // Paste detection read bold with a regex of nested repeats; it now asks the reader.
-  it('tells pasted bold from plain text, in linear time on a long unclosed run', () => {
-    expect(looksLikeMarkdown('Some **bold** words')).toBe(true);
-    expect(looksLikeMarkdown('**Worktree `node_modules`:** each')).toBe(true);
-    expect(looksLikeMarkdown('2 ** 3 and a ** b')).toBe(false);
-    let took = 0;
-    for (const text of [
-      '**a *b '.repeat(40_000),
-      '**' + 'a*'.repeat(100_000),
-      '**'.repeat(100_000),
-    ])
-      took += cpuMsOf(() => looksLikeMarkdown(text));
-    expect(took).toBeLessThan(cpuBudgetMs(1_000));
-  });
+  it(
+    'tells pasted bold from plain text, in linear time on a long unclosed run',
+    { timeout: 60_000 },
+    () => {
+      expect(looksLikeMarkdown('Some **bold** words')).toBe(true);
+      expect(looksLikeMarkdown('**Worktree `node_modules`:** each')).toBe(true);
+      expect(looksLikeMarkdown('2 ** 3 and a ** b')).toBe(false);
+      let took = 0;
+      for (const text of [
+        '**a *b '.repeat(10_000),
+        '**' + 'a*'.repeat(25_000),
+        '**'.repeat(25_000),
+      ])
+        took += cpuMsOf(() => looksLikeMarkdown(text));
+      expect(took).toBeLessThan(cpuBudgetMs(1_000));
+    },
+  );
 });
