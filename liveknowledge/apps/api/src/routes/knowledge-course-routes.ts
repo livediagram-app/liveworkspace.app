@@ -11,7 +11,9 @@
 //   PUT    courses/<c>/questions/<q>        change it, or { status: 'live' } to add a suggestion (an Editor in person)
 //   DELETE courses/<c>/questions/<q>        (an Editor)
 //   POST   courses/<c>/draft                Draft for Me: suggestions from the knowledgebase's AI (an Editor)
-//   POST   courses/<c>/answers              the caller's own answer (a person, in person)
+//   POST   courses/<c>/duplicate            a Draft copy: settings, pages, live questions (an Editor)
+//   POST   courses/<c>/answers              the caller's own answer (a person, in person); { preview: true } marks
+//                                           without keeping it (an Editor in person, any state)
 //   POST   courses/<c>/done                 { step }: I've read this step's page (a person, in person)
 //   GET    courses/<c>/results              every learner's progress and answers (?format=csv) (an Editor in person,
 //                                           or an Editor's token)
@@ -27,12 +29,12 @@ import {
   DRAFT_QUESTIONS_MAX,
   QUESTION_EXPLANATION_MAX,
   QUESTION_PROMPT_MAX,
-  SHORT_ANSWER_MAX,
   isCourseAudience,
   isQuestionStyle,
   questionBodyProblem,
   type AnswerMark,
   type AnswerResult,
+  type PreviewAnswerResult,
   type BuilderQuestion,
   type CourseChange,
   type CourseMine,
@@ -44,13 +46,16 @@ import {
   type CourseSummary,
   type DraftResult,
   type LearnerQuestion,
-  type QuestionAnswer,
   type QuestionAuthor,
   type QuestionBody,
-  type QuestionStyle,
 } from '@liveknowledge/api-schema';
-import { draftQuestions, markShortAnswer, pageTextOf } from '../knowledge/course-ai';
-import { answerFits, learnerBody, markAnswer, scoreOf } from '../knowledge/course-marking';
+import {
+  COURSE_MARK_TRIES,
+  draftQuestions,
+  markShortAnswer,
+  pageTextOf,
+} from '../knowledge/course-ai';
+import { cleanAnswer, learnerBody, markAnswer, scoreOf } from '../knowledge/course-marking';
 import {
   addQuestion,
   addStep,
@@ -65,6 +70,7 @@ import {
   learnersOf,
   questionOf,
   questionsOf,
+  triesOf,
   removeQuestion,
   removeStep,
   reorderSteps,
@@ -86,6 +92,7 @@ import {
 } from '../knowledge/courses-store';
 import { pageCreatorOf, readerOf } from '../knowledge/knowledge-caller';
 import { audienceOf, namesOf } from '../knowledge/reading-people';
+import { audienceChoices } from '../knowledge/course-audiences';
 import type { Requirement } from '../knowledge/page-reading';
 import { json, methodNotAllowed } from '../responses';
 import type { DocumentDTO } from '../types';
@@ -106,9 +113,17 @@ type Refusal =
   | 'wrong_style'
   | 'not_signer'
   | 'courses_too_fast'
-  | 'reminded_today';
+  | 'reminded_today'
+  | 'audience_not_allowed'
+  | 'last_step';
 
 const REFUSALS: Record<Refusal, { status: number; message: string }> = {
+  last_step: { status: 409, message: 'A course keeps at least one page. Add another first.' },
+  audience_not_allowed: {
+    status: 403,
+    message:
+      'Everyone in the Team needs a team’s knowledgebase, and The Whole Organisation an admin of its organisation.',
+  },
   forbidden: {
     status: 403,
     message: 'Only an Editor of this knowledgebase may build its courses.',
@@ -276,7 +291,12 @@ async function listCourses(route: KnowledgeRoute): Promise<Response> {
   const rank = (c: CourseSummary) =>
     c.mine.assigned && !c.mine.passed ? 0 : c.mine.started && !c.mine.passed ? 1 : 2;
   out.sort((a, b) => rank(a) - rank(b) || b.updatedAt - a.updatedAt);
-  return json({ courses: out, builds, max: COURSES_MAX } satisfies CoursesResponse);
+  return json({
+    courses: out,
+    builds,
+    max: COURSES_MAX,
+    ...(builds ? { audiences: await audienceChoices(ctx.env, document, person) } : {}),
+  } satisfies CoursesResponse);
 }
 
 function summaryOf(
@@ -328,7 +348,8 @@ function learnerQuestion(
     ...(answer?.mark === 'right' && q.explanation ? { explanation: q.explanation } : {}),
     ...(answer && answer.mark !== 'waiting' && q.passage ? { passage: q.passage } : {}),
     status: q.status,
-    author: q.author,
+    // Who wrote it, by kind and name: never an account id, which a Viewer is not given (share-roles.md).
+    author: { kind: q.author.kind, ...(q.author.name ? { name: q.author.name } : {}) },
     body: learnerBody(q.body, `${person ?? 'guest'}:${q.id}`),
     ...(answer
       ? {
@@ -426,6 +447,7 @@ async function courseAnswer(
     steps: outSteps,
     questions: shownQuestions,
     builds,
+    ...(builds && asBuild ? { audiences: await audienceChoices(ctx.env, document, person) } : {}),
   };
 }
 
@@ -478,6 +500,12 @@ async function changeCourse(route: KnowledgeRoute, course: Course): Promise<Resp
   }
   if (body.audience !== undefined) {
     if (!isCourseAudience(body.audience)) return refused('invalid_change');
+    // Choosing Everyone or The Organisation is checked each time; a course already set to one keeps it.
+    if (body.audience !== 'people' && body.audience !== course.audience) {
+      const choices = await audienceChoices(ctx.env, route.document, personOf(ctx));
+      if (!choices[body.audience === 'everyone' ? 'everyone' : 'organisation'])
+        return refused('audience_not_allowed');
+    }
     patch.audience = body.audience;
     if (body.audience === 'people') {
       const people = body.people;
@@ -540,7 +568,7 @@ function parseQuestionFields(body: Record<string, unknown>, partial: boolean) {
   if (prompt === null) return { problem: `A question is 1 to ${QUESTION_PROMPT_MAX} characters.` };
   const explanation =
     body.explanation === undefined || body.explanation === null || body.explanation === ''
-      ? (body.explanation as null | undefined | '') === undefined
+      ? body.explanation === undefined
         ? undefined
         : null
       : text(body.explanation, QUESTION_EXPLANATION_MAX);
@@ -657,7 +685,7 @@ async function draftRoute(route: KnowledgeRoute, course: Course): Promise<Respon
     document.id,
     { title, text: await pageTextOf(ctx.env, step.tab) },
     count,
-    styles as QuestionStyle[],
+    styles,
     now,
   );
   if (result.outcome !== 'drafted') return json(result satisfies DraftResult);
@@ -730,30 +758,114 @@ async function settleLearner(
   } else if (!passed && learner?.passedAt) await setPassed(ctx.env, course.id, person, null);
 }
 
+/** A new or copied course's audience, as the caller may set it (courses.md "Assigning"): the one asked for while they
+ *  may pick it, else Everyone in the Team for a team's admin, else just the person making it. */
+async function allowedAudience(
+  route: KnowledgeRoute,
+  wanted: Course['audience'],
+  people: readonly string[],
+): Promise<{ audience: Course['audience']; people: string[] }> {
+  const person = personOf(route.ctx);
+  if (wanted === 'people') return { audience: 'people', people: [...people] };
+  const choices = await audienceChoices(route.ctx.env, route.document, person);
+  if (choices[wanted === 'everyone' ? 'everyone' : 'organisation'])
+    return { audience: wanted, people: [] };
+  if (choices.everyone) return { audience: 'everyone', people: [] };
+  return { audience: 'people', people: person ? [person] : [] };
+}
+
+// Duplicate: a Draft copy with the course's settings, its pages in order and its live questions; no due date, nobody's
+// progress (courses.md "The overview").
+async function duplicateRoute(route: KnowledgeRoute, course: Course): Promise<Response> {
+  const { ctx, document } = route;
+  const id = newId();
+  const now = Date.now();
+  const title = `Copy of ${course.title}`.slice(0, COURSE_TITLE_MAX);
+  const by = personOf(ctx) ?? 'agent';
+  const audience = await allowedAudience(route, course.audience, course.people);
+  if (
+    !(await createCourse(
+      ctx.env,
+      { id, title, description: course.description, byAgent: isAgent(ctx), by, ...audience },
+      now,
+    ))
+  )
+    return refused('courses_full');
+  await updateCourse(ctx.env, id, { passMark: course.passMark, aiMarking: course.aiMarking }, now);
+  const [steps, questions] = await Promise.all([
+    stepsOf(ctx.env, course.id),
+    questionsOf(ctx.env, course.id),
+  ]);
+  for (const step of steps) {
+    const copy = newId();
+    await addStep(
+      ctx.env,
+      { id: copy, course: id, tab: step.tab, check: step.check },
+      undefined,
+      now,
+    );
+    for (const q of questions.filter((x) => x.step === step.id && x.status === 'live'))
+      await addQuestion(ctx.env, {
+        id: newId(),
+        course: id,
+        step: copy,
+        prompt: q.prompt,
+        ...(q.explanation ? { explanation: q.explanation } : {}),
+        ...(q.passage ? { passage: q.passage } : {}),
+        body: q.body,
+        status: 'live',
+        author: q.author,
+        createdAt: now,
+      });
+  }
+  console.info('[courses] duplicated', { documentId: document.id, from: course.id, course: id });
+  return json(await courseAnswer(route, (await courseOf(ctx.env, id))!, true), { status: 201 });
+}
+
 async function answerRoute(route: KnowledgeRoute, course: Course): Promise<Response> {
   const { ctx, document } = route;
   const person = personOf(ctx);
   if (!person) return refused('course_needs_person');
-  if (course.state !== 'open') return refused('not_open');
+  const body = await readBody(ctx.request);
+  // Preview as a Learner: an Editor's answer, marked and given back, never kept (courses.md "The overview").
+  const preview = body?.preview === true;
+  if (preview && !buildsOf(route)) return refused('forbidden');
+  if (!preview && course.state !== 'open') return refused('not_open');
   const now = Date.now();
   if (!rate.take(`${document.id} ${person}`, now)) return refused('courses_too_fast');
-  const body = await readBody(ctx.request);
   const question =
     typeof body?.question === 'string' ? await questionOf(ctx.env, body.question) : null;
   if (!question || question.course !== course.id || question.status !== 'live')
     return refused('not_found');
-  const answer = body?.answer as QuestionAnswer | undefined;
-  if (!answer || typeof answer !== 'object' || !answerFits(question.body, answer))
-    return refused('wrong_style');
-  if (
-    (answer.style === 'short_answer' || answer.style === 'fill_the_gap') &&
-    answer.text.length > SHORT_ANSWER_MAX
-  )
-    return refused('invalid_change');
+  // Rebuilt from its own fields, each bounded: a too-long text or list, or another style, is refused.
+  const answer = cleanAnswer(question.body, body?.answer);
+  if (!answer) return refused('wrong_style');
+  if (preview) {
+    // No AI marking and no signer in a preview: those wait, as a learner's would.
+    const mark = markAnswer(question.body, answer);
+    return json({
+      question: learnerQuestion(question, person, {
+        question: question.id,
+        person,
+        step: question.step,
+        answer,
+        mark,
+        tries: 1,
+        at: now,
+      }),
+    } satisfies PreviewAnswerResult);
+  }
   const steps = await stepsOf(ctx.env, course.id);
   const step = steps.find((s) => s.id === question.step)!;
   let mark = markAnswer(question.body, answer);
-  if (question.body.style === 'short_answer' && course.aiMarking && answer.style === 'short_answer')
+  // AI marks a Short Answer for its first COURSE_MARK_TRIES tries; after those it waits for an Editor, so a learner
+  // can't send the model the same question without end.
+  if (
+    question.body.style === 'short_answer' &&
+    course.aiMarking &&
+    answer.style === 'short_answer' &&
+    (await triesOf(ctx.env, question.id, person)) < COURSE_MARK_TRIES
+  )
     mark =
       (await markShortAnswer(
         ctx.env,
@@ -804,7 +916,11 @@ async function doneRoute(route: KnowledgeRoute, course: Course): Promise<Respons
   const body = await readBody(ctx.request);
   const step = (await stepsOf(ctx.env, course.id)).find((s) => s.id === body?.step);
   if (!step || !document.tabs.some((t) => t.id === step.tab)) return refused('not_found');
-  if (step.check !== 'read')
+  // A page with no live questions is finished by reading it, whatever it is set to (Study offers I've Read This there).
+  if (
+    step.check !== 'read' &&
+    (await questionsOf(ctx.env, course.id)).some((q) => q.step === step.id && q.status === 'live')
+  )
     return refused('invalid_change', { message: "This step's questions finish it." });
   await startCourse(ctx.env, course.id, person, now);
   await setStepDone(ctx.env, course.id, step.id, person, true, now);
@@ -904,8 +1020,10 @@ async function resultsRoute(
       questions: questions.filter((q) => q.status === 'live').map(builderQuestion),
     } satisfies CourseResultsResponse);
   const cell = (v: unknown) => {
-    const s = v === undefined || v === null ? '' : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    const raw = typeof v === 'string' || typeof v === 'number' ? String(v) : '';
+    // A name or page title a spreadsheet would run as a formula is kept as text.
+    const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const day = (t?: number) => (t ? new Date(t).toISOString().slice(0, 10) : '');
   const stepNames = live.map((s) => titleOfTab(document, s.tab) ?? 'Page');
@@ -978,6 +1096,7 @@ export function isCoursePath(segments: readonly string[]): boolean {
       segments[5] === 'steps' ||
       segments[5] === 'questions' ||
       segments[5] === 'draft' ||
+      segments[5] === 'duplicate' ||
       segments[5] === 'answers' ||
       segments[5] === 'done' ||
       segments[5] === 'results' ||
@@ -1005,6 +1124,8 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
   if (!isCoursePath(segments)) return null;
   const method = request.method;
   const builds = buildsOf(route);
+  // A guest (no account) sees no courses at all (courses.md "Who can do what"): a person or a token, else not found.
+  if (personOf(ctx) === null && !ctx.token) return refused('not_found');
   if (segments.length === 4) {
     if (method === 'GET') return listCourses(route);
     if (method !== 'POST') return methodNotAllowed();
@@ -1021,10 +1142,13 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
         : (text(body.description, COURSE_DESCRIPTION_MAX) ?? undefined);
     const id = newId();
     const by = personOf(ctx) ?? 'agent';
+    // Everyone in the Team is a team admin's to choose; anyone else's course starts as theirs alone. Written with the
+    // course, so no course is ever, even for a moment, the whole team's that its maker could not make so.
+    const start = await allowedAudience(route, 'everyone', []);
     if (
       !(await createCourse(
         ctx.env,
-        { id, title, description, byAgent: isAgent(ctx), by },
+        { id, title, description, byAgent: isAgent(ctx), by, ...start },
         Date.now(),
       ))
     )
@@ -1067,6 +1191,7 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
     }
     if (method !== 'POST') return methodNotAllowed();
     if (!builds) return refused('forbidden');
+    if (segments[5] === 'duplicate') return duplicateRoute(route, course);
     if (segments[5] === 'steps') {
       const body = await readBody(request);
       const tab = typeof body?.tab === 'string' ? body.tab : '';
@@ -1087,9 +1212,12 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
   if (!builds) return refused('forbidden');
   const id = decodeURIComponent(segments[6]!);
   if (segments[5] === 'steps') {
-    const step = (await stepsOf(ctx.env, course.id)).find((s) => s.id === id);
+    const all = await stepsOf(ctx.env, course.id);
+    const step = all.find((s) => s.id === id);
     if (!step) return refused('not_found');
     if (method === 'DELETE') {
+      // A course always keeps one page (courses.md "Making a course").
+      if (all.length <= 1) return refused('last_step');
       await removeStep(ctx.env, step.id);
       return json(await courseAnswer(route, course, true));
     }

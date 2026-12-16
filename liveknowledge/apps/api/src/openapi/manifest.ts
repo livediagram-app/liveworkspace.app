@@ -967,7 +967,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      'The course, its steps (pages, in order) and its questions. A learner gets each question without its answer key until they answered it; `?as=build` gives whoever builds the keys and the suggestions. A Draft is 404 to everyone else.',
+      'The course, its steps (pages, in order) and its questions. A learner gets each question without its answer key until they answered it; `?as=build` gives whoever builds the keys and the suggestions. A Draft is 404 to everyone else, and every course to a guest.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: 'CourseResponse',
@@ -995,6 +995,18 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     auth: 'clerk',
     tokenUsable: false,
     statuses: [200, 401, 403, 404, 405, 410],
+  },
+  {
+    method: 'POST',
+    path: '/documents/{id}/courses/{courseId}/duplicate',
+    segment: 'documents',
+    tag: 'Knowledge',
+    summary:
+      "A Draft copy of the course: its settings, its pages in order and its live questions; no due date and nobody's progress. Who it is for is kept where the caller may assign it, else narrowed. An Editor. 409 `courses_full` past 50.",
+    auth: 'clerk',
+    tokenUsable: true,
+    responseSchema: 'CourseResponse',
+    statuses: [201, 401, 403, 404, 405, 409, 410],
   },
   {
     method: 'POST',

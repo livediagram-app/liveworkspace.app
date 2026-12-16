@@ -3902,6 +3902,31 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "CourseAudienceChoices": {
+    "additionalProperties": false,
+    "description": "Which audiences whoever builds may pick (courses.md \"Assigning\"): Everyone needs a team's knowledgebase; The Organisation needs that team in an organisation and the caller one of its admins.",
+    "properties": {
+      "everyone": {
+        "type": "boolean"
+      },
+      "organisation": {
+        "type": "boolean"
+      },
+      "organisationName": {
+        "description": "The organisation's name, when it may be picked.",
+        "type": "string"
+      },
+      "teamAdmin": {
+        "description": "Whether the knowledgebase is a team's and the caller one of its admins (or its organisation's): Everyone in the Team then. A team's knowledgebase with `everyone` false is one whose Editor is not its admin.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "everyone",
+      "organisation"
+    ],
+    "type": "object"
+  },
   "CourseChange": {
     "additionalProperties": false,
     "description": "`PUT .../courses/<id>`: any of these. `steps` reorders the steps (every step id, in the new order).",
@@ -4022,6 +4047,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "description": "`GET .../courses/<id>`: the course with its steps and questions, as the caller may see them.",
     "properties": {
+      "audiences": {
+        "$ref": "#/components/schemas/CourseAudienceChoices",
+        "description": "For whoever builds: which audiences they may assign."
+      },
       "builds": {
         "type": "boolean"
       },
@@ -4317,8 +4346,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "CoursesResponse": {
     "additionalProperties": false,
-    "description": "`GET .../courses`: the courses the caller may see, theirs first; `builds` when they may switch to Build.",
+    "description": "`GET .../courses`: the courses the caller may see, theirs first; `builds` when they may switch to Build, and then `audiences`, what they may assign.",
     "properties": {
+      "audiences": {
+        "$ref": "#/components/schemas/CourseAudienceChoices"
+      },
       "builds": {
         "type": "boolean"
       },
@@ -9526,9 +9558,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
-          "signer": {
-            "type": "string"
-          },
           "signerName": {
             "type": "string"
           },
@@ -9542,7 +9571,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "required": [
           "style",
-          "signer",
           "what"
         ],
         "type": "object"

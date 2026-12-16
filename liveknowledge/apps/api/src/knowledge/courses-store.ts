@@ -215,13 +215,23 @@ export async function courseOf(env: DocumentEnv, id: string): Promise<Course | n
 /** A new Draft, while the knowledgebase holds fewer than COURSES_MAX: one statement. */
 export async function createCourse(
   env: DocumentEnv,
-  input: { id: string; title: string; description?: string; byAgent: boolean; by: string },
+  input: {
+    id: string;
+    title: string;
+    description?: string;
+    byAgent: boolean;
+    by: string;
+    /** Who it is for from the start (the column's default is Everyone). */
+    audience?: CourseAudience;
+    people?: readonly string[];
+  },
   now: number,
 ): Promise<boolean> {
   const res = await knowledgeDb(env)
     .prepare(
-      `INSERT INTO courses (id, title, description, pass_mark, by_agent, created_by, created_at, updated_at)
-         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7 WHERE (SELECT COUNT(*) FROM courses) < ?8`,
+      `INSERT INTO courses (id, title, description, pass_mark, by_agent, created_by, created_at, updated_at,
+           audience, people)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?9, ?10 WHERE (SELECT COUNT(*) FROM courses) < ?8`,
     )
     .bind(
       input.id,
@@ -232,6 +242,8 @@ export async function createCourse(
       input.by,
       now,
       COURSES_MAX,
+      input.audience ?? 'everyone',
+      JSON.stringify(input.people ?? []),
     )
     .run();
   return (res.meta.changes ?? 0) > 0;
@@ -448,12 +460,15 @@ export async function updateQuestion(
 ): Promise<void> {
   const sets: string[] = [];
   const values: unknown[] = [];
-  if (patch.prompt !== undefined) (sets.push('prompt = ?'), values.push(patch.prompt));
-  if (patch.explanation !== undefined)
-    (sets.push('explanation = ?'), values.push(patch.explanation));
-  if (patch.passage !== undefined) (sets.push('passage = ?'), values.push(patch.passage));
-  if (patch.body !== undefined) (sets.push('body = ?'), values.push(JSON.stringify(patch.body)));
-  if (patch.status !== undefined) (sets.push('status = ?'), values.push(patch.status));
+  const set = (column: string, value: unknown) => {
+    sets.push(`${column} = ?`);
+    values.push(value);
+  };
+  if (patch.prompt !== undefined) set('prompt', patch.prompt);
+  if (patch.explanation !== undefined) set('explanation', patch.explanation);
+  if (patch.passage !== undefined) set('passage', patch.passage);
+  if (patch.body !== undefined) set('body', JSON.stringify(patch.body));
+  if (patch.status !== undefined) set('status', patch.status);
   if (sets.length === 0) return;
   await knowledgeDb(env)
     .prepare(`UPDATE course_questions SET ${sets.join(', ')} WHERE id = ?`)
@@ -500,6 +515,15 @@ export async function answersOf(
     tries: r.tries,
     at: r.at,
   }));
+}
+
+/** How many times the person has answered the question: 0 before their first. */
+export async function triesOf(env: DocumentEnv, question: string, person: string): Promise<number> {
+  const row = await knowledgeDb(env)
+    .prepare('SELECT tries FROM course_answers WHERE question = ? AND person = ?')
+    .bind(question, person)
+    .first<{ tries: number }>();
+  return row?.tries ?? 0;
 }
 
 /** The person's answer: a first answer, or another try (its count goes up). */

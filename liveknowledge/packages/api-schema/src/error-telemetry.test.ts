@@ -24,6 +24,12 @@ describe('errorTypeToken', () => {
 });
 
 describe('apiRouteLabel', () => {
+  it("names a course's part, never its id", () => {
+    expect(apiRouteLabel('POST', '/api/documents/d1/courses/c1/answers')).toBe(
+      'Post.Documents.Courses.Answers',
+    );
+  });
+
   it('keeps the resource and route words, drops ids', () => {
     expect(apiRouteLabel('PUT', '/api/documents/0b7c5f9e-1111/tabs/abc123')).toBe(
       'Put.Documents.Tabs',

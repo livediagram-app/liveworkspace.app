@@ -544,6 +544,18 @@ const V52 = agentSeenPersonSchemaStep;
 // course, its steps, questions, and each learner's answers, finished steps and start and pass. Additive.
 const V53 = coursesSchemaStep;
 
+// Step 54: a finished step's `again` (Read Again reaching courses), for a room whose courses tables were made before
+// it was part of step 53. Asks before the ALTER, so it is safe however far a room got.
+const V54 = (exec: Exec) => {
+  const have = new Set(
+    exec('PRAGMA table_info(course_step_done)')
+      .toArray()
+      .map((c) => String(c.name)),
+  );
+  if (have.size > 0 && !have.has('again'))
+    exec('ALTER TABLE course_step_done ADD COLUMN again INTEGER NOT NULL DEFAULT 0');
+};
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -590,6 +602,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V51,
   V52,
   V53,
+  V54,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

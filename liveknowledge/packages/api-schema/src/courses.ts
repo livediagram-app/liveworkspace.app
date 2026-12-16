@@ -118,7 +118,8 @@ export type LearnerBody =
   | { style: 'short_answer' }
   | { style: 'spot_it'; passages: Choice[] }
   | { style: 'confirm_read' }
-  | { style: 'sign_off'; signer: string; signerName?: string; what: string };
+  // Who signs is named, never their account id: a learner reads the knowledgebase as a Viewer may.
+  | { style: 'sign_off'; signerName?: string; what: string };
 
 /** A learner's answer, by style. */
 export type QuestionAnswer =
@@ -206,8 +207,26 @@ export type CourseSummary = {
   updatedAt: number;
 };
 
-/** `GET .../courses`: the courses the caller may see, theirs first; `builds` when they may switch to Build. */
-export type CoursesResponse = { courses: CourseSummary[]; builds: boolean; max: number };
+/** Which audiences whoever builds may pick (courses.md "Assigning"): Everyone needs a team's knowledgebase; The
+ *  Organisation needs that team in an organisation and the caller one of its admins. */
+export type CourseAudienceChoices = {
+  everyone: boolean;
+  organisation: boolean;
+  /** Whether the knowledgebase is a team's and the caller one of its admins (or its organisation's): Everyone in the
+   *  Team then. A team's knowledgebase with `everyone` false is one whose Editor is not its admin. */
+  teamAdmin?: boolean;
+  /** The organisation's name, when it may be picked. */
+  organisationName?: string;
+};
+
+/** `GET .../courses`: the courses the caller may see, theirs first; `builds` when they may switch to Build, and then
+ *  `audiences`, what they may assign. */
+export type CoursesResponse = {
+  courses: CourseSummary[];
+  builds: boolean;
+  max: number;
+  audiences?: CourseAudienceChoices;
+};
 
 /** `GET .../courses/<id>`: the course with its steps and questions, as the caller may see them. */
 export type CourseResponse = {
@@ -219,6 +238,8 @@ export type CourseResponse = {
   /** Learner questions, or builder questions with `?as=build` for whoever builds. */
   questions: (LearnerQuestion | BuilderQuestion)[];
   builds: boolean;
+  /** For whoever builds: which audiences they may assign. */
+  audiences?: CourseAudienceChoices;
 };
 
 /** `POST .../courses`: a new course, a Draft. */
@@ -267,6 +288,9 @@ export type AnswerResult = {
   step: CourseStep;
   mine: CourseMine;
 };
+
+/** `POST .../answers` with `preview: true`: an Editor's answer in Preview as a Learner, marked and never kept. */
+export type PreviewAnswerResult = { question: LearnerQuestion };
 
 /** `POST .../courses/<id>/draft`: Draft for Me on a step. */
 export type DraftRequest = { step: string; count?: number; styles?: QuestionStyle[] };

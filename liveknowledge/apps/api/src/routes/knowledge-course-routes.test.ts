@@ -56,7 +56,8 @@ beforeEach(async () => {
   fake = stubAccounts();
   kit = await knowledgeKit(ACCOUNTS_ON);
   kit.db.sql.prepare(`UPDATE document SET team_id = ? WHERE id = 'kb'`).run(TEAM);
-  fake.teams.set(TEAM, [member(OWNER, 'Olu'), member('user_p', 'Priya')]);
+  // Olu edits the knowledgebase and runs the team, so their courses may be Everyone's (courses.md "Assigning").
+  fake.teams.set(TEAM, [{ ...member(OWNER, 'Olu'), role: 'admin' }, member('user_p', 'Priya')]);
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -318,5 +319,63 @@ describe('learning', () => {
     const one = list.courses.find((c) => c.id === id)!;
     expect(one.counts).toEqual({ assigned: 2, started: 0, passed: 0 });
     expect(JSON.stringify(list)).not.toContain('Priya');
+  });
+});
+
+describe('guarding', () => {
+  it('shows a guest no courses at all', async () => {
+    const { id } = await course();
+    for (const who of ['link', 'edit-link'] as const) {
+      expect(await errorOf(await kit.call(who, 'GET', base)), who).toBe('not_found');
+      expect(await errorOf(await kit.call(who, 'GET', `${base}/${id}`)), who).toBe('not_found');
+    }
+  });
+
+  it("starts an Editor's course as theirs alone when they don't run the team, and keeps it so when copied", async () => {
+    fake.teams.set(TEAM, [member(OWNER, 'Olu'), member('user_p', 'Priya')]);
+    const made = await (
+      await kit.call('editor', 'POST', base, { title: 'Mine' })
+    ).json<CourseResponse>();
+    expect(made.course).toMatchObject({ audience: 'people', people: [OWNER] });
+    const copy = await (
+      await kit.call('editor', 'POST', `${base}/${made.course.id}/duplicate`)
+    ).json<CourseResponse>();
+    expect(copy.course).toMatchObject({ audience: 'people', people: [OWNER] });
+    const widened = await kit.call('editor', 'PUT', `${base}/${made.course.id}`, {
+      audience: 'everyone',
+    });
+    expect(await errorOf(widened)).toBe('audience_not_allowed');
+  });
+
+  it('keeps only what an answer is, and refuses one too long', async () => {
+    const { id, q } = await course();
+    const padded = await kit.call('viewer', 'POST', `${base}/${id}/answers`, {
+      question: q.id,
+      answer: { style: 'multiple_choice', picked: ['b'], pad: 'x'.repeat(5000) },
+    });
+    expect(padded.status).toBe(200);
+    const results = await (
+      await kit.call('editor', 'GET', `${base}/${id}/results`)
+    ).json<CourseResultsResponse>();
+    expect(JSON.stringify(results)).not.toContain('xxxx');
+    const tooMany = await kit.call('viewer', 'POST', `${base}/${id}/answers`, {
+      question: q.id,
+      answer: { style: 'multiple_choice', picked: Array.from({ length: 50 }, (_, i) => `o${i}`) },
+    });
+    expect(await errorOf(tooMany)).toBe('wrong_style');
+  });
+
+  it("gives a learner no account ids, and keeps a spreadsheet from running a learner's name", async () => {
+    const { id } = await course();
+    const learner = await (await kit.call('viewer', 'GET', `${base}/${id}`)).text();
+    expect(learner).not.toContain(OWNER);
+    fake.teams.set(TEAM, [
+      { ...member(OWNER, 'Olu'), role: 'admin' },
+      member('user_p', '=HYPERLINK("http://x")'),
+    ]);
+    __forgetReadingTeams();
+    const csv = await (await kit.call('editor', 'GET', `${base}/${id}/results?format=csv`)).text();
+    expect(csv).not.toMatch(/(^|,)=HYPERLINK/m);
+    expect(csv).toContain(`"'=HYPERLINK(""http://x"")"`);
   });
 });

@@ -176,6 +176,13 @@ export function stubAccounts(): FakeAccounts {
           }));
         return answer({ teams });
       }
+      case '/teams/organisation': {
+        // A team's organisation for one person: none here, and its admins are the joined members with role admin.
+        const people = fake.teams.get(body.teamId as string);
+        const me = people?.find((p) => p.userId === body.userId && p.status === 'joined');
+        if (!me) return answer({ error: 'not_found' }, 404);
+        return answer({ organisation: null, admin: false, teamAdmin: me.role === 'admin' });
+      }
       case '/teams/members': {
         const members = fake.teams.get(body.teamId as string);
         if (!members) return answer({ error: 'not_found' }, 404);

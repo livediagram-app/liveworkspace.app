@@ -1,6 +1,8 @@
 // Marking a learner's answer, and the question as a learner sees it (docs/specs/030-knowledgebase/courses.md
 // "Question styles"). Pure: the routes store the mark; Short Answer's AI mark is course-ai.ts's.
 import {
+  QUESTION_OPTIONS_MAX,
+  SHORT_ANSWER_MAX,
   gapText,
   type AnswerMark,
   type Choice,
@@ -11,6 +13,64 @@ import {
 
 const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && new Set(a).size === a.length && a.every((x) => b.includes(x));
+
+// An id in an answer (an option's, an item's, a pair's): the bodies' own ids are short.
+const ID_MAX = 64;
+const isId = (v: unknown): v is string =>
+  typeof v === 'string' && v.length > 0 && v.length <= ID_MAX;
+const ids = (v: unknown): string[] | null =>
+  Array.isArray(v) && v.length <= QUESTION_OPTIONS_MAX && v.every(isId) ? v : null;
+
+/**
+ * The answer as it is kept: rebuilt from the fields its style has, each bounded, so nothing else a request carries is
+ * stored (no padding, no extra fields). Null for anything that doesn't fit the question's style: refused, never marked.
+ */
+export function cleanAnswer(body: QuestionBody, raw: unknown): QuestionAnswer | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const a = raw as Record<string, unknown>;
+  const text = () =>
+    typeof a.text === 'string' && a.text.trim().length > 0 && a.text.length <= SHORT_ANSWER_MAX
+      ? a.text
+      : null;
+  const fits = (answer: QuestionAnswer | null) =>
+    answer && answerFits(body, answer) ? answer : null;
+  switch (a.style) {
+    case 'multiple_choice':
+    case 'scenario': {
+      const picked = ids(a.picked);
+      return picked ? fits({ style: a.style, picked }) : null;
+    }
+    case 'true_false':
+      return typeof a.value === 'boolean' ? fits({ style: 'true_false', value: a.value }) : null;
+    case 'put_in_order': {
+      const order = ids(a.order);
+      return order ? fits({ style: 'put_in_order', order }) : null;
+    }
+    case 'match_pairs': {
+      if (!a.pairs || typeof a.pairs !== 'object' || Array.isArray(a.pairs)) return null;
+      const entries = Object.entries(a.pairs as Record<string, unknown>);
+      if (entries.length > QUESTION_OPTIONS_MAX || !entries.every(([k, v]) => isId(k) && isId(v)))
+        return null;
+      return fits({
+        style: 'match_pairs',
+        pairs: Object.fromEntries(entries) as Record<string, string>,
+      });
+    }
+    case 'fill_the_gap':
+    case 'short_answer': {
+      const t = text();
+      return t === null ? null : fits({ style: a.style, text: t });
+    }
+    case 'spot_it':
+      return isId(a.picked) ? fits({ style: 'spot_it', picked: a.picked }) : null;
+    case 'confirm_read':
+      return a.confirmed === true ? fits({ style: 'confirm_read', confirmed: true }) : null;
+    case 'sign_off':
+      return a.request === true ? fits({ style: 'sign_off', request: true }) : null;
+    default:
+      return null;
+  }
+}
 
 /** Whether the answer fits the body's style: an answer of another style is refused, never marked. */
 export function answerFits(body: QuestionBody, answer: QuestionAnswer): boolean {
@@ -128,8 +188,7 @@ export function learnerBody(body: QuestionBody, seed: string): LearnerBody {
     case 'sign_off':
       return {
         style: body.style,
-        signer: body.signer,
-        signerName: body.signerName,
+        ...(body.signerName ? { signerName: body.signerName } : {}),
         what: body.what,
       };
   }

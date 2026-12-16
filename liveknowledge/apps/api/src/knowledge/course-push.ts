@@ -3,12 +3,16 @@
 // each course's audience, who asked it to be completed and when, and each learner's progress. The index resolves
 // Everyone and The Organisation to people and makes the Inbox rows. Owed a minute after any change a course takes
 // (COURSES_OWED), run off the request's path, retried after COURSES_RETRY_MS while the index is away.
+import { reportServerEvent } from '../server-telemetry';
 import { isAccountId } from '@liveworkspace/auth-client';
 import { pushFailureOf } from '@liveworkspace/index-app';
 import {
+  COURSE_ASKER_NAME_MAX,
+  COURSE_DESCRIPTION_MAX,
   COURSE_LEARNERS_MAX,
   COURSE_PEOPLE_MAX,
   COURSES_PUSH_MAX,
+  COURSE_TITLE_MAX,
   type CourseLearnerPush,
   type CoursePush,
 } from '@liveworkspace/index-client';
@@ -28,8 +32,6 @@ import {
 
 /** How long a failed push waits before it is tried again. */
 export const COURSES_RETRY_MS = 5 * 60_000;
-const TITLE_MAX = 120;
-const NAME_MAX = 80;
 
 /** One open course as the push carries it; null for one with no page left to take. */
 export function coursePushOf(
@@ -63,13 +65,22 @@ export function coursePushOf(
       : undefined;
   return {
     id: course.id,
-    title: course.title.slice(0, TITLE_MAX),
+    title: course.title.slice(0, COURSE_TITLE_MAX),
+    // What it covers, for a team's and an organisation's Courses tab.
+    ...(course.description?.trim()
+      ? { description: course.description.trim().slice(0, COURSE_DESCRIPTION_MAX) }
+      : {}),
     steps: live.size,
     ...(course.dueAt ? { dueAt: course.dueAt } : {}),
     audience: course.audience,
     ...(people ? { people } : {}),
     ...(course.askedBy && isAccountId(course.askedBy)
-      ? { askedBy: { id: course.askedBy, name: (askedByName ?? '').slice(0, NAME_MAX) } }
+      ? {
+          askedBy: {
+            id: course.askedBy,
+            name: (askedByName ?? '').slice(0, COURSE_ASKER_NAME_MAX),
+          },
+        }
       : {}),
     askedAt: course.askedAt ?? course.updatedAt,
     learners: learnerPushes,
@@ -128,6 +139,7 @@ export async function pushCourses(
     // An item the index does not hold takes no push.
     if (pushFailureOf(error) === 'gone') return null;
     console.warn('[courses] push failed', { documentId, error: String(error) });
+    await reportServerEvent(env, 'Error', 'Warning', 'Courses.PushFailed').catch(() => {});
     return now + COURSES_RETRY_MS;
   }
 }
