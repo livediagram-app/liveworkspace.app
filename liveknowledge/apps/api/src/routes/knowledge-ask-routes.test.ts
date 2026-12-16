@@ -542,6 +542,10 @@ describe('Insights', () => {
       const kit = await knowledgeKit(withSecret);
       await kit.call('agent', 'GET', '/api/documents/kb/tabs/deploys');
       await kit.call('agent', 'GET', '/api/documents/kb/tabs/deploys');
+      // An agent's gap is its report_gap; its empty search logs no question (Work Tracker 1884).
+      await kit.call('agent', 'POST', '/api/documents/kb/questions', {
+        question: 'parental leave',
+      });
       await kit.call('agent', 'GET', '/api/documents/kb/search?q=parental+leave');
       await kit.call('viewer', 'POST', '/api/documents/kb/questions', {
         question: 'Parental leave?',
