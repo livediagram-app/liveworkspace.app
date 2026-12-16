@@ -39,7 +39,8 @@ export const REFUSALS: Record<Refusal, { status: number; message: string }> = {
   audience_not_allowed: {
     status: 403,
     message:
-      'Everyone in the Team needs a team’s knowledgebase, and The Whole Organisation an admin of its organisation.',
+      'Everyone in the Team is for an admin of the knowledgebase’s team, and The Whole Organisation for an admin of its ' +
+      'organisation, each in person (never through a token). Chosen People is open to any Editor.',
   },
   forbidden: {
     status: 403,
