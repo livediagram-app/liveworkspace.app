@@ -3,6 +3,12 @@
 export { AccountMenu, type GuestAccount, SETTINGS_HREF } from './AccountMenu';
 export { AppAccountMenu } from './AppAccountMenu';
 export {
+  EXPLORER_ITEM_HINT,
+  EXPLORER_ITEM_LABEL,
+  ExplorerIcon,
+  explorerHrefHere,
+} from './explorer-item';
+export {
   appAccountOf,
   appSignInHref,
   appSignOut,

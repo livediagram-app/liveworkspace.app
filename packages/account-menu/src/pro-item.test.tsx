@@ -90,7 +90,11 @@ describe('the account menu, with Pro', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['SettingsProfile, emails, API tokens', 'Sign OutEvery app in this browser']);
+    ).toEqual([
+      'ExplorerYour work in every app',
+      'SettingsProfile, emails, API tokens',
+      'Sign OutEvery app in this browser',
+    ]);
     expect(calls).toEqual([]);
   });
 

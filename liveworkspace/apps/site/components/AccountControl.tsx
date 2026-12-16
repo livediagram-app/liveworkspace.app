@@ -89,7 +89,6 @@ export function AccountControl({
           fullName={session.fullName}
           colour={session.colour}
           picture={session.picture}
-          explorerHref="/explorer"
           onOpenSettings={panel.onOpen}
           onPrepareSettings={panel.onPrepare}
           onSignOut={signOut}
