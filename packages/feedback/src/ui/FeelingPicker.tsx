@@ -90,7 +90,7 @@ export function FeelingPicker({
               <path d={face.mouth} />
             </svg>
             <span
-              className={`whitespace-nowrap text-xs font-medium leading-4 max-sm:tracking-tight ${on ? '' : 'text-slate-700 dark:text-slate-200'}`}
+              className={`whitespace-nowrap text-xs font-medium leading-4 max-sm:tracking-tighter ${on ? '' : 'text-slate-700 dark:text-slate-200'}`}
             >
               {feeling}
             </span>
