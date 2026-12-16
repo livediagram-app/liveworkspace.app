@@ -5,8 +5,11 @@ import {
   mergeActivity,
   recentFilterKeeps,
   recentGroups,
+  recentWho,
   shortWhen,
 } from './recent-activity';
+import { automaticPresenceColour } from '@liveworkspace/settings/presence';
+import { makersOf } from '@/components/knowledge/PageMakersStack';
 
 // docs/specs/030-knowledgebase/sidebar-views.md "Recent".
 const at = (y: number, m: number, d: number, h = 12, min = 0) =>
@@ -75,11 +78,53 @@ describe('Recent', () => {
   });
 });
 
-describe('initialOf', () => {
-  it('gives a person two initials and an agent one', async () => {
-    const { initialOf } = await import('./recent-activity');
-    expect(initialOf('Olu Adeyemi')).toBe('OA');
-    expect(initialOf('priya')).toBe('P');
-    expect(initialOf('Coding Agent', true)).toBe('C');
+describe('who a row names (Work Tracker 1900)', () => {
+  it('draws a person on their own colour, else the one Automatic picks, and the caller as "You"', () => {
+    expect(
+      recentWho({ actor: { name: 'Ada Lovelace', agent: false, color: '#84cc16' }, mine: false }),
+    ).toEqual({
+      label: 'Ada Lovelace',
+      name: 'Ada Lovelace',
+      ai: false,
+      color: '#84cc16',
+    });
+    const own = recentWho({ actor: { name: 'Ada Lovelace', agent: false }, mine: true });
+    expect(own).toMatchObject({ label: 'You', name: 'Ada Lovelace', ai: false });
+    expect(own.color).toBe(automaticPresenceColour('Ada Lovelace').value);
+    // A colour that is not a colour is never drawn.
+    expect(
+      recentWho({ actor: { name: 'Ada', agent: false, color: 'red;}' }, mine: false }).color,
+    ).toBe(automaticPresenceColour('Ada').value);
+  });
+
+  it('names an agent for its owner, on the owner’s colour, as the page header does', () => {
+    const who = recentWho({
+      actor: { name: 'Claude', agent: true, owner: 'Ada', color: '#84cc16' },
+      mine: false,
+    });
+    expect(who).toEqual({
+      label: 'Claude for Ada',
+      name: 'Claude for Ada',
+      ai: true,
+      color: '#84cc16',
+    });
+    expect(
+      makersOf([{ by: 'u', at: 1, kind: 'ai', agent: 'Claude' }], () => 'Ada', { u: '#84cc16' })[0],
+    ).toMatchObject({ name: who.name, color: who.color });
+    // The owner's colour from their name when they chose none.
+    expect(
+      recentWho({ actor: { name: 'Claude', agent: true, owner: 'Ada' }, mine: false }).color,
+    ).toBe(automaticPresenceColour('Ada').value);
+  });
+
+  it('keeps an agent whose owner nobody can name on the brand tint, under its own name', () => {
+    expect(
+      recentWho({ actor: { name: 'Claude', agent: true, color: '#84cc16' }, mine: true }),
+    ).toEqual({
+      label: 'Claude',
+      name: 'Claude',
+      ai: true,
+    });
+    expect(recentWho({ actor: { name: '', agent: true }, mine: false }).name).toBe('An Agent');
   });
 });

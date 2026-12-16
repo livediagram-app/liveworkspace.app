@@ -1,6 +1,8 @@
 // Recent's rows in words (docs/specs/030-knowledgebase/sidebar-views.md "Recent"): what happened, when in a few
 // characters, the day groups, and the filters. Pure.
 import type { ActivityEntry } from '@liveknowledge/api-schema';
+import { presenceColourOf } from '@liveworkspace/settings/presence';
+import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import type { RecentFilter } from './sidebar-view-store';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -103,12 +105,32 @@ export function recentEmptyLine(filter: RecentFilter): string {
   }
 }
 
-/** A person's two initials, as their avatar shows them ("Olu Adeyemi" is OA); an agent's first letter. */
-export function initialOf(name: string, agent = false): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const first = words[0]?.[0] ?? '?';
-  const last = !agent && words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : '';
-  return `${first}${last}`.toUpperCase();
+/** Who a row names, as the page header's makers name them (page-surface.md "Who made the page", Work Tracker 1900):
+ *  `label` is what the row says ("You" for the caller's own), `name` the disc's; a person on their colour (their own,
+ *  else the one Automatic picks from their name), an agent "Claude for Ada" on its owner's, and an agent whose owner
+ *  nobody can name by its own name with no colour, so the disc keeps the brand tint. */
+export function recentWho(e: Pick<ActivityEntry, 'actor' | 'mine'>): {
+  label: string;
+  name: string;
+  ai: boolean;
+  color?: string;
+} {
+  const { actor } = e;
+  if (actor.agent) {
+    const name = agentForPerson(actor.name, actor.owner, 'An Agent');
+    return {
+      label: name,
+      name,
+      ai: true,
+      ...(actor.owner ? { color: presenceColourOf(actor.owner, actor.color) } : {}),
+    };
+  }
+  return {
+    label: e.mine ? 'You' : actor.name,
+    name: actor.name,
+    ai: false,
+    color: presenceColourOf(actor.name, actor.color),
+  };
 }
 
 /** The rows of a newer read and the rows already held, one each, newest first: a refresh adds to the top. */
