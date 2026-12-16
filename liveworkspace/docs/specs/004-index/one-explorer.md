@@ -1751,8 +1751,8 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
   The app's silent sign-in runs on the page, as in the app's editor.
 - **The header.** The liveworkspace logo leads to liveworkspace.app, the app's logo to the app's home, and the
   account menu is the app's: Sign In and Sign Out are the app's, and its Settings opens the Settings panel here,
-  in place. The logo's site switcher marks the app and keeps the person on the Explorer: each row opens that
-  site's Explorer at the same view ([site-switcher.md](../010-site/site-switcher.md#on-an-explorer-page)).
+  in place. The logo's site switcher marks the app, and each row opens that site's landing page
+  ([site-switcher.md](../010-site/site-switcher.md#on-an-explorer-page)).
 - **Links.** Items of that app open on the same origin; other apps' items open on their own sites.
   Nothing in Settings links away: the Account section's Profile, Sign-in Methods, API Tokens and Your Data
   draw in place, over the app's token ([site.md "Settings"](../010-site/site.md#settings)), and the Explorer's

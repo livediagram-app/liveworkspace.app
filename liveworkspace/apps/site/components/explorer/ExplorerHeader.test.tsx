@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { APP_SITES, PLATFORM_SITE } from '@liveworkspace/sites';
 
 // The Explorer's header (liveworkspace/docs/specs/010-site/site.md "The Explorer", The header): in no app it carries
 // the site header's Product and Support menus, from a chunk of their own; opened for an app, or on an app's own
@@ -12,10 +13,8 @@ vi.mock('@/lib/explorer/page-app', async (original) => ({
   ...(await original<typeof import('@/lib/explorer/page-app')>()),
   pageApp: () => page.app,
 }));
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/explorer',
-  useSearchParams: () => new URLSearchParams(),
-}));
+// HeaderMenus reads the path.
+vi.mock('next/navigation', () => ({ usePathname: () => '/explorer' }));
 vi.mock('@/components/AccountControl', () => ({ AccountControl: () => null }));
 vi.mock('@/components/explorer/AppAccountControl', () => ({ AppAccountControl: () => null }));
 vi.mock('@/components/HeaderMenus', async (original) => {
@@ -65,6 +64,23 @@ describe('ExplorerHeader', () => {
     expect(await screen.findByRole('button', { name: 'Product' })).toBeTruthy();
     const scope = screen.getByRole('group', { name: 'Which apps' });
     expect(scope.parentElement!.className).toContain('ml-auto');
+  });
+
+  // Every app's Explorer is this one, on liveworkspace.app, so a row to an app's Explorer only reloaded the page: each
+  // row leads to that site's landing page instead, liveworkspace marked as the one you're on (Work Tracker 1866).
+  it("leads each site's row in the logo's switcher to its landing page", async () => {
+    const ExplorerHeader = await load();
+    render(<ExplorerHeader app="liveplanner" search={null} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Switch site' }));
+    const menu = await screen.findByRole('menu', { name: 'liveworkspace sites' });
+    const rows = [...menu.querySelectorAll('[role=menuitem]')];
+    expect(rows.map((row) => row.getAttribute('href'))).toEqual(
+      [...APP_SITES, PLATFORM_SITE].map((site) => site.url),
+    );
+    for (const row of rows) expect(row.getAttribute('href')).not.toContain('/explorer');
+    expect(menu.querySelector('[aria-current="page"]')!.getAttribute('href')).toBe(
+      PLATFORM_SITE.url,
+    );
   });
 
   it('fetches nothing for them on an app’s own address', async () => {

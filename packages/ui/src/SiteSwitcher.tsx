@@ -9,9 +9,10 @@
 // chevron as a menu button from the keyboard (docs/specs/004-interface-design/menus.md). A tap on the
 // logo (a touch press, told by its pointerdown, so an iPad's trackpad still clicks) opens the card instead
 // of following it, and the current site's row then leads where the logo did, so home is two taps; a mouse click or Enter on the logo still follows it. Links are plain <a> to each site's
-// own origin: every site is a different one, at its home unless the header says where (`hrefFor`: the Explorer's
-// header keeps the person on the Explorer, @liveworkspace/sites explorerSwitchHref). Each product binds it to its app (its SiteSwitcher), whose
-// prism every row's mark is drawn in, tinted with that row's accent.
+// own origin: every site is a different one, at its home (its landing page, the Explorer's header too: Work Tracker
+// 1866) unless the header says where (`hrefFor`: the Community's header leads to each site's Community). A row that
+// leads to the page already open only closes the card, never reloads it. Each product binds it to its app (its
+// SiteSwitcher), whose prism every row's mark is drawn in, tinted with that row's accent.
 
 import { BrandMark, type BrandApp } from '@liveworkspace/brand';
 import {
@@ -24,6 +25,7 @@ import {
 } from '@liveworkspace/sites';
 import {
   memo,
+  useCallback,
   useRef,
   useState,
   useSyncExternalStore,
@@ -44,6 +46,20 @@ const noHost = () => '';
 // The open menu's name. Given to useMenu: an aria-label on the surface itself is overwritten by its trigger's name.
 const MENU_LABEL = 'liveworkspace sites';
 const LOGO_SLOT: CSSProperties = { display: 'contents' };
+
+/** Whether `href`, read against the page's address, is the page already open: the same origin, path and query (the
+ *  hash aside, which moves within the page rather than loading it). */
+export function isThisPage(href: string): boolean {
+  const here = new URL(window.location.href);
+  const there = new URL(href, here);
+  return (
+    there.origin === here.origin && there.pathname === here.pathname && there.search === here.search
+  );
+}
+
+// A click that opens the link elsewhere (a new tab or window), which a row never cancels.
+const opensElsewhere = (e: MouseEvent) =>
+  e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
 
 export function SiteSwitcher({
   app,
@@ -80,6 +96,15 @@ export function SiteSwitcher({
     label: MENU_LABEL,
   });
   useClickOutside(ref, close, open);
+  // A row picked: the card closes, and a row that leads to this very page (the current site's, on its home) goes
+  // nowhere rather than reloading it (Work Tracker 1866).
+  const onPick = useCallback(
+    (e: MouseEvent<HTMLAnchorElement>) => {
+      if (!opensElsewhere(e) && isThisPage(e.currentTarget.href)) e.preventDefault();
+      close();
+    },
+    [close],
+  );
   // The page's host, in the browser only: a staging page links each site's staging origin (siteHrefFrom). The server's
   // markup has none, since the static pages are built once for production and staging.
   const host = useSyncExternalStore(subscribeNever, pageHost, noHost);
@@ -157,13 +182,13 @@ export function SiteSwitcher({
             site={shown}
             href={hrefOf(shown)}
             isCurrent={shown.id === current}
-            onPick={close}
+            onPick={onPick}
           />
           <AccountStrip
             app={app}
             href={hrefOf(PLATFORM_SITE)}
             isCurrent={current === PLATFORM_SITE.id}
-            onPick={close}
+            onPick={onPick}
           />
           <div className="grid content-start gap-px p-1.5 min-[360px]:max-sm:grid-cols-2 sm:order-first sm:border-r sm:border-slate-200 sm:dark:border-slate-700">
             {APP_SITES.map((site) => (
@@ -173,7 +198,7 @@ export function SiteSwitcher({
                 site={site}
                 href={hrefOf(site)}
                 current={current}
-                onPick={close}
+                onPick={onPick}
                 onShow={setPreview}
               />
             ))}
@@ -186,7 +211,7 @@ export function SiteSwitcher({
               site={PLATFORM_SITE}
               href={hrefOf(PLATFORM_SITE)}
               current={current}
-              onPick={close}
+              onPick={onPick}
               onShow={setPreview}
               phoneHidden
             />
@@ -225,7 +250,7 @@ function SitePreview({
   site: Site;
   href: string;
   isCurrent: boolean;
-  onPick: () => void;
+  onPick: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <a
@@ -267,7 +292,7 @@ const AccountStrip = memo(function AccountStrip({
   app: BrandApp;
   href: string;
   isCurrent: boolean;
-  onPick: () => void;
+  onPick: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <a
@@ -310,7 +335,7 @@ const SiteRow = memo(function SiteRow({
   site: Site;
   href: string;
   current: SiteId;
-  onPick: () => void;
+  onPick: (e: MouseEvent<HTMLAnchorElement>) => void;
   onShow: (site: Site) => void;
   // Seen only above `sm` (a phone shows the AccountStrip instead); a screen reader still has it.
   phoneHidden?: boolean;

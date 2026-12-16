@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { explorerSwitchHref } from '@liveworkspace/sites';
 import { SiteSwitcher } from './SiteSwitcher';
 
 // The switcher's links follow the page's environment (liveworkspace/docs/specs/010-site/site-switcher.md): a staging page links each
@@ -62,12 +61,8 @@ describe("the site switcher's links in each environment", () => {
     for (const live of PRODUCTION) expect(links).not.toContain(live);
   });
 
-  it("keeps an Explorer link's view and query on staging", () => {
-    expect(
-      linksOn(
-        'https://staging.liveplanner.app/explorer/inbox',
-        explorerSwitchHref('/explorer/inbox', '?id=t1'),
-      ),
-    ).toEqual(STAGING.map((origin) => `${origin}/explorer/inbox?id=t1`));
+  // On the Explorer each row is the site's landing page, never its Explorer (Work Tracker 1866).
+  it('links each staging landing page from a staging Explorer page', () => {
+    expect(linksOn('https://staging.liveworkspace.app/explorer/inbox?id=t1')).toEqual(STAGING);
   });
 });

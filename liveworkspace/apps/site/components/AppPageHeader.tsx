@@ -10,7 +10,7 @@
 // On an app's own address (lib/explorer/page-app.ts) the page is the app's: the liveworkspace logo leads to
 // liveworkspace.app, the app's logo to the app's home on this address, and the account control is the app's session.
 // The switcher marks the app whose address this is, else liveworkspace, and each site's row leads where the page says
-// (`hrefFor`: the same page on that site), else to that site's home.
+// (`hrefFor`: the Community's, that site's Community), else to that site's home.
 
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { SiteSwitcher } from '@livediagram/ui';
@@ -51,7 +51,7 @@ export function AppPageHeader({
   menus?: ReactNode;
   // What stands just before the account control (the Explorer's Which apps switch, Work Tracker 1671), if anything.
   end?: ReactNode;
-  // Each site's row in the switcher: this page on that site. Null leads each to its home.
+  // Each site's row in the switcher: this page on that site (the Community's). Null leads each to its home.
   hrefFor?: ((site: Site) => string) | null;
   // The page's own Settings panel, for whoever has settings here (null: the control's own, or none).
   settings?: SettingsControl | null;
