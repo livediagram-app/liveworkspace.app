@@ -7,6 +7,7 @@ export {
   EXPLORER_ITEM_LABEL,
   ExplorerIcon,
   explorerHrefHere,
+  explorerItemHrefHere,
 } from './explorer-item';
 export {
   appAccountOf,

@@ -7,7 +7,12 @@ import {
   type AppSiteId,
 } from '@liveworkspace/sites';
 import { describe, expect, it } from 'vitest';
-import { EXPLORER_ITEM_LABEL, ExplorerIcon, explorerHrefHere } from './explorer-item';
+import {
+  EXPLORER_ITEM_LABEL,
+  ExplorerIcon,
+  explorerHrefHere,
+  explorerItemHrefHere,
+} from './explorer-item';
 
 // Every account menu's Explorer item (Work Tracker 1877): from every app's pages, on every deployment, it opens the
 // one Explorer on liveworkspace.app, named after the app it came from; never the app's own /explorer redirect.
@@ -46,6 +51,23 @@ describe('explorerHrefHere', () => {
     expect(explorerHrefHere(null)).toBe('/explorer');
     // jsdom's own page is no app's.
     expect(explorerHrefHere()).toBe('/explorer');
+  });
+
+  it('opens the liveworkspace Explorer on an open item, as the app’s own redirect would', () => {
+    expect(explorerItemHrefHere('d 1', at('https://www.livediagram.app'))).toBe(
+      `${PLATFORM_SITE.url}/explorer?item=d+1&from=livediagram`,
+    );
+    expect(explorerItemHrefHere('d1', at('https://staging.liveplanner.app'))).toBe(
+      'https://staging.liveworkspace.app/explorer?item=d1&from=liveplanner',
+    );
+    expect(explorerItemHrefHere('d1', at('https://www.liveworkspace.app'))).toBe(
+      '/explorer?item=d1',
+    );
+    expect(explorerItemHrefHere('a/b', null)).toBe('/explorer?item=a%2Fb');
+    expect(explorerItemHrefHere(null, at('https://www.livediagram.app'))).toBe(
+      explorerHrefHere(at('https://www.livediagram.app')),
+    );
+    expect(explorerItemHrefHere(undefined)).toBe('/explorer');
   });
 
   it('names the item Explorer, with the four-tile icon', () => {
