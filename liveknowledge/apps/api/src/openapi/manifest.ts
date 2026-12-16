@@ -1123,11 +1123,11 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Mark a learner's Short Answer right or wrong (an Editor in person), or sign off a Sign-off (its named signer in person).",
+      'Mark a learner\'s Short Answer right or wrong (`person`, an Editor in person), or answer a Sign-off as its named signer in person (docs/specs/030-knowledgebase/courses.md "Sign-off"): `right` signs it off, `wrong` declines it with an optional `note` (at most 300 characters) the learner reads. The ask is named by `ask`, from the question\'s `waiting` in `GET courses/<c>`. 403 `not_signer` for anyone but the signer, an Editor included; 409 `not_waiting` once the ask is answered.',
     auth: 'clerk',
     tokenUsable: false,
     requestSchema: 'MarkSubmit',
-    statuses: [200, 400, 401, 403, 404, 405, 410],
+    statuses: [200, 400, 401, 403, 404, 405, 409, 410],
   },
   {
     method: 'POST',

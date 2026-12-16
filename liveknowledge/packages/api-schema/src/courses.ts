@@ -77,6 +77,8 @@ export const QUESTION_TEXT_MAX = 200;
 export const SHORT_ANSWER_MAX = 1000;
 export const COURSE_PASS_MARK_DEFAULT = 80;
 export const DRAFT_QUESTIONS_MAX = 5;
+/** A signer's note when they decline a Sign-off (courses.md "Sign-off"). */
+export const SIGN_OFF_NOTE_MAX = 300;
 
 /** Everyone in the team, the people an Editor chose, or every member of the organisation. */
 export type CourseAudience = 'everyone' | 'people' | 'organisation';
@@ -152,6 +154,10 @@ export type QuestionCommon = {
 /** A question as whoever builds the course sees it. */
 export type BuilderQuestion = QuestionCommon & { body: QuestionBody };
 
+/** One learner waiting for the caller to sign off (courses.md "Sign-off"), as the signer sees them on the step: their
+ *  name and when they asked. `ask` names the ask for `PUT .../marks`, never the learner's account id. */
+export type SignOffAsk = { ask: string; name: string; color?: string; at: number };
+
 /** A question as a learner sees it, with their own answer once they gave one (then the key comes too, for the
  *  feedback). */
 export type LearnerQuestion = QuestionCommon & {
@@ -162,7 +168,12 @@ export type LearnerQuestion = QuestionCommon & {
     tries: number;
     at: number;
     key?: QuestionBody;
+    /** A declined Sign-off's note from its signer. */
+    note?: string;
   };
+  /** A Sign-off the caller signs: who is waiting for them, oldest first (empty while nobody is). Absent on every
+   *  other question, and to anyone but its signer. */
+  waiting?: SignOffAsk[];
 };
 
 export type CourseStep = {
@@ -326,8 +337,15 @@ export type CourseResultRow = {
 /** `GET .../courses/<id>/results`. */
 export type CourseResultsResponse = { rows: CourseResultRow[]; questions: BuilderQuestion[] };
 
-/** `PUT .../courses/<id>/marks`: an Editor marks a Short Answer; the named signer signs off. */
-export type MarkSubmit = { person: string; question: string; mark: 'right' | 'wrong' };
+/** `PUT .../courses/<id>/marks`: an Editor marks a Short Answer (`person`, the learner); the named signer signs off
+ *  (`right`) or declines (`wrong`, with an optional `note`) an ask (`ask`, from `waiting`). */
+export type MarkSubmit = {
+  question: string;
+  mark: 'right' | 'wrong';
+  person?: string;
+  ask?: string;
+  note?: string;
+};
 
 // ---- Validation, shared by the api and the editor's question form ----
 

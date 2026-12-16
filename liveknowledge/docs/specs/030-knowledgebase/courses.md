@@ -66,7 +66,9 @@ Ten, in five groups, each a tile in the Add a Question gallery:
     note in place ("What still needs doing?", up to 300 characters, optional) with **Decline** and **Cancel**. Nothing
     else about the learners shows: never another question's answers, never a learner who has not asked.
   - **Signed Off** marks the answer right; the step and the course follow as any answer's do, so the last sign-off a
-    learner waits on can pass the course.
+    learner waits on can pass the course. Until then the step is not done: a Sign-off counts once it is signed off,
+    never while it waits (unlike a Short Answer waiting to be marked, which never holds a learner back), so no course
+    passes on an ask nobody has signed (decided).
   - **Decline** marks it wrong, keeping the note. The learner sees "Not signed off yet.", the signer's note in their
     words ("Ana: …"), and **Ask Again**, which asks afresh (the note goes; a decline never ends the course).
   - **Who.** Only the named signer, signed in and in person, signs off or declines (`403 not_signer` for anyone else,

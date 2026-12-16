@@ -1,5 +1,6 @@
 // Taking a course (knowledge-course-routes.ts): answers, I've Read This, marks and sign-offs, and what follows them.
 import {
+  SIGN_OFF_NOTE_MAX,
   type AnswerResult,
   type LearnerQuestion,
   type PreviewAnswerResult,
@@ -7,6 +8,7 @@ import {
 import { isAiRefusal, personAi } from '../knowledge/ai-settings';
 import { COURSE_MARK_TRIES, markShortAnswer } from '../knowledge/course-ai';
 import { cleanAnswer, markAnswer, scoreOf } from '../knowledge/course-marking';
+import { waitingAsk } from '../knowledge/course-sign-offs';
 import {
   answersOf,
   courseOf,
@@ -34,13 +36,15 @@ import { courseAnswer, learnerQuestion } from './knowledge-course-views';
 // ---- Learning ----
 
 /** Whether the person finished the step: a read step once confirmed; a questions step once every live question on
- *  it is answered and none of them wrong. */
+ *  it is answered and none of them wrong. A Sign-off counts once it is signed off: an ask still waiting holds the step
+ *  open (a Short Answer waiting to be marked never does: courses.md "Question styles"). */
 function stepFinished(step: Step, questions: Question[], answers: Map<string, Answer>): boolean {
   const own = questions.filter((q) => q.step === step.id && q.status === 'live');
   if (step.check === 'read' || own.length === 0) return false;
   return own.every((q) => {
     const a = answers.get(q.id);
-    return a !== undefined && a.mark !== 'wrong';
+    if (a === undefined) return false;
+    return q.body.style === 'sign_off' ? a.mark === 'right' : a.mark !== 'wrong';
   });
 }
 
@@ -192,30 +196,72 @@ export async function doneRoute(route: KnowledgeRoute, course: Course): Promise<
 }
 
 export async function marksRoute(route: KnowledgeRoute, course: Course): Promise<Response> {
-  const { ctx } = route;
+  const { ctx, document } = route;
   const person = personOf(ctx);
   if (!person)
     return refused('course_needs_person', { message: 'A person, signed in, marks and signs off.' });
   const body = await readBody(ctx.request);
   const question =
     typeof body?.question === 'string' ? await questionOf(ctx.env, body.question) : null;
-  const learner = typeof body?.person === 'string' ? body.person : null;
   const mark = body?.mark;
-  if (
-    !question ||
-    question.course !== course.id ||
-    !learner ||
-    (mark !== 'right' && mark !== 'wrong')
-  )
+  if (!question || question.course !== course.id || (mark !== 'right' && mark !== 'wrong'))
     return refused('not_found');
-  if (question.body.style === 'sign_off') {
-    if (question.body.signer !== person) return refused('not_signer');
-  } else if (question.body.style === 'short_answer') {
-    if (!buildsOf(route)) return refused('forbidden');
-  } else
+  if (question.body.style === 'sign_off')
+    return signOffRoute(route, course, question, person, mark, body);
+  const learner = typeof body?.person === 'string' ? body.person : null;
+  if (!learner) return refused('not_found');
+  if (question.body.style !== 'short_answer')
     return refused('invalid_change', { message: 'Only a Short Answer is marked by a person.' });
+  if (!buildsOf(route)) return refused('forbidden');
   if (!(await setMark(ctx.env, question.id, learner, mark))) return refused('not_found');
   const step = (await stepsOf(ctx.env, course.id)).find((s) => s.id === question.step) ?? null;
   await settleLearner(route, course, learner, step, Date.now());
+  console.info('[courses] marked', { documentId: document.id, course: course.id, mark });
+  return json({ ok: true });
+}
+
+/** The named signer, in person, signs off (`right`) or declines (`wrong`, with an optional note) an ask that waits
+ *  (courses.md "Sign-off"): the ask by `ask` (what the signer's step was given), or by the learner's id. Anyone else is
+ *  refused `not_signer`, an Editor too; an ask already answered `not_waiting`. */
+async function signOffRoute(
+  route: KnowledgeRoute,
+  course: Course,
+  question: Question,
+  person: string,
+  mark: 'right' | 'wrong',
+  body: Record<string, unknown> | null,
+): Promise<Response> {
+  const { ctx, document } = route;
+  if (question.body.style !== 'sign_off' || question.body.signer !== person)
+    return refused('not_signer');
+  if (course.state !== 'open') return refused('not_open');
+  const rawNote = body?.note;
+  if (rawNote !== undefined && (typeof rawNote !== 'string' || rawNote.length > SIGN_OFF_NOTE_MAX))
+    return refused('invalid_change', {
+      message: `A note is at most ${SIGN_OFF_NOTE_MAX} characters.`,
+    });
+  const note = mark === 'wrong' && typeof rawNote === 'string' ? rawNote.trim() : '';
+  const learner =
+    typeof body?.ask === 'string'
+      ? (await waitingAsk(ctx.env, question.id, body.ask))?.person
+      : typeof body?.person === 'string'
+        ? body.person
+        : undefined;
+  if (!learner) return refused('not_waiting');
+  // The learner never signs their own (they are refused at asking; this keeps it so).
+  if (learner === person) return refused('not_signer');
+  const marked = await setMark(ctx.env, question.id, learner, mark, {
+    ...(note ? { note } : {}),
+    waitingOnly: true,
+  });
+  if (!marked) return refused('not_waiting');
+  const step = (await stepsOf(ctx.env, course.id)).find((s) => s.id === question.step) ?? null;
+  await settleLearner(route, course, learner, step, Date.now());
+  console.info('[courses] signed off', {
+    documentId: document.id,
+    course: course.id,
+    mark,
+    note: note.length > 0,
+  });
   return json({ ok: true });
 }

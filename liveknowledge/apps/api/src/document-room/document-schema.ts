@@ -41,7 +41,7 @@ import {
 import { pageAuthorsSchemaStep } from '../knowledge/page-authors';
 import { pageAuthorKindsSchemaStep } from '../knowledge/page-writer';
 import { agentSeenPersonSchemaStep, agentSeenSchemaStep } from '../knowledge/agent-seen';
-import { coursesSchemaStep } from '../knowledge/courses-store';
+import { courseAnswerNoteStep, coursesSchemaStep } from '../knowledge/courses-store';
 import { emailMarksSchemaStep } from '../knowledge/email-marks';
 import { pageAnswersSchemaStep } from '../knowledge/page-answers';
 import { pageApprovalsSchemaStep } from '../knowledge/page-approvals';
@@ -556,6 +556,10 @@ const V54 = (exec: Exec) => {
     exec('ALTER TABLE course_step_done ADD COLUMN again INTEGER NOT NULL DEFAULT 0');
 };
 
+// Step 55: a declined Sign-off's note, and the index the waiting asks are read through (knowledge/courses-store.ts;
+// docs/specs/030-knowledgebase/courses.md "Sign-off", Work Tracker 1880). Asks before its ALTER; runs again harmlessly.
+const V55 = courseAnswerNoteStep;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -603,6 +607,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V52,
   V53,
   V54,
+  V55,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;
