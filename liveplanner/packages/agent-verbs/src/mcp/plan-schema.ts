@@ -44,7 +44,7 @@ const cardSizeArg = z.preprocess(
 // The most widgets one change_board names in `add` or `remove`: every widget a board can hold.
 const WIDGETS_CHANGE_MAX = BOARD_WIDGET_KINDS.length + FIELD_WIDGETS_MAX;
 
-const url = z.string().describe('Link that opens the plan in the liveplanner editor.');
+const url = z.string().describe('Opens the plan in the editor.');
 const projectId = z.string().describe('The plan (from find_projects).');
 const itemRef = z
   .string()
@@ -56,7 +56,7 @@ const statusArg = z
   );
 const typeArg = z
   .string()
-  .describe('A card type, by name or id ("Task", "bug"). list_items lists the plan’s card types.');
+  .describe('A card type by name or id ("Task"), as list_items lists them.');
 
 const fieldsArg = z
   .record(z.string(), z.unknown())

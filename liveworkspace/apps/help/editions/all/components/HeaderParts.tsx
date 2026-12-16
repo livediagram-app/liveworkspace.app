@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { FeedbackButton } from '@liveworkspace/feedback/ui';
 import { WorkspaceWordmark } from '@liveworkspace/brand';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
 import {
@@ -67,6 +68,7 @@ export function ShareRail(props: { share?: boolean; wide?: boolean }) {
       text={SHARE_TEXT}
       emailSubject="liveworkspace help"
       appearance={<SiteAppearanceToggle store={ALL_APPS_APPEARANCE_STORE} look="rail" />}
+      feedback={<FeedbackButton app="liveworkspace" look="rail" />}
       {...props}
     />
   );

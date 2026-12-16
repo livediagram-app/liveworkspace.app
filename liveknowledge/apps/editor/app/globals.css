@@ -102,6 +102,9 @@
 @source '../../../../packages/settings-ui/src';
 /* The editor code every editor shares (@liveworkspace/workbench) carries its own utility classes. */
 @source '../../../../packages/workbench/src';
+/* Send Feedback's smiley, window and capture overlay (@liveworkspace/feedback). */
+@source '../../../../packages/feedback/src';
+@source not '../../../../packages/feedback/src/**/*.test.tsx';
 @source '../../../../packages/capture/src';
 @source '../../../../packages/walkthrough/src';
 /* The Automations screen and builder every app shares (@liveworkspace/automations-ui). */

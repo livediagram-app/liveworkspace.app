@@ -16,9 +16,13 @@ export type TooltipProps = {
   // Below the control first, then above, right, left: for a control right under its own heading, which a tooltip
   // above would cover (Home's What You Can Make tiles).
   below?: boolean | undefined;
+  // Left of the control first, then right, above, below: for a control on a rail at the page's right edge, where a
+  // tooltip above would cover the control over it (Send Feedback under the light and dark switch).
+  left?: boolean | undefined;
 };
 
 const BELOW_FIRST: readonly HintPlacement[] = ['bottom', 'top', 'right', 'left'];
+const LEFT_FIRST: readonly HintPlacement[] = ['left', 'right', 'top', 'bottom'];
 
 // A tooltip: the control's name, after an 800 ms hover or at once on keyboard
 // focus, never on touch, and never on a control that already shows its name uncut (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md). Never the only carrier of
@@ -26,7 +30,7 @@ const BELOW_FIRST: readonly HintPlacement[] = ['bottom', 'top', 'right', 'left']
 //
 // The wrapper is `display: contents`, so the control keeps its place in any
 // grid or flex layout and callers need no layout props.
-export function Tooltip({ label, children, focused, below }: TooltipProps) {
+export function Tooltip({ label, children, focused, below, left }: TooltipProps) {
   const { open, attach, anchor, triggerProps, surfaceProps } = useHint('tooltip', {
     quiet: (el) => showsOwnName(el, label),
     focusHeld: focused,
@@ -53,7 +57,7 @@ export function Tooltip({ label, children, focused, below }: TooltipProps) {
           kind="tooltip"
           anchor={anchor}
           surfaceProps={surfaceProps}
-          order={below ? BELOW_FIRST : undefined}
+          order={left ? LEFT_FIRST : below ? BELOW_FIRST : undefined}
         >
           {label}
         </HintSurface>

@@ -52,6 +52,8 @@ const AUTOMATIONS_PACKAGES = [
 const WALKTHROUGH_PACKAGES = [
   `${ROOT}/../packages/walkthrough/src`,
   `${ROOT}/../packages/capture/src`,
+  // Send Feedback (troubleshooting/send-feedback): its window and capture overlay.
+  `${ROOT}/../packages/feedback/src`,
 ];
 
 // Every printed spelling per lowercase key: two surfaces can print one name

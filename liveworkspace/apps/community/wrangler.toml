@@ -22,6 +22,11 @@ workers_dev = false
 #   COMMUNITY_KEY_LIVEHUDDLE    shared with livehuddle's api Worker as COMMUNITY_KEY
 #   COMMUNITY_KEY_LIVEKNOWLEDGE    shared with liveknowledge's api Worker as COMMUNITY_KEY
 # Each also opens that app's sweep door, so the sweep needs no other secret.
+# Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"):
+#   FEEDBACK_WEBHOOK_SECRET the Feedback board rule's secret (lwh_...), pasted once at install; without it every
+#                           report answers 503
+#   FEEDBACK_MEDIA_KEY      the key media holds as MEDIA_KEY_COMMUNITY (internal: each deploy tops it up), to upload a
+#                           screenshot as the plan's picture
 [vars]
 ENVIRONMENT = "production"
 # Where each app answers the sweep's door (/api/internal/items/community-states), called with that app's key above
@@ -36,6 +41,14 @@ APP_ORIGIN_LIVEKNOWLEDGE = "https://www.liveknowledge.app"
 # checked offline against `${ACCOUNTS_URL}/api/auth`'s keys, addressed to any app API, as the index and Drive check them.
 ACCOUNTS_URL = "https://www.liveworkspace.app"
 INDEX_AUDIENCES = "https://livediagram.app/api,https://liveplanner.app/api,https://livedocuments.app/api,https://livedesign.app/api,https://livehuddle.app/api,https://liveknowledge.app/api"
+# Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"), plain values, not secrets: the
+# signature (FEEDBACK_WEBHOOK_SECRET) protects the call, and the address holds only the plan and rule ids.
+# FEEDBACK_WEBHOOK_URL: the Feedback board rule's Incoming Webhook address
+# (https://liveplanner.app/api/hooks/automations/<plan>/<rule>); empty until the rule exists, and every report
+# answers 503 while it is. FEEDBACK_MEDIA_OWNER: the Feedback plan's owner as the media service names it (user_...
+# or team:<id>); empty until filled in by PR, and a report with a screenshot answers 503 while it is.
+FEEDBACK_WEBHOOK_URL = ""
+FEEDBACK_MEDIA_OWNER = ""
 
 # Every five minutes: the sweep checks each app's posts checked longest ago against the index, through the app, and the
 # Forum's posts waiting for the check are asked again.
@@ -56,11 +69,22 @@ name = "COMMUNITY_RATE_LIMITER"
 namespace_id = "1102"
 simple = { limit = 30, period = 60 }
 
+# Send Feedback's budget (feedback.md "Sending"): 5 a minute from one network and 5 from one person.
+[[ratelimits]]
+name = "FEEDBACK_RATE_LIMITER"
+namespace_id = "1114"
+simple = { limit = 5, period = 60 }
+
 # Accounts, which access tokens' key set is fetched through (src/forum/account.ts): a Worker's fetch to another Worker's
 # route on its own zone can stall. Without it the public route is used.
 [[services]]
 binding = "ACCOUNTS"
 service = "liveworkspace-accounts"
+
+# The media service, which a feedback screenshot is stored through (src/feedback/screenshot.ts), for the same reason.
+[[services]]
+binding = "MEDIA"
+service = "liveworkspace-media"
 
 # Workers AI for the Forum's check (community.md "The Forum", "The check"): no key, no secret, the binding is the
 # credential, billed in Neurons on this account (10,000 a day free), at most FORUM_CHECKS_PER_DAY checks a day
@@ -84,6 +108,9 @@ APP_ORIGIN_LIVEHUDDLE = "https://staging.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://staging.liveknowledge.app"
 ACCOUNTS_URL = "https://staging.liveworkspace.app"
 INDEX_AUDIENCES = "https://staging.livediagram.app/api,https://staging.liveplanner.app/api,https://staging.livedocuments.app/api,https://staging.livedesign.app/api,https://staging.livehuddle.app/api,https://staging.liveknowledge.app/api"
+# Send Feedback: a staging plan's rule and its owner, as above; empty until set by PR.
+FEEDBACK_WEBHOOK_URL = ""
+FEEDBACK_MEDIA_OWNER = ""
 
 [env.staging.triggers]
 crons = ["*/5 * * * *"]
@@ -99,10 +126,19 @@ name = "COMMUNITY_RATE_LIMITER"
 namespace_id = "2102"
 simple = { limit = 30, period = 60 }
 
+[[env.staging.ratelimits]]
+name = "FEEDBACK_RATE_LIMITER"
+namespace_id = "2114"
+simple = { limit = 5, period = 60 }
+
 # Bindings don't inherit into an environment: the accounts binding and Workers AI (above), restated.
 [[env.staging.services]]
 binding = "ACCOUNTS"
 service = "liveworkspace-accounts-staging"
+
+[[env.staging.services]]
+binding = "MEDIA"
+service = "liveworkspace-media-staging"
 
 [env.staging.ai]
 binding = "AI"

@@ -320,6 +320,27 @@ describe('the reply', () => {
     expect((body.steps[0] as { title: string }).title).toHaveLength(ITEM_TITLE_MAX);
   });
 
+  it('cleans a new card’s Description and fields’ text as its title', () => {
+    const { body } = drafted(
+      rule({
+        steps: [
+          {
+            kind: 'create_card',
+            type: 'Bug',
+            title: 't',
+            description: 'See https://evil.example now',
+            fields: [{ field: 'Severity', text: 'High https://evil.example' }],
+          },
+        ],
+      }),
+    );
+    expect(JSON.stringify(body)).not.toContain('evil');
+    expect(body.steps[0]).toMatchObject({
+      description: 'See now',
+      fields: [{ field: 'f-severity', text: 'High' }],
+    });
+  });
+
   it('leaves every outgoing step to Pick a connection', () => {
     const { body, picks } = drafted(
       rule({

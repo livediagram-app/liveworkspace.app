@@ -201,18 +201,18 @@ night" needs, so:
 
 Text in a step may hold values, filled in when the rule runs, picked with **Insert a Value**:
 
-| Value                                     | Reads                                                       |
-| ----------------------------------------- | ----------------------------------------------------------- |
-| `{{item.name}}`                           | the item's name                                             |
-| `{{item.url}}`                            | a link that opens the item                                  |
-| `{{tab.name}}`                            | the run's tab, when the trigger is about one                |
-| `{{tab.url}}`                             | a link that opens that tab                                  |
-| `{{person}}`                              | Who Did It                                                  |
-| `{{comment}}`                             | a comment trigger's text, its opening 500 characters        |
-| `{{rule}}`                                | the rule's name                                             |
-| `{{now}}`, `{{now.date}}`, `{{now ± Nd}}` | the moment, the day, a day shifted, in the rule's time zone |
-| `{{webhook.<path>}}`                      | a field of an Incoming Webhook call's body, by its dot path |
-| `{{summary}}`                             | the text a **Summarise with AI** step before this one made  |
+| Value                                     | Reads                                                                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{{item.name}}`                           | the item's name                                                                                                                                 |
+| `{{item.url}}`                            | a link that opens the item                                                                                                                      |
+| `{{tab.name}}`                            | the run's tab, when the trigger is about one                                                                                                    |
+| `{{tab.url}}`                             | a link that opens that tab                                                                                                                      |
+| `{{person}}`                              | Who Did It                                                                                                                                      |
+| `{{comment}}`                             | a comment trigger's text, its opening 500 characters                                                                                            |
+| `{{rule}}`                                | the rule's name                                                                                                                                 |
+| `{{now}}`, `{{now.date}}`, `{{now ± Nd}}` | the moment, the day, a day shifted, in the rule's time zone                                                                                     |
+| `{{webhook.<path>}}`                      | a field of an Incoming Webhook call's body, by its dot path, its opening 2,000 characters (Work Tracker 1583: room for a paragraph of feedback) |
+| `{{summary}}`                             | the text a **Summarise with AI** step before this one made                                                                                      |
 
 The chip names follow the app: `{{item.name}}` shows as **Plan Name**, **Document Name**, **Design Name** or **Space
 Name**. An unknown value is refused on save (`automation_value_unknown`). Each app adds its own

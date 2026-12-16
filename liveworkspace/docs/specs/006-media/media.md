@@ -164,6 +164,10 @@ The data export's service ([data-export.md](../003-accounts/data-export.md#the-m
 `X-Media-App: export` and `MEDIA_KEY_EXPORT`, which opens `GET /images?owner=` and `GET /images/<id>/bytes` alone: an
 owner's gallery and its bytes, for their download. Any other route answers it `404`, as missing; a wrong key `401`.
 
+Send Feedback's capture ([feedback.md](../007-community/feedback.md#sending)): the Community Worker calls with
+`X-Media-App: liveplanner.app` and its own key, `MEDIA_KEY_COMMUNITY` (the `community-to-media` service key), which
+opens `POST /images` alone: it uploads a picture as liveplanner's and reads, lists or deletes nothing (`401`).
+
 Any app may read any image's bytes: reuse across the suite depends on it, and each app guards its own
 doors. Without a bucket every route answers `503 { error: "media_unavailable" }`; with `MEDIA_ENABLED`
 set to `false`, `0` or `off`, every route answers 404.
@@ -449,6 +453,7 @@ report`).
 | api Worker | `MEDIA` service binding to `liveworkspace-media` (`-staging`), `MEDIA_URL` var (default `https://www.liveworkspace.app/api/media`), `MEDIA_KEY` secret |
 | Service    | `MEDIA_KEY_<APP>` secret, the same value: `LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`                                                  |
 | Export     | `MEDIA_KEY_EXPORT` secret, the data export service's own (read only, above)                                                                            |
+| Community  | `MEDIA_KEY_COMMUNITY` secret, the Community Worker's `FEEDBACK_MEDIA_KEY` (upload only, as liveplanner, above)                                         |
 
 **Over the binding.** Every app's api reaches the service through its `MEDIA` binding, the request's URL still
 `MEDIA_URL`'s (the service routes on `/api/media`), and falls back to the public `MEDIA_URL` only when there is no

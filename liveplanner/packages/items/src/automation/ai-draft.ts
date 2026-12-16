@@ -154,6 +154,10 @@ function cleanStep(s: Obj, own: string): void {
       break;
     case 'create_card':
       t('title', ITEM_TITLE_MAX);
+      t('description', AUTOMATION_TEXT_MAX, true);
+      if (Array.isArray(s['fields']))
+        for (const f of s['fields'])
+          if (isObj(f) && 'text' in f) f['text'] = draftText(f['text'], own, AUTOMATION_TEXT_MAX);
       break;
     case 'take_snapshot':
       t('name', STEP_NAME_MAX);

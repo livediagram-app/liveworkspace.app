@@ -486,6 +486,23 @@ export const articles: Article[] = [
     ],
   },
   {
+    slug: 'send-feedback',
+    title: 'Send Feedback',
+    description: "Tell us how it feels, or what's in your way, from the smiley in the footer.",
+    keywords:
+      'feedback smiley feeling frustrated confused happy love suggestion idea problem screenshot capture redact email reply',
+    category: 'Troubleshooting',
+    categorySlug: 'troubleshooting',
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ],
+  },
+  {
     slug: 'cannot-sign-in',
     title: "Can't Sign In",
     description:

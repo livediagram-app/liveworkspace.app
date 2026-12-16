@@ -694,6 +694,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             },
             "type": "array"
           },
+          "description": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/AutomationCreateField"
+            },
+            "type": "array"
+          },
           "kind": {
             "const": "create_card",
             "type": "string"
@@ -1231,6 +1240,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "object"
       }
     ]
+  },
+  "AutomationCreateField": {
+    "additionalProperties": false,
+    "properties": {
+      "field": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "field",
+      "text"
+    ],
+    "type": "object"
   },
   "AutomationDay": {
     "anyOf": [

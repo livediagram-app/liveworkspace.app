@@ -323,6 +323,13 @@ it was. Measured from production builds: main at #2619 220,658 bytes (215.5 KiB,
 (216.5 KiB, 13 scripts), 1,003 bytes for six previews over a budget main had kept 526 bytes under. The budget is
 217 KiB; the next addition to the front door's first load needs its own saving.
 
+**The rail is its own chunk, and Send Feedback keeps `/` within 217 KiB (2026-12-16, Work Tracker 1583).** The
+page-edge rail (`components/SiteRail.tsx`: the Share card, the appearance switch and Send Feedback's smiley) loads
+through `components/LazySiteRail.tsx` (`lazy`, no fallback): it is fixed at the right edge and shown only from 1400px
+wide, so it arriving a moment after the page moves nothing. Send Feedback's window is a further chunk on first use.
+Imported eagerly the smiley put the front door at 217.3 KiB; with the rail lazy it is 214,969 bytes (209.9 KiB, 13
+scripts), 7.1 KiB under, and `/explorer` 377.9 KiB.
+
 **The Explorer's header menus raise `/explorer` to 390 KiB (2026-12-08, Work Tracker 1631).** In no app the
 Explorer's header carries the site header's Product and Support menus (`components/HeaderMenus.tsx`, the same
 component). Imported statically, the two buttons took `/explorer` from 396,914 bytes (387.6 KiB, 23 scripts) on main

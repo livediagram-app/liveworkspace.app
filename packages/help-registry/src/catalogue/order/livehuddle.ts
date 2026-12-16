@@ -57,6 +57,7 @@ export const ORDER: readonly string[] = [
   'troubleshooting/collaboration-issues',
   'troubleshooting/browser-compatibility',
   'troubleshooting/missing-changes',
+  'troubleshooting/send-feedback',
   'supported-devices/desktop',
   'supported-devices/tablet',
   'supported-devices/mobile',

@@ -150,6 +150,10 @@ function nameStep(s: Json, n: Walker): void {
   if (s['kind'] === 'create_card') {
     name(s, 'type', n.type);
     name(s, 'linkField', n.field);
+    // The fields it sets, as the new card's type names them (the type named first).
+    nameAll(s['fields'], (f) => {
+      if (typeof f['field'] === 'string') f['field'] = n.typeField(String(s['type']), f['field']);
+    });
   }
   if (s['kind'] === 'set_type') {
     name(s, 'type', n.type);

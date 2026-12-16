@@ -88,6 +88,19 @@ async function callerApp(request: Request, env: Env): Promise<MediaApp | null> {
   return (await matchesServiceKey(token, appKeys(env, app))) ? app : null;
 }
 
+// Send Feedback's capture (liveworkspace/docs/specs/007-community/feedback.md "Sending"): the Community Worker
+// uploads it as liveplanner's picture, for the Feedback plan, with its own key (MEDIA_KEY_COMMUNITY). That key only
+// uploads: it reads, lists and deletes nothing.
+const FEEDBACK_APP: MediaApp = 'liveplanner.app';
+
+async function isFeedbackUpload(request: Request, env: Env, path: string): Promise<boolean> {
+  const segments = path.split('/').filter(Boolean);
+  if (request.method !== 'POST' || segments.length !== 1 || segments[0] !== 'images') return false;
+  if (request.headers.get(MEDIA_APP_HEADER) !== FEEDBACK_APP) return false;
+  const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
+  return matchesServiceKey(token, serviceKeys(env, 'MEDIA_KEY_COMMUNITY'));
+}
+
 // Read through a byte counter (api-kit's readCappedBody): a chunked body declares no length, so the Content-Length
 // gate alone let one of any size be held whole before it was measured.
 async function readJson(request: Request): Promise<unknown> {
@@ -164,7 +177,9 @@ export async function handleApp(
   if (await isSubscriptionCaller(request, env)) {
     return handleOwnersUsage(request, env, path, await readJson(request));
   }
-  const app = await callerApp(request, env);
+  const app =
+    (await callerApp(request, env)) ??
+    ((await isFeedbackUpload(request, env, path)) ? FEEDBACK_APP : null);
   if (!app) return unauthorized();
   if (!env.MEDIA) return unavailable();
   const bucket = env.MEDIA;

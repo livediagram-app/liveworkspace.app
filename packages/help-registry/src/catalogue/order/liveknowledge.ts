@@ -134,5 +134,6 @@ export const ORDER: readonly string[] = [
   'troubleshooting/collaboration-issues',
   'troubleshooting/browser-compatibility',
   'troubleshooting/page-changes-missing',
+  'troubleshooting/send-feedback',
   'policies/report-a-vulnerability',
 ];

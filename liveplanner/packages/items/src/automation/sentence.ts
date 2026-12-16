@@ -348,8 +348,15 @@ export function actionChip(action: AutomationAction, outline: RuleSentenceOutlin
       return `Add Label ${action.label}`;
     case 'remove_label':
       return `Remove Label ${action.label}`;
-    case 'create_card':
-      return `Create ${outlineTypeName(action.type, outline)}`;
+    case 'create_card': {
+      const head = `Create ${outlineTypeName(action.type, outline)}`;
+      const n = action.fields?.length ?? 0;
+      const parts = [
+        ...(action.description ? ['Description'] : []),
+        ...(n ? [n === 1 ? '1 Field' : `${n} Fields`] : []),
+      ];
+      return parts.length ? `${head} (${parts.join(' and ')})` : head;
+    }
     case 'email':
       if ('addresses' in action.to) return `Email ${addressWords(action.to.addresses, 'More')}`;
       return 'person' in action.to

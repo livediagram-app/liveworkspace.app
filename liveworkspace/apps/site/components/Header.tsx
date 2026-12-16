@@ -1,7 +1,7 @@
 import { AccountControl } from './AccountControl';
 import { HeaderLogo } from './HeaderLogo';
 import { HeaderMenus } from './HeaderMenus';
-import { SiteRail } from './SiteRail';
+import { LazySiteRail } from './LazySiteRail';
 import { Wordmark } from './Wordmark';
 
 // The header on every page (liveworkspace/docs/specs/010-site/site.md "The header"): the wordmark, whose hover lists
@@ -35,7 +35,7 @@ export function Header({ account = true, share = false }: { account?: boolean; s
           </nav>
         </div>
       </header>
-      <SiteRail share={share} />
+      <LazySiteRail share={share} />
     </>
   );
 }

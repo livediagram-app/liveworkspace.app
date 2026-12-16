@@ -1,5 +1,6 @@
 import { AppearanceToggle } from '@/components/chrome/AppearanceToggle';
 import { ToastBell } from '@liveworkspace/ui/toast';
+import { FeedbackControl } from '@liveworkspace/feedback/control';
 import {
   CHROME_BTN,
   CHROME_BTN_LABELLED,
@@ -121,6 +122,9 @@ export function ChromeControls({
           <SettingsIcon />
         </ChromeSettingsButton>
       ) : null}
+      {/* Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Where it is"): a smiley alone, just left of
+          the bell, kept on a phone, where the bell and the light / dark pair are left out. */}
+      <FeedbackControl app="livedocuments" className={BTN} />
       {/* The notification list (liveworkspace/docs/specs/016-notifications/toasts.md): an icon alone, right of
           Settings; toasts collapse into it as they leave, and fade where they are on a phone, which has none. */}
       {/* The bell and the light / dark switch, a pair; a phone's bar leaves both out (CHROME_PHONE_HIDDEN_PAIR). */}
