@@ -59,6 +59,7 @@ const toast = vi.hoisted(() => ({
         actions?: { label: string; onSelect: () => void }[];
       }) => void
     >(),
+  dismissAction: vi.fn(),
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('@/lib/knowledge/go-to-block', () => ({ BLOCK_HIT_MS: 1600, goToBlock: vi.fn() }));

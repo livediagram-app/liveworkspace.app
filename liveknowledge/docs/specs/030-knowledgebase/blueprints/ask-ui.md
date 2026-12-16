@@ -264,7 +264,8 @@ draft; with no draft's words it is `writePageForQuestion`, the page titled from 
 names gaps) decides: with a reason no page is made, and a warning `toast.action` (`important`, keyed
 `draft-page-none-<questionKey>`) reads "No draft for “<question>”. <reason>" with **Write Page**, which makes the
 `writePageForQuestion` page, settles the question (`apiDismissKnowledgeQuestion` for `rights.resolve`), asks for title
-focus (`wantTitleFocus`) and opens it. Telemetry: `Tab·Created·FromAnswer` and `FromGap` (a drafted page or a Write
+focus (`wantTitleFocus`), closes the toast (`dismissAction`) and opens it once a render has put it in the chrome store
+(`openAddedPage`, waiting at most `ADDED_PAGE_WAIT_MS`); Insights then reads again (`onWritten`), so the row leaves. Telemetry: `Tab·Created·FromAnswer` and `FromGap` (a drafted page or a Write
 Page one).
 
 ### States, in the conversation's place

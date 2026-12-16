@@ -18,7 +18,7 @@ import { draftPageForQuestion, writePageForQuestion } from '@/lib/knowledge-ask/
 import { wantTitleFocus } from '@/lib/page-title-focus';
 import type { AskOutcome } from '@/lib/api/knowledge-ask';
 import { track } from '@/lib/telemetry';
-import { openPassage } from './open-passage';
+import { openAddedPage, openPassage } from './open-passage';
 import type { AskSession } from './useAskSession';
 
 /** Why a question has no draft, in a toast's words, or null when the answer drafts the page. */
@@ -43,6 +43,8 @@ export function useDraftPage(
   hasAi: boolean,
   /** Whether AI is on for this person (Settings › AI): off, nothing is asked of it. */
   aiOn = true,
+  /** Told once Write Page has made its page and settled the question (Insights reads again, so its row leaves). */
+  onWritten?: () => void,
 ): {
   /** The question a page is being drafted for now. */
   drafting: string | null;
@@ -77,18 +79,19 @@ export function useDraftPage(
         return;
       }
       track('Tab', 'Created', 'FromGap');
-      void settle(question);
+      void settle(question).then(() => onWritten?.());
       wantTitleFocus(made.id);
-      void openPassage(chrome, made.id);
+      openAddedPage(chrome, made.id);
     },
-    [chrome, toast, settle],
+    [chrome, toast, settle, onWritten],
   );
 
   // No page without a draft: say why, and offer to write it by hand.
   const offerWrite = useCallback(
     (question: string, why: string) => {
+      const key = `draft-page-none-${questionKey(question) ?? question}`;
       toast.action({
-        key: `draft-page-none-${questionKey(question) ?? question}`,
+        key,
         message: `No draft for “${question}”. ${why}`,
         tone: 'warning',
         important: true,
@@ -96,7 +99,10 @@ export function useDraftPage(
           {
             label: 'Write Page',
             ariaLabel: `Write a page for ${question}`,
-            onSelect: () => writePage(question),
+            onSelect: () => {
+              toast.dismissAction(key);
+              writePage(question);
+            },
           },
         ],
       });
