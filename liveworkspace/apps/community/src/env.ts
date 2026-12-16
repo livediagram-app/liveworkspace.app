@@ -47,10 +47,10 @@ export interface Env {
   // `ai` asks the real check instead (a logged-in `wrangler dev` reaches Workers AI). Read only when ENVIRONMENT is
   // `development`.
   FORUM_CHECK_LOCAL?: string;
-  // Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"), every one a Worker secret: the
-  // Feedback rule's Incoming Webhook address and its secret (without either every report answers 503), and for a
-  // screenshot the media service's liveplanner key (MEDIA_KEY_LIVEPLANNER's value) and the Feedback plan's owner as the
-  // service names it (`user_…` or `team:<id>`).
+  // Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"): the Feedback rule's Incoming
+  // Webhook address (a wrangler.toml var) and its secret (pasted once at install); without either every report answers
+  // 503. For a screenshot, the service key the media service holds as MEDIA_KEY_COMMUNITY (internal, set by each
+  // deploy), and the Feedback plan's owner as the service names it (`user_…` or `team:<id>`, a wrangler.toml var).
   FEEDBACK_WEBHOOK_URL?: string;
   FEEDBACK_WEBHOOK_SECRET?: string;
   FEEDBACK_MEDIA_KEY?: string;

@@ -805,9 +805,11 @@ per Worker for its deploy's retries (below), with 15 minutes for any one command
 product's hosted build vars, and on staging the staging one MCP's address), built from full history for the help centre, whose sitemap dates each article by its last commit, and a product api's
 hosted vars (`apps/api/hosted-vars.json`, checked on the live deployment afterwards). Where Pro is on (`PRO_ON` in
 `deploy-group.mjs`: staging and production), every Worker deploys with `--var PRO_ENABLED:true` and every site builds
-with `NEXT_PUBLIC_PRO_ENABLED=true`, over each `wrangler.toml`'s `"false"`, which a fork's deploy keeps. Secrets are not
-written by the Workers' deploys: they survive a deploy. The plan job sets only the service keys that are missing
-(below). The only credential is the repository secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace
+with `NEXT_PUBLIC_PRO_ENABLED=true`, over each `wrangler.toml`'s `"false"`, which a fork's deploy keeps. Each deploy also
+tops up the internal service keys: before the first tier, the plan job generates and sets every internal key no
+holder has yet, on all its holders (below), so a new service key reaches its Workers with the deploy that needs it.
+Pasted secrets are never written by a deploy: they are typed in once at install. Secrets a Worker already holds
+survive a deploy untouched. The only credential is the repository secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace
 account with Workers Scripts, D1 and Workers R2 Storage edit rights (Workers Scripts edit covers a Worker's secrets;
 R2 edit lets Upload models put an editor's model into the media bucket).
 

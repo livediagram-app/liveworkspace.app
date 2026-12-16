@@ -23,8 +23,10 @@ workers_dev = false
 #   COMMUNITY_KEY_LIVEKNOWLEDGE    shared with liveknowledge's api Worker as COMMUNITY_KEY
 # Each also opens that app's sweep door, so the sweep needs no other secret.
 # Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"):
-#   FEEDBACK_WEBHOOK_SECRET the Feedback board rule's secret (lwh_...); without it every report answers 503
-#   FEEDBACK_MEDIA_KEY      the media service's MEDIA_KEY_LIVEPLANNER value, to store a screenshot as the plan's picture
+#   FEEDBACK_WEBHOOK_SECRET the Feedback board rule's secret (lwh_...), pasted once at install; without it every
+#                           report answers 503
+#   FEEDBACK_MEDIA_KEY      the key media holds as MEDIA_KEY_COMMUNITY (internal: each deploy tops it up), to upload a
+#                           screenshot as the plan's picture
 [vars]
 ENVIRONMENT = "production"
 # Where each app answers the sweep's door (/api/internal/items/community-states), called with that app's key above

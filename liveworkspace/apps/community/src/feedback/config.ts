@@ -1,7 +1,8 @@
 // Where feedback goes (liveworkspace/docs/specs/007-community/feedback.md "Sending"; blueprint feedback.md
 // "Configuration"): the Feedback rule's Incoming Webhook address and secret, and what a screenshot needs, the media
-// service's liveplanner key and the plan owner it is stored for. The address and owner are plain vars in
-// wrangler.toml (empty until set); the rule's secret and the media key are Worker secrets. Without the webhook there
+// service key Community holds for it (media's MEDIA_KEY_COMMUNITY, which only uploads) and the plan owner it is
+// stored for. The address and owner are plain vars in wrangler.toml (empty until set); the rule's secret is pasted
+// at install and the media key is an internal service key each deploy tops up. Without the webhook there
 // is nowhere to send, and every report answers 503; without the media pair a report with a screenshot does.
 import type { Env } from '../env';
 

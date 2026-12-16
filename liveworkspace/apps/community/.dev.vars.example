@@ -24,9 +24,9 @@ INDEX_AUDIENCES=http://localhost/api
 # FORUM_CHECK_LOCAL=ai
 # Send Feedback (feedback.md "Sending"): blank, every report answers 503 and the window says feedback can't be sent.
 # To try it, add an Incoming Webhook rule to a plan on the local liveplanner (its api runs on 8887), Make Secret, and
-# set its address and secret here; for screenshots, the local media Worker's liveplanner key and the plan's owner.
+# set its address and secret here; for screenshots, the plan's owner (the key below matches media's MEDIA_KEY_COMMUNITY).
 FEEDBACK_WEBHOOK_URL=
 FEEDBACK_WEBHOOK_SECRET=
-FEEDBACK_MEDIA_KEY=dev-liveplanner-media-key
+FEEDBACK_MEDIA_KEY=dev-media-community-key
 FEEDBACK_MEDIA_OWNER=
 MEDIA_URL=http://localhost:8792/api/media

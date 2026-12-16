@@ -128,6 +128,48 @@ describe('who may call', () => {
   });
 });
 
+describe("Send Feedback's capture key", () => {
+  const env = () => ({ ...db.env, MEDIA_KEY_COMMUNITY: 'community-key' });
+  const asCommunity = (path: string, init: RequestInit = {}, app = 'liveplanner.app') =>
+    call(
+      path,
+      {
+        ...init,
+        headers: { Authorization: 'Bearer community-key', 'X-Media-App': app, ...init.headers },
+      },
+      env(),
+    );
+
+  it('uploads as liveplanner with the Community key, and does nothing else with it', async () => {
+    const res = await upload(png(7), { owner: 'team:t1', document: 'plan-1' }, asCommunity);
+    expect(res.status).toBe(200);
+    const { image } = (await res.json()) as MediaUploadResponse;
+    // Not a read, a gallery, a delete or another app.
+    expect((await asCommunity(`/app/images/${image.id}`)).status).toBe(401);
+    expect((await asCommunity('/app/images?owner=team:t1')).status).toBe(401);
+    expect(
+      (await asCommunity(`/app/images/${image.id}?owner=team:t1`, { method: 'DELETE' })).status,
+    ).toBe(401);
+    expect((await upload(png(8), {}, (p, i) => asCommunity(p, i, 'livediagram.app'))).status).toBe(
+      401,
+    );
+  });
+
+  it('is refused while the media service holds no Community key', async () => {
+    const res = await upload(png(9), {}, (p, i = {}) =>
+      call(p, {
+        ...i,
+        headers: {
+          Authorization: 'Bearer community-key',
+          'X-Media-App': 'liveplanner.app',
+          ...i.headers,
+        },
+      }),
+    );
+    expect(res.status).toBe(401);
+  });
+});
+
 describe('uploads', () => {
   it('stores a picture and lists it in the owner gallery, newest first', async () => {
     const first = await uploaded(png(1), { name: 'Screen shot 1.png' });

@@ -101,7 +101,8 @@ Community is switched on), JSON, with the person's access token when signed in.
   and looks like one. The app is one of the seven (liveworkspace and the six products); outside development the
   page's origin names it, never the body. The screenshot is PNG or WebP, at most 1.5 MB, its bytes the type it says
   with dimensions in its header.
-- **The screenshot** is stored through the media service before anything is forwarded: uploaded as liveplanner's,
+- **The screenshot** is stored through the media service before anything is forwarded, with Community's own service
+  key (media's `MEDIA_KEY_COMMUNITY`, which may only upload, and only as liveplanner): uploaded as liveplanner's,
   owned by the Feedback plan's owner and for the Feedback plan (the plan id from the webhook address), so the
   service keeps it while the card places it and the board shows it to the plan's owner and their team. Without the
   media configuration a report with a screenshot is **503**.
