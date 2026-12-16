@@ -6,6 +6,7 @@ import {
   mergeSubtitle,
   mergeTitle,
   notCarriedLine,
+  refParts,
   threadsLine,
 } from './merge-words';
 
@@ -68,5 +69,25 @@ describe('merge words', () => {
     expect(notCarriedLine(['Severity', 'Steps', 'Build'], 'Bug', 'Task', 'BUG-31')).toBe(
       'Severity, Steps and Build are Bug fields. Task cards don’t have them, so they stay on BUG-31 in the Trash.',
     );
+  });
+});
+
+describe('refParts', () => {
+  it('splits card numbers out of a sentence, keeping punctuation outside them', () => {
+    expect(refParts('Merge US-15 into T-8.')).toEqual(['Merge ', 'US-15', ' into ', 'T-8', '.']);
+    expect(refParts('(US-15, I-2): moved')).toEqual(['(', 'US-15', ', ', 'I-2', '): moved']);
+  });
+
+  it('leaves words with no number whole, and a sentence with none as one part', () => {
+    expect(refParts('Keep Both is off for well-known reasons')).toEqual([
+      'Keep Both is off for well-known reasons',
+    ]);
+    expect(refParts('')).toEqual(['']);
+    expect(refParts('-12 and a-')).toEqual(['-12 and a-']);
+  });
+
+  it('reads a long run of one character in one pass', () => {
+    const long = '!'.repeat(50_000) + '-' + '!'.repeat(50_000);
+    expect(refParts(long)).toEqual([long]);
   });
 });

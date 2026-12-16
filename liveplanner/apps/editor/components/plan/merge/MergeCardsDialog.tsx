@@ -40,6 +40,7 @@ import {
   mergeSubtitle,
   mergeTitle,
   notCarriedLine,
+  refParts,
   threadsLine,
 } from './merge-words';
 
@@ -51,11 +52,10 @@ const WarnIcon = lucideGlyph(lucideTriangleAlert, 14);
 
 // The label column beside the two sides, from sm up; on a phone the label sits on its own line above them.
 // A sentence with its card numbers kept whole: "US-15" never breaks at its hyphen.
-const REF = /([^\s(),:;]+-\d+)/;
 export function NoBreakRefs({ text }: { text: string }) {
   return (
     <>
-      {text.split(REF).map((part, i) =>
+      {refParts(text).map((part, i) =>
         i % 2 ? (
           <span key={i} className="whitespace-nowrap">
             {part}

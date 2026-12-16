@@ -76,3 +76,37 @@ export function notCarriedLine(
     one ? 'it' : 'them'
   }, so ${one ? 'it stays' : 'they stay'} on ${fromRef} in the Trash.`;
 }
+
+/** A sentence cut into text and card numbers ("US-15", "T-8"), so each number can be kept whole on one line. A
+ *  number is a run of characters other than space and ( ) , : ; ending in "-" and digits. One pass left to right,
+ *  no regular expression, so a long run of any character costs a single scan. Odd entries are the numbers. */
+export function refParts(text: string): string[] {
+  const parts: string[] = [];
+  const stop = (c: string) =>
+    c === '(' || c === ')' || c === ',' || c === ':' || c === ';' || /\s/.test(c);
+  let plain = '';
+  let i = 0;
+  while (i < text.length) {
+    if (stop(text[i]!)) {
+      plain += text[i];
+      i += 1;
+      continue;
+    }
+    let end = i;
+    while (end < text.length && !stop(text[end]!)) end += 1;
+    const word = text.slice(i, end);
+    const dash = word.lastIndexOf('-');
+    let digits = dash + 1;
+    while (digits < word.length && word[digits]! >= '0' && word[digits]! <= '9') digits += 1;
+    if (dash > 0 && digits > dash + 1) {
+      // The number runs to its last digit; a trailing "." or "?" stays outside it.
+      parts.push(plain, word.slice(0, digits));
+      plain = word.slice(digits);
+    } else {
+      plain += word;
+    }
+    i = end;
+  }
+  parts.push(plain);
+  return parts;
+}
