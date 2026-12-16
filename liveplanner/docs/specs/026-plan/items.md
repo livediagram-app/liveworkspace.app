@@ -1307,8 +1307,9 @@ matches never moves the window.
   field (written only by its time entries), Calculated fields (worked out, never stored), the Archived and Flagged
   marks, and the card's Repeat.
 - **Moves Over** (a Title Case heading, as every section label), under the rows, as quiet lines that need no choice:
-  - **Comments**: "{n} comment threads end up on {kept}: {a} from {from}, {b} already there." (or "Neither card has
-    comment threads yet.").
+  - **Comments**: "{n} comment threads end up on {kept}: {a} from {from}, {b} already there.", or when one side has
+    none "{a} comment threads move from {from} to {kept}." / "{b} comment threads stay on {kept}; {from} has none to
+    add." (or "Neither card has comment threads yet.").
   - **Links**: "{n} cards link to {from} ({refs}): they will link to {kept} instead." (or "No card links to {from}.").
     A link through a field that cannot take the kept card's type is named instead: "#5's Parent links to Projects
     only, so it stays on {from}."

@@ -32,7 +32,10 @@ describe('merge words', () => {
   it('counts the comment threads that end up on the kept card', () => {
     expect(threadsLine(0, 0, 'TSK-12', 'TSK-8')).toBe('Neither card has comment threads yet.');
     expect(threadsLine(1, 0, 'TSK-12', 'TSK-8')).toBe(
-      '1 comment thread ends up on TSK-8: 1 from TSK-12, 0 already there.',
+      '1 comment thread moves from TSK-12 to TSK-8.',
+    );
+    expect(threadsLine(0, 2, 'TSK-12', 'TSK-8')).toBe(
+      '2 comment threads stay on TSK-8; TSK-12 has none to add.',
     );
     expect(threadsLine(2, 1, 'TSK-12', 'TSK-8')).toBe(
       '3 comment threads end up on TSK-8: 2 from TSK-12, 1 already there.',

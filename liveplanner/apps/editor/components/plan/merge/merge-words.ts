@@ -21,6 +21,10 @@ export function threadsLine(
 ): string {
   const total = fromOnly + onKeep;
   if (total === 0) return 'Neither card has comment threads yet.';
+  if (fromOnly === 0)
+    return `${plural(onKeep, 'comment thread stays', 'comment threads stay')} on ${keepRef}; ${fromRef} has none to add.`;
+  if (onKeep === 0)
+    return `${plural(fromOnly, 'comment thread moves', 'comment threads move')} from ${fromRef} to ${keepRef}.`;
   return `${plural(total, 'comment thread ends', 'comment threads end')} up on ${keepRef}: ${fromOnly} from ${fromRef}, ${onKeep} already there.`;
 }
 
