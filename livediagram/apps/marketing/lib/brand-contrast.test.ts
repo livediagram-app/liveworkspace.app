@@ -88,7 +88,9 @@ describe('brand text contrast', () => {
   });
 
   it('keeps the CTA panels, eyebrows and FAQ links on those pairs', () => {
-    expect(read('../components/StartDrawingCta.tsx')).toContain(`bg-[${INDIGO}]`);
+    expect(read('../../../../packages/marketing-site/src/components/ClosingCta.tsx')).toContain(
+      `bg-[${INDIGO}]`,
+    );
     expect(read('../components/PromisePrism.tsx')).toContain(`bg-[${INDIGO}]`);
     expect(read('../components/TryItCard.tsx')).toMatch(/bg-brand-700 .*dark:bg-brand-700/);
     expect(read('../../../../packages/marketing-site/src/lib/eyebrow.ts')).toContain(

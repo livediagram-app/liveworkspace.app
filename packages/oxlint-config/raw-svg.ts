@@ -21,6 +21,8 @@ export const ICON_ART_ALLOWLIST = [
   '**/components/feature-art/**',
   '**/components/hero-editor-window.tsx',
   '**/components/hero-illustration-glyphs.tsx',
+  // A template page's About scenes: the pointer pressing Use this template (packages/marketing-site).
+  '**/components/TemplateAboutArt.tsx',
   // Style-value previews, option previews and coloured chips.
   '**/components/palette/palette-style-previews.tsx',
   '**/components/palette/palette-tile-art.tsx',

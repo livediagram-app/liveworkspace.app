@@ -1,36 +1,24 @@
 import type { ComponentType, ReactNode } from 'react';
-import {
-  lucideArrowLeftRight,
-  lucideArrowRight,
-  lucideGoal,
-  lucideListOrdered,
-  lucideUsers,
-} from '@liveworkspace/icons/lucide';
+import { lucideArrowRight } from '@liveworkspace/icons/lucide';
 import { buttonClassName, ButtonContent, lucideGlyph } from '@liveworkspace/ui';
-import { BAND_CARD, BAND_LEAD, BAND_SECTION, BAND_TITLE } from '../lib/band-classes';
+import { BAND_CARD, BAND_SECTION, BAND_TITLE } from '../lib/band-classes';
 import { EYEBROW } from '../lib/eyebrow';
 import { TEMPLATES_PATH, categoryAnchor, type TemplatePage } from '../lib/template-pages';
+import { ClosingCta, type ClosingBrand } from './ClosingCta';
 import { CtaLink } from './CtaLink';
 import { PageHero } from './PageHero';
+import { TemplateAbout } from './TemplateAbout';
+import { TemplatePreviewPlate } from './TemplateAboutArt';
 import { TemplateTile } from './TemplateTile';
 
 // One template's page at /templates/<kind> (each product's docs/specs/019-marketing/marketing-site.md "Template
 // pages"): the hero (its category, its name, its one line and Use this template, beside its picture drawn large), what
-// it is for, who uses it and how it works, the comparison that fits where one does, related templates, and a closing
-// Use this template. A server component with no script of its own; each product's app/templates/[kind]/page.tsx wraps
-// it in its header, breadcrumb and footer and hands in the page, its preview, its links and its words.
+// it is for, who uses it and how it works (TemplateAbout's bento), the comparison that fits where one does, related
+// templates, and the product's closing band (ClosingCta) split around the template's picture. A server component with
+// no script of its own; each product's app/templates/[kind]/page.tsx wraps it in its header, breadcrumb and footer and
+// hands in the page, its preview, its links, its words and its closing band.
 
 const ArrowIcon = lucideGlyph(lucideArrowRight, 16);
-const ForIcon = lucideGlyph(lucideGoal, 20);
-const WhoIcon = lucideGlyph(lucideUsers, 20);
-const StepsIcon = lucideGlyph(lucideListOrdered, 20);
-const CompareIcon = lucideGlyph(lucideArrowLeftRight, 20);
-
-const BLOCK_ICON =
-  'flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300';
-const BLOCK_TITLE = 'mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100';
-const BLOCK_TEXT = 'mt-2 text-base leading-relaxed text-slate-600 dark:text-slate-300';
-
 export type TemplateComparison = {
   /** The comparison page (/alternatives/<slug>). */
   href: string;
@@ -48,6 +36,7 @@ export function TemplateDetail({
   Preview,
   steps,
   closingLead,
+  closing,
   comparison,
 }: {
   page: TemplatePage;
@@ -65,6 +54,8 @@ export function TemplateDetail({
   steps: readonly [string, string, string];
   /** The closing band's line under its heading. */
   closingLead: ReactNode;
+  /** The product's closing band (its colour, eyebrow and checks), the one its landing page ends on. */
+  closing: ClosingBrand;
   comparison?: TemplateComparison | null;
 }) {
   const category = page.categories[0];
@@ -107,76 +98,7 @@ export function TemplateDetail({
         </div>
       </PageHero>
 
-      <section
-        aria-labelledby="template-about-title"
-        className="mx-auto max-w-6xl px-6 py-16 sm:py-20"
-      >
-        <h2
-          id="template-about-title"
-          className="max-w-3xl text-3xl font-semibold tracking-tight text-balance text-slate-900 sm:text-4xl dark:text-slate-100"
-        >
-          About the {page.title} template
-        </h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          <div className={`p-6 ${BAND_CARD}`}>
-            <span className={BLOCK_ICON}>
-              <ForIcon aria-hidden />
-            </span>
-            <h3 className={BLOCK_TITLE}>What it is for</h3>
-            <p className={BLOCK_TEXT}>{page.copy.useFor}</p>
-          </div>
-          <div className={`p-6 ${BAND_CARD}`}>
-            <span className={BLOCK_ICON}>
-              <WhoIcon aria-hidden />
-            </span>
-            <h3 className={BLOCK_TITLE}>Who uses it</h3>
-            <p className={BLOCK_TEXT}>{page.copy.usedBy}</p>
-          </div>
-          <div className={`p-6 ${BAND_CARD}`}>
-            <span className={BLOCK_ICON}>
-              <StepsIcon aria-hidden />
-            </span>
-            <h3 className={BLOCK_TITLE}>How it works</h3>
-            <ol className="mt-2 flex flex-col gap-2">
-              {steps.map((step, i) => (
-                <li
-                  key={step}
-                  className="flex gap-3 text-base leading-relaxed text-slate-600 dark:text-slate-300"
-                >
-                  <span
-                    aria-hidden
-                    className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700 tabular-nums dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    <span className="text-optical-centre">{i + 1}</span>
-                  </span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-        {comparison ? (
-          <a
-            href={comparison.href}
-            className="group mt-5 flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-500/60"
-          >
-            <span className={BLOCK_ICON}>
-              <CompareIcon aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-slate-900 dark:text-slate-100">
-                Coming from {comparison.name}?
-              </span>
-              <span className="block text-sm text-slate-600 dark:text-slate-400">
-                See how {product} and {comparison.name} compare, and where each is the better pick.
-              </span>
-            </span>
-            <span className="shrink-0 text-brand-700 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none dark:text-brand-300">
-              <ArrowIcon aria-hidden />
-            </span>
-          </a>
-        ) : null}
-      </section>
+      <TemplateAbout page={page} product={product} steps={steps} comparison={comparison} />
 
       {related.length > 0 ? (
         <section aria-labelledby="template-related-title" className={BAND_SECTION}>
@@ -207,21 +129,16 @@ export function TemplateDetail({
         </section>
       ) : null}
 
-      <section
-        aria-labelledby="template-start-title"
-        className="mx-auto max-w-3xl px-6 py-20 text-center sm:py-24"
-      >
-        <h2 id="template-start-title" className={`${BAND_TITLE} text-balance`}>
-          Start from the {page.title} template
-        </h2>
-        <p className={BAND_LEAD}>{closingLead}</p>
-        <div className="mt-8 flex justify-center">
-          <CtaLink href={closingHref}>
-            Use this template
-            <ArrowIcon aria-hidden />
-          </CtaLink>
-        </div>
-      </section>
+      <ClosingCta
+        id="template-start"
+        titleId="template-start-title"
+        brand={closing}
+        title={`Start from the ${page.title} template`}
+        lead={closingLead}
+        primary={{ href: closingHref, label: 'Use this template' }}
+        secondary={{ href: TEMPLATES_PATH, label: 'All templates' }}
+        art={<TemplatePreviewPlate kind={page.kind} />}
+      />
     </>
   );
 }
