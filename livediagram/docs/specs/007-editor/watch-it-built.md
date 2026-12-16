@@ -37,7 +37,7 @@ multiplayer canvas, so the tour also previews working together.
 
 ## Where it appears
 
-- **The footer's Get Started button offers it** in each mode, reading **Watch It Built**, at the mode tour's rank
+- **The footer's Learn button offers it** in each mode, reading **Watch It Built**, at the mode tour's rank
   (`TOUR_OFFER_RANK.mode`), under the same rules as every tour ([Diagram tour](editor-tour.md#where-it-appears)): to an
   Editor, once the editor is ready and the tab's start is done; never in read-only, an embed, a locked tab or for a
   Participant. It never starts or offers itself. It is on the button while the mode has a topic not yet taken, and back
@@ -133,7 +133,7 @@ The replay is the same for every topic; The Basics is described here as the exam
   shield), except the player and Escape. Escape ends the replay as skipped.
 - **It ends**:
   - **Your Turn** (in the player, and after the last chapter, where the player holds on the finished diagram):
-    the demo goes, the canvas comes back to full strength exactly as it was, the tour is finished and the Get Started
+    the demo goes, the canvas comes back to full strength exactly as it was, the tour is finished and the Learn
     panel opens again, to pick the next topic (owner, 2026-11-17). **More Topics** beside it does the same.
   - **Escape**, a change of tab or mode, or leaving the page: the same, recorded as skipped.
 

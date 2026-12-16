@@ -279,7 +279,7 @@ type UserPreferences = {
   notifyInviteResponse?: boolean;
 
   // The Diagram tour's taken record, now Watch It Built (docs/specs/007-editor/watch-it-built.md). True once a run has ended
-  // (completed or skipped; written as a run starts too). While true the footer's Get Started button
+  // (completed or skipped; written as a run starts too). While true the footer's Learn button
   // does not offer the tour; Settings' Getting Started › "Watch It Built" row (inverted) clears it, and turning
   // it on and closing Settings reruns the tour when it could run. Missing / undefined === not seen.
   tourSeen?: boolean;
@@ -764,10 +764,10 @@ and the dialog stays as the one complete, browsable index of them.
   Tour**, **Workshop Tour** and **Draw Tour**, each with a line saying where it is on offer and a **Learn More**
   to its article, under one **Offer Again** section note: switch one back on
   and close Settings to take it again, straight away if it is on offer where you
-  are, otherwise from the footer's Get Started button when you get there. (Until
+  are, otherwise from the footer's Learn button when you get there. (Until
   25 October 2026 each tour offered itself once, and the switch decided whether
   it would offer itself again; from then until 1 November 2026 every tour stayed
-  on the Get Started button whenever it could run, taken or not. Now a taken tour
+  on the Learn button whenever it could run, taken or not. Now a taken tour
   leaves the button, and its switch is what brings it back: on puts the tour back
   on the button, off takes it away, [Diagram tour](editor-tour.md) "Where it
   appears".) (The tours used
@@ -791,7 +791,7 @@ and the dialog stays as the one complete, browsable index of them.
   as a tour of several tracks (`tourTracksSwitch`, `../packages/workbench/src/lib/tour-tracks.ts`: on while any track is not yet taken, off
   marks every track taken, on forgets every run) against `elementToursSeen` and `elementTourKinds`, with one switch per toured
   kind nested under it, named for the element (**Sankey Diagram**). Element tours
-  need no relaunch: the Get Started button offers one whenever such an element is selected. A category may mark any section
+  need no relaunch: the Learn button offers one whenever such an element is selected. A category may mark any section
   closed this way (`collapsedSections`); Settings opened on one of its rows opens it.
 
   **Toggle groups.** Several related switches that share one description are

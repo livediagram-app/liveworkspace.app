@@ -221,7 +221,7 @@ picked after creation"). The move is `useTemplatePickMove` (`apps/editor/compone
 ## The tours wait
 
 A tour never lands over a start: while one is on screen the Diagram, Workshop and Draw tours are not on
-offer, so the footer's Get Started button does not show them, and they come onto it once a template is picked or the
+offer, so the footer's Learn button does not show them, and they come onto it once a template is picked or the
 start closed (`start-panel-open.ts`, `useStartPanelOpen`).
 
 ## Search handed over

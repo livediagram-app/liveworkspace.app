@@ -220,7 +220,7 @@ A person can turn every AI feature off for their account, in Settings › AI
   Home's Ask button, its "Ask goes to" scope and Ask Again, Describe to Set Up (the sidebar's button, the start
   screen's card and foot entry) and Describe to Add Pages (the knowledgebase menu and the command palette), Describe
   the Structure on a page, AI Settings (the knowledgebase menu's row, the Insights view's button, and the dialog, which
-  closes if open), Send to Diagram's AI draft, the Ask tour in Get Started, and the page rail's **AI Context** section
+  closes if open), Send to Diagram's AI draft, the Ask tour in Learn, and the page rail's **AI Context** section
   with its Always in Context switch ([insights.md "AI Context on a page"](insights.md#ai-context-on-a-page)), which
   only tells AI what to read (decided 2026-12-12; Thomas can overturn). Templates in Automations leaves out those
   whose steps run AI.

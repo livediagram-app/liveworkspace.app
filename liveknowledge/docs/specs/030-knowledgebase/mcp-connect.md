@@ -33,7 +33,7 @@ Owner (Thomas), 2026-12-15: "you can remove the connect MCP tab btw on liveknowl
 - Not offered where the views are not (an embed, zen mode, a workbench, the welcome flow, a Community visitor, a
   link confined to one page).
 - **The Connect an AI Agent tour** starts at Insights' Connect an Agent, then opens the view
-  ([Get Started tours](../007-editor/knowledge-tours.md) "Connect an AI Agent").
+  ([Learn tours](../007-editor/knowledge-tours.md) "Connect an AI Agent").
 
 ## The view
 

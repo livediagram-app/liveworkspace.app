@@ -489,9 +489,9 @@ livediagram's Watch It Built ([watch-it-built.md](../../../../livediagram/docs/s
 on a model page: short replays in which a cursor named **Example**, drawn as a collaborator's, does the key things with
 the real 3D chrome while a person watches.
 
-- **Where.** On a model page an Editor can change (not locked, read-only or embedded), the footer's Get Started button
+- **Where.** On a model page an Editor can change (not locked, read-only or embedded), the footer's Learn button
   offers **Watch It Built** until every topic is taken; the record is the synced 3D Model one, so **Settings › Tours ›
-  3D Model Tour** offers it again. A press opens **Get Started** with the topics, each with its length and a Done tick
+  3D Model Tour** offers it again. A press opens **Learn** with the topics, each with its length and a Done tick
   once taken (kept in the browser).
 - **The topics.** **The Basics** (Add a Box, Size it in the Part panel, Colour it, a Round Hole grouped to cut through
   it, Look from the Top and back Home); **Make a Keyring** (a Key Fob from Badges, where its words are typed, Export);
@@ -501,7 +501,7 @@ the real 3D chrome while a person watches.
   ending it puts the design's model and the selection back as they were. A shield holds the page
   while it plays.
 - **The player**, low over the view above the dock: Example's line for the chapter, Pause and Play, the chapters (a
-  press replays from that chapter's start), **Your Turn** (ends it and comes back to Get Started) and, once done,
+  press replays from that chapter's start), **Your Turn** (ends it and comes back to Learn) and, once done,
   **More Topics**. Escape ends it. Under reduced motion the cursor jumps and the waits are short.
 
 ## Exports

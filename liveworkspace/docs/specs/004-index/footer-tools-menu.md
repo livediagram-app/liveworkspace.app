@@ -315,7 +315,7 @@ tool renders only that tool: the list unmounts behind it.
 
 ## On a phone
 
-Tools and Get Started are drawers on a phone: a bottom sheet across the screen's foot over a dim scrim, the hero
+Tools and Learn are drawers on a phone: a bottom sheet across the screen's foot over a dim scrim, the hero
 band running up under its grab handle. Dragging the handle down, a tap on the scrim or Escape closes it, and focus
 goes back to its button, kept inside it while it is open (`PopoverOrSheet`, through the shared `PhoneDrawer` every
 tool panel opens as on a phone: [phone-drawers.md](../011-workbench/phone-drawers.md)). A

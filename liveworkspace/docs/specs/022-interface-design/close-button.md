@@ -26,7 +26,7 @@ Every modal (a dialog over a dimmed page or canvas, a full-screen panel like Ver
 Apps drawer, the Explorer's phone sections, the help centre's article navigation) on a phone and a desktop:
 
 - the dialog hero header ([dialog-hero-header.md](../004-index/dialog-hero-header.md)) and the plain dialog header;
-- the Settings, Automations, Upgrade, Tools and Get Started headers;
+- the Settings, Automations, Upgrade, Tools and Learn headers;
 - the start panel where it can be closed, beside its Help;
 - the visitor name prompt, the reader (livehuddle), Assign an Action and Chart Data (liveknowledge), the telemetry
   site's stack modal.

@@ -266,11 +266,11 @@ type UserPreferences = {
   // sent" email (sent to the team's admins). Defaults to true (notify).
   notifyInviteResponse?: boolean;
 
-  // The Get Started tours (docs/specs/007-editor/knowledge-tours.md): the tours taken (started, then finished or
-  // skipped), in the order taken. Feeds the Get Started list's Done ticks, whether the button is drawn, and Settings'
+  // The Learn tours (docs/specs/007-editor/knowledge-tours.md): the tours taken (started, then finished or
+  // skipped), in the order taken. Feeds the Learn list's Done ticks, whether the button is drawn, and Settings'
   // row per tour (inverted: on means not in it). Read through lib/knowledge-tours.
   knowledgeTours?: KnowledgeTourId[];
-  // Counts every Get Started tour as taken: Settings' Get Started Tours switch, off, writes it with every tour listed.
+  // Counts every Learn tour as taken: Settings' Learn Tours switch, off, writes it with every tour listed.
   knowledgeToursSeen?: boolean;
   // Retired with their tours (pages-tour.md, element-tours.md): read by nothing, kept as stored.
   pagesTourSeen?: boolean;
@@ -706,15 +706,15 @@ and the dialog stays as the one complete, browsable index of them.
   applies on a desktop. Appearance's Button Labels is desktop only: a phone always draws those buttons as icons. (liveknowledge has
   no Mouse section: Quick-Add on Hover and Middle-Mouse Pan are not offered.)
 
-  **Getting Started** is a category of its own: the six [Get Started tours](knowledge-tours.md#settings), under one
-  **Offer Again** section note ("Start a tour from Get Started in the bottom bar. A switch is on until you have taken
-  its tour."). **Get Started Tours** is one switch over them all (`tourTracksSwitch`, key `knowledgeToursSeen`: on
+  **Getting Started** is a category of its own: the six [Learn tours](knowledge-tours.md#settings), under one
+  **Offer Again** section note ("Start a tour from Learn in the bottom bar. A switch is on until you have taken
+  its tour."). **Learn Tours** is one switch over them all (`tourTracksSwitch`, key `knowledgeToursSeen`: on
   while any tour is untaken, off marks every tour taken, on forgets every record), and each tour has its own row nested
   beneath it, named for the tour (**Your First Page**, ...), with a **Learn More** to its help article. A tour's row is
   on while it is untaken; off adds it to `knowledgeTours`, on removes it alone and clears `knowledgeToursSeen`, keeping
   the others as they were (`lib/knowledge-tours.ts`). No tour offers itself: every tour is started from the footer's
-  **Get Started** button, which leaves once every tour on offer is taken until a switch here is turned back on.
-  Closing Settings with one tour newly on starts it when it is on offer right now, with several opens the Get Started
+  **Learn** button, which leaves once every tour on offer is taken until a switch here is turned back on.
+  Closing Settings with one tour newly on starts it when it is on offer right now, with several opens the Learn
   list, and otherwise does nothing. Tours are not an accessibility setting, so they are not under Accessibility.
   Every switch is inverted: on means "not taken yet", the preference records "already seen", and its telemetry tokens
   describe the PREFERENCE (switching on is `...SeenOff`), so each dashboard series keeps its meaning. The Pages tours'
@@ -826,7 +826,7 @@ and the dialog stays as the one complete, browsable index of them.
   out entirely rather than becoming a row that pushes a blank pane.
 
   A row may have a **parent** row: its children render directly beneath it,
-  indented, as one group named "<parent label> settings" (Get Started Tours'
+  indented, as one group named "<parent label> settings" (Learn Tours'
   switch per tour). A child whose parent is not
   among the rows shown (a search match) renders on its own.
 
@@ -861,7 +861,7 @@ tree, comments, Ask, Insights and the account:
 - **Keyboard:** Keyboard Shortcuts and All Shortcuts.
 - **Panels:** Panel Opacity, and Collaborate's Hide Cursors.
 - **Accessibility:** Reduce Motion.
-- **Getting Started:** the six [Get Started tours](knowledge-tours.md), one switch over them all and one per tour.
+- **Getting Started:** the six [Learn tours](knowledge-tours.md), one switch over them all and one per tour.
 - **Explorer**, **Account** (with Notifications, API Tokens and Your Data) and **Privacy**.
 
 **Not offered** (owner, 2026-11-21: canvas-only rows "do nothing visible on a knowledgebase page"):

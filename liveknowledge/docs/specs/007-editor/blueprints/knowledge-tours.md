@@ -1,12 +1,12 @@
-# Get Started tours: blueprint
+# Learn tours: blueprint
 
-Derived from [Get Started tours](../knowledge-tours.md). Paths are under `apps/editor/` unless they say otherwise.
+Derived from [Learn tours](../knowledge-tours.md). Paths are under `apps/editor/` unless they say otherwise.
 
 ## Domain and naming
 
 | Spec term                 | Identifier                                                                                                             |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Get Started tour          | `KnowledgeTourId`: `'first-page' \| 'organise' \| 'trust' \| 'ask' \| 'connect' \| 'share'`                            |
+| Learn tour                | `KnowledgeTourId`: `'first-page' \| 'organise' \| 'trust' \| 'ask' \| 'connect' \| 'share'`                            |
 | The six, in list order    | `KNOWLEDGE_TOURS` (`lib/knowledge-tours.ts`)                                                                           |
 | Step plan                 | `KNOWLEDGE_TOUR_PLAN: Record<KnowledgeTourId, readonly PlannedStep[]>`, `PlannedStep = { id, needs, present?, tree? }` |
 | What a step needs         | `TourNeed`: `'write' \| 'share' \| 'signedIn' \| 'online' \| 'desktop'`                                                |
@@ -151,7 +151,7 @@ person. No write but the person's own preferences.
 ## Accessibility
 
 The shared `TourPopover` and `GetStartedPopover` (focus into the list on open, Escape closes, arrow keys and Escape on
-a card). The button's accessible name: "Get Started, Knowledgebase Tours".
+a card). The button's accessible name: "Learn, Knowledgebase Tours".
 
 ## Observability
 

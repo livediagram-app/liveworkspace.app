@@ -17,7 +17,8 @@ Status: **being built**. Details marked "(decided)" were decided by the builder 
   decided). A page may sit in several courses. A step links the page, never copies it: the learner always reads the
   page as it is now.
 - Each step **checks** in one way:
-  - **Confirm I've Read**: the learner reads the page and confirms, as Required Reading's I've Read This.
+  - **Confirm I've Read**: the learner reads the page and confirms, as Required Reading's I've Read This. A page set to
+    questions that has none yet is finished the same way.
   - **Questions**: one or more questions on the page (at most 10 a step, decided), each of a **question style**.
 - A course is **Open** once an Editor opens it: only then is it shown to its audience. A Draft is seen by Editors in
   Build alone. An Open course with no steps can't be (opening one is refused).
@@ -59,27 +60,71 @@ Ten, in five groups, each a tile in the Add a Question gallery:
 Every member of a knowledgebase's team is an Editor ([Share roles](../013-workspace/share-roles.md)), so most people
 who can build a course will mostly take them. The Courses view therefore has two modes:
 
-- **Study** is everyone's default, Editors included: the courses assigned to me, then the other Open courses I may
-  take, each with my progress. A course opens to its steps; a step shows the page, then its check.
-- **Build** is an Editor's other mode, picked by a **Study | Build** toggle in the header of the list of courses
-  (Thomas, 2026-12-15: not a switch in the bottom right; Study, not Learn, as the footer's tours button is Learn). An
-  open course keeps the mode it was opened in; the way back to the list changes it. It is remembered on this device
-  (decided). A Viewer, Participant, guest or agent never sees the toggle.
+- **The overview** (Thomas, 2026-12-15, Option 1 "Shelf and Guide" of the overview's design options) is a shelf of
+  course cards beside a guide, with no Study | Build toggle: each card is the way into either mode.
+  - A card wears a cover in one of six tints (from the course's id), its name, description, pages, who it's for (to an
+    Editor) and due date, my progress, and to an Editor the team's (passed, in progress, not started). A Draft says
+    only Editors see it.
+  - Its buttons: **Start**, **Continue** or **Look Back** (Study), and to an Editor **Edit** (Build). A Draft has Edit
+    and **Open to Learners**. Its ⋯ menu: Results and Learners (opening Build with that panel open), Copy Link, Open to
+    Learners or Move to Draft, **Duplicate**, **Preview as a Learner**, then **Delete…**, which asks first and points to
+    Move to Draft as the way to keep it. Delete lives only here, not in Configure (Thomas, 2026-12-15).
+  - **Duplicate** makes a Draft named "Copy of …" with the course's description, pass mark, AI marking, who it's for,
+    its pages in order with how each is checked, and its live questions (not suggestions, not the due date, not
+    anyone's progress), then opens it in Build. The api does it in one call (`POST courses/<c>/duplicate`, an Editor;
+    `courses_full` past the bound).
+  - **Preview as a Learner** opens the course in Study as a learner sees it, a Draft included, under a band saying
+    nothing is saved, with Back to Edit. Answers are marked by the api without being kept (`POST courses/<c>/answers`
+    with `preview: true`, an Editor in person, any state); a Short Answer or Sign-off shows as waiting. Progress lives
+    on the screen only and starts afresh each time. A Draft opened in Study is always a preview.
+  - Chips narrow the shelf (an Editor: All, Assigned to Me, Open, Draft, Overdue; a learner: All, To Do, Passed,
+    Overdue), with a search. The shelf splits into Assigned to You, then the rest. A Draft is never assigned to me.
+  - On wide screens a sidebar holds At a Glance (an Editor: a ring of how many have passed across the open courses,
+    a bar of passed, in progress and not started, and Open, Drafts and Overdue as tiles that filter the shelf when
+    pressed) or Your
+    Learning (a learner: passed of all, and the next three by due date), over an illustrated **How Courses Work**
+    (four steps for an Editor, three for a learner), which Hide puts away in this browser. Narrower, the guide runs as
+    a strip above the shelf.
+  - Empty, an Editor sees Make Your First Course with New Course; a learner sees that none are theirs yet.
+  - The Courses tab, pressed with a course open, comes back here (Thomas, 2026-12-15).
+- **Study** is taking a course: a course opens to its steps; a step shows the page, then its check. A question with one
+  answer to pick (True or False, a single-answer Multiple Choice, Scenario, Spot It) is answered by picking it, with
+  no Check (Thomas, 2026-12-15); the rest keep Check. Once an answer is marked, its passage is lit on the page, green
+  after a right answer and amber after a wrong one, and the feedback's quote has **Show Me**, which scrolls the page
+  to it (Thomas, 2026-12-15). **Build** is an
+  Editor changing it. An open course keeps the mode it was opened in, remembered on this device, so Back and a
+  reload land the same (decided). A Viewer, Participant, guest or agent only ever studies.
 - **The Courses tab** sits after Ask and before Insights, and wears a badge of how many Open courses I have not passed
   (Thomas, 2026-12-15).
 - Build opens a course to its content (the steps and their questions); its other parts sit at the view's bottom
   right, in the same cluster strip as livediagram's and liveplanner's corner buttons (named on a wide desktop, pressed
   while open), and each opens there as a popover (a drawer on a phone) over the content: **Learners** (assigning, and
   who has started), **Results** (each person's answers and marks; Short Answers to mark; export) and **Configure**
-  (pass mark on a slider, 50 to 100% in steps of 5, saying how many questions that is; AI marking; Delete). Each popover wears the hero header
+  (pass mark on a slider, 50 to 100% in steps of 5, saying how many questions that is; AI marking). Each popover wears the hero header
   with art of its own ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)),
   as New Course and Add a Question do. The course's name in the header renames it in place, and its description
   stands under the name, changed in place the same way (Add a Description when it has none); neither is in Configure
   (Thomas, 2026-12-15).
-- **New Course** opens a dialog first (Thomas, 2026-12-15: "when I click new course I should have a modal to be able to
+- **New Course** is a two-step wizard (Thomas, 2026-12-15), its steps numbered under the hero header as Describe to Set
+  Up's are. **Basics** first (Thomas, 2026-12-15: "when I click new course I should have a modal to be able to
   name it and setup any basic settings"): Name (required), Description, Who It's For (Everyone in the Team or The
   Whole Organisation, each its name alone, no description under it; people one by one are chosen later in Learners), Due and Pass Mark (60 to 100%, 80% by default).
-  Create Course makes it as a Draft and opens it in Build.
+  Each choice is offered only where it can mean something (Thomas, 2026-12-15): **Everyone in the Team** only for a
+  knowledgebase owned by a team, to an admin of that team (or of its organisation), and **The Whole Organisation** only for one whose team is in an organisation, to an
+  admin of that organisation. A choice that isn't open shows greyed, with one line under the choices saying why; the
+  api refuses it too (`403 audience_not_allowed`). A course made, or duplicated, by an Editor who may not pick its
+  audience starts as theirs alone (people one by one, them), to be given out in Learners. Next (or Enter in Name) goes on to **Pages**: the knowledgebase's
+  page tree with a filter, each page ticked on or off, and beside it the Reading Order, the pages in the order ticked,
+  each with Move Up, Move Down and Remove. At least one page is needed (Create Course stays off until then; it says
+  how many when more than one). Create Course makes it as a Draft with those pages and opens it in Build.
+- **Add Page** in Build opens **Course Pages** (Thomas, 2026-12-15): the wizard's own page step with the course's
+  pages already ticked in their order. Tick more to add them, untick to take them out, reorder in Reading Order, then
+  Save Pages; a page leaving with questions says so first. New pages join before any leave, so the course never
+  empties.
+- **Taking a course, the top row leaves out Call and Share** (Thomas, 2026-12-15): they are about the knowledgebase,
+  not the course. Build keeps them.
+- **A course always keeps one page** (Thomas, 2026-12-15): its only page has no Remove in the rail, its ⋯ says A
+  Course Keeps One Page, and the api refuses removing it (`409 last_step`).
 - **Wide screens use three panels** (Thomas, 2026-12-15): the course's pages down the left, the page itself in the
   middle, and its questions down the right, in Study and in Build alike. Narrower, the questions go under the page; on
   a phone, all stack. The open course's name is the view's header title.
@@ -102,6 +147,12 @@ who can build a course will mostly take them. The Courses view therefore has two
   answers, and the right answer in one chip, with Edit and a chevron always there. Opened, it shows the answers as the
   learner's rows (lettered, the right one tinted, ticked and named Right), Why and From the Page in one panel (side by
   side when the card is wide), then Delete. A suggestion opens by default.
+  The whole head opens and closes it; Edit swaps the card for the editor in its place. Cards, the editor, its rows
+  and the rail's pages grow in and shrink out as they come and go (still under reduced motion).
+- **Adding more** (Thomas, 2026-12-15, Option 1 "Compact Tiles"): once a page has a question, under its cards sits
+  **Add to This Page**, with how many of ten and ten pips that fill, over Write a Question and Draft N More as small
+  picture tiles (Draft says how many it adds, never past ten; drafting, its pips pulse). At ten, one This Page Is
+  Full row.
 - A question is written in a side panel by the step: its prompt, its options or items, which are right, and its
   explanation. Selecting words on the page while the panel is open sets its passage.
 - **Draft for Me** (in the gallery's rail and on each step) asks the knowledgebase's AI to draft questions on the
@@ -122,7 +173,10 @@ who can build a course will mostly take them. The Courses view therefore has two
 ## Assigning
 
 - A course's **audience** is **Everyone** (the team's joined members, as Required Reading's), **Chosen People** (up to
-  200), or **The Organisation** (every member of the knowledgebase's organisation, below).
+  200), or **The Organisation** (every member of the knowledgebase's organisation, below). Who may pick each is as New Course
+  says: Everyone needs a team's knowledgebase; The Organisation needs that team to be in an organisation and the
+  Editor to be one of its admins (asked of accounts each time, liveworkspace/docs/specs/003-accounts/organisations.md).
+  A course already set to one keeps it; only choosing it again is checked.
 - The **due date** is optional. Before it, a person not yet passed is reminded once (Remind, as Required Reading's: an
   Editor presses it, once a week a person, under Knowledgebase Reviews' switch and its daily ceiling). After it, they
   show as **Overdue**.
@@ -140,13 +194,13 @@ who can build a course will mostly take them. The Courses view therefore has two
 
 ## Progress and who sees it
 
-| Who                                      | Sees                                                                        |
-| ---------------------------------------- | --------------------------------------------------------------------------- |
-| A learner                                | their own steps, answers, marks and Passed                                  |
-| Every reader of the knowledgebase        | each Open course's counts: assigned, started, passed                        |
-| An Editor of the knowledgebase           | every learner's name, progress, answers and marks; Results and export       |
-| A team lead (team admin) in the Explorer | their team's people on the space's Learn tab                                |
-| An organisation admin                    | every name, across every team, on Learning Across Teams (Thomas, answer 3B) |
+| Who                                      | Sees                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| A learner                                | their own steps, answers, marks and Passed                               |
+| Every reader of the knowledgebase        | each Open course's counts: assigned, started, passed                     |
+| An Editor of the knowledgebase           | every learner's name, progress, answers and marks; Results and export    |
+| A team lead (team admin) in the Explorer | their team's people on the space's Courses tab                           |
+| An organisation admin                    | each team's counts on the organisation's Courses tab (Thomas, answer 3B) |
 
 - Names and answers leave the api only for those rows; everyone else gets counts and their own state.
 - **Export**: Results' CSV, one row a learner (name, email for Editors who know it, started, finished, score, passed,
@@ -169,9 +223,11 @@ who can build a course will mostly take them. The Courses view therefore has two
   Short Answer to mark wait in the course's Results (not the Inbox, for now).
 - **The address** `?view=courses&course=<id>` opens a course: in Study for anyone, in Build for an Editor whose mode
   is Build.
-- **A space's Learn tab** and **the Overview's Learning page** in the Explorer: specified by liveworkspace
-  ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)); liveknowledge pushes each
-  course's summary and each learner's state to the index for them.
+- **A team's and an organisation's Courses tab** in the Explorer (owner, 2026-12-15): specified by liveworkspace
+  ([A space's Courses tab](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#a-spaces-courses-tab)), read
+  from the courses and learners liveknowledge already pushes to the index, each with its description. Its Results
+  opens the course here with `&panel=results`: an Editor lands in Build with Results open, anyone else in Study; the
+  ask is read once and dropped from the address.
 
 ## The Organisation
 
@@ -199,11 +255,39 @@ Every gate is enforced in the api, with a test per role.
 (`questions_full`, 409); 8 options or items a question; 200 chosen people (`too_many_people`, 400); 30 answers a
 minute a person (`courses_too_fast`, 429); Draft for Me 20 a day a knowledgebase on built-in AI credits.
 
+## When something goes wrong
+
+Courses, a course or its Results that can't be shown get one illustrated panel, never a bare line (Thomas, 2026-12-15):
+
+- **Didn't load** (any failure but a missing course): a torn page, "Courses Didn't Load", "This Course Didn't Load" or
+  "Results Didn't Load", a line that nothing is lost, **Try Again**, and **Back to Courses** beside it on a course.
+- **Gone** (the course, or the knowledgebase, isn't there: `not_found`): a dashed empty page, "This Course Is Gone",
+  and **Back to Courses** as the main button. An old link to a deleted course lands here.
+- A course already on screen that fails to reload keeps showing, and a toast says why.
+- Each failure is already in telemetry under `Error·Api`: the editor reports `Http<status>.<Action>.<Code>` (for example
+  `Http500.ReadCourses`), and the api reports its own crash as `Internal.<Route>`.
+
 ## Telemetry
 
-`UI·Used`, typed `CourseCreated`, `CourseOpened`, `CourseDeleted`, `QuestionAdded`, `QuestionsDrafted`,
-`CourseStarted`, `StepDone`, `CoursePassed`, `CourseExported`, `ShortAnswerMarked`, `SignedOff`; the view as
-`KnowledgeViewShown` with `view: courses`.
+Counts only, each with a fixed type: never a course, a question, a person or what anyone wrote. The liveknowledge
+dashboard's Courses stack counts them all.
+
+- **The view**: `UI·Opened·CoursesView`.
+- **Entering a course** (`UI·Used`): `CourseStudied`, `CourseEdited`, `CoursePreviewed`.
+- **Building** (`UI·Used`): `CourseCreated`, `CourseDuplicated`, `CourseOpenedToLearners`, `CourseMovedToDraft`,
+  `CoursePagesChanged`, `CourseDeleted`, `CourseReminded`; `QuestionAdded`, `QuestionEdited`, `QuestionDeleted`,
+  `QuestionsDrafted`, and a Draft for Me with nothing to show: `QuestionsDraftNoAi`, `QuestionsDraftNoCredits`,
+  `QuestionsDraftTooLittle`, `QuestionsDraftFailed`. Its panels opened: `UI·Opened` `CourseLearners`, `CourseResults`,
+  `CourseConfigure`. A card's link copied: `UI·Copied·CourseLink`.
+- **Learning** (`UI·Used`): each answer, `QuestionAnsweredRight`, `QuestionAnsweredWrong` or
+  `QuestionAnsweredWaiting`; `SignOffAsked`; `QuestionRetried` (Try Again); `CoursePassageShown` (Show Me); a page
+  done once, `StepDone` (never again on a later try); `CoursePassed`, by an answer or by I've Read This.
+- **Results** (`UI·Used`): `ShortAnswerMarked`, `CourseExported`.
+- **When something goes wrong**: each panel shown, `Error·Warning` `CourseProblem.<Courses|Course|Results>.<Failed|Gone>`,
+  and its Try Again, `UI·Used·CourseProblemRetried`; a failed read or write, the api client's `Error·Api`
+  (`Http<status>.<Action>.<Code>`, the CSV export's `ExportCourseResults` among them); a crash on a course route,
+  `Error·Api` `Internal.<Method>.Documents.Courses.<part>`; the api worker's own, as `Error·Warning`: `Courses.DraftFailed`, `Courses.MarkingFailed`
+  (the AI didn't answer), `Courses.PushFailed` (the index couldn't take the courses; retried).
 
 ## Offline
 
