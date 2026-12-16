@@ -464,7 +464,7 @@ share link's visitor, a page's link and a Community post's reader get pages alon
 - **Draft a Page** makes a top-level page titled from the question whose first line is "Draft,
   Not Verified", then the question as a heading, then a draft from one more Ask call. If that call fails, or answers
   nothing to draft from, no page is made: a toast says why and offers **Write Page**, the question's page for the
-  person to write ([Insights](insights.md#questions-nobody-could-answer) "No draft, no page"). The draft's Ask call counts against the limits like any question. A title
+  person to write ([Insights](insights.md#questions-nobody-could-answer) "No draft, no page"). The draft's Ask call (`draft: true`) logs no gap of its own: the question is logged already, and a gap in the model's words was a second row Write Page could not settle (Work Tracker 1884). The draft's Ask call counts against the limits like any question. A title
   made from a question (here and Save as Page) drops a closing full stop, since a Knowledge Gap is a sentence and a
   title has none; a question mark stays.
 - **The conversation lasts as long as the browser tab**: leaving Ask to read a cited page and coming back finds it,

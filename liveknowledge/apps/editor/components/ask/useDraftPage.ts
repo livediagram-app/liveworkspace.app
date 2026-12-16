@@ -120,7 +120,12 @@ export function useDraftPage(
       try {
         const outcome =
           hasAi && aiOn && rights.askOff === null
-            ? await apiAskKnowledge(who, documentId, { question }, { signal: abort.signal })
+            ? await apiAskKnowledge(
+                who,
+                documentId,
+                { question, draft: true },
+                { signal: abort.signal },
+              )
             : null;
         const why = noDraftReason(outcome, { hasAi, aiOn, askOff: rights.askOff });
         if (why !== null || outcome?.type !== 'done') {

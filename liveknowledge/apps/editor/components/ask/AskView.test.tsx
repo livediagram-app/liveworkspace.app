@@ -544,7 +544,7 @@ describe('the parts the pages do not cover', () => {
     await answer(ask('Q?'), gaps());
     fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
     const draftCall = wire.calls[1]!;
-    expect(draftCall.request).toEqual({ question: 'Who approves a release?' });
+    expect(draftCall.request).toEqual({ question: 'Who approves a release?', draft: true });
     await answer(draftCall, done('The release manager [1].', { sources: [source(1)] }));
     await waitFor(() => expect(commitTabs).toHaveBeenCalledTimes(1));
     const added = (commitTabs.mock.calls[0]![0] as (tabs: Tab[]) => Tab[])([]);

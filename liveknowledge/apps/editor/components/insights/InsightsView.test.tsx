@@ -675,7 +675,10 @@ describe('an Editor’s actions', () => {
     await open('edit', { commitTabs });
     fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
     await waitFor(() => expect(commitTabs).toHaveBeenCalledTimes(1));
-    expect(ask.apiAskKnowledge.mock.calls[0]![2]).toEqual({ question: 'Who approves a release?' });
+    expect(ask.apiAskKnowledge.mock.calls[0]![2]).toEqual({
+      question: 'Who approves a release?',
+      draft: true,
+    });
     expect(toast.action.mock.calls[0]![0].message).toBe('Drafted “Who approves a release?”');
   });
 

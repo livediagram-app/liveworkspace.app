@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nodeItemSql } from '@liveworkspace/index-app/testing';
-import { ASK_PER_KNOWLEDGEBASE_PER_DAY, ASK_PER_PERSON_PER_HOUR } from '@liveknowledge/knowledge';
+import {
+  ASK_PER_KNOWLEDGEBASE_PER_DAY,
+  ASK_PER_PERSON_PER_HOUR,
+  questionKey,
+} from '@liveknowledge/knowledge';
 import { runConflictCheck, oweConflictChecks } from '../knowledge/conflict-check';
 import { dueWork } from '../knowledge/knowledge-work';
 import { runKnowledgeWork } from '../knowledge/knowledge-turn';
@@ -415,6 +419,47 @@ describe('POST ask', () => {
         question: 'Who approves a deploy?',
       }),
     );
+    expect(logged()).toEqual([]);
+  });
+
+  // Work Tracker 1884: Draft a Page's own Ask logged its gaps again, in the model's words ("...on the phone" against
+  // "What is the phone policy?", keyed apart), so after Write Page settled the row a second one stayed.
+  it("logs no gap from Draft a Page's own call, so settling the row by its question leaves none", async () => {
+    vi.stubGlobal(
+      'fetch',
+      fakeClaude('<answer>No page says.</answer><gap>What is the phone policy?</gap>').fetch,
+    );
+    const kit = await knowledgeKit(withSecret);
+    await setKey(kit);
+    await events(
+      await kit.call('editor', 'POST', '/api/documents/kb/ask', { question: 'Phones at work?' }),
+    );
+    const logged = () =>
+      kit.db.sql.prepare('SELECT key, question FROM questions').all() as {
+        key: string;
+        question: string;
+      }[];
+    expect(logged().map((q) => q.question)).toEqual(['What is the phone policy?']);
+    vi.stubGlobal(
+      'fetch',
+      fakeClaude('<answer>Nothing covers it.</answer><gap>Using a phone on the phones</gap>').fetch,
+    );
+    await events(
+      await kit.call('editor', 'POST', '/api/documents/kb/ask', {
+        question: 'What is the phone policy?',
+        draft: true,
+      }),
+    );
+    expect(logged().map((q) => q.question)).toEqual(['What is the phone policy?']);
+    // Write Page settles the row by its question's key, the key it was logged under.
+    const [row] = logged();
+    expect(questionKey(row!.question)).toBe(row!.key);
+    const res = await kit.call(
+      'editor',
+      'DELETE',
+      `/api/documents/kb/questions/${encodeURIComponent(questionKey('What is the phone policy?'))}`,
+    );
+    expect(res.status).toBeLessThan(300);
     expect(logged()).toEqual([]);
   });
 
