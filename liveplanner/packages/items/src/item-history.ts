@@ -47,6 +47,10 @@ export type ItemHistoryChange =
   // `value` absent: the field is named, its value not copied (a description, a checklist).
   | { kind: 'set'; field: string; value?: ItemHistoryValue }
   | { kind: 'cleared'; field: string }
+  // A merge (docs/specs/026-plan/items.md "Merging cards"): on the kept card, the card merged into it; on the
+  // merged-away card, the card it went into. Each names the other as it was (its number and title).
+  | { kind: 'merged'; from: { ref: string; title: string } }
+  | { kind: 'mergedInto'; into: { ref: string; title: string } }
   // A Session tab's outcome for the card (docs/specs/026-plan/session-tabs.md "History"): its own entry, tagged
   // `session`, written by the outcome route and never worked out from a write. A Close keeps its reason and the card
   // it duplicates (an id); `undone` marks the outcome taken back.
@@ -210,6 +214,10 @@ function keyOf(c: ItemHistoryChange): string {
       return `field:${c.field}`;
     case 'session':
       return `session:${c.session}`;
+    case 'merged':
+      return `merged:${c.from.ref}`;
+    case 'mergedInto':
+      return 'mergedInto';
   }
 }
 
@@ -350,6 +358,8 @@ const CHANGE_KINDS = new Set([
   'set',
   'cleared',
   'session',
+  'merged',
+  'mergedInto',
 ]);
 
 // A stored row read back, or null when it does not parse (a row from a later release, a hand edit).
@@ -371,7 +381,8 @@ export function readStoredHistory(row: {
         !!c &&
         typeof c === 'object' &&
         CHANGE_KINDS.has((c as { kind?: string }).kind ?? '') &&
-        sessionChangeReads(c as { kind: string }),
+        sessionChangeReads(c as { kind: string }) &&
+        mergeChangeReads(c as { kind: string }),
     );
     const tag = typeof row.tag === 'string' && TAGS.includes(row.tag) ? row.tag : undefined;
     return {
@@ -388,4 +399,16 @@ export function readStoredHistory(row: {
 // A stored session change reads back only with a session kind and outcome this build knows.
 function sessionChangeReads(c: { kind: string; session?: unknown; outcome?: unknown }): boolean {
   return c.kind !== 'session' || (isSessionKindId(c.session) && isSessionOutcome(c.outcome));
+}
+
+// A stored merge change reads back only naming its other card as a number and title.
+function mergeChangeReads(c: { kind: string; from?: unknown; into?: unknown }): boolean {
+  const named = (v: unknown) =>
+    !!v &&
+    typeof v === 'object' &&
+    typeof (v as { ref?: unknown }).ref === 'string' &&
+    typeof (v as { title?: unknown }).title === 'string';
+  if (c.kind === 'merged') return named(c.from);
+  if (c.kind === 'mergedInto') return named(c.into);
+  return true;
 }

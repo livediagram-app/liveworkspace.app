@@ -20,6 +20,7 @@ import { ITEMS_MAX } from './limits';
 import { statusSinceUndo } from './status-since';
 import { applyTimeOp, inverseTimeOp, type TimeOp } from './time-tracking';
 import { applyMoves, inverseMoves, type ItemMoveOf } from './group-moves';
+import type { ItemMerge } from './card-merge';
 
 export type ItemStoreState = { items: Item[]; rev: number; nextKey: number };
 
@@ -39,7 +40,9 @@ export type ItemWrite =
   | { kind: 'create'; creates: ItemCreate[]; whole?: true }
   | { kind: 'patch'; id: string; patch: ItemPatch; undo?: true }
   // Many items changed as one write (a card type's or a removed column's cards to the Trash).
-  | { kind: 'patches'; patches: ItemPatchOf[]; undo?: true }
+  // `merge`: the write is a merge of `from` into `keep` (docs/specs/026-plan/items.md "Merging cards"): the api checks
+  // it, moves any link the write missed, records it in both cards' history and moves the threads.
+  | { kind: 'patches'; patches: ItemPatchOf[]; undo?: true; merge?: ItemMerge }
   | { kind: 'move'; id: string; move: ItemMove; undo?: true }
   // Many items moved as one write, in order (a group dragged on a board, a selection's Move To; items.md "Move many").
   | { kind: 'moves'; moves: ItemMoveOf[]; undo?: true }
