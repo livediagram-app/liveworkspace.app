@@ -60,6 +60,19 @@ describe('the panel dashboard', () => {
     expect(columns()).toEqual({ main: ['waiting', 'comments-here'], side: ['due', 'live'] });
   });
 
+  it("heads Home's Live Now as the dashboard cards beside it are headed (Work Tracker 1868)", async () => {
+    panel();
+    // Its loading look is a dashboard card already; the widget itself takes the card look once its code lands.
+    await waitFor(
+      () =>
+        expect(screen.getByRole('heading', { name: 'Live Now' }).dataset.headingLook).toBe('card'),
+      FIRST_OPEN,
+    );
+    const live = screen.getByRole('heading', { name: 'Live Now' });
+    expect(live.className).toContain('text-[14px] font-semibold');
+    expect(live.className).not.toContain('font-extrabold');
+  });
+
   it('puts Edit Widgets in the header, and arranging there, its hint said', async () => {
     panel();
     fireEvent.click(within(header()).getByRole('button', { name: 'Edit Widgets' }));

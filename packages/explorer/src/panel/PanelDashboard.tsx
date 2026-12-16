@@ -31,6 +31,7 @@ import {
   removeWidget,
   stepWidget,
 } from '../explorer/home/dashboard';
+import { DashHeadingLook } from '../explorer/home/heading-look';
 import { LayoutBar } from '../explorer/home/LayoutBar';
 import { useFlip, usePointerDrag, type DragPoint } from '../explorer/home/motion';
 import { dropPlace } from '../explorer/home/widget-layout';
@@ -375,8 +376,11 @@ export function PanelDashboard({
         data-panel-widgets=""
         className={`relative grid grid-cols-1 items-start gap-4 ${two ? '@[34rem]/dash:grid-cols-2' : ''}`}
       >
-        {column('main')}
-        {column('side')}
+        {/* Home's widgets here head themselves as the dashboard cards beside them do (Work Tracker 1868). */}
+        <DashHeadingLook.Provider value="card">
+          {column('main')}
+          {column('side')}
+        </DashHeadingLook.Provider>
         {zone && dragging ? (
           <div
             aria-hidden

@@ -5,10 +5,11 @@
 // Reorder). It fills the height its place gives it, so panels side by side end level. While the layout is edited, a
 // movable widget's panel wears its move bar over the heading (`editBar`).
 
-import { lazy, Suspense, type MouseEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useContext, type MouseEvent, type ReactNode } from 'react';
 import { FOCUS_RING, SECTION_LINK } from '../../ui/classes';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
+import { DashHeadingLook } from './heading-look';
 
 // The panel's art is decoration, so it loads after the Explorer's first paint (site.md "Performance and limits").
 const CardLight = lazy(() =>
@@ -19,6 +20,12 @@ export const DASH_SURFACE =
   'rounded-[20px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-700 dark:bg-slate-800';
 
 const HEADING = 'text-base font-extrabold tracking-[-0.02em] text-[#17153a] dark:text-slate-100';
+const COUNT =
+  'shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11.5px] font-bold tabular-nums tracking-normal text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+// The space dashboards' card heading and quiet count (space-dash/DashCard.tsx), for a panel drawn among their cards.
+const CARD_HEADING = 'text-[14px] font-semibold leading-5 text-slate-900 dark:text-slate-100';
+const CARD_COUNT =
+  'shrink-0 text-xs font-medium leading-5 tabular-nums text-slate-500 dark:text-slate-400';
 
 export function DashPanel({
   id,
@@ -55,6 +62,7 @@ export function DashPanel({
   children: ReactNode;
 }) {
   const headingId = `home-${id}`;
+  const card = useContext(DashHeadingLook) === 'card';
   return (
     <section
       aria-labelledby={headingId}
@@ -74,14 +82,23 @@ export function DashPanel({
         <CardLight id={id} />
       </Suspense>
       {editBar}
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-2 pt-3.5">
-        <h2 id={headingId} className={`flex min-w-0 items-center gap-2 ${HEADING}`}>
+      {/* `pt-4`: the heading 16px from the top, as from the side, the space dashboards' cards' rhythm (Work Tracker 1868). */}
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-2 pt-4">
+        <h2
+          id={headingId}
+          data-heading-look={card ? 'card' : undefined}
+          className={`flex min-w-0 items-center ${card ? `gap-1.5 ${CARD_HEADING}` : `gap-2 ${HEADING}`}`}
+        >
           {icon}
           <span className="truncate">{title}</span>
           {count ? (
-            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11.5px] font-bold tabular-nums tracking-normal text-slate-600 dark:bg-slate-700 dark:text-slate-300">
-              <span className="text-optical-centre">{count}</span>
-            </span>
+            card ? (
+              <span className={CARD_COUNT}>{count}</span>
+            ) : (
+              <span className={COUNT}>
+                <span className="text-optical-centre">{count}</span>
+              </span>
+            )
           ) : null}
         </h2>
         {aside ? <div className="flex shrink-0 items-center gap-2">{aside}</div> : null}
