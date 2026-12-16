@@ -22,8 +22,9 @@ Every question the Knowledgebase could not answer is kept, so you can see what i
 A question is kept when:
 
 - [Ask](/help/knowledgebase/ask/) says the pages do not cover it, or part of it.
-- An agent's search finds nothing.
 - An agent reports it with the MCP tool `report_knowledge_gap`, or the CLI's `gap`, instead of guessing.
+
+An agent's search that finds nothing is not kept: agents search by keyword, often several times for one need, so their misses are not questions. An agent that finds a real gap reports it.
 
 Questions asked in the same words (after small differences such as plurals are set aside) are one row. The row counts how many times it was asked, by people and by each named agent: "Asked 4 times by people and the Coding Agent". Nobody who asked is named or kept, only the count.
 
@@ -34,14 +35,16 @@ Questions asked in the same words (after small differences such as plurals are s
 </Step>
 
 <Step n={2}>
-  A new top-level page opens, titled from the question. Its first line reads "Draft, Not
-  Verified", then the question as a heading.
+  A draft is written from the nearest passages, on built-in AI or the team's own key (see
+  [AI Settings](/help/knowledgebase/ai-settings/)). A new top-level page holds it, titled from the
+  question. Its first line reads "Draft, Not Verified", then the question as a heading, then the
+  draft.
 </Step>
 
 <Step n={3}>
-  A draft written from the nearest passages follows, on built-in AI or the team's own key (see
-  [AI Settings](/help/knowledgebase/ai-settings/)). Where no AI can answer, the page holds only
-  the question, for you to answer.
+  Where no draft can be written (AI is off, none is set up, the call fails, or the pages hold
+  nothing to draft from), no page is made. A message says why and offers **Write Page**, which
+  opens a new page titled from the question for you to write yourself.
 </Step>
 
 <Step n={4}>

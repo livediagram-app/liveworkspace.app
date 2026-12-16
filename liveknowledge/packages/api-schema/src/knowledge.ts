@@ -300,6 +300,10 @@ export type AskRequest = {
   ai?: AskAiChoice;
   /** Answer only from the pages carrying any of these labels, each an id or a name (search-and-ask.md "By label"). */
   labels?: string[];
+  /** Draft a Page's own call (insights.md "Questions nobody could answer"): its answer drafts a page for a question
+   *  already logged, so the parts it finds uncovered are not logged again (their words, the model's, made a second
+   *  row Write Page could not settle). */
+  draft?: boolean;
 };
 /** A passage an answer cites, or one it found and set aside. */
 export type AskSource = {

@@ -22,7 +22,9 @@ embed, placed from the slash menu, which is not the card described below: the bl
   Trash", struck through; pressing it opens the Trash at that page for a person who may restore it, and for anyone
   else it reads as "Deleted Page". Restored, the link is live again.
 - Markdown in and out: `[[Title]]` on import resolves to a page of that title in the knowledgebase (first match in tree order;
-  no match stays plain text), and export writes `[Title](relative/path.md)`.
+  no match stays plain text), and export writes `[Title](relative/path.md)`. A page link's bold, italic or
+  strikethrough is written round its brackets, never inside them (`**see [[Setup]] first**`), and read back onto the
+  link; no mark is read inside a `[[Title]]` (Work Tracker 1894).
 - A page's writing written back whole as Markdown (an accepted suggestion, an agent's `read_page` then
   `write_article`) keeps its links: a `[[Title]]` the page already links, as its Markdown writes it, is that link's
   page first, so a link to one of two pages of one title, to a page with brackets in its title, or to a page in the

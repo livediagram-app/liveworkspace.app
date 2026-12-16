@@ -164,15 +164,25 @@ On This Page. What follows is what the read carries:
 
 ## Questions nobody could answer
 
-- A question is logged (`questions`) when Ask says the knowledgebase does not cover it, when a search by an agent returns
-  nothing, or when an agent calls `report_gap`. Like questions are grouped (same words after stemming); the row shows
+- A question is logged (`questions`) when Ask says the knowledgebase does not cover it, or when an agent calls
+  `report_gap`. A search that finds nothing logs none, an agent's (MCP `search_knowledge_pages`, CLI `search`) or a
+  person's (Work Tracker 1884): an agent searches by keyword, often several tries for one need, so its misses filled
+  the list with keywords ("browser QA testing mobile ego") that other pages already answered; an agent that finds a
+  real gap says so with `report_gap`. A person's Ask that finds nothing is logged as before. Like questions are grouped (same words after stemming); the row shows
   the question and how many times it was asked, by people and by each named agent ("Asked 4 times by people and
   Coding Agent"). The count is of asks, not of distinct people: no asker's identity is kept.
 - **Draft a Page** starts a page titled from the question, drafted from the nearest passages (on the team's key, or
   built-in AI without one: [Built-in AI](search-and-ask.md#built-in-ai)), marked "Draft, Not Verified" in its first
-  line; when no AI can answer (no key and no built-in AI on the server, or the draft's call fails) it opens with the
-  question as its first heading alone. While it drafts, the button shows a spinner and reads **Drafting…** (the call
-  takes seconds). Once the page is made the question has a page, so its row leaves the list.
+  line, then the question as a heading, then the draft. While it drafts, the button shows a spinner and reads
+  **Drafting…** (the call takes seconds). Once the page is made the question has a page, so its row leaves the list.
+- **No draft, no page** (Work Tracker 1884): when no AI writes a draft, Draft a Page makes no page (such a page held
+  the mark and the heading alone, and was left empty). A warning toast says why, "No draft for “<question>”." and
+  one of: "AI is turned off for your account." (No AI), "AI does not write in a knowledgebase kept in this browser."
+  (Offline), "Sign in to have AI write a draft." (signed out), "No AI is set up here to write one." (no key and no
+  built-in AI on the server), "The draft could not be written. <the refusal's words>" (the call failed or was
+  refused), or "The pages hold nothing to draft it from." (the answer is empty, or cites no page and names what the
+  pages lack). It offers **Write Page**: a page titled from the question and nothing else, opened with the caret in its
+  title, for the person to write; that page settles the question as a drafted one does.
   **Dismiss** removes the row. A question also leaves the list once it is answered (owner 2026-11-21): when Ask later
   answers it in full from pages (a first question, citing pages, with no gap), and when a writer presses **Accept
   Answer** on a chat, which settles the chat's question and every gap its answers named.
@@ -574,8 +584,8 @@ tiles the Verified bar, the sparkline and the agents' bar.
     one is verified or saved. A pair that states opposite facts shows here to settle."; Waiting for Approval "A page
     sent for approval shows here until it is decided."; Suggested Edits "An agent allowed to suggest edits sends its
     change here with its reason, to accept or dismiss."; Open Comments "A comment thread at a page's foot shows here
-    until it is resolved."; Open Questions "One is logged when Ask finds no page that answers, an agent's search
-    comes back empty, or an agent reports a gap."
+    until it is resolved."; Open Questions "One is logged when Ask finds no page that answers, or an agent reports a
+    gap."
   - Agents: "No Agents Yet" with **Connect an Agent**.
   - Most Read: "No Reads Yet": opening a page counts a read, as does an agent's `read_page` or search result.
   - Knowledge Health: "No Pages Yet". Always in Context: "No Pages in Context Yet" (an Editor's line says how to add

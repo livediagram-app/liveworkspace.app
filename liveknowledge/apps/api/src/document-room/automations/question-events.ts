@@ -1,7 +1,7 @@
 // Unanswered Question (docs/specs/013-workspace/automations.md "Triggers of its own"): a question nobody's pages
-// answer, logged for the first time (its group of like questions is new). The log's three doors (Ask, an agent's
-// search that found nothing, report_gap) call `newQuestions` before their write and `queueUnanswered` after it. No
-// read at all unless a rule that is on hears the kind.
+// answer, logged for the first time (its group of like questions is new). The log's two doors (Ask, an agent's
+// report_gap; an agent's empty search is none, Work Tracker 1884) call `newQuestions` before their write and
+// `queueUnanswered` after it. No read at all unless a rule that is on hears the kind.
 import { QUESTION_UNANSWERED_EVENT } from '@liveknowledge/document/automations';
 import { rowsOf, sqlOf } from '../../knowledge/knowledge-db';
 import type { DocumentRouteContext } from '../../routes/context';

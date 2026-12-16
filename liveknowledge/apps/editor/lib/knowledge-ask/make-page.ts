@@ -117,8 +117,24 @@ export function saveAnswerAsPage(
   });
 }
 
-/** Draft a Page: titled from the question, its first line "Draft, Not Verified". With a draft (an answer made from
- *  the nearest passages) the draft follows; without one the page holds the question as its first heading. */
+/** A page to write by hand for a question nobody's pages answer: titled from the question and empty but for that
+ *  title, for the person to write in (Draft a Page with no draft, insights.md "Questions nobody could answer"). */
+export function writePageForQuestion(
+  editor: PageEditor,
+  input: { question: string; parent?: string; offline?: boolean },
+): MadePage {
+  return makePage(editor, {
+    title: titleFromQuestion(input.question),
+    markdown: '',
+    ...(input.parent ? { parent: input.parent } : {}),
+    ...(input.offline ? { offline: true } : {}),
+  });
+}
+
+/** Draft a Page: titled from the question, its first line "Draft, Not Verified", the question as its first heading,
+ *  then the draft (an answer made from the nearest passages). Never a page of the mark and the heading alone (Work
+ *  Tracker 1884: those were left empty): without a draft's words it is the page to write by hand,
+ *  writePageForQuestion. */
 export function draftPageForQuestion(
   editor: PageEditor,
   input: {
@@ -129,10 +145,9 @@ export function draftPageForQuestion(
   },
 ): MadePage {
   const question = input.question.trim().replace(/\s+/g, ' ');
+  if (!input.draft?.text.trim()) return writePageForQuestion(editor, { ...input, question });
   const has = (tab: string) => editor.tabs.some((t) => t.id === tab);
-  const body = input.draft?.text.trim()
-    ? answerBody(input.draft.text, input.draft.sources, has)
-    : { markdown: '', links: new Map<string, string>() };
+  const body = answerBody(input.draft.text, input.draft.sources, has);
   // The question is other people's text: as a heading it is one line with nothing Markdown would read as a mark.
   const heading = question.replace(/([\\`*_[\]<>#])/g, '\\$1');
   const markdown = [`*${DRAFT_MARK}*`, `## ${heading}`, body.markdown].filter(Boolean).join('\n\n');

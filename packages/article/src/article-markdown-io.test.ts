@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { MAX_ARTICLE_BLOCK_TEXT, type ArticleBlock, type ArticleFlow } from './article-flow';
+import {
+  MAX_ARTICLE_BLOCK_TEXT,
+  normaliseRuns,
+  type ArticleBlock,
+  type ArticleFlow,
+  type ArticleRun,
+} from './article-flow';
 import {
   ARTICLE_MARKDOWN_MAX,
   articleFromMarkdown,
@@ -286,21 +292,12 @@ describe('a written article read back', () => {
       { text: 'next' },
     ];
     const md = articleToMarkdown({ blocks: [{ id: 'p', type: 'paragraph', runs }] });
-    expect(md).toBe('see[ world ](https://x.dev)**and**[ **bold** ](https://y.dev)next\n');
+    // Bold over both runs is one span, the link inside it: its spaces stay bold, as written.
+    expect(md).toBe('see[ world ](https://x.dev)**and[ bold ](https://y.dev)**next\n');
     const back = articleFromMarkdown(md);
     expect(
       'blocks' in back && back.blocks.map((b) => (b.type === 'paragraph' ? b.runs : null)),
-    ).toEqual([
-      [
-        { text: 'see' },
-        { text: ' world ', href: 'https://x.dev' },
-        { text: 'and', b: true },
-        { text: ' ', href: 'https://y.dev' },
-        { text: 'bold', b: true, href: 'https://y.dev' },
-        { text: ' ', href: 'https://y.dev' },
-        { text: 'next' },
-      ],
-    ]);
+    ).toEqual([runs]);
   });
 
   // A heading's line break at the edge of a bold run was written raw, so the heading ended there and the text after it
@@ -813,5 +810,147 @@ describe('neighbouring runs with the same marks', () => {
       blocks: [{ id: 'p', type: 'paragraph', runs: [{ text: 'a' }, { text: '*', fn: 'n' }] }],
     });
     expect(md).toBe('a[^1]\n\n[^1]: n\n');
+  });
+});
+
+// Work Tracker 1894: a mark is written once round every run it covers, so bold or italic holding inline code or a page
+// link reads back as written, and no empty `****` is ever written.
+describe('marks over several runs', () => {
+  const runsOf = (markdown: string): ArticleRun[] => {
+    const block = blocksOf(markdown)[0];
+    return block && 'runs' in block ? block.runs : [];
+  };
+  const write = (runs: ArticleRun[]) =>
+    articleToMarkdown({ blocks: [{ id: 'p', type: 'paragraph', runs }] });
+
+  it('round-trips bold and italic round code, a page link and both, the Markdown unchanged', () => {
+    for (const markdown of [
+      '- **Worktree `node_modules`:** each worktree installs its own\n',
+      '**Run `pnpm i` first**, then build\n',
+      '*Run `pnpm i` first*, then build\n',
+      '***Both `x` at once***\n',
+      '**See `make ship`, then [the docs](https://x.dev)**\n',
+      '*See [the docs](https://x.dev) and `make ship`*\n',
+      '**bold *italic `code`* bold**\n',
+      '~~gone `x`~~\n',
+      '**`a*b`** and *`c**d`*\n',
+    ]) {
+      const read = articleFromMarkdown(markdown);
+      expect('blocks' in read && articleToMarkdown({ blocks: read.blocks })).toBe(markdown);
+    }
+  });
+
+  it('writes bold over code and a page link as one bold', () => {
+    const md = write([
+      { text: 'Worktree ', b: true },
+      { text: 'node_modules', b: true, code: true },
+      { text: ':', b: true },
+      { text: ' see ' },
+      { text: 'Setup', b: true, i: true, page: 'setup' } as ArticleRun,
+    ]);
+    expect(md).toBe('**Worktree `node_modules`:** see ***[[Setup]]***\n');
+  });
+
+  it('never writes an empty mark', () => {
+    const md = write([
+      { text: 'a', b: true },
+      { text: '', b: true, i: true },
+      { text: ' ', i: true },
+      { text: ' ', s: true },
+      { text: 'b' },
+    ]);
+    expect(md).toBe('**a**  b\n');
+  });
+
+  it('joins bold an earlier writer split round code: the page reads back whole', () => {
+    const split = '- **Worktree** **`node_modules`****:** each worktree\n';
+    const runs = runsOf(split);
+    expect(runs).toEqual([
+      { text: 'Worktree', b: true },
+      { text: ' ' },
+      { text: 'node_modules', b: true, code: true },
+      { text: ':', b: true },
+      { text: ' each worktree' },
+    ]);
+    expect(articleToMarkdown({ blocks: blocksOf(split) })).toBe(
+      '- **Worktree `node_modules`:** each worktree\n',
+    );
+  });
+
+  it('keeps a space between bold runs plain when anything else sits beside it', () => {
+    expect(write([{ text: 'a', b: true }, { text: ' ' }, { text: 'b', i: true }])).toBe(
+      '**a** *b*\n',
+    );
+    expect(
+      write([
+        { text: 'a', b: true },
+        { text: ' ', s: true },
+        { text: 'b', b: true },
+      ]),
+    ).toBe('**a** **b**\n');
+  });
+
+  // Every mix of bold, italic, strikethrough, code and links over a few runs reads back as written, and the Markdown it
+  // writes reads back to write the same again. Only marks on white space may differ: a space's bold or a link's edge
+  // outside it is not seen.
+  it('reads back any mix of marks over a few runs', () => {
+    let seed = 7;
+    const rnd = (n: number) => {
+      seed = (seed * 1_103_515_245 + 12_345) & 0x7fffffff;
+      return seed % n;
+    };
+    const words = [
+      '*',
+      '_',
+      '`',
+      '[',
+      ']',
+      '\\',
+      '~',
+      '**',
+      'a_b',
+      '[[',
+      'a',
+      'bc',
+      ' ',
+      'x y',
+      ':',
+      '.',
+      'w ',
+    ];
+    const seen = (runs: readonly ArticleRun[]) =>
+      runs
+        .flatMap((r) =>
+          Array.from(r.text, (c) => {
+            const shown = !!c.trim() || !!r.code;
+            return `${c}${shown && r.b ? 'B' : ''}${shown && r.i ? 'I' : ''}${shown && r.s ? 'S' : ''}${r.code ? 'C' : ''}${shown ? (r.href ?? '') : ''}`;
+          }),
+        )
+        .join('|');
+    for (let t = 0; t < 3_000; t++) {
+      const runs: ArticleRun[] = [];
+      const n = 1 + rnd(5);
+      for (let k = 0; k < n; k++) {
+        const run: ArticleRun = { text: words[rnd(words.length)]! };
+        if (rnd(2)) run.b = true;
+        if (rnd(2)) run.i = true;
+        if (rnd(5) === 0) run.s = true;
+        if (rnd(5) === 0) {
+          run.code = true;
+          run.text = run.text.trim() || 'c';
+        }
+        if (rnd(6) === 0) run.href = rnd(2) ? 'https://x.dev' : 'https://y.dev';
+        runs.push(run);
+      }
+      // A paragraph's edge spaces are its own matter (keepEdgeSpaces): words at both ends.
+      runs[0]!.text = `S${runs[0]!.text}`;
+      runs[n - 1]!.text += 'E';
+      const want = normaliseRuns(runs);
+      const md = write(want);
+      const back = runsOf(md);
+      expect(seen(back), md).toBe(seen(want));
+      const again = write(back);
+      expect(write(runsOf(again)), again).toBe(again);
+    }
   });
 });

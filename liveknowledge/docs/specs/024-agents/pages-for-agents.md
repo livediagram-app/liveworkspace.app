@@ -133,7 +133,13 @@ Writes an article's text from **Markdown**.
   h3), paragraphs, `-` / `*` / `1.` lists by indent (five levels), `- [ ]` / `- [x]` to-dos, `>` quotes, fenced
   code, `---` dividers; bold, italic, strikethrough, inline code and links (http, https, mailto), an underscore
   marking nothing inside a word as CommonMark has it (`snake_case_name` stays as written), and emphasis nesting as
-  CommonMark has it (`**bold *italic* bold**`, `*italic **bold** italic*`). A link's edge spaces are written inside
+  CommonMark has it (`**bold *italic* bold**`, `*italic **bold** italic*`). A mark is written once round every run it
+  covers, so bold or italic holding inline code, a link or a page link reads back as written
+  (`**Worktree `node_modules`:**`, `*see [[Setup]] first*`), and no empty mark (`****`) is ever written; a space
+  between two bold (or italic) runs is written inside the mark, so a page whose bold was split round code
+  (`**Worktree** **`x`****:**`, written so before Work Tracker 1894) reads back whole. Marks are read left to right
+  (a tokenizer, linear on any input): inline code, links and page links first, no mark crossing or reading inside
+  one, so code holding `*` stays code inside bold. A link's edge spaces are written inside
   its brackets (`[see ](…)`), so they stay in the link; emphasis keeps them outside its markers, where CommonMark
   reads them. A heading's closing
   `#`s are dropped (`# Title #` is "Title"), and a heading ending in a space and `#`s is written with the first

@@ -247,25 +247,6 @@ const encodeWhiteSpace = (href: string) =>
   /\s/.test(href) ? href.replaceAll(' ', '%20').replace(/\s/g, (c) => encodeURIComponent(c)) : href;
 const escapeHref = (href: string) => encodeWhiteSpace(href.replace(/[\\()]/g, '\\$&'));
 
-// `lead` and `tail` are the run's edge white space (runsMarkdown): outside its emphasis, but inside a link's brackets.
-function runMarkdown(run: ArticleRun, lead = '', tail = ''): string {
-  // A page link (liveknowledge) is written `[[Title]]`, the form articleFromMarkdown's caller resolves back to the
-  // page (liveknowledge's article-page-links.ts): its own marks are not written, since the brackets hold a title,
-  // never Markdown.
-  if (pageOfRun(run)) return pageLinkMarkdown(run.text);
-  // Inline code keeps its other marks around it (a linked or bold `npm i`): they were dropped with the code's text
-  // alone written. A line break inside a heading or code reads back as a space (a body paragraph's, a quote's or a
-  // list item's is held as LINE_BREAK and written as a hard break, brokenMarkdown).
-  let out = run.code
-    ? codeSpan(run.text.replace(/\n/g, ' '))
-    : escapeText(run.text).replace(/\n/g, ' ');
-  if (run.s) out = `~~${out}~~`;
-  if (run.i) out = `*${out}*`;
-  if (run.b) out = `**${out}**`;
-  if (run.href) return `[${lead}${out}${tail}](${escapeHref(run.href)})`;
-  return lead + out + tail;
-}
-
 // Whether two runs are written with the same Markdown marks: what tells them apart (a colour, a highlight, a margin
 // note) is not written.
 const sameWrittenMarks = (a: ArticleRun, b: ArticleRun): boolean =>
@@ -278,12 +259,45 @@ const sameWrittenMarks = (a: ArticleRun, b: ArticleRun): boolean =>
   a.href === b.href &&
   pageOfRun(a) === pageOfRun(b);
 
+// Plain white space with no line break, which bold or italic on both sides of it carries over (bridgedRuns).
+const isPlainSpace = (run: ArticleRun): boolean =>
+  run.fn === undefined &&
+  !run.code &&
+  !run.b &&
+  !run.i &&
+  !run.s &&
+  !run.href &&
+  !pageOfRun(run) &&
+  run.text.length > 0 &&
+  !run.text.trim() &&
+  !run.text.includes('\n') &&
+  !run.text.includes(LINE_BREAK);
+
+/** A space between two bold (or italic) runs taken into them, so `**a** **b**` is written `**a b**`: pages whose
+ *  bold had been split round inline code or a page link (`**Worktree** **`x`****:**`) read back whole. A space looks
+ *  the same bold or not. */
+function bridgedRuns(runs: readonly ArticleRun[]): readonly ArticleRun[] {
+  let out: ArticleRun[] | null = null;
+  for (let k = 1; k < runs.length - 1; k++) {
+    const run = runs[k]!;
+    if (!isPlainSpace(run)) continue;
+    const before = runs[k - 1]!;
+    const after = runs[k + 1]!;
+    const b = !!before.b && !!after.b && before.fn === undefined && after.fn === undefined;
+    const i = !!before.i && !!after.i && before.fn === undefined && after.fn === undefined;
+    if (!b && !i) continue;
+    out ??= [...runs];
+    out[k] = { ...run, ...(b ? { b: true } : {}), ...(i ? { i: true } : {}) };
+  }
+  return out ?? runs;
+}
+
 /** Neighbouring runs written with the same marks joined into one: two code spans side by side (`a``b`) read back as
  *  one span holding the backticks, so code that was part highlighted or part commented came back with "``" in it. */
 function writtenRuns(runs: readonly ArticleRun[]): readonly ArticleRun[] {
   if (runs.length < 2) return runs;
   const out: ArticleRun[] = [];
-  for (const run of runs) {
+  for (const run of bridgedRuns(runs)) {
     const last = out[out.length - 1];
     if (last && sameWrittenMarks(last, run))
       out[out.length - 1] = { ...last, text: last.text + run.text };
@@ -292,50 +306,116 @@ function writtenRuns(runs: readonly ArticleRun[]): readonly ArticleRun[] {
   return out;
 }
 
-// Emphasis markers wrap the run's own text, so a run whose text starts or ends in a space keeps the
-// space outside them (`**bold** text`, never `**bold **text`, which CommonMark does not read as bold). A link keeps
-// it inside its brackets (`[see ](…)`), where CommonMark keeps it: written outside, the space left the link on a
-// round trip. A line break among a heading's edge white space is written as a space, as one inside its marks is:
-// written raw, it split the heading in two, the text after it read back as a paragraph of its own.
-// A footnote is written as its number, `[^3]`, its note put in `notes` (written after the last block, articleToMarkdown).
-function runsMarkdown(runs: readonly ArticleRun[], notes: NoteList): string {
-  return writtenRuns(runs)
-    .map((run) => {
-      const fn = run.fn;
-      if (fn !== undefined) return Array.from(run.text, () => `[^${notes.add(fn)}]`).join('');
-      // Code keeps its edge spaces inside its span (codeSpan pads it so they read back).
-      if (pageOfRun(run) || run.code || (!run.b && !run.i && !run.s && !run.href))
-        return runMarkdown(run);
-      // Scanned from each end, not `/\s*$/`: that regex retries from every offset, quadratic in spaces. A held line
-      // break (brokenMarkdown) at the edge is edge white space too, and goes outside even a link's brackets with what
-      // lies beyond it: written inside the marks, `**Note:\` then `**more`, the marks read back as literal asterisks.
-      const text = run.text;
-      let start = 0;
-      let breakEnd = 0;
-      while (start < text.length && isEdgeSpace(text[start]!)) {
-        if (text[start] === LINE_BREAK) breakEnd = start + 1;
-        start++;
-      }
-      let end = text.length;
-      let breakStart = text.length;
-      while (end > start && isEdgeSpace(text[end - 1]!)) {
-        if (text[end - 1] === LINE_BREAK) breakStart = end - 1;
-        end--;
-      }
-      const inner = text.slice(start, end);
-      const edge = (space: string) => space.replace(/\n/g, ' ');
-      if (!inner) return edge(text);
-      return (
-        edge(text.slice(0, breakEnd)) +
-        runMarkdown(
-          { ...run, text: inner },
-          edge(text.slice(breakEnd, start)),
-          edge(text.slice(end, breakStart)),
-        ) +
-        edge(text.slice(breakStart))
-      );
+// A mark written round one or more runs: bold, italic, strikethrough, or a link to its address.
+type WrittenMark = 'b' | 'i' | 's' | `a:${string}`;
+// A span of writing: its mark, and what it holds (text already Markdown, or spans inside it).
+type Span = { mark: WrittenMark | null; parts: (string | Span)[] };
+
+const EMPHASIS: Record<'b' | 'i' | 's', string> = { b: '**', i: '*', s: '~~' };
+
+// A run's marks, outermost first when nothing else decides: a link, then bold, italic and strikethrough.
+const marksOfRun = (run: ArticleRun): WrittenMark[] => {
+  if (run.fn !== undefined) return [];
+  const marks: WrittenMark[] = [];
+  if (run.href) marks.push(`a:${run.href}`);
+  if (run.b) marks.push('b');
+  if (run.i) marks.push('i');
+  if (run.s) marks.push('s');
+  return marks;
+};
+
+/** A run's own Markdown, without its marks: inline code, a page link `[[Title]]` (its brackets hold a title, never
+ *  Markdown), a footnote's `[^n]`, or text with Markdown's characters escaped. A line break inside a heading or code
+ *  reads back as a space (a body paragraph's, a quote's or a list item's is held as LINE_BREAK and written as a hard
+ *  break, brokenMarkdown). */
+function runText(run: ArticleRun, notes: NoteList): string {
+  const fn = run.fn;
+  if (fn !== undefined) return Array.from(run.text, () => `[^${notes.add(fn)}]`).join('');
+  if (pageOfRun(run)) return pageLinkMarkdown(run.text);
+  if (run.code) return codeSpan(run.text.replace(/\n/g, ' '));
+  return escapeText(run.text).replace(/\n/g, ' ');
+}
+
+/**
+ * Runs as nested spans, one span a mark however many runs it covers: bold round inline code or a page link stays one
+ * bold (`**Worktree `node_modules`:**`), where marking each run apart wrote `**Worktree** **`node_modules`****:**`.
+ * A mark open over the run before stays open while this run has it; of the marks it opens, the one that lasts
+ * longer goes outside.
+ */
+function spansOf(runs: readonly ArticleRun[], notes: NoteList): Span {
+  const root: Span = { mark: null, parts: [] };
+  const open: Span[] = [root];
+  const marks = runs.map(marksOfRun);
+  // How many runs from `k` on carry `mark`.
+  const lasts = (mark: WrittenMark, k: number) => {
+    let n = 0;
+    while (k + n < runs.length && marks[k + n]!.includes(mark)) n++;
+    return n;
+  };
+  runs.forEach((run, k) => {
+    const want = marks[k]!;
+    let keep = 1;
+    while (keep < open.length && want.includes(open[keep]!.mark!)) keep++;
+    open.length = keep;
+    const held = new Set(open.map((s) => s.mark));
+    const opening = want
+      .filter((m) => !held.has(m))
+      .map((m, order) => ({ m, order, lasts: lasts(m, k) }))
+      .sort((a, b) => b.lasts - a.lasts || a.order - b.order);
+    for (const { m } of opening) {
+      const span: Span = { mark: m, parts: [] };
+      open[open.length - 1]!.parts.push(span);
+      open.push(span);
+    }
+    open[open.length - 1]!.parts.push(runText(run, notes));
+  });
+  return root;
+}
+
+// Edge white space a span's marks go inside of (runText has already made a heading's line breaks spaces).
+const isEdgeSpace = (c: string) => c === LINE_BREAK || /\s/.test(c);
+
+/** A span's Markdown, with the white space at its edges that must sit outside its marks: emphasis wraps its own text,
+ *  so a space or line break at its edge goes outside (`**bold** text`, never `**bold **text`, which CommonMark does
+ *  not read as bold). A link keeps its edge spaces inside its brackets (`[see ](…)`), where CommonMark keeps them;
+ *  only a held line break (brokenMarkdown), and what lies beyond it, goes outside: written inside, `**Note:\` then
+ *  `**more`, the marks read back as literal asterisks. A span holding only white space is written without its marks,
+ *  so no empty `****` is ever written. Scanned from each end, never `/\s*$/`, which retries from every offset. */
+function spanMarkdown(span: Span): { lead: string; body: string; tail: string } {
+  const inner = span.parts
+    .map((part) => {
+      if (typeof part === 'string') return part;
+      const out = spanMarkdown(part);
+      return out.lead + out.body + out.tail;
     })
     .join('');
+  if (span.mark === null) return { lead: '', body: inner, tail: '' };
+  const link = span.mark.startsWith('a:');
+  let start = 0;
+  let breakEnd = 0;
+  while (start < inner.length && isEdgeSpace(inner[start]!)) {
+    if (inner[start] === LINE_BREAK) breakEnd = start + 1;
+    start++;
+  }
+  let end = inner.length;
+  let breakStart = inner.length;
+  while (end > start && isEdgeSpace(inner[end - 1]!)) {
+    if (inner[end - 1] === LINE_BREAK) breakStart = end - 1;
+    end--;
+  }
+  if (start === end) return { lead: inner, body: '', tail: '' };
+  const outerFrom = link ? breakEnd : start;
+  const outerTo = link ? breakStart : end;
+  const body = inner.slice(outerFrom, outerTo);
+  const wrapped = link
+    ? `[${body}](${escapeHref(span.mark.slice(2))})`
+    : `${EMPHASIS[span.mark as 'b' | 'i' | 's']}${body}${EMPHASIS[span.mark as 'b' | 'i' | 's']}`;
+  return { lead: inner.slice(0, outerFrom), body: wrapped, tail: inner.slice(outerTo) };
+}
+
+// A footnote is written as its number, `[^3]`, its note put in `notes` (written after the last block, articleToMarkdown).
+function runsMarkdown(runs: readonly ArticleRun[], notes: NoteList): string {
+  return spanMarkdown(spansOf(writtenRuns(runs), notes)).body;
 }
 
 // A line break inside a table cell, held while the cell's runs are written, then written `<br>`.
@@ -382,7 +462,6 @@ const PARAGRAPH_PREFIX: Record<string, string> = { h1: '# ', h2: '## ', h3: '###
 // CommonMark's backslash hard break. Each line it starts is escaped as a block's first line is, so it never reads back
 // as a heading or a list, and opens with `lead`: a quote's `> `, or a list item's indent under its text.
 const LINE_BREAK = '\ue011';
-const isEdgeSpace = (c: string) => c === LINE_BREAK || /\s/.test(c);
 function brokenMarkdown(runs: readonly ArticleRun[], notes: NoteList, lead = ''): string {
   const held = runsMarkdown(
     runs.map((r) => (r.code ? r : { ...r, text: r.text.replace(/\n/g, LINE_BREAK) })),

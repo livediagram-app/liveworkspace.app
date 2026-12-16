@@ -1,7 +1,7 @@
 'use client';
 
 // A question nobody could answer, as a row of Needs Attention (docs/specs/030-knowledgebase/insights.md
-// "Questions nobody could answer"): what Ask, an agent's empty search or its `report_gap` logged, grouped, with how
+// "Questions nobody could answer"): what Ask or an agent's `report_gap` logged, grouped, with how
 // often and by whom. Draft a Page and Dismiss are a writer's. A question likely answered in an item of another app
 // that isn't connected says so ("Likely answered elsewhere"), with Connect for an Editor.
 import type { KnowledgeLikelySource, KnowledgeQuestion } from '@liveknowledge/api-schema';

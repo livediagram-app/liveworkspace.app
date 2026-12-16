@@ -3,6 +3,7 @@
 // inline code and links) becomes the blocks it means; other plain text becomes one paragraph per
 // line. Pure: text in, blocks out (ids fresh).
 import { tableFromGrid } from './article-table';
+import { readInlineRuns, type InlineReading } from './article-inline-reader';
 import { ARTICLE_FOOTNOTE_REF, cleanFootnoteText } from './article-footnotes';
 import {
   isArticleCodeLang,
@@ -19,13 +20,18 @@ import {
 // holds no bracket and its address only balanced parentheses one deep (`…/Mercury_(planet)`), so each `[` or `(`
 // scans only to the next: linear on `[[[[` and `((((`.
 const MARKDOWN_SIGNAL =
-  /^(#{1,6}\s|\s*([-*+]|\d+[.)])\s|>\s|```|(-{3,}|\*{3,}|_{3,})\s*$|\[TOC(?: [12])?\]\s*$)|\*\*(?:[^*]|\*[^*]+\*)+\*\*|\[[^\][]+\]\((?:[^()]|\([^()]*\))+\)|`[^`]+`/m;
+  /^(#{1,6}\s|\s*([-*+]|\d+[.)])\s|>\s|```|(-{3,}|\*{3,}|_{3,})\s*$|\[TOC(?: [12])?\]\s*$)|\[[^\][]+\]\((?:[^()]|\([^()]*\))+\)|`[^`]+`/m;
+
+// Bold (`**text**`), found by the inline reader rather than a regex of nested repeats, which is polynomial on a long
+// unclosed run (CodeQL's ReDoS). Linear (article-inline-reader).
+const hasBold = (text: string): boolean =>
+  text.includes('**') && parseInline(text).some((run) => run.b);
 
 // A footnote's definition line opens a line: `[^label]: `.
 const FOOTNOTE_SIGNAL = /^\[\^[^\]\s[]{1,64}\]:/m;
 
 export function looksLikeMarkdown(text: string): boolean {
-  if (MARKDOWN_SIGNAL.test(text) || FOOTNOTE_SIGNAL.test(text)) return true;
+  if (MARKDOWN_SIGNAL.test(text) || FOOTNOTE_SIGNAL.test(text) || hasBold(text)) return true;
   // A pipe table: a row of cells over its rule row.
   const lines = text.split(/\r\n?|\n/);
   return lines.some((line, i) => isTableRow(line) && isTableRule(lines[i + 1] ?? ''));
@@ -158,18 +164,6 @@ export function withFootnoteRefs(run: ArticleRun, notes: FootnoteNotes): Article
 
 const TOC_LINE = /^\[TOC(?: ([12]))?\]$/;
 
-// Bold and italic at once (`***x***`, `___x___`) first, so the two marks are read together rather than as bold inside
-// two literal stars. A link's text holds no bracket (as MARKDOWN_SIGNAL's), so each `[` scans only to the next one: a
-// long run of `[^` with one `]` far after it was quadratic. An underscore run marks nothing inside a word, as
-// CommonMark has it (`snake_case_name`, `my__private__helper` stay as written): it opens after no letter or digit
-// and closes before none. Emphasis nests as CommonMark has it: bold may hold an italic of its own character
-// (`**bold *italic* bold**`) and italic a bold (`*italic **bold** italic*`), read again inside (readInline). The inner
-// pair opens on a single marker followed by no marker, so a group never crosses a `**` and each `*` is tried once.
-// A link may carry a title after its address (`[docs](https://x.com "The Docs")`), dropped, as an article's link has
-// none: with it the whole link stayed literal text. The address holds no space, so the title's run never overlaps it.
-const INLINE =
-  /(\*\*\*([^*]+)\*\*\*|(?<![\p{L}\p{N}_])___([^_]+)___(?![\p{L}\p{N}_])|\*\*((?:[^*]|\*[^*]+\*)+)\*\*|(?<![\p{L}\p{N}_])__((?:[^_]|_[^_]+_)+)__(?![\p{L}\p{N}_])|~~([^~]+)~~|(?<!`)(`+)(?!`)([\s\S]*?[^`])\7(?!`)|\[([^\][]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\)|\*([^*\s](?:[^*]|\*\*[^*]+\*\*)*)\*|(?<![\p{L}\p{N}_])_([^_\s](?:[^_]|__[^_]+__)*)_(?![\p{L}\p{N}_]))/u;
-
 // Markdown's backslash escapes (`\\*` is a literal `*`): held as private-use characters while the
 // marks are read, so an escaped character never opens or closes one, then put back as the character.
 // Any ASCII punctuation may be escaped, as CommonMark has it: Pandoc's and Google Docs' Markdown write `\$`, `\|`, `\<`
@@ -259,7 +253,7 @@ export function parseInline(
   base: Omit<ArticleRun, 'text'> = {},
   notes?: FootnoteNotes,
 ): ArticleRun[] {
-  let runs = readInline(holdEscapes(text), base);
+  let runs = readInlineRuns(holdEscapes(text), base, INLINE_READING);
   if (notes?.size) runs = runs.flatMap((r) => (r.code ? [r] : withFootnoteRefs(r, notes)));
   return normaliseRuns(
     runs.map((r) =>
@@ -273,29 +267,14 @@ export function parseInline(
   );
 }
 
-function readInline(text: string, base: Omit<ArticleRun, 'text'>): ArticleRun[] {
-  const runs: ArticleRun[] = [];
-  let rest = text;
-  while (rest) {
-    const m = INLINE.exec(rest);
-    if (!m) {
-      runs.push({ ...base, text: rest });
-      break;
-    }
-    if (m.index > 0) runs.push({ ...base, text: rest.slice(0, m.index) });
-    const [, , both, both2, bold, bold2, strike, , code, linkText, href, ital, ital2] = m;
-    if (both ?? both2) runs.push(...readInline((both ?? both2)!, { ...base, b: true, i: true }));
-    else if (bold ?? bold2) runs.push(...readInline((bold ?? bold2)!, { ...base, b: true }));
-    else if (strike) runs.push(...readInline(strike, { ...base, s: true }));
-    else if (code) runs.push({ ...base, text: codeText(code), code: true });
-    else if (linkText && href) {
-      const safe = releaseEscapes(href);
-      runs.push(...readInline(linkText, isSafeArticleHref(safe) ? { ...base, href: safe } : base));
-    } else if (ital ?? ital2) runs.push(...readInline((ital ?? ital2)!, { ...base, i: true }));
-    rest = rest.slice(m.index + m[0].length);
-  }
-  return runs;
-}
+// Inline code keeps its escapes as written (codeText); a link's address is taken only when safe.
+const INLINE_READING: InlineReading = {
+  code: (raw) => codeText(raw),
+  href: (raw) => {
+    const href = releaseEscapes(raw);
+    return isSafeArticleHref(href) ? href : null;
+  },
+};
 
 // A code fence as CommonMark reads one: a line opening with three or more backticks, or three or more tildes, opens
 // it, and only a line of that character alone, at least as many, closes it. Any line starting with three closed it, so

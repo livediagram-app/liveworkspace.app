@@ -8,6 +8,7 @@ import {
   makePage,
   saveAnswerAsPage,
   titleFromQuestion,
+  writePageForQuestion,
 } from './make-page';
 
 const tab = (id: string, name: string, parent?: string): Tab => ({
@@ -128,11 +129,25 @@ describe('Draft a Page', () => {
     ]);
   });
 
-  it('holds the mark and the question alone when there is no draft', () => {
+  // Work Tracker 1884: never a page of the mark and the question alone, which was left empty.
+  it('is the page to write by hand when there is no draft, or a blank one', () => {
+    for (const draft of [undefined, { text: '  ', sources: [] }]) {
+      const ed = editor();
+      const made = draftPageForQuestion(ed, { question: '  Who   approves? ', draft });
+      const page = ed.state.tabs.find((t) => made.ok && t.id === made.id)!;
+      expect(page.name).toBe('Who approves?');
+      expect(blocksOf(page).map(textOf).join('')).not.toContain(DRAFT_MARK);
+    }
+  });
+});
+
+describe('Write Page', () => {
+  it('is a page titled from the question and nothing else, under a parent when given', () => {
     const ed = editor();
-    const made = draftPageForQuestion(ed, { question: 'Who approves?', draft: undefined });
+    const made = writePageForQuestion(ed, { question: 'How do we ship.', parent: 'p1' });
     const page = ed.state.tabs.find((t) => made.ok && t.id === made.id)!;
-    expect(blocksOf(page).map(textOf)).toEqual(['Who approves?', DRAFT_MARK, 'Who approves?']);
+    expect(page.parent).toBe('p1');
+    expect(blocksOf(page).map(textOf).filter(Boolean)).toEqual(['How do we ship']);
   });
 });
 
