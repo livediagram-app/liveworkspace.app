@@ -10,15 +10,14 @@ import { BackChevron, HoverCard } from '@liveknowledge/ui';
 import { insightsStepsBack } from '@/lib/knowledge-ask/insights-topic';
 import {
   backFromKnowledgeView,
-  KNOWLEDGE_VIEWS,
+  KNOWLEDGE_VIEW_NAMES,
   previousKnowledgeView,
   subscribeKnowledgeView,
   type KnowledgeView,
 } from '@/lib/knowledge-ask/knowledge-view';
 
-/** The name the chevron says it goes back to: the view's tab name. */
-const viewName = (view: KnowledgeView): string =>
-  KNOWLEDGE_VIEWS.find((v) => v.view === view)!.label;
+/** The name the chevron says it goes back to: the view's own name. */
+const viewName = (view: KnowledgeView): string => KNOWLEDGE_VIEW_NAMES[view];
 
 /** A page within a view's own way back: where it goes, the card's line, and the press. */
 export type ViewBack = { to: string; description: string; onBack: () => void };

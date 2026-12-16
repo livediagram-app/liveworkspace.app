@@ -1,6 +1,7 @@
 // The account API's door for the apps' servers, /api/account/internal/* (account-api.ts).
 
 import { organisationBilling } from '../organisations/reads.ts';
+import { teamOrganisationFor } from '../teams/reads.ts';
 import { isOrganisationId, organisationEvent } from '../organisations/shared.ts';
 import { accountName } from './shared.ts';
 import { basicClientId, type Introspected } from '../app-caller.ts';
@@ -379,6 +380,18 @@ export async function handleInternal(
       return error(400, 'invalid_team');
     }
     const found = await teamPeople(db, teamId);
+    return found ? json(found) : error(404, 'not_found');
+  }
+
+  // The organisation a team is in and whether this person runs it (organisations.md "A team's organisation, for one
+  // person"): asked of the database each time, never a token.
+  if (route === 'POST teams/organisation') {
+    const { teamId, userId } = await readBody(request);
+    if (typeof teamId !== 'string' || teamId.length === 0 || teamId.length > 100) {
+      return error(400, 'invalid_team');
+    }
+    if (typeof userId !== 'string' || !USER_ID.test(userId)) return error(400, 'invalid_user');
+    const found = await teamOrganisationFor(db, teamId, userId);
     return found ? json(found) : error(404, 'not_found');
   }
 

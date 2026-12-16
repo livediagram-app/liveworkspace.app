@@ -66,6 +66,7 @@ export {
   readAccountTeams,
   readTeamMemberCounts,
   readTeamPeople,
+  readTeamOrganisation,
   recordSighting,
   reportActivity,
   readSettings,

@@ -1,0 +1,11 @@
+/* A course question's passage, marked on the page once its answer is marked (docs/specs/030-knowledgebase/courses.md
+   "Taking a course"): green after a right answer, amber after a wrong one. Painted by the CSS Custom Highlight API, so
+   the page's text is never touched. */
+::highlight(course-passage-right) {
+  background-color: rgb(16 185 129 / 0.22);
+  color: inherit;
+}
+::highlight(course-passage-wrong) {
+  background-color: rgb(245 158 11 / 0.28);
+  color: inherit;
+}

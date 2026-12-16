@@ -70,6 +70,19 @@ function knowledgeWrites(db: D1Database, { idList }: AnonymiseContext): D1Prepar
              WHERE EXISTS (SELECT 1 FROM json_each(page_required_reading.people) WHERE value IN (SELECT value FROM json_each(?1)))`,
       )
       .bind(idList),
+    // Their course answers, finished pages and starts, and their place on any course's chosen list (courses.md
+    // "Agents build, people answer").
+    db.prepare(`DELETE FROM course_answers WHERE ${isAnySql('person')}`).bind(idList),
+    db.prepare(`DELETE FROM course_step_done WHERE ${isAnySql('person')}`).bind(idList),
+    db.prepare(`DELETE FROM course_learners WHERE ${isAnySql('person')}`).bind(idList),
+    db
+      .prepare(
+        `UPDATE courses SET
+               people = (SELECT json_group_array(value) FROM json_each(courses.people)
+                          WHERE value NOT IN (SELECT value FROM json_each(?1)))
+             WHERE EXISTS (SELECT 1 FROM json_each(courses.people) WHERE value IN (SELECT value FROM json_each(?1)))`,
+      )
+      .bind(idList),
     // And who they were in what changed on watched pages: their ids and their names leave the updates.
     db
       .prepare(

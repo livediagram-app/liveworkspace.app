@@ -26,7 +26,7 @@ the [knowledge UI blueprint](knowledge-ui.md) describes. **Nothing here is verif
 - **`showKnowledgeView(view, { replace })`** is `history.pushState` (or `replaceState`) with the router's own state
   handed back, then a notify. `subscribeKnowledgeView` also hears `popstate`, so Back and Forward move the view.
   `useKnowledgeView()` is `useSyncExternalStore` over the two; on the server it is `pages`.
-- **The way between the views** is the footer's four tabs, a `nav` named "Knowledgebase Views"
+- **The way between the views** is the footer's three tabs (Connect has none, [its blueprint](mcp-connect-ui.md) "No tab"), a `nav` named "Knowledgebase Views"
   ([page surface blueprint](page-surface.md) "The footer and the top row"). The corner card's switch and the
   phone's switch row are gone.
 - **Offered** (`useKnowledgeViewsOffered`): `hydrated`, a `documentId`, `appChrome`, and none of `embedMode`,

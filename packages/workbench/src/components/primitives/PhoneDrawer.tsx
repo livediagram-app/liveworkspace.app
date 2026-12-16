@@ -4,7 +4,7 @@
 // full width of a portrait phone (centred, up to 32rem, on one held sideways), docked to the screen's foot over a dim
 // scrim and clear of the home indicator. Its grab handle drags it up to fill the screen or down to close
 // (useSheetDrag); a tap on the scrim or Escape closes it; focus is kept inside while it is open and goes back to what
-// opened it after. Tools and Get Started (PopoverOrSheet) and every editor's cluster popovers (MovablePanel) open
+// opened it after. Tools and Learn (PopoverOrSheet) and every editor's cluster popovers (MovablePanel) open
 // through it, so all of them behave as one. The children lay out as a column: a header fixed, a body scrolling.
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Portal, SheetHandle, safeInset, useFocusTrap, useSheetDrag } from '@liveworkspace/ui';

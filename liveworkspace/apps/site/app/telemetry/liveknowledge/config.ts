@@ -56,6 +56,7 @@ import {
   FORMAT_PAINTER,
   ASK,
   INSIGHTS,
+  COURSES,
   VERIFICATION,
   KNOWLEDGE_SEARCH,
   PAGE_NAVIGATION,
@@ -263,6 +264,7 @@ export const LIVEKNOWLEDGE: TelemetryAppConfig = {
       metrics: [
         ASK,
         INSIGHTS,
+        COURSES,
         VERIFICATION,
         KNOWLEDGE_SEARCH,
         PAGE_NAVIGATION,
@@ -276,7 +278,8 @@ export const LIVEKNOWLEDGE: TelemetryAppConfig = {
     },
     {
       title: 'Features',
-      metrics: [PAGE_WORK, PALETTE_USE, LOOK_AND_FEEL, PANELS_OPENED, OFFLINE_MODE],
+      // Offline Mode sits on the Editing tab, giving its place here to Courses (the Dashboard keeps 32 stacks at most).
+      metrics: [PAGE_WORK, PALETTE_USE, LOOK_AND_FEEL, PANELS_OPENED],
     },
     // Live Together is the only stack that counts two people on one canvas at
     // the same moment; the rest of Collaboration counts the ways in and keeping
@@ -325,6 +328,7 @@ export const LIVEKNOWLEDGE: TelemetryAppConfig = {
           EDITOR_SEARCH,
           FIND_AND_REPLACE,
           EDITOR_CHROME,
+          OFFLINE_MODE,
           TRASH,
         ],
       },

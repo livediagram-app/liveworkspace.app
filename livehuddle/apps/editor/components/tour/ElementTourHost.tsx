@@ -123,7 +123,7 @@ export function ElementTourHost() {
   };
 
   const activeTabRef = useLatest(ctx.activeTab);
-  // What a tour's steps need from the page: built as it plays, and as Get Started counts its steps.
+  // What a tour's steps need from the page: built as it plays, and as Learn counts its steps.
   const tourEnv = () => ({
     hasMore: document.getElementById('selection-more-actions') !== null,
     touch,
@@ -165,7 +165,7 @@ export function ElementTourHost() {
             if (el) playRef.current(el, offerKind);
           },
           onShown: () => track('UI', 'Opened', `${ELEMENT_TOUR_DEFS[offerKind].token}Offer`),
-          // Its length in steps, counted only as Get Started opens.
+          // Its length in steps, counted only as Learn opens.
           length: () => {
             const el = activeTabRef.current.elements.find((e) => e.id === offerId);
             return el ? stepsLength(ELEMENT_TOUR_DEFS[offerKind].steps(el, tourEnv())) : undefined;

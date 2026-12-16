@@ -79,7 +79,7 @@ export const OWNERS_REMINDED = chart(
 
 export const CONNECT_OPENED = openedChart(
   'Connect Opened',
-  'The Connect view opened, from the footer or Connect an Agent: the steps to connect an AI app over MCP.',
+  'The Connect view opened, from Connect an Agent in Insights (its footer tab, until 2026-12-15, too): the steps to connect an AI app over MCP.',
   (t) => t === 'ConnectView' || t === 'ConnectAgent',
 );
 

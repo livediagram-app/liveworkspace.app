@@ -1023,7 +1023,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         ]),
       ),
       [ELEMENT_TOURS_SECTION]: {
-        note: 'Select a complex element and press Get Started in the bottom bar to see how it works. A switch is on until you have taken its tour.',
+        note: 'Select a complex element and press Learn in the bottom bar to see how it works. A switch is on until you have taken its tour.',
       },
     },
     rows: [

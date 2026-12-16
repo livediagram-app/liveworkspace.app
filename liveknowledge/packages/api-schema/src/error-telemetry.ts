@@ -79,6 +79,17 @@ const API_ROUTE_WORDS: ReadonlySet<string> = new Set([
   'refresh',
   'invites',
   'restore',
+  // A knowledgebase's courses (docs/specs/030-knowledgebase/courses.md): which part of a course a failure was on.
+  'courses',
+  'steps',
+  'questions',
+  'answers',
+  'done',
+  'results',
+  'marks',
+  'remind',
+  'draft',
+  'duplicate',
 ]);
 
 // Which endpoint a request hit, as a label with no identifiers in it (`PUT /api/<collection>/<id>/tabs/<tabId>` ->

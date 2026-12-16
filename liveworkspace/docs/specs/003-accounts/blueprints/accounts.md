@@ -62,16 +62,17 @@ app addresses (`getGoogleAuthFor`, at most a dozen).
 
 ### The account API's doors (`account-api.ts`), in order
 
-| Path                                    | Door                                                                                                   | Blueprint                                                      |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `/api/account/internal/*`               | an app's client credentials (`Basic`), checked by introspection, cached 5 min per isolate (≤ 100 keys) | by route                                                       |
-| `/api/account/workbench/*`              | an API token, a ticket, a workbench session or the owner                                               | [011-workbench](../../011-workbench/blueprints/workbench.md)   |
-| `POST /api/account/index/teams`         | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                           |
-| `POST /api/account/index/people`        | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                           |
-| `POST /api/account/media/teams-deleted` | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media libraries](../../006-media/blueprints/libraries.md) |
-| `POST /api/account/media/team-members`  | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media media](../../006-media/blueprints/media.md)         |
-| anything with `Authorization: Bearer`   | an access or guest token for an app API (`bearer.ts`); never an API token                              | [sessions-and-guests.md](sessions-and-guests.md)               |
-| the rest                                | the session cookie; writes must carry `Origin` equal to `BASE_URL` (`403 cross_origin`)                | by route                                                       |
+| Path                                         | Door                                                                                                   | Blueprint                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `/api/account/internal/*`                    | an app's client credentials (`Basic`), checked by introspection, cached 5 min per isolate (≤ 100 keys) | by route                                                                         |
+| `/api/account/workbench/*`                   | an API token, a ticket, a workbench session or the owner                                               | [011-workbench](../../011-workbench/blueprints/workbench.md)                     |
+| `POST /api/account/index/teams`              | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
+| `POST /api/account/index/people`             | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
+| `POST /api/account/index/organisation-teams` | `Bearer INDEX_MERGE_KEY`: a team's organisation's live teams, for a course asked of The Organisation   | [004-index one-explorer-contracts.md](../../004-index/one-explorer-contracts.md) |
+| `POST /api/account/media/teams-deleted`      | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media libraries](../../006-media/blueprints/libraries.md)                   |
+| `POST /api/account/media/team-members`       | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media media](../../006-media/blueprints/media.md)                           |
+| anything with `Authorization: Bearer`        | an access or guest token for an app API (`bearer.ts`); never an API token                              | [sessions-and-guests.md](sessions-and-guests.md)                                 |
+| the rest                                     | the session cookie; writes must carry `Origin` equal to `BASE_URL` (`403 cross_origin`)                | by route                                                                         |
 
 Every account API answer is JSON with `cache-control: no-store`; a refusal is `{ error: <code> }`. A body that won't
 parse is read as `{}`.
@@ -265,7 +266,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/account-api.ts`              | The account API under /api/account (liveworkspace/docs/specs/003-accounts/accounts.md "Teams" and "API tokens"): - for the signed-in person on liveworkspace.app, by their session cookie: th…                     |
 | `liveworkspace/apps/accounts/src/account-api/http.ts`         | The account API's answers and request bodies                                                                                                                                                                       |
 | `liveworkspace/apps/accounts/src/account-api/shared.ts`       | What the doors share: the team helpers (`tellAdmins`, `peopleNames`, `overLinkLimit`), the shared settings patch, an account's name                                                                                |
-| `liveworkspace/apps/accounts/src/account-api/index-door.ts`   | The index's door: `/index/teams`, `/index/people`                                                                                                                                                                  |
+| `liveworkspace/apps/accounts/src/account-api/index-door.ts`   | The index's door: `/index/teams`, `/index/people`, `/index/organisation-teams`                                                                                                                                     |
 | `liveworkspace/apps/accounts/src/account-api/media-door.ts`   | The media service's door: `/media/teams-deleted`, `/media/team-members`                                                                                                                                            |
 | `liveworkspace/apps/accounts/src/account-api/signed-in.ts`    | The signed-in person's door on liveworkspace.app: `sessionActor`, `handleOpen`, `handleSignedIn`                                                                                                                   |
 | `liveworkspace/apps/accounts/src/account-api/both-doors.ts`   | The routes both doors answer: API tokens, the profile, running teams, the reads                                                                                                                                    |

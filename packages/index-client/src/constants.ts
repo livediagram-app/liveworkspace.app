@@ -410,6 +410,8 @@ export const INDEX_ERRORS = [
   'invalid_read',
   // An updates push (one-explorer-contracts.md "What an item pushes") that is malformed or past its bounds.
   'invalid_updates',
+  // A courses push (one-explorer-contracts.md "What an item pushes") that is malformed or past its bounds.
+  'invalid_courses',
   'invalid_form',
   'invalid_form_seen',
   'invalid_events',
@@ -437,6 +439,10 @@ export const INDEX_ERRORS = [
   'not_team_admin',
   // The team audit log's read (team-audit-log.md): accounts can't say who runs the team.
   'team_audit_unavailable',
+  // A space's Courses tab (one-explorer-contracts.md "Courses in a space"): accounts can't say who is in it, or an
+  // organisation id that isn't one.
+  'space_courses_unavailable',
+  'invalid_organisation',
   'invalid_moves',
   // An automation send malformed, or more than AUTOMATION_SENDS_MAX.
   'invalid_sends',

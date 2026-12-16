@@ -27,6 +27,13 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('UI', 'Used', 'SuggestionAccepted')).toBe(false);
   });
 
+  it('retires the Connect MCP tab’s X and Show Connect MCP, not the Connect view', () => {
+    expect(isRetiredEvent('UI', 'Toggled', 'ConnectMcpTabOff')).toBe(true);
+    expect(isRetiredEvent('UI', 'Toggled', 'ConnectMcpTabOn')).toBe(true);
+    expect(isRetiredEvent('UI', 'Opened', 'ConnectView')).toBe(false);
+    expect(isRetiredEvent('UI', 'Opened', 'ConnectAgent')).toBe(false);
+  });
+
   it('retires the isometric view, its export toggle and its help article, not the other modes', () => {
     expect(isRetiredEvent('Canvas', 'Used', 'Isometric')).toBe(true);
     expect(isRetiredEvent('UI', 'Toggled', 'IsometricExport')).toBe(true);
@@ -180,7 +187,7 @@ describe('isRetiredEvent', () => {
     // The Pages tour and the Show Me tours of cut surfaces.
     expect(isRetiredEvent('UI', 'Opened', 'PagesTourOffer')).toBe(true);
     expect(isRetiredEvent('UI', 'View', 'PagesTourStepSlideContents')).toBe(true);
-    // The element tours went for the Get Started tours; the Flows dialog's Show Me and the new tours stay.
+    // The element tours went for the Learn tours; the Flows dialog's Show Me and the new tours stay.
     expect(isRetiredEvent('UI', 'Started', 'SankeyTour')).toBe(true);
     expect(isRetiredEvent('UI', 'View', 'StackTourStepOutro')).toBe(true);
     expect(isRetiredEvent('UI', 'Toggled', 'ElementToursSeenOn')).toBe(true);

@@ -20,7 +20,7 @@ export const ArticleFlows = lazyPanel('ArticleFlows', loadArticleFlows, { onFail
 export const loadExplorerPanel = () => import('@/components/panels/Explorer');
 export const loadEditorSearchPanel = () =>
   import('@/components/panels/EditorSearchPanel').then((m) => m.EditorSearchPanel);
-// The Get Started tours (docs/specs/007-editor/knowledge-tours.md), mounted with the editor; their steps load at a
+// The Learn tours (docs/specs/007-editor/knowledge-tours.md), mounted with the editor; their steps load at a
 // press.
 export const KnowledgeToursHost = lazyPanel('KnowledgeToursHost', () =>
   import('@/components/tour/KnowledgeToursHost').then((m) => m.KnowledgeToursHost),

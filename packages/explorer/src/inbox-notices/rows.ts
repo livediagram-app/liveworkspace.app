@@ -1,6 +1,6 @@
 // Which Inbox rows notify, and what each says (inbox-notices.md "What notifies"): a mention, a comment on the
 // reader's item or a reply in a thread they are in, an action or card handed to them, an access request on an item
-// they manage, their own request granted, and a change to a page they watch. Never their own move: a thread whose
+// they manage, their own request granted, a change to a page they watch, and a course someone asked them to complete. Never their own move: a thread whose
 // latest comment is theirs (their assistant's ask aside, which asks them), work they assigned, a self-assignment. Every row comes from the reader's own Inbox read, which lists only items they
 // reach, so a notice says nothing the Inbox row does not.
 
@@ -20,15 +20,25 @@ import {
   updateKey,
   updateReason,
   callKey,
+  courseKey,
   noticeKey,
 } from '../explorer/inbox/sections';
+import { withQuery } from '../place';
 import type { SeenStore } from './seen';
 
 /** A row older than this never notifies: it waits in the Inbox and its count. */
 export const NOTICE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 export type NoticeKind =
-  'mention' | 'comment' | 'assigned' | 'access' | 'share' | 'update' | 'call' | 'automation';
+  | 'mention'
+  | 'comment'
+  | 'assigned'
+  | 'access'
+  | 'share'
+  | 'update'
+  | 'call'
+  | 'course'
+  | 'automation';
 
 export type NoticeRow = {
   key: string;
@@ -268,6 +278,23 @@ export function noticeRows(
       place: c.itemTitle,
       detail: null,
       href: inboxRowHref(c.app, key, here),
+    });
+  }
+  // A course someone else asked the reader to complete (liveknowledge's Courses): once per `askedAt`, so a Remind
+  // (a later `askedAt`) tells them again. Its link opens the knowledgebase at the course.
+  for (const c of data.courses ?? []) {
+    if (c.askedBy?.id === viewerId) continue;
+    out.push({
+      key: courseKey(c),
+      at: c.askedAt,
+      kind: 'course',
+      app: c.app,
+      who: c.askedBy?.name || SOMEONE,
+      verb: 'asked you to complete a course',
+      quote: null,
+      place: c.itemTitle,
+      detail: c.title || null,
+      href: withQuery(itemHref(c.app, c.itemId, here), { view: 'courses', course: c.courseId }),
     });
   }
   // A rule's Notify step (automations.md): the rule as who, the text's first line as the quote.

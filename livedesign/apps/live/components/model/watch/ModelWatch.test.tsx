@@ -135,7 +135,7 @@ describe('3D Watch It Built', () => {
     vi.useRealTimers();
   });
 
-  it('offers Get Started with the topics, and plays the one picked', async () => {
+  it('offers Learn with the topics, and plays the one picked', async () => {
     const { ModelWatchHost } = await import('./ModelWatchHost');
     const { tourOffer } = await import('@liveworkspace/workbench/components/tour/tour-offer');
     const v = modelView([]);

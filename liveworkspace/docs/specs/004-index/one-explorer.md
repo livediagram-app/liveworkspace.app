@@ -1076,13 +1076,14 @@ space's pictures, shapes, recordings and Trash moved out of the sidebar's Librar
 Work got tabs as a team has). The tabs are one `tablist` (`explorer/space-tabs/SpaceTabs.tsx`), the arrow keys moving
 between them, the same on every space and in every app's Explorer:
 
-| Tab                                  | My Work                                    | A team                                               | Offline                                                  |
-| ------------------------------------ | ------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------------- |
-| **Dashboard**                        | `/explorer/dashboard`                      | `/explorer/team?id=<id>`                             | none (the index holds none of it)                        |
-| **Files**                            | its root list (`/explorer/all`)            | `/explorer/team?id=<id>&tab=files`                   | its root list (`/explorer/offline`)                      |
-| **Assets**                           | where the host has any                     | where the host has any, Brand among them             | none (it keeps no pictures)                              |
-| **Trash**                            | `/explorer/trash`, while it holds anything | `/explorer/trash?team=<id>`, while it holds anything | `/explorer/trash?space=offline`, while it holds anything |
-| **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`             | as before ([A team's page](#a-teams-page))           | none                                                     |
+| Tab                                  | My Work                                    | A team                                                                                                              | Offline                                                  |
+| ------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Dashboard**                        | `/explorer/dashboard`                      | `/explorer/team?id=<id>`                                                                                            | none (the index holds none of it)                        |
+| **Files**                            | its root list (`/explorer/all`)            | `/explorer/team?id=<id>&tab=files`                                                                                  | its root list (`/explorer/offline`)                      |
+| **Assets**                           | where the host has any                     | where the host has any, Brand among them                                                                            | none (it keeps no pictures)                              |
+| **Trash**                            | `/explorer/trash`, while it holds anything | `/explorer/trash?team=<id>`, while it holds anything                                                                | `/explorer/trash?space=offline`, while it holds anything |
+| **Courses**                          | none                                       | `/explorer/team?id=<id>&tab=courses`, while it has any open course ([A space's Courses tab](#a-spaces-courses-tab)) | none                                                     |
+| **People**, **Usage**, **Audit Log** | Usage alone: `/explorer/usage`             | as before ([A team's page](#a-teams-page))                                                                          | none                                                     |
 
 - **Order**: Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), Files, Assets (a team's **Brand** one of its
   kinds), then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
@@ -1196,6 +1197,46 @@ between them, the same on every space and in every app's Explorer:
 - **Loaded when opened.** Nothing about a space's assets is read until its Assets tab or its Dashboard is open, and
   My Work's Usage list loads from its own chunk when its tab opens ("The sections most visits never open load when
   shown", below).
+
+#### A space's Courses tab
+
+A team's page and an organisation's page each have a **Courses** tab (owner, 2026-12-15: "Courses", not Learn, as the
+footer's tours button is Learn): the open courses of the knowledgebases they hold, read from the index's course rows
+(one-explorer-contracts.md "[Courses in a space](one-explorer-contracts.md#courses-in-a-space)"), the course itself
+staying the knowledgebase's ([Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md)).
+
+- **A team's**: `/explorer/team?id=<id>&tab=courses`, after Files. Every open course in the team's knowledgebases
+  whose audience holds the person, and for the team's admins every open course in them.
+- **An organisation's**: `/explorer/organisation?id=<id>&tab=courses`, after Teams. The courses assigned to The
+  Organisation, from any of its teams' knowledgebases; for its admins, each course's progress team by team.
+- **Shown** while the space holds at least one open course (as Trash shows while it holds anything); its badge counts
+  the person's courses not yet passed, as the knowledgebase's Courses tab does.
+- **Each course** says its knowledgebase, its pages, its due date, and the person's own state (Not Started, In
+  Progress with how many pages done, Passed, Overdue); **Start**, **Continue** or **Look Back** opens the knowledgebase
+  at the course (`itemHref` with `?view=courses&course=<id>`). To an admin it also says the space's progress (passed,
+  in progress, not started, overdue) and **Results** opens the course in Build with Results open.
+- **Its layout** (owner, 2026-12-15: option 4, "List and Course", of four drawn): a short list beside the open
+  course, as a mail client's (`explorer/courses/SpaceCoursesTab.tsx`, loaded only when the tab opens).
+  - **The list**: a team's grouped To Do, Passed and, for its admins, Not Assigned to You (an organisation's one
+    group, Asked of the Organisation), each with its count; Find a Course over five or more. A row is the course's
+    tinted tile (one of six tints, by its id), its name, the reader's state in words and colour (Not started, 2 of 4
+    pages, Overdue, Passed; an organisation's: how many passed or overdue) and when it is due; an admin's row ends with
+    the share passed. The arrow keys walk the rows, the course opening as each is reached.
+  - **The course**: its tinted cover with the dot field and dashed rings, its tile on a plate, its name and what it
+    covers; four facts (Knowledgebase, Pages, Due, For: "Everyone in <team>", The Organisation, or how many people);
+    the reader's pages as steps (Your Progress, its state pill, the next page named); one large **Start**,
+    **Continue**, **Look Back**, or **Open** for an admin's course not theirs, "Opens the course in <knowledgebase>"
+    beside it. An organisation's has no steps or button of the reader's: it is about the teams.
+  - **The space's progress** (admins): a ring of the share passed and four figures (passed, in progress, overdue,
+    not started; they don't overlap: past the due date everyone not passed is overdue), with **Results**, which opens
+    the course with Results open (`&panel=results`: in Build for its Editors, else Study). An organisation's adds
+    **By Team**: each team's tile, people, bar, share passed and what is left, overdue first.
+  - **A narrow pane** (under 48rem, or a phone): the list and the course are two screens, **All Courses** going back.
+  - **Loading**: the list's rows and the course's shape; **a failed read**: "Courses Didn't Load" with Try Again.
+- **Telemetry**: `Courses.Opened`, `Courses.Results`, `Courses.Unread` (the tab's read failed, shown) and
+  `Courses.Retry` (its Try Again), through the host's `onWorkspace` (below).
+- **Empty** (the tab hidden) never shows; a space whose last course closes loses the tab, an open Courses address
+  falling back to the Dashboard.
 
 #### A folder keeps its space's head
 
@@ -1447,7 +1488,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   host's `onWorkspace`, by control only: `Apps.One`, `Apps.Several`, `Apps.All` (Which Apps); `Dashboard.Edited`,
   `Widget.Added`, `Widget.Removed` (a space dashboard); `Pro.Upgrade` (the Pro card); `Invitation.Joined`,
   `Invitation.Declined` (the Inbox's Team Invitations); `Organisation.Restricted`, `Organisation.Unrestricted`,
-  `Organisation.TeamRemoved`, `Organisation.UpgradeTeam`. Never a team, a domain or a person. The All Apps
+  `Organisation.TeamRemoved`, `Organisation.UpgradeTeam`; `Courses.Opened`, `Courses.Results`, `Courses.Unread`,
+  `Courses.Retry` (a space's Courses tab's Start, Continue, Look Back or Open; Results; its read failing; Try Again). Never a team, a domain or a person. The All Apps
   dashboard's **Explorer Controls** tab counts each, against the span before.
 
 #### Offline, a Space

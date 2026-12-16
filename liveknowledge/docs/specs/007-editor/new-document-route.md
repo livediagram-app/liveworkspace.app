@@ -291,7 +291,7 @@ shown templates. Its telemetry token is `JustDraw` (`UI / Used / JustDraw`).
 - The placement context params compose with it (`/new?blank=1&folder=<id>`, `/new?blank=1&team=<id>`), so a
   caller can Start Blank straight into a folder or team library.
 - No tour is queued on this path or any other: no tour offers itself, and the
-  [Get Started tours](knowledge-tours.md) wait on the footer's Get Started button.
+  [Learn tours](knowledge-tours.md) wait on the footer's Learn button.
 
 ### The other parameters
 
@@ -347,7 +347,7 @@ it cannot tell the difference from a direct visit.
 - **`replaceState`, not `pushState`:** `/new` is a one-shot creator, so the
   editor URL takes its history entry. Reload and Back behave exactly as they
   do after a direct `/document/<id>` visit.
-- **Nothing crosses the handoff but the URL.** No tour is queued (the [Get Started tours](knowledge-tours.md) wait on
+- **Nothing crosses the handoff but the URL.** No tour is queued (the [Learn tours](knowledge-tours.md) wait on
   their button).
 - A failed create never hands off: the retryable error card shows instead.
 

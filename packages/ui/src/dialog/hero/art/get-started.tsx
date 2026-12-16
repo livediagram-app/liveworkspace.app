@@ -1,7 +1,7 @@
-// The Get Started popover's hero art (livediagram/docs/specs/007-editor/watch-it-built.md "The start panel", every
+// The Learn popover's hero art (livediagram/docs/specs/007-editor/watch-it-built.md "The start panel", every
 // app's tour alike): a short path of lessons. Dots fade in from the title's side; in the bottom right a dashed trail
 // climbs from the edge through three lessons, the first two ticked, to a play badge in the accent at its end, its ring
-// spreading twice, motion allowing. The title mark is a play button in a circle. Every app's Get Started draws it, so it
+// spreading twice, motion allowing. The title mark is a play button in a circle. Every app's Learn draws it, so it
 // lives here (@liveworkspace/ui/dialog-hero-art/get-started).
 import { HERO_MOTION, HERO_PLACE, HERO_SVG, heroTexture, type HeroArt } from '../hero-art';
 

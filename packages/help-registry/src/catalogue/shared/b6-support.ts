@@ -170,7 +170,7 @@ export const articles: Article[] = [
     slug: 'pages-tour',
     title: 'The Pages Tour',
     description:
-      'A short, optional walkthrough for each kind of page, started from Get Started at the bottom of the editor, or from Show Me on any page.',
+      'A short, optional walkthrough for each kind of page, started from the Learn button at the bottom of the editor, or from Show Me on any page.',
     keywords:
       'pages tour walkthrough onboarding intro introduction getting started guide tutorial first time learn page name cog settings layout background add slides slide deck to present presentation infographic article show me replay rerun accessibility flashcards get logo wireframe photo photos',
     category: 'Pages',

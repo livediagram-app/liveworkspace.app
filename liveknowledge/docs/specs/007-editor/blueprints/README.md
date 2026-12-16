@@ -7,7 +7,7 @@ Follow the references below only as needed; never upfront.
 - ./article-tables-contents.md - when implementing or changing an article's tables (the block, cell ops, the editor's table nodes, keys, paste, the repeated header row), its table of contents, or its headers and footers
 - ./find-and-replace.md - when implementing or changing find and replace: gathering a tab's text, the linear matcher, the current match and stepping, replacing through runs, the highlight store and its painters, the bar
 - ./pages-mode.md - when implementing or changing the page model: its parsing, page kinds, sizes, backgrounds, page edits, snapping, re-fit, pagination and page export
-- ./knowledge-tours.md - when implementing or changing the Get Started tours: the step plan and needs, the host's offer and list, the steps' anchors and prepares, the taken record, the Settings rerun
+- ./knowledge-tours.md - when implementing or changing the Learn tours: the step plan and needs, the host's offer and list, the steps' anchors and prepares, the taken record, the Settings rerun
 - ./typing.md - when changing what a typed change renders or reads: the chrome store, the read caches, the article estimate for writing that is not mounted, and the measurements they were set against
 - ./load-recovery.md - when implementing or changing the load watchdog, the self-healing reload, the offline-store and session-token limits, the diagnostics report, the browser repair or its kept list
 - ./ui-scale.md - when implementing or changing the UI scale preference, its resolver, or how a scaled surface converts screen px

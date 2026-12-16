@@ -1,6 +1,6 @@
 'use client';
 
-// Each Watch It Built lesson's icon, on its plate in Get Started (docs/specs/007-editor/watch-it-built.md "The start
+// Each Watch It Built lesson's icon, on its plate in Learn (docs/specs/007-editor/watch-it-built.md "The start
 // panel"), as each tool has its own in Tools. A lesson with none here shows no plate.
 import type { ReactNode } from 'react';
 import { lucideGlyph } from '@liveworkspace/ui';

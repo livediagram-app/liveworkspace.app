@@ -2,8 +2,8 @@
 // assigned to or by me, unresolved threads (an element's or a card's) on my items, where I commented, or where I am
 // mentioned, forms with responses I haven't seen on items I own or reach through a team, limited to items I can
 // reach, open access requests on items I manage, my own requests granted lately (`shares`, inbox-notices.md),
-// the suggested edits waiting on my pages (`suggestions`), and updates on pages I watch (updates.ts). Seven queries,
-// each starting from an index on the person.
+// the suggested edits waiting on my pages (`suggestions`), updates on pages I watch (updates.ts), and the open
+// courses asked of me (courses.ts). Each query starts from an index on the person.
 
 import { noticeOf, noticesQuery } from './automation-step-notices';
 import {
@@ -31,6 +31,7 @@ import { parseLimit } from './codec';
 import type { PersonContext } from './context';
 import { badRequest, json, notFound } from './http';
 import { inviteOf, invitesQuery } from './item-call-reads';
+import { coursesQuery, inboxCourseOf, type CourseRow } from './courses';
 import { LIVE_LINK } from './rows';
 import { inboxUpdateOf, updatesQuery, type UpdateRow } from './updates';
 import { handleInboxRead, inboxReadOf, keepsReadState, readStateStatements } from './inbox-reads';
@@ -335,6 +336,8 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
   const reach = wholeItemReach(person.id, scopesOf(person), now);
   const notices = noticesQuery(person.id, now, reach.clause, reach.args);
   const invites = invitesQuery(person.id, now, reach.clause, reach.args);
+  // Open courses asked of me (courses.ts): by my id or one of my teams, an item I reach or one of my organisation.
+  const courses = coursesQuery(person.id, person.teams, app, limit, reach.clause, reach.args);
   const reads = keepsReadState(person) ? readStateStatements(db, person.id) : [];
   const [
     threadRes,
@@ -346,6 +349,7 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
     updateRes,
     noticeRes,
     inviteRes,
+    courseRes,
     markRes,
     readRes,
   ] = (await db.batch([
@@ -360,6 +364,7 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
     db.prepare(notices.sql).bind(...notices.args),
     // Invites to calls about items (item-call-reads.ts), in every app's Inbox.
     db.prepare(invites.sql).bind(...invites.args),
+    db.prepare(courses.sql).bind(...courses.args),
     // The reader's read state (inbox-reads.ts), an account's alone.
     ...reads,
   ])) as D1Result<Record<string, unknown>>[];
@@ -471,6 +476,7 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
     updates,
     notices: noticeRes!.results.map(noticeOf),
     calls: inviteRes!.results.map(inviteOf(now)),
+    courses: (courseRes!.results as CourseRow[]).map(inboxCourseOf),
   };
   if (markRes && readRes) {
     answer.read = inboxReadOf(markRes.results, readRes.results, inboxRowKeys(answer));

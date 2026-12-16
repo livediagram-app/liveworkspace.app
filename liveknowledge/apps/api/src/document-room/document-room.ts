@@ -124,7 +124,7 @@ import {
 import { RoomKnowledge } from '../knowledge/room-knowledge';
 import { CONFLICT_CHECK_DELAY_MS, oweConflictChecks } from '../knowledge/conflict-check';
 import { runKnowledgeWork } from '../knowledge/knowledge-turn';
-import { oweWork } from '../knowledge/knowledge-work';
+import { oweWork, type WorkKind } from '../knowledge/knowledge-work';
 import { REVIEW_CHECK_DELAY_MS } from '../knowledge/knowledge-review-timing';
 import { spendSetupDraftIn } from '../knowledge/setup-draft-count';
 import {
@@ -323,20 +323,19 @@ export class DocumentRoom extends DurableObject<Env> {
       if (oweConflictChecks(state.storage.sql, pages, now) > 0)
         this.knowledge.wake(now + CONFLICT_CHECK_DELAY_MS);
     };
+    // Work owed at a time, one row a key kept at its earliest, and the alarm woken for it.
+    const owe = (kind: WorkKind, key: string, dueAt: number) => {
+      oweWork(state.storage.sql, { kind, key, dueAt, payload: '' });
+      this.knowledge.wake(dueAt);
+    };
     // A page verified, or the knowledgebase's Review Period changed: the review check looks again, since the next
     // date to wait for may have moved (knowledge/knowledge-emails.ts). One row however many pages changed.
-    const oweReviewCheck = () => {
-      const dueAt = Date.now() + REVIEW_CHECK_DELAY_MS;
-      oweWork(state.storage.sql, { kind: 'review-email', key: 'daily', dueAt, payload: '' });
-      this.knowledge.wake(dueAt);
-    };
+    const oweReviewCheck = () => owe('review-email', 'daily', Date.now() + REVIEW_CHECK_DELAY_MS);
     this.knowledge.onTrust = oweReviewCheck;
-    // A watched page changed, or a watch moved: the push to the Inbox, or the daily check, is owed
-    // (knowledge/watch-work.ts). One row a key, kept at its earliest time.
-    const oweWatch = (key: 'inbox' | 'daily', dueAt: number) => {
-      oweWork(state.storage.sql, { kind: 'watch', key, dueAt, payload: '' });
-      this.knowledge.wake(dueAt);
-    };
+    // A watched page changed, or a watch moved: the push to the Inbox, or the daily check (knowledge/watch-work.ts).
+    const oweWatch = (key: 'inbox' | 'daily', dueAt: number) => owe('watch', key, dueAt);
+    // A course changed, or a learner moved on: the open courses' push to the index (knowledge/course-push.ts).
+    const oweCourses = (dueAt: number) => owe('courses', 'inbox', dueAt);
     this.knowledge.onRemoved = () => oweSourceSync(this);
     this.knowledge.work = async (now) =>
       this.roomEnv && this.documentId
@@ -377,6 +376,7 @@ export class DocumentRoom extends DurableObject<Env> {
           SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
           REVIEW_PERIOD_CHANGED: oweReviewCheck,
           WATCH_OWED: oweWatch,
+          COURSES_OWED: oweCourses,
           SOURCES_OWED: (key: string, dueAt: number) => oweSources(this, key, dueAt),
           OUTBOX_OWED: () => noteOutboxOwed(this),
         }

@@ -53,12 +53,12 @@ export type TourOffer = {
   start: () => void;
   /** The first time this offer is on the button in a page load: the host's own literal telemetry. */
   onShown?: () => void;
-  /** The host opens its own Get Started popover of lessons (livediagram's Watch It Built, liveplanner's tracks): when
+  /** The host opens its own Learn popover of lessons (livediagram's Watch It Built, liveplanner's tracks): when
    *  it is the only offer, a press goes straight to it, and a second press closes it. */
   ownPanel?: boolean;
-  /** Its glyph on the Get Started row's plate (a play mark when absent). */
+  /** Its glyph on the Learn row's plate (a play mark when absent). */
   icon?: ReactNode;
-  /** How long it is ("6 steps"), worked out only as Get Started opens, so offering it costs nothing; may load. */
+  /** How long it is ("6 steps"), worked out only as Learn opens, so offering it costs nothing; may load. */
   length?: () => string | undefined | Promise<string | undefined>;
 };
 
@@ -84,7 +84,7 @@ export function publishTourOffer(id: string, offer: TourOffer | null): void {
   if (offer) offers.set(id, { ...offer, order: ++order });
   else if (!offers.delete(id)) return;
   top = pick();
-  // Every offer, most specific first and, between equals, the latest: the Get Started popover's rows.
+  // Every offer, most specific first and, between equals, the latest: the Learn popover's rows.
   all = [...offers.values()].sort((a, b) => b.rank - a.rank || b.order - a.order);
   listeners.notify();
 }
@@ -150,7 +150,7 @@ export function useOfferTour(
       rank,
       start: () => latest.current?.start(),
       onShown: () => latest.current?.onShown?.(),
-      // Read as Get Started draws, so a new glyph or count never republishes the offer.
+      // Read as Learn draws, so a new glyph or count never republishes the offer.
       get icon() {
         return latest.current?.icon;
       },
@@ -160,7 +160,7 @@ export function useOfferTour(
   useEffect(() => () => publishTourOffer(id, null), [id]);
 }
 
-/** A tour's length on its Get Started badge: "6 steps", counted as its card counts them ("1 of 6"): the bookend cards
+/** A tour's length on its Learn badge: "6 steps", counted as its card counts them ("1 of 6"): the bookend cards
  *  (an outro, `card`) sit outside the count, as useTourEngine's `countableSteps` leaves them (Work Tracker 1660: the
  *  badge said one more than the tour). */
 export const stepsLength = (steps: readonly object[]): string | undefined => {

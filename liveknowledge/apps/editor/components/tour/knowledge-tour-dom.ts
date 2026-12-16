@@ -1,13 +1,18 @@
-// What a Get Started tour's steps open and close (docs/specs/007-editor/knowledge-tours.md "The tours"; blueprint
+// What a Learn tour's steps open and close (docs/specs/007-editor/knowledge-tours.md "The tours"; blueprint
 // knowledge-tours.md "Interfaces and contracts"): another view, by its footer tab; the page tree (a phone's Pages
 // sheet, or a folded tree on a computer); Page Info where it is folded away. Each is opened by pressing the real
 // control, as a person would, and the run remembers what it opened so `tidy` puts it back as the tour ends. Every
 // anchor is an attribute the controls already carry: the tours add no markup of their own.
 import { isOnScreen } from '@liveworkspace/workbench/components/tour/tour-dom';
-import { currentKnowledgeView, type KnowledgeView } from '@/lib/knowledge-ask/knowledge-view';
+import {
+  currentKnowledgeView,
+  showKnowledgeView,
+  type KnowledgeView,
+} from '@/lib/knowledge-ask/knowledge-view';
 
 export type KnowledgeTourApi = {
-  /** Shows `view` by pressing its footer tab, unless it is showing already. */
+  /** Shows `view` by pressing its footer tab, unless it is showing already. Connect has no tab: it opens as Insights'
+   *  Connect an Agent opens it. */
   showView: (view: KnowledgeView) => void;
   /** Brings the page tree on screen: a phone's Pages sheet, or a folded tree unfolded. */
   openTree: () => void;
@@ -49,7 +54,9 @@ export function createKnowledgeTourApi(): KnowledgeTourApi {
   let infoOpened = false;
   return {
     showView: (view) => {
-      if (currentKnowledgeView() !== view) press(VIEW_TAB(view));
+      if (currentKnowledgeView() === view) return;
+      if (view === 'connect') showKnowledgeView('connect');
+      else press(VIEW_TAB(view));
     },
     openTree: () => {
       if (isOnScreen(TREE_ON_SCREEN)) return;

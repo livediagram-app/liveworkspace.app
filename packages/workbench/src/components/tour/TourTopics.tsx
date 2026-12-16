@@ -33,7 +33,7 @@ export function TourTopics<Id extends string>({
   onPick,
   idAttribute = 'data-tour-topic',
 }: {
-  // Absent where the frame already titles it (the Get Started popover's hero header).
+  // Absent where the frame already titles it (the Learn popover's hero header).
   heading?: string;
   line?: string;
   topics: readonly TourTopic<Id>[];

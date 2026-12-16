@@ -17,6 +17,8 @@ export const AI_CREDIT_COSTS = {
   /** liveknowledge: Send to Diagram's draft on built-in AI (3,000 tokens written at most; a second ask, when the first
    *  cannot be read, is free). */
   knowledgeDiagram: 1,
+  /** liveknowledge: Courses' Draft for Me, up to five questions on one page (2,500 tokens written at most). */
+  knowledgeCourseDraft: 1,
   /** Automations: one run of a Summarise step (300 tokens written). */
   automationSummary: 1,
   /** Automations: Describe a Rule (1,500 tokens written). */

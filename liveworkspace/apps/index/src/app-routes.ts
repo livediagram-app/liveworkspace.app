@@ -13,6 +13,7 @@ import { handleSheetChanged } from './sheet-sources';
 import { handleKnowledgeSources, signalKnowledgeSources } from './knowledge-sources';
 import { formByCode, formSeen, pushCollab, pushForm, pushFormSeen } from './collab-push';
 import { pushUpdates } from './updates';
+import { pushCourses } from './courses';
 import { isId, isPartId } from './codec';
 import { handleDriveFlag, sendDriveSignals } from './drive';
 import type { Env } from './env';
@@ -190,6 +191,11 @@ export async function handleApp(
   // The item's whole set of updates, on pages someone watches (updates.ts).
   if (segments.length === 4 && segments[3] === 'updates') {
     return pushUpdates(request, env, app, itemId, item.scope);
+  }
+
+  // The item's whole set of open courses, asked of people (courses.ts).
+  if (segments.length === 4 && segments[3] === 'courses') {
+    return pushCourses(request, env, app, { id: itemId, team_id: item.team_id, scope: item.scope });
   }
 
   if (segments.length === 5 && segments[3] === 'collab' && isPartId(segments[4])) {

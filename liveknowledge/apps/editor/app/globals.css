@@ -20,6 +20,7 @@
 @import '@liveworkspace/workbench/styles/thumbnail-loader.css';
 @import '@liveworkspace/workbench/styles/image-search-loader.css';
 @import './article-pages.css';
+@import './course-passage.css';
 @import './article-suggestions.css';
 @import './page-edit-motion.css';
 @import './mode-ripple.css';

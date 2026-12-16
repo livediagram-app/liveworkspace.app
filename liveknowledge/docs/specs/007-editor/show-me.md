@@ -1,8 +1,8 @@
 # Show Me
 
 **Show Me** is a guided tour of one surface, run there and then on the surface itself, when the person presses
-the **Show Me** button. It is the on-the-spot cousin of the [Get Started tours](knowledge-tours.md), which
-are started from the footer's Get Started button; Show Me is started from its own button on the surface it
+the **Show Me** button. It is the on-the-spot cousin of the [Learn tours](knowledge-tours.md), which
+are started from the footer's Learn button; Show Me is started from its own button on the surface it
 teaches, and no tour offers itself. It exists for surfaces where people make something real in
 several steps whose ideas are not visible at a glance.
 

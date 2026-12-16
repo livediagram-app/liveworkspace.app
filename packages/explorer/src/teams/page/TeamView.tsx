@@ -10,7 +10,12 @@
 // team's folders the page stays, Files lit, with the folder under it, and the badge and name open the team
 // (one-explorer.md "A folder keeps its space's head", Work Tracker 1836).
 
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  coursesTabShown,
+  coursesToDo,
+  useSpaceCourses,
+} from '../../explorer/courses/useSpaceCourses';
 import {
   useAssetKinds,
   useFilesCount,
@@ -73,6 +78,11 @@ import { teamErrorMessage } from '../../data/teams';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useExplorer } from '../../explorer/context';
 
+// The Courses tab's code, loaded only when it opens (one-explorer.md "A space's Courses tab").
+const SpaceCoursesTab = lazy(() =>
+  import('../../explorer/courses/SpaceCoursesTab').then((m) => ({ default: m.SpaceCoursesTab })),
+);
+
 export function TeamView({
   details,
   reload,
@@ -114,10 +124,19 @@ export function TeamView({
   );
   const { view, navigate } = useExplorer();
   const brandOpen = assetKindOfView(view) === 'brand';
+  // Courses while the team's knowledgebases have a course (one-explorer.md "A space's Courses tab"): one read for the
+  // tab, its badge and whether it shows. A Courses link waits on the read, then lands on the Dashboard if there is none.
+  const courses = useSpaceCourses({ team: details.team.id });
+  const showCourses = coursesTabShown(courses.data, tab === 'courses');
+  const noCourses = tab === 'courses' && courses.data !== null && courses.data.courses.length === 0;
   const shown: SpaceTab =
-    (tab === 'audit' && !actions.admin) || (tab === 'usage' && !usage) || (brandOpen && !brand)
+    (tab === 'audit' && !actions.admin) ||
+    (tab === 'usage' && !usage) ||
+    (brandOpen && !brand) ||
+    noCourses
       ? DEFAULT_TEAM_TAB
       : tab;
+  const toDo = coursesToDo(courses.data);
   const files = useFilesCount(space, shown, filesCount);
   // The member People opens at (a press on the Dashboard's People): their row scrolled to and ringed.
   const at = view.kind === 'team' && view.tab === 'people' ? (view.at ?? null) : null;
@@ -132,7 +151,7 @@ export function TeamView({
     if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
     else if (next === 'files')
       navigate(withLens(teamFilesView(teamId), view.kind === 'team' ? viewLens(view) : ''));
-    else if (next === 'people' || next === 'usage' || next === 'audit')
+    else if (next === 'people' || next === 'usage' || next === 'audit' || next === 'courses')
       navigate({ kind: 'team', id: teamId, tab: next });
     else if (next === 'assets') {
       // The folder opens at its first kind, Brand where it is the only one.
@@ -166,6 +185,7 @@ export function TeamView({
         tabs={[
           'dashboard',
           'files',
+          ...(showCourses && !noCourses ? (['courses'] as const) : []),
           ...(kinds.length > 0 ? (['assets'] as const) : []),
           'trash',
           'people',
@@ -173,7 +193,11 @@ export function TeamView({
           ...(actions.admin ? (['audit'] as const) : []),
         ]}
         current={shown}
-        counts={{ files, people: details.members.length }}
+        counts={{
+          files,
+          people: details.members.length,
+          ...(toDo ? { courses: toDo } : {}),
+        }}
         kinds={kinds}
         onTab={go}
       />
@@ -196,6 +220,10 @@ export function TeamView({
           />
         ) : shown === 'assets' && brandOpen && host ? (
           <TeamBrandTab teamId={details.team.id} teamName={details.team.name} host={host} />
+        ) : shown === 'courses' ? (
+          <Suspense fallback={null}>
+            <SpaceCoursesTab state={courses} organisation={false} />
+          </Suspense>
         ) : shown === 'usage' ? (
           <TeamUsage teamId={details.team.id} />
         ) : shown === 'audit' ? (

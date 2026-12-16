@@ -162,7 +162,7 @@ export function ElementTourHost() {
 
   const answerRef = useLatest(answer);
   const activeTabRef = useLatest(ctx.activeTab);
-  // What a tour's steps need from the page: built as it plays, and as Get Started counts its steps.
+  // What a tour's steps need from the page: built as it plays, and as Learn counts its steps.
   const tourEnv = () => ({
     hasMore: document.getElementById('selection-more-actions') !== null,
     touch,
@@ -190,7 +190,7 @@ export function ElementTourHost() {
     !elementTourSeen(ctx.userPreferences, kind);
 
   // The Play button beside the selection toolbar (element-tours.md "The Play button"), whenever the selected element
-  // is one with a tour; never on the footer's Get Started, which offers the tab's mode tour alone (owner, 2026-11-19).
+  // is one with a tour; never on the footer's Learn, which offers the tab's mode tour alone (owner, 2026-11-19).
   const offerId = offered ? element.id : null;
   const offerKind = offered ? kind : null;
   useEffect(() => {

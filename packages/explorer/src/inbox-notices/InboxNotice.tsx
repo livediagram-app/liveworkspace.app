@@ -27,6 +27,7 @@ import {
   LockIcon,
   ShareIcon,
   EyeIcon,
+  GraduationCapIcon,
   VideoIcon,
   ZapIcon,
 } from '../ui/icons';
@@ -42,12 +43,14 @@ function kindIcon(row: NoticeRow, size = 16): ReactNode {
     share: <ShareIcon size={size} />,
     update: <EyeIcon size={size} />,
     call: <VideoIcon size={size} />,
+    course: <GraduationCapIcon size={size} />,
     automation: <ZapIcon size={size} />,
   };
   return icons[row.kind];
 }
 
-const linkWords = (row: NoticeRow) => (row.kind === 'share' ? 'Open' : 'Open in Inbox');
+const linkWords = (row: NoticeRow) =>
+  row.kind === 'share' ? 'Open' : row.kind === 'course' ? 'Open Course' : 'Open in Inbox';
 const placeWords = (row: NoticeRow) => (row.detail ? `${row.place} › ${row.detail}` : row.place);
 
 /** The opening's title: "You have 3 unread Inbox items", "You have 1 unread Inbox item". */

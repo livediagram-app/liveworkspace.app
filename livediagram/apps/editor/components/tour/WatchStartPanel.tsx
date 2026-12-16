@@ -10,8 +10,8 @@ import {
 import type { TourTopic } from '@liveworkspace/workbench/components/tour/TourTopics';
 import { playerPlace, useCanvasBox } from './use-canvas-box';
 
-// Get Started (docs/specs/007-editor/watch-it-built.md "The start panel"): the workbench's Get Started popover from the
-// footer's Get Started button, every app's alike, holding the mode's lessons. Opened with no Get Started button on show
+// Learn (docs/specs/007-editor/watch-it-built.md "The start panel"): the workbench's Learn popover from the
+// footer's Learn button, every app's alike, holding the mode's lessons. Opened with no Learn button on show
 // (from Settings), it stands in the player's place instead.
 export function WatchStartPanel({
   topics,
@@ -64,7 +64,7 @@ function StandingPanel({
   return createPortal(
     <div
       role="dialog"
-      aria-label="Get Started"
+      aria-label="Learn"
       className="fixed z-[var(--z-toast)] w-[26.25rem] max-w-[calc(100vw-32px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl motion-safe:animate-dialog-in dark:border-slate-700 dark:bg-slate-900"
       style={playerPlace(box)}
     >

@@ -22,7 +22,7 @@ export function PageIconHead() {
   return <PageIconHeadView icon={icon} editable={editable} />;
 }
 
-const PageIconHeadView = memo(function PageIconHeadView({
+export const PageIconHeadView = memo(function PageIconHeadView({
   icon,
   editable,
 }: {

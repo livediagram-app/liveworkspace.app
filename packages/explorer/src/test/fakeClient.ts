@@ -30,6 +30,8 @@ import {
   isSpaceActivityType,
   spaceDashCount,
   type SpaceActivityType,
+  type SpaceCourse,
+  type SpaceCourses,
   type SpaceDash,
   type SpaceDashLinkLevel,
 } from '@liveworkspace/index-client';
@@ -134,6 +136,8 @@ export function createFakeIndex(
     calls?: Record<string, ItemPresence>;
     /** Share links on the seeded items, for the Dashboard's Shared by Link (Work Tracker 1687). */
     links?: { itemId: string; level: SpaceDashLinkLevel; public?: boolean; expiresAt?: number }[];
+    /** A space's courses, for its Courses tab. */
+    courses?: SpaceCourse[];
   } = {},
 ): FakeIndex {
   const pins = seed.pins ?? [];
@@ -144,6 +148,7 @@ export function createFakeIndex(
   const items = seed.items ?? [];
   const events = seed.events ?? [];
   const folders = seed.folders ?? [];
+  const spaceCourses = seed.courses ?? [];
   const placementDefaults = new Map(Object.entries(seed.defaults ?? {}));
   const calls: Call[] = [];
   const fail = new Map<string, IndexError>();
@@ -157,6 +162,7 @@ export function createFakeIndex(
     updates: [],
     calls: [],
     notices: [],
+    courses: [],
   };
 
   function answer<T>(
@@ -373,6 +379,16 @@ export function createFakeIndex(
       })),
     listPins: (options: { signal?: AbortSignal } = {}) =>
       answer('listPins', [], options.signal, () => ({ pins: pinnedItems() })),
+    // A space's Courses tab (space-courses.ts): no courses unless a test seeds them, so the tab stays hidden.
+    spaceCourses: (
+      space: { team: string } | { organisation: string },
+      options: { signal?: AbortSignal } = {},
+    ): Promise<SpaceCourses> =>
+      answer('spaceCourses', [space], options.signal, () => ({
+        courses: spaceCourses.map((c) => ({ ...c })),
+        admin: true,
+        name: '',
+      })),
     // A space's Dashboard (space-dash.ts), worked out from the seeded items and events: the space's live items, never a
     // link's; the counts, the last changed eight and the newest events of the space's types.
     spaceDash: (
@@ -561,6 +577,7 @@ export function createFakeIndex(
         updates: (inbox.updates ?? []).filter((u) => !query.app || u.app === query.app),
         calls: (inbox.calls ?? []).filter((c) => !query.app || c.app === query.app),
         notices: (inbox.notices ?? []).filter((n) => !query.app || n.app === query.app),
+        courses: (inbox.courses ?? []).filter((c) => !query.app || c.app === query.app),
         // The read state the index keeps for an account (inbox-reading.md), when a test sets it.
         ...(inbox.read ? { read: { before: inbox.read.before, at: { ...inbox.read.at } } } : {}),
       })),

@@ -135,6 +135,18 @@ describe('a run', () => {
     expect(a.openPageInfo).toHaveBeenCalled();
   });
 
+  // mcp-connect.md "No tab": the Connect tour starts at Insights' Connect an Agent, then opens the view.
+  it('starts the Connect tour at Insights’ Connect an Agent, never a footer tab', () => {
+    const open = allKnowledgeTourSteps('connect', editor)[0]!;
+    expect(open.id).toBe('open');
+    expect(open.selector?.(api())).toBe('button[aria-label="Connect an Agent"]');
+    const a = api();
+    void open.prepare?.(a);
+    expect(a.showView).toHaveBeenCalledWith('insights');
+    for (const step of allKnowledgeTourSteps('connect', editor))
+      expect(step.selector?.(api()) ?? '').not.toContain('data-knowledge-view-link');
+  });
+
   // Ask and Connect are drawn as a modal frame (KnowledgeViewFrame's modal guard): a step inside one not on the modal
   // layer makes the engine step aside, and the card vanished after the first step (PR #2129's browser check).
   it('draws every step inside the Ask or Connect view over it, as the tour’s own dialog', () => {

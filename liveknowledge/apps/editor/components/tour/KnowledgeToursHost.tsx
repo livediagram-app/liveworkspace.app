@@ -65,7 +65,7 @@ const AskIcon = lucideGlyph(lucideSparkles, 18);
 const ConnectIcon = lucideGlyph(lucidePlug, 18);
 const ShareIcon = lucideGlyph(lucideUsers, 18);
 
-// Each tour's glyph on its Get Started row.
+// Each tour's glyph on its Learn row.
 const ICONS: Record<KnowledgeTourId, ReactNode> = {
   'first-page': <FirstPageIcon />,
   organise: <OrganiseIcon />,
@@ -112,7 +112,7 @@ const toursSlice = (s: EditorContextValue) => ({
   userPreferences: s.userPreferences,
 });
 
-// The Get Started tours (docs/specs/007-editor/knowledge-tours.md): offered on the footer's Get Started button while
+// The Learn tours (docs/specs/007-editor/knowledge-tours.md): offered on the footer's Learn button while
 // any tour on offer is untaken, the list of them opened from it, the one picked run on the shared engine, and the
 // taken record kept. Mounted once with the editor (EditorTours), so leaving mid-tour still tidies up. Nothing starts
 // on its own.
@@ -138,7 +138,7 @@ export function KnowledgeToursHost() {
   // The tour running, read by the engine's callbacks: the start lands in the same tick as the pick, before a render.
   const subjectRef = useRef<KnowledgeTourId>('first-page');
   const [steps, setSteps] = useState<KnowledgeTourStep[]>([]);
-  // The Get Started list: the button it hangs from and each tour's length, both read as it opens (null: closed).
+  // The Learn list: the button it hangs from and each tour's length, both read as it opens (null: closed).
   const [list, setList] = useState<{ anchor: HTMLElement; lengths: Record<string, string> } | null>(
     null,
   );

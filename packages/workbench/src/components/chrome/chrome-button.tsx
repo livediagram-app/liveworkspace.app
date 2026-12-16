@@ -13,7 +13,7 @@ export const CHROME_BTN = `relative touch-target ml-0.5 flex h-7 min-w-7 shrink-
 export const CHROME_BTN_LABELLED = 'sm:gap-1.5 sm:px-2';
 
 // The cluster itself (ChromeControls): from `sm` up its controls stand 4px apart (each button's own `sm:ml-1`), out of
-// the bar's 8px gap, so Get Started, Tools, Settings, the bell and the light / dark switch read evenly spaced (Work
+// the bar's 8px gap, so Learn, Tools, Settings, the bell and the light / dark switch read evenly spaced (Work
 // Tracker 1557: the bar's gap plus a button's margin left 12px after Settings but 4px inside the bell's pair). With
 // labels on, the bell and the switch take the labelled buttons' padding too, so the space between one control's ink
 // and the next is the same all along. A phone's bar lays the controls straight into its own row (`contents`), at the

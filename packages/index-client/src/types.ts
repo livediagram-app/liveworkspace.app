@@ -18,6 +18,7 @@ import type {
 } from './constants';
 import type { InboxAccessRequest, InboxShare } from './access-requests';
 import type { InboxUpdate } from './updates';
+import type { InboxCourse } from './courses';
 import type { InboxCallInvite } from './item-calls';
 import type { ItemEditor, ItemPresence } from './home-dash';
 
@@ -365,6 +366,9 @@ export type InboxResponse = {
   suggestions?: InboxSuggestion[];
   // Updates on pages the reader watches (one-explorer-contracts.md "Inbox"); absent from an index before them.
   updates?: InboxUpdate[];
+  // Open courses asked of the reader and not yet passed (one-explorer-contracts.md "Inbox"); absent from an index
+  // before them.
+  courses?: InboxCourse[];
   // A rule's Notify steps to the reader, newest first (automations.md "Steps in other apps"); absent from an index
   // before them.
   notices?: InboxAutomationNotice[];

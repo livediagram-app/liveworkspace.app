@@ -44,7 +44,7 @@ export function PageCoverBand() {
 
 const KIND_ATTR = { image: 'picture', gradient: 'gradient', animated: 'animated' } as const;
 
-function PageCoverBandView({ cover, editable }: { cover: TabCover; editable: boolean }) {
+export function PageCoverBandView({ cover, editable }: { cover: TabCover; editable: boolean }) {
   const imageId = 'imageId' in cover ? cover.imageId : undefined;
   const kind = coverKindOf(cover);
   const { theme } = useCoverTheme();

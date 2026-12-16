@@ -245,6 +245,23 @@ function personalStatements(db: Db, person: string): (() => D1PreparedStatement)
     byPerson('collab_form_reads'),
     // The updates on watched pages told to them (updates.ts), and their name on the updates they made.
     byPerson('item_update_people'),
+    // Courses (courses.ts): they leave every course's learners and people; a course they asked forgets who asked.
+    byPerson('item_course_learners'),
+    () =>
+      db
+        .prepare(
+          `DELETE FROM item_course_audience WHERE rowid IN (
+             SELECT rowid FROM item_course_audience WHERE member = ? LIMIT ?)`,
+        )
+        .bind(person, CHUNK),
+    () =>
+      db
+        .prepare(
+          `UPDATE item_courses SET asked_by = NULL WHERE rowid IN (
+             SELECT rowid FROM item_courses
+             WHERE asked_by IS NOT NULL AND json_valid(asked_by) AND json_extract(asked_by, '$.id') = ? LIMIT ?)`,
+        )
+        .bind(person, CHUNK),
     // Their Inbox read state (inbox-reads.ts).
     byPerson('inbox_reads'),
     byPerson('inbox_read_marks'),

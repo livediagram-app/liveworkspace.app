@@ -1,7 +1,7 @@
 'use client';
 
-// The hands-on tours' start panel (docs/specs/026-plan/plan-tour.md "Starting a tour"): what a press on Get Started
-// opens, as the Get Started popover every app draws (GetStartedPopover); with no button on show (from Settings), in the
+// The hands-on tours' start panel (docs/specs/026-plan/plan-tour.md "Starting a tour"): what a press on Learn
+// opens, as the Learn popover every app draws (GetStartedPopover); with no button on show (from Settings), in the
 // mission strip's place. Nothing is dealt, opened or drawn until the person picks a track here. With one
 // track it says what will happen and offers Start; with several (Boards) it lists them, each with a line on what it
 // teaches and a tick once taken. Not Now closes it and leaves the tour on offer.
@@ -45,7 +45,7 @@ export function TourStart<Id extends string>({
   onPick: (id: Id) => void;
   onClose: () => void;
 }) {
-  // From the footer's Get Started button: the Get Started popover every app opens, its tracks as lessons.
+  // From the footer's Learn button: the Learn popover every app opens, its tracks as lessons.
   const [anchor] = useState(getStartedAnchor);
   if (anchor) {
     return (

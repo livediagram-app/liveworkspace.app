@@ -87,6 +87,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone filtered the Explorer's Inbox to Form Responses: forms with responses they haven't seen.",
   'Activity|Changed|Updates':
     "Someone filtered the Explorer's Inbox to Updates: changes to the pages and sections they watch.",
+  'Activity|Changed|Courses':
+    "Someone filtered the Explorer's Inbox to Courses: the courses they were asked to complete.",
+  'Activity|Selected|Course':
+    "Someone started or continued a course they were asked to complete, from the Explorer's Inbox.",
   'Activity|Selected|Update':
     "Someone opened a page they watch from an update in the Explorer's Inbox, from its reading pane.",
   'Activity|Added|Reply':
@@ -1411,10 +1415,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone pressed Show Me in a Sankey's Flows dialog, starting its tour of writing flows.",
   'UI|Started|ShareTour':
     'Someone pressed Show Me in the Share dialog, starting its tour of issuing and managing passes.',
-  // The Get Started tours (liveknowledge/docs/specs/007-editor/knowledge-tours.md).
+  // The Learn tours (liveknowledge/docs/specs/007-editor/knowledge-tours.md).
   'UI|Opened|KnowledgeToursOffer':
-    'The Get Started button showed in the footer while a tour was still untaken, once per visit.',
-  'UI|Opened|KnowledgeTours': 'Someone pressed Get Started and opened the list of tours.',
+    'The Learn button showed in the footer while a tour was still untaken, once per visit.',
+  'UI|Opened|KnowledgeTours': 'Someone pressed Learn and opened the list of tours.',
   'UI|Started|FirstPageTour': 'Someone started the Your First Page tour.',
   'UI|Ended|FirstPageTourCompleted': 'Someone finished the Your First Page tour.',
   'UI|Ended|FirstPageTourSkipped': 'Someone closed the Your First Page tour before its end.',

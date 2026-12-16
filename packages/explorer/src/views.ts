@@ -62,12 +62,27 @@ export type ExplorerView =
  *  rides no `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own.
  *  An older link's `tab=library` is the Dashboard, by being no tab named here. `brand` is the team's page's Brand, a kind of
  *  its Assets folder (Work Tracker 1720), written `tab=assets&kind=brand`; an older link's `tab=brand` still lands there. */
-export const TEAM_TABS = ['dashboard', 'files', 'brand', 'people', 'usage', 'audit'] as const;
+export const TEAM_TABS = [
+  'dashboard',
+  'files',
+  'courses',
+  'brand',
+  'people',
+  'usage',
+  'audit',
+] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
 export const DEFAULT_TEAM_TAB = 'dashboard' satisfies TeamTab;
 
 /** An organisation's page's tabs, in the order they are drawn; Teams is the default and rides no `tab`. */
-export const ORGANISATION_TABS = ['teams', 'people', 'billing', 'requests', 'audit'] as const;
+export const ORGANISATION_TABS = [
+  'teams',
+  'courses',
+  'people',
+  'billing',
+  'requests',
+  'audit',
+] as const;
 export type OrganisationTab = (typeof ORGANISATION_TABS)[number];
 export const DEFAULT_ORGANISATION_TAB: OrganisationTab = 'teams';
 

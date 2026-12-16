@@ -11,12 +11,22 @@ import { DEFAULT_TEAM_TAB, teamFilesView, type ExplorerView } from '../../views'
 import { LOCAL_ROW_KEY, MY_WORK, teamKey } from '../sidebar/expansion';
 
 /** Every tab a space's page can show, in the order they are drawn. */
-const SPACE_TABS = ['dashboard', 'files', 'assets', 'trash', 'people', 'usage', 'audit'] as const;
+const SPACE_TABS = [
+  'dashboard',
+  'files',
+  'courses',
+  'assets',
+  'trash',
+  'people',
+  'usage',
+  'audit',
+] as const;
 export type SpaceTab = (typeof SPACE_TABS)[number];
 
 export const SPACE_TAB_LABELS: Record<SpaceTab, string> = {
   dashboard: 'Dashboard',
   files: 'Files',
+  courses: 'Courses',
   assets: 'Assets',
   trash: 'Trash',
   people: 'People',

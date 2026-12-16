@@ -21,7 +21,12 @@ import { handleDataExportReady, handleDataExportDownload } from './data-export/r
 import type { WaitUntil } from './account-api/http.ts';
 import { handleSignedIn, sessionActor } from './account-api/signed-in.ts';
 import { handleInternal } from './account-api/internal.ts';
-import { handleIndexPeople, handleIndexTeams } from './account-api/index-door.ts';
+import {
+  handleIndexOrganisationTeams,
+  handleIndexSpaceMembers,
+  handleIndexPeople,
+  handleIndexTeams,
+} from './account-api/index-door.ts';
 import { handleMediaTeamMembers, handleMediaTeamsDeleted } from './account-api/media-door.ts';
 import { handleBearer } from './account-api/bearer-door.ts';
 
@@ -65,6 +70,12 @@ export async function handleAccountApi(
   }
   if (parts[0] === 'index' && parts[1] === 'people' && parts.length === 2) {
     return handleIndexPeople(request, env);
+  }
+  if (parts[0] === 'index' && parts[1] === 'organisation-teams' && parts.length === 2) {
+    return handleIndexOrganisationTeams(request, env);
+  }
+  if (parts[0] === 'index' && parts[1] === 'space-members' && parts.length === 2) {
+    return handleIndexSpaceMembers(request, env);
   }
   if (parts[0] === 'media' && parts[1] === 'teams-deleted' && parts.length === 2) {
     return handleMediaTeamsDeleted(request, env);

@@ -16,3 +16,15 @@ export function placeHash(at?: ItemPlace): string {
   const text = hash.toString();
   return text ? `#${text}` : '';
 }
+
+/** An item's address with a query of its own added before any hash: a course's row opens the knowledgebase at the
+ *  course (`?view=courses&course=<id>`, liveknowledge's courses.md "Where it shows"), whatever the host's `itemHref`
+ *  put there (a share link's `?s=`). */
+export function withQuery(href: string, params: Readonly<Record<string, string>>): string {
+  const query = new URLSearchParams(params).toString();
+  if (!query) return href;
+  const hashAt = href.indexOf('#');
+  const base = hashAt < 0 ? href : href.slice(0, hashAt);
+  const hash = hashAt < 0 ? '' : href.slice(hashAt);
+  return `${base}${base.includes('?') ? '&' : '?'}${query}${hash}`;
+}

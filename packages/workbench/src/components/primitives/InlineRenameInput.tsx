@@ -37,6 +37,7 @@ export function InlineRenameInput({
   onCancel,
   ariaLabel,
   className,
+  maxLength = NAME_MAX_LENGTH,
 }: {
   initial: string;
   onCommit: (name: string) => void;
@@ -45,6 +46,8 @@ export function InlineRenameInput({
   // a screen reader heard only "edit text" and the old name. Required, so no row forgets it.
   ariaLabel: string;
   className?: string;
+  /** The longest it takes: a name's by default; a description's is longer. */
+  maxLength?: number;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(initial);
@@ -83,7 +86,7 @@ export function InlineRenameInput({
       // Names are capped (docs/specs/006-document/name-length.md). Enforced on the input too, not only on
       // commit, so the limit is visible as you type rather than silently
       // eating the end of what you wrote.
-      maxLength={NAME_MAX_LENGTH}
+      maxLength={maxLength}
       aria-label={ariaLabel}
       onChange={(e) => setDraft(e.target.value)}
       // A click in the field is for the field. Rows that stay clickable

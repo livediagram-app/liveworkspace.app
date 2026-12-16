@@ -21,7 +21,7 @@ precision. Paths are relative to the repository root.
 | `packages/workbench/src/components/chrome/ToolPin.tsx`                      | `ToolPinButton` (the chip on an icon), `ToolPinLine` (the line above the icons) (FM13)         |
 | `packages/workbench/src/components/chrome/PinnedToolsStrip.tsx`             | `PinnedToolsStrip({ zen, dataTourId })`: the pinned bar, its menu and its +N (FM13)            |
 | `packages/workbench/src/components/chrome/cluster-tools.tsx`                | `CORNER_ORDER`, `clusterToolItem`, `usePublishClusterTools`, `ClusterToolButton` (FM14)        |
-| `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Get Started           |
+| `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Learn                 |
 
 FM1. `ChromeToolsItem = { id, group, label, shortLabel?, description, icon, onSelect(anchor), inPlace?, view?, count?,
 aside?, attention?, attentionLabel? }`. `count: ToolCount = { value, one, many, cap?, tone? }` is the tool's count

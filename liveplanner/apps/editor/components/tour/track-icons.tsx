@@ -1,6 +1,6 @@
 'use client';
 
-// Each tour track's icon, on its plate in Get Started (docs/specs/026-plan/plan-tour.md "Starting a tour"), as
+// Each tour track's icon, on its plate in Learn (docs/specs/026-plan/plan-tour.md "Starting a tour"), as
 // livediagram's lessons and each tool in Tools have theirs.
 import type { ReactNode } from 'react';
 import { lucideGlyph } from '@liveworkspace/ui';

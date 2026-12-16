@@ -30,6 +30,7 @@ export * from './knowledge-sends';
 export * from './item-calls';
 export * from './write-up';
 export * from './updates';
+export * from './courses';
 export * from './knowledge-sources';
 export * from './knowledge-client';
 export * from './item-agent';

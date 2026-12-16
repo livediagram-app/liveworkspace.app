@@ -39,6 +39,7 @@ import { drainPersonMerges } from './person-merges';
 import { handlePlacementDefaults, handleRecentHidden } from './personal';
 import { handleHomeLayout, handlePins } from './pins';
 import { handleSpaceDash } from './space-dash';
+import { handleSpaceCourses } from './space-courses';
 import { sweep } from './purge';
 import { handleItemTeams } from './item-teams';
 import { handleEmbedItems } from './embed-scopes';
@@ -87,6 +88,8 @@ const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> =
   'home-layout': handleHomeLayout,
   // A space's Dashboard (space-dash.ts).
   'space-dash': handleSpaceDash,
+  // A team's or an organisation's Courses tab (space-courses.ts).
+  'space-courses': (ctx) => handleSpaceCourses(ctx),
   'placement-defaults': handlePlacementDefaults,
   shared: handleShared,
   inbox: handleInbox,
@@ -218,6 +221,7 @@ const routeLabel = createApiRouteLabel(
     'pins',
     'home-layout',
     'space-dash',
+    'space-courses',
     'recent-hidden',
     'placement-defaults',
     'shared',

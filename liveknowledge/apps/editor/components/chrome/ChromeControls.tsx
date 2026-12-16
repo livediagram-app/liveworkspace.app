@@ -74,7 +74,7 @@ export function ChromeControls({
     // One cluster, its controls 4px apart from `sm` up so every gap reads the same (Work Tracker 1557); a
     // phone lays them straight into the bar (`contents`), at the bar's own gap.
     <div data-chrome-controls="" className={CHROME_CLUSTER}>
-      {/* The Get Started button, first in the cluster and left of Tools: the one way into a tour,
+      {/* The Learn button, first in the cluster and left of Tools: the one way into a tour,
           drawn only while one is on offer (docs/specs/007-editor/knowledge-tours.md "Where it appears"). Leading the cluster, it comes and
           goes without moving the controls beside it. */}
       <TourOfferButton labelled={labelled} />

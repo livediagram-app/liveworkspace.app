@@ -514,17 +514,17 @@ export const SHORTCUTS_OPENED = openedChart(
   (t) => t === 'Shortcuts',
 );
 
-// The Get Started button drawn (docs/specs/007-editor/knowledge-tours.md "Telemetry"), once a visit while a tour is
-// untaken; charted in the Get Started tours' funnel on the Visitors tab.
+// The Learn button drawn (docs/specs/007-editor/knowledge-tours.md "Telemetry"), once a visit while a tour is
+// untaken; charted in the Learn tours' funnel on the Visitors tab.
 export const KNOWLEDGE_TOURS_OFFERED = openedChart(
-  'Get Started Offered',
-  'The Get Started button drawn in the footer while a tour is untaken, once per visit.',
+  'Learn Offered',
+  'The Learn button drawn in the footer while a tour is untaken, once per visit.',
   (t) => t === 'KnowledgeToursOffer',
 );
 
 export const KNOWLEDGE_TOURS_LISTED = openedChart(
-  'Get Started Lists Opened',
-  'The Get Started button pressed, opening the list of tours.',
+  'Learn Lists Opened',
+  'The Learn button pressed, opening the list of tours.',
   (t) => t === 'KnowledgeTours',
 );
 

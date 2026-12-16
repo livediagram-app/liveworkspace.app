@@ -349,10 +349,10 @@ Owner, 2026-11-21 (Work Tracker 1343): "The page tree gives one way to organise 
 Owner, 2026-11-20: "Pages, Ask and Insights should be represented like tabs in the footer."
 
 - The views are **tabs in the footer**, where the other liveworkspace editors show their tab bar, with the
-  same look: **Pages**, **Ask**, **Insights**, **Connect** ([Connect](mcp-connect.md)), each with its icon, the current one raised as a tab pill is.
+  same look: **Pages**, **Ask**, **Insights**, each with its icon (the Connect view has no tab, [Connect](mcp-connect.md) "No tab"), the current one raised as a tab pill is.
   They are links (`?view=`, so Back works) with `aria-current`, reachable by keyboard, each with a hover card of a
   title and one line. They are views, not a person's tabs: no add, close, drag or menu.
-- The footer is a bar across the bottom of the content area: the tabs at its left, then Get Started, Tools,
+- The footer is a bar across the bottom of the content area: the tabs at its left, then Learn, Tools,
   Settings, notifications and the appearance at its right. It never floats over the writing; the reading column
   scrolls above it.
 - **The top row.** The content area starts with one row: a hairline under it, nothing floating. On Pages it is 48 px
@@ -365,11 +365,11 @@ Owner, 2026-11-20: "Pages, Ask and Insights should be represented like tabs in t
   button stand at its right end, always; the floating corner card is gone. The page scrolls under the row, never
   behind it, and the right rail starts below it. Below 1,280 px the **Page Info** button is in the row, left of
   Share, so nothing stands over the reading column at any width.
-- On a phone the four tabs are the footer's row, 44 px targets: the open view's tab shows its icon and short label (Pages, Ask, Insights, Connect, with Connect's X when open), every other tab its icon alone, named in full for a screen reader and in its card (coordinator 2026-11-24: four labels and the X ran under More at 390 px). Under 360 px wide the open tab's label goes too, so nothing overlaps from 320 px up; the
+- On a phone the three tabs are the footer's row, 44 px targets: the open view's tab shows its icon and short label (Pages, Ask, Insights), every other tab its icon alone, named in full for a screen reader and in its card (coordinator 2026-11-24: four labels and the X ran under More at 390 px). Under 360 px wide the open tab's label goes too, so nothing overlaps from 320 px up; the
   footer's other items go behind one **More** button, all but the notification list and the appearance, which a phone's
   footer leaves out (Work Tracker 1508: the theme is in Settings › Appearance, the Inbox is the Explorer's, and toasts
   fade where they are). Its card opens above the Ask, Insights and Connect
-  views too (at the popover layer), so Get Started, Tools and Settings stay in reach on every view. The top row
+  views too (at the popover layer), so Learn, Tools and Settings stay in reach on every view. The top row
   there leads with the menu button and **Pages** (the tree's sheet); while the caret is in the writing, the phone's
   writing bar takes the row and the row's own buttons step aside until the caret leaves.
 - With the page tree collapsed to its rail, the menu button leads the top row, which then runs the window's width.

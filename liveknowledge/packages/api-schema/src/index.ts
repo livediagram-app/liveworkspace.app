@@ -415,6 +415,7 @@ export * from './page-threads';
 export * from './page-reactions';
 export * from './page-watch';
 export * from './page-reading';
+export * from './courses';
 export * from './sidebar-views';
 export * from './agent-scopes';
 
