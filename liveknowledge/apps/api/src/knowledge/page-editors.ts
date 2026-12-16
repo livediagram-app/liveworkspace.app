@@ -22,8 +22,11 @@ export function pageEditorsSchemaStep(exec: Exec): void {
     BEGIN DELETE FROM page_editors WHERE tab = OLD.id; END`);
 }
 
-/** A writer's row key: a person by their id, an agent by its name (two agents through one account are two rows). */
-const editorKey = (w: PageWriter): string => (w.kind === 'ai' ? `ai:${w.agent ?? ''}` : w.by);
+/** A writer's row key: a person by their id, an agent by the person it acts for and its name (two agents through one
+ *  account are two rows, and two people's agents of one name are two rows: Work Tracker 1888). Rows written before
+ *  that are keyed `ai:<name>` alone and hold whoever wrote through it last; `readPageEditors` folds them in. */
+export const editorKey = (w: Pick<PageWriter, 'kind' | 'by' | 'agent'>): string =>
+  w.kind === 'ai' ? `ai:${w.by}:${w.agent ?? ''}` : w.by;
 
 export function pageEditorStatement(
   env: DocumentEnv,
@@ -39,12 +42,24 @@ export function pageEditorStatement(
 
 type EditorRow = { by: string; kind: string; agent: string | null; first_at: number };
 
-/** The page's writers, the first first; none for a page not written since the table began. */
+/** The page's writers, the first first; none for a page not written since the table began. An agent's row from
+ *  before rows were keyed by owner (`ai:<name>`) and its owner's newer row of the same agent are one writer: the
+ *  earlier is kept. No migration: old rows read right as they are. */
 export async function readPageEditors(env: DocumentEnv, tab: string): Promise<PageAuthorStamp[]> {
   const { results } = await env.DOCUMENT_DB.prepare(
     `SELECT by, kind, agent, first_at FROM page_editors WHERE tab = ? ORDER BY first_at, who LIMIT ?`,
   )
-    .bind(tab, PAGE_EDITORS_MAX)
+    // Twice the cap, so a page's old and new rows of one agent still leave PAGE_EDITORS_MAX writers.
+    .bind(tab, PAGE_EDITORS_MAX * 2)
     .all<EditorRow>();
-  return results.map((r) => stampOf(r.by, r.first_at, r.kind, r.agent, null));
+  const seen = new Set<string>();
+  const out: PageAuthorStamp[] = [];
+  for (const r of results) {
+    const key = editorKey({ kind: r.kind === 'ai' ? 'ai' : 'human', by: r.by, agent: r.agent });
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(stampOf(r.by, r.first_at, r.kind, r.agent, null));
+    if (out.length === PAGE_EDITORS_MAX) break;
+  }
+  return out;
 }

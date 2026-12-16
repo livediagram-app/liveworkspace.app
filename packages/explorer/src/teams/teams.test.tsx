@@ -145,7 +145,9 @@ describe('a team’s view', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => teamChanges.reset());
 
-  it('opens on its Dashboard, the first tab, when no tab is named', async () => {
+  // Work Tracker 1895: Files is the first tab and the doors name it; the address with no tab still names the Dashboard,
+  // so an old link to it lands there.
+  it('opens its Dashboard, the second tab, at the address that names no tab', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost());
     expect(await screen.findByRole('region', { name: 'Recently Changed' })).toBeTruthy();
     expect(await screen.findByText('Item 1')).toBeTruthy();
@@ -153,25 +155,25 @@ describe('a team’s view', () => {
     const tabs = screen.getAllByRole('tab');
     // No Assets: this host keeps no gallery, shapes or walkthroughs.
     expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
-      'dashboard',
       'files',
+      'dashboard',
       'trash',
       'people',
       'audit',
     ]);
-    expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1]!.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tabpanel').id).toBe('space-panel-dashboard');
     expect(screen.queryByRole('heading', { name: 'Waiting to Join' })).toBeNull();
     // Its People from the page's own read of the members: no second ask of accounts.
     expect(await screen.findByRole('region', { name: 'People' })).toBeTruthy();
   });
 
-  it('shows the Dashboard and Files first and People after the Trash to a Member, with no Audit Log', async () => {
+  it('shows Files and the Dashboard first and People after the Trash to a Member, with no Audit Log', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost(details({ myRole: 'member', myMemberId: 'm2' })));
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
-      'dashboard',
       'files',
+      'dashboard',
       'trash',
       'people',
     ]);
@@ -214,25 +216,28 @@ describe('a team’s view', () => {
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
-    // The Dashboard is the default: its address names no tab.
+    // Files is the first tab: left of it wraps to the last.
     fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowLeft' });
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
-    fireEvent.keyDown(screen.getByRole('tab', { name: /Dashboard/ }), { key: 'ArrowLeft' });
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
+    // The Dashboard's address names no tab, as it always has.
     fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowRight' });
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Dashboard/ }), { key: 'ArrowLeft' });
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'files' },
+      '/explorer/team?id=t1&tab=files',
+    );
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Dashboard/ }), { key: 'ArrowRight' });
     // The Trash is the team's Trash view, at its own address.
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'trash', team: 't1' },
       '/explorer/trash?team=t1',
     );
     fireEvent.keyDown(screen.getByRole('tab', { name: /Trash/ }), { key: 'ArrowLeft' });
-    expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 't1', tab: 'files' },
-      '/explorer/team?id=t1&tab=files',
-    );
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
   });
 
   // Work Tracker 1504: a library of folders alone read 0 on its tab.
@@ -253,6 +258,57 @@ describe('a team’s view', () => {
     await waitFor(() =>
       expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files2'),
     );
+  });
+
+  // Work Tracker 1898: no empty row is kept for kind chips that never come.
+  describe('the kind chips’ row', () => {
+    const teamFolder = {
+      id: 'fa',
+      name: 'Briefs',
+      parentId: null,
+      teamId: 't1',
+      ownerId: 'user_me',
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    const chips = () => document.querySelector('[data-team-kinds]');
+    const placeholder = () => document.querySelector('[data-kind-chips-placeholder]');
+
+    it('keeps its height while the root loads, then takes no room over folders alone', async () => {
+      const index = createFakeIndex({ folders: [teamFolder] });
+      index.hold.add('listItems');
+      page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), { client: index.client });
+      await waitFor(() => expect(placeholder()).not.toBeNull());
+      act(() => index.release());
+      index.hold.delete('listItems');
+      expect(await screen.findByText('Briefs')).toBeTruthy();
+      await waitFor(() => expect(placeholder()).toBeNull());
+      expect(chips()).toBeNull();
+    });
+
+    it('takes no room over files of one kind', async () => {
+      page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
+        client: createFakeIndex({ items: [makeItem(1, { teamId: 't1' })], folders: [teamFolder] })
+          .client,
+      });
+      expect(await screen.findByText('Item 1')).toBeTruthy();
+      await waitFor(() => expect(placeholder()).toBeNull());
+      expect(chips()).toBeNull();
+    });
+
+    it('shows the chips as soon as the root holds two kinds', async () => {
+      page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
+        client: createFakeIndex({
+          items: [
+            makeItem(1, { teamId: 't1' }),
+            makeItem(2, { teamId: 't1', app: 'livediagram', kind: 'canvas' }),
+          ],
+        }).client,
+      });
+      const row = await screen.findByRole('group', { name: 'Show' });
+      expect(row.getAttribute('data-team-kinds')).toBe('');
+      expect(placeholder()).toBeNull();
+    });
   });
 
   it('counts the items and the root folders together', async () => {
@@ -804,8 +860,8 @@ describe('New Team', () => {
     );
     await waitFor(() =>
       expect(onNavigate).toHaveBeenCalledWith(
-        { kind: 'team', id: 't-new' },
-        '/explorer/team?id=t-new',
+        { kind: 'team', id: 't-new', tab: 'files' },
+        '/explorer/team?id=t-new&tab=files',
       ),
     );
     expect(await screen.findByRole('treeitem', { name: /^Ops/ })).toBeTruthy();
@@ -862,8 +918,8 @@ describe('New Team', () => {
       fireEvent.click(within(alert).getByRole('button', { name: 'Refresh' }));
       await waitFor(() =>
         expect(onNavigate).toHaveBeenCalledWith(
-          { kind: 'team', id: 't-ops' },
-          '/explorer/team?id=t-ops',
+          { kind: 'team', id: 't-ops', tab: 'files' },
+          '/explorer/team?id=t-ops&tab=files',
         ),
       );
       expect(screen.queryByRole('dialog', { name: 'New Team' })).toBeNull();

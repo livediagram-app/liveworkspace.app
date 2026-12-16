@@ -8,7 +8,8 @@ import {
   type CustomFieldDef,
   type ItemTypeDef,
 } from '@liveplanner/items';
-import { effectiveTarget, newFieldFor } from './mapping';
+import { effectiveTarget, fieldTakes, newFieldFor } from './mapping';
+import { builtInTargetNamed, fieldLabelsOf } from './built-in-targets';
 import { questionsOf, type FormDefinition, type FormQuestion } from './model';
 
 // The longest label New Field gives a field, and the base kept before " 2" on a clash.
@@ -44,29 +45,43 @@ export function questionsWantingFields(
 }
 
 // `type` with a field for each question wanting one (up to the type's custom field cap), and `form` with each such
-// question mapped to its field; null when no field is added.
+// question mapped to its field; null when none is mapped. A question named as a built-in of the type that takes its
+// answer (a Single Choice "Priority" of the four levels) is mapped to that built-in, never given a second field of its
+// name (Work Tracker 1889), and a new field's name never repeats a built-in's.
 export function withQuestionFields(
   form: FormDefinition,
   type: ItemTypeDef,
 ): { form: FormDefinition; type: ItemTypeDef; added: number } | null {
-  const room = ITEM_TYPE_CUSTOM_MAX - (type.custom?.length ?? 0);
-  const wanting = questionsWantingFields(form, type).slice(0, Math.max(0, room));
-  if (wanting.length === 0) return null;
   const custom: CustomFieldDef[] = [...(type.custom ?? [])];
   const fields = [...type.fields];
   const mapped = new Map<string, string>();
-  for (const q of wanting) {
-    const label = newFieldLabel(
+  const builtInsTaken = new Set<string>();
+  let added = 0;
+  for (const q of questionsWantingFields(form, type)) {
+    const builtIn = builtInTargetNamed(
+      type,
       q.prompt,
-      custom.map((f) => f.label),
+      (f) => !builtInsTaken.has(f.id) && fieldTakes(q, f),
     );
+    if (builtIn) {
+      builtInsTaken.add(builtIn.id);
+      mapped.set(q.id, builtIn.id);
+      continue;
+    }
+    if (custom.length >= ITEM_TYPE_CUSTOM_MAX) continue;
+    const label = newFieldLabel(q.prompt, [
+      ...fieldLabelsOf(type),
+      ...custom.slice(type.custom?.length ?? 0).map((f) => f.label),
+    ]);
     const id = newCustomFieldId(label, [...fields, ...custom.map((f) => f.id)]);
     custom.push(newFieldFor(q, id, label));
     fields.push(id);
     mapped.set(q.id, id);
+    added += 1;
   }
+  if (mapped.size === 0) return null;
   return {
-    type: { ...type, fields, custom },
+    type: added ? { ...type, fields, custom } : type,
     form: {
       ...form,
       sections: form.sections.map((s) => ({
@@ -77,6 +92,6 @@ export function withQuestionFields(
         }),
       })),
     },
-    added: wanting.length,
+    added: mapped.size,
   };
 }

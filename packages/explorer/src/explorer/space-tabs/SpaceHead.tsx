@@ -1,7 +1,7 @@
 'use client';
 
 // The head of a space's page without a team's own header (liveworkspace/docs/specs/004-index/one-explorer.md "A
-// space's tabs"): the space's disc, name and one line, then My Work's Dashboard, its Files, Assets (where the host
+// space's tabs"): the space's disc, name and one line, then its Files, My Work's Dashboard, Assets (where the host
 // keeps any) and Trash tabs, and My Work's Usage with Pro on. From its own chunk (lazy.ts), with the tab bar and its
 // Trash target. Inside one of the space's folders the head stays, Files lit, and the disc and name open the space
 // (one-explorer.md "A folder keeps its space's head").
@@ -66,9 +66,10 @@ export function SpaceHead({
     </span>
   );
   const tabs: SpaceTab[] = [
-    // My Work's first tab, the one it opens on (a team's, while accounts can't be asked); Offline has none.
-    ...(dashboardViewOf(space) ? (['dashboard'] as const) : []),
+    // Every space's first tab, the one it opens on (Work Tracker 1895).
     'files',
+    // My Work's Dashboard after it (a team's, while accounts can't be asked); Offline has none.
+    ...(dashboardViewOf(space) ? (['dashboard'] as const) : []),
     ...(kinds.length > 0 ? (['assets'] as const) : []),
     'trash',
     ...(ownUsage ? (['usage'] as const) : []),

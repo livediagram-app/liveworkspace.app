@@ -36,7 +36,7 @@ function PageTreeSidebarHost(props: {
   useFollowAddressPage();
   // The knowledgebase's page Trash (knowledgebases-and-pages.md "The page Trash"): its row in the tree, its dialog.
   const trash = usePageTrashSync();
-  // For You, Pages and Recent (sidebar-views.md): one read of For You for the sidebar, its rail and its peek.
+  // Pages and Recent (sidebar-views.md).
   const views = useSidebarViews();
   return (
     <>

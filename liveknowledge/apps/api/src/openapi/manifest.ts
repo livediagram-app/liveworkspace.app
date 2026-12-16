@@ -626,18 +626,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     responseSchema: 'ActivityResponse',
     statuses: [200, 401, 403, 404, 410],
   },
-  {
-    method: 'GET',
-    path: '/documents/{id}/for-you',
-    segment: 'documents',
-    tag: 'Knowledge',
-    summary:
-      "What only the knowledgebase knows of the caller's For You: the Required Reading pages asked of them, their watched pages others changed in 14 days, an Editor's pages with suggested edits, and an Editor's or Participant's five most-asked unanswered questions. Empty for a caller with no account or an agent.",
-    auth: 'guest-or-clerk',
-    tokenUsable: true,
-    responseSchema: 'ForYouResponse',
-    statuses: [200, 401, 403, 404, 410],
-  },
+
   {
     method: 'GET',
     path: '/documents/{id}/knowledge-settings',

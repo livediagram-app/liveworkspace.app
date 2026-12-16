@@ -135,16 +135,16 @@ describe('a team’s folder', () => {
     const { onNavigate } = page({ kind: 'team', id: 'team1', folderId: 't2' });
     fireEvent.click(await screen.findByRole('button', { name: 'Open Design' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 'team1' },
-      '/explorer/team?id=team1',
+      { kind: 'team', id: 'team1', tab: 'files' },
+      '/explorer/team?id=team1&tab=files',
     );
     onNavigate.mockClear();
     // The admin's badge is the logo's button on the team's own page; in a folder it opens the team.
     expect(screen.queryByRole('button', { name: /Team Logo/ })).toBeNull();
     fireEvent.click(document.querySelector('[data-space-open]')!);
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 'team1' },
-      '/explorer/team?id=team1',
+      { kind: 'team', id: 'team1', tab: 'files' },
+      '/explorer/team?id=team1&tab=files',
     );
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -202,8 +202,8 @@ describe('a team’s folder', () => {
     await screen.findByRole('button', { name: 'Open Design' });
     fireEvent.click(document.querySelector('[data-space-open]')!);
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 'team1' },
-      '/explorer/team?id=team1',
+      { kind: 'team', id: 'team1', tab: 'files' },
+      '/explorer/team?id=team1&tab=files',
     );
   });
 });
@@ -218,10 +218,13 @@ describe('a My Work folder', () => {
       'true',
     );
     noPath();
+    // The space opens on its first tab, Files at its root (Work Tracker 1895).
     fireEvent.click(open);
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'dashboard' }, '/explorer/dashboard');
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
+    onNavigate.mockClear();
     fireEvent.click(document.querySelector('[data-space-open]')!);
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'dashboard' }, '/explorer/dashboard');
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
+    onNavigate.mockClear();
     fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
   });

@@ -64,6 +64,7 @@ import { Sidebar } from './Sidebar';
 import { SectionsBar } from './PhoneSections';
 import { useHeroPresence } from './useHeroPresence';
 import { ContainingFolderProvider } from './containing-folder';
+import { arrivalKeyOf, DeleteArrivalContext } from './delete-arrival';
 import { HostExtrasProvider } from './host';
 import { useThisBrowserItems } from './ThisBrowser';
 import { WelcomeProvider } from '../welcome/context';
@@ -196,6 +197,15 @@ function ExplorerInner({
   noteExplorerView(viewKey);
   const [navOpenAt, setNavOpenAt] = useState<string | null>(null);
   const navOpen = navOpenAt === viewKey;
+  // The view an editor's delete landed on (delete-arrival.ts), taken when its Undo is handed over (by the item's id, so
+  // a host that builds the handoff anew each render takes it once).
+  const handed = trashedOnArrival?.id ?? null;
+  const [deleteArrival, setDeleteArrival] = useState(() => ({
+    handed,
+    key: handed ? arrivalKeyOf(view) : null,
+  }));
+  if (deleteArrival.handed !== handed)
+    setDeleteArrival({ handed, key: handed ? arrivalKeyOf(view) : null });
   const drawerId = useId();
   const navigate = useCallback(
     (v: ExplorerView, href: string, options?: NavigateOptions) => {
@@ -344,7 +354,9 @@ function ExplorerInner({
                             </div>
                           </div>
                         ) : null}
-                        <Pane view={view} hero={heroOnHome} homeCard={homeCard} />
+                        <DeleteArrivalContext.Provider value={deleteArrival.key}>
+                          <Pane view={view} hero={heroOnHome} homeCard={homeCard} />
+                        </DeleteArrivalContext.Provider>
                       </section>
                     </main>
                     {drive && driveMarks.needsReconnect ? (

@@ -168,7 +168,7 @@ describe('a team’s Courses tab', () => {
   it('shows after Files with a badge counting the reader’s courses still to do', async () => {
     page({ kind: 'team', id: 't1' });
     const tab = await screen.findByRole('tab', { name: /Courses/ });
-    expect(tabIds().slice(0, 3)).toEqual(['dashboard', 'files', 'courses']);
+    expect(tabIds().slice(0, 3)).toEqual(['files', 'dashboard', 'courses']);
     // Onboarding and Security; Expenses is passed and Leading is not theirs.
     expect(tab.textContent).toBe('Courses2');
   });

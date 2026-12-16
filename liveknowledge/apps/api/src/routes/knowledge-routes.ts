@@ -28,7 +28,7 @@
 //                                                           knowledge-suggestion-routes.ts
 //   GET    pages, GET pages/<tab>, GET context, POST pages, POST pages/<tab>/move
 //                                                           knowledge-agent-routes.ts
-//   GET    activity, GET for-you                            knowledge-sidebar-routes.ts
+//   GET    activity                                         knowledge-sidebar-routes.ts
 //   courses, courses/<c>, courses/<c>/{steps,questions,draft,answers,done,results,marks}, courses/<c>/{steps,questions}/<x>
 //                                                           knowledge-course-routes.ts
 // The gate is the caller's grant (routes/context.ts): reading is every role's, a share link's visitor included; a
@@ -219,8 +219,7 @@ function isKnowledgePath(segments: readonly string[]): boolean {
       segments[3] === 'pages' ||
       segments[3] === 'context' ||
       segments[3] === 'suggestions' ||
-      segments[3] === 'activity' ||
-      segments[3] === 'for-you'
+      segments[3] === 'activity'
     );
   if (segments.length === 5)
     return (

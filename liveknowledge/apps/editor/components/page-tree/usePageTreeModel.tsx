@@ -5,11 +5,13 @@
 // the editor's chrome store one slice at a time. A typing commit changes none of them (`sameTabsForBar` compares the
 // tabs without their writing), so it renders nothing here.
 import { useCallback, useMemo, useSyncExternalStore, type ReactNode } from 'react';
-import { truncateName } from '@liveknowledge/document';
+import { pageParents, truncateName } from '@liveknowledge/document';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { sameTabsForBar } from '@/app/document/[id]/editor-view-bars';
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
 import { ROW_PRESENCE } from './page-tree-row-styles';
+import { FolderAgentsMark } from './FolderAgentsMark';
+import { agentsBeneathClosed, type TreeShape } from '@/lib/knowledge/agents-beneath';
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { appHrefOfPlace } from '@/lib/workbench/workspace-place';
@@ -125,27 +127,48 @@ export function usePageTreeModel(): PageTreeModel {
     [chrome, toast],
   );
 
+  // The agents at work under each closed page (knowledgebases-and-pages.md "The page tree", Work Tracker 1883): the
+  // tree's shape once per change of the pages, the roll-up once per change of it, of what is opened or of the room's
+  // presence, never per row.
+  const shape = useMemo<TreeShape>(
+    () => ({
+      parents: pageParents(tabs),
+      order: new Map(tabs.map((t, i) => [t.id, i])),
+      names: new Map(tabs.map((t) => [t.id, t.name])),
+    }),
+    [tabs],
+  );
+  const beneath = useMemo(
+    () => agentsBeneathClosed(shape, opened, participantsByTab),
+    [shape, opened, participantsByTab],
+  );
+
   const people = useCallback(
     (id: string): ReactNode => {
       const here = participantsByTab.get(id);
-      if (!here || here.length === 0) return null;
+      const under = beneath.get(id);
+      if ((!here || here.length === 0) && !under) return null;
       return (
         // In a tree row the faces stand apart, 4 px as the row's other marks do (its gap-1), rather than overlapping
         // as in the tab bar: a person and an agent's orange face read as two, not one blot. Every state alike, a
         // phone's too (the selector outranks the stack's own -mr-0.5 and pointer-coarse:mr-0).
         <span data-row-presence="" className={ROW_PRESENCE}>
-          <TabPresenceStack
-            participants={here}
-            selfId={selfId}
-            selfRole={sessionRole}
-            followingId={followingId}
-            followerCount={followerCount}
-            onOpenCollaborators={(...a) => chrome.get().openCollaborators(...a)}
-          />
+          {here && here.length > 0 ? (
+            <TabPresenceStack
+              participants={here}
+              selfId={selfId}
+              selfRole={sessionRole}
+              followingId={followingId}
+              followerCount={followerCount}
+              onOpenCollaborators={(...a) => chrome.get().openCollaborators(...a)}
+            />
+          ) : null}
+          {/* After the row's own faces: the agents folded away beneath it. */}
+          {under ? <FolderAgentsMark beneath={under} /> : null}
         </span>
       );
     },
-    [chrome, participantsByTab, selfId, sessionRole, followingId, followerCount],
+    [chrome, participantsByTab, beneath, selfId, sessionRole, followingId, followerCount],
   );
 
   // Each page's verified state, from the tab list alone (the summaries carry every page's fields, and the room

@@ -12,6 +12,7 @@ import { initialsOf } from '../teams/team-details';
 import { MailIcon } from '../ui/library-icons';
 import { useToast } from '../ui/Toasts';
 import { relativeSince, useNow } from '../time';
+import { teamFilesView } from '../views';
 import { useExplorer } from './context';
 
 const members = (n: number) => `${n} ${n === 1 ? 'member' : 'members'}`;
@@ -40,7 +41,7 @@ export function TeamInvitationsInbox() {
     onWorkspace?.(result.value.status === 'joined' ? 'Invitation.Joined' : 'Invitation.Declined');
     if (result.value.status === 'joined') {
       toast.show(`You joined ${result.value.teamName}.`, { tone: 'success' });
-      navigate({ kind: 'team', id: result.value.teamId });
+      navigate(teamFilesView(result.value.teamId));
     } else {
       toast.show(`You declined the invitation to ${invite.teamName}.`);
     }

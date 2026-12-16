@@ -13,7 +13,7 @@ import { SETTINGS_SEARCH_ITEMS } from '@/lib/settings-search-items';
 import { useOfferedSettingItems } from '@liveworkspace/workbench/hooks/collab/useHideCursors';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useEditorCommands } from '@/hooks/canvas/useEditorCommands';
-import { explorerPath } from '@liveworkspace/explorer';
+import { explorerPath, teamFilesView } from '@liveworkspace/explorer';
 import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { APP_KINDS } from '@liveworkspace/index-client';
@@ -89,7 +89,7 @@ export function EditorSearchPanel() {
         assignAppLocation(`${window.location.origin}${explorerPath({ kind: 'folder', id })}`);
       }}
       onSelectTeam={(id) => {
-        assignAppLocation(`${window.location.origin}${explorerPath({ kind: 'team', id })}`);
+        assignAppLocation(`${window.location.origin}${explorerPath(teamFilesView(id))}`);
       }}
       onSelectTeamFolder={(teamId, folderId) => {
         assignAppLocation(

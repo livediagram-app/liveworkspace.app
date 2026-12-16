@@ -125,11 +125,15 @@ shows their name."
   first did: a person by their initials on their presence colour, the one their cursor and avatar wear in every app
   (their own, else the one Automatic picks from their name; Work Tracker 1497; a person nobody here can name is
   "Guest"), an
-  agent as a sparkle. Six at most; past that the sixth is "+N". Hovering or focusing a disc names them: "Priya Shah,
+  agent as a sparkle on its owner's colour (owner 2026-12-16, Work Tracker 1888: "those icons ... aren't color coded to
+  my account. So it's not obvious that they're my agents unless I hover over them"), the colour the owner's own disc,
+  cursor and their agent's presence wear, so two people's agents on one page read in two colours; the sparkle takes the
+  fill's ink (white where white reads at AA, else the dark ink; dark mode the colour's deep shade with white), so it
+  stays legible on every colour. An agent whose owner nobody here can name keeps the brand tint. Six at most; past that the sixth is "+N". Hovering or focusing a disc names them: "Priya Shah,
   Created", "Claude for Priya Shah, Edited" (an agent names the person it acted for: [Verification](verification.md)
   "Made by a person or an agent").
 - **Kept.** One row a page and writer, `page_editors` (schema step V33), written in the same batch as the creator and
-  last change (`page_authors`) on every write that counts; a person is one row, each agent its own. Page Health
+  last change (`page_authors`) on every write that counts; a person is one row, each agent its own, keyed by the person it acts for and its name, so two people's agents of one name (both "Claude") are two rows and two discs, each its owner's (Work Tracker 1888). A row written before that is keyed by the agent's name alone and names whoever wrote through it last; it is read as it is and folded into its owner's newer row of that agent, with no migration. Page Health
   returns them as `editors`, the first writer first, 12 at most. A page not saved since the table began shows none.
 - **Roles.** Everyone who can read the page sees it. Offline there is no Page Health, so no stack.
 

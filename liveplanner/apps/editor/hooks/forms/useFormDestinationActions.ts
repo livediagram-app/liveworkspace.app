@@ -143,8 +143,9 @@ export function useFormDestinationActions({
     const type = slice.types.find((x) => x.id === form.destination?.typeId);
     const made = type ? withQuestionFields(form, type) : null;
     if (!made) return;
-    // The type is a catalogue change of its own, as New Field's is; the mappings are one step.
-    slice.saveType(made.type);
+    // The type is a catalogue change of its own, as New Field's is (none when every question went to a built-in);
+    // the mappings are one step.
+    if (made.type !== type) slice.saveType(made.type);
     commitTabs((ts) => ts.map((t) => (t.id === activeId ? { ...t, form: made.form } : t)));
     track('Form', 'Added', 'FieldsFromQuestions');
   }, [activeId, commitTabs, formOf, live]);

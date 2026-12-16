@@ -1583,8 +1583,8 @@ export const FORMS_CREATED = chart(
   'Form',
   'Created',
   'Forms Started',
-  "A Form tab started from Start Planning, by its starter, made from a board's cog, or made by Publish Roadmap's Create a Suggestion Form.",
-  { types: [...FORM_STARTERS.map((s) => s.telemetry), 'FromBoard', 'Roadmap'] },
+  "A Form tab started from Start Planning, by its starter or as a For You form for one of the plan's own card types, made from a board's cog, or made by Publish Roadmap's Create a Suggestion Form.",
+  { types: [...FORM_STARTERS.map((s) => s.telemetry), 'FromCardType', 'FromBoard', 'Roadmap'] },
 );
 
 export const FORM_QUESTIONS_ADDED = chart(

@@ -15,7 +15,7 @@ import { EmptyState } from '@liveworkspace/ui';
 import { MailIcon } from '../ui/library-icons';
 import { useToast } from '../ui/Toasts';
 import { relativeSince, useNow } from '../time';
-import { SIDEBAR_LABELS } from '../views';
+import { SIDEBAR_LABELS, teamFilesView } from '../views';
 import { useExplorer } from './context';
 import { EmptyPane, SkeletonRows } from './EmptyPane';
 import { useExtras } from './extras';
@@ -79,7 +79,7 @@ export function InvitesPane() {
     }
     if (result.value.status === 'joined') {
       toast.show(`You joined ${result.value.teamName}.`, { tone: 'success' });
-      navigate({ kind: 'team', id: result.value.teamId });
+      navigate(teamFilesView(result.value.teamId));
     } else {
       toast.show(`You declined the invitation to ${invite.teamName}.`);
     }
@@ -90,7 +90,7 @@ export function InvitesPane() {
       {newTeam ? (
         <NewTeamDialog
           onClose={() => setNewTeam(false)}
-          onMade={(team) => navigate({ kind: 'team', id: team.id })}
+          onMade={(team) => navigate(teamFilesView(team.id))}
         />
       ) : null}
       <PaneHeader title={SIDEBAR_LABELS.invites} />

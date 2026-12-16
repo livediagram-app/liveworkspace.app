@@ -1562,6 +1562,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "ai": {
         "$ref": "#/components/schemas/AskAiChoice"
       },
+      "draft": {
+        "description": "Draft a Page's own call (insights.md \"Questions nobody could answer\"): its answer drafts a page for a question already logged, so the parts it finds uncovered are not logged again (their words, the model's, made a second row Write Page could not settle).",
+        "type": "boolean"
+      },
       "labels": {
         "description": "Answer only from the pages carrying any of these labels, each an id or a name (search-and-ask.md \"By label\").",
         "items": {
@@ -5789,153 +5793,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "name",
       "createdAt",
       "updatedAt"
-    ],
-    "type": "object"
-  },
-  "ForYouQuestion": {
-    "additionalProperties": false,
-    "properties": {
-      "asked": {
-        "type": "number"
-      },
-      "key": {
-        "type": "string"
-      },
-      "lastAt": {
-        "type": "number"
-      },
-      "question": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "key",
-      "question",
-      "asked",
-      "lastAt"
-    ],
-    "type": "object"
-  },
-  "ForYouReading": {
-    "additionalProperties": false,
-    "description": "A Required Reading page asked of the caller.",
-    "properties": {
-      "askedAt": {
-        "type": "number"
-      },
-      "readAt": {
-        "type": "number"
-      },
-      "tab": {
-        "type": "string"
-      },
-      "title": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "tab",
-      "title",
-      "askedAt"
-    ],
-    "type": "object"
-  },
-  "ForYouResponse": {
-    "additionalProperties": false,
-    "description": "`GET for-you`: what only the room knows of the caller's For You (approvals and due pages come from the page list).",
-    "properties": {
-      "questions": {
-        "description": "An Editor's or a Participant's, the five asked most; empty for a Viewer.",
-        "items": {
-          "$ref": "#/components/schemas/ForYouQuestion"
-        },
-        "type": "array"
-      },
-      "reading": {
-        "items": {
-          "$ref": "#/components/schemas/ForYouReading"
-        },
-        "type": "array"
-      },
-      "suggestions": {
-        "description": "An Editor's; empty for anyone else.",
-        "items": {
-          "$ref": "#/components/schemas/ForYouSuggestions"
-        },
-        "type": "array"
-      },
-      "watching": {
-        "items": {
-          "$ref": "#/components/schemas/ForYouWatched"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "reading",
-      "watching",
-      "suggestions",
-      "questions"
-    ],
-    "type": "object"
-  },
-  "ForYouSuggestions": {
-    "additionalProperties": false,
-    "properties": {
-      "count": {
-        "type": "number"
-      },
-      "tab": {
-        "type": "string"
-      },
-      "title": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "tab",
-      "title",
-      "count"
-    ],
-    "type": "object"
-  },
-  "ForYouWatched": {
-    "additionalProperties": false,
-    "description": "A watched page that others changed in the last 14 days, one a page.",
-    "properties": {
-      "actorCount": {
-        "type": "number"
-      },
-      "actors": {
-        "description": "The names of who changed it, newest first, and how many did.",
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "kinds": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "latestAt": {
-        "type": "number"
-      },
-      "tab": {
-        "type": "string"
-      },
-      "title": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "tab",
-      "title",
-      "kinds",
-      "actors",
-      "actorCount",
-      "latestAt"
     ],
     "type": "object"
   },

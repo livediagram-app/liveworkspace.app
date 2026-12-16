@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseLens, type LensContext } from '../../lens';
-import { KindChips, SortMenu } from './LibraryToolbar';
+import { KindChips, KindChipsPlaceholder, kindChipsShown, SortMenu } from './LibraryToolbar';
 
 const context: LensContext = { view: 'scoped', teams: [], templates: [], modes: [] };
 
@@ -65,6 +65,42 @@ describe('the Library kind chips', () => {
     expect(group.style.maskImage).toBe('');
     widths.mockRestore();
     client.mockRestore();
+  });
+});
+
+// Work Tracker 1898: chips only where there is a choice to make; their place kept only while they may still come.
+describe('whether the kind chips show', () => {
+  it('needs two kinds or more, known', () => {
+    expect(kindChipsShown(null)).toBe(false);
+    expect(kindChipsShown([])).toBe(false);
+    expect(kindChipsShown([{ kind: 'plan', count: 3 }])).toBe(false);
+    expect(
+      kindChipsShown([
+        { kind: 'plan', count: 3 },
+        { kind: 'canvas', count: 1 },
+      ]),
+    ).toBe(true);
+  });
+
+  it('draws nothing for one kind', () => {
+    const { container } = render(
+      <KindChips
+        counts={[{ kind: 'plan', count: 3 }]}
+        total={3}
+        lens=""
+        parsed={parseLens('', context)}
+        onLens={vi.fn()}
+        lensContext={context}
+      />,
+    );
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('keeps a chip row’s height while they load, with nothing to read', () => {
+    const { container } = render(<KindChipsPlaceholder />);
+    const held = container.firstElementChild!;
+    expect(held.className).toBe('h-8');
+    expect(held.getAttribute('aria-hidden')).toBe('true');
   });
 });
 

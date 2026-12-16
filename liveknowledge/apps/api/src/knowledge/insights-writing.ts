@@ -70,7 +70,7 @@ export async function topWritersRead(
 ): Promise<WriterRow[]> {
   const { results } = await env.DOCUMENT_DB.prepare(
     `SELECT CASE WHEN pe.kind = 'ai' THEN COALESCE(pe.agent, '') END AS agent, pe.by AS personId,
-            COUNT(*) AS pages, MAX(pe.last_at) AS lastAt
+            COUNT(DISTINCT pe.tab) AS pages, MAX(pe.last_at) AS lastAt
        FROM page_editors pe JOIN document_tabs dt ON dt.tab_id = pe.tab AND dt.document_id = ?
       WHERE pe.last_at > ?
       GROUP BY pe.kind = 'ai', COALESCE(pe.agent, ''), pe.by

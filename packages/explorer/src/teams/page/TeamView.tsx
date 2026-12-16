@@ -183,8 +183,9 @@ export function TeamView({
         space={space}
         label={details.team.name}
         tabs={[
-          'dashboard',
+          // Files first, the tab the team opens on (Work Tracker 1895), then its Dashboard.
           'files',
+          'dashboard',
           ...(showCourses && !noCourses ? (['courses'] as const) : []),
           ...(kinds.length > 0 ? (['assets'] as const) : []),
           'trash',

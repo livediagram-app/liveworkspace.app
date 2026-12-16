@@ -242,7 +242,6 @@ who can build a course will mostly take them. The Courses view therefore has two
   short label **Courses** on a phone. Hidden in an embed, a published site, a tab-scoped link and a knowledgebase kept
   Offline, as the other views.
 - **Page Info**: a **Courses** line under Required Reading, "In 2 courses", each a link.
-- **For You**: a course assigned to me and not yet passed is a row, with its due date.
 - **The Inbox** (owner, 2026-12-15: "I should be able to request that people in a team / organisation complete a
   course, which puts something in their inbox taking them right to it"): opening a course asks its audience to
   complete it. Each person it is for gets an Inbox row, **Bo asked you to complete a course**, counted until they

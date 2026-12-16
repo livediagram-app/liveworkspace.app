@@ -117,6 +117,9 @@ Every Project is a Plan project, so what Plan reads is read from the first load:
       (`START_KEYWORDS`: a Loan Calculator found by "mortgage", an Invoice by "billing"). A template opens Setup Sheet
       on Style with it chosen, Banded picked and Freeze Header Row on, so **Create Sheet** makes it. A sheet later cleared starts Setup Sheet from the
       beginning.
+    - **Forms** ([Forms → Starting a form](../030-forms/forms.md#starting-a-form)): led, when the plan has boards,
+      by a form for each of its own card types (up to three, the most used first, none for a type that already has a
+      form), each badged **For You** as a suggested Dashboard is; then Blank Form, Describe a Form and the starters.
     - **Visualisations** ("One chart filling the tab, read live from every card: a Gantt chart, a due calendar and
       more."), above Dashboards: Gantt Chart, Due Calendar, Start Calendar, Cards by Field, Priority Matrix and Card
       Search, each its picture; choosing one makes the tab a Visualisation tab of it, named after it when still on its

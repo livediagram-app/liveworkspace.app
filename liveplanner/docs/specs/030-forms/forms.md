@@ -141,6 +141,33 @@ its cog's menu, for an Editor. It makes a Blank form named "<Board> Form" on a n
 tab (in the board tab's theme), its responses going to that board's first column as the board's first card type, and
 opens it, in one undo step.
 
+**For You: a form for a card type the plan already has**. When the plan has boards, Start Planning's Forms leads
+with a form for each of the plan's own card types, badged **For You** (as a Dashboard built from the plan's work is,
+[Plan mode](../026-plan/plan-mode.md#starting-a-board)), before Blank Form (`type-forms.ts` in
+`@liveplanner/templates`):
+
+- **Which types**: each card type a live board of the plan names (its own card types, not an Archive or All Cards
+  board, and only one with columns), and each type cards of the plan are made as, on a board that takes it. A type
+  no board of the plan takes is left out: its cards would show nowhere.
+- **Already has a form**: a type some Form tab of the plan already sends its responses to (its card type, or one of
+  its card type rules') is left out, so the suggestions stay useful.
+- **Order and cap**: the types with the most cards first, ties in the order their boards come; at most **3**
+  (`TYPE_FORMS_MAX`), so a plan with many types never floods Forms.
+- **The card**: named for the type, "<Type> Form" ("Task Form"); a ready-made type with a better name for what its
+  form collects takes that ("Bug Report Form" for a Bug, "Feature Request Form" for a Feature, "Job Application Form"
+  for a Candidate). Its line: "Each response adds a <Type> card to <Board>." (the board's tab, as the tab bar names it). Its chips: the type (its colour's dot) and
+  how many questions it asks ("5 Questions"). Its picture is a form drawn from those questions, its cover the type's
+  colour (lifted on a dark tab, as a card type's chip is), with the board badge a board starter's picture has. A search
+  finds it by its name, the type's name and the Forms words.
+- **Choosing one** makes this tab a Form tab, in one undo step, named for the suggestion unless the tab has a name of
+  its own, holding one question per field of the type a respondent can fill, each already mapped to its field (as
+  [Questions from the card type's fields](#responses-go-to-and-settings) makes them: required fields required),
+  its responses going to that type in the first column it uses on the first board that takes it. Nothing else is
+  made: no board, no card type and no field, as everything it needs is already there. It starts unpublished, as every
+  form does.
+- **None**: a plan with no boards, or whose every type already has a form, shows no For You form and Forms reads as
+  before. Like every Start Planning choice, it is an Editor's.
+
 ## Building a form
 
 An **Editor** builds the form **in place**, and everything about it is edited there, on a phone as on a desktop: no
@@ -412,24 +439,35 @@ What a Response Makes, Set Automatically) stays closed until opened.
 
   | Field               | Question                                             |
   | ------------------- | ---------------------------------------------------- |
-  | Title               | Short Answer, to Title                               |
+  | Title               | Short Answer, to Title, required                     |
   | Description         | Paragraph, to Description                            |
   | Text                | Short Answer                                         |
   | Long Text           | Paragraph                                            |
   | Number, Currency    | Number                                               |
-  | Email, Phone, Link  | Email, Phone, Link                                   |
+  | Email, Phone, Link  | Email, Phone, Link (a Pull Request field a Link)     |
   | Date, Date and Time | Date, Date and Time                                  |
   | Date Range          | Date Range (with Include Time when the field has it) |
   | Choice              | Single Choice, the field's options                   |
   | Multiple Choice     | Multiple Choice, the field's options                 |
   | Rating              | Rating, the field's scale                            |
   | Checkbox            | Checkbox                                             |
+  | Priority (built-in) | Single Choice of Urgent, High, Medium and Low        |
+  | Start, Due          | Date                                                 |
+  | Risk                | Single Choice of the four levels                     |
+  | Percent             | Number, whole, 0 to 100                              |
+  | Duration            | Duration                                             |
+  | Colour              | Colour                                               |
+  | Labels, Checklist   | Multiple Choice, the field's options                 |
 
   Each question is worded as the type names the field, and a [required field](../026-plan/item-types.md#required-fields)
-  makes a required question. Fields a respondent cannot sensibly fill are left out: the built-ins other than Title and
-  Description (Status, Assignee, Priority, Labels, dates and the rest), and the custom kinds Person, Labels, Colour,
-  Checklist, Image, Comments, Votes, Percent, Duration, Link to Card (Pull Request and Blocked By among them) and
-  Calculated. The added questions are ordinary questions: worded, reordered, changed and removed as any other.
+  makes a required question. The Title question is always required, so no response makes a card named only by its
+  number; this holds for every way these questions are made (a type picked on an empty form, Add Questions for
+  {Type}'s Fields, a For You form). Fields a respondent cannot sensibly fill are left out: Status (the destination's
+  column sets it), Assignee and the custom Person kind (a respondent has no account to name, and the plan's people
+  are not public), Estimate, Colour (the card's own), the built-in Labels and Checklist (they have no options to offer
+  a respondent; Answer Goes To still maps a question to either), Attachments and the custom Image kind, Comments,
+  Votes, Time Spent, Link to Card (Blocked By among them) and Calculated. The added questions are
+  ordinary questions: worded, reordered, changed and removed as any other.
   - On a form that already has questions, Responses Go To offers **Add Questions for {Type}'s Fields** under Card
     Type (only while some fillable field has no question going to it, and none has a fixed value): it adds a question
     for each of those fields only, at the end of the last section, as one undo step. Title counts as asked when a
@@ -662,36 +700,44 @@ Every question's answer is kept on the response's card. **Answer Goes To** offer
 
 - **Description** (the default): the answer is written into the card's Description under its prompt, in form order:
   each unmapped answered question a bold line of the prompt, then the answer (choices joined by commas, a Rating as
-  "4 / 5", a Checkbox as Yes or No). Unanswered questions are left out.
+  "4 / 5", a Checkbox as Yes or No). Unanswered questions are left out. A **Paragraph** answer that is the only one
+  landing in Description is written as it is, with no heading: a card's Description reading "Description" in bold
+  above its own text says nothing. A short answer alone keeps its prompt, which it needs to be read ("+1 555 0199"
+  alone is no one's).
 - **Title**: Short Answer, Email, Phone, Number, Single Choice and Date questions may map to Title; one question at most
   (picking it for one unmaps it from another, saying so).
-- **A custom field** of the destination card type whose kind takes the answer (below), or a **New Field** of the right
-  kind, named as the Editor types it (the prompt to start, up to 32 characters; a name the type's fields already have
-  is refused, saying to pick that field instead), added to the card type with **Create** or Enter. A field mapped by
-  another question is shown as taken.
+- **A field** of the destination card type whose kind takes the answer (below): a custom field, or one of the
+  built-ins a respondent can fill while the type has it, **Priority** (its options Urgent, High, Medium and Low),
+  **Start** and **Due** (each a date), **Labels** and **Checklist**. A built-in keeps the answer in the card's own
+  field: a Priority pick is the card's priority, a Due date its due date, never a second field of that name. Or a
+  **New Field** of the right kind, named as the Editor types it (the prompt to start, up to 32 characters; a name any
+  field of the type already has, a built-in's included, is refused, saying to pick that field instead), added to the
+  card type with **Create** or Enter. A field mapped by another question is shown as taken. An agent naming a field
+  (`goesTo`) reaches the built-ins by their names in the same way, and Add Fields for Questions maps a question to a
+  built-in of its name that takes it before it makes a field.
 
 The panel (460 px wide, a sheet on a phone) is headed **Answer Goes To**, "Where “<prompt>” lands on each response's
 <Type> card.", then groups its choices as tiles with icons: **On the Card** (Description, Title), **<Type> Fields**
 (each field with its kind's icon and "<Kind> field", or who uses it now), and the New Field box with the kind it
 makes.
 
-| Question type   | Field kinds it may map to                                                                                  |
-| --------------- | ---------------------------------------------------------------------------------------------------------- |
-| Short Answer    | Text, Long Text                                                                                            |
-| Paragraph       | Long Text                                                                                                  |
-| Number          | Number, Currency, Percent (Whole Numbers Only, 0..100)                                                     |
-| Email           | Email, Text                                                                                                |
-| Link            | Link, Text, Pull Request                                                                                   |
-| Date            | Date                                                                                                       |
-| Date and Time   | Date and Time                                                                                              |
-| Date Range      | Date Range (its Include Time matching)                                                                     |
-| Phone           | Phone, Text                                                                                                |
-| Single Choice   | Choice (options matched by name), Text, Labels                                                             |
-| Multiple Choice | Multiple Choice (options matched by name), Long Text, Labels, Checklist (every option a row, picks ticked) |
-| Rating          | Rating (scale equal or larger), Number, Percent                                                            |
-| Checkbox        | Checkbox                                                                                                   |
-| Duration        | Duration (not Time Spent, which time tracking keeps), Number                                               |
-| Colour          | Colour, Text                                                                                               |
+| Question type   | Field kinds it may map to                                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Short Answer    | Text, Long Text                                                                                                                                    |
+| Paragraph       | Long Text                                                                                                                                          |
+| Number          | Number, Currency, Percent (Whole Numbers Only, 0..100)                                                                                             |
+| Email           | Email, Text                                                                                                                                        |
+| Link            | Link, Text, Pull Request                                                                                                                           |
+| Date            | Date, Start and Due (built-in)                                                                                                                     |
+| Date and Time   | Date and Time                                                                                                                                      |
+| Date Range      | Date Range (its Include Time matching)                                                                                                             |
+| Phone           | Phone, Text                                                                                                                                        |
+| Single Choice   | Choice (options matched by name), Text, Risk, Labels; Priority (built-in, every option a level)                                                    |
+| Multiple Choice | Multiple Choice (options matched by name), Long Text, Labels and Checklist (a field or the built-in; a Checklist every option a row, picks ticked) |
+| Rating          | Rating (scale equal or larger), Number, Percent                                                                                                    |
+| Checkbox        | Checkbox                                                                                                                                           |
+| Duration        | Duration (not Time Spent, which time tracking keeps), Number                                                                                       |
+| Colour          | Colour, Text                                                                                                                                       |
 
 **Every card field kind** a form can fill is in the table above, so **Add Questions for {Type}'s Fields** offers a
 question for each (a Percent field a Whole Numbers Only Number from 0 to 100, Labels and a Checklist a Multiple
