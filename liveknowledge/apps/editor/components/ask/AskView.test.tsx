@@ -51,7 +51,14 @@ vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
 const toast = vi.hoisted(() => ({
   error: vi.fn(),
   info: vi.fn(),
-  action: vi.fn<(offer: { message: string }) => void>(),
+  action:
+    vi.fn<
+      (offer: {
+        message: string;
+        tone?: string;
+        actions?: { label: string; onSelect: () => void }[];
+      }) => void
+    >(),
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('@/lib/knowledge/go-to-block', () => ({ BLOCK_HIT_MS: 1600, goToBlock: vi.fn() }));
@@ -547,15 +554,47 @@ describe('the parts the pages do not cover', () => {
     expect(track).toHaveBeenCalledWith('Tab', 'Created', 'FromGap');
   });
 
-  it('still drafts the page, with the question alone, when that call fails', async () => {
+  // Work Tracker 1884: a failed draft left a page of the mark and the question alone, never written.
+  it('makes no page when that call fails: it says why and offers Write Page', async () => {
     const commitTabs = vi.fn();
     await open('edit', { commitTabs });
     await answer(ask('Q?'), gaps());
     fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
-    await answer(wire.calls[1]!, { type: 'error', kind: 'overloaded', message: 'busy' });
-    await waitFor(() => expect(commitTabs).toHaveBeenCalledTimes(1));
+    await answer(wire.calls[1]!, {
+      type: 'error',
+      kind: 'overloaded',
+      message: 'Busy, ask again.',
+    });
+    await waitFor(() => expect(toast.action).toHaveBeenCalledTimes(1));
+    expect(commitTabs).not.toHaveBeenCalled();
+    const offer = toast.action.mock.calls[0]![0];
+    expect(offer.message).toBe(
+      'No draft for “Who approves a release?”. The draft could not be written. Busy, ask again.',
+    );
+    expect(offer.tone).toBe('warning');
+    expect(offer.actions!.map((a) => a.label)).toEqual(['Write Page']);
+    // Write Page: the page titled from the question, for the person to write.
+    offer.actions![0]!.onSelect();
+    expect(commitTabs).toHaveBeenCalledTimes(1);
     const added = (commitTabs.mock.calls[0]![0] as (tabs: Tab[]) => Tab[])([]);
-    expect(JSON.stringify(added[0])).toContain('Draft, Not Verified');
+    expect(added[0]!.name).toBe('Who approves a release?');
+    expect(JSON.stringify(added[0])).not.toContain('Draft, Not Verified');
+  });
+
+  it('makes no page when the draft cites nothing and names what the pages lack', async () => {
+    const commitTabs = vi.fn();
+    await open('edit', { commitTabs });
+    await answer(ask('Q?'), gaps());
+    fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
+    await answer(
+      wire.calls[1]!,
+      done('Nothing covers it.', { sources: [], gaps: ['Who approves a release?'] }),
+    );
+    await waitFor(() => expect(toast.action).toHaveBeenCalledTimes(1));
+    expect(toast.action.mock.calls[0]![0].message).toBe(
+      'No draft for “Who approves a release?”. The pages hold nothing to draft it from.',
+    );
+    expect(commitTabs).not.toHaveBeenCalled();
   });
 });
 

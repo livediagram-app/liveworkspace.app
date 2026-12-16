@@ -52,8 +52,7 @@ export const ATTENTION_KINDS: readonly AttentionKindWords[] = [
     kind: 'questions',
     title: 'Open Questions',
     about: 'Questions no page could answer, the most asked first.',
-    emptyLine:
-      'One is logged when Ask finds no page that answers, an agent’s search comes back empty, or an agent reports a gap.',
+    emptyLine: 'One is logged when Ask finds no page that answers, or an agent reports a gap.',
     short: 'Questions',
   },
 ];

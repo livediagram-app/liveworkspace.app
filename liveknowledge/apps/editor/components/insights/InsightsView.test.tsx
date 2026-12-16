@@ -51,7 +51,10 @@ vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
 const toast = vi.hoisted(() => ({
   error: vi.fn(),
   info: vi.fn(),
-  action: vi.fn<(offer: { message: string }) => void>(),
+  action:
+    vi.fn<
+      (offer: { message: string; actions?: { label: string; onSelect: () => void }[] }) => void
+    >(),
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('@/lib/knowledge/go-to-block', () => ({ BLOCK_HIT_MS: 1600, goToBlock: vi.fn() }));
@@ -668,13 +671,24 @@ describe('an Editor’s actions', () => {
     expect(toast.action.mock.calls[0]![0].message).toBe('Drafted “Who approves a release?”');
   });
 
-  it('drafts the page with no Ask call when there is no key', async () => {
+  // Work Tracker 1884: with no AI it made a page of the mark and the question alone, left empty.
+  it('makes no page and no Ask call when no AI answers here; Write Page makes one to write', async () => {
     api.apiKnowledgeOverview.mockResolvedValue(full({ hasKey: false, hasAi: false }));
     const commitTabs = vi.fn();
     await open('edit', { commitTabs });
     fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
-    await waitFor(() => expect(commitTabs).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(toast.action).toHaveBeenCalledTimes(1));
     expect(ask.apiAskKnowledge).not.toHaveBeenCalled();
+    expect(commitTabs).not.toHaveBeenCalled();
+    const offer = toast.action.mock.calls[0]![0];
+    expect(offer.message).toBe(
+      'No draft for “Who approves a release?”. No AI is set up here to write one.',
+    );
+    offer.actions![0]!.onSelect();
+    expect(commitTabs).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(api.apiDismissKnowledgeQuestion).toHaveBeenCalledWith(WHO, 'd1', 'approv releas'),
+    );
   });
 
   it('accepts and dismisses a suggestion, and says in words when one no longer fits', async () => {
