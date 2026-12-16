@@ -11,11 +11,16 @@ import {
   COURSE_TITLE_MAX,
   COURSE_DESCRIPTION_MAX,
   COURSES_PUSH_MAX,
+  COURSE_LEARNER_NAME_MAX,
+  COURSE_SIGN_OFF_WHAT_MAX,
+  COURSE_SIGN_OFFS_MAX,
   isCourseAudience,
   type App,
   type CourseLearnerPush,
   type CoursePush,
+  type CourseSignOffPush,
   type InboxCourse,
+  type InboxSignOff,
 } from '@liveworkspace/index-client';
 import { accountsOrganisationTeams, type OrganisationTeams } from './accounts-access';
 import { teamScope } from './auth';
@@ -50,6 +55,51 @@ function parseLearner(value: unknown, at: string): Parsed<CourseLearnerPush> {
       ...(value.passedAt !== undefined ? { passedAt: Math.floor(value.passedAt) } : {}),
     },
   };
+}
+
+const isKey = (v: unknown): v is string =>
+  typeof v === 'string' && v.length > 0 && v.length <= COURSE_ID_MAX;
+
+/** One Sign-off waiting on its signer (courses.md "Sign-off"): the learner and the signer are accounts and never the
+ *  same person; the learner's name and what is confirmed are cut to their caps. */
+function parseSignOff(value: unknown, at: string): Parsed<CourseSignOffPush> {
+  if (!isObject(value)) return fault(at);
+  if (!isKey(value.questionId)) return fault(`${at}.questionId`);
+  if (!isKey(value.stepId)) return fault(`${at}.stepId`);
+  if (!isId(value.learnerId)) return fault(`${at}.learnerId`);
+  if (!isId(value.signerId) || value.signerId === value.learnerId) return fault(`${at}.signerId`);
+  const learnerName = clip(value.learnerName, COURSE_LEARNER_NAME_MAX);
+  if (learnerName === null) return fault(`${at}.learnerName`);
+  const what = clip(value.what, COURSE_SIGN_OFF_WHAT_MAX);
+  if (what === null) return fault(`${at}.what`);
+  if (!isTime(value.askedAt)) return fault(`${at}.askedAt`);
+  return {
+    ok: {
+      questionId: value.questionId,
+      stepId: value.stepId,
+      learnerId: value.learnerId,
+      learnerName,
+      signerId: value.signerId,
+      what,
+      askedAt: Math.floor(value.askedAt),
+    },
+  };
+}
+
+function parseSignOffs(value: unknown, at: string): Parsed<CourseSignOffPush[] | undefined> {
+  if (value === undefined) return { ok: undefined };
+  if (!Array.isArray(value) || value.length > COURSE_SIGN_OFFS_MAX) return fault(at);
+  const out: CourseSignOffPush[] = [];
+  const seen = new Set<string>();
+  for (const [i, raw] of value.entries()) {
+    const one = parseSignOff(raw, `${at}[${i}]`);
+    if ('fault' in one) return one;
+    const key = `${one.ok.questionId}\n${one.ok.learnerId}`;
+    if (seen.has(key)) return fault(`${at}[${i}].learnerId`);
+    seen.add(key);
+    out.push(one.ok);
+  }
+  return { ok: out.length > 0 ? out : undefined };
 }
 
 /** One pushed course, checked and clipped, or the path of its first fault (`courses[2].people`). */
@@ -100,6 +150,8 @@ export function parseCourse(value: unknown, at = 'course'): Parsed<CoursePush> {
     seen.add(learner.ok.personId);
     learners.push(learner.ok);
   }
+  const signOffs = parseSignOffs(c.signOffs, `${at}.signOffs`);
+  if ('fault' in signOffs) return signOffs;
   return {
     ok: {
       id: c.id,
@@ -112,6 +164,7 @@ export function parseCourse(value: unknown, at = 'course'): Parsed<CoursePush> {
       ...(askedBy ? { askedBy } : {}),
       askedAt: Math.floor(c.askedAt),
       learners,
+      ...(signOffs.ok ? { signOffs: signOffs.ok } : {}),
     },
   };
 }
@@ -196,9 +249,23 @@ export async function pushCourses(
       c.learners.map((l) => [c.id, l.personId, l.done, l.total, l.startedAt, l.passedAt ?? null]),
     ),
   );
+  const signOffs = JSON.stringify(
+    courses.flatMap((c) =>
+      (c.signOffs ?? []).map((o) => [
+        c.id,
+        o.questionId,
+        o.learnerId,
+        o.stepId,
+        o.learnerName,
+        o.signerId,
+        o.what,
+        o.askedAt,
+      ]),
+    ),
+  );
   const db = env.INDEX_DB;
-  // Each table one statement through json_each, under D1's bound-parameter cap whatever the count. The audience and
-  // learners go with their course by its foreign key.
+  // Each table one statement through json_each, under D1's bound-parameter cap whatever the count. The audience,
+  // learners and sign-offs go with their course by its foreign key.
   await db.batch([
     db.prepare('DELETE FROM item_courses WHERE item_id = ?').bind(item.id),
     db
@@ -227,6 +294,16 @@ export async function pushCourses(
          FROM json_each(?2)`,
       )
       .bind(item.id, learners),
+    db
+      .prepare(
+        `INSERT INTO item_course_sign_offs
+           (item_id, course_id, question_id, learner_id, step_id, learner_name, signer_id, what, asked_at)
+         SELECT ?1, json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'),
+           json_extract(value, '$[3]'), json_extract(value, '$[4]'), json_extract(value, '$[5]'),
+           json_extract(value, '$[6]'), json_extract(value, '$[7]')
+         FROM json_each(?2)`,
+      )
+      .bind(item.id, signOffs),
   ]);
   return noContent();
 }
@@ -310,3 +387,57 @@ export const inboxCourseOf = (r: CourseRow): InboxCourse => {
     askedAt: r.asked_at,
   };
 };
+
+export type SignOffRow = {
+  app: App;
+  item_id: string;
+  item_title: string;
+  item_team_id: string | null;
+  course_id: string;
+  course_title: string;
+  step_id: string;
+  question_id: string;
+  learner_id: string;
+  learner_name: string;
+  what: string;
+  asked_at: number;
+};
+
+/** The Sign-offs waiting on the reader as their signer, newest ask first: on an item not in the Trash that they reach
+ *  (`reachable` over `i`, bound with `reachArgs`), or on any item for an `organisation` course (as `coursesQuery`).
+ *  One walk of item_course_sign_offs_signer. */
+export function signOffsQuery(
+  personId: string,
+  app: App | null,
+  limit: number,
+  reachable: string,
+  reachArgs: readonly unknown[],
+) {
+  return {
+    sql: `SELECT c.app, s.item_id, i.title AS item_title, i.team_id AS item_team_id, s.course_id,
+        c.title AS course_title, s.step_id, s.question_id, s.learner_id, s.learner_name, s.what, s.asked_at
+      FROM item_course_sign_offs s
+      JOIN item_courses c ON c.item_id = s.item_id AND c.course_id = s.course_id
+      JOIN items i ON i.id = s.item_id
+      WHERE s.signer_id = ? AND i.trashed_at IS NULL ${app ? 'AND c.app = ?' : ''}
+        AND (c.audience = 'organisation' OR ${reachable})
+      ORDER BY s.asked_at DESC, s.item_id, s.course_id, s.question_id, s.learner_id LIMIT ?`,
+    args: [personId, ...(app ? [app] : []), ...reachArgs, limit],
+  };
+}
+
+export const inboxSignOffOf = (r: SignOffRow): InboxSignOff => ({
+  id: `${r.item_id}:${r.course_id}:${r.question_id}:${r.learner_id}`,
+  app: r.app,
+  itemId: r.item_id,
+  itemTitle: r.item_title,
+  itemTeamId: r.item_team_id,
+  courseId: r.course_id,
+  courseTitle: r.course_title,
+  stepId: r.step_id,
+  questionId: r.question_id,
+  learnerId: r.learner_id,
+  learnerName: r.learner_name,
+  what: r.what,
+  askedAt: r.asked_at,
+});

@@ -35,6 +35,25 @@ export type CourseLearnerPush = {
   passedAt?: number;
 };
 
+/** The most waiting sign-offs one course carries (oldest ask first). */
+export const COURSE_SIGN_OFFS_MAX = 500;
+/** What a Sign-off's signer confirms, as the index keeps it, at most. */
+export const COURSE_SIGN_OFF_WHAT_MAX = 300;
+/** A learner's name on a sign-off, as the index keeps it, at most. */
+export const COURSE_LEARNER_NAME_MAX = 80;
+
+/** One Sign-off waiting on its signer (liveknowledge's courses.md "Sign-off"): the question and the page (`stepId`)
+ *  it is on, the learner who asked and their name, who signs, what they confirm, and when it was asked. */
+export type CourseSignOffPush = {
+  questionId: string;
+  stepId: string;
+  learnerId: string;
+  learnerName: string;
+  signerId: string;
+  what: string;
+  askedAt: number;
+};
+
 /** One open course as an item pushes it. */
 export type CoursePush = {
   id: string;
@@ -51,6 +70,8 @@ export type CoursePush = {
   /** When they did: a later `askedAt` asks again. */
   askedAt: number;
   learners: CourseLearnerPush[];
+  /** The sign-offs waiting on their signers, at most COURSE_SIGN_OFFS_MAX; absent for none. */
+  signOffs?: CourseSignOffPush[];
 };
 
 /** One course as the Inbox read answers it to someone it asks. `id` is the row's (`<itemId>:<courseId>`); `done` the
@@ -67,6 +88,24 @@ export type InboxCourse = {
   done: number;
   dueAt?: number;
   askedBy?: { id: string; name: string };
+  askedAt: number;
+};
+
+/** One Sign-off waiting on the reader, as the Inbox read answers it to its signer. `id` is the row's
+ *  (`<itemId>:<courseId>:<questionId>:<learnerId>`). */
+export type InboxSignOff = {
+  id: string;
+  app: App;
+  itemId: string;
+  itemTitle: string;
+  itemTeamId: string | null;
+  courseId: string;
+  courseTitle: string;
+  stepId: string;
+  questionId: string;
+  learnerId: string;
+  learnerName: string;
+  what: string;
   askedAt: number;
 };
 

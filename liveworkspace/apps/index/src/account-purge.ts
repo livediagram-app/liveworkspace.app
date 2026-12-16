@@ -262,6 +262,21 @@ function personalStatements(db: Db, person: string): (() => D1PreparedStatement)
              WHERE asked_by IS NOT NULL AND json_valid(asked_by) AND json_extract(asked_by, '$.id') = ? LIMIT ?)`,
         )
         .bind(person, CHUNK),
+    // The sign-offs they asked, or were asked to give (courses.ts): every waiting ask naming them goes.
+    () =>
+      db
+        .prepare(
+          `DELETE FROM item_course_sign_offs WHERE rowid IN (
+             SELECT rowid FROM item_course_sign_offs WHERE learner_id = ? LIMIT ?)`,
+        )
+        .bind(person, CHUNK),
+    () =>
+      db
+        .prepare(
+          `DELETE FROM item_course_sign_offs WHERE rowid IN (
+             SELECT rowid FROM item_course_sign_offs WHERE signer_id = ? LIMIT ?)`,
+        )
+        .bind(person, CHUNK),
     // Their Inbox read state (inbox-reads.ts).
     byPerson('inbox_reads'),
     byPerson('inbox_read_marks'),
