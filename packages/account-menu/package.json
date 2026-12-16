@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./explorer-item": "./src/explorer-item.tsx",
     "./initials": "./src/initials.ts",
     "./placeholder": "./src/placeholder.tsx",
     "./signed-out-notice": "./src/signed-out-notice.tsx",
@@ -23,6 +24,7 @@
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
+    "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/subscription-ui": "workspace:*",
     "@liveworkspace/ui": "workspace:*"
   },

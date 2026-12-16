@@ -3,7 +3,7 @@ import { freshUserId, installSession } from './session';
 
 // The account menu by keyboard, signed in (docs/specs/004-interface-design/menus.md): a menu button named by the
 // account's name ("<name>, account menu") whose menu is named "Account" (@liveworkspace/account-menu, pinned by its
-// AppAccountMenu.test.tsx), takes focus on open on Settings, and gives it back on Escape.
+// AppAccountMenu.test.tsx), takes focus on open on Explorer (its first item), and gives it back on Escape.
 
 test.use({ colorScheme: 'dark' });
 
@@ -25,6 +25,9 @@ test('the account menu walks by keyboard and returns focus', async ({ page, page
   await expect(trigger).toHaveAccessibleName(/^Ariel.*, account menu$/);
   await expect(menu).toHaveAccessibleName('Account');
   await expect(trigger).toHaveAttribute('aria-controls', (await menu.getAttribute('id'))!);
+  // Explorer leads every account menu (Work Tracker 1877), so it takes focus on open.
+  await expect(menu.getByRole('menuitem', { name: /^Explorer/ })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: /^Settings/ })).toBeFocused();
   await page.keyboard.press('s');
   await expect(menu.getByRole('menuitem', { name: 'Sign Out' })).toBeFocused();

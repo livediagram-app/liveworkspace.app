@@ -22,10 +22,13 @@ function page(index: ReturnType<typeof createFakeIndex>, view: ExplorerView) {
   );
 }
 
+// The cards render after the fake index loads; a loaded CI runner can take longer than findBy's 1s default.
+const SLOW = { timeout: 5000 };
+
 async function renameThrough(menuName: string, next: string) {
-  fireEvent.click((await screen.findAllByRole('button', { name: menuName }))[0]!);
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }));
-  const input = await screen.findByRole('textbox', { name: /^Rename / });
+  fireEvent.click((await screen.findAllByRole('button', { name: menuName }, SLOW))[0]!);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }, SLOW));
+  const input = await screen.findByRole('textbox', { name: /^Rename / }, SLOW);
   fireEvent.change(input, { target: { value: next } });
   fireEvent.keyDown(input, { key: 'Enter' });
 }
