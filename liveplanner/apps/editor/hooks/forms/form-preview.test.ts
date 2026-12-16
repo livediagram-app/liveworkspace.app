@@ -65,7 +65,7 @@ describe('sendPreview', () => {
     expect(made[0]).toMatchObject({
       type: 'bug',
       place: { status: 'triage' },
-      fields: { title: 'Preview: Login fails', description: 'What happened?\nOn Safari' },
+      fields: { title: 'Preview: Login fails', description: 'On Safari' },
     });
     expect(made[0]!.fields).not.toHaveProperty(FROM_FORM_FIELD);
     expect(track).toHaveBeenCalledWith('Form', 'Sent', 'Preview');

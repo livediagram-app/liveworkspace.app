@@ -135,6 +135,7 @@ export function PlanBoardPicker({
   onSuggestedDashboard,
   onVisualisation,
   onForm,
+  onTypeForm,
   onImport,
   onDescribe,
   onDescribeForm,
@@ -151,6 +152,8 @@ export function PlanBoardPicker({
   onImport?: (() => void) | undefined;
   // Makes the tab a Form tab from a starter (Start Planning's Forms, docs/specs/030-forms/forms.md).
   onForm?: (starter: StarterId) => void;
+  // Makes the tab a Form tab for one of the plan's card types (Forms' For You, docs/specs/030-forms/forms.md).
+  onTypeForm?: ((typeId: string) => void) | undefined;
   // The project's tabs and their fetch, and making a Dashboard built from its work (Start Planning's Dashboards).
   tabs?: readonly Tab[];
   loadTabs?: () => Promise<unknown>;
@@ -190,6 +193,7 @@ export function PlanBoardPicker({
       onSuggestedDashboard={onSuggestedDashboard}
       onVisualisation={onVisualisation}
       onForm={onForm}
+      onTypeForm={onTypeForm}
       onImport={onImport}
       onDescribe={onDescribe}
       onDescribeForm={onDescribeForm}

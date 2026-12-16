@@ -11,6 +11,8 @@ import {
   canGoToTitle,
   effectiveTarget,
   fieldChoices,
+  fieldLabelsOf,
+  isBuiltInTargetId,
   newFieldFor,
   promptOf,
   setTarget,
@@ -112,7 +114,9 @@ export function AnswerGoesTo({
                     detail={
                       takenBy
                         ? `Now used by “${promptOf(takenBy)}”`
-                        : `${CUSTOM_KIND_LABELS[field.kind]} field`
+                        : isBuiltInTargetId(field.id)
+                          ? 'The card’s own field'
+                          : `${CUSTOM_KIND_LABELS[field.kind]} field`
                     }
                   />
                 );
@@ -208,7 +212,7 @@ function Choice({
 }
 
 // New Field: a field of the kind this answer needs, named as typed (the question's words to start). A name a field of
-// the type already has is refused, as the card type editor refuses it.
+// the type already has (a built-in's among them) is refused, as the card type editor refuses it.
 function NewField({
   question: q,
   onMade,
@@ -221,7 +225,9 @@ function NewField({
   const [name, setName] = useState(() => promptOf(q).slice(0, NEW_FIELD_LABEL_MAX));
   const kind = useMemo(() => newFieldFor(q, 'f', 'f').kind, [q]);
   const trimmed = name.trim();
-  const clash = (b.type?.custom ?? []).some((f) => f.label.toLowerCase() === trimmed.toLowerCase());
+  // Any field of the type, a built-in's name included: a New Field "Priority" beside the card's own Priority was a
+  // duplicate (Work Tracker 1889).
+  const clash = fieldLabelsOf(b.type).some((l) => l.toLowerCase() === trimmed.toLowerCase());
   const make = () => {
     if (!trimmed || clash || !b.type) return;
     const made = b.actions.addFieldFor(q, b.type, trimmed);

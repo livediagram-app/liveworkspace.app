@@ -522,7 +522,8 @@ describe('responses (docs/specs/030-forms/forms.md "What a response makes")', ()
       fields: {
         title: 'Crash on save',
         status: 'new',
-        description: 'What happened?\nIt froze',
+        // A Paragraph alone in Description is written as it is, with no heading.
+        description: 'It froze',
         'f-severity': 'High',
         [FROM_FORM_FIELD]: 'ftab:1',
       },

@@ -6,6 +6,7 @@
 // every edit there is.
 import { useCallback, useMemo } from 'react';
 import {
+  fieldLabelsOf,
   formStarter,
   starterBaseType,
   newFieldFor,
@@ -30,6 +31,7 @@ import {
   useFormDestinationActions,
   type FormDestinationActions,
 } from './useFormDestinationActions';
+import { useTypeFormActions } from './useTypeFormActions';
 import {
   boardsOf,
   planFormDraft,
@@ -60,6 +62,9 @@ const SUGGESTION_STARTER: FormStarter = {
 export type FormActions = FormDestinationActions & {
   // A starter chosen on Start Planning: the tab becomes a Form tab holding it.
   startForm: (starter: StarterId) => void;
+  // A For You form chosen on Start Planning (forms.md "For You"): the tab becomes a Form tab for the plan's card type
+  // `typeId`, its questions mapped to the type's fields. Optional only so a test's stand-in actions need not name it.
+  startTypeForm?: (typeId: string) => void;
   // Describe a Form's Create Form (docs/specs/030-forms/describe-a-form.md "The preview"): the tab becomes (or stays) a
   // Form tab holding the drafted form, its responses going where `target` says, in one undo step. Optional only so a
   // test's stand-in actions need not name it; the hook always gives it.
@@ -406,10 +411,8 @@ export function useFormActions({
     (question, type, named) => {
       const slice = live.current.itemTypes;
       const current = slice.types.find((t) => t.id === type.id) ?? type;
-      const label = newFieldLabel(
-        named?.trim() || question.prompt,
-        current.custom?.map((f) => f.label) ?? [],
-      );
+      // Never a built-in's name either: a second Priority beside the card's own (Work Tracker 1889).
+      const label = newFieldLabel(named?.trim() || question.prompt, fieldLabelsOf(current));
       const id = newCustomFieldId(label, [
         ...current.fields,
         ...(current.custom ?? []).map((f) => f.id),
@@ -587,6 +590,8 @@ export function useFormActions({
     else live.current.openTab?.(sheetTab.id);
   }, [activeId, commitTabs, live]);
 
+  const startTypeForm = useTypeFormActions({ activeId, commitTabs, live });
+
   // Responses Go To's board and card type, and the questions they bring (useFormDestinationActions).
   const { setDestinationType, addTypeQuestions, addQuestionFields } = useFormDestinationActions({
     activeId,
@@ -598,6 +603,7 @@ export function useFormActions({
   return useMemo(
     () => ({
       startForm,
+      startTypeForm,
       startDraftedForm,
       newFormFor,
       newSuggestionForm,
@@ -616,6 +622,7 @@ export function useFormActions({
     }),
     [
       startForm,
+      startTypeForm,
       startDraftedForm,
       newFormFor,
       newSuggestionForm,

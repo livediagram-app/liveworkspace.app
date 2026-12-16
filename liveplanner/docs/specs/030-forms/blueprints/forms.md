@@ -192,6 +192,17 @@ a `daterange` as "start to end" (days as stored, timed ends as a `datetime` read
 and the question has no Other. `effectiveTarget(q, type)` resolves `goesTo` or falls back to Description with
 `broken: true` (field gone, not in `type.fields`, no longer fits; Title on a type that cannot be one).
 `fieldChoices(form, q, type)` lists fitting fields with the question using each; `titleTakenBy`; `newFieldFor` (a choice with Other a text field, `MAPPABLE_KINDS[type][1]`, so the field it makes always fits).
+**Built-in targets** (`built-in-targets.ts`): `BUILT_IN_TARGET_KINDS` (`priority` a `choice` whose options are
+`PRIORITY_LABELS` in `PRIORITIES` order, `start` and `due` a `date`, `labels` a `labels`, `checklist` a `checklist`);
+`builtInTargetField(type, id)` (a `CustomFieldDef` stand-in labelled `typeFieldLabel`, only while `type.fields` holds
+it), `targetFieldOf(type, id)` (a built-in stand-in, else the custom field, in `type.fields` only) and
+`targetFieldsOf(type)` (every one in `type.fields` order). `effectiveTarget` and `fieldChoices` resolve through them,
+so `goesTo: { to: 'field', fieldId: 'priority' }` is a mapping like any other; `readForm`'s `readTarget` keeps a
+built-in id beside `CUSTOM_FIELD_ID_PATTERN`. `responseCard` writes a Priority pick as its level id
+(`priorityOfPick`), the rest as their kinds do. `fieldLabelsOf(type)` (every field's name, built-ins included) is
+what New Field (`AnswerGoesTo`), `newFieldLabel`'s callers and the agents' `setGoesTo` check a new name against, and
+`setGoesTo` and `withQuestionFields` map to a built-in of the name that takes the question before they make a field
+(Work Tracker 1889: a question named Priority made a second Priority field).
 
 ## 6. Response → card (`card.ts`)
 
@@ -200,7 +211,8 @@ and the question has no Other. `effectiveTarget(q, type)` resolves `goesTo` or f
 - `title`: the Title answer as text (blank falls back), else `` `${heading} #${number}` ``, capped at ITEM_TITLE_MAX.
   For `preview`: `PREVIEW_TITLE_PREFIX` (`'Preview: '`) then the Title answer, else the heading. A null `number` (not
   `preview`) names the card after the heading alone.
-- `description`: each unmapped (or broken) answer in form order, `prompt\nanswer`, blocks split by a blank line;
+- `description`: each unmapped (or broken) answer in form order, `prompt\nanswer`, blocks split by a blank line
+  (a lone `paragraph` answer is the answer alone, one plain run, no prompt);
   `descriptionRich` the same runs with the prompts bold. Past ITEM_DESCRIPTION_MAX: the plain text cut with `…`, no
   runs.
 - a mapped field: currency rounded to 2 dp, Long Text from picks one a line, Text from any answer's text, a rating
@@ -403,10 +415,11 @@ responses, now })`: `switched_off | no_destination | closes_at | limit`.
   named from `statusNames`, the colour of `columns`' column of that status) and `addTypes: [typeId]`; no statuses, the
   starter's board as before. `newResponsesBoard` and the agents' new responses board (`form-draft.ts`) pass it.
 - **Questions** (`type-questions.ts`): `TYPE_QUESTION_KINDS` (custom kind → question type, the spec's table),
-  `typeQuestionFields(type)` (title, description, then each custom field in `type.fields` order whose kind is in the
-  table), `typeQuestionsToAdd(form, type)` (those no question asks: Title while none goes to Title, Description while
+  `typeQuestionFields(type)` (title, description, then each field in `type.fields` order: the built-ins in
+  `TYPE_QUESTION_BUILT_INS` (`priority`, `start`, `due`, as `builtInTargetField`) and each custom field whose kind is
+  in the table), `typeQuestionsToAdd(form, type)` (those no question asks: Title while none goes to Title, Description while
   no answer resolves there, a field no `effectiveTarget` reaches and `destination.fixed` does not set),
-  `questionFromField(field, type, id)` (prompt `typeFieldLabel`/the field's label capped at `PROMPT_MAX`, `required`
+  `questionFromField(field, type, id)` (Title `required`; prompt `typeFieldLabel`/the field's label capped at `PROMPT_MAX`, `required`
   from the field, options through `readOptions`, a Rating's `ratingScaleOf` clamped to the question's range,
   `withTime` for a timed range, `goesTo`), and `withTypeQuestions(form, type, newId)` (appended to the last section,
   capped at `QUESTIONS_MAX`; the same form when none). `setDestinationType` commits the type, then, on a form with no
@@ -454,6 +467,28 @@ Date.now())` writes `fixedCardFields` after the answers; `publishProblems` adds 
   `SubmittedDays`; `readDays`, `readLabels`, `readNumber`, the zone from `Intl.DateTimeFormat().resolvedOptions()`).
   An older editor's `readForm` drops `fixed` on its next edit; the stored shape only adds, and the api reads it from
   the stored form on each response (`responseCard`'s default `at`), so `forms/respond.ts` is unchanged.
+
+## 8b. For You forms (`packages/templates/src/type-forms.ts`)
+
+- `suggestedTypeForms({ tabs, types, cardCounts })` → `SuggestedTypeForm[]` (`{ id: 'type-form:<typeId>', typeId,
+name, line, color, typeLabel, questions: QuestionType[] }`, the line naming the home board's tab): every live board (`boardsOf`) in tab order; its named
+  types (`addTypes`) and each type with cards (`cardCounts`, by type id) that the board takes (`boardTakesType`), the
+  first board for each; less every type a Form tab sends to (`readForm(tab.form)`'s `destination.typeId` and its
+  `typeRules`' `typeId`s); sorted by card count, most first (stable, so ties keep board order); the first
+  `TYPE_FORMS_MAX` (3). Empty for no boards. `typeFormName(type)`: `TYPE_FORM_NAMES` by ready-made id (`bug` "Bug
+  Report Form", `feature` "Feature Request Form", `candidate` "Job Application Form"), else "<Label> Form", capped at 80. Its questions are `typeQuestionFields(type)`'s, so the card's count and picture match what is made.
+- `planTypeForm({ type, formTab, tabs, types, heading?, random? })` → `{ form } | null`: the first board taking the
+  type (`boardTakesType`) with a column it uses (`columnForType(columns, type, undefined)`), else null (`homeOf`, which
+  `suggestedTypeForms` uses too, so a type using none of its boards' columns is never suggested); the form
+  `FORM_VERSION`, heading the given one (the tab's own name) or `typeFormName`, one empty section, destination `{ tabId,
+typeId, status }`, then `withTypeQuestions` (`newFormPartId`). No type, board or field is written.
+- Live: `useTypeFormActions` (`apps/editor/hooks/forms/`) gives `startTypeForm(typeId)`: the active, unlocked tab
+  becomes a Form tab holding `planTypeForm`'s form, named after it, in one commit; `track('Form', 'Created',
+'FromCardType')`. `StartPlanning` reads `suggestedTypeForms` from `tabs`, `plan.types` and `plan.items` (counted by
+  type) only while `onTypeForm` is given, and draws each as a `form` choice with `typeForm`: badge **For You**, chips
+  the type (its colour) and "N Questions", picture `FormPicture` (`@liveplanner/template-previews`, the questions'
+  controls, its cover `accentOn(type.color, { card: palette.surface })`, the board badge), searched by its name, the
+  type and the Forms words. They lead Forms (`itemsIn`), before Blank Form.
 
 ## 9. Project
 
@@ -702,6 +737,8 @@ editor modules: `forms-public.ts`, the shared controls and `@liveplanner/ui`.
 | A response's row: under the last row holding a value, probed from the end                                                         | `apps/api/src/db/sheets-plans.test.ts` (`lastUsedSheetRow`), `apps/api/src/forms/sheet-response.test.ts`                                                                                                |
 | A response on a template's table: the first empty row, else above the total, the total's ranges grown; edited sheets append       | `packages/forms/src/sheet-row-table.test.ts`, `apps/api/src/db/sheets-plans.test.ts` (`readRowInputs`, `usedSheetRows`), `apps/api/src/forms/sheet-response.test.ts`                                    |
 | Start Planning's Forms                                                                                                            | `components/plan/PlanBoardPicker.test.tsx`                                                                                                                                                              |
+| For You forms: which types, skipped with a form, order, cap, names, none without boards; the form planned                         | `packages/templates/src/type-forms.test.ts`, `components/plan/start/StartPlanning.type-forms.test.tsx`, `apps/editor/hooks/forms/useTypeFormActions.test.ts`                                            |
+| Built-in targets: Priority, Start, Due, Labels, Checklist mapped, written, read, offered; no duplicate field                      | `packages/forms/src/built-in-targets.test.ts`, `packages/agent-verbs/src/forms/form-draft.test.ts`                                                                                                      |
 | The Inbox section                                                                                                                 | Removed with liveplanner's Inbox                                                                                                                                                                        |
 | The worker rewrite; the form page frameable, every other page not                                                                 | `apps/editor/src/worker.test.ts`, `lib/form-path.test.ts`                                                                                                                                               |
 | A cover is a colour background, read and refused by its parser                                                                    | `../packages/page-background/src/index.test.ts`, `packages/forms/src/read.test.ts`                                                                                                                      |

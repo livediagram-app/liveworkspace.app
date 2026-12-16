@@ -9,6 +9,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { RATING_SCALE_DEFAULT } from './limits';
+import { targetFieldOf, targetFieldsOf } from './built-in-targets';
 import type { AnswerTarget, FormDefinition, FormQuestion, QuestionType } from './model';
 import { questionsOf } from './model';
 
@@ -102,13 +103,13 @@ export function effectiveTarget(q: FormQuestion, type: ItemTypeDef | undefined):
   const t = q.goesTo;
   if (!t || t.to === 'description') return { to: 'description' };
   if (t.to === 'title') return canGoToTitle(q) ? t : { to: 'description', broken: true };
-  const field = type?.custom?.find((f) => f.id === t.fieldId);
-  if (!field || !type!.fields.includes(field.id) || !fieldTakes(q, field))
-    return { to: 'description', broken: true };
+  // A custom field, or a built-in the answer may go to (built-in-targets.ts), while the type shows it.
+  const field = targetFieldOf(type, t.fieldId);
+  if (!field || !fieldTakes(q, field)) return { to: 'description', broken: true };
   return { ...t, field };
 }
 
-// The fields of `type` a question could map to, each with the question already using it (if another does). A field
+// The fields of `type` a question could map to (its custom fields and the built-ins an answer may go to), each with the question already using it (if another does). A field
 // the destination sets automatically is left out: one source per field (forms.md "Filled in automatically").
 export function fieldChoices(
   form: Pick<FormDefinition, 'sections'> & {
@@ -119,13 +120,9 @@ export function fieldChoices(
 ): { field: CustomFieldDef; takenBy?: FormQuestion }[] {
   const others = questionsOf(form).filter((o) => o.id !== q.id);
   const fixed = form.destination?.fixed ?? {};
-  return (type?.custom ?? [])
-    .filter(
-      (f) =>
-        type!.fields.includes(f.id) &&
-        fieldTakes(q, f) &&
-        !Object.prototype.hasOwnProperty.call(fixed, f.id),
-    )
+  // Built-ins (Priority, Start, Due, Labels, Checklist) among them, in the type's field order.
+  return targetFieldsOf(type)
+    .filter((f) => fieldTakes(q, f) && !Object.prototype.hasOwnProperty.call(fixed, f.id))
     .map((field) => {
       const takenBy = others.find((o) => o.goesTo?.to === 'field' && o.goesTo.fieldId === field.id);
       return takenBy ? { field, takenBy } : { field };
