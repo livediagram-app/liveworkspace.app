@@ -2316,8 +2316,9 @@ are as on every view.
   rather than alone on a line under it.
 - **The open tab stays in view**: on a phone the tabs scroll sideways, and the open one is scrolled fully into view
   when it opens and again when the counts land (their badges widen the tabs; People was left cut at the edge).
-- **Tabs**, in this order: Files (how many items and folders its root lists, once the list is loaded whole, so a
-  library of folders alone never reads 0; owner, Work Tracker 1504), Dashboard, Courses (while it has one), Assets (its Brand among its kinds, where the host
+- **Tabs**, in this order: Files (how many items and folders its root lists, so a library of folders alone never
+  reads 0; owner, Work Tracker 1504: the items counted by the index beside the root's first page, so a root longer than
+  one page counts too, Work Tracker 1899; none past 2,000 items), Dashboard, Courses (while it has one), Assets (its Brand among its kinds, where the host
   can read a team's kit), Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.
 - **People**: Invite by Email (admins), then one card: the chips **Everyone**, **Admins**, **Members** and
@@ -2332,8 +2333,12 @@ are as on every view.
 - **Files**: the team's list, as before, under a toolbar in place of the pane's title: **All** and a chip per
   app the library holds, each its app's logo and name (livediagram, liveplanner, ...) and how many, in one row
   that scrolls sideways rather than wrapping, which set the
-  lens's Opens in (`opens-in:plan`, so the Filter field and the address agree; the counts show once the list is
-  loaded whole and stay while a chip narrows it, and the chips hide while only one kind is there); **Sort** (Last
+  lens's Opens in (`opens-in:plan`, so the Filter field and the address agree; the chips hide while only one kind is
+  there). The counts are the whole root's, not the page loaded: the index counts them beside the root's first page
+  (`counts=1` on `GET /items`, one bounded grouped count over the same reach as the list, so a member never counts what
+  they can't open; Work Tracker 1899), so a root longer than one page shows its chips too. They stay while a chip
+  narrows it; a change made here (a Trash, a move out) takes its item off the counts at once, and the next read of the
+  root counts again. Past 2,000 items the All chip reads "2,000+" and each app's chip shows no number; **Sort** (Last
   Changed, Name; kept on this device) in Cards; Cards or Details; Help; and **New** (the Create menu: New <Kind>,
   **New Folder** and New Project, as the empty Files tab's New offers them; Work Tracker 1659). It lists every app's
   items, or the app the header's Which apps narrows to.

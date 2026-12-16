@@ -117,6 +117,12 @@ page: `mostUsed` (items opened in the last 14 days with `useOpens`, `useDays` an
 then id, hidden ones left out), `mine { count, more }` (the live items in every scope the person has: their own and
 each joined team's, each item in one scope so counted once), `any` and `newest` (Home's New, below). One batch; the page, Most Used and
 `newest` decorated together.
+`counts` (`buildListCountsQuery`, `counts=1`, a first page of `all` or `unsorted` only, else `400 invalid_query`) is the
+page's own statement with no cursor and `LIMIT LIST_COUNT_CAP + 1` (2,001), wrapped in `SELECT app, COUNT(*) ... GROUP BY
+app`: the same index walk, reach and filters as the list, so it counts exactly what paging through the list would show,
+and stops at the cap however large the space. The answer is `counts: { apps: {[app]: n}, total, more }`, `more` past the
+cap (the walk's newest 2,000 are counted then). A space's Files root asks it (its kind chips and Files tab count, Work
+Tracker 1899); the Explorer takes off what the overlay has removed since (a Trash, a move out) until the next read.
 `any` is two existence checks, each stopping at its first row: a live item in the person's scopes (in `app`), or one
 reached through a live link they opened.
 
@@ -263,7 +269,8 @@ on the real copy; one that runs far past 30 s is the sign to split the rebuild b
 A page is one statement on an index starting with the person, a scope or a folder; `search` walks the scopes' index
 and the person's links each in order and stops at the page, so it never gathers everything they reach (at 80,000
 reachable items, a page went from 757 ms to under 2 ms, and `any` from 220 ms to under 0.01 ms, in the local bench).
-Decoration is one batch of four statements. Home's five reads (`used`, `mine`, `any`, `newest`, `dash`) ride on the first page;
+Decoration is one batch of four statements. Home's five reads (`used`, `mine`, `any`, `newest`, `dash`) and a Files root's
+`counts` ride on the first page; `counts` reads at most 2,001 rows of the space's own index range;
 `newest` reads at most 4 rows a scope (1.5 ms for 50,000 items in 51 scopes among 100,000 rows: `newest.test.ts`).
 `dash` adds three bounded statements to the batch and one after it (Home's whole read with `dash=1`, 100,000 items
 in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A folder preview is two statements for up to 60 folders; a lookup is one read and one decoration for up to 200 ids.
