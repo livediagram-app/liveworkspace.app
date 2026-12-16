@@ -38,6 +38,7 @@ import {
 import { Dialog, DialogFooter } from '../../ui/Dialog';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { useExplorer } from '../context';
+import { DogEarThumb } from '../rows';
 import { addWidget, placeOf, replaceWidget } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import {
@@ -508,9 +509,11 @@ function KnowledgeStep({
                       : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800'
                   } ${FOCUS_RING}`}
                 >
-                  <span className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white dark:border-slate-700 dark:bg-slate-900">
-                    {renderThumbnail?.(kb, 'card') ?? null}
-                  </span>
+                  <DogEarThumb app={kb.app} className="h-10 w-14" fold={11}>
+                    <span className="flex size-full items-center justify-center bg-white dark:bg-slate-900">
+                      {renderThumbnail?.(kb, 'card') ?? null}
+                    </span>
+                  </DogEarThumb>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                       {kb.title || 'Untitled'}

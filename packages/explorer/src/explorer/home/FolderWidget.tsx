@@ -2,7 +2,7 @@
 
 // A Folder widget on Home's dashboard (one-explorer.md "Widgets you add"): one folder's items, last changed first, from
 // one items read of the folder (the folder view's own list, so the overlay applies as there). Wide,
-// preview cards in a grid; narrow, rows. The heading names the folder and its space, with Change Folder and Open. A
+// Home's file cards (the dog-ear sheet, compact) in a grid; narrow, rows with the dog-ear thumbnail. The heading names the folder and its space, with Change Folder and Open. A
 // folder deleted or out of reach says so, with Change Folder and Remove. Loaded on its own, only once added.
 
 import { memo, useMemo, type ReactNode } from 'react';
@@ -15,7 +15,8 @@ import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelEmpty, PanelLink } from './DashPanel';
-import { AiMark, HomeItemMenu, HomeItemName, HomePreview, useHomeItem } from './HomeItem';
+import { HomeFileCard } from './HomeFileCard';
+import { AiMark, HomeItemMenu, HomeItemName, HomeThumb, useHomeItem } from './HomeItem';
 import type { Look } from './RecentWidget';
 import { bodyHeight, rowsOf } from './rows';
 
@@ -134,7 +135,7 @@ export default function FolderWidget({
           <ul
             className={
               wide
-                ? 'grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 p-2'
+                ? 'grid grid-cols-[repeat(auto-fill,minmax(11.75rem,1fr))] gap-3 p-2'
                 : 'grid gap-0.5'
             }
           >
@@ -158,11 +159,13 @@ export default function FolderWidget({
 function FolderSkeleton({ wide }: { wide: boolean }) {
   if (wide)
     return (
-      <div aria-hidden className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 p-2">
+      <div
+        aria-hidden
+        className="grid grid-cols-[repeat(auto-fill,minmax(11.75rem,1fr))] gap-3 p-2"
+      >
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="flex flex-col gap-2">
-            <div className={`aspect-[16/10] rounded-xl ${SKELETON}`} />
-            <div className={`h-3.5 w-3/4 ${SKELETON}`} />
+            <div className={`h-[196px] rounded-[18px] ${SKELETON}`} />
           </div>
         ))}
       </div>
@@ -202,10 +205,7 @@ const FolderRow = memo(function FolderRow({ item }: { item: ShownItem }) {
         aria-label={title}
         className={`flex min-h-14 min-w-0 items-center gap-3 rounded-[14px] p-2 pr-11 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
       >
-        <HomePreview
-          item={item}
-          className="size-10 shrink-0 rounded-[10px] ring-1 ring-inset ring-slate-200 dark:ring-slate-700"
-        />
+        <HomeThumb item={item} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex min-w-0 items-center gap-1.5">
             <HomeItemName
@@ -227,42 +227,7 @@ const FolderRow = memo(function FolderRow({ item }: { item: ShownItem }) {
   );
 });
 
+/** A wide Folder widget's card: Home's file card, the dog-ear sheet as Recent's, saying when it changed. */
 const FolderCard = memo(function FolderCard({ item }: { item: ShownItem }) {
-  const handle = useHomeItem(item);
-  const { Link, bits, title } = handle;
-  return (
-    <div
-      data-item-card={item.id}
-      className="group relative min-w-0"
-      onContextMenu={handle.menu.onContextMenu}
-      {...handle.drag}
-    >
-      <Link
-        href={bits.href}
-        aria-label={title}
-        className={`flex min-w-0 flex-col gap-2 rounded-[14px] p-1.5 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
-      >
-        <HomePreview
-          item={item}
-          className="aspect-[16/10] w-full rounded-xl ring-1 ring-inset ring-slate-200 dark:ring-slate-700"
-        />
-        <span className="flex min-w-0 flex-col gap-0.5 px-0.5">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <HomeItemName
-              handle={handle}
-              item={item}
-              className="text-[13px] font-semibold leading-5 text-[#17153a] dark:text-slate-100"
-            />
-            <AiMark item={item} />
-          </span>
-          <span className={`truncate text-[11.5px] leading-4 ${MUTED}`}>
-            <Changed at={item.updatedAt} />
-          </span>
-        </span>
-      </Link>
-      <span className="absolute right-3 top-3">
-        <HomeItemMenu handle={handle} item={item} />
-      </span>
-    </div>
-  );
+  return <HomeFileCard item={item} />;
 });

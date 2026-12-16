@@ -471,6 +471,13 @@ html:has([data-explorer]) {
     0 10px 20px -10px rgba(2, 6, 23, 0.45),
     0 0 0 1px rgba(15, 23, 42, 0.08);
 }
+/* Home's compact cards (Pinned, Recent, a Folder widget): the preview stands down into the pocket's top, as a folder's
+   papers stand in its pocket, so a row stretched taller than the card's least height never opens a band of bare sheet
+   between them. At that least height (196 px) it is 112 px tall. */
+.lw-dogear[data-size='compact'] .lw-dogear-paper {
+  height: auto;
+  bottom: 76px;
+}
 /* A phone's mini tile: the preview stands down to its one-line pocket, which overlaps its foot as a folder's papers
    stand in its pocket, so no band opens between them however tall the row grows the tile. */
 .lw-dogear[data-size='mini'] .lw-dogear-paper {
@@ -664,7 +671,8 @@ html:has([data-explorer]) {
   --curl: 1;
 }
 
-/* A List row's picture: the same sheet, small, with its corner folded in the app's colour. */
+/* A List row's picture, and every small one on Home (rows.tsx DogEarThumb): the same sheet, small, with its corner
+   folded in the app's colour. */
 .lw-dogear-thumb {
   position: relative;
   --fold: 9px;
@@ -674,8 +682,16 @@ html:has([data-explorer]) {
   inset: 0;
   overflow: hidden;
   border-radius: 6px;
-  -webkit-mask-image: linear-gradient(225deg, transparent 6.4px, #000 7px);
-  mask-image: linear-gradient(225deg, transparent 6.4px, #000 7px);
+  -webkit-mask-image: linear-gradient(
+    225deg,
+    transparent calc(var(--fold) * 0.7071),
+    #000 calc(var(--fold) * 0.7071 + 0.6px)
+  );
+  mask-image: linear-gradient(
+    225deg,
+    transparent calc(var(--fold) * 0.7071),
+    #000 calc(var(--fold) * 0.7071 + 0.6px)
+  );
 }
 .lw-dogear-thumb::after {
   content: '';
