@@ -4,6 +4,7 @@ import type { FeatureProps } from '@liveworkspace/marketing-site/components/Sect
 import {
   AgentsArt,
   AskArt,
+  CoursesArt,
   ImportExportArt,
   PagesArt,
   TrustArt,
@@ -12,6 +13,7 @@ import {
 import {
   AgentsCardArt,
   AskCardArt,
+  CoursesCardArt,
   ImportCardArt,
   PagesCardArt,
   TrustCardArt,
@@ -46,8 +48,9 @@ export type LandingSection = {
 };
 
 /**
- * The sections in the order the page tells them: what a knowledgebase is made of, why it can be trusted, how a
- * person and then an agent gets an answer from it, how a team's existing pages arrive, and where it sits.
+ * The sections in the order the page tells them: what a knowledgebase is made of, why it can be trusted, how a team
+ * learns it, how a person and then an agent gets an answer from it, how a team's existing pages arrive, and where it
+ * sits.
  */
 export const LANDING_SECTIONS: LandingSection[] = [
   {
@@ -207,6 +210,82 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Insights lists the pages nobody has read in 90 days, so a team can see what to check, merge or retire before it misleads someone.',
         art: <TrustCardArt.NotReadArt />,
         href: '/help/knowledgebase/knowledge-health-and-reminders/',
+      },
+    ],
+  },
+  {
+    // Landing L1 of the Courses designs (docs/specs/030-knowledgebase/courses.md); Courses grow out of Required
+    // Reading, so the beat follows Verification. Its agent line holds only what agents do with courses (the MCP's
+    // list_knowledge_courses and assign_knowledge_course, the CLI's courses and assign): people alone answer.
+    id: 'courses',
+    label: 'Courses',
+    title: 'Know Your Policies Landed',
+    description:
+      'Turn the pages you already keep into a course: read a page, answer a few questions on it, move on. Give it to the team, the whole organisation or chosen people, and see who has started, passed or needs to read a changed page again. Your agents list the courses and give them out over the MCP server and the command line, and only people answer.',
+    points: [
+      'Ten question styles, from multiple choice to sign-offs',
+      'Questions drafted by AI, for a person to add',
+      'An MCP server and a CLI for your agents',
+    ],
+    art: <CoursesArt />,
+    metaDescription:
+      'Courses from your own pages: ten question styles, Draft for Me, due dates, Results, Read Again, and MCP and CLI tools for your agents.',
+    items: [
+      {
+        title: 'Courses From Your Pages',
+        description:
+          'A course is pages of the knowledgebase in a reading order, each checked by questions or by confirming it was read. It links each page, so learners always read it as it is now.',
+        art: <CoursesCardArt.FromPagesArt />,
+        href: '/help/knowledgebase/building-a-course/',
+      },
+      {
+        title: 'Ten Question Styles',
+        description:
+          'Multiple Choice, True or False, Scenario, Put in Order, Match Pairs, Fill the Gap, Short Answer, Spot It, Confirm I’ve Read and Sign-off, picked from a gallery.',
+        art: <CoursesCardArt.QuestionStylesArt />,
+        href: '/help/knowledgebase/course-question-styles/',
+      },
+      {
+        title: 'Draft for Me',
+        description:
+          'AI reads a page and drafts up to three questions on it, on built-in AI or your own key. Each waits as a suggestion until an Editor adds it to the course.',
+        art: <CoursesCardArt.DraftForMeArt />,
+        href: '/help/knowledgebase/building-a-course/',
+      },
+      {
+        title: 'Take It Page by Page',
+        description:
+          'Read the page, then answer. A wrong answer says Not quite and points back to the passage, never giving the answer away, and Show Me lights it on the page.',
+        art: <CoursesCardArt.TakeItArt />,
+        href: '/help/knowledgebase/taking-a-course/',
+      },
+      {
+        title: 'Read Again After a Change',
+        description:
+          'Save a page with Ask Everyone to Read Again and everyone who finished it in a course reads it again. Their answers stay in Results.',
+        art: <CoursesCardArt.ReadAgainArt />,
+        href: '/help/knowledgebase/taking-a-course/',
+      },
+      {
+        title: 'Assign and Track',
+        description:
+          'Give a course to everyone in the team, the whole organisation or chosen people, with a due date. Learners and Results show who has started, passed or is overdue, and export as CSV.',
+        art: <CoursesCardArt.AssignTrackArt />,
+        href: '/help/knowledgebase/assigning-a-course/',
+      },
+      {
+        title: 'Across Your Teams',
+        description:
+          'Each team’s and organisation’s Courses tab in the Explorer shows its courses and how far its people have got, so a team lead sees progress without opening every knowledgebase.',
+        art: <CoursesCardArt.AcrossTeamsArt />,
+        href: '/help/knowledgebase/assigning-a-course/',
+      },
+      {
+        title: 'Agents Build, People Answer',
+        description:
+          'Over the MCP server or the command line, an agent lists the courses and chooses who takes one. Answers only ever come from a person, signed in.',
+        art: <CoursesCardArt.AgentsCoursesArt />,
+        href: '/help/knowledgebase/courses-for-agents/',
       },
     ],
   },

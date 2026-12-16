@@ -1,0 +1,46 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Assigning a Course and Tracking Progress',
+  description:
+    'Choose who a course is for, everyone in the team, the whole organisation or chosen people, set a due date, remind people, and follow who has started and passed.',
+  path: '/help/knowledgebase/assigning-a-course/',
+});
+
+<ArticleLayout path="knowledgebase/assigning-a-course" title="Assigning a Course and Tracking Progress" description="Give a course to the team, the whole organisation or chosen people, set a due date, remind them, and see who has passed in Results." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+Who a course is for decides who is asked to take it: they get it in their Inbox, it shows as **Assigned to You** in their Courses tab, and they count in its progress. Editors set it, in **New Course** and afterwards in **Learners**.
+
+## Who It's For
+
+- **Everyone in the Team**: every member of the team that owns the Knowledgebase. Only an admin of that team, or of its organisation, may choose it.
+- **The Whole Organisation**: every member of every team in the organisation. Only an admin of the organisation may choose it. People in other teams can read the course's pages through the course, never the rest of the Knowledgebase.
+- **Chosen People**: the people you tick, up to 200. Any Editor may choose it, so it suits a course most of the team needn't take, such as onboarding for whoever just joined.
+
+A choice you can't make shows greyed, with a line saying why. A course made by an Editor who can't choose its audience starts as theirs alone, to be given out later.
+
+To change who it is for, open the course in Build and press **Learners** at the bottom right. Under **Chosen People**, tick or untick people and press **Save Chosen People**. Someone taken off keeps the answers they gave.
+
+## Due Date
+
+Set **Due** in New Course or in **Learners** (**No Due Date** clears it). After it, anyone who hasn't passed shows as **Overdue**: on the course's card, under the **Overdue** chip and in Results.
+
+## Ask and Remind
+
+Pressing **Open to Learners** asks everyone the course is for: each gets an Inbox row with **Start Course**. In **Learners**, **Remind** asks everyone not yet passed again, at most once a day for a course. Reminders follow each person's notification settings.
+
+## Track Progress
+
+- A course's card shows an Editor how many have passed of the people it is for, with a bar of passed, in progress and not started.
+- **At a Glance**, beside the course list on a wide screen, adds up the open courses, with tiles for **Open**, **Drafts** and **Overdue** that filter the list.
+- **Results**, at the bottom right of Build, lists each person with their progress, score and when they started or passed. Open a row to see their answers, each **Right**, **Wrong** or **To mark**. Someone who took the course without being asked is shown apart. **Export CSV** downloads it.
+- **Short Answers to Mark**, at the top of Results, holds Short Answer questions waiting for you: compare with the model answer and press **Mark Right** or **Mark Wrong**.
+
+Only Editors see names and answers. Everyone else who can read the Knowledgebase sees counts and their own progress.
+
+## In the Explorer
+
+A team's page in the Explorer has a **Courses** tab while its Knowledgebases have a course. Everyone sees their own courses there; team admins also see how far the team has got (passed, in progress, overdue and not started) with a **Results** link. An organisation's **Courses** tab lists the courses asked of the whole organisation, with a breakdown by team for its admins.
+
+</ArticleLayout>
