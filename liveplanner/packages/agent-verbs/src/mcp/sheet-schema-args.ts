@@ -21,7 +21,7 @@ const cellValue = z
   .union([z.string(), z.number(), z.boolean(), z.null()])
   .describe(
     'A value: text is read as typed in en-GB (a leading = is a formula, "12%" a percent, "03/04/2026" the ' +
-      '3rd of April), a JSON number or boolean is kept as it is, null clears the cell.',
+      '3rd of April), a JSON number or boolean is kept, null clears the cell.',
   );
 
 export const rowsArg = z

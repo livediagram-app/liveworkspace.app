@@ -12,7 +12,7 @@ import {
 } from '@liveplanner/items';
 import { RULE_CHANGES_MAX, RULE_RUNS_DEFAULT, RULE_RUNS_MAX } from '../rules/rule-state';
 
-const url = z.string().describe('Link that opens the plan in the liveplanner editor.');
+const url = z.string().describe('Opens the plan in the editor.');
 const projectId = z.string().describe('The plan (from find_projects).');
 const ruleRef = z.string().describe('The rule, by its id (from list_rules) or its exact name.');
 const cardRef = z.string().describe('The card, by its number ("#12") as list_items names it.');

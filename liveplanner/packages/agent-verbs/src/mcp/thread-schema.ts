@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { THREAD_COMMENT_TEXT_MAX } from '@liveplanner/project';
 import { THREAD_STATUSES } from '../plan/card-threads';
 
-const url = z.string().describe('Link that opens the plan in the liveplanner editor.');
+const url = z.string().describe('Opens the plan in the editor.');
 const projectId = z.string().describe('The plan (from find_projects).');
 const itemRef = z.string().describe('The card, by its number ("#12") or an id prefix.');
 const threadRef = z

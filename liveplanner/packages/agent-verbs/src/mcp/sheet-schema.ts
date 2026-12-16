@@ -6,7 +6,7 @@ import { AGENT_READ_CELLS_MAX } from '@liveplanner/sheets';
 import { designArg, rangeArg, rowsArg } from './sheet-schema-args';
 import { sheetChange } from './sheet-change-schema';
 
-const url = z.string().describe('Link that opens the plan in the liveplanner editor.');
+const url = z.string().describe('Opens the plan in the editor.');
 const projectId = z.string().describe('The plan (from find_projects).');
 const sheetArg = z
   .string()
