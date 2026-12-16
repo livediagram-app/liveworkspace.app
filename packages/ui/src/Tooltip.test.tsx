@@ -182,6 +182,22 @@ describe('Tooltip', () => {
     expect(Number.parseFloat(hint()?.style.top ?? '0')).toBeLessThan(window.innerHeight - 30);
   });
 
+  it('opens left of its control with `left`, clear of the control above it on a right-hand rail', () => {
+    render(
+      <Tooltip label="Send Feedback" left>
+        <button type="button" aria-label="Send Feedback" />
+      </Tooltip>,
+    );
+    const button = screen.getByRole('button');
+    vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(900, 300, 32, 32));
+    fireEvent.pointerEnter(button, mouse);
+    advance(TOOLTIP_OPEN_DELAY_MS);
+    // Wholly left of the button (its left edge 900), level with it rather than over the switch above.
+    const tip = hint()!;
+    expect(Number.parseFloat(tip.style.left)).toBeLessThan(900);
+    expect(Number.parseFloat(tip.style.top)).toBeGreaterThan(280);
+  });
+
   it('opens above its control by default', () => {
     render(
       <Tooltip label="Zoom in">

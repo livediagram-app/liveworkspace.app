@@ -38,7 +38,7 @@ export function FeedbackButton({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Tooltip label={FEEDBACK_LABEL}>
+      <Tooltip label={FEEDBACK_LABEL} left={look === 'rail'}>
         <button
           type="button"
           aria-label={FEEDBACK_LABEL}

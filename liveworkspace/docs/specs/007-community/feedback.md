@@ -28,7 +28,7 @@ height (its body scrolls), and on a phone a sheet docked to the bottom edge (`ph
 
 1. **The header**: the illustrated hero header (`HeroDialogHeader`) with art of its own
    ([dialog-hero-header.md](../004-index/dialog-hero-header.md) "Send Feedback"), titled **Send Feedback**, its line
-   "Tell us what you like, or what's in your way.", and the close button.
+   "Tell us what you like or what's in the way.", and the close button.
 2. **How Do You Feel?**: five feelings in one row, in this order, left to right: **Frustrated**, **Confused**,
    **Okay**, **Happy**, **Love It** (owner: "Frustrated on the left, love it on the right"). Each is a face over its
    name, a toggle button (`aria-pressed`). Pressing one picks it (its face and border take the feeling's colour);

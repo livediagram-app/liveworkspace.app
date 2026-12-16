@@ -48,7 +48,7 @@ export const FACES: Record<Feeling, Face> = {
 };
 
 const TILE =
-  'flex min-h-[76px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] px-1 pb-2 pt-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 max-sm:min-h-[72px]';
+  'flex min-h-[76px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] px-1 pb-2 pt-2.5 max-sm:px-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 max-sm:min-h-[72px]';
 const REST =
   'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-800';
 
@@ -62,7 +62,7 @@ export function FeelingPicker({
   labelId: string;
 }) {
   return (
-    <div role="group" aria-labelledby={labelId} className="grid grid-cols-5 gap-2 max-sm:gap-1.5">
+    <div role="group" aria-labelledby={labelId} className="grid grid-cols-5 gap-2 max-sm:gap-1">
       {FEELINGS.map((feeling) => {
         const face = FACES[feeling];
         const on = value === feeling;
@@ -90,7 +90,7 @@ export function FeelingPicker({
               <path d={face.mouth} />
             </svg>
             <span
-              className={`text-xs font-medium leading-4 ${on ? '' : 'text-slate-700 dark:text-slate-200'}`}
+              className={`whitespace-nowrap text-xs font-medium leading-4 max-sm:tracking-tight ${on ? '' : 'text-slate-700 dark:text-slate-200'}`}
             >
               {feeling}
             </span>

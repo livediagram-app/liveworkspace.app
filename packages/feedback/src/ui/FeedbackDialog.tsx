@@ -167,7 +167,7 @@ export function FeedbackDialog({
           art={feedbackHeroArt}
           titleId={titleId}
           title="Send Feedback"
-          subtitle="Tell us what you like, or what's in your way."
+          subtitle="Tell us what you like or what's in the way."
           onClose={close}
         />
         {/* One height in every state, so nothing jumps as a capture or the email opens (modal rules: steady height);
