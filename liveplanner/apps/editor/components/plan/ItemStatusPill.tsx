@@ -2,24 +2,17 @@
 
 // The card's column in the card panel's header on a phone (docs/specs/026-plan/plan-board.md "status pill"): a dot in
 // the column's colour, its name (dropped below 360 px) and a chevron, as tall as the header's other chips. Pressed,
-// the columns in a sheet (ItemStatusSheet); a pick moves the card at once, with a haptic tick and a toast to undo it.
+// the columns in a sheet (ItemStatusSheet); a pick moves the card at once, with a haptic tick and no toast (the canvas's
+// Undo takes it back, Work Tracker 1870).
 // Someone who may not edit cards sees the pill without the chevron, and it does not open.
 import { useState } from 'react';
 import { ChevronDownIcon } from '@liveplanner/ui';
-import {
-  itemTitle,
-  type Item,
-  type ItemFieldValue,
-  type ItemPatch,
-  type ItemTypeDef,
-} from '@liveplanner/items';
+import { itemTitle, type Item, type ItemFieldValue, type ItemTypeDef } from '@liveplanner/items';
 import { haptic } from '@liveworkspace/workbench/lib/haptics';
-import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { usePlan } from './PlanContext';
 import { ItemStatusSheet, STATUS_PILL_ATTR } from './ItemStatusSheet';
 import { statusDotColour, statusOptionsOf, statusPillGroups } from './status-options';
-import { undoStatusMove } from './status-undo';
 
 const NO_BOARDS: readonly { colours?: ReadonlyMap<string, string> }[] = [];
 const NO_PHASES = new Map();
@@ -30,18 +23,14 @@ export function ItemStatusPill({
   statuses,
   canEdit,
   onSave,
-  onPatch,
 }: {
   item: Item;
   type: ItemTypeDef;
   statuses: readonly { status: string; name: string }[];
   canEdit: boolean;
   onSave: (field: string, value: ItemFieldValue | undefined) => void | Promise<boolean>;
-  // One write of several fields, so an Undo puts the status back with when the card entered it (status-undo.ts).
-  onPatch?: (patch: ItemPatch) => void;
 }) {
   const plan = usePlan();
-  const toast = useToast();
   const [open, setOpen] = useState(false);
   const raw = item.fields['status'];
   // A state no board names reads as No status, as the Details picker reads it (plan-board.md "A state no board names").
@@ -88,26 +77,9 @@ export function ItemStatusPill({
     );
 
   const move = (next: string) => {
-    const undo = undoStatusMove(item, status || undefined, onSave, onPatch);
     void onSave('status', next);
     haptic('snap');
     track('Plan', 'Changed', 'StatusFromHeader');
-    const to = statuses.find((s) => s.status === next)?.name ?? next;
-    const key = `status-moved:${item.id}`;
-    toast.action({
-      key,
-      message: `Moved to ${to}`,
-      actions: [
-        {
-          label: 'Undo',
-          ariaLabel: `Undo moving to ${to}`,
-          onSelect: () => {
-            undo();
-            toast.dismissAction(key);
-          },
-        },
-      ],
-    });
   };
   const groups = statusPillGroups(statusOptionsOf(type, statuses, status, item.fields), phases);
   return (
