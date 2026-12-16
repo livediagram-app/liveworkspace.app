@@ -20,13 +20,18 @@ import {
 // holds no bracket and its address only balanced parentheses one deep (`…/Mercury_(planet)`), so each `[` or `(`
 // scans only to the next: linear on `[[[[` and `((((`.
 const MARKDOWN_SIGNAL =
-  /^(#{1,6}\s|\s*([-*+]|\d+[.)])\s|>\s|```|(-{3,}|\*{3,}|_{3,})\s*$|\[TOC(?: [12])?\]\s*$)|\*\*(?:[^*]|\*[^*]+\*)+\*\*|\[[^\][]+\]\((?:[^()]|\([^()]*\))+\)|`[^`]+`/m;
+  /^(#{1,6}\s|\s*([-*+]|\d+[.)])\s|>\s|```|(-{3,}|\*{3,}|_{3,})\s*$|\[TOC(?: [12])?\]\s*$)|\[[^\][]+\]\((?:[^()]|\([^()]*\))+\)|`[^`]+`/m;
+
+// Bold (`**text**`), found by the inline reader rather than a regex of nested repeats, which is polynomial on a long
+// unclosed run (CodeQL's ReDoS). Linear (article-inline-reader).
+const hasBold = (text: string): boolean =>
+  text.includes('**') && parseInline(text).some((run) => run.b);
 
 // A footnote's definition line opens a line: `[^label]: `.
 const FOOTNOTE_SIGNAL = /^\[\^[^\]\s[]{1,64}\]:/m;
 
 export function looksLikeMarkdown(text: string): boolean {
-  if (MARKDOWN_SIGNAL.test(text) || FOOTNOTE_SIGNAL.test(text)) return true;
+  if (MARKDOWN_SIGNAL.test(text) || FOOTNOTE_SIGNAL.test(text) || hasBold(text)) return true;
   // A pipe table: a row of cells over its rule row.
   const lines = text.split(/\r\n?|\n/);
   return lines.some((line, i) => isTableRow(line) && isTableRule(lines[i + 1] ?? ''));

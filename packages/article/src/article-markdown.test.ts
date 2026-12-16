@@ -445,4 +445,19 @@ describe('marks round code and links', () => {
       took += cpuMsOf(() => parseInline(text));
     expect(took).toBeLessThan(cpuBudgetMs(2_000));
   });
+
+  // Paste detection read bold with a regex of nested repeats; it now asks the reader.
+  it('tells pasted bold from plain text, in linear time on a long unclosed run', () => {
+    expect(looksLikeMarkdown('Some **bold** words')).toBe(true);
+    expect(looksLikeMarkdown('**Worktree `node_modules`:** each')).toBe(true);
+    expect(looksLikeMarkdown('2 ** 3 and a ** b')).toBe(false);
+    let took = 0;
+    for (const text of [
+      '**a *b '.repeat(40_000),
+      '**' + 'a*'.repeat(100_000),
+      '**'.repeat(100_000),
+    ])
+      took += cpuMsOf(() => looksLikeMarkdown(text));
+    expect(took).toBeLessThan(cpuBudgetMs(1_000));
+  });
 });
