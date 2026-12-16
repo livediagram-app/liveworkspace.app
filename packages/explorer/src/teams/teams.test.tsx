@@ -309,6 +309,28 @@ describe('a team’s view', () => {
       expect(row.getAttribute('data-team-kinds')).toBe('');
       expect(placeholder()).toBeNull();
     });
+
+    // Work Tracker 1899: a root past one page was never counted whole, so its chips never came.
+    it('shows the chips of a root longer than one page, counting the whole root', async () => {
+      const items = Array.from({ length: 250 }, (_, i) =>
+        makeItem(i + 1, {
+          teamId: 't1',
+          ...(i < 10 ? { app: 'livediagram' as const, kind: 'canvas' as const } : {}),
+        }),
+      );
+      page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
+        client: createFakeIndex({ items, folders: [teamFolder] }).client,
+      });
+      const row = await screen.findByRole('group', { name: 'Show' });
+      const chip = (name: RegExp) => within(row).getByRole('button', { name });
+      expect(chip(/^All\s*250$/)).toBeTruthy();
+      expect(chip(/^livediagram\s*10$/)).toBeTruthy();
+      expect(chip(/^liveplanner\s*240$/)).toBeTruthy();
+      // Its Files tab counts the whole root too: 250 items and the folder.
+      await waitFor(() =>
+        expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files251'),
+      );
+    });
   });
 
   it('counts the items and the root folders together', async () => {

@@ -54,6 +54,57 @@ describe('useItemList', () => {
     expect(index.count('listItems')).toBe(3);
   });
 
+  // Work Tracker 1899: a root longer than one page is counted whole by the index, beside its first page.
+  it('carries a space root’s counts of the whole root, and takes off at once what leaves it', async () => {
+    const index = createFakeIndex({
+      items: Array.from({ length: 450 }, (_, i) =>
+        makeItem(i, {
+          teamId: 't1',
+          ...(i % 3 === 0 ? { app: 'livediagram' as const, kind: 'canvas' as const } : {}),
+        }),
+      ),
+    });
+    const overlay = createItemOverlay();
+    const { result } = renderHook(() => useView(index, { kind: 'team', id: 't1' }, overlay));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.items).toHaveLength(200);
+    expect(result.current.hasMore).toBe(true);
+    expect(index.calls[0]!.args[0]).toMatchObject({ view: 'unsorted', team: 't1', counts: true });
+    expect(result.current.counts).toEqual({
+      apps: { livediagram: 150, liveplanner: 300 },
+      total: 450,
+      more: false,
+    });
+    // A later page asks no counts, and leaves them as they are.
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.items).toHaveLength(400));
+    expect(index.calls[1]!.args[0]).not.toHaveProperty('counts');
+    expect(result.current.counts?.total).toBe(450);
+    // A Trash here takes its item off the counts at once; undone, it comes back.
+    let undo = () => {};
+    act(() => {
+      undo = overlay.patch('item-0', { trashedAt: 1 });
+    });
+    expect(result.current.counts).toEqual({
+      apps: { livediagram: 149, liveplanner: 300 },
+      total: 449,
+      more: false,
+    });
+    act(() => undo());
+    expect(result.current.counts?.total).toBe(450);
+  });
+
+  it('asks no counts of a folder, nor of a root with a lens', async () => {
+    const index = createFakeIndex({ items: many(3) });
+    const folder = renderHook(() => useView(index, { kind: 'folder', id: 'f1' }));
+    await waitFor(() => expect(folder.result.current.loading).toBe(false));
+    expect(folder.result.current.counts).toBeNull();
+    const searched = renderHook(() => useView(index, { kind: 'search', q: 'Item' }));
+    await waitFor(() => expect(searched.result.current.loading).toBe(false));
+    expect(searched.result.current.counts).toBeNull();
+    expect(index.calls.every((c) => !(c.args[0] as { counts?: boolean }).counts)).toBe(true);
+  });
+
   it('cancels a superseded search rather than letting it land late', async () => {
     const index = createFakeIndex({
       items: [makeItem(1, { title: 'Alpha' }), makeItem(2, { title: 'Beta' })],

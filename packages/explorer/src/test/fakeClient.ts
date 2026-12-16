@@ -11,6 +11,7 @@ import {
   type Item,
   type ItemFilters,
   type ItemListQuery,
+  type ListCounts,
   type SharedListQuery,
   type TeamAuditEvent,
   type TeamAuditQuery,
@@ -282,6 +283,7 @@ export function createFakeIndex(
           nextCursor: string | null;
           mostUsed?: Item[];
           mine?: { count: number; more: boolean };
+          counts?: ListCounts;
           any?: boolean;
           newest?: Item[];
           dash?: {
@@ -299,6 +301,13 @@ export function createFakeIndex(
         if (query.mine && !query.cursor) {
           const own = select({ view: 'all', app: query.app }).length;
           result.mine = { count: Math.min(own, query.mine), more: own > query.mine };
+        }
+        // A space root's counts beside its first page: the whole list, by app (the index's cap never reached here).
+        if (query.counts && !query.cursor) {
+          const apps: ListCounts['apps'] = {};
+          const all = select(query);
+          for (const i of all) apps[i.app] = (apps[i.app] ?? 0) + 1;
+          result.counts = { apps, total: all.length, more: false };
         }
         if (query.any && !query.cursor)
           result.any = select({ view: 'search', app: query.app }).length > 0;

@@ -16,7 +16,7 @@ import { LazyChoiceSheet, preloadChoiceSheet } from '../../ui/lazy-choice-sheet'
 import { TOOLBAR_CONTROL } from '../../ui/classes';
 import { CaretDownIcon, CheckIcon, SortIcon } from '../../ui/icons';
 import { siteOf } from '../../words';
-import { LIBRARY_SORTS, type LibrarySort } from './library';
+import { LIBRARY_SORTS, type KindCount, type LibrarySort } from './library';
 import { Tooltip } from '@liveworkspace/ui';
 
 /** Whether the kind chips show for these counts: two kinds or more, once the library is known whole. */
@@ -32,14 +32,17 @@ export function KindChipsPlaceholder() {
 export function KindChips({
   counts,
   total,
+  more = false,
   lens,
   parsed,
   onLens,
   lensContext,
 }: {
   /** The kinds the library holds and how many, or null while it isn't known whole. */
-  counts: { kind: Kind; count: number }[] | null;
+  counts: KindCount[] | null;
   total: number | null;
+  /** The root holds more than the index counts (its cap): All reads "2,000+". */
+  more?: boolean;
   lens: string;
   parsed: ParsedLens;
   onLens: (next: string) => void;
@@ -52,7 +55,13 @@ export function KindChips({
   if (!counts || !kindChipsShown(counts)) return null;
   return (
     <FilterChipRow label="Show" size={counts.length} data-team-kinds="">
-      <FilterChip on={chosen.length === 0} onClick={() => pick(null)} label="All" count={total} />
+      <FilterChip
+        on={chosen.length === 0}
+        onClick={() => pick(null)}
+        label="All"
+        count={total}
+        more={more}
+      />
       {counts.map(({ kind, count }) => {
         const app = appOfKind(kind);
         const on = only === kind;

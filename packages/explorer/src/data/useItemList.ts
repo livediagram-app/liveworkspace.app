@@ -17,7 +17,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { Item } from '@liveworkspace/index-client';
+import type { Item, ListCounts } from '@liveworkspace/index-client';
 import { LIST_LIMIT_MAX } from '@liveworkspace/index-client';
 import type { ItemOverlay, ShownItem } from './overlay';
 import { IndexError } from '@liveworkspace/index-client';
@@ -25,7 +25,8 @@ import { isAbort } from './errors';
 
 export const LIST_PAGE = LIST_LIMIT_MAX;
 
-export type ListPage = { items: Item[]; nextCursor: string | null };
+// `counts`: how many the whole list holds, read beside its first page (a space root's, `counts=1`).
+export type ListPage = { items: Item[]; nextCursor: string | null; counts?: ListCounts };
 export type ListLoader = (cursor: string | null, signal: AbortSignal) => Promise<ListPage>;
 
 type ItemListState = {
@@ -36,6 +37,9 @@ type ItemListState = {
   // The read was refused as not found (404): a folder or team that is gone or out of reach, which no retry fixes.
   missing: boolean;
   hasMore: boolean;
+  /** How many the whole list holds, from its last first-page read (a space root's), less what the overlay has taken
+   *  out of the loaded rows since (a Trash, a move out); null when the read brought none. */
+  counts: ListCounts | null;
   loadMore: () => void;
   retry: () => void;
   // The next page's read failed: the list is not complete, and only a press of Try again (`retryMore`) asks
@@ -49,6 +53,7 @@ type Loaded = {
   // When its first page's read started (overlay.stamp), for overlay.raced.
   startedAt: number;
   items: Item[];
+  counts: ListCounts | null;
   // How many of `items` its first page gave: the rest came from later pages.
   firstLen: number;
   cursor: string | null;
@@ -121,6 +126,7 @@ export function useItemList({
                 key: fullKey,
                 startedAt,
                 items: [],
+                counts: null,
                 firstLen: 0,
                 cursor: null,
                 error: true,
@@ -196,19 +202,29 @@ export function useItemList({
     setQuiet((n) => n + 1);
   }, [racedAt, version, overlay]);
   const raw = current?.items;
-  const items = useMemo(() => {
-    if (!raw) return EMPTY;
+  const readCounts = current?.counts ?? null;
+  const { items, counts } = useMemo(() => {
+    if (!raw) return { items: EMPTY, counts: readCounts };
     const out: ShownItem[] = [];
+    // The loaded rows the overlay has taken out since the read, by app: the counts drop them at once.
+    const taken: Partial<Record<Item['app'], number>> = {};
+    let dropped = 0;
     for (const item of raw) {
       const shown = overlay.apply(item);
-      if (shown.gone) continue;
-      if (belongs && !belongs(shown)) continue;
+      if (shown.gone || (belongs && !belongs(shown))) {
+        taken[item.app] = (taken[item.app] ?? 0) + 1;
+        dropped++;
+        continue;
+      }
+      if (out.length === cap) {
+        if (!readCounts) break;
+        continue;
+      }
       out.push(shown);
-      if (out.length === cap) break;
     }
-    return out;
+    return { items: out, counts: readCounts && countsLess(readCounts, taken, dropped) };
     // oxlint-disable-next-line react/exhaustive-deps -- `version` re-runs the overlay when a patch lands: the overlay is a store that changes in place
-  }, [raw, version, belongs, overlay, cap]);
+  }, [raw, readCounts, version, belongs, overlay, cap]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -219,6 +235,7 @@ export function useItemList({
     error: current?.error ?? false,
     missing: current?.missing ?? false,
     hasMore: current ? !current.done : false,
+    counts,
     loadMore,
     retry,
     moreFailed: current?.moreError ?? false,
@@ -227,6 +244,21 @@ export function useItemList({
 }
 
 const EMPTY: ShownItem[] = [];
+
+/** `counts` less the rows taken out, by app (an app left with none drops out); the same object when none were. */
+export function countsLess(
+  counts: ListCounts,
+  out: Partial<Record<Item['app'], number>>,
+  dropped: number,
+): ListCounts {
+  if (dropped === 0) return counts;
+  const apps: ListCounts['apps'] = {};
+  for (const [app, n] of Object.entries(counts.apps) as [Item['app'], number][]) {
+    const left = n - (out[app] ?? 0);
+    if (left > 0) apps[app] = left;
+  }
+  return { apps, total: Math.max(0, counts.total - dropped), more: counts.more };
+}
 
 /**
  * The list once its first page is read. A quiet read again of the same list (a raced move, a return to the page)
@@ -238,6 +270,7 @@ function firstPageRead(had: Loaded | null, key: string, startedAt: number, page:
     key,
     startedAt,
     items: page.items,
+    counts: page.counts ?? null,
     firstLen: page.items.length,
     cursor: page.nextCursor,
     error: false,
