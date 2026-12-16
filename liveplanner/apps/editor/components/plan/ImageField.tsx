@@ -239,7 +239,8 @@ export function ImageFieldControl({
         ) : null}
       </div>
       {disabled ? null : (
-        // The turns on the left, Replace and Remove on the right (Work Tracker 1903).
+        // The turns on the left, Replace and Remove on the right (Work Tracker 1903), still on the right when a narrow
+        // column (the card panel's Details side) wraps them onto a second line.
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <PictureTurnButtons
             turning={turns.turning}
@@ -250,7 +251,7 @@ export function ImageFieldControl({
               void turns.run(imageId, turn, (image) => onSave(image.id));
             }}
           />
-          <div className="flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1">
             <Button
               variant="none"
               className={QUIET_BUTTON}
