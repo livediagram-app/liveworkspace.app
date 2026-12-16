@@ -28,16 +28,13 @@ import { usePageTreeWidth } from './page-tree-width';
 import { SidebarResizeHandle } from '@liveworkspace/workbench/components/canvas/SidebarResizeHandle';
 import { useSlideOut } from '@/lib/ui/use-slide-out';
 import { PageTrashRailButton, PageTrashRow } from '@/components/page-trash/PageTrashRow';
-import { ForYouView } from '@/components/sidebar-views/ForYouView';
 import { PagesQuickFilters, quickChips } from '@/components/sidebar-views/PagesQuickFilters';
 import { RecentFilters, RecentView } from '@/components/sidebar-views/RecentView';
 import {
-  CountPill,
   SidebarViewSwitch,
   panelIdOf,
   tabIdOf,
 } from '@/components/sidebar-views/SidebarViewSwitch';
-import { BellIcon } from '@/components/sidebar-views/sidebar-view-icons';
 import type { SidebarViews } from '@/components/sidebar-views/useSidebarViews';
 import type { SidebarView } from '@/lib/knowledge/sidebar-view-store';
 import { useRelativeNow } from '@/lib/relative-time';
@@ -77,7 +74,7 @@ export type PageTreeSidebarProps = PageTreeProps & {
   joined: boolean;
   // The knowledgebase's page Trash row, above New Page, where this session may see the Trash.
   trash?: boolean;
-  // The views (sidebar-views.md): For You, Pages, Recent. Without them the sidebar is the tree alone.
+  // The views (sidebar-views.md): Pages, Recent. Without them the sidebar is the tree alone.
   views?: SidebarViews | undefined;
   // The Pages view's quick filters, and the label filter's own pages for its heading.
   quick?: PagesQuick | undefined;
@@ -104,10 +101,6 @@ export function PageTreeSidebar({
 }: PageTreeSidebarProps) {
   const now = useRelativeNow();
   const switching = (views?.views.length ?? 1) > 1;
-  const count = views?.forYou.count ?? 0;
-  const forYouHere = views?.views.includes('for-you') ?? false;
-  // The view a peek shows: For You when it was the rail's bell that was rested on, else the view last chosen.
-  const [peekView, setPeekView] = useState<SidebarView | null>(null);
   const scale = useUiScale('panels');
   // A tablet's sidebar is a touch screen's tree: 44 px rows, + and ... always there (Work Tracker 1417).
   const coarse = useCoarsePointer();
@@ -131,13 +124,10 @@ export function PageTreeSidebar({
     setPeek(false);
     onSetCollapsed(next);
   };
-  const startPeek = useCallback((e: React.PointerEvent, view: SidebarView | null = null) => {
+  const startPeek = useCallback((e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     clearTimer();
-    timer.current = window.setTimeout(() => {
-      setPeekView(view);
-      setPeek(true);
-    }, PEEK_OPEN_MS);
+    timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
   }, []);
   const endPeek = useCallback((e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
@@ -211,34 +201,6 @@ export function PageTreeSidebar({
           <ExpandIcon />
         </button>
       </HoverCard>
-      {/* For You, with its count: pressing it opens the sidebar on For You; resting on it peeks For You. */}
-      {forYouHere && views ? (
-        <HoverCard
-          title="For You"
-          description={count > 0 ? `${count} waiting on you.` : 'Nothing is waiting on you.'}
-        >
-          <button
-            type="button"
-            aria-label={count > 0 ? `For You, ${count} waiting` : 'For You'}
-            data-rail-for-you=""
-            onPointerEnter={(e) => {
-              e.stopPropagation();
-              startPeek(e, 'for-you');
-            }}
-            onClick={() => {
-              views.setView('for-you');
-              setTreeCollapsed(false);
-            }}
-            className={`${ICON_BUTTON} relative`}
-          >
-            <BellIcon />
-            <CountPill
-              count={count}
-              className="absolute -right-1 -top-1 ring-2 ring-slate-50 dark:ring-slate-900"
-            />
-          </button>
-        </HoverCard>
-      ) : null}
       <SearchField compact />
       {tree.canEdit ? (
         <HoverCard
@@ -265,15 +227,9 @@ export function PageTreeSidebar({
   );
   const shownName = name.trim() || 'Untitled Knowledgebase';
   const body = (mode: 'open' | 'peek', withBand: boolean) => {
-    const view: SidebarView =
-      mode === 'peek' && peekView && views?.views.includes(peekView)
-        ? peekView
-        : (views?.view ?? 'pages');
+    // The peek shows the view last chosen (sidebar-views.md "The rail and the peek").
+    const view: SidebarView = views?.view ?? 'pages';
     const scope = mode;
-    const chooseView = (next: SidebarView) => {
-      setPeekView(null);
-      views?.setView(next);
-    };
     return (
       <>
         {withBand ? <MenuJoinBand height={px(top)} /> : null}
@@ -315,8 +271,7 @@ export function PageTreeSidebar({
             <SidebarViewSwitch
               views={views!.views}
               view={view}
-              onChange={chooseView}
-              count={count}
+              onChange={views!.setView}
               touch={coarse}
               scope={scope}
             />
@@ -370,9 +325,7 @@ export function PageTreeSidebar({
           data-sidebar-panel={view}
           className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${view === 'pages' ? `px-1.5 ${switching ? 'pt-1.5' : ''}` : ''}`}
         >
-          {view === 'for-you' && views ? (
-            <ForYouView forYou={views.forYou} touch={coarse} now={now} />
-          ) : view === 'recent' ? (
+          {view === 'recent' ? (
             <RecentView touch={coarse} now={now} />
           ) : (
             <>

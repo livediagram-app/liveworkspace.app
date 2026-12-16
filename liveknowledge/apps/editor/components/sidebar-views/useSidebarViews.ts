@@ -1,8 +1,9 @@
 'use client';
 
 // Which of the sidebar's views this session has, and the one showing (docs/specs/030-knowledgebase/sidebar-views.md
-// "The switch"): Pages, For You, Recent; the one last chosen in this browser, else Pages. For You needs a person signed in, in the room; Recent
-// the whole knowledgebase and its room. Offline, or a link confined to one page, keeps the tree alone.
+// "The switch"): Pages, Recent; the one last chosen in this browser, else Pages (a For You kept before Work Tracker
+// 1893 removed it reads as Pages). Recent needs the whole knowledgebase and its room. Offline, an embed, or a link
+// confined to one page, keeps the tree alone.
 import { useCallback, useMemo } from 'react';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
@@ -14,17 +15,14 @@ import {
   type SidebarView,
 } from '@/lib/knowledge/sidebar-view-store';
 import { track } from '@/lib/telemetry';
-import { useForYou, useForYouAvailable, type ForYou } from './useForYou';
 
 export type SidebarViews = {
   views: readonly SidebarView[];
   view: SidebarView;
   setView: (view: SidebarView) => void;
-  forYou: ForYou;
 };
 
 const TOKEN: Record<SidebarView, string> = {
-  'for-you': 'SidebarViewForYou',
   pages: 'SidebarViewPages',
   recent: 'SidebarViewRecent',
 };
@@ -35,16 +33,10 @@ export function useSidebarViews(): SidebarViews {
   // A link confined to one page (its tab scope) sees that page alone.
   const outOfScope = useEditorChrome((s) => !!s.sessionTabScope);
   const embedded = useEditorChrome((s) => !!s.embedMode);
-  const forYouAvailable = useForYouAvailable();
-  const forYou = useForYou(forYouAvailable);
   const kept = useSidebarViewState(documentId);
   const views = useMemo<SidebarView[]>(
-    () =>
-      availableViews({
-        forYou: forYouAvailable,
-        recent: !!documentId && !offline && !outOfScope && !embedded,
-      }),
-    [documentId, offline, outOfScope, embedded, forYouAvailable],
+    () => availableViews({ recent: !!documentId && !offline && !outOfScope && !embedded }),
+    [documentId, offline, outOfScope, embedded],
   );
   const view = shownView(kept.view, views);
   const setView = useCallback(
@@ -55,5 +47,5 @@ export function useSidebarViews(): SidebarViews {
     },
     [documentId, view],
   );
-  return useMemo(() => ({ views, view, setView, forYou }), [views, view, setView, forYou]);
+  return useMemo(() => ({ views, view, setView }), [views, view, setView]);
 }

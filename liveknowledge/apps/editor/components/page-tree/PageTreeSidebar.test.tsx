@@ -21,7 +21,6 @@ import { SLIDE_MS } from '@/lib/ui/use-slide-out';
 import { PAGE_TREE_RAIL_WIDTH, PAGE_TREE_TOUCH_ROW, PAGE_TREE_WIDTH } from './page-tree-view';
 import { PAGE_TREE_WIDTH_KEY } from './page-tree-width';
 import { resetSidebarWidthStores } from '@liveworkspace/workbench/hooks/ui/useSidebarWidth';
-import type { ForYou } from '@/components/sidebar-views/useForYou';
 import type { SidebarViews } from '@/components/sidebar-views/useSidebarViews';
 import type { PagesQuick } from './usePageTreeModel';
 
@@ -301,10 +300,9 @@ describe('PageTreeSidebar', () => {
 // switch no Pages heading, the quick filters (Due, Waiting) leading the row instead.
 describe('the views’ switch over the tree', () => {
   const views = (over: Partial<SidebarViews> = {}): SidebarViews => ({
-    views: ['pages', 'for-you', 'recent'],
+    views: ['pages', 'recent'],
     view: 'pages',
     setView: vi.fn(),
-    forYou: { count: 0 } as unknown as ForYou,
     ...over,
   });
   const quick = (counts = { due: 2, waiting: 0 }): PagesQuick => ({
@@ -319,7 +317,7 @@ describe('the views’ switch over the tree', () => {
     const tabs = within(screen.getByRole('tablist', { name: 'Sidebar view' }))
       .getAllByRole('tab')
       .map((t) => t.textContent);
-    expect(tabs).toEqual(['Pages', 'For You', 'Recent']);
+    expect(tabs).toEqual(['Pages', 'Recent']);
     expect(heading()).toBeNull();
     const chips = screen.getByRole('group', { name: 'Show pages' });
     expect(
@@ -338,6 +336,26 @@ describe('the views’ switch over the tree', () => {
     );
     expect(heading()).toBeNull();
     expect(screen.queryByRole('group', { name: 'Show pages' })).toBeNull();
+  });
+
+  it('has no For You anywhere: not a tab, not a bell on the rail, no count on a phone (Work Tracker 1893)', () => {
+    const { rerender } = render(<PageTreeSidebar {...props({ views: views() })} />);
+    expect(screen.queryByRole('tab', { name: /For You/ })).toBeNull();
+    rerender(<PageTreeSidebar {...props({ views: views(), collapsed: true, joined: false })} />);
+    expect(screen.getByRole('button', { name: 'Show Pages' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /For You/ })).toBeNull();
+    expect(document.querySelector('[data-rail-for-you]')).toBeNull();
+    cleanup();
+    render(<PageTreeSheet {...props({ views: views() })} />);
+    expect(screen.getByRole('button', { name: 'Pages' })).toBeTruthy();
+    expect(document.querySelector('[data-for-you-count]')).toBeNull();
+  });
+
+  it('switches to Recent from its tab', () => {
+    const v = views();
+    render(<PageTreeSidebar {...props({ views: v })} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Recent' }));
+    expect(v.setView).toHaveBeenCalledWith('recent');
   });
 
   it('keeps the Pages heading where there is no switch, the quick filters under it', () => {

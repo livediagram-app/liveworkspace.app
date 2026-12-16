@@ -2,13 +2,11 @@
 
 // The switch between the sidebar's views (docs/specs/030-knowledgebase/sidebar-views.md "The switch"): equal tabs on
 // a slate track, the chosen one a white pill. A WAI-ARIA tab list with automatic activation: one Tab stop, Left and
-// Right move and show, Home and End the ends. For You carries the count, its room kept so the label never moves.
+// Right move and show, Home and End the ends.
 import { useRef, type KeyboardEvent } from 'react';
-import { countLabel } from '@/lib/knowledge/for-you';
 import type { SidebarView } from '@/lib/knowledge/sidebar-view-store';
 
 export const VIEW_LABEL: Record<SidebarView, string> = {
-  'for-you': 'For You',
   pages: 'Pages',
   recent: 'Recent',
 };
@@ -16,33 +14,16 @@ export const VIEW_LABEL: Record<SidebarView, string> = {
 export const tabIdOf = (view: SidebarView, scope: string) => `sidebar-view-${scope}-${view}`;
 export const panelIdOf = (view: SidebarView, scope: string) => `sidebar-panel-${scope}-${view}`;
 
-/** The count's pill: white figures on brand, its width kept for two figures so 1 to 99+ never shift the label. */
-export function CountPill({ count, className = '' }: { count: number; className?: string }) {
-  if (count <= 0) return null;
-  return (
-    // Seen, not read: each control it sits on says the count in its own name.
-    <span
-      aria-hidden
-      data-for-you-count=""
-      className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-700 px-1 text-[10px] font-semibold leading-none tabular-nums text-white dark:bg-brand-600 ${className}`}
-    >
-      <span className="text-optical-centre">{countLabel(count)}</span>
-    </span>
-  );
-}
-
 export function SidebarViewSwitch({
   views,
   view,
   onChange,
-  count,
   touch = false,
   scope,
 }: {
   views: readonly SidebarView[];
   view: SidebarView;
   onChange: (view: SidebarView) => void;
-  count: number;
   touch?: boolean;
   /** Tells the sidebar's tabs from the peek's and the sheet's, for their ids. */
   scope: string;
@@ -71,16 +52,9 @@ export function SidebarViewSwitch({
       aria-label="Sidebar view"
       data-sidebar-view-switch=""
       onKeyDown={onKeyDown}
+      // Equal widths.
       className={`grid gap-0.5 rounded-lg bg-slate-200/70 p-0.5 dark:bg-slate-800/80 ${touch ? 'h-11' : 'h-8'}`}
-      // Equal widths while they fit; on a narrow sidebar For You keeps room for its whole name and count, and the
-      // others share the rest.
-      style={{
-        gridTemplateColumns: views
-          .map((v) =>
-            v === 'for-you' && count > 0 ? 'minmax(max-content, 1fr)' : 'minmax(0, 1fr)',
-          )
-          .join(' '),
-      }}
+      style={{ gridTemplateColumns: `repeat(${views.length}, minmax(0, 1fr))` }}
     >
       {views.map((v) => {
         const chosen = v === view;
@@ -108,13 +82,6 @@ export function SidebarViewSwitch({
             }`}
           >
             <span className="truncate">{VIEW_LABEL[v]}</span>
-            {/* Its width is the same for 1 and for 99+, so a new item never shifts the label. */}
-            {v === 'for-you' && count > 0 ? (
-              <>
-                <CountPill count={count} className="min-w-[22px]" />
-                <span className="sr-only">, {count} waiting</span>
-              </>
-            ) : null}
           </button>
         );
       })}
