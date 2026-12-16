@@ -4,6 +4,7 @@ import {
   type LearnerQuestion,
   type PreviewAnswerResult,
 } from '@liveknowledge/api-schema';
+import { isAiRefusal, personAi } from '../knowledge/ai-settings';
 import { COURSE_MARK_TRIES, markShortAnswer } from '../knowledge/course-ai';
 import { cleanAnswer, markAnswer, scoreOf } from '../knowledge/course-marking';
 import {
@@ -118,12 +119,14 @@ export async function answerRoute(route: KnowledgeRoute, course: Course): Promis
   const step = steps.find((s) => s.id === question.step)!;
   let mark = markAnswer(question.body, answer);
   // AI marks a Short Answer for its first COURSE_MARK_TRIES tries; after those it waits for an Editor, so a learner
-  // can't send the model the same question without end.
+  // can't send the model the same question without end. No AI for the learner, their team or their organisation
+  // (ai-keys.md "No AI"), or accounts that can't say, and it waits for an Editor too (courses.md "Short Answer").
   if (
     question.body.style === 'short_answer' &&
     course.aiMarking &&
     answer.style === 'short_answer' &&
-    (await triesOf(ctx.env, question.id, person)) < COURSE_MARK_TRIES
+    (await triesOf(ctx.env, question.id, person)) < COURSE_MARK_TRIES &&
+    !isAiRefusal(await personAi(ctx.env, ctx, document.id, document.teamId, false))
   )
     mark =
       (await markShortAnswer(
