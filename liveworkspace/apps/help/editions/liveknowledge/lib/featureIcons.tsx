@@ -11,6 +11,8 @@ import {
   lucideFolder,
   lucideFolderRoot,
   lucideGlobe,
+  lucideGraduationCap,
+  lucideListChecks,
   lucideGitMerge,
   lucideGitPullRequest,
   lucideHeartPulse,
@@ -68,6 +70,31 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   'page-health': lucide(lucideHeartPulse),
   'knowledge-health-and-reminders': lucide(lucideShieldCheck),
   'required-reading': lucide(lucideBookOpen),
+  // ---- Courses ----
+  'building-a-course': lucide(lucideGraduationCap),
+  'course-question-styles': lucide(lucideListChecks),
+  // A page with a tick on it: a learner's page done.
+  'taking-a-course': (
+    <Glyph>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M9 14l2 2 4-4" />
+    </Glyph>
+  ),
+  // Three people, one ticked: a course given to chosen people.
+  'assigning-a-course': (
+    <Glyph>
+      <circle cx="8" cy="8" r="3" />
+      <path d="M3 19c0-3 2.2-5 5-5s5 2 5 5" />
+      <path d="M15 11l2 2 4-4" />
+    </Glyph>
+  ),
+  // A terminal prompt beside a cap: agents and courses.
+  'courses-for-agents': (
+    <Glyph>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M7 10l3 2-3 2M12 15h5" />
+    </Glyph>
+  ),
   // ---- Finding Things ----
   'searching-a-knowledgebase': lucide(lucideSearch),
   'page-labels': lucide(lucideTag),

@@ -2,6 +2,7 @@
 // section, each drawing in its section's file on one kit (./kit).
 export * as PagesCardArt from './pages';
 export * as TrustCardArt from './trust';
+export * as CoursesCardArt from './courses';
 export * as AskCardArt from './ask';
 export * as AgentsCardArt from './agents';
 export * as ImportCardArt from './import';

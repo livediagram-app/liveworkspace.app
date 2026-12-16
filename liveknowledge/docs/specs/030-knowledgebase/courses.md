@@ -4,7 +4,9 @@ Thomas, 2026-12-15 (Work Tracker 1715): teams keep their policies and onboarding
 that people understood them or shows who has finished. Courses turn a knowledgebase's own pages into something people
 take: read a page, answer a few questions on it, move on. It is a feature of liveknowledge, not an app of its own, and
 it grows out of [Required Reading](required-reading.md). Designs: Direction A, the Space Learn tab, Organisation-Wide,
-Question Styles and the Add a Question gallery, and Landing L1 of the canvas linked from the card.
+Question Styles and the Add a Question gallery, and Landing L1 of the canvas linked from the card (the landing
+page's Courses beat and `/features/courses`, [marketing-site.md](../019-marketing/marketing-site.md) "Feature sections";
+the help centre's five Courses articles, under Knowledgebase, Courses).
 
 Status: **being built**. Details marked "(decided)" were decided by the builder and stand until Thomas overturns them.
 

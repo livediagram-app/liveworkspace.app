@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
@@ -7,9 +9,9 @@ import { siteOf } from '../words';
 import { Explorer } from './Explorer';
 import {
   PRISM_AWAY,
+  PRISM_FROST_MARGIN,
   PRISM_GLOW_OPACITY,
   PRISM_MIX,
-  PRISM_SCROLLING,
   mixHex,
   paperStyles,
   prismColour,
@@ -306,14 +308,16 @@ describe('the frost’s budget', () => {
     vi.unstubAllGlobals();
   });
 
-  it('marks a card off screen, and the page while it scrolls, then clears both', async () => {
+  it('marks a card a screen off as away, and never changes the frost while the page scrolls', async () => {
     const observed: Element[] = [];
+    let margin: string | undefined;
     let report: (entries: { target: Element; isIntersecting: boolean }[]) => void = () => {};
     vi.stubGlobal(
       'IntersectionObserver',
       class {
-        constructor(cb: typeof report) {
+        constructor(cb: typeof report, options?: IntersectionObserverInit) {
           report = cb;
+          margin = options?.rootMargin;
         }
         observe(el: Element) {
           observed.push(el);
@@ -342,22 +346,36 @@ describe('the frost’s budget', () => {
       return found!;
     });
     expect(observed).toContain(el);
+    // A screen's height of margin, so a fling never brings in a card before its frost.
+    expect(margin).toBe(PRISM_FROST_MARGIN);
+    expect(PRISM_FROST_MARGIN).toBe('100% 0px');
     act(() => report([{ target: el, isIntersecting: false }]));
     expect(el.hasAttribute(PRISM_AWAY)).toBe(true);
     act(() => report([{ target: el, isIntersecting: true }]));
     expect(el.hasAttribute(PRISM_AWAY)).toBe(false);
 
+    // A scroll, a pause and a scroll again (a finger on an iPad) leave the page and the card as they were: switching
+    // the blur off and on under the finger flashed the papers through the pocket (Work Tracker 1867).
     vi.useFakeTimers();
+    const marks = () => [...document.documentElement.attributes].map((a) => a.name).join(' ');
+    const before = marks();
     fireEvent.scroll(window);
-    expect(document.documentElement.hasAttribute(PRISM_SCROLLING)).toBe(true);
+    expect(marks()).toBe(before);
+    vi.advanceTimersByTime(300);
     fireEvent.scroll(window);
-    vi.advanceTimersByTime(100);
-    expect(document.documentElement.hasAttribute(PRISM_SCROLLING)).toBe(true);
-    vi.advanceTimersByTime(200);
-    expect(document.documentElement.hasAttribute(PRISM_SCROLLING)).toBe(false);
-    // Gone with the last card: a scroll marks nothing.
-    cleanup();
-    fireEvent.scroll(window);
-    expect(document.documentElement.hasAttribute(PRISM_SCROLLING)).toBe(false);
+    expect(marks()).toBe(before);
+    expect(el.hasAttribute(PRISM_AWAY)).toBe(false);
+  });
+});
+
+// The frost never switches on a scroll mark (Work Tracker 1867): the pocket's look is the card's own, never the page's.
+describe('the frost under a scroll', () => {
+  it('has no rule that drops the blur while the page scrolls', () => {
+    const css = readFileSync(join(__dirname, '../../explorer.css'), 'utf8');
+    expect(css).not.toContain('data-prism-scrolling');
+    // Off screen is the only state that drops it.
+    expect(css).toMatch(
+      /\.lw-prism\[data-prism-away\] \.lw-prism-pocket \{\s*-webkit-backdrop-filter: none;/,
+    );
   });
 });

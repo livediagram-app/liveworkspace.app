@@ -1,5 +1,7 @@
 // The file card, a dog-ear sheet (one-explorer.md "The file card: a dog-ear sheet", Work Tracker 1857), and a Files
 // tab of folders alone keeping no empty badge row (Work Tracker 1853).
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Folder, Item } from '@liveworkspace/index-client';
@@ -360,5 +362,49 @@ describe('the Trash', () => {
     expect(row.querySelector('[data-row-thumb]')!.className).toContain('grayscale');
     expect(row.querySelector('[data-days-left]')!.textContent).toBe('Deletes in 12 days');
     expect(document.querySelector('[data-item-card]')).toBeNull();
+  });
+});
+
+// The fold's curl on hover (Work Tracker 1871): the sheet's cut grows with the fold, so the corner the fold leaves bare
+// shows what is behind the card, never the sheet or its preview's square corner. jsdom draws nothing, so the rules
+// that tie the two together are read from explorer.css.
+describe('the dog-ear curl', () => {
+  const css = readFileSync(join(__dirname, '../../explorer.css'), 'utf8');
+  const rule = (selector: string) => {
+    const at = css.indexOf(`${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+  };
+
+  it('cuts the sheet by the curl, registered so it eases', () => {
+    expect(css).toMatch(
+      /@property --curl \{\s*syntax: '<number>';\s*inherits: false;\s*initial-value: 1;/,
+    );
+    const sheet = rule('.lw-dogear-sheet');
+    for (const mask of ['-webkit-mask-image', 'mask-image'])
+      expect(sheet).toMatch(
+        new RegExp(
+          `${mask}: linear-gradient\\(\\s*225deg,\\s*transparent calc\\(var\\(--fold\\) \\* 0\\.7071 \\* var\\(--curl\\)\\)`,
+        ),
+      );
+    // The cut eases as the fold's transform does: same time, same curve.
+    expect(sheet).toContain('transition: --curl 250ms cubic-bezier(0.2, 0.8, 0.2, 1)');
+    expect(rule('.lw-dogear-fold')).toContain(
+      'transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+    );
+  });
+
+  it('grows the cut on hover exactly as far as the fold scales', () => {
+    const curl = /--curl: ([\d.]+);/.exec(rule('  .lw-dogear:hover .lw-dogear-sheet'))![1];
+    const scale = /transform: scale\(([\d.]+)\);/.exec(
+      rule('  .lw-dogear:hover .lw-dogear-fold'),
+    )![1];
+    expect(curl).toBe('1.2');
+    expect(curl).toBe(scale);
+  });
+
+  it('keeps the corner still under reduced motion, the cut with the fold', () => {
+    expect(rule('  .lw-dogear.lw-dogear:hover .lw-dogear-sheet')).toContain('--curl: 1;');
+    expect(rule(':root.reduce-motion .lw-dogear:hover .lw-dogear-sheet')).toContain('--curl: 1;');
   });
 });

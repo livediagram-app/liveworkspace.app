@@ -133,7 +133,13 @@ An empty message is ignored. The Explorer keeps its own short API (`show(text, {
   is open); `ToastNotice` portals into it and counts itself (`countNotice`), so the floor is measured with only a
   notice up. With no stack, a notice stands alone at `fixed bottom-4`, centred.
 - `ToastCard` layout (`data-toast-layout`): `toastCardLayout` answers `stacked` for a `title`, a `body`, a `toggle` or
-  a `quiet` action, else `inline`; `layout` overrides. Inline is the one row above. Stacked: `px-3 py-2.5`, `w-full
+  a `quiet` action, else `inline`; `layout` overrides. Inline is the one row above: the icon, a row of the message
+  (`min-w-0 flex-1`, wrapping inside itself) and the buttons (`shrink-0`, `[data-toast-actions]`), then the close. The
+  row never wraps from 640px. Its basis is the message's own width (never a fixed `flex-basis`): a fixed basis is
+  ignored when the card sizes to its content (`sm:w-auto`), so the card came out narrower than the row's first line
+  and the buttons wrapped under a short message (Work Tracker 1869). `inlineActionsFit(actions)` answers whether the
+  buttons' labels total `INLINE_PHONE_LABEL_CHARS` (12) characters or fewer; when not, the row takes `max-sm:flex-wrap`
+  and the buttons `max-sm:basis-full max-sm:justify-end`, a foot row on a phone only. Stacked: `px-3 py-2.5`, `w-full
 sm:w-auto sm:min-w-[20rem] sm:max-w-[36rem]`; the icon (`h-5`) then a block column holding the close floated right (`-mr-1.5 -mt-1.5
 mb-[-0.75rem]`, so only the first line runs short of it), the title (`font-semibold`), the message (`slate-600`,
   `slate-300` in dark, under a title), the body, the switch, and the foot row (`[data-toast-foot]`, `clear-both mt-2.5

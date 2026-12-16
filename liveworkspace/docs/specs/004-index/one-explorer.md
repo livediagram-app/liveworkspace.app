@@ -512,6 +512,10 @@ two fixed panels, then four widgets the person arranges. The same in every app's
 the editors' panel is a mini dashboard of its own ("The editors' panel: a mini dashboard" below), and a first run shows
 its starting points in its place, as it does for the rest.
 
+Each panel (`home/DashPanel.tsx`) sets its heading 16 px in from its top edge, as from its side, the rhythm a space
+Dashboard's cards keep ("A space's Dashboard" below), so Home's widgets and the dashboards' line up wherever they sit
+together, as in the editors' panel (Work Tracker 1868).
+
 **Each item shows once**, in the first section that claims it: Continue, then Pinned, then **Live Now wherever it
 sits**, then the other movable widgets in the person's order (the main column top to bottom, then the side column's).
 Pinned always keeps what is pinned, so Continue's runner-ups skip pinned items. Live Now is the one widget about right
@@ -904,9 +908,12 @@ Explorer and liveworkspace.app (`explorer/FolderPrism.tsx`):
   ring, 3 px out. Under reduced motion nothing moves or fans: the border, light and chip carry the states.
 - **Contrast.** The name and count are the widgets' ink and slate-600 (slate-100 and slate-300 in dark) on a pocket
   at least 84% opaque, so they meet WCAG AA over every app's light in either theme (a test checks the worst case).
-- **The frost stays cheap.** The pocket's backdrop blur is the costly part, so it is drawn only for cards on screen
-  and never while the page scrolls; there, and for a person who asks for less transparency, the pocket is a near
-  opaque fill of the same colour instead.
+- **The frost stays cheap, and steady.** The pocket's backdrop blur is the costly part, so it is drawn only for
+  cards on screen or within a screen's height of it; further off, and for a person who asks for less transparency,
+  the pocket is a near opaque fill of the same colour instead. It never changes while the page scrolls: switching
+  the blur off for a scroll and on again in each pause made the papers behind flash through the pocket under a
+  finger on an iPad (Work Tracker 1867), and the screen's height of margin means a card has its frost before a
+  fling brings it into view.
 - **Rows.** In the List and Details layouts a folder's glyph is filled with a gradient of the first three apps'
   colours inside it (slate for one holding only folders; the muted outline for an empty one), 18 px.
 - **No empty row.** A folder with no app's items (empty, or holding only folders) has no badges, so its pocket holds
@@ -953,7 +960,9 @@ what differs), and the frost's budget.
   corner in a near-opaque pill (no blur), named with the same words as the line.
 - **On a phone, a capsule.** With more than two marks on a phone card, the marks leave the coin row and fold into one
   capsule on the preview's top-left corner, each glyph bare and named, so the row never overflows.
-- **States.** Hovered (a pointer), the card rises 2 px, its light brightens and its fold lifts. Keyboard focus is the
+- **States.** Hovered (a pointer), the card rises 2 px, its light brightens and its fold lifts: the cut grows with
+  the fold, so the corner the fold leaves bare shows what is behind the card, never the sheet or its preview's
+  corner (Work Tracker 1871). Keyboard focus is the
   Explorer's brand ring, drawn on the sheet's own edge so it follows the fold. Its menu open (the ⋯ or a
   right-click), it wears the brand ring, a brand tick before the name and the brand wash on the pocket, as a folder
   does. Dragged onto a folder, its place in the grid holds as an empty dashed slot saying "<title> was here" while
@@ -1361,7 +1370,10 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   stat is a plain card then, leading nowhere). The design's "Edits this week" with its change on last week is not drawn: the index keeps no
   count of a space's edits it could read within its bounds, so Changed This Week stands in its place.
 - **The widgets**, each a card (white, a 1px slate-200 border, 16px corners; slate-800 on slate-700 in dark) with a
-  heading at its left and, at its right, the tab it leads to ("Files ›"):
+  heading at its left and, at its right, the tab it leads to ("Files ›"). One rhythm in every card, on every screen
+  (Work Tracker 1868): the heading sits 16 px in from the top edge, as from the side (18 px both ways from 64rem of pane), 12 px above the body, and the body
+  ends 16 px above the bottom edge. The heading's link keeps a 28 px pill; on a touch screen its 44 px press area
+  reaches past the pill (`touch-target`) and never makes the heading row taller:
   - **Recently Changed**: up to eight of the space's items, the last changed first: the app's mark, the name and "Ada
     edited · 12 min ago" (who made the item's newest edit, an agent for its person as Live Now names one, "You" for
     the reader; "Changed" when no one is known). A press opens the item, as any card does (a modified click a new
@@ -1913,7 +1925,9 @@ folders, Libraries and Trash, and Offline are the full Explorer's, one link away
 - **Its widgets are the dashboards' own.** Every widget is a space Dashboard's card (`space-dash/DashCard.tsx`, its
   light from `dash-art.tsx`, its heading link from `DashLink.tsx`, its rows as Recently Changed's), or the very widget
   Home and the space dashboards draw for it (Live Now, My Cards, a Folder, Ask Knowledge, `home/AddedWidget.tsx`),
-  never a look-alike. A heading's link opens the full Explorer at that view: Waiting on Me's, Due Soon's and Comments
+  never a look-alike. Every widget here has one title row: Home's own widgets take the dashboard cards' heading (14 px
+  semibold, the count a quiet number after it, not a pill), asked for by the panel (`home/heading-look.ts`); on Home
+  they keep Home's (Work Tracker 1868). A heading's link opens the full Explorer at that view: Waiting on Me's, Due Soon's and Comments
   Here's **Inbox** (the Inbox has no view of cards alone, so Due Soon's leads there too).
 - **The layout.** On top, across the panel, **This <Kind>** ("This Diagram", "This Plan"): the open item's card
   ("This <Kind>" below), always first, never moved or removed. Under it two columns, **Left** and **Right**, of the

@@ -51,10 +51,15 @@ The editor's top-centre pills and palette trays are not notices and stay where t
 ## One line by default, stacked when there is more to say
 
 A toast reads as one line: **icon, message, actions, close**, left to right. A short message with its action
-("“Roadmap” moved to the Trash", Undo) is a single row, never a card with its button stacked underneath. It wraps only
-when the words genuinely do not fit: the message wraps first, keeping its buttons beside it while it has at least 10rem
-to wrap in (a phone's toast is two lines of text with its button beside them, not a line with the button stranded
-under it), and only then do the actions drop to a row of their own under it, aligned to the toast's end. The close button stays in the top row's corner, whatever wraps.
+("“Roadmap” moved to the Trash", Undo) is a single row, never a card with its button stacked underneath. From 640px
+(a tablet, either way up, and a desktop) the buttons always sit beside the message, on every toast in every app: the
+card is as wide as its words and buttons, up to its widest, and a message too long for that wraps inside its own
+column, its buttons staying beside it (the owner, 2026-12-16, of an Undo toast on an iPad whose button sat on a line
+of its own). On a phone the card spans the screen and keeps its buttons beside the message too, the message wrapping
+to two or three lines, while the buttons' words are short (12 characters or fewer between them: Undo, Show All, Open
+Diagram). Longer buttons (Keep and Delete from Storage, Leave Them and Move 3 Cards) would leave the message a column a
+word wide, so on a phone they stand on a foot row under the message, aligned to the toast's end, as a stacked card's
+do. The close button stays in the top row's corner, whatever wraps.
 
 **Every toast keeps one width.** A message that has to sit on one line is written short enough for it, never given a
 wider card (the owner, 2026-11-20, of the guest sign-in toast).

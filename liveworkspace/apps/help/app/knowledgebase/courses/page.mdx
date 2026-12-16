@@ -4,52 +4,24 @@ import { helpMetadata } from '@/lib/seo';
 export const metadata = helpMetadata({
   title: 'Courses',
   description:
-    'Turn Knowledgebase pages into a course people take: read a page, answer a few questions, pass. Choose who it is for: the whole team, chosen people or the whole organisation.',
+    'What a course is, who it is for, and where to start: build one from your pages, take one, give one to your team or to chosen people.',
   path: '/help/knowledgebase/courses/',
 });
 
-<ArticleLayout path="knowledgebase/courses" title="Courses" description="Turn pages into a course people take, choose who it is for, and see who has passed." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+<ArticleLayout path="knowledgebase/courses" title="Courses" description="What a course is, who it is for, and where to start: build one, take one, assign one." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
 
 Your policies and onboarding already live in the Knowledgebase. A **course** turns those pages into something people take: read a page, answer a few questions on it, move on, and pass. Courses sit in the **Courses** tab at the foot of the Knowledgebase, after Ask.
 
-## Make a Course
+## Who It's For
 
-An Editor makes courses.
+Each course is for **Everyone in the Team**, **Chosen People** or **The Whole Organisation**. Pick it in **New Course**, and change it later in **Learners**. **Chosen People** lists the team's people with a search box, so you can give an onboarding course only to whoever just joined. Only the people a course is for are asked to take it and counted in its progress. See [Assigning a Course and Tracking Progress](/help/knowledgebase/assigning-a-course/).
 
-1. Open the **Courses** tab and press **New Course**.
-2. Give it a name, and a description if you like.
-3. Under **Who It's For**, choose **Everyone in the Team**, **Chosen People** or **The Whole Organisation** (see below).
-4. Set a due date if there is one, and the pass mark (80% unless you change it).
-5. Press **Next: Pages**, tick the pages it reads in the order people should read them, and press **Create Course**.
+## Where to Start
 
-The course opens in Build as a **Draft**, which only Editors see. Add questions to each page, then press **Open to Learners** when it is ready.
-
-## Choose Who It's For
-
-- **Everyone in the Team**: every member of the team the Knowledgebase belongs to. An admin of the team picks this.
-- **Chosen People**: only the people you tick. A search box sits above the team's people: type part of a name to find someone, and tick as many as you need (up to 200). Use it when most of the team doesn't need the course, such as onboarding for whoever just joined.
-- **The Whole Organisation**: every member of every team in the organisation. An admin of the organisation picks this.
-
-A choice you can't pick is greyed, with a line under the choices saying why. Chosen People is always open to an Editor.
-
-Only the people a course is for are asked to take it. When it opens, each of them gets it in their Inbox and in their Learning list, and the course's counts (how many it is for, have started, have passed, and who is overdue) count them alone.
-
-## Change Who It's For Later
-
-Open the course in Build and press **Learners** at the bottom right. Pick another choice, or with **Chosen People** tick more people or untick some, then press **Save Chosen People**. Someone you add is asked straight away. Someone you take off is no longer asked or counted, but their answers are kept: they still show in **Results**, marked as not assigned, and if you add them back their progress counts again.
-
-## Take a Course
-
-Open a course from the Courses tab and press **Start** (or **Continue**). Each step shows its page, then its check: confirm you read it, or answer its questions. A wrong answer points you back to the part of the page that answers it, and you can try again as often as you like. Finish every step with enough right answers to reach the pass mark and the course is **Passed**.
-
-Anyone who can read the Knowledgebase may take an open course, even one not assigned to them. Taking a course needs an account: a guest, a share link without signing in, and an agent can't answer.
-
-## See Who Has Passed
-
-In Build, **Results** lists everyone who has the course or has started it, with how far they got, their score and their answers. Mark Short Answers there, and press **Export** for a spreadsheet. Everyone else sees only the counts and their own progress.
-
-## Agents
-
-An Editor's agent can list the courses and choose who one is for, by name: `list_knowledge_courses` and `assign_knowledge_course` over MCP, `liveknowledge courses` and `liveknowledge assign` on the command line. It can choose people, but only an admin, in person, sets a course for the whole team or organisation. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+- [Building a Course](/help/knowledgebase/building-a-course/): pick pages in reading order, add questions, preview it and open it to learners.
+- [The Ten Question Styles](/help/knowledgebase/course-question-styles/): from Multiple Choice to Sign-off.
+- [Taking a Course](/help/knowledgebase/taking-a-course/): read, answer, try again, pass.
+- [Assigning a Course and Tracking Progress](/help/knowledgebase/assigning-a-course/): who it is for, due dates, reminders and Results.
+- [Courses for Agents](/help/knowledgebase/courses-for-agents/): listing courses and choosing who one is for over MCP and the command line.
 
 </ArticleLayout>

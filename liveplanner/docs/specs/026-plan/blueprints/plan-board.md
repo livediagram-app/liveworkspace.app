@@ -414,9 +414,8 @@ status-options.ts        pure: statusOptionsOf(type, statuses, status) the type'
 ItemStatusPill.tsx       the phone header's status pill (plan-board.md "status pill"): h-6 rounded-full, dot +
                          name (max-w-[9rem] truncate, hidden max-[359px]) + chevron; aria-label "Status: <name>";
                          a span with no chevron when !canEdit; pressed, ItemStatusSheet; a pick saves
-                         onSave('status', next), haptic('snap'), toast.action key `status-moved:<item id>` "Moved
-                         to <name>" with Undo (onSave back to the previous status), track Plan · Changed ·
-                         StatusFromHeader
+                         onSave('status', next), haptic('snap'), track Plan · Changed · StatusFromHeader; no
+                         toast (the canvas's Undo takes the move back, Work Tracker 1870)
 ItemStatusSheet.tsx      the workbench BottomSheet (z-[var(--z-popover)], over the panel's z-modal): the title (12px
                          slate-500 truncate), a role="radiogroup" of open rows, an hr, the done rows; each row
                          role="radio" min-h-12, dot, name, CheckIcon when current; a clear Portal scrim (fixed
