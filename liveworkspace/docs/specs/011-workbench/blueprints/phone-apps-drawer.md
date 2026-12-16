@@ -54,7 +54,7 @@ and `--corner-card-span` and sends `CORNER_CARD_EVENT` (`sayCornerCard(null)` a 
 
 - `PhoneDrawer` with `layer="modal"`, `labelledBy` the header's `<h2>`, `attrs={{ 'data-phone-apps': '' }}`.
 - Tiles from `phoneAppsTiles({ snapshot, call, inboxCount, app, signedIn })`, each `{ id, label, href? , badge? }`;
-  links render as `<a>` (Explorer `explorerItemHref(itemId)`, Inbox `explorerHref('inbox')`), the rest as buttons that
+  links render as `<a>` (Explorer `explorerItemHrefHere(itemId)` from `@liveworkspace/account-menu/explorer-item`, with its `ExplorerIcon` and label, Inbox `explorerHref('inbox')`), the rest as buttons that
   close the drawer, then act.
 - Copy Link: `navigator.clipboard.writeText(location.href)`, then the shared toast (`Link copied`), or `Couldn't copy
 the link` when refused.
