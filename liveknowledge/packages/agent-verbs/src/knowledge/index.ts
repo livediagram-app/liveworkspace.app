@@ -42,3 +42,15 @@ export {
   PICTURE_URLS_MAX as PAGE_PICTURE_URLS_MAX,
   withPictureUrlsUploaded,
 } from '@liveworkspace/agent-verbs/images/picture-urls';
+export {
+  AUDIENCE_WORDS,
+  CourseAssignStopped,
+  assignCourse,
+  courseNamed,
+  courseRowOf,
+  listCourses,
+  peopleNamed,
+  type CourseAssign,
+  type CourseAssigned,
+  type CourseRow,
+} from './courses';
