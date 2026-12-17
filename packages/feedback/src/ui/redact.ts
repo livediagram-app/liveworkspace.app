@@ -3,6 +3,7 @@
 // it transparent); these bars show where it stood. Pictures, videos and canvases may hold text no page knows of, so
 // they are pixelated. Boxes are measured on the live page, relative to the captured part, before it is drawn.
 import { FEEDBACK_REDACT_BLOCK_PX } from '../limits';
+import { inFeedbackUi, isFeedbackUi } from './attr';
 
 export type Box = { x: number; y: number; width: number; height: number };
 type Origin = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>;
@@ -31,9 +32,13 @@ export function textBoxes(root: Element, origin: Origin): Box[] {
   const out: Box[] = [];
   const doc = root.ownerDocument;
   const range = doc.createRange();
-  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  // Send Feedback's own window, open over the page while it is drawn, is never measured: it is left out of the drawing.
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) =>
+      n instanceof Element && isFeedbackUi(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
   for (let node = walker.nextNode(); node && out.length < REDACT_BOXES_MAX;) {
-    if (hasInk(node.nodeValue ?? '')) {
+    if (node.nodeType === Node.TEXT_NODE && hasInk(node.nodeValue ?? '')) {
       range.selectNodeContents(node);
       for (const r of Array.from(range.getClientRects?.() ?? [])) {
         const box = within(r, origin);
@@ -45,13 +50,14 @@ export function textBoxes(root: Element, origin: Origin): Box[] {
   // SVG text: its element's box as well, where a browser gives a text node's range no rects.
   for (const el of Array.from(root.querySelectorAll('text'))) {
     if (out.length >= REDACT_BOXES_MAX) break;
+    if (inFeedbackUi(el)) continue;
     const box = within(el.getBoundingClientRect(), origin);
     if (box && hasInk(el.textContent ?? '')) out.push(box);
   }
   for (const el of Array.from(root.querySelectorAll('input, textarea, select'))) {
     if (out.length >= REDACT_BOXES_MAX) break;
     const field = el as HTMLInputElement;
-    if (field.type === 'hidden') continue;
+    if (field.type === 'hidden' || inFeedbackUi(el)) continue;
     const shown = field.value || field.getAttribute('placeholder') || '';
     if (!hasInk(shown)) continue;
     const box = within(el.getBoundingClientRect(), origin);
@@ -76,7 +82,7 @@ export function mediaBoxes(root: Element, origin: Origin): Box[] {
   all.push(...Array.from(root.querySelectorAll(MEDIA)));
   for (const el of all) {
     if (out.length >= REDACT_BOXES_MAX) break;
-    if (!isMedia(el)) continue;
+    if (!isMedia(el) || inFeedbackUi(el)) continue;
     const box = within(el.getBoundingClientRect(), origin);
     if (box) out.push(box);
   }

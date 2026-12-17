@@ -12,9 +12,12 @@ The engineering detail is in [blueprints/feedback.md](blueprints/feedback.md).
 ## Where it is
 
 - **Every editor and the Explorer**: a smiley icon in the footer's control cluster, just left of the notification
-  bell, with no label. Its tooltip, the shared `Tooltip`, reads **Send Feedback**, and so does its `aria-label`. It
-  has the footer's button size and hover (`CHROME_BTN`). On a phone, where the bar leaves out the bell and the light and
-  dark pair, the smiley stays, at the bar's right end.
+  bell, with no label. Its hover card, the shared `HoverCard` that Settings and the bell beside it wear, is titled
+  **Send Feedback** over "Tell us what you like or what's in the way.", and its `aria-label` reads **Send Feedback**. It
+  has the footer's button size and hover (`CHROME_BTN`). On a phone the bar leaves it out, as it does the bell and the
+  light and dark pair, so the tabs have that room: there it is the **Feedback** tile in the Apps drawer
+  ([phone-apps-drawer.md](../011-workbench/phone-apps-drawer.md) "The Apps drawer"), which opens the same window
+  (owner, 2026-12-17: "On mobile move the feedback button from the footer into the mobile menu").
 - **Every landing page** (each product's marketing site, liveworkspace.app's pages, the help centre): wherever the light
   and dark switch floats on the right (the page-edge rail's Appearance card, from `xl`), the smiley sits directly
   under it in the same card, a hairline between them, with the same size and hover as the switch.
@@ -31,7 +34,8 @@ height (its body scrolls), and on a phone a sheet docked to the bottom edge (`ph
    "Tell us what you like or what's in the way.", and the close button.
 2. **How Do You Feel?**: five feelings in one row, in this order, left to right: **Frustrated**, **Confused**,
    **Okay**, **Happy**, **Love It** (owner: "Frustrated on the left, love it on the right"). Each is a face over its
-   name, a toggle button (`aria-pressed`). Pressing one picks it (its face and border take the feeling's colour);
+   name, a toggle button (`aria-pressed`). Pressing one picks it (its face and border take the feeling's colour, a
+   scale from red to green: rose, orange, amber, lime, emerald, so the two ends never read alike);
    pressing the picked one again unpicks it, so none is picked. At most one is picked.
 3. **The explanation**: a free-text box under the label **What's Happening?**, placeholder "What were you doing, and
    what did you expect to happen?". It becomes the card's description as written (owner: "This becomes the
@@ -39,7 +43,8 @@ height (its body scrolls), and on a phone a sheet docked to the bottom edge (`ph
 4. **Show Us** (Optional): a dashed tile, **Capture Part of the Screen**, "Any text is blocked out before it leaves
    your device". It steps the window aside and lays the capture overlay over the page (below). Once taken, the tile
    becomes the preview: the very image that will be sent, "Text hidden. This is exactly what we'll see.", with
-   **Retake** (the overlay again) and **Remove**. While it is drawn the tile says "Blocking Out Text…"; a capture that
+   **Retake** (the overlay again) and **Remove**. While it is drawn the preview's frame stands there already, a spinner
+   where the image will be, with "Blocking Out Text…"; a capture that
    fails says "That part of the screen couldn't be captured. Try again." and the tile stays, so it can be tried again.
 5. **You Can Reply to Me by Email**: a row with the house iOS-style switch (`Switch`), "We'll only use it to answer
    this feedback", off by default. On, an email field opens under it: filled from the account when signed in,
@@ -75,8 +80,10 @@ The window steps aside (closed, its state kept) and a dimmed overlay covers the 
   order (owner: "Cancel should be on the left of whole screen"). On a narrow screen the hint shortens to "Drag to
   choose an area." and below `sm` it is left out, so the buttons stay on one line.
 - **Escape** cancels; **Enter** uses the area. Touch drags as a mouse does.
-- Cancel brings the window back as it was. Whole Screen or Use This Area draws the capture, then brings the window
-  back with the preview.
+- Cancel brings the window back as it was. Whole Screen or Use This Area brings the window back at once, its preview
+  spinning while the capture is drawn behind it (owner, 2026-12-17: "it should popup automatically but with the preview
+  having a spinner"). The window and its dim are left out of the drawing and of the measuring of the page's text, so
+  the capture shows the page alone.
 
 **Redaction, on the device, before anything is sent.** The capture is drawn from the page itself (never the
 screen), with every piece of text painted transparent in the copy being drawn, so no letter is ever in its pixels:

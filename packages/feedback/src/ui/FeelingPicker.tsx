@@ -2,7 +2,8 @@
 
 // How Do You Feel? (liveworkspace/docs/specs/007-community/feedback.md "The window", 2): five faces in one row,
 // Frustrated on the left to Love It on the right, each a toggle button. Pressing one picks it, pressing the picked one
-// unpicks it; at most one is picked. A picked face takes its feeling's colour, on its tint.
+// unpicks it; at most one is picked. A picked face takes its feeling's colour, on its tint: a scale from red to green
+// (rose, orange, amber, lime, emerald), so the two ends never read alike.
 import { FEELINGS, type Feeling } from '../index';
 
 type Face = {
@@ -24,8 +25,8 @@ export const FACES: Record<Feeling, Face> = {
   Confused: {
     eyes: 'M9 9.6v.8M15 9.6v.8',
     mouth: 'M8.8 15.4c.8-.9 1.6-.9 2.4 0s1.6.9 2.4 0 1.6-.9 2.4 0',
-    picked: 'border-violet-600 bg-violet-50 dark:border-violet-400 dark:bg-violet-500/15',
-    ink: 'text-violet-700 dark:text-violet-300',
+    picked: 'border-orange-600 bg-orange-50 dark:border-orange-400 dark:bg-orange-500/15',
+    ink: 'text-orange-700 dark:text-orange-300',
   },
   Okay: {
     eyes: 'M9 9.6v.8M15 9.6v.8',
@@ -36,14 +37,14 @@ export const FACES: Record<Feeling, Face> = {
   Happy: {
     eyes: 'M9 9.6v.8M15 9.6v.8',
     mouth: 'M8.5 14.3c1.2 1.6 5.8 1.6 7 0',
-    picked: 'border-emerald-600 bg-emerald-50 dark:border-emerald-400 dark:bg-emerald-500/15',
-    ink: 'text-emerald-700 dark:text-emerald-300',
+    picked: 'border-lime-600 bg-lime-50 dark:border-lime-400 dark:bg-lime-500/15',
+    ink: 'text-lime-700 dark:text-lime-300',
   },
   'Love It': {
     eyes: 'M7.6 10.4c.6-1 1.9-1 2.5 0M13.9 10.4c.6-1 1.9-1 2.5 0',
     mouth: 'M7.5 13.5c1.4 3.4 7.6 3.4 9 0z',
-    picked: 'border-pink-600 bg-pink-50 dark:border-pink-400 dark:bg-pink-500/15',
-    ink: 'text-pink-700 dark:text-pink-300',
+    picked: 'border-emerald-600 bg-emerald-50 dark:border-emerald-400 dark:bg-emerald-500/15',
+    ink: 'text-emerald-700 dark:text-emerald-300',
   },
 };
 
