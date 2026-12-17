@@ -37,16 +37,20 @@ describe('the bar control', () => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 
-  // liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md: 28px boxes whose pads reach 8px stand 16px
-  // apart on a touch screen (the phone bar's 8px gap and 8px of margin; the sm cluster's 16px margin).
-  it('stands the controls 16px apart on a touch screen, so their 44px pads never overlap', () => {
-    expect(CHROME_TOUCH_GAP.split(' ')).toEqual(['pointer-coarse:ml-2', 'sm:pointer-coarse:ml-4']);
+  // liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md: from sm up, 28px boxes whose 44px pads reach
+  // 8px stand 16px apart; a phone's bar stands them 8px apart (its gap) with 36px-wide pads, so pads never overlap.
+  it('stands the controls 16px apart from sm, 8px on a phone with narrower pads, so pads never overlap', () => {
+    expect(CHROME_TOUCH_GAP.split(' ')).toEqual([
+      'sm:pointer-coarse:ml-4',
+      'max-sm:pointer-coarse:before:-inset-x-1',
+    ]);
     expect(CHROME_BTN.split(' ')).toEqual(
       expect.arrayContaining([
         'relative',
         'touch-target',
-        'pointer-coarse:ml-2',
+        'max-sm:mt-2',
         'sm:pointer-coarse:ml-4',
+        'max-sm:pointer-coarse:before:-inset-x-1',
       ]),
     );
   });
