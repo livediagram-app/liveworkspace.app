@@ -73,7 +73,7 @@ export function TourOfferButton({ labelled = true }: { labelled?: boolean }) {
         aria-expanded={own ? undefined : listOpen}
         aria-label={`Learn, ${label}`}
         data-tour-offer={offer.id}
-        className={`relative touch-target ml-0.5 flex h-7 min-w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-1.5 text-slate-600 transition duration-micro hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:ml-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white ${CHROME_TOUCH_GAP} ${labelled ? 'sm:pl-1 sm:pr-2.5' : ''}`}
+        className={`relative touch-target max-sm:mt-2 flex h-7 min-w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-1.5 text-slate-600 transition duration-micro hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:ml-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white ${CHROME_TOUCH_GAP} ${labelled ? 'sm:pl-1 sm:pr-2.5' : ''}`}
       >
         <span
           aria-hidden

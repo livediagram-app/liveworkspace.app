@@ -13,6 +13,7 @@ import {
   lucideLink,
   lucidePresentation,
   lucideShare2,
+  lucideSmile,
   lucideVideo,
 } from '@liveworkspace/icons/lucide';
 import { CountBadge, DialogCloseButton, Glyph, PictureDisc, lucideGlyph } from '@liveworkspace/ui';
@@ -34,6 +35,7 @@ import { SignInIcon, useSavedLook } from '../AuthControls';
 import { itemNameNow, usePhoneApps } from './phone-apps-store';
 import { inboxBadgeWords, phoneAppsTiles, type PhoneAppsTileId } from './phone-apps-tiles';
 import { PhoneAppsSectionClose, usePhoneAppsSectionNode } from './phone-apps-section';
+import { usePhoneFeedback } from './phone-feedback';
 
 const TILE_ICON = 24;
 const CallGlyph = lucideGlyph(lucideVideo, TILE_ICON);
@@ -41,6 +43,7 @@ const ShareGlyph = lucideGlyph(lucideShare2, TILE_ICON);
 const PresentGlyph = lucideGlyph(lucidePresentation, TILE_ICON);
 const LinkGlyph = lucideGlyph(lucideLink, TILE_ICON);
 const CopyGlyph = lucideGlyph(lucideCopy, TILE_ICON);
+const FeedbackGlyph = lucideGlyph(lucideSmile, TILE_ICON);
 const ChevronGlyph = lucideGlyph(lucideChevronRight, 18);
 
 // An Inbox tray: lucide's set here has none.
@@ -77,6 +80,7 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
   const { source } = useItemCalls();
   const { authLoaded, isSignedIn } = useDeferredAuth();
   const toast = useToast();
+  const openFeedback = usePhoneFeedback();
   const items = APP_ITEMS[app];
   const name =
     itemNameNow(snapshot?.itemName)?.trim() || source?.title?.trim() || `Untitled ${items.noun}`;
@@ -85,6 +89,7 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
     snapshot,
     call: call ? { kind: call.kind } : null,
     signedIn: authLoaded && isSignedIn,
+    feedback: openFeedback !== null,
   });
   // A tile that acts closes the drawer first, so what it opens (a dialog, a toast) is not under the scrim.
   const act = (run: () => void) => () => {
@@ -231,6 +236,23 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
             ) : null}
           </a>
         );
+      case 'feedback':
+        // Send Feedback, out of a phone's footer (phone-apps-drawer.md "The Apps drawer"): its window, as the
+        // footer's smiley opens it elsewhere.
+        return openFeedback ? (
+          <button
+            key={id}
+            type="button"
+            data-apps-tile={id}
+            onClick={act(openFeedback)}
+            className={TILE}
+          >
+            <span className={TILE_GLYPH}>
+              <FeedbackGlyph aria-hidden />
+            </span>
+            Feedback
+          </button>
+        ) : null;
     }
   };
   const section = usePhoneAppsSectionNode();

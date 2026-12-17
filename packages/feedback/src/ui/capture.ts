@@ -9,7 +9,7 @@ import {
   type FeedbackScreenshot,
   type FeedbackScreenshotType,
 } from '../index';
-import { FEEDBACK_UI_ATTR } from './attr';
+import { FEEDBACK_UI_ATTR, isFeedbackUi } from './attr';
 import { mediaBoxes, paintBars, pixelate, textBoxes } from './redact';
 
 export { FEEDBACK_UI_ATTR };
@@ -37,9 +37,9 @@ export function addRedactStyle(clone: Node): void {
   clone.appendChild(style);
 }
 
-/** Leaves Send Feedback's own UI out of the drawing. */
+/** Leaves Send Feedback's own UI out of the drawing: the overlay, and the window with its dim, open while it draws. */
 export const keepInDrawing = (node: Node): boolean =>
-  !(node instanceof Element && node.hasAttribute(FEEDBACK_UI_ATTR));
+  !(node instanceof Element && isFeedbackUi(node));
 
 export type Capture = {
   screenshot: FeedbackScreenshot;

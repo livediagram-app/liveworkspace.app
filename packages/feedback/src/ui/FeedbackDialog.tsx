@@ -38,7 +38,7 @@ export const REFUSED: Record<Exclude<SendOutcome, 'sent'>, string> = {
   failed: "We couldn't send your feedback. Please try again.",
 };
 
-// Two frames: the overlay's removal has painted, so a capture never holds it.
+// Two frames: the overlay's removal and the window's return have painted before the page is measured and drawn.
 const afterPaint = () =>
   new Promise<void>((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
@@ -153,9 +153,10 @@ export function FeedbackDialog({
     );
 
   return (
-    // Closed (its state kept here) while a capture is drawn, so the drawing never holds it.
+    // Back the moment an area is chosen, the preview's spinner showing while the capture is drawn: the drawing and
+    // its measuring leave the window and its dim out (keepInDrawing, isFeedbackUi).
     <Dialog
-      open={phase !== 'capturing'}
+      open
       onClose={close}
       titleId={titleId}
       size="lg"

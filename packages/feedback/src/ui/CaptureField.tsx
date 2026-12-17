@@ -1,9 +1,9 @@
 'use client';
 
 // Show Us (liveworkspace/docs/specs/007-community/feedback.md "The window", 4): with no capture, a dashed tile,
-// Capture Part of the Screen; while one is drawn, the tile says so; with one, the very image that will be sent (a
-// thumbnail beside the words on a phone), "Text hidden. This is exactly what we'll see.", Retake and Remove. A
-// failed capture says so and keeps the tile, to try again.
+// Capture Part of the Screen; with one, the very image that will be sent (a thumbnail beside the words on a phone),
+// "Text hidden. This is exactly what we'll see.", Retake and Remove; while it is drawn, that same frame with a spinner in
+// the image's place and "Blocking Out Text…". A failed capture says so and keeps the tile, to try again.
 import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideScan, lucideShieldCheck } from '@liveworkspace/icons/lucide';
 import type { Capture } from './capture';
@@ -37,53 +37,57 @@ export function CaptureField({
   onRemove: () => void;
   labelId: string;
 }) {
-  if (state.kind === 'kept') {
-    const { capture } = state;
+  if (state.kind === 'kept' || state.kind === 'taking') {
+    // While the capture is drawn the preview stands in its place at once, a spinner where the image will be, so the
+    // window never jumps when the image arrives.
+    const capture = state.kind === 'kept' ? state.capture : null;
     return (
       <div
-        role="group"
+        role={capture ? 'group' : 'status'}
         aria-labelledby={labelId}
-        data-feedback-preview=""
+        aria-busy={capture ? undefined : true}
+        data-feedback-preview={capture ? '' : 'taking'}
         className="overflow-hidden rounded-[10px] border border-slate-200 max-sm:flex dark:border-slate-700"
       >
         <div
           className={`flex h-[132px] items-center justify-center p-3 max-sm:h-[120px] max-sm:w-24 max-sm:shrink-0 max-sm:border-r max-sm:border-slate-200 max-sm:p-2 dark:max-sm:border-slate-700 ${CHECKERS} bg-slate-50 dark:bg-slate-900/60`}
         >
-          <img
-            src={capture.url}
-            alt="The capture that will be sent, its text blocked out"
-            className="max-h-full max-w-full rounded-md object-contain shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10"
-          />
+          {capture ? (
+            <img
+              src={capture.url}
+              alt="The capture that will be sent, its text blocked out"
+              className="max-h-full max-w-full rounded-md object-contain shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="size-6 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600 motion-reduce:animate-none dark:border-brand-500/30 dark:border-t-brand-300"
+            />
+          )}
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-slate-200 py-2 pl-3 pr-2 max-sm:flex-1 max-sm:flex-col max-sm:items-start max-sm:justify-between max-sm:border-t-0 max-sm:py-2.5 dark:border-slate-700">
-          <span className="flex items-start gap-1.5 text-xs leading-4 text-slate-700 dark:text-slate-200">
-            <ShieldIcon className="mt-px shrink-0 text-emerald-700 dark:text-emerald-400" />
-            Text hidden. This is exactly what we'll see.
-          </span>
-          <span className="flex shrink-0 gap-1">
-            <button type="button" className={ACTION} onClick={onCapture}>
-              Retake
-            </button>
-            <button type="button" className={ACTION} onClick={onRemove}>
-              Remove
-            </button>
-          </span>
+        <div className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-200 py-2 pl-3 pr-2 max-sm:flex-1 max-sm:flex-col max-sm:items-start max-sm:justify-between max-sm:border-t-0 max-sm:py-2.5 dark:border-slate-700">
+          {capture ? (
+            <>
+              <span className="flex items-start gap-1.5 text-xs leading-4 text-slate-700 dark:text-slate-200">
+                <ShieldIcon className="mt-px shrink-0 text-emerald-700 dark:text-emerald-400" />
+                Text hidden. This is exactly what we'll see.
+              </span>
+              <span className="flex shrink-0 gap-1">
+                <button type="button" className={ACTION} onClick={onCapture}>
+                  Retake
+                </button>
+                <button type="button" className={ACTION} onClick={onRemove}>
+                  Remove
+                </button>
+              </span>
+            </>
+          ) : (
+            <span className="flex items-start gap-1.5 text-xs leading-4 text-slate-700 dark:text-slate-200">
+              <ShieldIcon className="mt-px shrink-0 text-emerald-700 dark:text-emerald-400" />
+              Blocking Out Text…
+            </span>
+          )}
         </div>
-      </div>
-    );
-  }
-  if (state.kind === 'taking') {
-    return (
-      <div role="status" aria-labelledby={labelId} className={TILE}>
-        <span className={ICON_TILE}>
-          <span
-            aria-hidden="true"
-            className="size-4 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600 motion-reduce:animate-none dark:border-brand-500/30 dark:border-t-brand-300"
-          />
-        </span>
-        <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
-          Blocking Out Text…
-        </span>
       </div>
     );
   }

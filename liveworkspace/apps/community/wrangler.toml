@@ -46,9 +46,9 @@ INDEX_AUDIENCES = "https://livediagram.app/api,https://liveplanner.app/api,https
 # FEEDBACK_WEBHOOK_URL: the Feedback board rule's Incoming Webhook address
 # (https://liveplanner.app/api/hooks/automations/<plan>/<rule>); empty until the rule exists, and every report
 # answers 503 while it is. FEEDBACK_MEDIA_OWNER: the Feedback plan's owner as the media service names it (user_...
-# or team:<id>); empty until filled in by PR, and a report with a screenshot answers 503 while it is.
+# or team:<id>); a report with a screenshot answers 503 while it is empty.
 FEEDBACK_WEBHOOK_URL = "https://liveplanner.app/api/hooks/automations/76e5c7e8-8742-4594-92a7-b3fee8ad2603/d271e498-650d-44d1-96b6-d9e5a5e286bf"
-FEEDBACK_MEDIA_OWNER = ""
+FEEDBACK_MEDIA_OWNER = "team:823b6cee-0b7e-4933-bfbe-ec16bc0968c0"
 
 # Every five minutes: the sweep checks each app's posts checked longest ago against the index, through the app, and the
 # Forum's posts waiting for the check are asked again.

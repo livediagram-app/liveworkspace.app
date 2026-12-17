@@ -5,7 +5,8 @@ Status: shipped (Work Tracker 1815)
 Every editor's footer tab bar (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge) is drawn
 by the same shared parts: the tab (`TabFrame`), the avatars on it (`TabPresenceStack`), Add tab and Connect a File
 (`TabStrip`), and the controls on its right (`CHROME_BTN`, Tools, Settings, Learn). On a touch screen each of
-them is a tap area of at least **44 x 44 px**, and no two of those areas overlap, so a thumb meant for one control
+them is a tap area of at least **44 x 44 px** (on a phone's bar, Add tab, Connect a File and the right-hand controls
+36 x 44, below), and no two of those areas overlap, so a thumb meant for one control
 never opens its neighbour. Each product's touch-targets spec (`docs/specs/004-interface-design/touch-targets.md`) holds
 the general rule (the pad grows, not the control); this spec is the tab bar's part of it, once for every app.
 
@@ -23,10 +24,14 @@ the general rule (the pad grows, not the control); this spec is the tab bar's pa
 - **Pads stand on the strip's foot.** A tab is 40px tall in a 48px strip that clips at its foot (the screen's edge on a
   phone), so a pad centred on a tab's control would lose its bottom 2px there. The tab's controls (the avatars, the
   Tab menu) and Add tab and Connect a File carry `touch-target-foot`, a pad 44px tall from the foot up and 44px wide.
-- **The right-hand controls stand 16px apart.** Learn, Tools and Settings are 28px boxes whose pads reach 8px
-  past them; on a touch screen they stand 16px apart (the phone bar's 8px gap and 8px of margin; from `sm` up the
-  cluster's own 16px margin), so their pads meet edge to edge. The bell and the light and dark switch, shown on a
-  tablet, keep the same spacing. Connect a File, on a tablet, stands 16px off Add tab.
+- **The right-hand controls stand 16px apart, 8px on a phone.** Learn, Tools and Settings are 28px boxes. From `sm` up
+  their pads reach 8px past them and the cluster's own margin stands them 16px apart, so their pads meet edge to edge;
+  the bell and the light and dark switch, shown on a tablet, keep the same spacing, and Connect a File stands 16px off
+  Add tab. A phone's bar gives its tabs that room instead (owner, 2026-12-17: "the spacing between items is too wide,
+  meaning less space for tabs"): its controls, Add tab and Connect a File stand 8px apart, each pad 36px wide and 44px
+  tall, so pads still meet edge to edge and never overlap.
+- **One line on a phone.** Below `sm` the right-hand controls sit 4px lower than the bar's middle, level with the tabs'
+  names, Add tab and Connect a File, which all stand on the strip's foot.
 - **The strip still scrolls.** The extra room makes the open tab a little wider on a phone (about 16px with its menu,
   and the avatars' 44px); the strip scrolls sideways as before, and the bar never scrolls the page.
 

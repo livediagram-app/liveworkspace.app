@@ -4,7 +4,7 @@
 import type { PhoneAppsSnapshot } from './phone-apps-store';
 
 export type PhoneAppsTileId =
-  'explorer' | 'call' | 'share' | 'present' | 'copy-link' | 'make-copy' | 'inbox';
+  'explorer' | 'call' | 'share' | 'present' | 'copy-link' | 'make-copy' | 'inbox' | 'feedback';
 
 export type PhoneAppsCall = { kind: 'start' | 'join'; people?: number } | null;
 
@@ -16,6 +16,8 @@ export type PhoneAppsTilesInput = {
   // The call's action (useItemCallAction): Start for an account that may, Join while one is live.
   call: PhoneAppsCall;
   signedIn: boolean;
+  // Send Feedback is mounted (phone-feedback.ts): its smiley leaves a phone's footer for this tile.
+  feedback?: boolean;
 };
 
 /** The tiles, in the drawer's order. */
@@ -24,6 +26,7 @@ export function phoneAppsTiles({
   snapshot,
   call,
   signedIn,
+  feedback = false,
 }: PhoneAppsTilesInput): PhoneAppsTileId[] {
   const tiles: PhoneAppsTileId[] = ['explorer'];
   if (snapshot?.hasCall && call) tiles.push('call');
@@ -33,6 +36,7 @@ export function phoneAppsTiles({
   if (snapshot && !snapshot.offline) tiles.push('copy-link');
   if (snapshot?.onMakeCopy) tiles.push('make-copy');
   if (signedIn && hasInbox) tiles.push('inbox');
+  if (feedback) tiles.push('feedback');
   return tiles;
 }
 

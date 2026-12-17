@@ -128,12 +128,21 @@ describe('the strip and bar', () => {
   });
 
   // liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md.
-  it('stands the Tab menu’s and Connect a File’s pads on the strip’s foot, Connect a File 16px off Add tab', () => {
+  it('stands the Tab menu’s and Connect a File’s pads on the strip’s foot, Connect a File 16px off Add tab (8px on a phone)', () => {
     expect(classes(TAB_MENU_BUTTON_CLASS)).toEqual(
       expect.arrayContaining(['relative', 'h-6', 'w-6', 'touch-target-foot']),
     );
     expect(classes(TAB_CONNECT_CLASS)).toEqual(
-      expect.arrayContaining(['relative', 'touch-target-foot', 'pointer-coarse:ml-4']),
+      expect.arrayContaining([
+        'relative',
+        'touch-target-foot',
+        'sm:pointer-coarse:ml-4',
+        'max-sm:pointer-coarse:ml-2',
+        'max-sm:pointer-coarse:before:-inset-x-1',
+      ]),
+    );
+    expect(classes(TAB_ADD_CLASS)).toEqual(
+      expect.arrayContaining(['touch-target-foot', 'max-sm:pointer-coarse:before:-inset-x-1']),
     );
   });
 
