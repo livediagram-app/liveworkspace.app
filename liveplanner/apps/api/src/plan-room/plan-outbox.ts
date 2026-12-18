@@ -38,7 +38,12 @@ import { cardsPushOf, noteKnownPeople } from './plan-cards-push';
 import { projectStatsSql } from '../db/tab-stats';
 import { isEmptyCount, type ContentSummary } from '@liveworkspace/index-app';
 import { pushFormInbox } from '../forms/form-inbox';
-import { IMAGES_OUTBOX_KIND, pushImageRefs } from './image-refs';
+import {
+  IMAGES_OUTBOX_KIND,
+  LEFT_BEHIND_KEY,
+  noteLeftBehindImages,
+  pushImageRefs,
+} from './image-refs';
 import { pushCopyClaims } from './copy-image-claims';
 import { stampImageReleases } from './image-release';
 import { indexAppClient } from '../index-service';
@@ -242,7 +247,8 @@ export async function drainOutbox(
   const now = Date.now();
   const all = dueOutboxRows(await readOutbox(env.PLAN_DB, PLAN_OUTBOX, planId), now);
   // The pictures the cards hold go to the media service (image-refs.ts), the rest to the index.
-  const imageKeys = all.filter((r) => r.kind === IMAGES_OUTBOX_KIND).map((r) => r.id);
+  const imageRows = all.filter((r) => r.kind === IMAGES_OUTBOX_KIND);
+  const imageKeys = imageRows.map((r) => r.id);
   const rows = all.filter((r) => r.kind !== IMAGES_OUTBOX_KIND);
   const formStmts: D1PreparedStatement[] = [];
   const formTabs: string[] = [];
@@ -297,6 +303,12 @@ export async function drainOutbox(
       // this report drops can be released.
       pushes += await pushCopyClaims(env, planId);
       if (await pushImageRefs(env, planId)) pushes++;
+      // Once, after Work Tracker 1904 (schema step 51): what deleted cards left behind is noted for release, and
+      // waits its grace with the rest below.
+      if (imageRows.some((r) => r.key === LEFT_BEHIND_KEY)) {
+        const noted = await noteLeftBehindImages(env, planId, now);
+        if (noted > 0) console.info('[media] left-behind pictures noted', { planId, noted });
+      }
       done.push(...imageKeys);
       // The service has the plan's set now, so each picture a card dropped since waits its grace from here
       // (image-release.ts).
