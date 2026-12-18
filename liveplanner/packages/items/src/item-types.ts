@@ -175,6 +175,10 @@ export interface CustomFieldDef {
   linkType?: string;
   // Every card type a Card field may link to, `linkType` first, when there is more than one (linkTypesOf).
   linkTypes?: readonly string[];
+  // A Card field linking to another plan's cards (docs/specs/026-plan/item-types.md "Card fields across plans"):
+  // that plan's id. Its `linkType`/`linkTypes` are then that plan's types and its values that plan's card ids.
+  // Absent: this plan (cross-plan-links.ts).
+  linkPlan?: string;
   // A Currency field's ISO 4217 code ("GBP"); CURRENCY_DEFAULT when absent.
   currency?: string;
   // A Calculated field's calculation (calculated-fields.ts).
@@ -213,13 +217,28 @@ export interface CustomFieldDef {
   blocks?: boolean;
 }
 
+// A plan id as a cross-plan Card field stores it (`linkPlan`): the index's item ids, never anything a path could
+// misread.
+export const PLAN_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
 // The most card types one Card field links to: every type the catalogue can hold (ITEM_TYPES_MAX).
 export const CARD_LINK_TYPES_MAX = 32;
 
 // The card types a Card field links to (docs/specs/026-plan/item-types.md "Card fields"): `linkTypes` when it holds
 // `linkType`, else `linkType` alone, so a field saved before (no `linkTypes`), or one an older editor re-pointed by
 // changing `linkType` alone, reads as its `linkType`. None for a field that is no Card field.
+//
+// A field linking to another plan's cards (`linkPlan`) links to none of THIS plan's types, so every same-plan reader
+// (candidates, children, Linked as, lanes, merge, Rollups) leaves it out with no check of its own; its stored types
+// are storedLinkTypesOf's.
 export function linkTypesOf(
+  field: Pick<CustomFieldDef, 'linkType' | 'linkTypes' | 'linkPlan'>,
+): readonly string[] {
+  return field.linkPlan ? [] : storedLinkTypesOf(field);
+}
+
+// A Card field's card types as stored, whichever plan they belong to (the type editor, agents, the catalogue).
+export function storedLinkTypesOf(
   field: Pick<CustomFieldDef, 'linkType' | 'linkTypes'>,
 ): readonly string[] {
   const first = field.linkType;

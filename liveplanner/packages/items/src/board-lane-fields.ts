@@ -163,6 +163,8 @@ function everyLaneField(types: readonly ItemTypeDef[], withMulti = false): LaneF
         continue;
       }
       if (!GROUPING_KINDS.has(c.kind) || !t.fields.includes(c.id)) continue;
+      // Another plan's cards are no rows of this plan (item-types.md "Card fields across plans").
+      if (c.kind === 'card' && c.linkPlan) continue;
       if (out.some((f) => f.id === c.id)) continue;
       out.push({
         id: c.id,

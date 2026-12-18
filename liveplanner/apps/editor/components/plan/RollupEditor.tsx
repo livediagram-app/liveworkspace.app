@@ -17,6 +17,8 @@ import {
   isRollupField,
   lookupSourceOptions,
   lookupThroughOptions,
+  crossPlanCalcRefusal,
+  crossPlanFieldsOf,
   rollupChildTypes,
   rollupSettings,
   rollupSourceOptions,
@@ -110,6 +112,7 @@ export function RollupEditor({
   const through = rollup
     ? rollupThroughOptions(type.id, types)
     : lookupThroughOptions(type).filter((o) => o.id !== field.id);
+  const crossPlan = rollup ? undefined : crossPlanFieldsOf(type)[0];
   const sources = rollup
     ? rollupSourceOptions(field, type.id, types)
     : lookupSourceOptions(field.through, type, types);
@@ -219,6 +222,11 @@ export function RollupEditor({
       <p id={`${ids}-line`} role="status" className={LINE}>
         {line}
       </p>
+      {/* A Card field linking to another plan is never offered to read through, and says why (item-types.md
+          "Calculations stay within one plan"). */}
+      {!rollup && crossPlan ? (
+        <p className={LINE}>{crossPlanCalcRefusal(crossPlan.label)}</p>
+      ) : null}
     </div>
   );
 }

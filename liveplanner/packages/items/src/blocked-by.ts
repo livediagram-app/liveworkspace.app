@@ -32,11 +32,14 @@ export function blocksFieldsOf(type: ItemTypeDef): CustomFieldDef[] {
 export const hasBlocksFields = (types: readonly ItemTypeDef[]): boolean =>
   types.some((t) => blocksFieldsOf(t).length > 0);
 
-// Every card id a card's Blocks fields hold, each once, in field then list order, never the card itself.
+// Every card id a card's Blocks fields hold, each once, in field then list order, never the card itself; only this
+// plan's (a cross-plan Blocked By field's cards are another plan's, item-types.md "Blocked By across plans").
 export function blockerIdsOf(item: Pick<Item, 'id' | 'fields'>, type: ItemTypeDef): string[] {
   const out: string[] = [];
-  for (const f of blocksFieldsOf(type))
+  for (const f of blocksFieldsOf(type)) {
+    if (f.linkPlan) continue;
     for (const id of linkedCardIds(item, f)) if (id !== item.id && !out.includes(id)) out.push(id);
+  }
   return out;
 }
 
@@ -72,10 +75,15 @@ export interface BlockingIndex {
 
 const live = (it: Item | undefined): it is Item => !!it && !isTrashed(it) && !isArchived(it);
 
+// A cross-plan blocker's state as its plan's brief reads it (item-types.md "Blocked By across plans"): true while
+// it is open, false once done, null when it is ignored (not read yet, unreadable, missing, archived or in the Trash).
+export type ExternalBlocker = (plan: string, id: string) => boolean | null;
+
 export function blockingIndexOf(
   items: Iterable<Item>,
   types: readonly ItemTypeDef[],
   isDone: IsDone,
+  external?: ExternalBlocker,
 ): BlockingIndex {
   const blockers = new Map<string, Item[]>();
   const blocks = new Map<string, Item[]>();
@@ -97,6 +105,11 @@ export function blockingIndexOf(
     let count = 0;
     for (const f of fields)
       for (const id of linkedCardIds(it, f)) {
+        // Another plan's card: open or not as its brief says; it never joins this plan's lists.
+        if (f.linkPlan) {
+          if (external?.(f.linkPlan, id) === true) count += 1;
+          continue;
+        }
         const b = byId.get(id);
         if (id === it.id || !live(b) || mine.includes(b)) continue;
         mine.push(b);

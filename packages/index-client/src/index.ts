@@ -7,6 +7,7 @@ export * from './client';
 export * from './empty-trash';
 export * from './create-or-resume';
 export * from './grant';
+export * from './item-scope';
 export * from './notices';
 export * from './standing';
 export * from './item-title';

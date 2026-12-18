@@ -10,6 +10,7 @@ import {
   type ItemTypeDef,
 } from './item-types';
 import { formulaScopeOf, type FormulaField } from './formula/references';
+import { crossPlanCalcRefusal, isCrossPlanField } from './cross-plan-links';
 import type { FormulaResult } from './formula/limits';
 
 export const AGGREGATE_LABELS: Readonly<Record<Aggregate, string>> = {
@@ -137,7 +138,7 @@ export function lookupThroughOptions(
   type: Pick<ItemTypeDef, 'fields' | 'custom'>,
 ): ThroughOption[] {
   return (type.custom ?? [])
-    .filter((c) => c.kind === 'card' && type.fields.includes(c.id))
+    .filter((c) => c.kind === 'card' && type.fields.includes(c.id) && !isCrossPlanField(c))
     .map((c) => ({ id: c.id, label: c.label }));
 }
 
@@ -236,9 +237,13 @@ export function rollupProblem(
       ? null
       : GONE_PROBLEM;
   }
-  if (isLookupField(field))
+  if (isLookupField(field)) {
+    // Through a Card field linking to another plan (item-types.md "Calculations stay within one plan").
+    const via = (type.custom ?? []).find((c) => c.id === field.through);
+    if (isCrossPlanField(via)) return crossPlanCalcRefusal(via!.label);
     return lookupSourceOptions(field.through, type, types).some((f) => f.id === field.source)
       ? null
       : GONE_PROBLEM;
+  }
   return null;
 }

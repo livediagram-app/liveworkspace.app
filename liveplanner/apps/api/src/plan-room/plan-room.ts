@@ -16,7 +16,7 @@ import * as sources from './plan-room-sources';
 import { planSendHere, sourceChangedHere } from './plan-send-door';
 import { roomFetch } from './plan-room-fetch';
 import { DurableObject } from 'cloudflare:workers';
-import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@liveplanner/api-schema';
+import { ROOM_PING, ROOM_PONG } from '@liveplanner/api-schema';
 import { RoomParticipantWrites } from '../room-participant';
 import type { RoomScopedStructure } from '../room-scoped-structure';
 import { RoomLedgerStore } from '@liveworkspace/api-kit/room-ledger-store';
@@ -97,11 +97,12 @@ import {
   grantImageHere,
   roomSheetWatches,
   roomSentCards,
+  roomCrossPlanLinks,
   roomPlanViews,
   takeHeadHere,
 } from './plan-room-doors';
 import type { UploadTicket } from './image-upload-tickets';
-import { renewGrant, acceptSession } from './plan-room-grants';
+import { renewGrant, acceptSession, type SessionArgs } from './plan-room-grants';
 import { broadcast, broadcastSystemOp, broadcastOrderedSystemOp } from './plan-room-sockets';
 import { webSocketMessage } from './plan-room-frames';
 import type { HookAnswer, HookCall } from './automations/automation-incoming';
@@ -114,6 +115,9 @@ import { restoreRoom } from './plan-room-restore';
 import type { FeedRoomAnswer, FeedRoomCall } from '../calendar/feed-room';
 import type { SheetWatches } from './sheet-watchers';
 import type { SentCards } from './sent-cards';
+import { recordBackLinks, type BackLinkChange, type CrossPlanLinks } from './cross-plan-links';
+import { cardBriefsById } from './card-briefs';
+import type { CardBriefsResponse } from '@liveplanner/api-schema';
 import type { PlanViews } from './plan-views';
 import { planDiagramHere } from './plan-diagram-door';
 import type {
@@ -215,6 +219,7 @@ export class PlanRoom extends DurableObject<Env> {
   readonly sheetWatches: SheetWatches;
   // Cards sent from other apps, their changes told to the index for the sources' chips (sent-cards.ts).
   readonly sentCards: SentCards;
+  readonly crossPlanLinks: CrossPlanLinks;
   // Live diagrams drawn from this plan's boards, redrawn as its cards change (plan-views.ts, View As Diagram).
   readonly planViews: PlanViews;
   // When the plan was purged (plan-room-purged.ts): null when it is not, undefined until read.
@@ -300,6 +305,7 @@ export class PlanRoom extends DurableObject<Env> {
     this.ledger = new RoomLedgerStore(state.storage, LEDGER_RULES);
     this.sheetWatches = roomSheetWatches(this);
     this.sentCards = roomSentCards(this);
+    this.crossPlanLinks = roomCrossPlanLinks(this);
     this.planViews = roomPlanViews(this);
     this.head = roomHead(this);
     this.participantWrites = roomParticipantWrites(this);
@@ -591,6 +597,28 @@ export class PlanRoom extends DurableObject<Env> {
     return threadsRelayed(this, planId, relay);
   }
 
+  // ---------- RPC: Card fields across plans (item-types.md "Card fields across plans") -----------------------------
+
+  // Another plan's cards now link to (or no longer link to) cards here: its back-links recorded. A plan holding
+  // nothing records nothing.
+  async crossPlanLinked(
+    planId: string,
+    from: string,
+    adds: BackLinkChange[],
+    removes: BackLinkChange[],
+  ): Promise<void> {
+    if (this.holdsNothing()) return;
+    this.bindPlan(planId);
+    await recordBackLinks(this.requireEnv(), from, adds, removes);
+  }
+
+  // The briefs of `ids` here: the api's check that a write's added links name cards of this plan.
+  async cardBriefs(planId: string, ids: string[]): Promise<CardBriefsResponse | null> {
+    if (this.holdsNothing()) return null;
+    this.bindPlan(planId);
+    return cardBriefsById(this.requireEnv(), planId, ids);
+  }
+
   // ---------- RPC: token doors (automation-incoming, automation-addresses, github-room, feed-room, roadmap-room) ---
 
   // A rule's step from another app on this plan (its author's grant checked by the internal door), and what its
@@ -682,45 +710,9 @@ export class PlanRoom extends DurableObject<Env> {
     return renewGrant(this, ws, ticket);
   }
 
-  acceptSession(
-    ws: WebSocket,
-    verifiedRole?: AccessLevel,
-    tabScope: string | null = null,
-    shareCode: string | null = null,
-    personTag: string | null = null,
-    workbenchPairing: string | null = null,
-    adderKey: string | null = null,
-    projectId: string | null = null,
-    grantExp: number | null = null,
-    account = false,
-    tabShowsAll = false,
-    // The session's collab key (X-Verified-Collab-Key, docs/specs/013-workspace/share-roles.md "The collab key"):
-    // none mints one for this socket.
-    collabKey: string | null = null,
-    // The person stamped on its reactions (X-Verified-Reaction-Person,
-    // docs/specs/012-collaboration/comment-reactions.md).
-    reactionPerson: string | null = null,
-    // The API token whose ticket opened it (X-Verified-Api-Token, public-api-and-tokens.md "Revoking a token"):
-    // revoking the token closes it.
-    apiToken: string | null = null,
-  ): void {
-    acceptSession(
-      this,
-      ws,
-      verifiedRole,
-      tabScope,
-      shareCode,
-      personTag,
-      workbenchPairing,
-      adderKey,
-      projectId,
-      grantExp,
-      account,
-      tabShowsAll,
-      collabKey,
-      reactionPerson,
-      apiToken,
-    );
+  // A socket the worker verified, with the session its headers name (plan-room-grants.ts acceptSession).
+  acceptSession(...args: SessionArgs): void {
+    acceptSession(this, ...args);
   }
 
   // Read a socket's session attachment (room-session.ts); frames from a null one are dropped.
@@ -755,6 +747,7 @@ export class PlanRoom extends DurableObject<Env> {
   broadcastOrderedSystemOp(op: unknown): void {
     broadcastOrderedSystemOp(this, op);
     this.sentCards.changed(op);
+    this.crossPlanLinks.changed(op);
     this.planViews.changed(op);
   }
 

@@ -57,9 +57,10 @@ import { SentCards } from './sent-cards';
 import { listItems } from '../db/items';
 import { PlanViews } from './plan-views';
 import { boardGraph, readBoard } from './plan-diagram-door';
-import { planOutline, typesOf, type PlanGraph } from '@liveplanner/items';
-import { planTabs } from '../routes/plan-route';
-import { readAutomationPlan } from './automations/automation-plan';
+import { typesOf, type PlanGraph } from '@liveplanner/items';
+import { readCardPlaces } from './card-places';
+import { CrossPlanLinks } from './cross-plan-links';
+import { planRoom } from '../plan-client';
 import { ensureSchema, noteWrite } from './plan-room-content';
 import { closeSessionsOfChangedLink } from './plan-room-sockets';
 import { clearAgentsFor } from './plan-room-presence';
@@ -546,21 +547,23 @@ export function roomSentCards(room: PlanRoom): SentCards {
     async () => {
       const env = room.roomEnv;
       const planId = room.planId;
-      if (!env || !planId) return null;
-      const [head, tabs, plan] = await Promise.all([
-        readPlanOutline(env, planId),
-        planTabs({ env }, planId, null),
-        readAutomationPlan(env, planId),
-      ]);
-      const names = new Map<string, string>();
-      for (const board of planOutline(tabs, head.itemTypes).boards)
-        for (const c of board.columns) if (!names.has(c.status)) names.set(c.status, c.name);
-      return {
-        columnOf: (status) => (status !== undefined ? (names.get(status) ?? '') : ''),
-        isDone: plan.isDone,
-      };
+      return env && planId ? readCardPlaces(env, planId) : null;
     },
     () => (room.roomEnv ? indexAppClient(room.roomEnv) : null),
+  );
+}
+
+// Back-links across plans (cross-plan-links.ts): each linked plan told over its room's RPC.
+export function roomCrossPlanLinks(room: PlanRoom): CrossPlanLinks {
+  return new CrossPlanLinks(
+    () => room.roomEnv,
+    () => room.planId,
+    () => {
+      const env = room.roomEnv;
+      return env
+        ? (plan, from, adds, removes) => planRoom(env, plan).crossPlanLinked(from, adds, removes)
+        : null;
+    },
   );
 }
 

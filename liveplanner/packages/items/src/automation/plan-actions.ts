@@ -41,6 +41,7 @@ import {
 import { colourFieldOf } from '../item-colour';
 import { isTrashed } from '../board-model';
 import { blockingCycleOf, isBlocksField } from '../blocked-by';
+import { crossPlanRuleRefusal, isCrossPlanField } from '../cross-plan-links';
 import { cardRefOrKey } from '../card-prefix';
 import { linkedCardIds } from '../several-values';
 import { validateFields } from '../fields';
@@ -159,6 +160,7 @@ function setField(a: Extract<AutomationAction, { kind: 'set_field' | 'clear_fiel
   if (a.kind === 'set_field' && !typeHasField(type, a.field))
     return plan.line(setFieldLacked(type.label, name));
   if (def?.kind === 'calculated' || def?.calculation) fail(`${name} is worked out, never set`);
+  if (isCrossPlanField(def)) fail(crossPlanRuleRefusal(def!.label));
   // Time Spent's entries, a Votes tally and a Comments field change without a write: a rule never writes them.
   if (def && changeNeverHeard(def))
     fail(`${name} is never ${a.kind === 'set_field' ? 'set' : 'cleared'} by a rule`);
@@ -355,6 +357,7 @@ function createCard(a: Extract<AutomationAction, { kind: 'create_card' }>, w: Wa
   if (a.linkField) {
     const def = type.custom?.find((f) => f.id === a.linkField && f.kind === 'card');
     if (!def) return noCardField(a.linkField, type.label, w);
+    if (isCrossPlanField(def)) fail(crossPlanRuleRefusal(def.label));
     fields[a.linkField] = def.multiple ? [plan.card.id] : plan.card.id;
   }
   const empty = fillCreated(a, fields, type, w);
@@ -500,6 +503,7 @@ function linkCard(a: Extract<AutomationAction, { kind: 'link_card' }>, w: Walk) 
   const { plan, ctx, type } = w;
   const def = type.custom?.find((f) => f.id === a.field && f.kind === 'card');
   if (!def || !type.fields.includes(def.id)) return noCardField(a.field, type.label, w);
+  if (isCrossPlanField(def)) fail(crossPlanRuleRefusal(def.label));
   const chosen = 'card' in a.to ? a.to.card : undefined;
   const to =
     chosen === undefined ? w.values.trigger?.card : ctx.items?.find((i) => i.id === chosen);

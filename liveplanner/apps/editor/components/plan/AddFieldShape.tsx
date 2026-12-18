@@ -15,7 +15,6 @@ import {
   isLookupField,
   isRollupField,
   linkTypesOf,
-  withLinkTypes,
   type CustomFieldDef,
   type ItemFieldId,
   type ItemTypeDef,
@@ -42,7 +41,8 @@ import {
   FieldSwitches,
   NotifiesSwitch,
 } from './ItemTypeFieldForms';
-import { LinksToPicker, linkTypeNames } from './LinksToPicker';
+import { linkTypeNames } from './LinksToPicker';
+import { LinkPlanField } from './cross-plan/LinkPlanPicker';
 import { FormulaEditor, type FormulaDraft } from './FormulaEditor';
 import { RollupEditor } from './RollupEditor';
 
@@ -57,7 +57,9 @@ export function addedField(field: NewField): NewField {
     label: field.label.trim(),
     ...(hasOptions(field.kind) ? {} : { options: undefined }),
     ...(field.kind === 'rating' ? {} : { scale: undefined }),
-    ...(field.kind === 'card' ? {} : { linkType: undefined, linkTypes: undefined }),
+    ...(field.kind === 'card'
+      ? {}
+      : { linkType: undefined, linkTypes: undefined, linkPlan: undefined }),
     ...(field.kind === 'currency' || (hasResult(field) && field.result === 'currency')
       ? {}
       : { currency: undefined }),
@@ -421,13 +423,11 @@ function ShapeOwn({
         </div>
       ) : null}
       {kind === 'card' ? (
-        <div className="flex flex-col gap-1">
-          <span className={LABEL}>Links To</span>
-          <LinksToPicker
-            value={linkTypesOf(field)}
-            onChange={(next) => onChange(withLinkTypes(field, next))}
-          />
-        </div>
+        <LinkPlanField
+          labelled
+          field={field}
+          onChange={(patch) => onChange({ ...field, ...patch })}
+        />
       ) : null}
       {pickOf(field) === 'calculated' ? (
         <div className="flex flex-col gap-1">
@@ -462,9 +462,12 @@ function ShapeOwn({
         <AddFieldTryIt
           field={field}
           linkLabel={
-            linkTypeNames(
-              linkTypesOf(field).map((id) => types.find((t) => t.id === id)?.label ?? id),
-            ) || undefined
+            // A field in another plan names its types there in its own form, not here.
+            (!field.linkPlan &&
+              linkTypeNames(
+                linkTypesOf(field).map((id) => types.find((t) => t.id === id)?.label ?? id),
+              )) ||
+            undefined
           }
           required={field.required === true && canBeRequired(field.kind)}
         />

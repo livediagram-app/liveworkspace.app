@@ -33,6 +33,7 @@ import { accentOn, type PlanPalette } from './plan-palette';
 import { PlanTypeGlyph } from './plan-type-glyph';
 import { ColourDot } from './ColourSwatches';
 import { CommentsPill, LATE_COLOUR, MetaPill } from './plan-card-parts';
+import { CrossPlanFacePill } from './cross-plan/CrossPlanFacePill';
 
 type CustomBitContext = {
   item: Item;
@@ -79,6 +80,18 @@ export function customFieldBit(
       <PercentChip key={f} name={def.label} value={share} palette={palette} />
     );
   }
+  // A Card field linking to another plan's cards reads their refs as that plan's briefs say (item-types.md "Card
+  // fields across plans").
+  if (def?.kind === 'card' && def.linkPlan)
+    return (
+      <CrossPlanFacePill
+        key={f}
+        def={def}
+        ids={fieldCardIds(def, item.fields[def.id])}
+        ownerId={plan?.itemsScope?.ownerId ?? ''}
+        palette={palette}
+      />
+    );
   // A Card field that holds several reads its linked cards' numbers (item-types.md "Holds Several").
   if (def?.kind === 'card' && holdsSeveral(def))
     return plan ? (

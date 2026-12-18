@@ -7,6 +7,7 @@
 // doesn’t show, when the card keeps any); on a phone it is one column and Details becomes the last tab. It opens on the
 // type's first tab. Every field saves as it changes. It follows the item wherever someone moves it, and closes if
 // someone deletes it.
+import { CrossPlanBackLinks } from './cross-plan/CrossPlanBackLinks';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { SparkleIcon, Tooltip } from '@liveplanner/ui';
@@ -418,6 +419,10 @@ function ItemPanelContent({
   // What a type's own tab adds before its Comments: the Blocked By sections on the first, the Linked as sections on
   // one named Linked Cards (both when the first is that one).
   const inserted = (id: string): ReactNode[] => [
+    // The cards of other plans linking here (item-types.md "Back-links"), drawn only when there is a row to show.
+    ...(id === firstTabId && !practice && !sample
+      ? [<CrossPlanBackLinks key="back-links" scope={plan?.itemsScope} itemId={item.id} />]
+      : []),
     ...(id === firstTabId && blockedOnFirst
       ? [
           <BlockedBySections
