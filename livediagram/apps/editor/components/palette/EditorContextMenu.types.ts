@@ -32,6 +32,7 @@ import type {
   IconAnimation,
   IconPosition,
   IconSize,
+  IconMode,
   IconWeight,
   Padding,
   TextAlignX,
@@ -410,6 +411,9 @@ export type EditorContextMenuProps = {
   // Commit + hover-preview pair.
   onSetIconWeight: (weight: IconWeight) => void;
   onPreviewIconWeight: (weight: IconWeight) => void;
+  // Acts As (docs/specs/004-interface-design/iconography.md "Acts as a shape"): an Icons glyph as an icon or a shape,
+  // for the element or every line-art icon of the selection, one history step.
+  onSetIconMode: (mode: IconMode) => void;
   // Whole-element text alignment (the same 3x3 grid as the text toolbar's
   // alignment dropdown — surfaced in both places for discovery, docs/specs/008-canvas/canvas-and-palette.md).
   // Commit + hover-preview pair.

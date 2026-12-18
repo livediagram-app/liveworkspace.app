@@ -1,4 +1,4 @@
-import { layerSnapTargets } from '@livediagram/document';
+import { ICON_SHAPE_DROP_PX, layerSnapTargets, withIconMode } from '@livediagram/document';
 import {
   defaultSessionConfig,
   eventStormingNote,
@@ -275,6 +275,19 @@ export function buildDrawnComponent(
 // armed-time selection's size, else the factory default; circle/diamond stay
 // square); a real drag sizes it to the dragged box (16px floor). Mirrors the
 // arrow branch's stray-click handling.
+// A glyph dropped with Drop as Shape on (docs/specs/004-interface-design/iconography.md "Acts as a shape"): acting as
+// a shape, its label in the middle, at the Shape drop size (aspect-locked, as createShape('icon') makes it). A glyph
+// that does not take the mode (a Technology mark) drops as an icon whatever the switch says.
+export function iconDropAsShape<E extends Element>(
+  el: E,
+  intent: { kind: string; iconId?: string; iconMode?: 'shape' },
+): E {
+  if (intent.kind !== 'icon' || intent.iconMode !== 'shape' || el.type !== 'shape') return el;
+  const shaped = withIconMode({ ...el, iconId: intent.iconId }, 'shape');
+  if (shaped.iconMode !== 'shape') return el;
+  return { ...shaped, width: ICON_SHAPE_DROP_PX, height: ICON_SHAPE_DROP_PX } as E;
+}
+
 export function buildDrawnBoxed(
   intent: Extract<
     PendingDraw,
@@ -296,7 +309,10 @@ export function buildDrawnBoxed(
   const esBoardSticky = intent.type === 'sticky' && isEventStormingTab(activeTab);
   const base =
     intent.type === 'shape'
-      ? applyShapeVariant(createShape(intent.kind, startX, startY), intent.variant)
+      ? iconDropAsShape(
+          applyShapeVariant(createShape(intent.kind, startX, startY), intent.variant),
+          intent,
+        )
       : intent.type === 'text'
         ? createText(startX, startY)
         : intent.type === 'sticky'

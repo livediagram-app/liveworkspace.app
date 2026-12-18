@@ -44,6 +44,9 @@ export type PendingDraw =
       type: 'shape';
       kind: ShapeKind;
       iconId?: string;
+      // The Icons panel's Drop as Shape (docs/specs/004-interface-design/iconography.md "Acts as a shape"): the
+      // glyph lands acting as a shape.
+      iconMode?: 'shape';
       stickerId?: string;
       label?: string;
       session?: SessionTool;

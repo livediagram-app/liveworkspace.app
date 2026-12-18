@@ -218,7 +218,7 @@ describe('ToolbarPalette', () => {
     show({ mode: 'workshop' });
     const popover = openFlyout('Icons');
     expect(document.activeElement).toBe(
-      within(popover).getByPlaceholderText('Search icons and stickers'),
+      within(popover).getByLabelText('Search icons and stickers'),
     );
   });
 
@@ -234,7 +234,7 @@ describe('ToolbarPalette', () => {
       show({ mode: 'workshop' });
       const popover = openFlyout('Icons');
       expect(document.activeElement).not.toBe(
-        within(popover).getByPlaceholderText('Search icons and stickers'),
+        within(popover).getByLabelText('Search icons and stickers'),
       );
     } finally {
       vi.unstubAllGlobals();
@@ -246,7 +246,7 @@ describe('ToolbarPalette', () => {
     openFlyout('Icons');
     fireEvent.click(screen.getByRole('button', { name: 'Shapes' }));
     expect(within(flyout()!).getByRole('button', { name: 'Square' })).toBeTruthy();
-    expect(within(flyout()!).queryByPlaceholderText('Search icons and stickers')).toBeNull();
+    expect(within(flyout()!).queryByLabelText('Search icons and stickers')).toBeNull();
   });
 
   it('closes the flyout on Escape', () => {

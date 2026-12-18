@@ -11,4 +11,6 @@ export const { IconsCategoryTab } = createIconsCategoryTab({
   StickerGrid,
   iconBrowseGroups,
   stickerBrowseGroups,
+  // The create path reads the drop mode (useElementCreation), so the Icons side offers Drop as Shape.
+  dropAsShape: true,
 });

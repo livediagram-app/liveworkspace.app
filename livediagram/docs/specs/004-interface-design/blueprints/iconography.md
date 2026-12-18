@@ -153,7 +153,7 @@ export function iconShapeMarkup(prims: readonly IconPrim[]): string; // open pri
 ## Observability
 
 - Weight change: `track('Element', 'Changed', 'IconWeight')`, the pair every style commit uses (`commitStyle` in `useStylePreview`).
-- Mode change: `track('Element', 'Changed', 'IconMode')` through the same `commitStyle`. The panel switch: `track('UI', 'Toggled', 'IconDropMode')`.
+- Mode change: `track('Element', 'Changed', 'IconMode')` through the same `commitStyle`.
 - The vendor script logs `vendor-lucide: wrote <n> glyphs from lucide-static@<version>`.
 - The centring test failure names the file, the export and the offset in px.
 

@@ -26,7 +26,8 @@ import {
 import { takeInsertionSlot } from '@/lib/insertion-preview';
 import type { InsertionSlot } from '@/lib/insert-between';
 import { getTechIcon, isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
-import { buildDrawnBoxed } from '@/lib/draw-commit';
+import { buildDrawnBoxed, iconDropAsShape } from '@/lib/draw-commit';
+import { readIconDropMode } from '@liveworkspace/workbench/components/palette/icon-drop-mode';
 import { getSticker, stickerDropSize } from '@liveworkspace/workbench/lib/stickers';
 import { track, titleCaseType } from '@/lib/telemetry';
 import type { AddShapeOptions, PendingDraw } from '@/lib/draw-mode';
@@ -145,7 +146,13 @@ export function useElementCreation(opts: {
     // Standalone icon: arm a draw-to-size gesture (tap to drop, drag to
     // size) just like a shape, carrying the glyph id. Telemetry fires on
     // commit (see useShapeDrawing.commitDraw).
-    beginDraw({ type: 'shape', kind: 'icon', iconId });
+    beginDraw({
+      type: 'shape',
+      kind: 'icon',
+      iconId,
+      // The Icons panel's Drop as Shape (docs/specs/004-interface-design/iconography.md "Acts as a shape").
+      ...(readIconDropMode() === 'shape' ? { iconMode: 'shape' as const } : {}),
+    });
   };
 
   // Sticker (docs/specs/010-palette/stickers.md). Its own shape kind, so unlike addIcon there is no
@@ -355,7 +362,12 @@ export function useElementCreation(opts: {
       (x, y) =>
         iconId
           ? {
-              ...createShape('icon', x, y),
+              // Drop as Shape (iconography.md "Acts as a shape"), when on and the glyph takes it.
+              ...iconDropAsShape(createShape('icon', x, y), {
+                kind: 'icon',
+                iconId,
+                ...(readIconDropMode() === 'shape' ? { iconMode: 'shape' as const } : {}),
+              }),
               iconId,
               // The four animated glyphs arrive already moving (docs/specs/008-canvas/canvas-and-palette.md),
               // same as the draw path.

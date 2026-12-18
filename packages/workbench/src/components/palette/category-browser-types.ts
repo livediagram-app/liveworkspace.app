@@ -27,6 +27,9 @@ export type CategoryBrowserProps<T> = {
   loadingMessage?: string;
   // A control beside the search box: the Icons category's Icons | Stickers switch (IconsCategoryTab).
   searchAccessory?: ReactNode;
+  // A row at the bottom of the items side (the rail's right pane, or under the drill-in browse's items): the Icons
+  // category's Drop as Shape switch (IconsCategoryTab). The gallery above it is unchanged.
+  itemsFooter?: ReactNode;
 };
 
 /** The editor's browse component, generic over what its groups hold. */

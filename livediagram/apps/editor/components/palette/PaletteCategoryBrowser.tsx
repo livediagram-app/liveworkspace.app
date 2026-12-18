@@ -91,6 +91,8 @@ type Props<T> = {
   rootLeadIn?: ReactNode;
   // A control beside the search box: the Icons category's Icons | Stickers switch (IconsCategoryTab).
   searchAccessory?: ReactNode;
+  // A row at the bottom of the items side: the Icons category's Drop as Shape switch (IconsCategoryTab).
+  itemsFooter?: ReactNode;
 };
 
 export function PaletteCategoryBrowser<T>({
@@ -107,6 +109,7 @@ export function PaletteCategoryBrowser<T>({
   loadingMessage = 'Loading…',
   rootLeadIn,
   searchAccessory,
+  itemsFooter,
 }: Props<T>) {
   // null = the category grid. Opening the tab starts there, so you see every
   // category at once rather than one arbitrary group's contents; a strip's group tile opens on its group.
@@ -154,6 +157,7 @@ export function PaletteCategoryBrowser<T>({
         loading={loading}
         loadingMessage={loadingMessage}
         searchAccessory={searchAccessory}
+        itemsFooter={itemsFooter}
       />
     );
   return (
@@ -199,6 +203,7 @@ export function PaletteCategoryBrowser<T>({
           />
         </>
       )}
+      {itemsFooter}
     </div>
   );
 }

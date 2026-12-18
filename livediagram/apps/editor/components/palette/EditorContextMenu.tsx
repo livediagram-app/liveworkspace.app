@@ -34,6 +34,8 @@ import {
   isBoxed,
   isSelfDrawingShape,
   supportsRotation,
+  iconActsAsShape,
+  isShapeModeIcon,
 } from '@livediagram/document';
 import {
   ArrowLineControls,
@@ -71,6 +73,7 @@ import { SizeSection } from '@liveworkspace/workbench/components/palette/SizeSec
 import { OpacityRow } from '@/components/palette/context-menu-rows';
 import { SplitShapesMenuIcon } from '@/components/palette/context-menu-icons';
 import { MoveToLayerRow } from '@/components/palette/MoveToLayerRow';
+import { ActsAsRows } from '@liveworkspace/workbench/components/palette/ActsAsRows';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { ElementContentSections } from './ElementContentSections';
@@ -374,6 +377,20 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
                 </SizeButton>
               ))}
             </div>
+          </MenuAccordionSection>
+        ) : null}
+        {/* Acts As (docs/specs/004-interface-design/iconography.md "Acts as a shape"): an Icons glyph as an icon or a
+            Shape, edge to edge and filled. A category of switch rows, so more ways to act slot in below. */}
+        {isShapeModeIcon(target) ? (
+          <MenuAccordionSection
+            title="Acts As"
+            icon={<SquareMenuIcon />}
+            {...sectionProps('acts-as')}
+          >
+            <ActsAsRows
+              shape={iconActsAsShape(target)}
+              onSetShape={(on) => props.onSetIconMode(on ? 'shape' : 'icon')}
+            />
           </MenuAccordionSection>
         ) : null}
         {/* Rotation — fixed snap angles. Each tile previews the orientation
