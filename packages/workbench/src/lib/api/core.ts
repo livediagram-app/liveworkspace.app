@@ -11,6 +11,7 @@ import { ApiError } from './api-error';
 import { lastTokenAnswer, signedOutHeld } from './token-answer-note';
 import { API_BASE } from './base';
 import { xhrFetch, type UploadProgress } from './xhr-fetch';
+import { reportUnlessLeaving, watchPageLeaving } from './page-leaving';
 
 // How long an autosave write may take before it is abandoned (per-tab-storage.md "Retrying a
 // failed save"). Each tab's saves run one after another (tab-save-queue.ts), so a save left hanging on a stalled
@@ -153,6 +154,8 @@ export type ApiDeleteOptions = {
 
 export function createApiCore(config: ApiCoreConfig) {
   const { report } = config;
+  // A request the page cut off by leaving is not a network failure (page-leaving.ts): watched from the start.
+  watchPageLeaving();
 
   // Every api request goes through here rather than bare `fetch`: it reports a network failure, and reads the
   // server's release signal off every response. Same arguments and the same Response otherwise. `grant: false`
@@ -180,8 +183,10 @@ export function createApiCore(config: ApiCoreConfig) {
           ? await xhrFetch(input, sent, progress)
           : await fetch(input, sent);
     } catch (err) {
-      // The one place that sees a request fail before any response exists.
-      report.networkError(method, input, err);
+      // The one place that sees a request fail before any response exists. Marked at once, so the autosave's
+      // catch-all never counts it again; reported only once it is plain the page is staying (page-leaving.ts).
+      report.markReported(err);
+      reportUnlessLeaving(() => report.networkError(method, input, err));
       throw err;
     }
     if (config.confinement) void config.confinement.noteResponse(init, res);

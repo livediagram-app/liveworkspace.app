@@ -11,6 +11,9 @@ const HELD_AT_100 = [
   // The page's first session ask and its notice (liveworkspace/docs/specs/003-accounts/accounts.md "An answer that never
   // came", Work Tracker 1750): every editor's wait for its account.
   'src/lib/api/first-session-ask.ts',
+  // A request the page cut off by leaving is no network failure (each product's docs/specs/017-telemetry/telemetry.md
+  // `Network.<Method>.<Route>`): every editor's apiFetch reports through it.
+  'src/lib/api/page-leaving.ts',
   'src/components/chrome/AccountUnreachableNotice.tsx',
   // From new to first edit (liveworkspace/docs/specs/011-workbench/first-edit.md, Work Tracker 1436): the name tray,
   // the name card's store and the empty-canvas card every editor shows.
