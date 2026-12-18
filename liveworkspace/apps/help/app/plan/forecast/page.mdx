@@ -1,0 +1,66 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Forecast When Work Will Be Done',
+  description:
+    'Forecast when your Plan cards will likely be done, or how many will be done by a date, from how many cards the plan really finishes each week.',
+  path: '/help/plan/forecast/',
+});
+
+<ArticleLayout
+  path="plan/forecast"
+  title="Forecast When Work Will Be Done"
+  description="When the open cards will likely be done, worked out from how many cards your plan really finishes each week."
+  categoryTitle="Plan"
+  categorySlug="plan"
+>
+
+**Forecast** says when work will likely be done from how your team really works, not from estimates. It looks at how many cards the plan finished each week, then plays the coming weeks out 10,000 times, each time picking past weeks at random. The answer is how often those runs finished by a date, so you see a likelihood, not a single promise.
+
+Nothing in Forecast uses AI: it is arithmetic on your plan's own history.
+
+## Open Forecast
+
+Open **Tools** at the bottom right of the editor and pick **Forecast** in **Organise** ("When the open cards will likely be done."). Everyone who can see the plan can use it, Viewers included: it only reads, and it saves nothing unless you add it to a dashboard.
+
+## Pick What to Forecast
+
+The switch at the top picks the cards:
+
+- **Board**: the open cards on a board, the ones not in a done column. The open tab's board is picked to start with; pick another from the list beside it.
+- **Filter**: the open cards the board's filter shows, such as one label, card type or assignee. It shows only while the picked board has a filter.
+- **Project**: the open children of a card. The list offers every card with child cards, Project cards first.
+
+The line above the answer says how many open cards it is forecasting.
+
+## The Two Questions
+
+Pick **When** or **How Many**:
+
+- **When**: the date the cards will likely all be done, such as **85% likely by 12 Feb** and **50% likely by 28 Jan**. The 85% date is the safer one to plan around. Under it, a chart has a bar for each coming week, as tall as how likely the work is done by that week's end, with dashed lines at 50% and 85%.
+- **How Many**: pick a date in **By** (a Friday four weeks out to start), and Forecast says how many cards will likely be done by then, such as **85% likely: at least 14 cards**. The date needs to be at least a week away.
+
+A line under the answer says what it is from, such as "From 12 weeks of finished cards: 6 a week on average. A forecast, not a promise."
+
+The same plan always gives the same answer. When cards move, the answer changes with them.
+
+## The History It Reads
+
+**History** picks how far back to look: **Last 30 Days**, **Last 90 Days** (the default) or **Last 180 Days**. A card counts as finished when it moves into a done column, the same rule the Cycle Time and Throughput charts use (see [Charts of Your Cards](/help/plan/visualisations/)), and only cards of the types in your scope count. The week still running is left out, so a short week never reads as a slow one.
+
+Forecast needs at least 3 weeks with a finished card in the history. With fewer, it shows no forecast, only a note saying how many weeks it has, such as "Forecast needs at least 3 weeks with a finished card in the last 90 days; this plan has 1." Finish cards by moving them into a done column, or pick a longer history.
+
+A plan kept Offline keeps no history, so Forecast needs a plan saved to the cloud.
+
+## Add It to a Dashboard
+
+To keep a forecast in view, press **Add to Dashboard** at the foot of Forecast, pick a Dashboard tab or **New Dashboard Tab**, and press the button again. The forecast goes in a new full-width row at the foot of that dashboard (see [Dashboards](/help/plan/dashboards/)), and a message offers **Open** to go there. The widget keeps your choices and works the answer out again as cards move, for everyone who opens the dashboard.
+
+Only people who can edit the plan see **Add to Dashboard**.
+
+## With a Keyboard or Screen Reader
+
+The answers are always written out as text. Press **Tab** to reach the chart, then **←** and **→** to step through the weeks, and **Home** and **End** for the first and last; each week's date and likelihood is read out, such as "By 12 Feb: 86% likely". A screen reader also finds every week listed under the chart.
+
+</ArticleLayout>
