@@ -25,7 +25,7 @@ Views are what an agent reads by default; JSON is what it asks for. The measurem
 
 ## The outline (default)
 
-One line per element: its kind, ref, label, attributes, then its outgoing arrows. Indentation is containment.
+One line per element: its kind, ref, label, attributes, then its outgoing arrows. Indentation is containment. An icon acting as a shape carries the flag `shape` (`icon n4 "Q3 Reports" icon=folder shape`), and a closed shape whose Container switch is on the flag `container` ([Container shapes](../009-elements/container-shapes.md)); what it holds is indented under it, as a frame's contents are.
 
 ```text
 tab 0b34 "Checkout platform" · 30 elements: 16 boxes, 3 frames, 11 arrows · threads 1 open/2 · rev 41

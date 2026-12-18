@@ -6,7 +6,7 @@
 // after this editor changed it (a tab moved to another plan).
 
 import { useEffect, useState } from 'react';
-import type { Item } from '@liveworkspace/index-client';
+import { itemScopeOf, type Item, type ItemScope } from '@liveworkspace/index-client';
 import type { ProjectListItem } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 
@@ -23,6 +23,7 @@ function planListItem(item: Item): ProjectListItem {
     savedAt: item.updatedAt,
     shareCode: item.sharedVia,
     ownerId: item.ownerId,
+    teamId: item.teamId,
     createdAt: item.createdAt,
   };
 }
@@ -69,4 +70,36 @@ export function usePlanList(
     };
   }, [enabled, ownerId, generation]);
   return { projectList, refreshProjectList: () => setGeneration((g) => g + 1) };
+}
+
+// This plan's space (docs/specs/026-plan/item-types.md "The same space"): its row in `list` when it is there, else
+// its index item read once (a plan opened through a link, or past the list's first page). Null while unknown or when
+// the index won't say, so a picker keeping to the space offers nothing beyond this plan.
+export function usePlanScope(
+  enabled: boolean,
+  projectId: string | undefined,
+  list: readonly ProjectListItem[],
+): ItemScope | null {
+  const row = projectId ? list.find((p) => p.id === projectId) : undefined;
+  const [read, setRead] = useState<{ id: string; scope: ItemScope | null } | null>(null);
+  // Asked only once the list has come and this plan is not on it.
+  const ask = enabled && !!projectId && list.length > 0 && !row;
+  useEffect(() => {
+    if (!ask || !projectId) return;
+    let live = true;
+    indexClient
+      .getItem(projectId)
+      .then(({ item }) => {
+        if (live) setRead({ id: projectId, scope: itemScopeOf(item) });
+      })
+      .catch(() => {
+        if (live) setRead({ id: projectId, scope: null });
+      });
+    return () => {
+      live = false;
+    };
+  }, [ask, projectId]);
+  if (!enabled || !projectId) return null;
+  if (row) return itemScopeOf(row);
+  return read?.id === projectId ? read.scope : null;
 }

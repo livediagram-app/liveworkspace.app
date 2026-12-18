@@ -3,6 +3,9 @@ import type { ShapeElement } from './element';
 import { supportsFillColor } from './element-colours';
 import {
   iconActsAsShape,
+  iconGlyphWords,
+  iconShapeLine,
+  isIconGlyph,
   iconShapeKeepsAspect,
   iconTakesShapeMode,
   isShapeModeIcon,
@@ -114,5 +117,51 @@ describe('svgIconShape in Shape mode', () => {
     expect(
       svgIconShape(icon({ iconMode: 'shape' }), { ...art, shape: undefined }, '#123', '#abc'),
     ).toContain('viewBox="0 0 24 24"');
+  });
+});
+
+// iconography.md "Acts as a shape" (Work Tracker 1916): a glyph in Shape mode is a shape everywhere else.
+describe('isIconGlyph', () => {
+  it('is an icon drawn as one, never a glyph in Shape mode or another shape', () => {
+    expect(isIconGlyph(icon())).toBe(true);
+    expect(isIconGlyph(icon({ iconMode: 'shape' }))).toBe(false);
+    // A Technology mark has no Shape mode: a stored one is still an icon.
+    expect(isIconGlyph(icon({ iconId: 'aws-s3', iconMode: 'shape' }))).toBe(true);
+    expect(isIconGlyph(createShape('square', 0, 0))).toBe(false);
+    expect(isIconGlyph({ type: 'text' })).toBe(false);
+  });
+});
+
+describe('iconGlyphWords', () => {
+  it('reads a glyph id as words', () => {
+    expect(iconGlyphWords('file-text')).toBe('file text');
+    expect(iconGlyphWords('folder')).toBe('folder');
+    expect(iconGlyphWords(undefined)).toBe('icon');
+  });
+});
+
+describe('the line a glyph acting as a shape draws', () => {
+  it('is the icon weight, solid, until a Border is set', () => {
+    expect(iconShapeLine({}, 1.25)).toEqual({ px: 1.25, dash: null });
+  });
+
+  it('takes the Border strength and pattern as a shape does', () => {
+    expect(iconShapeLine({ strokeWidth: 'thick', strokeStyle: 'dashed' }, 1.25)).toEqual({
+      px: 4,
+      dash: '6 5',
+    });
+    expect(iconShapeLine({ strokeWidth: 'none' }, 1.25).px).toBe(0);
+  });
+
+  it('reaches the export, the dash scaled like the stroke', () => {
+    const out = svgIconShape(
+      icon({ iconMode: 'shape', aspectLocked: true, strokeWidth: 'thick', strokeStyle: 'dashed' }),
+      art,
+      '#123',
+      '#abc',
+    );
+    // 4px and the 6 5 dash over the one scale, 6.25.
+    expect(out).toContain('stroke-width="0.64"');
+    expect(out).toContain('stroke-dasharray="0.96 0.8"');
   });
 });

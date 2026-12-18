@@ -15,6 +15,7 @@ import {
   CanvasElementsLayer,
   type CanvasElementsLayerProps,
 } from '@/components/canvas/CanvasElementsLayer';
+import { ContainerHoldOverlay } from '@/components/canvas/ContainerHoldOverlay';
 import { PathDraftLayer } from '@/components/canvas/path/PathDraftLayer';
 import { PathEditLayer } from '@/components/canvas/path/PathEditLayer';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
@@ -199,6 +200,9 @@ export function CanvasWorldLayer({
                     drawDrag={drawDrag}
                     isoAngles={isoAngles}
                   />
+                  {/* What a selected container shape holds, and the one a drag drops into
+                      (docs/specs/009-elements/container-shapes.md "How it looks"). */}
+                  <ContainerHoldOverlay elements={elements} />
                 </ElementIndicatorStyleProvider>
               </MindOutlineProvider>
             </MindGrowProvider>

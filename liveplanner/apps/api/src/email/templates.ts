@@ -207,7 +207,9 @@ export function automationEmail(
 // A rule's Send Email to typed-in addresses (docs/specs/026-plan/automations.md "Typed-in addresses"): the subject and
 // body as automationEmail's, then fixed words the rule cannot change (which rule, which plan, why this address), and
 // a link that stops this plan's rules emailing the address. `unsubscribeUrl` is the one-click POST door (sent as
-// List-Unsubscribe with List-Unsubscribe-Post), `unsubscribePage` the page the footer's link opens.
+// List-Unsubscribe with List-Unsubscribe-Post), `unsubscribePage` the page the footer's link opens. `why: 'field'`: the
+// address came from an Email field of a card (automations.md "An Email field of the card"), so the words say that,
+// and there is no Open the card button (whoever reported it can't open the plan).
 export function automationAddressEmail(
   env: Env,
   input: {
@@ -218,6 +220,7 @@ export function automationAddressEmail(
     cardUrl: string;
     unsubscribeUrl: string;
     unsubscribePage: string;
+    why?: 'field';
   },
 ): RenderedEmail & { oneClick: true } {
   const body = input.body
@@ -231,9 +234,12 @@ export function automationAddressEmail(
     html: shell(env, {
       heading: escapeHtml(input.subject.trim() || input.rule),
       intro: body || escapeHtml(input.rule),
-      outro: `Sent by the rule <strong>${escapeHtml(input.rule)}</strong> in the plan <strong>${plan}</strong> on liveplanner. You got this because an Editor of the plan added your address to the rule.`,
-      ctaText: 'Open the card',
-      ctaHref: input.cardUrl,
+      outro: `Sent by the rule <strong>${escapeHtml(input.rule)}</strong> in the plan <strong>${plan}</strong> on liveplanner. ${
+        input.why === 'field'
+          ? 'You got this because your address is on a card in the plan.'
+          : 'You got this because an Editor of the plan added your address to the rule.'
+      }`,
+      ...(input.why === 'field' ? {} : { ctaText: 'Open the card', ctaHref: input.cardUrl }),
       footer: `Don’t want these? <a href="${escapeHtml(input.unsubscribePage)}" style="color:#8b5cf6;text-decoration:underline">Stop emails from this plan’s rules</a>.`,
     }),
     unsubscribeUrl: input.unsubscribeUrl,

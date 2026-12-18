@@ -140,6 +140,33 @@ describe('useEditorDrag — a frame carries by the centre rule', () => {
   });
 });
 
+// docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too": a rectangle with Container on
+// carries what it holds as a frame does; off, it moves alone.
+describe('useEditorDrag — a container shape carries what it holds', () => {
+  const board = (container: boolean): Element[] => [
+    {
+      ...shape('square', 'frame', 100, 100, 200, 200),
+      ...(container ? { container: true } : {}),
+    },
+    shape('square', 'inside', 130, 130, 40, 40),
+    shape('square', 'outside', 400, 130, 40, 40),
+  ];
+
+  it('carries its contents when on, and nothing when off', () => {
+    for (const on of [true, false]) {
+      const before = board(on);
+      const h = harness(before);
+      dragFrame(h, 50, 0);
+      const after = h.elements();
+      expect(xOf(after, 'frame')! - xOf(before, 'frame')!).toBe(50);
+      expect(xOf(after, 'inside')! - xOf(before, 'inside')!).toBe(on ? 50 : 0);
+      expect(xOf(after, 'outside')).toBe(xOf(before, 'outside'));
+      cleanup();
+      resetDragPreviewForTests();
+    }
+  });
+});
+
 // docs/specs/008-canvas/canvas-and-palette.md "Locking": a frame carries no locked element it holds.
 describe('useEditorDrag — a frame leaves a locked member put', () => {
   it('moves the frame and its other members, never the locked one', () => {

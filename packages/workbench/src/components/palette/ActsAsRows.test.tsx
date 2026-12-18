@@ -19,6 +19,35 @@ describe('ActsAsRows', () => {
     );
     fireEvent.click(sw);
     expect(onSetShape).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole('switch', { name: 'Container' })).toBeNull();
+  });
+
+  // livediagram/docs/specs/009-elements/container-shapes.md "Choosing it".
+  it('puts Container under Shape, each with its own hint', () => {
+    const onSetContainer = vi.fn();
+    render(
+      <ActsAsRows
+        shape={true}
+        onSetShape={vi.fn()}
+        container={true}
+        onSetContainer={onSetContainer}
+      />,
+    );
+    const [first, second] = screen.getAllByRole('switch');
+    expect(first!.getAttribute('aria-label')).toBe('Shape');
+    expect(second!.getAttribute('aria-label')).toBe('Container');
+    expect(second!.getAttribute('aria-checked')).toBe('true');
+    expect(second!.getAttribute('aria-describedby')).toBe(
+      screen.getByText('Holds what sits inside').id,
+    );
+    fireEvent.click(second!);
+    expect(onSetContainer).toHaveBeenCalledWith(false);
+  });
+
+  it('shows Container alone for a closed shape that is no icon', () => {
+    render(<ActsAsRows container={false} onSetContainer={vi.fn()} />);
+    expect(screen.getAllByRole('switch')).toHaveLength(1);
+    expect(screen.queryByRole('switch', { name: 'Shape' })).toBeNull();
   });
 });
 

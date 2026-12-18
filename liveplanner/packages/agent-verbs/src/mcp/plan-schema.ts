@@ -533,6 +533,15 @@ const assigneeNotifiesArg = z
   .boolean()
   .describe('false stops the Assignee telling its person when a card is theirs; true tells again.');
 
+// A Card field linking to another plan's cards (docs/specs/026-plan/item-types.md "Card fields across plans").
+const linkPlanArg = z
+  .string()
+  .describe(
+    'Another plan whose cards a card field links to: its id (from find_projects), a plan in this plan’s space ' +
+      '(the same team’s or, outside a team, the same person’s own; another space is refused). linkTypes are then ' +
+      'that plan’s card types, by name. Calculations and rules can’t read through such a field. Leave out (or ' +
+      '"this") for this plan.',
+  );
 const customField = z.object({
   name: z.string().min(1).describe('The field’s name, as cards show it ("Severity").'),
   kind: z
@@ -550,7 +559,7 @@ const customField = z.object({
         'and shown as owner/repo#42), email (one ' +
         'address), phone (a phone number as typed: digits, spaces, brackets, dashes and a leading +), choice (one of its options), multichoice (several of its options, as a list), rating (a ' +
         'whole number from 1 to its scale, drawn as stars), card (one card of its linkTypes, as "#12", or several ' +
-        'with multiple), ' +
+        'with multiple; with linkPlan, cards of another plan), ' +
         'calculated (worked out from the cards linking to the card through a card field, by its calculation; ' +
         'read-only, never given a value), person (someone, by name, as the assignee takes one, or several with ' +
         'multiple), labels (a list, ' +
@@ -579,6 +588,7 @@ const customField = z.object({
     .describe(
       'A card field’s target card types, one or more; merged after linkType when both are given.',
     ),
+  linkPlan: linkPlanArg.optional(),
   currency: z
     .string()
     .optional()
@@ -742,6 +752,11 @@ const customFieldEdit = z.object({
     .array(typeArg)
     .optional()
     .describe('A card field’s target card types, replaced whole (one or more).'),
+  linkPlan: linkPlanArg
+    .optional()
+    .describe(
+      'A card field’s plan, changed: another plan’s id, or "this". Give linkTypes with it, that plan’s card types.',
+    ),
   currency: z.string().optional().describe('A currency field’s ISO 4217 code.'),
   calculation: calculationArg.optional(),
   formula: formulaArg.optional(),
@@ -947,7 +962,20 @@ const listedCustom = z.object({
   linkTypes: z
     .array(z.string())
     .optional()
-    .describe('Every card type id a card field links to, linkType first.'),
+    .describe(
+      'Every card type a card field links to, linkType first: ids, or for a field linking to another plan, that ' +
+        'plan’s type names.',
+    ),
+  linkPlan: z
+    .string()
+    .optional()
+    .describe('The plan a card field links to when it is another plan’s cards: its id.'),
+  linkPlanName: z
+    .string()
+    .optional()
+    .describe(
+      'That plan’s name; "" when you can’t open it (its cards then read as "a card in a plan you can\'t open").',
+    ),
   currency: z.string().optional().describe('A currency field’s ISO 4217 code.'),
   calculation: z
     .string()

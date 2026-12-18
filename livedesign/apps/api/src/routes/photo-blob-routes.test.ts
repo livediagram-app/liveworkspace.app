@@ -280,6 +280,28 @@ describe('photo blob routes', () => {
     expect((await handlePhotoBlobRoutes(token))!.status).toBe(403);
   });
 
+  // docs/specs/015-api/api.md: a link visitor with no identity (a design shown as an Embed in a frame) reads a photo's
+  // bytes with its grant alone; every write still needs a caller.
+  it('serves a visitor with no identity through its grant, and takes no write from one', async () => {
+    const { ids } = await upload([{ bytes: PNG(9), type: 'image/png' }]);
+    const got = (await handlePhotoBlobRoutes(
+      ctx('GET', `/api/designs/d1/tabs/t1/photo-blobs/${ids[0]}`, { owner: null }),
+    ))!;
+    expect(got.status).toBe(200);
+    expect(new Uint8Array(await got.arrayBuffer())).toEqual(PNG(9));
+    access.gateRead.mockResolvedValue(false);
+    expect(
+      (await handlePhotoBlobRoutes(
+        ctx('GET', `/api/designs/d1/tabs/t1/photo-blobs/${ids[0]}`, { owner: null }),
+      ))!.status,
+    ).toBe(404);
+    const write = ctx('POST', '/api/designs/d1/tabs/t1/photo-blobs-held', {
+      owner: null,
+      body: { ids },
+    });
+    expect((await handlePhotoBlobRoutes(write))!.status).toBe(400);
+  });
+
   it('refuses reads to those who may not read, and of a tab not in the design', async () => {
     const { ids } = await upload([{ bytes: PNG(7), type: 'image/png' }]);
     access.gateRead.mockResolvedValue(false);

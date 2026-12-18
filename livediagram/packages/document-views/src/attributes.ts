@@ -1,6 +1,11 @@
 // The attributes of one element's line, in order (docs/specs/024-agents/blueprints/document-views.md
 // "Attributes", VW14): draft, icon, link, alt, locked, action or actions, note, comments, then style.
-import { isEventStormingNote, type Element } from '@livediagram/document';
+import {
+  holdsAsContainer,
+  iconActsAsShape,
+  isEventStormingNote,
+  type Element,
+} from '@livediagram/document';
 import { ACTION_CUT_CHARS, ALT_CUT_CHARS, NOTE_CUT_CHARS } from './constants';
 import {
   arrayField,
@@ -86,6 +91,10 @@ export function attributesOf(el: Element, context: AttributeContext): ViewAttrib
   return [
     ...(isEventStormingNote(el) && flagField(el, 'esDraft') ? [flagAttribute('draft')] : []),
     ...(iconId === null ? [] : [{ key: 'icon', value: iconId, text: `icon=${attrValue(iconId)}` }]),
+    // A glyph acting as a shape, and a closed shape holding what sits inside (docs/specs/004-interface-design/
+    // iconography.md "Acts as a shape", docs/specs/009-elements/container-shapes.md).
+    ...(iconActsAsShape(el) ? [flagAttribute('shape')] : []),
+    ...(holdsAsContainer(el) ? [flagAttribute('container')] : []),
     ...linkAttribute(el, context.tabRefOf),
     ...(el.type === 'image' ? cutAttribute('alt', textField(el, 'alt'), ALT_CUT_CHARS) : []),
     ...(flagField(el, 'locked') ? [flagAttribute('locked')] : []),

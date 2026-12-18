@@ -46,8 +46,8 @@ export const typeLs = defineVerb({
   listKey: 'types',
   run: async (ctx, input) => {
     const project = await projectOf(ctx, input.project);
-    const { plan } = await readPlanState(ctx.api, project.id);
-    return { types: listedTypes(plan.types, plan.statuses) };
+    const { plan, crossPlan } = await readPlanState(ctx.api, project.id);
+    return { types: listedTypes(plan.types, plan.statuses, crossPlan) };
   },
   text: ({ types }) =>
     columns(

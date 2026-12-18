@@ -13,6 +13,7 @@ import {
   type ElementId,
 } from './index';
 import { remapElementRefs as sharedRemapElementRefs } from '@liveworkspace/model-core/id-remap';
+import { containersFirst } from '@liveworkspace/element-model/containment';
 
 // What a COPY regenerates rather than inherits. Today: an event-storming
 // note's hand-placement (docs/specs/021-event-storming/event-storming.md) — a duplicate is a new piece of paper, so
@@ -81,6 +82,11 @@ export function duplicateElements(
     idMap.set(el.id, newId);
     newBoxed.push({ ...el, id: newId, x: el.x + dx, y: el.y + dy, ...freshCopyFields(el) });
   }
+
+  // Containers first among the copies, so each copy is held by its own copied container and not by the original
+  // it lands over (livediagram/docs/specs/009-elements/container-shapes.md "Copies hold their own").
+  const ordered = containersFirst(newBoxed);
+  if (ordered !== newBoxed) newBoxed.splice(0, newBoxed.length, ...ordered);
 
   const existingIds = existing ?? new Set(elements.map((e) => e.id));
 

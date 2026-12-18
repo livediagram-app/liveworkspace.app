@@ -15,6 +15,7 @@ import type { DragState } from '@/lib/canvas';
 import type { InsertionSlot } from '@/lib/insert-between';
 import { setInsertionSlot } from '@/lib/insertion-preview';
 import { setLanePreview } from '@/lib/lane-preview';
+import { containerDropTargetOf, setContainerDropTarget } from '@/lib/container-drop-preview';
 import { landNoteInSlot, resolveNoteInsertion } from './note-insertion-drag';
 import type { EditorDragDeps } from './useEditorDrag.types';
 import { applyShiftDuplicateSwap, type ShiftDupSwap } from './shift-duplicate-swap';
@@ -132,6 +133,7 @@ export function moveBoxedDrag(
         [{ axis: 'x', position: slot.atX, start: slot.spanTop, end: slot.spanBottom }],
         [],
       );
+      setContainerDropTarget(null);
       // The note moves live, as any dragged note does; the ripple it is
       // opening stays a preview until the drop.
       tick((els) => landNoteInSlot(els, drag.primaryId, slot));
@@ -156,6 +158,10 @@ export function moveBoxedDrag(
     });
     setLanePreview(move.lane);
     scheduleGuides(move.guides, move.distGuides);
+    // The container shape it is dropping into lights up (docs/specs/009-elements/container-shapes.md "How it looks").
+    setContainerDropTarget(
+      containerDropTargetOf(drag.startElements, drag.startBounds, drag.primaryId, move.tx, move.ty),
+    );
     tick((els) => {
       // First pass: translate every dragged boxed element (and the
       // free ends of arrows pulled into a frame-section move).

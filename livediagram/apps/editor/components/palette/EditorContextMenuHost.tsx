@@ -76,6 +76,7 @@ export function EditorContextMenuHost() {
     commitIconWeight,
     previewIconWeight,
     commitIconMode,
+    commitContainer,
     commitTextAlign,
     previewTextAlign,
     bringSelectedToFront,
@@ -375,6 +376,7 @@ export function EditorContextMenuHost() {
       onSetIconWeight={commitIconWeight}
       onPreviewIconWeight={previewIconWeight}
       onSetIconMode={commitIconMode}
+      onSetContainer={commitContainer}
       onSetTextAlign={commitTextAlign}
       onPreviewTextAlign={previewTextAlign}
       onSetLaneUprightTitle={setLaneUprightTitleSelected}

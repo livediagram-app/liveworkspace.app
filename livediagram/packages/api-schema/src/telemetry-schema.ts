@@ -477,7 +477,8 @@ export const PALETTE_TELEMETRY_TYPES = {
   // Concept graphics (docs/specs/009-elements/concept-graphics.md): the Diagrams category (Concepts until Work Tracker 1641).
   concepts: ['LayerStack', 'Pyramid', 'Cycle', 'Hub', 'Onion', 'Chevrons'],
   devices: ['Browser', 'Monitor', 'Laptop', 'Phone', 'Tablet', 'Foldable', 'Smartwatch'],
-  icons: ['Icon', 'TechIcon', 'Sticker'],
+  // IconShape: an Icons glyph added or copied as a Shape (iconography.md "Acts as a shape").
+  icons: ['Icon', 'IconShape', 'TechIcon', 'Sticker'],
 } as const satisfies Record<string, readonly string[]>;
 
 // Every palette token, flattened — the set an emitter can be checked against.

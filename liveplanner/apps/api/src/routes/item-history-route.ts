@@ -35,7 +35,10 @@ export async function itemHistory(
   if (caller.scope && !caller.scope.has(itemId)) return itemNotFound();
   if (!(await readItem(ctx.env, projectId, itemId))) return itemNotFound();
   const stored = await readItemHistory(ctx.env, projectId, itemId, Date.now());
-  const entries = historyForReader(groupHistory(stored), await itemPersonId(caller.owner));
+  const entries = historyForReader(
+    groupHistory(stored),
+    caller.owner === null ? null : await itemPersonId(caller.owner),
+  );
   console.info('[items] history.read', { projectId, entries: entries.length });
   const answer: ItemHistoryResponse = { entries, visited: visitedStates(stored) };
   return json(answer);

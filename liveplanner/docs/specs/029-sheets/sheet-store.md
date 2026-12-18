@@ -128,7 +128,9 @@ is made from it when first drawn). A sheet nothing references is **unreferenced*
 
 Sheets follow the project's access ([Auth and guest access](../014-identity/auth-and-guest-access.md)):
 
-- **Read** with any access to the project. A visitor on a **tab-scoped** link reads only that tab's sheets.
+- **Read** with any access to the project. A visitor on a **tab-scoped** link reads only that tab's sheets. A link
+  visitor with no identity (an Embed in a frame) reads with its share code alone and writes nothing
+  ([API app](../015-api/api.md#reading-with-a-grant-alone)).
 - **Create, write, rename, delete** with edit access (a tab-scoped edit link: only its tab's sheets).
 - An agent token acts as its person; a read-only token reads only.
 

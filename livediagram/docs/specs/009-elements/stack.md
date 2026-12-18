@@ -27,7 +27,9 @@ help once; a stack keeps the arrangement as the content changes.
   default) inside the edge.
 - **Align** (`stackAlign`): where children sit across the flow, **Start**, **Centre** (the default) or **End**.
 - **Hugging**: after every change the stack resizes to fit its children plus its padding. An empty stack keeps the
-  size it has, so it is a target to drop into. Its resize handles stay, for an empty one; a full one returns to hug.
+  size it has, so it is a target to drop into. Once it holds something it hugs it, so the next card is dropped onto
+  the stack as it now is (its centre inside the hugged box); one dropped where the empty stack used to reach is beside it,
+  not in it. Its resize handles stay, for an empty one; a full one returns to hug.
 - **The title** is the element's label, small at the top-left inside the edge; a titled stack keeps a 22 px band for it
   above its children. It is empty by default.
 

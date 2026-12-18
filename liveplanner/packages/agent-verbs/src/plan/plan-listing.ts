@@ -1,6 +1,7 @@
 // The plan as list_items and `item ls` answer it (docs/specs/026-plan/plan-agents.md "Reading the plan"): each board
 // with its columns and the numbers of the cards in them, the items with their column's name, and the card types
 // with their fields, so one read gives everything a write names.
+import { crossPlanBlockers, crossPlanText, type CrossPlanReads } from './cross-plan-reads';
 import {
   ATTACHMENTS_FIELD,
   boardShowsType,
@@ -35,7 +36,7 @@ import {
   type PlanBoardOutline,
   boardSortText,
   sortCards,
-  linkTypesOf,
+  storedLinkTypesOf,
   calculatedValuesOf,
   childIndexOf,
   doneStatusesOf,
@@ -229,6 +230,10 @@ export interface ListedType {
     linkType?: string;
     // Every card type a Card field links to, linkType first.
     linkTypes?: readonly string[];
+    // A Card field linking to another plan's cards (docs/specs/026-plan/item-types.md "Card fields across plans"):
+    // that plan's id and name ("" when the caller can't open it); its linkTypes are then that plan's type names.
+    linkPlan?: string;
+    linkPlanName?: string;
     currency?: string;
     // A Rating field's top score.
     scale?: number;
@@ -404,6 +409,7 @@ function namedFields(
   link: PictureLink,
   calculated: Record<string, CalculatedValue> | undefined,
   rich: RichFields,
+  crossPlan?: CrossPlanReads,
 ): Record<string, unknown> {
   const custom = types.find((t) => t.id === item.type)?.custom ?? [];
   const out: Record<string, unknown> = {};
@@ -436,6 +442,7 @@ function namedFields(
       byId,
       link,
       types,
+      crossPlan,
     );
   }
   if (richLeftOut && rich !== true) rich.onLeftOut();
@@ -466,7 +473,15 @@ function listedValue(
   byId: ReadonlyMap<string, Item>,
   link: PictureLink,
   types: readonly ItemTypeDef[],
+  crossPlan: CrossPlanReads | undefined,
 ): unknown {
+  // Another plan's cards, as its briefs read them with the caller's own access.
+  if (field?.kind === 'card' && field.linkPlan) {
+    const texts = fieldCardIds(field, value).map((id) =>
+      crossPlanText(crossPlan, field.linkPlan!, id),
+    );
+    return holdsSeveral(field) ? texts.join(', ') : (texts[0] ?? null);
+  }
   const linkText = (id: string) => {
     const linked = byId.get(id);
     return linked ? `${ref(linked, types)} ${itemTitle(linked)}` : id;
@@ -515,6 +530,8 @@ export function listedType(
   statuses: readonly PlanStatusName[] = [],
   // The catalogue, naming the fields a Rollup or Lookup reads on other types.
   types: readonly ItemTypeDef[] = [t],
+  // The linked plans as this call read them, naming a cross-plan field's plan and types.
+  crossPlan?: CrossPlanReads,
 ): ListedType {
   const fieldName = (f: string) => (t.custom ?? []).find((c) => c.id === f)?.label ?? f;
   const status = t.defaultStatus;
@@ -529,7 +546,7 @@ export function listedType(
       name: f.label,
       kind: f.kind,
       ...(f.options ? { options: f.options } : {}),
-      ...(f.linkType ? { linkType: f.linkType, linkTypes: linkTypesOf(f) } : {}),
+      ...(f.linkType ? listedLinks(f, crossPlan) : {}),
       ...(f.kind === 'currency' ? { currency: f.currency ?? CURRENCY_DEFAULT } : {}),
       ...(f.kind === 'rating' ? { scale: ratingScaleOf(f) } : {}),
       ...(f.kind === 'calculated' ? { calculation: f.calculation } : {}),
@@ -596,8 +613,25 @@ export function listedType(
 }
 
 // Each of `types` listed against the plan's columns.
-export const listedTypes = (types: readonly ItemTypeDef[], statuses: readonly PlanStatusName[]) =>
-  types.map((t) => listedType(t, statuses, types));
+export const listedTypes = (
+  types: readonly ItemTypeDef[],
+  statuses: readonly PlanStatusName[],
+  crossPlan?: CrossPlanReads,
+) => types.map((t) => listedType(t, statuses, types, crossPlan));
+
+// A Card field's links as list_items lists them: its types by id, and a cross-plan one's plan and type names.
+function listedLinks(f: CustomFieldDef, crossPlan: CrossPlanReads | undefined) {
+  const ids = storedLinkTypesOf(f);
+  if (!f.linkPlan) return { linkType: f.linkType, linkTypes: ids };
+  const plan = crossPlan?.get(f.linkPlan);
+  const nameOf = (id: string) => plan?.types.find((t) => t.id === id)?.label ?? id;
+  return {
+    linkType: nameOf(ids[0]!),
+    linkTypes: ids.map(nameOf),
+    linkPlan: f.linkPlan,
+    linkPlanName: plan?.readable ? plan.name : '',
+  };
+}
 
 // A board's header widgets by name, as change_board answers them. Its fields are read only when it shows a field
 // widget, so a board of built-in widgets costs a lookup a widget.
@@ -687,7 +721,7 @@ export function itemLister(
   const isDone = doneStatusesOf(plan.boards);
   // Blocked By, read once for every card, and only when a type has a Blocks field.
   const blocking = hasBlocksFields(plan.types)
-    ? blockingIndexOf(state.items, plan.types, isDone)
+    ? blockingIndexOf(state.items, plan.types, isDone, crossPlanBlockers(state.crossPlan))
     : null;
   // Calculated fields (docs/specs/026-plan/item-types.md "Calculated fields"), worked out from what was read, and only
   // when a type has one.
@@ -719,6 +753,7 @@ export function itemLister(
           )
         : undefined,
       rich,
+      state.crossPlan,
     ),
     ...withTime(
       listedTime(
@@ -756,7 +791,7 @@ export function planListing(
     notOnBoard,
     count: items.length,
     items,
-    types: listedTypes(plan.types, plan.statuses),
+    types: listedTypes(plan.types, plan.statuses, state.crossPlan),
     ...(plan.boards.length === 0 ? { hint: NO_BOARD_HINT } : {}),
   };
 }

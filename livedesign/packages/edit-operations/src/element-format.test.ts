@@ -23,6 +23,17 @@ describe('the element format', () => {
     expect(elementFormatText('tab-window')).toBeNull();
   });
 
+  // docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too".
+  it('lists container for the closed kinds only', () => {
+    for (const kind of ['square', 'circle', 'phone']) {
+      expect(SHAPE_KIND_FIELDS[kind], kind).toContain('container');
+      expect(elementFormatText(kind), kind).toContain('container');
+    }
+    expect(SHAPE_KIND_FIELDS['frame'] ?? []).not.toContain('container');
+    expect(SHAPE_KIND_FIELDS['code-block']).not.toContain('container');
+    expect(ELEMENT_FIELD_NAMES.shape).toContain('container');
+  });
+
   it('keeps every kind within its budget', () => {
     for (const kind of [...addableKinds(), 'arrow'])
       expect(estimateTokens(elementFormatText(kind)!), kind).toBeLessThanOrEqual(

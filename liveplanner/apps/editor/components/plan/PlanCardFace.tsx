@@ -40,6 +40,7 @@ import {
   runningOnCard,
   typeFieldLabel,
   hasBlocksFields,
+  hasCrossPlanFields,
   type FormulaOutcome,
   parsePullRequestUrl,
   pullRequestKey,
@@ -51,6 +52,7 @@ import { PLAN_HEADING_STYLE, planTextPx } from '@/lib/plan-font';
 import type { PlanCardPresence } from './PlanContext';
 import { usePlanCard } from './PlanCardContext';
 import { sameEntries, usePlanItemsSelect } from './plan-items-store';
+import { useBriefsVersion, useCrossPlanLinksWanted } from './cross-plan/useCrossPlanBriefs';
 import { planBlocking } from './blocking';
 import { calculatedFieldOutcome } from './calculated-values';
 import { accentOn, chipInkOn, type PlanPalette } from './plan-palette';
@@ -192,10 +194,15 @@ export function PlanCardFace({
     [item, type, plan?.types, plan?.statusPhases],
   );
   const reads = !!plan && !edit && hasBlocksFields(plan.types);
+  // Its links into other plans (item-types.md "Card fields across plans"), read while it shows: a blocker there
+  // counts as the brief store last read it, so the count redraws with each read.
+  const crossPlan = !edit && hasCrossPlanFields([type]);
+  useCrossPlanLinksWanted(plan?.itemsScope?.ownerId ?? '', item, crossPlan ? type : null);
+  const briefs = useBriefsVersion(crossPlan);
   const blocked = usePlanItemsSelect(
     (all) => (reads ? (planBlocking({ ...plan, items: all }).open.get(item.id) ?? 0) : 0),
     Object.is,
-    [item.id, reads, plan?.types, plan?.statusPhases],
+    [item.id, reads, plan?.types, plan?.statusPhases, briefs],
   );
   // Its linked pull requests' states (pull-request-store.ts), picked so a delivery redraws only the cards it touches.
   const prs = useCardPullRequests(item, type);

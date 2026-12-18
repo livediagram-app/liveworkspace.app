@@ -1365,6 +1365,18 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "addresses"
         ],
         "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "type": "object"
       }
     ]
   },
@@ -3167,6 +3179,41 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "BackLink": {
+    "additionalProperties": false,
+    "properties": {
+      "field": {
+        "type": "string"
+      },
+      "item": {
+        "type": "string"
+      },
+      "plan": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "plan",
+      "item",
+      "field"
+    ],
+    "type": "object"
+  },
+  "BackLinksResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "links": {
+        "items": {
+          "$ref": "#/components/schemas/BackLink"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "links"
+    ],
+    "type": "object"
+  },
   "BackgroundPattern": {
     "enum": [
       "grid",
@@ -3588,6 +3635,120 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "number"
       }
     },
+    "type": "object"
+  },
+  "CardBrief": {
+    "additionalProperties": false,
+    "properties": {
+      "archived": {
+        "const": true,
+        "type": "boolean"
+      },
+      "column": {
+        "type": "string"
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "key": {
+        "type": "number"
+      },
+      "ref": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "trashed": {
+        "const": true,
+        "type": "boolean"
+      },
+      "type": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "key",
+      "ref",
+      "title",
+      "type",
+      "column",
+      "done"
+    ],
+    "type": "object"
+  },
+  "CardBriefType": {
+    "additionalProperties": false,
+    "properties": {
+      "color": {
+        "type": "string"
+      },
+      "glyph": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "label": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "glyph",
+      "color"
+    ],
+    "type": "object"
+  },
+  "CardBriefsResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "cards": {
+        "items": {
+          "$ref": "#/components/schemas/CardBrief"
+        },
+        "type": "array"
+      },
+      "missing": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "plan": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "types": {
+        "items": {
+          "$ref": "#/components/schemas/CardBriefType"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "plan",
+      "types",
+      "cards",
+      "missing"
+    ],
     "type": "object"
   },
   "CardField": {
@@ -5463,6 +5624,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/CustomFieldKind"
       },
       "label": {
+        "type": "string"
+      },
+      "linkPlan": {
         "type": "string"
       },
       "linkType": {

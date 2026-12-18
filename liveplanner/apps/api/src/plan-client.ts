@@ -16,7 +16,8 @@ import type { CardThread } from '@liveplanner/project';
 import type { ThreadOp, ThreadsRelay, ThreadWriteResult } from './plan-room/card-thread-store';
 import type { PlanCopy, PlanOutline } from './plan-room/plan-content';
 import type { UploadTicket } from './plan-room/image-upload-tickets';
-import type { CommunityShareInfo } from '@liveplanner/api-schema';
+import type { CardBriefsResponse, CommunityShareInfo } from '@liveplanner/api-schema';
+import type { BackLinkChange } from './plan-room/cross-plan-links';
 import type { Copier, PutAwayRefusal, StandingGrant } from '@liveworkspace/index-app';
 import type {
   PlanDataAsk,
@@ -155,6 +156,14 @@ type PlanRoomClient = {
   threadsFor(ids: string[], via: string): Promise<CardThread[]>;
   threadWrite(threadId: string, op: ThreadOp, via: string): Promise<ThreadWriteResult>;
   threadsRelayed(relay: ThreadsRelay): Promise<string[]>;
+  // Card fields across plans (item-types.md "Card fields across plans"): another plan's links to cards here recorded
+  // (its back-links), and the briefs of cards here a write's check reads (null: the plan holds nothing).
+  crossPlanLinked(
+    from: string,
+    adds: readonly BackLinkChange[],
+    removes: readonly BackLinkChange[],
+  ): Promise<void>;
+  cardBriefs(ids: string[]): Promise<CardBriefsResponse | null>;
   // An Incoming Webhook call to one of the plan's rules (plan-room/automations/automation-incoming.ts): the room checks
   // the secret, the limits and the body, and queues the runs. An id nothing has written answers 401 and stays empty.
   incomingHook(ruleId: string, call: HookCall): Promise<HookAnswer>;
@@ -235,6 +244,9 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
     threadsFor: (ids, via) => room.threadsFor(planId, ids, via),
     threadWrite: (threadId, op, via) => room.threadWrite(planId, threadId, op, via),
     threadsRelayed: (relay) => room.threadsRelayed(planId, relay),
+    crossPlanLinked: (from, adds, removes) =>
+      room.crossPlanLinked(planId, from, [...adds], [...removes]),
+    cardBriefs: (ids) => room.cardBriefs(planId, ids),
     incomingHook: (ruleId, call) => room.incomingHook(planId, ruleId, call),
     automationStep: (call) => room.automationStep(planId, call),
     automationTarget: () => room.automationTarget(planId),
@@ -326,6 +338,13 @@ type PlanRoomRpc = {
     via: string,
   ): Promise<ThreadWriteResult>;
   threadsRelayed(planId: string, relay: ThreadsRelay): Promise<string[]>;
+  crossPlanLinked(
+    planId: string,
+    from: string,
+    adds: BackLinkChange[],
+    removes: BackLinkChange[],
+  ): Promise<void>;
+  cardBriefs(planId: string, ids: string[]): Promise<CardBriefsResponse | null>;
   incomingHook(planId: string, ruleId: string, call: HookCall): Promise<HookAnswer>;
   automationStep(planId: string, call: AutomationStepDoorCall): Promise<AutomationStepAnswer>;
   automationTarget(planId: string): Promise<Omit<AutomationTargetDescription, 'app' | 'title'>>;

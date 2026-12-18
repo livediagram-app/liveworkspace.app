@@ -37,6 +37,10 @@ describe('animationCategoriesOf (one category per set present)', () => {
     expect(animationCategoriesOf(sel)).toEqual(['shape', 'icon', 'chart', 'arrow']);
     // The Shape category there is the chart's: an icon or an arrow alone takes none.
     expect(animationCategoriesOf([createShape('icon', 0, 0)])).toEqual(['icon']);
+    // docs/specs/004-interface-design/iconography.md "Acts as a shape": in Shape mode it takes the Shape set instead,
+    // as a square does (its label sits outside, so no Text set), and switching back swaps the Icon set in.
+    const shaped = { ...createShape('icon', 0, 0), iconId: 'folder', iconMode: 'shape' } as Element;
+    expect(animationCategoriesOf([shaped])).toEqual(['shape']);
     expect(animationCategoriesOf([of('arrow')])).toEqual(['arrow']);
   });
 

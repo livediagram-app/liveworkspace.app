@@ -22,9 +22,11 @@ import {
   type ElementShadow,
   type Padding,
   type ShapeElement,
+  type Element,
   type TextAlignX,
   type TextAlignY,
   type TextSize,
+  iconActsAsShape,
 } from '@livediagram/document';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { AlignIcon as AlignLinesIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
@@ -137,8 +139,10 @@ export function MultiSelectionContextMenu({
         const textSrc = colourSrcs[0];
         const fillSrc = colourSrcs.find((el) => supportsFillColor(el));
         const strokeSrc = colourSrcs.find((el) => defaultStrokeColor(el) !== 'transparent');
-        const borderableSel = sel.some((el) => supportsBorderControls(el));
-        const borderSrc = sel.find((el) => supportsBorderControls(el)) as
+        // A glyph acting as a shape takes a Border as a shape does (iconography.md "Acts as a shape").
+        const takesBorder = (el: Element) => supportsBorderControls(el) || iconActsAsShape(el);
+        const borderableSel = sel.some(takesBorder);
+        const borderSrc = sel.find(takesBorder) as
           { strokeWidth?: BorderStroke; strokeStyle?: BorderStyle; type: string } | undefined;
         const radiusSrc = sel.find((el) => supportsBorderRadius(el));
         // Shadow (docs/specs/008-canvas/element-shadows.md): the section shows when any member supports it;

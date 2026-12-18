@@ -3,6 +3,8 @@ import {
   supportsRotation,
   iconActsAsShape,
   isShapeModeIcon,
+  holdsAsContainer,
+  takesContainerSwitch,
   type BoxedElement,
   type Element,
   type ShapeElement,
@@ -19,6 +21,7 @@ import {
   RotationGlyph,
   RotationMenuIcon,
   SquareMenuIcon,
+  ActsAsMenuIcon,
 } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
   MenuAccordionSection,
@@ -66,6 +69,7 @@ export function MultiPlacementSections({
   // those offers no Rotation, and the active tile reads a member that turns.
   const turnable = boxedSel.filter(supportsRotation);
   const actsAsSrc = boxedSel.find(isShapeModeIcon);
+  const containerSrc = boxedSel.find(takesContainerSwitch);
   return (
     <>
       {/* Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): the
@@ -152,17 +156,25 @@ export function MultiPlacementSections({
           </div>
         </MenuAccordionSection>
       ) : null}
-      {/* Acts As (docs/specs/004-interface-design/iconography.md "Acts as a shape"): every line-art icon of the
-          selection as an icon or a Shape, the switch reading the first one. */}
-      {actsAsSrc ? (
+      {/* Acts As: every line-art icon of the selection as an icon or a Shape (docs/specs/004-interface-design/
+          iconography.md "Acts as a shape"), and every closed shape's Container switch
+          (docs/specs/009-elements/container-shapes.md), each switch reading the first member that takes it. */}
+      {actsAsSrc || containerSrc ? (
         <MenuAccordionSection
           title="Acts As"
-          icon={<SquareMenuIcon />}
+          icon={<ActsAsMenuIcon />}
           {...sectionProps('m-acts-as')}
         >
           <ActsAsRows
-            shape={iconActsAsShape(actsAsSrc)}
-            onSetShape={(on) => props.onSetIconMode(on ? 'shape' : 'icon')}
+            {...(actsAsSrc
+              ? {
+                  shape: iconActsAsShape(actsAsSrc),
+                  onSetShape: (on: boolean) => props.onSetIconMode(on ? 'shape' : 'icon'),
+                }
+              : {})}
+            {...(containerSrc
+              ? { container: holdsAsContainer(containerSrc), onSetContainer: props.onSetContainer }
+              : {})}
           />
         </MenuAccordionSection>
       ) : null}

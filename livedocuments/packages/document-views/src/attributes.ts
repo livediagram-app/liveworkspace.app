@@ -2,7 +2,7 @@
 // "Attributes", VW14): draft, icon, link, alt, locked, action, comments, then style. Element links and notes are
 // retired (docs/specs/009-elements/links-and-notes-retired.md): a stored note is never printed, and a link only on a
 // link card or a video, whose link is their content.
-import type { Element } from '@livedocuments/document';
+import { holdsAsContainer, type Element } from '@livedocuments/document';
 import { ACTION_CUT_CHARS, ALT_CUT_CHARS } from './constants';
 import {
   flagField,
@@ -80,6 +80,8 @@ export function attributesOf(el: Element, context: AttributeContext): ViewAttrib
   const iconId = textField(el, 'iconId');
   return [
     ...(iconId === null ? [] : [{ key: 'icon', value: iconId, text: `icon=${attrValue(iconId)}` }]),
+    // A closed shape holding what sits inside (docs/specs/008-canvas/canvas-and-palette.md).
+    ...(el.type === 'shape' && holdsAsContainer(el) ? [flagAttribute('container')] : []),
     ...linkAttribute(el, context.tabRefOf),
     // A picture frame with no picture in it, said: a layout's frames start empty, and unmarked they read as done.
     ...(el.type === 'image' && textField(el, 'imageId') === null && textField(el, 'src') === null

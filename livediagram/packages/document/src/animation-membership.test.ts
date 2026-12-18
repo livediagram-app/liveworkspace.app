@@ -184,3 +184,18 @@ describe('catalogues', () => {
     expect(animationLabel('typewriter')).toBe('Typewriter');
   });
 });
+
+// docs/specs/004-interface-design/iconography.md "Acts as a shape": a glyph in Shape mode takes the Shape set, not
+// the Icon set's loops; in Icon mode it keeps its own.
+describe('an icon acting as a shape', () => {
+  const glyph = { ...createShape('icon', 0, 0), iconId: 'folder' } as Element;
+  const shaped = { ...glyph, iconMode: 'shape' } as Element;
+
+  it('takes the Shape set in Shape mode and none of the body sets in Icon mode', () => {
+    expect(bodyAnimationSetOf(glyph)).toBeUndefined();
+    expect(bodyAnimationSetOf(shaped)).toBe('shape');
+    expect(shapeAnimationsFor(shaped)).toBe(SHAPE_ANIMATIONS);
+    expect(takesShapeMotions(glyph)).toBe(false);
+    expect(takesShapeMotions(shaped)).toBe(false);
+  });
+});

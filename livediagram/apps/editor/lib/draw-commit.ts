@@ -378,8 +378,10 @@ export function buildDrawnBoxed(
       ? {
           iconId: intent.iconId,
           ...(intent.label ? { label: intent.label } : {}),
-          // The four animated glyphs arrive already moving (docs/specs/008-canvas/canvas-and-palette.md).
-          ...(defaultIconAnimation(intent.iconId)
+          // The four animated glyphs arrive already moving (docs/specs/008-canvas/canvas-and-palette.md); dropped as
+          // a Shape they do not (docs/specs/004-interface-design/iconography.md "Acts as a shape").
+          ...(defaultIconAnimation(intent.iconId) &&
+          !('iconMode' in intent && intent.iconMode === 'shape')
             ? { iconAnimation: defaultIconAnimation(intent.iconId) }
             : {}),
         }

@@ -51,6 +51,8 @@ export function conditionOptions(
   if (kind === 'person') return choices.people.map((p) => ({ id: p.id, name: p.name }));
   if (kind === 'card') {
     const def = type.custom?.find((c) => c.id === field);
+    // Another plan's cards are none of this plan's (item-types.md "Card fields across plans"): Is Empty only.
+    if (def?.linkPlan) return [];
     const types = def ? new Set(linkTypesOf(def)) : null;
     const out: { id: string; name: string }[] = [];
     for (const it of choices.cards?.values() ?? []) {

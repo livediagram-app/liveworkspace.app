@@ -19,6 +19,17 @@ describe('the element format', () => {
     expect(text).toContain('image, video, freehand, path: made in the editor');
   });
 
+  // docs/specs/009-elements/container-shapes.md: every closed kind, an icon among them, lists container.
+  it('lists container for the closed kinds only, keeping their own fields', () => {
+    for (const kind of ['square', 'circle', 'icon', 'phone']) {
+      expect(SHAPE_KIND_FIELDS[kind], kind).toContain('container');
+      expect(elementFormatText(kind), kind).toContain('container');
+    }
+    expect(SHAPE_KIND_FIELDS['frame'] ?? []).not.toContain('container');
+    expect(SHAPE_KIND_FIELDS['code-block']).not.toContain('container');
+    expect(ELEMENT_FIELD_NAMES.shape).toContain('container');
+  });
+
   it('keeps every kind within its budget', () => {
     for (const kind of [...addableKinds(), 'arrow'])
       expect(estimateTokens(elementFormatText(kind)!), kind).toBeLessThanOrEqual(

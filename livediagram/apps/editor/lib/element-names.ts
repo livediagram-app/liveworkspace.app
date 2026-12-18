@@ -6,6 +6,8 @@
 import {
   CHART_TYPE_LABELS,
   chartTypeOf,
+  iconActsAsShape,
+  iconGlyphWords,
   DEFAULT_SESSION_TOOL,
   type BoxedElement,
   type Element,
@@ -47,7 +49,11 @@ export function kindLabel(el: Element): string {
   if (el.type === 'shape') {
     // A chart is named by its chart type, as the palette names it: 'Column chart', not its kind's 'Bar chart'.
     const chart = chartTypeOf(el);
-    return chart ? `${CHART_TYPE_LABELS[chart]} chart` : shapeKindLabel(el.shape);
+    if (chart) return `${CHART_TYPE_LABELS[chart]} chart`;
+    // A glyph acting as a shape is a shape named for its glyph (docs/specs/004-interface-design/iconography.md "Acts as
+    // a shape"): 'Folder shape "Q3 Reports"', never 'Icon'.
+    if (iconActsAsShape(el)) return shapeKindLabel(`${iconGlyphWords(el.iconId)} shape`);
+    return shapeKindLabel(el.shape);
   }
   return 'Element';
 }

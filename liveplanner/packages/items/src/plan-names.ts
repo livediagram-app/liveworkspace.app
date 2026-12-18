@@ -229,6 +229,29 @@ const BUILT_IN_ALIASES: Readonly<Record<string, string>> = {
 interface FieldNaming {
   statuses: readonly PlanStatusName[];
   items: readonly Item[];
+  // Another plan's cards as the caller found them (docs/specs/026-plan/item-types.md "Card fields across plans"): by
+  // plan, each text an agent gave (crossPlanKey) to the card id it names there. A text missing is no card there.
+  crossPlan?: CrossPlanNaming;
+}
+
+export type CrossPlanNaming = ReadonlyMap<string, ReadonlyMap<string, string>>;
+
+// A text as the cross-plan naming keys it: trimmed, ignoring case.
+export const crossPlanKey = (text: string): string => text.trim().toLowerCase();
+
+// A cross-plan Card field's card, by the text an agent gave, from what the caller found in its plan.
+function crossPlanItem(
+  field: CustomFieldDef,
+  text: string,
+  naming: FieldNaming,
+): Named<{ id: string }> {
+  const id = naming.crossPlan?.get(field.linkPlan!)?.get(crossPlanKey(text));
+  return id
+    ? { ok: true, id }
+    : refuse(
+        'value_invalid',
+        `"${text.trim()}" is no card in the plan ${field.label} links to: give its ref (WI-12), number or title.`,
+      );
 }
 
 // A Choice option as written: the option itself, else the one option equal case and spacing aside, else the one
@@ -524,6 +547,10 @@ export function resolveFields(
           }.`,
         );
       out[key] = range;
+    } else if (field.kind === 'card' && field.linkPlan && typeof value === 'string') {
+      const other = crossPlanItem(field, value, naming);
+      if (!other.ok) return other;
+      out[key] = other.id;
     } else if (field.kind === 'card' && typeof value === 'string') {
       const linked = resolveItem(value, naming.items);
       if (!linked.ok) return linked;
@@ -561,6 +588,12 @@ function severalNamed(
   }
   const ids: string[] = [];
   for (const p of parts) {
+    if (field.linkPlan) {
+      const other = crossPlanItem(field, String(p), naming);
+      if (!other.ok) return other;
+      if (!ids.includes(other.id)) ids.push(other.id);
+      continue;
+    }
     const linked = resolveItem(String(p), naming.items);
     if (!linked.ok) return linked;
     if (!ids.includes(linked.item.id)) ids.push(linked.item.id);

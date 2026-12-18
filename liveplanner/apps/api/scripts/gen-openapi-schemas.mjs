@@ -54,6 +54,8 @@ export const ROOT_TYPES = [
   'ItemAssistantsResponse',
   'FlowResponse',
   'CardThreadsResponse',
+  'CardBriefsResponse',
+  'BackLinksResponse',
   'CardThreadWriteResponse',
   'CardThreadStartRequest',
   'CardThreadCommentRequest',

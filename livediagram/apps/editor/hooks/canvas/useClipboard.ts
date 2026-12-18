@@ -34,6 +34,7 @@ import { useRef, useState, type RefObject } from 'react';
 import {
   duplicateElements,
   withMindBranches,
+  withHeldContents,
   withAttached,
   type Element,
   type Tab,
@@ -173,16 +174,24 @@ export function useClipboard(deps: ClipboardDeps) {
           ? new Set([selectedId])
           : null;
     if (!idSet || idSet.size === 0) return;
+    for (const id of withHeldContents(activeTab.elements, idSet)) idSet.add(id);
     // What a Cut's delete leaves (useElementSelectionActions): a locked element, or one on a locked layer. A Cut
     // copies none of it, nor the branch under it, so a paste never doubles what stayed.
     const isProtected = (el: Element) => el.locked === true || !!layerLockedIds?.has(el.id);
     const cutIds = () => {
-      const taken = new Set(withMindBranches(activeTab.elements, idSet, isProtected));
+      const taken = new Set(
+        withHeldContents(
+          activeTab.elements,
+          withMindBranches(activeTab.elements, idSet, isProtected),
+          isProtected,
+        ),
+      );
       for (const el of activeTab.elements)
         if (taken.has(el.id) && isProtected(el)) taken.delete(el.id);
       return taken;
     };
-    // A host's badges and step numbers copy with it (docs/specs/009-elements/badge.md).
+    // A host's badges and step numbers copy with it (docs/specs/009-elements/badge.md), and a container shape
+    // what it holds (docs/specs/009-elements/container-shapes.md).
     const copied = withAttached(activeTab.elements, opts?.cut === true ? cutIds() : idSet);
     const snapshot = activeTab.elements
       .filter((el) => copied.has(el.id))

@@ -179,6 +179,8 @@ export function boardCsvRows(
           }
           // Every linked card's title, and every person's name, of a field that holds several, joined by ", "
           // (item-types.md "Holds Several").
+          // Another plan's cards by id: this plan can't read their titles (item-types.md "Card fields across plans").
+          if (f.kind === 'card' && f.linkPlan) return fieldCardIds(f, item.fields[f.id]).join(', ');
           if (f.kind === 'card')
             return fieldCardIds(f, item.fields[f.id])
               .map((id) => linkedCard(items, id))

@@ -370,8 +370,8 @@ export function useElementCreation(opts: {
               }),
               iconId,
               // The four animated glyphs arrive already moving (docs/specs/008-canvas/canvas-and-palette.md),
-              // same as the draw path.
-              ...(defaultIconAnimation(iconId)
+              // same as the draw path; dropped as a Shape they do not (the Shape set is theirs then).
+              ...(defaultIconAnimation(iconId) && readIconDropMode() !== 'shape'
                 ? { iconAnimation: defaultIconAnimation(iconId) }
                 : {}),
               // Tech icons land self-describing (S3, EKS, ...) on drag too,

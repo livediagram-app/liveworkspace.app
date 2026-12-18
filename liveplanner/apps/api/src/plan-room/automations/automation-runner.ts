@@ -13,6 +13,10 @@
 // after it unwritten (automation-ai.ts heldCardSteps).
 // Phase 3: an Incoming Webhook call's event runs its one rule on its card, or with no card when it named none and
 // the rule's steps need none (a blank card, `card.…` values reading nothing, no card on the run or its messages).
+// Work Tracker 1905: a Create Card hands its card on (spec "Steps build on each other"). The run plans with the id and
+// number the card will take; once a segment made it, the run acts on it (`current`): the AI steps ask about it, the
+// rest is planned again from it, a Wait holds the run on it, and a run with no card names it on the Audit Trail and in
+// its messages. Work Tracker 1914: `{{card.comments}}` read once when the rule names it.
 import { AI_CREDIT_COSTS, itemTierMeters } from '@liveworkspace/subscription';
 import {
   AUTOMATION_CHAIN_MAX,
@@ -20,24 +24,17 @@ import {
   NO_CARDS_NAMED,
   allHold,
   cardlessCard,
-  fieldName,
-  githubTriggerWords,
-  incomingTriggerWords,
-  isTimeTrigger,
   isTrashed,
   itemTitle,
   planActions,
   replanAfter,
   runsWithoutCard,
   sha256,
-  statusName,
-  timeTriggerWords,
   triggerMatches,
   derivedMoments,
   derivedFound,
   isDerivedTrigger,
   type DerivedTrigger,
-  waitWords,
   type AutomationEvent,
   type AutomationGone,
   type AutomationResult,
@@ -47,11 +44,10 @@ import {
   type LivePlan,
   type PlannedAi,
   type PlannedSegment,
-  cardRefOrKey,
-  prefixedCardRef,
-  type ItemTypeDef,
+  newItemId,
+  type PlanActionsContext,
 } from '@liveplanner/items';
-import { getItemsRev, listItems, readItem } from '../../db/items';
+import { getItemStoreHead, getItemsRev, listItems, readItem } from '../../db/items';
 import type { Item } from '@liveplanner/items';
 import { appBaseUrl } from '../../email/client';
 import { cardUrl, readAutomationPlan, type AutomationPlan } from './automation-plan';
@@ -75,6 +71,18 @@ import { heldSends, sendMessages, sendsClient } from './automation-sends';
 import { runPlanCrossSteps } from './automation-cross';
 import { runPlanSnapshotSteps } from './automation-snapshots';
 import { aiClient, heldCardSteps, runAiSteps } from './automation-ai';
+import { cardCommentsValue } from './automation-comments';
+import {
+  makesCard,
+  namesComments,
+  readsCards,
+  hex,
+  refOf,
+  relatedFailure,
+  runCardOf,
+  runIdOf,
+  triggerLine,
+} from './automation-run-words';
 import { tallyRun, type AutomationTally } from './automation-telemetry';
 import type { PlanTier } from '../tier/plan-tier';
 import { RUNS_USED, runsOfMonthUsed } from '@liveworkspace/automations/room';
@@ -119,54 +127,6 @@ export type RunState = {
   tally?: AutomationTally;
 };
 
-const hex = (bytes: Uint8Array) =>
-  Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-
-const runIdOf = async (eventId: string, ruleId: string): Promise<string> =>
-  hex(await sha256(new TextEncoder().encode(`${eventId}:${ruleId}`)));
-
-// The Audit Trail's first line: who did what to the card, or a time trigger's "Automation · Every Weekday at 9:00".
-function triggerLine(
-  event: AutomationEvent,
-  plan: AutomationPlan | null,
-  rule: AutomationRule,
-): AutomationStepLine {
-  if (event.kind === 'time' && isTimeTrigger(rule.trigger))
-    return { kind: 'trigger', text: `Automation · ${timeTriggerWords(rule.trigger)}` };
-  // A run a Wait held, going on: "After waiting 2 days".
-  if (event.kind === 'resume')
-    return {
-      kind: 'trigger',
-      text: `After ${waitWords(event.waited ?? 1)
-        .replace('Wait ', 'waiting ')
-        .toLowerCase()}`,
-    };
-  // An Incoming Webhook call's: no person behind it.
-  if (event.kind === 'incoming')
-    return { kind: 'trigger', text: incomingTriggerWords(event.cards ?? 0) };
-  // A GitHub delivery's: what the pull request did.
-  if (event.kind === 'github' && event.github)
-    return { kind: 'trigger', text: githubTriggerWords(event.github, event.pr), by: event.by };
-  const who = event.by.name;
-  const column = (s: string | undefined) =>
-    s && plan ? statusName(plan.outline, s) : (s ?? 'no column');
-  const text =
-    event.kind === 'created'
-      ? event.form
-        ? `A form response made the card`
-        : event.email
-          ? `An email from ${event.email.from} made the card`
-          : `${who} made the card`
-      : event.kind === 'moved'
-        ? `${who} moved it from ${column(event.from)} to ${column(event.to)}`
-        : event.kind === 'changed'
-          ? `${who} changed ${(event.fields ?? []).map((f) => (plan ? fieldName(plan.outline, f) : f)).join(', ')}`
-          : event.kind === 'comment'
-            ? `${who} commented`
-            : `${who} ran the rule`;
-  return { kind: 'trigger', text, by: event.by };
-}
-
 // Why a rule's change starts no further rule, or null when it may.
 function chainStop(event: AutomationEvent, store: AutomationStore): string | null {
   if (event.role !== 'automation' || event.rule === undefined) return null;
@@ -175,17 +135,6 @@ function chainStop(event: AutomationEvent, store: AutomationStore): string | nul
 }
 
 // `turn`: a test's Assign in Turn place (the saved rule's, when it has one).
-// A card as a run's notes name it: its number with its type's prefix ("T-12": item-types.md "Card number prefixes").
-const refOf = (card: { key: number; type: string }, types: readonly ItemTypeDef[]) =>
-  cardRefOrKey(card, types);
-
-// A branch's failed cards, named: "Failed on T-12, T-14: Column qa is gone".
-const relatedFailure = (
-  related: readonly { card: { key: number; type: string }; failed?: string }[],
-  types: readonly ItemTypeDef[],
-): string =>
-  `Failed on ${related.map((r) => refOf(r.card, types)).join(', ')}: ${related[0]!.failed!}`;
-
 type RunOptions = { dry?: boolean; turn?: number };
 
 // The plan's cards as they are now: the ones `state` holds while the store's rev has not moved (every card write
@@ -213,16 +162,6 @@ export function noteWrite(state: RunState, written: readonly Item[], rev: number
   }
   held.rev = rev;
 }
-
-// Whether a rule's steps read the plan's cards: a branch's related cards, or a Link Cards (the card it links, and a
-// Blocked By loop).
-const readsCards = (rule: AutomationRule): boolean =>
-  rule.steps.some(
-    (s) =>
-      s.kind === 'for' ||
-      s.kind === 'link_card' ||
-      (s.kind === 'if' && [...s.then, ...s.else].some((a) => a.kind === 'link_card')),
-  );
 
 // One rule answering one trigger: the run, or null when it never started (its own change, the budget or the owner's
 // month spent, ran already, or a chain stop whose conditions did not hold).
@@ -325,18 +264,23 @@ export async function runRule(
       if (stop) return (dropRun(sql, id), null);
       return resume ? end('skipped', 'The card is gone') : end('no_match', 'The card is gone');
     }
-    if (!cardless) {
-      // Its prefixed ref as it ran, so the Audit Trail and an agent's run listing still name it once it is gone.
-      const ref = prefixedCardRef(item, plan.outline.types);
-      card = { id: item.id, key: item.key, ...(ref ? { ref } : {}), title: itemTitle(item) };
-    }
+    if (!cardless) card = runCardOf(item, plan.outline.types);
     const url = cardless
       ? `${appBaseUrl(deps.env)}/project/${encodeURIComponent(deps.planId)}`
       : cardUrl(deps.env, deps.planId, item.id);
     // A branch's related cards come from the plan as it is now (read before the turn, so no await falls between the
     // turn's read and its taking).
     const items = readsCards(rule) ? await cardsNow(deps, state) : null;
-    const ctx = {
+    // The id and number a Create Card gives its card, so the steps after it name it; and the card's comments, for a
+    // rule that names them.
+    const made = makesCard(rule)
+      ? { id: newItemId(), key: (await getItemStoreHead(deps.env, deps.planId)).nextKey }
+      : undefined;
+    const comments =
+      !cardless && namesComments(rule)
+        ? await cardCommentsValue(deps.env, deps.planId, item.id)
+        : undefined;
+    const ctx: PlanActionsContext = {
       card: item,
       outline: plan.outline,
       by: event.by,
@@ -356,6 +300,8 @@ export async function runRule(
       ...(event.answers ? { answers: event.answers } : {}),
       turn: opts.turn ?? (opts.dry ? 0 : deps.store.turn(rule.id)),
       ...(items ? { items } : {}),
+      ...(made ? { made } : {}),
+      ...(comments ? { comments } : {}),
     };
     const held = allHold(rule.conditions, ctx);
     for (const l of held.lines) lines.push({ kind: 'condition', ...l });
@@ -418,7 +364,7 @@ export async function runRule(
     let gone: AutomationGone | undefined;
     // With Pro on, a real run's messages and AI steps spend the owner's month (spec "Tiers"); a test spends nothing.
     const tier = !opts.dry && deps.tier?.on ? deps.tier : null;
-    const messages = {
+    const messages: Parameters<typeof sendMessages>[0] = {
       client: opts.dry ? null : sendsClient(deps.env),
       planId: deps.planId,
       runId: id,
@@ -443,6 +389,16 @@ export async function runRule(
       // A GitHub delivery's run, and the rest of one going on after its Wait (the resume keeps what GitHub heard).
       ...(event.kind === 'github' || (resume && event.github) ? { via: 'github' as const } : {}),
     };
+    // The card the run acts on now: the triggering card (blank with none), until a segment makes a card (spec "Steps
+    // build on each other"). A run with no card then names it on the Audit Trail and in its messages.
+    let current: Item = item;
+    const madeNow = (m: Item) => {
+      current = m;
+      if (!cardless) return;
+      const { id: _id, ...named } = runCardOf(m, plan.outline.types);
+      card = { id: m.id, ...named };
+      messages.card = { ...named, url: cardUrl(deps.env, deps.planId, m.id) };
+    };
     const ai = (dry: boolean, after?: (p: PlannedAi) => Promise<boolean>) =>
       runAiSteps(
         writer,
@@ -452,7 +408,9 @@ export async function runRule(
           state,
           plan,
           rule,
-          card: item,
+          get card() {
+            return current;
+          },
           source,
           dry,
           runId: id,
@@ -512,7 +470,10 @@ export async function runRule(
     // One segment's writes (the steps before the first AI step, or between two): the card's one patch and threads
     // planned from `from`, then each related card's. The reason when the card refused it (the run stops there).
     const writeSegment = async (segment: PlannedSegment, from: Item): Promise<string | null> => {
-      const out = await applyPlannedRun(writer, plan, rule, from, segment, source, ctx.url);
+      const url = from.id === item.id ? ctx.url : cardUrl(deps.env, deps.planId, from.id);
+      const out = await applyPlannedRun(writer, plan, rule, from, segment, source, url);
+      // A card made before a later write was refused is still the run's card.
+      if (out.made) madeNow(out.made);
       if (!out.ok) {
         notes.push({ kind: 'action', ok: false, text: out.reason });
         return out.reason;
@@ -567,14 +528,28 @@ export async function runRule(
     let stoppedBy: string | null = null;
     let stoppedAt = 0;
     const asked = await ai(false, async (p) => {
-      const read = cardless ? null : await readItem(deps.env, deps.planId, item.id);
+      const read = current.id ? await readItem(deps.env, deps.planId, current.id) : null;
       // A card moved to the Trash during the AI call counts as gone, as one deleted does: planned from what it was.
       const left = read && !isTrashed(read) ? read : null;
-      const from = left ?? p.after?.from ?? item;
+      const from = left ?? p.after?.from ?? current;
+      // On a card the run made: its own link and values (no longer a run with no card), its lines headed by its
+      // number in a run with a triggering card; the comments read again (an AI step may have added one).
+      const onMade = current !== item;
+      const { cardless: _cardless, ...rest } = ctx;
+      const again =
+        from.id && namesComments(rule)
+          ? { comments: await cardCommentsValue(deps.env, deps.planId, from.id) }
+          : {};
       const next = planActions(
         rule.steps,
-        { ...ctx, card: from },
-        { from: p.step + 1, carry: p.carry },
+        onMade
+          ? { ...rest, card: from, url: cardUrl(deps.env, deps.planId, from.id), ...again }
+          : { ...ctx, card: from, ...again },
+        {
+          from: p.step + 1,
+          carry: p.carry,
+          ...(onMade && !cardless ? { prefix: `${refOf(current, plan.types)} ` } : {}),
+        },
       );
       const segment = replanAfter(live, p, next);
       holdTurns(live.turns);
@@ -635,7 +610,9 @@ export async function runRule(
     capped = asked.skipped ?? capped ?? sent.skipped;
     // A Wait reached: the rest goes on later, as a run of its own.
     if (live.wait) {
-      const until = holdRun(sql, id, rule.id, event, rule.edited.at, live.wait, Date.now());
+      // After a Create Card the run goes on with the card it made.
+      const held = current === item ? event : { ...event, cardId: current.id };
+      const until = holdRun(sql, id, rule.id, held, rule.edited.at, live.wait, Date.now());
       if (until === null) {
         notes.push({ kind: 'action', ok: false, text: WAIT_FULL });
         return end('failed', WAIT_FULL);

@@ -175,6 +175,8 @@ function nameStep(s: Json, n: Walker): void {
   }
   if (s['kind'] === 'assign' || s['kind'] === 'email' || s['kind'] === 'mention')
     namePeople(s['to'], n);
+  // Send Email to a card's Email field, named by the field's name.
+  if (s['kind'] === 'email' && isObject(s['to'])) name(s['to'], 'field', n.field);
   if (s['kind'] === 'if' || s['kind'] === 'for') {
     nameAll(s['conditions'], (c) => nameCondition(c, n));
     nameAll(s['then'], (a) => nameStep(a, n));

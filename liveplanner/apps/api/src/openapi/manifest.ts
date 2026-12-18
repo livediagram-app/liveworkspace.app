@@ -1579,6 +1579,35 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/projects/{id}/card-briefs',
+    segment: 'projects',
+    tag: 'Items',
+    summary:
+      'What a Card field in another plan shows of this plan\'s cards (docs/specs/026-plan/item-types.md "Card fields across plans"): each card\'s ref, title, type, column and whether it is done, archived or in the Trash; never its other fields. `ids=a,b` (up to 100) answers those cards and the ids that are no card here (`missing`); `q` searches live cards by number, ref or title (of `types`, card type ids, when given), newest change first, up to 50. Needs read access to the whole plan (403 for a tab-scoped link).',
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    query: [
+      { name: 'ids', required: false, description: 'Card ids, comma separated (up to 100).' },
+      { name: 'q', required: false, description: 'A search: a number, ref or words of a title.' },
+      { name: 'types', required: false, description: 'Card type ids a search keeps to.' },
+    ],
+    responseSchema: 'CardBriefsResponse',
+    statuses: [200, 400, 401, 403, 404, 405, 410],
+  },
+  {
+    method: 'GET',
+    path: '/projects/{id}/items/{itemId}/back-links',
+    segment: 'projects',
+    tag: 'Items',
+    summary:
+      "The cards of other plans whose Card fields link to this card (plan, card id and field id), up to 200. Read each with that plan's card-briefs, with your own access to it. Needs read access to the whole plan.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    responseSchema: 'BackLinksResponse',
+    statuses: [200, 401, 403, 404, 405, 410],
+  },
+  {
+    method: 'GET',
     path: '/projects/{id}/threads',
     segment: 'projects',
     tag: 'Items',

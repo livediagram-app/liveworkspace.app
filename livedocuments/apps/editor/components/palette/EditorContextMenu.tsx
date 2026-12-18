@@ -31,7 +31,10 @@ import {
   isBoxed,
   isSelfDrawingShape,
   supportsRotation,
+  holdsAsContainer,
+  takesContainerSwitch,
 } from '@livedocuments/document';
+import { ActsAsRows } from '@liveworkspace/workbench/components/palette/ActsAsRows';
 import {
   ArrowLineControls,
   ArrowPointerControls,
@@ -42,6 +45,7 @@ import {
 } from '@liveworkspace/workbench/components/palette/ContextMenu';
 import { SizeButton } from '@liveworkspace/workbench/components/palette/palette-buttons';
 import {
+  ActsAsMenuIcon,
   LayerDownIcon,
   LayersGlyph,
   LayerUpIcon,
@@ -259,6 +263,20 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
                 </SizeButton>
               ))}
             </div>
+          </MenuAccordionSection>
+        ) : null}
+        {/* Acts As: a closed shape's Container switch (docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too"). A stack holds
+            always and has no row. */}
+        {takesContainerSwitch(target) ? (
+          <MenuAccordionSection
+            title="Acts As"
+            icon={<ActsAsMenuIcon />}
+            {...sectionProps('acts-as')}
+          >
+            <ActsAsRows
+              container={holdsAsContainer(target)}
+              onSetContainer={props.onSetContainer}
+            />
           </MenuAccordionSection>
         ) : null}
         {/* Rotation — fixed snap angles. Each tile previews the orientation

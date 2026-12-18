@@ -56,6 +56,7 @@ describe('formatResultLines', () => {
           pinnedTo: 'n3',
         },
         { mark: '-', ref: 'f1', kind: 'frame', reason: 'unwrapped' },
+        { mark: '-', ref: 'n9', kind: 'square', reason: 'held', heldBy: 'f3' },
         { mark: '»', refs: ['n4', 'n5'], delta: [40, -8], reason: 'make room' },
         {
           mark: '»',
@@ -76,6 +77,7 @@ describe('formatResultLines', () => {
       '- n3  square "Old"',
       '- a3  arrow n1→n3 (pinned to n3)',
       '- f1  frame (unwrapped)',
+      '- n9  square (held by f3)',
       '» n4 n5  +40,-8 (make room)',
       '» n6  laid out (flow, down)',
       '» n7  carried',

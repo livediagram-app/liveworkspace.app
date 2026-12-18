@@ -156,6 +156,8 @@ export type EditorContextMenuProps = {
   onCommitFinish: (finish: Finish | null) => void;
   onPreviewRotation: (deg: number) => void;
   onCommitRotation: (deg: number) => void;
+  // Acts As > Container on a closed shape (docs/specs/008-canvas/canvas-and-palette.md).
+  onSetContainer: (on: boolean) => void;
   // Status markers (docs/specs/009-elements/shape-markers.md): set / clear the shape's marker glyph and its
   // size. Commit + hover-preview pairs, like the border tiles above.
   onSetMarker: (value: ShapeMarker | null) => void;

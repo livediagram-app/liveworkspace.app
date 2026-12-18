@@ -1,8 +1,8 @@
 tab edge-tab "Edge cases" · 52 elements: 43 boxes, 2 frames, 7 arrows · 2 hidden · 3 unknown
 square huge "Huge"
 frame frame-a "A"
-  square both "In both"
 frame frame-b "B"
+  square both "In both"
 square bare → quoted "one", quoted "two" ~dotted ~both
 square quoted "Line one\nsays \"hi\" → there | here" → free
 square tilted → tilted, arrow:par-1

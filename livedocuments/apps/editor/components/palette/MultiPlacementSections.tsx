@@ -1,6 +1,8 @@
 import {
+  holdsAsContainer,
   rotationOf,
   supportsRotation,
+  takesContainerSwitch,
   type BoxedElement,
   type Element,
   type ShapeElement,
@@ -10,6 +12,7 @@ import { ContextMenuDivider } from '@liveworkspace/workbench/components/palette/
 import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hover-preview';
 import { SizeButton } from '@liveworkspace/workbench/components/palette/palette-buttons';
 import {
+  ActsAsMenuIcon,
   AspectLockMenuIcon,
   LayerDownIcon,
   LayersGlyph,
@@ -30,6 +33,7 @@ import { COMMON_SHAPES, ROTATION_ANGLES } from './context-menu-constants';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { Switch } from '@livedocuments/ui';
+import { ActsAsRows } from '@liveworkspace/workbench/components/palette/ActsAsRows';
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
@@ -59,6 +63,8 @@ export function MultiPlacementSections({
   // The members that turn: a pointer note or a margin note does not (supportsRotation), so a selection of only
   // those offers no Rotation, and the active tile reads a member that turns.
   const turnable = boxedSel.filter(supportsRotation);
+  // The first closed shape names the Container switch's state; the switch writes every member that takes it.
+  const containerSrc = boxedSel.find(takesContainerSwitch);
   return (
     <>
       {/* Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): the
@@ -133,6 +139,19 @@ export function MultiPlacementSections({
               }}
             />
           </div>
+        </MenuAccordionSection>
+      ) : null}
+      {/* Acts As > Container (docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too"). */}
+      {containerSrc ? (
+        <MenuAccordionSection
+          title="Acts As"
+          icon={<ActsAsMenuIcon />}
+          {...sectionProps('m-acts-as')}
+        >
+          <ActsAsRows
+            container={holdsAsContainer(containerSrc)}
+            onSetContainer={props.onSetContainer}
+          />
         </MenuAccordionSection>
       ) : null}
       {/* Rotation — snap angles for every boxed member. */}

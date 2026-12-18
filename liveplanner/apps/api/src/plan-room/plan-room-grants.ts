@@ -164,6 +164,10 @@ export function acceptSession(
   room.state.acceptWebSocket(ws);
 }
 
+// acceptSession's arguments after the room, as PlanRoom.acceptSession takes them.
+export type SessionArgs =
+  Parameters<typeof acceptSession> extends [PlanRoom, ...infer Rest] ? Rest : never;
+
 // Whether the one tab a scoped session is confined to already shows every card (a board or plan view): only then
 // may its ops carry one (room-scope.ts, docs/specs/026-plan/items.md "Who may do what"). Read once per scoped
 // connection; a tab that can't be read counts as not.

@@ -13,12 +13,12 @@ import {
 } from '@liveplanner/items';
 import { githubConfig } from '../github/github-config';
 import { statusesOf } from '../plan-room/github/github-pulls-store';
-import type { ItemCaller } from './item-route-kit';
+import type { ItemReader } from './item-route-kit';
 import type { PlanRouteContext } from './context';
 
 export async function pullRequestsFor(
   ctx: PlanRouteContext,
-  caller: ItemCaller,
+  caller: ItemReader,
   items: readonly Item[],
 ): Promise<PullRequestStatus[] | undefined> {
   if (caller.community || !githubConfig(ctx.env)) return undefined;

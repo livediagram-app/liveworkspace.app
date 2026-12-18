@@ -40,11 +40,16 @@ export function toggledLinkTypes(value: readonly string[], id: string): readonly
 export function LinksToPicker({
   value,
   onChange,
+  types: given,
 }: {
   value: readonly string[];
   onChange: (linkTypes: readonly string[]) => void;
+  // Another plan's card types, for a field linking there (item-types.md "Card fields across plans"); absent, this
+  // plan's.
+  types?: readonly Pick<ItemTypeDef, 'id' | 'label' | 'glyph' | 'color'>[];
 }) {
-  const types: readonly ItemTypeDef[] = usePlan()?.types ?? ITEM_TYPES;
+  const own: readonly ItemTypeDef[] = usePlan()?.types ?? ITEM_TYPES;
+  const types = given ?? own;
   const [open, setOpen] = useState(false);
   // Held in state so the popover anchors on its first render.
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);

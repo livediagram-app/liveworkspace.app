@@ -4,10 +4,15 @@
 // detaches one in another scope (tab-shares.ts). This holds the rule and the drain's short-lived cache of the index's
 // answers, so a drain asks the index at most once, and not at all while its answers are fresh.
 
-import { ITEM_SCOPES_MAX, type ItemScopeAnswer } from '@liveworkspace/index-client';
+import {
+  ITEM_SCOPES_MAX,
+  sameItemScope,
+  type ItemScope,
+  type ItemScopeAnswer,
+} from '@liveworkspace/index-client';
 
-// An item's scope: its team, else its owner. A null owner is one not known (a grant signed before grants named it).
-export type ItemScope = { team: string | null; owner: string | null };
+// The scope and the rule are the index client's (item-scope.ts), shared with liveplanner's Card fields across plans.
+export { sameItemScope, type ItemScope };
 
 // The index's answer for some items (`POST /app/item-scopes`); throws when the index cannot be asked.
 export type ItemScopeLookup = (ids: string[]) => Promise<ItemScopeAnswer[]>;
@@ -16,16 +21,6 @@ export type ItemScopeLookup = (ids: string[]) => Promise<ItemScopeAnswer[]>;
 export const SCOPE_CACHE_MS = 60_000;
 // Items kept at once, per app instance; the oldest answer goes first.
 export const SCOPE_CACHE_MAX = 1000;
-
-// Two items in the same scope: the same team, or both personal and the same known owner. Unknown is never the same.
-export function sameItemScope(
-  a: ItemScope | null | undefined,
-  b: ItemScope | null | undefined,
-): boolean {
-  if (!a || !b) return false;
-  if (a.team !== null || b.team !== null) return a.team === b.team;
-  return a.owner !== null && a.owner === b.owner;
-}
 
 export function createScopeCache() {
   const cache = new Map<string, { scope: ItemScope | null; at: number }>();

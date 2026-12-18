@@ -155,6 +155,12 @@ page's life: the localStorage cache is the only persistence, as in the
 original v1 design. When the api worker itself is unreachable the fetch
 fails and the cache stays authoritative. No required SaaS calls.
 
+A link visitor with no identity (an Embed in a frame, which never hands
+off for a guest token) has nobody's preferences to read or keep: the
+editor sends neither request (`hasCaller`, as the workbench's own client
+does) and keeps this browser's copy, rather than being answered
+`400 auth_required`.
+
 ## Schema
 
 ```ts

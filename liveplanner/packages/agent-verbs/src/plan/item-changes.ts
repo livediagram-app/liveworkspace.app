@@ -2,6 +2,7 @@
 // do"): each change resolved against the plan (column names, card types, custom fields, people, item numbers) and
 // written through the item store's routes, in order, each seeing the ones before it. A refusal stops the batch and
 // says what was applied before it. Shared by the MCP's change_items and the CLI's item verbs.
+import { crossPlanNaming } from './cross-plan-reads';
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import type { ItemResponse, ItemsResponse } from '@liveplanner/api-schema';
 import {
@@ -263,7 +264,13 @@ export async function applyItemChanges(
     items = [...items.filter((i) => i.id !== item.id), item];
     touched.set(item.id, item);
   };
-  const naming = () => ({ statuses: state.plan.statuses, items });
+  // What the changes name in other plans' cards, searched there once with the token's own access.
+  const crossPlan = await crossPlanNaming(api, changes, types);
+  const naming = () => ({
+    statuses: state.plan.statuses,
+    items,
+    ...(crossPlan ? { crossPlan } : {}),
+  });
   // The card type of the change being made, so an api refusal names its field as that card shows it.
   let writing: ItemTypeDef | undefined;
   const post = (path: string, body: unknown) =>

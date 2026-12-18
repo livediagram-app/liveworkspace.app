@@ -6,6 +6,7 @@ export * from './card-text';
 export * from './item-types';
 export * from './type-purposes';
 export * from './blocked-by';
+export * from './cross-plan-links';
 export * from './glyphs';
 export * from './tab-glyphs';
 export * from './card-panel-layouts';

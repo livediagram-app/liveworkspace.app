@@ -31,7 +31,13 @@
 
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useEffect, useRef, useState } from 'react';
-import { duplicateElements, withAttached, type Element, type Tab } from '@livedocuments/document';
+import {
+  duplicateElements,
+  withAttached,
+  withHeldContents,
+  type Element,
+  type Tab,
+} from '@livedocuments/document';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { watchPrimarySelectionPaste } from '@liveworkspace/workbench/lib/primary-selection-paste';
 import {
@@ -164,9 +170,17 @@ export function useClipboard(deps: ClipboardDeps) {
           ? new Set([selectedId])
           : null;
     if (!idSet || idSet.size === 0) return;
+    const isProtected = (el: Element) => el.locked === true || !!layerLockedIds?.has(el.id);
+    // A container shape copies with what it holds (docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too"); one a Cut
+    // leaves keeps it.
+    for (const id of withHeldContents(
+      activeTab.elements,
+      idSet,
+      opts?.cut === true ? isProtected : undefined,
+    ))
+      idSet.add(id);
     if (opts?.cut === true) {
-      for (const el of activeTab.elements)
-        if (el.locked === true || layerLockedIds?.has(el.id)) idSet.delete(el.id);
+      for (const el of activeTab.elements) if (isProtected(el)) idSet.delete(el.id);
       if (idSet.size === 0) return;
     }
     // A host's badges and step numbers copy with it (docs/specs/009-elements/badge.md).

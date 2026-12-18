@@ -444,7 +444,11 @@ describe('a call', () => {
     const made = (await w.items('A')).find((i) => i.fields['title'] === 'Deploy 1.2');
     expect(made?.createdBy.id).toBe('automation');
     const [run] = await runs();
-    expect(run).toMatchObject({ result: 'done', card: null });
+    // The Audit Trail's Card names the card the run made (spec "Steps build on each other").
+    expect(run).toMatchObject({
+      result: 'done',
+      card: { id: made!.id, key: made!.key, title: 'Deploy 1.2' },
+    });
     expect(run!.steps[0]).toEqual({ kind: 'trigger', text: 'Webhook received: no card' });
 
     const labeller = await incoming({ name: 'Label' });

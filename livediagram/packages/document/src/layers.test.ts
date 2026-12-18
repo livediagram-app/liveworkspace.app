@@ -363,6 +363,18 @@ describe('layer opacity / clear / hide others', () => {
     expect(hideOtherLayers(out, 'b')).toBe(out);
   });
 
+  // docs/specs/009-elements/container-shapes.md "It paints behind what it holds".
+  it('paints a container shape behind what it holds, the larger container first', () => {
+    const ls = [L(DEFAULT_LAYER_ID)];
+    const els = [
+      box('file'),
+      box('folder', { width: 100, height: 100, container: true }),
+      box('frame', { shape: 'frame', width: 400, height: 400 }),
+      box('plain', { width: 300, height: 300 }),
+    ];
+    expect(ids(layerBands(els, ls)[0]!.elements)).toEqual(['frame', 'folder', 'file', 'plain']);
+  });
+
   it('layerBands groups the paint order per layer', () => {
     const ls = [L(DEFAULT_LAYER_ID), L('top', { opacity: 0.5 })];
     const els = [box('t1', { layerId: 'top' }), box('base')];

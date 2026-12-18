@@ -63,12 +63,14 @@ describe('the Acts As category', () => {
     expect(onSetIconMode).toHaveBeenCalledWith('icon');
   });
 
-  it('is not offered on a Technology mark or a plain shape', () => {
+  it('is not offered on a Technology mark, a frame, a lane, a boundary or a stack', () => {
     openElementMenu(glyph({ iconId: 'aws-s3' }));
     expect(screen.queryByText('Acts As')).toBeNull();
-    cleanup();
-    openElementMenu({ ...createShape('square', 0, 0), id: 'sq' });
-    expect(screen.queryByText('Acts As')).toBeNull();
+    for (const kind of ['frame', 'lane', 'boundary', 'stack'] as const) {
+      cleanup();
+      openElementMenu({ ...createShape(kind, 0, 0), id: kind });
+      expect(screen.queryByText('Acts As')).toBeNull();
+    }
   });
 
   it('flips a whole selection from the multi-selection menu, reading its first icon', async () => {
@@ -99,5 +101,67 @@ describe('the Acts As category', () => {
     expect(sw.getAttribute('aria-checked')).toBe('true');
     fireEvent.click(sw);
     expect(onSetIconMode).toHaveBeenCalledWith('icon');
+  });
+});
+
+// docs/specs/009-elements/container-shapes.md "Choosing it": a Container switch under Shape, on every closed shape.
+describe('the Container switch', () => {
+  it('is all a rectangle has in Acts As, and turns it on', async () => {
+    const onSetContainer = vi.fn();
+    openElementMenu({ ...createShape('square', 0, 0), id: 'sq' }, { onSetContainer });
+    fireEvent.click(await screen.findByText('Acts As'));
+    const sw = await screen.findByRole('switch', { name: 'Container' });
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByText('Holds what sits inside')).toBeTruthy();
+    expect(screen.queryByRole('switch', { name: 'Shape' })).toBeNull();
+    fireEvent.click(sw);
+    expect(onSetContainer).toHaveBeenCalledWith(true);
+  });
+
+  it('sits under Shape for a folder in Shape mode, and is absent in Icon mode', async () => {
+    const onSetContainer = vi.fn();
+    openElementMenu(glyph({ iconMode: 'shape', container: true }), { onSetContainer });
+    fireEvent.click(await screen.findByText('Acts As'));
+    const switches = await screen.findAllByRole('switch');
+    expect(switches.map((s) => s.getAttribute('aria-label'))).toEqual(['Shape', 'Container']);
+    expect(switches[1]!.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(switches[1]!);
+    expect(onSetContainer).toHaveBeenCalledWith(false);
+    cleanup();
+    openElementMenu(glyph());
+    fireEvent.click(await screen.findByText('Acts As'));
+    await screen.findByRole('switch', { name: 'Shape' });
+    expect(screen.queryByRole('switch', { name: 'Container' })).toBeNull();
+  });
+
+  it('flips a whole selection, reading its first closed shape', async () => {
+    const onSetContainer = vi.fn();
+    const sel = [
+      { ...createShape('frame', 0, 0), id: 'fr' } as Element,
+      { ...createShape('circle', 0, 0), id: 'ci', container: true } as Element,
+      { ...createShape('square', 0, 0), id: 'sq' } as Element,
+    ];
+    render(
+      <MultiPlacementSections
+        props={
+          {
+            onCommitRotation: vi.fn(),
+            onPreviewRotation: vi.fn(),
+            onPreviewStyleEnd: vi.fn(),
+            onSetContainer,
+          } as unknown as EditorContextMenuProps
+        }
+        sel={sel}
+        boxedSel={sel as BoxedElement[]}
+        morphable={[]}
+        sectionProps={() => ({ open: true, onToggle: () => {}, flush: true })}
+        onClose={() => {}}
+      />,
+    );
+    const sw = await screen.findByRole('switch', { name: 'Container' });
+    expect(sw.getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('switch', { name: 'Shape' })).toBeNull();
+    fireEvent.click(sw);
+    expect(onSetContainer).toHaveBeenCalledWith(false);
   });
 });

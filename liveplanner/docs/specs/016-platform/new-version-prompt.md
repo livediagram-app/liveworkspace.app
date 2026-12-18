@@ -46,6 +46,9 @@ the open editor asks, calmly, to be reloaded.
     card type's [Entry Rules](../026-plan/card-conditions.md#entry-rules-what-a-card-needs-before-it-moves-in)
     (`showWhen`, `entryConditions`, 15 December 2026), which editors built on `6` to `9` keep through a save and ignore
     (every tab shows; the server still refuses a move a rule stops).
+  - `11`: a Card field's [plan](../026-plan/item-types.md#cross-plan-card-fields) when it links to another plan's cards
+    (`linkPlan`, 18 December 2026), which editors built on `6` to `10` keep through a save and read as a link to their
+    own plan (its links read Missing card there and are never rewritten).
 
 ## How a running editor learns the server's number
 

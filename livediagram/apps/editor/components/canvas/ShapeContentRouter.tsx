@@ -23,6 +23,7 @@ import {
   progressTrackColour,
   isRatingShape,
   iconActsAsShape,
+  iconShapeLine,
   iconShapeKeepsAspect,
   ownColours,
   bpmnBodyGeometry,
@@ -130,6 +131,8 @@ export function ShapeContentRouter({
   const element = useChartAsSeen(stored);
   // An icon's glyph moves aside for its caption from the moment the label is typed.
   const iconCaptioned = iconMakesRoomForLabel(element.label, !!isEditing);
+  // A glyph acting as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape").
+  const actsAsShape = element.type === 'shape' && iconActsAsShape(element);
   // The paper under this shape, for colours it doesn't carry (docs/specs/007-editor/editor-app.md).
   const surface = useCanvasSurface();
   // A sketched silhouette is the SketchOverlay's (docs/specs/008-canvas/finish.md); Professional thins an
@@ -183,11 +186,15 @@ export function ShapeContentRouter({
         <IconGlyph
           iconId={element.iconId}
           stroke={remoteBorderColor ?? element.strokeColor ?? defaultStrokeColor(element, surface)}
-          // Professional draws an icon that sets no weight thin (docs/specs/008-canvas/finish.md).
+          // Professional draws an icon that sets no weight thin (docs/specs/008-canvas/finish.md). In Shape mode the
+          // line is the shape's border: its Border strength when one is set (iconShapeLine).
           strokeWidth={
             remoteBorderColor
               ? ICON_REMOTE_HIGHLIGHT_PX
-              : iconWeightPx(finishIconWeight(element.iconWeight, finish))
+              : actsAsShape
+                ? iconShapeLine(element, iconWeightPx(finishIconWeight(element.iconWeight, finish)))
+                    .px
+                : iconWeightPx(finishIconWeight(element.iconWeight, finish))
           }
           hasLabel={iconCaptioned}
           labelAlignX={element.textAlignX ?? 'center'}
@@ -195,16 +202,18 @@ export function ShapeContentRouter({
           // Acting as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape"): edge to edge in the
           // box, its closed outlines in the element's fill, as the export draws it.
           shape={
-            iconActsAsShape(element)
+            actsAsShape
               ? {
                   fill: ownColours(element).fill ?? defaultFillColor(element, surface),
                   keepAspect: iconShapeKeepsAspect(element),
+                  dash: iconShapeLine(element, 0).dash,
                 }
               : undefined
           }
           // Per-icon looping animation (docs/specs/008-canvas/canvas-and-palette.md). Picked from the icon context
-          // menu; undefined = static.
-          animation={element.iconAnimation}
+          // menu; undefined = static. A glyph acting as a shape takes the Shape set instead, so a stored looping
+          // animation is not drawn in Shape mode (iconography.md "Acts as a shape").
+          animation={actsAsShape ? undefined : element.iconAnimation}
           animationSpeed={element.iconAnimationSpeed}
           animationRepeat={element.iconAnimationRepeat}
         />,

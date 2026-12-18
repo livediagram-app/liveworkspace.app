@@ -217,10 +217,12 @@ function readAction(v: unknown, path: string, place: ValuePlace = {}): Automatio
               ? { person: id(to['person'], `${path}.to.person`) }
               : to['addresses'] !== undefined
                 ? { addresses: readAddresses(to['addresses'], `${path}.to.addresses`) }
-                : refuse(
-                    `${path}.to`,
-                    `${path}.to must be the assignee, whoever triggered it, a person, or addresses`,
-                  );
+                : to['field'] !== undefined
+                  ? { field: id(to['field'], `${path}.to.field`) }
+                  : refuse(
+                      `${path}.to`,
+                      `${path}.to must be the assignee, whoever triggered it, a person, addresses or an Email field`,
+                    );
       return {
         kind: 'email',
         to: recipient,
