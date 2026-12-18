@@ -59,6 +59,7 @@ import { PLAN_METERS_SCHEMA } from './tier/plan-meters';
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 import { IMAGE_UPLOAD_TICKETS_SCHEMA } from './image-upload-tickets';
+import { formReportNetworkHash } from '../db/forms';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -682,6 +683,22 @@ const V51 = imageRefsHeldStep;
 // claim never outlives a card deleted between two reports (image-refs.ts grantOwesReportStep, Work Tracker 1904).
 const V52 = grantOwesReportStep;
 
+// Step 53: a form report's network is kept only as a hash (db/forms.ts formReportNetworkHash; docs/specs/030-forms/
+// forms.md "Report This Form", Work Tracker 1943). Reports filed before it kept the reporter's network itself (an IPv4
+// /24 or IPv6 /56); each is hashed in place, so a link's distinct-network count reads the same after.
+const sqlText = (value: string) => `'${value.replaceAll("'", "''")}'`;
+const V53 = (exec: Exec) => {
+  const rows = exec('SELECT DISTINCT code, network FROM form_reports').toArray();
+  for (const row of rows) {
+    const code = String(row.code);
+    const network = String(row.network);
+    exec(
+      `UPDATE form_reports SET network = ${sqlText(formReportNetworkHash(code, network))}
+       WHERE code = ${sqlText(code)} AND network = ${sqlText(network)}`,
+    );
+  }
+};
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -735,6 +752,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V50,
   V51,
   V52,
+  V53,
 ];
 
 export const PLAN_SCHEMA_VERSION = STEPS.length;

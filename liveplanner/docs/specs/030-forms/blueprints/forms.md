@@ -527,6 +527,10 @@ form_links (code PK, project_id, tab_id, open, created_at, responses, last_respo
 form_reports (code → form_links ON DELETE CASCADE, browser, network, reason, note, created_at, PK (code, browser))
 ```
 
+`form_reports.network` is never the network itself: `formReportNetworkHash(code, network)` (`apps/api/src/db/forms.ts`),
+the first 16 bytes of SHA-256 of `<code>:<network>` as hex, the community's pattern salted with the form's code. The
+distinct-network count that suspends a link reads the hashes. Schema step 53 hashed the rows filed before it in place.
+
 In liveworkspace's index (`apps/api/src/forms/form-inbox.ts`): each live link's form row (`collab_forms`, with its
 `code`), registered before the publish answers (a refused registration takes the link back, 503
 `index_unavailable`) and taken off when the link is deleted, suspended or its tab goes; and how far each reader has
