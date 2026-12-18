@@ -10,6 +10,8 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { PageIcon } from './ask-icons';
 import { pagePickerHeroArt } from './PagePickerHeroArt';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import type { HelpArticleKey } from '@/lib/help-articles';
 
 type PickablePage = { id: string; name: string; parent?: string };
 
@@ -22,6 +24,7 @@ export function PagePickerDialog({
   disabledReason,
   noteOf,
   busy = false,
+  help,
   onPick,
   onClose,
 }: {
@@ -36,6 +39,8 @@ export function PagePickerDialog({
   // A short note at a row's right (a page's size).
   noteOf?: ((page: PickablePage) => ReactNode) | undefined;
   busy?: boolean;
+  // Its Help: the article on what the page is picked for (Ask's Save as Page, Always in Context).
+  help: HelpArticleKey;
   onPick: (pageId: string) => void;
   onClose: () => void;
 }) {
@@ -57,6 +62,7 @@ export function PagePickerDialog({
         titleId={titleId}
         title={title}
         subtitle={about}
+        help={<HelpArticleLink article={help} variant="header" />}
         onClose={onClose}
       />
       <div className="flex min-h-0 flex-col gap-3 px-6 py-4">

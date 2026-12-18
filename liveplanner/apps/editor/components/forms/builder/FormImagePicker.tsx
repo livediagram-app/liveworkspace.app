@@ -30,6 +30,7 @@ import { ImageUploadLimit } from '@/components/plan/ImageUploadLimit';
 import { setImageSearchScope, useImageSearch } from '@/hooks/ui/useImageSearch';
 import { track } from '@/lib/telemetry';
 import { useFormBuilder } from './form-builder-context';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const ImageSearchPane = createImageSearchPane(useImageSearch);
 const AddIcon = lucideGlyph(lucideImagePlus, 28);
@@ -69,6 +70,7 @@ export function FormImagePicker({
         titleId={`${idPrefix}-title`}
         title={title}
         subtitle="It shows on the form for everyone who opens its link."
+        help={<HelpArticleLink article="planForms" variant="header" />}
         onClose={onClose}
       />
       <DialogTabs

@@ -113,7 +113,7 @@ export function MindOutlineDialog({
         titleId={titleId}
         title="Edit Outline"
         subtitle="One row per node. Tab nests a row under the one above; Shift+Enter adds a line."
-        actions={<HelpArticleLink article="mindMapOutline" />}
+        help={<HelpArticleLink article="mindMapOutline" variant="header" />}
         onClose={onClose}
         underHandle
       />

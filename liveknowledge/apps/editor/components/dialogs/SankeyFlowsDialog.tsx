@@ -179,12 +179,8 @@ export function SankeyFlowsDialog({
         titleId={titleId}
         title="Flows"
         subtitle="Each flow moves an amount from one node to another; its band is drawn as wide as the amount."
-        actions={
-          <>
-            <SankeyFlowsShowMeButton tour={tour} onStart={freezeTour} />
-            <HelpArticleLink article="sankeyDiagram" variant="labelled" />
-          </>
-        }
+        actions={<SankeyFlowsShowMeButton tour={tour} onStart={freezeTour} />}
+        help={<HelpArticleLink article="sankeyDiagram" variant="header" />}
         onClose={close}
       />
 

@@ -44,7 +44,7 @@ export function DescribeSignInGate({
   return (
     <SyncGateDialog
       title={words.title}
-      help={<HelpArticleLink article={words.help} size="md" />}
+      help={<HelpArticleLink article={words.help} variant="header" />}
       promptTitle={toolGateCopy('sign_in', words.title, 'Document').title}
       message={describeGateMessage(kind, ask.scope)}
       onSyncToCloud={async () => {}}

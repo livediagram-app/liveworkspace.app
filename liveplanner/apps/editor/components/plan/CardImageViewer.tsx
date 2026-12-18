@@ -9,6 +9,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { LazyImageViewer, type ViewerImage } from '@liveworkspace/ui/image-viewer';
 import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { apiImageUrl, releaseImageUrl, type ImagesScope } from '@/lib/api/images';
 import { track } from '@/lib/telemetry';
 import type { CardPicture } from './card-images';
@@ -92,6 +93,8 @@ export function CardImageViewerProvider({
         <LazyImageViewer
           images={viewerImages(scope, shown.list)}
           start={shown.start}
+          // Its Help, in the bar's dark Help and close pill: the cards article, which says how to view pictures.
+          help={<HelpArticleLink article="planCards" variant="header" />}
           onClose={() => setShown(null)}
         />
       ) : null}

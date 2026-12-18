@@ -52,7 +52,12 @@ export function RequiredFieldsDialog({
   };
   const items = plan?.items ?? new Map();
   return (
-    <PlanModal art={requiredFieldsHeroArt} title={`New ${type.label}`} onClose={() => onDone(null)}>
+    <PlanModal
+      art={requiredFieldsHeroArt}
+      title={`New ${type.label}`}
+      help="planCardTypes"
+      onClose={() => onDone(null)}
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();

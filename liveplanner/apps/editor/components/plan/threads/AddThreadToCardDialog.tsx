@@ -61,6 +61,7 @@ export function AddThreadToCardDialog({
   return (
     <CardPickerDialog
       title="Add Thread to Card"
+      help="planCards"
       description={
         <>
           Pick a card to show “{threadTitle(thread)}” on too. It stays one thread: a reply on either

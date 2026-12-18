@@ -41,6 +41,7 @@ import { RoadmapSourcePicker } from './RoadmapSourcePicker';
 import { RoadmapStatus } from './RoadmapStatus';
 import { useRoadmapPreview } from './use-roadmap-preview';
 import { Callout } from '@liveworkspace/ui/callout';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const settingsOf = (r: PublishedRoadmap): RoadmapSettings => ({
   title: r.title,
@@ -461,6 +462,7 @@ export function RoadmapDialog({
         titleId={titleId}
         title="Publish Roadmap"
         subtitle="A public page of the cards you choose."
+        help={<HelpArticleLink article="planPublicRoadmap" variant="header" />}
         onClose={onClose}
         underHandle
       />

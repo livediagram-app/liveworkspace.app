@@ -27,6 +27,7 @@ import { refOf } from '../session-words';
 import type { SessionCloseInput } from '../useSessionRun';
 import { closeHeroArt } from './CloseHeroArt';
 import { REASON_CHIPS, duplicateReason } from './triage-words';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const LinkIcon = lucideGlyph(lucideLink, 14);
 const RemoveIcon = lucideGlyph(lucideX, 12);
@@ -90,6 +91,7 @@ export function CloseDialog({
         titleId={titleId}
         title={`Close ${type.label}`}
         subtitle={`${ref} · ${itemTitle(item)}`}
+        help={<HelpArticleLink article="planSessionTriage" variant="header" />}
         onClose={onCancel}
       />
       <div
@@ -207,6 +209,7 @@ export function CloseDialog({
       {picking ? (
         <CardPickerDialog
           title="Link Duplicate"
+          help="planSessionTriage"
           description={`Pick the card ${ref} repeats. Closing links the two.`}
           cards={picker.shown}
           query={picker.query}

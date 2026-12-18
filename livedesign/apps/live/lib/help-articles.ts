@@ -48,6 +48,8 @@ export const HELP_ARTICLES = {
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'tabs/import-tabs',
+  // The tab menu's Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx).
+  addTabToAnother: 'tabs/add-to-design',
   linkingTabs: 'tabs/linking-tabs',
   // Teams
   // Canvas / themes
@@ -84,7 +86,6 @@ export const HELP_ARTICLES = {
   stacks: 'palette/stacks',
   conceptGraphics: 'palette/concept-graphics',
   palette: 'palette',
-  // Settings
   whatWeCollect: 'privacy-and-security/what-we-collect',
   offlineMode: 'privacy-and-security/offline-mode',
   // The Automations screen's How Rules Work and its gate (docs/specs/013-workspace/automations.md "The screen").
@@ -99,6 +100,12 @@ export const HELP_ARTICLES = {
   modelPages: 'pages/model-pages',
   // Each page kind's Show Me links its own article (docs/specs/007-editor/pages-tour.md).
   keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
+  // The Contents panel's Help: Working with Pages, where Contents is told.
+  workingWithPages: 'pages/working-with-pages',
+  // The Image dialog's Help (the palette's Image tool and every image picker).
+  images: 'palette/tools/images',
+  // The name prompt a guest sees before joining in.
+  guestIdentity: 'account-and-data/guest-identity',
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
   designNotLoading: 'troubleshooting/design-not-loading',
@@ -113,6 +120,18 @@ export type HelpArticleKey = keyof typeof HELP_ARTICLES;
 // the same article say the same thing, and a `?` never falls back to a bare
 // "Learn More" that tells the reader nothing about where it goes.
 export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description: string }> = {
+  workingWithPages: {
+    title: 'Learn about Contents',
+    description: 'Go to a page, reorder pages, and dock Contents or keep it as a button.',
+  },
+  images: {
+    title: 'Learn about images',
+    description: 'Upload an image, pick one from your gallery, or search for one.',
+  },
+  guestIdentity: {
+    title: 'Learn about guest identity',
+    description: 'How the app knows your name and your work before you sign in.',
+  },
   automations: {
     title: 'Learn about Automations',
     description: 'Rules a design runs on its own: triggers, steps, templates and the Audit Trail.',
@@ -201,6 +220,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   trash: {
     title: 'Learn about the Trash',
     description: 'How long deleted designs wait, and how to restore one.',
+  },
+  addTabToAnother: {
+    title: 'Learn about Add to Design',
+    description: 'Link this tab into another design, one live tab in both.',
   },
   importTabs: {
     title: 'Learn about importing tabs',

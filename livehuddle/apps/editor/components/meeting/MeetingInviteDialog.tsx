@@ -10,6 +10,7 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import type { MeetingPerson } from '@/lib/meeting/meeting-roster';
 import { INVITE_TO_MEETING } from '@/lib/meeting/meeting-words';
 import { MeetingBust } from './MeetingTile';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export const NOBODY_TO_INVITE =
   'Everyone here is already in a meeting, or nobody else is here yet.';
@@ -39,6 +40,7 @@ export function MeetingInviteDialog({
         titleId={titleId}
         title={INVITE_TO_MEETING}
         subtitle="They join a meeting of just you and them. The Space keeps going around you."
+        help={<HelpArticleLink article="meetings" variant="header" />}
         onClose={onClose}
       />
       <div className="max-h-80 overflow-y-auto px-4 py-3">

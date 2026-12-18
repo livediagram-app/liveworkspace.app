@@ -12,6 +12,7 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { ChoicePills } from '@/components/primitives/ChoicePills';
 import { blockedHeroArt } from './BlockedHeroArt';
 import { BLOCKED_CHIPS } from './standup-words';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const HEADING = 'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
 
@@ -45,6 +46,7 @@ export function BlockedDialog({
         titleId={titleId}
         title="Mark Blocked"
         subtitle={`${cardRef} · ${itemTitle(item)}`}
+        help={<HelpArticleLink article="planSessionStandup" variant="header" />}
         onClose={onCancel}
       />
       <div

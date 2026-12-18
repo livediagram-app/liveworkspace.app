@@ -19,6 +19,7 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { WorkbenchAiSource } from '@liveworkspace/workbench/components/ai/WorkbenchAiSource';
 import { PAGE_DRAFT_PROMPT_MAX } from '@livedocuments/api-schema';
 import type { PageKind } from '@livedocuments/document';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { PageDraftRefusal } from '@/lib/api/page-drafts';
 import { DESCRIBE_PAGE_WORDS } from './describe-page-words';
 import { describePageHeroArt } from './DescribePageHeroArt';
@@ -110,6 +111,7 @@ export function DescribePageDialog({
         titleId={titleId}
         title={words.title}
         subtitle="Say what it is about and what it should say. AI picks a layout and writes it in."
+        help={<HelpArticleLink article="describeAPage" variant="header" />}
         onClose={cancel}
         underHandle
       />

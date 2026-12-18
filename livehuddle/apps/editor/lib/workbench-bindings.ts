@@ -6,6 +6,7 @@ import { apiFetch, apiHeaders, currentBearer, expectOk, expectOkVoid } from './a
 import { ZOOM_MAX } from '@liveworkspace/workbench/lib/zoom-range';
 import { runningStaleBuild } from './server-release';
 import { track } from './telemetry';
+import { helpPathTelemetryId } from '@livehuddle/help-registry/telemetry';
 import { readUserPreferences } from './user-preferences';
 import {
   APP_RECOVERY_FLAG,
@@ -44,5 +45,6 @@ export function bindWorkbench(): void {
     emptyCardDismissedKey: EMPTY_CARD_DISMISSED_KEY,
     formatConfigKey: FORMAT_CONFIG_KEY,
     spotlightConfigKey: SPOTLIGHT_CONFIG_KEY,
+    helpPathTelemetryId,
   });
 }

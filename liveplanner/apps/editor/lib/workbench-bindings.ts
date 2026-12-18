@@ -7,6 +7,7 @@ import { ZOOM_MAX } from '@liveworkspace/workbench/lib/zoom-range';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
 import { runningStaleBuild } from './server-release';
 import { track } from './telemetry';
+import { helpPathTelemetryId } from '@liveplanner/help-registry/telemetry';
 import { readUserPreferences } from './user-preferences';
 import {
   APP_RECOVERY_FLAG,
@@ -38,5 +39,6 @@ export function bindWorkbench(): void {
     hideCursorsKey: HIDE_CURSORS_KEY,
     splitViewPairPrefix: SPLIT_VIEW_PAIR_PREFIX,
     splitViewFractionKey: SPLIT_VIEW_FRACTION_KEY,
+    helpPathTelemetryId,
   });
 }

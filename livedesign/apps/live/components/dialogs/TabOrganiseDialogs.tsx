@@ -8,6 +8,7 @@
 import { addToAnotherHeroArt } from '@liveworkspace/ui/dialog-hero-art/add-to-another';
 import { useState } from 'react';
 import { OrganiseDialogFrame } from '@liveworkspace/workbench/components/dialogs/OrganiseDialogFrame';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { DesignThumbnail } from '@/components/panels/DesignThumbnail';
 import { CompactEmptyState, NoMatches } from '@livedesign/ui';
 import { DesignIcon } from '@/components/primitives/explorer-icons';
@@ -70,6 +71,7 @@ export function AddTabToDesignDialog({
       art={addToAnotherHeroArt}
       title="Add to Design"
       sub="Link this tab into another design. It stays one live tab: edits show in both places."
+      help={<HelpArticleLink article="addTabToAnother" variant="header" />}
       onClose={onClose}
     >
       <input

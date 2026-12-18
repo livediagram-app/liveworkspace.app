@@ -59,6 +59,8 @@ export const HELP_ARTICLES = {
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'tabs/import-tabs',
+  // The tab menu's Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx).
+  addTabToAnother: 'tabs/add-to-document',
   markdownImport: 'tools/markdown-import',
   microsoftWhiteboardImport: 'explorer/microsoft-whiteboard-import',
   drawioImport: 'explorer/drawio-import',
@@ -126,6 +128,12 @@ export const HELP_ARTICLES = {
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
   documentNotLoading: 'troubleshooting/document-not-loading',
+  // The modals' Help (liveworkspace/docs/specs/022-interface-design/close-button.md "Help and the close, one well").
+  quizzes: 'palette/collaborate/quizzes',
+  dataLinks: 'canvas/links/data-links',
+  makePlanCards: 'collaboration/make-plan-cards',
+  compareVersions: 'collaboration/compare-versions',
+  images: 'palette/tools/images',
 } as const;
 
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
@@ -232,6 +240,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   trash: {
     title: 'Learn about the Trash',
     description: 'How long deleted canvases wait, and how to restore one.',
+  },
+  addTabToAnother: {
+    title: 'Learn about Add to Another Canvas',
+    description: 'Link this tab into another canvas, one live tab in both.',
   },
   importTabs: {
     title: 'Learn about importing tabs',
@@ -458,6 +470,26 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   documentNotLoading: {
     title: 'Learn about loading problems',
     description: 'Steps to try when a canvas will not open.',
+  },
+  quizzes: {
+    title: 'Learn about quizzes',
+    description: 'Setting a question, running a round and the reveal.',
+  },
+  dataLinks: {
+    title: 'Learn about linking shapes to plan data',
+    description: 'Make shapes follow rows and cards in a plan, and colour them by rules.',
+  },
+  makePlanCards: {
+    title: 'Learn about making plan cards',
+    description: 'Turn the shapes on a tab into cards on a liveplanner board.',
+  },
+  compareVersions: {
+    title: 'Learn about comparing versions',
+    description: 'See what changed on a tab between two points in its history.',
+  },
+  images: {
+    title: 'Learn about images',
+    description: 'Uploading, searching for and reusing pictures on a canvas.',
   },
 };
 

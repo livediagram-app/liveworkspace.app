@@ -232,7 +232,7 @@ export function AssignActionDialog({
               ? 'Change what needs doing, or hand it to someone else.'
               : 'Attach a piece of work to this element, for yourself or a teammate.'
           }
-          actions={<HelpArticleLink article="assignedActions" variant="icon" />}
+          help={<HelpArticleLink article="assignedActions" variant="header" />}
           onClose={onClose}
         />
 

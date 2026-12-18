@@ -86,6 +86,7 @@ export function PingPongPanel({
     <ReaderShell
       title="Ping-Pong"
       subtitle={panelSubtitle(players)}
+      help="gamesAndPlay"
       hero={pingPongHeroArt}
       onClose={onClose}
       widthClassName="max-w-[560px]"

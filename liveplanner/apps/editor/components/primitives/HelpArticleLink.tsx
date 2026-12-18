@@ -9,6 +9,7 @@ import {
 } from '@/lib/help-articles';
 import { track } from '@/lib/telemetry';
 import { HoverCard, Glyph } from '@liveplanner/ui';
+import { HeaderHelpLink } from '@liveworkspace/ui';
 
 type HelpArticleLinkProps = {
   /** Which help article to deep-link (key in HELP_ARTICLES). */
@@ -29,9 +30,11 @@ type HelpArticleLinkProps = {
    *   neighbouring primary button's shape but stays neutral, not brand —
    *   for header action rows (e.g. beside the explorer "+ Create" button).
    * `labelled`: the `icon` look with a small "Help" after the `?`, for a header row of labelled
-   *   ghost controls where a lone `?` reads as a stray mark (the Plan item panel).
+   *   ghost controls where a lone `?` reads as a stray mark.
+   * `header`: Help's half of a modal's, drawer's or tool panel's Help and close pill
+   *   (@liveworkspace/ui HeaderHelpLink), handed to the header's `help`.
    */
-  variant?: 'icon' | 'text' | 'button' | 'labelled';
+  variant?: 'icon' | 'text' | 'button' | 'labelled' | 'header';
   /**
    * Hit-box for the `icon` variant: `sm` (default) for panel header chrome
    * and inline control labels, `md` for a dialog header sitting next to a
@@ -73,6 +76,9 @@ export function HelpArticleLink({
 }: HelpArticleLinkProps) {
   const href = helpArticleHref(article);
   const onClick = () => trackHelpArticle(article);
+  if (variant === 'header') {
+    return <HeaderHelpLink href={href} title={title} description={description} onClick={onClick} />;
+  }
   const common = {
     href,
     target: '_blank',

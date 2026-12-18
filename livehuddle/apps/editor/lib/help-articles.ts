@@ -35,6 +35,8 @@ export const HELP_ARTICLES = {
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'tabs/import-tabs',
+  // The tab menu's Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx).
+  addTabToAnother: 'tabs/add-to-document',
   // Tours and presence
   avatarTour: 'selection-modes/avatar-mode/avatar-tour',
   livePresence: 'collaboration/live-presence',
@@ -68,6 +70,19 @@ export const HELP_ARTICLES = {
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
   documentNotLoading: 'troubleshooting/document-not-loading',
+  // The Help half of each modal's, drawer's and tool panel's Help and close pill
+  // (liveworkspace/docs/specs/022-interface-design/close-button.md "Help and the close, one well").
+  guestIdentity: 'account-and-data/guest-identity',
+  callMinutes: 'collaboration/proximity-audio/call-minutes',
+  startACall: 'collaboration/start-a-call',
+  meetings: 'collaboration/meetings',
+  avatarMode: 'selection-modes/avatar-mode',
+  gamesAndPlay: 'palette/games-and-play',
+  virtualOffice: 'palette/virtual-office',
+  screen: 'palette/screen',
+  roomSign: 'palette/room-sign',
+  contextMenus: 'user-interface/context-menus',
+  spaceSettings: 'canvas/the-canvas/changing-the-floor',
 } as const;
 
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
@@ -119,6 +134,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   trash: {
     title: 'Learn about the Trash',
     description: 'How long deleted spaces wait, and how to restore one.',
+  },
+  addTabToAnother: {
+    title: 'Learn about Add to Another Space',
+    description: 'Link this tab into another space, one live tab in both.',
   },
   importTabs: {
     title: 'Learn about importing tabs',
@@ -211,6 +230,50 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   documentNotLoading: {
     title: 'Learn about loading problems',
     description: 'Steps to try when a space will not open.',
+  },
+  guestIdentity: {
+    title: 'Learn about your name here',
+    description: 'The name others see, and how a guest is known across the apps.',
+  },
+  callMinutes: {
+    title: 'Learn about Call Minutes',
+    description: 'What counts as a call minute, and what happens when the month is used.',
+  },
+  startACall: {
+    title: 'Learn about starting a call',
+    description: 'Inviting people to a call and wrapping it up with a summary.',
+  },
+  meetings: {
+    title: 'Learn about Meetings',
+    description: 'The Meeting grid, side meetings and inviting people to one.',
+  },
+  avatarMode: {
+    title: 'Learn about Avatar Mode',
+    description: 'Walking your character, and opening a piece large in the reader.',
+  },
+  gamesAndPlay: {
+    title: 'Learn about Games and Play',
+    description: 'Chess, the Arcade Machine, the Karaoke Mic, Balloons and more.',
+  },
+  virtualOffice: {
+    title: 'Learn about the Virtual Office',
+    description: 'The office pieces: boards, the Notice Board, the Suggestion Box and more.',
+  },
+  screen: {
+    title: 'Learn about the Screen',
+    description: 'What a Screen shows, opening it large and choosing what it shows.',
+  },
+  roomSign: {
+    title: 'Learn about the Room Sign',
+    description: 'What a room sign says, and knocking before you walk in.',
+  },
+  contextMenus: {
+    title: 'Learn about Context Menus',
+    description: 'The right-click menus, and the Link section a link card adds.',
+  },
+  spaceSettings: {
+    title: 'Learn about Space Settings',
+    description: 'The floor, the walls and the other settings of a whole Space.',
   },
 };
 

@@ -31,6 +31,7 @@ import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { LinkTabsOption } from '@liveworkspace/workbench/components/link-tabs/LinkTabsOption';
 import { useLinkTabs } from '@liveworkspace/workbench/components/link-tabs/useLinkTabs';
 import { track } from '@/lib/telemetry';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const DAY_MS = 86_400_000;
 // "Soon" in a board's due filter, as the plan's own redraw reads it (plan-diagram-door.ts).
@@ -183,6 +184,7 @@ export function ViewAsDiagramDialog({
         titleId={titleId}
         title="View As Diagram"
         subtitle="Draw this board as a live diagram in livediagram."
+        help={<HelpArticleLink article="viewAsDiagram" variant="header" />}
         onClose={onClose}
       />
       <form

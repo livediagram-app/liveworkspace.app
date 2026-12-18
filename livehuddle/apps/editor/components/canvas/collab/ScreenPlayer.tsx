@@ -14,6 +14,7 @@ export function ScreenPlayer({ target, onClose }: { target: EmbedTarget; onClose
       title={title}
       onClose={onClose}
       tone="dark"
+      help="screen"
       widthClassName="max-w-[min(1280px,calc((90dvh-4.25rem)*16/9))]"
       data-screen-player
     >

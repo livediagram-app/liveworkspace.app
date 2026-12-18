@@ -144,7 +144,7 @@ export function SetupDialog({
           titleId={titleId}
           title={title}
           subtitle={line}
-          actions={<HelpArticleLink article={help} variant="icon" />}
+          help={<HelpArticleLink article={help} variant="header" />}
           onClose={dismissible ? onClose : undefined}
         />
         <div className="shrink-0 border-b border-slate-100 px-6 pb-4 pt-4 dark:border-slate-800">

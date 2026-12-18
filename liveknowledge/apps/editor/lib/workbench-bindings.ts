@@ -7,6 +7,7 @@ import { ZOOM_MAX } from '@liveworkspace/workbench/lib/zoom-range';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
 import { runningStaleBuild } from './server-release';
 import { track } from './telemetry';
+import { helpPathTelemetryId } from '@liveknowledge/help-registry/telemetry';
 import { readUserPreferences } from './user-preferences';
 import {
   APP_RECOVERY_FLAG,
@@ -46,5 +47,6 @@ export function bindWorkbench(): void {
     formatConfigKey: FORMAT_CONFIG_KEY,
     spotlightConfigKey: SPOTLIGHT_CONFIG_KEY,
     lastPageStorageKey: LAST_PAGE_STORAGE_KEY,
+    helpPathTelemetryId,
   });
 }

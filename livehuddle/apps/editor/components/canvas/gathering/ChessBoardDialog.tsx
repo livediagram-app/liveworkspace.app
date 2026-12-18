@@ -44,6 +44,7 @@ import {
 import { signingKeyOf } from '../collab/useNoteSigner';
 import { chessHeroArt } from './gathering-hero-art';
 import { BoardPiece } from './board-piece-art';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const newId = () => Math.random().toString(36).slice(2, 12);
 /** The time an act is sent, read when it is pressed. */
@@ -193,6 +194,7 @@ export default function ChessBoardDialog({
           titleId={titleId}
           title={game.rules === 'chess' ? 'Chess' : 'Draughts'}
           subtitle={turnLine(game)}
+          help={<HelpArticleLink article="gamesAndPlay" variant="header" />}
           onClose={onClose}
         />
         <div className="flex flex-col gap-3 p-4 sm:p-5">

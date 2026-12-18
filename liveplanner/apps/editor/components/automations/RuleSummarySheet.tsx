@@ -24,6 +24,7 @@ import {
 } from '@liveworkspace/automations-ui/glyphs';
 import type { AutomationsScope, GlyphType } from '@liveworkspace/automations-ui/kit';
 import { useMinuteClock } from '@liveworkspace/automations-ui/screen-clock';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export type RuleSummaryScope = AutomationsScope & { tabId: string | null };
 
@@ -249,6 +250,7 @@ export function RuleSummarySheet({
           title={title}
           subtitle="Automation"
           actions={read.state === 'ready' ? <OnChip rule={read.rule} /> : null}
+          help={<HelpArticleLink article="planAutomations" variant="header" />}
           onClose={onClose}
           underHandle
         />

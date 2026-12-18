@@ -3,6 +3,7 @@
 // Add a Question (docs/specs/030-knowledgebase/courses.md "Writing questions"): the pickers' shared gallery (the rule
 // builder's Add an Action, the form builder's Add a Question), never a long list. A hero, a search, a rail of the five
 // groups (chips on a phone) and a tile a style, each a small picture of the question, its name and one line.
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import {
   QUESTION_GROUPS,
   QUESTION_STYLE_LINES,
@@ -56,6 +57,7 @@ export function AddQuestionGallery({
       emptyHint="Try another word, such as “order”, “true” or “sign”."
       sections={SECTIONS}
       onPick={onPick}
+      help={<HelpArticleLink article="courseQuestionStyles" variant="header" />}
       onClose={onClose}
     />
   );

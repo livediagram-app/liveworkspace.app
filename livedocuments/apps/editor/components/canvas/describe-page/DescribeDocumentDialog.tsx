@@ -317,7 +317,7 @@ export function DescribeDocumentDialog({
         titleId={titleId}
         title={words.title}
         subtitle={DESCRIBE_DOCUMENT_LINE}
-        actions={<HelpArticleLink article="describeADocument" size="md" />}
+        help={<HelpArticleLink article="describeADocument" variant="header" />}
         onClose={close}
         underHandle
         {...(step === 'outline' ? { onBack: () => setStep('describe') } : {})}

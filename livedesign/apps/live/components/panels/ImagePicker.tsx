@@ -2,6 +2,7 @@
 
 import { CountBadge, Button } from '@livedesign/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { imagePickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/image-picker';
 import { TrashIcon } from '@/components/primitives/explorer-icons';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
@@ -164,6 +165,7 @@ export function ImagePicker({
         art={imagePickerHeroArt}
         titleId={titleId}
         title="Image"
+        help={<HelpArticleLink article="images" variant="header" />}
         onClose={onClose}
       />
       {uploadOnly ? null : (

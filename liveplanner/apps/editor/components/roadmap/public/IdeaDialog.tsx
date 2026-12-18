@@ -7,7 +7,8 @@
 import { useEffect, useId, useState } from 'react';
 import type { PublicRoadmapCard } from '@liveplanner/api-schema';
 import type { FormLook } from '@liveplanner/project';
-import { DialogCloseButton, Tooltip, useCopiedFlash } from '@liveworkspace/ui';
+import { HeaderCloseWell, Tooltip, useCopiedFlash } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { loadRoadmapCard } from '@/lib/api/roadmaps-public';
 import { CardChips, CardDates, cardNumber } from './RoadmapCard';
 import { RoadmapDialogShell } from './RoadmapDialogShell';
@@ -134,7 +135,10 @@ export function IdeaDialog({
               <Glyph.next />
             </button>
           </Tooltip>
-          <DialogCloseButton onClick={onClose} />
+          <HeaderCloseWell
+            help={<HelpArticleLink article="planPublicRoadmap" variant="header" />}
+            onClose={onClose}
+          />
         </span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5 sm:px-7">

@@ -13,6 +13,7 @@ import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/Dialog
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { balloonsHeroArt } from './gathering-hero-art';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export default function BalloonsMessageDialog({
   element,
@@ -52,6 +53,7 @@ export default function BalloonsMessageDialog({
           titleId={titleId}
           title="Balloons"
           subtitle="What they celebrate, shown over them when they burst."
+          help={<HelpArticleLink article="gamesAndPlay" variant="header" />}
           onClose={onClose}
         />
         <div className="px-6 py-5">

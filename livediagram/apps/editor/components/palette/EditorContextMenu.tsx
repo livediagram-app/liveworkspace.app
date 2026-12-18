@@ -20,6 +20,7 @@ import {
   useRevertOnUnmount,
 } from '@liveworkspace/workbench/components/primitives/hover-preview';
 import { ElementRowsDialog } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { elementSettingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/element-settings';
 import { elementKindLabel } from '@livediagram/document';
 import {
@@ -192,6 +193,12 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
                 title: elementKindLabel(target),
                 subtitle: 'What only this kind of element has.',
               })}
+          help={
+            <HelpArticleLink
+              article={sankeyTarget ? 'sankeyDiagram' : 'palette'}
+              variant="header"
+            />
+          }
           onClose={onClose}
         >
           <div data-context-menu="" className="-mx-6 -my-4 text-sm">

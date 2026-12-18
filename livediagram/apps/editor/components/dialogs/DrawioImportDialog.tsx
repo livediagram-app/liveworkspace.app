@@ -31,7 +31,7 @@ export function DrawioImportDialog({
         titleId={titleId}
         title={DRAWIO_IMPORT_TITLE}
         subtitle="Each diagram becomes its own canvas."
-        actions={<HelpArticleLink article="drawioImport" size="md" />}
+        help={<HelpArticleLink article="drawioImport" variant="header" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-6 py-5">

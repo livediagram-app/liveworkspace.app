@@ -5,7 +5,8 @@
 // and a header band washed in the roadmap's accent, so a visitor never leaves the team's brand for a generic panel.
 import type { ReactNode } from 'react';
 import type { FormLook } from '@liveplanner/project';
-import { Dialog, DialogCloseButton, type DialogProps } from '@liveworkspace/ui';
+import { Dialog, HeaderCloseWell, type DialogProps } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { LookScope } from './roadmap-ui';
 
 export function RoadmapDialogShell({
@@ -38,7 +39,7 @@ export function RoadmapDialogShell({
   );
 }
 
-/** A band in the accent's wash: the dialog's mark, title and one line, and its close. */
+/** A band in the accent's wash: the dialog's mark, title and one line, and its Help and close. */
 export function RoadmapDialogHeader({
   titleId,
   icon,
@@ -71,7 +72,10 @@ export function RoadmapDialogHeader({
           <p className="mt-0.5 text-[13px] text-slate-600 dark:text-slate-300">{line}</p>
         ) : null}
       </div>
-      <DialogCloseButton onClick={onClose} />
+      <HeaderCloseWell
+        help={<HelpArticleLink article="planPublicRoadmap" variant="header" />}
+        onClose={onClose}
+      />
     </div>
   );
 }

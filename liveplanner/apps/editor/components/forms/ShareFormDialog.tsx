@@ -22,6 +22,7 @@ import { shareFormHeroArt } from './ShareFormHeroArt';
 import { ShareFormMore } from './share/ShareFormMore';
 import { Callout } from '@liveworkspace/ui/callout';
 import { FormMonth } from './FormMonth';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export function ShareFormDialog({
   open,
@@ -72,6 +73,7 @@ export function ShareFormDialog({
         titleId={titleId}
         title="Share Form"
         subtitle="Anyone with the link can answer, not see your plan."
+        help={<HelpArticleLink article="planForms" variant="header" />}
         onClose={onClose}
         underHandle
       />

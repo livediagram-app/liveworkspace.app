@@ -36,6 +36,7 @@ function MergeIntoPicker({ plan }: { plan: PlanSlice }) {
   return (
     <CardPickerDialog
       title={MERGE_PICKER_TITLE}
+      help="planMergeCards"
       description={mergePickerText(fromRef)}
       art={mergeIntoHeroArt}
       cards={shown}

@@ -13,6 +13,7 @@ import {
 } from '@livediagram/document';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import type { QuizDraft } from '@/hooks/canvas/useQuizElements';
 import { quizEditHeroArt } from './QuizEditHeroArt';
@@ -100,6 +101,7 @@ export function QuizEditDialog({
             titleId={titleId}
             title="Edit Quiz"
             subtitle="One question, two to six answers. Saving resets the round."
+            help={<HelpArticleLink article="quizzes" variant="header" />}
             onClose={onClose}
           />
           <div className="flex flex-col gap-4 px-6 py-5">

@@ -31,6 +31,7 @@ import {
   NightDaySectionIcon,
   WeatherSectionIcon,
 } from './space-settings-glyphs';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export type SpaceSettingsSection = 'floor' | 'weather' | 'nightDay' | 'opensAs';
 
@@ -211,6 +212,7 @@ export function SpaceSettingsDialog({
       titleId={titleId}
       title="Space Settings"
       subtitle={`For ${tabName} only. Copy them to every tab of the Space below.`}
+      help={<HelpArticleLink article="spaceSettings" variant="header" />}
       onClose={onClose}
     />
   );

@@ -28,6 +28,7 @@ import { ReviewStep } from './ReviewStep';
 import { setupHeroArt } from './SetupHeroArt';
 import { SetupCreating, SetupDone, SetupSuggesting } from './SetupStates';
 import { useSetupFlow, type SetupStep } from './useSetupFlow';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const STEPS = ['Describe', 'Review', 'Create'] as const;
 const STEP_AT: Record<SetupStep, number> = {
@@ -152,6 +153,7 @@ function SetupDialogBody({
         art={setupHeroArt}
         titleId={titleId}
         title={setupTitle(mode)}
+        help={<HelpArticleLink article="describeToSetUp" variant="header" />}
         onClose={close}
         subtitle={
           mode === 'add'

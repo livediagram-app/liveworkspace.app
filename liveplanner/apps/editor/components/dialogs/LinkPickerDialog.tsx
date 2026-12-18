@@ -123,16 +123,13 @@ export function LinkPickerDialog({
         subtitle={
           urlOnly ? urlOnly.subtitle : 'Jump to a tab, open another plan, or go to a web address.'
         }
-        actions={
-          <>
-            {/* A URL-restricted picker is an embed's link dialog (docs/specs/009-elements/embed-providers.md), so
-              it points at the embed article rather than the generic links one:
-              "which links work here" is the question being asked. */}
-            <HelpArticleLink
-              size="md"
-              article={urlOnly ? 'embedElements' : mode === 'tab' ? 'linkingTabs' : 'links'}
-            />
-          </>
+        // A URL-restricted picker is an embed's link dialog (docs/specs/009-elements/embed-providers.md), so its Help
+        // points at the embed article rather than the generic links one: "which links work here" is the question.
+        help={
+          <HelpArticleLink
+            variant="header"
+            article={urlOnly ? 'embedElements' : mode === 'tab' ? 'linkingTabs' : 'links'}
+          />
         }
         onClose={onClose}
       />

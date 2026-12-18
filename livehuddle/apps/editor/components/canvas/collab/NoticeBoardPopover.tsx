@@ -45,6 +45,7 @@ export function NoticeBoardReader({
     <ReaderShell
       title={element.label?.trim() || 'Notice Board'}
       hero={noticeBoardHeroArt}
+      help="virtualOffice"
       onClose={onClose}
       data-notice-reader
     >

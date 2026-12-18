@@ -32,6 +32,7 @@ import { describePlanHeroArt } from '@/components/describe/DescribeHeroArt';
 import { PlanDraftRefusal } from './plan-draft-client';
 import { PlanDraftPreview } from './PlanDraftPreview';
 import { problemsByPath } from './draft-edits';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export const DESCRIBE_PLAN_EXAMPLES: readonly { label: string; text: string }[] = [
   {
@@ -183,6 +184,7 @@ export function DescribePlanDialog({
           </span>
         }
         subtitle={checking ? undefined : signedIn ? SUBTITLE : undefined}
+        help={<HelpArticleLink article="planDescribeAPlan" variant="header" />}
         onClose={cancel}
         underHandle
       />

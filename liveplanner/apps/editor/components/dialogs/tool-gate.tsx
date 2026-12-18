@@ -5,7 +5,7 @@
 // Sign In or Sync Plan badge beside its name, and a press opens this gate in its place, in Automations' words and shape
 // (SyncGateDialog). Synced, the host swaps the gate for the tool's own dialog; signed in, the page comes back with the
 // tool asked open (`?<param>=1`).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authHrefWithReturn } from '@/components/chrome/auth-shared';
 import { SyncGateDialog } from '@/components/dialogs/SyncGateDialog';
 import { toolGateCopy } from '@liveworkspace/workbench/lib/tool-gate-copy';
@@ -75,12 +75,15 @@ export function ToolGateDialog({
   gate,
   title,
   param,
+  help,
   onClose,
 }: {
   gate: ToolGate;
   // The tool's name, which heads the dialog and names it in the shared copy (toolGateCopy).
   title: string;
   param: string;
+  // The tool's own article, in the header's Help and close pill (the app's help link in its `header` look).
+  help: ReactNode;
   onClose: () => void;
 }) {
   const said = toolGateCopy(gate.kind, title, 'Plan');
@@ -92,6 +95,7 @@ export function ToolGateDialog({
       onSyncToCloud={gate.kind === 'sync' ? gate.sync : async () => {}}
       ready={gate.kind === 'sync' ? gate.ready : true}
       signInHref={gate.kind === 'sign_in' ? toolSignInHref(param, window.location) : undefined}
+      help={help}
       onClose={onClose}
     />
   );

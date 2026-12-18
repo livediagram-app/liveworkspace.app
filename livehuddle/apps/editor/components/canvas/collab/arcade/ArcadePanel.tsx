@@ -63,6 +63,7 @@ export default function ArcadePanel({
   return (
     <ReaderShell
       title="Moon Mail"
+      help="gamesAndPlay"
       hero={moonMailHeroArt}
       onClose={onClose}
       widthClassName="max-w-[360px]"
