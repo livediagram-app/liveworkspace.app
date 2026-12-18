@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "audit:merged": "node scripts/merged-since-audit.ts",
     "lint": "oxlint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

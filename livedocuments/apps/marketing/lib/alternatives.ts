@@ -4,7 +4,7 @@ import { SITE_URL } from '@livedocuments/ui';
 // livedocuments' comparisons, drawn by @liveworkspace/comparisons (packages/comparisons/README.md
 // "livedocuments"). The hub, every page, their metadata and the sitemap read this list, so adding a
 // competitor is a one-place change. Bump the date with any change to them.
-const UPDATED = new Date('2026-11-24');
+const UPDATED = new Date('2026-12-18');
 
 const LIST: Alternative[] = [
   {
@@ -60,6 +60,16 @@ const LIST: Alternative[] = [
         them: 'Ask Gemini in the side panel summarises a deck and drafts slides, on eligible Workspace and Google AI plans',
       },
       {
+        label: 'Making pages with AI',
+        us: 'Describe a Document drafts every page of a deck, article or infographic from an outline, Describe a Page adds the next one, and AI rewrites, shortens, expands or translates selected text; on built-in AI credits or your own key',
+        them: 'Gemini in Slides drafts slides, on eligible Workspace and Google AI plans',
+      },
+      {
+        label: 'Brand',
+        us: 'A brand kit of logo, colours and fonts that every document of the team can wear, and new pages are drafted in it',
+        them: 'Themes with their own colours and fonts, set per deck',
+      },
+      {
         label: 'Beyond the deck',
         us: 'Articles and infographics in the same document; plans, canvases and designs connected as tabs; follow-ups sent to a plan as cards; calls started from the deck',
         them: 'One of several Google Workspace apps, with Sheets charts and Meet alongside',
@@ -84,6 +94,8 @@ const LIST: Alternative[] = [
       'Real-time editing with live cursors, comments and assigned actions, for anyone with the link, no account needed.',
       'An AI assistant connected over MCP can build the deck for you from slide layouts, and Ask AI in Tools answers questions about the document from its own words.',
       'Send a follow-up from a slide or the write-up to a liveplanner plan as a card, start a livehuddle call about the deck, and keep the plan or the canvas behind it one tab away.',
+      'Describe a Document: say what the deck, article or infographic should be, check the outline, and AI makes every page on a layout that suits it; Describe a Page adds the next one, and AI on selected text rewrites, shortens, expands, corrects or translates your own words.',
+      'A brand kit of logo, colours and fonts, saved once for a person or a team: Tab Style offers it first, the colour and font pickers list it, and pages AI drafts wear it.',
       '44 templates to start from, from a launch keynote and a class lesson to a board update.',
       'Free and MIT-licensed, with no feature behind a paywall.',
     ],
@@ -135,7 +147,7 @@ const LIST: Alternative[] = [
       },
       {
         q: 'Does livedocuments have AI like Gemini?',
-        a: 'Some. Ask AI in Tools answers questions about the open document from its own words and names where each answer came from, and an AI tool you connect over MCP, such as Claude, can write the article and build the deck. Gemini in Slides goes further inside the editor, drafting slides and images from a prompt, on eligible Workspace and Google AI plans.',
+        a: 'Yes, a good deal of it. Describe a Document drafts every page of a deck, article or infographic from an outline you can change first, Describe a Page adds the next page on a layout that suits it, and AI on selected text rewrites, shortens, expands, corrects or translates your own words. Ask AI in Tools answers questions about the open document and names where each answer came from, and an AI tool you connect over MCP, such as Claude, can write the article and build the deck. Built-in AI runs on your AI credits, or on your own key. Gemini in Slides goes further on images and across Google files, on eligible Workspace and Google AI plans.',
       },
       {
         q: 'Is livedocuments free?',
