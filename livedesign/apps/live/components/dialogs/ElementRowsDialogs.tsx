@@ -20,6 +20,7 @@ import {
 } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { useDesignColours } from '@/hooks/ui/useDesignColours';
 import { getTheme, themeChartPalette } from '@/lib/themes';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // This editor's row editors and controls, which the workbench's one copy of the rows dialogs draws.
 const PROFILE: ElementRowsProfile<Element> = {
@@ -40,12 +41,13 @@ const PROFILE: ElementRowsProfile<Element> = {
 // a checklist's rows, a legend's, a pie, column or bar chart's slices, a table's look. The workbench's one copy,
 // handed this editor's state and its row editors.
 export function ElementRowsDialogs() {
+  const { appearance } = useAppearance();
   const editor = useEditorContext();
   return (
     <SharedElementRowsDialogs
       editor={editor}
       profile={PROFILE}
-      themeRamp={themeChartPalette(getTheme(editor.activeTab.theme))}
+      themeRamp={themeChartPalette(getTheme(editor.activeTab.theme, appearance))}
     />
   );
 }

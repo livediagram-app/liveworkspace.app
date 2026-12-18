@@ -221,7 +221,7 @@ export function EditorCanvasHost() {
     setFormatSourceId,
   );
 
-  const activeTheme = getTheme(activeTab.theme);
+  const activeTheme = getTheme(activeTab.theme, appearance);
   // Instances (docs/specs/009-elements/components.md "How an instance draws"): the library and the tab's look.
   const { font, finish, theme } = activeTab;
   const { lookup: componentLookup, loaded: componentsLoaded } = componentLibrary;

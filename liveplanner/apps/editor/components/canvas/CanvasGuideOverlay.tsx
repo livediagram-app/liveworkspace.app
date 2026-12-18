@@ -15,6 +15,7 @@ import type { SnapTarget } from '@/components/canvas/Canvas.types';
 import { useCanvasClientOrigin } from '@liveworkspace/workbench/hooks/canvas/useCanvasClientOrigin';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { selectionBoxColors } from '@/lib/selection-box';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 type Marquee = ReadableStore<MarqueeState | null>;
 
@@ -45,9 +46,10 @@ export function CanvasGuideOverlay({
   wrapperRef,
   mainSize,
 }: CanvasGuideOverlayProps) {
+  const { appearance } = useAppearance();
   const { viewportZoom, viewKey } = useCanvasViewKey(mainSize);
   const surface = useCanvasSurface();
-  const marqueeColors = selectionBoxColors(getTheme(tabThemeId).elementStroke, surface);
+  const marqueeColors = selectionBoxColors(getTheme(tabThemeId, appearance).elementStroke, surface);
   // Where canvas (0, 0) sits on screen, measured only while a canvas-space guide shows (the marquee is
   // already in client coords).
   const origin = useCanvasClientOrigin(
@@ -69,7 +71,7 @@ export function CanvasGuideOverlay({
         ? (() => {
             const rect = origin;
             if (!rect) return null;
-            const theme = getTheme(tabThemeId);
+            const theme = getTheme(tabThemeId, appearance);
             const color = theme.elementStroke ?? deriveTextColorForBg(theme.backgroundColor);
             return (
               <svg

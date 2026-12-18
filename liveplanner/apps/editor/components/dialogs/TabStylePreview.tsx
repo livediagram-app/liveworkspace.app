@@ -18,6 +18,7 @@ import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { boardPreviewSvg } from '@/lib/board-preview';
 import { finishPreviewSvg } from '@/lib/finish-preview';
 import { resolveTabBackdrop } from '@/lib/themes';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 export function TabStylePreview({
   finish,
@@ -40,11 +41,13 @@ export function TabStylePreview({
   // What the preview shows, for a screen reader.
   label: string;
 }) {
+  const { appearance } = useAppearance();
   const surface = useCanvasSurface();
   // The tab's canvas as this viewer sees it: a theme's own colour in their half (docs/specs/011-theme/
   // light-and-dark.md), a picked colour as it is.
   const background = canvasBackground
-    ? resolveTabBackdrop({ theme: themeId, backgroundColor: canvasBackground }).backgroundColor
+    ? resolveTabBackdrop({ theme: themeId, backgroundColor: canvasBackground }, appearance)
+        .backgroundColor
     : surface === 'dark'
       ? DARK_CANVAS_BACKGROUND_COLOR
       : DEFAULT_BACKGROUND_COLOR;

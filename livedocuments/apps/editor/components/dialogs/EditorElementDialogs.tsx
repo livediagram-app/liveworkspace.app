@@ -36,6 +36,7 @@ import {
   useEditorContext,
 } from '@/app/document/[id]/EditorContext';
 import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 const LiveEmbedPicker = dynamic(
   () =>
@@ -127,6 +128,7 @@ function EmbedFileOnPlaceWatch() {
 }
 
 function OpenEditorElementDialogs() {
+  const { appearance } = useAppearance();
   const {
     linkPickerOpenForId,
     isReadOnly,
@@ -373,7 +375,7 @@ function OpenEditorElementDialogs() {
               <SankeyFlowsDialog
                 key={el.id}
                 element={el}
-                palette={themeChartPalette(getTheme(activeTab.theme))}
+                palette={themeChartPalette(getTheme(activeTab.theme, appearance))}
                 onCommit={(flows, nodes) => sankey.setSankeyFlows(el.id, flows, nodes)}
                 onClose={() => setSankeyFlowsOpenForId(null)}
               />

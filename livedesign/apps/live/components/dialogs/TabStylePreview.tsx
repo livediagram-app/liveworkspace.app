@@ -18,6 +18,7 @@ import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/Can
 import { framePreviewSvg } from '@/lib/frame-preview';
 import { resolveTabBackdrop } from '@/lib/themes';
 import { useTabStylePages } from './tab-style-pages';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 export function TabStylePreview({
   finish,
@@ -37,12 +38,14 @@ export function TabStylePreview({
   // What the preview shows, for a screen reader.
   label: string;
 }) {
+  const { appearance } = useAppearance();
   const surface = useCanvasSurface();
   const pages = useTabStylePages();
   // The surround as this viewer sees it: a theme's own colour in their half (docs/specs/011-theme/light-and-dark.md),
   // a picked colour as it is.
   const around = canvasBackground
-    ? resolveTabBackdrop({ theme: themeId, backgroundColor: canvasBackground }).backgroundColor
+    ? resolveTabBackdrop({ theme: themeId, backgroundColor: canvasBackground }, appearance)
+        .backgroundColor
     : surface === 'dark'
       ? DARK_CANVAS_BACKGROUND_COLOR
       : DEFAULT_BACKGROUND_COLOR;
