@@ -110,7 +110,9 @@ export function createSiteHeader<Surface extends string, Site extends string>(
     return (
       <>
         {/* The cookie choice, above the bar and in the page's flow (telemetry.md "Consent first"). */}
-        <ConsentBar />
+        <ConsentBar
+          frame={wide ? 'mx-auto max-w-7xl px-4 md:px-8' : 'mx-auto max-w-6xl px-4 sm:px-6'}
+        />
         <header className="sticky top-0 z-50 h-18 border-y border-slate-200/70 bg-slate-50/80 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/80 [view-transition-name:site-header]">
           {/* gap-* guarantees breathing room between the left cluster and the CTA
               even when justify-between collapses to zero on a narrow phone (where

@@ -15,7 +15,8 @@ export function SiteConsentBar({ account = true }: { account?: boolean }) {
   return (
     <>
       {account ? <AccountTelemetryCheck /> : null}
-      <ConsentBar />
+      {/* The header's own container, so the strip's edges line up with the logo and the menus. */}
+      <ConsentBar frame="mx-auto max-w-7xl px-4 sm:px-6" />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSiteHeader } from '../site-header/SiteHeader';
 import { SiteFooter } from '../SiteFooter';
 import { ConsentBar } from './ConsentBar';
+import { CookieChoiceControl } from './CookieChoiceControl';
 import { CookieSettingsButton } from './CookieSettingsButton';
 
 const root = document.documentElement;
@@ -31,7 +32,7 @@ describe('ConsentBar', () => {
     root.setAttribute('data-lw-consent', 'ask');
     render(<ConsentBar />);
     const bar = screen.getByRole('region', { name: 'Cookie choice' });
-    expect(bar.textContent).toMatch(/^May we keep one cookie/);
+    expect(bar.textContent).toMatch(/^May we keep a cookie/);
     const accept = screen.getByRole('button', { name: 'Accept' });
     const decline = screen.getByRole('button', { name: 'Decline' });
     expect(accept.className).toBe(decline.className);
@@ -137,8 +138,8 @@ describe('ConsentBar layout', () => {
     const own = (bar.getAttribute('class') ?? '').split(/\s+/);
     expect(own[0]).toBe('hidden');
     expect(own.filter((c) => c.endsWith(':block'))).toEqual([
-      '[html[data-lw-consent-open]_&]:block',
-      '[html[data-lw-consent=ask]_&]:block',
+      '[html[data-lw-consent-open]:not(:has(:fullscreen))_&]:block',
+      '[html[data-lw-consent=ask]:not([data-lw-consent-quiet]):not(:has(:fullscreen))_&]:block',
     ]);
   });
 
@@ -163,5 +164,60 @@ describe('ConsentBar layout', () => {
     render(<SiteFooter app="livediagram" tagline="Diagrams." newLabel="New Canvas" />);
     const settings = screen.getByRole('button', { name: 'Cookie settings' });
     expect(settings.parentElement?.previousElementSibling?.textContent).toBe('Legal');
+  });
+
+  it("lines up with the caller's container", () => {
+    render(<ConsentBar frame="mx-auto max-w-7xl px-4 sm:px-6" />);
+    const bar = screen.getByRole('region', { name: 'Cookie choice', hidden: true });
+    expect(bar.firstElementChild?.className).toMatch(/^mx-auto max-w-7xl px-4 sm:px-6 /);
+  });
+
+  it("gives an editor's frame its measured height while it shows, and takes it back", () => {
+    let report: (() => void) | null = null;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          report = cb;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { unmount } = render(<ConsentBar />);
+    const bar = screen.getByRole('region', { name: 'Cookie choice', hidden: true });
+    Object.defineProperty(bar, 'offsetHeight', { configurable: true, value: 36 });
+    act(() => report?.());
+    expect(root.style.getPropertyValue('--lw-consent-h')).toBe('36px');
+    unmount();
+    expect(root.style.getPropertyValue('--lw-consent-h')).toBe('');
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('CookieChoiceControl (Settings › Privacy)', () => {
+  it('shows the choice that stands and changes it in place', async () => {
+    root.setAttribute('data-lw-consent', 'ask');
+    render(<CookieChoiceControl />);
+    const accept = screen.getByRole('button', { name: 'Accept' });
+    const decline = screen.getByRole('button', { name: 'Decline' });
+    expect(accept.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(accept);
+    expect(document.cookie).toContain('lw_consent=1');
+    expect(
+      (await screen.findByRole('button', { name: 'Accept' })).getAttribute('aria-pressed'),
+    ).toBe('true');
+    fireEvent.click(decline);
+    expect(document.cookie).toContain('lw_consent=0');
+    expect(
+      (await screen.findByRole('button', { name: 'Decline' })).getAttribute('aria-pressed'),
+    ).toBe('true');
+  });
+
+  it('says nothing is kept where the page is off', () => {
+    root.setAttribute('data-lw-consent', 'off');
+    render(<CookieChoiceControl />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Nothing is kept')).toBeTruthy();
   });
 });
