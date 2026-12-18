@@ -55,7 +55,10 @@ describe('PaletteCategoryRail items footer', () => {
   it('sits at the bottom of the right pane, under the entries, leaving the rail alone', () => {
     render(
       <PaletteCategoryRail
-        categories={[{ id: 'a', label: 'A', icon: null, items: ['x'] }]}
+        categories={[
+          { id: 'a', label: 'A', icon: null, items: ['x'] },
+          { id: 'b', label: 'B', icon: null, items: ['y'] },
+        ]}
         openId={null}
         onOpen={vi.fn()}
         renderItems={(items) => <p>{items.join()}</p>}
@@ -89,7 +92,10 @@ describe('PaletteCategoryRail during a search', () => {
   const rail = (over: { matches: string[] | null; groups?: boolean }) =>
     render(
       <PaletteCategoryRail
-        categories={[{ id: 'chat', label: 'Chat', icon: null, items: ['slack'] }]}
+        categories={[
+          { id: 'chat', label: 'Chat', icon: null, items: ['slack'] },
+          { id: 'docs', label: 'Docs', icon: null, items: ['notion', 'confluence'] },
+        ]}
         openId={null}
         onOpen={vi.fn()}
         renderItems={(items) => (
@@ -143,12 +149,53 @@ describe('PaletteCategoryRail during a search', () => {
 
   it("keeps the side's own groups with no search, no hits, or no labelled groups", () => {
     rail({ matches: null });
-    expect(names()).toEqual(['Chat1']);
+    expect(names()).toEqual(['Chat1', 'Docs2']);
     cleanup();
     rail({ matches: [] });
-    expect(names()).toEqual(['Chat1']);
+    expect(names()).toEqual(['Chat1', 'Docs2']);
     cleanup();
     rail({ matches: ['cloud'], groups: false });
-    expect(names()).toEqual(['Chat1']);
+    expect(names()).toEqual(['Chat1', 'Docs2']);
+  });
+});
+
+// canvas-and-palette.md "Shapes category": a browse of one group (a Shapes side) has nothing to pick between.
+describe('PaletteCategoryRail with one group', () => {
+  const one = (categories: { id: string; label: string; icon: null; items: string[] }[]) =>
+    render(
+      <PaletteCategoryRail
+        categories={categories}
+        openId={null}
+        onOpen={vi.fn()}
+        renderItems={(items) => <p>{items.join()}</p>}
+        query=""
+        onQueryChange={vi.fn()}
+        matches={null}
+        search={{
+          placeholder: 'Search…',
+          ariaLabel: 's',
+          clearAriaLabel: 'c',
+          clearDescription: 'd',
+        }}
+        things="shapes"
+        loading={false}
+        loadingMessage="Loading…"
+      />,
+    );
+
+  it('shows its entries the full width, under their heading, with no rail, in a shorter pane', () => {
+    const { container } = one([
+      { id: 'basic', label: 'Basic', icon: null, items: ['square', 'circle'] },
+    ]);
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByText('square,circle')).toBeTruthy();
+    expect(screen.getByText('Basic')).toBeTruthy();
+    expect(container.querySelector('[class*="h-[min(272px"]')).not.toBeNull();
+  });
+
+  it('keeps the rail and its height while a catalogue has no groups yet (its chunk in flight)', () => {
+    const { container } = one([]);
+    expect(screen.getByRole('navigation', { name: 'shapes groups' })).toBeTruthy();
+    expect(container.querySelector('[class*="h-[min(360px"]')).not.toBeNull();
   });
 });

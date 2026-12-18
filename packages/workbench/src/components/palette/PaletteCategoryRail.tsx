@@ -55,6 +55,8 @@ export function PaletteCategoryRail<T>({
   matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
 }) {
   const open = categories.find((c) => c.id === openId) ?? categories[0] ?? null;
+  // One group: shown without the rail (below). None (a catalogue chunk in flight) keeps the rail's frame.
+  const sole = categories.length === 1;
   const paneRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   // On a phone the groups are a sideways row of chips (livediagram/docs/specs/010-palette/palette-category-browse.md
@@ -99,61 +101,71 @@ export function PaletteCategoryRail<T>({
         />
         {searchAccessory}
       </div>
-      {/* A rail beside the entries; on a phone, a row of chips over them, so the entries take the full width. */}
-      <div className="flex h-[min(360px,calc(100dvh-20rem))] min-h-[220px] max-sm:flex-col">
-        <nav
-          ref={navRef}
-          aria-label={`${things} groups`}
-          data-category-rail=""
-          className="flex w-[188px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-slate-100 bg-slate-50/60 p-1.5 [scrollbar-width:thin] max-sm:w-full max-sm:flex-row max-sm:gap-1 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:border-b max-sm:border-r-0 max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] dark:border-slate-800 dark:bg-slate-950/30"
-        >
-          {resultGroups?.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              onClick={() => jump(g.id)}
-              className="flex h-9 w-full shrink-0 items-center gap-2 rounded-lg px-2 text-left text-slate-600 transition hover:bg-white/80 hover:text-slate-900 max-sm:w-auto dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
-            >
-              <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
-                {g.label}
-              </span>
-              <CountBadge count={g.count} className="shrink-0" />
-            </button>
-          ))}
-          {!resultGroups &&
-            categories.map((c) => {
-              const current = !matches && open?.id === c.id;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-current={current || undefined}
-                  onClick={() => choose(c.id)}
-                  className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
-                    current
-                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-brand-200 dark:ring-slate-700'
-                      : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
-                  }`}
-                >
-                  {/* The open group's accent, on the rail's edge (none on a phone's chip row). */}
-                  <span
-                    aria-hidden
-                    className={`absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500 transition-opacity duration-micro max-sm:hidden ${current ? 'opacity-100' : 'opacity-0'}`}
-                  />
-                  <span
-                    aria-hidden
-                    className="flex h-5 w-5 shrink-0 items-center justify-center [&>svg]:max-h-[18px] [&>svg]:max-w-[18px]"
+      {/* A rail beside the entries; on a phone, a row of chips over them, so the entries take the full width. A browse
+          of one group (a Shapes side) has nothing to pick between: no rail, its entries the full width, in a shorter
+          pane, as a few dozen tiles need less room than a catalogue. */}
+      <div
+        className={`flex ${
+          sole
+            ? 'h-[min(272px,calc(100dvh-20rem))] min-h-[180px]'
+            : 'h-[min(360px,calc(100dvh-20rem))] min-h-[220px]'
+        } max-sm:flex-col`}
+      >
+        {sole ? null : (
+          <nav
+            ref={navRef}
+            aria-label={`${things} groups`}
+            data-category-rail=""
+            className="flex w-[188px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-slate-100 bg-slate-50/60 p-1.5 [scrollbar-width:thin] max-sm:w-full max-sm:flex-row max-sm:gap-1 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:border-b max-sm:border-r-0 max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] dark:border-slate-800 dark:bg-slate-950/30"
+          >
+            {resultGroups?.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => jump(g.id)}
+                className="flex h-9 w-full shrink-0 items-center gap-2 rounded-lg px-2 text-left text-slate-600 transition hover:bg-white/80 hover:text-slate-900 max-sm:w-auto dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
+              >
+                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
+                  {g.label}
+                </span>
+                <CountBadge count={g.count} className="shrink-0" />
+              </button>
+            ))}
+            {!resultGroups &&
+              categories.map((c) => {
+                const current = !matches && open?.id === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-current={current || undefined}
+                    onClick={() => choose(c.id)}
+                    className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
+                      current
+                        ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-brand-200 dark:ring-slate-700'
+                        : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
+                    }`}
                   >
-                    {c.icon}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
-                    {c.label}
-                  </span>
-                  <CountBadge count={c.items.length} className="shrink-0" />
-                </button>
-              );
-            })}
-        </nav>
+                    {/* The open group's accent, on the rail's edge (none on a phone's chip row). */}
+                    <span
+                      aria-hidden
+                      className={`absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500 transition-opacity duration-micro max-sm:hidden ${current ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                    <span
+                      aria-hidden
+                      className="flex h-5 w-5 shrink-0 items-center justify-center [&>svg]:max-h-[18px] [&>svg]:max-w-[18px]"
+                    >
+                      {c.icon}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
+                      {c.label}
+                    </span>
+                    <CountBadge count={c.items.length} className="shrink-0" />
+                  </button>
+                );
+              })}
+          </nav>
+        )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             ref={paneRef}

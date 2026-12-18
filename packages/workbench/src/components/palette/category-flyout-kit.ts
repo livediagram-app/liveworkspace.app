@@ -40,9 +40,6 @@ export type FlyoutGroup<T> = {
   id: string;
   title: string | null;
   tiles: T[];
-  // Draws the group's title and tiles itself, in place of the small heading (livediagram's optional BPMN group, a
-  // header row closed until opened, whose closed body is inert so the arrows skip its tiles).
-  frame?: ((items: ReactNode) => ReactNode) | undefined;
 };
 
 /** The editor's tiles, bound for the flyout. `A` is its tile actions and `P` its pending draw; the flyout only passes
