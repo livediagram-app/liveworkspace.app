@@ -13,6 +13,7 @@ import { liveEmbedOrigin } from './live-embed-target';
 import { requestLiveEmbedTicket, type LiveEmbedTicket } from './live-embed-ticket';
 import { workbench } from '../../bindings';
 import { liveEmbedFramePath } from '../../lib/editor-surface';
+import { useHostAppearance } from '../../hooks/ui/useHostAppearance';
 
 export type LiveEmbedFrame =
   | { state: 'idle' }
@@ -48,11 +49,6 @@ const ENDED: Record<string, Settled> = {
 // The request with the tab only when there is one, so a host without tabs asks as it always has.
 const ask = (request: typeof requestLiveEmbedTicket, item: LiveItem, tabId: string | null) =>
   tabId ? request(item, undefined, tabId) : request(item);
-
-const appearanceNow = (): 'light' | 'dark' =>
-  typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-    ? 'dark'
-    : 'light';
 
 export function useLiveEmbedFrame({
   item,
@@ -98,6 +94,16 @@ export function useLiveEmbedFrame({
   });
   const outcome = held?.key === `${key}#${attempt}` ? held.outcome : null;
   const framed = outcome?.state === 'live';
+  // The theme the frame is asked for: the face's own when it has one, else the host's as it stands now. Sent on hello
+  // and again on every change after, so a frame follows its host when the appearance flips under an open page.
+  const hostScheme = useHostAppearance();
+  const scheme = colourScheme ?? hostScheme;
+  const schemeRef = useRef(scheme);
+  // What the frame was last told, as `<ask>:<scheme>`, so a scheme is sent once.
+  const themedRef = useRef<string | null>(null);
+  useEffect(() => {
+    schemeRef.current = scheme;
+  });
 
   // Off screen, a frame goes; the next time on screen asks again (set while rendering, as React's "storing
   // information from previous renders", so no extra render with a stale frame).
@@ -158,7 +164,8 @@ export function useLiveEmbedFrame({
       const type = data.type.slice(prefix.length);
       if (type === 'hello') {
         post({ type: `${prefix}hello-ack`, v: 1, name: hostName });
-        post({ type: `${prefix}theme`, v: 1, colourScheme: colourScheme ?? appearanceNow() });
+        post({ type: `${prefix}theme`, v: 1, colourScheme: schemeRef.current });
+        themedRef.current = `${asked}:${schemeRef.current}`;
         setReady(asked);
       } else if (type === 'ready' || type === 'tab') {
         const tab = { id: data.tabId, name: data.tabName };
@@ -175,7 +182,20 @@ export function useLiveEmbedFrame({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [item, key, attempt, framed, hostName, frameRef, colourScheme]);
+  }, [item, key, attempt, framed, hostName, frameRef]);
+
+  // A scheme that changes once the frame has said hello goes to it straight away (the hello's own is sent above).
+  const readyNow = framed && ready === `${key}#${attempt}`;
+  useEffect(() => {
+    if (!item || !readyNow) return;
+    const sent = `${key}#${attempt}:${scheme}`;
+    if (themedRef.current === sent) return;
+    themedRef.current = sent;
+    frameRef.current?.contentWindow?.postMessage(
+      { type: `${item.app}:theme`, v: 1, colourScheme: scheme },
+      liveEmbedOrigin(item.app, window.location.host),
+    );
+  }, [item, key, attempt, readyNow, scheme, frameRef]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   if (!item) return { state: 'idle', retry };

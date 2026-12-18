@@ -79,14 +79,20 @@ function darkBrandBase(base: string, panel: string): string | null {
   return tint(base, 0.5);
 }
 
-export function editorAccentCss(accent: string): string {
-  const base = brandBase(accent);
-  const brand = brandScale(base);
-  const dark = darkSurfaceScale(accent);
+/** The chrome tint for a themed tab, both appearances in one sheet: `html:root` carries the light half's brand ramp,
+ *  `html.dark` the dark half's surfaces (and its brand, when that differs). `darkAccent` is the theme's stroke in its
+ *  dark half, which is not the light one for most themes; left out, both halves spin from `accent`. Both halves are
+ *  written so the CSS, not a re-render, follows the appearance: an OS that flips at sunset repaints the tint in the
+ *  same frame as the `.dark` class (Work Tracker 1942). */
+export function editorAccentCss(accent: string, darkAccent: string = accent): string {
+  const lightBase = brandBase(accent);
+  const brand = brandScale(lightBase);
   const brandVars = BRAND_STOPS.map((s) => `--color-brand-${s}:${brand[s]};`).join('');
+  const darkBase = brandBase(darkAccent);
+  const dark = darkSurfaceScale(darkAccent);
   const slateVars = DARK_SURFACE_STOPS.map((s) => `--color-slate-${s}:${dark[s]};`).join('');
-  const lifted = darkBrandBase(base, dark['900']);
-  const darkBrand = lifted ? brandScale(lifted) : null;
+  const darkBrandAt = darkBrandBase(darkBase, dark['900']) ?? darkBase;
+  const darkBrand = darkBrandAt === lightBase ? null : brandScale(darkBrandAt);
   const darkBrandVars = darkBrand
     ? BRAND_STOPS.map((s) => `--color-brand-${s}:${darkBrand[s]};`).join('')
     : '';

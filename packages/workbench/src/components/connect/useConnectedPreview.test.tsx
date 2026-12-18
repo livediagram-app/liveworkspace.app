@@ -109,6 +109,28 @@ describe('useConnectedPreview', () => {
     ]);
   });
 
+  // Work Tracker 1942: an appearance that flips under the open page (System at sunset) draws the picture again in it.
+  it('draws the picture again in the new appearance when the page flips', async () => {
+    configureWorkbench(
+      testBindings({
+        api: { ...WORKBENCH_DEFAULTS.api, currentBearer: () => Promise.resolve('token') },
+      }),
+    );
+    const client = clientOf(
+      answer({ via: 'item', level: null, preview: '/api/previews/items/p1?v=5' }),
+    );
+    const { result } = renderHook(() =>
+      useConnectedPreview({ connection: connection(), grant, offline: false, client }),
+    );
+    await waitFor(() => expect(result.current.state).toBe('ready'));
+    expect(fetched.map((f) => /appearance=(\w+)/.exec(f.url)?.[1])).toEqual(['light']);
+    document.documentElement.classList.add('dark');
+    await waitFor(() =>
+      expect(fetched.map((f) => /appearance=(\w+)/.exec(f.url)?.[1])).toEqual(['light', 'dark']),
+    );
+    await waitFor(() => expect(result.current).toEqual({ state: 'ready', src: 'blob:2' }));
+  });
+
   it('asks nothing offline', () => {
     const client = clientOf();
     const { result } = renderHook(() =>
