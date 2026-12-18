@@ -315,5 +315,28 @@ describe('rules stay within one plan', () => {
         TYPES,
       )?.path,
     ).toBe('steps.0.then.0.field');
+    expect(
+      setFieldRefusal(
+        rule({
+          kind: 'if',
+          when: [],
+          then: [{ kind: 'clear_field', field: LOCAL.id }],
+          else: [{ kind: 'link_card', field: WORK_ITEMS.id, to: { trigger: true } }],
+        }),
+        TYPES,
+      )?.path,
+    ).toBe('steps.0.else.0.field');
+    // And each linked card a For Each runs over.
+    expect(
+      setFieldRefusal(
+        rule({
+          kind: 'for',
+          related: 'children',
+          conditions: [],
+          then: [{ kind: 'clear_field', field: WORK_ITEMS.id }],
+        }),
+        TYPES,
+      )?.path,
+    ).toBe('steps.0.then.0.field');
   });
 });
