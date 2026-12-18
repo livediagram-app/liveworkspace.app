@@ -2,8 +2,13 @@
 // across plans" "Writes"; blueprint item-types.md "Cross-plan Card fields"): the writer must be able to open that plan
 // (a whole-plan grant from the index, asked on their behalf: 403 `link_plan_unreadable`), and every id the write adds
 // must be a card there (400 `link_card_missing`, naming the field). Removing a link is never checked, and a write
-// adding none pays for nothing. The same grant check guards a type change pointing a field at a plan (`linkPlanRefused`).
+// adding none pays for nothing. The same grant check guards a type change pointing a field at a plan (`linkPlanRefused`),
+// which also keeps the plan to this plan's space (spec "The same space": the same team, or the same owner's own, as
+// the two grants name them; 403 `link_plan_other_space`). Card writes into a field already set are not asked the
+// space, so a field set before the rule, or across a move since, keeps working.
+import { sameItemScope, type ItemScope } from '@liveworkspace/index-client';
 import {
+  LINK_PLAN_OTHER_SPACE,
   crossPlanAdded,
   typeIn,
   typesOf,
@@ -11,7 +16,7 @@ import {
   type CustomFieldDef,
   type ItemTypeCatalogue,
 } from '@liveplanner/items';
-import { requestGrant } from '../index-service';
+import { requestGrant, verifyGrant } from '../index-service';
 import { planRoom } from '../plan-client';
 import { json } from '../responses';
 import { grantCallerOf, type PlanRouteContext } from './context';
@@ -24,14 +29,38 @@ const unreadable = (projectId: string) => {
   return json({ error: 'link_plan_unreadable', message: LINK_PLAN_UNREADABLE }, { status: 403 });
 };
 
-// Whether the caller may open `plan` whole (never a grant confined to one tab), as the index answers it now.
-async function opens(ctx: PlanRouteContext, plan: string): Promise<boolean> {
+const otherSpace = (projectId: string) => {
+  console.info('[cross-plan] write.other_space', { projectId });
+  return json({ error: 'link_plan_other_space', message: LINK_PLAN_OTHER_SPACE }, { status: 403 });
+};
+
+// The caller's whole-plan grant on `plan` (never one confined to one tab), as the index answers it now; null when
+// they can't open it whole.
+async function grantOn(ctx: PlanRouteContext, plan: string): Promise<string | null> {
   try {
     const out = await requestGrant(ctx.env, grantCallerOf(ctx), plan, null);
-    return out.ok && out.grant.tabId === null && !out.grant.trashed;
+    return out.ok && out.grant.tabId === null && !out.grant.trashed ? out.grant.grant : null;
   } catch (err) {
     console.warn('[cross-plan] grant.failed', { error: String(err) });
-    return false;
+    return null;
+  }
+}
+
+const opens = async (ctx: PlanRouteContext, plan: string): Promise<boolean> =>
+  (await grantOn(ctx, plan)) !== null;
+
+// `plan`'s space as the grant just given names it; null when the grant doesn't verify (never the same space).
+async function scopeOf(
+  ctx: PlanRouteContext,
+  plan: string,
+  grant: string,
+): Promise<ItemScope | null> {
+  try {
+    const claims = await verifyGrant(ctx.env, grant, plan);
+    return claims ? { team: claims.team ?? null, owner: claims.owner ?? null } : null;
+  } catch (err) {
+    console.warn('[cross-plan] grant.failed', { error: String(err) });
+    return null;
   }
 }
 
@@ -77,8 +106,8 @@ export async function crossPlanLinksRefused(
   return null;
 }
 
-/** A type change pointing a Card field at a plan (a `linkPlan` new or changed): the caller must open it, and it is
- *  never this plan. Null when it passes. */
+/** A type change pointing a Card field at a plan (a `linkPlan` new or changed): the caller must open it, it is in
+ *  this plan's space, and it is never this plan. Null when it passes. */
 export async function linkPlanRefused(
   ctx: PlanRouteContext,
   projectId: string,
@@ -103,7 +132,12 @@ export async function linkPlanRefused(
         },
         { status: 400 },
       );
-    if (!(await opens(ctx, plan))) return unreadable(projectId);
+    const grant = await grantOn(ctx, plan);
+    if (grant === null) return unreadable(projectId);
+    // This plan's space, as the grant this request came with names it.
+    const held = ctx.grant?.item === projectId ? ctx.grant : null;
+    const here = held ? { team: held.team, owner: held.owner ?? null } : null;
+    if (!sameItemScope(here, await scopeOf(ctx, plan, grant))) return otherSpace(projectId);
   }
   return null;
 }
