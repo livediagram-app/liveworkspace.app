@@ -301,9 +301,15 @@ export function ChromeToolsMenu({
   usePublishOfferedTools(shown);
   const pins = useToolPins(shown);
   const active = view ? (shown.find((i) => i.id === view.id) ?? null) : null;
-  // Only the height its body needs: a tool that asks (`fit`), and any tool opened from its pinned button (Thomas,
-  // 2026-12-18), which grows up from the pin as the rest do.
-  const fitting = !!active?.fit || !!hungFrom?.isConnected;
+  // Only the height its body needs when Tools opens straight at it (from its pinned button, Thomas 2026-12-18, or a
+  // short tool asked for with no list shown). Stepped into from the list it never shrinks Tools (Thomas, 2026-12-18:
+  // "I really hate how ... it animates smaller").
+  const [listSeen, setListSeen] = useState(false);
+  useEffect(() => {
+    if (!open) setListSeen(false);
+    else if (!view) setListSeen(true);
+  }, [open, view]);
+  const fitting = !listSeen && (!!hungFrom?.isConnected || !!active?.fit);
   const slot = useDialogSlot();
   const ours = view?.slot != null && slot?.seq === view.slot ? slot : null;
   const claimed = ours?.claimed ?? null;

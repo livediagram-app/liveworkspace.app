@@ -329,8 +329,10 @@ between tools, never in a modal of its own on top of the editor.
   did; a running Vote or Poll is kept open (`keepOpen`), so votes are cast and answers read on the canvas with it up.
   Tidy closes Tools once a layout is chosen. Something that opens one of them itself (a vote's results walkthrough
   starting for whoever drives it) asks Tools open at it (`requestToolsView`), hung from its pinned button where it has one.
-  Each takes only the height its body needs (`fit`; Thomas, 2026-12-18), not Tools' one height, so a short body leaves
-  no blank band under it; a long one still stops at the room above the button and scrolls.
+  Opened straight at it (from its pinned button, or asked for with no list shown), a tool takes only the height its
+  body needs (`fit`; Thomas, 2026-12-18), any tool so opened included; a long one still stops at the room above the
+  button and scrolls. Stepped into from the list, a tool never shrinks Tools: it keeps the list's height (Thomas,
+  2026-12-18: Tools animating smaller into a short tool).
 - **From elsewhere.** Coming back from signing in with a tool asked open (`?calendarFeed=1`, `?emailIntake=1`) opens
   Tools at that tool. Automations always opens its own full-screen dialog, so `?automations=1` opens that dialog on the
   rules, as do the other ways in from outside Tools: a card's Run Rule, an Automation comment's link to its rule, and
