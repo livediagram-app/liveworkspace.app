@@ -669,7 +669,8 @@ email.
   wrote for them (an AI summary into a field, `{{card.field.Response}}`), not `{{card.comments}}` itself. Help says
   so.
 - **Test on a Card** sends nothing and counts nothing; its line reads the address the card holds now.
-- The sentence reads **Email Email Address** (the field's name); the read-only summary a non-Editor sees, **Email a
+- The sentence reads **Email the Card’s Email Address** (the field's name, as To offers it, so a field named Email
+  never reads "Email Email"); the read-only summary a non-Editor sees, **Email a
   Card's Email Address**, never the address.
 
 #### Typed-in addresses

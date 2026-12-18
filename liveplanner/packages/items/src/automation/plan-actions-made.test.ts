@@ -367,7 +367,16 @@ describe('Send Email to an Email field of the card', () => {
 
   it('reads as the field’s name in the sentence, and never the address in the summary', () => {
     const outline = { types: PLAN.types, statuses: new Map<string, string>(), people: PLAN.people };
-    expect(actionChip(emailField(), outline as never)).toBe('Email Email Address');
+    expect(actionChip(emailField(), outline as never)).toBe('Email the Card’s Email Address');
+    // A field named just Email reads naturally, never "Email Email".
+    const named = {
+      ...outline,
+      types: PLAN.types.map((t) => ({
+        ...t,
+        custom: t.custom?.map((f) => (f.kind === 'email' ? { ...f, label: 'Email' } : f)),
+      })),
+    };
+    expect(actionChip(emailField(), named as never)).toBe('Email the Card’s Email');
     const summary = JSON.stringify(
       automationRuleSummary(
         { ...ruleBody({ steps: [emailField()] }), made: { by: SAM, at: 0 } } as never,

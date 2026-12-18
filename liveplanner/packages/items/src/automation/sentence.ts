@@ -359,7 +359,9 @@ export function actionChip(action: AutomationAction, outline: RuleSentenceOutlin
     }
     case 'email':
       if ('addresses' in action.to) return `Email ${addressWords(action.to.addresses, 'More')}`;
-      if ('field' in action.to) return `Email ${outlineFieldName(action.to.field, outline)}`;
+      // As To offers it ("The Card’s Email Address"), so a field named Email never reads "Email Email".
+      if ('field' in action.to)
+        return `Email the Card’s ${outlineFieldName(action.to.field, outline)}`;
       return 'person' in action.to
         ? `Email ${outlinePersonName(action.to.person, outline)}`
         : 'trigger' in action.to

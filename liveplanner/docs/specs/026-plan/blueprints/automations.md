@@ -1963,7 +1963,7 @@ string` (the reason an Email field's send went nowhere) and `field?: true` (the 
   field; `emailFieldRefusal` (the field is no Email field of any type: "Notes is not an Email field: Send Email goes
   to an Email field"; a field the plan lacks is attention's), checked by `setFieldRefusal`. `attention.ts`: a Send
   Email's field is a needed field. `named.ts`: an email's `to.field` named by field name. `sentence.ts`: "Email
-  <Field>"; `summary.ts`: "Email a Card's Email Address". `rule-format.ts`: `{"field": an Email field}`.
+  the Card’s <Field>"; `summary.ts`: "Email a Card's Email Address". `rule-format.ts`: `{"field": an Email field}`.
 
 ### The api (`apps/api/src/plan-room/automations`)
 
