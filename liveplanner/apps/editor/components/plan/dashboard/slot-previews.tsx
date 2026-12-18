@@ -485,6 +485,29 @@ function CumulativeFlow({ palette }: P) {
   );
 }
 
+// Forecast: likelihood rising week by week to the 85% line, dashed.
+function Forecast({ palette }: P) {
+  const bars = [8, 22, 41, 60, 76, 88, 95];
+  return (
+    <Frame palette={palette}>
+      <ChartHead palette={palette} />
+      <div className="relative flex min-h-0 flex-1 items-end gap-1 px-1">
+        {bars.map((h, i) => (
+          <span
+            key={i}
+            className="flex-1 rounded-t-sm"
+            style={{ height: `${h}%`, backgroundColor: BLUE, opacity: h >= 85 ? 1 : 0.55 }}
+          />
+        ))}
+        <span
+          className="absolute inset-x-0 border-t border-dashed"
+          style={{ bottom: '85%', borderColor: palette.text, opacity: 0.5 }}
+        />
+      </div>
+    </Frame>
+  );
+}
+
 const VISUALISATION_PREVIEWS: Record<PlanVisualisation, (p: P) => ReactNode> = {
   gantt: Gantt,
   calendar: Calendar,
@@ -496,6 +519,7 @@ const VISUALISATION_PREVIEWS: Record<PlanVisualisation, (p: P) => ReactNode> = {
   'cycle-time': CycleTime,
   throughput: Throughput,
   'cumulative-flow': CumulativeFlow,
+  forecast: Forecast,
 };
 
 export function VisualisationPreview({ view, palette }: P & { view: PlanVisualisation }) {

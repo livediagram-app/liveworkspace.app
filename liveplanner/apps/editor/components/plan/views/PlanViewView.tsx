@@ -26,6 +26,7 @@ import { CardSearchView } from './CardSearchView';
 import { CycleTimeView } from './CycleTimeView';
 import { ThroughputView } from './ThroughputView';
 import { CumulativeFlowView } from './CumulativeFlowView';
+import { ForecastView } from './ForecastView';
 import { ViewHeaderEnd, ViewTitle } from './view-frame';
 import { useSlotName } from '../dashboard/slot-name-context';
 import { PlanViewSettingsPanel } from './PlanViewSettingsPanel';
@@ -216,6 +217,8 @@ function viewOf(view: PlanViewId, props: PlanViewProps) {
       return <ThroughputView {...props} />;
     case 'cumulative-flow':
       return <CumulativeFlowView {...props} />;
+    case 'forecast':
+      return <ForecastView {...props} />;
     default:
       return <StatusMixView {...props} />;
   }
