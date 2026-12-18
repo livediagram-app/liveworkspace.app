@@ -60,10 +60,31 @@ export async function recordPendingPurge(
   await pendingPurgeStatement(db, userId, teamIds, now).run();
 }
 
+// The most display names a request carries, as the index takes them (account-purge.ts).
+export const PURGE_NAMES_MAX = 8;
+
+// The account's display names, read while it still exists (before its profile goes): its own and its profile's, so
+// the index can take them off what keeps a name with no id beside it (a meeting's list of who was in it, a mention in
+// a comment's text; Work Tracker 1947). Only the first send carries them: pending_purges keeps no name.
+export async function closingNames(db: D1Database, userId: string): Promise<string[]> {
+  const row = await db
+    .prepare(
+      `SELECT u.name AS account, p.name AS profile FROM "user" u
+       LEFT JOIN profile p ON p.owner_id = u.id WHERE u.id = ?`,
+    )
+    .bind(userId)
+    .first<{ account: string | null; profile: string | null }>();
+  const names = [row?.profile, row?.account]
+    .map((name) => (typeof name === 'string' ? name.trim() : ''))
+    .filter(Boolean);
+  return [...new Set(names)].slice(0, PURGE_NAMES_MAX);
+}
+
 async function sendPurge(
   config: IndexPurgeConfig,
   userId: string,
   teamIds: string[],
+  names: readonly string[] = [],
 ): Promise<PurgeResult> {
   if (!config.indexUrl || !config.indexKey) return { ok: false, error: 'index_not_configured' };
   const send = config.indexService ? config.indexService.fetch.bind(config.indexService) : fetch;
@@ -71,7 +92,7 @@ async function sendPurge(
     const response = await send(`${config.indexUrl}/internal/purge-person`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${config.indexKey}` },
-      body: JSON.stringify({ personId: userId, teamIds }),
+      body: JSON.stringify({ personId: userId, teamIds, ...(names.length > 0 && { names }) }),
       signal: AbortSignal.timeout(PURGE_TIMEOUT_MS),
     });
     await response.body?.cancel();
@@ -100,8 +121,9 @@ async function attempt(
   config: IndexPurgeConfig,
   row: PendingRow,
   now: number,
+  names: readonly string[] = [],
 ): Promise<boolean> {
-  const result = await sendPurge(config, row.userId, teamIdsOf(row.teamIds));
+  const result = await sendPurge(config, row.userId, teamIdsOf(row.teamIds), names);
   if (result.ok) {
     await db.prepare('DELETE FROM pending_purges WHERE userId = ?').bind(row.userId).run();
     return true;
@@ -122,18 +144,20 @@ async function attempt(
   return false;
 }
 
-// Right after the account is deleted: send the request recorded for it.
+// Right after the account is deleted: send the request recorded for it, with the names read before it went
+// (closingNames).
 export async function purgeFromIndex(
   db: D1Database,
   config: IndexPurgeConfig,
   userId: string,
   now = Date.now(),
+  names: readonly string[] = [],
 ): Promise<boolean> {
   const row = await db
     .prepare('SELECT userId, teamIds, attempts FROM pending_purges WHERE userId = ?')
     .bind(userId)
     .first<PendingRow>();
-  return row ? attempt(db, config, row, now) : true;
+  return row ? attempt(db, config, row, now, names) : true;
 }
 
 // The cron: every request still waiting, the never-tried and longest-waiting first. Only for an account that is gone:
