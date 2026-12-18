@@ -54,7 +54,13 @@ export function ForecastChart({
   const bar = Math.max(1, Math.min(BAR_MAX_PX, slot * (1 - BAR_GAP_SHARE)));
   const yOf = (share: number) => foot - share * plot.h;
   // The foot names weeks by the day they end, thinned to fit, the last always.
-  const fit = Math.max(1, Math.floor(plot.w / FLOW_DAY_LABEL_PX));
+  // A label with a year ("15 Jan 2027", a forecast reaching into next year) takes more room than "30 Nov".
+  const widest = likelihood.reduce(
+    (m, p) => Math.max(m, forecastDayLabel(weekEndDay(todayDay, p.week), todayDay).length),
+    0,
+  );
+  const labelPx = Math.max(FLOW_DAY_LABEL_PX, widest * 6 + 12);
+  const fit = Math.max(1, Math.floor(plot.w / labelPx));
   const step = Math.max(1, Math.ceil(n / fit));
   const feet = likelihood.filter((_, i) => (n - 1 - i) % step === 0);
   const point = active !== null ? likelihood[active] : undefined;
