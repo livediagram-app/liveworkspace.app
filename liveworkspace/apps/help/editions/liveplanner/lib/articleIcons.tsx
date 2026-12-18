@@ -157,6 +157,13 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <path d="M17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z" />
     </Glyph>
   ),
+  // A cut gem: the paid tier, one step up from Free.
+  pro: (
+    <Glyph>
+      <path d="M6 4h12l3 5-9 11L3 9Z" />
+      <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" />
+    </Glyph>
+  ),
   'api-tokens': (
     <Glyph>
       <path d="M3 7.5A1.5 1.5 0 014.5 6h15A1.5 1.5 0 0121 7.5v2a2.5 2.5 0 000 5v2a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 16.5z" />

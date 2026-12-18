@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import {
   CallStrip,
@@ -20,6 +21,7 @@ export const metadata = helpMetadata({
   description="Talk with the people your character is standing near, the way you would in a real room."
   categoryTitle="Collaboration"
   categorySlug="collaboration"
+  subArticles={getSubArticles("proximity-audio")}
 >
 
 In a Space you talk by walking up to people. Out on the open floor you hear the characters near yours and nobody else: a voice fades as its person walks away, and sits to your left or right as they stand. Step into a room and it becomes a call of its own, with walls nobody hears through. Someone too far away to hear still shows that they are talking, so you can choose to walk over and join in.
@@ -214,7 +216,7 @@ A stage lets Editors speak from it, and Participants too when it is set to; anyo
 
 ## When Calls Are Paused
 
-Calls can be paused for a while across livehuddle. The button then reads **Calls Paused**, calmly rather than as an error, and everything else in the Space carries on. Press it to try again. If it says **Audio Unavailable**, audio could not start; press it to try again.
+Calls can be paused for a while across livehuddle. The button then reads **Calls Paused**, calmly rather than as an error, and everything else in the Space carries on. Press it to try again. Where subscriptions are on, calls also pause when the owner's month of [Call Minutes](/help/collaboration/proximity-audio/call-minutes/) is used. If it says **Audio Unavailable**, audio could not start; press it to try again.
 
 <Tip>
   Wear headphones if you can: hearing a voice on your left or right works best with one ear on each

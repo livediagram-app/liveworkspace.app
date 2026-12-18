@@ -41,6 +41,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'zen-mode': '#475569',
   'markdown-import': '#0d9488',
   automations: '#7c3aed',
+  'ask-ai': '#0891b2',
   'find-and-replace': '#ca8a04',
   // The last cards
   'building-a-deck': '#0ea5e9',

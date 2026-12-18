@@ -367,6 +367,17 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'bring-everyone-here',
+    title: 'Bring Everyone Here',
+    description: 'Ask everyone else in the plan to come and look at one card.',
+    keywords:
+      'bring everyone here bring focus look here attention everyone jump take me there not now gather point show presenter meeting call card same view find lost scroll',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'card-activity',
     title: 'Card Activity',
     description:

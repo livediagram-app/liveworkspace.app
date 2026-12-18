@@ -58,6 +58,7 @@ export const articles: Article[] = [
       'export download png svg pdf image save picture screenshot json mermaid markdown excalidraw embed backup',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
+    group: 'Your Data',
     apps: ['livediagram'],
   },
   {
@@ -68,6 +69,7 @@ export const articles: Article[] = [
       'download export data zip backup archive portability gdpr takeout everything copy leave move team admin your data all my data',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
+    group: 'Your Data',
     apps: ['livediagram'],
   },
   {

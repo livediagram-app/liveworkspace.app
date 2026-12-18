@@ -1,0 +1,48 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Bring Everyone Here',
+  description:
+    'Ask everyone else in a shared plan to come and look at one card: they are asked first, and a press moves their view to it at their own zoom.',
+  path: '/help/plan/bring-everyone-here/',
+});
+
+<ArticleLayout
+  path="plan/bring-everyone-here"
+  title="Bring Everyone Here"
+  description="Ask everyone else in the plan to come and look at one card."
+  categoryTitle="Plan"
+  categorySlug="plan"
+>
+
+On a busy board, "look at the card about the login bug" doesn't work: everybody is scrolled somewhere different. **Bring Everyone Here** asks everyone else in the plan to come and look at the card you mean.
+
+## Ask Everyone to Look
+
+Right-click a [card](/help/plan/cards/) on a board (or hold your finger on it on a phone) and choose **Bring Everyone Here**, just under **Open**.
+
+You get a one-line note telling you what the press did: "Asked 3 people to come and look", "Everyone else is already looking at it", or "Nobody else is on this plan right now".
+
+## What Everyone Else Sees
+
+Everyone else in the plan gets a **Bring Focus** dialog, **Sam wants you to look at something**, with **Not now** and **Take me there**. Nothing on their screen moves until they choose.
+
+**Take me there** opens your tab for them, then scrolls the card into the middle of their screen, where it stands on their board (their columns collapsed or not, a narrower window), keeping their own zoom. When their board doesn't show the card (a filter hides it, or its column is collapsed), the spot you were looking at is centred instead. After the jump their view is their own again.
+
+**Not now**, the close, Escape and a click outside all decline.
+
+## Press It Again
+
+Anyone already looking at the card doesn't get the dialog at all, so a second press catches the people who arrived late or said **Not now**, without interrupting the people who came. A new press replaces any earlier one, and an invitation fades after a minute.
+
+## Who Can Use It
+
+**Bring Everyone Here** shows for an Editor in a plan other people can be in at the same time (a shared or team plan). People on a Participant or Viewer share link are asked to look like everyone else, but can't ask.
+
+<Tip>
+  Want people to stay with you as you move around, rather than jump once? They can **Follow** you
+  from Collaborators instead. See [Live Presence](/help/collaboration/live-presence/).
+</Tip>
+
+</ArticleLayout>

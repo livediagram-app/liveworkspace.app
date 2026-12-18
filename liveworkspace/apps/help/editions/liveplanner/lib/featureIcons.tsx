@@ -5,6 +5,7 @@ import {
   lucideClock,
   lucideFilePlus,
   lucideFolder,
+  lucideLocateFixed,
   lucidePanelLeft,
   lucidePanelsTopLeft,
   lucideSearch,
@@ -154,6 +155,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M5 7.5h3M16 13.5h3M16 16.5h3" />
     </Glyph>
   ),
+  // A target: everyone asked to look at one card, as the card menu's Bring Everyone Here wears.
+  'bring-everyone-here': (
+    <Glyph>
+      <Prims prims={lucideLocateFixed} />
+    </Glyph>
+  ),
   // A card with a clock turning back over its corner: the card's own history.
   'card-activity': (
     <Glyph>
@@ -165,6 +172,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
     </Glyph>
   ),
   // A lightning bolt over a card's corner: a rule acting on a card.
+  // A speech bubble with the AI sparkle in it: a question answered from the work itself.
+  'ask-ai': (
+    <Glyph>
+      <path d="M4 5h16v11H9l-5 4Z" />
+      <path d="m12 7.5.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" />
+    </Glyph>
+  ),
   automations: (
     <Glyph>
       <path d="M10 20H4.5A1.5 1.5 0 013 18.5v-14A1.5 1.5 0 014.5 3h9A1.5 1.5 0 0115 4.5V8" />
