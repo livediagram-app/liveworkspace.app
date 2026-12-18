@@ -93,8 +93,6 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   shapes: 13,
   write: 8,
   icons: 0,
-  technology: 0,
-  brands: 0,
   // The Library's body is the person's saved items (liveworkspace/docs/specs/006-media/libraries.md), no tiles.
   library: 0,
   media: 11,

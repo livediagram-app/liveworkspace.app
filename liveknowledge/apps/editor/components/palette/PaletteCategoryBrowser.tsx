@@ -85,6 +85,9 @@ type Props<T> = {
   rootLeadIn?: ReactNode;
   // A control beside the search box: the Icons category's Icons | Stickers switch (IconsCategoryTab).
   searchAccessory?: ReactNode;
+  // The labelled groups a search's hits come in, listed down the rail while a search is typed (the Icons category's
+  // four sides; PaletteCategoryRail `matchGroups`).
+  matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
 };
 
 export function PaletteCategoryBrowser<T>({
@@ -101,6 +104,7 @@ export function PaletteCategoryBrowser<T>({
   loadingMessage = 'Loading…',
   rootLeadIn,
   searchAccessory,
+  matchGroups,
 }: Props<T>) {
   // null = the category grid. Opening the tab starts there, so you see every
   // category at once rather than one arbitrary group's contents, unless its host remembers a group (BrowseMemory).
@@ -142,6 +146,7 @@ export function PaletteCategoryBrowser<T>({
         loading={loading}
         loadingMessage={loadingMessage}
         searchAccessory={searchAccessory}
+        matchGroups={matchGroups}
       />
     );
   return (

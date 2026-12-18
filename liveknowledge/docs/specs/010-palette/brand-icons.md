@@ -8,8 +8,7 @@ Tracker 1835, 2026-12-15; it can be renamed later).
 
 ## In the palette
 
-**Brands** is a category of its own after Icons in the palette, in the same band. liveknowledge had no Technology
-category and no drag type for a coloured mark, so it gains one (`TECH_ICON_DND_MIME`); a Brands id added from the
+**Brands** is the Icons category's **Brands side** (Work Tracker 1910; a category of its own before it). Every mode and page kind offers it, beside the Icons, Tech and Stickers sides, through the category's Icons | Tech | Brands | Stickers switch ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). liveknowledge had no drag type for a coloured mark, so it gains one (`TECH_ICON_DND_MIME`); a Brands id added from the
 tab always becomes a standalone element named for the brand, never an icon folded into a selected shape.
 A tile drags straight onto the page and lands as the same element. A placed mark carries the brand's name as its
 caption.
@@ -70,7 +69,7 @@ stays in [Technology icons](technology-icons.md).
 
 **One mark per product.** GitHub and GitLab were Technology marks drawn with a generic glyph. The Brands mark now
 stands for them (`TECH_SUPERSEDED_BY_BRAND` in `brand-icon-ids.ts`): a document holding `github` or `gitlab` still
-draws it, but the Technology tab, every Search and the MCP and CLI icon search offer only `brand-github` and
+draws it, but the Tech side, every Search and the MCP and CLI icon search offer only `brand-github` and
 `brand-gitlab`, so nobody is shown two GitHubs.
 
 **Adding a mark** is its slug in the manifest (then `vendor:simple-icons`), its entry in the catalogue and its id in
@@ -104,7 +103,8 @@ The marks' paths (about 70 kB) are **not** in any editor's first-load JavaScript
 editor fetches on mount. `@liveworkspace/icons/brand-icon-catalog` is dynamic-imported by
 `ensureBrandIcons()` (`../packages/workbench/src/lib/icon-registry.ts`) only when something needs it:
 
-- the **Brands category** opens (`BrandPickerTab`, through `useBrandIcons(true)`);
+- the Icons category shows its **Brands side**, or its one search has a query (`IconsCategoryTab`, through
+  `useBrandIcons(true)`);
 - a **Search** opens (the Add to canvas search panel) or a query is typed in the toolbar's Search;
 - a **document holds a mark** (`TechIconArt` fetches it the first time one draws; until then a known Brands id
   draws the muted skeleton tile, never a blank);
@@ -117,7 +117,7 @@ re-renders when the marks land and never fetches them itself.
 
 ## Search
 
-The Brands tab's own search, the toolbar's Search, the Add to canvas search and the MCP and CLI icon search
+The Icons category's one search, the toolbar's Search, the Add to canvas search and the MCP and CLI icon search
 (`searchIcons` in `../packages/icons/src/search.ts`, set `brand`) find a mark by its name in any case ("JIRA" finds
 Jira), by an alias ("g suite", "ms teams", "office 365", "sfdc"), by what it is for ("crm", "kanban") and by its
 group's name ("chat and meetings"). The MCP's `search_icons` names the Brands set in its description, so an agent

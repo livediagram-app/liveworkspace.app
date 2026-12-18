@@ -181,7 +181,7 @@ to add, and Export stays in its card. For someone who may edit it:
     sphere) and **Base Plate** (60 x 60 x 2 mm); Flat Shapes, each an extrusion 5 mm high: **Disc**, **Diamond**,
     **Pentagon** and **Octagon**. No tile repeats an icon: a star, a heart or a gear is added from Icons. Images: **Image**, the image picker ("Importing a file").
   - **Text**: **Text**, **Number**, **Initials** and **Name Tag** (a rounded plate with words on it, grouped).
-  - **Icons**: livediagram's Icons category, the same groups (Tech, People, Arrows, Nature & Weather...) and search
+  - **Icons**: livediagram's Icons category, the same groups (Computing, People, Arrows, Nature & Weather...) and search
     over the one line-art icon library (no stickers: a colour emoji has no outline to stand up). A pick adds the icon
     traced to its outline, 40 mm across and 5 mm high, named for it, and closes the flyout.
   - **Holes**, each a hole placed on the plate (move it into a solid and group them), under subheadings:

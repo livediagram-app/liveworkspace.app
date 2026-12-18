@@ -65,7 +65,7 @@ under the pointer as a category is switched.
 
   | Mode     | Bar                                                          |
   | -------- | ------------------------------------------------------------ |
-  | Diagram  | Shapes, Text, Pen · Diagrams, Containers · Icons, Tech       |
+  | Diagram  | Shapes, Text, Pen · Diagrams, Containers · Icons             |
   | Workshop | Shapes, Text, Pen · Containers · Ask, Session · Icons · Data |
 
   Media is not a category of its own in either mode: its Image and Avatar close Containers, side by side as one **Pictures** group
@@ -187,7 +187,7 @@ top that cuts across every group ("Results for “…”"). Nothing to drill int
 height, so switching group never moves the flyout. Each reopens on the group it was left on, for the page load
 (`BrowseMemory`); a query is not kept.
 
-**Icons holds the stickers** (owner, 2026-11-15): one category, an **Icons | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser), and one search over both whose results come in two labelled groups, Icons then Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Diagram offers no stickers, so its Icons shows the icons alone, with no switch.
+**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, an **Icons | Tech | Brands | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser; on a phone its own full-width row of four even segments under the search), and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
 
 ## Search: every element type
 
@@ -300,10 +300,10 @@ more than tiles (search, group browsing, the person's libraries; My shapes has n
 of its own, so More is its only way in). It sits outside the
 animated tile rail, so it rides the rail's width change.
 
-**Icons and Technology show their groups** where a strip shows their tiles (no mode's strip does since
-the category bar; their flyouts browse in two panes): the strip's tiles
-for one of them are its browse groups (the Icons groups, the Technology providers; the stickers are the Icons
-category's Stickers side, with no strip of their own),
+**Icons shows its groups** where a strip shows its tiles (only Draw mode's strip does since
+the category bar; the flyouts browse in two panes): the strip's tiles
+for it are the browse groups of the side shown (the Icons groups, the Tech providers, the Brands groups or the
+Stickers groups, following the switch),
 each drawn as an opener rather than a tile (its first entry with a chevron, as the strip's pickers are, so it reads
 as a group to open rather than an icon to drag) with the group's name on its hover card, in the browse's own order. Pressing one
 opens a popover centred under that tile (on a phone it spans the screen, as More's does), showing **that group's

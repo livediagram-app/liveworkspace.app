@@ -45,9 +45,8 @@ describe('palette layouts', () => {
       'draw',
       'concepts',
       'layout',
+      // Tech and Brands are the Icons category's sides (Work Tracker 1910).
       'icons',
-      'technology',
-      'brands',
     ]);
   });
 
@@ -93,7 +92,6 @@ describe('palette layouts', () => {
       'collab-mode',
       'collab-navigate',
       'icons',
-      'brands',
       'data',
     ]);
     expect(paletteLandingCategory('workshop', false)).toBe('popular');

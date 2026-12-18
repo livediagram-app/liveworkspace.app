@@ -45,10 +45,10 @@ under the pointer as a category is switched.
   Stack sits in Components and the Timeline and Table in Data and Concepts.
 - **The bars**, by page kind (`palette-layouts.ts`):
 
-  | Page kind            | Bar                                                              |
-  | -------------------- | ---------------------------------------------------------------- |
-  | Infographic (Design) | Shapes, Write · Concepts, Components · Icons, Tech, Media · Data |
-  | Slide                | Write, Shapes, Media · Data, Concepts, Components · Icons, Tech  |
+  | Page kind            | Bar                                                        |
+  | -------------------- | ---------------------------------------------------------- |
+  | Infographic (Design) | Shapes, Write · Concepts, Components · Icons, Media · Data |
+  | Slide                | Write, Shapes, Media · Data, Concepts, Components · Icons  |
 
   On both, Shapes ends with the Polygon (its **Outlines**) and the Arrow and Line (its **Connectors**).
 
@@ -165,7 +165,7 @@ top that cuts across every group ("Results for “…”"). Nothing to drill int
 height, so switching group never moves the flyout. Each reopens on the group it was left on, for the page load
 (`BrowseMemory`); a query is not kept.
 
-**Icons holds the stickers** (owner, 2026-11-15): one category, an **Icons | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser), and one search over both whose results come in two labelled groups, Icons then Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). A layout without stickers shows the icons alone, with no switch.
+**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, an **Icons | Tech | Brands | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser; on a phone its own full-width row of four even segments under the search), and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
 
 ## Search: every element type
 

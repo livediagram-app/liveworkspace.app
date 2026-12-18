@@ -134,8 +134,6 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   write: 5,
   draw: 6,
   icons: 0,
-  technology: 0,
-  brands: 0,
   'my-shapes': 0,
   media: 9,
   components: 12,

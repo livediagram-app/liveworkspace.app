@@ -1,4 +1,4 @@
-// The Toolbar strip's Search over Icons, Stickers and Technology
+// The Toolbar strip's Search over the Icons category's four sides: Icons, Tech, Brands and Stickers
 // (docs/specs/007-editor/toolbar-layout.md "Search: every element type").
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Element } from '@livediagram/document';
@@ -24,8 +24,8 @@ describe('searchCatalogueTiles', () => {
     const { here, elsewhere } = searchCatalogueTiles({ query: 'database', mode: 'diagram' });
     expect(from(here, 'icon:').length).toBeGreaterThan(0);
     expect(from(here, 'tech:').length).toBeGreaterThan(0);
-    // Stickers are Workshop's (docs/specs/012-collaboration/workshop-mode.md), so only they sit elsewhere.
-    expect(elsewhere.filter((t) => !t.id.startsWith('sticker:'))).toEqual([]);
+    // Every mode's Icons has all four sides (Work Tracker 1910), so nothing sits elsewhere.
+    expect(elsewhere).toEqual([]);
   });
 
   it('finds technology marks by the category names, Tech, Technology and Tech Icons', () => {
@@ -35,20 +35,15 @@ describe('searchCatalogueTiles', () => {
     }
   });
 
-  it("still finds stickers from Diagram, in the other modes' section", () => {
+  it("finds stickers and Tech marks in every mode's own section, the Icons category's sides", () => {
     const sticker = getStickerCatalog()[0]!;
-    const diagram = searchCatalogueTiles({ query: sticker.label, mode: 'diagram' });
-    expect(from(diagram.here, 'sticker:')).toEqual([]);
-    expect(ids(diagram.elsewhere)).toContain(`sticker:${sticker.id}`);
-    const workshop = searchCatalogueTiles({ query: sticker.label, mode: 'workshop' });
-    expect(ids(workshop.here)).toContain(`sticker:${sticker.id}`);
-  });
-
-  it("puts a catalogue the mode does not offer in the other modes' section", () => {
-    // Workshop offers Icons and Stickers but not Technology.
-    const workshop = searchCatalogueTiles({ query: 'database', mode: 'workshop' });
-    expect(from(workshop.here, 'tech:')).toEqual([]);
-    expect(from(workshop.elsewhere, 'tech:').length).toBeGreaterThan(0);
+    for (const mode of ['diagram', 'workshop', 'draw'] as const) {
+      const found = searchCatalogueTiles({ query: sticker.label, mode });
+      expect(ids(found.here), mode).toContain(`sticker:${sticker.id}`);
+      const tech = searchCatalogueTiles({ query: 'database', mode });
+      expect(from(tech.here, 'tech:').length, mode).toBeGreaterThan(0);
+      expect(tech.elsewhere, mode).toEqual([]);
+    }
   });
 
   it('caps each catalogue, best match first', () => {
@@ -76,8 +71,10 @@ describe('searchCatalogueTiles', () => {
         el({ shape: 'square' }),
       ],
     });
-    expect(ids(here).sort()).toEqual([`icon:${icon.id}`, 'tech:aws-s3'].sort());
-    expect(ids(elsewhere)).toEqual([`sticker:${sticker.id}`]);
+    expect(ids(here).sort()).toEqual(
+      [`icon:${icon.id}`, 'tech:aws-s3', `sticker:${sticker.id}`].sort(),
+    );
+    expect(ids(elsewhere)).toEqual([]);
   });
 
   it('lists nothing before typing on a tab with no catalogue entries', () => {

@@ -25,6 +25,7 @@ export function PaletteCategoryRail<T>({
   loadingMessage,
   searchAccessory,
   itemsFooter,
+  matchGroups,
 }: {
   categories: BrowserCategory<T>[];
   // The open group, or null for the first.
@@ -48,6 +49,10 @@ export function PaletteCategoryRail<T>({
   searchAccessory?: ReactNode;
   // A row pinned to the bottom of the right pane, under its scrolling entries (the Icons category's Drop as Shape).
   itemsFooter?: ReactNode;
+  // The labelled groups a search's hits come in, for a host that shows them so (the Icons category's Icons, Tech,
+  // Brands and Stickers). While a search is typed the rail lists these instead of the browse groups, each a jump to
+  // its group in the results (the element marked `data-result-group="<id>"`), so the rail matches what is shown.
+  matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
 }) {
   const open = categories.find((c) => c.id === openId) ?? categories[0] ?? null;
   const paneRef = useRef<HTMLDivElement>(null);
@@ -66,6 +71,16 @@ export function PaletteCategoryRail<T>({
       nav.scrollLeft = Math.max(0, left - 8);
     }
   }, [shownId]);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const resultGroups = matches && matches.length > 0 && matchGroups ? matchGroups(matches) : null;
+  // A result group's link scrolls the results to it, under the pane's sticky heading; the search stays.
+  const jump = (id: string) => {
+    const pane = paneRef.current;
+    const group = pane?.querySelector<HTMLElement>(`[data-result-group="${id}"]`);
+    if (!pane || !group) return;
+    const under = headerRef.current?.offsetHeight ?? 0;
+    pane.scrollTop += group.getBoundingClientRect().top - pane.getBoundingClientRect().top - under;
+  };
   const choose = (id: string) => {
     if (query) onQueryChange('');
     onOpen(id);
@@ -92,45 +107,62 @@ export function PaletteCategoryRail<T>({
           data-category-rail=""
           className="flex w-[188px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-slate-100 bg-slate-50/60 p-1.5 [scrollbar-width:thin] max-sm:w-full max-sm:flex-row max-sm:gap-1 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:border-b max-sm:border-r-0 max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] dark:border-slate-800 dark:bg-slate-950/30"
         >
-          {categories.map((c) => {
-            const current = !matches && open?.id === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                aria-current={current || undefined}
-                onClick={() => choose(c.id)}
-                className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
-                  current
-                    ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-brand-200 dark:ring-slate-700'
-                    : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
-                }`}
-              >
-                {/* The open group's accent, on the rail's edge (none on a phone's chip row). */}
-                <span
-                  aria-hidden
-                  className={`absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500 transition-opacity duration-micro max-sm:hidden ${current ? 'opacity-100' : 'opacity-0'}`}
-                />
-                <span
-                  aria-hidden
-                  className="flex h-5 w-5 shrink-0 items-center justify-center [&>svg]:max-h-[18px] [&>svg]:max-w-[18px]"
+          {resultGroups?.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              onClick={() => jump(g.id)}
+              className="flex h-9 w-full shrink-0 items-center gap-2 rounded-lg px-2 text-left text-slate-600 transition hover:bg-white/80 hover:text-slate-900 max-sm:w-auto dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
+            >
+              <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
+                {g.label}
+              </span>
+              <CountBadge count={g.count} className="shrink-0" />
+            </button>
+          ))}
+          {!resultGroups &&
+            categories.map((c) => {
+              const current = !matches && open?.id === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-current={current || undefined}
+                  onClick={() => choose(c.id)}
+                  className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
+                    current
+                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-brand-200 dark:ring-slate-700'
+                      : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
+                  }`}
                 >
-                  {c.icon}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
-                  {c.label}
-                </span>
-                <CountBadge count={c.items.length} className="shrink-0" />
-              </button>
-            );
-          })}
+                  {/* The open group's accent, on the rail's edge (none on a phone's chip row). */}
+                  <span
+                    aria-hidden
+                    className={`absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500 transition-opacity duration-micro max-sm:hidden ${current ? 'opacity-100' : 'opacity-0'}`}
+                  />
+                  <span
+                    aria-hidden
+                    className="flex h-5 w-5 shrink-0 items-center justify-center [&>svg]:max-h-[18px] [&>svg]:max-w-[18px]"
+                  >
+                    {c.icon}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
+                    {c.label}
+                  </span>
+                  <CountBadge count={c.items.length} className="shrink-0" />
+                </button>
+              );
+            })}
         </nav>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             ref={paneRef}
             className="min-h-0 min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]"
           >
-            <div className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-3 pb-1.5 pt-2.5 backdrop-blur dark:bg-slate-900/95">
+            <div
+              ref={headerRef}
+              className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-3 pb-1.5 pt-2.5 backdrop-blur dark:bg-slate-900/95"
+            >
               <span className="truncate text-[12.5px] font-semibold text-slate-800 dark:text-slate-100">
                 {matches ? `Results for “${query.trim()}”` : (open?.label ?? '')}
               </span>

@@ -1,5 +1,6 @@
 'use client';
 
+import { paletteCategoryFor } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
 import type { RefObject } from 'react';
 import type { PendingDraw } from '@/lib/draw-mode';
 import {
@@ -67,7 +68,8 @@ export function CategoryBarFlyout({
   isMobile: boolean;
   scale: number;
 }) {
-  // An opener's side panel: the category it stands for, at its group (an AWS opener opens Technology's AWS marks).
+  // An opener's side panel: the category it stands for, at its group (an AWS opener opens the Icons category's Tech
+  // side at its AWS marks).
   const sideExtra = (def: PaletteTileDef): SideExtra | null => {
     const a = def.action;
     if (a.type !== 'open') return null;
@@ -78,7 +80,10 @@ export function CategoryBarFlyout({
         <div className="px-2 py-2.5">
           <StripOpenedBody
             opened={{ key: `${a.category}/${group ?? ''}`, category: a.category, group, label: '' }}
-            content={props.categories.find((c) => c.id === a.category)?.content ?? null}
+            // A retired catalogue id (`technology`) is the Icons category's side now (StripOpenedBody pins it).
+            content={
+              props.categories.find((c) => c.id === paletteCategoryFor(a.category))?.content ?? null
+            }
           />
         </div>
       ),

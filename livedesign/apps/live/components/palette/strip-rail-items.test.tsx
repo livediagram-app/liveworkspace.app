@@ -5,7 +5,10 @@
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { tileItems, type useStripOpeners } from './strip-rail-items';
+import { useContext } from 'react';
+import { IconsSideOverride } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
+import { StripOpenedBody, tileItems, type useStripOpeners } from './strip-rail-items';
+import { BrowseStartGroup } from './PaletteCategoryBrowser';
 import { tileById } from './palette-tile-defs';
 import { BADGE_PRESET_TILES, CARD_PRESET_TILES } from './palette-element-presets';
 import type { PaletteTileActions } from './PaletteTileGrid';
@@ -82,5 +85,38 @@ describe('a tile with presets on the strip', () => {
     ]);
     for (const t of BADGE_PRESET_TILES)
       expect(t.action).toMatchObject({ type: 'shape', kind: 'badge' });
+  });
+});
+
+// The More popover body: a group of the Icons category opens bare, on the side the category remembers; a retired
+// catalogue id (`technology`, `brands`) pins that side (Work Tracker 1910).
+function Side() {
+  const pinned = useContext(IconsSideOverride);
+  const start = useContext(BrowseStartGroup);
+  return <p>{`${pinned ?? 'remembered'} ${start?.id ?? 'grid'}`}</p>;
+}
+
+describe('StripOpenedBody', () => {
+  it('pins the side a retired catalogue id stands for', () => {
+    render(
+      <StripOpenedBody
+        opened={{ key: 'chat', category: 'brands', group: 'chat', label: 'Chat' }}
+        content={<Side />}
+      />,
+    );
+    expect(screen.getByText('brands chat')).toBeTruthy();
+  });
+
+  it("follows the remembered side for Icons' own groups and for More", () => {
+    render(
+      <StripOpenedBody
+        opened={{ key: 'people', category: 'icons', group: 'people', label: 'People' }}
+        content={<Side />}
+      />,
+    );
+    expect(screen.getByText('remembered people')).toBeTruthy();
+    cleanup();
+    render(<StripOpenedBody opened={null} content={<Side />} />);
+    expect(screen.getByText('remembered grid')).toBeTruthy();
   });
 });

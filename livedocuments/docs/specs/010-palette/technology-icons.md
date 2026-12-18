@@ -119,17 +119,18 @@ type TechIconDef = {
 The set is intentionally the services people reach for first; it expands by
 adding `TechIconDef` entries.
 
-## Palette: the Technology category
+## Palette: the Icons category's Tech side
 
-An infographic's and a slide's palette offer a **Technology** category (`technology`, named **Tech** on the bar),
-in the Decorate band after Icons ([Pages mode](../007-editor/pages-mode.md) "The palette's kind"); an article's
-Search keeps the Design palette's, so it finds the marks too, and a flashcard offers none. A slide walks through an
+Every page kind whose palette has Icons offers the marks as the Icons category's **Tech side** (Work Tracker 1910;
+before it an infographic and a slide had a **Technology** category of their own), through the category's Icons |
+Tech | Brands | Stickers switch ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"); the id
+`technology` opens Icons on this side, and a flashcard offers none. A slide walks through an
 architecture as often as a chart, and an infographic explains a system as often as a number. It mirrors the Icons
 category: a search box over a grid of **provider** category tiles you drill into (AWS / Azure / Cloudflare / Firebase
 / Generic), with a breadcrumb back ([Browsing the palette by category](palette-category-browse.md)). Clicking a tile
-arms the tap-or-drag placement; dragging a tile onto the canvas drops it at the pointer. Built once in
-`../packages/workbench/src/components/palette/TechPickerTab.tsx` (`createTechPickerTab`) and bound to this editor's
-controls in `apps/editor/components/palette/TechPickerTab.tsx`.
+arms the tap-or-drag placement; dragging a tile onto the canvas drops it at the pointer. Its grid and groups are built once
+in `../packages/workbench/src/components/palette/TechPickerTab.tsx` (`createTechPickerTab`), bound to this editor's
+controls in `apps/editor/components/palette/TechPickerTab.tsx`, and shown by the Icons category.
 
 Unlike the line-art Icons grid (5 across, no captions, since a labelled line icon's
 shape reads on its own), the Technology grid is **3 across with a caption under

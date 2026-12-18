@@ -4,7 +4,7 @@ Status: shipped
 
 ## What
 
-The Icons and Technology tabs browse the same way the Tools tab does: a grid of
+The Icons category's sides (Icons, Tech, Brands, Stickers) browse the same way the Tools tab does: a grid of
 category tiles, click one to open it, a breadcrumb back, and a search box that
 cuts across every category at once.
 

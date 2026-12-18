@@ -103,7 +103,6 @@ describe('ToolbarPalette', () => {
       'Concepts',
       'Components',
       'Icons',
-      'Brands',
       'Media',
       'Data',
     ]);
@@ -192,7 +191,7 @@ describe('ToolbarPalette', () => {
     show();
     const popover = openFlyout('Icons');
     expect(document.activeElement).toBe(
-      within(popover).getByLabelText('Search icons and stickers'),
+      within(popover).getByLabelText('Search icons, tech, brands and stickers'),
     );
   });
 
@@ -208,7 +207,7 @@ describe('ToolbarPalette', () => {
       show();
       const popover = openFlyout('Icons');
       expect(document.activeElement).not.toBe(
-        within(popover).getByLabelText('Search icons and stickers'),
+        within(popover).getByLabelText('Search icons, tech, brands and stickers'),
       );
     } finally {
       vi.unstubAllGlobals();
@@ -220,7 +219,7 @@ describe('ToolbarPalette', () => {
     show();
     const popover = openFlyout('Icons');
     expect(document.activeElement).toBe(
-      within(popover).getByLabelText('Search icons and stickers'),
+      within(popover).getByLabelText('Search icons, tech, brands and stickers'),
     );
   });
 
@@ -229,7 +228,9 @@ describe('ToolbarPalette', () => {
     openFlyout('Icons');
     fireEvent.click(screen.getByRole('button', { name: 'Shapes' }));
     expect(within(flyout()!).getByRole('button', { name: 'Square' })).toBeTruthy();
-    expect(within(flyout()!).queryByLabelText('Search icons and stickers')).toBeNull();
+    expect(
+      within(flyout()!).queryByLabelText('Search icons, tech, brands and stickers'),
+    ).toBeNull();
   });
 
   it('closes the flyout on Escape', () => {

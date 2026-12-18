@@ -1,7 +1,11 @@
 'use client';
 
 import { onPaletteCategoryRequest } from '@/lib/palette-category-request';
-import { openedPaletteCategory } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
+import {
+  openedPaletteCategory,
+  paletteCategoryFor,
+  useIconsSide,
+} from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
 import type { Element } from '@livediagram/document';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronDownIcon, EllipsisIcon, HoverCard } from '@livediagram/ui';
@@ -263,16 +267,18 @@ export function ToolbarPalette(props: Props) {
       })
     : fitted;
   const { hasMore } = fitted;
-  // Icons, Stickers and Technology show their groups instead of tiles, each opening a popover of its entries
+  // Icons shows the groups of its side instead of tiles, each opening a popover of its entries
   // (docs/specs/007-editor/toolbar-layout.md "More"); a desktop strip shows as many as fit, More the rest.
-  const allGroups = category ? catalogueStripGroups(category.id) : null;
+  // Icons shows the groups of the side it browses, so the strip follows the switch.
+  const iconsSide = useIconsSide();
+  const allGroups = category ? catalogueStripGroups(category.id, iconsSide) : null;
   const groups = allGroups && !swipe ? allGroups.slice(0, Math.floor(stripLimit)) : allGroups;
   // What the More popover shows: its own body, or what a group tile or an opener opened (strip-rail-items).
   const openers = useStripOpeners(more);
   const { moreShown, openMore } = openers;
   // The category an opener or group opened, and, for a whole category of tiles (an opener's), its card panel.
   const openedTab = openers.opened
-    ? tabs.find((t) => t.id === openers.opened!.category)
+    ? tabs.find((t) => t.id === paletteCategoryFor(openers.opened!.category))
     : undefined;
   // A tile's presets (docs/specs/009-elements/card.md "Card presets") show in the same panel as an opener's category.
   const openedVariants = openers.opened?.variants;

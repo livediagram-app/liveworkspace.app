@@ -49,7 +49,7 @@ sketching.
 ## What Diagram gives up
 
 - **The Collaborate elements** (every Ask, Tools, Record, React, Selection Mode and Navigate
-  tile) and **the stickers** (the Icons category's Stickers side) leave Diagram's palette.
+  tile) leave Diagram's palette. The stickers stay: since Work Tracker 1910 the Icons category offers its Stickers side in every mode.
 - **The Session strip** leaves Diagram entirely (below).
 - **Diagram keeps two Collaborate tiles in Write:** the **Comment panel** and the **Action card**
   (`collab:comment-pin`, `collab:action-card`), because comments and assigned actions belong to
@@ -116,7 +116,7 @@ stop to draw):
   - **Selection Mode**: one button per selection mode.
   - **Navigate**: Bring focus, Link card.
 - **On the strip, the category bar** ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)) shows the
-  layout as **Shapes, Text, Pen · Containers · Ask, Session · Icons, Media · Data** (Icons holding the stickers on its Stickers side): no Popular; and Tools, Record, React, Selection Mode
+  layout as **Shapes, Text, Pen · Containers · Ask, Session · Icons, Media · Data** (Icons holding Tech, Brands and the stickers as its other sides): no Popular; and Tools, Record, React, Selection Mode
   and Navigate gathered into **Session**, browsed in two panes (the groups down the side, a search across all of
   them). **Ask** keeps its own button: putting a question to the room is the session's main act.
 

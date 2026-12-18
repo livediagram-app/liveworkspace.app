@@ -73,7 +73,7 @@ scroll. A category that fits shows no scrollbar and still animates its height on
 
 The editor's **Search** panel answers "where does this tile live": it searches every tile of the layout by caption,
 label, blurb and description, and picking a result arms the same placement the palette uses
-([Canvas and palette](../008-canvas/canvas-and-palette.md)). The Icons and Stickers sides still search their own
+([Canvas and palette](../008-canvas/canvas-and-palette.md)). The Icons category's four sides still search their own
 catalogues ([Browsing the palette by category](palette-category-browse.md)).
 
 ## The picker unfolds from its trigger

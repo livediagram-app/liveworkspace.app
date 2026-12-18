@@ -46,8 +46,6 @@ describe('palette layouts', () => {
       'concepts',
       'components',
       'icons',
-      'technology',
-      'brands',
       'library',
       'media',
       'data',
@@ -97,7 +95,10 @@ describe('palette layouts', () => {
       const row = components.find((t) => t.id === 'components:devices')!;
       expect(row.parentOf).toBe('devices');
       expect(row.variants!.map((t) => t.id)).toEqual(tilesForCategory('devices').map((t) => t.id));
-      expect(cats.find((c) => c.id === 'icons')!.stickers).toBe(true);
+      // Tech and Brands are the Icons category's sides (Work Tracker 1910), not categories of their own.
+      expect(cats.map((c) => c.id)).toContain('icons');
+      expect(cats.map((c) => c.id)).not.toContain('technology');
+      expect(cats.map((c) => c.id)).not.toContain('brands');
       expect(cats.map((c) => c.id)).not.toContain('devices');
       expect(cats.map((c) => c.id)).not.toContain('stickers');
     },
@@ -149,8 +150,6 @@ describe('palette layouts', () => {
       'concepts',
       'components',
       'icons',
-      'technology',
-      'brands',
       'library',
     ]);
     expect(slide.find((c) => c.id === 'media')!.group).toBe(0);

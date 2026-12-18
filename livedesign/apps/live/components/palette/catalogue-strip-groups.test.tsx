@@ -19,8 +19,10 @@ describe('catalogueStripGroups', () => {
     );
   });
 
-  it('has no strip for the stickers, which are a side of Icons, not a category', () => {
-    expect(catalogueStripGroups('stickers')).toBeNull();
+  it("follows the Icons category's side, so the strip shows the groups the switch picked", () => {
+    expect(catalogueStripGroups('icons', 'stickers')?.length).toBeGreaterThan(0);
+    expect(catalogueStripGroups('icons', 'tech')).toBe(catalogueStripGroups('technology'));
+    expect(catalogueStripGroups('icons', 'stickers')).toBe(catalogueStripGroups('stickers'));
   });
 
   it('is built once the catalogues have loaded, not on every strip render', () => {

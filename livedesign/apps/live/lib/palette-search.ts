@@ -12,6 +12,7 @@ import { tileDisplayName, type PaletteTileDef } from '@/components/palette/palet
 import type { PaletteCatalogueId, PaletteOffer } from '@/components/palette/palette-layouts';
 import {
   getLoadedBrandIconCatalog,
+  getLoadedTechIconCatalog,
   getLoadedIconCatalog,
   getLoadedStickerCatalog,
 } from '@liveworkspace/workbench/lib/icon-registry';
@@ -126,7 +127,15 @@ export function buildPaletteSearchItems({
       keywords: `sticker ${s.kind === 'badge' ? `${s.text.toLowerCase()} badge ` : 'emoji '}${s.keywords}`,
       add: { type: 'sticker' as const, stickerId: s.id },
     })),
-    // Brands marks, where the palette offers the category. They place through addIcon, which keeps them standalone.
+    // Tech marks, the Icons category's Tech side (docs/specs/010-palette/technology-icons.md). They place through
+    // addIcon, which keeps a coloured mark standalone.
+    ...(offers('technology') ? getLoadedTechIconCatalog() : []).map((t) => ({
+      id: `tech:${t.id}`,
+      name: t.label,
+      keywords: `technology ${t.keywords}`,
+      add: { type: 'icon' as const, iconId: t.id },
+    })),
+    // Brands marks, the Icons category's Brands side. They place through addIcon, which keeps them standalone.
     ...(brands && offers('brands') ? getLoadedBrandIconCatalog() : []).map((b) => ({
       id: `brand:${b.id}`,
       name: b.label,

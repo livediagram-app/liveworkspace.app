@@ -8,6 +8,7 @@
 // An entry with no `tiles` holds its category's own tiles (tilesForCategory), so a layout spells
 // out only where a kind differs. The catalogue categories (Icons, Stickers, Tech) are
 // bodies with their own content and take no tile list.
+import { paletteCategoryFor } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
 import { PALETTE_CATEGORIES } from './palette-categories';
 import { tileById, tilesForCategory, type PaletteTileDef } from './palette-tile-defs';
 import type { PaletteKind } from '@/lib/palette-kind';
@@ -21,9 +22,6 @@ type PaletteLayoutEntry = {
   // The tiles, in order, by tile id. `DIVIDE` between two puts a fixed divider there
   // for this layout alone (a tile's own `dividerAfter` follows it everywhere). Absent = the category's own tiles.
   tiles?: readonly string[];
-  // Icons only: whether it offers the stickers too, as its Stickers side (IconsCategoryTab). A layout without them
-  // (a diagram, a logo) shows the icons alone.
-  stickers?: true;
 };
 
 // A layout's own fixed divider, between the tiles either side of it (docs/specs/007-editor/toolbar-layout.md "Fixed
@@ -34,17 +32,8 @@ type PaletteLayout = {
   categories: readonly PaletteLayoutEntry[];
 };
 
-// Icons where a layout offers the stickers too: its line under the flyout's name says so.
-const ICONS_WITH_STICKERS =
-  'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
-
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set([
-  'icons',
-  'technology',
-  'brands',
-  'library',
-]);
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'library']);
 
 // Shapes, then what is drawn point by point or end to end (docs/specs/007-editor/pages-mode.md "The palette's kind"):
 // the Polygon (Outlines), then the Arrow and the Line (Connectors). A slide or an infographic shows a process or a
@@ -87,7 +76,7 @@ const PAGES_COMPONENTS = [
 // The Pages palette's Write.
 const PAGES_WRITE = tilesForCategory('write').map((t) => t.id);
 
-// Pages mode: the mock-up kit, the hand-drawn outlines and connectors, glyphs, stickers, technology marks, pictures and
+// Pages mode: the mock-up kit, the hand-drawn outlines and connectors, every mark (Icons), pictures and
 // charts; no pens or behaviours.
 const PAGES: PaletteLayout = {
   categories: [
@@ -98,13 +87,7 @@ const PAGES: PaletteLayout = {
     // beside: the Stack in Components and the Table in Data. The Timeline is in Concepts, as everywhere.
     { id: 'concepts', tiles: CONCEPTS_WITH_SANKEY },
     { id: 'components', tiles: PAGES_COMPONENTS },
-    { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
-    // The cloud and infrastructure marks (docs/specs/010-palette/technology-icons.md): an infographic explains a
-    // system as often as a number.
-    { id: 'technology' },
-    // The SaaS tools a team works in (docs/specs/010-palette/brand-icons.md): a page maps a tool landscape or an
-    // integration as often as an architecture.
-    { id: 'brands' },
+    { id: 'icons' },
     { id: 'library' },
     { id: 'media' },
     // The charts and meters, then the Table: a page reports in rows as often as in a chart.
@@ -138,11 +121,7 @@ const PAGES_SLIDE: PaletteLayout = {
       id: 'components',
       tiles: PAGES_COMPONENTS.filter((id) => id !== 'components:header'),
     },
-    { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
-    // The technology marks: a talk walks through an architecture as often as a chart.
-    { id: 'technology' },
-    // The brand marks (docs/specs/010-palette/brand-icons.md): a talk names the tools it means.
-    { id: 'brands' },
+    { id: 'icons' },
     { id: 'library' },
   ],
 };
@@ -165,8 +144,6 @@ function paletteLayoutFor(pagesKind: PaletteKind = 'design'): PaletteLayout {
 export type ResolvedPaletteCategory = (typeof PALETTE_CATEGORIES)[number] & {
   // The tiles it holds, in order; null for a catalogue category, whose body is its own.
   tiles: PaletteTileDef[] | null;
-  // Icons: whether it offers the stickers too (its Stickers side).
-  stickers?: boolean;
 };
 
 const IDENTITY = new Map(PALETTE_CATEGORIES.map((c) => [c.id, c]));
@@ -199,7 +176,6 @@ function resolve(entry: PaletteLayoutEntry): ResolvedPaletteCategory {
     ...(entry.label ? { label: entry.label } : null),
     ...(entry.description ? { description: entry.description } : null),
     ...(entry.band !== undefined ? { group: entry.band } : null),
-    ...(entry.stickers ? { stickers: true } : null),
     tiles,
   };
 }
@@ -217,9 +193,9 @@ export function paletteCategoryOffered(
   { pagesKind }: { pagesKind?: PaletteKind } = {},
 ): boolean {
   const { categories } = paletteLayoutFor(pagesKind);
-  // Stickers are the Icons category's Stickers side, where a layout offers them.
-  if (id === 'stickers') return categories.some((e) => e.id === 'icons' && e.stickers);
-  return categories.some((e) => e.id === id);
+  // Stickers, Tech and Brands are the Icons category's sides, offered wherever Icons is (IconsCategoryTab).
+  const asked = paletteCategoryFor(id);
+  return categories.some((e) => e.id === asked);
 }
 
 /** The open-ended catalogues a palette can offer, each searched entry by entry. */
@@ -232,7 +208,7 @@ export type PaletteOffer = {
   // Every tile its categories hold, in layout order, each once, a parent row (the Devices row) swapped for the
   // elements it gathers.
   tiles: PaletteTileDef[];
-  // The catalogues it offers (Icons, the Icons category's Stickers side, Technology, Brands).
+  // The catalogues it offers: the Icons category's four sides (Icons, Stickers, Technology, Brands).
   catalogues: ReadonlySet<PaletteCatalogueId>;
 };
 

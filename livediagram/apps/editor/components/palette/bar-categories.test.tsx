@@ -24,9 +24,8 @@ describe('the category bar’s categories', () => {
       'draw',
       'concepts',
       'layout',
+      // Tech and Brands are the Icons category's sides (Work Tracker 1910).
       'icons',
-      'technology',
-      'brands',
     ]);
   });
 
@@ -81,7 +80,6 @@ describe('the category bar’s categories', () => {
       'collab-ask',
       SESSION_CATEGORY_ID,
       'icons',
-      'brands',
       'data',
     ]);
     const session = cats.find((c) => c.id === SESSION_CATEGORY_ID)!;

@@ -8,8 +8,8 @@ import { CatalogueGroupTile, catalogueStripGroups } from './catalogue-strip-grou
 import { BrowseStartGroup, PaletteCategoryBrowser } from './PaletteCategoryBrowser';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 
-// docs/specs/007-editor/toolbar-layout.md "More": Icons and Technology show their browse groups on the strip, each
-// opening the browse on that group. The stickers are the Icons category's Stickers side, with no strip of their own.
+// docs/specs/007-editor/toolbar-layout.md "More": Icons shows the browse groups of the side it browses on the strip,
+// each opening the browse on that group; a retired catalogue id (an opener's `technology`) names its side.
 
 beforeAll(() => ensureIconCatalogs());
 
@@ -29,8 +29,14 @@ describe('catalogueStripGroups', () => {
     expect(catalogueStripGroups('brands')).toBe(catalogueStripGroups('brands'));
   });
 
-  it('has no strip for the stickers, which are a side of Icons, not a category', () => {
-    expect(catalogueStripGroups('stickers')).toBeNull();
+  it("follows the Icons category's side, so the strip shows the groups the switch picked", () => {
+    expect(catalogueStripGroups('icons', 'tech')).toBe(catalogueStripGroups('technology'));
+    expect(catalogueStripGroups('icons', 'stickers')?.length).toBeGreaterThan(0);
+    expect(catalogueStripGroups('icons', 'stickers')).toBe(catalogueStripGroups('stickers'));
+    window.localStorage.setItem('palette:icons-side', 'stickers');
+    expect(catalogueStripGroups('icons')).toBe(catalogueStripGroups('stickers'));
+    window.localStorage.removeItem('palette:icons-side');
+    expect(catalogueStripGroups('icons')).toBe(catalogueStripGroups('icons', 'icons'));
   });
 
   it('is built once the catalogues have loaded, not on every strip render', () => {

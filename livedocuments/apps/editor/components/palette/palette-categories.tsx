@@ -15,8 +15,6 @@ import {
   IconsTabIcon,
   MediaTabIcon,
   ShapesTabIcon,
-  TechTabIcon,
-  BrandsTabIcon,
   WriteTabIcon,
 } from '@livedocuments/ui';
 
@@ -85,26 +83,9 @@ export const PALETTE_CATEGORIES: {
     id: 'icons',
     label: 'Icons',
     group: 2,
-    description: 'Single-colour glyphs for any idea.',
+    // Every mark, on four sides (IconsCategoryTab, Work Tracker 1910): the line art, Tech, Brands and the stickers.
+    description: 'Single-colour glyphs, tech and brand marks, and colour stickers.',
     icon: <IconsTabIcon />,
-  },
-  {
-    id: 'technology',
-    label: 'Tech',
-    group: 2,
-    description:
-      'Full-colour AWS, Azure, Cloudflare, Firebase, and generic-infrastructure icons for system-architecture diagrams.',
-    icon: <TechTabIcon />,
-  },
-  {
-    // Brands (docs/specs/010-palette/brand-icons.md): the everyday SaaS tools a page or a slide names, beside Tech's
-    // infrastructure.
-    id: 'brands',
-    label: 'Brands',
-    group: 2,
-    description:
-      'Full-colour marks for the SaaS tools teams use: Jira, Confluence, Slack, Notion, GitHub, Figma, Salesforce and more.',
-    icon: <BrandsTabIcon />,
   },
   {
     id: 'media',

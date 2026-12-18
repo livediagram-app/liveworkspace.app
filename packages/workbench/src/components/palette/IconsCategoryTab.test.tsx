@@ -1,19 +1,25 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import type { StickerDef } from '@liveworkspace/icons';
+import type { BrandIconDef, StickerDef, TechIconDef } from '@liveworkspace/icons';
 import type { IconDef } from '../../lib/icon-types';
 import type { CategoryBrowserProps } from './category-browser-types';
 import {
   createIconsCategoryTab,
   ICONS_SIDE_KEY,
+  iconsSideFor,
+  IconsSideOverride,
   openedPaletteCategory,
+  paletteCategoryFor,
+  readIconsSide,
   setIconsSide,
+  type IconsSide,
 } from './IconsCategoryTab';
 import { ICON_DROP_MODE_KEY, readIconDropMode, setIconDropMode } from './icon-drop-mode';
 
-// docs/specs/008-canvas/canvas-and-palette.md "Icons category": the icons and the stickers in one category, a switch
-// beside its search picking which it browses, and one search over both in two labelled groups.
+// docs/specs/008-canvas/canvas-and-palette.md "Icons category": every mark in one category (Work Tracker 1910), a
+// switch beside its search picking which of the four catalogues it browses, and one search over all four in four
+// labelled groups, in the switch's order.
 
 const icon = (id: string): IconDef => ({ id, label: id, keywords: '', prims: [] });
 const sticker = (id: string): StickerDef => ({
@@ -23,6 +29,40 @@ const sticker = (id: string): StickerDef => ({
   kind: 'emoji',
   glyph: '★',
 });
+const tech = (id: string): TechIconDef => ({
+  id,
+  label: id,
+  keywords: '',
+  provider: 'aws',
+  color: '#000',
+  glyph: '',
+});
+const brand = (id: string): BrandIconDef => ({
+  id,
+  label: id,
+  keywords: '',
+  aliases: '',
+  group: 'chat',
+  color: '#000',
+  glyph: '',
+  source: 'drawn',
+});
+
+// The marks' catalogues: a query finds one Tech and one Brands mark named for it ("zzz" finds nothing), and the Brands
+// chunk reports whatever `brands` holds, with what it was last asked to fetch.
+const brands = vi.hoisted(() => ({ loaded: true, asked: [] as boolean[] }));
+vi.mock('../../lib/tech-icons', () => ({
+  searchTechIcons: (q: string) => (q && q !== 'zzz' ? [tech(`aws-${q}`)] : []),
+}));
+vi.mock('../../lib/brand-icons', () => ({
+  searchBrandIcons: (q: string) => (q && q !== 'zzz' ? [brand(`brand-${q}`)] : []),
+}));
+vi.mock('../../hooks/ui/useBrandIcons', () => ({
+  useBrandIcons: (load: boolean) => {
+    brands.asked.push(load);
+    return brands.loaded;
+  },
+}));
 
 // A browse that shows what it was handed: its root and rail name, its accessory, and the items it would render (the
 // search's hits while searching, else the first group's).
@@ -44,6 +84,13 @@ function FakeBrowser<T>(props: CategoryBrowserProps<T>) {
       {props.searchAccessory}
       <div data-items="">{props.renderItems(items)}</div>
       {props.itemsFooter}
+      {q && props.matchGroups ? (
+        <ol data-match-groups="">
+          {props.matchGroups(items).map((g) => (
+            <li key={g.id}>{`${g.label} ${g.count}`}</li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   );
 }
@@ -52,6 +99,20 @@ const deps = {
   PaletteCategoryBrowser: FakeBrowser,
   IconGrid: ({ icons, bounded = true }) => (
     <ul data-grid="icons" data-bounded={String(bounded)}>
+      {icons.map((i) => (
+        <li key={i.id}>{i.id}</li>
+      ))}
+    </ul>
+  ),
+  TechGrid: ({ icons, bounded = true }) => (
+    <ul data-grid="tech" data-bounded={String(bounded)}>
+      {icons.map((i) => (
+        <li key={i.id}>{i.id}</li>
+      ))}
+    </ul>
+  ),
+  BrandGrid: ({ icons, bounded = true }) => (
+    <ul data-grid="brands" data-bounded={String(bounded)}>
       {icons.map((i) => (
         <li key={i.id}>{i.id}</li>
       ))}
@@ -68,6 +129,10 @@ const deps = {
     { id: 'ui', label: 'UI', icon: null, items: [icon('gear')] },
     { id: 'animated', label: 'Animated', icon: null, items: [icon('spinner')] },
   ],
+  techBrowseGroups: () => [{ id: 'aws', label: 'AWS', icon: null, items: [tech('aws-s3')] }],
+  brandBrowseGroups: () => [
+    { id: 'chat', label: 'Chat', icon: null, items: [brand('brand-slack')] },
+  ],
   stickerBrowseGroups: () => [
     { id: 'reactions', label: 'Reactions', icon: null, items: [sticker('thumbs')] },
   ],
@@ -78,23 +143,26 @@ const { IconsCategoryTab: DroppingTab } = createIconsCategoryTab({ ...deps, drop
 function show(
   over: {
     query?: string;
-    stickers?: boolean;
+    sides?: IconsSide[];
     icons?: IconDef[];
     found?: StickerDef[];
     leaveOut?: string[];
+    loading?: boolean;
   } = {},
 ) {
   const setQuery = vi.fn();
   const view = render(
     <IconsCategoryTab
       addIcon={vi.fn()}
+      addTechIcon={vi.fn()}
       addSticker={vi.fn()}
       query={over.query ?? ''}
       setQuery={setQuery}
       iconResults={over.icons ?? []}
       stickerResults={over.found ?? []}
-      stickers={over.stickers ?? true}
+      sides={over.sides}
       leaveOut={over.leaveOut}
+      loading={over.loading}
     />,
   );
   const root = () => view.container.firstElementChild as HTMLElement;
@@ -106,12 +174,20 @@ afterEach(() => {
   act(() => setIconsSide('icons'));
   act(() => setIconDropMode('icon'));
   window.localStorage.clear();
+  brands.loaded = true;
+  brands.asked = [];
 });
 
 describe('the Icons category', () => {
-  it('opens on Icons, with a switch to its Stickers side that it remembers', () => {
+  it('opens on Icons, with a switch offering Icons, Tech, Brands and Stickers, remembering the side', () => {
     const { root } = show();
     const browse = within(screen.getByRole('group', { name: 'Browse' }));
+    expect(browse.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Icons',
+      'Tech',
+      'Brands',
+      'Stickers',
+    ]);
     expect(browse.getByRole('button', { name: 'Icons' }).getAttribute('aria-pressed')).toBe('true');
     expect(root().dataset.root).toBe('Icons');
     expect(root().dataset.things).toBe('icons');
@@ -125,30 +201,127 @@ describe('the Icons category', () => {
     expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBe('stickers');
   });
 
-  it('searches both, in two labelled groups, Icons first, leaving out a group with no match', () => {
-    show({ query: 'heart', icons: [icon('heart')], found: [sticker('red-heart')] });
-    expect(screen.getByLabelText('Search icons and stickers')).toBeTruthy();
-    const groups = screen.getAllByRole('region');
-    expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(['Icons', 'Stickers']);
-    // The pane scrolls the results, so neither group holds a scroller of its own.
-    expect(within(groups[0]!).getByRole('list').dataset.bounded).toBe('false');
-    expect(within(groups[1]!).getByText('red-heart')).toBeTruthy();
+  it('browses the Tech and Brands marks on their own sides, under their own names', () => {
+    const { root } = show();
+    // The switch remounts with its side's browse, so it is found afresh each time.
+    const browse = () => within(screen.getByRole('group', { name: 'Browse' }));
+    fireEvent.click(browse().getByRole('button', { name: 'Tech' }));
+    expect(root().dataset.root).toBe('Tech');
+    expect(root().dataset.telemetry).toBe('TechGroup');
+    expect(screen.getByText('aws-s3')).toBeTruthy();
+    expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBe('tech');
+    fireEvent.click(browse().getByRole('button', { name: 'Brands' }));
+    expect(root().dataset.root).toBe('Brands');
+    expect(root().dataset.things).toBe('brands');
+    expect(root().dataset.telemetry).toBe('BrandGroup');
+    expect(screen.getByText('brand-slack')).toBeTruthy();
+  });
+
+  it('fetches the Brands marks only for the Brands side or a search', () => {
+    show();
+    expect(brands.asked.at(-1)).toBe(false);
     cleanup();
+    act(() => setIconsSide('brands'));
+    show();
+    expect(brands.asked.at(-1)).toBe(true);
+    cleanup();
+    act(() => setIconsSide('icons'));
+    show({ query: 'jira' });
+    expect(brands.asked.at(-1)).toBe(true);
+  });
+
+  it('shows the Tech side empty while the catalogues load, and the Brands side while its chunk does', () => {
+    act(() => setIconsSide('tech'));
+    show({ loading: true });
+    expect(screen.queryByText('aws-s3')).toBeNull();
+    cleanup();
+    brands.loaded = false;
+    act(() => setIconsSide('brands'));
+    show();
+    expect(screen.queryByText('brand-slack')).toBeNull();
+  });
+
+  it('searches only the sides a surface offers, and opens on its first when the remembered one is not', () => {
+    show({
+      query: 'heart',
+      sides: ['tech', 'stickers'],
+      icons: [icon('heart')],
+      found: [sticker('red-heart')],
+    });
+    expect(screen.getAllByRole('region').map((g) => g.getAttribute('aria-label'))).toEqual([
+      'Tech',
+      'Stickers',
+    ]);
+    expect(screen.queryByText('heart')).toBeNull();
+    cleanup();
+    show({ sides: [] });
+    expect(screen.queryByRole('group', { name: 'Browse' })).toBeNull();
+    expect(screen.getByText('gear')).toBeTruthy();
+  });
+
+  it("lists the search's groups with their counts for the rail, in the switch order", () => {
+    show({ query: 'heart', icons: [icon('heart')], found: [sticker('red-heart')] });
+    const groups = document.querySelector('[data-match-groups]')!;
+    expect(Array.from(groups.children).map((li) => li.textContent)).toEqual([
+      'Icons 1',
+      'Tech 1',
+      'Brands 1',
+      'Stickers 1',
+    ]);
+    expect(screen.getAllByRole('region').map((g) => g.dataset.resultGroup)).toEqual([
+      'icons',
+      'tech',
+      'brands',
+      'stickers',
+    ]);
+    cleanup();
+    show({ query: 'heart', sides: ['icons'], icons: [icon('heart')] });
+    expect(document.querySelector('[data-match-groups]')).toBeNull();
+  });
+
+  it('searches all four, in labelled groups in the switch order, leaving out a group with no match', () => {
+    show({ query: 'heart', icons: [icon('heart')], found: [sticker('red-heart')] });
+    expect(screen.getByLabelText('Search icons, tech, brands and stickers')).toBeTruthy();
+    const groups = screen.getAllByRole('region');
+    expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual([
+      'Icons',
+      'Tech',
+      'Brands',
+      'Stickers',
+    ]);
+    // The pane scrolls the results, so no group holds a scroller of its own.
+    for (const g of groups) expect(within(g).getByRole('list').dataset.bounded).toBe('false');
+    expect(within(groups[1]!).getByText('aws-heart')).toBeTruthy();
+    expect(within(groups[2]!).getByText('brand-heart')).toBeTruthy();
+    expect(within(groups[3]!).getByText('red-heart')).toBeTruthy();
+    cleanup();
+    brands.loaded = false;
     show({ query: 'heart', found: [sticker('red-heart')] });
     expect(screen.getAllByRole('region').map((g) => g.getAttribute('aria-label'))).toEqual([
+      'Tech',
       'Stickers',
     ]);
   });
 
-  it('says a miss covers both catalogues', () => {
-    const { root } = show({ query: 'zzz' });
-    expect(root().dataset.things).toBe('icons or stickers');
+  it('searches from any side, the Brands side not waiting for its chunk', () => {
+    brands.loaded = false;
+    act(() => setIconsSide('brands'));
+    show({ query: 'heart', icons: [icon('heart')] });
+    expect(screen.getAllByRole('region').map((g) => g.getAttribute('aria-label'))).toEqual([
+      'Icons',
+      'Tech',
+    ]);
   });
 
-  it('shows the icons alone, with no switch, where the palette offers no stickers', () => {
+  it('says a miss covers all four catalogues', () => {
+    const { root } = show({ query: 'zzz' });
+    expect(root().dataset.things).toBe('icons, tech, brands or stickers');
+  });
+
+  it('shows the icons alone, with no switch, where a surface offers only line art', () => {
     act(() => setIconsSide('stickers'));
     const { root } = show({
-      stickers: false,
+      sides: ['icons'],
       query: 'heart',
       icons: [icon('heart')],
       found: [sticker('x')],
@@ -159,51 +332,100 @@ describe('the Icons category', () => {
     expect(screen.queryByRole('region')).toBeNull();
     expect(screen.getByText('heart')).toBeTruthy();
     expect(screen.queryByText('x')).toBeNull();
+    expect(screen.queryByText('aws-heart')).toBeNull();
+  });
+
+  it('shows the side a host pins without moving the remembered one', () => {
+    render(
+      <IconsSideOverride.Provider value="tech">
+        <IconsCategoryTab
+          addIcon={vi.fn()}
+          addTechIcon={vi.fn()}
+          addSticker={vi.fn()}
+          query=""
+          setQuery={vi.fn()}
+          iconResults={[]}
+          stickerResults={[]}
+        />
+      </IconsSideOverride.Provider>,
+    );
+    expect(screen.getByText('aws-s3')).toBeTruthy();
+    expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBeNull();
+  });
+
+  it('reads the remembered side outside render, Icons when none or an unknown one is stored', () => {
+    expect(readIconsSide()).toBe('icons');
+    setIconsSide('brands');
+    expect(readIconsSide()).toBe('brands');
+    setIconsSide('logos' as IconsSide);
+    expect(readIconsSide()).toBe('icons');
   });
 });
 
 describe('the Icons category, leaving groups out', () => {
   it('leaves out the groups a palette has no use for', () => {
-    show({ stickers: false, leaveOut: ['ui'] });
+    show({ sides: ['icons'], leaveOut: ['ui'] });
     expect(screen.queryByText('gear')).toBeNull();
     expect(screen.getByText('spinner')).toBeTruthy();
   });
 });
 
 describe('openedPaletteCategory', () => {
-  it('opens Icons on its Stickers side for a request for Stickers, and passes any other id through', () => {
+  it('opens Icons on the side a retired category stands for, and passes any other id through', () => {
     expect(openedPaletteCategory('shapes')).toBe('shapes');
+    expect(openedPaletteCategory('icons')).toBe('icons');
     expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBeNull();
-    act(() => {
-      expect(openedPaletteCategory('stickers')).toBe('icons');
-    });
-    expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBe('stickers');
+    for (const [id, side] of [
+      ['stickers', 'stickers'],
+      ['technology', 'tech'],
+      ['tech', 'tech'],
+      ['brands', 'brands'],
+    ] as const) {
+      act(() => {
+        expect(openedPaletteCategory(id)).toBe('icons');
+      });
+      expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBe(side);
+    }
+  });
+
+  it('maps a retired id without side effects', () => {
+    expect(iconsSideFor('technology')).toBe('tech');
+    expect(iconsSideFor('icons')).toBeNull();
+    expect(paletteCategoryFor('brands')).toBe('icons');
+    expect(paletteCategoryFor('shapes')).toBe('shapes');
+    expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBeNull();
+  });
+
+  it('reads a stored side it no longer knows as Icons', () => {
+    window.localStorage.setItem(ICONS_SIDE_KEY, 'emoji');
+    const { root } = show();
+    expect(root().dataset.root).toBe('Icons');
   });
 });
 
 describe('the Icons category, search box', () => {
   it('says just Search…, its name still saying what it searches', () => {
     show();
-    expect(screen.getByLabelText('Search icons and stickers').getAttribute('placeholder')).toBe(
-      'Search…',
-    );
+    expect(
+      screen.getByLabelText('Search icons, tech, brands and stickers').getAttribute('placeholder'),
+    ).toBe('Search…');
     cleanup();
-    show({ stickers: false });
+    show({ sides: ['icons'] });
     expect(screen.getByLabelText('Search icons').getAttribute('placeholder')).toBe('Search…');
   });
 });
 
 describe('the Icons category, Drop as Shape', () => {
-  const drop = (stickers = true) =>
+  const drop = () =>
     render(
       <DroppingTab
         addIcon={vi.fn()}
+        addTechIcon={vi.fn()}
         addSticker={vi.fn()}
         query=""
         setQuery={vi.fn()}
         iconResults={[]}
         stickerResults={[]}
-        stickers={stickers}
       />,
     );
 
@@ -221,11 +443,13 @@ describe('the Icons category, Drop as Shape', () => {
     expect(readIconDropMode()).toBe('icon');
   });
 
-  it('hides it on the Stickers side and in an editor that has not wired the drop', () => {
-    act(() => setIconsSide('stickers'));
-    drop();
-    expect(screen.queryByRole('switch', { name: 'Drop as Shape' })).toBeNull();
-    cleanup();
+  it('hides it on the Tech, Brands and Stickers sides and in an editor that has not wired the drop', () => {
+    for (const side of ['tech', 'brands', 'stickers'] as const) {
+      act(() => setIconsSide(side));
+      drop();
+      expect(screen.queryByRole('switch', { name: 'Drop as Shape' })).toBeNull();
+      cleanup();
+    }
     act(() => setIconsSide('icons'));
     show();
     expect(screen.queryByRole('switch', { name: 'Drop as Shape' })).toBeNull();
