@@ -280,7 +280,7 @@ export async function withCrossPlanTypeIds<C extends object>(
         ...(c1 ? { custom: c1 } : {}),
         ...(c2 ? { addCustom: c2 } : {}),
         ...(edits ? { editCustom: edits } : {}),
-      } as C);
+      });
     }
     return { ok: true, changes: out };
   } catch (err) {
