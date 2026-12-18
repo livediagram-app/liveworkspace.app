@@ -340,8 +340,20 @@ document fetched and kept 24 hours), the meetings an item keeps for calls starte
 ([item-calls.md](../004-index/item-calls.md): when, who was in it by name, the summary page and the plan; an invite stays
 in the Inbox a day) with Write With AI's notes under AI features. Every claim cites a spec the code keeps: never a promise of
 deletion within a number of days the code does not keep, and never a claim about what an AI provider does with what it
-is sent beyond "its own terms govern". Pro stays out of both pages while it is off: the terms' availability sentence and
-the Stripe line in Service providers read `proOn()`. The products' landing-page privacy promises are one shared builder,
+is sent beyond "its own terms govern". Work Tracker 1927 (checked claim by claim against main on 2026-12-18) added what
+UK GDPR asks a policy to say and the code had outgrown: every AI feature by name, the sessions' network address and
+browser, time zones, version history and the other retention periods, backups, the cookies by kind, liveplanner's
+GitHub, Email to Board and calendar feeds, Hugging Face and GitHub among the providers, Paying for Pro (Stripe as
+merchant of record), Where Your Data Is Kept (no region is pinned, so transfers outside the UK and EEA), Why We Use
+Your Data (the lawful bases) and Your Rights (how each is exercised, and the ICO). The terms gained Paid Plans, saying
+only what the code and [subscription.md](../019-subscription/subscription.md) do (monthly, tax included, Stripe the
+seller, cancel at the period's end, 7 days of grace, per member with 3 at least, no trial, nothing deleted on a
+downgrade but history older than the tier keeps). Where the code breaks a promise the page makes, the page keeps the
+promise and the break is a bug card, never a softer sentence. The operator's legal name, address and ICO
+registration, the refund and cancellation terms, and the vendor settings the policy relies on (AI Gateway logging,
+the Gemini key's paid tier, the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
+out of both pages while it is off: the terms' availability sentence and Paid Plans, and the privacy policy's Stripe
+line and Paying for Pro, read `proOn()`. The products' landing-page privacy promises are one shared builder,
 `@liveworkspace/marketing-site/components/privacy/privacy-promises`, so a promise changes in every product together; each
 product's `/privacy` and `/terms` are redirect stubs to these pages. livehuddle's part says what its calls do: microphone, camera and screen only on the
 person's own press, relayed by Cloudflare Realtime and never recorded, who hears and sees whom, and that avatar

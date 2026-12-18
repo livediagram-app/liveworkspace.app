@@ -68,7 +68,7 @@ export function privacyPromises(options: PrivacyPromiseOptions): PrivacyPromise[
     {
       title: title('Encrypted at rest and in transit', 'Encrypted at Rest and in Transit'),
       description:
-        'Everything is stored on Cloudflare, which encrypts it at rest, and every request travels over TLS. An AI key you add is encrypted again before it is stored, and is never sent back to a browser.',
+        'Everything is stored on Cloudflare, which encrypts it at rest, and every request travels over TLS. An AI key you add is encrypted again before it is stored, and only its last four characters are ever sent back to a browser.',
       art: <EncryptedArt />,
     },
     {
