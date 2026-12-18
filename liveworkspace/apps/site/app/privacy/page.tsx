@@ -10,6 +10,7 @@ import { LegalPage, type LegalHighlight, type LegalSection } from '@/components/
 import { SECURITY_ADVISORY_URL } from '@liveworkspace/sites/security';
 import { CONTACT_URL, LEGAL_UPDATED } from '@/lib/legal';
 import { APP_SECTIONS } from './app-sections';
+import { CookieSettingsButton } from '@liveworkspace/ui/consent';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 
 export const metadata: Metadata = {
@@ -409,8 +410,9 @@ const SECTIONS: LegalSection[] = [
           A link from one of our sites to another carries it along. If you then create an account,
           the app&rsquo;s server counts the sign-up under one fixed channel label, such as
           &ldquo;Search&rdquo; or &ldquo;Share&rdquo;, and nothing else from the cookie is stored or
-          sent anywhere. It is kept only where the events above may be: not when you have turned
-          them off, and not when your browser sends Global Privacy Control or Do Not Track.
+          sent anywhere. It is kept only if you accept it in the cookie choice at the top of the
+          page, and only where the events above may be: not when you have turned them off, and not
+          when your browser sends Global Privacy Control or Do Not Track.
         </p>
       </>
     ),
@@ -437,7 +439,12 @@ const SECTIONS: LegalSection[] = [
         our database so they follow you) and your Community key in local storage, and
         liveworkspace.app keeps your light or dark choice there. Each app and liveworkspace.app may
         also keep the first-touch cookie described under anonymous product analytics, which holds no
-        id and is never shared. We do not use advertising or tracking cookies.
+        id and is never shared, and a note in local storage of the last day you opened each app, to
+        count returning visitors; both only after you accept them, and a cookie remembering whether
+        you did. We do not use advertising or tracking cookies. You can change your choice at any
+        time in{' '}
+        <CookieSettingsButton className="cursor-pointer font-medium underline underline-offset-2" />
+        .
       </p>
     ),
   },

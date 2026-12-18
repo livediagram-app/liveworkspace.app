@@ -9,6 +9,7 @@ import { TURNSTILE_ORIGIN } from '@/lib/turnstile';
 import { siteAppearanceBootScript } from '@/lib/appearance/appearance-keys';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { firstTouchBootScript } from '@liveworkspace/attribution';
+import { CONSENT_PREFERENCE_KEYS } from '@/lib/consent';
 
 // liveworkspace.app (liveworkspace/docs/specs/010-site/site.md). Trusted Types before anything else: the default
 // policy and the violation log, and this site's own scripts, under its asset prefix (next.config.ts),
@@ -21,10 +22,12 @@ const TRUSTED_TYPES_BOOT = trustedTypesBootScript(SITE_ASSET_PREFIX, [TURNSTILE_
 const OPEN_EXPLORER_BOOT = trustedConstant(openExplorerBootScript());
 // Where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): a
 // browser's first landing kept in its first-touch cookie, and carried to an app in a link to it, under the browser's
-// Global Privacy Control or Do Not Track as the Explorer's telemetry is. Before the Explorer's redirect.
+// Global Privacy Control or Do Not Track as the Explorer's telemetry is, and only once the cookie choice is Accept
+// (telemetry.md "Consent first"). A signed-in account's events opt-out holds too, from the mirror lib/consent.ts keeps,
+// and on an app's address that app's own preferences. Before the Explorer's redirect.
 const FIRST_TOUCH = firstTouchBootScript({
   enabled: process.env.NEXT_PUBLIC_TELEMETRY_ENABLED === 'true',
-  preferencesKey: null,
+  preferencesKey: CONSENT_PREFERENCE_KEYS,
 });
 const FIRST_TOUCH_BOOT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
 // Appearance before first paint (liveworkspace/docs/specs/010-site/site.md "Behaviour"): the setting of the app whose

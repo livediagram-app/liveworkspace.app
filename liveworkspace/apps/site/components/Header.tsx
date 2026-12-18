@@ -2,6 +2,7 @@ import { AccountControl } from './AccountControl';
 import { HeaderLogo } from './HeaderLogo';
 import { HeaderMenus } from './HeaderMenus';
 import { LazySiteRail } from './LazySiteRail';
+import { SiteConsentBar } from './SiteConsentBar';
 import { Wordmark } from './Wordmark';
 
 // The header on every page (liveworkspace/docs/specs/010-site/site.md "The header"): the wordmark, whose hover lists
@@ -14,6 +15,8 @@ import { Wordmark } from './Wordmark';
 export function Header({ account = true, share = false }: { account?: boolean; share?: boolean }) {
   return (
     <>
+      {/* The cookie choice, above the bar and in the page's flow (telemetry.md "Consent first"). */}
+      <SiteConsentBar account={account} />
       <header className="sticky top-0 z-50 h-16 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/80">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
           <HeaderLogo appAware={!account}>
