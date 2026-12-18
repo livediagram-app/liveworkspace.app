@@ -52,6 +52,12 @@ and is not set by joining one.
 - **A link**: `/new?as=meeting` makes a Meeting: a new Space named **Untitled Meeting**, its one tab carrying the blank
   Space's Avatar Pad, `opensAs: 'meeting'`, and its start closed. It opens straight into the Meeting view: no 3D setup,
   no template picker, no environment picker.
+- **From a call about an item** (Work Tracker 1937): Call in any other app offers **A New Meeting** in its Start a Call
+  popover, and Settings › Calls offers **A New Meeting for Each Call**
+  ([Start a Call Here](../../../../liveworkspace/docs/specs/004-index/item-calls.md) "Starting"). The index makes the
+  Space through livehuddle's template door as `/new?as=meeting` would: the blank Space's one tab, its Avatar Pad, and
+  `opensAs: 'meeting'`, so the starter and everyone who joins from the item walk in through the call's link straight
+  into its Meeting, with the item pinned as the large tile ([The Meeting view](#the-meeting-view)).
 - **No 3D nagging.** While the Meeting view shows, no tour, Receptionist greeting, template start or walking prompt is
   offered (they hold as they do for an open start). The only way to the Space is the Meeting view's quiet **Go to
   Space** text button, at the top right of the header; nothing ever asks twice.
@@ -161,6 +167,9 @@ A full-window layer over the canvas (under app dialogs), in the product's surfac
   cameras are received, on the small layer; nothing off the page is.
 - **A shared screen takes the main stage**: the screen fills the main area (contained, letterboxed), the sharer named
   over it, and the tiles move to a strip at the right (below on a phone), scrolling.
+- **The item, pinned** (a call about an item, Work Tracker 1937, [Calls from other
+  apps](calls-from-items.md) "The item in a Meeting"): in the tab's own Meeting (meeting id `space`) of a Space that is
+  a call, the item is a tile of its own, pinned as the large tile, as a shared screen is (below).
 - **The control bar** at the bottom centre: the call's own Mic, Camera and Share Screen segments (the Call dock's,
   the same functions and the same states, Blocked and Video Paused included), **People** (opens the Collaborators
   modal), and the leave button. Escape does nothing (the Meeting is not a dialog).

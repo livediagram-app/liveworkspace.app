@@ -139,6 +139,12 @@ schema step.
   18% over slate-200 (light), the bust (`MeetingBust`, the mini view's sprite bust drawn at 40% of the tile's height,
   `shapeRendering crispEdges`), or `MediaVideo` (cover). Name chip bottom left `bg-slate-950/70 text-white`, with a
   struck mic (`lucideMicOff`) when muted and `Bars` while speaking. Active speaker: `ring-[3px]` in their colour.
+- `MeetingItemStage.tsx` / `MeetingItemTile` (a call's item, Work Tracker 1937, [calls-from-items
+  blueprint](calls-from-items.md)): the stage is the screen's layout (`flex-1` main, strip `w-56` at the right, a
+  sideways row below on a phone, phone main `min-h-[40dvh]`), the frame `rounded-2xl` on `bg-white dark:bg-slate-900`
+  under a bar `bg-slate-950/70 text-white` (the app's `AppBrandMark`, the name, Open Item and Unpin, each a 32 px
+  ghost button, 44 px on touch). The tile is `aspect-video rounded-2xl` on the app-neutral slate wash with the logo
+  (40 px), the name and the app, its Pin and Open Item at the foot.
 - `MeetingControls.tsx`: the call's segments (`MicAndCameraSegments`, the Share segment with the one-screen rule), a
   People button, and the leave button (`Go to Space` / `Leave Meeting`, brand outline).
 - `MeetingBadges.tsx`: in the canvas overlay beside `RaisedHands`, over each walker with a meeting id: a pill

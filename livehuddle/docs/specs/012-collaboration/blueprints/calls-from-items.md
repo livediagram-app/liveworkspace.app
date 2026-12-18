@@ -39,6 +39,16 @@ Derived from [calls-from-items.md](../calls-from-items.md) and the platform's
 share)`, `track('UI', 'Ended', 'ItemCall')`, the toast "Call ended" and `onEnded` (read again); a failure toasts
   "Couldn't end the call. Try again." The button is disabled while it ends. Open Item is `focusOrOpen(itemTabName(id), url)` from `@liveworkspace/index-client/browser`,
   with a `window.open(url, '_blank', 'noopener')` fallback when the named tab is blocked.
+- The item in a Meeting (Work Tracker 1937): `EditorView` hands the call's item to `lib/meeting/meeting-item.ts`
+  (`setMeetingItem(item | null)`, a module store as `meeting-store` is, cleared on unmount) whenever `useSpaceCall`
+  answers. `MeetingView` reads it (`useMeetingItem`) and, for a meeting of kind `space` with an item whose app is one a
+  live embed shows, draws `components/meeting/MeetingItemStage.tsx` as its main stage while pinned and no screen is
+  shared (the people's tiles in the stage's strip, the page as `pageOf`), else `MeetingItemTile` as the first tile of
+  the grid or the strip. Pinned is the view's state (`useState(true)`), never sent. The stage's frame is
+  `useLiveEmbedFrame({item: {app, itemId}, active: !nested, hostName: 'livehuddle'})` in a `SCREEN_FRAME_SANDBOX`
+  iframe taking the pointer, its states in `screenWords`; Open Item is `openCallItem`.
+- `lib/templates`: the api's `templateDocumentFile` stamps `withTabOpensAs(tab, 'meeting')` on every tab when the door
+  asks `opensAs: 'meeting'`.
 - `components/item-call/InviteDialog.tsx` (lazy): a centred dialog, never a popover. `indexClient.callInvitePeople(spaceId,
 share)` once opened (the item's team and the people it is shared with), the team's joined members first
   (`mergeInvitees`); check rows, at most `ITEM_CALL_INVITES_MAX`; **Send Invites** →
@@ -57,6 +67,10 @@ share)` once opened (the item's team and the people it is shared with), the team
 - CallItemCard: each role's controls, End Call only in a Calls Space for the host or an Editor; End Call confirms,
   ends, toasts and reads again, Cancel ends nothing, a failure toasts; Open Item focuses the named tab or opens the
   item.
+- MeetingView with an item: pinned on the stage with the people in the strip; Unpin returns the grid with the item
+  first and Pin brings it back; a shared screen takes the stage and the item goes to the strip; a room or side meeting
+  and a Space with no call show no item; Open Item opens it.
+- internal-template: `opensAs: 'meeting'` stamps every tab; without it nothing changes.
 - useSpaceCall: a `calls` frame for this Space reads again, one for another item does not; a new call's notice shows.
 - room-item-call: `markItemCall(null)` drops the mark and pushes nothing after; a 404 push drops it; both broadcast.
 - InviteDialog: the team first, the cap, Send Invites' call.
