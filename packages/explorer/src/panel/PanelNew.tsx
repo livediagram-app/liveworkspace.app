@@ -26,7 +26,7 @@ const LOOK = buttonClassName({
   className: 'shrink-0 active:bg-slate-200/80 dark:active:bg-slate-700/80',
 });
 
-/** `touch`: a phone's sheet, where it is the plus alone, 44 px tall like Edit. */
+/** `touch`: a phone's sheet, where it is the plus alone, a 44 by 44 px target. */
 export function PanelNew({ touch }: { touch: boolean }) {
   const { kind, onCreate } = useExplorer();
   const [busy, setBusy] = useState(false);
@@ -45,7 +45,7 @@ export function PanelNew({ touch }: { touch: boolean }) {
       }}
       icon={busy ? <Spinner size={14} /> : <PlusIcon size={14} />}
       labelClassName={touch ? 'sr-only' : 'text-optical-line'}
-      className={touch ? `${LOOK} min-h-11` : LOOK}
+      className={touch ? `${LOOK} min-h-11 min-w-11` : LOOK}
     />
   );
 }

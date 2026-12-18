@@ -46,7 +46,7 @@ EP4a. New <Kind> (Work Tracker 1915): `PanelNew` (`packages/explorer/src/panel/P
 `LayoutBar` as `before`, which draws it first in the same portal as Edit Widgets, so it always stands to its left; it
 passes none while `editing`, or when `ExplorerPanel`'s `canCreate` (default true; each editor passes whether it has a
 New, `Boolean(onNew…)`) is false. Its classes are `buttonClassName({ variant: 'ghost', size: 'sm' })`, Edit Widgets'
-own, plus `active:` pressed washes and `min-h-11` on a phone's sheet, where its words are `sr-only` (the plus alone,
+own, plus `active:` pressed washes and `min-h-11 min-w-11` on a phone's sheet, where its words are `sr-only` (the plus alone,
 `aria-label` in full). A press marks it `busy` (`aria-busy`, `aria-disabled`, presses ignored) for
 `PANEL_NEW_BUSY_MS` (4000): the editors' create path is a page load to `/new`, so the page normally leaves first; if
 it does not, the button comes back. No telemetry of its own: `/new`'s `Document Created` (each app's) is the event.

@@ -118,10 +118,12 @@ describe("the panel's New <Kind>", () => {
     expect(onCreate).toHaveBeenLastCalledWith(HOME, undefined, 'meeting');
   });
 
-  it("is the plus alone on a phone's sheet, named in full and 44 px tall like Edit", () => {
+  it("is the plus alone on a phone's sheet, named in full, a 44 px square target", () => {
     panel({ layout: 'sheet', open: true });
     const add = header().getByRole('button', { name: 'New Canvas' });
     expect(add.className).toContain('min-h-11');
+    expect(add.className).toContain('min-w-11');
+    expect(add.getAttribute('aria-label')).toBe('New Canvas');
     expect(within(add).getByText('New Canvas').className).toBe('sr-only');
     expect(header().getByRole('button', { name: 'Edit' }).className).toContain('min-h-11');
   });
