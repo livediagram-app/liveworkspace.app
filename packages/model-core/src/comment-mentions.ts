@@ -130,3 +130,57 @@ export function mentionSegments(
   if (last < text.length) out.push({ text: text.slice(last) });
   return out;
 }
+
+// --- A closed account's mentions (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Closing an account",
+// Work Tracker 1947): the index scrubs them from a thread's latest text, and each app's anonymiseJson
+// (@liveworkspace/index-app) from the comment text itself, so a later push can't bring one back.
+
+export type MentionToken = { text: string; becomes: string };
+
+/** What an `@` mention of these people looks like in text, `@<name>` and `@<handle>` (a handle given, else made from
+ *  the name), each becoming `@<replacement>` or its handle. Longest first, so a longer one that starts the same is
+ *  tried before a shorter. */
+export function mentionTokens(
+  people: readonly { name?: string | null; handle?: string | null }[],
+  replacement: string,
+): MentionToken[] {
+  const asName = `@${replacement}`;
+  const asHandle = `@${mentionHandle(replacement)}`;
+  const tokens = new Map<string, string>();
+  for (const { name, handle } of people) {
+    const trimmed = name?.trim();
+    if (trimmed) tokens.set(`@${trimmed}`, asName);
+    const tag = handle?.trim() || (trimmed ? mentionHandle(trimmed) : '');
+    if (tag) tokens.set(`@${tag}`, asHandle);
+  }
+  return [...tokens]
+    .map(([text, becomes]) => ({ text, becomes }))
+    .sort((a, b) => b.text.length - a.text.length);
+}
+
+// A character that carries a name or handle on: a match followed by one is part of a longer name, and is left.
+const continuesName = (ch: string | undefined): boolean =>
+  ch !== undefined && (ch === '-' || ch === '_' || /[\p{L}\p{N}]/u.test(ch));
+
+/** The text with every whole mention replaced. One pass left to right, no regular expression over the text: at each
+ *  `@` that starts a word (not one inside an address, `a@b`), the first token, longest first, that starts there and
+ *  ends on a boundary. A plain name with no `@` is never touched. */
+export function scrubMentions(text: string, tokens: readonly MentionToken[]): string {
+  if (tokens.length === 0 || !text.includes('@')) return text;
+  let out = '';
+  let from = 0;
+  let at = text.indexOf('@');
+  while (at !== -1) {
+    const hit =
+      !continuesName(text[at - 1]) &&
+      tokens.find((t) => text.startsWith(t.text, at) && !continuesName(text[at + t.text.length]));
+    if (hit) {
+      out += text.slice(from, at) + hit.becomes;
+      from = at + hit.text.length;
+      at = text.indexOf('@', from);
+    } else {
+      at = text.indexOf('@', at + 1);
+    }
+  }
+  return out + text.slice(from);
+}

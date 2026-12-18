@@ -311,6 +311,114 @@ describe('POST /internal/purge-person', () => {
     );
   });
 
+  it('takes her name off what keeps no id beside it: meetings, call invites, mentions (Work Tracker 1947)', async () => {
+    arrange();
+    // Bea's later thread on her own plan mentions Ada by handle and by name, and two people who only start the same.
+    run(
+      `INSERT INTO collab_threads (app, item_id, tab_id, element_id, element_label, resolved, comment_count,
+         participant_ids, mentioned_ids, latest_text, latest_author_name, latest_author_id, first_at, latest_at)
+       VALUES ('liveplanner', 'bea-1', 'tab', 'el2', 'Box', 0, 1, ?, ?, ?, 'Bea', ?, 1, 1)`,
+      JSON.stringify([BEA]),
+      JSON.stringify([ADA]),
+      'Thanks @ada-lovelace and @Ada Lovelace! cc @ada-lovelace-2, @adam and ada@example.com',
+      BEA,
+    );
+    run(
+      `INSERT INTO collab_thread_people (app, item_id, tab_id, element_id, person_id)
+       VALUES ('liveplanner', 'bea-1', 'tab', 'el2', ?)`,
+      ADA,
+    );
+    // A call about Bea's plan, which Ada opened, and one about an item Ada never reached, where a namesake was.
+    addItem('space-1', BEA, { app: 'livehuddle' });
+    addItem('bea-2', BEA);
+    const call = (id: string, item: string, names: string[]) =>
+      run(
+        `INSERT INTO item_calls (id, item_id, space_id, host_id, names, started_at, updated_at)
+         VALUES (?, ?, 'space-1', ?, ?, 1, 1)`,
+        id,
+        item,
+        BEA,
+        JSON.stringify(names),
+      );
+    call('call-1', 'bea-1', ['Bea', 'Ada Lovelace', 'Ada', 'Adam']);
+    call('call-2', 'bea-2', ['Ada Lovelace', 'Bea']);
+    run(
+      `INSERT INTO item_call_invites (id, call_id, person_id, by_name, at)
+       VALUES ('inv-1', 'call-1', ?, 'Ada Lovelace', 1), ('inv-2', 'call-1', ?, 'Bea', 1)`,
+      BEA,
+      'user_cy',
+    );
+
+    const res = await purge({ personId: ADA, teamIds: ['D'], names: [' Ada Lovelace '] });
+    expect(res.status).toBe(200);
+    await settle();
+
+    // The names she was known by: the request's, and "Ada" from her latest comment and her action.
+    expect(rows(`SELECT id, names FROM item_calls ORDER BY id`)).toEqual([
+      {
+        id: 'call-1',
+        names: JSON.stringify(['Bea', 'Deleted account', 'Deleted account', 'Adam']),
+      },
+      // A call she had no way into keeps its namesake.
+      { id: 'call-2', names: JSON.stringify(['Ada Lovelace', 'Bea']) },
+    ]);
+    expect(rows(`SELECT id, by_name FROM item_call_invites ORDER BY id`)).toEqual([
+      { id: 'inv-1', by_name: 'Deleted account' },
+      { id: 'inv-2', by_name: 'Bea' },
+    ]);
+    expect(
+      rows(
+        `SELECT element_id, latest_text, latest_author_name, latest_author_id FROM collab_threads
+         WHERE item_id = 'bea-1' ORDER BY element_id`,
+      ),
+    ).toEqual([
+      // Her own latest comment keeps its text, under the apps' word for a closed account.
+      {
+        element_id: 'el',
+        latest_text: 'hi',
+        latest_author_name: 'Deleted account',
+        latest_author_id: ANONYMISED_PERSON,
+      },
+      {
+        element_id: 'el2',
+        latest_text:
+          'Thanks @deleted-account and @Deleted account! cc @ada-lovelace-2, @adam and ada@example.com',
+        latest_author_name: 'Bea',
+        latest_author_id: BEA,
+      },
+    ]);
+  });
+
+  it("finds her names in the index's own rows when the request names none, as the cron's passes do", async () => {
+    arrange();
+    addItem('space-1', BEA, { app: 'livehuddle' });
+    run(
+      `INSERT INTO item_calls (id, item_id, space_id, host_id, names, started_at, updated_at)
+       VALUES ('call-1', 'bea-1', 'space-1', ?, ?, 1, 1)`,
+      BEA,
+      JSON.stringify(['Ada', 'Ada Lovelace', 'Bea']),
+    );
+    expect((await purge({ personId: ADA, teamIds: ['D'] })).status).toBe(200);
+    await settle();
+    // "Ada", from her thread and her action; the name only accounts knew is left to the request that carries it.
+    expect(rows(`SELECT names FROM item_calls`)).toEqual([
+      { names: JSON.stringify(['Deleted account', 'Ada Lovelace', 'Bea']) },
+    ]);
+  });
+
+  it('refuses names that are not a short list of short strings', async () => {
+    for (const names of [
+      'Ada',
+      [1],
+      [''],
+      ['  '],
+      ['x'.repeat(121)],
+      Array.from({ length: 9 }, (_, i) => `n${i}`),
+    ]) {
+      expect((await purge({ personId: ADA, names })).status).toBe(400);
+    }
+  });
+
   it("drops the person's use days (Most Used), on others' items too, and leaves everyone else's", async () => {
     addItem('bea-used', BEA);
     addItem('ada-used', ADA);
@@ -510,7 +618,8 @@ describe('POST /internal/purge-person', () => {
       ADA,
       Date.now(),
     );
-    const first = await purgePerson(h.db.env, ADA, [], { deadline: Date.now() + 60_000, calls: 4 });
+    // One call records the notices, one reads her names (none here), two make each chunk of her items go.
+    const first = await purgePerson(h.db.env, ADA, [], { deadline: Date.now() + 60_000, calls: 5 });
     expect(first).toMatchObject({ done: false, items: 500 });
     expect(count('SELECT COUNT(*) AS n FROM items WHERE owner_id = ?', ADA)).toBe(700);
 
@@ -521,6 +630,35 @@ describe('POST /internal/purge-person', () => {
     expect(rows('SELECT finished_at IS NOT NULL AS finished FROM person_purges')).toEqual([
       { finished: 1 },
     ]);
+  });
+
+  it('stops at whichever step its budget runs out in, and the cron finishes, an unreadable team list read as none', async () => {
+    arrange();
+    addItem('space-1', BEA, { app: 'livehuddle' });
+    run(
+      `INSERT INTO item_calls (id, item_id, space_id, host_id, names, started_at, updated_at)
+       VALUES ('call-1', 'bea-1', 'space-1', ?, ?, 1, 1)`,
+      BEA,
+      JSON.stringify(['Ada Lovelace']),
+    );
+    const budget = (calls: number) => ({ deadline: Date.now() + 60_000, calls });
+    // Only the notices; then only her names read; then her names off the call, but no more.
+    for (const calls of [1, 2, 3]) {
+      expect(
+        await purgePerson(h.db.env, ADA, [], budget(calls), Date.now(), ['Ada Lovelace']),
+      ).toMatchObject({ done: false, items: 0 });
+    }
+    expect(rows(`SELECT names FROM item_calls`)).toEqual([
+      { names: JSON.stringify(['Deleted account']) },
+    ]);
+    expect(count('SELECT COUNT(*) AS n FROM items WHERE owner_id = ?', ADA)).toBe(4);
+    run(
+      `INSERT INTO person_purges (person_id, team_ids, requested_at) VALUES (?, 'not json', ?)`,
+      ADA,
+      Date.now(),
+    );
+    expect(await continuePurges(h.db.env)).toMatchObject({ persons: 1, finished: 1 });
+    expect(mentionsOfAda()).toBe(0);
   });
 
   it('the cron tells the apps about fresh tombstones, and retries a failed one after an hour', async () => {

@@ -8,10 +8,21 @@
 // keys read ANONYMISED_NAME, its `*Email` / `*Avatar` keys null (a plain `name` is the thing's own, kept).
 // Anything else is left as it is.
 //
+// A comment that `@`-mentions them (its `mentions` list naming one of their ids, model-core comment-mentions.ts) loses
+// the mention too (Work Tracker 1947): each whole `@<name>` or `@<handle>` of that entry in its `text` reads
+// `@Deleted account` or `@deleted-account`, and the entry itself takes that name and handle, so the chip still
+// matches. Only what the mention entry names is replaced: a plain name with no `@`, or anyone else's, is left. The
+// app's next push carries the scrubbed text, so the index's copy (latest_text) can't get the mention back.
+//
 // A person's ids are the account's and those of the guests merged into it (the door's `guests`, `closedPersonIds`):
 // what they left as a guest is recorded under the guest's id, which the merge never rewrote (Work Tracker 1241).
 
 import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
+import {
+  mentionHandle,
+  mentionTokens,
+  scrubMentions,
+} from '@liveworkspace/model-core/comment-mentions';
 
 // What a reference to a closed account becomes: the index's own word (@liveworkspace/index-client).
 export { ANONYMISED_PERSON };
@@ -21,7 +32,26 @@ const PERSON_COPY = /^(?:[a-z]+)?(?:Name|Email|Avatar)$/;
 // What a display name becomes.
 export const ANONYMISED_NAME = 'Deleted account';
 
+// What a mention of them becomes, its handle beside the name.
+const ANONYMISED_HANDLE = mentionHandle(ANONYMISED_NAME);
+
 export type Anonymised<T> = { value: T; changed: boolean };
+
+type MentionEntry = { userId?: unknown; name?: unknown; handle?: unknown };
+
+// The entries of an object's `mentions` list that name one of the ids.
+const mentionsOf = (source: Record<string, unknown>, ids: ReadonlySet<string>): MentionEntry[] => {
+  const list = source['mentions'];
+  if (!Array.isArray(list)) return [];
+  return list.filter(
+    (m): m is MentionEntry =>
+      !!m &&
+      typeof m === 'object' &&
+      typeof (m as MentionEntry).userId === 'string' &&
+      ids.has((m as MentionEntry).userId as string),
+  );
+};
+const textOf = (v: unknown) => (typeof v === 'string' ? v : null);
 
 // The ids a closed account is anonymised under: its own, then each guest merged into it, once each.
 export function closedPersonIds(personId: string, guestIds: readonly string[] = []): string[] {
@@ -47,9 +77,27 @@ export function anonymiseJson<T>(value: T, personIds: string | readonly string[]
     if (node && typeof node === 'object') {
       const source = node as Record<string, unknown>;
       const named = Object.values(source).some((v) => typeof v === 'string' && ids.has(v));
+      const mentioned = mentionsOf(source, ids);
+      const tokens = mentioned.length
+        ? mentionTokens(
+            mentioned.map((m) => ({ name: textOf(m.name), handle: textOf(m.handle) })),
+            ANONYMISED_NAME,
+          )
+        : [];
       const out: Record<string, unknown> = {};
       for (const [key, child] of Object.entries(source)) {
-        if (named && key !== 'name' && PERSON_COPY.test(key) && typeof child === 'string') {
+        if (key === 'text' && typeof child === 'string' && tokens.length > 0) {
+          const text = scrubMentions(child, tokens);
+          if (text !== child) changed = true;
+          out[key] = text;
+        } else if (key === 'mentions' && mentioned.length > 0 && Array.isArray(child)) {
+          out[key] = child.map((m) => {
+            const entry = walk(m);
+            if (!mentioned.includes(m as MentionEntry)) return entry;
+            changed = true;
+            return { ...(entry as object), name: ANONYMISED_NAME, handle: ANONYMISED_HANDLE };
+          });
+        } else if (named && key !== 'name' && PERSON_COPY.test(key) && typeof child === 'string') {
           out[key] = key.endsWith('Name') ? ANONYMISED_NAME : null;
           changed = true;
         } else {

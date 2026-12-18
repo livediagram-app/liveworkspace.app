@@ -14,7 +14,12 @@
 // Drive (liveworkspace/docs/specs/005-drive/drive.md). The account is closed either way.
 import { introspectCaller, type CallerConfig } from './app-caller.ts';
 import { checkDeletionCode, underCheckLimit } from './deletion-code.ts';
-import { pendingPurgeStatement, purgeFromIndex, type IndexPurgeConfig } from './index-purge.ts';
+import {
+  closingNames,
+  pendingPurgeStatement,
+  purgeFromIndex,
+  type IndexPurgeConfig,
+} from './index-purge.ts';
 import { legacyGuestCloseStatements } from './legacy-guests.ts';
 import { deleteProfile } from './profiles.ts';
 import { deleteSettings } from './settings.ts';
@@ -64,6 +69,9 @@ export async function closeAccount(
   });
   if (checked !== 'ok') return Response.json({ error: checked }, { status: 403 });
 
+  // The names the index takes off what keeps no id (a meeting's list, a mention), read while the account and its
+  // profile are still here.
+  const names = await closingNames(db, userId);
   // Teams first, so the apps hear that the account left each one and a team it ran passes on. The purge request is
   // recorded in the same batch, naming the teams that closed: should a later step fail, the retry finds them gone and
   // the request still names them (the cron sends it only once the user is deleted). The old livediagram guests it
@@ -81,7 +89,7 @@ export async function closeAccount(
   const ctx = await config.auth.$context;
   await ctx.internalAdapter.deleteUser(userId);
   // A failure is logged and left for the cron; it never keeps the account open.
-  await purgeFromIndex(db, config.index ?? {}, userId);
+  await purgeFromIndex(db, config.index ?? {}, userId, Date.now(), names);
   await config.closeWorkbench?.(userId);
   config.disconnectDrive?.(userId);
   config.removeExport?.(userId);

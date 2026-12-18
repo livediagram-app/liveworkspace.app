@@ -586,7 +586,7 @@ steps, dueAt?, audience, people?, mine?, counts?, teams?}], admin, name}`. An ac
 ## Closing an account
 
 When a liveworkspace account closes, accounts tells the index (`POST /internal/purge-person`
-`{personId, teamIds}`, accounts' own key, the one the merge uses), and the index removes everything it
+`{personId, teamIds, names?}`, accounts' own key, the one the merge uses), and the index removes everything it
 holds for that person:
 
 - **Purged**, as a permanent delete is, with the content dropped by each app: every item they own in
@@ -609,6 +609,19 @@ holds for that person:
   `assigneeId`), and a connection's delivery of an event they did or of an action given to them (from when webhooks
   heard events), keeps its row, naming
   `deleted` (no account or guest) in their place, with no name (an action's `assignee_name` or `assigner_name` too).
+  A thread whose latest comment is theirs keeps that comment's text (the app keeps the comment too) under the author
+  name "Deleted account", the word the apps use.
+- **Their name, where no id stands beside it** (Work Tracker 1947): a meeting's list of who was in it (`item_calls.names`,
+  as the Space's room reported them) and an `@` mention in a thread's latest comment text. In the threads they are in,
+  `@<name>` and `@<handle>` (the mention handle, `mentionHandle` in `@liveworkspace/model-core/comment-mentions`) read
+  `@Deleted account` and `@deleted-account`, matched whole (a longer name or handle that starts the same is left, and an `@` inside a word, as in an address,
+  starts no mention). In
+  the calls they hosted, were invited to, or whose item or Space they opened or had shared with them, each entry that
+  is exactly one of their names reads "Deleted account". Their names are the request's `names` (the account's own
+  and its profile's, from accounts; at most 8, each up to 120 characters) and those the index's own rows keep beside
+  their id (a thread's latest author, an action given to or by them, an event they did), read at the start of each
+  pass, before any of those rows is rewritten, so a pass that runs out of time finds them again. A call invite's
+  inviter name (`item_call_invites.by_name`) on one of those calls reads "Deleted account" the same way.
   An event's own id is left as it is: the id has already gone out to webhook receivers, as each delivery's `eventId` and its delivery header, the key they tell repeats apart by.
   So an id made per person never holds the person's id: an edit's (`ed:<item>:<key>:<day>`) and an action given to
   someone's (`aa:…:<key>`) carry a one-way key of them (the first 32 hex characters of SHA-256 of
@@ -627,7 +640,12 @@ holds for that person:
   call. The app drops what it keeps for the person and takes their name off each item: their id becomes
   `deleted` and the name kept beside it becomes "Deleted account" (`@liveworkspace/index-app`,
   `anonymiseJson`), and their comment reactions (found by the reaction person each one stores) read "Deleted
-  account" too. The notices go when the app confirms. An app that answers anything else is asked
+  account" too. A comment that `@`-mentions them (its `mentions` list naming their id) loses the mention: each whole
+  `@<name>` or `@<handle>` of that entry in its text reads `@Deleted account` or `@deleted-account`, and the entry
+  takes that name and handle (`scrubMentions` in `@liveworkspace/model-core/comment-mentions`, the scanner the
+  index uses on `latest_text`), so the app's next push can't bring the mention back. A plain name with no `@`, a
+  namesake's included, is left. If the app's own drop fails (the Community service down, say), it answers `503` and
+  is asked again. The notices go when the app confirms. An app that answers anything else is asked
   again an hour later, and given up on after a week.
 - **Their guest days too** (Work Tracker 1241): what they left as a guest before they signed in (comments, reactions,
   a meeting visit) is recorded under the guest's id, or a key made from it, which the merge never rewrote

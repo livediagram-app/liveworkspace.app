@@ -93,8 +93,11 @@ export type CommunityAppClient = {
   // A copy taken through a post's link counts toward its copy count. Best effort and off the response path: a
   // failure is logged, never the copy's.
   countCopy(env: CommunityAppEnv, documentId: string, copierId: string, ip: string): Promise<void>;
-  // An account deleted: the copies it took stop counting, and every post it made in the app goes. Best effort, like
-  // the copy itself: a post it misses is found by the service's sweep (its documents are gone at the index).
+  // An account deleted: the copies it took stop counting, and every post it made in the app, and everything it wrote
+  // in the Forum, goes. Not best effort (Work Tracker 1949): throws when the service can't be reached or answers
+  // anything but success, so the app's answer to the index's closed-account notice fails and the index asks again an
+  // hour later (liveworkspace/docs/specs/007-community/community.md "Closing an account"). Nothing to do, and no
+  // throw, without a service.
   forgetCopier(env: CommunityAppEnv, ownerId: string): Promise<void>;
   // A guest's work moved to their account: their copies are the account's, one copier for a post both copied.
   mergeCopier(env: CommunityAppEnv, fromId: string, toId: string): Promise<void>;
@@ -152,11 +155,15 @@ export function communityAppClient(app: CommunityApp): CommunityAppClient {
         copier: await copierHash(copierId),
         ip,
       })),
-    forgetCopier: (env, ownerId) =>
-      bestEffort(env, 'forget copier', '/copiers/forget', async () => ({
-        copier: await copierHash(ownerId),
-        owner: ownerId,
-      })),
+    async forgetCopier(env, ownerId) {
+      if (!communityServiceConfigured(env)) return;
+      const res = await call(env, '/copiers/forget', {
+        method: 'POST',
+        body: { copier: await copierHash(ownerId), owner: ownerId },
+      });
+      await res.body?.cancel();
+      if (!res.ok) throw new Error(`community: forgetting a closed account answered ${res.status}`);
+    },
     mergeCopier: (env, fromId, toId) =>
       bestEffort(env, 'merge copier', '/copiers/merge', async () => ({
         from: await copierHash(fromId),
