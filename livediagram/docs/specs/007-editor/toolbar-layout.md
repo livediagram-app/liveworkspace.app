@@ -133,11 +133,13 @@ scrolling when long:
   dividers fall ("The strip's order and dividers"), named by the tile that starts each (`Pens`, `Outlines`, `Connectors`; `Structures`, `Grouping`, `Parts`; `Charts`, `Meters`; `Desktop`,
   `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
-- **Shapes is a gallery** (Work Tracker 1918): its flyout is the Shapes category's own browse, a side switch (Basic,
-  Flowchart, BPMN, Other) beside its search and the side's shapes under them, a grid's width
+- **Shapes is a gallery** (Work Trackers 1918, 1956): its flyout is the Shapes category's own browse at the Icons
+  gallery's width (37.5rem), its sides (Basic, Flowchart, BPMN, Other) down a left rail with glyph, name and count, the
+  open side's shapes beside it, its search above and a footer naming the pointed-at shape
   ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category"). It replaced the optional groups the
   flyout once had (Shapes' Flowchart and More Shapes, and Diagram's BPMN, each a header row closed until opened, from
-  2026-11-18): each is a side now, and the switch remembers the last one used.
+  2026-11-18), and then the switch of sides across its top (PR 2837): each is a side on the rail now, which remembers
+  the last one used.
 - **Diagrams is a gallery of previews** (Work Tracker 1922): its flyout is the two panes at 45rem, Structures,
   Layers, Process and Relationships down the rail, the open group's diagrams as cards two across, each a picture of
   exactly what it places drawn by the builder that places it, in the tab's look
