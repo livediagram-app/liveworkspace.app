@@ -102,8 +102,9 @@ Beyond that:
 Every marketing page (and the help centre and dashboard, which share the header and footer) draws the platform's
 cookie choice above the header and a **Cookie settings** button in the footer's Legal column: one component,
 `ConsentBar` and `CookieSettingsButton` from `@liveworkspace/ui/consent`, through the shared `SiteHeader` and
-`SiteFooter`. The first-touch cookie and the last-active-day stamp are kept only after Accept; the editor never asks
-and follows the choice made here
+`SiteFooter`. The first-touch cookie and the last-active-day stamp are kept only after Accept. The editor on the same
+address draws the same strip above its chrome (never in an embed or full screen) and shares the one choice, so a
+person asked here is not asked again there; Settings › Privacy › Cookie Choice changes it
 ([liveworkspace/docs/specs/008-telemetry/telemetry.md "Consent first"](../../../../liveworkspace/docs/specs/008-telemetry/telemetry.md#where-sign-ups-come-from)).
 
 ## Tone & brand

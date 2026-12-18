@@ -49,7 +49,8 @@ page's flow, never over it, with Accept and Decline the same size side by side, 
 and the last-active-day stamp are kept ([telemetry.md "Consent first"](../008-telemetry/telemetry.md#where-sign-ups-come-from)).
 Its visibility is set before the first paint, so nothing moves after load. For someone signed in it waits for the
 account's events setting: off, it is never shown and nothing is kept. Pages without this header (the Explorer, the
-workbench) never show it and keep nothing until the choice is made.
+workbench) never show it and keep nothing until the choice is made. Settings › Privacy carries the choice too
+(Cookie Choice, Accept or Decline in place).
 
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
 one-line hint, as the account menu's are; a row for the page you are on is marked as current. Only the two buttons

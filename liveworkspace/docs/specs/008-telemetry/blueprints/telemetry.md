@@ -177,7 +177,8 @@ and the site's layout, before the silent sign-in script. One `try` around everyt
    `preferencesKey` (one key or a list) in `localStorage` has `telemetryEnabled === false` (an unreadable blob reads
    as on, as `telemetryOptInFromRaw` does), it sets `data-lw-consent="off"` on `<html>`, deletes a `lw_first_touch`
    cookie already there, and returns.
-2. Reads the choice (`lw_consent`: `1` granted, `0` denied, else none) and sets `data-lw-consent` to `granted`,
+2. On a path matching `quietPaths` (the editors' `/embed/…`), sets `data-lw-consent-quiet`: the strip stays hidden
+   there whatever the choice. Reads the choice (`lw_consent`: `1` granted, `0` denied, else none) and sets `data-lw-consent` to `granted`,
    `denied` or `ask`. Without a granted choice, a `lw_first_touch` cookie already there is deleted (its value held
    in memory when there is no choice yet, dropped when declined).
 3. A `lw_ft` in the address: when no first touch is held, its value (already encoded) is checked
