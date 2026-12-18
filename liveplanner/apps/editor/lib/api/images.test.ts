@@ -18,6 +18,7 @@ vi.mock('./plan-grants', async (importActual) => ({
 
 const {
   apiImageUrl,
+  apiListGallery,
   apiTurnImage,
   apiUploadImage,
   checkImageFile,
@@ -30,7 +31,7 @@ const {
   releaseImageUrl,
   resetLocalOriginalsForTests,
 } = await import('./images');
-const { API_BASE, setSessionSharePassword } = await import('./core');
+const { API_BASE, setSessionSharePassword, setTokenProvider } = await import('./core');
 
 const SCOPE = { ownerId: 'guest_me', projectId: 'p1', shareCode: null };
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
@@ -516,5 +517,23 @@ describe('with Pro on (docs/specs/026-plan/item-types.md "Image fields")', () =>
     setProForTests(false);
     const plain = await apiUploadImage(SCOPE, png()).catch((err: unknown) => err);
     expect(plain).toMatchObject({ message: 'That image is over 10 MB.', limit: null });
+  });
+});
+
+// A form picture picker's Your Images (liveworkspace/docs/specs/006-media/media.md "In the editors").
+describe('apiListGallery', () => {
+  afterEach(() => setTokenProvider(null));
+
+  it('lists the caller’s own pictures', async () => {
+    setTokenProvider(async () => 'account-jwt');
+    answer = () => Response.json({ images: [{ id: 'img-1' }] });
+    expect(await apiListGallery('acct_1')).toEqual([{ id: 'img-1' }]);
+    expect(calls.map((c) => c.url)).toEqual([`${API_BASE}/images`]);
+    expect(header(calls[0]!, 'Authorization')).toBe('Bearer account-jwt');
+  });
+
+  it('reads as empty for a link visitor with no identity, and asks nothing (the api would answer 400 auth_required)', async () => {
+    expect(await apiListGallery('visitor-1')).toEqual([]);
+    expect(calls).toEqual([]);
   });
 });

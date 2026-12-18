@@ -126,6 +126,8 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   name, then the person's own under My Work; another team's pictures are not offered there. A member's picker offers
   no Delete on a team's picture (an admin deletes it in the Explorer). On a person's own item the picker shows only
   their own, as before.
+  A link visitor with no identity (an Embed in a frame) has no gallery: the editor lists none and asks for none, rather
+  than send a list the api answers 400 `auth_required`.
 
 ## The API
 
