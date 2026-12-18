@@ -157,7 +157,7 @@ top that cuts across every group ("Results for “…”"). Nothing to drill int
 height, so switching group never moves the flyout. Each reopens on the group it was left on, for the page load
 (`BrowseMemory`); a query is not kept.
 
-**Icons holds the stickers** (owner, 2026-11-15): one category, an **Icons | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser), and one search over both whose results come in two labelled groups, Icons then Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). A layout without stickers shows the icons alone, with no switch.
+**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, an **Icons | Tech | Brands | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser; on a phone its own full-width row of four even segments under the search), and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
 
 ## Search: every element type
 
@@ -173,7 +173,7 @@ A strip shows one category at a time, so finding an element means knowing which 
   where the panel hangs.
 - **The popover** hangs from the button's right edge, 26rem wide (spanning the screen between the gutters on a phone), and is capped to the window, scrolling when long. It is a strip menu: opening it closes any other (a flyout, the selection mode), and a press outside or Escape closes it; Escape hands the focus back to the button that opened it (a press leaves focus where it landed), where it had fallen to the page. **S** opens it too, wherever the strip is shown; everywhere else S keeps its old meaning, the legacy alias of Select. The field's clear button (×, once there is text) clears the query and returns to the tab's own types. Opening it focuses its search field at every width, so what is typed straight after goes into the query, never to the canvas's shortcuts (at 450 px typing "pie" once switched the tool to Hand, Work Tracker 1224); only on a touch screen (a coarse primary pointer: phones and tablets) does it wait for a tap, since focusing there raises the on-screen keyboard over it.
 - **What it searches:** the element **tiles** (`PALETTE_TILES`) of the Pages palette, each once however many
-  categories hold it. **Icons and Stickers** are searched too, entry by entry, as their categories' own tiles
+  categories hold it. **Icons, Tech, Brands and Stickers** are searched too, entry by entry, as their categories' own tiles
   (`palette-dynamic-tiles`, `palette-catalogue-search`): each catalogue at most **15** best matches (five rows; its
   category has the rest, with its browse), merged with the element tiles by how well the name matches (exact,
   prefix, substring, then keyword only; element tiles first among equals), so "chart" leads with the charts, not the

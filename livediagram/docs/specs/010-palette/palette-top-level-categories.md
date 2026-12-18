@@ -47,7 +47,7 @@ tools plus Frame). The **User / actor** tile was deleted outright; see below.
 | _(no heading)_  | Popular, full width                                                                                                                                                                                                                                                    |
 | **Common**      | Shapes, My shapes (the Library; else only with a [shape library](../013-workspace/shape-libraries.md) to place), Text, Pen                                                                                                                                             |
 | **Structure**   | Diagrams (Diagram; [Concept graphics](../009-elements/concept-graphics.md) among them), Containers (Diagram, Workshop), Event Storming (on an event-storming board only); Components is in the catalogue but on no mode's strip, and the device frames are Search only |
-| **Decorate**    | Icons (with the stickers on its Stickers side, in Workshop), Tech, Media                                                                                                                                                                                               |
+| **Decorate**    | Icons (with its Icons, Tech, Brands and Stickers sides), Media                                                                                                                                                                                                         |
 | **Dynamic**     | Data (Workshop)                                                                                                                                                                                                                                                        |
 | **Collaborate** | Ask, Tools, Record, React, Selection Mode, Navigate ([Workshop](../012-collaboration/workshop-mode.md#the-palette) only)                                                                                                                                               |
 
@@ -60,14 +60,14 @@ category is now named for its contents, as few words as that takes (Work Tracker
 and never beside the mode switch's own. The category ids, which persist in the strip's state, palette layouts and
 telemetry, are unchanged; only the label, the blurb and the group names move.
 
-| Was (id)              | Now            | Why                                                                                                               |
-| --------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Concepts (`concepts`) | **Diagrams**   | It holds the diagrams: the structures that grow as you type, then the layers, funnels, cycles and the Sankey      |
-| Layout (`layout`)     | **Containers** | Lanes, frames, stacks, boundaries and tables lead it, with the parts and pictures that go in them                 |
-| Write (`write`)       | **Text**       | Text, pages, notes and comments: the words                                                                        |
-| Draw (`draw`)         | **Pen**        | The pens, highlighter, polygon and arrows: what a stroke makes; no longer the Draw mode's name                    |
-| Tech (`technology`)   | **Tech**       | Kept: "Tech Icons" pushed the bar's names to glyphs ~54 px sooner; Tech sits beside Icons as its coloured sibling |
-| Diagrams (`diagrams`) | **C4 model**   | The unused C4 catalogue category gave its name up so Diagrams is one place                                        |
+| Was (id)              | Now            | Why                                                                                                          |
+| --------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Concepts (`concepts`) | **Diagrams**   | It holds the diagrams: the structures that grow as you type, then the layers, funnels, cycles and the Sankey |
+| Layout (`layout`)     | **Containers** | Lanes, frames, stacks, boundaries and tables lead it, with the parts and pictures that go in them            |
+| Write (`write`)       | **Text**       | Text, pages, notes and comments: the words                                                                   |
+| Draw (`draw`)         | **Pen**        | The pens, highlighter, polygon and arrows: what a stroke makes; no longer the Draw mode's name               |
+| Tech (`technology`)   | **Tech**       | Kept, then folded into Icons as its Tech side (Work Tracker 1910); the id opens Icons on that side           |
+| Diagrams (`diagrams`) | **C4 model**   | The unused C4 catalogue category gave its name up so Diagrams is one place                                   |
 
 Flyout groups that would repeat their category's name are renamed with it: Diagrams opens with **Structures**
 (was Diagrams), Containers' first group is **Grouping** (was Containers), and Text's first group is **Words** (was Text).
@@ -145,7 +145,7 @@ categories, so "where does Checklist live now" needed an answer that isn't
 "open each one". The editor's **Search** panel answers it: it searches every tile by caption,
 label, blurb and description, and picking a result arms the same placement the
 palette uses ([Canvas and palette](../008-canvas/canvas-and-palette.md)). The
-Icons, Stickers and Technology tabs still search their own catalogues
+Icons category's one search still looks through its own four catalogues
 ([Browsing the palette by category](palette-category-browse.md)).
 
 ## The pickers unfold from their trigger

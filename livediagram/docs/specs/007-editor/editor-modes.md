@@ -277,7 +277,7 @@ holds.
   it holds the category's own tiles (`tilesForCategory`), so a layout spells
   out only where a mode differs. `boardOnly` keeps a category to
   event-storming boards.
-- **Catalogue categories** (My shapes, Icons, Tech) are
+- **Catalogue categories** (My shapes, Icons) are
   bodies with their own content and take no tile list.
 - **A body decides presentation only** (a grid, rows with a blurb, Media's
   and Components' collapsed groups); it
@@ -289,7 +289,7 @@ holds.
 - Draw mode shows its own tools in place of the palette, so it borrows
   Diagram's layout.
 
-Today the layouts differ as below. Diagram offers no **Stickers** (its Icons has no Stickers side) and no **Collaborate**: both are Workshop's ([Workshop mode](../012-collaboration/workshop-mode.md#the-palette)), though Search still finds and places them in Diagram. Within the shared categories,
+Today the layouts differ as below. Both modes offer the one **Icons** category with all four sides (Icons, Tech, Brands, Stickers; Work Tracker 1910: before it Diagram had no Stickers side and Workshop no Tech). Diagram offers no **Collaborate**: it is Workshop's ([Workshop mode](../012-collaboration/workshop-mode.md#the-palette)), though Search still finds and places them in Diagram. Within the shared categories,
 **Sankey** sits in **Diagrams**, after the concept graphics, in Diagram: a flow drawn as wide as
 what it carries explains an idea the way a funnel or a cycle does. Workshop offers no **Diagrams**: concept
 graphics lay out an idea for a diagram, which a session does not stop to draw.
@@ -321,8 +321,6 @@ and sets targets.
 | Diagrams          | yes     | no       |
 | Event Storming    | board   | no       |
 | Icons             | yes     | yes      |
-| Stickers          | no      | yes      |
-| Tech              | yes     | no       |
 | Media             | yes     | yes      |
 | Data              | no      | yes      |
 | Collaborate's six | no      | yes      |

@@ -165,7 +165,7 @@ top that cuts across every group ("Results for “…”"). Nothing to drill int
 height, so switching group never moves the flyout. Each reopens on the group it was left on, for the page load
 (`BrowseMemory`); a query is not kept.
 
-**Icons holds the stickers** (owner, 2026-11-15): one category, an **Icons | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser), and one search over both whose results come in two labelled groups, Icons then Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). A layout without stickers shows the icons alone, with no switch.
+**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, an **Icons | Tech | Brands | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser; on a phone its own full-width row of four even segments under the search), and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
 
 ## Search: every element type
 
@@ -180,8 +180,8 @@ A strip shows one category at a time, so finding an element means knowing which 
 - **What it searches:** the element **tiles** the palette on screen offers, the page kind's layout
   ([Pages mode](pages-mode.md) "The palette's kind"), each once however many categories hold it: the same
   `paletteOffer` the Search panel's Add to canvas reads ([Canvas and palette](../008-canvas/canvas-and-palette.md)
-  "Search panel"), so a logo page's Search finds its Draw tools and no charts. **Icons and Stickers** are searched
-  too where that palette offers them (a logo page's Icons have no Stickers side), entry by entry, as their categories' own tiles
+  "Search panel"), so a logo page's Search finds its Draw tools and no charts. **Icons, Tech, Brands and Stickers** are searched
+  too wherever the palette offers Icons (every page kind, all four sides), entry by entry, as their categories' own tiles
   (`palette-dynamic-tiles`, `palette-catalogue-search`): each catalogue at most **15** best matches (five rows; its
   category has the rest, with its browse), merged with the element tiles by how well the name matches (exact,
   prefix, substring, then keyword only; element tiles first among equals), so "chart" leads with the charts, not the
