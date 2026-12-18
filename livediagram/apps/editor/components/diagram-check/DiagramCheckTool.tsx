@@ -5,7 +5,8 @@
 // the Suggestions folded under them, and a description's field opened in place.
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { lucideCheck, lucideChevronDown } from '@liveworkspace/icons/lucide';
+import { lucideChevronDown } from '@liveworkspace/icons/lucide';
+import { Callout } from '@liveworkspace/ui/callout';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { requestToolsView } from '@liveworkspace/workbench/components/chrome/tools-door';
 import type { CheckFinding, DiagramCheck } from '@livediagram/diagram-lint';
@@ -16,7 +17,6 @@ import { AltTextForm } from './AltTextForm';
 import { CheckFindingRow } from './CheckFindingRow';
 import { recheckNow, useDiagramCheck } from './diagram-check-store';
 
-const TickIcon = /* @__PURE__ */ lucideGlyph(lucideCheck, 20);
 const ChevronIcon = /* @__PURE__ */ lucideGlyph(lucideChevronDown, 14);
 
 export const CHANGED_NOTICE = 'That problem has changed. Diagram Check has looked again.';
@@ -180,28 +180,19 @@ export function DiagramCheckTool({ actions }: { actions: DiagramCheckActions }) 
   return (
     <div className="flex flex-col gap-3 px-3 pb-4 pt-1">
       {clean ? (
-        <div className="flex items-center gap-3 rounded-xl bg-emerald-50 px-3 py-3 dark:bg-emerald-500/10">
-          {check.empty ? null : (
-            <span
-              aria-hidden
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950"
-            >
-              <TickIcon size={20} />
-            </span>
-          )}
-          <div className="flex min-w-0 flex-col" role="status" aria-live="polite">
-            <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">
-              {check.empty ? 'Nothing to check yet.' : 'Looks good'}
-            </span>
-            <span className="text-xs text-emerald-800 dark:text-emerald-200">
-              {check.empty
-                ? 'Draw something and Diagram Check looks at it as you go.'
-                : check.suggestions.length
-                  ? `Nothing on this tab needs fixing. ${plural(check.suggestions.length, 'suggestion')} below.`
-                  : 'Nothing on this tab needs fixing.'}
-            </span>
-          </div>
-        </div>
+        // The shared callout: a tick on the green success tone when the tab is sound, the plain note when it is empty.
+        <Callout
+          tone={check.empty ? 'info' : 'success'}
+          size="md"
+          role="status"
+          title={check.empty ? 'Nothing to check yet.' : 'Looks good'}
+        >
+          {check.empty
+            ? 'Draw something and Diagram Check looks at it as you go.'
+            : check.suggestions.length
+              ? `Nothing on this tab needs fixing. ${plural(check.suggestions.length, 'suggestion')} below.`
+              : 'Nothing on this tab needs fixing.'}
+        </Callout>
       ) : (
         <p
           role="status"
