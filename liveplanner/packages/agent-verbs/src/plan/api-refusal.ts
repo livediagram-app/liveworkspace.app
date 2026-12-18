@@ -53,6 +53,14 @@ const BY_CODE: Readonly<Record<string, string>> = {
   item_types_stale:
     'someone else kept changing the card types at the same moment: list_items reads them again, then retry.',
   place_invalid: 'the column or position is not valid.',
+  // Card fields across plans (docs/specs/026-plan/item-types.md "Card fields across plans", "The same space").
+  link_plan_other_space:
+    "that plan is in another space: a field can link only to plans in this plan's space, the same team's or, " +
+    "outside a team, the same person's own. find_projects lists the plans; keep linkPlan to one beside this plan.",
+  link_plan_unreadable:
+    "you can't open that plan, so a field can't link to it (or to its cards). find_projects lists the plans you can.",
+  link_card_missing:
+    'a card field names a card that the other plan does not hold. list_items there lists its cards.',
   fields_too_large:
     'the card would hold more than its 64 KB of fields: shorten the longest (a description, a Long Text field, ' +
     'checklist rows).',
