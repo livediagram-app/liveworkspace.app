@@ -2,7 +2,8 @@
 // top of the canvas, and a category's flyout opening under it. The strip itself is the chrome kit's
 // (./editor-chrome), drawn the way apps/live ToolbarPalette lays it out.
 
-import { Label, Panel, Scene, Tile } from '@liveworkspace/help-site/art/primitives';
+import { FlyoutSideSearch } from '@liveworkspace/help-site/art/flyout-parts';
+import { Panel, Scene, Tile } from '@liveworkspace/help-site/art/primitives';
 import { stripCategory } from './editor-chrome';
 import { DesignPage, EditorFrame, stripX } from './editor-frame';
 import { PhoneScreen } from './design-content';
@@ -57,12 +58,10 @@ function ShapeGlyph({
   }
 }
 
-/** Shapes open: its flyout hangs under the strip with the shape tiles in named groups, over a tab of pages. */
+/** Shapes open: its gallery hangs under the strip, the side switch beside its search, over a tab of pages. */
 export function ToolbarCategoryFlyout() {
-  const groups = [
-    { title: 'Basics', tiles: ['square', 'circle', 'diamond', 'triangle'] as const },
-    { title: 'More', tiles: ['star', 'hexagon', 'parallelogram', 'cylinder'] as const },
-  ];
+  // The Shapes gallery on its Basic side: the side switch beside its search, the basic shapes under them.
+  const basics = ['square', 'circle', 'diamond', 'triangle', 'hexagon'] as const;
   const shapes = stripCategory(stripX(), 'Shapes');
   const px = shapes.left - 4;
   return (
@@ -73,18 +72,18 @@ export function ToolbarCategoryFlyout() {
         open="Shapes"
         level="60%"
         over={
-          <Panel x={px} y={38} w={152} h={118} title="Shapes">
-            {groups.map((g, gi) => (
-              <g key={g.title}>
-                <Label x={px + 10} y={70 + gi * 44} size={9} weight={500} tone="muted">
-                  {g.title}
-                </Label>
-                {g.tiles.map((kind, i) => (
-                  <Tile key={kind} x={px + 10 + i * 34} y={78 + gi * 44} size={28}>
-                    <ShapeGlyph kind={kind} />
-                  </Tile>
-                ))}
-              </g>
+          <Panel x={px} y={38} w={186} h={88} title="Shapes">
+            <FlyoutSideSearch
+              x={px + 10}
+              y={62}
+              w={166}
+              searchW={52}
+              sides={['Basic', 'Flowchart', 'Other']}
+            />
+            {basics.map((kind, i) => (
+              <Tile key={kind} x={px + 10 + i * 34} y={88} size={28}>
+                <ShapeGlyph kind={kind} />
+              </Tile>
             ))}
           </Panel>
         }

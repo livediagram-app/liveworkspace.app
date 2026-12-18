@@ -1665,11 +1665,11 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Opened|BehaviourGroup':
     "Someone opened one of Session's groups (Tools, Record, React, Selection Mode or Navigate) on Workshop mode's palette strip. Earlier, a category inside the palette's Collaborate tab (formerly Behaviours), before Workshop offered those categories one by one and then gathered them into Session.",
   'UI|Opened|BpmnGroup':
-    "Someone opened the BPMN section at the end of Diagram mode's Shapes flyout, which stays closed until opened.",
+    "Someone opened the BPMN section at the end of Diagram mode's Shapes flyout, which stayed closed until opened (retired December 2026: Shapes is a gallery, and BPMN one of its sides).",
   'UI|Opened|MoreShapesGroup':
-    'Someone opened the More Shapes section of the Shapes flyout (Cloud to Bubble), which stays closed until opened.',
+    'Someone opened the More Shapes section of the Shapes flyout (Cloud to Bubble), which stayed closed until opened (retired December 2026: Shapes is a gallery, and these shapes its Other side).',
   'UI|Opened|FlowchartGroup':
-    'Someone opened the Flowchart section of the Shapes flyout (Cylinder to Stadium), which stays closed until opened.',
+    'Someone opened the Flowchart section of the Shapes flyout (Cylinder to Stadium), which stayed closed until opened (retired December 2026: Shapes is a gallery, and Flowchart one of its sides).',
   'UI|Opened|CanvasStyle':
     "Someone opened the tab's look-and-feel dialog on its Canvas tab, to change the background.",
   'UI|Opened|CollabGroup':
@@ -1825,6 +1825,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Searched|BehaviourSearch':
     "Someone searched within Session on Workshop mode's palette strip, across its groups of session tools. Earlier, a search within the palette's Collaborate tab (formerly Behaviours).",
   'UI|Searched|IconSearch': "Someone searched within the palette's Icons tab.",
+  'UI|Searched|ShapeSearch': "Someone searched within the palette's Shapes gallery.",
   'UI|Searched|PaletteSearch':
     'Someone searched within their Favourites in the palette. No longer recorded: Favourites is gone.',
   'UI|Selected|WorkshopTourFromWelcome':

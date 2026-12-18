@@ -1233,6 +1233,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Removed|Slide':
     'Someone deleted a slide from the Slide Deck. No longer recorded: the Slide Deck panel was retired in November 2026 and the deck is built in Contents.',
   'UI|Searched|IconSearch': "Someone searched within the palette's Icons tab.",
+  'UI|Searched|ShapeSearch': "Someone searched within the palette's Shapes gallery.",
   'UI|Searched|PaletteSearch':
     'Someone searched within their Favourites in the palette. No longer recorded: Favourites is gone.',
   // The Inbox was once the Activity row (docs/specs/013-workspace/explorer-structure.md#telemetry).
