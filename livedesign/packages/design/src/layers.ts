@@ -71,7 +71,7 @@ export function resolveLayerId(layerId: string | undefined, layers: Layer[]): st
 // Array order decides within a tier.
 function paintTier(el: Element): number {
   // Frames and stacks are backdrops, however they were added, and the larger paints first.
-  // A container shape (docs/specs/009-elements/container-shapes.md) paints behind what it holds, as a frame does.
+  // A container shape (livediagram/docs/specs/009-elements/container-shapes.md) paints behind what it holds, as a frame does.
   if (el.type === 'shape' && (el.shape === 'frame' || el.shape === 'stack' || holdsAsContainer(el)))
     return 0;
   // An attached badge or step number (docs/specs/009-elements/badge.md) sits above everything in its band, so a

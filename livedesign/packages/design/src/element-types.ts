@@ -91,7 +91,7 @@ export type ShapeElement = {
   // live app's icon catalogue; an unknown key falls back to a placeholder
   // glyph so a design authored against a newer catalogue still renders.
   iconId?: string;
-  // Acts As > Container (docs/specs/009-elements/container-shapes.md): a closed shape that holds what sits inside it,
+  // Acts As > Container (livediagram/docs/specs/009-elements/container-shapes.md): a closed shape that holds what sits inside it,
   // as a frame does. Absent = off. Read through `holdsAsContainer`.
   container?: boolean;
   // Registry key for a `sticker` shape's art (docs/specs/010-palette/stickers.md) — e.g.
