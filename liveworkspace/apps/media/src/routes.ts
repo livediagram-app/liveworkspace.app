@@ -53,6 +53,7 @@ import {
   type Caps,
 } from './images';
 import { stripJpegMetadata } from './jpeg-strip';
+import { stripImageMetadata } from './image-strip';
 import { deleteItemPreviews } from './previews/store';
 import { claimRef, syncRefs } from './refs';
 import { handleLibrary } from './library/routes';
@@ -484,8 +485,9 @@ async function upload(
   if (existing) return answer(existing, true);
   if (full) return full;
 
-  // A JPEG loses its metadata (GPS, camera serial, comments) before it is stored; the picture is
-  // bit-identical. A malformed one is refused rather than stored with what it should have lost.
+  // Every picture loses its metadata (GPS, camera serial, comments, XMP) before it is stored; the pixels are
+  // bit-identical. A malformed JPEG is refused rather than stored with what it should have lost; a PNG, WebP or GIF
+  // whose structure doesn't hold is stored as sent (image-strip.ts says why). A PDF is stored as sent.
   let stored = bytes;
   if (sniffed === 'image/jpeg') {
     try {
@@ -493,6 +495,8 @@ async function upload(
     } catch {
       return json({ error: 'malformed_jpeg' }, { status: 415 });
     }
+  } else {
+    stored = stripImageMetadata(sniffed, bytes);
   }
 
   const id = crypto.randomUUID();
