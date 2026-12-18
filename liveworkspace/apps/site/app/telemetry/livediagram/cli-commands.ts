@@ -107,6 +107,7 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'ImageLs', command: 'image ls', what: 'listing the image gallery' },
   { type: 'ImageAdd', command: 'image add', what: 'adding an image to the gallery' },
   { type: 'ImageRm', command: 'image rm', what: 'removing images from the gallery' },
+  { type: 'ImageGet', command: 'image get', what: 'saving a picture a document holds to a file' },
   { type: 'SchemaView', command: 'schema', what: 'reading the element format' },
   { type: 'Api', command: 'api', what: 'calling an api route directly' },
   { type: 'AuthLogin', command: 'auth login', what: 'signing in' },

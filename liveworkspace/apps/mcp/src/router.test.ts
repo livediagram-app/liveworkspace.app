@@ -277,7 +277,7 @@ beforeEach(() => {
 });
 
 describe('tools/list', () => {
-  it('lists the eleven core verbs by default', async () => {
+  it('lists the twelve core verbs by default', async () => {
     expect(await listNames()).toEqual([
       'find_items',
       'read_item',
@@ -287,6 +287,7 @@ describe('tools/list', () => {
       'style_item',
       'trash_item',
       'restore_item',
+      'view_image',
       'list_app_tools',
       'read_with_app_tool',
       'change_with_app_tool',
@@ -307,7 +308,7 @@ describe('tools/list', () => {
     const tools = (
       await without.json<{ result: { tools: { name: string; description: string }[] } }>()
     ).result.tools;
-    expect(tools).toHaveLength(11);
+    expect(tools).toHaveLength(12);
     expect(tools.find((t) => t.name === 'list_app_tools')!.description).not.toContain('doc: reads');
   });
 
