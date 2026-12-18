@@ -350,6 +350,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M18 3v4M16 5h4" />
     </Glyph>
   ),
+  // A clipboard with a tick: a tab looked over and found sound.
+  'diagram-check': (
+    <Glyph>
+      <rect x="8" y="2" width="8" height="4" rx="1" />
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+      <path d="m9 14 2 2 4-4" />
+    </Glyph>
+  ),
   'event-storming-boards': (
     <Glyph>
       <rect x="2.5" y="4" width="8" height="8" rx="1" transform="rotate(-4 6.5 8)" />
