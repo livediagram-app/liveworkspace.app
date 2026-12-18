@@ -51,7 +51,8 @@
     "./ai-comment-marks": "./src/ai-writer/AiCommentMarks.tsx",
     "./agent-for-person": "./src/ai-writer/agent-for-person.ts",
     "./voice-input": "./src/voice-input/index.ts",
-    "./voice-input-testing": "./src/voice-input/fake-speech.ts"
+    "./voice-input-testing": "./src/voice-input/fake-speech.ts",
+    "./consent": "./src/consent/index.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -70,6 +71,7 @@
     }
   },
   "dependencies": {
+    "@liveworkspace/attribution": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
