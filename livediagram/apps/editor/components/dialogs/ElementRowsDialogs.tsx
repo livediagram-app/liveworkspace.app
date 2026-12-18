@@ -22,6 +22,7 @@ import {
 import { useDocumentColours } from '@/hooks/ui/useDocumentColours';
 import { getTheme, themeChartPalette } from '@/lib/themes';
 import { agendaSegmentsHeroArt } from './AgendaSegmentsHeroArt';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // This editor's row editors and controls, which the workbench's one copy of the rows dialogs draws. Its Chart Data
 // editor takes negative values on a column or bar chart.
@@ -43,12 +44,13 @@ const PROFILE: ElementRowsProfile<Element> = {
 // a checklist's rows, a legend's, a pie, column or bar chart's slices, a table's look, an agenda's segments. The
 // workbench's one copy, handed this editor's state, its row editors and the agenda's Segments dialog.
 export function ElementRowsDialogs() {
+  const { appearance } = useAppearance();
   const editor = useEditorContext();
   return (
     <SharedElementRowsDialogs
       editor={editor}
       profile={PROFILE}
-      themeRamp={themeChartPalette(getTheme(editor.activeTab.theme))}
+      themeRamp={themeChartPalette(getTheme(editor.activeTab.theme, appearance))}
       segments={{
         art: agendaSegmentsHeroArt,
         render: (target) => (

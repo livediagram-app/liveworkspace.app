@@ -3,6 +3,7 @@
 import { getTheme, themePresetColors } from '@/lib/themes';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import type { ColourPalette } from '@/components/palette/context-menu-input-rows';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // The Theme Palette every element menu's colour rows offer (docs/specs/008-canvas/
 // canvas-and-palette.md Colours, docs/specs/004-interface-design/colour-picker.md): the active
@@ -10,6 +11,7 @@ import type { ColourPalette } from '@/components/palette/context-menu-input-rows
 // menu, a table cell's own menu) and they must show the SAME colours. Custom colours come from the
 // project (useProjectColours), not from here.
 export function useColourPalette(): { swatches: ColourPalette } {
+  const { appearance } = useAppearance();
   const { activeTab } = useEditorContext();
-  return { swatches: { presets: themePresetColors(getTheme(activeTab?.theme)) } };
+  return { swatches: { presets: themePresetColors(getTheme(activeTab?.theme, appearance)) } };
 }

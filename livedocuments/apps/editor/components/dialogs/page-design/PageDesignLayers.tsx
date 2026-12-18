@@ -28,6 +28,7 @@ import { rollMashup } from '@/lib/look-mashup';
 import type { TabLook } from '@/lib/tab-looks';
 import { tabStyleFontLabel } from '@liveworkspace/workbench/components/dialogs/tab-style/tab-style-fonts';
 import { FINISH_LABELS } from '@liveworkspace/workbench/components/palette/FinishSection';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 const Chevron = lucideGlyph(lucideChevronRight, 14);
 
@@ -73,7 +74,11 @@ export function LayerRows({
   // A last card after them (Fine Tune, right of Finish).
   after?: ReactNode;
 }) {
-  const presets = useMemo(() => themeBackgroundPresets(getTheme(themeId)), [themeId]);
+  const { appearance } = useAppearance();
+  const presets = useMemo(
+    () => themeBackgroundPresets(getTheme(themeId, appearance)),
+    [themeId, appearance],
+  );
   const fill = background?.fill;
   return (
     <div className="px-3">
@@ -473,8 +478,12 @@ export function QuickPicks({
   pageOnly?: boolean;
   onPick: (pick: QuickPick) => void;
 }) {
+  const { appearance } = useAppearance();
   const [base, setRoll] = useState(() => rollFor(openId, look.paperDark));
-  const presets = useMemo(() => themeBackgroundPresets(getTheme(themeId)), [themeId]);
+  const presets = useMemo(
+    () => themeBackgroundPresets(getTheme(themeId, appearance)),
+    [themeId, appearance],
+  );
   // Keep Theme (owner, 2026-11-25): off as the dialog opens, kept while its screens come and go.
   const [keepTheme, setKeepThemeState] = useState(() => !!openId && keptTheme === openId);
   const setKeepTheme = (on: boolean) => {

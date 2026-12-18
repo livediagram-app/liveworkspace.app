@@ -11,10 +11,12 @@ import {
   themeOptions,
   type ColourOption,
 } from '@liveworkspace/workbench/components/colour/colour-options';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 const NONE: readonly ColourOption[] = [];
 
 export function useThemeColours(): readonly ColourOption[] {
+  const { appearance } = useAppearance();
   // Outside the editor (the Explorer, a test) there is no active tab, so no group.
   const editor = useContext(EditorContext);
   const inEditor = editor !== null;
@@ -22,6 +24,6 @@ export function useThemeColours(): readonly ColourOption[] {
   const themeId = useKnowledgeStyle(editor?.documentId).theme;
   return useMemo(() => {
     if (!inEditor) return NONE;
-    return themeOptions(themePresetColors(getTheme(themeId)));
-  }, [inEditor, themeId]);
+    return themeOptions(themePresetColors(getTheme(themeId, appearance)));
+  }, [inEditor, themeId, appearance]);
 }

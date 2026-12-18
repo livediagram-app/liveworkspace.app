@@ -18,6 +18,7 @@ import type { EditorPlanDataSlice } from './useEditorPlanData';
 import type { EditorViewportSlice } from './useEditorViewport';
 import type { EditorCommentsSlice } from './useEditorComments';
 import type { EditorLate } from './editor-late';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // The open tab's elements before the tabs load.
 const NO_IDS: ReadonlySet<string> = new Set();
@@ -179,7 +180,9 @@ export function useEditorEditing(
   // Style memory (docs/specs/008-canvas/quick-style-panel.md): what the panel or the context menu last
   // chose per element kind, applied to the next element the user draws. The
   // style hooks below get `commit` / `tickTabs` wrapped to record into it.
-  const activeTheme = getTheme(activeTab.theme);
+  // The painted appearance: the theme half every menu, swatch and new element takes (Work Tracker 1942).
+  const { appearance } = useAppearance();
+  const activeTheme = getTheme(activeTab.theme, appearance);
   const styleMemory = useStyleMemory({
     projectId,
     theme: activeTheme,

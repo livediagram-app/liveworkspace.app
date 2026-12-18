@@ -210,7 +210,7 @@ export function EditorCanvasHost() {
 
   // Object props the canvas boundary compares by identity (docs/specs/008-canvas/canvas-performance.md
   // "The canvas re-renders only for what it shows"): new only when their data changes.
-  const activeTheme = getTheme(activeTab.theme);
+  const activeTheme = getTheme(activeTab.theme, appearance);
   return (
     // The tab's theme for faces that dress in it unstored (the image placeholder).
     <CanvasThemeProvider theme={activeTheme}>

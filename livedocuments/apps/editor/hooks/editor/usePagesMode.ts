@@ -55,6 +55,7 @@ import {
   type CardStage,
 } from '@/lib/flashcard-stack';
 import { flipCard, pictureCard, type CardPicture } from '@/lib/flashcard-flip';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // What this editor hands the shared pages (@liveworkspace/workbench/hooks/editor/usePagesMode): its page model, how it
 // measures the canvas and frames a page (an article page read for writing on a phone), its snap and last-page hooks,
@@ -207,6 +208,7 @@ export function usePagesMode(deps: {
   // The view is not this person's to snap onto a page: following someone, or presenting.
   snapSuspended?: () => boolean;
 }): PagesModeView {
+  const { appearance } = useAppearance();
   const { activeTab, canEdit, commitTabs } = deps;
   const tabId = activeTab.id;
   const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.documentId });
@@ -221,7 +223,7 @@ export function usePagesMode(deps: {
     layoutPreviewPage.current = pageId;
     setLayoutPreviewNow(next);
   }, []);
-  const theme = getTheme(activeTab.theme);
+  const theme = getTheme(activeTab.theme, appearance);
   // Worked out once per theme, so the pages' sheets (CanvasPageSheet) keep their props while it holds.
   const themeBackgrounds = useMemo(() => themeBackgroundPresets(theme), [theme]);
   // Read once per stored design, so the pages keep their design while it holds.

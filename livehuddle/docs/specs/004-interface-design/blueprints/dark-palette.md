@@ -43,7 +43,7 @@ Scope, by file:
 | Caption colour      | `defaultArrowLabelColor(arrow, surface)`                       | An arrow caption's colour when it carries no `textColor`         |
 | Dark selection ring | `DARK_SELECTION_RING`                                          | Blue ring, glow and transparent offset on a single selection     |
 | Resize handle       | `RESIZE_HANDLE_CLASS`                                          | The corner handle's classes, both appearances                    |
-| Accent tint CSS     | `editorAccentCss(accent)`                                      | The `<style>` text `useEditorAccent` injects                     |
+| Accent tint CSS     | `editorAccentCss(light, dark?)`                                | The `<style>` text `useEditorAccent` injects                     |
 | Identity fill       | `identityDeep`, `identityInk`, `identityVars`, `IDENTITY_FILL` | A runtime colour under text, deepened in dark mode, with its ink |
 | Contrast audit      | `auditContrast(page)`, `contrast-audit.spec.ts`                | The Playwright guard                                             |
 
@@ -89,7 +89,9 @@ export function defaultArrowLabelColor(
 ): string; // textColor ?? strokeColor ?? (dark ? '#94a3b8' : defaultArrowStrokeColor('light'))
 
 // ../packages/workbench/src/hooks/ui/editor-accent.ts
-export function editorAccentCss(accent: string): string; // `html:root{--color-brand-*}html.dark{--color-slate-600..950}`
+// `html:root{--color-brand-*}` from the light half, `html.dark{--color-slate-600..950, --color-brand-*}` from the dark
+// half (its ramp only when it differs): both halves in one sheet, so a flip needs no re-render (Work Tracker 1942).
+export function editorAccentCss(accent: string, darkAccent?: string): string;
 
 // ../packages/ui/src/identity-fill.ts
 export function identityDeep(color: string): string;
