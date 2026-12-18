@@ -1185,6 +1185,9 @@ Items follow the project's access ([Auth and guest access](../014-identity/auth-
 - **Read** with any access to the project. A visitor on a **tab-scoped** link sees only the items that tab shows:
   the items its boards show and its Plan cards point at. Those boards, plan views and Plan cards are the tab's structure,
   which the link never adds, removes or repoints ([Tab-scoped share links](../013-workspace/tab-scoped-share-links.md#structure)).
+  A link visitor with **no identity** (an Embed in a frame, or a share link before any identity exists) reads the
+  cards, their history and threads with its share code alone, scoped and redacted exactly as anyone holding that link
+  is; it writes nothing ([API app](../015-api/api.md#reading-with-a-grant-alone)).
 - **Create, update, move, delete** with edit access. A tab-scoped link creates cards only from a tab that shows
   every card (a board or plan view on it); from any other tab the card would land on boards outside its reach, so
   the api refuses it (403), before it looks at any id the create names, so a taken id on another tab answers
