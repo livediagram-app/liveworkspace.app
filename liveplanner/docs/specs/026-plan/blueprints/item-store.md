@@ -440,6 +440,13 @@ All under `/projects/:id/items`, auth `guest-or-clerk`, token-usable, registered
 
 Comment writes (below, "Comments") add four more under `/items/:itemId/comments`.
 
+`itemCaller(ctx, id, level)` (`routes/item-route-kit.ts`) answers a `read` with an `ItemReader`, whose `owner` is null
+for a link visitor with no identity holding a grant on the plan ([API app](../../015-api/api.md#reading-with-a-grant-alone)):
+the same gate, tab scope and Community redaction as any reader, no `mine` in history and no author ids in threads. A
+`participate` or `edit` caller is an `ItemCaller` with an owner always: no caller is `400 auth_required` before the
+plan is read, as is a read with neither an identity nor a grant. `sheetCaller` does the same for sheets
+(`SheetReader`).
+
 `/items/import` is a whole import: its parts are held in the plan's SQLite (`item_import_parts`, 202
 `{ staged }`) and the last one lands every card, with its threads, in one transaction (201 `ItemsResponse`), or
 none (blueprint [tracker-import.md](tracker-import.md) "A whole import"). Its other answers: `409 import_incomplete`

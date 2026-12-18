@@ -319,10 +319,10 @@ export function visitedStates(entries: readonly StoredHistoryEntry[]): string[] 
 }
 
 // Entries as a reader is answered (the comment redaction, items.md "Writes"): the author's name and colour, and
-// `mine` where the reader wrote it; nobody else's id leaves.
+// `mine` where the reader wrote it; nobody else's id leaves. A reader with no identity (null) wrote none.
 export function historyForReader(
   entries: readonly StoredHistoryEntry[],
-  readerId: string,
+  readerId: string | null,
 ): ItemHistoryEntry[] {
   return entries.map((e) => ({
     at: e.at,

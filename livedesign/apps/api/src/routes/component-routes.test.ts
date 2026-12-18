@@ -203,6 +203,59 @@ describe('GET /api/designs/:id/components', () => {
     const community = await read((await handleComponentRoutes(ctx))!);
     expect(community).not.toHaveProperty('commentThread');
   });
+
+  // docs/specs/015-api/api.md: a link visitor with no identity (a design shown as an Embed in a frame) reads the mains
+  // with its share code alone, so its instances draw; it is nobody, so every author id is blanked, and it writes none.
+  it('reads with a grant alone for a visitor with no identity, every author blanked, and writes nothing', async () => {
+    const { db } = await setUp();
+    await call(db, 'PATCH', '/api/designs/D/components/c1', {
+      upsert: [
+        {
+          ...square('e1', 'Home'),
+          commentThread: {
+            id: 'th',
+            comments: [{ id: 'k', authorId: 'user_o', text: 'hi', createdAt: 1 }],
+          },
+        },
+      ],
+    });
+    testShareLink(db, 'D', 'EDIT', 'edit');
+    testShareLink(db, 'D', 'SCOPED', 'view', 'never', 't2');
+    const anonymous = (method: string, path: string, code?: string, body?: unknown) =>
+      handleDesigns(
+        makeTestRouteContext(method, path, {
+          env: db.env,
+          owner: null,
+          ...(code ? { headers: { 'X-Share-Code': code } } : {}),
+          ...(body === undefined ? {} : { body }),
+        }),
+      );
+    const res = await anonymous('GET', '/api/designs/D/components', 'EDIT');
+    expect(res.status).toBe(200);
+    const mains = (
+      await res.json<{
+        components: {
+          id: string;
+          elements: { commentThread?: { comments: { authorId?: string }[] } }[];
+        }[];
+      }>()
+    ).components;
+    expect(mains.map((m) => m.id)).toEqual(['c1', 'c2']);
+    expect(mains[0]!.elements[0]!.commentThread?.comments[0]?.authorId).toBeUndefined();
+    // A tab-scoped grant reads only the mains its tab uses, as for anyone holding it.
+    expect(await ids(await anonymous('GET', '/api/designs/D/components', 'SCOPED'))).toEqual([
+      'c2',
+    ]);
+    // No grant: refused as before.
+    expect((await anonymous('GET', '/api/designs/D/components')).status).toBe(400);
+    // Every write needs a caller, whatever the grant.
+    expect(
+      (await anonymous('PUT', '/api/designs/D/components/c3', 'EDIT', main('c3'))).status,
+    ).toBe(400);
+    expect(
+      (await anonymous('PATCH', '/api/designs/D/components/c1', 'EDIT', { archived: true })).status,
+    ).toBe(400);
+  });
 });
 
 describe('PUT /api/designs/:id/components/:componentId', () => {
