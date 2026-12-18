@@ -5,13 +5,13 @@ import { AiSettingsScene } from '@/editions/liveknowledge/components/illustratio
 export const metadata = helpMetadata({
   title: 'AI Settings',
   description:
-    'Choose what answers in a Knowledgebase: built-in AI, included with daily limits, or your own Claude or OpenAI key, with its provider and model.',
+    'Choose what answers in a Knowledgebase: built-in AI, included within monthly AI credits, or your own Claude or OpenAI key, with its provider and model.',
   path: '/help/knowledgebase/ai-settings/',
 });
 
 <ArticleLayout path="knowledgebase/ai-settings" title="AI Settings" description="Built-in AI is included; your own Claude or OpenAI key is optional: the choice, the key, the model and the limits." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
 
-Ask, the check for pages that disagree, drafting a page from a question and Describe to Set Up run on **built-in AI** by default. It is included with liveknowledge, needs no key and has daily limits. A team may instead add **its own key**, from Anthropic (Claude) or OpenAI, and then everything runs on that key, paid to that provider. **AI Settings** is where an Editor chooses. The choice belongs to one Knowledgebase and is the same for everyone in it.
+Ask, the check for pages that disagree, drafting a page from a question and Describe to Set Up run on **built-in AI** by default. It is included with liveknowledge, needs no key and is metered in monthly AI credits. A team may instead add **its own key**, from Anthropic (Claude) or OpenAI, and then everything runs on that key, paid to that provider. **AI Settings** is where an Editor chooses. The choice belongs to one Knowledgebase and is the same for everyone in it.
 
 <Figure caption="AI Settings with your own key: the provider, the key's state with Replace and Remove, and the model.">
   <AiSettingsScene />
@@ -35,7 +35,7 @@ Search, verifying, the page tree, import, export, agents connected over MCP and 
 
 Open the **Ask** or **Insights** tab in the footer and press **AI Settings** in the top row. Under **Which AI** there are two choices:
 
-- **Built-In AI** (the default, marked **Included**): nothing to set up. Everything runs on built-in AI, within its [daily limits](#built-in-ai-limits).
+- **Built-In AI** (the default, marked **Included**): nothing to set up. Everything runs on built-in AI, within its [AI credits](#built-in-ai-limits).
 - **Your Own Key**: then choose the provider, paste the key and pick the model, as below.
 
 Choosing **Built-In AI** while a key is saved asks first (**Use Built-In AI Instead?**). Confirm with **Use Built-In AI** and the key is removed; everything goes back to built-in AI.
@@ -74,7 +74,7 @@ The key's state now reads "Key Ending" and its last four characters, and Ask, co
 ## Replace or Remove the Key
 
 - **Replace:** paste a new key in the field and press **Replace**. The new key takes over from that moment.
-- **Remove:** press **Remove** beside the key's state and confirm **Remove the Key?** Ask and everything else that uses a model go back to built-in AI, with its daily limits. (On a server with no built-in AI, Ask stops answering until an Editor adds a key again.) Removing the key keeps the provider chosen.
+- **Remove:** press **Remove** beside the key's state and confirm **Remove the Key?** Ask and everything else that uses a model go back to built-in AI. (On a server with no built-in AI, Ask stops answering until an Editor adds a key again.) Removing the key keeps the provider chosen.
 
 If a key may have leaked, revoke it in the provider's console first, then replace it here.
 
@@ -89,19 +89,15 @@ Everything behaves the same on either provider: the same limits, the same citati
 
 ## Built-In AI Limits
 
-Built-in AI is paid for by liveknowledge, so it has daily limits (each day runs to midnight UTC):
+Built-in AI is paid for by liveknowledge, and it is metered in **AI credits** from the owner's month: 50 on Free, 500 on Pro. A question (drafting a page from a Knowledge Gap counts as one), a check for pages that disagree, a drafted page structure and a diagram from Send to Diagram cost 1 each, and a Describe to Set Up suggestion 2. The credits are the limit you meet; when the month's are used, Ask says so and you can wait for the next month, an owner can upgrade to Pro, or an Editor can add your own key. Search keeps working. Your own key spends none.
 
-- **30 questions a person a day**, across every Knowledgebase, and **100 questions a Knowledgebase a day**. Drafting a page from a Knowledge Gap counts as a question.
-- **20 checks for pages that disagree** a Knowledgebase a day.
-- **10 Describe to Set Up suggestions** a person a day.
+Behind the credits sit **abuse ceilings**, each day to midnight UTC: 500 built-in questions a person and 2,500 a Knowledgebase, there only to stop runaway use. If one is ever reached, the message says built-in AI has done all it can today.
 
-When a limit is reached, Ask says so and you can ask again tomorrow, or an Editor can add your own key. Search keeps working.
-
-With subscriptions on, each built-in operation spends **AI credits** from the owner's month instead: 50 on Free, 500 on Pro. A question, a check for pages that disagree, a drafted page structure and a diagram from Send to Diagram cost 1 each, and a Describe to Set Up suggestion 2. The credits are the limit you meet: the daily limits above become 500 a person and 2,500 questions a Knowledgebase, there only to stop runaway use. If one is ever reached, the message says built-in AI has done all it can today. Your own key spends none.
+A server with subscriptions off has no credits, so there built-in AI keeps its older daily limits instead: 30 questions a person a day across every Knowledgebase, 100 a Knowledgebase a day, 20 checks for pages that disagree a Knowledgebase a day and 10 Describe to Set Up suggestions a person a day. When one is reached, Ask says so and you can ask again tomorrow.
 
 ## Who Pays, and for What
 
-Built-in AI costs your team no money (with subscriptions on, it spends the owner's AI credits). On your own key, your team pays its provider directly, at the provider's prices, for each question asked and each structure, draft or check made. liveknowledge adds no charge. To keep spending bounded either way, a Knowledgebase answers at most 200 questions a day and one person asks at most 20 an hour. See [Ask](/help/knowledgebase/ask/#limits).
+Built-in AI costs your team no money (it spends the owner's AI credits). On your own key, your team pays its provider directly, at the provider's prices, for each question asked and each structure, draft or check made. liveknowledge adds no charge. To keep spending bounded either way, with an abuse ceiling behind the credits, a Knowledgebase answers at most 200 questions a day and one person asks at most 20 an hour. See [Ask](/help/knowledgebase/ask/#limits).
 
 What is sent for a question: the question, the conversation so far, and the passages of your pages that best match it. On built-in AI it goes to Cloudflare Workers AI, run by liveknowledge on Cloudflare. On your own key it goes to the provider you chose, whose own terms cover what it does with it.
 

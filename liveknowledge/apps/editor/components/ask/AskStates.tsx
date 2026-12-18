@@ -108,7 +108,7 @@ export function AskSignedOut({
         compact={bare}
         icon={<SignInIcon />}
         title="Sign In to Ask"
-        description="Every answer runs on an AI with daily limits, so Ask is off for anyone who is not signed in, a share link's visitor included. Search works as it is."
+        description="Every answer runs on an AI that someone pays for, so Ask is off for anyone who is not signed in, a share link's visitor included. Search works as it is."
       >
         <div className={STATE_ACTIONS} data-ask-state="signed-out">
           <a href={signInHref} className={buttonClassName({ variant: 'primary', size: 'sm' })}>
