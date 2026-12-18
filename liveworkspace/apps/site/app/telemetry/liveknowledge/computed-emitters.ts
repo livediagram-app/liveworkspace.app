@@ -268,6 +268,11 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['community', 'finding-community-documents'],
     open: SLUG_WHY,
   },
+  // The header Help of a shared surface (Snapshots, Automations, Pro, Settings, the workbench's own): its help path's last segment.
+  'packages/workbench/src/bindings.ts UI·Opened': {
+    values: SLUGS,
+    open: SLUG_WHY,
+  },
   'packages/ui/src/page-view-tracker.tsx Page·View': {
     values: ['/', '/document', '/explorer/timeline', '/help/canvas/links', '/telemetry'],
     open: 'the page path, ids and query strings stripped',

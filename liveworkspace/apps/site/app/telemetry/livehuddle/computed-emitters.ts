@@ -327,6 +327,10 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'packages/ui/src/community/CommunityHelpLink.tsx UI·Opened': {
     values: COMMUNITY_HELP_IDS,
   },
+  // The header Help of a shared surface (Snapshots, Automations, Pro, Settings, the workbench's own): its help path's last segment.
+  'packages/workbench/src/bindings.ts UI·Opened': {
+    values: EDITOR_HELP_LINK_IDS,
+  },
   'packages/ui/src/page-view-tracker.tsx Page·View': {
     values: PAGE_VIEW_PATHS,
   },
