@@ -23,14 +23,12 @@ import {
   type CustomFieldKind,
   BUILT_IN_FIELD_NAMES,
   type ItemFieldId,
-  linkTypesOf,
-  withLinkTypes,
 } from '@liveplanner/items';
 import { Select, TextArea, TextInput } from '@liveplanner/ui';
 import { SettingsToggleRowView } from '@liveworkspace/settings-ui';
 import { hasOptions, pickOf, type PickKind } from './add-field-kinds';
 import { optionsFrom } from './ChoiceOptionsEditor';
-import { LinksToPicker } from './LinksToPicker';
+import { LinkPlanField } from './cross-plan/LinkPlanPicker';
 import { FormulaEditor, type FormulaDraft } from './FormulaEditor';
 import { RollupEditor } from './RollupEditor';
 import { track } from '@/lib/telemetry';
@@ -381,14 +379,9 @@ export function CustomFieldForm({
         onChange={(e) => onChange({ label: e.target.value })}
       />
       {field.kind === 'card' ? (
-        <LinksToPicker
-          value={linkTypesOf(field)}
-          onChange={(ids) => {
-            // Both keys always, so the patch clears a list a single type no longer needs.
-            const { linkType, linkTypes } = withLinkTypes(field, ids);
-            onChange({ linkType, linkTypes });
-          }}
-        />
+        // In Plan (item-types.md "Card fields across plans"), then Links To; both keys always, so the patch clears a
+        // list a single type no longer needs.
+        <LinkPlanField field={field} onChange={onChange} />
       ) : null}
       {field.kind === 'currency' ? (
         <CurrencySelect value={field.currency} onChange={(currency) => onChange({ currency })} />

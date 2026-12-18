@@ -4,6 +4,7 @@
 // board"): a built-in field by its kind, a custom field by its kind, and the description and Long Text fields as
 // rich text.
 // Each saves as it changes.
+import { CrossPlanCardField } from './cross-plan/CrossPlanCardField';
 import { Select } from '@liveplanner/ui';
 import {
   ITEM_TYPES,
@@ -135,6 +136,21 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
   const save = (v: ItemFieldValue | undefined) => void onSave(f, v);
   // A field a newer liveplanner made (docs/specs/026-plan/item-types.md "Fields from a newer version"): read-only.
   if (custom && isNewerField(custom)) return <NewerFieldValue id={id} value={value} />;
+  // A Card field linking to another plan's cards (item-types.md "Card fields across plans"): read with the
+  // reader's own access to that plan. A Blocked By one is an Editor's to set, as below.
+  if (custom?.kind === 'card' && custom.linkPlan) {
+    return (
+      <CrossPlanCardField
+        id={id}
+        label={custom.label}
+        field={custom}
+        value={value}
+        ownerId={plan?.itemsScope?.ownerId ?? plan?.ownerId ?? ''}
+        disabled={disabled || (isBlocksField(custom) && plan?.canEdit === false)}
+        onSave={save}
+      />
+    );
+  }
   // A Card field (docs/specs/026-plan/item-types.md "Card fields"): one card of any of the types it links to.
   const linkTypes = custom?.kind === 'card' ? linkTypesOf(custom) : [];
   if (custom && linkTypes.length) {
