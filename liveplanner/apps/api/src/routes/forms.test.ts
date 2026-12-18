@@ -1020,7 +1020,9 @@ describe('reports (docs/specs/030-forms/forms.md "Report This Form")', () => {
       formReportNetworkHash(code, clientNetwork('2001:db8:1234:5600::9')),
     ]);
     // The salt is the code: the same network on another form stores another value.
-    expect(formReportNetworkHash(generateFormCode(), clientNetwork('198.51.100.1'))).not.toBe(rows[0]!['network']);
+    expect(formReportNetworkHash(generateFormCode(), clientNetwork('198.51.100.1'))).not.toBe(
+      rows[0]!['network'],
+    );
   });
 
   it('refuses a malformed report', async () => {
