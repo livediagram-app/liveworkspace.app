@@ -1977,8 +1977,12 @@ string` (the reason an Email field's send went nowhere) and `field?: true` (the 
   the event with `cardId: current.id`, so the resume goes on with the new card.
 - `automation-writes.ts`: `createCard` takes `planned.id` (else `newItemId()`) and tries `planned.key` first when
   free; `applyPlannedRun` answers `made` (the card it inserted) and writes the made card's `then` (comments, mentions,
-  Resolve Threads, emails) on it with its own url, before the triggering card's threads. `applyThreads` is the shared
+  Resolve Threads, emails) on it with its own url, before the triggering card's threads. A write refused after the
+  card is made still answers `made`, so the Audit Trail of a run with no card names it. `applyThreads` is the shared
   tail. An email with `skipped` sends nothing and makes the run Skipped; one with `field` uses the field wording.
+- `automation-run-words.ts`: the run's id, its first line, `runCardOf` (how the Audit Trail names a card, no `ref`
+  for a type with no prefix) and what a rule needs before it plans (`readsCards`, `makesCard`, `namesComments`), out
+  of `automation-runner.ts` so it stays under the file-size limit.
 - `automation-ai.ts`: `allComments` (every comment of the card's threads this plan holds, oldest first) replaces
   `latestComments`.
 - `email/templates.ts` `automationAddressEmail` takes `why?: 'field'`: the outro "You got this because your address is
@@ -2009,3 +2013,5 @@ string` (the reason an Email field's send went nowhere) and `field?: true` (the 
   or invalid), every comment sent to the AI, and Send Email after Summarise into a field reading it.
 - editor: `EmailFieldRecipient.test.tsx` (the choices, the saved `{ field }`, the hint, a gone field) and
   `IncomingWebhook.test.tsx` (the third line).
+- api edges: `automations-made-edges.test.ts` (a number taken while an AI step ran, the next free one used; a made
+  card or the triggering card refusing a thread, the card still made and named; a card whose type has no prefix).

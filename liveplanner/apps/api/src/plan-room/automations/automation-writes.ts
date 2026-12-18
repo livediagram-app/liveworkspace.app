@@ -96,7 +96,8 @@ export interface WriteDeps {
 // Skipped when nothing failed; `made`: the card a Create Card made.
 type WriteOutcome =
   | { ok: true; notes?: AutomationStepLine[]; skipped?: string; made?: Item }
-  | { ok: false; reason: string };
+  // `made`: a card the run made before a later write was refused, so the Audit Trail still names it.
+  | { ok: false; reason: string; made?: Item };
 
 // Spec "Typed-in addresses": the Audit Trail's words when the day's limit, or a count that would not read, held an
 // email back.
@@ -421,12 +422,12 @@ export async function applyPlannedRun(
       planned_.then,
       cardUrl(deps.env, deps.planId, made.id),
     );
-    if (!then.ok) return then;
+    if (!then.ok) return { ...then, made };
     if (then.notes) notes.push(...then.notes);
     skipped ??= then.skipped;
   }
   const own = await applyThreads(deps, plan, rule, card, planned, url);
-  if (!own.ok) return own;
+  if (!own.ok) return made ? { ...own, made } : own;
   if (own.notes) notes.push(...own.notes);
   skipped ??= own.skipped;
   return {
