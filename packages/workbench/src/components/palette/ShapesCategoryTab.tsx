@@ -1,37 +1,30 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { FocusEvent, PointerEvent, ReactNode } from 'react';
 import { paletteRank } from '@liveworkspace/icons';
-import type { BrowserCategory, CategoryBrowser } from './category-browser-types';
-import { ResultGroup } from './PaletteResultGroup';
+import type { CategoryBrowser } from './category-browser-types';
+import { PointerWords } from './PointerWords';
+import { createPreviewGalleryTab, type PreviewGalleryGroup } from './PreviewGalleryTab';
 import { tileCaption } from './tile-caption';
-import { PaletteSideSwitch } from './PaletteSideSwitch';
-import {
-  SHAPES_SIDE_DEFS,
-  setShapesSide,
-  shapesBySide,
-  shapesSideOf,
-  shownShapesSide,
-  useShapesSide,
-  type ShapesSide,
-} from './shapes-sides';
+import { SHAPES_SIDE_DEFS, setShapesSide, shapesBySide, useShapesSide } from './shapes-sides';
 
 // The palette's Shapes category as a gallery (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work
-// Tracker 1918): the Icons category's frame, its search with a side switch beside it (Basic | Flowchart | BPMN |
-// Other, shapes-sides), and the side's shapes under it. One search looks through every side, its results in labelled
-// groups in the switch's order. A side with no shape on this palette (BPMN outside livediagram) is not offered, and a
-// palette with one side shows no switch.
+// Trackers 1918 and 1956): the Icons and Diagrams galleries' shape, on their shared rail shell (PreviewGalleryTab over
+// PaletteCategoryRail). Its sides (Basic, Flowchart, BPMN, Other, shapes-sides) run down the left rail, each its
+// glyph, name and count (a swiping row of chips on a phone); the open side's shapes are the editor's picture tiles on
+// the right; one search above looks through every side, the rail counting each side's hits; and a footer names the
+// shape under the pointer and its key. Never a segmented control or a row of badges across the top (Thomas,
+// 2026-12-18). A side with no shape on this palette (BPMN outside livediagram) is not offered.
 
-const LABEL: Readonly<Record<ShapesSide, string>> = Object.fromEntries(
-  SHAPES_SIDE_DEFS.map((s) => [s.value, s.label]),
-) as Record<ShapesSide, string>;
-
-/** A tile as the gallery reads it: its id (which side it is on) and its words (what a search matches). */
+/** A tile as the gallery reads it: its id (which side it is on), its words (what a search and the footer read), and
+ *  its glyph and key where it has them (the rail's glyph, the footer's key). */
 export type ShapeGalleryTile = {
   id: string;
   label: string;
   caption?: string | undefined;
   description: string;
+  icon?: ReactNode;
+  shortcut?: string | undefined;
 };
 
 /** The default search, for an editor without its own: the tile's name first (exact, prefix, anywhere), then its
@@ -56,12 +49,36 @@ export function rankShapeTiles<T extends ShapeGalleryTile>(
     .map((r) => r.tile);
 }
 
+/** The gallery's groups: each side this palette has shapes on, in the rail's order, its glyph the side's own tile
+ *  (shapes-sides `glyph`), else its first. */
+export function shapesGalleryGroups<T extends ShapeGalleryTile>(
+  tiles: readonly T[],
+): PreviewGalleryGroup<T>[] {
+  return shapesBySide(tiles).map(({ side, tiles: own }) => {
+    const def = SHAPES_SIDE_DEFS.find((d) => d.value === side)!;
+    const glyph = own.find((t) => t.id === def.glyph) ?? own[0];
+    return { id: side, label: def.label, icon: glyph?.icon ?? null, items: own };
+  });
+}
+
+/** The tile a pointer or the focus is on, of those shown: the editor's tile is a button named by its label. */
+export function shapeTileAt<T extends ShapeGalleryTile>(
+  target: EventTarget | null,
+  shown: readonly T[],
+): T | null {
+  if (!(target instanceof Element)) return null;
+  const name = target.closest('button')?.getAttribute('aria-label');
+  return name ? (shown.find((t) => t.label === name) ?? null) : null;
+}
+
 /** The palette's Shapes category, made once per editor at module scope with its browse. */
 export function createShapesCategoryTab({
   PaletteCategoryBrowser,
 }: {
   PaletteCategoryBrowser: CategoryBrowser;
 }) {
+  const { PreviewGalleryTab } = createPreviewGalleryTab({ PaletteCategoryBrowser });
+
   function ShapesCategoryTab<T extends ShapeGalleryTile>({
     tiles,
     renderTiles,
@@ -74,48 +91,33 @@ export function createShapesCategoryTab({
     // The editor's tile search (its ranking by name, then its keywords); rankShapeTiles when it has none.
     search?: (query: string, tiles: readonly T[]) => T[];
   }) {
-    const [query, setQuery] = useState('');
-    const wanted = useShapesSide();
-    const bySide = shapesBySide(tiles);
-    const shown = shownShapesSide(bySide, wanted);
-    const switchable = bySide.length > 1;
-    const searching = query.trim() !== '';
-    // One group, the side's shapes: the browse shows them straight away, with no groups to pick between.
-    const categories: BrowserCategory<T>[] = shown
-      ? [{ id: shown.side, label: LABEL[shown.side], icon: null, items: shown.tiles }]
-      : [];
-    // A search's hits by side, in the switch's order, each side's in rank order; a side with no match is left out.
-    const groupsOf = (items: T[]) =>
-      bySide
-        .map(({ side }) => ({ side, items: items.filter((t) => shapesSideOf(t.id) === side) }))
-        .filter((g) => g.items.length > 0);
-    const renderItems = (items: T[]): ReactNode => {
-      if (!searching || !switchable) return renderTiles(items);
-      return (
-        <div className="flex flex-col gap-3">
-          {groupsOf(items).map(({ side, items: found }) => (
-            <ResultGroup key={side} id={side} title={LABEL[side]}>
-              {renderTiles(found)}
-            </ResultGroup>
-          ))}
-        </div>
-      );
-    };
+    const side = useShapesSide();
     return (
-      <PaletteCategoryBrowser<T>
-        // One browse across sides (not keyed by side), so its pane eases from one side's height to the next; the rail
-        // takes a new side's pane back to the top.
+      <PreviewGalleryTab<T>
         root="Shapes"
-        categories={categories}
-        search={(q) =>
-          search(
-            q,
-            bySide.flatMap((s) => s.tiles),
-          )
-        }
-        renderItems={renderItems}
-        query={query}
-        onQueryChange={setQuery}
+        things="shapes"
+        groups={shapesGalleryGroups(tiles)}
+        group={side}
+        onGroup={(id) => {
+          const def = SHAPES_SIDE_DEFS.find((d) => d.value === id);
+          if (def) setShapesSide(def.value);
+        }}
+        search={search}
+        // The editor's tiles, told which one the pointer or the focus is on for the footer: they are its own buttons,
+        // so the grid hears them as they bubble up rather than each tile being wired for it.
+        renderCards={(shown, onHover) => (
+          <div
+            onPointerOver={(e: PointerEvent) => onHover(shapeTileAt(e.target, shown))}
+            onFocus={(e: FocusEvent) => onHover(shapeTileAt(e.target, shown))}
+          >
+            {renderTiles(shown)}
+          </div>
+        )}
+        footerItem={(tile) => ({
+          name: tileCaption(tile.label, tile.caption),
+          text: <PointerWords text={tile.description} />,
+          shortcut: tile.shortcut,
+        })}
         searchInput={{
           placeholder: 'Search…',
           ariaLabel: 'Search shapes',
@@ -123,16 +125,6 @@ export function createShapesCategoryTab({
           clearDescription: 'Clear the search over every shape.',
         }}
         telemetry={{ openedType: 'ShapeGroup', searchedType: 'ShapeSearch' }}
-        things="shapes"
-        searchAccessory={
-          switchable && shown ? (
-            <PaletteSideSwitch<ShapesSide>
-              value={shown.side}
-              onChange={setShapesSide}
-              options={SHAPES_SIDE_DEFS.filter((d) => bySide.some((s) => s.side === d.value))}
-            />
-          ) : undefined
-        }
       />
     );
   }

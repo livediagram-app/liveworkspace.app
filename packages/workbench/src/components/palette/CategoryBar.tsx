@@ -59,9 +59,9 @@ const WIDTH_CLASS: Readonly<Record<number, string>> = {
   [CARD_COLUMN_PX]: 'w-[19rem]',
 };
 
-/** A gallery's flyout width (the Shapes category, docs/specs/008-canvas/canvas-and-palette.md "Shapes category"): a
- *  catalogue whose browse has one group a side, so no rail, as wide as a grid of picture tiles. */
-export const GALLERY_FLYOUT_PX = GRID_PX;
+/** A gallery's flyout width (the Shapes category, docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work
+ *  Tracker 1956): the Icons gallery's two panes, its sides down the rail and five picture tiles across beside it. */
+export const GALLERY_FLYOUT_PX = RAIL_PX;
 
 /** A gallery of previews' flyout width (livediagram's Diagrams, Work Tracker 1922): the two panes, wider than a
  *  catalogue's so its cards' pictures are big enough to read their labels. */
@@ -238,6 +238,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   divider,
   shown = null,
   scrollable = false,
+  leading = null,
   trailing = null,
   ariaLabel = 'Palette categories',
   tourAnchors = true,
@@ -253,6 +254,9 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   // A phone's strip: the bar is the part that gives way and swipes sideways, as the tile rail does, so the
   // selection mode and Search beside it stay in reach (docs/specs/007-editor/toolbar-layout.md "On a phone").
   scrollable?: boolean;
+  // Before the first category, in the same row: livediagram's Quick Pick, which leads the bar and, on a phone, swipes
+  // with it.
+  leading?: ReactNode;
   // After the last category, in the same row (a phone's strip puts the Library here, so it swipes with the bar).
   trailing?: ReactNode;
   // The toolbar's name: two bars on one strip (livehuddle's avatar palette's look and actions) each name their own.
@@ -289,6 +293,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
       {...(scrollable ? { 'data-strip-rail': '' } : {})}
       className={`flex items-center ${scrollable ? STRIP_RAIL_SCROLL : ''}`}
     >
+      {leading}
       {visible.map((c, i) => {
         const open = bar.isOpen(c.id);
         const bandChange = i > 0 && visible[i - 1]!.group !== c.group;
