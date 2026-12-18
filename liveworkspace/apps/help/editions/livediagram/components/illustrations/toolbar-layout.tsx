@@ -14,7 +14,7 @@ import {
   TopRow,
   topRowStripX,
 } from './editor-chrome';
-import { Flyout, FlyoutGroup, FlyoutTile } from './palette-flyout';
+import { Flyout, FlyoutSideSearch, FlyoutTile } from './palette-flyout';
 
 /** A Shapes tile's outline, about 18 units across, centred on the origin. */
 export function ShapeOutline({
@@ -86,7 +86,8 @@ export function ToolbarLayoutOverview() {
   );
 }
 
-/** A category open: resting on Shapes hangs its flyout under it, Basics as a grid and the optional groups as rows. */
+/** A category open: resting on Shapes hangs its gallery under it, the side switch beside its search and the Basic
+ *  shapes under them. */
 export function ToolbarCategoryFlyout() {
   const cx = stripSlot(topRowStripX(W), 'shapes');
   const fw = 252;
@@ -100,22 +101,27 @@ export function ToolbarCategoryFlyout() {
   ] as const;
   const fy = 40;
   return (
-    <Scene w={W} h={250}>
+    <Scene w={W} h={190}>
       <TopRow w={W} open="shapes" />
       <Flyout
         x={fx}
         y={fy}
         w={fw}
-        h={200}
+        h={140}
         item="shapes"
-        blurb="The basics, the flowchart vocabulary, BPMN and more."
+        blurb="The basic shapes, flowchart, BPMN and more."
       >
-        <FlyoutGroup x={fx + 10} y={fy + 46} w={fw - 20} name="Basics" />
+        <FlyoutSideSearch
+          x={fx + 10}
+          y={fy + 42}
+          w={fw - 20}
+          sides={['Basic', 'Flowchart', 'BPMN', 'Other']}
+        />
         {basics.map(([kind, label], i) => (
           <FlyoutTile
             key={kind}
             x={fx + 13 + i * 46}
-            y={fy + 54}
+            y={fy + 68}
             w={38}
             name={label}
             hover={i === 2}
@@ -123,31 +129,6 @@ export function ToolbarCategoryFlyout() {
             <ShapeOutline kind={kind} />
           </FlyoutTile>
         ))}
-        {['Flowchart', 'More Shapes', 'BPMN'].map((g, i) => {
-          const ry = fy + 116 + i * 20;
-          return (
-            <g key={g}>
-              <rect
-                x={fx + 8}
-                y={ry}
-                width={fw - 16}
-                height={16}
-                rx={4}
-                className="fill-slate-50"
-              />
-              <path
-                d={`M${fx + 15} ${ry + 5.5} l2.5 2.5 l-2.5 2.5`}
-                className="fill-none stroke-slate-500"
-                strokeWidth={1}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <Label x={fx + 23} y={ry + 8.5} size={9} weight={600} tone="body">
-                {g}
-              </Label>
-            </g>
-          );
-        })}
       </Flyout>
     </Scene>
   );

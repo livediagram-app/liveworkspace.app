@@ -170,6 +170,13 @@ export function ToolbarPalette(props: Props) {
   // The Library leaves the categories for its own button beside Search.
   const libraryTab = catalogueTabs.find((t) => t.id === 'library');
   const tabs = useMemo(() => catalogueTabs.filter((t) => t.id !== 'library'), [catalogueTabs]);
+  // The Library leaves the strip with its last item (libraries.md "Only when something is saved"): its popover closes
+  // with it, so it never springs open again on its own when an item comes back.
+  const closeLibrary = library.setOpen;
+  const libraryShown = libraryTab !== undefined;
+  useEffect(() => {
+    if (!libraryShown) closeLibrary(false);
+  }, [libraryShown, closeLibrary]);
   const toggleLibrary = (button: HTMLElement) => {
     if (library.open) return library.setOpen(false);
     search.setOpen(false);

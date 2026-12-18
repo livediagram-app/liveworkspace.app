@@ -4,7 +4,7 @@
 
 import { Scene } from '@liveworkspace/help-site/art/primitives';
 import { stripSlot, TopRow, topRowStripX } from './editor-chrome';
-import { Flyout, FlyoutGroup, FlyoutTile } from './palette-flyout';
+import { Flyout, FlyoutSideSearch, FlyoutTile } from './palette-flyout';
 
 /** A shape tile's outline, about 18 units across, centred on the origin. */
 export function ShapeOutline({
@@ -61,62 +61,29 @@ export function ShapeOutline({
   }
 }
 
-/** A category open: resting on Shapes hangs its flyout under it, its tiles in named groups. */
+/** A category open: resting on Shapes hangs its gallery under it, the side switch beside its search and the Basic
+ *  shapes under them. */
 export function ToolbarCategoryFlyout() {
   const W = 470;
   const cx = stripSlot(topRowStripX(W), 'shapes');
   const fw = 226;
   const fx = Math.round(cx - fw / 2);
-  const groups = [
-    {
-      name: 'Basics',
-      tiles: [
-        ['rectangle', 'Square'],
-        ['rounded', 'Rounded'],
-        ['ellipse', 'Circle'],
-        ['diamond', 'Diamond'],
-        ['triangle', 'Triangle'],
-      ],
-    },
-    {
-      name: 'More Shapes',
-      tiles: [
-        ['hexagon', 'Hexagon'],
-        ['star', 'Star'],
-        ['arrow', 'Arrow'],
-        ['speech', 'Speech'],
-        ['cloud', 'Cloud'],
-      ],
-    },
+  const basics = [
+    ['rectangle', 'Square'],
+    ['ellipse', 'Circle'],
+    ['diamond', 'Diamond'],
+    ['triangle', 'Triangle'],
+    ['hexagon', 'Hexagon'],
   ] as const;
   return (
-    <Scene w={W} h={240}>
+    <Scene w={W} h={190}>
       <TopRow w={W} open="shapes" />
-      <Flyout
-        x={fx}
-        y={40}
-        w={fw}
-        h={192}
-        item="shapes"
-        blurb="Boxes, circles and outlines"
-        count={24}
-      >
-        {groups.map((g, gi) => (
-          <g key={g.name}>
-            <FlyoutGroup x={fx + 10} y={84 + gi * 66} w={fw - 20} name={g.name} />
-            {g.tiles.map(([kind, name], i) => (
-              <FlyoutTile
-                key={kind}
-                x={fx + 11 + i * 41.5}
-                y={91 + gi * 66}
-                w={37}
-                name={name}
-                hover={gi === 0 && i === 1}
-              >
-                <ShapeOutline kind={kind} />
-              </FlyoutTile>
-            ))}
-          </g>
+      <Flyout x={fx} y={40} w={fw} h={140} item="shapes" blurb="Boxes, circles and outlines">
+        <FlyoutSideSearch x={fx + 10} y={82} w={fw - 20} sides={['Basic', 'Flowchart', 'Other']} />
+        {basics.map(([kind, name], i) => (
+          <FlyoutTile key={kind} x={fx + 11 + i * 41.5} y={108} w={37} name={name} hover={i === 1}>
+            <ShapeOutline kind={kind} />
+          </FlyoutTile>
         ))}
       </Flyout>
     </Scene>

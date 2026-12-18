@@ -1,10 +1,10 @@
 'use client';
 
 // The Library every editor shares (liveworkspace/docs/specs/006-media/libraries.md): one provider per editor holding
-// the person's Personal and team items, loaded the first time something needs them (the palette's Library opening, or
-// Save to Library), again on each Save to Library opening and after each change, the Save to Library dialog, and the calls the palette's Library makes.
-// Nothing is fetched for an editor session that never opens either. An app without the Library (no api) mounts none, and
-// every consumer reads null.
+// the person's Personal and team items, loaded the first time something needs them (the palette, which offers the Library
+// only once it holds an item, useLibraryHasItems; or Save to Library), again on each Save to Library opening and after
+// each change, the Save to Library dialog, and the calls the palette's Library makes. An app without the Library (no
+// api) mounts none, and every consumer reads null.
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type { LibraryItemSummary, LibraryTeam } from '@liveworkspace/media';

@@ -178,13 +178,14 @@ describe('hover intent', () => {
     fireEvent.pointerEnter(button('Shapes'), mouse);
     wait(HOVER_OPEN_MS);
     const body = flyout()!.firstElementChild!;
-    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Square' }), {
+    // The Shapes gallery's tiles are the Palette panel's own, named for what a press does.
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Add Square' }), {
       dataTransfer: { setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: '' },
     });
     fireEvent.pointerLeave(body, mouse);
     wait(HOVER_CLOSE_MS * 2);
     expect(flyout()).not.toBeNull();
-    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Square' }));
+    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Add Square' }));
     expect(flyout()).toBeNull();
   });
 
@@ -198,6 +199,34 @@ describe('hover intent', () => {
     fireEvent.pointerLeave(flyout()!.firstElementChild!, mouse);
     wait(HOVER_CLOSE_MS * 2);
     expect(flyout()).not.toBeNull();
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Shapes category": the gallery's tiles are the flyout's picture tiles, each
+// key in a cap in its corner.
+describe('the Shapes gallery’s tiles', () => {
+  it('draw as picture tiles with their keys in caps, and no cap where a tile has no key', () => {
+    show();
+    fireEvent.click(button('Shapes'), { detail: 1 });
+    const key = (name: string) =>
+      within(flyout()!)
+        .getByRole('button', { name: `Add ${name}` })
+        .querySelector('[data-tile-key]')?.textContent ?? null;
+    expect([key('Square'), key('Circle'), key('Diamond'), key('Triangle')]).toEqual([
+      'R',
+      'O',
+      'D',
+      null,
+    ]);
+    expect(within(flyout()!).getByRole('button', { name: 'Add Square' }).className).toContain(
+      'h-[72px]',
+    );
+    // A long name wraps to two lines rather than ending in an ellipsis (coordinator review of PR 2837).
+    const name = within(within(flyout()!).getByRole('button', { name: 'Add Square' })).getByText(
+      'Square',
+    );
+    expect(name?.className).toMatch(/\bline-clamp-2\b/);
+    expect(name?.className).not.toMatch(/\btruncate\b/);
   });
 });
 
@@ -229,13 +258,13 @@ describe('the keyboard', () => {
 
   it('walks the tiles with the arrows', () => {
     show();
-    fireEvent.click(button('Shapes'), { detail: 0 });
-    const square = within(flyout()!).getByRole('button', { name: 'Square' });
-    expect(document.activeElement).toBe(square);
-    fireEvent.keyDown(square, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(within(flyout()!).getByRole('button', { name: 'Circle' }));
+    fireEvent.click(button('Write'), { detail: 0 });
+    const items = () => [...flyout()!.querySelectorAll<HTMLElement>('[data-flyout-item]')];
+    expect(document.activeElement).toBe(items()[0]);
+    fireEvent.keyDown(items()[0]!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(items()[1]);
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Bubble');
+    expect(document.activeElement).toBe(items().at(-1));
   });
 
   it('hands the focus back to the category on Escape', () => {

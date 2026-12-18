@@ -4,7 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRef } from 'react';
 import { configureWorkbench, resetWorkbenchForTests } from '../../bindings';
 import { testBindings } from '../../lib/testing/bindings';
-import { CategoryBarButtons, HOVER_CLOSE_MS, HOVER_OPEN_MS, useCategoryBar } from './CategoryBar';
+import {
+  asShapesGallery,
+  CategoryBarButtons,
+  GALLERY_FLYOUT_PX,
+  HOVER_CLOSE_MS,
+  HOVER_OPEN_MS,
+  useCategoryBar,
+} from './CategoryBar';
 import { CategoryBarFlyout } from './CategoryBarFlyout';
 import { DEFAULT_HINT, TILE_HINT } from './category-flyout-items';
 import { flyoutCategoryWidthPx, type FlyoutKit } from './category-flyout-kit';
@@ -514,41 +521,9 @@ describe('hover intent across the flyout', () => {
   });
 });
 
-// What an editor's kit adds of its own: livediagram's optional groups and padded catalogue, livehuddle's carried
+// What an editor's kit adds of its own: livediagram's padded catalogue, livehuddle's carried
 // pieces and self-laid-out flyouts.
 describe('an editor’s own arrangement', () => {
-  it('lets a group draw its title and tiles itself', () => {
-    const base = testKit();
-    show({
-      kit: testKit({
-        groups: (id, tiles) =>
-          base.groups(id, tiles).map((g) =>
-            g.title === 'More'
-              ? {
-                  ...g,
-                  frame: (items) => (
-                    <div data-testid="optional">
-                      <button type="button">{g.title} (closed)</button>
-                      <div inert>{items}</div>
-                    </div>
-                  ),
-                }
-              : g,
-          ),
-      }),
-    });
-    open('Shapes');
-    const card = flyout()!;
-    // Only Basics keeps the small heading; More draws its own header row over an inert body.
-    expect([...card.querySelectorAll('h4')].map((h) => h.textContent)).toEqual(['Basics']);
-    expect(
-      within(screen.getByTestId('optional')).getByRole('button', { name: 'More (closed)' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByTestId('optional').querySelector('[inert] [data-flyout-item]'),
-    ).not.toBeNull();
-  });
-
   it('hands a catalogue its category, so the kit can wrap one its own way', () => {
     const catalogue = vi.fn((content: React.ReactNode) => (
       <div data-testid="catalogue">{content}</div>
@@ -572,5 +547,21 @@ describe('an editor’s own arrangement', () => {
     const kit = testKit();
     expect(flyoutCategoryWidthPx(kit, { id: 'avatar', tiles: null, width: 520 })).toBe(520);
     expect(flyoutCategoryWidthPx(kit, { id: 'icons', tiles: null })).not.toBe(520);
+  });
+
+  it('turns Shapes, and only Shapes, into its gallery at a grid’s width, keeping the rest of the category', () => {
+    // canvas-and-palette.md "Shapes category".
+    const shapes = { id: 'shapes', label: 'Shapes', tiles: [{ id: 'square' }] };
+    expect(asShapesGallery(shapes)).toEqual({
+      id: 'shapes',
+      label: 'Shapes',
+      tiles: null,
+      width: GALLERY_FLYOUT_PX,
+    });
+    expect(
+      flyoutCategoryWidthPx(testKit(), { id: 'shapes', tiles: null, width: GALLERY_FLYOUT_PX }),
+    ).toBe(GALLERY_FLYOUT_PX);
+    const icons = { id: 'icons', label: 'Icons', tiles: null };
+    expect(asShapesGallery(icons)).toBe(icons);
   });
 });

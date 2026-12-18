@@ -1,6 +1,6 @@
 import type { PaletteTileDef } from './palette-tile-defs';
 import { libraryLast } from '@liveworkspace/workbench/components/palette/library-last';
-import { useLibrary } from '@liveworkspace/workbench/components/library/LibraryProvider';
+import { useLibraryHasItems } from '@liveworkspace/workbench/components/library/useLibraryHasItems';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { PaletteKind } from '@/lib/palette-kind';
 import { DEFAULT_EDITOR_MODE, type EmbedProvider } from '@livedesign/design';
@@ -201,8 +201,9 @@ export function usePaletteCatalogue({
   const pages = editorMode === 'pages';
   // Logo's Draw takes this person's markers, as tiles in their colours and widths (useLogoMarkerTiles).
   const markers = useLogoMarkerTiles(pages && paletteKind === 'logo');
-  // The Library (liveworkspace/docs/specs/006-media/libraries.md) only where the editor has one.
-  const hasLibrary = useLibrary() !== null;
+  // The Library (liveworkspace/docs/specs/006-media/libraries.md "Only when something is saved") only where the editor
+  // has one, and only once it holds an item this app can place (Work Tracker 1920).
+  const hasLibrary = useLibraryHasItems();
   // The Library always last (library-last.ts).
   const categories = libraryLast(
     participant

@@ -56,6 +56,14 @@ relationship with Shapes and Write that it does not have, so where it shows (the
 **full width above the first heading**, with no band of its own. The grid has a `fullWidth` option for this, and it
 lays its glyph beside the label rather than above it.
 
+## Shapes and Icons are galleries
+
+Two categories are galleries with sides rather than lists of tiles (Work Tracker 1910, 1918): **Icons** (Icons, Tech,
+Brands, Stickers) and **Shapes** (**Basic**, **Flowchart** and **Other**). Each has a search box with a side switch beside it, opens on the side last
+used on this device, and searches every side at once, its results in labelled groups in the switch's order
+([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category" and "Icons category"). A Shapes tile
+keeps its id on its side, so a layout, Popular or a preset that names it still finds it.
+
 ## Rows, not tiles, for most categories
 
 Write, Draw, Data, Components, Concepts, Media and Devices render as **rows with a one-line blurb**, not as the

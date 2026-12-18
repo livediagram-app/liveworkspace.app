@@ -285,7 +285,7 @@ holds.
   own, such as Popular, is a tile grid.
 - **Every surface reads the layout:** the Toolbar strip, its category bar and flyouts (Diagram and Workshop:
   [The category bar](toolbar-layout.md#the-category-bar), which shows the layout without Popular, with
-  names that say what is inside, Text and Pen apart, and Workshop's session tools as Session).
+  names that say what is inside, Text and Draw apart, and Workshop's session tools as Session).
 - Draw mode shows its own tools in place of the palette, so it borrows
   Diagram's layout.
 
@@ -303,7 +303,7 @@ Docs, Website), keeping Image and Avatar; it spreads Build's tiles over two cate
 sits apart from what it is laid out in ([Toolbar layout](toolbar-layout.md#the-category-bar)); and its **Text**
 closes with the Comment panel and Action card as their own Comments group (the **Callout** left Text for the
 Card's presets on 2026-11-19, owner). Workshop's **Text** holds Text, Sticky note and Pointer note, then Table and Checklist (no Page or Annotation), its
-**Pen** leaves out **Shape Pen** and **Polygon**: a session needs none of them, and it shares Diagram's **Containers**. Workshop offers the Collaborate elements as
+**Draw** leaves out **Shape Pen** and **Polygon**: a session needs none of them, and it shares Diagram's **Containers**. Workshop offers the Collaborate elements as
 six categories, **Ask**, **Tools**, **Record**, **React**, **Selection Mode** and **Navigate**
 ("Collaborate's six" below), and offers **Data**: every chart and meter, since a session reads results
 and sets targets.
@@ -314,7 +314,7 @@ and sets targets.
 | Shapes            | yes     | yes      |
 | My shapes         | yes     | yes      |
 | Text              | yes     | yes      |
-| Pen               | yes     | yes      |
+| Draw              | yes     | yes      |
 | Build             | no      | no       |
 | C4 model          | no      | no       |
 | Containers        | yes     | yes      |

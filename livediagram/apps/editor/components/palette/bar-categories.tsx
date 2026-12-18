@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { asShapesGallery } from '@liveworkspace/workbench/components/palette/CategoryBar';
 import { barLabel } from './category-flyout-groups';
 import { withSessionCategory } from './session-category';
 import type { BarCategory } from './CategoryBar';
@@ -16,6 +17,6 @@ export function barCategoriesFor(
 ): BarCategory[] {
   const named = categories
     .filter((c) => c.id !== 'popular')
-    .map((c) => ({ ...c, label: barLabel(c.id, c.label) }));
+    .map((c) => asShapesGallery({ ...c, label: barLabel(c.id, c.label) }));
   return withSessionCategory(named, sessionBody);
 }

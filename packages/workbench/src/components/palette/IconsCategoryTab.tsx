@@ -2,18 +2,16 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 import type { BrandIconDef, StickerDef } from '@liveworkspace/icons';
-import { SegmentedToggle, SwitchRow, type SegmentedOption } from '@liveworkspace/ui';
+import { SwitchRow, type SegmentedOption } from '@liveworkspace/ui';
 import type { IconDef } from '../../lib/icon-types';
 import { searchBrandIcons } from '../../lib/brand-icons';
 import { searchTechIcons, type TechIconDef } from '../../lib/tech-icons';
 import { useBrandIcons } from '../../hooks/ui/useBrandIcons';
-import {
-  readLocalStorageValue,
-  useLocalStorageValue,
-  writeLocalStorageValue,
-} from '../../hooks/ui/useLocalStorageValue';
 import type { BrowserCategory, CategoryBrowser } from './category-browser-types';
 import { setIconDropMode, useIconDropMode } from './icon-drop-mode';
+import { createPaletteSides } from './palette-sides';
+import { ResultGroup } from './PaletteResultGroup';
+import { PaletteSideSwitch } from './PaletteSideSwitch';
 
 // The palette's Icons category (docs/specs/008-canvas/canvas-and-palette.md "Icons category"): every mark a person puts
 // on the canvas in one category, in every product and every mode (Work Tracker 1910). Four catalogues, each a side:
@@ -26,28 +24,20 @@ export type IconsSide = 'icons' | 'tech' | 'brands' | 'stickers';
 /** The sides, in the switch's order, which is also the order of the search's groups. */
 export const ICONS_SIDES: readonly IconsSide[] = ['icons', 'tech', 'brands', 'stickers'];
 
-// The side last browsed, kept in this browser so the category reopens on it. A convenience: a refused or cleared
-// storage only means it opens on Icons (useLocalStorageValue reads and writes inside try/catch).
+// The side last browsed, kept in this browser so the category reopens on it (palette-sides, the store every gallery
+// with a side switch shares). A refused or cleared storage only means it opens on Icons.
 export const ICONS_SIDE_KEY = 'palette:icons-side';
 
-const isSide = (v: string | null): v is IconsSide => ICONS_SIDES.includes(v as IconsSide);
+const ICONS_SIDE_STORE = createPaletteSides<IconsSide>(ICONS_SIDE_KEY, ICONS_SIDES);
 
 /** Which side the Icons category browses: the one last picked, Icons until then. */
-export function useIconsSide(): IconsSide {
-  const stored = useLocalStorageValue(ICONS_SIDE_KEY);
-  return isSide(stored) ? stored : 'icons';
-}
+export const useIconsSide: () => IconsSide = ICONS_SIDE_STORE.useSide;
 
 /** The side the Icons category browses, read once outside render (a cache keyed by side, a strip leaving). */
-export function readIconsSide(): IconsSide {
-  const stored = readLocalStorageValue(ICONS_SIDE_KEY);
-  return isSide(stored) ? stored : 'icons';
-}
+export const readIconsSide: () => IconsSide = ICONS_SIDE_STORE.readSide;
 
 /** Turns the Icons category to a side, for every palette showing it. */
-export function setIconsSide(side: IconsSide): void {
-  writeLocalStorageValue(ICONS_SIDE_KEY, side);
-}
+export const setIconsSide: (side: IconsSide) => void = ICONS_SIDE_STORE.setSide;
 
 // The categories that became sides, by every id they were ever asked for by: an old link, a tour, a layout's opener.
 const SIDE_OF_CATEGORY: Readonly<Record<string, IconsSide>> = {
@@ -183,20 +173,6 @@ function DropAsShapeRow() {
         Drop as Shape
       </SwitchRow>
     </div>
-  );
-}
-
-// A labelled group of search results, headed as the category flyout's own groups are.
-function ResultGroup({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    // Marked for the rail's jump links (PaletteCategoryRail `matchGroups`).
-    <section aria-label={title} data-result-group={id} className="flex flex-col gap-1.5">
-      <h4 className="flex items-center gap-2 px-1 pt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-        {title}
-        <span aria-hidden className="h-px flex-1 bg-slate-100 dark:bg-slate-800" />
-      </h4>
-      {children}
-    </section>
   );
 }
 
@@ -373,14 +349,11 @@ export function createIconsCategoryTab({
         }
         searchAccessory={
           switchable ? (
-            <SegmentedToggle
-              label="Browse"
+            // On a phone the switch takes its own full-width row under the search (PaletteSideSwitch).
+            <PaletteSideSwitch
               value={side}
               onChange={setIconsSide}
               options={SIDES.filter((o) => offers(o.value))}
-              // On a phone the switch takes its own full-width row under the search, its segments even, so the search
-              // keeps its whole width (canvas-and-palette.md "Icons category").
-              className="shrink-0 max-sm:w-full max-sm:[&>*]:flex-1 max-sm:[&>*]:basis-0 max-sm:[&_button]:w-full"
             />
           ) : undefined
         }

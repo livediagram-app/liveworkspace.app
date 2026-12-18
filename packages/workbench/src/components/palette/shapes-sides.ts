@@ -1,0 +1,131 @@
+'use client';
+
+import type { SegmentedOption } from '@liveworkspace/ui';
+import { createPaletteSides } from './palette-sides';
+
+// The Shapes category's sides (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work Tracker 1918): the
+// shape sets its gallery switches between, in the switch's order, which is also the order of a search's groups. Every
+// editor's Shapes tiles are split by these, by tile id, so a tile's id (and with it every layout, Popular pick and
+// preset that names it) never changes when it moves side.
+//
+// Adding a shape set is one entry here, before Other: its name, its line, and the tiles it holds (by id, or every id
+// with a prefix, as BPMN's). Other is last and holds whatever no set before it claims, so a new tile is never lost.
+
+export type ShapesSide = 'basic' | 'flowchart' | 'bpmn' | 'other';
+
+type ShapesSideDef = SegmentedOption<ShapesSide> & {
+  // The tiles it holds, by id, in the order it shows them.
+  tiles?: readonly string[];
+  // Every tile whose id starts with this (a notation's own tiles).
+  prefix?: string;
+};
+
+export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
+  {
+    value: 'basic',
+    label: 'Basic',
+    description: 'The everyday shapes: square, circle, diamond, triangle and hexagon.',
+    tiles: [
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'shapes:triangle',
+      'shapes:hexagon',
+      // Where a palette keeps its hand-drawn outlines and connectors in Shapes (livedocuments' slides and pages),
+      // they sit with the basics, so the arrow is still one press from the shapes it joins.
+      'tools:polygon',
+      'tools:arrow',
+      'tools:line',
+    ],
+  },
+  {
+    value: 'flowchart',
+    label: 'Flowchart',
+    description: 'Start and end, input and output, document, database and manual step.',
+    tiles: [
+      'shapes:stadium',
+      'shapes:parallelogram',
+      'shapes:document',
+      'shapes:cylinder',
+      'shapes:trapezoid',
+    ],
+  },
+  {
+    value: 'bpmn',
+    label: 'BPMN',
+    description: 'Business process notation: events, tasks, gateways, data and pools.',
+    prefix: 'bpmn:',
+  },
+  {
+    value: 'other',
+    label: 'Other',
+    description: 'Stars, clouds and speech bubbles.',
+    tiles: ['shapes:star', 'shapes:cloud', 'shapes:speech-bubble'],
+  },
+];
+
+/** The sides, in the switch's order. */
+export const SHAPES_SIDES: readonly ShapesSide[] = SHAPES_SIDE_DEFS.map((s) => s.value);
+
+const holds = (side: ShapesSideDef, id: string) =>
+  !!side.tiles?.includes(id) || (!!side.prefix && id.startsWith(side.prefix));
+
+/** The side a tile is on: the first set that claims it, else Other. */
+export function shapesSideOf(tileId: string): ShapesSide {
+  return SHAPES_SIDE_DEFS.find((s) => holds(s, tileId))?.value ?? 'other';
+}
+
+/** A palette's Shapes tiles by side, in the switch's order, each side's in its own order (its listed ids first, as
+ *  listed, then the rest as given); a side with no tile on this palette is left out. */
+export function shapesBySide<T extends { id: string }>(
+  tiles: readonly T[],
+): { side: ShapesSide; tiles: T[] }[] {
+  return SHAPES_SIDE_DEFS.flatMap((def) => {
+    const own = tiles.filter((t) => shapesSideOf(t.id) === def.value);
+    if (own.length === 0) return [];
+    const at = (t: T) => {
+      const i = def.tiles?.indexOf(t.id) ?? -1;
+      return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+    };
+    // A stable sort, so the unlisted keep their given order. A layout's group dividers (`dividerAfter`) split the
+    // old flat list into these same sets, so a side drops them.
+    return [{ side: def.value, tiles: [...own].sort((a, b) => at(a) - at(b)).map(undivided) }];
+  });
+}
+
+function undivided<T extends { id: string }>(tile: T): T {
+  if (!('dividerAfter' in tile)) return tile;
+  const { dividerAfter: _ends, ...rest } = tile as T & { dividerAfter?: boolean };
+  return rest as T;
+}
+
+// The side last browsed, kept in this browser (palette-sides): opens on Basic the first time, then on the side last
+// used, in every mode and every palette.
+export const SHAPES_SIDE_KEY = 'palette:shapes-side';
+
+const SHAPES_SIDE_STORE = createPaletteSides<ShapesSide>(SHAPES_SIDE_KEY, SHAPES_SIDES);
+
+/** Which side the Shapes category browses: the one last picked, Basic until then. */
+export const useShapesSide: () => ShapesSide = SHAPES_SIDE_STORE.useSide;
+
+/** The same, read once outside render. */
+export const readShapesSide: () => ShapesSide = SHAPES_SIDE_STORE.readSide;
+
+/** Turns the Shapes category to a side, for every palette showing it. */
+export const setShapesSide: (side: ShapesSide) => void = SHAPES_SIDE_STORE.setSide;
+
+/** The side a palette shows: the remembered one when it has tiles there, else its first side with any. */
+export function shownShapesSide<T extends { id: string }>(
+  bySide: readonly { side: ShapesSide; tiles: T[] }[],
+  wanted: ShapesSide,
+): { side: ShapesSide; tiles: T[] } | null {
+  return bySide.find((s) => s.side === wanted) ?? bySide[0] ?? null;
+}
+
+/** The tiles a palette's Shapes shows on the side remembered (the Toolbar strip's), every tile when it has one side. */
+export function shapesOnSide<T extends { id: string }>(
+  tiles: readonly T[],
+  wanted: ShapesSide,
+): T[] {
+  return shownShapesSide(shapesBySide(tiles), wanted)?.tiles ?? [];
+}

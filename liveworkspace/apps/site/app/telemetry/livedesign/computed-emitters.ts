@@ -436,7 +436,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'the rich-text command a note applied',
   },
   'apps/live/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'TechSearch', 'StickerSearch'],
+    values: ['IconSearch', 'TechSearch', 'StickerSearch', 'ShapeSearch'],
   },
   'apps/live/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
     values: ['IconGroup', 'TechGroup', 'StickerGroup'],

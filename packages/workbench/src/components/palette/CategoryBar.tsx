@@ -57,6 +57,20 @@ const WIDTH_CLASS: Readonly<Record<number, string>> = {
   [CARD_COLUMN_PX]: 'w-[19rem]',
 };
 
+/** A gallery's flyout width (the Shapes category, docs/specs/008-canvas/canvas-and-palette.md "Shapes category"): a
+ *  catalogue whose browse has one group a side, so no rail, as wide as a grid of picture tiles. */
+export const GALLERY_FLYOUT_PX = GRID_PX;
+
+/** The bar's Shapes category as its gallery (`content`, ShapesCategoryTab) rather than its tiles, at the gallery's
+ *  width. Its tiles stay the category's everywhere else (the strip, Search). */
+export function asShapesGallery<
+  C extends { id: string; tiles: unknown; width?: number | undefined },
+>(category: C): C {
+  return category.id === 'shapes'
+    ? { ...category, tiles: null, width: GALLERY_FLYOUT_PX }
+    : category;
+}
+
 /** A flyout's design width in px: a catalogue's (no tiles) two panes, a grid of picture tiles, or its cards in one
  *  column or two. The editor knows which categories lay out as cards and how many columns their count takes. */
 export function flyoutWidthPx(

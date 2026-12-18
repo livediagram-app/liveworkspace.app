@@ -263,8 +263,18 @@ describe("a renamed category's old name", () => {
     ['smart diagrams', 'concepts:pyramid'],
     ['layout', 'tools:lane'],
     ['write', 'tools:sticky'],
-    ['draw', 'tools:pencil'],
+    ['pen', 'tools:pencil'],
+    ['pen', 'tools:arrow'],
   ])('finds %s by its old name: %s', (query, tile) => {
+    expect(found(query)).toContain(tile);
+  });
+
+  // Work Tracker 1921: Pen is Draw again; its tiles answer to the name it wears now as well as the old one.
+  it.each([
+    ['draw', 'tools:pencil'],
+    ['draw', 'tools:polygon'],
+    ['draw', 'tools:highlighter'],
+  ])('finds %s by its name now: %s', (query, tile) => {
     expect(found(query)).toContain(tile);
   });
 
