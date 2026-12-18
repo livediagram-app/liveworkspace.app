@@ -13,3 +13,5 @@ One row per default applied where a spec is silent. Each code is cited in its bl
 | WLK2 | walkthroughs | recording is an Editor's; any reader plays; the recorder or an Editor deletes.       |
 | WLK3 | walkthroughs | a tab-scoped link and a Community visit see no walkthroughs.                         |
 | WLK4 | walkthroughs | a pending walkthrough is swept after an hour.                                        |
+| IMV1 | image-viewer | a swipe down closes the viewer past 96 px, or on a flick quicker than 0.5 px/ms.     |
+| IMV2 | image-viewer | the browser's Back closes the viewer on a coarse pointer only, as a phone sheet's.   |

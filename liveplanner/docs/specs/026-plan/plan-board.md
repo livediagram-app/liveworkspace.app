@@ -1126,7 +1126,7 @@ white title reads (and edits in place), with chips for its status, its days left
 with no cover gets a hero drawn from its type: its colour as a soft gradient with the type's glyph large and faint at
 the right, so it never reads as missing. Under the hero, **tiles**: Description (two tiles wide, first: the
 description's words, plain and clamped to four lines, and the card's pictures as 64 px thumbnails under them, the
-cover first, up to 4 and then "+N", with **Open Description** (or **Open Pictures** when it has pictures alone) to the
+cover first, up to 4 and then "+N", each opening the image viewer, with **Open Description** (or **Open Pictures** when it has pictures alone) to the
 tab where both are edited; none when both are empty), Progress (the rings), Dates (two tiles wide: the
 strip), People (the assignee, who else is here, made and changed with the vote), Conversation (two wide: the open
 thread count, the newest comment, **Open Conversation**), Pull requests, Files (its files, links and Sent From; the
@@ -1156,6 +1156,32 @@ Session tab's embedded card stays Command Center without the composer, as the se
 after a skeleton of the panel's frame, and Ask AI's code loads only when someone switches to it. No layout reads
 anything the plan does not already hold, except the card's history, which Work and Conversation's Chat and Card
 Story's Story and time bar read as the Activity tab does (one read per card while it is open, again as it changes).
+
+## Viewing a card's pictures
+
+Pressing (or Enter on) any picture on an open card opens it **full screen in the shared image viewer**
+([liveworkspace/docs/specs/006-media/image-viewer.md](../../../../liveworkspace/docs/specs/006-media/image-viewer.md)), drawn
+over the card's panel, which stays open under it. The pictures it opens from: an Image field's picture, a Several
+Images field's thumbnails (Designs), an Attachments row (and its menu's Open), and the Bento Hero layout's
+Description tile thumbnails. A PDF attachment still opens in the browser's own viewer in a new tab.
+
+- **The card's pictures, in order.** The viewer holds every picture the card shows, in the order the panel lays
+  them out: the type's tabs left to right, each tab's fields top to bottom, then the Details fields; within a
+  field, its own order (a Several Images field's arrangement, the Attachments list's order, PDFs left out). A tab
+  hidden by its Show When contributes nothing. Previous and next walk that list ("3 of 7"), starting at the picture
+  pressed.
+- **Names.** An Image field's picture is named by its field ("Screenshot"); a Several Images field's by its field
+  and place ("Designs 2"); an attachment by its file name. Each keeps the alt text its thumbnail had ("Designs:
+  image 2 of 5").
+- **Closing returns to the card exactly as it was**: the same tab, scroll and any typing not yet saved, with focus
+  back on the picture pressed. Escape closes the viewer alone; a second Escape closes the card.
+- **Actions**: Download saves the original under its name (an attachment's file name; an Image field's picture as
+  "{Field}.{ext}") and Open in New Tab opens the original, both read through the plan's checked image route
+  (`GET /api/images/{id}?p=` with the person's grant or share link), so a Viewer and a link visitor who only reads
+  get exactly what the share lets them read: every picture they can see, which they could already open and save.
+- **Share roles**: an Editor, a Participant and a Viewer, and a link visitor, all open the viewer and its two
+  actions; nothing in it changes the card. The type editor's sample card and a practice card open no viewer.
+- **Telemetry**: `Plan` · `Opened` · `CardImage`, once per opening (never per move).
 
 ## Option lists
 
