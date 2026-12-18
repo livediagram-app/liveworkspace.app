@@ -18,6 +18,7 @@ import { sha256Hex } from '@liveworkspace/api-schema/sha256';
 import {
   CALL_SPACE_LINK_DAYS,
   ITEM_CALL_APP,
+  ITEM_CALL_MEETING_TEMPLATE,
   ITEM_CALL_NAME_SUFFIX,
   ITEM_CALL_TEMPLATE,
   readCallInviteAsk,
@@ -111,17 +112,23 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
 
   // The Space: a Document Room of the person's own, named for the item, the item on its wall Screen (item-calls.md
   // "Starting", Work Tracker 1427). Only a link and a name: each person in the room sees it with their own access.
+  // A new Meeting (Work Tracker 1937) is the blank Space opening as a Meeting, the item its pinned tile instead.
   const name = cut(`${item.row.title || 'Untitled'}${ITEM_CALL_NAME_SUFFIX}`, NAME_MAX);
-  const screen = {
-    app: item.row.app,
-    itemId: item.row.id,
-    name: cut(item.row.title || 'Untitled', SCREEN_NAME_MAX),
-  };
+  const made = ask.meeting
+    ? { template: ITEM_CALL_MEETING_TEMPLATE, opensAs: 'meeting' as const }
+    : {
+        template: ITEM_CALL_TEMPLATE,
+        screen: {
+          app: item.row.app,
+          itemId: item.row.id,
+          name: cut(item.row.title || 'Untitled', SCREEN_NAME_MAX),
+        },
+      };
   const res = await callAppForJson(
     env,
     ITEM_CALL_APP,
     '/items/from-template',
-    { owner: person.id, folderId: null, name, template: ITEM_CALL_TEMPLATE, screen },
+    { owner: person.id, folderId: null, name, ...made },
     KIT_CREATE_TIMEOUT_MS,
   );
   const spaceId = res.ok ? res.body.id : undefined;
@@ -146,7 +153,7 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
        VALUES (?, ?, ?, ?, (SELECT code FROM share_links WHERE code = ?), 0, '[]', ?, ?, 1)`,
     ).bind(id, itemId, space.id, person.id, code, now, now),
   ]);
-  return markAndAnswer(ctx, id, space.id, item.row.app, now, fallback);
+  return markAndAnswer(ctx, id, space.id, item.row.app, now, fallback, ask.meeting);
 }
 
 // The room keeps the call's id, and from then on says who is in it. A failure leaves the call working, its count
@@ -158,13 +165,18 @@ async function markAndAnswer(
   app: string,
   now: number,
   fallback?: CallSpaceFallback,
+  meeting?: true,
 ): Promise<Response> {
   const { env } = ctx;
   const marked = await callApp(env, ITEM_CALL_APP, 'POST', `/items/${spaceId}/call`, {
     callId: id,
   });
   if (!marked.ok) console.warn('[index] call not marked', { error: marked.error });
-  console.info('[index] call started', fallback ? { app, fallback } : { app });
+  console.info('[index] call started', {
+    app,
+    ...(fallback ? { fallback } : {}),
+    ...(meeting ? { meeting } : {}),
+  });
   const row = await env.INDEX_DB.prepare(`SELECT ${CALL_COLUMNS} FROM item_calls WHERE id = ?`)
     .bind(id)
     .first<CallRow>();

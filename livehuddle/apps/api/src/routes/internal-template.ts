@@ -8,6 +8,7 @@ import {
   screenFileOfSeed,
   stampTabKind,
   withScreenFile,
+  withTabOpensAs,
 } from '@livehuddle/document';
 import {
   buildTemplateTab,
@@ -36,9 +37,11 @@ export const templateDocumentFile: TemplateFile = (template, name, options) => {
       backgroundPattern: floor.floor,
     }),
   );
+  // A new-Meeting call's Space (kits.md "The apps' door" `opensAs`, Work Tracker 1937): every tab opens as a Meeting.
+  const tabs = [first, ...floors];
   return documentToEnvelopeText(
     { id: 'template', name, presentation: null },
-    [first, ...floors],
+    options?.opensAs === 'meeting' ? tabs.map((t) => withTabOpensAs(t, 'meeting')) : tabs,
     Date.now(),
   );
 };

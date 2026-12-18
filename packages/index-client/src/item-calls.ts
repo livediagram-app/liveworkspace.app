@@ -25,6 +25,9 @@ export const ITEM_CALL_START_GRACE_MS = 120_000;
 export const ITEM_CALL_SWEEP_MAX = 50;
 /** The livehuddle template a call's Space is made from: the Document Room, its wall Screen showing the call's item. */
 export const ITEM_CALL_TEMPLATE = 'document-room';
+/** The livehuddle template a new-Meeting call's Space is made from (item-calls.md "Starting" "A new Meeting", Work
+ *  Tracker 1937): the blank Space, its one tab and Avatar Pad, asked with `opensAs: 'meeting'` so it opens as a Meeting. */
+export const ITEM_CALL_MEETING_TEMPLATE = 'blank-session';
 /** What a call's Space is called after its item's title. */
 export const ITEM_CALL_NAME_SUFFIX = ' Call';
 /** The summary page's longest body (CROSS_APP_BODY_MAX's bound) and title. */
@@ -36,6 +39,11 @@ export const ITEM_CALL_APP = 'livehuddle' as const satisfies App;
 // Your Calls Space (item-calls.md "Your Calls Space"): where a person's Call opens, when they chose one.
 /** The `all` scope's key for it (@liveworkspace/settings ALL_SETTING_KEYS): a livehuddle Space's id, absent for Default. */
 export const CALL_SPACE_SETTING = 'callSpace';
+/** The setting's value for A New Meeting for Each Call (Work Tracker 1937). No Space id can be it (an id has no `@`), so
+ *  `readCallSpaceSetting`, and every editor from before it, read it as Default: their Call starts A New Space. */
+export const CALL_SPACE_MEETING = '@meeting';
+/** Where a call opens: A New Space (null), A New Meeting (`CALL_SPACE_MEETING`), or a livehuddle Space's id. */
+export type CallPlace = string | null;
 /** Spaces Settings › Calls lists to choose from. */
 export const CALL_SPACES_LISTED = 200;
 /** Days a Calls Space's call link works after its latest call started. */
@@ -67,8 +75,8 @@ export type ItemCallsRead = { live: ItemCall | null; meetings: ItemMeeting[] };
 /** Why a start skipped the person's Calls Space: it can't be chosen now, or it is in another item's live call. */
 export type CallSpaceFallback = 'unavailable' | 'busy';
 export type ItemCallStart = { call: ItemCall; started: boolean; fallback?: CallSpaceFallback };
-/** A start's body: the person's Calls Space, when they chose one. */
-export type ItemCallAsk = { space?: string };
+/** A start's body: the person's Calls Space, when they chose one, or a new Meeting. Never both. */
+export type ItemCallAsk = { space?: string; meeting?: true };
 
 /** A Space's call, as livehuddle's editor shows it. `summaryDefault` is the host's alone. */
 export type SpaceCall = {
@@ -120,13 +128,17 @@ export function callNames(raw: readonly unknown[]): string[] {
   return out;
 }
 
-/** A start's body, or null when malformed. No body, or no `space` (or null), is a start with no Calls Space. */
+/** A start's body, or null when malformed. No body, or no `space` (or null), is a start with no Calls Space;
+ *  `meeting: true` (and no Space) is a new Meeting. */
 export function readItemCallAsk(raw: unknown): ItemCallAsk | null {
   if (raw === null || raw === undefined) return {};
   if (!isRecord(raw)) return null;
-  const { space } = raw;
+  const { space, meeting } = raw;
   // '' is Default as the setting stores it (readCallSpaceSetting), so it asks for no Space.
-  if (space === undefined || space === null || space === '') return {};
+  const none = space === undefined || space === null || space === '';
+  if (meeting !== undefined && meeting !== null)
+    return meeting === true && none ? { meeting } : null;
+  if (none) return {};
   return isId(space) ? { space } : null;
 }
 
@@ -136,6 +148,19 @@ export function readCallSpaceSetting(
 ): string | null {
   const value = prefs?.[CALL_SPACE_SETTING];
   return isId(value) ? value : null;
+}
+
+/** Where the person's Call opens, from their preferences: A New Meeting, their Calls Space, or null for Default. */
+export function readCallPlace(prefs: Readonly<Record<string, unknown>> | null): CallPlace {
+  return prefs?.[CALL_SPACE_SETTING] === CALL_SPACE_MEETING
+    ? CALL_SPACE_MEETING
+    : readCallSpaceSetting(prefs);
+}
+
+/** A start's body for a place: `{meeting: true}`, `{space}`, or none for A New Space. */
+export function itemCallAskFor(place: CallPlace): ItemCallAsk {
+  if (place === CALL_SPACE_MEETING) return { meeting: true };
+  return place ? { space: place } : {};
 }
 
 /** The toast a start that skipped the Calls Space answers with. */

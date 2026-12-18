@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CALL_SPACE_MEETING,
   CALL_SPACE_SETTING,
   callFallbackWords,
   callInProgressWords,
@@ -8,8 +9,10 @@ import {
   ITEM_CALL_INVITES_MAX,
   ITEM_CALL_NAMES_MAX,
   ITEM_CALL_SUMMARY_MAX,
+  itemCallAskFor,
   itemCallTabName,
   itemTabName,
+  readCallPlace,
   readCallInviteAsk,
   readCallPeoplePush,
   readCallSpaceSetting,
@@ -144,6 +147,34 @@ describe('your Calls Space', () => {
     const local = { callSpace: 'lh_room' };
     const server = { callSpace: '' };
     expect(readCallSpaceSetting({ ...local, ...server })).toBeNull();
+  });
+
+  it('reads a new Meeting ask, never beside a Space and only as true', () => {
+    expect(readItemCallAsk({ meeting: true })).toEqual({ meeting: true });
+    expect(readItemCallAsk({ meeting: true, space: '' })).toEqual({ meeting: true });
+    expect(readItemCallAsk({ meeting: true, space: null })).toEqual({ meeting: true });
+    expect(readItemCallAsk({ meeting: null })).toEqual({});
+    expect(readItemCallAsk({ meeting: true, space: 'lh_room' })).toBeNull();
+    expect(readItemCallAsk({ meeting: false })).toBeNull();
+    expect(readItemCallAsk({ meeting: 'yes' })).toBeNull();
+  });
+
+  it('reads A New Meeting for Each Call as a place, and as Default where only a Space is read', () => {
+    expect(CALL_SPACE_MEETING).toBe('@meeting');
+    expect(readCallPlace({ [CALL_SPACE_SETTING]: CALL_SPACE_MEETING })).toBe(CALL_SPACE_MEETING);
+    expect(readCallPlace({ callSpace: 'lh_room' })).toBe('lh_room');
+    expect(readCallPlace({ callSpace: '' })).toBeNull();
+    expect(readCallPlace({ callSpace: '@other' })).toBeNull();
+    expect(readCallPlace(null)).toBeNull();
+    // An editor from before reads only a Space: the meeting value is no id, so its Call makes A New Space.
+    expect(readCallSpaceSetting({ callSpace: CALL_SPACE_MEETING })).toBeNull();
+    expect(readItemCallAsk({ space: CALL_SPACE_MEETING })).toBeNull();
+  });
+
+  it("makes a start's body for each place", () => {
+    expect(itemCallAskFor(null)).toEqual({});
+    expect(itemCallAskFor('lh_room')).toEqual({ space: 'lh_room' });
+    expect(itemCallAskFor(CALL_SPACE_MEETING)).toEqual({ meeting: true });
   });
 
   it('says why a start skipped it', () => {

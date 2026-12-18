@@ -86,13 +86,14 @@ import type {
   PlanViewAnswer,
   PlanViewAsk,
 } from './plan-diagrams';
-import type {
-  CallInviteAsk,
-  CallSummaryAsk,
-  ItemCallAsk,
-  ItemCallStart,
-  ItemCallsRead,
-  SpaceCall,
+import {
+  itemCallAskFor,
+  type CallInviteAsk,
+  type CallPlace,
+  type CallSummaryAsk,
+  type ItemCallStart,
+  type ItemCallsRead,
+  type SpaceCall,
 } from './item-calls';
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
 import type { HomeDash, HomeLayout } from './home-dash';
@@ -579,10 +580,11 @@ export function createIndexClient({
     // Start a Call Here (item-calls.md): start the item's call (or join the live one), the item's calls for its pill and
     // Meetings, a Space's call for livehuddle's editor, and the call's summary and invites.
     // `space`: the person's Calls Space (item-calls.md "Your Calls Space"), sent only when they chose one.
-    startItemCall: (itemId: string, share?: ShareAccess | null, space?: string | null) =>
+    // `place`: A New Meeting (CALL_SPACE_MEETING), a Calls Space's id, or null for A New Space.
+    startItemCall: (itemId: string, share?: ShareAccess | null, place?: CallPlace) =>
       call<ItemCallStart>(`/items/${enc(itemId)}/calls`, {
         method: 'POST',
-        body: space ? ({ space } satisfies ItemCallAsk) : {},
+        body: itemCallAskFor(place ?? null),
         share,
       }),
     itemCalls: (itemId: string, options: RequestOptions & { share?: ShareAccess | null } = {}) =>

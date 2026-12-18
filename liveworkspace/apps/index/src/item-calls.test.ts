@@ -107,6 +107,39 @@ describe('starting a call', () => {
     expect(opened.item.access).toBe('participate');
   });
 
+  // A new Meeting (item-calls.md "Starting" "A new Meeting", Work Tracker 1937): the blank Space opening as a Meeting,
+  // made by Call like a Document Room, so it goes to the Trash when its call ends.
+  it('makes a new Meeting: the blank Space opening as a Meeting, no Screen, made by Call', async () => {
+    const { ada, doc } = await world();
+    const space = await spaceFor(ada.auth);
+    const res = await call(`/items/${doc.id}/calls`, {
+      method: 'POST',
+      auth: ada.auth,
+      body: { meeting: true },
+    });
+    expect(res.status).toBe(201);
+    const { call: made } = await body<ItemCallStart>(res);
+    expect(made).toMatchObject({ spaceId: space.id, live: true });
+    expect(h.appCalls[0]!.body).toEqual({
+      owner: 'user_ada',
+      folderId: null,
+      name: 'Retro Call',
+      template: 'blank-session',
+      opensAs: 'meeting',
+    });
+    expect(h.appCalls.some((c) => c.url.endsWith(`/items/${space.id}/call`))).toBe(true);
+    const row = h.db.sql
+      .prepare('SELECT made, chosen FROM item_calls WHERE id = ?')
+      .get(made.id) as { made: number; chosen: number };
+    expect(row).toEqual({ made: 1, chosen: 0 });
+    // A Meeting beside a Space, or a meeting that is not `true`, is a malformed start.
+    for (const bad of [{ meeting: true, space: space.id }, { meeting: 'yes' }])
+      expect(
+        (await call(`/items/${doc.id}/calls`, { method: 'POST', auth: ada.auth, body: bad }))
+          .status,
+      ).toBe(400);
+  });
+
   it('joins the live call rather than making a second one', async () => {
     const { ada, ben, doc } = await world();
     await spaceFor(ada.auth);
