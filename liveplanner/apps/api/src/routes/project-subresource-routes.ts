@@ -23,6 +23,7 @@ import { handleItemRoutes } from './item-routes';
 import { handleThreadRoutes } from './card-thread-routes';
 import { handleCardBriefRoutes } from './card-briefs-route';
 import { handleFlowRoute } from './flow-route';
+import { handleCatchUpRoute } from './catch-up-route';
 import { handleSheetRoutes } from './sheet-routes';
 import { handleItemTypeRoutes } from './item-type-routes';
 import { handlePlanRoute } from './plan-route';
@@ -243,6 +244,9 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
   // The flow charts' read (docs/specs/026-plan/plan-views.md "Flow charts").
   const flow = await handleFlowRoute(ctx);
   if (flow) return flow;
+  // Catch Up's read and AI summary (docs/specs/026-plan/catch-up.md).
+  const catchUp = await handleCatchUpRoute(ctx);
+  if (catchUp) return catchUp;
   // The sheet store (docs/specs/029-sheets/sheet-store.md).
   const sheets = await handleSheetRoutes(ctx);
   if (sheets) return sheets;

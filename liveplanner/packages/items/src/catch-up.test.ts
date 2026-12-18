@@ -1,0 +1,318 @@
+import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import {
+  CATCH_UP_DAYS_MAX,
+  CATCH_UP_FIRST_DAYS,
+  catchUpColumnOrder,
+  catchUpCountWords,
+  catchUpOf,
+  catchUpSince,
+  catchUpStartWords,
+  movedBack,
+  type CatchUpComment,
+  type CatchUpEntry,
+} from './catch-up';
+import type { Item, ItemFields } from './item';
+import type { ItemHistoryChange } from './item-history';
+import type { PlanBoardSetup } from './board-model';
+import { item } from './test-items';
+
+// Catch Up's grouping (docs/specs/026-plan/catch-up.md "The groups"): one row per card, under the first group it
+// belongs to, Finished, New, Moved Back or Blocked, Now Overdue, Discussed, Other Changes.
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+// A Thursday, 15:00 local.
+const NOW = new Date(2026, 11, 17, 15, 0).getTime();
+const SINCE = NOW - 2 * DAY;
+
+const board = (statuses: string[], done: string[] = ['done']): PlanBoardSetup =>
+  ({
+    title: 'Board',
+    columns: statuses.map((s) => ({ id: s, name: s, status: s, done: done.includes(s) })),
+    swimlaneBy: 'none',
+    cardFields: [],
+    hideWriting: false,
+  }) as unknown as PlanBoardSetup;
+
+const ORDER = catchUpColumnOrder([board(['todo', 'doing', 'review', 'done'])]);
+
+const map = (...items: Item[]) => new Map(items.map((i) => [i.id, i]));
+const entry = (it: Item, at: number, changes: ItemHistoryChange[], name = 'Sam'): CatchUpEntry => ({
+  itemId: it.id,
+  at,
+  by: { name, color: '#000' },
+  changes,
+});
+const card = (fields: ItemFields) => item({ title: 'Card', ...fields });
+const run = (
+  items: Map<string, Item>,
+  entries: CatchUpEntry[],
+  comments: CatchUpComment[] = [],
+  since = SINCE,
+) => catchUpOf({ entries, comments, items, order: ORDER, since, now: NOW });
+const groupOf = (r: ReturnType<typeof run>, id: string) =>
+  r.groups.find((g) => g.rows.some((row) => row.itemId === id))?.id;
+
+describe('catchUpColumnOrder and movedBack', () => {
+  it('reads an earlier phase as back', () => {
+    expect(movedBack(ORDER, 'done', 'doing')).toBe(true);
+    expect(movedBack(ORDER, 'doing', 'todo')).toBe(true);
+    expect(movedBack(ORDER, 'todo', 'doing')).toBe(false);
+  });
+  it('reads a column to the left in one phase as back, on the first board showing both', () => {
+    expect(movedBack(ORDER, 'review', 'doing')).toBe(true);
+    expect(movedBack(ORDER, 'doing', 'review')).toBe(false);
+  });
+  it('is never back for an unknown status, none, or no move', () => {
+    expect(movedBack(ORDER, 'ghost', 'todo')).toBe(false);
+    expect(movedBack(ORDER, null, 'todo')).toBe(false);
+    expect(movedBack(ORDER, 'todo', 'todo')).toBe(false);
+  });
+  it('skips All Cards and Archive boards, and the first board decides a phase', () => {
+    const order = catchUpColumnOrder([
+      { ...board(['x']), allCards: true },
+      board(['a', 'b']),
+      board(['b', 'a', 'c'], ['c']),
+    ]);
+    expect(order.boards).toHaveLength(2);
+    expect(order.phase.get('b')).toBe(1);
+    expect(order.phase.get('c')).toBe(2);
+    // a is Not Started and b In Progress (the first board decides), so b to a is back.
+    expect(movedBack(order, 'b', 'a')).toBe(true);
+  });
+  it('compares columns in one phase only on a board holding both', () => {
+    const order = catchUpColumnOrder([board(['t', 'x', 'y', 'd']), board(['t', 'z', 'd'])]);
+    expect(movedBack(order, 'z', 'x')).toBe(false);
+    expect(movedBack(order, 'y', 'x')).toBe(true);
+  });
+});
+
+describe('catchUpOf groups', () => {
+  it('puts a card finished and still done under Finished, and one moved back out under Other', () => {
+    const a = card({ status: 'done' });
+    const b = card({ status: 'doing' });
+    const r = run(map(a, b), [
+      entry(a, NOW - HOUR, [{ kind: 'moved', from: 'doing', to: 'done' }]),
+      entry(b, NOW - 3 * HOUR, [{ kind: 'moved', from: 'doing', to: 'done' }]),
+    ]);
+    expect(groupOf(r, a.id)).toBe('finished');
+    expect(groupOf(r, b.id)).toBe('other');
+    expect(r.counts.finished).toBe(1);
+  });
+
+  it('orders the groups and lists each card once, under its first group', () => {
+    const fin = card({ status: 'done' });
+    const made = card({ status: 'todo' });
+    const back = card({ status: 'doing' });
+    const flagged = card({ status: 'todo', flagged: true });
+    const late = card({
+      status: 'doing',
+      due: '2026-12-16',
+      assignee: { id: 'x', name: 'Ali', color: '#111' },
+    });
+    const talked = card({ status: 'todo' });
+    const edited = card({ status: 'todo' });
+    const r = run(
+      map(fin, made, back, flagged, late, talked, edited),
+      [
+        entry(fin, NOW - HOUR, [{ kind: 'created', status: 'todo' }]),
+        entry(fin, NOW - 30 * 60_000, [{ kind: 'moved', from: 'todo', to: 'done' }]),
+        entry(made, NOW - 2 * HOUR, [{ kind: 'created', status: 'todo' }]),
+        entry(back, NOW - 4 * HOUR, [{ kind: 'moved', from: 'done', to: 'doing' }]),
+        entry(flagged, NOW - 5 * HOUR, [{ kind: 'flagged' }]),
+        entry(edited, NOW - 6 * HOUR, [{ kind: 'set', field: 'priority', value: 'High' }]),
+      ],
+      [
+        { itemId: talked.id, at: NOW - HOUR, by: 'Kim' },
+        { itemId: talked.id, at: NOW - 2 * HOUR, by: 'Lee' },
+        { itemId: fin.id, at: NOW - HOUR, by: 'Kim' },
+      ],
+    );
+    expect(r.groups.map((g) => g.id)).toEqual([
+      'finished',
+      'new',
+      'back',
+      'overdue',
+      'discussed',
+      'other',
+    ]);
+    expect(groupOf(r, fin.id)).toBe('finished');
+    expect(groupOf(r, made.id)).toBe('new');
+    expect(r.groups[2]!.rows.map((x) => x.itemId)).toEqual([back.id, flagged.id]);
+    const overdue = r.groups[3]!.rows[0]!;
+    expect(overdue).toMatchObject({ itemId: late.id, who: ['Ali'], note: { kind: 'due' } });
+    const discussed = r.groups[4]!.rows[0]!;
+    expect(discussed).toMatchObject({ who: ['Kim', 'Lee'], note: { kind: 'comments', count: 2 } });
+    expect(r.groups[5]!.rows[0]!.note).toMatchObject({ kind: 'changed' });
+    expect(r.counts).toEqual({ finished: 1, new: 1, back: 2, overdue: 1, comments: 3 });
+    expect(r.cards).toBe(7);
+  });
+
+  it('notes the newest change of a group and every person once, newest first', () => {
+    const a = card({ status: 'todo' });
+    const r = run(map(a), [
+      entry(a, NOW - 3 * HOUR, [{ kind: 'set', field: 'title', value: 'A' }], 'Sam'),
+      entry(a, NOW - 2 * HOUR, [{ kind: 'set', field: 'priority', value: 'Low' }], 'Ali'),
+      entry(a, NOW - HOUR, [{ kind: 'archived' }], 'Sam'),
+    ]);
+    const row = r.groups[0]!.rows[0]!;
+    expect(row.who).toEqual(['Sam', 'Ali']);
+    expect(row.note).toEqual({ kind: 'changed', change: { kind: 'archived' } });
+    expect(row.at).toBe(NOW - HOUR);
+  });
+
+  it('keeps a card in its higher group when a lower one comes later', () => {
+    const a = card({ status: 'todo' });
+    const r = run(map(a), [
+      entry(a, NOW - 2 * HOUR, [{ kind: 'created', status: 'todo' }]),
+      entry(a, NOW - HOUR, [{ kind: 'set', field: 'title', value: 'A' }], 'Ali'),
+    ]);
+    expect(r.groups[0]!.rows[0]).toMatchObject({ who: ['Sam'], note: { kind: 'created' } });
+  });
+
+  it('notes a creation with no status, and a forward move under Other', () => {
+    const a = card({ status: 'todo' });
+    const b = card({ status: 'review' });
+    const r = run(map(a, b), [
+      entry(a, NOW - HOUR, [{ kind: 'created' }]),
+      entry(b, NOW - HOUR, [{ kind: 'moved', from: 'doing', to: 'review' }]),
+    ]);
+    expect(r.groups[0]!.rows[0]!.note).toEqual({ kind: 'created' });
+    expect(groupOf(r, b.id)).toBe('other');
+  });
+
+  it('leaves out entries and comments before the range and cards deleted for good', () => {
+    const a = card({ status: 'todo' });
+    const gone = card({ status: 'todo' });
+    const r = run(
+      map(a),
+      [entry(a, SINCE - 1, [{ kind: 'created' }]), entry(gone, NOW - HOUR, [{ kind: 'created' }])],
+      [
+        { itemId: a.id, at: SINCE - 1, by: 'Kim' },
+        { itemId: gone.id, at: NOW, by: 'Kim' },
+      ],
+    );
+    expect(r.groups).toEqual([]);
+    expect(r.counts.comments).toBe(0);
+    expect(r.cards).toBe(0);
+  });
+
+  it('reads Now Overdue only for a due day in the range, before today, on a live card not done', () => {
+    const inRange = card({ status: 'todo', due: '2026-12-15' });
+    const today = card({ status: 'todo', due: '2026-12-17' });
+    const before = card({ status: 'todo', due: '2026-12-14' });
+    const done = card({ status: 'done', due: '2026-12-16' });
+    const archived = card({ status: 'todo', due: '2026-12-16', archived: true });
+    const trashed = card({ status: 'trash', due: '2026-12-16' });
+    const noDue = card({ status: 'todo' });
+    const r = run(map(inRange, today, before, done, archived, trashed, noDue), []);
+    expect(r.groups).toHaveLength(1);
+    expect(r.groups[0]!.rows.map((x) => x.itemId)).toEqual([inRange.id]);
+    expect(r.groups[0]!.rows[0]!.who).toEqual([]);
+  });
+
+  it('lets an overdue card that was also discussed read as overdue, and a new one as new', () => {
+    const a = card({ status: 'todo', due: '2026-12-16' });
+    const b = card({ status: 'todo', due: '2026-12-16' });
+    const r = run(
+      map(a, b),
+      [entry(b, NOW - HOUR, [{ kind: 'created' }])],
+      [{ itemId: a.id, at: NOW - HOUR, by: 'Kim' }],
+    );
+    expect(groupOf(r, a.id)).toBe('overdue');
+    expect(groupOf(r, b.id)).toBe('new');
+    expect(r.counts.comments).toBe(1);
+  });
+
+  it('keeps the newest commenter first however the comments are ordered', () => {
+    const a = card({ status: 'todo' });
+    const r = run(
+      map(a),
+      [],
+      [
+        { itemId: a.id, at: NOW - HOUR, by: 'Kim' },
+        { itemId: a.id, at: NOW - 3 * HOUR, by: 'Lee' },
+        { itemId: a.id, at: NOW - 2 * HOUR, by: 'Kim' },
+      ],
+    );
+    expect(r.groups[0]!.rows[0]).toMatchObject({ at: NOW - HOUR, who: ['Kim', 'Lee'] });
+  });
+
+  it('works through 2,000 cards and 5,000 entries well inside a frame budget', () => {
+    const items: Item[] = [];
+    for (let i = 0; i < 2_000; i++)
+      items.push(card({ status: i % 3 === 0 ? 'done' : 'doing', due: '2026-12-16' }));
+    const m = map(...items);
+    const entries: CatchUpEntry[] = [];
+    for (let i = 0; i < 5_000; i++) {
+      const it = items[i % items.length]!;
+      entries.push(
+        entry(it, NOW - (i % 40) * HOUR, [
+          i % 2
+            ? { kind: 'moved', from: 'doing', to: 'done' }
+            : { kind: 'set', field: 'title', value: 'x' },
+        ]),
+      );
+    }
+    const comments: CatchUpComment[] = items.map((it, i) => ({
+      itemId: it.id,
+      at: NOW - i,
+      by: 'Kim',
+    }));
+    const ms = cpuMsOf(() =>
+      catchUpOf({ entries, comments, items: m, order: ORDER, since: NOW - 7 * DAY, now: NOW }),
+    );
+    expect(ms).toBeLessThan(cpuBudgetMs(50));
+  });
+});
+
+describe('catchUpSince', () => {
+  it('reads Last Visit from the last visit', () => {
+    expect(catchUpSince('last-visit', NOW - HOUR, NOW)).toEqual({
+      since: NOW - HOUR,
+      first: false,
+      clamped: false,
+    });
+  });
+  it('reads a first visit as the last 7 days', () => {
+    expect(catchUpSince('last-visit', null, NOW)).toEqual({
+      since: NOW - CATCH_UP_FIRST_DAYS * DAY,
+      first: true,
+      clamped: false,
+    });
+  });
+  it('clamps an old last visit to 30 days', () => {
+    expect(catchUpSince('last-visit', NOW - 90 * DAY, NOW)).toEqual({
+      since: NOW - CATCH_UP_DAYS_MAX * DAY,
+      first: false,
+      clamped: true,
+    });
+  });
+  it('reads a last visit in the future as the week, not a first visit', () => {
+    expect(catchUpSince('last-visit', NOW + DAY, NOW)).toMatchObject({ first: false });
+  });
+  it('starts Yesterday at the local midnight before today, and Last 7 Days a week back', () => {
+    expect(catchUpSince('yesterday', null, NOW).since).toBe(new Date(2026, 11, 16).getTime());
+    expect(catchUpSince('week', null, NOW).since).toBe(NOW - 7 * DAY);
+  });
+});
+
+describe('the summary words', () => {
+  it('names the start as a time today, yesterday, a weekday, else a date', () => {
+    expect(catchUpStartWords(new Date(2026, 11, 17, 9, 4).getTime(), NOW)).toBe('09:04');
+    expect(catchUpStartWords(NOW - DAY, NOW)).toBe('yesterday');
+    expect(catchUpStartWords(NOW - 2 * DAY, NOW)).toBe('Tuesday');
+    expect(catchUpStartWords(new Date(2026, 11, 3).getTime(), NOW)).toBe('3 Dec');
+    expect(catchUpStartWords(new Date(2025, 11, 3).getTime(), NOW)).toBe('3 Dec 2025');
+  });
+  it('counts the parts, leaving out zeros, singular at one', () => {
+    expect(catchUpCountWords({ finished: 9, new: 4, back: 3, overdue: 2, comments: 12 })).toBe(
+      '9 cards finished, 4 new, 3 moved back, 2 now overdue, 12 comments',
+    );
+    expect(catchUpCountWords({ finished: 0, new: 1, back: 0, overdue: 0, comments: 1 })).toBe(
+      '1 new card, 1 comment',
+    );
+    expect(catchUpCountWords({ finished: 0, new: 0, back: 0, overdue: 0, comments: 0 })).toBe('');
+  });
+});

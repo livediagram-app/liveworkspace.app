@@ -1579,6 +1579,39 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/projects/{id}/catch-up',
+    segment: 'projects',
+    tag: 'Items',
+    summary:
+      "Catch Up: every kept card history entry since a time, by anyone but the caller, newest first, at most 5,000 (`truncated` when more were kept): the card's id, when, who by name and colour (never an id), how it was made and its changes. `since` is a time in ms within the last 30 days. Anyone who may read the plan may read it; a link scoped to a tab reads only the entries of cards its tab shows.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    query: [
+      {
+        name: 'since',
+        required: true,
+        description: 'The range start, ms since 1970, within the last 30 days.',
+      },
+      ITEM_TAB_QUERY,
+    ],
+    responseSchema: 'CatchUpResponse',
+    statuses: [200, 400, 401, 403, 404, 405, 410],
+  },
+  {
+    method: 'POST',
+    path: '/projects/{id}/catch-up/summary',
+    segment: 'projects',
+    tag: 'Items',
+    summary:
+      "Catch Up's AI summary: two plain sentences on what mattered most in a range, from its counts and up to 12 cards (ids and the group each is in), whose numbers, titles and columns are read from the plan, only those the caller may see. Runs on the caller's own AI key, or their team's, unless built-in AI is picked, else on built-in AI, sharing Ask's questions a day. With Pro on, each spends an AI credit. Nothing is saved. Signed in only (a guest is refused); anyone who may read the plan.",
+    auth: 'clerk',
+    query: [ITEM_TAB_QUERY],
+    requestSchema: 'CatchUpSummaryRequest',
+    responseSchema: 'CatchUpSummaryResponse',
+    statuses: [200, 400, 401, 403, 404, 405, 410, 422, 429, 502, 503],
+  },
+  {
+    method: 'GET',
     path: '/projects/{id}/card-briefs',
     segment: 'projects',
     tag: 'Items',
