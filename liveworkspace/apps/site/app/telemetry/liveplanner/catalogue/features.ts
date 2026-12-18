@@ -644,6 +644,14 @@ export const ROADMAP_OPENED = opened(
   (t) => t === 'Roadmap',
 );
 
+// Catch Up (docs/specs/026-plan/catch-up.md "Telemetry", in the liveplanner folder): the tool opened in Tools. Never
+// the plan or its cards.
+export const CATCH_UP_OPENED = opened(
+  'Catch Up Opened',
+  'Catch Up opened in Tools, to see what other people changed on the plan since the last visit.',
+  (t) => t === 'CatchUp',
+);
+
 // Email to Board (docs/specs/026-plan/email-to-board.md "Telemetry", in the liveplanner folder): its dialog opened from
 // the tab menu.
 export const EMAIL_INTAKE_OPENED = opened(
@@ -699,6 +707,7 @@ export const PANELS_OPENED: MetricStack = {
     AUTOMATION_TEMPLATES_OPENED,
     AUTOMATION_DESCRIBE_OPENED,
     CALENDAR_FEED_OPENED,
+    CATCH_UP_OPENED,
     MY_WORK_CALENDAR_FEED_OPENED,
     ROADMAP_OPENED,
     EMAIL_INTAKE_OPENED,
