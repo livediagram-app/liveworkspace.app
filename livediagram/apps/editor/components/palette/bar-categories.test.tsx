@@ -15,8 +15,8 @@ const bar = (mode: EditorMode) =>
   );
 
 describe('the category bar’s categories', () => {
-  it('drops Popular and offers Text, Pen, Diagrams and Containers apart in Diagram', () => {
-    // My shapes is in the layout; the palette leaves it out until there is a library to place from.
+  it('drops Popular and offers Text, Draw, Diagrams and Containers apart in Diagram', () => {
+    // My shapes is in the layout; the palette leaves it out until the Library holds an item to place.
     expect(bar('diagram').map((c) => c.id)).toEqual([
       'shapes',
       'my-shapes',
@@ -30,10 +30,10 @@ describe('the category bar’s categories', () => {
   });
 
   // docs/specs/007-editor/toolbar-layout.md "What is on it": Draw holds only what a stroke or a drag makes.
-  it('keeps the words and comments out of Pen', () => {
+  it('keeps the words and comments out of Draw', () => {
     for (const mode of ['diagram', 'workshop'] as const) {
       const draw = bar(mode).find((c) => c.id === 'draw')!;
-      expect(draw.label).toBe('Pen');
+      expect(draw.label).toBe('Draw');
       for (const id of draw.tiles!.map((t) => t.id))
         expect(id, `${mode} ${id}`).toMatch(
           /^tools:(pencil|shape-pen|highlighter|polygon|arrow|line)$/,
@@ -97,7 +97,10 @@ describe('the category bar’s categories', () => {
       for (const label of labels) {
         expect(label.split(' ').length, `${mode} ${label}`).toBeLessThanOrEqual(2);
         expect(label, mode).not.toMatch(/&/);
-        expect(['Diagram', 'Draw', 'Workshop'], `${mode} ${label}`).not.toContain(label);
+        // Never the name of a mode the bar shows in. Draw is a mode too, but the bar never shows in Draw mode, and the
+        // owner named the category Draw (Work Tracker 1921; palette-top-level-categories.md "Names that say what is
+        // inside").
+        expect(['Diagram', 'Workshop'], `${mode} ${label}`).not.toContain(label);
       }
       for (const c of bar(mode).filter((x) => x.tiles))
         expect(

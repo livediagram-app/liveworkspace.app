@@ -6,6 +6,7 @@ import {
   paletteCategoryFor,
   useIconsSide,
 } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
+import { useShapesSide } from '@liveworkspace/workbench/components/palette/shapes-sides';
 import type { Element } from '@livediagram/document';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronDownIcon, EllipsisIcon, HoverCard } from '@livediagram/ui';
@@ -20,7 +21,12 @@ import {
 } from '@liveworkspace/workbench/components/palette/PaletteDropdown';
 import { CATEGORY_BANDS } from './palette-category-bands';
 import { EsPhotoStripButton } from './EsPhotoStripButton';
-import { desktopStripTileLimit, phoneStripTileLimit, stripTilesFor } from './toolbar-strip-tiles';
+import {
+  ALWAYS_MORE,
+  desktopStripTileLimit,
+  phoneStripTileLimit,
+  stripTilesFor,
+} from './toolbar-strip-tiles';
 import { useStripTileLimit } from './useStripTileLimit';
 import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -154,6 +160,13 @@ export function ToolbarPalette(props: Props) {
   // The Library leaves the categories for its own button beside Search.
   const libraryTab = catalogueTabs.find((t) => t.id === 'my-shapes');
   const tabs = useMemo(() => catalogueTabs.filter((t) => t.id !== 'my-shapes'), [catalogueTabs]);
+  // The Library leaves the strip with its last item (libraries.md "Only when something is saved"): its popover closes
+  // with it, so it never springs open again on its own when an item comes back.
+  const closeLibrary = library.setOpen;
+  const libraryShown = libraryTab !== undefined;
+  useEffect(() => {
+    if (!libraryShown) closeLibrary(false);
+  }, [libraryShown, closeLibrary]);
   const toggleLibrary = (button: HTMLElement) => {
     if (library.open) return library.setOpen(false);
     search.setOpen(false);
@@ -253,17 +266,21 @@ export function ToolbarPalette(props: Props) {
   const libraryInBar = swipe && categoryBar;
   const tileLimit = swipe ? Infinity : stripLimit;
   const categoryTiles = category?.tiles;
+  // Shapes shows the side its gallery shows, so the strip follows the switch.
+  const shapesSide = useShapesSide();
   const fitted = stripTilesFor(category?.id ?? defaultId, {
     hasImage: tileActions.hasImage,
     limit: stripLimit,
     // The category's tiles in this mode's layout (palette-layouts).
     tiles: categoryTiles,
+    shapesSide,
   });
   const { tiles, dividersAfter } = swipe
     ? stripTilesFor(category?.id ?? defaultId, {
         hasImage: tileActions.hasImage,
         limit: tileLimit,
         tiles: categoryTiles,
+        shapesSide,
       })
     : fitted;
   const { hasMore } = fitted;
@@ -291,8 +308,10 @@ export function ToolbarPalette(props: Props) {
     : openers.opened && !openers.opened.group && openedTab?.tiles
       ? openedTab
       : null;
-  // On a phone only My shapes keeps More: the swipe reaches every other category's tiles or groups.
-  const showMore = swipe ? category?.id === 'my-shapes' : hasMore;
+  // On a phone the swipe reaches every other category's tiles or groups, so only a category whose body holds more than
+  // its tiles keeps More: My shapes, and the galleries with a side switch (Icons, Shapes), whose other sides are
+  // reached only through it.
+  const showMore = swipe ? ALWAYS_MORE.has(category?.id ?? '') : hasMore;
   // The category picker, and the old category's tiles while they animate out (useToolbarStripState).
   const { leavingId, leavingGroups, leaving, switchCategory } = useCategorySwitch({
     categoryId,

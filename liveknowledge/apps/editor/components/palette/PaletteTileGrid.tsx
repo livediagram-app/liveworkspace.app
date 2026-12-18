@@ -146,10 +146,14 @@ export function PaletteTileGrid({
   tiles,
   actions,
   pendingDraw,
+  fill = false,
 }: {
   tiles: PaletteTileDef[];
   actions: PaletteTileActions;
   pendingDraw: PendingDraw | null | undefined;
+  // As many 76px columns as the width takes, from the left, 4px apart: a gallery whose width is its host's (the Shapes
+  // category's pane, five across in the category bar's flyout, three in the strip's More).
+  fill?: boolean;
 }) {
   return (
     // 3-column grid of fixed tiles (matching the Icons catalogue) so tiles
@@ -170,7 +174,13 @@ export function PaletteTileGrid({
     // in it lands on a whole pixel too; `justify-between` hands the leftover
     // width to the two gaps, which are whole pixels in every host this grid
     // renders in (the palette body, the dock popover, the strip's More).
-    <div className="grid grid-cols-[repeat(3,76px)] justify-between gap-y-1 overflow-x-hidden py-px">
+    <div
+      className={`grid ${
+        fill
+          ? 'grid-cols-[repeat(auto-fill,76px)] gap-x-1'
+          : 'grid-cols-[repeat(3,76px)] justify-between'
+      } gap-y-1 overflow-x-hidden py-px`}
+    >
       {tiles.map((def) => (
         <PaletteTile key={def.id} def={def} actions={actions} pendingDraw={pendingDraw} />
       ))}

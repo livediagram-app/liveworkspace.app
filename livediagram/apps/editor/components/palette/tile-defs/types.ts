@@ -143,7 +143,7 @@ export const TOOL_GROUPS: { id: ToolGroupId; label: string }[] = [
     // one click from the category picker rather than two inside Tools, the
     // pairing bought nothing and the combined list ran to eight rows.
     id: 'draw',
-    label: 'Pen',
+    label: 'Draw',
   },
   // Behaviour (docs/specs/009-elements/mode-button.md): elements that DO something when someone interacts
   // with them, rather than elements that say something. Last, because a

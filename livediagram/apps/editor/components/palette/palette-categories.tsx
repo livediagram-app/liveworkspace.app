@@ -80,7 +80,8 @@ export const PALETTE_CATEGORIES: {
     id: 'shapes',
     label: 'Shapes',
     group: 0,
-    description: 'Square, circle, diamond, and the flowchart shape vocabulary.',
+    // A gallery with a side switch (ShapesCategoryTab, Work Tracker 1918): Basic, Flowchart, BPMN and Other.
+    description: 'The basic shapes, the flowchart and BPMN notations, and more, a side each.',
     icon: <ShapesTabIcon />,
   },
   {
@@ -102,11 +103,15 @@ export const PALETTE_CATEGORIES: {
   },
 
   {
+    // Draw (Work Tracker 1921, owner 2026-12-18: "there's a category called pen, it really should be called draw"):
+    // what a stroke or a drag makes. Its old name stays a search alias. The id never changed. Draw mode is the mode
+    // switch's, never shown beside this category's name (the bar shows only in Diagram and Workshop), and every line
+    // that names both says which: "the Draw category", "Draw mode".
     id: 'draw',
-    label: 'Pen',
-    aliases: 'Draw',
+    label: 'Draw',
+    aliases: 'Pen',
     group: 0,
-    description: 'The gesture tools: pencil, shape pen, highlighter, polygon, and arrows.',
+    description: 'Draw by hand: the pencil, shape pen, highlighter, polygon, arrows and lines.',
     icon: <DrawTabIcon />,
   },
   {

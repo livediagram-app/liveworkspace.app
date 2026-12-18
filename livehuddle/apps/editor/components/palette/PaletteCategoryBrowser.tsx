@@ -123,7 +123,10 @@ export function PaletteCategoryBrowser<T>({
   const searchedRef = useRef(false);
   const q = query.trim();
   const matches = q ? search(q) : null;
-  const openCategory = categories.find((c) => c.id === openId) ?? null;
+  // A browse of one group (a Shapes side) has nothing to pick between: it shows that group's entries straight away,
+  // with no group grid and no breadcrumb back to one.
+  const sole = categories.length === 1 ? categories[0]! : null;
+  const openCategory = categories.find((c) => c.id === openId) ?? sole;
   const layout = useContext(BrowseLayoutContext);
   if (startGroup?.bare && openCategory) return <>{renderItems(openCategory.items)}</>;
   const onSearch = (next: string) => {
@@ -179,7 +182,13 @@ export function PaletteCategoryBrowser<T>({
         )
       ) : openCategory ? (
         <>
-          <ToolsBreadcrumb root={root} label={openCategory.label} onBack={() => setOpenId(null)} />
+          {sole ? null : (
+            <ToolsBreadcrumb
+              root={root}
+              label={openCategory.label}
+              onBack={() => setOpenId(null)}
+            />
+          )}
           {renderItems(openCategory.items)}
         </>
       ) : (

@@ -1,5 +1,6 @@
 'use client';
 
+import { asShapesGallery } from '@liveworkspace/workbench/components/palette/CategoryBar';
 import { barLabel } from './category-flyout-groups';
 import type { BarCategory } from './CategoryBar';
 
@@ -8,5 +9,5 @@ import type { BarCategory } from './CategoryBar';
 
 /** The bar's categories for a mode's palette categories. */
 export function barCategoriesFor(categories: readonly BarCategory[]): BarCategory[] {
-  return categories.map((c) => ({ ...c, label: barLabel(c.id, c.label) }));
+  return categories.map((c) => asShapesGallery({ ...c, label: barLabel(c.id, c.label) }));
 }

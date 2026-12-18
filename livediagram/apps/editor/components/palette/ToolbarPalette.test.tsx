@@ -109,7 +109,7 @@ describe('ToolbarPalette', () => {
     expect(barNames()).toEqual([
       'Shapes',
       'Text',
-      'Pen',
+      'Draw',
       'Diagrams',
       'Containers',
       // Tech and Brands are the Icons category's sides (Work Tracker 1910).
@@ -121,7 +121,7 @@ describe('ToolbarPalette', () => {
 
   it("reaches the same add-handler as the Palette from a category's flyout, and closes it", () => {
     const { h } = show();
-    fireEvent.click(within(openFlyout('Shapes')).getByRole('button', { name: 'Square' }));
+    fireEvent.click(within(openFlyout('Shapes')).getByRole('button', { name: 'Add Square' }));
     expect(h.onAddShape).toHaveBeenCalledWith('square', expect.anything());
     expect(flyout()).toBeNull();
   });
@@ -197,7 +197,7 @@ describe('ToolbarPalette', () => {
     expect(barNames()).toEqual([
       'Shapes',
       'Text',
-      'Pen',
+      'Draw',
       'Containers',
       'Ask',
       'Session',
@@ -245,7 +245,7 @@ describe('ToolbarPalette', () => {
     show({ mode: 'workshop' });
     openFlyout('Icons');
     fireEvent.click(screen.getByRole('button', { name: 'Shapes' }));
-    expect(within(flyout()!).getByRole('button', { name: 'Square' })).toBeTruthy();
+    expect(within(flyout()!).getByRole('button', { name: 'Add Square' })).toBeTruthy();
     expect(
       within(flyout()!).queryByLabelText('Search icons, tech, brands and stickers'),
     ).toBeNull();
@@ -332,9 +332,9 @@ describe('ToolbarPalette', () => {
       expect(document.querySelector('[data-toolbar-search]')).toBeNull();
     });
 
-    it('finds BPMN tiles while the Shapes flyout keeps its BPMN section closed', () => {
-      // toolbar-layout.md "Optional groups": the section's closed state hides nothing from Search.
-      expect(localStorage.getItem('livediagram:v2:palette-group-open:bpmn')).toBeNull();
+    it('finds BPMN tiles whichever side the Shapes gallery shows', () => {
+      // canvas-and-palette.md "Shapes category": the gallery opens on Basic, and its side hides nothing from Search.
+      expect(localStorage.getItem('palette:shapes-side')).toBeNull();
       show();
       const popover = openSearch();
       type(popover, 'gateway');

@@ -16,7 +16,18 @@ vi.mock('@liveworkspace/workbench/components/library/LibraryProvider', async (im
       typeof import('@liveworkspace/workbench/components/library/LibraryProvider')
     >();
   const library = {
-    state: { status: 'ready' as const, items: [], teams: [], hidden: 0, legacyWritable: false },
+    // One saved item: the palette offers the Library only once it holds something (libraries.md "Only when something
+    // is saved").
+    state: {
+      status: 'ready' as const,
+      items: [
+        { id: 'saved', scope: 'personal', teamId: null, folder: '', title: 'Saved', kinds: [] },
+      ],
+      apart: [],
+      teams: [],
+      hidden: 0,
+      legacyWritable: false,
+    },
     notice: null,
     reload: () => {},
     ensureLoaded: () => {},
@@ -190,13 +201,14 @@ describe('hover intent', () => {
     fireEvent.pointerEnter(button('Shapes'), mouse);
     wait(HOVER_OPEN_MS);
     const body = flyout()!.firstElementChild!;
-    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Square' }), {
+    // The Shapes gallery's tiles are the Palette panel's own, named for what a press does.
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Add Square' }), {
       dataTransfer: { setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: '' },
     });
     fireEvent.pointerLeave(body, mouse);
     wait(HOVER_CLOSE_MS * 2);
     expect(flyout()).not.toBeNull();
-    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Square' }));
+    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Add Square' }));
     expect(flyout()).toBeNull();
   });
 
@@ -217,7 +229,7 @@ describe('tile captions (docs/specs/007-editor/toolbar-layout.md)', () => {
   it('shows a picture tile’s caption under its icon, and a card its name', () => {
     show();
     fireEvent.click(button('Shapes'), { detail: 1 });
-    const square = within(flyout()!).getByRole('button', { name: 'Square' });
+    const square = within(flyout()!).getByRole('button', { name: 'Add Square' });
     expect(square.textContent).toContain('Square');
     fireEvent.click(button('Components'), { detail: 1 });
     expect(within(flyout()!).getAllByRole('button', { name: /Hero/ })[0]!.textContent).toContain(
@@ -253,13 +265,13 @@ describe('the keyboard', () => {
 
   it('walks the tiles with the arrows', () => {
     show();
-    fireEvent.click(button('Shapes'), { detail: 0 });
-    const square = within(flyout()!).getByRole('button', { name: 'Square' });
-    expect(document.activeElement).toBe(square);
-    fireEvent.keyDown(square, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(within(flyout()!).getByRole('button', { name: 'Circle' }));
+    fireEvent.click(button('Write'), { detail: 0 });
+    const items = () => [...flyout()!.querySelectorAll<HTMLElement>('[data-flyout-item]')];
+    expect(document.activeElement).toBe(items()[0]);
+    fireEvent.keyDown(items()[0]!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(items()[1]);
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Bubble');
+    expect(document.activeElement).toBe(items().at(-1));
   });
 
   it('hands the focus back to the category on Escape', () => {
