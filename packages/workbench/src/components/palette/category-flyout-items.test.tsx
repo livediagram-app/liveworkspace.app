@@ -151,6 +151,22 @@ describe('PictureTile and CardTile', () => {
     expect(tile.querySelector('kbd')).toBeNull();
   });
 
+  // Coordinator review of PR 2837: BPMN's "Sub-Proce..." and "Message F..." were cut off. A name wraps to two centred
+  // lines, clamped there with no ellipsis, and keeps two lines' room so a row's tiles stay one height.
+  it('wraps its name to two centred lines, clamped at two, at the tile’s one height', () => {
+    render(
+      <PictureTile aria-label="Sub-Process" picture={<svg />} name="Sub-Process" active={false} />,
+    );
+    const tile = screen.getByRole('button', { name: 'Sub-Process' });
+    const name = screen.getByText('Sub-Process');
+    expect(name.className).toMatch(/\bline-clamp-2\b/);
+    expect(name.className).toMatch(/\bmin-h-\[2\.5em\]/);
+    expect(name.className).toMatch(/\btext-center\b/);
+    expect(name.className).not.toMatch(/\btruncate\b/);
+    expect(name.className).not.toMatch(/\bwhitespace-nowrap\b/);
+    expect(tile.className).toContain('h-[72px]');
+  });
+
   it('puts an inline plate before the name, and leaves out a blurb it has none of', () => {
     render(
       <CardTile

@@ -252,7 +252,7 @@ export function pictureTileClass({
   disabled?: boolean;
   height?: string;
 }): string {
-  return `group relative flex ${height} w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500 ${
+  return `group relative flex ${height} w-full flex-col items-center justify-center gap-1 rounded-xl px-1 ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500 ${
     disabled
       ? 'cursor-not-allowed opacity-50 ring-transparent'
       : active
@@ -261,8 +261,11 @@ export function pictureTileClass({
   }`;
 }
 
-/** A picture tile's name, under its picture. */
-export const PICTURE_NAME_CLASS = 'w-full truncate text-center text-[11px] leading-tight';
+/** A picture tile's name, under its picture: up to two centred lines and clamped there, never an ellipsis for a name
+ *  that fits in two ("Sub-Process", "Message Flow"). It always keeps two lines' room, so every tile in a row is as tall
+ *  and their pictures line up; a single long word hyphenates (or breaks) rather than running out of the tile. */
+export const PICTURE_NAME_CLASS =
+  'line-clamp-2 min-h-[2.5em] w-full break-words text-center text-[11px] leading-tight hyphens-auto';
 
 /** A picture tile's key cap, in its top-right corner (none on a touch screen, which has no keys to press). */
 export function PictureTileKey({ shortcut }: { shortcut: string }) {

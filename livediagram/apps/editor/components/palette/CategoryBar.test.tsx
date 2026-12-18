@@ -222,6 +222,12 @@ describe('the Shapes gallery’s tiles', () => {
     expect(within(flyout()!).getByRole('button', { name: 'Add Square' }).className).toContain(
       'h-[72px]',
     );
+    // A long name wraps to two lines rather than ending in an ellipsis (coordinator review of PR 2837).
+    const name = within(within(flyout()!).getByRole('button', { name: 'Add Square' })).getByText(
+      'Square',
+    );
+    expect(name?.className).toMatch(/\bline-clamp-2\b/);
+    expect(name?.className).not.toMatch(/\btruncate\b/);
   });
 });
 
