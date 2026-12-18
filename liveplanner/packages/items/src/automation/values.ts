@@ -126,6 +126,9 @@ export interface ValueContext {
   webhook?: WebhookValues;
   // A run with no card (an Incoming Webhook call that named none): every `card.…` value reads nothing.
   cardless?: boolean;
+  // `{{card.comments}}`: the comment threads of the card `card` names, as text (comments-text.ts), read by the api when
+  // the rule names the value. Any other card (a branch's related card, a card the run made) reads nothing.
+  comments?: { card: string; text: string };
   // A GitHub run: the pull request that started it (absent, as Test on a Card's: its values read nothing).
   github?: PullRequestValues;
   // An Email Received run: the sender's bare address (absent, as Test on a Card's: `{{from}}` reads nothing).
@@ -180,6 +183,8 @@ function valueOf(name: string, ctx: ValueContext, iso: boolean): string {
       const due = ctx.card.fields['due'];
       return typeof due === 'string' ? day(due) : '';
     }
+    case 'card.comments':
+      return ctx.comments && ctx.comments.card === ctx.card.id ? ctx.comments.text : '';
     case 'trigger.title':
       return ctx.trigger ? itemTitle(ctx.trigger.card) : '';
     case 'trigger.key':

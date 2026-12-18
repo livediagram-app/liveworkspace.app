@@ -57,8 +57,11 @@ export const AI_TITLE_MAX = 200;
 export const AI_DESCRIPTION_MAX = 2000;
 export const AI_CHECKLIST_ROWS = 20;
 export const AI_CHECKLIST_TEXT_MAX = 120;
-export const AI_COMMENTS_MAX = 5;
+// Summarise Card reads every comment (spec "What each does"): up to 50, each cut to 400 characters, 6,000 in all, the
+// newest kept when there are more.
+export const AI_COMMENTS_MAX = 50;
 export const AI_COMMENT_TEXT_MAX = 400;
+export const AI_COMMENTS_TEXT_MAX = 6000;
 // The card type's own text and choice fields (never a link, email, phone or person): how many, and each one's cap.
 export const AI_FIELDS_MAX = 5;
 export const AI_FIELD_TEXT_MAX = 400;
@@ -239,7 +242,7 @@ export interface AiCardInput {
   column?: string;
   description?: string;
   checklist?: { text: string; done: boolean }[];
-  // Newest first, text only.
+  // Oldest first, text only.
   comments?: string[];
   // The type's filled text and choice fields, in the type's order, by their names.
   fields?: { name: string; value: string }[];
@@ -248,8 +251,9 @@ export interface AiCardInput {
 const cut = (text: string, max: number): string =>
   text.length <= max ? text : `${cutText(text, max - 1).trimEnd()}…`;
 
-// The card as the model is sent it: its title, type and column by name, description, checklist and latest comments
-// (newest first, as the caller gives them), each cut to its cap; empty parts left out. No person, id or link.
+// The card as the model is sent it: its title, type and column by name, description, checklist and comments (oldest
+// first, as the caller gives them: the newest that fit AI_COMMENTS_MAX and AI_COMMENTS_TEXT_MAX), each cut to its cap;
+// empty parts left out. No person, id or link.
 export function aiCardInput(
   card: Item,
   outline: AutomationOutline,
@@ -268,11 +272,17 @@ export function aiCardInput(
         .slice(0, AI_CHECKLIST_ROWS)
         .map((r) => ({ text: cut(r.text, AI_CHECKLIST_TEXT_MAX), done: r.done === true }))
     : [];
-  const said = comments
-    .map((c) => c.trim())
-    .filter((c) => c !== '')
-    .slice(0, AI_COMMENTS_MAX)
-    .map((c) => cut(c, AI_COMMENT_TEXT_MAX));
+  const said: string[] = [];
+  let size = 0;
+  for (let i = comments.length - 1; i >= 0 && said.length < AI_COMMENTS_MAX; i -= 1) {
+    const text = comments[i]!.trim();
+    if (text === '') continue;
+    const one = cut(text, AI_COMMENT_TEXT_MAX);
+    if (size + one.length > AI_COMMENTS_TEXT_MAX) break;
+    size += one.length;
+    said.push(one);
+  }
+  said.reverse();
   const fields: { name: string; value: string }[] = [];
   for (const def of type.custom ?? []) {
     if (fields.length >= AI_FIELDS_MAX) break;
@@ -324,8 +334,8 @@ const DATA_RULE =
 const SYSTEM: Readonly<Record<AutomationAiTask, string>> = {
   summarise:
     `You summarise one card of a project planner. ${DATA_RULE} Its "card" holds the card's title, type, column, ` +
-    'description, checklist, latest comments and its own fields by name. Reply with JSON only, {"summary": string}: plain text of at most ' +
-    `${AUTOMATION_AI_SUMMARY_MAX} characters, saying what the card is about, where it stands and what is left. ` +
+    'description, checklist, comments (oldest first) and its own fields by name. Reply with JSON only, {"summary": string}: plain text of at most ' +
+    `${AUTOMATION_AI_SUMMARY_MAX} characters, saying what the card is about, where it stands, what was done (as its comments tell) and what is left. ` +
     "Write it in English, unless the card's own text (its title, description and fields) is plainly written in one other language: then " +
     'write it in that language. Never translate into a language the card does not use. No markup, no links, no ' +
     'names of people.',

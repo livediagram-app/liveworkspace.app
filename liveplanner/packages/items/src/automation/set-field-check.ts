@@ -2,8 +2,9 @@
 // automations.md "Actions"; blueprint automations.md "Files"). A Checkbox field (Flagged and Archived too) is set to
 // Yes or No, or from a value filled in or another field: any other text, a number, a day or a list is refused,
 // naming the field and the step, as readRuleBody refuses a part. A Create Card's fields are checked against its card
-// type too (automations.md "Create Card's Description and fields"). The api reads the plan's types only for a rule
-// that holds a Set Field or a Create Card that sets fields. Pure.
+// type too (automations.md "Create Card's Description and fields"), and a Send Email to a card's field goes to an
+// Email field (automations.md "An Email field of the card"). The api reads the plan's types only for a rule that holds
+// a Set Field, a Create Card that sets fields or a Send Email to a field. Pure.
 
 import type { ItemTypeDef } from '../item-types';
 import { typeFieldLabel } from '../built-in-field-labels';
@@ -35,10 +36,46 @@ const createsWithFields = (steps: readonly AutomationStep[]) =>
     s.kind === 'create_card' && s.fields?.length ? [{ a: s, path: `steps.${i}` }] : [],
   );
 
-/** Whether the rule holds a Set Field anywhere, or a Create Card that sets fields (so its save reads the plan's
- *  types). */
+// Each Send Email to a card's field, with its path, anywhere in the rule.
+function emailFieldsOf(steps: readonly AutomationStep[]): { field: string; path: string }[] {
+  const out: { field: string; path: string }[] = [];
+  const add = (a: AutomationStep, path: string) => {
+    if (a.kind === 'email' && 'field' in a.to)
+      out.push({ field: a.to.field, path: `${path}.to.field` });
+  };
+  steps.forEach((s, i) => {
+    if (s.kind === 'if') {
+      s.then.forEach((a, j) => add(a, `steps.${i}.then.${j}`));
+      s.else.forEach((a, j) => add(a, `steps.${i}.else.${j}`));
+    } else if (s.kind === 'for') s.then.forEach((a, j) => add(a, `steps.${i}.then.${j}`));
+    else add(s, `steps.${i}`);
+  });
+  return out;
+}
+
+/** Whether the rule holds a Set Field anywhere, a Create Card that sets fields or a Send Email to a card's field (so
+ *  its save reads the plan's types). */
 export const ruleSetsFields = (rule: AutomationRuleBody): boolean =>
-  setFieldsOf(rule.steps).length > 0 || createsWithFields(rule.steps).length > 0;
+  setFieldsOf(rule.steps).length > 0 ||
+  createsWithFields(rule.steps).length > 0 ||
+  emailFieldsOf(rule.steps).length > 0;
+
+/** The first Send Email to a card's field that names a field of the plan that is no Email field, as a refusal; null
+ *  when each is one. A field the plan lacks is attention's, not a refusal. */
+export function emailFieldRefusal(
+  rule: AutomationRuleBody,
+  types: readonly Pick<ItemTypeDef, 'custom'>[],
+): { path: string; message: string } | null {
+  for (const { field, path } of emailFieldsOf(rule.steps)) {
+    const def = types.flatMap((t) => t.custom ?? []).find((f) => f.id === field);
+    if (def && def.kind !== 'email')
+      return {
+        path,
+        message: `${def.label} is not an Email field: Send Email goes to an Email field`,
+      };
+  }
+  return null;
+}
 
 const KINDS_SAID = CREATE_FIELD_KINDS.map((k) => CREATE_FIELD_KIND_WORDS[k]);
 const SETS = `Create Card sets ${KINDS_SAID.slice(0, -1).join(', ')} and ${KINDS_SAID.at(-1)} fields`;
@@ -85,5 +122,5 @@ export function setFieldRefusal(
       message: `${def?.label ?? typeFieldLabel(undefined, a.field)} is a Checkbox: set it to Yes or No`,
     };
   }
-  return createFieldRefusal(rule, types);
+  return createFieldRefusal(rule, types) ?? emailFieldRefusal(rule, types);
 }

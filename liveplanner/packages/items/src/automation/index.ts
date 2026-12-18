@@ -32,3 +32,4 @@ export * from './ai-draft';
 export * from './set-field-check';
 export * from './create-fields';
 export * from './summary';
+export * from './comments-text';

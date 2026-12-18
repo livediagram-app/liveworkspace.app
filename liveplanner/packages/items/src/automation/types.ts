@@ -254,8 +254,10 @@ export type AutomationAssignee =
   // People in turn: 2 to 10 person ids, in order; the rule keeps its place.
   | { rotate: string[] };
 export type AutomationRecipient = { assignee: true } | { trigger: true } | { person: string };
-// Send Email's: a person as above, or 1 to 10 typed-in addresses (lower case, each once; email-addresses.ts).
-export type AutomationEmailRecipient = AutomationRecipient | { addresses: string[] };
+// Send Email's: a person as above, 1 to 10 typed-in addresses (lower case, each once; email-addresses.ts), or the
+// address an Email field of the card holds (by the field's id; automations.md "An Email field of the card").
+export type AutomationEmailRecipient =
+  AutomationRecipient | { addresses: string[] } | { field: string };
 
 // One field a Create Card sets on the new card: a custom field id and its text (values allowed).
 export type AutomationCreateField = { field: string; text: string };
@@ -396,6 +398,7 @@ export const AUTOMATION_VALUE_NAMES = [
   'card.assignee',
   'card.column',
   'card.due',
+  'card.comments',
   'person',
   'now.date',
   'card.key',
@@ -403,6 +406,8 @@ export const AUTOMATION_VALUE_NAMES = [
   'now',
 ] as const;
 export type AutomationValueName = (typeof AUTOMATION_VALUE_NAMES)[number];
+// `{{card.comments}}`'s most characters, so it fits an email body beside other text (spec "Values").
+export const AUTOMATION_COMMENTS_VALUE_MAX = 1500;
 // The values only a branch's text may hold: the card that started the rule, beside `card.…` (the related card).
 export const AUTOMATION_BRANCH_VALUE_NAMES = [
   'trigger.title',
@@ -441,6 +446,7 @@ export const AUTOMATION_VALUE_LABELS: Record<AutomationValueName, string> = {
   'card.assignee': 'Assignee',
   'card.column': 'Column',
   'card.due': 'Due Date',
+  'card.comments': 'Comments',
   person: 'Who Did It',
   'now.date': 'Today',
   'card.key': 'Card Number',

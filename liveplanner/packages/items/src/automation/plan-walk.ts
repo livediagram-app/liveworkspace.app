@@ -40,20 +40,43 @@ export interface PlanActionsContext extends ConditionContext {
   email?: string;
   // A Form Response run: the response's answers as text by question, for `{{answer.<Question>}}`.
   answers?: Record<string, string>;
+  // The id and number the run's Create Card gives the card it makes, so the steps after it (which act on that card:
+  // spec "Steps build on each other") name it in `{{card.key}}`, `{{card.url}}` and their lines. Absent (a rule that
+  // makes no card, a pure test), the card reads no id and no number until it is made.
+  made?: { id: string; key: number };
+  // `{{card.comments}}` of the card it names (values.ts).
+  comments?: { card: string; text: string };
 }
 
-// The card a Create Card makes: its type, its column (absent: the type's Default State) and fields.
+// What the steps after a Create Card did on the card it made, written on it once it is made.
+export interface PlannedThreads {
+  comments: string[];
+  emails: PlannedEmail[];
+  mentions: PlannedMention[];
+  resolve: boolean;
+}
+
+// The card a Create Card makes: its type, its column (absent: the type's Default State) and fields, as the steps after
+// it left them (spec "Steps build on each other"); the id and number it takes (`PlanActionsContext.made`), and the
+// threads and emails those steps start on it.
 export interface PlannedCard {
   type: string;
   status?: string;
   fields: ItemFields;
+  id?: string;
+  key?: number;
+  then?: PlannedThreads;
 }
 
 // An email to send: the person it goes to (null: nobody, so none is sent), or the typed-in addresses it goes to
 // (spec "Typed-in addresses"), its subject and body, filled in.
+// `field`: the address came from an Email field of the card (spec "An Email field of the card"); `skipped`: the reason
+// such a send goes nowhere (the field empty, not an address, or not on the card's type), which makes the run Skipped.
 export interface PlannedEmail {
   to: ItemPerson | null;
   addresses?: string[];
+  field?: true;
+  skipped?: string;
   subject: string;
   body: string;
 }
@@ -245,8 +268,16 @@ export class Plan {
   }
 }
 
-// What one card's walk reads: the run's context, the card's type and its values.
-export type Walk = { plan: Plan; ctx: PlanActionsContext; type: ItemTypeDef; values: ValueContext };
+// What one card's walk reads: the run's context, the card's type and its values. `made`: the walk moved onto the card
+// a Create Card made (spec "Steps build on each other"); `from` is the triggering card's plan, whose patch and threads
+// stay the segment's own, and `card` the planned card, finished from `plan` when the segment is cut.
+export type Walk = {
+  plan: Plan;
+  ctx: PlanActionsContext;
+  type: ItemTypeDef;
+  values: ValueContext;
+  made?: { card: PlannedCard; from: Plan };
+};
 
 export const walkOf = (card: Item, run: Run, ctx: PlanActionsContext, prefix = ''): Walk => {
   const type = typeIn(ctx.outline.types, card.type);
@@ -266,6 +297,7 @@ export const walkOf = (card: Item, run: Run, ctx: PlanActionsContext, prefix = '
     ...(ctx.github ? { github: ctx.github } : {}),
     ...(ctx.email ? { email: ctx.email } : {}),
     ...(ctx.answers ? { answers: ctx.answers } : {}),
+    ...(ctx.comments ? { comments: ctx.comments } : {}),
   };
   return { plan, ctx, type, values };
 };
