@@ -50,7 +50,11 @@ describe('the category bar’s categories', () => {
     const inPopovers = cats
       .find((c) => c.id === 'layout')!
       .tiles!.flatMap((t) => (t.variants ?? []).map((v) => v.id));
-    const placed = [...ids('layout'), ...ids('concepts'), ...inPopovers];
+    // Diagrams is its gallery on the bar (no tiles of its own there): its tiles are the layout's.
+    const concepts = paletteCategoriesFor('diagram')
+      .find((c) => c.id === 'concepts')!
+      .tiles!.map((t) => t.id);
+    const placed = [...ids('layout'), ...concepts, ...inPopovers];
     expect(cats.map((c) => c.id)).not.toContain('build');
     expect(cats.map((c) => c.id)).not.toContain('diagrams');
     for (const tile of tilesForCategory('build'))
@@ -61,12 +65,22 @@ describe('the category bar’s categories', () => {
   });
 
   it('heads the Diagram flyouts’ groups', () => {
-    const groups = (id: string) =>
-      flyoutGroups(id, bar('diagram').find((c) => c.id === id)!.tiles!).map((g) => g.title);
+    const tilesOf = (id: string) =>
+      bar('diagram').find((c) => c.id === id)!.tiles ??
+      paletteCategoriesFor('diagram').find((c) => c.id === id)!.tiles!;
+    const groups = (id: string) => flyoutGroups(id, tilesOf(id)).map((g) => g.title);
     expect(groups('write')).toEqual(['Words', 'Notes', 'Comments']);
     expect(groups('draw')).toEqual(['Pens', 'Outlines', 'Connectors']);
     expect(groups('layout')).toEqual(['Grouping', 'Parts', 'Pictures', 'Files']);
     expect(groups('concepts')).toEqual(['Structures', 'Layers', 'Process', 'Relationships']);
+  });
+
+  // docs/specs/010-palette/palette-top-level-categories.md "Diagrams" (Work Tracker 1922): its flyout is its gallery.
+  it('shows Diagrams as its gallery of previews rather than its tiles', () => {
+    const diagrams = bar('diagram').find((c) => c.id === 'concepts')!;
+    expect(diagrams.label).toBe('Diagrams');
+    expect(diagrams.tiles).toBeNull();
+    expect(bar('diagram').find((c) => c.id === 'layout')!.tiles).not.toBeNull();
   });
 
   it('gathers Workshop’s session tools into Session, Ask keeping its own button', () => {

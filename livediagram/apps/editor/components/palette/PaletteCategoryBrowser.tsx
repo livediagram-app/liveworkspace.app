@@ -96,6 +96,12 @@ type Props<T> = {
   matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
   // A row at the bottom of the items side: the Icons category's Drop as Shape switch (IconsCategoryTab).
   itemsFooter?: ReactNode;
+  // The open group, kept by the host (the Diagrams gallery remembers it on this device), and told of each change.
+  // Absent, the browse keeps its own (BrowseStartGroup, BrowseMemory).
+  openId?: string | null;
+  onOpen?: (id: string) => void;
+  // The rail's taller pane, for preview cards (PaletteCategoryRail `tall`).
+  tall?: boolean;
 };
 
 export function PaletteCategoryBrowser<T>({
@@ -114,17 +120,22 @@ export function PaletteCategoryBrowser<T>({
   searchAccessory,
   matchGroups,
   itemsFooter,
+  openId: hostOpenId,
+  onOpen,
+  tall,
 }: Props<T>) {
   // null = the category grid. Opening the tab starts there, so you see every
   // category at once rather than one arbitrary group's contents; a strip's group tile opens on its group.
   // A host's remembered group comes next (BrowseMemory).
   const startGroup = useContext(BrowseStartGroup);
   const memory = useContext(BrowseMemoryContext);
-  const [openId, setOpenIdState] = useState<string | null>(
+  const [ownOpenId, setOpenIdState] = useState<string | null>(
     startGroup?.id ?? memory?.get(root) ?? null,
   );
+  const openId = hostOpenId !== undefined ? hostOpenId : ownOpenId;
   const setOpenId = (id: string | null) => {
     setOpenIdState(id);
+    if (id !== null) onOpen?.(id);
     // A bare group popover is the strip's own way between groups, not a visit to remember.
     if (!startGroup?.bare) memory?.set(root, id);
   };
@@ -166,6 +177,7 @@ export function PaletteCategoryBrowser<T>({
         searchAccessory={searchAccessory}
         matchGroups={matchGroups}
         itemsFooter={itemsFooter}
+        tall={tall}
       />
     );
   return (

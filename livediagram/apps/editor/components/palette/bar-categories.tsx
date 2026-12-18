@@ -10,6 +10,13 @@ import type { BarCategory } from './CategoryBar';
 // categories: no Popular (every category is one press away, so a pick from across them adds nothing), every name in
 // one word, and Workshop's session tools gathered into Session.
 
+/** The bar's Diagrams category as its gallery of previews (`content`, DiagramsCategoryTab, Work Tracker 1922) rather
+ *  than its tiles: a catalogue, so its flyout is the two panes' width, its groups down the rail. Its tiles stay the
+ *  category's everywhere else (Search, the Palette panel's layouts). */
+export function asDiagramsGallery<C extends { id: string; tiles: unknown }>(category: C): C {
+  return category.id === 'concepts' ? { ...category, tiles: null } : category;
+}
+
 /** The bar's categories for a mode's palette categories. `sessionBody` draws Session's browse. */
 export function barCategoriesFor(
   categories: readonly BarCategory[],
@@ -17,6 +24,6 @@ export function barCategoriesFor(
 ): BarCategory[] {
   const named = categories
     .filter((c) => c.id !== 'popular')
-    .map((c) => asShapesGallery({ ...c, label: barLabel(c.id, c.label) }));
+    .map((c) => asDiagramsGallery(asShapesGallery({ ...c, label: barLabel(c.id, c.label) })));
   return withSessionCategory(named, sessionBody);
 }
