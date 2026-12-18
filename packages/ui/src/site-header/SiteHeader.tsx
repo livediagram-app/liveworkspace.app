@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import { BuildWithAiLink } from '../BuildWithAiLink';
+import { ConsentBar } from '../consent/ConsentBar';
 
 // The public site header shared by a product's marketing landing page, its help centre and the
 // dashboard, so they read as one product. The logo on the left (hover it for liveworkspace's other
@@ -35,6 +36,9 @@ import { BuildWithAiLink } from '../BuildWithAiLink';
 // Without it (help, the dashboard, a Community) the bar carries the Explorer link (ExplorerLink) left of Start
 // Blank: a quiet link for a visitor, the filled Open Explorer for someone signed in. The header has no
 // Choose Template (Work Tracker 1317): the wizard, the hero and the template pages lead to templates.
+//
+// Above the bar, the cookie choice (ConsentBar, liveworkspace/docs/specs/008-telemetry/telemetry.md "Consent first"),
+// shown only until the visitor chooses, or when the footer's Cookie settings opens it again.
 //
 // `account` ends the bar with the signed-in person's account menu (SiteAccount; marketing pages only,
 // docs/specs/019-marketing/marketing-site.md "Header"). A visitor sees nothing there.
@@ -105,6 +109,8 @@ export function createSiteHeader<Surface extends string, Site extends string>(
   }: SiteHeaderProps<Surface>) {
     return (
       <>
+        {/* The cookie choice, above the bar and in the page's flow (telemetry.md "Consent first"). */}
+        <ConsentBar />
         <header className="sticky top-0 z-50 h-18 border-y border-slate-200/70 bg-slate-50/80 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/80 [view-transition-name:site-header]">
           {/* gap-* guarantees breathing room between the left cluster and the CTA
               even when justify-between collapses to zero on a narrow phone (where

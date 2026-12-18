@@ -3,6 +3,7 @@ import { PLATFORM_SITE, TERMS_LABEL } from '@liveworkspace/sites';
 import { explorerHomeHref } from '@liveworkspace/sites/workspace-proxy';
 import { Fragment, type ReactNode } from 'react';
 
+import { CookieSettingsButton } from './consent/CookieSettingsButton';
 import { STATUS_PAGE_URL } from './status-page';
 
 // NEXT_PUBLIC_BUILD_YEAR (docs/specs/016-platform/nextjs.md "One configuration"); empty outside a Next build.
@@ -28,8 +29,13 @@ type FooterLink = { href: string; label: string };
 
 const COMMUNITY = 'community' as const;
 const GITHUB = 'github' as const;
+// Cookie settings: a button, not a link, opening the cookie choice again (ConsentBar).
+const COOKIES = 'cookies' as const;
 
-type Column = { title: string; links: (FooterLink | typeof COMMUNITY | typeof GITHUB)[] };
+type Column = {
+  title: string;
+  links: (FooterLink | typeof COMMUNITY | typeof GITHUB | typeof COOKIES)[];
+};
 
 const columns = ({
   app,
@@ -78,6 +84,8 @@ const columns = ({
       { href: '/help/policies/report-a-vulnerability/', label: 'Report a Vulnerability' },
       // Third-party licences (docs/specs/002-project-scope/third-party-licences.md).
       { href: '/licences', label: 'Licences' },
+      // The cookie choice again (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it").
+      COOKIES,
     ],
   },
   {
@@ -129,6 +137,8 @@ export function SiteFooter({
               <div className="mt-3 flex flex-col items-start gap-2 pointer-coarse:mt-0.5 pointer-coarse:gap-0">
                 {column.links.map((link) => {
                   if (link === COMMUNITY) return <Fragment key={link}>{community}</Fragment>;
+                  if (link === COOKIES)
+                    return <CookieSettingsButton key={link} className={`${LINK} cursor-pointer`} />;
                   if (link === GITHUB)
                     return (
                       <a
