@@ -111,6 +111,7 @@ function OpenEditorContextMenu() {
     commitFinish,
     previewRotation,
     commitRotation,
+    commitContainer,
     commitMarker,
     previewMarker,
     commitMarkerSize,
@@ -321,6 +322,7 @@ function OpenEditorContextMenu() {
       onCommitFinish={commitFinish}
       onPreviewRotation={previewRotation}
       onCommitRotation={commitRotation}
+      onSetContainer={commitContainer}
       onSetMarker={commitMarker}
       onPreviewMarker={previewMarker}
       onSetMarkerSize={commitMarkerSize}

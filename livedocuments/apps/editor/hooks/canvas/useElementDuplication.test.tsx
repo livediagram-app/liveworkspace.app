@@ -138,3 +138,40 @@ describe('a duplicate with riders on a hidden or locked layer', () => {
     expect(copies.map((c) => c.layerId)).toEqual(['open', 'open']);
   });
 });
+
+// docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too": a container shape's copy takes
+// what it holds, one shape selected or many; a stack's copy goes alone.
+describe('duplicating a container shape', () => {
+  const board = (): Element[] => [
+    shape('panel', { width: 300, height: 300, container: true }),
+    shape('item', { x: 20, y: 20, width: 20, height: 20 }),
+    shape('stack', { shape: 'stack', x: 600, width: 300, height: 300 }),
+    shape('in-stack', { x: 620, y: 20, width: 20, height: 20 }),
+  ];
+
+  function duplicateOne(elements: Element[], id: string): Element[] {
+    let committed = elements;
+    const { result } = renderHook(() =>
+      useElementDuplication({
+        readSelection: () => ({ selectedId: id, multiSelectedIds: new Set() }),
+        activeTab: { id: 't', name: 'T', elements },
+        commit: (m) => {
+          committed = m(committed);
+        },
+        setSelectedId: vi.fn(),
+        setMultiSelectedIds: vi.fn(),
+      }),
+    );
+    result.current.duplicateSelected();
+    return committed.slice(elements.length);
+  }
+
+  it('copies what it holds with it', () => {
+    expect(duplicateOne(board(), 'panel')).toHaveLength(2);
+    expect(duplicate(board(), ['panel', 'stack'])).toHaveLength(3);
+  });
+
+  it('copies a stack alone', () => {
+    expect(duplicateOne(board(), 'stack')).toHaveLength(1);
+  });
+});

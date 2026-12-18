@@ -3,6 +3,7 @@
 // cycle observable at runtime.
 import type { Element, ElementId, Tab } from './index';
 import { boardPart } from '@liveworkspace/element-model/geometry';
+import { holdsAsContainer } from '@liveworkspace/element-model/containment';
 
 // Photoshop-style layers (docs/specs/006-document/layers.md). A tab optionally carries an ordered
 // `layers` array (BOTTOM -> TOP: index 0 paints lowest) and each element
@@ -69,7 +70,8 @@ export function resolveLayerId(layerId: string | undefined, layers: Layer[]): st
 // Array order decides within a tier.
 function paintTier(el: Element): number {
   // Stacks are backdrops, however they were added, and the larger paints first.
-  if (el.type === 'shape' && el.shape === 'stack') return 0;
+  // A container shape paints behind what it holds, as a stack does (docs/specs/008-canvas/canvas-and-palette.md).
+  if (el.type === 'shape' && (el.shape === 'stack' || holdsAsContainer(el))) return 0;
   // An attached badge or step number (docs/specs/009-elements/badge.md) sits above everything in its band, so a
   // later element never covers the mark on its host.
   if (

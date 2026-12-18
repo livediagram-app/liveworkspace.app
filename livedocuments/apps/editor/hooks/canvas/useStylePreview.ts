@@ -25,7 +25,11 @@
 // the direct setters in useElementStyle use).
 
 import { useRef, type MutableRefObject } from 'react';
-import { ANIMATION_SET_TELEMETRY_TYPE, type AnimationSetId } from '@livedocuments/document';
+import {
+  ANIMATION_SET_TELEMETRY_TYPE,
+  withContainer,
+  type AnimationSetId,
+} from '@livedocuments/document';
 import { withSetAnimation } from '@/lib/animation-set-writes';
 import type {
   ArrowFlow,
@@ -283,6 +287,10 @@ export function useStylePreview(deps: {
     // (docs/specs/008-canvas/canvas-and-palette.md "Locking").
     previewRotation: (deg: number) => previewStyle((el) => rotateUnlocked(el, deg)),
     commitRotation: (deg: number) => commitStyle((el) => rotateUnlocked(el, deg), 'Rotation'),
+    // Acts As > Container (docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too"): one step over the selection; a shape that
+    // does not take it is left as it is.
+    commitContainer: (on: boolean) =>
+      commitStyle((el) => (el.type === 'shape' ? withContainer(el, on) : el), 'Container'),
     // Shape morph tiles. Id-scoped: the single menu morphs the clicked
     // element only (not its group), the multi menu passes every morphable
     // member — so the ids come from the caller, not the resolved selection.

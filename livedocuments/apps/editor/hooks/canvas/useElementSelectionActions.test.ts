@@ -157,3 +157,35 @@ describe('the elements a delete took', () => {
     expect(removed).toEqual([['a'], ['a', 'b']]);
   });
 });
+
+// docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too": deleting a container shape takes
+// what it holds; a locked member stays, and a locked container shape keeps all of it.
+describe('deleting a container shape', () => {
+  const board = () => [
+    shape('panel', { width: 300, height: 300, container: true }),
+    shape('item', { x: 20, y: 20, width: 20, height: 20 }),
+    shape('pinned', { x: 60, y: 20, width: 20, height: 20, locked: true }),
+    shape('away', { x: 900, y: 900 }),
+  ];
+
+  it('takes what it holds, but what is locked', () => {
+    const { actions, getResult } = setup(board(), { selection: ['panel'] });
+    actions.deleteSelected();
+    expect(ids(getResult())).toEqual(['away', 'pinned']);
+  });
+
+  it('takes it from a marquee too', () => {
+    const { actions, getResult } = setup([...board(), shape('other', { x: 900, y: 0 })], {
+      selection: ['panel', 'other'],
+    });
+    actions.deleteMultiSelected();
+    expect(ids(getResult())).toEqual(['away', 'pinned']);
+  });
+
+  it('leaves everything when the shape is locked', () => {
+    const els = board().map((el) => (el.id === 'panel' ? { ...el, locked: true } : el));
+    const { actions, getResult } = setup(els, { selection: ['panel'] });
+    actions.deleteSelected();
+    expect(getResult()).toBeNull();
+  });
+});

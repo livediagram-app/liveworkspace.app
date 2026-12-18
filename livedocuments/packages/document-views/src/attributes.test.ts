@@ -24,6 +24,10 @@ const action = (status: 'open' | 'done', name = 'Fix retries', assignee = 'Sam')
 });
 
 describe('attributesOf (VW14)', () => {
+  it('flags a shape holding what sits inside', () => {
+    expect(printed({ ...shapeAt('square', 'x', 0, 0), container: true })).toBe('container');
+  });
+
   it('prints nothing for a plain element', () => {
     expect(printed(shapeAt('square', 'x', 0, 0))).toBe('');
   });
