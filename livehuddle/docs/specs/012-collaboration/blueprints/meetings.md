@@ -30,11 +30,15 @@ tab already has it.
 `useMeeting()` reads it. `meetingViewOpen()` is the walk guard's question. `setMeetingPage(ids)` keeps the shown page's
 presence ids for the call (`meetingPage()`, `onMeetingPage`); it notifies only when the list changes.
 
-**Entering on Opens As** (`lib/meeting/useMeetingOpensAs.ts`): while walking (`inMode`) on a tab whose `tabOpensAsOf`
-is `'meeting'`, once per tab per visit, unless `sessionStorage['livehuddle:v1:left-meeting:<tabId>']` is set, it calls
-`enterMeeting(SPACE_MEETING_ID, 'space')` and tracks `MeetingSwitch`. Go to Space on that tab sets the mark; entering a
-Meeting on it again takes it off. Leaving the mode, changing tab or unmounting leaves the Meeting
-(`leaveMeeting()`), so a meeting id never outlives the call.
+**Entering on Opens As** (`lib/meeting/useOpenTabMeeting.ts`, composed in `useEditorModes` beside
+`useWalkIntoMeeting`): once the active tab is in `loadedTabIds` and holds elements (its content, which carries
+`opensAs`, is here), in any mode, once per tab per visit, when `tabOpensAsOf` is `'meeting'` and neither
+`sessionStorage['livehuddle:v1:left-meeting:<tabId>']` (Go to Space) nor the left-walk mark (`leftWalking`, Edit chosen)
+is set and no Meeting is open, it calls `openTabMeeting(tabId)` and tracks `MeetingSwitch`; `useWalkIntoMeeting` then
+enters the walk. Go to Space on that tab sets the mark; entering a Meeting on it again takes it off.
+`lib/meeting/useMeetingOpensAs.ts` (in the call) leaves: leaving the mode, changing tab or unmounting leaves the Meeting
+(`leaveMeeting()`), so a meeting id never outlives the call. The Receptionist's layer is not drawn while a Meeting is
+open (`CanvasCharactersLayer`).
 
 **Switch to Meeting** (`switchToMeeting(zoneId)` in `lib/meeting/meeting-actions.ts`): your zone (`zoneAt` of your feet,
 the call's zoning) decides the id: a Room's `roomMeetingId(zoneId)` with kind `room`, else `SPACE_MEETING_ID`, kind
@@ -139,6 +143,12 @@ schema step.
   18% over slate-200 (light), the bust (`MeetingBust`, the mini view's sprite bust drawn at 40% of the tile's height,
   `shapeRendering crispEdges`), or `MediaVideo` (cover). Name chip bottom left `bg-slate-950/70 text-white`, with a
   struck mic (`lucideMicOff`) when muted and `Bars` while speaking. Active speaker: `ring-[3px]` in their colour.
+- `MeetingItemStage.tsx` / `MeetingItemTile` (a call's item, Work Tracker 1937, [calls-from-items
+  blueprint](calls-from-items.md)): the stage is the screen's layout (`flex-1` main, strip `w-56` at the right, a
+  sideways row below on a phone, phone main `min-h-[40dvh]`), the frame `rounded-2xl` on `bg-white dark:bg-slate-900`
+  under a bar `bg-slate-950/70 text-white` (the app's `AppBrandMark`, the name, Open Item and Unpin, each a 32 px
+  ghost button, 44 px on touch). The tile is `aspect-video rounded-2xl` on the app-neutral slate wash with the logo
+  (40 px), the name and the app, its Pin and Open Item at the foot.
 - `MeetingControls.tsx`: the call's segments (`MicAndCameraSegments`, the Share segment with the one-screen rule), a
   People button, and the leave button (`Go to Space` / `Leave Meeting`, brand outline).
 - `MeetingBadges.tsx`: in the canvas overlay beside `RaisedHands`, over each walker with a meeting id: a pill

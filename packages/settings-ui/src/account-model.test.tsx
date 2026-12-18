@@ -76,6 +76,19 @@ describe('accountCategories, Calls', () => {
     expect(set).toHaveBeenCalledWith('callSpace', 'lh_other');
   });
 
+  it('reads and writes A New Meeting for Each Call on the same key (Work Tracker 1937)', () => {
+    const set = vi.fn();
+    const renderCalls = vi.fn((_choice: CallSpaceChoice) => null);
+    const row = accountCategories({ all: { callSpace: '@meeting' }, set, renderCalls }).find(
+      (c) => c.id === 'calls',
+    )?.rows[0];
+    if (row?.kind === 'custom') void row.render();
+    const choice = renderCalls.mock.calls[0]![0];
+    expect(choice.value).toBe('@meeting');
+    choice.onChange('@meeting');
+    expect(set).toHaveBeenCalledWith('callSpace', '@meeting');
+  });
+
   it('reads anything but a Space id as Default, and lists no category without the host’s Spaces', () => {
     const renderCalls = vi.fn((_choice: CallSpaceChoice) => null);
     const row = accountCategories({ all: { callSpace: true }, set: () => {}, renderCalls }).find(

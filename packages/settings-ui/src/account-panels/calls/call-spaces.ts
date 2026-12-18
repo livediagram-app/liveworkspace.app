@@ -4,7 +4,7 @@
 // choose, and each one's preview. Plain helpers and one hook, apart from the panel so a test reads them alone.
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { useCallback, useEffect, useInsertionEffect, useRef, useState } from 'react';
-import { CALL_SPACES_LISTED, type Item } from '@liveworkspace/index-client';
+import { CALL_SPACE_MEETING, CALL_SPACES_LISTED, type Item } from '@liveworkspace/index-client';
 import { PREVIEWS_PATH } from '@liveworkspace/sites/workspace-proxy';
 
 /** Spaces the person may choose: livehuddle's, theirs or their team's (edit, never through someone's link), out of
@@ -23,9 +23,10 @@ export function choosableSpaces(items: readonly Item[]): Item[] {
     .slice(0, CALL_SPACES_LISTED);
 }
 
-/** Whether the stored choice is one the person can't choose now: not listed, while the list is whole. */
+/** Whether the stored choice is one the person can't choose now: not listed, while the list is whole. A New Meeting
+ *  (CALL_SPACE_MEETING) names no Space, so it never is. */
 export function isUnavailable(value: string | null, spaces: readonly Item[]): boolean {
-  if (value === null) return false;
+  if (value === null || value === CALL_SPACE_MEETING) return false;
   if (spaces.some((space) => space.id === value)) return false;
   return spaces.length < CALL_SPACES_LISTED;
 }

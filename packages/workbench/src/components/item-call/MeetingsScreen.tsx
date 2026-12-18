@@ -459,7 +459,7 @@ function StartFooter({ sheet }: { sheet: boolean }) {
       <p className={`text-center text-[11px] ${SMALL_INK}`}>
         {action.kind === 'join'
           ? `${peopleWords(action.live.people)} in it now. It opens in a new tab.`
-          : 'Choose where to meet, then it opens in a new tab.'}
+          : 'Choose a Space or a Meeting, then it opens in a new tab.'}
       </p>
     </ToolFooter>
   );

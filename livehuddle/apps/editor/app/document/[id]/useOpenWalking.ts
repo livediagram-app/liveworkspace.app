@@ -68,7 +68,7 @@ export function useOpenWalking({
 const LEFT_KEY = 'livehuddle:v1:left-walk:';
 
 /** This browser tab left walking on `tabId` this session. Storage can be blocked: then a reload opens walking. */
-function leftWalking(tabId: string): boolean {
+export function leftWalking(tabId: string): boolean {
   try {
     return sessionStorage.getItem(LEFT_KEY + tabId) !== null;
   } catch {

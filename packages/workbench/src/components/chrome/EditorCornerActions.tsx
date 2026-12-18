@@ -114,6 +114,11 @@ export function EditorCornerActions(props: EditorCornerActionsProps) {
   return <CornerCard {...props} />;
 }
 
+// The corner card's compact call settles (CornerCard): past this many changes of mind within this long, it stays
+// compact until the window passes.
+export const COMPACT_FLIPS_MAX = 2;
+export const COMPACT_SETTLE_MS = 1_000;
+
 function CornerCard({
   showShare,
   shareable,
@@ -155,13 +160,22 @@ function CornerCard({
   // so dropping them never undoes the call.
   const [compact, setCompact] = useState(false);
   const wide = useRef(0);
+  // When each recent change of mind happened: a call that keeps changing (its own width, or the strip's, feeding back,
+  // as over livehuddle's Meeting view, Work Tracker 1937) settles on compact, the form that always fits, rather than
+  // flipping until React gives up ("Maximum update depth exceeded") and the header falls over.
+  const flips = useRef<number[]>([]);
   useLayoutEffect(() => {
     const el = cardRef.current;
     if (!el) return;
     const judge = () => {
       if (!compact) wide.current = el.getBoundingClientRect().width;
       const next = cornerCardCompact(wide.current);
-      if (next !== compact) setCompact(next);
+      if (next === compact) return;
+      const now = Date.now();
+      flips.current = flips.current.filter((at) => now - at < COMPACT_SETTLE_MS);
+      if (!next && flips.current.length >= COMPACT_FLIPS_MAX) return;
+      flips.current.push(now);
+      setCompact(next);
     };
     judge();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(judge);

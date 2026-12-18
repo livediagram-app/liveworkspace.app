@@ -28,6 +28,7 @@ import { ConnectedTabHost } from '@/components/connect/ConnectedTabHost';
 import { EditorCornerActions } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
 import { CallItemCard } from '@/components/item-call/CallItemCard';
 import { useSpaceCall } from '@/components/item-call/useSpaceCall';
+import { useHandMeetingItem } from '@/lib/meeting/meeting-item';
 import { CommunityBar } from '@/components/chrome/CommunityBar';
 import { useAutoCopyParam } from '@liveworkspace/workbench/hooks/canvas/useAutoCopyParam';
 import { documentIsPublic } from '@/lib/community-public';
@@ -285,6 +286,8 @@ export function EditorView() {
       : null,
     sessionShareCode ? { code: sessionShareCode } : null,
   );
+  // The call's item, pinned in its Meeting (calls-from-items.md "The item in a Meeting").
+  useHandMeetingItem(spaceCall);
 
   // The site header. Embeds (docs/specs/013-workspace/embeds.md) never show it. Side by
   // side (docs/specs/007-editor/split-view.md) lays it across both panes.

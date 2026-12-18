@@ -770,7 +770,8 @@ describe('startItemCall', () => {
     await client.startItemCall('i1');
     await client.startItemCall('i1', null, null);
     await client.startItemCall('i1', null, 'lh_room');
-    expect(seen.map((s) => s.body)).toEqual([{}, {}, { space: 'lh_room' }]);
+    await client.startItemCall('i1', null, '@meeting');
+    expect(seen.map((s) => s.body)).toEqual([{}, {}, { space: 'lh_room' }, { meeting: true }]);
     expect(seen.every((s) => s.method === 'POST' && s.url.endsWith('/items/i1/calls'))).toBe(true);
   });
 });

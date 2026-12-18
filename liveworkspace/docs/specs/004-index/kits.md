@@ -122,6 +122,10 @@ with the call's item on the wall ([item-calls.md](item-calls.md) "Starting"). `a
 `itemId` an id and `name` at most 200 characters, else `400`. Nothing is checked about the file: it is a link that
 opens nothing by itself, and each reader sees it with their own access. Other apps ignore it.
 
+An optional `opensAs: 'meeting'` (livehuddle's alone, Work Tracker 1937) makes every tab of the new Space open as a
+Meeting (`Tab.opensAs: 'meeting'`), so a [new-Meeting call](item-calls.md) "Starting" opens in the Meeting view. Any
+other value is a `400`. Other apps ignore it.
+
 ## Telemetry
 
 A run is every app's at once, so its events are liveworkspace.app's own (`PLATFORM_TELEMETRY_APP`), sent by the kits

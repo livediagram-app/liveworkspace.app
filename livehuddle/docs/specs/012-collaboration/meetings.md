@@ -52,6 +52,12 @@ and is not set by joining one.
 - **A link**: `/new?as=meeting` makes a Meeting: a new Space named **Untitled Meeting**, its one tab carrying the blank
   Space's Avatar Pad, `opensAs: 'meeting'`, and its start closed. It opens straight into the Meeting view: no 3D setup,
   no template picker, no environment picker.
+- **From a call about an item** (Work Tracker 1937): Call in any other app offers **A New Meeting** in its Start a Call
+  popover, and Settings › Calls offers **A New Meeting for Each Call**
+  ([Start a Call Here](../../../../liveworkspace/docs/specs/004-index/item-calls.md) "Starting"). The index makes the
+  Space through livehuddle's template door as `/new?as=meeting` would: the blank Space's one tab, its Avatar Pad, and
+  `opensAs: 'meeting'`, so the starter and everyone who joins from the item walk in through the call's link straight
+  into its Meeting, with the item pinned as the large tile ([The Meeting view](#the-meeting-view)).
 - **No 3D nagging.** While the Meeting view shows, no tour, Receptionist greeting, template start or walking prompt is
   offered (they hold as they do for an open start). The only way to the Space is the Meeting view's quiet **Go to
   Space** text button, at the top right of the header; nothing ever asks twice.
@@ -62,10 +68,13 @@ and is not set by joining one.
   and **Meeting**. Stored on the tab as `opensAs: 'meeting'` (absent: Space), so it saves and syncs as every tab
   setting does (a `tab-meta` patch, the autosave) and reaches everyone in the room at once. Copy to All Tabs carries it.
 - Set by an Editor (an owner is one), as the rest of Space Settings ([share roles](#share-roles)).
-- **What it does**: the first time each visit that someone walks into a tab whose Opens As is Meeting, they enter the
-  tab's Meeting (meeting id `space`, below) in the Meeting view. Go to Space on that tab is remembered for the browser
-  tab's session, as leaving walking is ([Avatar mode](../008-canvas/avatar-mode.md) "Opening walking"), so a reload
-  keeps you in the Space. Changing Opens As while people are in the tab moves nobody: it decides what opens next.
+- **What it does**: the first time each visit that a tab whose Opens As is Meeting is shown with its content, whoever
+  opens it, an Editor in Edit as much as a Participant walking, enters the tab's Meeting (meeting id `space`, below) in
+  the Meeting view, and the walk follows, as for Start a Meeting. It is judged only once the tab's content is here
+  (Opens As is stored with it), never on the tab's placeholder, so someone arriving through a link lands in the grid
+  (Work Tracker 1937). Go to Space on that tab is remembered for the browser tab's session, as leaving walking is
+  ([Avatar mode](../008-canvas/avatar-mode.md) "Opening walking"), so a reload keeps you in the Space; so is leaving
+  the walk for Edit. Changing Opens As while people are in the tab moves nobody: it decides what opens next.
 - **No migration.** Every stored tab has no `opensAs`, which reads as Space, exactly as before. An unknown value reads
   as Space.
 
@@ -161,6 +170,9 @@ A full-window layer over the canvas (under app dialogs), in the product's surfac
   cameras are received, on the small layer; nothing off the page is.
 - **A shared screen takes the main stage**: the screen fills the main area (contained, letterboxed), the sharer named
   over it, and the tiles move to a strip at the right (below on a phone), scrolling.
+- **The item, pinned** (a call about an item, Work Tracker 1937, [Calls from other
+  apps](calls-from-items.md) "The item in a Meeting"): in the tab's own Meeting (meeting id `space`) of a Space that is
+  a call, the item is a tile of its own, pinned as the large tile, as a shared screen is (below).
 - **The control bar** at the bottom centre: the call's own Mic, Camera and Share Screen segments (the Call dock's,
   the same functions and the same states, Blocked and Video Paused included), **People** (opens the Collaborators
   modal), and the leave button. Escape does nothing (the Meeting is not a dialog).

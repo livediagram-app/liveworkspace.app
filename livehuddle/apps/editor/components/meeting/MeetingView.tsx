@@ -5,7 +5,8 @@
 // a grid of tiles, one per person, you first, paging past nine (six on a phone) with the active speaker kept on the
 // page; a shared screen on the main stage with the tiles in a strip beside it; and the call's own controls at the foot.
 // The same call drives it: nothing here joins, publishes or subscribes, it reads the call's stores and tells the call
-// which page is shown (setMeetingPage) so only those cameras are received.
+// which page is shown (setMeetingPage) so only those cameras are received. In a Space that is a call, the tab's own
+// Meeting pins the call's item as its large tile (calls-from-items.md "The item in a Meeting", Work Tracker 1937).
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   lucideChevronLeft,
@@ -43,10 +44,12 @@ import {
 } from '@/lib/meeting/meeting-groups';
 import { leaveLabel, meetingTitle, peopleCount, waitingLine } from '@/lib/meeting/meeting-words';
 import { useAwaitingAnswers } from '@/lib/meeting/meeting-invites';
+import { useMeetingItem } from '@/lib/meeting/meeting-item';
 import { useStaleClock } from '@/components/calls/TalkingBars';
 import { MediaVideo } from '@/components/calls/MediaBubble';
 import { MeetingTile } from './MeetingTile';
 import { MeetingControls } from './MeetingControls';
+import { MeetingItemStage, MeetingItemTile } from './MeetingItemStage';
 import { useActiveSpeaker } from './useActiveSpeaker';
 
 const GridIcon = lucideGlyph(lucideLayoutGrid, 18);
@@ -120,6 +123,10 @@ function OpenMeetingView({
   const phone = useIsMobileViewport();
   // A lost stop clears a stale level, as the bars on the canvas do.
   useStaleClock(peers);
+  // The call's item: the tab's own Meeting alone shows it, pinned large until this person unpins it.
+  const callItem = useMeetingItem();
+  const item = meeting.kind === 'space' ? callItem : null;
+  const [itemPinned, setItemPinned] = useState(true);
 
   const members = useMemo(() => membersOf(roster, meeting.meetingId), [roster, meeting.meetingId]);
   const ordered = useMemo(() => {
@@ -146,8 +153,11 @@ function OpenMeetingView({
       : (media.get(sharer === MEETING_SELF_ID ? SELF_MEDIA_ID : sharer)?.screen ?? null);
   const otherSharerName = sharerPerson && !sharerPerson.self ? sharerPerson.name : null;
 
-  // Pages: past nine tiles (six on a phone), the speaker kept on the page shown.
-  const size = pageSizeFor(phone);
+  // What holds the stage: a shared screen, else the item while pinned, else the grid (the item its first tile).
+  const itemOnStage = !!item && itemPinned && !screen;
+  const itemInGrid = !!item && !itemOnStage && !screen;
+  // Pages: past nine tiles (six on a phone), the speaker kept on the page shown. The item's tile in the grid takes one.
+  const size = pageSizeFor(phone) - (itemInGrid ? 1 : 0);
   const pages = pageCount(ordered.length, size);
   const [page, setPage] = useState(0);
   const at = Math.min(page, pages - 1);
@@ -187,7 +197,8 @@ function OpenMeetingView({
     .map((id) => roster.people.find((p) => p.id === id)?.name)
     .filter((n): n is string => !!n);
   const title = meetingTitle(meeting.kind, meeting.name ?? null);
-  const columns = gridColumns(shown.length, phone);
+  const gridTiles = shown.length + (itemInGrid ? 1 : 0);
+  const columns = gridColumns(gridTiles, phone);
 
   return (
     <section
@@ -239,8 +250,13 @@ function OpenMeetingView({
             stream={screen}
             sharerName={sharerPerson.self ? 'You are sharing' : `${sharerPerson.name} is sharing`}
           >
+            {item ? <MeetingItemTile item={item} className="w-44 shrink-0 sm:w-auto" /> : null}
             {shown.map((p) => tile(p, 'shrink-0 w-44 sm:w-auto'))}
           </ScreenStage>
+        ) : item && itemOnStage ? (
+          <MeetingItemStage item={item} phone={phone} onUnpin={() => setItemPinned(false)}>
+            {shown.map((p) => tile(p, 'shrink-0 w-44 sm:w-auto'))}
+          </MeetingItemStage>
         ) : (
           <ul
             aria-label="People in this meeting"
@@ -250,9 +266,12 @@ function OpenMeetingView({
             style={{
               gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
               // Tiles as large as fit: the grid never grows wider than its rows of 16:9 can be tall.
-              maxWidth: `calc((100dvh - 15rem) / ${Math.ceil(shown.length / columns)} * 16 / 9 * ${columns})`,
+              maxWidth: `calc((100dvh - 15rem) / ${Math.ceil(gridTiles / columns)} * 16 / 9 * ${columns})`,
             }}
           >
+            {item && itemInGrid ? (
+              <MeetingItemTile item={item} onPin={() => setItemPinned(true)} />
+            ) : null}
             {shown.map((p) => tile(p))}
           </ul>
         )}
