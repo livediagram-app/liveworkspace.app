@@ -14,6 +14,7 @@ import {
   isPasswordRefusal,
 } from './core';
 import { ApiError } from './api-error';
+import { LEAVING_GRACE_MS, resetPageLeavingForTests } from './page-leaving';
 import { noteTokenAnswer, resetTokenAnswerForTests, SIGNED_OUT_HOLD_MS } from './token-answer-note';
 
 // The XMLHttpRequest transport (xhr-fetch.test.ts covers it): here only which requests take it.
@@ -54,6 +55,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
   localStorage.clear();
+  resetPageLeavingForTests();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -187,12 +189,14 @@ describe('apiFetch', () => {
   });
 
   it('reports an upload that fails before any response, as fetch would be', async () => {
+    vi.useFakeTimers();
     const { core, report } = setup();
     const err = new TypeError('Failed to fetch');
     xhr.xhrFetch.mockRejectedValueOnce(err);
     await expect(
       core.apiFetch('/api/up', { method: 'POST' }, { uploadProgress: vi.fn() }),
     ).rejects.toBe(err);
+    vi.advanceTimersByTime(LEAVING_GRACE_MS);
     expect(report.networkError).toHaveBeenCalledWith('POST', '/api/up', err);
   });
 
@@ -206,12 +210,30 @@ describe('apiFetch', () => {
     expect(xhr.xhrFetch).not.toHaveBeenCalled();
   });
 
-  it('reports a network failure and rethrows it', async () => {
+  it('reports a network failure once the page has stayed, marking it at once, and rethrows it', async () => {
+    vi.useFakeTimers();
     const { core, report } = setup();
     const err = new TypeError('offline');
     fetchMock.mockRejectedValue(err);
     await expect(core.apiFetch('/api/x')).rejects.toBe(err);
+    // Marked before the caller's catch runs, so the autosave's catch-all never counts it again.
+    expect(report.markReported).toHaveBeenCalledWith(err);
+    expect(report.networkError).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(LEAVING_GRACE_MS);
     expect(report.networkError).toHaveBeenCalledWith('GET', '/api/x', err);
+  });
+
+  // Safari's "Load failed" for the request a reload cut off (page-leaving.ts): the page going away, not the network.
+  it('does not report a request the page cut off by leaving', async () => {
+    vi.useFakeTimers();
+    const { core, report } = setup();
+    const err = new TypeError('Load failed');
+    fetchMock.mockRejectedValue(err);
+    await expect(core.apiFetch('/api/capabilities')).rejects.toBe(err);
+    window.dispatchEvent(new Event('beforeunload'));
+    vi.advanceTimersByTime(LEAVING_GRACE_MS);
+    expect(report.networkError).not.toHaveBeenCalled();
+    expect(report.markReported).toHaveBeenCalledWith(err);
   });
 });
 
