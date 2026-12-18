@@ -287,7 +287,7 @@ export const updateDesignShape = {
     .describe(
       'ops mode, instead of "ops": edit operations, one a line, applied all or nothing. The language the lint ' +
         'fixes are written in. Operations: add <kind> [id=<id>] key=value… [placement]; set <sel> key=value… ' +
-        '[all]; rm <sel> [all] [keep-arrows] (a container takes what it holds); move <sel> <placement>|by=dx,dy; connect <a> -> <b> [label=…] ' +
+        '[all]; rm <sel> [all] [keep-arrows] (with what a container holds); move <sel> <placement>|by=dx,dy; connect <a> -> <b> [label=…] ' +
         '[line=straight|angled|curved]; rewire <arrow> from=<x> to=<y>; insert <kind> key=value… between <a> <b> ' +
         '(puts a node on the a→b arrow and makes room); wrap <sel…> in frame [label=…] [tidy]; unwrap ' +
         '<frame>; detach <instance> (a component instance becomes plain elements); order <sel> front|back; layout <sel> [style=flow|tree|mindmap] [direction=down|right]. ' +

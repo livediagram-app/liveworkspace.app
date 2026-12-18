@@ -234,6 +234,25 @@ describe('rm of a container', () => {
     ]);
   });
 
+  it('takes a container whose list still names an element an earlier operation removed', () => {
+    const outcome = run([rm('away'), rm('outer')], board());
+    expect(applied(outcome).tab.elements).toEqual([]);
+  });
+
+  it('refuses when a member it takes pulls a locked arrow', () => {
+    const tied: Element = {
+      id: 'tie',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'item', anchor: 'e' },
+      to: { kind: 'pinned', elementId: 'away', anchor: 'w' },
+      locked: true,
+    };
+    const t = board();
+    expect(refused(run([rm('outer')], { ...t, elements: [...t.elements, tied] })).details[1]).toBe(
+      '  tie  arrow item→away (element)',
+    );
+  });
+
   it('removes a plain shape alone', () => {
     const outcome = run([rm('item')], board());
     expect(applied(outcome).tab.elements.map((el) => el.id)).toEqual(['outer', 'panel', 'away']);
