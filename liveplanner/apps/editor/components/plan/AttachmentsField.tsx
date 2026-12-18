@@ -1,7 +1,7 @@
 'use client';
 
 // A card's Attachments in the card panel (docs/specs/026-plan/items.md "Attachments"): its pictures as rows (a
-// thumbnail, the name, the size, a Cover tag), each opening the picture whole on a press and holding Open, Download,
+// thumbnail, the name, the size, a Cover tag), each opening the picture in the card's image viewer on a press and holding Open, Download,
 // Set as Cover, Rotate Left, Rotate Right, Flip and Remove in its ⋯ menu (a PDF an email brought: a file glyph, never a cover); then a dashed Add Images zone that takes the file picker, a drop and a paste.
 // A reader sees the rows and opens or saves them; adding and changing are an Editor's and a Participant's.
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
@@ -33,19 +33,14 @@ import {
   MenuHeader,
   PortalMenu,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
-import {
-  IMAGE_ACCEPT,
-  IMAGE_ROW_EDGE,
-  apiImageOriginal,
-  imageUploadHint,
-  type ImagesScope,
-} from '@/lib/api/images';
+import { IMAGE_ACCEPT, IMAGE_ROW_EDGE, imageUploadHint, type ImagesScope } from '@/lib/api/images';
 import { ImageUploadLimit } from './ImageUploadLimit';
 import { track } from '@/lib/telemetry';
 import { usePlan } from './PlanContext';
 import { imageFilesOf, useAttachmentUpload } from './use-attachment-upload';
 import { useImageUrl, useSeen } from './use-image-url';
-import { openImageWhole } from './image-open';
+import { downloadImage, openImageWhole } from './image-open';
+import { useCardImageViewer, type CardImageViewer } from './CardImageViewer';
 import { UploadRing } from './UploadRing';
 import { PICTURE_TURNS, TurnIcon, usePictureTurn } from './PictureTurns';
 import type { PictureTurn } from '@/lib/picture-turn';
@@ -257,20 +252,11 @@ export function AttachmentsField({
   );
 }
 
-// Opening a picture whole (image-open.ts), or saving it.
-const openAttachment = (scope: ImagesScope, a: ItemAttachment) => openImageWhole(scope, a.id);
-
-async function downloadAttachment(scope: ImagesScope, a: ItemAttachment): Promise<void> {
-  const blob = await apiImageOriginal(scope, a.id);
-  if (!blob) return;
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = a.name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+// Opening an attachment: a picture in the card's image viewer (plan-board.md "Viewing a card's pictures"), a PDF (or a
+// picture where no viewer is) whole in a new tab (image-open.ts).
+function openAttachment(scope: ImagesScope, a: ItemAttachment, viewer: CardImageViewer | null) {
+  if (viewer && isPictureAttachmentType(a.type)) viewer.open(a.id);
+  else void openImageWhole(scope, a.id);
 }
 
 function AttachmentRow({
@@ -295,6 +281,7 @@ function AttachmentRow({
   onRemove: () => void;
 }) {
   const [ref, seen] = useSeen<HTMLLIElement>();
+  const viewer = useCardImageViewer();
   // A PDF has no thumbnail: nothing is fetched to draw its row (items.md "Attachments").
   const picture = isPictureAttachmentType(a.type);
   const shown = useImageUrl(scope, a.id, IMAGE_ROW_EDGE, seen && picture);
@@ -315,7 +302,9 @@ function AttachmentRow({
           type="button"
           disabled={!scope}
           aria-label={`Open ${a.name}, ${picture ? '' : 'PDF, '}${size}${a.cover ? ', the cover' : ''}${turning ? ', turning' : ''}`}
-          onClick={() => scope && void openAttachment(scope, a)}
+          onClick={() => scope && openAttachment(scope, a, viewer)}
+          onPointerEnter={picture ? viewer?.preload : undefined}
+          onFocus={picture ? viewer?.preload : undefined}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-2 py-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400/60 disabled:cursor-default motion-reduce:transition-none pointer-coarse:min-h-11 dark:hover:bg-slate-800/60"
         >
           <span
@@ -371,13 +360,13 @@ function AttachmentRow({
             plain
             label="Open"
             icon={<OpenIcon />}
-            onClick={run(() => void openAttachment(scope, a))}
+            onClick={run(() => openAttachment(scope, a, viewer))}
           />
           <MenuActionRow
             plain
             label="Download"
             icon={<DownloadIcon />}
-            onClick={run(() => void downloadAttachment(scope, a))}
+            onClick={run(() => void downloadImage(scope, a.id, a.name))}
           />
           {canEdit ? (
             <>

@@ -1,8 +1,8 @@
 'use client';
 
 // A Several Images field in the card panel (docs/specs/026-plan/item-types.md "Image fields"): its pictures as a grid
-// of square thumbnails in the field's order, each opening the picture full size; then a dashed Add Images tile that
-// takes the file picker (several files at once) and a drop. Each file waits its turn and uploads as its own tile. A
+// of square thumbnails in the field's order, each opening the picture in the card's image viewer; then a dashed Add
+// Images tile that takes the file picker (several files at once) and a drop. Each file waits its turn and uploads as its own tile. A
 // thumbnail is removed by its cross and moved by dragging it (or its grip, on a touch screen) or by Alt+← and Alt+→.
 // A file on its way is cancelled by pressing its ring.
 // A reader sees the pictures and opens them; adding, removing and moving are an Editor's and a Participant's.
@@ -36,7 +36,7 @@ import {
   type PendingImage,
 } from './use-image-field-upload';
 import { useImageUrl, useSeen } from './use-image-url';
-import { openImageWhole } from './image-open';
+import { useCardImageViewer, viewerOpener } from './CardImageViewer';
 import { UploadRing, uploadPercent } from './UploadRing';
 
 const AddIcon = lucideGlyph(lucideImagePlus, 18);
@@ -250,6 +250,8 @@ function Thumbnail({
 }) {
   const [ref, seen] = useSeen<HTMLLIElement>();
   const shown = useImageUrl(scope, imageId, IMAGE_THUMB_EDGE, seen);
+  // Pressing it opens the picture in the card's image viewer (plan-board.md "Viewing a card's pictures").
+  const viewer = useCardImageViewer();
   return (
     <li
       ref={ref}
@@ -267,7 +269,7 @@ function Thumbnail({
         disabled={!scope}
         aria-label={shown.state === 'missing' ? `${name}, can't be shown` : name}
         aria-roledescription={canEdit ? 'movable image' : undefined}
-        onClick={() => scope && void openImageWhole(scope, imageId)}
+        {...viewerOpener(viewer, imageId)}
         onKeyDown={onKeyDown}
         {...dragProps}
         className="flex h-full w-full cursor-pointer items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 disabled:cursor-default"

@@ -24,6 +24,12 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
 vi.mock('@/lib/api/item-history', () => ({
   fetchItemHistory: () => Promise.resolve({ entries: [], visited: [] }),
 }));
+// A picture's address (only a card in a plan with a pictures' scope asks for one).
+vi.mock('@/lib/api/images', async () => ({
+  ...(await vi.importActual<typeof import('@/lib/api/images')>('@/lib/api/images')),
+  apiImageUrl: async (_scope: unknown, id: string) => `blob:${id}`,
+  releaseImageUrl: () => {},
+}));
 
 beforeAll(() => {
   window.matchMedia ??= ((query: string) => ({
@@ -86,7 +92,13 @@ const blocker: Item = { ...cardOf({ title: 'Sync resolver' }), id: 'card-9', key
 function open(
   item: Item,
   layout?: CardPanelLayout,
-  opts: { canEdit?: boolean; canComment?: boolean; threads?: ReturnType<typeof thread>[] } = {},
+  opts: {
+    canEdit?: boolean;
+    canComment?: boolean;
+    threads?: ReturnType<typeof thread>[];
+    // The plan's pictures' scope: a card's pictures open its image viewer only with one.
+    itemsScope?: { ownerId: string; projectId: string; shareCode: string | null };
+  } = {},
 ) {
   const onSave = vi.fn();
   const types = [typeIn(layout)];
@@ -104,6 +116,7 @@ function open(
     notify: vi.fn(),
     canEdit: opts.canEdit ?? true,
     canEditCards: opts.canEdit ?? true,
+    ...(opts.itemsScope ? { itemsScope: opts.itemsScope } : {}),
   } as unknown as PlanContextValue;
   const noop = vi.fn();
   render(
@@ -232,6 +245,23 @@ describe('Bento Hero', () => {
       '[data-card-layout="bento-hero"] section[aria-label="Details"]',
     );
     expect(details?.className).toContain('col-span-full');
+  });
+
+  it('opens a Description tile picture full screen over the card (plan-board.md "Viewing a card\'s pictures")', async () => {
+    const pictures = ['a', 'b'].map((id) => ({
+      id,
+      name: `${id}.png`,
+      size: 1,
+      type: 'image/png',
+    }));
+    open(cardOf({ attachments: pictures }), 'bento-hero', {
+      itemsScope: { ownerId: 'o', projectId: 'p', shareCode: null },
+    });
+    const tile = await screen.findByRole('region', { name: 'Description' });
+    fireEvent.click(await within(tile).findByRole('button', { name: 'b.png' }));
+    const viewer = await screen.findByRole('dialog', { name: 'b.png' });
+    expect(within(viewer).getByText('2 of 2')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: /^Item/ })).toBeTruthy();
   });
 
   it('stacks its tiles by the panel’s own width: one column below 640 px, then two, then four', async () => {
