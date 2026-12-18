@@ -1,8 +1,10 @@
 // The browser's batching emitter (liveworkspace/docs/specs/008-telemetry/telemetry.md "Sending events"), one engine for
 // every sender: each app's `@<app>/telemetry-client` wraps it with its own vocabulary's types, and
 // liveworkspace.app's Explorer uses it as it is. Three-field events are buffered and flushed, batched,
-// to the central service (POST <url>/events) on a short timer and on page hide (by
-// navigator.sendBeacon). A flush sends one batch per app its events speak for, so a page whose events
+// to the central service (POST <url>/events) on a short timer and on page hide. Every send, the page-hide
+// one too, is a keepalive fetch with credentials omitted, so no cookie (the session, `lw_guest`) ever goes
+// with an event: never navigator.sendBeacon, which always sends the page's cookies to its own origin. A
+// flush sends one batch per app its events speak for, so a page whose events
 // count for several apps (the Explorer, filtered to one app or All) still sends one request per app at
 // most every 10 seconds, never one per event.
 //
@@ -16,6 +18,9 @@ import { TELEMETRY_EVENTS_PATH, type TelemetryWireEvent } from './wire';
 export const TELEMETRY_FLUSH_DELAY_MS = 10_000;
 // The most events held between flushes; reaching it flushes at once.
 export const TELEMETRY_MAX_BUFFER = 25;
+// The longest body one request carries. Keepalive requests in flight share 64 KiB; a page-hide flush of
+// several apps' batches, each with its retried events, stays well under it.
+export const TELEMETRY_KEEPALIVE_BODY_MAX = 16_384;
 
 type Held = { app: TelemetrySender; event: TelemetryWireEvent };
 
@@ -63,42 +68,53 @@ export function createTelemetryEngine(opts: {
     armTimer();
   }
 
-  function send(app: TelemetrySender, held: Held[], fresh: Held[], useBeacon: boolean): void {
+  // One keepalive request, its body as it goes. text/plain and no credentials: a simple request with no
+  // preflight and no cookies. Rejected (never answered): one retry, unless the page is going away.
+  function post(url: string, body: string, fresh: Held[], unloading: boolean): void {
+    void fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body,
+      keepalive: true,
+      credentials: 'omit',
+    }).catch(() => {
+      // Only on a rejection, where the request never got an answer. A non-2xx is not retried: the
+      // service answered, so a resend risks counting twice. Nothing is retried while unloading.
+      if (!unloading) requeue(fresh);
+    });
+  }
+
+  function send(app: TelemetrySender, held: Held[], fresh: Held[], unloading: boolean): void {
     const url = `${serviceUrl}${TELEMETRY_EVENTS_PATH}`;
-    const body = JSON.stringify({ app, events: held.map((h) => h.event) });
     try {
-      if (
-        useBeacon &&
-        typeof navigator !== 'undefined' &&
-        typeof navigator.sendBeacon === 'function'
-      ) {
-        // A full beacon queue (false) or a throwing beacon falls through to the keepalive fetch, the
-        // same "outlive the page" promise by another route. text/plain keeps a cross-site beacon a
-        // CORS simple request: no preflight.
-        try {
-          if (navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return;
-        } catch {
-          // Fall through to the keepalive fetch.
+      // The browser lets a page's keepalive requests carry 64 KiB between them, so a batch past
+      // TELEMETRY_KEEPALIVE_BODY_MAX goes as several, split in halves (one event alone is always far under).
+      const freshOnes = new Set(fresh);
+      const parts: Held[][] = [held];
+      while (parts.length > 0) {
+        const part = parts.shift()!;
+        const body = JSON.stringify({ app, events: part.map((h) => h.event) });
+        if (
+          part.length > 1 &&
+          new TextEncoder().encode(body).length > TELEMETRY_KEEPALIVE_BODY_MAX
+        ) {
+          const half = Math.ceil(part.length / 2);
+          parts.unshift(part.slice(0, half), part.slice(half));
+          continue;
         }
+        post(
+          url,
+          body,
+          part.filter((h) => freshOnes.has(h)),
+          unloading,
+        );
       }
-      // text/plain and no credentials: a simple request with no preflight and no cookies.
-      void fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body,
-        keepalive: true,
-        credentials: 'omit',
-      }).catch(() => {
-        // Only on a rejection, where the request never got an answer. A non-2xx is not retried: the
-        // service answered, so a resend risks counting twice. Nothing is retried while unloading.
-        if (!useBeacon) requeue(fresh);
-      });
     } catch {
       // Telemetry never throws into the page.
     }
   }
 
-  function flush(useBeacon = false): void {
+  function flush(unloading = false): void {
     if (buffer.length === 0 && retryBuffer.length === 0) return;
     const retried = new Set(retryBuffer);
     const all = [...retryBuffer, ...buffer];
@@ -120,7 +136,7 @@ export function createTelemetryEngine(opts: {
         app,
         held,
         held.filter((h) => !retried.has(h)),
-        useBeacon,
+        unloading,
       );
     }
   }
@@ -146,8 +162,8 @@ export function createTelemetryEngine(opts: {
     buffer.push({ app, event: { category, action, type: type ?? null } });
     ensureListeners();
     // Tracked while the page is hidden: the hide flush has already run and the page may never come
-    // back, so send by beacon at the end of this task. A burst (the Web Vitals that finalise on hide)
-    // goes as one beacon, not one each.
+    // back, so send (keepalive) at the end of this task. A burst (the Web Vitals that finalise on hide)
+    // goes as one request, not one each.
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
       if (!hiddenFlushQueued) {
         hiddenFlushQueued = true;
