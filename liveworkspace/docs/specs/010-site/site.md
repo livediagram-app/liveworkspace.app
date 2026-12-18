@@ -135,7 +135,7 @@ size until it knows:
 
 - **One width, signed in, as a guest or signed out.** The name sits in a slot of fixed width, cut with an ellipsis
   when longer and never sized to the name: 4rem in `AccountMenu` (14px type, between the 28px avatar and the
-  chevron, so "Guest" and a first name take the same room) and 3.25rem in the editors' `AuthControls` (12px in the
+  chevron, so "Guest" and a first name take the same room) and 3rem in the editors' `AuthControls` (12px in the
   corner card, 10px in the bar over a loading page, so "Sign In" and a first name take the same room). Where the name
   hides (below `sm`, a phone's or a compact corner card), it hides in every state, the skeleton's too. The full name
   is the menu's first line.

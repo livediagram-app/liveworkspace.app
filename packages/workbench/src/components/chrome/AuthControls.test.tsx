@@ -10,7 +10,13 @@ import {
   DeferredAuthContext,
   type DeferredAuthState,
 } from '../providers/deferred-auth';
-import { AuthControls, PILL_NAME_MAX, SignInIcon } from './AuthControls';
+import {
+  ACCOUNT_LOADING_LABEL,
+  ACCOUNT_NAME_SLOT,
+  AuthControls,
+  PILL_NAME_MAX,
+  SignInIcon,
+} from './AuthControls';
 import { HEADER_ICON_SLOT_PX } from './header-action';
 
 // The header's account control, one copy for every editor (docs/specs/007-editor/editor-app.md "Header actions"):
@@ -44,9 +50,46 @@ const signedIn = (user: Partial<DeferredAuthUser>, extra: Partial<DeferredAuthSt
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
 
 describe('AuthControls', () => {
-  it('renders nothing until auth has settled', () => {
-    const { container } = renderControls({ authLoaded: false });
-    expect(container.innerHTML).toBe('');
+  it('holds its place with a skeleton until auth has settled: one busy status, never an empty button', () => {
+    renderControls({ authLoaded: false });
+    const status = screen.getByRole('status', { name: ACCOUNT_LOADING_LABEL });
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(status.hasAttribute('data-account-skeleton')).toBe(true);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    // The disc in the glyph's slot and a bar in the name's, pulsing only where motion is allowed.
+    const shapes = Array.from(status.querySelectorAll<HTMLElement>('[class*="animate-pulse"]'));
+    expect(shapes).toHaveLength(2);
+    for (const shape of shapes) expect(shape.className).not.toMatch(/(^| )animate-pulse/);
+    expect(shapes[0]!.className).toContain('size-5');
+  });
+
+  it('gives the name one width whoever is here, so nothing beside it moves when it loads', () => {
+    const slotOf = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>(':is(a, button, [data-account-skeleton]) > :nth-child(2)')!;
+    const loading = renderControls({ authLoaded: false }).container;
+    const out = renderControls({ isSignedIn: false }).container;
+    const long = renderControls(signedIn({ firstName: 'Bartholomew' })).container;
+    const nameless = renderControls(signedIn({})).container;
+    for (const root of [loading, out, long, nameless]) {
+      const slot = slotOf(root);
+      expect(slot.className.split(' ')).toEqual(
+        expect.arrayContaining(ACCOUNT_NAME_SLOT.split(' ')),
+      );
+      expect(slot.className).not.toMatch(/max-w-/);
+    }
+    expect(ACCOUNT_NAME_SLOT).toMatch(/(^| )w-12( |$)/);
+    expect(ACCOUNT_NAME_SLOT).toContain('truncate');
+    expect(slotOf(out).textContent).toBe('Sign In');
+    expect(slotOf(long).textContent).toBe('Bartholomew');
+    expect(slotOf(nameless).textContent).toBe('Account');
+    // The skeleton's slot keeps a line of the name's type, so it stands as tall as the name.
+    expect(slotOf(loading).textContent).toBe('\u00a0');
+  });
+
+  it('is named Sign In even where the card hides its words', () => {
+    renderControls({ isSignedIn: false });
+    expect(screen.getByRole('link').getAttribute('aria-label')).toBe('Sign In');
   });
 
   it('offers Sign In when signed out, returning to this page', () => {

@@ -8,8 +8,11 @@
 //     Explorer (every account menu's first item, from @liveworkspace/account-menu), Account and Sign Out
 //
 // It reads the deferred auth context the AuthProvider supplies, so it works anywhere under the provider. While the
-// session is still loading (first paint, before the token request answers) it renders nothing, so the header doesn't
-// flash "Sign in" only to swap it for the account a tick later.
+// session is still loading (first paint, before the token request answers) it is a skeleton of the control's own size
+// (AccountSkeleton), never "Sign in" swapped for the account a tick later, and never nothing: the control arriving from
+// nothing pushed Share and the rest of the corner card 103px left (Work Tracker 1957). Its name takes one width
+// signed in or not (ACCOUNT_NAME_SLOT), so neither state moves them either
+// (liveworkspace/docs/specs/010-site/site.md "The account control while it loads").
 //
 // Each editor passes only what is its own: where Account goes (`onOpenAccount`) and, for livedocuments and livedesign,
 // the picture from their own-picture store (`picture`). Sign Out is tracked through the workbench's `track` binding.
@@ -37,6 +40,7 @@ import { accountAvatarFill, accountInitials, type SavedLook } from '../../lib/ac
 import { useDeferredAuth } from '../providers/deferred-auth';
 import { useAuthHrefs } from './auth-routes';
 import {
+  HEADER_ACTION_BOX,
   HEADER_ACTION_BTN,
   HEADER_ACTION_TONE,
   HEADER_ICON_SLOT_PX,
@@ -45,6 +49,16 @@ import {
 
 /** The pill's first name, cut so a very long one doesn't push the label off the action. */
 export const PILL_NAME_MAX = 16;
+
+/** The name's slot, one width whoever is here: "Sign In", a first name (cut with an ellipsis past it) and the
+ *  skeleton's bar all take 3rem, so the control is one size in every state and nothing beside it moves. */
+export const ACCOUNT_NAME_SLOT = 'block w-12 shrink-0 truncate text-center';
+
+/** What a screen reader hears while the account loads: one busy status, not an empty button. */
+export const ACCOUNT_LOADING_LABEL = 'Loading account';
+
+// The skeleton's shapes: the house skeleton's fill (SkeletonRows), pulsing only where motion is allowed.
+const SKELETON_FILL = 'bg-slate-200/80 motion-safe:animate-pulse dark:bg-slate-700/60';
 
 export type AuthControlsProps = {
   // Opens this page's Settings dialog on its Account category, in place. Without one, the item falls back to the
@@ -81,15 +95,20 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
   // Click-outside closes the menu; the listener installs only while it is open.
   useClickOutside(menuRef, closeMenu, menuOpen);
 
-  if (!authLoaded) return null;
+  if (!authLoaded) return <AccountSkeleton />;
 
   if (!isSignedIn) {
     return (
-      <Link href={signInHref} className={`${HEADER_ACTION_BTN} ${HEADER_ACTION_TONE}`}>
+      // Named by its aria-label: where the card drops its names (a phone, a compact card) the label's span hides.
+      <Link
+        href={signInHref}
+        aria-label="Sign In"
+        className={`${HEADER_ACTION_BTN} ${HEADER_ACTION_TONE}`}
+      >
         <HeaderGlyph>
           <SignInIcon />
         </HeaderGlyph>
-        Sign In
+        <span className={ACCOUNT_NAME_SLOT}>Sign In</span>
       </Link>
     );
   }
@@ -134,7 +153,9 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
             {accountInitials(user, savedLook)}
           </PictureDisc>
         </HeaderGlyph>
-        <span className="max-w-[4.5rem] truncate">{pillLabel ?? 'Account'}</span>
+        <span data-account-name="" className={ACCOUNT_NAME_SLOT}>
+          {pillLabel ?? 'Account'}
+        </span>
       </button>
       {menuOpen ? (
         <AccountMenu trigger={trigger} onClose={closeMenu}>
@@ -222,6 +243,34 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
           </button>
         </AccountMenu>
       ) : null}
+    </div>
+  );
+}
+
+// The control while the session loads: the disc and a bar in the name's slot, in the action's own box, so it is the
+// size the loaded control will be. Wrapped as the signed-in control is (a div holding the action), so the corner card's
+// redraw (styles/corner-actions.css) sizes all three alike.
+function AccountSkeleton() {
+  return (
+    <div className="relative flex h-full">
+      <span
+        role="status"
+        aria-busy="true"
+        aria-label={ACCOUNT_LOADING_LABEL}
+        data-account-skeleton=""
+        className={HEADER_ACTION_BOX}
+      >
+        <HeaderGlyph>
+          <span className={`block size-5 rounded-full ${SKELETON_FILL}`} />
+        </HeaderGlyph>
+        {/* A space of the name's type keeps the line the name will have (16px in the corner card, 10px in the bar). */}
+        <span className={`relative ${ACCOUNT_NAME_SLOT}`}>
+          {'\u00a0'}
+          <span
+            className={`absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full ${SKELETON_FILL}`}
+          />
+        </span>
+      </span>
     </div>
   );
 }
