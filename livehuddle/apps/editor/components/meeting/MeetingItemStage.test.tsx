@@ -162,21 +162,27 @@ describe('the item in a Meeting', () => {
     expect(tiles(view)).toEqual(['self', 'a', 'b']);
   });
 
-  it('says why there is no frame: no access, gone, failed', async () => {
+  it('says why there is no frame: no access, gone, failed; and frames it once live', async () => {
     inMeeting();
-    frame.current = { state: 'no-access' };
-    const { rerender } = render(<MeetingView onLeave={vi.fn()} />);
-    const view = await screen.findByRole('region', { name: 'Meeting' });
+    const shown = async (state: LiveEmbedFrame) => {
+      cleanup();
+      frame.current = state;
+      render(<MeetingView onLeave={vi.fn()} />);
+      return screen.findByRole('region', { name: 'Meeting' });
+    };
+    let view = await shown({ state: 'no-access' });
     expect(within(view).getByText("You don't have access to Launch Plan.")).toBeTruthy();
     expect(within(view).getByRole('button', { name: 'Request Access to P1' })).toBeTruthy();
-    frame.current = { state: 'gone' };
-    rerender(<MeetingView onLeave={vi.fn()} />);
+    view = await shown({ state: 'gone' });
     expect(within(view).getByText('This file is no longer there.')).toBeTruthy();
-    frame.current = { state: 'failed' };
-    rerender(<MeetingView onLeave={vi.fn()} />);
+    view = await shown({ state: 'failed' });
     expect(within(view).getByRole('button', { name: 'Try Again' })).toBeTruthy();
-    frame.current = { state: 'live', src: 'https://liveplanner.app/embed', ready: true, tab: null };
-    rerender(<MeetingView onLeave={vi.fn()} />);
+    view = await shown({
+      state: 'live',
+      src: 'https://liveplanner.app/embed',
+      ready: true,
+      tab: null,
+    });
     const iframe = view.querySelector('iframe')!;
     expect(iframe.getAttribute('title')).toBe('Launch Plan');
     expect(iframe.getAttribute('sandbox')).toContain('allow-scripts');

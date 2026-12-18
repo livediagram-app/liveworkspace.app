@@ -5,7 +5,7 @@
 // access and taking the pointer, under a bar with the app's logo, its name, Open Item and Unpin; the people's tiles in
 // a strip beside it (below on a phone). Unpinned, or while a screen is shared, it is a tile the size of a person's:
 // its logo, its name and its app, with Pin and Open Item.
-import { useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { AppBrandMark, Button, lucideGlyph } from '@livehuddle/ui';
 import {
   lucideExternalLink,
@@ -101,8 +101,9 @@ export function MeetingItemStage({
   );
 }
 
-// The item's own read-only frame, with the viewer's access; why there is none, where there is none.
-function ItemFrame({ item }: { item: MeetingItem }) {
+// The item's own read-only frame, with the viewer's access; why there is none, where there is none. Memoised: the
+// Meeting view draws again on every voice level, and the frame never needs to.
+const ItemFrame = memo(function ItemFrame({ item }: { item: MeetingItem }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const nested = useSyncExternalStore(NEVER_CHANGES, isFramed, () => true);
   const frame = useLiveEmbedFrame({
@@ -172,7 +173,7 @@ function ItemFrame({ item }: { item: MeetingItem }) {
       ) : null}
     </div>
   );
-}
+});
 
 function Centre({ children }: { children: ReactNode }) {
   return (
@@ -198,7 +199,7 @@ function ItemCard({ item }: { item: MeetingItem }) {
 }
 
 /** The item as a tile the size of a person's: unpinned, or while a screen holds the stage (no Pin then). */
-export function MeetingItemTile({
+export const MeetingItemTile = memo(function MeetingItemTile({
   item,
   onPin,
   className = '',
@@ -240,4 +241,4 @@ export function MeetingItemTile({
       </span>
     </li>
   );
-}
+});
