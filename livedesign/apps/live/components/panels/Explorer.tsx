@@ -205,6 +205,8 @@ function ExplorerImpl({
                 }
               : undefined
           }
+          // New <Kind> left of Edit Widgets, where this editor offers a New (as its ⋯ menu's).
+          canCreate={Boolean(onNewDesign)}
           onCreate={(placement) =>
             onNewDesign && !placement.folderId && !placement.teamId
               ? onNewDesign()

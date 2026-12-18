@@ -5,7 +5,8 @@
 // person's widgets in a left and a right column (stacked below 34rem of panel). Every widget is a dashboard's own card
 // (PanelWidget.tsx). Edit Widgets arranges them with the dashboards' own controls: the header's bar (home/LayoutBar.tsx,
 // portalled into the header's slot, header-slot.tsx), each widget's edit bar with its grip (home/WidgetEditBar.tsx),
-// Home's drag (home/motion.ts) and Add Widget (home/AddWidgetDialog.tsx). On a phone's sheet, arranging folds each card
+// Home's drag (home/motion.ts) and Add Widget (home/AddWidgetDialog.tsx), with New <Kind> left of it while not arranging
+// (PanelNew.tsx, Work Tracker 1915). On a phone's sheet, arranging folds each card
 // to its bar. Each widget, the edit bar and Add Widget load as chunks of their own.
 
 import {
@@ -41,6 +42,7 @@ import { CardAction } from '../explorer/space-dash/DashLink';
 import { RowsSkeleton } from '../explorer/space-dash/DashSkeleton';
 import { PencilIcon } from '../ui/icons';
 import { usePanelHeaderSlot } from './header-slot';
+import { PanelNew } from './PanelNew';
 import {
   PANEL_OFFERS,
   panelWidgetName,
@@ -80,6 +82,7 @@ export function PanelDashboard({
   currentId,
   notice,
   sheet,
+  canCreate = true,
 }: {
   /** The open item's card (CurrentItem or LocalCurrentItem); null with none. */
   thisItem: ReactNode;
@@ -90,6 +93,8 @@ export function PanelDashboard({
   notice?: ReactNode;
   /** A phone's sheet: one column, and arranging folds each card to its bar. */
   sheet: boolean;
+  /** The editor offers a New: New <Kind> stands left of Edit Widgets (PanelNew.tsx). */
+  canCreate?: boolean;
 }) {
   const { app, viewerId, hasInbox, kind, openDialog, folders, inboxHost } = useExplorer();
   const { signedIn } = useExtras();
@@ -204,7 +209,8 @@ export function PanelDashboard({
     if (!sheet) return;
     const target = editing
       ? root.current?.querySelector<HTMLElement>('[data-panel-edit-row] button:not([disabled])')
-      : slot?.querySelector<HTMLElement>('button');
+      : // Edit, not New <Kind> before it.
+        slot?.querySelector<HTMLElement>('[data-panel-layout-bar] button');
     target?.focus();
   }, [editing, sheet, slot]);
 
@@ -315,6 +321,8 @@ export function PanelDashboard({
       onDone={layoutState.done}
       className={sheet && editing ? 'grid grid-cols-2' : 'flex'}
       marker="data-panel-layout-bar"
+      // New <Kind> left of Edit Widgets; not while arranging ("Don't show it when Edit Widgets mode is on").
+      before={canCreate && !editing ? <PanelNew touch={sheet} /> : null}
     />
   );
 

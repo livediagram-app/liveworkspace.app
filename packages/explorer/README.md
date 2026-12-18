@@ -206,6 +206,8 @@ The content of the editor's floating Explorer panel, a mini dashboard (liveworks
   (`panel/PanelWidget.tsx`): Comments Here, Here Now and Recent (`explorer/space-dash/ItemCards.tsx`), Waiting on Me
   and Due Soon (`MoreCards.tsx`, their headings leading to the Inbox), Live Now (Home's), and any of Home's added
   kinds (`home/AddedWidget.tsx`); each a chunk of its own;
+- New <Kind> (`panel/PanelNew.tsx`), Home's New, left of Edit Widgets and hidden while arranging or where the host
+  passes `canCreate={false}`;
 - Edit Widgets, which the host's header holds (`ExplorerPanelHeaderSlot` among its `headerActions`; without one it
   keeps a row of its own): Home's `LayoutBar`, `WidgetEditBar` and Add Widget, saved per person in this browser
   (`panel/usePanelLayout.ts`, `liveworkspace:explorer-panel-layout:<person>`);

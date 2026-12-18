@@ -592,10 +592,12 @@ describe('<Explorer>', () => {
     expect(
       within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).getByText('3'),
     ).toBeTruthy();
-    // On a very wide pane the Trash stops at 64rem, so Restore and Delete Forever stay near the name (Work Tracker 1568).
-    expect(
-      document.querySelector('[data-trash-group="mine"]')!.parentElement!.className.split(' '),
-    ).toContain('@[100rem]:max-w-[64rem]');
+    // The Trash runs the pane's whole width: no cap, and its rows stand in two columns from an 80rem pane and three
+    // from 130rem, so a wide screen shows more of them (Work Tracker 1913).
+    const group = document.querySelector('[data-trash-group="mine"]')!;
+    expect(group.parentElement!.className).not.toMatch(/max-w/);
+    const rows = group.querySelector('[data-trash-rows]')!.className.split(' ');
+    expect(rows).toEqual(expect.arrayContaining(['@[80rem]:grid-cols-2', '@[130rem]:grid-cols-3']));
     // Delete Forever asks first, then deletes for good.
     fireEvent.click(screen.getByRole('button', { name: 'Delete Forever: Item 3' }));
     const confirm = await screen.findByRole('dialog');

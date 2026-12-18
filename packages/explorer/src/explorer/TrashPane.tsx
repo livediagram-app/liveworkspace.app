@@ -14,7 +14,7 @@ import type { ShownItem } from '../data/overlay';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { ConfirmDialog } from './lazy-dialogs';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
-import { CARD_GRID, LIST_CARD, MUTED, WIDE_TRASH } from '../ui/classes';
+import { CARD_GRID, LIST_CARD, MUTED, TRASH_ROW_RULES, TRASH_ROWS } from '../ui/classes';
 import { MyWorkIcon, RestoreIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import type { Words } from '../words';
 import { useExplorer } from './context';
@@ -171,7 +171,7 @@ const TrashRow = memo(function TrashRow({
   return (
     <li
       data-trash-row={item.id}
-      className="group flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition hover:bg-slate-50/80 dark:hover:bg-slate-700/30"
+      className={`group flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition hover:bg-slate-50/80 dark:hover:bg-slate-700/30 ${TRASH_ROW_RULES}`}
     >
       {/* A deleted item's picture, its sheet greyed: it is out of the way until restored. */}
       <RowThumb item={item} />
@@ -252,7 +252,8 @@ export function TrashPane({
 
   if (items.length === 0) return <EmptyPane view={{ kind: 'trash' }} words={words} />;
   return (
-    <div ref={list} className={`flex flex-col gap-5 ${WIDE_TRASH}`}>
+    // The pane's whole width at every size (Work Tracker 1913): the cards add columns, the rows stand in columns.
+    <div ref={list} className="flex flex-col gap-5">
       <TrashIntro words={words} stats={stats} days={days} />
       <TrashProNote words={words} trash={trash} />
       <section
@@ -286,7 +287,7 @@ export function TrashPane({
             ))}
           </ul>
         ) : (
-          <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
+          <ul data-trash-rows="" className={TRASH_ROWS}>
             {items.map((item) => (
               <TrashRow
                 key={item.id}

@@ -275,8 +275,11 @@ share):
   Linear's and Drive's do: their name column takes the room and the Details view shows more columns as it widens.
   From 72rem the Details view's data columns widen too (Type 8.5rem, Created 8.5rem and so on), so "Knowledgebase"
   or a full date shows whole while the name still has the most room. Past a 100rem pane (a 2560 px monitor) a list
-  stops at 88rem (`WIDE_LIST`), so a row's columns stay near its name; the **Trash**, a name and two actions a row,
-  stops at 64rem (`WIDE_TRASH`) so Restore and Delete Forever stay beside what they act on.
+  stops at 88rem (`WIDE_LIST`), so a row's columns stay near its name. The **Trash** runs the pane's whole width at
+  every size (owner, Work Tracker 1913: "It'd actually help if it used all of it because it fit more on the screen"):
+  its Card view adds columns as a folder's Cards do, and its List view, a name and two actions a row, lays its rows
+  out in columns (`TRASH_ROWS`), one below an 80rem pane, two from 80rem and three from 130rem, so a wide screen shows
+  two or three times as many while Restore and Delete Forever stay beside what they act on.
 - **What is read or filled in keeps a readable measure** inside the wider pane (`READABLE`, 72rem, left-aligned
   under the pane's header): a team's People (the invite field, the list and its side cards) and Usage, and the
   Inbox's open message (48rem, centred in its reading pane). Lines of prose (Offline's note) stop at about 70
@@ -1965,6 +1968,19 @@ folders, Libraries and Trash, and Offline are the full Explorer's, one link away
   the item they link to (each plan keeps its cards in its own room), so it waits for one. A widget the app's Explorer
   can't show (the Inbox-based ones in an app with no Inbox) is neither drawn nor offered, and keeps its place in the
   saved layout.
+- **New <Kind>.** The panel header's first control, left of Edit Widgets (owner, Work Tracker 1915: "add a New Canvas
+  button to the left of Edit Widgets"), makes a new item of the app's kind without leaving for the dashboard: **New
+  Canvas** in livediagram, **New Plan** in liveplanner, **New Document** in livedocuments, **New Design** in
+  livedesign and **New Knowledgebase** in liveknowledge; in livehuddle, which makes a Space or a Meeting, it is **New**
+  with a chevron opening the same choice as its dashboard's New. It is Home's New (`NewItemButton`, with no place):
+  the panel is no place of its own, so the item lands where Home's New puts it, through the editor's own create path, the same `/new` flow, defaults and `Created` event, and opens.
+  It looks like Edit Widgets beside it (a ghost button: the plus and its words, 14 px icon, the same height, weight
+  and spacing, hover, focus ring and pressed wash, light and dark); once pressed it reads busy until the new item
+  opens. On a phone's sheet it is the plus alone, named in full, 44 px tall like Edit. It hides while Edit Widgets is
+  on ("Don't show it when Edit Widgets mode is on") and comes back when arranging ends, and it is not drawn where the
+  editor offers no New (`canCreate` false, as its ⋯ menu then has no New <Kind>). Every visitor who can open an
+  editor can make their own item in it (a guest has the full feature set; a view-only share's viewer makes their
+  own), so it shows for them: it is never a button that fails.
 - **Edit Widgets.** The panel header's **Edit Widgets** (a pencil, **Edit** on a phone's sheet) arranges the widgets
   with the dashboards' own controls ([Edit layout](#edit-layout)): the header holds the hint "Drag by the grip.
   Escape leaves without saving.", **Reset**, **Add Widget**, **Cancel** and **Done** (`home/LayoutBar.tsx`); each

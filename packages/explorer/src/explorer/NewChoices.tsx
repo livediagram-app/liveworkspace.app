@@ -254,6 +254,8 @@ export function NewItemButton({
   icon,
   onPressed,
   alwaysMenu = false,
+  busy = false,
+  labelClassName,
 }: {
   label: string;
   onCreate: (app?: App, variant?: string) => void;
@@ -264,6 +266,10 @@ export function NewItemButton({
   icon: ReactNode;
   onPressed?: () => void;
   alwaysMenu?: boolean;
+  // Working on the New it started (busy-buttons.md): it reads busy and ignores a press, keeping focus and its place.
+  busy?: boolean;
+  // The label's own classes where it is not folded for a phone (the editors' panel's `sr-only` on a sheet).
+  labelClassName?: string;
 }) {
   const { createChoices, app } = useExplorer();
   const [open, setOpen] = useState(false);
@@ -278,7 +284,9 @@ export function NewItemButton({
         type="button"
         aria-label={shown}
         {...(menu ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': open } : {})}
+        {...(busy ? { 'aria-busy': true, 'aria-disabled': true } : {})}
         onClick={() => {
+          if (busy) return;
           onPressed?.();
           if (menu) setOpen((o) => !o);
           else onCreate();
@@ -286,7 +294,7 @@ export function NewItemButton({
         className={className}
       >
         {icon}
-        <span className={iconOnlyOnPhone ? 'hidden sm:inline' : undefined}>{shown}</span>
+        <span className={iconOnlyOnPhone ? 'hidden sm:inline' : labelClassName}>{shown}</span>
         {menu ? <CaretDownIcon /> : null}
       </button>
       {open && menu ? (
