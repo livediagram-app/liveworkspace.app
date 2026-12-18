@@ -29,10 +29,10 @@ import { returnFocusFromConsent } from './focus';
 const PRIVACY_HREF = `${PLATFORM_SITE.url}/privacy#cookies-and-local-storage`;
 
 // Accept and Decline: the same quiet button, so neither is the easy one.
-// On a phone the two stack, so each is 32px tall with no pad that would reach into the other; wider, side by side,
+// On a phone the two stack, so each is 30px tall with no pad that would reach into the other; wider, side by side,
 // each reaches 44px vertically (touch-target-y).
 export const CONSENT_CHOICE_BUTTON =
-  'relative sm:touch-target-y inline-flex h-8 justify-center sm:h-7 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
+  'relative sm:touch-target-y inline-flex h-7.5 justify-center sm:h-7 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800';
 
 export function subscribeConsent(change: () => void) {
   const observer = new MutationObserver(change);
@@ -108,7 +108,7 @@ export function ConsentBar({ frame = FRAME }: { frame?: string }) {
             Privacy Policy
           </a>
         </p>
-        <div className="flex shrink-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+        <div className="flex shrink-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
           {state === 'off' ? (
             <button type="button" onClick={close} className={CONSENT_CHOICE_BUTTON}>
               Close
@@ -133,7 +133,7 @@ export function ConsentBar({ frame = FRAME }: { frame?: string }) {
                 <button
                   type="button"
                   onClick={close}
-                  className="relative sm:touch-target-y inline-flex h-8 justify-center sm:h-7 items-center rounded-md px-2 text-sm text-slate-600 underline underline-offset-2 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+                  className="relative sm:touch-target-y inline-flex h-7.5 justify-center sm:h-7 items-center rounded-md px-2 text-sm text-slate-600 underline underline-offset-2 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
                 >
                   Keep my choice
                 </button>

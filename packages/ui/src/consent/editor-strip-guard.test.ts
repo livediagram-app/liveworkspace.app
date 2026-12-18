@@ -40,4 +40,17 @@ describe.each(EDITORS)('the cookie choice in %s', (editor) => {
       'quietPaths: /^\\/embed(?:\\/|$)/',
     );
   });
+
+  // Once someone chooses in the editor, its Settings must let them change it (Work Tracker 1946 rework).
+  it('offers Cookie Choice in Settings › Privacy, drawn by the shared row', () => {
+    const dir = `${editor}/components/dialogs/settings`;
+    const catalogue = read(`${dir}/settings-catalogue.ts`);
+    const privacy = catalogue.slice(catalogue.indexOf("id: 'privacy'"));
+    const rows = privacy.slice(0, privacy.indexOf('\n  },\n'));
+    expect(rows).toContain("{ kind: 'cookieChoice', ...COOKIE_CHOICE_ROW_TEXT }");
+    const model = read(`${dir}/settings-model.tsx`);
+    expect(model).toMatch(
+      /case 'cookieChoice':\s+return \{ \.\.\.row, kind: 'custom', render: \(\) => <CookieChoiceRow row=\{row\} \/> \};/,
+    );
+  });
 });
