@@ -8,14 +8,20 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CanvasChromeProps } from './CanvasChrome';
 
-// Every lazy part is a stub naming what it would draw; the session popover shows which segment it opens.
+// Every lazy part is a stub naming what it would draw; the session popover (a lazy panel, lib/editor-deferred-code)
+// shows which segment it opens.
 vi.mock('next/dynamic', () => ({
   default: () =>
     function Lazy(props: { segment?: string }) {
       return props.segment ? <p>Popover {props.segment}</p> : null;
     },
 }));
-vi.mock('@/lib/editor-deferred-code', () => ({ loadLayersPanel: () => new Promise(() => {}) }));
+vi.mock('@/lib/editor-deferred-code', () => {
+  function Lazy(props: { segment?: string }) {
+    return props.segment ? <p>Popover {props.segment}</p> : null;
+  }
+  return { LayersPanel: () => null, TidyUpPopover: Lazy, SessionPopover: Lazy };
+});
 vi.mock('@/components/panels/ItemToolsHost', () => ({ ItemToolsHost: () => null }));
 vi.mock('@/components/panels/LazyExplorer', () => ({ LazyExplorer: () => null }));
 vi.mock('@/components/canvas/view-readers', () => ({ ViewMinimap: () => null }));

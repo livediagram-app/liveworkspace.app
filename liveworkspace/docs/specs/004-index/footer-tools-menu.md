@@ -324,6 +324,16 @@ between tools, never in a modal of its own on top of the editor.
   it.
 - **Waiting.** A tool whose code has not loaded yet shows skeleton rows under the band until it arrives, at about the
   height its view will have.
+- **Opens at its final size** (Work Tracker 1959, owner 2026-12-18: "when I open layers or tidy when pinned for the
+  first time, they open large and then shrink?? Jarring"). Tools opened straight at a tool (its pinned button, or a
+  tool asked open from elsewhere) never shows a skeleton and then snaps to the tool's own height. It opens out of sight
+  while the tool's body is still drawing (a skeleton under the band, or an editor-drawn view's slot still empty), at
+  most 600 ms, then shows at once at the tool's size, focus on the band's back button; past the wait (a slow network)
+  the skeleton shows as before. The tools an editor draws itself (livediagram's Layers, Tidy, Timer, Vote and Poll;
+  liveplanner's Timer and Vote) have their code fetched once the editor is idle and are drawn as lazy panels
+  (`@liveworkspace/ui/lazy-panel`), so with their code in they draw in their first commit and nothing waits.
+  Measured on the PR: before, a pinned Layers' first open drew the skeleton's height and then shrank; after, one height
+  from its first frame.
 - **A tool drawn by its editor** (Thomas, 2026-12-18). A tool whose body lives with the canvas (livediagram's Layers
   and Tidy Up, the session tools' Timer, Vote and Poll in livediagram and liveplanner) hands Tools an empty view
   (`ToolViewSlot`, `packages/workbench/src/components/chrome/tool-view-portal.tsx`) and the editor draws its body into

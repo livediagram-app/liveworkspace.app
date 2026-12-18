@@ -101,6 +101,12 @@ window the view shrinks to the room and its own scroller takes the overflow, its
   `[data-dialog-backdrop]`, `[data-anchored-popover]`, `[role="menu"]` or `[role="listbox"]` is not outside it
   (`keepOpenWithin`). Escape yields to an open modal dialog (`passEscape`: a `[data-dialog-panel]` in the page).
 - **Waiting.** Until a dialog claims the slot, `LoadingSweep`; with nothing after 10s, back to the list.
+- **Reveal** (Work Tracker 1959). `useToolReveal(open, viewKey, popoverNode)` (`useToolReveal.ts`): set as it renders
+  when `open` turns on with a view already set (a pinned button, `requestToolsView`), `held` keeps `PopoverOrSheet`
+  `hidden` while `toolViewLoading(popover)` (a `[data-tools-view] [aria-busy="true"]` or an empty
+  `[data-tools-view] [data-tool-view-slot]`), watched by a `MutationObserver`, released at once when nothing loads and
+  at most after `TOOL_REVEAL_MAX_MS` (600). Released after a hold, focus goes to `[data-dialog-hero-back]` unless the
+  view already holds it. Opened on the list, nothing is held.
 
 FM7. `requestToolsView(id)` (tools-door.ts) holds one request for 20s: Tools, once it lists `id`, opens at it as if its
 row were pressed. The liveplanner hosts ask it on a sign-in return (`useAskedOpen`) rather than opening a modal.
