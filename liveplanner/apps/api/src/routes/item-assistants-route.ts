@@ -11,7 +11,7 @@ import {
   tokenAssistant,
 } from '../plan-room/known-assistants';
 import { gateParticipate, type PlanRouteContext } from './context';
-import type { ItemCaller } from './item-route-kit';
+import type { ItemCaller, ItemReader } from './item-route-kit';
 
 type Gate = typeof gateParticipate;
 
@@ -56,7 +56,7 @@ export async function noteAssistant(
 }
 
 // GET /items/assistants: the plan's remembered assistants. A tab-scoped or Community caller reads none.
-export async function listAssistants(ctx: PlanRouteContext, caller: ItemCaller): Promise<Response> {
+export async function listAssistants(ctx: PlanRouteContext, caller: ItemReader): Promise<Response> {
   const body: ItemAssistantsResponse = {
     assistants: caller.scope || caller.community ? [] : await knownAssistants(ctx.env),
   };

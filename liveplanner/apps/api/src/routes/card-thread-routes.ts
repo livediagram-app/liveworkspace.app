@@ -59,7 +59,7 @@ import { badRequest, json, methodNotAllowed, noContent } from '../responses';
 import { pushCardComment, pushItemOf } from '../person/push';
 import { afterCommentPosted, newComment } from './comment-routes';
 import { gateEdit, readBody, type PlanRouteContext } from './context';
-import { itemCaller, itemNotFound, type ItemCaller } from './item-route-kit';
+import { itemCaller, itemNotFound, type ItemCaller, type ItemReader } from './item-route-kit';
 
 const threadNotFound = () => json({ error: 'thread_not_found' }, { status: 404 });
 
@@ -96,7 +96,7 @@ const mentionPart = (itemId: string, threadId: string) => `${itemId}/${threadId}
 
 // The thread as this caller reads it: author ids on their own comments only, and (a link confined to one tab) only
 // the cards of this plan that tab shows, so it names no card beyond the link's reach.
-function threadForCaller(thread: CardThread, caller: ItemCaller): CardThread {
+function threadForCaller(thread: CardThread, caller: ItemReader): CardThread {
   const seen = threadForViewer(thread, caller.owner);
   if (!caller.scope) return seen;
   const scope = caller.scope;
@@ -130,7 +130,7 @@ async function reach(
   ctx: PlanRouteContext,
   projectId: string,
   threadId: string,
-  level: 'read' | 'participate',
+  level: 'participate',
 ): Promise<Reached | Response> {
   const caller = await itemCaller(ctx, projectId, level);
   if (caller instanceof Response) return caller;

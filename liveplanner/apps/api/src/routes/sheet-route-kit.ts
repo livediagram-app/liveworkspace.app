@@ -3,7 +3,7 @@
 // what", "Live for everyone").
 import type { SheetError, SheetsRoomOp } from '@liveplanner/api-schema';
 import { getProject } from '../db';
-import { json } from '../responses';
+import { json, missingAuth } from '../responses';
 import { relaySheets } from '../room-client';
 import {
   deniedOnTab,
@@ -13,7 +13,6 @@ import {
   gateRead,
   grantOn,
   missingProject,
-  requireOwner,
   type GateOptions,
   type RouteContext,
 } from './context';
@@ -31,6 +30,11 @@ export type SheetCaller = {
   // sheet it is answered is redacted (community-redact.ts redactSheetForCommunity).
   community?: boolean;
 };
+
+// A read's caller (docs/specs/015-api/api.md "Reading with a grant alone"): as SheetCaller, but `owner` is null for a
+// link visitor with no identity, who reads with the grant alone. Only a read is answered one, so a null owner never
+// reaches a write or its writer.
+export type SheetReader = Omit<SheetCaller, 'owner'> & { owner: string | null };
 
 // Whether a caller already admitted at participate also holds edit (docs/specs/013-workspace/share-roles.md): one
 // more gate, on the project the first one read, asked only for a write that changes a Sheet's shape.
@@ -69,15 +73,30 @@ export const sheetBusy = () => {
 };
 
 // The caller and their reach: the whole project, or (a tab-scoped grant) the sheets of one tab, which the request
-// names as `?tabId=`.
+// names as `?tabId=`. A read needs only a grant; every write needs a caller.
+export async function sheetCaller(
+  ctx: RouteContext,
+  projectId: string,
+  level: 'read',
+  opts?: GateOptions,
+): Promise<SheetReader | Response>;
+export async function sheetCaller(
+  ctx: RouteContext,
+  projectId: string,
+  level: 'participate' | 'edit',
+  opts?: GateOptions,
+): Promise<SheetCaller | Response>;
 export async function sheetCaller(
   ctx: RouteContext,
   projectId: string,
   level: 'read' | 'participate' | 'edit',
   opts: GateOptions = {},
-): Promise<SheetCaller | Response> {
-  const owner = requireOwner(ctx);
-  if (owner instanceof Response) return owner;
+): Promise<SheetReader | Response> {
+  // A link visitor with no identity (a plan in a frame, or a share link before any identity exists) reads the sheets
+  // its share code reaches, scoped as anyone holding that grant is (docs/specs/015-api/api.md "Reading with a grant
+  // alone"). Every write needs a caller, and a caller with neither an identity nor a grant here is answered as before.
+  const owner = ctx.resolveOwner();
+  if (owner === null && (level !== 'read' || !grantOn(ctx, projectId, opts))) return missingAuth();
   const doc = await getProject(ctx.env, projectId);
   if (!doc) return missingProject(ctx, projectId);
   // A Community post's link reads (never writes) every sheet, redacted.

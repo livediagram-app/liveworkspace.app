@@ -28,7 +28,15 @@ import {
   swapComponent,
   touchDesignSaved,
 } from '../db/components';
-import { badRequest, conflict, forbidden, json, notFound, payloadTooLarge } from '../responses';
+import {
+  badRequest,
+  conflict,
+  forbidden,
+  json,
+  missingAuth,
+  notFound,
+  payloadTooLarge,
+} from '../responses';
 import { relayComponent } from '../room-client';
 import { queueComponentChanged } from '../design-room/automations/component-events';
 import { authorOf } from './changesets';
@@ -56,11 +64,19 @@ export async function handleComponentRoutes(ctx: DesignRouteContext): Promise<Re
   const patch = segments.length === 5 && request.method === 'PATCH';
   if (!list && !put && !patch) return null;
   const id = segments[2]!;
+  // A read needs only a grant: a link visitor with no identity (a design shown as an Embed in a frame) reads the
+  // mains with its share code alone, so its instances draw (docs/specs/015-api/api.md). Every write needs a caller.
+  const caller = ctx.resolveOwner();
+  if (list) {
+    if (caller === null && !grantOn(ctx, id, COMMUNITY_CONTENT)) return missingAuth();
+    const meta = await readDesignMeta(ctx.env, id);
+    if (!meta) return missingDesign(ctx, id);
+    return handleList(ctx, id, meta, caller);
+  }
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
   const meta = await readDesignMeta(ctx.env, id);
   if (!meta) return missingDesign(ctx, id);
-  if (list) return handleList(ctx, id, meta, owner);
   // An edit grant, design-wide or confined to one tab (that tab names itself as the one the write is about).
   const grant = grantOn(ctx, id);
   if (!(await gateEdit(ctx, id, meta.ownerId, meta.teamId, grant?.tabScope ?? undefined))) {
@@ -82,7 +98,7 @@ async function handleList(
   ctx: DesignRouteContext,
   id: string,
   meta: DesignMeta,
-  owner: string,
+  owner: string | null,
 ): Promise<Response> {
   // Instances draw for every reader, a Community visitor's too.
   const grant = await gateGrant(ctx, id, meta.ownerId, meta.teamId, COMMUNITY_CONTENT);
@@ -187,12 +203,14 @@ function stampAfter(main: DesignComponent | undefined): number {
 function forReader(
   mains: readonly DesignComponent[],
   grant: DesignAccess,
-  owner: string,
+  owner: string | null,
   meta: DesignMeta,
 ): DesignComponent[] {
   return mainsForReader(mains, {
     community: grant.community,
-    redactFor: owner === meta.ownerId ? null : owner,
+    // A reader with no identity is nobody: every author id is blanked, as for anyone but the owner.
+    redactFor: owner !== null && owner === meta.ownerId ? null : owner,
+    ...(owner === null ? { anonymous: true } : {}),
     role: grant.role,
   });
 }

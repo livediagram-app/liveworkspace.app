@@ -65,12 +65,11 @@ export async function handlePhotoBlobRoutes(ctx: DesignRouteContext): Promise<Re
   const tabId = segments[4]!;
   const where = { designId, tabId };
   if (!env.PHOTO_BLOBS) return json({ error: 'photos_unavailable' }, { status: 503 });
-  const owner = requireOwner(ctx);
-  if (owner instanceof Response) return owner;
 
   // GET .../photo-blobs/<blobId>: the bytes, through a tab the caller may read. A photo's pixels are the design's
   // content, so a Community post's link reads them too (docs/specs/025-community/community.md "Viewing a post's
-  // design"); every other photo door stays closed to it.
+  // design"); every other photo door stays closed to it. A read needs only the grant: a link visitor with no
+  // identity (a design shown as an Embed in a frame) reads with its share code alone (docs/specs/015-api/api.md).
   if (read) {
     const blobId = segments[6]!;
     if (!isBlobId(blobId)) return notFound();
@@ -91,6 +90,9 @@ export async function handlePhotoBlobRoutes(ctx: DesignRouteContext): Promise<Re
     headers.set('X-Content-Type-Options', 'nosniff');
     return new Response(object.body, { headers });
   }
+  // Every write needs a caller.
+  const owner = requireOwner(ctx);
+  if (owner instanceof Response) return owner;
   // Writes: an editor of the tab (never a token: agents do not edit pixels), on a tab of this
   // design or one not yet saved (a new tab's first save waits for its pixels). Tab ids are the design's own: a
   // design's object holds no other design's tabs.

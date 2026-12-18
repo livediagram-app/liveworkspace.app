@@ -66,6 +66,7 @@ import {
   scopedForeignImage,
   writer,
   type ItemCaller,
+  type ItemReader,
 } from './item-route-kit';
 import { writeSource } from './automation-source';
 import { admitRemovals, trashedBy } from './item-removal-gate';
@@ -127,7 +128,7 @@ async function list(ctx: PlanRouteContext, projectId: string): Promise<Response>
 // caller's tab alone, and the cards counted are the ones the caller sees.
 async function calculatedFor(
   ctx: PlanRouteContext,
-  caller: ItemCaller,
+  caller: ItemReader,
   items: Item[],
 ): Promise<Record<string, Record<string, CalculatedValue>> | null> {
   const types = typesOf(caller.doc?.itemTypes);
