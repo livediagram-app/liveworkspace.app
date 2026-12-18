@@ -49,6 +49,8 @@ export const ELEMENT_FIELD_NAMES = {
     'layerId',
     'shape',
     ...ICON_FIELDS,
+    // Only livediagram lets a glyph act as a shape (iconography.md "Acts as a shape").
+    'iconMode',
     ...PROGRESS_FIELDS,
     ...BOX_FIELDS,
     'label',

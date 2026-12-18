@@ -10,6 +10,7 @@ import { ICON_CATALOG_1 } from './icon-catalog-1';
 import { ICON_CATALOG_2 } from './icon-catalog-2';
 import { ICON_CATALOG_3 } from './icon-catalog-3';
 import { iconPrimsMarkup, techIconArtMarkup, type IconExportArt } from './markup';
+import { iconShapeArt } from './shape-art';
 import { STICKER_CATALOG } from './sticker-catalog';
 import {
   emojiArtMarkup,
@@ -38,7 +39,9 @@ export function resolveIconExportArt(iconId: string): IconExportArt | undefined 
   const tech = techById.get(iconId);
   if (tech) return { markup: techIconArtMarkup(tech), colored: true };
   const line = lineById.get(iconId);
-  return line ? { markup: iconPrimsMarkup(line.prims), colored: false } : undefined;
+  if (!line) return undefined;
+  const shape = iconShapeArt(line.prims);
+  return { markup: iconPrimsMarkup(line.prims), colored: false, ...(shape ? { shape } : {}) };
 }
 
 // Resolve a sticker element's `stickerId` to its built artwork (docs/specs/010-palette/stickers.md), or

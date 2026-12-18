@@ -10,6 +10,7 @@ import {
   openedPaletteCategory,
   setIconsSide,
 } from './IconsCategoryTab';
+import { ICON_DROP_MODE_KEY, readIconDropMode, setIconDropMode } from './icon-drop-mode';
 
 // docs/specs/008-canvas/canvas-and-palette.md "Icons category": the icons and the stickers in one category, a switch
 // beside its search picking which it browses, and one search over both in two labelled groups.
@@ -36,16 +37,18 @@ function FakeBrowser<T>(props: CategoryBrowserProps<T>) {
     >
       <input
         placeholder={props.searchInput.placeholder}
+        aria-label={props.searchInput.ariaLabel}
         value={props.query}
         onChange={(e) => props.onQueryChange(e.target.value)}
       />
       {props.searchAccessory}
       <div data-items="">{props.renderItems(items)}</div>
+      {props.itemsFooter}
     </div>
   );
 }
 
-const { IconsCategoryTab } = createIconsCategoryTab({
+const deps = {
   PaletteCategoryBrowser: FakeBrowser,
   IconGrid: ({ icons, bounded = true }) => (
     <ul data-grid="icons" data-bounded={String(bounded)}>
@@ -68,7 +71,9 @@ const { IconsCategoryTab } = createIconsCategoryTab({
   stickerBrowseGroups: () => [
     { id: 'reactions', label: 'Reactions', icon: null, items: [sticker('thumbs')] },
   ],
-});
+} satisfies Parameters<typeof createIconsCategoryTab>[0];
+const { IconsCategoryTab } = createIconsCategoryTab(deps);
+const { IconsCategoryTab: DroppingTab } = createIconsCategoryTab({ ...deps, dropAsShape: true });
 
 function show(
   over: {
@@ -99,6 +104,7 @@ function show(
 afterEach(() => {
   cleanup();
   act(() => setIconsSide('icons'));
+  act(() => setIconDropMode('icon'));
   window.localStorage.clear();
 });
 
@@ -121,7 +127,7 @@ describe('the Icons category', () => {
 
   it('searches both, in two labelled groups, Icons first, leaving out a group with no match', () => {
     show({ query: 'heart', icons: [icon('heart')], found: [sticker('red-heart')] });
-    expect(screen.getByPlaceholderText('Search icons and stickers')).toBeTruthy();
+    expect(screen.getByLabelText('Search icons and stickers')).toBeTruthy();
     const groups = screen.getAllByRole('region');
     expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(['Icons', 'Stickers']);
     // The pane scrolls the results, so neither group holds a scroller of its own.
@@ -149,7 +155,7 @@ describe('the Icons category', () => {
     });
     expect(screen.queryByRole('group', { name: 'Browse' })).toBeNull();
     expect(root().dataset.root).toBe('Icons');
-    expect(screen.getByPlaceholderText('Search icons')).toBeTruthy();
+    expect(screen.getByLabelText('Search icons')).toBeTruthy();
     expect(screen.queryByRole('region')).toBeNull();
     expect(screen.getByText('heart')).toBeTruthy();
     expect(screen.queryByText('x')).toBeNull();
@@ -172,5 +178,56 @@ describe('openedPaletteCategory', () => {
       expect(openedPaletteCategory('stickers')).toBe('icons');
     });
     expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBe('stickers');
+  });
+});
+
+describe('the Icons category, search box', () => {
+  it('says just Search…, its name still saying what it searches', () => {
+    show();
+    expect(screen.getByLabelText('Search icons and stickers').getAttribute('placeholder')).toBe(
+      'Search…',
+    );
+    cleanup();
+    show({ stickers: false });
+    expect(screen.getByLabelText('Search icons').getAttribute('placeholder')).toBe('Search…');
+  });
+});
+
+describe('the Icons category, Drop as Shape', () => {
+  const drop = (stickers = true) =>
+    render(
+      <DroppingTab
+        addIcon={vi.fn()}
+        addSticker={vi.fn()}
+        query=""
+        setQuery={vi.fn()}
+        iconResults={[]}
+        stickerResults={[]}
+        stickers={stickers}
+      />,
+    );
+
+  it('offers the switch on the Icons side, off by default, remembered per browser', async () => {
+    drop();
+    const sw = screen.getByRole('switch', { name: 'Drop as Shape' });
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(sw);
+    expect(
+      (await screen.findByRole('switch', { name: 'Drop as Shape' })).getAttribute('aria-checked'),
+    ).toBe('true');
+    expect(window.localStorage.getItem(ICON_DROP_MODE_KEY)).toBe('shape');
+    expect(readIconDropMode()).toBe('shape');
+    fireEvent.click(await screen.findByRole('switch', { name: 'Drop as Shape' }));
+    expect(readIconDropMode()).toBe('icon');
+  });
+
+  it('hides it on the Stickers side and in an editor that has not wired the drop', () => {
+    act(() => setIconsSide('stickers'));
+    drop();
+    expect(screen.queryByRole('switch', { name: 'Drop as Shape' })).toBeNull();
+    cleanup();
+    act(() => setIconsSide('icons'));
+    show();
+    expect(screen.queryByRole('switch', { name: 'Drop as Shape' })).toBeNull();
   });
 });

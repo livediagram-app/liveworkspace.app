@@ -24,6 +24,7 @@ export function PaletteCategoryRail<T>({
   loading,
   loadingMessage,
   searchAccessory,
+  itemsFooter,
 }: {
   categories: BrowserCategory<T>[];
   // The open group, or null for the first.
@@ -45,6 +46,8 @@ export function PaletteCategoryRail<T>({
   loadingMessage: string;
   // A control beside the search box (the Icons category's Icons | Stickers switch).
   searchAccessory?: ReactNode;
+  // A row pinned to the bottom of the right pane, under its scrolling entries (the Icons category's Drop as Shape).
+  itemsFooter?: ReactNode;
 }) {
   const open = categories.find((c) => c.id === openId) ?? categories[0] ?? null;
   const paneRef = useRef<HTMLDivElement>(null);
@@ -122,29 +125,38 @@ export function PaletteCategoryRail<T>({
             );
           })}
         </nav>
-        <div ref={paneRef} className="min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]">
-          <div className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-3 pb-1.5 pt-2.5 backdrop-blur dark:bg-slate-900/95">
-            <span className="truncate text-[12.5px] font-semibold text-slate-800 dark:text-slate-100">
-              {matches ? `Results for “${query.trim()}”` : (open?.label ?? '')}
-            </span>
-            <CountBadge count={matches ? matches.length : (open?.items.length ?? 0)} />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div
+            ref={paneRef}
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]"
+          >
+            <div className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-3 pb-1.5 pt-2.5 backdrop-blur dark:bg-slate-900/95">
+              <span className="truncate text-[12.5px] font-semibold text-slate-800 dark:text-slate-100">
+                {matches ? `Results for “${query.trim()}”` : (open?.label ?? '')}
+              </span>
+              <CountBadge count={matches ? matches.length : (open?.items.length ?? 0)} />
+            </div>
+            {/* Keyed on what it shows, so a switch fades the new entries in. */}
+            <div
+              key={matches ? `?${query}` : (open?.id ?? '')}
+              className="animate-fade-in px-2 pb-3"
+            >
+              {loading ? (
+                <p className="px-1 py-6 text-center text-[11.5px] text-slate-500 dark:text-slate-400">
+                  {loadingMessage}
+                </p>
+              ) : matches ? (
+                matches.length > 0 ? (
+                  renderItems(matches)
+                ) : (
+                  <NoMatches things={things} query={query} onClear={() => onQueryChange('')} />
+                )
+              ) : open ? (
+                renderItems(open.items)
+              ) : null}
+            </div>
           </div>
-          {/* Keyed on what it shows, so a switch fades the new entries in. */}
-          <div key={matches ? `?${query}` : (open?.id ?? '')} className="animate-fade-in px-2 pb-3">
-            {loading ? (
-              <p className="px-1 py-6 text-center text-[11.5px] text-slate-500 dark:text-slate-400">
-                {loadingMessage}
-              </p>
-            ) : matches ? (
-              matches.length > 0 ? (
-                renderItems(matches)
-              ) : (
-                <NoMatches things={things} query={query} onClear={() => onQueryChange('')} />
-              )
-            ) : open ? (
-              renderItems(open.items)
-            ) : null}
-          </div>
+          {itemsFooter}
         </div>
       </div>
     </div>

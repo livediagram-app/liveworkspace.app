@@ -22,6 +22,9 @@ import {
   isRailShape,
   progressTrackColour,
   isRatingShape,
+  iconActsAsShape,
+  iconShapeKeepsAspect,
+  ownColours,
   bpmnBodyGeometry,
   bpmnSymbolOf,
   type ShapeKind,
@@ -189,6 +192,16 @@ export function ShapeContentRouter({
           hasLabel={iconCaptioned}
           labelAlignX={element.textAlignX ?? 'center'}
           labelAlignY={element.textAlignY ?? 'bottom'}
+          // Acting as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape"): edge to edge in the
+          // box, its closed outlines in the element's fill, as the export draws it.
+          shape={
+            iconActsAsShape(element)
+              ? {
+                  fill: ownColours(element).fill ?? defaultFillColor(element, surface),
+                  keepAspect: iconShapeKeepsAspect(element),
+                }
+              : undefined
+          }
           // Per-icon looping animation (docs/specs/008-canvas/canvas-and-palette.md). Picked from the icon context
           // menu; undefined = static.
           animation={element.iconAnimation}

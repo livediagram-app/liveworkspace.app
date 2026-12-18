@@ -7,6 +7,7 @@ import {
   buildDressedDrawnArrow,
   buildDrawnBoxed,
   buildDrawnComponent,
+  iconDropAsShape,
   NEW_ARROW_THEME_STROKE_FALLBACK,
 } from './draw-commit';
 
@@ -518,5 +519,51 @@ describe('buildDrawnBoxed', () => {
       const tap = buildDrawnArrow(60, 60, 62, 61, [a, b], themed, { pinToShapes: true });
       expect(tap.from.kind).toBe('free');
     });
+  });
+});
+
+// docs/specs/004-interface-design/iconography.md "Acts as a shape": Drop as Shape lands a glyph acting as a shape at
+// 160 square, its label in the middle; an icon still lands at 120 with its caption beneath.
+describe('dropping an icon as a Shape', () => {
+  it('lands a tapped glyph as a Shape, 160 square, aspect-locked, centred on the tap', () => {
+    const out = buildDrawnBoxed(
+      { type: 'shape', kind: 'icon', iconId: 'folder', iconMode: 'shape' },
+      500,
+      300,
+      501,
+      301,
+      null,
+      tab(),
+    );
+    expect(out).toMatchObject({
+      iconId: 'folder',
+      iconMode: 'shape',
+      textAlignY: 'middle',
+      aspectLocked: true,
+      width: 160,
+      height: 160,
+      x: 420,
+      y: 220,
+    });
+  });
+
+  it('lands an icon at 120 with its caption beneath when the switch is off', () => {
+    const out = buildDrawnBoxed(
+      { type: 'shape', kind: 'icon', iconId: 'folder' },
+      500,
+      300,
+      501,
+      301,
+      null,
+      tab(),
+    );
+    expect(out).toMatchObject({ width: 120, height: 120, textAlignY: 'bottom' });
+    expect(out).not.toHaveProperty('iconMode');
+  });
+
+  it('drops a Technology mark as an icon whatever the switch says', () => {
+    const el = createShape('icon', 0, 0);
+    expect(iconDropAsShape(el, { kind: 'icon', iconId: 'aws-s3', iconMode: 'shape' })).toBe(el);
+    expect(iconDropAsShape(el, { kind: 'square', iconMode: 'shape' })).toBe(el);
   });
 });

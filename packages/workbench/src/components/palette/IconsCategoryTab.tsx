@@ -2,10 +2,11 @@
 
 import type { ReactNode } from 'react';
 import type { StickerDef } from '@liveworkspace/icons';
-import { SegmentedToggle, type SegmentedOption } from '@liveworkspace/ui';
+import { SegmentedToggle, SwitchRow, type SegmentedOption } from '@liveworkspace/ui';
 import type { IconDef } from '../../lib/icon-types';
 import { useLocalStorageValue, writeLocalStorageValue } from '../../hooks/ui/useLocalStorageValue';
 import type { BrowserCategory, CategoryBrowser } from './category-browser-types';
+import { setIconDropMode, useIconDropMode } from './icon-drop-mode';
 
 // The palette's Icons category (docs/specs/008-canvas/canvas-and-palette.md "Icons category"): the line-art glyphs and
 // the colour stickers in one category, an Icons | Stickers switch beside its search box picking which one it browses.
@@ -62,7 +63,28 @@ export type IconsCategoryDeps = {
   }) => ReactNode;
   iconBrowseGroups: () => BrowserCategory<IconDef>[];
   stickerBrowseGroups: () => BrowserCategory<StickerDef>[];
+  // Whether this editor drops a glyph as a Shape when asked (its create path reads readIconDropMode), so the Icons
+  // side shows the Drop as Shape switch. An editor that has not wired the drop leaves it out and shows none.
+  dropAsShape?: boolean;
 };
+
+// The Icons side's Drop as Shape switch (livediagram/docs/specs/004-interface-design/iconography.md "Acts as a
+// shape"), at the bottom of the items side, right-aligned; the gallery above it is untouched.
+function DropAsShapeRow() {
+  const mode = useIconDropMode();
+  return (
+    <div className="flex shrink-0 justify-end border-t border-slate-100 px-3 py-1 dark:border-slate-800">
+      <SwitchRow
+        checked={mode === 'shape'}
+        onChange={(on) => setIconDropMode(on ? 'shape' : 'icon')}
+        layout="inline-flex items-center gap-2 rounded-md text-left max-sm:min-h-11"
+        className="px-1.5 py-1 text-[11.5px] font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+      >
+        Drop as Shape
+      </SwitchRow>
+    </div>
+  );
+}
 
 // A labelled group of search results, headed as the category flyout's own groups are.
 function ResultGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -84,6 +106,7 @@ export function createIconsCategoryTab({
   StickerGrid,
   iconBrowseGroups,
   stickerBrowseGroups,
+  dropAsShape = false,
 }: IconsCategoryDeps) {
   function IconsCategoryTab({
     addIcon,
@@ -154,15 +177,16 @@ export function createIconsCategoryTab({
         query={query}
         onQueryChange={setQuery}
         searchInput={
+          // The placeholder is just "Search…"; the box's name still says what it searches.
           stickers
             ? {
-                placeholder: 'Search icons and stickers',
+                placeholder: 'Search…',
                 ariaLabel: 'Search icons and stickers',
                 clearAriaLabel: 'Clear the icon and sticker search',
                 clearDescription: 'Clear the search over icons and stickers.',
               }
             : {
-                placeholder: 'Search icons',
+                placeholder: 'Search…',
                 ariaLabel: 'Search icons',
                 clearAriaLabel: 'Clear icon search',
                 clearDescription: 'Clear the icon search query.',
@@ -178,6 +202,7 @@ export function createIconsCategoryTab({
         things={searching && stickers ? 'icons or stickers' : side}
         loading={loading}
         loadingMessage={side === 'stickers' ? 'Loading stickers…' : 'Loading icons…'}
+        itemsFooter={dropAsShape && side === 'icons' ? <DropAsShapeRow /> : undefined}
         searchAccessory={
           stickers ? (
             <SegmentedToggle

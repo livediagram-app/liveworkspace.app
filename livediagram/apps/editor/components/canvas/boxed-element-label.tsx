@@ -10,6 +10,7 @@ import {
   hasRichFormatting,
   labelFontPx,
   type TextRun,
+  iconActsAsShape,
   isSelfDrawingShape,
   isUprightTitle,
   uprightTitleStrip,
@@ -88,8 +89,12 @@ export function useBoxedLabel(
   // stack over the art. The label renders with the band's INTERNAL vertical
   // anchor (side captions centre on the glyph's row) and the JSX below wraps
   // it in the band container.
+  // A glyph acting as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape") has no caption band:
+  // its label sits inside, as a shape's does.
   const iconCaptionBand =
-    element.type === 'shape' && element.shape === 'icon' ? captionBandClass(alignX, alignY) : null;
+    element.type === 'shape' && element.shape === 'icon' && !iconActsAsShape(element)
+      ? captionBandClass(alignX, alignY)
+      : null;
 
   // An upright lane title turns in its strip; inside the turned frame it reads along the strip,
   // centred across it (docs/specs/009-elements/lane.md "Upright titles").

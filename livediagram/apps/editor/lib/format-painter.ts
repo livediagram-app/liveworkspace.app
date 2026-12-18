@@ -38,6 +38,7 @@ import {
   type ElementShadow,
   type Finish,
   type IconAnimation,
+  type IconMode,
   type IconSize,
   type IconWeight,
   type RunBoolKey,
@@ -148,6 +149,7 @@ export function paintableBoxedFields(source: BoxedElement): Partial<BoxedElement
     iconAnimationRepeat?: boolean;
     iconSize?: IconSize;
     iconWeight?: IconWeight;
+    iconMode?: IconMode;
   };
   // Effective whole-label formatting: a uniform richText run wins over
   // the (often unset) element-level flag, otherwise the element field.
@@ -205,6 +207,8 @@ export function paintableBoxedFields(source: BoxedElement): Partial<BoxedElement
     out.iconAnimationRepeat = ext.iconAnimationRepeat;
     out.iconSize = ext.iconSize;
     out.iconWeight = ext.iconWeight;
+    // Whether the glyph acts as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape").
+    out.iconMode = ext.iconMode;
   }
   return out;
 }

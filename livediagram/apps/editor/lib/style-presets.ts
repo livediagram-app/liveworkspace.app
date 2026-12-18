@@ -33,7 +33,9 @@ import {
   type Element,
   type IconPosition,
   type IconSize,
+  type IconMode,
   type IconWeight,
+  withIconMode,
   type Padding,
   type ShapeKind,
   takesChartPalette,
@@ -288,6 +290,12 @@ export function applyIconWeightToEl(el: Element, iconWeight: IconWeight): Elemen
   return el.type === 'shape' && el.shape === 'icon' && !isTechIconId(el.iconId)
     ? { ...el, iconWeight }
     : el;
+}
+
+// Whether a line-art glyph acts as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape"):
+// withIconMode, which leaves a Technology mark, a Brands mark, an emoji or a non-icon element as it is.
+export function applyIconModeToEl(el: Element, mode: IconMode): Element {
+  return el.type === 'shape' ? withIconMode(el, mode) : el;
 }
 
 // Status markers (docs/specs/009-elements/shape-markers.md): the glyph shown inside the shape, left of its

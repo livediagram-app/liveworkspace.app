@@ -105,6 +105,7 @@ const FIELD_GROUP: Record<string, FormatGroup> = {
   padding: 'size',
   iconSize: 'size',
   iconWeight: 'size',
+  iconMode: 'size',
 };
 
 export function formatGroupOf(field: string): FormatGroup | undefined {

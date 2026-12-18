@@ -42,6 +42,7 @@ import type {
   ElementShadow,
   Finish,
   IconSize,
+  IconMode,
   IconWeight,
   Padding,
   ShapeKind,
@@ -67,6 +68,7 @@ import {
   applyFinishToEl,
   applyIconSizeToEl,
   applyIconWeightToEl,
+  applyIconModeToEl,
   applyInlineIconToEl,
   applyMarkerSizeToEl,
   applyMarkerToEl,
@@ -297,6 +299,9 @@ export function useStylePreview(deps: {
     previewIconWeight: (v: IconWeight) => previewStyle((el) => applyIconWeightToEl(el, v)),
     commitIconWeight: (v: IconWeight) =>
       commitStyle((el) => applyIconWeightToEl(el, v), 'IconWeight'),
+    // Acts As (docs/specs/004-interface-design/iconography.md "Acts as a shape"): every selected line-art icon in one
+    // history step. A switch flips at once, so there is no hover preview.
+    commitIconMode: (v: IconMode) => commitStyle((el) => applyIconModeToEl(el, v), 'IconMode'),
     // Status markers (docs/specs/009-elements/shape-markers.md) + their size row.
     previewMarker: (v: ShapeMarker | null) => previewStyle((el) => applyMarkerToEl(el, v)),
     commitMarker: (v: ShapeMarker | null) => commitStyle((el) => applyMarkerToEl(el, v), 'Marker'),

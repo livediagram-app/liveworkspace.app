@@ -21,6 +21,7 @@ import {
   applyFillColorToEl,
   applyHeaderFillToEl,
   applyIconWeightToEl,
+  applyIconModeToEl,
   applyRotationToEl,
   applyShadowToEl,
   applyFinishToEl,
@@ -518,5 +519,22 @@ describe('applyFinishToEl (docs/specs/008-canvas/finish.md)', () => {
       const source = el(type);
       expect(applyFinishToEl(source, 'sketch'), type).toBe(source);
     }
+  });
+});
+
+// docs/specs/004-interface-design/iconography.md "Acts as a shape".
+describe('applyIconModeToEl', () => {
+  it('turns a line-art icon into a Shape and back', () => {
+    const icon = el('shape', { shape: 'icon', iconId: 'server' });
+    const shaped = applyIconModeToEl(icon, 'shape');
+    expect(shaped).toMatchObject({ iconMode: 'shape' });
+    expect(applyIconModeToEl(shaped, 'icon')).not.toHaveProperty('iconMode');
+  });
+
+  it('leaves Technology marks and other elements untouched', () => {
+    const tech = el('shape', { shape: 'icon', iconId: 'aws-s3' });
+    expect(applyIconModeToEl(tech, 'shape')).toBe(tech);
+    const text = el('text');
+    expect(applyIconModeToEl(text, 'shape')).toBe(text);
   });
 });

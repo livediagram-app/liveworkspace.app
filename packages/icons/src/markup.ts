@@ -15,7 +15,13 @@ import { xmlEscape } from './xml';
 // glyphs by the element stroke). `colored: true` is a Technology brand
 // mark — the markup is self-coloured (brand tile + white glyph) and must
 // NOT be recoloured.
-export type IconExportArt = { markup: string; colored: boolean };
+// `shape` is line art's Shape-mode drawing (shape-art.ts): its ink box as a viewBox and its primitives with the open
+// ones unfilled, absent for a glyph with no Shape mode (a coloured mark, an emoji).
+export type IconExportArt = {
+  markup: string;
+  colored: boolean;
+  shape?: { viewBox: string; markup: string };
+};
 
 function num(n: number): string {
   return String(Math.round(n * 100) / 100);
