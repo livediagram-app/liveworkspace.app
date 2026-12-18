@@ -27,6 +27,7 @@ export function PaletteCategoryRail<T>({
   searchAccessory,
   itemsFooter,
   matchGroups,
+  tall = false,
 }: {
   categories: BrowserCategory<T>[];
   // The open group, or null for the first.
@@ -54,6 +55,9 @@ export function PaletteCategoryRail<T>({
   // Brands and Stickers). While a search is typed the rail lists these instead of the browse groups, each a jump to
   // its group in the results (the element marked `data-result-group="<id>"`), so the rail matches what is shown.
   matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
+  // A taller pane, for entries bigger than a glyph (the Diagrams gallery's preview cards, two rows of which fit
+  // without a scroll). The Icons and Technology catalogues keep the standard height.
+  tall?: boolean;
 }) {
   const open = categories.find((c) => c.id === openId) ?? categories[0] ?? null;
   // One group: shown without the rail (below). None (a catalogue chunk in flight) keeps the rail's frame.
@@ -130,7 +134,11 @@ export function PaletteCategoryRail<T>({
         className={`flex ${
           sole
             ? 'max-h-[min(272px,calc(100dvh-20rem))] min-h-[120px] transition-[height] duration-short ease-out motion-reduce:transition-none'
-            : 'h-[min(360px,calc(100dvh-20rem))] min-h-[220px]'
+            : tall
+              ? // The flyout's cap (100dvh less 14rem) less its header, search, footer and, on a phone, the chips: the
+                // whole gallery fits it, so only the pane scrolls.
+                'h-[min(452px,calc(100dvh-27rem))] min-h-[220px] max-sm:h-[calc(100dvh-30rem)]'
+              : 'h-[min(360px,calc(100dvh-20rem))] min-h-[220px]'
         } max-sm:flex-col`}
       >
         {sole ? null : (

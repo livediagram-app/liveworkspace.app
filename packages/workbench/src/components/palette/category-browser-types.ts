@@ -33,6 +33,13 @@ export type CategoryBrowserProps<T> = {
   // The labelled groups a search's hits come in (the Icons category's four sides), which the rail lists while a search
   // is typed, each a jump to its group (PaletteCategoryRail `matchGroups`).
   matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
+  // The open group, for a host that keeps it itself (the Diagrams gallery remembers it on this device); absent, the
+  // browse keeps its own. `onOpen` hears every change of group.
+  openId?: string | null;
+  onOpen?: (id: string) => void;
+  // The rail's taller pane (PaletteCategoryRail `tall`), for entries bigger than a glyph: the Diagrams gallery's
+  // preview cards, two rows of which fit without a scroll.
+  tall?: boolean;
 };
 
 /** The editor's browse component, generic over what its groups hold. */

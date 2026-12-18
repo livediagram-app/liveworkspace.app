@@ -255,6 +255,7 @@
     "./components/palette/icon-drop-mode": "./src/components/palette/icon-drop-mode.ts",
     "./components/palette/PaletteDropdown": "./src/components/palette/PaletteDropdown.tsx",
     "./components/palette/PaletteResultGroup": "./src/components/palette/PaletteResultGroup.tsx",
+    "./components/palette/PreviewGalleryTab": "./src/components/palette/PreviewGalleryTab.tsx",
     "./components/palette/PaletteSideSwitch": "./src/components/palette/PaletteSideSwitch.tsx",
     "./components/palette/PointerWords": "./src/components/palette/PointerWords.tsx",
     "./components/palette/ReadOnlyElementMenu": "./src/components/palette/ReadOnlyElementMenu.tsx",
