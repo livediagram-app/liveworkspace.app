@@ -2,7 +2,8 @@
 
 // The actions that write text (docs/specs/026-plan/automations.md "Actions"): Add Comment (the comment, posted as
 // Automation), @Mention Someone (who, and the message) and Send Email (To, Subject and Message, on the platform's
-// EmailPanel). Every text field has Insert a Value.
+// EmailPanel; To may be an Email field of the card, "An Email field of the card"). Every text field has Insert a
+// Value.
 
 import {
   AUTOMATION_TEXT_MAX,
@@ -12,7 +13,7 @@ import {
 } from '@liveplanner/items';
 import { ValueTextField } from '@liveworkspace/automations-ui/ValueInsert';
 import { EmailPanel } from '@liveworkspace/automations-ui/step-panels/EmailPanel';
-import type { AutomationOutline } from '../automation-outline';
+import { outlineFields, type AutomationOutline } from '../automation-outline';
 import { PersonPicker } from './PeopleActionPanel';
 
 type TextAction = AutomationAction & { kind: 'comment' | 'email' | 'mention' };
@@ -33,6 +34,16 @@ const ADDRESSES: { key: 'addresses'; label: string; value: AutomationEmailRecipi
   label: 'Email Addresses',
   value: { addresses: [] },
 };
+
+// Send Email to an Email field of the card: one choice for each Email field of the plan's card types.
+const emailFieldChoices = (outline: AutomationOutline) =>
+  outlineFields(outline.types)
+    .filter((f) => f.kind === 'email')
+    .map((f) => ({
+      key: `field:${f.id}` as const,
+      label: `The Card’s ${f.name}`,
+      value: { field: f.id } as AutomationEmailRecipient,
+    }));
 
 export function TextActionPanel({
   action,
@@ -94,7 +105,7 @@ export function TextActionPanel({
           label="To"
           value={to}
           outline={outline}
-          extra={[...recipients, ADDRESSES]}
+          extra={[...recipients, ADDRESSES, ...emailFieldChoices(outline)]}
           onChange={(next) => onChange({ ...action, to: next })}
         />
       }
@@ -107,9 +118,11 @@ export function TextActionPanel({
       invalidPath={invalidPath}
       branch={branch}
       hint={
-        'addresses' in to
-          ? 'Sent from liveplanner with a link to the card.'
-          : 'Sent from liveplanner with a link to the card. Only to people in this plan.'
+        'field' in to
+          ? 'Sent from liveplanner to the address the card holds, with an Unsubscribe link. Counts toward the plan’s 50 a day.'
+          : 'addresses' in to
+            ? 'Sent from liveplanner with a link to the card.'
+            : 'Sent from liveplanner with a link to the card. Only to people in this plan.'
       }
     />
   );

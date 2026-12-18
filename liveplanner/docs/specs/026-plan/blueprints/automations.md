@@ -1937,8 +1937,8 @@ Spec "Steps build on each other", "An Email field of the card", "Values" (`{{car
   walk.
 - `plan-walk.ts`: `PlanActionsContext` gains `made?: { id: string; key: number }` (the id and number the run's Create
   Card takes) and `comments?` (passed to the walk's values). `PlannedCard` gains `id?`, `key?` and `then?:
-  { comments; emails; mentions; resolve }` (what the steps after it did on it). `PlannedEmail` gains `skipped?:
-  string` (the reason an Email field's send went nowhere) and `field?: true` (the address came from a card's field).
+{ comments; emails; mentions; resolve }` (what the steps after it did on it). `PlannedEmail` gains `skipped?:
+string` (the reason an Email field's send went nowhere) and `field?: true` (the address came from a card's field).
   `Walk` gains `made?: { card: PlannedCard; from: Plan }`: the walk handed over to a card it made, `from` the
   triggering card's plan (its patch and threads are the segment's own).
 - `plan-actions.ts`:
@@ -1969,7 +1969,7 @@ Spec "Steps build on each other", "An Email field of the card", "Values" (`{{car
 
 - `automation-runner.ts`: before planning, a rule that holds a Create Card (top level or an If) takes
   `made = { id: newItemId(), key: head.nextKey }`; a rule whose texts name `card.comments` reads the card's threads
-  once (`readCardComments`, `automation-comments.ts`) into `ctx.comments`. `current` is the card the run now acts on:
+  once (`cardCommentsValue`, `automation-comments.ts`) into `ctx.comments`. `current` is the card the run now acts on:
   the triggering card, or the card a segment made (`applyPlannedRun`'s `made`). A cardless run's `card` (the Audit
   Trail's Card) and its messages' card become the made card. The AI steps read `current` (`runAiSteps`'s `card` is a
   getter); the replan after an AI step reads `current` again and plans with its ctx (its url, no `cardless`, the
@@ -1987,18 +1987,25 @@ Spec "Steps build on each other", "An Email field of the card", "Values" (`{{car
 ### Editor
 
 - `TextActionPanel.tsx`: To offers `{ field }` for each Email field of the plan's types (`outlineFields` of kind
-  `email`), labelled "The Card’s <Field>"; `PersonPicker` keys `field:<id>`. Hint: "Sent from liveplanner to the
+  `email`), labelled "The Card’s <Field>"; `PeopleActionPanel`'s picker keys it `field:<id>`, and one gone from the plan
+  reads "A Field No Longer Here". Hint: "Sent from liveplanner to the
   address the card holds, with an Unsubscribe link. Counts toward the plan’s 50 a day."
 - `plan-kit.tsx` `incoming.runsOn`: the three lines of the spec, by `runsWithoutCard` and `madeCardSteps`.
-- `value-insert-options.ts`: Comments in This Card (from `AUTOMATION_VALUE_NAMES`).
+- Insert a Value: **Comments** comes with This Card from `AUTOMATION_VALUE_NAMES`, no editor change.
+- `rule-format.ts`'s values line (the MCP and Describe a Rule read it) names `{{card.comments}}` and says each step
+  reads the card as the steps before left it. The api's `openapi/schemas.generated.ts` is regenerated for `{ field }`.
 
 ### Tests
 
 - items: `plan-actions-made.test.ts` (Create Card hands over: Set Field, If, values, Send Email, prefix, cardless,
-  copy card does not, a second card refused, If before), `comments-text.test.ts` (order, replies, cap, CPU time),
-  `incoming.test.ts` (runsWithoutCard after a Create Card), Email field recipient (`email-field.test.ts`), values.
+  copy card does not, a second card refused, a branch after it; the Email field recipient: empty, invalid, a type
+  without it, gone, refusal, attention, sentence, summary, named; `{{card.comments}}`; `runsWithoutCard` and
+  `madeCardSteps`), `comments-text.test.ts` (order, replies, cap, CPU time), `ai-steps.test.ts` (every comment
+  oldest first within the caps).
 - api: `automations-made.test.ts` (cardless webhook Create Card then Send Email to an Email field: one insert, no
   patch, the email claimed; Set Field then If; a card step before Create Card Skipped; an existing rule's run
   unchanged; Audit Trail Card column and prefixed lines; Wait after Create Card goes on with the new card),
-  `automations-addresses.test.ts` (field address: cap, unsubscribe, Skipped empty or invalid), `automations-ai.test.ts`
-  (every comment sent; Send Email after Summarise into a field reads it).
+  and, in the same file, the Email field address (claimed toward the cap, an unsubscribed one not sent, Skipped empty
+  or invalid), every comment sent to the AI, and Send Email after Summarise into a field reading it.
+- editor: `EmailFieldRecipient.test.tsx` (the choices, the saved `{ field }`, the hint, a gone field) and
+  `IncomingWebhook.test.tsx` (the third line).
