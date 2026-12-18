@@ -89,6 +89,40 @@ under the pointer as a category is switched.
   buttons over its edges (owner, 2026-11-16: "go back to how it used to let the user scroll as normal").
 - **The open category** is pressed (the brand tint) with a short brand bar under it.
 
+### Quick Pick
+
+**Quick Pick** (Work Tracker 1923; owner, 2026-12-18: "add like a quick pick section to the left of the first category
+in the palette after the selection mode ... show up to 5 of the elements that I've most recently used there", design
+picked 2026-12-18: "Option 3", Keyed Tiles) sits on the bar straight after the selection mode and before the first
+category, in Diagram and Workshop (the modes with a bar), never on an event-storming board or for a Participant.
+
+- **Five fixed slots**, the strip tile's own look (36px square, a 32px wide one on a phone; the glyph in the tab
+  theme's tint, its hover, armed and focus states), each with its **key in the corner** (R, O, D, A, 6) as a strip tile
+  shows it, hidden on a touch screen. A hairline divider parts them from the categories. Only a mode that offers fewer
+  than five tiles shows fewer slots, so the bar never changes width as the picks change.
+- **What it holds**: the elements this person used last in this mode, newest first, then the mode's **starters** in
+  their order to fill the five, never one twice. Diagram's starters are Square, Circle, Diamond, Arrow and Shape Pen;
+  Workshop has no Shape Pen, so Sticky Note takes its slot. A starter the mode's palette does not offer is skipped.
+- **Using an element** counts when it lands on the canvas: placed after a press (from any category, a gallery,
+  Search, Quick Pick itself or its key) or dragged onto the canvas from the strip or a flyout. It then goes first;
+  when all five are recent, the one used longest ago drops off; one already there just moves to the front, and
+  nothing else drops. A press put down again (Escape, the tile pressed twice) or a drag let go off the canvas counts
+  for nothing. Only the mode's palette tiles count (its categories' tiles, the Library's and the Icons catalogues'
+  marks aside): Quick Pick holds what this mode's palette offers.
+- **Per mode and per person, in this browser** (`palette:quick-pick:diagram`, `palette:quick-pick:workshop`, read and
+  written inside try/catch: a refused or cleared storage only means it shows the starters), so it survives a reload
+  and a new diagram, and never lives in the document.
+- **A change fades in place**: each slot whose occupant changes fades the new one in over 150ms (`animate-fade-in`, micro), and
+  nothing slides, so no pick is ever somewhere new under the pointer; with reduced motion the new order is simply
+  there. The pick updates as the element lands, so the pointer is on the canvas, not the strip.
+- **Each pick is its tile**: a press arms it, a drag carries it onto the canvas, its hover card names it with its key
+  and what it does, it is pressed while armed, and its screen reader name is the tile's, exactly as in its own
+  category. The arrow keys walk the picks, Right from the last one moving on to the first category.
+- **Fit**: five picks take about 195px. The bar keeps its own rule (names fit or go, measured with the picks in): on a
+  1440px laptop Diagram's categories show their glyphs alone, and where even the glyphs do not fit the strip moves
+  aside or folds as before. On a phone the picks lead the swiping bar, at the strip tile's phone width; the
+  categories are one swipe on.
+
 ### Opening a flyout
 
 - **A mouse resting on a button for 120 ms opens it**; sweeping across the bar on the way to the canvas opens

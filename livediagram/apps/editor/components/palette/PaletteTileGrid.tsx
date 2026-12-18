@@ -46,6 +46,9 @@ export type PaletteTileActions = {
   beginMarker: (penId: WhiteboardPenId) => void;
   // Puts the armed tool down (its tile pressed again).
   cancelDraw?: () => void;
+  // Told which tile a press is placing, before it arms or places (Quick Pick counts it once its element lands,
+  // docs/specs/007-editor/toolbar-layout.md "Quick Pick").
+  noteTile?: ((def: PaletteTileDef) => void) | undefined;
   // Whether image uploads are available (the editor supplied onAddImage);
   // gates the `needsImage` tiles exactly as the Tools / Components tabs
   // always have.
@@ -60,10 +63,22 @@ export function tileHandler(
   actions: PaletteTileActions,
   pendingDraw?: PendingDraw | null,
 ): () => void {
-  const a = def.action;
   if (actions.cancelDraw && tileActive(def, pendingDraw)) {
     return actions.cancelDraw;
   }
+  const place = placeHandler(def, actions);
+  const note = actions.noteTile;
+  // An opener only moves the palette: nothing is placed.
+  if (!note || def.action.type === 'open') return place;
+  return () => {
+    note(def);
+    place();
+  };
+}
+
+// What a press on the tile does when it is not putting its armed tool down.
+function placeHandler(def: PaletteTileDef, actions: PaletteTileActions): () => void {
+  const a = def.action;
   switch (a.type) {
     case 'shape':
       // The creation-time choice rides along, so "Add poll" places a poll and

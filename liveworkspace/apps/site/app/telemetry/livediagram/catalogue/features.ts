@@ -553,11 +553,21 @@ export const TOOLBAR_CATEGORY = chart(
   { types: ['ToolbarCategory'] },
 );
 
+// Quick Pick (livediagram docs/specs/007-editor/toolbar-layout.md "Quick Pick", Work Tracker 1923).
+export const QUICK_PICK_USED = chart(
+  'UI',
+  'Used',
+  'Quick Pick',
+  'A tile pressed in Quick Pick, the five elements used last at the start of the category bar.',
+  { types: ['QuickPick'] },
+);
+
 export const PALETTE_USE: MetricStack = {
   stack: true,
   title: 'Palette Use',
-  blurb: 'How the palette gets used beyond adding elements: searches, groups, and the toolbar.',
-  members: [PALETTE_SEARCHES, PALETTE_GROUPS_OPENED, TOOLBAR_CATEGORY],
+  blurb:
+    'How the palette gets used beyond adding elements: searches, groups, the toolbar and Quick Pick.',
+  members: [PALETTE_SEARCHES, PALETTE_GROUPS_OPENED, TOOLBAR_CATEGORY, QUICK_PICK_USED],
   seeAlso: { tab: 'palette', label: 'See Each Element on the Palette Tab' },
 };
 

@@ -289,6 +289,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Added|AiSourceKey':
     'Someone added an AI key of their own in Settings › AI after opening it from an AI feature on built-in AI.',
   'UI|Used|AskAi': 'Someone asked Ask AI a question about the open canvas.',
+  'UI|Used|QuickPick':
+    "Someone pressed one of Quick Pick's five tiles, the elements they used last, at the start of the palette's category bar.",
   'UI|Opened|AskAiSources': 'Someone opened the sources of an Ask AI answer.',
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the canvas.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
@@ -1679,6 +1681,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Opened|DiagramGroup':
     "Someone opened a group (Structures, Layers, Process or Relationships) inside the palette's Diagrams gallery.",
   'UI|Opened|IconGroup': "Someone opened a category inside the palette's Icons tab.",
+  'UI|Opened|ShapeGroup':
+    "Someone opened a set of shapes (Basic, Flowchart, BPMN or Other) on the rail of the palette's Shapes gallery.",
   'UI|Opened|MindOutline': "Someone opened a mind map's outline to edit it as text.",
   'UI|Opened|PresentationSettings':
     "Someone opened the settings popover on the presentation's on-screen controls, while presenting.",
