@@ -15,7 +15,7 @@ import {
   type PriceList,
   type TeamSubscription,
 } from '@liveworkspace/subscription';
-import { ProBadge, teamTotal, upgradeAction } from '@liveworkspace/subscription-ui';
+import { ProBadge, ProHelp, teamTotal, upgradeAction } from '@liveworkspace/subscription-ui';
 import {
   Button,
   CompactEmptyState,
@@ -97,6 +97,7 @@ export default function PricingTeamDialog({
         titleId={titleId}
         title="Choose a Team"
         subtitle="Pro for Teams covers everything in one team’s library."
+        help={<ProHelp />}
         onClose={onClose}
       />
       {teams.length === 0 ? (

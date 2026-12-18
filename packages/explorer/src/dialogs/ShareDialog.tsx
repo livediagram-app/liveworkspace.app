@@ -320,11 +320,14 @@ export function ShareDialog({
         titleId={titleId}
         title={`Share This ${kindWords(item.app).one}`}
         subtitle={<ShareStatus {...status} />}
-        actions={
-          <>
-            <ShowMeButton tour={tour} />
-            <HelpLink href={helpHref?.('sharing')} label="Help with sharing" variant="labelled" />
-          </>
+        actions={<ShowMeButton tour={tour} />}
+        help={
+          <HelpLink
+            href={helpHref?.('sharing') ?? '/help/collaboration/sharing/'}
+            label="Learn about sharing"
+            description="Roles, live collaboration, and how share links work."
+            variant="header"
+          />
         }
         onClose={close}
       />

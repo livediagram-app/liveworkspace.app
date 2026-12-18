@@ -376,7 +376,8 @@ rule's author** ([blueprint](blueprints/cross-app.md)):
 - **Picked with the Connect picker**: Recent across apps, filtered to the step's kind, and Shared with Me. A view-only
   item shows disabled with a lock and **View Only**; then a plan asks a board and a column, a knowledgebase a parent
   page, a document a template, a Space a tab. "Only places you can edit can be picked."; the item itself never is.
-  The picker is a modal in the dialog hero header, with its close: titled **Pick a <Kind>**, its line "The step acts
+  The picker is a modal in the dialog hero header, with its Help (the Automations article's Steps in Other Apps) and
+  close in one pill: titled **Pick a <Kind>**, its line "The step acts
   as you, so only what you can edit can be picked.", and art of its own (the rule's bolt reaching across to a file in
   another app; Work Tracker 1706).
 - **Grouped in Add a Step**: the item's own steps, **In Other Apps** (marked New), AI, Send Out. The footer says

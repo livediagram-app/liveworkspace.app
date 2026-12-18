@@ -51,7 +51,7 @@ result for a click whose obvious meaning is "tell me about this person".
 - The modal wears the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md): the canvas's dots fading in from the
   title's side, a cursor gliding in on a dashed trail in the bottom left, and in the bottom right the presence stack
   rising from the edge, the front avatar in the accent with its ring spreading twice and a cursor pointing at it.
-  The title mark is two people. Help and the close sit at the right.
+  The title mark is two people. Help and the close sit at the right, in one pill.
 - The title's line counts the room: "3 people across 2 tabs", or "Just you so far"
   when nobody else has joined yet.
 - On a phone the dialog is a bottom sheet as tall as what it holds (at most 85% of the screen), never the whole

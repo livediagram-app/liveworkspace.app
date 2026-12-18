@@ -11,6 +11,7 @@ import { tabAskHeroArt } from '@liveworkspace/ui/dialog-hero-art/tab-ask';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useAutomationsKit } from '../kit-context';
 import { TabSelect } from './panels/panel-bits';
+import { AutomationsHelp } from '../AutomationsHelp';
 
 /** The tab a pick opens on: the person's own while the item still has it, else the first. '' with no tab. */
 export function firstTab(tabs: readonly { id: string }[], current: string | null): string {
@@ -49,6 +50,7 @@ export function TabAskDialog({
         titleId={titleId}
         title={title}
         subtitle={line}
+        help={<AutomationsHelp />}
         onClose={onClose}
       />
       <div className="min-h-0 overflow-y-auto px-6 py-5">

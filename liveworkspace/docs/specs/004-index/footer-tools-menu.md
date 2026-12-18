@@ -29,7 +29,7 @@ Settings, the appearance and one way into the rest.
 A popover, not a plain dropdown: a rounded panel with a pointer aimed at the button, 480px wide (never past the window's edges), opening above it
 (below when there is no room above), its right edge on the button's. It wears the [dialog hero
 header](./dialog-hero-header.md) (art `tools`: the tools hung on a pegboard), titled **Tools** with the line "Powerful tools to enhance
-your experience." (the title and line stop 7.5rem from the right, clear of the art), its close in the panel's top right, centred on the band's row like a hero header's close. Under it, a **home screen** of the tools the app offers and the person may use (Thomas, 2026-12-09: "more like an App
+your experience." (the title and line stop 7.5rem from the right, clear of the art), its Help and close in the panel's top right, one pill centred on the band's row like a hero header's ([close-button.md](../022-interface-design/close-button.md#help-and-the-close-one-well) "Help and the close, one well"), its Help the Tools article (Quick Controls). Under it, a **home screen** of the tools the app offers and the person may use (Thomas, 2026-12-09: "more like an App
 home screen like on a phone"; option A, Springboard, of the five drawn):
 
 - **Icons, three a row** (Thomas, 2026-12-10; was four). Each tool is an icon: its glyph, white, on a 52 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
@@ -263,12 +263,12 @@ between tools, never in a modal of its own on top of the editor.
   `@liveworkspace/ui/tool-explainer`). An empty tool then fills in where it stands, nothing moving; the
   Connections list shows its real footer, Add Connection waiting, from the first frame.
 - **The drill-in.** Pressing an icon replaces the home screen with that tool's view. Tools' illustrated hero band stays at the top
-  of every view (owner, 2026-11-17), with its close in the corner, and the band itself is the way back (Work Tracker 1476,
+  of every view (owner, 2026-11-17), with its Help and close pill in the corner, and the band itself is the way back (Work Tracker 1476,
   as Tab Style's header is): its title mark becomes a **back button** (the same 36px tile, a left chevron in it, named
   and tooltipped "Back to Tools"), its title becomes the tool's name and its line the tool's one line from the list
   ("History", "Who changed what, and when."). The art stays Tools' pegboard for every tool, as Tab Style keeps its
   own art on every panel. There is no breadcrumb row under the band. The tool's own header loses its title (the band
-  names it) and its close (the popover's closes it), and its one line too (the band carries the row's line), keeping
+  names it) and its close and Help (the popover's pill closes it, and Tools' Help stands for every tool), and its one line too (the band carries the row's line), keeping
   only its actions in a slim row under the band. The band's title is the tool's one heading: the tool's own title
   stays only as the hidden label its region is named by, so a screen reader hears the name once. Everything else is the tool as it was: its form, its list, its
   footer. Back on the list the band reads **Tools** again, its mark and line restored.

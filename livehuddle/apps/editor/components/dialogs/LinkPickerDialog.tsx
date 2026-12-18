@@ -7,6 +7,7 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { normaliseUrl } from '@liveworkspace/workbench/lib/url-safety';
 import type { ElementLink } from '@livehuddle/document';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // Shared link picker, styled like the import / export dialogs (centred
 // modal, brand chrome). Used for BOTH element links and per-cell table
@@ -94,6 +95,7 @@ export function LinkPickerDialog({
         titleId={titleId}
         title={title}
         subtitle="Jump to a tab, open another space, or go to a web address."
+        help={<HelpArticleLink article="contextMenus" variant="header" />}
         onClose={onClose}
       />
 

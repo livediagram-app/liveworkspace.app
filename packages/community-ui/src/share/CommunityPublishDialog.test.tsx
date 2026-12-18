@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./CommunityCardPreview', () => ({ CommunityCardPreview: () => null }));
 
+import { bindHelpOpened } from '@liveworkspace/ui';
 import { withHost } from '../test/host';
 import { CommunityRequestError } from './owner-client';
 import { CommunityPublishDialog } from './CommunityPublishDialog';
@@ -120,5 +121,21 @@ describe('CommunityPublishDialog anonymous', () => {
     submit();
     await waitFor(() => expect(onPublish).toHaveBeenCalled());
     expect(onPublish.mock.calls[0]![0]).toMatchObject({ anonymous: false });
+  });
+});
+
+// The header's Help sends the one help-opened event the app binds (@liveworkspace/ui/help-opened), as the host's help
+// link did when the header drew that: `UI·Opened·community` through the editor's telemetry.
+describe('CommunityPublishDialog Help', () => {
+  it('sends one help-opened event, with the sharing article’s path', () => {
+    const opened = vi.fn();
+    bindHelpOpened(opened);
+    try {
+      open();
+      fireEvent.click(screen.getByRole('link', { name: 'Learn about sharing to the Community' }));
+      expect(opened.mock.calls).toEqual([['collaboration/sharing/community']]);
+    } finally {
+      bindHelpOpened(() => {});
+    }
   });
 });

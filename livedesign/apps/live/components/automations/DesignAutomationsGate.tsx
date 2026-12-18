@@ -32,7 +32,7 @@ export function DesignAutomationsGate({
       gate={gate}
       onClose={onClose}
       item="Design"
-      help={<HelpArticleLink article="automations" size="md" />}
+      help={<HelpArticleLink article="automations" variant="header" />}
       signIn={signIn}
       Dialog={GateDialog}
     />

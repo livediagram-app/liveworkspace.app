@@ -128,7 +128,7 @@ export function AiEditingDialog({
         titleId={titleId}
         title={AI_EDITING_TITLE}
         subtitle={AI_EDITING_SUBTITLE}
-        actions={<HelpArticleLink article="aiEditing" size="md" />}
+        help={<HelpArticleLink article="aiEditing" variant="header" />}
         onClose={onClose}
         underHandle
       />

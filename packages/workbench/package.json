@@ -328,6 +328,7 @@
     "./components/primitives/ShowMoreButton": "./src/components/primitives/ShowMoreButton.tsx",
     "./components/primitives/SnapWidth": "./src/components/primitives/SnapWidth.tsx",
     "./components/primitives/ThisBrowserPill": "./src/components/primitives/ThisBrowserPill.tsx",
+    "./components/primitives/WorkbenchHelp": "./src/components/primitives/WorkbenchHelp.tsx",
     "./components/primitives/background-pattern-icons": "./src/components/primitives/background-pattern-icons.tsx",
     "./components/primitives/beside-placement": "./src/components/primitives/beside-placement.ts",
     "./components/primitives/hover-preview": "./src/components/primitives/hover-preview.ts",

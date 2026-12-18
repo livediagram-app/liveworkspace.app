@@ -58,7 +58,7 @@ export function LiveStatusDialog({
         titleId={titleId}
         title="Live Status"
         subtitle={LIVE_STATUS_LINE}
-        actions={<HelpArticleLink size="md" article="liveStatus" />}
+        help={<HelpArticleLink article="liveStatus" variant="header" />}
         onClose={onClose}
       />
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-6 py-4">

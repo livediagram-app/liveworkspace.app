@@ -276,6 +276,7 @@ function Insights({ session }: { session: AskSession }) {
           confirmLabel="Add to Context"
           pages={pages}
           disabledReason={(page) => (inContext.has(page.id) ? 'Already In' : undefined)}
+          help="aiContext"
           onClose={() => setAdding(false)}
           onPick={(tab) => {
             setAdding(false);

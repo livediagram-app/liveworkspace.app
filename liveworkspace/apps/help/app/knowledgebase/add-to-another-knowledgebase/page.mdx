@@ -1,0 +1,35 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Adding a Page to Another Knowledgebase',
+  description:
+    'Link the page you have open into another knowledgebase of yours with Add to Knowledgebase: one live page in both, so an edit in one shows in the other.',
+  path: '/help/knowledgebase/add-to-another-knowledgebase/',
+});
+
+<ArticleLayout path="knowledgebase/add-to-another-knowledgebase" title="Adding a Page to Another Knowledgebase" description="Link a page into another knowledgebase of yours: one live page, kept in step in both." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+Sometimes a page belongs in two knowledgebases: a glossary, an on-call guide, a policy two teams both follow. **Add to Knowledgebase** links the page you have open into another knowledgebase of yours, without making a copy.
+
+## Add a Page
+
+1. Open the page, then right-click an empty part of it to open its menu.
+2. Choose **Add to Knowledgebase**.
+3. In **Add to Knowledgebase**, pick the knowledgebase. Each shows as a tile with a preview, and the filter box at the top narrows a long list. Picking it adds the page and closes the dialog.
+
+The row is greyed out when there is nowhere to add the page to: when this is your only knowledgebase, in a [knowledgebase kept Offline](/help/privacy-and-security/offline-mode/), and in one you don't own (an Editor on someone else's link), since a linked page has to live in knowledgebases of your own. A team's knowledgebase offers the team's other knowledgebases; one of your own offers your others. A page already in 20 knowledgebases can't be added to another.
+
+## One Page, Kept in Step
+
+It is the same page in both places, not a copy. Edit it from either knowledgebase and the change shows in the other a few seconds after you stop. If the other knowledgebase is open in another window, reload it to see the latest. If the page is edited in both at once, the later edit is the one both keep.
+
+Removing the page from one knowledgebase leaves it in the others; it goes for good only when it leaves the last one.
+
+<Tip>
+  Want a copy you can change on its own? Use **Duplicate** in the same menu first, then add the
+  duplicate. To show a page from another knowledgebase without adding it, see [Embedding From Other
+  Apps](/help/knowledgebase/embedding-from-other-apps/).
+</Tip>
+
+</ArticleLayout>

@@ -233,7 +233,7 @@ export const articles: Article[] = [
     description:
       "Work saved only in this browser, where a guest's new work starts, and how to move it to and from your account.",
     keywords:
-      'local only pill this browser storage private no sync device localstorage disconnect save location clear site data lost guest default start move to account after sign in share upload folders new folder document take offline plan server switch project',
+      'local only pill this browser storage private no sync device localstorage disconnect save location clear site data lost guest default start move to account after sign in share upload folders new folder document take offline plan server switch project pages boards new home move them',
     category: 'Privacy and Security',
     categorySlug: 'privacy-and-security',
     parentSlug: 'privacy-and-security',
@@ -468,6 +468,17 @@ export const articles: Article[] = [
     category: 'Tools',
     categorySlug: 'tools',
     apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge'],
+  },
+  {
+    slug: 'ask-ai',
+    title: 'Ask AI',
+    description:
+      'Ask about the work you have open, and see where each part of the answer came from.',
+    keywords:
+      'ask ai question answer chat assistant summarise summarize citations sources built-in ai own key answer with copy answer send to plan send to knowledge base new chat',
+    category: 'Tools',
+    categorySlug: 'tools',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'browser-compatibility',

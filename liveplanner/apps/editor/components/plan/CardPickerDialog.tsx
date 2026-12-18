@@ -21,6 +21,8 @@ import { lucideSearch } from '@liveworkspace/icons/lucide';
 import { PlanTypeGlyph } from './plan-type-glyph';
 import { cardPickerHeroArt } from './CardPickerHeroArt';
 import type { PickCard } from './card-picker';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import type { HelpArticleKey } from '@/lib/help-articles';
 
 const SearchIcon = lucideGlyph(lucideSearch, 14);
 
@@ -85,6 +87,7 @@ export function CardPickerDialog<R extends CardPickerRow>({
   title,
   description,
   art = cardPickerHeroArt,
+  help,
   cards,
   query,
   onQuery,
@@ -99,6 +102,8 @@ export function CardPickerDialog<R extends CardPickerRow>({
   description: ReactNode;
   // The hero header's art: the picker's own, or its host's (Test on a Card).
   art?: HeroArt;
+  // The article its Help opens, beside the close in one pill (the feature it picks for).
+  help: HelpArticleKey;
   // The rows to draw, already narrowed by the search (useCardPickerSearch).
   cards: readonly R[];
   query: string;
@@ -137,6 +142,7 @@ export function CardPickerDialog<R extends CardPickerRow>({
         titleId={titleId}
         title={title}
         subtitle={description}
+        help={<HelpArticleLink article={help} variant="header" />}
         onClose={onClose}
       />
       <div className="flex min-h-0 flex-1 flex-col">

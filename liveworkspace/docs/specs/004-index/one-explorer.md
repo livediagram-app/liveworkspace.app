@@ -1079,8 +1079,8 @@ name (the title its heading shows: Home, Inbox, Shared With Me, a folder's name,
 Search results, Archived; cut with an ellipsis when long) and a chevron pointing right, the way the sidebar slides in from the left. The whole row is one button, 48 px tall,
 named "Open Menu, Current: Inbox", with `aria-expanded` and `aria-controls`; the page title and Home's hero carry
 no menu button of their own. It opens the sidebar as a drawer the full width of the screen (over the header too),
-sliding in from the left (under reduced motion it appears): a top row naming it, **Menu**, with its close, then
-the sidebar's groups. The drawer traps focus, locks the page's scroll behind it, closes on Escape, its close, a pick
+sliding in from the left (under reduced motion it appears): a top row naming it, **Menu**, with its Help (the Explorer Page article) and close in one pill
+([close-button.md](../022-interface-design/close-button.md) "Help and the close, one well"), then the sidebar's groups. The drawer traps focus, locks the page's scroll behind it, closes on Escape, its close, a pick
 or any change of view (Back included), and gives focus back to the bar. The editor's panel has no such bar and no
 sections: it is a dashboard, and its foot's links lead to the full Explorer.
 

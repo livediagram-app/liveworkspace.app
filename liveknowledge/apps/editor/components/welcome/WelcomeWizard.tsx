@@ -31,6 +31,7 @@ import { WelcomeStepRow } from './WelcomeStepRow';
 import type { WelcomeDoors } from '@/lib/knowledge-welcome/welcome-save';
 import { useWelcomeDraft, type WelcomeSession } from './useWelcomeDraft';
 import { welcomeHeroArt } from './welcome-art';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // Next, Finish and Saving share one width, so Back never moves as the last step arrives.
 const PRIMARY_WIDTH = 'min-w-[4.5rem]';
@@ -102,6 +103,7 @@ export function WelcomeWizard({
         titleId={titleId}
         title={welcomeTitle(session.name)}
         subtitle={welcomeSubtitle(steps.length)}
+        help={<HelpArticleLink article="welcome" variant="header" />}
         onClose={draft.skip}
         underHandle
       />

@@ -10,6 +10,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { pagePickerHeroArt } from '@/components/ask/PagePickerHeroArt';
 import { CoursePagesStep } from './CoursePagesStep';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export function CoursePagesDialog({
   initial,
@@ -41,6 +42,7 @@ export function CoursePagesDialog({
         titleId={titleId}
         title="Course Pages"
         subtitle="Tick pages to add them, untick to take them out, and set the reading order."
+        help={<HelpArticleLink article="buildingACourse" variant="header" />}
         onClose={onClose}
       />
       <CoursePagesStep picked={picked} onChange={setPicked} />

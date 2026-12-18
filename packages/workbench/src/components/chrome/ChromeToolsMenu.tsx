@@ -20,13 +20,14 @@ import {
 } from 'react';
 import {
   CountBadge,
-  DialogCloseButton,
+  HeaderCloseWell,
   closeDialogSlot,
   openDialogSlot,
   setDialogSlotNode,
   useDialogSlot,
 } from '@liveworkspace/ui';
 import { HERO_TOKEN_STYLE } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { CHROME_BTN, CHROME_BTN_LABELLED, ChromeLabel } from './chrome-button';
 import { PopoverOrSheet } from '../primitives/PopoverOrSheet';
 import {
@@ -120,6 +121,9 @@ export type ChromeToolsItem = {
   active?: boolean;
   /** Stays in the pinned bar in Zen (the session tools, as the Session strip did). */
   keepInZen?: boolean;
+  /** Its Help, the app's help link in its `header` look, in Tools' Help and close pill while the tool is open; the
+   *  article on Tools otherwise. */
+  help?: ReactNode;
 };
 
 /** What a tool's own pinned button is handed: a hairline before it after the first, and the press, with the button. */
@@ -673,11 +677,15 @@ export function ChromeToolsMenu({
                   </div>
                 )}
               </AnimatedHeightBox>
-              {/* The close in the band's top right, on the list and on a tool alike: the 44px circle centres on the
-              100px band's row (top-7) and keeps its inset (right-4, sm:right-6), as a hero header's own close does.
-              Last in the DOM, so opening focuses the first tool (or the band's back button), not the close. */}
+              {/* Help and the close in the band's top right, one pill (close-button.md "Help and the close, one
+              well"), on the list and on a tool alike: Help the open tool's article, or Tools' on the list. The 44px
+              pill centres on the 100px band's row (top-7) and keeps its inset (right-4, sm:right-6), as a hero
+              header's does. Last in the DOM, so opening focuses the first tool (or the band's back button). */}
               <div className="absolute right-4 top-7 sm:right-6">
-                <DialogCloseButton onClick={shut} />
+                <HeaderCloseWell
+                  help={(view && active?.help) || workbenchHelp('tools')}
+                  onClose={shut}
+                />
               </div>
             </div>
           )}

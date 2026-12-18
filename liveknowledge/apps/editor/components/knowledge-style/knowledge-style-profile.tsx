@@ -98,7 +98,7 @@ export function knowledgeStyleProfile(
     patternLabel: () => '',
     TextSizeControl: nothing,
     useAppearance: useViewerAppearance,
-    renderHelp: (article) => <HelpArticleLink size="md" article={article} />,
+    renderHelp: (article) => <HelpArticleLink variant="header" article={article} />,
     frame: { kind: 'modal', tour: NO_TOUR },
     base: {
       // Text first: a knowledgebase is its writing.

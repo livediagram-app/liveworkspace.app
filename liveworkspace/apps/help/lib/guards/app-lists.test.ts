@@ -23,6 +23,11 @@ type Why = 'not-applicable' | 'follow-up';
  *  it applies to a Knowledgebase and has no liveknowledge wording yet (a Large card of its own, listed in the
  *  Work Tracker), so liveknowledge's help does not show it rather than show a canvas article's words. */
 const EXEMPT: Record<string, { why: Why; reason: string }> = {
+  'tools/ask-ai': {
+    why: 'not-applicable',
+    reason:
+      'A Knowledgebase has its own Ask, with its own articles; Ask AI is the five other apps’ panel.',
+  },
   'user-interface/zoom-controls': {
     why: 'not-applicable',
     reason: 'A page of writing has no zoom; the canvas does.',

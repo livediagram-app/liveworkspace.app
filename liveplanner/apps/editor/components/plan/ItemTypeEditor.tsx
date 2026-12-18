@@ -441,12 +441,8 @@ export function ItemTypeEditor({
         titleId={titleId}
         // Named for the type as saved, so the title stays put while its Name is edited.
         title={type ? `Edit ${type.label} Card Type` : 'New Card Type'}
-        actions={
-          <>
-            <CardTypeShowMeButton tour={tour} />
-            <HelpArticleLink article="planCardTypes" variant="labelled" />
-          </>
-        }
+        actions={<CardTypeShowMeButton tour={tour} />}
+        help={<HelpArticleLink article="planCardTypes" variant="header" />}
         onClose={onClose}
         underHandle
       />

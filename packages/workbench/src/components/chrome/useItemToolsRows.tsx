@@ -21,6 +21,7 @@ import {
   useDialogDismiss,
 } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { toolGateHeroArt } from '@liveworkspace/ui/dialog-hero-art/tool-gate';
 import { Dialog } from '../dialogs/Dialog';
 import { DialogFooter } from '../dialogs/DialogFooter';
@@ -423,6 +424,7 @@ function SignInDialog({
         art={toolGateHeroArt}
         titleId={titleId}
         title={copy.title}
+        help={workbenchHelp(sync ? 'offline' : 'signIn')}
         onClose={onClose}
       />
       <div

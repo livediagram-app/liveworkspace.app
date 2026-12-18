@@ -8,7 +8,8 @@ import {
   type CommunityReportInput,
   type CommunityReportReason,
 } from '@liveworkspace/community';
-import { Button, Dialog, TextArea } from '@liveworkspace/ui';
+import { Button, Dialog, HeaderHelpLink, TextArea } from '@liveworkspace/ui';
+import { COMMUNITY_HELP } from '@liveworkspace/help-registry/community';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { reportHeroArt } from '@/components/community/post/ReportHeroArt';
 import { useCommunitySite } from '../client';
@@ -85,6 +86,13 @@ export function ReportDialog({
         art={reportHeroArt}
         titleId={titleId}
         title={`Report This ${capitalise(words.noun)}`}
+        help={
+          <HeaderHelpLink
+            href={`${COMMUNITY_HELP.finding.href}#reporting-a-post`}
+            title="Learn about reporting"
+            description="What a report does, and when a post is hidden."
+          />
+        }
         onClose={close}
         underHandle
       />

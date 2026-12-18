@@ -46,7 +46,8 @@ import {
   itemStatus,
   isTrashed,
 } from '@liveplanner/items';
-import { Chip, DialogCloseButton } from '@liveplanner/ui';
+import { Chip } from '@liveplanner/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { DebouncedText } from './item-field-editors';
@@ -109,6 +110,7 @@ const NO_ITEMS = new Map<string, Item>();
 const NO_STATUS_TYPES: BoardStatusTypes = new Map();
 
 import type { ItemPanelProps } from './item-panel-props';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 export type { ItemPanelProps } from './item-panel-props';
 
 // On a desktop, the title takes focus as a card opens (each card: the content is keyed by it): the caret at its
@@ -525,7 +527,12 @@ function ItemPanelContent({
       {onMaximise && !mobile ? (
         <ItemMaximiseButton maximised={maximised} onToggle={onMaximise} />
       ) : null}
-      {embedded || sample ? null : <DialogCloseButton onClick={onClose} />}
+      {embedded || sample ? null : (
+        <HeaderCloseWell
+          help={<HelpArticleLink article="planCards" variant="header" />}
+          onClose={onClose}
+        />
+      )}
     </div>
   );
 

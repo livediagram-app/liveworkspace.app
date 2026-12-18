@@ -15,6 +15,7 @@ import { ItemIcon } from '../../ui/icons';
 import { useExplorer } from '../context';
 import { DogEarThumb } from '../rows';
 import { quoted } from '../../quoted';
+import { ExplorerHelp } from '../../help-articles';
 
 export function PinsFullDialog({
   item,
@@ -39,6 +40,7 @@ export function PinsFullDialog({
         titleId={titleId}
         title="Pinned is Full"
         subtitle={`You can pin up to ${PINS_MAX} things. Choose one to unpin to make room for ${quoted(name)}.`}
+        help={<ExplorerHelp article="home" />}
         onClose={onClose}
       />
       <div

@@ -12,8 +12,9 @@
 // Escape and the backdrop both decline, like the poll's Skip: dismissing is a
 // real answer, not a silent drop.
 
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { focusInviteHeroArt } from '@liveworkspace/ui/dialog-hero-art/focus-invite';
 import { Dialog } from './Dialog';
 import { SOLID_BRAND_DARK_CONTROL } from '@liveworkspace/ui';
@@ -22,7 +23,10 @@ export function FocusInviteDialog({
   from,
   onAccept,
   onDismiss,
+  help,
 }: {
+  // Its Help (the app's help link in its `header` look); Bring Focus's article where the app's help has one.
+  help?: ReactNode;
   // The name of whoever pressed, resolved from presence by the caller. Null
   // when there is no invitation, which renders nothing.
   from: string | null;
@@ -38,6 +42,7 @@ export function FocusInviteDialog({
         art={focusInviteHeroArt}
         titleId={titleId}
         title="Bring Focus"
+        help={help ?? workbenchHelp('bringFocus')}
         onClose={onDismiss}
       />
       <div className="flex flex-col gap-3 p-4">

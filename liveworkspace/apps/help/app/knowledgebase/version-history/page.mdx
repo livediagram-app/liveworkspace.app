@@ -1,0 +1,58 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Version History',
+  description:
+    'Look back through the saved versions of a Knowledgebase page, see what changed since, and restore one or make a copy of it.',
+  path: '/help/knowledgebase/version-history/',
+});
+
+<ArticleLayout path="knowledgebase/version-history" title="Version History" description="Look back at a page's earlier saves, see what changed since, and bring one back." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+Every page keeps its earlier versions, so a paragraph deleted by mistake or an agent's rewrite you don't like is a few clicks from coming back. Versions belong to a page: each page has its own history.
+
+## Open Version History
+
+Open **Tools** in the footer, choose **History**, then press **Open Version History**. Where History has nothing else to show you, choosing **History** opens Version History straight away. It opens on the page you are reading and covers the editor until you press **Close** or Escape. When the Knowledgebase has more than one page, the picker in its bar switches to another page's history.
+
+The rail lists **Now** first, the page as it is, then the earlier versions newest first under day headings: Today, Yesterday, the weekday within the week, then the date. Each row gives its time, its name or what kind of version it is, and who it was. A version an agent kept names the agent and the person it acted for, with the AI sparkle beside it.
+
+Version History is there on a Knowledgebase stored on the server. One kept **Offline** has none.
+
+## When a Version Is Kept
+
+You don't need to save one yourself. A version of a page is kept:
+
+- **Each time the page is saved** ("Saved"). The keystrokes of a draft in between are never kept.
+- **After about 30 minutes without changes**, before the next change ("Automatic").
+- **Before an AI edit**: before an agent changes the page through MCP, the CLI or the API ("Before an AI edit"). One agent's run of edits keeps one version, not one per edit.
+- **Before a restore**, so a restore can always be taken back ("Before restoring").
+- **When you name one**: **Name This Version**, at the top of the rail, keeps the page as it is now under a name you choose.
+
+Automatic versions are kept for 30 days, and a page keeps up to its newest 50. Named versions are kept until you remove the name; a page can carry 25 names. **Rename** and **Remove Name** sit on the selected row. Turn on **Only Named Versions** to list just the named ones.
+
+## Look at a Version
+
+Pick a row to open it. The page shows as it was, read-only: nothing you do here changes it. Above it, a line says what changed since, and with **Show Changes** on, what has changed since is outlined in amber and what has been removed in red.
+
+## Restore or Copy
+
+- **Restore This Version** asks first, in place: the page changes for everyone, as one change. Press **Restore** to go ahead. The toast that follows has **Undo**; if you miss it, the "Before restoring" version in the rail does the same. The page's name and its place in the page tree stay as they are, and so do its comments.
+- **Make a Copy** puts the version in a new page and leaves the current one alone. Use it to pull back one section: copy the version, take what you need, then delete the copy.
+
+## Who Can Do What
+
+|                                    | Editor | Participant | Viewer |
+| ---------------------------------- | ------ | ----------- | ------ |
+| Look through a page's history      | Yes    | Yes         | Yes    |
+| Name, restore or copy a version    | Yes    | No          | No     |
+
+A Viewer or Participant reads "Only an Editor can restore a version." where the buttons would be. A link to one page shows only that page's history and can't make a copy. A Community visitor sees no history.
+
+<Tip>
+  A [snapshot](/help/collaboration/snapshots/) keeps the whole Knowledgebase at once; a version keeps one page. Both
+  live under **History** in **Tools**.
+</Tip>
+
+</ArticleLayout>

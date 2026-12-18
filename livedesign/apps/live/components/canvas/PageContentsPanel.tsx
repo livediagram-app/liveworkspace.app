@@ -58,6 +58,7 @@ export function PageContentsPanel({
           popoverWidth="w-[380px]"
           dismissOnOutside
           onPopoverClose={onClose}
+          helpArticle="workingWithPages"
           headerActions={headerActions}
         >
           {body}

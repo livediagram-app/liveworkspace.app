@@ -57,7 +57,7 @@ export const TAB_STYLE_PROFILE: TabStyleProfile<TabLook, BackgroundPattern> = {
   patternLabel,
   TextSizeControl,
   useAppearance: useViewerAppearance,
-  renderHelp: (article) => <HelpArticleLink size="md" article={article} />,
+  renderHelp: (article) => <HelpArticleLink variant="header" article={article} />,
   frame: { kind: 'modal', tour },
   base: {
     panels: TAB_STYLE_PANELS,

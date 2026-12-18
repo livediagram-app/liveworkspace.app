@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Button, DialogCloseButton, useEscape } from '@livediagram/ui';
+import { Button, useEscape } from '@livediagram/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
 import type { Participant } from '@/lib/identity';
@@ -61,9 +63,12 @@ export function IdentityPrompt({
                 : 'Pick the name people will see while you collaborate on this canvas.'}
           </p>
         </div>
-        {/* Pulled 8px up and down: the 44px close centres on the title's 28px line. */}
+        {/* Pulled 8px up and down: the 44px Help and close pill centres on the title's 28px line. */}
         <div className="-my-2 shrink-0">
-          <DialogCloseButton onClick={onCancel} />
+          <HeaderCloseWell
+            help={<HelpArticleLink article="livePresence" variant="header" />}
+            onClose={onCancel}
+          />
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-6 pb-8 pt-5">

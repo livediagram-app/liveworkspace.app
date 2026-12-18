@@ -22,7 +22,7 @@ import {
 import {
   CountBadge,
   NoMatches,
-  DialogCloseButton,
+  HeaderCloseWell,
   lucideGlyph,
   noMatchTitle,
   safeInset,
@@ -498,15 +498,17 @@ export function createStartPanel<
                 </button>
               ) : null}
             </label>
-            {/* Help and the close at the panel's right: centred down the band from `sm`, as the dialog hero header's
+            {/* Help and the close at the panel's right, one pill (close-button.md "Help and the close, one well"): centred down the band from `sm`, as the dialog hero header's
                 are; on a phone beside the title's row, the search running full width under them. */}
             <div
-              className={`absolute right-3 flex items-center gap-1 sm:top-1/2 sm:-translate-y-1/2 ${
+              className={`absolute right-3 flex items-center sm:top-1/2 sm:-translate-y-1/2 ${
                 isSheet ? 'top-0' : 'top-3'
               }`}
             >
-              <HelpLink article={helpArticle} variant="icon" />
-              {onClose ? <DialogCloseButton onClick={onClose} /> : null}
+              <HeaderCloseWell
+                help={<HelpLink article={helpArticle} variant="header" />}
+                onClose={onClose}
+              />
             </div>
           </header>
           <div className="flex min-h-0 flex-1 max-sm:flex-col">

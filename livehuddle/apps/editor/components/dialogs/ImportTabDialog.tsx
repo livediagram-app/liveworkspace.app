@@ -53,7 +53,7 @@ export function ImportTabDialog({
         titleId={titleId}
         title="Import to Tab"
         subtitle="Paste your JSON, or import a file."
-        actions={<HelpArticleLink article="importTabs" size="md" />}
+        help={<HelpArticleLink article="importTabs" variant="header" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-6 py-5">

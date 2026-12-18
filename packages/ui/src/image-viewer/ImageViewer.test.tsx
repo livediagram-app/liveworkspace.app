@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../dialog/Dialog';
+import { HeaderHelpLink } from '../dialog/HeaderHelpLink';
 import { ImageViewer } from './ImageViewer';
 import { LazyImageViewer } from './index';
 import type { ViewerImage } from './types';
@@ -299,5 +300,26 @@ describe('LazyImageViewer', () => {
   it('draws the viewer from its own chunk', async () => {
     render(<LazyImageViewer images={pictures(1)} start={0} onClose={() => {}} />);
     expect(await screen.findByRole('dialog', { name: 'Picture 1' })).toBeTruthy();
+  });
+});
+
+describe('ImageViewer Help and close', () => {
+  it('holds the host’s Help and the close in the dark pill over the picture', () => {
+    const onClose = vi.fn();
+    render(
+      <ImageViewer
+        images={pictures(1)}
+        start={0}
+        onClose={onClose}
+        help={<HeaderHelpLink href="/help/plan/cards/" title="Learn about pictures" />}
+      />,
+    );
+    const well = document.querySelector<HTMLElement>('[data-viewer-bar] [data-header-close-well]')!;
+    expect(well.getAttribute('data-tone')).toBe('dark');
+    expect(screen.getByRole('link', { name: 'Learn about pictures' }).className).toMatch(
+      /\btext-white\b/,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalled();
   });
 });

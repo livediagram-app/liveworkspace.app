@@ -6,6 +6,8 @@
 // than another screen entirely"). Ask's own address still shows the same words in the view, for a link followed.
 import { useSyncExternalStore } from 'react';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { aiSettingsStore } from '@/lib/knowledge-ask/ai-settings-store';
 import type { AskSession } from './useAskSession';
 import { AskNoAi, AskSignedOut } from './AskStates';
@@ -61,11 +63,20 @@ export function AskGateDialog({ manageAi }: { manageAi: boolean }) {
       size="sm"
       phoneSheet
     >
-      {gate === 'signed-out' ? (
-        <AskSignedOut bare before={askGate.close} />
-      ) : gate === 'no-ai' ? (
-        <AskNoAi bare manageAi={manageAi} before={askGate.close} />
-      ) : null}
+      <div className="relative">
+        {/* Help and the close, one pill in the corner (liveworkspace/docs/specs/022-interface-design/close-button.md). */}
+        <div className="absolute right-4 top-4 z-10">
+          <HeaderCloseWell
+            help={<HelpArticleLink article="ask" variant="header" />}
+            onClose={askGate.close}
+          />
+        </div>
+        {gate === 'signed-out' ? (
+          <AskSignedOut bare before={askGate.close} />
+        ) : gate === 'no-ai' ? (
+          <AskNoAi bare manageAi={manageAi} before={askGate.close} />
+        ) : null}
+      </div>
     </Dialog>
   );
 }

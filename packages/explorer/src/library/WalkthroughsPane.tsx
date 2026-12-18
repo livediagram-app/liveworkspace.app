@@ -33,6 +33,7 @@ import { TeamNotFound } from '../explorer/TeamPane';
 import { LibraryUsage } from './LibraryUsage';
 import type { WalkthroughEntry, WalkthroughsHost } from './types';
 import { useChanged } from '../ui/useChanged';
+import { ExplorerHelp } from '../help-articles';
 
 // The index's lookup takes this many ids a call.
 const LOOKUP_BATCH = 100;
@@ -486,6 +487,7 @@ function WalkthroughCard({
       {playing && url ? (
         <Portal>
           <VideoDialog
+            help={<ExplorerHelp article="walkthroughs" />}
             art={walkthroughHeroArt}
             title={entry.title}
             meta={`${clockOf(entry.durationMs)} · ${when}`}

@@ -7,13 +7,16 @@
 // a dark bar over its video. Not
 // built on Dialog itself: a reader is opened from a piece on the canvas, so it keeps every press and Escape from
 // reaching the piece and the walk behind it, which Dialog leaves to its caller. The Screen's large player
-// (docs/specs/009-elements/screen-and-room-sign.md "Screen") and the reading pieces' reader share it.
+// (docs/specs/009-elements/screen-and-room-sign.md "Screen") and the reading pieces' reader share it. Its header ends
+// in the Help and close pill, its Help the piece's article (`help`): the dark tone's in the pill's dark tone.
 import { useId, useRef, type ReactNode } from 'react';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import type { HelpArticleKey } from '@/lib/help-articles';
 import {
-  DialogCloseButton,
   DialogFooter,
+  HeaderCloseWell,
   Portal,
   useEscape,
   useFocusTrap,
@@ -32,8 +35,10 @@ const TONES = {
 } as const;
 
 // The light tone always wears the dialog hero header with the piece's own art (Work Tracker 1706); the dark tone, the
-// Screen's video bar, never does.
-type ReaderTone = { tone?: 'light'; hero: HeroArt } | { tone: 'dark'; hero?: undefined };
+// Screen's video bar, never does. Its Help (`help`) is the article on the piece it reads.
+type ReaderTone =
+  | { tone?: 'light'; hero: HeroArt; help: HelpArticleKey }
+  | { tone: 'dark'; hero?: undefined; help: HelpArticleKey };
 
 export function ReaderShell({
   title,
@@ -47,6 +52,7 @@ export function ReaderShell({
   barStart,
   barActions,
   hero,
+  help,
   children,
   ...data
 }: {
@@ -110,10 +116,11 @@ export function ReaderShell({
               titleId={titleId}
               title={title}
               subtitle={subtitle}
+              help={help ? <HelpArticleLink article={help} variant="header" /> : undefined}
               onClose={onClose}
             />
           ) : (
-            // Over the Screen's video: a dark bar, its close the one circled X in its dark tone, which reads on black.
+            // Over the Screen's video: a dark bar, its Help and close the pill in its dark tone, which reads on black.
             <div className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3">
               <span className="flex min-w-0 items-center gap-2">
                 {barStart}
@@ -121,7 +128,11 @@ export function ReaderShell({
               </span>
               <span className="flex shrink-0 items-center gap-2">
                 {barActions}
-                <DialogCloseButton tone="dark" onClick={onClose} />
+                <HeaderCloseWell
+                  tone="dark"
+                  help={<HelpArticleLink article={help} variant="header" />}
+                  onClose={onClose}
+                />
               </span>
             </div>
           )}

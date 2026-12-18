@@ -12,12 +12,12 @@ import {
   useEscape,
   useFocusTrap,
   Portal,
-  DialogCloseButton,
   SheetHandle,
   safeInset,
   useSheetDrag,
 } from '@liveplanner/ui';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
+import { HeaderCloseWell } from '@liveworkspace/ui';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
@@ -27,6 +27,7 @@ export function ClusterPanel({
   title,
   subtitle,
   headerEnd,
+  help,
   anchorSelector,
   width = 'w-[44rem]',
   hero,
@@ -38,8 +39,10 @@ export function ClusterPanel({
   title: string;
   // A line under the title (only on a home, typically).
   subtitle?: ReactNode;
-  // Window controls before the close button (a help link).
+  // The panel's own controls, before Help and the close (Create Form). Never the help link: that is `help`.
   headerEnd?: ReactNode;
+  // Its Help, the help link in its `header` look: one pill with the close (HeaderCloseWell).
+  help?: ReactNode;
   // The cluster button it flies out of.
   anchorSelector: string;
   // Its width on a screen wider than a phone (a Tailwind width class).
@@ -106,6 +109,7 @@ export function ClusterPanel({
               title={title}
               subtitle={subtitle}
               actions={headerEnd}
+              help={help}
               onClose={onClose}
               underHandle
             />
@@ -120,10 +124,10 @@ export function ClusterPanel({
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">{subtitle}</p>
                   ) : null}
                 </div>
-                {/* Help sits with the close button, where the editor's dialogs keep their window controls. */}
-                <div className="flex items-center gap-1">
+                {/* The panel's own controls, then Help and the close in one pill, as the editor's dialogs keep them. */}
+                <div className="flex items-center gap-2">
                   {headerEnd}
-                  <DialogCloseButton onClick={onClose} />
+                  <HeaderCloseWell help={help} onClose={onClose} />
                 </div>
               </div>
             </div>

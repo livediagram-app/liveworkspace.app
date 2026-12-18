@@ -16,6 +16,7 @@
 // handlers; this component only decides which items to show.
 
 import { ElementRowsDialog } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { elementSettingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/element-settings';
 import { elementKindLabel, isRetiredElement, isSelfDrawingShape } from '@livehuddle/document';
 import { ContextMenu } from '@liveworkspace/workbench/components/palette/ContextMenu';
@@ -112,6 +113,7 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
           title={elementKindLabel(target)}
           subtitle="Each change shows on the Space as you make it."
           backdrop="desktop-light"
+          help={<HelpArticleLink article="palette" variant="header" />}
           onClose={onClose}
         >
           <div data-context-menu="" className="-mx-2 -my-1 text-sm">

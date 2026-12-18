@@ -7,8 +7,10 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'the-page-tree': '#65a30d',
   'writing-on-a-page': '#4d7c0f',
   'linking-pages': '#0d9488',
+  'add-to-another-knowledgebase': '#059669',
   'embedding-from-other-apps': '#6366f1',
   'watching-a-page': '#2563eb',
+  'version-history': '#0d9488',
   // ---- Trust ----
   'owners-and-verifying': '#16a34a',
   'review-due-and-the-review-period': '#d97706',

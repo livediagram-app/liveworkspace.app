@@ -7,7 +7,7 @@
 
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import {
-  DialogCloseButton,
+  HeaderCloseWell,
   HoverCard,
   lucideGlyph,
   useDialogDismiss,
@@ -20,6 +20,7 @@ import { SearchInput } from '@liveworkspace/workbench/components/primitives/Sear
 import { useAutomationsKit } from './kit-context';
 import { filterValueGroups, type ValueGroup, type ValueOption } from './value-groups';
 import { WebhookPathForm } from './WebhookFieldInsert';
+import { AutomationsHelp } from './AutomationsHelp';
 
 const BracesIcon = lucideGlyph(lucideBraces, 16);
 
@@ -247,7 +248,7 @@ export function ValueInsertMenu({
           <h2 id={titleId} className="text-[16px] font-semibold text-slate-900 dark:text-slate-50">
             {VALUE_INSERT_TITLE}
           </h2>
-          <DialogCloseButton onClick={onClose} />
+          <HeaderCloseWell help={<AutomationsHelp section="values" />} onClose={onClose} />
         </div>
         <PhoneBody groups={groups} onInsert={onInsert} onClose={onClose} />
       </Dialog>

@@ -17,6 +17,7 @@ import {
 } from '@liveworkspace/index-client';
 import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { connectFileHeroArt } from '@liveworkspace/ui/dialog-hero-art/connect-file';
 import { Dialog } from '../dialogs/Dialog';
 import { indexClient } from '../../lib/index-client';
@@ -191,6 +192,7 @@ export function ConnectFileDialog({
         titleId={titleId}
         title={header.title}
         subtitle={header.subtitle}
+        help={workbenchHelp('connectFile')}
         onClose={close}
         {...(back ? { onBack: () => go(back, false), backLabel: 'Back' } : {})}
       />

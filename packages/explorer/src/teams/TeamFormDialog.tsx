@@ -31,6 +31,7 @@ import {
   TEAM_NAME_MAX,
   type OrganisationMatch,
 } from './rules';
+import { ExplorerHelp } from '../help-articles';
 
 export const TEAM_FIELD =
   'w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
@@ -151,6 +152,7 @@ export function TeamFormDialog({
                   : 'One home for your work, in every app.'
               : 'Saved for the whole team, in every app.'
           }
+          help={<ExplorerHelp article="teams" />}
           onClose={onClose}
         />
         <div className="flex flex-col gap-4 px-6 py-4">

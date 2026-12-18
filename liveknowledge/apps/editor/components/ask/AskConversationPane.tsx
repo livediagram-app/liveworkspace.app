@@ -312,6 +312,7 @@ export function AskConversationPane({
           confirmLabel="Save as Page"
           pages={pages}
           initial={pages.some((page) => page.id === activePageId) ? activePageId : undefined}
+          help="ask"
           onPick={save}
           onClose={() => setSaving(null)}
         />

@@ -4,7 +4,7 @@
 // "Where it shows"): one body for the meta row's popover and Page Health's Approval panel, so the two never differ.
 // The state with its glyph, who asked and when, who decided and when, a rejection's note in a quote, then the
 // actions: Approve and Reject (a note field first), Withdraw, Request Approval or Request Again.
-import { isComposingKey } from '@liveworkspace/ui';
+import { HeaderCloseWell, isComposingKey } from '@liveworkspace/ui';
 import { useId, useState, type ReactNode } from 'react';
 import {
   APPROVAL_NOTE_MAX,
@@ -12,6 +12,7 @@ import {
   type PageApproval,
 } from '@liveknowledge/knowledge';
 import { Button, TextArea } from '@liveknowledge/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import {
   approvalHeading,
   approvalPrompt,
@@ -118,6 +119,16 @@ export function ApprovalPanel({
           >
             {approvalHeading(approval)}
           </Heading>
+          {/* In its popover or modal (not the rail), Help and the close, one pill
+              (liveworkspace/docs/specs/022-interface-design/close-button.md). */}
+          {onCancel && !inPanel ? (
+            <div className="-my-1.5 ml-auto shrink-0">
+              <HeaderCloseWell
+                help={<HelpArticleLink article="requestApproval" variant="header" />}
+                onClose={onCancel}
+              />
+            </div>
+          ) : null}
         </div>
         <div className="mt-2 min-w-0">
           {asked ? (
@@ -201,7 +212,7 @@ export function ApprovalPanel({
             </Button>
           </div>
         </div>
-      ) : actions.length > 0 || onCancel ? (
+      ) : actions.length > 0 ? (
         <div
           // In Page Health's narrow rail, a decision's buttons stand as the Verify under them does: Approve full width
           // first, Reject and Withdraw sharing the row beneath, never three wrapping to a lone Approve.
@@ -212,9 +223,10 @@ export function ApprovalPanel({
               : 'flex flex-wrap justify-end gap-2'
           }
         >
+          {/* With nothing to press, the header's Help and close pill is the way out: no second Close here. */}
           {onCancel ? (
             <Button variant="secondary" size="sm" onClick={onCancel} className="cursor-pointer">
-              {actions.length ? 'Cancel' : 'Close'}
+              Cancel
             </Button>
           ) : null}
           {actions.includes('withdraw') ? (

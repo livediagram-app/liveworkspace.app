@@ -43,6 +43,7 @@ import {
   refParts,
   threadsLine,
 } from './merge-words';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const SwapIcon = lucideGlyph(lucideArrowLeftRight, 14);
 const CheckIcon = lucideGlyph(lucideCheck, 12);
@@ -402,6 +403,7 @@ export function MergeCardsDialog({
         titleId={titleId}
         title={mergeTitle(fromRef, keepRef)}
         subtitle={mergeSubtitle(keepRef)}
+        help={<HelpArticleLink article="planMergeCards" variant="header" />}
         onClose={onClose}
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 sm:px-6">

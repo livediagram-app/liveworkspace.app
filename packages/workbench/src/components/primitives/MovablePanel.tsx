@@ -5,7 +5,7 @@
 // link, its popover top clearance (which toolbars a popover opening up stops short of) and, for livedesign, the
 // popover arrow drawn under the panel's contents.
 import { useEffect, useId, useRef, useState, type ComponentType, type RefObject } from 'react';
-import { useClickOutside } from '@liveworkspace/ui';
+import { HeaderCloseWell, useClickOutside } from '@liveworkspace/ui';
 import { HERO_TOKEN_STYLE, HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { announceToastFloorChange, TOAST_FLOOR_POPOVER } from '@liveworkspace/ui/toast';
 import { isMobileViewportSync } from '../../lib/responsive';
@@ -32,8 +32,9 @@ import { PhoneDrawer } from './PhoneDrawer';
 export type { MovablePanelDockProps };
 
 export type MovablePanelDeps<HelpKey extends string> = {
-  // The editor's help-article link (its components/primitives/HelpArticleLink), in the header.
-  HelpArticleLink: ComponentType<{ article: HelpKey }>;
+  // The editor's help-article link (its components/primitives/HelpArticleLink), in the header: its `header` look
+  // is Help's half of a hero header's Help and close pill.
+  HelpArticleLink: ComponentType<{ article: HelpKey; variant?: 'header' }>;
   // How far below its box's top a popover opening up from a bottom dock button may reach (the editor's
   // components/primitives/usePopoverTopClearance): each editor has its own toolbars in the way.
   usePopoverTopClearance: (ref: RefObject<HTMLElement | null>, active: boolean) => number;
@@ -73,14 +74,18 @@ export function createMovablePanel<HelpKey extends string>({
     MovablePanelProps<HelpKey>,
     'hero' | 'title' | 'titleAdornment' | 'headerExtra' | 'headerActions' | 'helpArticle'
   > & { heroTitleId: string; onClose?: () => void; underHandle: boolean }) {
+    // Help in its pill, the same 44px as a close (close-button.md "Help and the close, one well"), last.
+    const help = helpArticle ? <HelpArticleLink article={helpArticle} variant="header" /> : null;
     const controls =
-      headerExtra || headerActions || helpArticle ? (
+      headerExtra || headerActions || help ? (
         <>
           {headerExtra}
           {headerActions}
-          {helpArticle ? <HelpArticleLink article={helpArticle} /> : null}
+          {help ? <HeaderCloseWell help={help} /> : null}
         </>
       ) : undefined;
+    // The hero's Help shares the close's pill (close-button.md "Help and the close, one well"); its actions are the
+    // panel's own controls.
     if (hero)
       return (
         <HeroDialogHeader
@@ -97,7 +102,15 @@ export function createMovablePanel<HelpKey extends string>({
             )
           }
           subtitle={hero.subtitle}
-          actions={controls}
+          actions={
+            headerExtra || headerActions ? (
+              <>
+                {headerExtra}
+                {headerActions}
+              </>
+            ) : undefined
+          }
+          help={help ?? undefined}
           onClose={onClose}
           underHandle={underHandle}
           className={`gap-2.5 px-3! ${hero.className ?? ''}`}

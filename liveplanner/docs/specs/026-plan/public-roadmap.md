@@ -213,7 +213,8 @@ the roadmap), its number, title, type and labels, its dates, its whole descripti
 line breaks kept, links in it shown as text, never followed or fetched), and a large vote button with the count.
 **Copy Link** copies the page's address with `?idea=<card id>`, which opens the page with that card's view open, so a
 team can answer "is X coming?" with one link. **Previous** and **Next** (and the arrow keys) step through the cards in
-the order the page shows them. The address follows the open card, and Back closes the view. A link naming a card that
+the order the page shows them. Help (the Publish Roadmap article) and the close share one pill at the header's end, as
+in the roadmap's other dialogs. The address follows the open card, and Back closes the view. A link naming a card that
 is not on the roadmap (moved to a hidden column, archived, gone) opens the page with "That idea isn’t on the roadmap
 any more." Its description is read when the view opens (the page itself carries only summaries), with a quiet line
 while it reads.

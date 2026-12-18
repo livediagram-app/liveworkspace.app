@@ -82,7 +82,7 @@ export function RepeatDialog({
       ? [...statuses, { status: draft.status, name: draft.status }]
       : statuses;
   return (
-    <PlanModal art={repeatHeroArt} title="Repeat" onClose={onClose}>
+    <PlanModal art={repeatHeroArt} title="Repeat" help="planCards" onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

@@ -100,6 +100,7 @@ export function LinkExistingCardDialog({
     <>
       <CardPickerDialog
         title="Link Existing Card"
+        help="planCards"
         description={`Pick a card to link to ${cardName(target, types)} as ${group.label}.`}
         cards={picker.shown}
         query={picker.query}

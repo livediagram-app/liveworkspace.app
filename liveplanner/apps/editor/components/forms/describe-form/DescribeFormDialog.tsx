@@ -37,6 +37,7 @@ import {
 import { describeFormHeroArt } from '@/components/describe/DescribeHeroArt';
 import { FormDraftRefusal } from './form-draft-client';
 import { FormDraftPreview } from './FormDraftPreview';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export const DESCRIBE_FORM_EXAMPLES: readonly DescribeExample[] = [
   {
@@ -176,6 +177,7 @@ export function DescribeFormDialog({
           </span>
         }
         subtitle={checking ? undefined : signedIn ? SUBTITLE : undefined}
+        help={<HelpArticleLink article="planForms" variant="header" />}
         onClose={cancel}
         underHandle
       />

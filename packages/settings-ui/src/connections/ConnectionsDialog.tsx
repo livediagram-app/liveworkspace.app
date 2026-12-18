@@ -6,6 +6,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { webhooksHeroArt } from '@liveworkspace/ui/dialog-hero-art/webhooks';
 import type { App, IndexClient, ShareAccess } from '@liveworkspace/index-client';
 import { Connections } from './Connections';
+import { ConnectionsHelp } from './ConnectionsHelp';
 
 // The Connections dialog (liveworkspace/docs/specs/004-index/webhooks.md "Managing them"), once the Webhooks dialog:
 // the shell around the Connections list for the places that still open it by itself (an item's ⋯ menu in an
@@ -54,6 +55,7 @@ export function ConnectionsDialog({
             <span>{heading}</span>
           </Tooltip>
         }
+        help={<ConnectionsHelp app={app} />}
         onClose={onClose}
       />
       <div className="flex min-h-0 flex-1 flex-col">

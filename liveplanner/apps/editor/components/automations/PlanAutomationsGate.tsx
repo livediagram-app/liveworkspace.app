@@ -25,7 +25,7 @@ export function PlanAutomationsGate({
       gate={gate}
       onClose={onClose}
       item="Plan"
-      help={<HelpArticleLink article="planAutomations" size="md" />}
+      help={<HelpArticleLink article="planAutomations" variant="header" />}
       signIn={signIn}
       Dialog={SyncGateDialog}
     />

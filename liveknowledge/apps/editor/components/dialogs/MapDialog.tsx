@@ -150,7 +150,7 @@ export function MapDialog({
         titleId={titleId}
         title="Edit Map"
         subtitle="Choose what it shows, pick out countries and pin places."
-        actions={<HelpArticleLink article="maps" variant="labelled" />}
+        help={<HelpArticleLink article="maps" variant="header" />}
         onClose={onClose}
       />
       <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto px-6 py-4 sm:grid-cols-[minmax(0,1fr)_17rem]">

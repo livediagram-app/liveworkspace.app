@@ -10,6 +10,7 @@ import { pageDeviceClass, pageKindOf, type LaidOutPage } from '@livedesign/desig
 import { layoutCatalogueFor, type PageLayoutId } from '@livedesign/templates';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { LayoutGallery } from './layout-gallery/LayoutGallery';
 import { layoutGalleryHeroArt } from './LayoutGalleryHeroArt';
 
@@ -22,7 +23,8 @@ export function LayoutGalleryDialog({
   onApply: (layout: PageLayoutId) => void;
   onClose: () => void;
 }) {
-  const count = layoutCatalogueFor(pageKindOf(page), pageDeviceClass(page)).layouts.length;
+  const kind = pageKindOf(page);
+  const count = layoutCatalogueFor(kind, pageDeviceClass(page)).layouts.length;
   const titleId = `layout-gallery-${page.id}`;
   return (
     <Dialog
@@ -39,6 +41,13 @@ export function LayoutGalleryDialog({
         titleId={titleId}
         title="Start From a Layout"
         subtitle={`${count} layouts in your theme. Pick one, then make it yours.`}
+        // Help opens the page kind's article, where its layouts are told: a logo page's or a wireframe's.
+        help={
+          <HelpArticleLink
+            article={kind === 'logo' ? 'logoPages' : 'wireframePages'}
+            variant="header"
+          />
+        }
         onClose={onClose}
         underHandle
       />

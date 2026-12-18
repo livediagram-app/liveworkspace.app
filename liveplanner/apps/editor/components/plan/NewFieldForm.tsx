@@ -42,6 +42,7 @@ import { useGallerySpy } from './gallery/use-gallery-spy';
 import { usePlan } from './PlanContext';
 import type { FormulaDraft } from './FormulaEditor';
 import type { EditFieldPlan } from './edit-field-values';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // A tile's field as it starts: the one left by going back when it is the same tile; else the name typed so far and
 // Required kept, the tile's preset settings on (a variant's option), every other setting fresh.
@@ -183,6 +184,7 @@ export function NewFieldForm({
       }}
       searchRef={search}
       onClose={onCancel}
+      help={<HelpArticleLink article="planCardTypes" variant="header" />}
       rail={
         key && count === 0 ? null : (
           <AddFieldRail

@@ -33,6 +33,7 @@ import { track } from '@/lib/telemetry';
 import { CopyIcon, GlobeIcon, LockIcon, OpenIcon } from './publish-icons';
 import { publishHeroArt } from './PublishHeroArt';
 import { PublishLimit } from './PublishLimit';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 /** How many of the pages going public the preview names; the rest are counted. */
 export const PREVIEW_PAGES_SHOWN = 8;
@@ -215,6 +216,7 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
           titleId={titleId}
           title="Publish to the Web"
           subtitle="A public help centre anyone can read, from this knowledgebase's saved pages."
+          help={<HelpArticleLink article="publishing" variant="header" />}
           onClose={onClose}
         />
         <div

@@ -16,6 +16,7 @@ import { Button, ChevronDownIcon, lucideGlyph } from '@liveplanner/ui';
 import { lucideClipboardList } from '@liveworkspace/icons/lucide';
 import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/AnchoredPopover';
 import { ClusterPanel } from '@/components/canvas/ClusterPanel';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { usePlan } from '@/components/plan/PlanContext';
 import { trackSetup } from '@/components/plan/track-board-setup';
 import { usePlanTabKind } from '@/hooks/plan/plan-cover-store';
@@ -107,6 +108,7 @@ export function BoardConfigureDialog({
       // The dialog hero header (dialog-hero-header.md): the board's columns and swimlanes, one column mid-drag.
       hero={boardConfigureHeroArt}
       onClose={onClose}
+      help={<HelpArticleLink article="planConfigureBoard" variant="header" />}
       headerEnd={
         offersForm ? (
           // A form whose responses come to this board (docs/specs/030-forms/forms.md "Starting a form").

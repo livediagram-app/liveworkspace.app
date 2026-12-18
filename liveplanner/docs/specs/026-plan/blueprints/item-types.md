@@ -990,10 +990,10 @@ retried }`.
   - The galleries' shared pieces, in `components/plan/gallery/`, used by Add Field and Add a Widget alike
     (board-widgets blueprint): `GalleryFrame` (an `@container` box, `max-h-[min(76vh,40rem)]`; with `dialogTitleId`
     the modal's look instead: no box of its own, `flex-1` in the panel, an `h2` at `text-lg` with that id, the
-    header `px-5 pt-5`, the dialogs' `DialogCloseButton compact` after the search, and under 600 px the search
+    header `px-5 pt-5`, the dialog hero header's Help and close pill (`help`, Add Field's `planCardTypes`), and under 600 px the search
     `order-last` below the title and close; otherwise header `h3` title,
-    its line, the search `input type="search"` with `aria-label` the search's label and a `Tooltip`-wrapped close
-    `button` "Close" when `onClose` is given; the rail slot and the list slot in a row, a column under 600 px; a
+    its line, the search `input type="search"` with `aria-label` the search's label and `HeaderCloseWell`
+    (its `help` and the close) after it; the rail slot and the list slot in a row, a column under 600 px; a
     visually hidden `aria-live="polite"` line `said`), `GalleryList` (the scrolling list, `data-gallery-list`, padded
     unless `bare`), `GallerySectionHeading` (`h4` with an optional brand icon, then its line, `data-group-line`),
     `use-gallery-spy.ts` (`useGallerySpy(list, first, resetOn)` → `{ current, spy, goTo }`: `goTo(key, instant?)`

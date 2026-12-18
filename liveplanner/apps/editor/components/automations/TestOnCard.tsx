@@ -35,6 +35,7 @@ export function TestOnCard(props: TestDialogProps<AutomationRuleBody, Automation
     return (
       <CardPickerDialog
         title="Test on a Card"
+        help="planAutomations"
         description="Pick a card to try this rule on. It shows what the rule would do and changes nothing."
         art={testRuleHeroArt}
         cards={picker.shown}

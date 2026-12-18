@@ -41,6 +41,7 @@
     "./tile-picker/tile-scene": "./src/tile-picker/tile-scene.tsx",
     "./tab-folder": "./src/tab-folder/index.ts",
     "./confirm-dialog": "./src/dialog/ConfirmDialog.tsx",
+    "./help-opened": "./src/dialog/help-opened.ts",
     "./dialog-hero": "./src/dialog/hero/index.ts",
     "./dialog-hero-art/*": "./src/dialog/hero/art/*.tsx",
     "./toast": "./src/toast/index.ts",

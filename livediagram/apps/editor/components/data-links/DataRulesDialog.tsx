@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 import { Button, DialogFooter } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { linkSheetHeroArt } from '@liveworkspace/ui/dialog-hero-art/link-sheet';
 import {
   DATA_RULES_MAX,
@@ -133,6 +134,7 @@ export function DataRulesDialog({
         titleId={titleId}
         title="Data Rules"
         subtitle={subtitle}
+        help={<HelpArticleLink article="dataLinks" variant="header" />}
         onClose={onClose}
         underHandle
       />

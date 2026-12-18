@@ -54,7 +54,7 @@ const stop = (e: SyntheticEvent) => e.stopPropagation();
 
 const clampIndex = (i: number, n: number) => Math.max(0, Math.min(n - 1, Math.round(i) || 0));
 
-export function ImageViewer({ images, start, onClose, onIndexChange }: ImageViewerProps) {
+export function ImageViewer({ images, start, onClose, onIndexChange, help }: ImageViewerProps) {
   const count = images.length;
   const [index, setIndex] = useState(() => clampIndex(start, count));
   const at = clampIndex(index, count);
@@ -193,6 +193,7 @@ export function ImageViewer({ images, start, onClose, onIndexChange }: ImageView
             onFit={() => setView(FIT)}
             onDownload={act(image.download)}
             onOpenInNewTab={act(image.openInNewTab)}
+            help={help}
             onClose={close}
           />
           {count > 1 ? (

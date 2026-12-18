@@ -1,16 +1,15 @@
 'use client';
 
 import type { SettingsUiKit } from '@liveworkspace/settings-ui';
-import { DialogCloseButton, Glyph, NoMatches } from '@livediagram/ui';
+import { Glyph, NoMatches } from '@livediagram/ui';
 import { HoverCard } from '@liveworkspace/ui';
 
-// What the shared Settings view (@liveworkspace/settings-ui) borrows here: livediagram's glyph,
-// close button and empty state, as the apps' own Settings use, and the apps' search box. No help
-// links, Sign In link or drawings: those belong to the app's own Settings.
+// What the shared Settings view (@liveworkspace/settings-ui) borrows here: livediagram's glyph and
+// empty state, as the apps' own Settings use, and the apps' search box. No help links, Sign In link
+// or drawings: those belong to the app's own Settings. The view draws its own Help and close.
 export const APP_SETTINGS_KIT: SettingsUiKit = {
   Glyph,
   SearchInput,
-  CloseButton: ({ onClick }) => <DialogCloseButton onClick={onClick} />,
   NoMatches,
 };
 

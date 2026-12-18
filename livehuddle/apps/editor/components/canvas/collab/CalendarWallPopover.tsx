@@ -69,6 +69,7 @@ export function CalendarWallReader({
   return (
     <ReaderShell
       title={element.label?.trim() || 'Calendar Wall'}
+      help="virtualOffice"
       hero={calendarWallHeroArt}
       onClose={onClose}
       data-calendar-reader

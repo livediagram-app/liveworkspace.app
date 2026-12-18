@@ -8,6 +8,7 @@
 import { addToAnotherHeroArt } from '@liveworkspace/ui/dialog-hero-art/add-to-another';
 import { useState } from 'react';
 import { OrganiseDialogFrame } from '@liveworkspace/workbench/components/dialogs/OrganiseDialogFrame';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { DocumentThumbnail } from '@/components/panels/DocumentThumbnail';
 import { CompactEmptyState, NoMatches } from '@livediagram/ui';
 import { DocumentIcon } from '@/components/primitives/explorer-icons';
@@ -70,6 +71,7 @@ export function AddTabToDocumentDialog({
       art={addToAnotherHeroArt}
       title="Add to Another Canvas"
       sub="Link this tab into another canvas. It stays one live tab: edits show in both places."
+      help={<HelpArticleLink article="addTabToAnother" variant="header" />}
       onClose={onClose}
     >
       <input

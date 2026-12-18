@@ -39,6 +39,9 @@ is the only way the editor links to a help article. It:
   overrides to cancel the ring locally. Only the hit box varies, via
   `size` (`sm`, the default, for panel chrome and inline control labels;
   `md` for a dialog header, matching `DialogCloseButton`'s `h-7`);
+- in a modal's, drawer's or tool panel's header that closes, draws Help as the left half of the one Help and close
+  pill (`variant="header"`, `@liveworkspace/ui`'s `HeaderHelpLink`), handed to the header's `help`, never its
+  `actions` ([Help and the close, one well](../../../../liveworkspace/docs/specs/022-interface-design/close-button.md#help-and-the-close-one-well));
 - opens `/help/<slug>/` in a new tab (`target="_blank"`,
   `rel="noreferrer noopener"`), matching the existing header Help link;
 - wraps the `?` and Help triggers in the shared `HoverCard` (a **Learn More** text link has none: its own
@@ -81,7 +84,14 @@ is.
 
 Grouped by priority; each links the keyed article.
 
-Panels carry their article in their header (see "Panel headers carry their article"); the rest live in dialogs,
+Panels carry their article in their header (see "Panel headers carry their article"). Every modal, drawer and tool
+panel that closes carries its Help in the Help and close pill at the right of its header, so none closes without one:
+the dialogs below, and Configure Board (`planConfigureBoard`), Add from Photo (`planCardFromPhoto`), Subscribe to
+Calendar (`planCalendarFeed`), Email to Board (`planEmailToBoard`), Publish Roadmap and the public roadmap's idea and
+suggestion dialogs (`planPublicRoadmap`), Describe a Plan (`planDescribeAPlan`), Merge Cards and its picker
+(`planMergeCards`), View As Diagram (`viewAsDiagram`), the forms' dialogs (`planForms`), the visitor name prompt
+(`guestIdentity`), Settings (`settings`), a card's panel, Repeat and the card pickers (`planCards`), and each session
+dialog its kind's article. The rest live in dialogs,
 in-panel settings (the Settings dialog's rows), **empty-state messages** and toolbars that appear only for one task
 (the board's selection bar).
 
@@ -120,7 +130,7 @@ in-panel settings (the Settings dialog's rows), **empty-state messages** and too
   `planSessionPlanning`, `planSessionTriage`, `planSessionReview`, each `plan/session-tabs/<kind>`): a `?` beside
   Session Settings, for every role ([Session tabs](../026-plan/session-tabs.md#help))
 - The session set-up dialog's header (Start Session and Session Settings) -> `plan/session-tabs/set-up-a-session`
-  (`planSessionSetup`), a `?` before the close
+  (`planSessionSetup`), Help in the header's Help and close pill
 
 **Toolbars that appear on demand**
 

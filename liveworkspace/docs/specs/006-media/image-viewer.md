@@ -14,8 +14,10 @@ Explorer's file viewer (Work Tracker 1709) opens it for an image file with the s
 - **The top bar**, over the stage's top edge on a soft dark fade: the picture's **name** (one line, cut with an
   ellipsis) and, when the viewer holds more than one picture, its place ("2 of 5"); then, on the right, **Zoom Out**,
   the zoom as a percentage of the fitted size (pressing it goes back to fit), **Zoom In**, **Download**, **Open in New
-  Tab** and **Close** (the shared circled X, its dark tone). A phone keeps the name, the place, Download, Open in New
-  Tab and Close: it zooms with its fingers.
+  Tab**, then **Help** and **Close** in one pill, the dark tone of the Help and close pill
+  ([close-button.md](../022-interface-design/close-button.md#help-and-the-close-one-well) "Help and the close, one
+  well"), its Help the host's article on its pictures. A phone keeps the name, the place, Download, Open in New Tab,
+  Help and Close: it zooms with its fingers.
 - **Previous** and **Next**: round buttons at the stage's left and right edges, over the picture, shown when the
   viewer holds more than one picture. The first picture has no Previous and the last no Next: the list does not wrap.
 - **While a picture loads**: a spinner at the stage's centre; once it has loaded it fades in (200 ms, none with
@@ -83,12 +85,13 @@ Explorer's file viewer (Work Tracker 1709) opens it for an image file with the s
 
 A host hands the viewer a list of pictures, which one to show first, and how to close:
 
-| Prop            | Meaning                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| `images`        | The pictures, in order (below).                                                                   |
-| `start`         | The index shown first (clamped into the list).                                                    |
-| `onClose`       | Called once, by any way of closing.                                                               |
-| `onIndexChange` | Optional: told the index each time the picture shown changes (telemetry, keeping a list in step). |
+| Prop            | Meaning                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| `images`        | The pictures, in order (below).                                                                        |
+| `start`         | The index shown first (clamped into the list).                                                         |
+| `onClose`       | Called once, by any way of closing.                                                                    |
+| `help`          | The host app's help link in its `header` look, its article on these pictures; the bar's pill holds it. |
+| `onIndexChange` | Optional: told the index each time the picture shown changes (telemetry, keeping a list in step).      |
 
 Each picture:
 

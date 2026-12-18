@@ -18,6 +18,7 @@ import { Dialog, DialogFooter } from '../ui/Dialog';
 import { useExplorer } from '../explorer/context';
 import { SIDEBAR_LABELS } from '../views';
 import { quoted } from '../quoted';
+import { ExplorerHelp } from '../help-articles';
 
 export function UseAsDefaultDialog({
   folderId,
@@ -60,6 +61,7 @@ export function UseAsDefaultDialog({
             .
           </>
         }
+        help={<ExplorerHelp article="defaultFolders" />}
         onClose={onClose}
       />
       <div role="group" aria-labelledby={groupId} className="flex flex-col gap-2.5 px-6 pt-5 pb-5">

@@ -30,8 +30,8 @@ Tools ([footer-tools-menu.md "The popover"](./footer-tools-menu.md)) and the clu
 from a button (owner, 2026-11-23): liveplanner's Card Types and Trash, the Session strip's Timer, Vote and Poll,
 livediagram's Layers and Tidy, Contents in livedocuments, livedesign and liveknowledge, and a course's Learners, Results
 and Settings in liveknowledge (030-knowledgebase/courses.md "Learn and Build", each with art of its own). A popover's header is the
-movable panel's `hero` (`packages/workbench` `MovablePanel`): the same 100px band, with 12px sides, the panel's help
-link and its own header controls as the actions, then the close; hung below its button, its arrow takes the band's
+movable panel's `hero` (`packages/workbench` `MovablePanel`): the same 100px band, with 12px sides, the panel's own
+header controls as the actions, then its Help and the close in one pill; hung below its button, its arrow takes the band's
 paper. A panel that can also dock (Contents as a sidebar) wears it only as a popover. Only Card Types, the widest,
 carries a line under its title; the narrow ones are the mark and the title alone, clear of the art.
 
@@ -70,8 +70,9 @@ billing page has its page heading; the subscription scopes around them draw noth
   piece it stops short of, a wide dialog's line wrapped rather than lost its end (Automations' "Rules this design runs
   for you…" at 1440px). Words that
   can run long are said in fewer words, with the full sentence for screen readers, as Share's status does.
-- **Actions, then the close.** The dialog's own controls (a primary button, Show Me, Help) sit at the right, then
-  the standard close (`DialogCloseButton`) last. Every control keeps its own look, pointer cursor and hover card.
+- **Actions, then Help and the close.** The dialog's own controls (a primary button, Show Me) sit at the right, then
+  Help and the standard close in one pill, last ([close-button.md](../022-interface-design/close-button.md) "Help and
+  the close, one well"). Every control keeps its own look, pointer cursor and hover card.
 - **Focus starts in the body.** These actions come first in the page, but opening the dialog never puts focus on
   one, since a focused action shows its hover card over the dialog as it appears. Focus starts on the body's first
   real control: in Share, the selected tab when it has tabs, else the pass level picker, on a phone and a desktop

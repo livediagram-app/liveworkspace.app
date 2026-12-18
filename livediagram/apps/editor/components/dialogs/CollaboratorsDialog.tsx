@@ -103,7 +103,7 @@ export function CollaboratorsDialog({
         titleId={TITLE_ID}
         title="Collaborators"
         subtitle={rosterSummary(roster)}
-        actions={<HelpArticleLink article="livePresence" size="md" />}
+        help={<HelpArticleLink article="livePresence" variant="header" />}
         onClose={onClose}
       />
       <div className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">

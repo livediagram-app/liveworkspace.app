@@ -6,7 +6,9 @@
 // (none with reduced motion: the pill alone).
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Callout } from '@liveworkspace/ui/callout';
-import { DialogCloseButton, SwitchRow } from '@liveplanner/ui';
+import { SwitchRow } from '@liveplanner/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { CameraIcon } from './photo-icons';
 
 export function ScanLine() {
@@ -74,8 +76,14 @@ export function PhotoScrim({
           {where}
         </p>
       </div>
-      {/* The one shared close (close-button.md): the light circle on the tinted band, the dark one over a photo. */}
-      <DialogCloseButton onClick={onClose} tone={light ? 'light' : 'dark'} />
+      {/* Help and the close in one pill (close-button.md "Help and the close, one well"): over a photo it wears its
+          dark-mode look (a faint white well, white marks), so it reads on the scrim in either theme. */}
+      <div className={light ? 'shrink-0' : 'dark shrink-0'}>
+        <HeaderCloseWell
+          help={<HelpArticleLink article="planCardFromPhoto" variant="header" />}
+          onClose={onClose}
+        />
+      </div>
     </div>
   );
 }

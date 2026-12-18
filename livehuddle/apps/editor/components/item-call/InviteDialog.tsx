@@ -15,6 +15,7 @@ import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { useToast } from '@/hooks/ui/useToast';
 import { apiTeamMembers } from '@/lib/api/team-people';
 import { track } from '@/lib/telemetry';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 type Invitee = { id: string; name: string; via: 'team' | 'owner' | 'link' };
 
@@ -112,6 +113,7 @@ export function InviteDialog({
         titleId={titleId}
         title="Invite to the Call"
         subtitle={`People who can open ${call.item.title || 'the item'} get the call in their Inbox.`}
+        help={<HelpArticleLink article="startACall" variant="header" />}
         onClose={onClose}
       />
       <div className="max-h-[50vh] min-h-32 overflow-y-auto px-2 py-2">

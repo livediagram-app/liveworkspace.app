@@ -21,6 +21,7 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { newCourseHeroArt } from './CourseHeroArt';
 import { CoursePagesStep } from './CoursePagesStep';
 import { WizardSteps } from '@/components/wizard/WizardSteps';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export type NewCourse = {
   title: string;
@@ -116,6 +117,7 @@ export function NewCourseDialog({
             ? 'Name it and set the basics, then pick its pages.'
             : 'Pick the pages it reads, in order. Questions come next, in Build.'
         }
+        help={<HelpArticleLink article="buildingACourse" variant="header" />}
         onClose={onClose}
       />
       {/* The steps stay put while Basics scrolls under them: once it has, a hairline sets them off from what passes

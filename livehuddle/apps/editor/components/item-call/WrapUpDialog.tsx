@@ -27,6 +27,7 @@ import {
   wrapUpPassages,
   type NoteTab,
 } from './wrap-up-notes';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 type Kbs = { state: 'loading' } | { state: 'ready'; items: Item[] } | { state: 'failed' };
 
@@ -156,6 +157,7 @@ export function WrapUpDialog({
         titleId={titleId}
         title="Wrap Up"
         subtitle={`The summary and actions of the call about ${call.item.title || 'the item'}.`}
+        help={<HelpArticleLink article="startACall" variant="header" />}
         onClose={onClose}
       />
       <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">

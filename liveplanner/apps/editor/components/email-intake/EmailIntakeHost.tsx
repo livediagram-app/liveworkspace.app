@@ -16,6 +16,7 @@ import {
   useAskedOpen,
   type ToolGate,
 } from '@/components/dialogs/tool-gate';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const EmailIntakeDialog = dynamic(
   () => import('./EmailIntakeDialog').then((m) => m.EmailIntakeDialog),
@@ -82,6 +83,7 @@ export function EmailIntakeHost({
           gate={gate}
           title="Email to Board"
           param={EMAIL_INTAKE_PARAM}
+          help={<HelpArticleLink article="planEmailToBoard" variant="header" />}
           onClose={() => setOpenOn(null)}
         />
       ) : null}

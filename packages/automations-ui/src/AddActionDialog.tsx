@@ -24,6 +24,7 @@ import { TilePicker } from './tile-picker/TilePicker';
 import type { RuleBody } from './types';
 import { creditsLeftLine, tierUsage } from '@liveworkspace/subscription-ui/item-tier';
 import { useAutomationsTier } from './tier/automations-tier';
+import { AutomationsHelp } from './AutomationsHelp';
 
 export type PickerWhere = 'top' | 'list' | 'branch';
 
@@ -228,6 +229,7 @@ export function AddActionDialog({
   );
   return (
     <TilePicker
+      help={<AutomationsHelp />}
       title={current ? 'Change the Action' : 'Add an Action'}
       line={
         // Steps may act on the whole item (a snapshot, an email), not only the run's tab or card.

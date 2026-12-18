@@ -8,7 +8,8 @@
 // dialog hero header's (liveworkspace/docs/specs/004-index/dialog-hero-header.md), and the search has a row of its own
 // under it.
 import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react';
-import { CloseIcon, lucideGlyph } from '@liveplanner/ui';
+import { lucideGlyph } from '@liveplanner/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { lucideSearch } from '@liveworkspace/icons/lucide';
 
@@ -23,6 +24,7 @@ export function GalleryFrame({
   search,
   searchRef,
   onClose,
+  help,
   rail,
   said,
   dialogHero,
@@ -41,6 +43,8 @@ export function GalleryFrame({
   };
   searchRef?: Ref<HTMLInputElement>;
   onClose?: (() => void) | undefined;
+  // Its Help, the help link in its `header` look: one pill with the close (HeaderCloseWell).
+  help?: ReactNode;
   rail?: ReactNode;
   // Said to a screen reader as it changes (what a press did, how many match).
   said?: string;
@@ -85,6 +89,7 @@ export function GalleryFrame({
             titleId={dialogHero.titleId}
             title={title}
             subtitle={line}
+            help={help}
             onClose={onClose}
             underHandle
           />
@@ -102,16 +107,7 @@ export function GalleryFrame({
           </div>
           <div className="flex shrink-0 items-center gap-1.5 @max-[600px]:w-full">
             {searchBox}
-            {onClose ? (
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={onClose}
-                className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none pointer-coarse:size-11 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-              >
-                <CloseIcon size={12} />
-              </button>
-            ) : null}
+            <HeaderCloseWell help={help} onClose={onClose} />
           </div>
         </div>
       )}

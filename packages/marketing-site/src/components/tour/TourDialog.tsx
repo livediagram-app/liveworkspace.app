@@ -1,6 +1,6 @@
 'use client';
 
-import { VideoDialog } from '@liveworkspace/ui';
+import { HeaderHelpLink, VideoDialog } from '@liveworkspace/ui';
 import { tourHeroArt } from '@liveworkspace/ui/dialog-hero-art/tour';
 import { useEffect, useRef, useState } from 'react';
 import type { TranscriptFile } from '../../lib/tour-cues';
@@ -120,6 +120,13 @@ export default function TourDialog({
 
   return (
     <VideoDialog
+      help={
+        <HeaderHelpLink
+          href="/help/getting-started/"
+          title="Learn about getting started"
+          description="Your first steps, from making something to sharing it."
+        />
+      }
       art={tourHeroArt}
       title={`${site} tour`}
       meta={`${tourLength(tour.seconds)} · Sound on`}

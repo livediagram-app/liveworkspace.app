@@ -376,6 +376,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   ),
   // A magnifier over a word, with the arrow that swaps it for another.
   // A lightning bolt inside a turning loop: a rule that runs on its own, again and again.
+  // A speech bubble with the AI sparkle in it: a question answered from the work itself.
+  'ask-ai': (
+    <Glyph>
+      <path d="M4 5h16v11H9l-5 4Z" />
+      <path d="m12 7.5.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" />
+    </Glyph>
+  ),
   automations: (
     <Glyph>
       <path d="M4.5 12a7.5 7.5 0 0112.9-5.2" />

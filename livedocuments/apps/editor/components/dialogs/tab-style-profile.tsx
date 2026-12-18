@@ -87,7 +87,7 @@ export const TAB_STYLE_PROFILE: TabStyleProfile<TabLook, BackgroundPattern> = {
   patternLabel,
   TextSizeControl: NewTextSize,
   useAppearance: useViewerAppearance,
-  renderHelp: (article) => <HelpArticleLink size="md" article={article} />,
+  renderHelp: (article) => <HelpArticleLink variant="header" article={article} />,
   frame: { kind: 'modal', tour, opener: tabStyleOpener },
   base: {
     // The home is Page Design (page-design/PageDesignPanel.tsx, owner 2026-11-25): its layers, then a row for each of
@@ -97,7 +97,7 @@ export const TAB_STYLE_PROFILE: TabStyleProfile<TabLook, BackgroundPattern> = {
     // The document's brand faces lead the Text panel (docs/specs/011-theme/brand-kit.md "Pickers show the brand
     // first").
     renderTextLead: () => <BrandFontsCard />,
-    homeHelp: <HelpArticleLink size="md" article="choosingAPageDesign" />,
+    homeHelp: <HelpArticleLink variant="header" article="choosingAPageDesign" />,
     hiddenControls: [],
     renderCanvasPanel: (canvas) => <NewPageBackgroundPanel canvas={canvas} />,
     renderPreview: (kind, p) => (

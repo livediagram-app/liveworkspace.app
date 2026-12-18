@@ -9,6 +9,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'compare-versions': '#16a34a',
   walkthroughs: '#e11d48',
   automations: '#7e22ce',
+  'ask-ai': '#0891b2',
   library: '#be185d',
   'panel-layout': '#6366f1',
   toolbar: '#6366f1',

@@ -374,7 +374,7 @@ export function ExportTabDialog({
     isSelection,
     titleId,
     subtitle,
-    help: <HelpArticleLink article="exportingDiagrams" size="md" />,
+    help: <HelpArticleLink article="exportingDiagrams" variant="header" />,
     onClose,
     panel:
       active && isTextFormat(active) ? (

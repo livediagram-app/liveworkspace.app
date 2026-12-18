@@ -128,7 +128,7 @@ export function LinkPickerDialog({
         // The picker sets a link card's, a video's or a table cell's link (element links are retired,
         // docs/specs/009-elements/links-and-notes-retired.md, and their articles with them), so it points at the
         // embed article: "which links work here" is the question being asked.
-        actions={<HelpArticleLink size="md" article="embedElements" />}
+        help={<HelpArticleLink article="embedElements" variant="header" />}
         onClose={onClose}
       />
 

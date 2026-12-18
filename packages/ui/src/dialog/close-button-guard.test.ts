@@ -48,10 +48,6 @@ const ALLOWED: Readonly<Record<string, string>> = {
     'the search field’s Esc key, inside the field’s row, not a header',
   'livehuddle/apps/editor/components/canvas/collab/ReaderShell.tsx':
     'the dim backdrop, a press target out of the tab order, not a button in the header',
-  'liveplanner/apps/editor/components/plan/gallery/GalleryFrame.tsx':
-    'Add a Widget’s popover header beside its search; in a dialog the frame wears the hero header and its close',
-  'liveknowledge/apps/editor/components/knowledge/PageRail.tsx':
-    'Page Info: a popover card under its button on a desktop; on a phone the shared sheet, which has no X',
 };
 
 function* sources(dir: string): Generator<string> {

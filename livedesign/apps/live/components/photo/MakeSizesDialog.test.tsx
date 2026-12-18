@@ -39,7 +39,7 @@ const tile = (name: RegExp) => screen.getByRole('checkbox', { name });
 const make = () => screen.getByRole('button', { name: /^Mak(e\b|ing)/ });
 
 describe('the Make Sizes dialog', () => {
-  it('links to the Make Sizes help article from the Formats row', () => {
+  it('links to the Make Sizes help article from its header', () => {
     open();
     const help = screen.getByRole('link', { name: /make sizes/i });
     expect(help.getAttribute('href')).toBe('/help/pages/photo-pages/make-sizes/');

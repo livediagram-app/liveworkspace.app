@@ -242,6 +242,17 @@ export const articles: Article[] = [
     ...APPS,
   },
   {
+    slug: 'add-to-another-knowledgebase',
+    title: 'Adding a Page to Another Knowledgebase',
+    description:
+      'Link a page into another knowledgebase of yours: one live page, kept in step in both.',
+    keywords:
+      'add to knowledgebase another knowledgebase link page share page reuse both places same page sync copy move shared page two knowledgebases',
+    ...KNOWLEDGEBASE,
+    group: 'Pages',
+    ...APPS,
+  },
+  {
     slug: 'embedding-from-other-apps',
     title: 'Embedding From Other Apps',
     description:
@@ -259,6 +270,16 @@ export const articles: Article[] = [
       'Hear when a page, or a section of pages, changes: in your Inbox, and in a daily email if you want one.',
     keywords:
       'watch watching unwatch follow subscribe notify notification alert updates changes section subpages inbox daily digest email watchers',
+    ...KNOWLEDGEBASE,
+    group: 'Pages',
+    ...APPS,
+  },
+  {
+    slug: 'version-history',
+    title: 'Version History',
+    description: "Look back at a page's earlier saves, see what changed since, and bring one back.",
+    keywords:
+      'version versions history restore revert undo go back earlier previous older recover rollback roll back saved named version make a copy compare changes',
     ...KNOWLEDGEBASE,
     group: 'Pages',
     ...APPS,

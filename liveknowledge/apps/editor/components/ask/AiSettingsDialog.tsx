@@ -45,6 +45,7 @@ import { AiSourcesSection } from './AiSourcesSection';
 import { AiProviderPicker, AiSourcePicker, type AiSource } from './AiProviderPicker';
 import { KeyIcon } from './ask-icons';
 import { useAiSettingsState, useAskSession, type AskSession } from './useAskSession';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const SECTION_TITLE = 'text-[13px] font-semibold text-slate-900 dark:text-slate-100';
 const NOTE = 'text-xs leading-relaxed text-slate-600 dark:text-slate-400';
@@ -187,6 +188,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
           titleId={titleId}
           title="AI Settings"
           subtitle="Ask, Insights and Describe to Set Up run on built-in AI, or on your team's own key."
+          help={<HelpArticleLink article="aiSettings" variant="header" />}
           onClose={onClose}
           underHandle
         />

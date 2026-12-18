@@ -451,4 +451,17 @@ export const articles: Article[] = [
     parentSlug: 'live-presence',
     apps: ['livehuddle'],
   },
+  // ---- Sub-articles: Proximity Audio ----
+  {
+    slug: 'call-minutes',
+    title: 'Call Minutes',
+    description:
+      'How calls in a Space are counted each month, and what happens when the month is used.',
+    keywords:
+      'call minutes minute limit quota allowance usage used up run out ran out calls paused paused month monthly reset upgrade pro free team pool meter how many left low',
+    category: 'Collaboration',
+    categorySlug: 'collaboration/proximity-audio',
+    parentSlug: 'proximity-audio',
+    apps: ['livehuddle'],
+  },
 ];

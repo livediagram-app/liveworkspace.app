@@ -4,7 +4,13 @@
 // Take Snapshot with its optional name, and the notices over the list (a refusal, Reverted).
 
 import { useId, useState, type FormEvent } from 'react';
-import { Button, ResponsivePopover, TextInput, ToolFooterButton } from '@liveworkspace/ui';
+import {
+  Button,
+  HeaderHelpLink,
+  ResponsivePopover,
+  TextInput,
+  ToolFooterButton,
+} from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { historyHeroArt } from '@liveworkspace/ui/dialog-hero-art/history';
 import { SnapshotGlyph } from './glyphs';
@@ -71,6 +77,18 @@ function TakeSnapshotForm({
         </p>
       ) : null}
     </form>
+  );
+}
+
+// The Snapshots dialog's and the Take a Snapshot form's Help, in their headers' Help and close pill: the one article on
+// snapshots, which every app's help centre holds at the same path, so no host passes it.
+export function SnapshotsHelp() {
+  return (
+    <HeaderHelpLink
+      href="/help/collaboration/snapshots/"
+      title="Learn about snapshots"
+      description="Taking one before a big change, what is kept, and reverting."
+    />
   );
 }
 
@@ -149,6 +167,7 @@ export function SnapshotButton({ state }: { state: SnapshotsState }) {
           art={historyHeroArt}
           titleId={titleId}
           title="Take a Snapshot"
+          help={<SnapshotsHelp />}
           onClose={close}
         />
         <TakeSnapshotForm state={state} className="px-5 py-4" onTaken={close} />

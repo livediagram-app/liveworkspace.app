@@ -35,7 +35,7 @@ export function MsWhiteboardImportDialog({
         titleId={titleId}
         title={MS_WHITEBOARD_IMPORT_TITLE}
         subtitle={subtitle}
-        actions={<HelpArticleLink article="microsoftWhiteboardImport" size="md" />}
+        help={<HelpArticleLink article="microsoftWhiteboardImport" variant="header" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-6 py-5">

@@ -23,8 +23,11 @@ export function ElementRowsDialog({
   size = 'md',
   backdrop,
   footerStart,
+  help,
   children,
 }: {
+  // Its Help: the app's help link in its `header` look, to the element's article.
+  help?: ReactNode;
   // A button or two left of Done (a livehuddle piece's Lock).
   footerStart?: ReactNode;
   // 'desktop-light' keeps the canvas in view behind it on a desktop, so each change is seen as it is made (a
@@ -60,6 +63,7 @@ export function ElementRowsDialog({
         titleId={titleId}
         title={title}
         subtitle={subtitle}
+        help={help}
         onClose={close}
         underHandle
       />

@@ -12,7 +12,6 @@ import { Button, lucideGlyph, SOLID_BRAND_DARK, Tooltip } from '@livedesign/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
-import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { useToast } from '@/hooks/ui/useToast';
@@ -238,6 +237,7 @@ export function MakeSizesDialog({
         line={`Now ${W} x ${H} px. Each size becomes a new photo page, the picture scaled to fill it and cropped about the centre.`}
         short={`Now ${W} x ${H} px. Each size becomes a new photo page.`}
         sheet
+        article="makeSizes"
         onClose={onClose}
       />
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 py-4">
@@ -246,7 +246,6 @@ export function MakeSizesDialog({
             Formats
           </p>
           <div className="flex items-center gap-1">
-            <HelpArticleLink article="makeSizes" variant="labelled" />
             <Button
               variant="ghost"
               size="sm"

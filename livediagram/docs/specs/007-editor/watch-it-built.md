@@ -51,6 +51,11 @@ multiplayer canvas, so the tour also previews working together.
 Opened by a press on Watch It Built (or a Settings rerun), in the player's place low over the canvas, as a card of the
 player's look:
 
+- Opened from the footer's Learn button it is the Learn popover, under the dialog hero header titled **Learn**, its
+  Help and close in one pill in the top right corner
+  ([close-button.md](../../../../liveworkspace/docs/specs/022-interface-design/close-button.md#help-and-the-close-one-well)
+  "Help and the close, one well"), its Help this app's tours article (Watch It Built).
+
 - **"What would you like to learn?"** and one line: "Short replays on your own canvas. Nothing is saved."
 - The mode's topics as rows, each with its name, one line on what it shows, about how long it runs ("30 s"), and a
   **Done** tick once taken. Any row plays its topic; a taken one plays again.

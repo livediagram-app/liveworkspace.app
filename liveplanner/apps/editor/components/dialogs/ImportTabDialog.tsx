@@ -265,7 +265,7 @@ export function ImportTabDialog({
         titleId={titleId}
         title={title}
         subtitle={subtitle}
-        actions={<HelpArticleLink article="importTabs" size="md" />}
+        help={<HelpArticleLink article="importTabs" variant="header" />}
         onClose={onClose}
       />
       {/* Every step takes a dropped file (useFileDrop), outlined while one is over it. */}

@@ -1,16 +1,18 @@
 // Customise (extension.md "New tab"): a panel at the page's right edge that arranges the new tab while the person
 // watches it change. The backdrop, what the hero shows, and each widget's place and whether it shows. Every change
-// saves as it is made; Escape or Done closes it, and focus goes back to Customise.
+// saves as it is made; Escape, Done or its header's close closes it, and focus goes back to Customise. Its header
+// ends with the Help and close pill (ui/HelpClose).
 import { useEffect, useRef, useState } from 'react';
 import { Switch } from '../options/Switch';
 import { Button, IconButton } from '../ui/Button';
+import { HelpClose } from '../ui/HelpClose';
+import { HELP } from '../shared/help';
 import {
   ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   ArrowUpIcon,
   CheckIcon,
-  CloseIcon,
   EyeOffIcon,
   ResetIcon,
 } from '../ui/icons';
@@ -61,9 +63,7 @@ export function Customise({ layout, onChange, onTurnOff, onClose }: Props) {
         <h2 id="newtab-customise" className="flex-1 text-base font-bold">
           Customise
         </h2>
-        <IconButton label="Close" side="bottom-end" onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
+        <HelpClose help={HELP.newTab} onClose={onClose} side="bottom-end" />
       </header>
 
       <div className="flex-1 overflow-y-auto px-5 py-4">

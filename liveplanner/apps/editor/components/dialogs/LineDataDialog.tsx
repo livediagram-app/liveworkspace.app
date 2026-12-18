@@ -80,7 +80,7 @@ export function LineDataDialog({
         titleId={titleId}
         title="Chart Data"
         subtitle="A row per category, a column per series. Or import a CSV (header = series names, first column = categories)."
-        actions={<HelpArticleLink article="dataElements" size="md" />}
+        help={<HelpArticleLink article="dataElements" variant="header" />}
         onClose={close}
       />
 

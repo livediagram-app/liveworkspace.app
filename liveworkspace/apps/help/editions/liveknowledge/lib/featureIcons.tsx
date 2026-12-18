@@ -12,6 +12,7 @@ import {
   lucideFolderRoot,
   lucideGlobe,
   lucideGraduationCap,
+  lucideHistory,
   lucideListChecks,
   lucideGitMerge,
   lucideGitPullRequest,
@@ -34,6 +35,7 @@ import {
   lucideWorkflow,
   lucideFileInput,
   lucideShare2,
+  lucideCopyPlus,
 } from '@liveworkspace/icons/lucide';
 import { Prims, Glyph as UiGlyph } from '@liveknowledge/ui';
 import type { ReactNode } from 'react';
@@ -62,8 +64,10 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   'the-page-tree': lucide(lucideListTree),
   'writing-on-a-page': lucide(lucidePencilLine),
   'linking-pages': lucide(lucideLink),
+  'add-to-another-knowledgebase': lucide(lucideCopyPlus),
   'embedding-from-other-apps': lucide(lucidePictureInPicture2),
   'watching-a-page': lucide(lucideEye),
+  'version-history': lucide(lucideHistory),
   // ---- Trust ----
   'owners-and-verifying': lucide(lucideCircleCheck),
   'review-due-and-the-review-period': lucide(lucideClock),

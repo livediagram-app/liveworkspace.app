@@ -12,10 +12,12 @@ import type { AskSession } from '@/components/ask/useAskSession';
 import { useToast } from '@/hooks/ui/useToast';
 import { apiChangeCourse, apiCourse, apiRemindCourse, courseFailureText } from '@/lib/api/courses';
 import { track } from '@/lib/telemetry';
+import type { HelpArticleKey } from '@/lib/help-articles';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { LearnersClusterIcon, ResultsClusterIcon, SettingsClusterIcon } from './course-icons';
 import { createPortal } from 'react-dom';
 import { PopoverOrSheet } from '@liveworkspace/workbench/components/primitives/PopoverOrSheet';
-import { DialogCloseButton } from '@liveworkspace/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
 import {
   ClusterPopoverSegment,
   ClusterStrip,
@@ -43,6 +45,8 @@ const PANELS: {
   tip: string;
   width: number;
   art: HeroArt;
+  /** Its Help, the article that explains it. */
+  help: HelpArticleKey;
   Icon: () => ReactElement;
 }[] = [
   {
@@ -51,6 +55,7 @@ const PANELS: {
     tip: 'Who the course is for, and when it is due.',
     width: 440,
     art: courseLearnersHeroArt,
+    help: 'assigningACourse',
     Icon: LearnersClusterIcon,
   },
   {
@@ -59,6 +64,7 @@ const PANELS: {
     tip: 'Who has started and passed, and their answers.',
     width: 560,
     art: courseResultsHeroArt,
+    help: 'assigningACourse',
     Icon: ResultsClusterIcon,
   },
   {
@@ -67,6 +73,7 @@ const PANELS: {
     tip: 'Pass mark and AI marking.',
     width: 440,
     art: courseSettingsHeroArt,
+    help: 'buildingACourse',
     Icon: SettingsClusterIcon,
   },
 ];
@@ -283,8 +290,8 @@ export function CourseBuild({
                 title={openPanel!.label}
                 subtitle={openPanel!.tip}
                 underHandle={sheet}
-                // The title and its line stop short of the art in the bottom right and the close above it.
-                className="max-sm:pr-[4.5rem] sm:pr-[7.5rem]"
+                // The title and its line stop short of the art in the bottom right and the Help and close above it.
+                className="max-sm:pr-[7rem] sm:pr-[7.5rem]"
               />
               <div className="min-h-0 flex-1 overflow-y-auto p-4">
                 {panel.which === 'learners' ? (
@@ -311,10 +318,13 @@ export function CourseBuild({
                   <Settings data={data} busy={busy} change={change} />
                 )}
               </div>
-              {/* Centred on the band's row with a hero header's inset, as Learn's close; last in the DOM, so
-                  opening focuses the panel's first control. */}
+              {/* The Help and close pill, centred on the band's row with a hero header's inset, as Learn's close; last
+                  in the DOM, so opening focuses the panel's first control. */}
               <div className="absolute right-4 top-7 sm:right-6">
-                <DialogCloseButton onClick={() => setPanel(null)} />
+                <HeaderCloseWell
+                  help={<HelpArticleLink article={openPanel!.help} variant="header" />}
+                  onClose={() => setPanel(null)}
+                />
               </div>
             </div>
           )}

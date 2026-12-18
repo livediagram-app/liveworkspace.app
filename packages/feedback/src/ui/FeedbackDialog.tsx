@@ -5,7 +5,15 @@
 // window aside (closed, its state kept here) for the overlay, and for the moment the capture is drawn. Nothing closes
 // it while it sends. Sent, it thanks them and names nothing behind it.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { Button, Dialog, Switch, TextArea, TextInput, lucideGlyph } from '@liveworkspace/ui';
+import {
+  Button,
+  Dialog,
+  HeaderHelpLink,
+  lucideGlyph,
+  Switch,
+  TextArea,
+  TextInput,
+} from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { feedbackHeroArt } from '@liveworkspace/ui/dialog-hero-art/feedback';
 import { lucideCheck } from '@liveworkspace/icons/lucide';
@@ -169,6 +177,13 @@ export function FeedbackDialog({
           titleId={titleId}
           title="Send Feedback"
           subtitle="Tell us what you like or what's in the way."
+          help={
+            <HeaderHelpLink
+              href="/help/troubleshooting/send-feedback/"
+              title="Learn about sending feedback"
+              description="A feeling, a few words, a capture, and getting a reply."
+            />
+          }
           onClose={close}
         />
         {/* One height in every state, so nothing jumps as a capture or the email opens (modal rules: steady height);

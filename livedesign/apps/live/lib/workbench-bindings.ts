@@ -7,6 +7,7 @@ import { zoomMax } from './canvas';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
 import { runningStaleBuild } from './server-release';
 import { track } from './telemetry';
+import { helpPathTelemetryId } from '@livedesign/help-registry/telemetry';
 import { readUserPreferences } from './user-preferences';
 import {
   APP_RECOVERY_FLAG,
@@ -51,5 +52,6 @@ export function bindWorkbench(): void {
     // the worker's entry sits beside this file, so the bundler builds it from here.
     blurWorker: () =>
       new Worker(new URL('./page-image-blur.worker.ts', import.meta.url), { type: 'module' }),
+    helpPathTelemetryId,
   });
 }

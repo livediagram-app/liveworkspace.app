@@ -26,6 +26,7 @@ import { ChooseStep, ColumnChips } from './import-people/ChooseStep';
 import { DoneStep } from './import-people/DoneStep';
 import { ReportStep } from './import-people/ReportStep';
 import { plural, type Chosen, type Filter } from './import-people/shared';
+import { ExplorerHelp } from '../help-articles';
 
 export function ImportPeopleDialog({
   organisation,
@@ -209,6 +210,7 @@ export function ImportPeopleDialog({
                 ? `${file?.name ?? ''} · ${report?.counts.add ? 'Nothing changes until you import.' : 'Nothing will change.'}`
                 : (file?.name ?? '')
           }
+          help={<ExplorerHelp article="importPeople" />}
           onClose={onClose}
         />
         {step === 'choose' ? (

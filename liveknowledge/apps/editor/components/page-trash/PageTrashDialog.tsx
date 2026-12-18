@@ -21,6 +21,7 @@ import { track } from '@/lib/telemetry';
 import { DeleteIcon, PagesIcon } from '@/components/page-tree/page-tree-icons';
 import { pageTrashHeroArt } from './PageTrashHeroArt';
 import type { PageTrashRights } from './usePageTrash';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const UNTITLED = 'Untitled Page';
 const nameOf = (page: { name: string }) => page.name.trim() || UNTITLED;
@@ -125,6 +126,7 @@ export function PageTrashDialog({
         titleId={titleId}
         title="Trash"
         subtitle="Deleted pages wait here for 30 days."
+        help={<HelpArticleLink article="pageTrash" variant="header" />}
         onClose={onClose}
       />
       <div className="flex min-h-0 flex-col gap-3 px-6 py-4">

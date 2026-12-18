@@ -339,8 +339,8 @@ board, so each one can be a widget.
 ## The widget gallery
 
 **Add a Widget**, a 720 px popover (narrower in a narrower window), with the line "Live read-outs for this board’s
-header. Pick as many as you like.", a **Find a widget** search beside the title (focused on open) and a close cross at
-the header's end. Its frame (header, rail, list) is shared with [Add Field](item-types.md#fields-and-tabs)'s gallery.
+header. Pick as many as you like.", a **Find a widget** search beside the title (focused on open) and Help (the Boards article) and the close in one pill
+at the header's end. Its frame (header, rail, list) is shared with [Add Field](item-types.md#fields-and-tabs)'s gallery.
 
 - **The rail**: down its left, the gallery's sections, each with how many widgets it holds: **For You**, **Focus**,
   **Progress**, **People**, **Dates**, **Health**, then under a **Fields** heading one entry per card type the board

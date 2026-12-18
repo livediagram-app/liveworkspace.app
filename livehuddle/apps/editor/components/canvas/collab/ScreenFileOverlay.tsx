@@ -79,6 +79,7 @@ export function ScreenFileOverlay({
       title={words.overlayTitle(name)}
       onClose={onClose}
       tone="dark"
+      help="screen"
       widthClassName="max-w-[1280px]"
       data-screen-file-overlay=""
       barStart={<AppBrandMark app={app} className="size-5 shrink-0" />}

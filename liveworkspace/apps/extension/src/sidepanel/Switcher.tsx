@@ -2,9 +2,10 @@
 // Explorer's search as the person types; arrow keys move, Enter picks, Escape closes.
 import { useEffect, useRef, useState } from 'react';
 import type { ItemView } from '../shared/types';
-import { IconButton } from '../ui/Button';
+import { HELP } from '../shared/help';
+import { HelpClose } from '../ui/HelpClose';
 import { useDebounced, useLoad } from '../ui/hooks';
-import { CloseIcon, SearchIcon } from '../ui/icons';
+import { SearchIcon } from '../ui/icons';
 import { ItemRow } from '../ui/ItemCard';
 import { rpc } from '../ui/rpc';
 
@@ -48,7 +49,7 @@ export function Switcher({ mode, recent, onPick, onClose }: Props) {
     <div
       role="dialog"
       aria-label={label}
-      className="absolute inset-x-0 top-11 bottom-0 z-20 flex flex-col bg-white animate-rise dark:bg-slate-950"
+      className="absolute inset-x-0 top-14 bottom-0 z-20 flex flex-col bg-white animate-rise dark:bg-slate-950"
     >
       <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2.5 dark:border-slate-800">
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] border-[1.5px] border-slate-900 px-3 dark:border-slate-300">
@@ -74,9 +75,7 @@ export function Switcher({ mode, recent, onPick, onClose }: Props) {
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-500 dark:placeholder:text-slate-400"
           />
         </label>
-        <IconButton label="Close" onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
+        <HelpClose help={HELP.sidePanel} onClose={onClose} side="bottom-end" />
       </div>
       {!query.trim() && recent.length > 0 && (
         <p className="px-4 pt-3 pb-1 text-[11px] font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">

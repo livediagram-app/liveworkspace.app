@@ -11,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetChrome } from '../test/setup';
 import { writeSettings } from '../shared/settings';
 import { TipButton } from './TipButton';
+import { HelpClose } from './HelpClose';
+import { HELP } from '../shared/help';
 import type { ItemView } from '../shared/types';
 
 const rpc = vi.hoisted(() => ({ preview: vi.fn(), session: vi.fn(), signIn: vi.fn() }));
@@ -208,5 +210,23 @@ describe('TipButton', () => {
     tip.getBoundingClientRect = () => ({ left: -40, right: 120 }) as DOMRect;
     fireEvent.pointerEnter(button.parentElement as HTMLElement);
     expect(tip.style.transform).toBe('translateX(46px)');
+  });
+});
+
+describe('HelpClose', () => {
+  it('ends a header with Help, opening its help centre section, and the close in one pill', () => {
+    const onClose = vi.fn();
+    render(<HelpClose help={HELP.capture} onClose={onClose} />);
+    const help = screen.getByRole('link', { name: 'Learn about Capture' });
+    expect(help.getAttribute('href')).toBe(
+      'https://www.liveworkspace.app/help/supported-devices/browser-extension/#capture',
+    );
+    expect(help.getAttribute('target')).toBe('_blank');
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(help.closest('[data-header-close-well]')).toBe(
+      close.closest('[data-header-close-well]'),
+    );
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

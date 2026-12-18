@@ -74,6 +74,7 @@ export function SuggestionBoxReader({
     <ReaderShell
       title={element.label?.trim() || 'Suggestion Box'}
       hero={suggestionBoxHeroArt}
+      help="virtualOffice"
       onClose={onClose}
       data-suggestion-reader
     >

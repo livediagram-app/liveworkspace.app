@@ -30,8 +30,10 @@ A new Show Me surface is added to this table, and its own spec says its steps.
 ## The button
 
 - **Show Me**, with a footprints glyph, drawn like the labelled Help link (`HelpArticleLink` variant
-  `labelled`) and placed immediately left of it; a surface with no Help link gains one beside it, linking the
-  surface's help article. Order in a title row: Show Me, Help, then the close cross where there is one.
+  `labelled`) and placed immediately left of the header's Help; a surface with no Help link gains one, linking the
+  surface's help article. Order in a title row: Show Me, then the Help and close pill
+  ([close-button.md](../../../../liveworkspace/docs/specs/022-interface-design/close-button.md) "Help and the close, one
+  well").
 - On a phone the button is the glyph alone (its name kept for assistive tech), so a title row keeps its close
   cross on screen.
 - Its hover card, like the Help link's, names it: **Show Me**, "A short tour of this, step by step." (`SHOW_ME_HINT`),

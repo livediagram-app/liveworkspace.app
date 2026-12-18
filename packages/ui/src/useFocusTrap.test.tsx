@@ -21,6 +21,21 @@ function Modal({ onClose }: { onClose: () => void }) {
   );
 }
 
+// A modal headed by the Help and close pill: its Help and close come first in the page, before the body's controls.
+function PillModal() {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref);
+  return (
+    <div ref={ref} role="dialog" tabIndex={-1}>
+      <div data-header-close-well="">
+        <a href="/help/x/">Help</a>
+        <button type="button">Close</button>
+      </div>
+      <button type="button">Body</button>
+    </div>
+  );
+}
+
 function Page() {
   const [open, setOpen] = useState(false);
   return (
@@ -66,6 +81,11 @@ describe('useFocusTrap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('starts in the body, never on the header’s Help and close pill', () => {
+    render(<PillModal />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Body' }));
   });
 
   it('gives focus back as placed, so the opener’s hint stays shut (Work Tracker 1797)', () => {

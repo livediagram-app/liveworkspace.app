@@ -116,7 +116,8 @@ The browser's side panel, beside any page, on the extension's own page. It follo
 changes as the person switches tabs or a tab navigates.
 
 - **Header:** Back (after opening an item from the panel), the liveworkspace mark (it opens the Explorer), Find an
-  Item, Settings and Close.
+  Item, Settings, then Help and Close in one pill. Find an Item (and Pin an Item) opens a search over the panel whose
+  header ends with the same pill.
 - **Beside one of the person's items** (the tab is on one of our apps' item addresses): that item, without a preview,
   since it is open right there. Its title, app and last change, with Pin and Copy Link. **For You:** the unread Inbox
   rows on this item (comments, mentions, assignments), with Reply. **Activity:** the item's history, newest first,
@@ -211,6 +212,8 @@ From the popup, the command bar, the right-click menu or Alt Shift S.
 - **AI summary and link:** on by default; a short summary of the page goes with the picture, and the page's link
   always does.
 - **Saved:** a toast with Open and Undo; Undo removes what was added.
+- The sheet (the capture tray, and the Clip and Make a Card sheets) ends its heading with Help and Close in one pill;
+  Escape closes it too.
 
 The right-click menu also offers Clip Selection To (the selected text as a quote, same places) and Ask AI About This.
 
@@ -279,8 +282,8 @@ laid out the same way and arranged by the person:
 - **Customise** opens a panel at the page's right edge: **Backdrop** (each drawn as a small swatch), **Show**
   (the greeting, What you can make), **Widgets** (each with a switch to show it, Move Up, Move Down, and Move to Main
   or Move to Side), **Reset**, and **Turn Off New Tab Page**. Every change shows at once and saves to the browser's
-  synced settings, so it follows the person to their other browsers; Escape or Done closes it. Each move is
-  announced.
+  synced settings, so it follows the person to their other browsers; Escape, Done or the close in its header's Help
+  and close pill closes it. Each move is announced.
 - The browser adds its own line at the foot of an extension's new tab, naming the extension; the extension cannot
   change it.
 
@@ -303,7 +306,12 @@ choice saves as it is made; Done closes the tab.
 
 ## Accessibility and look
 
-Every surface is keyboard-first, with visible focus, labels on icon buttons, and text at 4.5:1. It follows the browser's
+Every surface is keyboard-first, with visible focus, labels on icon buttons, and text at 4.5:1. Every drawer, sheet
+and panel that closes ends its header with Help and the close in one pill, the apps' own
+([close-button.md "Help and the close, one well"](../022-interface-design/close-button.md)); Help opens its section
+of the help centre's Browser Extension article in a new tab, at liveworkspace.app, since the extension has no help of
+its own. The pill is drawn by the extension (`ui/HelpClose`) with its own tooltip, since the apps' tooltip and hover
+card cannot reach into a closed shadow root. The command bar's Esc stays a search field control. It follows the browser's
 light or dark scheme. Overlays on web pages sit in a closed shadow root, so a page's styles cannot reach them and theirs
 cannot reach the page.
 

@@ -32,6 +32,7 @@ import { teamErrorMessage, type TeamResult } from '../data/teams';
 import { MUTED } from '../ui/classes';
 import { Dialog, DialogFooter } from '../ui/Dialog';
 import { initialsOf } from './team-details';
+import { ExplorerHelp } from '../help-articles';
 
 type Picked = { url: string; image: HTMLImageElement; crop: Crop; look: LogoLook; fill: LogoFill };
 
@@ -150,6 +151,7 @@ export function SpaceLogoDialog({
             ? 'Drag to move it, zoom or pad it to fit. The rounded square is what shows.'
             : `A square picture for ${name}, at the top of its page and beside its name.`
         }
+        help={<ExplorerHelp article={kind === 'team' ? 'teams' : 'organisations'} />}
         onClose={onClose}
       />
       <input

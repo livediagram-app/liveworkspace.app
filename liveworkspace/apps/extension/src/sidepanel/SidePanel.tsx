@@ -11,6 +11,8 @@ import type { ItemView } from '../shared/types';
 import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
 import { IconButton } from '../ui/Button';
 import { TipButton } from '../ui/TipButton';
+import { HelpClose } from '../ui/HelpClose';
+import { HELP } from '../shared/help';
 import { useLoad, useSession } from '../ui/hooks';
 import { ArrowLeftIcon, CloseIcon, SearchIcon, SettingsIcon, UndoIcon } from '../ui/icons';
 import { explorerUrl } from '../shared/env';
@@ -223,7 +225,7 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
 
   return (
     <div className="relative flex h-screen flex-col bg-white font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="flex h-11 shrink-0 items-center gap-1 border-b border-slate-200 pr-1.5 pl-2 dark:border-slate-800">
+      <header className="flex h-14 shrink-0 items-center gap-1 border-b border-slate-200 pr-1.5 pl-2 dark:border-slate-800">
         {picked ? (
           <IconButton label="Back" side="bottom" onClick={() => setPicked(null)}>
             <ArrowLeftIcon />
@@ -249,9 +251,7 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
         >
           <SettingsIcon />
         </IconButton>
-        <IconButton label="Close" side="bottom-end" onClick={closePanel}>
-          <CloseIcon />
-        </IconButton>
+        <HelpClose help={HELP.sidePanel} onClose={closePanel} side="bottom-end" />
       </header>
 
       {!expanded &&

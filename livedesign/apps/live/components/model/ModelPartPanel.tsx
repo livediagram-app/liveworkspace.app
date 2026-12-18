@@ -5,7 +5,8 @@ import { Select } from '@liveworkspace/ui';
 // change them by number. Name, Solid or Hole, Colour, Size, Position, Turn and the shape's own settings; a field the
 // parts differ in shows blank and a value typed sets each. Size and Position are the selection's, as one: typing
 // a width stretches the whole selection, typing X moves it. A Participant or a Viewer reads it.
-import { CloseIcon, isComposingKey, Spinner } from '@liveworkspace/ui';
+import { HeaderCloseWell, isComposingKey, Spinner } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { ModelTextField } from './model-text-field';
 import { Section, SubLabel } from './part-panel-section';
 import { kindsFor } from './ModelFinishPicker';
@@ -266,16 +267,13 @@ export function ModelPartPanel({
             <Spinner size={16} />
           </span>
         ) : null}
-        {sheet ? null : (
-          <button
-            type="button"
-            aria-label="Close the Part panel"
-            onClick={() => modelUi.shutPanel()}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-          >
-            <CloseIcon />
-          </button>
-        )}
+        {/* Help and the close, one pill (liveworkspace/docs/specs/022-interface-design/close-button.md); a phone's
+            sheet closes from its own handle, so it keeps Help alone. */}
+        <HeaderCloseWell
+          help={<HelpArticleLink article="modelPages" variant="header" />}
+          {...(sheet ? {} : { onClose: () => modelUi.shutPanel() })}
+          closeLabel="Close the Part panel"
+        />
       </header>
       <div
         className={

@@ -40,8 +40,9 @@ export function ToolsHeader({
       title={tool ? tool.label : TOOLS_TITLE}
       subtitle={tool ? tool.description : TOOLS_LINE}
       {...(tool ? { onBack, backLabel } : {})}
-      // The title and its line stop short of the art in the bottom right (96px, 12px in) and the close above it.
-      className="max-sm:pr-[4.5rem] sm:pr-[7.5rem]"
+      // The title and its line stop short of the art in the bottom right (96px, 12px in) and the Help and close pill
+      // above it (88px, 16px in on a phone, 24px from `sm`).
+      className="pr-[7.5rem] sm:pr-[8rem]"
       // A phone's drawer: the band runs up under its grab handle.
       underHandle={sheet}
     />

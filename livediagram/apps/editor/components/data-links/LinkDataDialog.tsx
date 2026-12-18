@@ -15,6 +15,7 @@ import {
   SheetLinkIcon,
 } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { linkSheetHeroArt } from '@liveworkspace/ui/dialog-hero-art/link-sheet';
 import {
   baseOf,
@@ -514,6 +515,7 @@ export function LinkDataDialog({
             ? `Make this ${shapeNoun} follow a row or card in a plan.`
             : 'Make every shape on this tab follow its own row.'
         }
+        help={<HelpArticleLink article="dataLinks" variant="header" />}
         onClose={onClose}
         underHandle
       />
