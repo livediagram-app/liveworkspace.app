@@ -76,9 +76,19 @@ const SECTIONS: LegalSection[] = [
         </p>
         <ul>
           <li>
-            <strong>What it holds.</strong> Your email address and your first and last name. You
-            confirm the address with a 6-digit code we email you, or by continuing with Google, in
-            which case we take your name and email from Google. We never ask for a password.
+            <strong>What it holds.</strong> Your email address, your first and last name, and the
+            time zone your browser reports, so dates and reminders show in your time. You confirm
+            the address with a 6-digit code we email you, or by continuing with Google, in which
+            case we take your name and email from Google (Google&rsquo;s basic profile and email
+            permissions only) and keep the record Google returns for that sign-in. We never ask for
+            a password.
+          </li>
+          <li>
+            <strong>Your sessions.</strong> Signing in starts a session that lasts 7 days and is
+            renewed while you use it. With each one we keep the network (IP) address and the browser
+            you signed in from, to keep your account secure. When you approve a connected tool or
+            the command line with a code, we show roughly where the request came from (the city and
+            country Cloudflare reports, never the address) until the code expires.
           </li>
           <li>
             <strong>Your Google picture, if you sign in with Google.</strong> We keep the address of
@@ -91,9 +101,9 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Signing in to an app.</strong> When an app sends you to liveworkspace.app to
-            sign in, we give that app a short-lived token naming your account, your email and your
-            name, and keep a record of which apps you have signed in to, and when you first did, so
-            you aren&rsquo;t asked again.
+            sign in, we give that app short-lived tokens naming your account, your email, your name
+            and picture, and the teams you are in, and keep a record of which apps you have signed
+            in to, and when you first did, so you aren&rsquo;t asked again.
           </li>
           <li>
             <strong>Your teams.</strong> Each team&rsquo;s name, and for each member their account,
@@ -103,7 +113,8 @@ const SECTIONS: LegalSection[] = [
             liveworkspace.app until they accept or decline it, or until 28 days pass unanswered,
             when it expires and they are not emailed again. The token an app gets when you sign in
             also lists the teams you are in, which is how we decide who may open a team&rsquo;s
-            work. The apps keep no copy of your teams.
+            work. The apps keep no copy of your teams. If a team belongs to an organisation, the
+            organisation&rsquo;s admins, its email domains and requests to join it are kept too.
           </li>
           <li>
             <strong>API tokens, if you create them.</strong> We store a one-way hash of each token
@@ -120,8 +131,9 @@ const SECTIONS: LegalSection[] = [
           <li>
             <strong>Keeping abuse out.</strong> The sign-in pages use Cloudflare Turnstile to check
             you are a person, and we count code requests per network address and per email address
-            for a minute at a time, so nobody can flood an inbox. Codes expire after 10 minutes and
-            are stored only as a hash.
+            for a minute at a time, and per email address for a day (against a one-way hash of the
+            address), so nobody can flood an inbox. Codes expire after 10 minutes and are stored
+            only as a hash.
           </li>
         </ul>
       </>
@@ -142,7 +154,11 @@ const SECTIONS: LegalSection[] = [
           has, stays in your browser and never reaches our servers, unless you use an AI feature on
           it or add a web link to it (our server fetches the link&rsquo;s preview). A guest&rsquo;s
           new documents start Offline; someone signed in starts on our servers. Either can move a
-          document between the two.
+          document between the two. A document on our servers also keeps a few earlier versions of
+          itself, for its Snapshots and Version History: on Free the latest 5 snapshots, each for 7
+          days, and on Pro the latest 50 with no age limit, plus up to 5 kept by automation rules;
+          livedocuments&rsquo; automatic versions are kept 7 days on Free and with no age limit on
+          Pro. They are deleted with the document.
         </li>
         <li>
           <strong>Your Explorer.</strong> liveworkspace.app keeps one list of what you make in every
@@ -150,17 +166,21 @@ const SECTIONS: LegalSection[] = [
           owner, team, folder, favourite and Trash state, its share links, when you last opened it,
           and a small summary for its card (such as how many elements it has). For the Timeline it
           keeps what happened to each document (created, renamed, shared, commented on) and who did
-          it, and for the Inbox it keeps, for each comment thread and action, who is in it, whether
-          it is resolved or done, and the start of the latest comment (up to 500 characters). For a
-          call started from a document, the document keeps a record of it for its Meetings: when it
-          started and ended, the names of the people who were in it (up to 50), and the page its
-          summary was written to and the plan its actions were sent to. An invitation to a call
-          waits in the Inbox for a day.
+          it, for 30 days, and for the Inbox it keeps, for each comment thread and action, who is in
+          it, whether it is resolved or done, and the name of its latest author with the start of
+          the latest comment (up to 500 characters); other Inbox updates are kept 14 days. A
+          team&rsquo;s admins see a log of what was done to the team&rsquo;s items and settings, and
+          by whom, kept for 365 days. For a call started from a document, the document keeps a
+          record of it for its Meetings: when it started and ended, the names of the people who were
+          in it (up to 50), and the page its summary was written to and the plan its actions were
+          sent to. An invitation to a call waits in the Inbox for a day.
         </li>
         <li>
-          <strong>Images you upload</strong> are kept in Cloudflare object storage. Before a JPEG is
-          stored, identifying metadata such as GPS location and camera details is stripped from it.
-          An uploaded image that no document uses is removed once it is more than 30 days old.
+          <strong>Images and files you upload</strong> are kept in Cloudflare object storage, with
+          the file&rsquo;s original name. Before a JPEG is stored, identifying metadata such as GPS
+          location and camera details is stripped from it; other kinds (PNG, WebP, GIF and PDF) are
+          stored as they were uploaded. An uploaded image that no document uses is removed by a
+          daily clean-up once it is more than 30 days old.
         </li>
         <li>
           <strong>Walkthroughs you record.</strong> Calls are never recorded. A walkthrough is
@@ -208,7 +228,8 @@ const SECTIONS: LegalSection[] = [
         <li>
           <strong>Votes from guests.</strong> To stop one person voting many times, a guest&rsquo;s
           vote stores a one-way hash of their network address combined with the document&rsquo;s id.
-          It is deleted with the document.
+          It is deleted with the document. Ideas and upvotes on a liveplanner public roadmap are
+          kept against a random key your browser keeps instead.
         </li>
         <li>
           <strong>Operational logs.</strong> Our host, Cloudflare, keeps standard request logs that
@@ -231,9 +252,10 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>
             <strong>A post</strong> holds the title, description, category and tags you write, which
-            document it shows, when you shared it, and its like and copy counts. Your account is
-            stored with it so you can manage it, but never shown: the post appears as Anonymous, or,
-            if you turn that off, with your display name and picture. Removing the post, or deleting
+            document it shows, when you shared it, and its like and copy counts. Your account, and
+            the display name, colour and picture to credit you with, are stored with it so you can
+            manage it, but never shown while it is anonymous: the post appears as Anonymous, or, if
+            you turn that off, with your display name and picture. Removing the post, or deleting
             the document or your account, deletes it.
           </li>
           <li>
@@ -249,8 +271,11 @@ const SECTIONS: LegalSection[] = [
             category and app, and the name your account shows, which is public with it, never an
             email address. Each one is read by a safety model before it is listed (see{' '}
             <a href="#ai-features">AI features</a>); one that does not pass is shown only to you.
-            You can edit or delete your own, and closing your account removes everything you wrote
-            there, replies under your topics included.
+            Anyone can report a topic or reply, without an account, and one that three people on
+            three networks report is hidden; a report keeps its reason, an optional note, a random
+            key and a one-way hash of the reporter&rsquo;s network for 90 days. You can edit or
+            delete your own, and closing your account removes everything you wrote there, replies
+            under your topics included.
           </li>
           <li>
             <strong>Posts are public.</strong> Anyone can find, view and copy a shared document, and
@@ -268,50 +293,87 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          The AI features run only when you use them, and only where an AI provider is set up. In
-          Settings, AI, you choose which AI answers: built-in AI or your own key.
+          The AI features run only when someone uses them, or when an automation or check that
+          someone set up runs them, and only where an AI provider is set up. In Settings, AI, you
+          choose which AI answers: built-in AI or your own key.
         </p>
         <ul>
           <li>
             <strong>Built-in AI</strong> is included with every app, with daily limits. It runs on
             Cloudflare Workers AI, through each app&rsquo;s own Cloudflare account, so what you ask
-            about is answered by Cloudflare for us and goes to no one else.
+            about is answered by Cloudflare for us and goes to no one else. liveplanner&rsquo;s
+            built-in AI calls pass through Cloudflare&rsquo;s AI Gateway on its account on the way,
+            which is Cloudflare too. The one exception is livediagram&rsquo;s sticky-note reader,
+            whose built-in reading is done by Google (see{' '}
+            <a href="#livediagram-sticky-notes">livediagram</a>).
           </li>
           <li>
             <strong>Your own key, or your team&rsquo;s.</strong> You can save an Anthropic (Claude)
             or OpenAI key, and a team&rsquo;s admins can save one for the team, for the model calls
             in every app. When you save it we check it once with that provider, then keep it
-            encrypted in your liveworkspace account: it is never shown to a browser again, never
-            included in a download of your data, and deleted with your account (a team&rsquo;s with
-            the team). We email you whenever a key is added, replaced or removed. A call on a key
-            goes to that provider, billed to the key&rsquo;s owner, and is governed by the
-            provider&rsquo;s own terms and privacy policy; a key that fails is never quietly swapped
-            for built-in AI.
+            encrypted in your liveworkspace account: it is never shown to a browser again (only its
+            last four characters, so you can tell keys apart), never included in a download of your
+            data, and deleted with your account (a team&rsquo;s with the team). We email you
+            whenever a key is added, replaced or removed. A call on a key goes to that provider,
+            billed to the key&rsquo;s owner, and is governed by the provider&rsquo;s own terms and
+            privacy policy; a key that fails is never quietly swapped for built-in AI.
           </li>
           <li>
-            <strong>What the features send.</strong> Only for the person using them, and only what
-            that feature needs. <strong>Ask AI</strong> (signed in only; liveknowledge has Ask in a
-            tab of its own) sends your question and the words of the item that is open, up to 24,000
-            characters; the conversation stays in your browser until you reload and is not stored by
-            us. On a livedesign 3D model, Ask AI sends your instruction, the earlier turns of that
-            conversation and the model as data: its plate and each part&rsquo;s shape, size, place,
-            turn, colour, name and words, never a drawing&rsquo;s or an imported model&rsquo;s
-            shape. Where an app has Automations, <strong>Summarise with AI</strong> sends the
-            item&rsquo;s text, and <strong>Describe a Rule</strong> only the item&rsquo;s tab names
-            and the kinds of trigger and step. liveplanner&rsquo;s <strong>Describe a Plan</strong>{' '}
-            sends the words you write, and its card AI steps the card. Its{' '}
-            <strong>Add from Photo</strong> sends a small copy of your photo, without its location,
-            with the card type&rsquo;s fields, the column&rsquo;s name and up to 50 of the
-            plan&rsquo;s labels, to suggest the card; it never sends your name, the plan&rsquo;s
-            name or other cards, and neither the photo sent nor the answer is stored or logged. The
-            photo is kept only if you keep it on the card, like any attachment. livehuddle&rsquo;s{' '}
-            <strong>Write With AI</strong>, when you wrap up a call started from a document, sends
-            the notes on the Space&rsquo;s boards. liveknowledge&rsquo;s <strong>Ask</strong>, Draft
-            a Page, Describe to Set Up and the background check for pages that disagree send the
-            pages&rsquo; passages; a knowledgebase can also have a key of its own, kept encrypted in
-            its own room and never sent back to a browser. We log how many passages were sent and
-            which model answered, never the question, the passages, the answer or a key. An
-            automation&rsquo;s own AI steps always run on built-in AI.
+            <strong>What the features send.</strong> Only what that feature needs, to the AI chosen
+            for it:
+            <ul>
+              <li>
+                <strong>Ask AI</strong> (signed in only; liveknowledge has Ask in a tab of its own)
+                sends your question, the earlier turns of that conversation and the words of the
+                item that is open, up to 24,000 characters of them. Asked from Search, it sends the
+                names of the items, folders, teams and tabs it found for you instead. The
+                conversation stays in your browser until you reload and is not stored by us. On a
+                livedesign 3D model, Ask AI sends your instruction, the earlier turns and the model
+                as data: its plate and each part&rsquo;s shape, size, place, turn, colour, name and
+                words, never a drawing&rsquo;s or an imported model&rsquo;s shape.
+                liveplanner&rsquo;s Ask on a plan sends the tab that is open.
+              </li>
+              <li>
+                <strong>Writing and drafting.</strong> livedocuments&rsquo; AI actions on selected
+                text send that text and what you ask for, and Describe a Page and Describe a
+                Document send the words you write. liveplanner&rsquo;s Describe a Plan and Describe
+                a Form send the words you write. livediagram&rsquo;s Draw with AI sends your
+                request, an outline of the tab (up to 600 elements), what you selected and the
+                earlier turns; its summary for Send to Knowledge Base sends the elements you chose.
+              </li>
+              <li>
+                <strong>Add from Photo</strong> in liveplanner sends a small copy of your photo,
+                without its location, with the card type&rsquo;s fields, the column&rsquo;s name and
+                up to 50 of the plan&rsquo;s labels, to suggest the card; it never sends your name,
+                the plan&rsquo;s name or other cards, and neither the photo sent nor the answer is
+                stored or logged. The photo is kept only if you keep it on the card, like any
+                attachment.
+              </li>
+              <li>
+                <strong>Automations.</strong> Where an app has them,{' '}
+                <strong>Summarise with AI</strong> and a rule&rsquo;s AI steps send the item&rsquo;s
+                text or the card, and <strong>Describe a Rule</strong> only the item&rsquo;s tab
+                names and the kinds of trigger and step. An automation&rsquo;s own AI steps always
+                run on built-in AI.
+              </li>
+              <li>
+                <strong>livehuddle&rsquo;s Write With AI</strong>, when you wrap up a call started
+                from a document, sends the notes on the Space&rsquo;s boards.
+              </li>
+              <li>
+                <strong>liveknowledge.</strong> Ask, Draft a Page, Describe to Set Up, Describe
+                Structure (the page&rsquo;s title, your words and the knowledgebase&rsquo;s page
+                titles), Send to Diagram (the words you selected and the page&rsquo;s title) and the
+                background check for pages that disagree send the pages&rsquo; passages. A
+                course&rsquo;s Draft for Me sends a page, and a learner&rsquo;s short answer is
+                marked by AI: their answer, the question and the model answer are sent to the AI the
+                knowledgebase uses, which may be its owner&rsquo;s own key, never the
+                learner&rsquo;s. A knowledgebase can have a key of its own, kept encrypted in its
+                own room and never sent back to a browser but for its last four characters. We log
+                how many passages were sent and which model answered, never the question, the
+                passages, the answer or a key.
+              </li>
+            </ul>
           </li>
           <li>
             <strong>The Community Forum.</strong> Every post, reply and edit is read, with its
@@ -389,16 +451,18 @@ const SECTIONS: LegalSection[] = [
         <p>
           Your browser sends them straight to liveworkspace&rsquo;s telemetry service at
           liveworkspace.app, without cookies, which keeps them in its own database, apart from your
-          documents and account, for 60 days. To count sign-ups and sign-ins once each, an
-          app&rsquo;s server also remembers which sessions it has already counted, for 90 days, and
-          that an account has been seen before (deleted with the account). Only the totals are
+          documents and account, for 60 days. To tell a sign-up from a sign-in, an app&rsquo;s
+          server counts each once, when it completes, and liveworkspace.app remembers that an
+          account has been seen in that app before (deleted with the account). Only the totals are
           published. The data is never sold or shared: the only place it goes beyond our own use is
           the public <a href="/telemetry">telemetry dashboard</a>, which shows exactly the totals we
           see. You can turn off the events your browser sends: signed in, one setting turns them off
           in every app and on liveworkspace.app; as a guest, in each app&rsquo;s Settings, and on
           liveworkspace.app your browser&rsquo;s Global Privacy Control or Do Not Track does. A few
           totals are counted by our servers and can&rsquo;t be turned off: sign-ups and sign-ins,
-          first visits to a share link, multiplayer sessions, emails sent and server errors.
+          first visits to a share link, multiplayer sessions, changes made by connected AI tools,
+          team and API token changes, automation runs, forms filled in and reported, emails sent and
+          server errors.
         </p>
         <p>
           To learn which channels bring new people (a launch post, a comparison page, a shared link,
@@ -429,16 +493,41 @@ const SECTIONS: LegalSection[] = [
     id: 'cookies-and-local-storage',
     title: 'Cookies and local storage',
     body: (
-      <p>
-        If you sign in, liveworkspace.app sets a cookie to keep you signed in, and each app you use
-        sets its own to remember that you are, with your name, colour and Google picture (if you
-        have one) for its header. If you use an app without an account, liveworkspace.app sets a
-        cookie holding your guest id. The apps keep your guest id, your preferences (also saved to
-        our database so they follow you) and your Community key in local storage, and
-        liveworkspace.app keeps your light or dark choice there. Each app and liveworkspace.app may
-        also keep the first-touch cookie described under anonymous product analytics, which holds no
-        id and is never shared. We do not use advertising or tracking cookies.
-      </p>
+      <>
+        <ul>
+          <li>
+            <strong>Signing in.</strong> If you sign in, liveworkspace.app sets a cookie to keep you
+            signed in (your session, above), and each app you use sets its own to keep you signed in
+            for up to 30 days, with your name, colour and Google picture (if you have one) for its
+            header, or your email address if your account has no name. While you sign in, a few more
+            cookies, each lasting from a minute to 15 minutes, carry the sign-in safely between our
+            sites. Each app also remembers that you signed out, and liveworkspace.app whether to
+            open your Explorer, for up to 400 days.
+          </li>
+          <li>
+            <strong>As a guest.</strong> If you use an app without an account, liveworkspace.app
+            sets a cookie holding your guest id.
+          </li>
+          <li>
+            <strong>Connecting GitHub</strong> in liveplanner sets a short-lived cookie to finish
+            the connection.
+          </li>
+          <li>
+            <strong>Local storage.</strong> The apps keep your guest id, your preferences (also
+            saved to our database so they follow you), your Community key, the passwords you have
+            entered for share links (so you aren&rsquo;t asked again) and the day you last used the
+            app (for the anonymous count of returning visitors) in your browser&rsquo;s local
+            storage, documents in Offline Mode in its IndexedDB, and short-lived sign-in state in
+            its session storage. liveworkspace.app keeps your light or dark choice there.
+          </li>
+          <li>
+            <strong>Where you came from.</strong> Each app and liveworkspace.app may also keep the
+            first-touch cookie described under anonymous product analytics, which holds no id and is
+            never shared.
+          </li>
+        </ul>
+        <p>We do not use advertising or tracking cookies.</p>
+      </>
     ),
   },
   {
@@ -448,22 +537,32 @@ const SECTIONS: LegalSection[] = [
       <>
         <ul>
           <li>
-            <strong>Sign-in codes</strong>, from liveworkspace.app, when you ask for one, and the
-            code that confirms you want to delete your account.
+            <strong>Sign-in codes</strong>, from liveworkspace, when you ask for one, and the code
+            that confirms you want to delete your account.
           </li>
           <li>
             <strong>Account and service emails</strong>: team invitations from liveworkspace.app
             (with up to three reminders while unanswered), a confirmation when you delete your
-            account, a one-time reminder a week before an API token expires, a link when a download
-            of your data is ready (or a note if it failed), and a note if one of your forms is
-            suspended after reports.
+            account, a one-time reminder a week before an API token expires, a note whenever your
+            own or your team&rsquo;s AI key is added, replaced or removed, a link when a download of
+            your data, or of a team&rsquo;s you are an admin of, is ready (or a note if it failed),
+            and a note if one of your forms is suspended after reports.
           </li>
           <li>
             <strong>Notifications about your work</strong>: when someone first opens a document you
             shared, comments on one you own, fills in one of your forms, answers a team invitation
-            you sent, assigns you an action or mentions you. A mention quotes the comment (up to
-            about 280 characters); an assigned action includes its name and the start of its
-            description.
+            you sent, asks you to approve something, assigns you an action or mentions you. A
+            mention quotes the comment (up to about 280 characters); an assigned action includes its
+            name and the start of its description. In liveknowledge, also when a page you look after
+            needs a review, disagrees with another or had a change turned down, when a page is
+            marked for you to read (with reminders), and a digest of changes to pages you watch.
+          </li>
+          <li>
+            <strong>Emails an automation sends</strong>: in apps with Automations, a rule an editor
+            sets up can email the people in the item, or an address they type in, with the
+            rule&rsquo;s words. An email to a typed-in address carries a link that stops that
+            item&rsquo;s automation emails to it for good, and we keep that choice and a daily count
+            of what was sent.
           </li>
           <li>
             <strong>A short onboarding series</strong>: a welcome, a few tips in your first two
@@ -475,7 +574,8 @@ const SECTIONS: LegalSection[] = [
           You can turn off every notification, tip and milestone email in each app&rsquo;s Settings,
           or from the link at the bottom of each one. We send no advertising, and share your address
           only with our email provider, Cloudflare, to deliver these. People who use an app without
-          an account are never emailed, apart from team invitations and what follows from them.
+          an account are never emailed, apart from team invitations and what follows from them, and
+          an automation&rsquo;s email to an address someone typed in.
         </p>
       </>
     ),
@@ -528,10 +628,11 @@ const SECTIONS: LegalSection[] = [
           happens to it there is governed by that service&rsquo;s own terms and privacy policy.
         </p>
         <p>
-          We keep each connection&rsquo;s name, and its address and signing secret (both encrypted),
-          with its last 20 deliveries (the kind of message, when, and the answer that came back).
-          Your own connections are deleted with your account; a team&rsquo;s are paused when the
-          person who added it stops being one of its admins.
+          We keep each connection&rsquo;s name, and its address and signing secret (both encrypted,
+          apart from the address&rsquo;s host name), with its last 20 deliveries (the kind of
+          message, when, the item&rsquo;s name, who acted, the detail it carried, and the answer
+          that came back). Your own connections are deleted with your account; a team&rsquo;s are
+          paused when the person who added it stops being one of its admins.
         </p>
       </>
     ),
@@ -550,6 +651,27 @@ const SECTIONS: LegalSection[] = [
       </p>
     ),
   },
+  ...(proOn()
+    ? [
+        {
+          id: 'paying-for-pro',
+          title: 'Paying for Pro',
+          body: (
+            <p>
+              If you buy Pro or Pro for Teams, <strong>Stripe</strong> sells it to you as the
+              merchant of record: it takes your card and billing details on its own pages, works out
+              and collects the tax, and sends your receipts and invoices, under its own privacy
+              policy. We never see your card. We give Stripe your account id, your email address
+              (the first time you buy), a team plan&rsquo;s team name and how many members it pays
+              for, and the currency, chosen from the country your connection comes from. From Stripe
+              we keep its customer and subscription ids, the plan, its state, the number of members,
+              the currency, the amount and the billing dates. When a team member asks the
+              team&rsquo;s admins for Pro, we keep who asked, their name and their note.
+            </p>
+          ),
+        },
+      ]
+    : []),
   {
     id: 'service-providers',
     title: 'Service providers',
@@ -557,37 +679,60 @@ const SECTIONS: LegalSection[] = [
       <>
         <ul>
           <li>
-            <strong>Cloudflare</strong>: hosting, databases, image storage, Turnstile on the sign-in
-            pages, delivering every email we send, sign-in codes included, and relaying
-            livehuddle&rsquo;s calls.
+            <strong>Cloudflare</strong>: hosting, databases, image and file storage, Turnstile on
+            the sign-in pages, delivering every email we send, sign-in codes included, receiving
+            email sent to a liveplanner board, built-in AI (Workers AI, and AI Gateway for
+            liveplanner) and relaying livehuddle&rsquo;s calls.
           </li>
           <li>
             <strong>Google</strong>: sign-in with Google, if you choose it, showing your Google
-            picture, if you have one, and, in livediagram, reading handwriting from a photo of
-            sticky notes (Gemini).
+            picture, if you have one, Google Drive, if you connect it, and, in livediagram, reading
+            handwriting from a photo of sticky notes (Gemini).
           </li>
           <li>
-            <strong>Anthropic or OpenAI</strong>: only if you or your team saved a key with that
-            provider, and only for the model calls that run on it (see{' '}
+            <strong>Anthropic or OpenAI</strong>: only if you, your team or a knowledgebase saved a
+            key with that provider, and only for the model calls that run on it (see{' '}
             <a href="#ai-features">AI features</a>).
           </li>
           {proOn() && (
             <li>
-              <strong>Stripe</strong>: taking payment for a paid plan, on its own pages.
+              <strong>Stripe</strong>: selling a paid plan, as the merchant of record, on its own
+              pages (see <a href="#paying-for-pro">Paying for Pro</a>).
             </li>
           )}
+          <li>
+            <strong>GitHub</strong>: only if you connect a liveplanner plan to it (see{' '}
+            <a href="#liveplanner-connections">liveplanner</a>).
+          </li>
           <li>
             <strong>Your browser&rsquo;s push service</strong> (Google, Mozilla, Apple or
             Microsoft): delivering phone notifications, encrypted, if you turn them on.
           </li>
         </ul>
         <p>
-          The editors load fonts from <strong>Google Fonts</strong>, and an embedded video, link
-          card or website loads from its provider, which sees the viewer&rsquo;s IP address. Link
-          previews are fetched by our server. A connection&rsquo;s messages go where you point it.
-          An app that uses anyone else says so in its section below.
+          The editors, and liveknowledge&rsquo;s published sites, load fonts from{' '}
+          <strong>Google Fonts</strong>, and an embedded video, link card or website loads from its
+          provider, which sees the viewer&rsquo;s IP address. Link previews are fetched by our
+          server. A connection&rsquo;s messages go where you point it. The command line checks the
+          public npm registry for a newer version of itself. An app that uses anyone else says so in
+          its section below.
         </p>
       </>
+    ),
+  },
+  {
+    id: 'where-your-data-is-kept',
+    title: 'Where your data is kept',
+    body: (
+      <p>
+        Everything the apps store is kept on Cloudflare&rsquo;s network. We have not tied it to one
+        region, so Cloudflare may store and process it in any of the countries it runs in, including
+        outside the UK and the European Economic Area (EEA), such as the United States. Google,
+        Stripe, GitHub, Anthropic and OpenAI, when they take part as described above, may process it
+        in the United States too. Where personal data goes outside the UK or the EEA, we rely on the
+        safeguards in each provider&rsquo;s data processing terms, such as the UK International Data
+        Transfer Addendum and the EU Standard Contractual Clauses.
+      </p>
     ),
   },
   {
@@ -607,8 +752,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           You can delete any document you own at any time. It waits in the Trash for 7 days on Free
-          or 30 on Pro so you can restore it, and is then removed for good. A document left empty
-          and untouched for 30 days moves to the Trash on its own.
+          or 30 on Pro so you can restore it, and is then removed for good, with its content,
+          comments, earlier versions, share links, walkthroughs and form responses. A document left
+          empty and untouched for 30 days moves to the Trash on its own.
         </p>
         <p>
           You can delete your account yourself from <strong>Settings</strong>, then{' '}
@@ -616,19 +762,29 @@ const SECTIONS: LegalSection[] = [
           email you to confirm it. Your liveworkspace account closes, for every app at once: the
           documents you own in every app (the Trash included), your folders, images and preferences,
           your account details and Google picture address, sessions, API tokens, sign-in records,
-          phone notification devices, your own AI key, your Forum posts and your own connections are
-          deleted straight away. We also disconnect your Google Drive and delete any download of
-          your data at the same time; if either fails, the Drive access ends when you remove it in
-          your Google account, and a download is deleted by itself after 3 days. You leave every
-          team (a team you ran alone goes; one you were the only admin of passes to its
-          longest-standing member). Documents that belong to a team stay with the team.
+          phone notification devices, your own AI key and any team AI key you set, your Forum posts
+          and your own connections are deleted, starting straight away (a document&rsquo;s app
+          confirms it has gone, and is asked again until it does). We also disconnect your Google
+          Drive and delete any download of your data at the same time; if either fails, the Drive
+          access ends when you remove it in your Google account, and a download is deleted by itself
+          after 3 days. You leave every team (a team you ran alone goes; one you were the only admin
+          of passes to its longest-standing member). Documents that belong to a team stay with the
+          team.
         </p>
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60
-          days, and changes made by connected AI tools for 30 days, so they can be undone. A
-          guest&rsquo;s documents have no account to delete: remove them in the Explorer, or ask us.
-          A guest id that no app has been handed for 400 days can&rsquo;t be used again, so its
-          preferences, display name and colour are then deleted; its documents stay.
+          days, changes made by connected AI tools for 30 days, so they can be undone, Timeline
+          entries for 30 days, Inbox updates for 14, Forum reports for 90 and a team&rsquo;s log for
+          365. A guest&rsquo;s documents have no account to delete: remove them in the Explorer, or
+          ask us. A guest id that no app has been handed for 400 days can&rsquo;t be used again, so
+          its preferences, display name and colour are then deleted, and so is every document it
+          owns, the Trash included, as a closed account&rsquo;s are.
+        </p>
+        <p>
+          Our databases are run by Cloudflare, which keeps rolling backups of them so they can be
+          restored after a fault. Something deleted can remain in those backups until they roll
+          over, for up to 30 days, and is not restored from them into the apps except to recover
+          from a fault.
         </p>
       </>
     ),
@@ -663,8 +819,9 @@ const SECTIONS: LegalSection[] = [
             servers, so it keeps up whether or not you have a tab open.
           </li>
           <li>
-            We store an encrypted refresh token, the id of the Google account you connected, the ids
-            of the files and folders liveworkspace created, and the state it last wrote to them.
+            We store an encrypted refresh token, the Google account you connected, the ids and names
+            of the files and folders liveworkspace created and how they are arranged, a copy of the
+            Explorer listing it mirrors (names and dates), and the state it last wrote to them.
           </li>
           <li>
             We use Google user data only to provide the sync you asked for. We do not use it for
@@ -694,7 +851,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           The liveworkspace extension for Chrome and other Chromium browsers is optional. It works
-          with the account you are signed in to at liveworkspace.app in that browser.
+          with the account you are signed in to at liveworkspace.app in that browser. It replaces
+          the New Tab page with its own (a web search typed there goes to your browser&rsquo;s own
+          search engine), and can show your browser&rsquo;s notifications.
         </p>
         <ul>
           <li>
@@ -728,6 +887,82 @@ const SECTIONS: LegalSection[] = [
             the Limited Use requirements.
           </li>
         </ul>
+      </>
+    ),
+  },
+  {
+    id: 'why-we-use-your-data',
+    title: 'Why we use your data',
+    body: (
+      <>
+        <p>
+          The law (UK GDPR, and the EU GDPR where it applies) asks us to say on what basis we use
+          personal data:
+        </p>
+        <ul>
+          <li>
+            <strong>To give you the service you asked for</strong>: your account, storing and
+            sharing your work, signing you in, the emails and notifications about your account and
+            your work, and a paid plan. This is needed to perform our agreement with you (the Terms
+            of Use).
+          </li>
+          <li>
+            <strong>To keep the service secure and working well</strong>: session records, abuse
+            checks and rate limits, reports, logs, the anonymous product events, the first-touch
+            channel, onboarding tips, and the invitations and automation emails other people send.
+            This is our legitimate interest in running a safe, useful service, weighed against
+            yours; you can object at any time (see <a href="#your-rights">Your rights</a>), and turn
+            the events and tips off in Settings.
+          </li>
+          <li>
+            <strong>What you turn on yourself</strong>: phone notifications, Google Drive, a
+            connected tool, your own AI key, the browser extension&rsquo;s Live Links and a
+            Community post with your name on it. This rests on your consent, which you can withdraw
+            at any time by turning it off.
+          </li>
+          <li>
+            <strong>Where the law requires it</strong>, such as answering a lawful request.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: 'your-rights',
+    title: 'Your rights',
+    body: (
+      <>
+        <p>You have the right to:</p>
+        <ul>
+          <li>
+            <strong>See your data</strong>: Settings, Your Data, Download Your Data gives you
+            everything you own as one file, or ask us for a copy of what we hold about you.
+          </li>
+          <li>
+            <strong>Correct it</strong>: change the name others see, and whether your Google picture
+            shows, in Settings, Profile, or ask us to correct anything else.
+          </li>
+          <li>
+            <strong>Delete it</strong>: delete documents yourself, or your whole account from
+            Settings, Account, Delete Account, or ask us.
+          </li>
+          <li>
+            <strong>Take it with you</strong>: the download is yours to use anywhere, and each
+            document can be exported on its own.
+          </li>
+          <li>
+            <strong>Object, or ask us to restrict</strong> how we use it, and{' '}
+            <strong>withdraw any consent</strong> you gave, without affecting what was done before.
+          </li>
+        </ul>
+        <p>
+          For anything Settings does not do, reach us through our{' '}
+          <a href={CONTACT_URL}>contact form</a>. We answer within one month, and may ask you to
+          confirm the request from your account&rsquo;s email address first. If you are unhappy with
+          how we handle your data, you can complain to the UK Information Commissioner&rsquo;s
+          Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>, or, in the EU, to
+          the data protection authority where you live.
+        </p>
       </>
     ),
   },
