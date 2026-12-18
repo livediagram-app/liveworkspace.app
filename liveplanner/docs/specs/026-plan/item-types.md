@@ -804,7 +804,9 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     it is. Under the control a quiet line names the plan ("In Work Tracker"). The open arrow (and pressing a chip)
     opens the card **in its plan**, in a new browser tab, at `/project/<plan>#item=<card>`, where that plan's own
     access applies. Its accessible name is "Open WI-1908 Fix login in Work Tracker (opens in a new tab)". A card not
-    read yet reads "Loading card…".
+    read yet reads "Loading card…". Nothing is cut short: in a narrow column a long title (or the placeholder) takes a
+    second line and the status tag moves under it. A pick made while an earlier save is still out builds on it, so no
+    linked card drops off.
   - **The picker** searches the other plan's cards as they are typed (from the first character, after a 250 ms
     pause), by number (`1908`, `#1908`), prefixed ref (`WI-1908`) or title, over the field's card types, live cards
     only (never archived or in the Trash), the newest change first, at most 50; before anything is typed it lists

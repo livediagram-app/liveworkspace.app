@@ -98,20 +98,23 @@ function StatusTag({ card }: { card: CardBrief }) {
   );
 }
 
-// A linked card's glyph, ref, title and status, as the field and its chips draw it.
+// A linked card's glyph, ref, title and status, as the field and its chips draw it. Nothing is cut short: in a narrow
+// column the title takes a second line and the status tag moves under it, so the ref and a readable title stay.
 function CardFace({ shown, size }: { shown: Shown; size: 12 | 14 }) {
   if (shown.kind === 'unreadable')
     return (
-      <span className="flex min-w-0 items-center gap-1 text-slate-600 dark:text-slate-400">
-        <span aria-hidden className="shrink-0">
+      <span className="flex min-w-0 items-start gap-1 text-slate-600 dark:text-slate-400">
+        <span aria-hidden className="mt-[3px] shrink-0">
           <LockIcon size={size - 2} />
         </span>
-        <span className="text-optical-line min-w-0 truncate italic">{UNREADABLE_TEXT}</span>
+        <span className="text-optical-line line-clamp-2 min-w-0 italic [overflow-wrap:anywhere]">
+          {UNREADABLE_TEXT}
+        </span>
       </span>
     );
   if (shown.kind !== 'card')
     return (
-      <span className="text-optical-line min-w-0 truncate italic text-slate-600 dark:text-slate-400">
+      <span className="text-optical-line line-clamp-2 min-w-0 italic text-slate-600 [overflow-wrap:anywhere] dark:text-slate-400">
         {shown.kind === 'loading' ? 'Loading card…' : shownName(shown)}
       </span>
     );
@@ -126,7 +129,9 @@ function CardFace({ shown, size }: { shown: Shown; size: 12 | 14 }) {
       <span className="text-optical-line shrink-0 tabular-nums text-slate-600 dark:text-slate-400">
         {card.ref}
       </span>
-      <span className="text-optical-line min-w-0 truncate">{card.title}</span>
+      <span className="text-optical-line line-clamp-2 min-w-0 grow basis-[7rem] [overflow-wrap:anywhere]">
+        {card.title}
+      </span>
       <StatusTag card={card} />
     </>
   );
@@ -147,13 +152,27 @@ export function CrossPlanCardField({
   value: unknown;
   ownerId: string;
   disabled: boolean;
-  onSave: (next: string | string[] | undefined) => void;
+  // A promise says when the save settles (the card panel's): until then the field shows what was picked.
+  onSave: (next: string | string[] | undefined) => void | Promise<boolean>;
 }) {
   const plan = usePlan();
   const announce = plan?.announce;
   const linkPlan = field.linkPlan!;
   const multiple = field.multiple === true;
-  const chosen = fieldCardIds(multiple ? SEVERAL : undefined, value);
+  const saved = fieldCardIds(multiple ? SEVERAL : undefined, value);
+  // What a pick wrote while its save is out, against the value it started from. A cross-plan write is checked against
+  // the other plan, so it can take a moment: a second pick (or a remove) meanwhile builds on the first, never on the
+  // stale value, so no chip is lost, whether or not its card is read yet. Dropped once the value moves (the save
+  // landed, or someone else changed it) or the save settles.
+  const [pending, setPending] = useState<{ base: string; next: string[] } | null>(null);
+  const chosen = pending && pending.base === saved.join(',') ? pending.next : saved;
+  const write = (next: string[]) => {
+    const mine = { base: saved.join(','), next };
+    setPending(mine);
+    const done = onSave(severalValue(SEVERAL, next) as string[] | undefined);
+    const clear = () => setPending((p) => (p === mine ? null : p));
+    if (done) void done.then(clear, clear);
+  };
   const briefs = useCrossPlanBriefs(ownerId, linkPlan, chosen);
   const planName = briefs?.status === 'ok' ? briefs.name : '';
   const typeIds = storedLinkTypesOf(field);
@@ -224,13 +243,10 @@ export function CrossPlanCardField({
   const pick = (card: CardBrief | null) => {
     if (card) keepBriefs(linkPlan, planName || (briefs?.name ?? ''), [card], []);
     if (multiple) {
-      if (card)
-        onSave(
-          severalValue(SEVERAL, toggledValues(chosen, card.id, cardKey)) as string[] | undefined,
-        );
+      if (card) write(toggledValues(chosen, card.id, cardKey));
       return;
     }
-    if ((card?.id ?? undefined) !== chosen[0]) onSave(card?.id);
+    if ((card?.id ?? undefined) !== chosen[0]) void onSave(card?.id);
     close();
   };
   const onListKey = (e: React.KeyboardEvent) => {
@@ -267,12 +283,7 @@ export function CrossPlanCardField({
           listId={listId}
           onAdd={() => (open ? close() : openList())}
           onRemove={(key) => {
-            onSave(
-              severalValue(
-                SEVERAL,
-                chosen.filter((c) => c !== key),
-              ) as string[] | undefined,
-            );
+            write(chosen.filter((c) => c !== key));
             const gone = shownOf(briefs, key);
             announce?.(`Removed ${gone.kind === 'card' ? gone.card.ref : shownName(gone)}`);
           }}
@@ -282,6 +293,8 @@ export function CrossPlanCardField({
             return {
               key: cid,
               name: shownName(shown),
+              // A long title or the placeholder takes a second line rather than being cut.
+              wrap: true,
               content:
                 shown.kind === 'card' ? (
                   <Tooltip label={openLabel(shown)}>
@@ -290,13 +303,15 @@ export function CrossPlanCardField({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={openLabel(shown)}
-                      className="flex min-w-0 cursor-pointer items-center gap-1 rounded-full py-0.5 pl-1.5 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 dark:hover:text-brand-300"
+                      className="flex min-w-0 cursor-pointer flex-wrap items-center gap-x-1 gap-y-0.5 rounded py-0.5 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 dark:hover:text-brand-300"
                     >
                       <>{body}</>
                     </a>
                   </Tooltip>
                 ) : (
-                  <span className="flex min-w-0 items-center gap-1 pl-1.5">{body}</span>
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5">
+                    {body}
+                  </span>
                 ),
             };
           })}
@@ -329,7 +344,7 @@ export function CrossPlanCardField({
               className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md py-1 pl-2 pr-1 text-left text-[13px] max-sm:text-[16px] outline-none enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-brand-400"
             >
               {single ? (
-                <span className="flex min-w-0 flex-1 items-center gap-1.5 font-medium text-slate-800 dark:text-slate-100">
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-medium text-slate-800 dark:text-slate-100">
                   <CardFace shown={single} size={14} />
                 </span>
               ) : (

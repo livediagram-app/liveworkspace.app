@@ -426,3 +426,74 @@ describe('In Plan', () => {
     expect(screen.getByRole('button', { name: 'Links To' })).toBeTruthy();
   });
 });
+
+describe('CrossPlanCardField while reads and saves are out', () => {
+  it('redraws a chip as soon as its card is read', async () => {
+    let answer!: (a: unknown) => void;
+    api.briefs.mockImplementation(() => new Promise((r) => (answer = r)));
+    field(['w1']);
+    await settle();
+    expect(screen.getByText('Loading card…')).toBeTruthy();
+    await act(async () => answer(await byIds('me', 'wt', ['w1'])));
+    expect(screen.queryByText('Loading card…')).toBeNull();
+    expect(screen.getByText('Fix login')).toBeTruthy();
+  });
+
+  it('never loses a chip still loading when another is picked before the save lands', async () => {
+    // w1's brief never comes back, and no save lands (the value stays as it was).
+    api.briefs.mockImplementation(() => new Promise(() => {}));
+    api.search.mockResolvedValue(answer(ALL.concat(brief('w3', 3, 'Third', 'To Do'))));
+    const saves: unknown[] = [];
+    render(
+      <CrossPlanCardField
+        id="f"
+        label="Work Items"
+        field={FIELD}
+        value={['w1']}
+        ownerId="me"
+        disabled={false}
+        onSave={(v) => {
+          saves.push(v);
+          return new Promise<boolean>(() => {});
+        }}
+      />,
+    );
+    await settle();
+    expect(screen.getByText('Loading card…')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Work Items' }));
+    await settle();
+    fireEvent.click(screen.getByRole('option', { name: 'WI-1909 Ship it, Doing' }));
+    fireEvent.click(screen.getByRole('option', { name: 'WI-3 Third, To Do' }));
+    expect(saves).toEqual([
+      ['w1', 'w2'],
+      ['w1', 'w2', 'w3'],
+    ]);
+    // The loading chip is still there beside the two picked.
+    expect(screen.getByText('Loading card…')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(3);
+  });
+
+  it('shows what is saved again once the save settles without landing', async () => {
+    let settleSave!: (ok: boolean) => void;
+    const onSave = vi.fn(() => new Promise<boolean>((r) => (settleSave = r)));
+    api.search.mockResolvedValue(answer(ALL));
+    render(
+      <CrossPlanCardField
+        id="f"
+        label="Work Items"
+        field={FIELD}
+        value={['w1']}
+        ownerId="me"
+        disabled={false}
+        onSave={onSave}
+      />,
+    );
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Work Items' }));
+    await settle();
+    fireEvent.click(screen.getByRole('option', { name: 'WI-1909 Ship it, Doing' }));
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(2);
+    await act(async () => settleSave(false));
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(1);
+  });
+});

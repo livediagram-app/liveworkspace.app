@@ -147,7 +147,8 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
         value={value}
         ownerId={plan?.itemsScope?.ownerId ?? plan?.ownerId ?? ''}
         disabled={disabled || (isBlocksField(custom) && plan?.canEdit === false)}
-        onSave={save}
+        // Its save's promise, so a pick made while one is out builds on it.
+        onSave={(v) => onSave(f, v)}
       />
     );
   }
