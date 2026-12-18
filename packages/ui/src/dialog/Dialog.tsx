@@ -50,7 +50,7 @@ import {
 // Width scale covering the values the hand-rolled dialogs actually used
 // (26 / 30 / 34 / 36rem) so every dialog snaps to one rung instead of a
 // bespoke `w-[..]`.
-export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'split' | '3xl';
 
 // The dialogs big enough to be worth the whole phone screen. Below sm: they
 // drop their inset, radius and border and fill the viewport — a 92%-wide card
@@ -60,7 +60,7 @@ export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 // rather than the quick question it is. `md` is in because everything using
 // it is a real panel (Settings, Shortcuts, the import / export panes), not a
 // question.
-const EDGE_TO_EDGE_SIZES = new Set<DialogSize>(['md', 'lg', 'xl', '2xl', '3xl']);
+const EDGE_TO_EDGE_SIZES = new Set<DialogSize>(['md', 'lg', 'xl', '2xl', 'split', '3xl']);
 
 const WIDTHS: Record<DialogSize, string> = {
   sm: 'w-[26rem]',
@@ -69,6 +69,8 @@ const WIDTHS: Record<DialogSize, string> = {
   xl: 'w-[36rem]',
   // The image picker's two-column grid (640px = 40rem).
   '2xl': 'w-[40rem]',
+  // The Sync and Sign In screens' two halves (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md): 780px.
+  split: 'w-[48.75rem]',
   // The widest panel: a main column beside a details panel.
   '3xl': 'w-[60rem]',
 };

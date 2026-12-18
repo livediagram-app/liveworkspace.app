@@ -373,12 +373,12 @@ Share is how most people find out a document needs the server. Pressing it never
 uploads anything by itself; the dialog explains and asks, for a guest and a
 signed-in person alike:
 
-- **The gate.** Share on a document kept Offline opens the Share dialog on its
-  offline gate (`ShareOfflineGate`): **This Space Is Offline**, "It is saved only
-  in this browser, so there is nothing to share yet. Sync it to livehuddle to
-  share it: share links, real-time collaboration and the live image all need it
-  on our servers. You can take it offline again any time.", with **Sync Space**
-  and Cancel.
+- **The gate.** Share on an item kept Offline opens the shared Sync screen
+  ([sync-and-sign-in-screens.md](../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md);
+  Thomas, 2026-12-18: one Sync screen and one Sign In screen everywhere, split advert) through
+  `ShareOfflineGate`: "**Share This Space** needs this Space synced first.",
+  **Sync This Space**, "It is saved only in this browser right now. Sync it to livehuddle.", what syncing gives,
+  **Sync Space** and **Not Now**.
 - **Sync Space** syncs the open document **in place** (below): the button shows
   **Syncing…** with a spinner, then a toast confirms "Synced. Your document is on
   livehuddle now." and the same dialog shows the share options. No reload, no
@@ -386,7 +386,7 @@ signed-in person alike:
   cloud document.
 - The button waits for the reader to be known (an early open runs under the
   `'self'` placeholder, [Instant open](#instant-open)).
-- A failed sync keeps the document Offline, says why in a toast
+- A failed sync keeps the document Offline, says why under the buttons
   (`syncFailureMessage`) and leaves the button to try again; nothing is
   half-uploaded (see below).
 

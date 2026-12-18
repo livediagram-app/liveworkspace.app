@@ -20,7 +20,8 @@ route's line, its room's count method, and what its editor hands the tool.
   is turned on again.
 - **It opens inside Tools**, under the shared back bar ("Tools", the chip **Ask AI**), and Tools stays open while the
   person works on the canvas beside it (`keepOpen`), so going to a source leaves the chat where it was.
-- **Signed out**: an empty state, **Sign In to Ask AI**, with a Sign In button that returns to the item.
+- **Signed out**: the shared Sign In screen ([sync-and-sign-in-screens.md](../011-workbench/sync-and-sign-in-screens.md)),
+  naming Ask AI, whose Sign In or Create Account returns to the item.
 - **First open**: **Ask About This Canvas**, one line on where answers come from, and up to three questions under
   **Try Asking**, in the app's own words; pressing one asks it.
 - **The conversation** is a thread: the question as a bubble at the right in the brand's colour, the answer under it

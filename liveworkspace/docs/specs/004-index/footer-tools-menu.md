@@ -39,7 +39,7 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   dialog keeping its closing ellipsis (**Automations…**, **Search…**, **Roadmap…**; Thomas, 2026-12-18). Its full name and its one line are the icon's name and description for a screen reader. An icon has no hover card or
   tooltip (Thomas, 2026-12-10): the name under it says what it is, and the tool, once opened, says the rest. An icon lifts 2 px under
   the pointer (none under reduced motion).
-- **The grid, in four categories.** Every tool sits in a grid of three across, named under its icon, with no dock
+- **The grid, in four categories.** Every tool sits in a grid of four across (three in a phone's drawer; Thomas, 2026-12-18), named under its icon, with no dock
   (Thomas, 2026-12-09: a dock of two icons took room and looked unlike the rest). As Tools grew, its tools are sorted
   into at most four categories, each in its own soft rounded panel titled in sentence case, every panel a step darker
   than the one above so neighbours read apart (Thomas, 2026-12-18), in this order (Thomas: "create up to 4 categories so
@@ -384,13 +384,15 @@ then Sync), and in the four canvas apps Walkthroughs (owner, 2026-11-17), when i
 item rows need and opens their gate through the Tools door (`usePublishToolGate` / `useToolGate`, blueprint FM10), and once
 synced Tools opens at its own row.
 
-A gate shown inside Tools (its glyph, title, line and button) sits in a soft rounded panel, the Tools categories' tint,
-inset from the tool's edges, its content centred, so every tool's Sign In or Sync reads as one box (Thomas, 2026-12-18).
+Every gate is one of the two shared screens, Sync and Sign In
+([sync-and-sign-in-screens.md](../011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18: one Sync screen and
+one Sign In screen everywhere, split advert). Inside Tools it is drawn in its stacked form, the brand panel a rounded
+card inset from the tool's edges, with no close of its own (Tools' band has it).
 
 Signed out, or on an item kept Offline, **History** still shows in Tools (owner, 2026-11-16), so
 everyone can find it, needing **Sign In** and **Sync <Item>** as it does. A press
-opens a small dialog in that tool's hero header (its art, name and line), a sentence on what signing in gives, and
-**Sign In** (to the app's sign-in page, coming back here) beside **Not Now**. Signed in, it behaves as above: History for
+opens the shared Sign In screen (or Sync screen) naming History, with what signing in gives, **Sign In or Create
+Account** (to the app's sign-in page, coming back here) and **Not Now**. Signed in, it behaves as above: History for
 an item not shared by link.
 
 There is no Connect group: connections are inside Automations, in **Automate**.

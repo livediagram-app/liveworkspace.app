@@ -166,7 +166,7 @@ name) and **clear_slot**. Every limit of the layout holds (12 rows, 4 slots a ro
 - **Viewer**: asks only. The AI is told the person may not change the tab, and the api drops any change it answers;
   the panel shows the note **You Can View This Plan**, "AI answers your questions, and changes nothing.", and the
   editor never makes a change for a Viewer whatever comes back.
-- **Guest or link visitor not signed in**: the panel shows "Sign In to Use AI" with **Sign In**, as Ask's does.
+- **Guest or link visitor not signed in**: the panel shows the shared Sign In screen ([sync-and-sign-in-screens.md](../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18), naming Plan AI, as Ask's does.
 
 The role the api acts on is the index's grant on the plan, never the request. The editor's own checks then hold every
 change as a person's edit would be held (a locked tab refuses, a Participant's shape write is refused by the sheet

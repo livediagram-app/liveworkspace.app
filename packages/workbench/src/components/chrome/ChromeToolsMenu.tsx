@@ -249,7 +249,10 @@ export function ToolsGlyph({ size = 14 }: { size?: number }) {
 }
 
 // The home screen's icons a row (footer-tools-menu.md "What it holds"): up and down step this far.
-export const TOOLS_COLUMNS = 3;
+/** Icons a row: four in the popover (Thomas, 2026-12-18: "you can fit 4 items per row ... on desktop"), three in a
+ *  phone's drawer. */
+export const TOOLS_COLUMNS = 4;
+export const TOOLS_SHEET_COLUMNS = 3;
 
 // A tool's icon: its glyph, white, on a rounded square in the brand's 700 (600 in dark), lifting under the pointer, its name under it.
 const TILE =
@@ -498,13 +501,14 @@ export function ChromeToolsMenu({
   const dot = attention.some((i) => i.attention === 'amber') ? 'amber' : 'brand';
   // The icons as a grid: left and right one icon, up and down a row, Home and End to the ends.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    // The icons as laid out: each category's tools in rows of three, a category starting a new row.
+    // The icons as laid out: each category's tools in rows (four, three in a drawer), a category starting a new row.
     const rows = [
       ...(grid.current?.querySelectorAll<HTMLElement>('[data-tools-category]') ?? []),
     ].flatMap((category) => {
       const items = [...category.querySelectorAll<HTMLButtonElement>('[data-tools-item]')];
-      return Array.from({ length: Math.ceil(items.length / TOOLS_COLUMNS) }, (_, r) =>
-        items.slice(r * TOOLS_COLUMNS, (r + 1) * TOOLS_COLUMNS),
+      const cols = Number(category.dataset.toolsColumns) || TOOLS_COLUMNS;
+      return Array.from({ length: Math.ceil(items.length / cols) }, (_, r) =>
+        items.slice(r * cols, (r + 1) * cols),
       );
     });
     const cards = rows.flat();
@@ -746,7 +750,8 @@ export function ChromeToolsMenu({
                           role="group"
                           aria-label={headed ? c.title : undefined}
                           data-tools-category={c.id}
-                          className={`grid grid-cols-3 gap-x-1 gap-y-4 ${headed ? `${CATEGORY_PANEL} ${CATEGORY_TINTS[at] ?? ''}` : ''}`}
+                          data-tools-columns={sheet ? TOOLS_SHEET_COLUMNS : TOOLS_COLUMNS}
+                          className={`grid ${sheet ? 'grid-cols-3' : 'grid-cols-4'} gap-x-1 gap-y-4 ${headed ? `${CATEGORY_PANEL} ${CATEGORY_TINTS[at] ?? ''}` : ''}`}
                         >
                           {headed ? (
                             <h3 aria-hidden className={CATEGORY_HEADING}>

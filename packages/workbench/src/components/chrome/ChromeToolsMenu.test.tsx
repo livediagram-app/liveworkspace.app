@@ -507,17 +507,15 @@ describe('the home screen', () => {
     at('auto').focus();
     key('ArrowRight');
     expect(focused()).toBe('cal');
-    // Each category its own rows of three: search ask / auto / cal meet walk / road / history.
-    key('ArrowDown');
-    expect(focused()).toBe('road');
+    // Each category its own rows of four: search ask / auto / cal meet walk road / history.
     key('ArrowDown');
     expect(focused()).toBe('history');
     key('ArrowDown');
     expect(focused()).toBe('history');
-    key('ArrowUp');
-    expect(focused()).toBe('road');
     key('ArrowUp');
     expect(focused()).toBe('cal');
+    key('ArrowUp');
+    expect(focused()).toBe('auto');
     key('End');
     expect(focused()).toBe('history');
     key('Home');
