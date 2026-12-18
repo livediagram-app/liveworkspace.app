@@ -29,6 +29,7 @@ project.
 | **respondent**      | Anyone filling in a form through its form link; always anonymous                              | user, visitor, submitter      |
 | **response**        | One submitted set of answers; it is made into one card                                        | submission, entry, reply      |
 | **response number** | The form's own running count, 1, 2, 3, never reused (`Bug Report #14`)                        | key (that is the card's)      |
+| **response count**  | How many of the form's responses the plan still holds (its cards and rows not deleted)        | total, tally                  |
 
 A Form tab is a tab **Kind** ([Domain language](../003-system-architecture/domain-language.md)), as a Board tab is:
 it is what the tab is and it brings its own behaviour. It is always in Plan mode.
@@ -885,7 +886,8 @@ time the button shows it in a page load), `Started` `FormTour` (a press), `View`
   deleted link is kept, closed and marked, so its number is remembered and its code never answers again. Two
   responses at once never pass the Response Limit between them.
 - **Open**: the form accepts responses while it is open, its Close On time has not passed, its Response Limit is not
-  reached. Otherwise it is **closed**, and the form link shows the closed page. A project in the Trash or archived
+  reached. The Response Limit counts responses received (the response number), so deleting a response's card or row
+  never gives its place back. Otherwise it is **closed**, and the form link shows the closed page. A project in the Trash or archived
   shows no form at all: its link answers as a missing one (below) until the project is back.
   Closing and reopening keep the link and the response number.
 - **Live**: the form link always shows the form as its Form tab holds it now. A question added, reworded or removed
@@ -1111,6 +1113,18 @@ board settings, for switching back.
 
 ## Hearing about responses
 
+- **The response count** (Work Tracker 1912) is how many of the form's responses the plan still holds, never how many
+  it has received: every card in the plan that one of its responses made (its `fromForm` names this Form tab),
+  wherever it was moved, less those in the Trash; and, for a sheet form, each row of its sheet whose **#** cell
+  (the column the form remembers for it, else its header) holds a response number. Moving a response card to the
+  Trash, deleting it or deleting its row lowers the count by one; restoring it from the Trash raises it again; a card
+  or row that did not come from this form never changes it. It is worked out from the plan each time it is read and
+  never stored, so a form's count from before this reads right on its next read. The form's status bar, the board's
+  Form strip, Share Form ("14 responses so far"), the Overview's Responses figure and `read_form` all show it; the
+  api's form link answers it as `responses`, and the response number as `received`.
+- **New** counts responses received since this reader last looked (by response number), never more than the count:
+  a deleted new response is not still new. The Response Limit counts responses received (above). The Inbox's Form
+  Responses row is told of responses as they arrive, by response number, as before.
 - **The board's Form strip**: a board on a Board tab that a form sends its responses to shows, leading its widgets
   (in the header, or in the band's controls card when the board fills its tab), one pill per such form, with no one
   adding it: the clipboard glyph, the form's name, a dot (green while accepting, grey closed or unpublished, its state

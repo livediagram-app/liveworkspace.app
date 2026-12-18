@@ -321,6 +321,17 @@ claimed picture keeps its reference until its own document reports a set without
 never reports never loses one. Its unclaimed pictures (older uploads, and Offline documents') wait for
 `complete` like any other app's, which it never sends, so the sweep never reaches them.
 
+### Held pictures
+
+A document can keep a picture it no longer shows, only so that undoing a delete brings it back: liveplanner's cards in
+a plan's Trash (liveplanner/docs/specs/026-plan/items.md "Images in use", Work Tracker 1904). It reports those under
+its **held** id, the document's id with `_trash` after it (`<document>_trash`), in the same `POST /app/refs` as its
+own set. To the service that is a document like any other: its references keep the picture from the sweep and from a
+release, and an empty list drops them once the delete is final. No index item has that id, so the Gallery's usage
+(below) looks it up, finds nothing and names no use: a picture only a held id names reads "Not used", as the owner
+asked, while its bytes stay for the restore. The app sends the held id's set only once it has held a picture, and
+empties it when the document is purged.
+
 ### Unconfirmed references
 
 A copy of a document places its source's pictures from the moment it is made, but its own report can lag: it is
