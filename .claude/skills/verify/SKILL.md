@@ -83,6 +83,8 @@ clients sit beside it. Ask before editing a `.dev.vars` you didn't make.
   Claude in Chrome extension: load the `ego-browser` skill and run scripts with `ego-browser nodejs`. Each verifier
   works in its own TaskSpace, so parallel agents never fight over one browser. If `ego-browser` is missing or won't
   connect, stop and ask for ego lite to be installed or opened; don't fall back to another browser silently.
+- Drive it from a Sonnet subagent (`model: "sonnet"`), not inline in an Opus session: each browser step resends the
+  whole context, so the driving loop costs several times more on Opus. The caller judges the shots it returns.
 - Sign in with local accounts only (codes from the accounts Worker's output), never a production session.
 - Create a document through the real user path: `http://localhost:<router>/new`, a two-step wizard
   (Template, then Theme, then Create). It lands on the document's page with `#t=<tabId>`.
