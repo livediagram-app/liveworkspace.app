@@ -270,7 +270,8 @@ export function PaletteCategoryRail<T>({
                 ref={headerRef}
                 className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-3 pb-1.5 pt-2.5 backdrop-blur dark:bg-slate-900/95"
               >
-                <span className="truncate text-[12.5px] font-semibold text-slate-800 dark:text-slate-100">
+                {/* The open group's whole name, wrapping where the pane is narrow (Work Tracker 1960). */}
+                <span className="min-w-0 text-[12.5px] font-semibold leading-tight text-slate-800 [overflow-wrap:anywhere] dark:text-slate-100">
                   {matches ? `Results for “${query.trim()}”` : (open?.label ?? '')}
                 </span>
                 <CountBadge count={matches ? matches.length : (open?.items.length ?? 0)} />
@@ -352,7 +353,8 @@ function RailRow({
       type="button"
       aria-current={current || undefined}
       onClick={onClick}
-      className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
+      // At least a row tall, taller where its name takes two lines (Work Tracker 1960: never an ellipsis).
+      className={`group relative flex min-h-9 w-full shrink-0 items-center gap-2 rounded-lg py-1.5 pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
         current
           ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-brand-200 dark:ring-slate-700'
           : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
@@ -369,7 +371,12 @@ function RailRow({
       >
         {icon}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
+      {/* The whole name, always (Work Tracker 1960): it wraps onto a second line in the rail rather than clip ("Payments
+          and commerce"), and a phone's chip is as wide as its name, the row scrolling sideways. */}
+      <span
+        data-rail-label=""
+        className="min-w-0 flex-1 text-[12.5px] font-medium leading-[1.2] [overflow-wrap:anywhere] max-sm:flex-none max-sm:whitespace-nowrap"
+      >
         {label}
       </span>
       <CountBadge count={count} className="shrink-0" />
