@@ -59,8 +59,9 @@ what livedesign binds, and its own tests.
   digest the held copy's or `ZERO_DIGEST` when none is held. `tabSavedIsWellFormed` takes `refetch` absent or `true`.
   A peer's `receiveRoomOp` calls `resyncFromServer({ tabIds: [tabId] })` for a loaded tab, for every role, in place
   of `receiveTabSaved` (the narrowed refetch, `rebaseLocalEdits` keeping what is unsaved there). `opsWithinRelay`
-  measures each op as the frame it would be; logged `[autosave] relay too large`. The other products' editors
-  read `refetch` as an ordinary `tab-saved` (its zero digest adopts nothing) until they take this.
+  measures each op as the frame it would be; logged `[autosave] relay too large`. Every other product's editor
+  (livediagram, liveplanner, livedocuments, livehuddle, liveknowledge) takes `refetch` the same way in its
+  `room-op-receive.ts`.
 - **Drafts**: `useTabDrafts` takes a replay for an Editor over a loaded, unedited tab (`applyRemoteOp`), else
   discards it; a stale draft's warning waits for the item id.
 
