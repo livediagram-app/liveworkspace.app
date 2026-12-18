@@ -5,6 +5,8 @@ import type { ItemFieldValue } from '../item';
 import {
   AI_CAPPED,
   AI_COMMENT_TEXT_MAX,
+  AI_COMMENTS_MAX,
+  AI_COMMENTS_TEXT_MAX,
   AI_DESCRIPTION_MAX,
   AI_EMPTY,
   AI_LIST_MAX,
@@ -292,7 +294,7 @@ describe('what the model is sent', () => {
       ],
       assignee: { id: 'p1', name: 'Priya Shah', color: '#000000' },
     });
-    const input = aiCardInput(card, O, ['  ', 'newest', 'c'.repeat(500), 'a', 'b', 'c', 'd']);
+    const input = aiCardInput(card, O, ['  ', 'oldest', 'c'.repeat(500), 'a', 'b', 'c', 'd']);
     expect(input.title).toHaveLength(AI_TITLE_MAX);
     expect(input.description).toHaveLength(AI_DESCRIPTION_MAX);
     expect(input.title.endsWith('…')).toBe(true);
@@ -300,12 +302,14 @@ describe('what the model is sent', () => {
     expect(input.checklist).toHaveLength(20);
     expect(input.checklist![0]).toMatchObject({ done: true });
     expect(input.checklist![1]!.text).toHaveLength(120);
+    // Every comment, oldest first (Work Tracker 1914: not only the latest five).
     expect(input.comments).toEqual([
-      'newest',
+      'oldest',
       `${'c'.repeat(AI_COMMENT_TEXT_MAX - 1)}…`,
       'a',
       'b',
       'c',
+      'd',
     ]);
     expect(JSON.stringify(input)).not.toMatch(/Priya|p1|card-/);
   });
@@ -445,9 +449,11 @@ describe('what the model is sent', () => {
         ...Object.fromEntries(fieldIds.map((id) => [id, 'w'.repeat(900)])),
       }),
       { ...O, types: [BUG, NOTE, wide] },
-      Array.from({ length: 9 }, () => 'c'.repeat(900)),
+      Array.from({ length: 90 }, () => 'c'.repeat(900)),
     );
     expect(worst.fields).toHaveLength(AI_FIELDS_MAX);
+    // Only Summarise Card is sent the comments (automation-ai.ts).
+    const { comments: _comments, ...uncommented } = worst;
     const typical = aiCardInput(
       story({
         description: 'Checkout takes 8 seconds on mobile since the last release. '.repeat(4),
@@ -466,11 +472,27 @@ describe('what the model is sent', () => {
     };
     const sizes = {
       summarise: [size('summarise', worst), size('summarise', typical)],
-      card_type: [size('card_type', worst), size('card_type', typical)],
-      triage: [size('triage', worst), size('triage', typical)],
+      card_type: [size('card_type', uncommented), size('card_type', typical)],
+      triage: [size('triage', uncommented), size('triage', typical)],
     };
     console.info('[ai-steps] prompt characters (worst, typical)', sizes);
-    for (const [worstChars] of Object.values(sizes)) expect(worstChars).toBeLessThan(13_000);
+    // Every comment within AI_COMMENTS_TEXT_MAX: about 4,500 tokens at worst, well inside the model's window.
+    expect(sizes.summarise[0]).toBeLessThan(19_000);
+    expect(sizes.card_type[0]).toBeLessThan(13_000);
+    expect(sizes.triage[0]).toBeLessThan(13_000);
+  });
+
+  it('keeps the newest comments within the count and the characters, oldest first', () => {
+    const many = Array.from({ length: AI_COMMENTS_MAX + 10 }, (_, i) => `comment ${i}`);
+    const kept = aiCardInput(story({}), O, many).comments!;
+    expect(kept).toHaveLength(AI_COMMENTS_MAX);
+    expect(kept[0]).toBe('comment 10');
+    expect(kept.at(-1)).toBe(`comment ${AI_COMMENTS_MAX + 9}`);
+    const long = Array.from({ length: 40 }, (_, i) => `${i} ${'x'.repeat(500)}`);
+    const cut = aiCardInput(story({}), O, long).comments!;
+    expect(cut.join('').length).toBeLessThanOrEqual(AI_COMMENTS_TEXT_MAX);
+    expect(cut).toHaveLength(Math.floor(AI_COMMENTS_TEXT_MAX / AI_COMMENT_TEXT_MAX));
+    expect(cut.at(-1)!.startsWith('39 ')).toBe(true);
   });
 });
 

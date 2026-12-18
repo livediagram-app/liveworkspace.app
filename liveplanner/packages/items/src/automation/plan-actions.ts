@@ -5,7 +5,9 @@
 // (For Related Cards) plans its actions on each related card the same way, one patch per card; a card that refuses
 // one fails its own steps only. Assign in Turn takes the rule's turn and says how many turns the run used. An action
 // that would change nothing is "Already so"; one the card refuses fails the run there, with the lines so far. The api
-// applies the plan (automation-writes.ts); Test on a Card shows it. Pure.
+// applies the plan (automation-writes.ts); Test on a Card shows it. A Create Card hands its card on: the walk moves
+// onto the card it makes, so every step after it acts on that card, its changes folded into the one card the write
+// makes (spec "Steps build on each other"). Pure.
 
 import {
   crossAppChip,
@@ -28,6 +30,7 @@ import {
   type ItemFields,
   type ItemPerson,
 } from '../item';
+import { withDefaultStatuses } from '../type-catalogue';
 import {
   ITEM_CHECKLIST_MAX,
   ITEM_CHECKLIST_TEXT_MAX,
@@ -56,6 +59,7 @@ import {
   type AutomationGone,
   type AutomationOutgoing,
   type AutomationStep,
+  automationPerson,
 } from './types';
 import { allHold } from './conditions';
 import {
@@ -71,7 +75,7 @@ import {
 import { fieldText, fillValues } from './values';
 import { relatedCards } from './related';
 import { branchWords, notifyChip, waitWords } from './sentence';
-import { addressWords } from '@liveworkspace/automations';
+import { addressWords, automationAddress } from '@liveworkspace/automations';
 import { Failed, fail, failGone, fieldKind, setValueOf } from './set-value';
 import { planAi } from './ai-steps';
 import { createFieldValue, isCreateFieldKind } from './create-fields';
@@ -80,6 +84,7 @@ import {
   walkOf,
   type Plan,
   type PlanActionsContext,
+  type PlannedCard,
   type PlannedRun,
   type PlannedSegment,
   type PlannedWrites,
@@ -99,6 +104,7 @@ export type {
   PlannedRun,
   PlannedSegment,
   PlannedSend,
+  PlannedThreads,
   PlannedWrites,
   RunCarry,
 } from './plan-walk';
@@ -286,6 +292,7 @@ function apply(a: AutomationAction, w: Walk) {
         plan.emails.push({ to: null, addresses: a.to.addresses, subject, body });
         return plan.line(`Send Email to ${addressWords(a.to.addresses)}`);
       }
+      if ('field' in a.to) return emailField(a.to.field, subject, body, w);
       const to =
         'assignee' in a.to
           ? (itemAssignee(plan.card) ?? null)
@@ -299,6 +306,32 @@ function apply(a: AutomationAction, w: Walk) {
       );
     }
   }
+}
+
+/** Send Email to an Email field's address: the line when the card holds none (spec "An Email field of the card"). */
+export const notEmailed = (why: string): string => `Not emailed: ${why}`;
+
+// Send Email to the address an Email field of the card holds, as the steps before left it: sent as a typed-in address
+// is (the day's limit, Unsubscribe); a type without the field, an empty field or no address sends nothing, the step's
+// line saying why, and the run is Skipped. A field gone from the plan fails gone, as a Set Field's does.
+function emailField(field: string, subject: string, body: string, w: Walk) {
+  const { plan, ctx, type } = w;
+  if (!planHasField(ctx.outline, field)) failGone({ kind: 'field', id: field });
+  const name = fieldName(ctx.outline, field, type);
+  const raw = plan.card.fields[field];
+  const why = !typeHasField(type, field)
+    ? `a ${type.label} card has no ${name}`
+    : typeof raw !== 'string' || raw.trim() === ''
+      ? `${name} is empty`
+      : null;
+  const address = why === null && typeof raw === 'string' ? automationAddress(raw) : null;
+  if (address === null) {
+    const skipped = notEmailed(why ?? `${name} is not an email address`);
+    plan.emails.push({ to: null, skipped, subject, body });
+    return plan.failure(skipped);
+  }
+  plan.emails.push({ to: null, addresses: [address], field: true, subject, body });
+  return plan.line(`Send Email to ${address}`);
 }
 
 function createCard(a: Extract<AutomationAction, { kind: 'create_card' }>, w: Walk) {
@@ -325,9 +358,57 @@ function createCard(a: Extract<AutomationAction, { kind: 'create_card' }>, w: Wa
     fields[a.linkField] = def.multiple ? [plan.card.id] : plan.card.id;
   }
   const empty = fillCreated(a, fields, type, w);
-  plan.created.push({ type: type.id, ...(a.status ? { status: a.status } : {}), fields });
+  const made = ctx.made;
+  const planned: PlannedCard = {
+    type: type.id,
+    ...(a.status ? { status: a.status } : {}),
+    fields,
+    ...(made ? { id: made.id, key: made.key } : {}),
+  };
+  plan.created.push(planned);
   const note = empty.length ? ` (left empty: ${empty.join('; ')})` : '';
   plan.line(`Create ${typeName(o, type.id)} "${fields['title'] as string}"${note}`);
+  handOver(w, planned);
+}
+
+// The walk moved onto the card a Create Card makes: every step after it reads and changes that card (its column the
+// step's, else its type's Default State), its lines headed by the card's number in a run with a triggering card, its
+// values its own (no longer a cardless run's). The triggering card's plan stays the segment's own (segmentOf).
+function handOver(w: Walk, planned: PlannedCard): void {
+  const { ctx } = w;
+  const [placed] = withDefaultStatuses(
+    [{ type: planned.type, ...(planned.status ? { place: { status: planned.status } } : {}) }],
+    ctx.outline.types,
+  );
+  const status = placed?.place?.status;
+  const by = automationPerson(ctx.rule.name);
+  const card: Item = {
+    id: planned.id ?? '',
+    type: planned.type,
+    key: planned.key ?? 0,
+    rank: '',
+    fields: { ...planned.fields, ...(status ? { status } : {}) },
+    rev: 0,
+    createdAt: ctx.now,
+    updatedAt: ctx.now,
+    createdBy: by,
+    updatedBy: by,
+  };
+  const { cardless, ...rest } = ctx;
+  const next: PlanActionsContext = {
+    ...rest,
+    card,
+    url: planned.id && ctx.urlOf ? ctx.urlOf(planned.id) : ctx.url,
+  };
+  const prefix = cardless
+    ? ''
+    : planned.key
+      ? `${cardRefOrKey(card, ctx.outline.types)} `
+      : 'New card ';
+  const made = w.plan.madeBefore + w.plan.created.length;
+  const from = w.plan;
+  Object.assign(w, walkOf(card, from.run, next, prefix), { made: { card: planned, from } });
+  w.plan.madeBefore = made;
 }
 
 // Create Card's Description and fields (spec "Create Card's Description and fields"), each from its filled-in text:
@@ -557,29 +638,31 @@ function branch(s: AutomationBranch, top: Walk) {
 // an AI step, with `carry` the run's counts so far), and `through` plans past every Wait (Test on a Card: "Would wait 2
 // days, then:"). An AI step cuts the writes there: the steps after it plan a fresh patch from the card as the steps
 // before left it, its `after`, which the api plans again once the step answered (spec "How a step runs").
+// `prefix`: the run's lines' head, a made card's number when the rest is planned afresh on it after an AI step.
 export function planActions(
   steps: readonly AutomationStep[],
   ctx: PlanActionsContext,
-  opts: { from?: number; through?: boolean; carry?: RunCarry } = {},
+  opts: { from?: number; through?: boolean; carry?: RunCarry; prefix?: string } = {},
 ): PlannedRun {
   const run = new Run(opts.carry);
-  let w = walkOf(ctx.card, run, ctx);
+  let w = walkOf(ctx.card, run, ctx, opts.prefix);
   w.plan.madeBefore = opts.carry?.made ?? 0;
   // The segments cut so far (the first is the run's own fields), the card each later one is planned from, and where
   // the current one's related cards start.
   const cuts: PlannedSegment[] = [];
   const froms: Item[] = [];
   let relatedFrom = 0;
+  // The walk after a cut goes on with the card the steps act on (the card a Create Card made, once one did).
   const cut = () => {
-    cuts.push(segmentOf(w.plan, relatedFrom));
+    cuts.push(segmentOf(w, relatedFrom));
     froms.push(w.plan.card);
     relatedFrom = run.related.length;
     const made = w.plan.madeBefore + w.plan.created.length;
-    w = walkOf(w.plan.card, run, ctx);
+    w = walkOf(w.plan.card, run, w.ctx, w.plan.prefix);
     w.plan.madeBefore = made;
   };
   const writes = (): PlannedWrites => {
-    const all = [...cuts, segmentOf(w.plan, relatedFrom)];
+    const all = [...cuts, segmentOf(w, relatedFrom)];
     run.ai.forEach((p, i) => {
       p.after = { ...all[i + 1]!, from: froms[i]! };
     });
@@ -635,7 +718,7 @@ export function planActions(
         apply(s as AutomationAction, w);
         continue;
       }
-      const held = allHold(s.conditions, { ...ctx, card: w.plan.card });
+      const held = allHold(s.conditions, { ...w.ctx, card: w.plan.card });
       for (const l of held.lines) run.lines.push({ kind: 'condition', ...l });
       for (const a of held.ok ? s.then : s.else) {
         count(run);
@@ -655,13 +738,44 @@ export function planActions(
   return { ...writes(), ...(wait ? { wait } : {}), lines: run.lines };
 }
 
-// One segment's writes: its walk's patch and threads, and the related cards its branches planned (from `relatedFrom`).
-const segmentOf = (plan: Plan, relatedFrom: number): PlannedSegment => ({
-  patch: plan.patch(),
-  comments: plan.comments,
-  created: plan.created,
-  emails: plan.emails,
-  mentions: plan.mentions,
-  resolve: plan.resolve,
-  related: plan.run.related.slice(relatedFrom),
-});
+// One segment's writes: its own card's patch and threads, the card it makes, and the related cards its branches
+// planned (from `relatedFrom`). A walk handed over to a card it made: the triggering card's plan is the segment's own,
+// and the made card is finished from the walk's (what the steps after Create Card left on it).
+function segmentOf(w: Walk, relatedFrom: number): PlannedSegment {
+  const own: Plan = w.made?.from ?? w.plan;
+  const made = w.made;
+  return {
+    patch: own.patch(),
+    comments: own.comments,
+    created: made
+      ? own.created.map((c) => (c === made.card ? finishMade(c, w.plan) : c))
+      : own.created,
+    emails: own.emails,
+    mentions: own.mentions,
+    resolve: own.resolve,
+    related: own.run.related.slice(relatedFrom),
+  };
+}
+
+// The card a Create Card makes, as the steps after it left it: its type, column and fields, and their threads.
+function finishMade(card: PlannedCard, plan: Plan): PlannedCard {
+  const { status, ...fields } = plan.card.fields;
+  const threads =
+    plan.comments.length || plan.emails.length || plan.mentions.length || plan.resolve
+      ? {
+          then: {
+            comments: plan.comments,
+            emails: plan.emails,
+            mentions: plan.mentions,
+            resolve: plan.resolve,
+          },
+        }
+      : {};
+  return {
+    ...card,
+    type: plan.card.type,
+    ...(typeof status === 'string' ? { status } : {}),
+    fields,
+    ...threads,
+  };
+}

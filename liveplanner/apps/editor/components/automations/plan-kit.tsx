@@ -24,6 +24,7 @@ import {
   conditionChip,
   isGithubTrigger,
   isPersonless,
+  madeCardSteps,
   picksLeft,
   ruleSentence,
   runsWithoutCard,
@@ -407,10 +408,13 @@ export const PLAN_AUTOMATIONS_KIT = defineAutomationsKit<
       </>
     ),
     // Whether the rule as it stands can run with no card (@liveplanner/items runsWithoutCard).
+    // Card steps after a Create Card act on the card it makes (spec "Steps build on each other").
     runsOn: (body) =>
-      runsWithoutCard(body)
-        ? 'The cards the call names. With none named, it runs once with no card.'
-        : 'The cards the call names. Its steps change a card, so the call must name cards.',
+      madeCardSteps(body)
+        ? 'The cards the call names. With none named, it runs once, and the steps after Create Card act on the card it makes.'
+        : runsWithoutCard(body)
+          ? 'The cards the call names. With none named, it runs once with no card.'
+          : 'The cards the call names. Its steps change a card, so the call must name cards.',
     // The header liveplanner shipped with, which its route keeps reading.
     signatureHeader: WEBHOOK_SIGNATURE_HEADER,
   },

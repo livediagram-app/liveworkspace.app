@@ -31,7 +31,6 @@ import {
   type PlannedAi,
 } from '@liveplanner/items';
 import { refusedByService, type SpendResult } from '@liveworkspace/subscription';
-import { linksOfItem, readThreads } from '../../db/card-threads';
 import { listItems, readItem } from '../../db/items';
 import { reportServerEvent } from '../../server-telemetry';
 import type { AutomationsAi, PlanEnv } from '../../types';
@@ -41,6 +40,7 @@ import { aiToday, ask, automationAiPerDay } from '@liveworkspace/automations/roo
 import { markAiAsked, unmarkAiAsked } from './automation-log';
 import type { Sql } from './automation-store';
 import { addComment, patchCard, type WriteDeps } from './automation-writes';
+import { allComments } from './automation-comments';
 
 export type { AutomationsAi } from '../../types';
 
@@ -80,7 +80,9 @@ interface AiStepsInput {
   runId?: string;
   plan: AutomationPlan;
   rule: AutomationRule;
-  card: Item;
+  // The card the run acts on now: the triggering card, or the card a Create Card made before this step (spec "Steps
+  // build on each other"), read as each step is asked.
+  readonly card: Item;
   source: HistorySource;
   dry: boolean;
   gateway?: string;
@@ -103,20 +105,6 @@ type AiStepsOutcome = {
   // A step the day's cap skipped (that step only: the run goes on, and is Skipped when nothing failed or waits).
   skipped?: string;
 };
-
-// The newest comments on the card's threads this plan holds, text only.
-async function latestComments(env: PlanEnv, planId: string, cardId: string): Promise<string[]> {
-  const links = (await linksOfItem(env, planId, cardId)).filter((l) => l.home === planId);
-  const threads = await readThreads(
-    env,
-    planId,
-    links.map((l) => l.threadId),
-  );
-  return threads
-    .flatMap((t) => t.comments)
-    .sort((a, b) => b.createdAt - a.createdAt)
-    .map((c) => c.text);
-}
 
 // The answer written: a comment, or the card's patch (none when it changes nothing), with what the line says.
 async function write(
@@ -268,7 +256,7 @@ export async function runAiSteps(
     const cardInput = aiCardInput(
       card,
       plan.outline,
-      task === 'summarise' ? await latestComments(deps.env, deps.planId, card.id) : [],
+      task === 'summarise' ? await allComments(deps.env, deps.planId, card.id) : [],
     );
     const choices =
       task === 'card_type'
