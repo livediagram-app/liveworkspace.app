@@ -19,8 +19,9 @@ import { PracticeSheetDialog } from './PracticeSheetDialog';
 import { PracticeSprint, type SprintEnd } from './PracticeSprint';
 import { CardTypesTrack } from './CardTypesTrack';
 import { BoardSetupTrack } from './BoardSetupTrack';
-import { TourStart } from './TourStart';
+import { TRACK_ICONS } from './track-icons';
 import { TOUR_OFFER_RANK, useOfferTour } from '@liveworkspace/workbench/components/tour/tour-offer';
+import { openLearn, useLearnLessons } from '@liveworkspace/workbench/components/tour/learn-store';
 
 // What the footer button offers: a board's tracks ("Start Boards Tour") or the Sheets one.
 type Kind = 'boards' | 'sheets';
@@ -30,12 +31,9 @@ const KIND_TRACKS: Record<Kind, readonly BoardSheetTrack[]> = {
   sheets: ['sheets'],
 };
 
-// A board's tracks on its start panel (plan-tour.md "Starting a tour").
-// Each track's missions are counted for its Learn badge ("5 missions"), as livediagram's lessons give their length.
-const BOARD_TRACK_COPY: Record<
-  (typeof BOARD_TRACKS)[number],
-  { title: string; line: string; missions: number }
-> = {
+// Each track as a lesson in Learn (plan-tour.md "Starting a tour"), its missions counted for its badge ("5 missions"),
+// as livediagram's lessons give their length.
+const TRACK_COPY: Record<BoardSheetTrack, { title: string; line: string; missions: number }> = {
   boards: {
     title: 'Using a Board',
     missions: 5,
@@ -51,7 +49,14 @@ const BOARD_TRACK_COPY: Record<
     missions: 3,
     line: 'Rename a column, set a WIP limit and add a header widget.',
   },
+  sheets: {
+    title: 'Five Small Wins',
+    missions: 5,
+    line: 'A practice budget in a sheet of its own: type, add up, fill down, format and chart it.',
+  },
 };
+// Learn's order: a board's three tracks, then the Sheets one.
+const LEARN_TRACKS: readonly BoardSheetTrack[] = [...BOARD_TRACKS, 'sheets'];
 
 // The Started event of each track: the Practice Sprint and Five Small Wins keep the tour's own.
 const PICK_EVENT: Record<BoardSheetTrack, string> = {
@@ -66,21 +71,20 @@ type PlanWork = { type: string; shape?: string; id: string };
 const isBoard = (el: PlanWork) => el.type === 'shape' && el.shape === 'plan-board';
 const isSheet = (el: PlanWork) => el.type === 'shape' && el.shape === 'plan-sheet';
 
-// A run: what was offered, the track picked on the start panel (null while it shows), the board it runs on (Boards),
-// and the tab it started on. `n` remounts a run started afresh.
+// A run: the track picked in Learn, the board it runs on (Boards), and the tab it started on. `n` remounts a run started
+// afresh.
 type Run = {
-  kind: Kind;
-  track: BoardSheetTrack | null;
+  track: BoardSheetTrack;
   boardId: string | null;
   tabId: string;
   n: number;
 };
 
 // Orchestrates the Plan tour's Boards and Sheets tracks (docs/specs/026-plan/plan-tour.md). Mounted once in
-// EditorView. While the person can work on a tab with a board or Sheet on it, it offers the tour on the footer's Start
-// Tour button ("Start Boards Tour", "Start Sheets Tour": a track not yet taken first, Boards between equals); a press
-// there, or the Settings row, starts it: the Practice Sprint on the board the person sees, or Five Small Wins on a
-// practice sheet of its own. It never starts or prompts on its own.
+// EditorView. While the person can work on a tab with a board or Sheet on it, it offers the tour on the footer's Learn
+// button ("Start Boards Tour", "Start Sheets Tour": a track not yet taken first, Boards between equals) and publishes
+// the four tracks to Learn; a pick there starts one: the Practice Sprint on the board the person sees, a board's other
+// tracks, or Five Small Wins on a practice sheet of its own. It never starts or prompts on its own.
 export function PlanTourHost() {
   const ctx = useEditorContext();
   const [run, setRun] = useState<Run | null>(null);
@@ -136,7 +140,7 @@ export function PlanTourHost() {
       if (!now) return;
       // Once: a finish's own end and the effect seeing the tab change after it must not both count.
       runRef.current = null;
-      if (now.track) markTakenRef.current([now.track]);
+      markTakenRef.current([now.track]);
       debugLog('[plan-tour] end', { outcome, track: now.track });
       track('UI', 'Ended', outcome === 'completed' ? 'PlanTourCompleted' : 'PlanTourSkipped');
       setRun(null);
@@ -145,31 +149,31 @@ export function PlanTourHost() {
   );
   const onSprintEnd = useCallback((e: SprintEnd) => end(e.outcome), [end]);
 
-  // A press: the start panel, for the board the person sees (read from what is drawn). Nothing runs until a track is
-  // picked there.
-  const start = () => {
-    // The Learn button toggles its popover, as Tools does.
-    if (runRef.current?.track === null) return close();
+  // A press on the Learn button: Learn, its tracks listed (counted here). Nothing runs until one is picked there.
+  const open = () => {
     if (active || otherTour || !offerKind) return;
-    const boardId = visiblePlanWork(boardIds, boardRoot);
     debugLog('[plan-tour] offer', { kind: offerKind });
-    runs.current += 1;
-    setRun({ kind: offerKind, track: null, boardId, tabId: ctx.activeTab.id, n: runs.current });
     track('UI', 'Opened', 'PlanTourStart');
+    openLearn();
   };
-  // A pick on the start panel: the track runs, and is taken as it starts, so a reload mid-tour does not put it back.
+  // A pick in Learn: the track runs, on the board the person sees (read from what is drawn) or a practice sheet, and is
+  // taken as it starts, so a reload mid-tour does not put it back.
   const pick = (picked: BoardSheetTrack) => {
-    const now = runRef.current;
-    if (!now) return;
+    if (runRef.current || otherTour || !canWork) return;
+    const onBoard = picked !== 'sheets';
+    if (onBoard ? boardIds.length === 0 : sheetIds.length === 0) return;
     debugLog('[plan-tour] start', { track: picked });
-    setRun({ ...now, track: picked });
+    runs.current += 1;
+    const next: Run = {
+      track: picked,
+      boardId: onBoard ? visiblePlanWork(boardIds, boardRoot) : null,
+      tabId: ctx.activeTab.id,
+      n: runs.current,
+    };
+    runRef.current = next;
+    setRun(next);
     track('UI', 'Started', PICK_EVENT[picked]);
     if (!planTrackSeen(ctx.userPreferences, picked)) markTaken([picked]);
-  };
-  // Not Now: the panel goes, and the tour stays on offer.
-  const close = () => {
-    runRef.current = null;
-    setRun(null);
   };
   const canStart = canWork && offerKind !== null;
   useOfferTour(
@@ -178,17 +182,42 @@ export function PlanTourHost() {
       ? {
           name: BUTTON_NAME[offerKind],
           rank: TOUR_OFFER_RANK.mode,
-          start,
+          start: open,
           onShown: () => track('UI', 'Opened', 'PlanTourOffer'),
           seen,
+          // Its tracks are Learn's lessons (below).
           ownPanel: true,
         }
       : null,
   );
 
-  // Settings rerun (the Tours › "Boards Tour" or "Sheets Tour" row, turned on from off + closed): runs the tour once a
+  // The four tracks in Learn while the person can work here; one whose board or Sheet is not on the tab says so.
+  useLearnLessons(
+    'plan',
+    canWork
+      ? LEARN_TRACKS.map((t) => {
+          const onBoard = t !== 'sheets';
+          const missing = onBoard ? boardIds.length === 0 : sheetIds.length === 0;
+          return {
+            id: t,
+            title: TRACK_COPY[t].title,
+            line: TRACK_COPY[t].line,
+            length: `${TRACK_COPY[t].missions} missions`,
+            kind: 'tour' as const,
+            icon: TRACK_ICONS[t],
+            done: planTrackSeen(ctx.userPreferences, t),
+            ...(missing
+              ? { unavailable: onBoard ? 'Needs a board on this tab' : 'Needs a Sheet on this tab' }
+              : {}),
+            start: () => pick(t),
+          };
+        })
+      : null,
+  );
+
+  // Settings rerun (the Tours › "Boards Tour" or "Sheets Tour" row, turned on from off + closed): opens Learn once a
   // board or Sheet is open; elsewhere the footer button is there when one is.
-  const startRef = useLatest(start);
+  const startRef = useLatest(open);
   const canStartRef = useLatest(canStart);
   useEffect(() => {
     const onRelaunch = () => {
@@ -204,42 +233,10 @@ export function PlanTourHost() {
   const leftTab = run !== null && run.tabId !== ctx.activeTab.id;
   useEffect(() => {
     if (!run || (canWork && !leftTab && !boardGone)) return;
-    // The start panel only closes: nothing ran, so nothing is recorded.
-    if (run.track === null) {
-      runRef.current = null;
-      // oxlint-disable-next-line react/set-state-in-effect -- the panel closes with its ref, as end() does for a run: the tab or rights changed outside it
-      setRun(null);
-    } else end('skipped');
+    end('skipped');
   }, [run, canWork, leftTab, boardGone, end]);
 
   if (!run || !canWork || leftTab) return null;
-  if (run.track === null) {
-    const taken = (t: BoardSheetTrack) => planTrackSeen(ctx.userPreferences, t);
-    return run.kind === 'sheets' ? (
-      <TourStart
-        key={run.n}
-        name="Sheets Tour"
-        heading="Five Small Wins"
-        line="A practice budget opens in a sheet of its own: type, add up, fill down, format and chart it. Nothing is saved unless you keep it."
-        tracks={[
-          { id: 'sheets', title: 'Five Small Wins', line: '', missions: 5, taken: taken('sheets') },
-        ]}
-        startLabel="Open the Practice Sheet"
-        onPick={pick}
-        onClose={close}
-      />
-    ) : (
-      <TourStart
-        key={run.n}
-        name="Boards Tour"
-        heading="What would you like to learn?"
-        line="Each track is a few quick missions on this board. Come back for the others any time."
-        tracks={BOARD_TRACKS.map((t) => ({ id: t, ...BOARD_TRACK_COPY[t], taken: taken(t) }))}
-        onPick={pick}
-        onClose={close}
-      />
-    );
-  }
   if (run.track === 'card-types' || run.track === 'board-setup') {
     const Track = run.track === 'card-types' ? CardTypesTrack : BoardSetupTrack;
     return run.boardId && !boardGone ? (

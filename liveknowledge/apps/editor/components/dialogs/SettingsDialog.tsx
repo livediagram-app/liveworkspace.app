@@ -58,7 +58,7 @@ const BINDING: EditorSettingsBinding<ReturnType<typeof visibleCategories>, UserP
 };
 
 // Learn › each tour's row (docs/specs/007-editor/knowledge-tours.md "Settings"): closing Settings with tours newly
-// switched on reruns them, one by starting it, several by opening the Learn list.
+// switched on reruns them, one by starting it, several by opening Learn.
 export function relaunchTours(opened: UserPreferences, now: UserPreferences): void {
   requestKnowledgeToursRelaunch(newlyOffered(opened, now));
 }

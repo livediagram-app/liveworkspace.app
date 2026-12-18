@@ -18,6 +18,9 @@ import {
 } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automations-tools-item';
 
+// Learn's line under its title: this app's curriculum, first step to last (liveworkspace/docs/specs/011-workbench/learn.md).
+const LEARN = { subtitle: 'From your first shape to running a workshop.' };
+
 // The right-hand control cluster shared by the editor's bottom tab bar and
 // the Explorer's bottom bar (docs/specs/007-editor/editor-app.md): search, the open-source GitHub
 // link, settings, and the dark-mode toggle. Each callback-driven control
@@ -70,7 +73,7 @@ export function ChromeControls({
       {/* The Learn button, first in the cluster and left of Tools: the one way into a tour,
           drawn only while one is on offer (docs/specs/007-editor/editor-tour.md "Where it appears"). Leading the cluster, it comes and
           goes without moving the controls beside it. */}
-      <TourOfferButton labelled={labelled} />
+      <TourOfferButton labelled={labelled} learn={LEARN} />
       {/* Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md): the tools that work on the
           whole item, in one menu, drawn only while it holds one. */}
       <ChromeToolsMenu app="livediagram" labelled={labelled} items={[search, automations]} />
