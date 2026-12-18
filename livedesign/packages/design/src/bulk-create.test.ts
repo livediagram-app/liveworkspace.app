@@ -12,6 +12,7 @@ import {
   withBulkValue,
   type BulkPlan,
 } from './bulk-create';
+import { fixedBoxOverflows } from './bulk-overflow';
 import { layOutPages, MAX_PAGES, nextPageId, pagesOf, type Page } from './page';
 import { withDuplicatedPage } from './page-content';
 import type { Element, Tab } from './index';
@@ -287,3 +288,25 @@ describe('withBulkValue', () => {
 });
 
 const nextPageIdOf = (taken: ReadonlySet<string>) => nextPageId([...taken].map((id) => a4(id)));
+
+describe('fixedBoxOverflows', () => {
+  const box = (label: string, extra: object = {}) =>
+    ({ id: 'b', type: 'text', x: 0, y: 0, width: 200, height: 40, label, ...extra }) as const;
+
+  it('takes words that fit, and flags too many lines or a word wider than the box', () => {
+    expect(fixedBoxOverflows(box('Jane Doe'))).toBe(false);
+    expect(
+      fixedBoxOverflows(box('A name long enough to need three or four lines in this box')),
+    ).toBe(true);
+    expect(fixedBoxOverflows(box('Supercalifragilisticexpialidocious-and-more'))).toBe(true);
+  });
+
+  it('never flags a box set to Scale, or an empty one', () => {
+    expect(
+      fixedBoxOverflows(
+        box('A name long enough to need three or four lines', { textSize: 'scale' }),
+      ),
+    ).toBe(false);
+    expect(fixedBoxOverflows(box('  '))).toBe(false);
+  });
+});

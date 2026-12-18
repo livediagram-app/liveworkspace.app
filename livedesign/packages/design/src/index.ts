@@ -118,6 +118,7 @@ export * from './page';
 export * from './bulk-fields';
 export * from './bulk-data';
 export * from './bulk-create';
+export * from './bulk-overflow';
 export * from './wireframe-device';
 export * from './wireframe-page';
 // Screen links and back links (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes").
