@@ -121,7 +121,7 @@ scrolling when long:
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
 - **Pictures or cards**, by the palette's own rule ([Rows, not tiles](../010-palette/palette-top-level-categories.md#rows-not-tiles-for-most-categories)):
   Shapes as its gallery ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category": a side switch
-  beside its search, the side's shapes in 76px columns, a grid's width); every other category as cards,
+  beside its search, the side's shapes as 72 px picture tiles with their keys in caps, in a pane that hugs them, a grid's width); every other category as cards,
   the glyph on a plate beside the name and its one-line blurb, two to a row (one, in a narrower flyout, for a
   category of three tiles or fewer, such as Media). A shortcut shows as a key cap beside the name.
 - **A footer** saying what the pointed-at tile does and its key, without the hover card's wait; before anything is

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ActsAsRows } from './ActsAsRows';
@@ -183,18 +183,55 @@ describe('PaletteCategoryRail with one group', () => {
       />,
     );
 
-  it('shows its entries the full width, under their heading, with no rail, in a shorter pane', () => {
-    const { container } = one([
-      { id: 'basic', label: 'Basic', icon: null, items: ['square', 'circle'] },
-    ]);
+  it('shows its entries the full width, under their heading, with no rail', () => {
+    one([{ id: 'basic', label: 'Basic', icon: null, items: ['square', 'circle'] }]);
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.getByText('square,circle')).toBeTruthy();
     expect(screen.getByText('Basic')).toBeTruthy();
-    expect(container.querySelector('[class*="h-[min(272px"]')).not.toBeNull();
+  });
+
+  it('hugs its entries between a floor and the cap, easing to each new height unless motion is reduced', () => {
+    // The entries' height as the layout would measure it, and the observer that reports each change.
+    let height = 130;
+    const seen: (() => void)[] = [];
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height);
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          seen.push(cb);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    try {
+      const { container } = one([
+        { id: 'basic', label: 'Basic', icon: null, items: ['square', 'circle'] },
+      ]);
+      const pane = container.querySelector<HTMLElement>('[data-rail-pane="fit"]')!;
+      expect(pane.style.height).toBe('130px');
+      // Capped at the catalogue's height and floored, by CSS; the height eases, and holds still with reduced motion.
+      for (const c of [
+        'max-h-[min(272px,calc(100dvh-20rem))]',
+        'min-h-[120px]',
+        'transition-[height]',
+        'motion-reduce:transition-none',
+      ])
+        expect(pane.className).toContain(c);
+      // A side with more shapes (or a search) grows it.
+      height = 210;
+      act(() => seen.forEach((cb) => cb()));
+      expect(pane.style.height).toBe('210px');
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
   });
 
   it('keeps the rail and its height while a catalogue has no groups yet (its chunk in flight)', () => {
     const { container } = one([]);
+    expect(container.querySelector('[data-rail-pane="fixed"]')).not.toBeNull();
     expect(screen.getByRole('navigation', { name: 'shapes groups' })).toBeTruthy();
     expect(container.querySelector('[class*="h-[min(360px"]')).not.toBeNull();
   });

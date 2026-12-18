@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CountBadge, NoMatches } from '@liveworkspace/ui';
 import { SearchInput } from '../primitives/SearchInput';
 import type { BrowserCategory } from './palette-tools-nav';
@@ -9,7 +9,8 @@ import type { BrowserCategory } from './palette-tools-nav';
 // category bar's flyouts (Icons, Stickers, Technology, Session): the groups down a rail on the left, each its glyph,
 // name and count, and the open group's entries on the right under its name. One search across the top cuts across
 // every group, as the drill-in browse's does. Nothing to drill into or back out of: every group is one press away,
-// and the one open is always in view. The panes keep one height, so switching group never moves the flyout.
+// and the one open is always in view. The panes keep one height, so switching group never moves the flyout; a browse
+// of one group (a Shapes side) hugs its entries instead.
 
 export function PaletteCategoryRail<T>({
   categories,
@@ -74,6 +75,25 @@ export function PaletteCategoryRail<T>({
     }
   }, [shownId]);
   const headerRef = useRef<HTMLDivElement>(null);
+  // A new group in place of the one shown (a Shapes side turned) starts at its top.
+  useLayoutEffect(() => {
+    if (paneRef.current) paneRef.current.scrollTop = 0;
+  }, [shownId]);
+  // A browse of one group hugs what it shows (docs/specs/008-canvas/canvas-and-palette.md "Shapes category"): the pane
+  // takes its entries' height, between a floor and the catalogue's cap, and scrolls past the cap. The height is the
+  // entries' measured one, so a change of side or search eases the pane to its new height (CSS caps and floors it);
+  // the search row above never moves. Before the first measure the pane is its content's own height, so nothing jumps.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!sole || !el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setFit(el.offsetHeight);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [sole]);
   const resultGroups = matches && matches.length > 0 && matchGroups ? matchGroups(matches) : null;
   // A result group's link scrolls the results to it, under the pane's sticky heading; the search stays.
   const jump = (id: string) => {
@@ -102,12 +122,14 @@ export function PaletteCategoryRail<T>({
         {searchAccessory}
       </div>
       {/* A rail beside the entries; on a phone, a row of chips over them, so the entries take the full width. A browse
-          of one group (a Shapes side) has nothing to pick between: no rail, its entries the full width, in a shorter
-          pane, as a few dozen tiles need less room than a catalogue. */}
+          of one group (a Shapes side) has nothing to pick between: no rail, its entries the full width, in a pane that
+          hugs them (contentRef above), as a few dozen tiles need less room than a catalogue. */}
       <div
+        data-rail-pane={sole ? 'fit' : 'fixed'}
+        style={sole && fit !== null ? { height: fit } : undefined}
         className={`flex ${
           sole
-            ? 'h-[min(272px,calc(100dvh-20rem))] min-h-[180px]'
+            ? 'max-h-[min(272px,calc(100dvh-20rem))] min-h-[120px] transition-[height] duration-short ease-out motion-reduce:transition-none'
             : 'h-[min(360px,calc(100dvh-20rem))] min-h-[220px]'
         } max-sm:flex-col`}
       >
@@ -171,33 +193,35 @@ export function PaletteCategoryRail<T>({
             ref={paneRef}
             className="min-h-0 min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]"
           >
-            <div
-              ref={headerRef}
-              className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-3 pb-1.5 pt-2.5 backdrop-blur dark:bg-slate-900/95"
-            >
-              <span className="truncate text-[12.5px] font-semibold text-slate-800 dark:text-slate-100">
-                {matches ? `Results for “${query.trim()}”` : (open?.label ?? '')}
-              </span>
-              <CountBadge count={matches ? matches.length : (open?.items.length ?? 0)} />
-            </div>
-            {/* Keyed on what it shows, so a switch fades the new entries in. */}
-            <div
-              key={matches ? `?${query}` : (open?.id ?? '')}
-              className="animate-fade-in px-2 pb-3"
-            >
-              {loading ? (
-                <p className="px-1 py-6 text-center text-[11.5px] text-slate-500 dark:text-slate-400">
-                  {loadingMessage}
-                </p>
-              ) : matches ? (
-                matches.length > 0 ? (
-                  renderItems(matches)
-                ) : (
-                  <NoMatches things={things} query={query} onClear={() => onQueryChange('')} />
-                )
-              ) : open ? (
-                renderItems(open.items)
-              ) : null}
+            <div ref={contentRef}>
+              <div
+                ref={headerRef}
+                className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-3 pb-1.5 pt-2.5 backdrop-blur dark:bg-slate-900/95"
+              >
+                <span className="truncate text-[12.5px] font-semibold text-slate-800 dark:text-slate-100">
+                  {matches ? `Results for “${query.trim()}”` : (open?.label ?? '')}
+                </span>
+                <CountBadge count={matches ? matches.length : (open?.items.length ?? 0)} />
+              </div>
+              {/* Keyed on what it shows, so a switch fades the new entries in. */}
+              <div
+                key={matches ? `?${query}` : (open?.id ?? '')}
+                className="animate-fade-in px-2 pb-3"
+              >
+                {loading ? (
+                  <p className="px-1 py-6 text-center text-[11.5px] text-slate-500 dark:text-slate-400">
+                    {loadingMessage}
+                  </p>
+                ) : matches ? (
+                  matches.length > 0 ? (
+                    renderItems(matches)
+                  ) : (
+                    <NoMatches things={things} query={query} onClear={() => onQueryChange('')} />
+                  )
+                ) : open ? (
+                  renderItems(open.items)
+                ) : null}
+              </div>
             </div>
           </div>
           {itemsFooter}

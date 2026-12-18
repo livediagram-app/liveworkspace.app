@@ -103,8 +103,8 @@ export function createShapesCategoryTab({
     };
     return (
       <PaletteCategoryBrowser<T>
-        // Each side is its own browse, so its pane starts at the top.
-        key={shown?.side ?? 'none'}
+        // One browse across sides (not keyed by side), so its pane eases from one side's height to the next; the rail
+        // takes a new side's pane back to the top.
         root="Shapes"
         categories={categories}
         search={(q) =>

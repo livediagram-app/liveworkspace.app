@@ -2,6 +2,7 @@ import { DEFAULT_TEXT_PRESET, type ShapeKind, type TextPresetId } from '@livekno
 import type { AddShapeOptions, PendingDraw } from '@/lib/draw-mode';
 import { tileCaption } from '@liveworkspace/workbench/components/palette/tile-caption';
 import { IconButton } from '@/components/palette/palette-controls';
+import { PictureTiles } from './PaletteIconButton';
 import type { PaletteTileDef } from './palette-tile-defs';
 import { tileDragStart } from './palette-tile-drag';
 
@@ -151,8 +152,9 @@ export function PaletteTileGrid({
   tiles: PaletteTileDef[];
   actions: PaletteTileActions;
   pendingDraw: PendingDraw | null | undefined;
-  // As many 76px columns as the width takes, from the left, 4px apart: a gallery whose width is its host's (the Shapes
-  // category's pane, five across in the category bar's flyout, three in the strip's More).
+  // The Shapes gallery: picture tiles (72 px, a 24 px glyph, the key in a cap, as the category flyout drew them) in as
+  // many even columns of at least 72 px as the width takes: five across in the category bar's flyout, four on a phone,
+  // three in the Palette panel.
   fill?: boolean;
 }) {
   return (
@@ -177,13 +179,15 @@ export function PaletteTileGrid({
     <div
       className={`grid ${
         fill
-          ? 'grid-cols-[repeat(auto-fill,76px)] gap-x-1'
+          ? 'grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-1.5'
           : 'grid-cols-[repeat(3,76px)] justify-between'
       } gap-y-1 overflow-x-hidden py-px`}
     >
-      {tiles.map((def) => (
-        <PaletteTile key={def.id} def={def} actions={actions} pendingDraw={pendingDraw} />
-      ))}
+      <PictureTiles.Provider value={fill}>
+        {tiles.map((def) => (
+          <PaletteTile key={def.id} def={def} actions={actions} pendingDraw={pendingDraw} />
+        ))}
+      </PictureTiles.Provider>
     </div>
   );
 }

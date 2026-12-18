@@ -235,6 +235,28 @@ describe('tile captions (docs/specs/007-editor/toolbar-layout.md)', () => {
   });
 });
 
+// docs/specs/008-canvas/canvas-and-palette.md "Shapes category": the gallery's tiles are the flyout's picture tiles, each
+// key in a cap in its corner.
+describe('the Shapes gallery’s tiles', () => {
+  it('draw as picture tiles with their keys in caps, and no cap where a tile has no key', () => {
+    show();
+    fireEvent.click(button('Shapes'), { detail: 1 });
+    const key = (name: string) =>
+      within(flyout()!)
+        .getByRole('button', { name: `Add ${name}` })
+        .querySelector('[data-tile-key]')?.textContent ?? null;
+    expect([key('Square'), key('Circle'), key('Diamond'), key('Triangle')]).toEqual([
+      'R',
+      'O',
+      'D',
+      null,
+    ]);
+    expect(within(flyout()!).getByRole('button', { name: 'Add Square' }).className).toContain(
+      'h-[72px]',
+    );
+  });
+});
+
 describe('the keyboard', () => {
   it('walks the bar with the arrows, and Down opens a category with its first tile focused', () => {
     show();
