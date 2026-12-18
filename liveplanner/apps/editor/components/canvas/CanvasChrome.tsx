@@ -38,6 +38,7 @@ import {
 } from '@/components/canvas/TrashClusterButton';
 import { planCornerTools } from '@/components/canvas/plan-corner-tools';
 import { PlanAiToolsPublisher } from '@/components/plan-ai/plan-ai-tools-item';
+import { ForecastToolsPublisher } from '@/components/forecast/forecast-tools-item';
 import { usePublishSessionCluster, useSessionFootHeight } from '@/components/session/session-foot';
 import { useTabShowsCards } from '@/hooks/sheets/card-table-sheets';
 import {
@@ -495,6 +496,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
               Undo / Redo, a voting board's Timer and Vote pinned there by default, kept in Zen as the Session strip
               was. Edit with AI is in Tools (docs/specs/026-plan/plan-ai.md "In Tools"), pinnable like any tool. */}
             <PlanAiToolsPublisher />
+            {/* Forecast, in Tools' Organise (docs/specs/026-plan/forecast.md "Where it lives"). */}
+            <ForecastToolsPublisher />
             <PinnedToolsStrip
               zen={!!zenMode}
               dataTourId="session-tools"

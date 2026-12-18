@@ -44,20 +44,21 @@ board?: string; project?: string; question?: 'when' | 'how-many'; by?: string }`
 
 ## F3. Editor
 
-- `components/forecast/forecast-tools-item.tsx`: `ForecastToolsPublisher`, mounted beside `PlanAiToolsPublisher` in
+- `apps/editor/components/forecast/forecast-tools-item.tsx`: `ForecastToolsPublisher`, mounted beside `PlanAiToolsPublisher` in
   `CanvasChrome`, publishes `{ id: 'forecast', group: 'canvas', rank: 20, label: 'Forecast', view }` through
   `usePublishToolsItems('forecast', …)` while `usePlan()` holds a plan. The view loads lazily (`ToolSkeleton`).
 - `ForecastToolView.tsx`: the scope picker (`SegmentedToggle` Board / Filter / Project, a `Select` of boards or
   cards), the History select, the When / How Many switch, `DateInput` for How Many, the answer, `ForecastChart`, the
   footnote and **Add to Dashboard** (`canEdit` only, `AddForecastToDashboard.tsx`, a `Select` of Dashboard tabs and a
   button). Telemetry `UI` · `Opened` · `Forecast` once per open.
-- `useForecastInputs.ts`: the scope (`forecastScope`) from `usePlan()` and the editor's tabs (`boardSetupsOfTab`), the
-  history from `usePlanFlow(itemsScope, window, flowVersionOf(items))`.
+- `useForecast.ts`: `useForecastBoards` (the boards of every tab, `boardSetupsOfTab`, the open tab's first) and
+  `useForecast`, the tool's and the widget's one state: the scope (`forecastScope`) from `usePlan()`, the history from
+  `usePlanFlow(itemsScope, window, flowVersionOf(items))`, then the run. `ForecastAnswerBody.tsx` draws every state.
 - `useForecastRun.ts`: the answer for inputs, kept in a module cache keyed by the seed (32 entries, oldest dropped),
   worked in `FORECAST_SLICE` slices with a `setTimeout(0)` yield between, abandoned when the inputs change.
-- `ForecastChart.tsx`: an svg of bars (`role="img"` named by the answer) inside a focusable group with arrow keys, a
-  polite live region and an `sr-only` list of every week.
-- `components/plan/views/ForecastView.tsx`: the widget, reading its settings, the same inputs, run and chart, in
+- `ForecastChart.tsx`: an svg of bars (hidden from a screen reader) inside a focusable group named by the answer, with
+  arrow keys, a polite live region and an `sr-only` list of every week.
+- `apps/editor/components/plan/views/ForecastView.tsx`: the widget, reading its settings, the same inputs, run and chart, in
   `ViewFrame`.
 - `PlanTabActions.addViewToDashboard(planView, tabId | null, name)`: one commit adding a plan-view element and a new
   full-width row at the foot of the Dashboard tab `tabId` (refused when locked or at `DASHBOARD_ROWS_MAX`), or a new
