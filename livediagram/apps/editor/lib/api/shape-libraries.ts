@@ -8,14 +8,19 @@ import {
   type ShapeLibrarySource,
 } from '@livediagram/api-schema';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { hasCaller } from '@liveworkspace/workbench/lib/api/core';
 import { API_BASE, ApiError, apiDelete, apiFetch, apiHeaders, expectOk } from './core';
 
 type LibraryResponse = { library: ShapeLibrary };
 type LibrariesResponse = { libraries: ShapeLibrary[] };
 
 // Deduped: the editor and an open Explorer page can both ask on the same owner.
+// A link visitor with no identity (an Embed in a frame) has no libraries: nothing is asked, rather than a request the
+// api answers 400 `auth_required` (shape-libraries.md "Using a library: the palette").
 async function _apiListShapeLibraries(ownerId: string): Promise<ShapeLibrary[]> {
-  const res = await apiFetch(`${API_BASE}/shape-libraries`, { headers: await apiHeaders(ownerId) });
+  const headers = await apiHeaders(ownerId);
+  if (!hasCaller(headers)) return [];
+  const res = await apiFetch(`${API_BASE}/shape-libraries`, { headers });
   const { libraries } = await expectOk<LibrariesResponse>(res, 'list shape libraries');
   return libraries;
 }
