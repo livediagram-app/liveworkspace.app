@@ -17,6 +17,7 @@ import { track } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { iconDropSide } from '@/lib/canvas';
+import { isIconSwapTarget } from '@/lib/icon-swap-target';
 import { elementHostsAtPoint } from '@liveworkspace/workbench/lib/dom-hit-test';
 import { applyInsertionShift } from '@/lib/insert-between';
 import { setInsertionSlot } from '@/lib/insertion-preview';
@@ -287,8 +288,10 @@ export function createDragRelease({
             d.onIconElementDroppedOnShape?.(drag.primaryId, id, position);
           };
           // Onto another icon: the dragged icon replaces it, keeping its box, place and style
-          // (docs/specs/008-canvas/canvas-and-palette.md "Swapping an icon"); any icon, a tech mark too.
-          if (target?.type === 'shape' && target.shape === 'icon') {
+          // (docs/specs/008-canvas/canvas-and-palette.md "Swapping an icon"); any icon, a tech mark too. An icon
+          // acting as a shape (a folder drawn as a box) is a shape, not a swap target: the dragged icon is
+          // released on it as a plain move and stays its own element.
+          if (isIconSwapTarget(target)) {
             fold('left');
           } else if (target && acceptsInlineIcon(target) && !isTechIconId(dragged.iconId)) {
             const rect = host.getBoundingClientRect();
