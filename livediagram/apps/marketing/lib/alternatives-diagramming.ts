@@ -1,12 +1,21 @@
 import type { Alternative } from '@liveworkspace/comparisons';
+import {
+  API_AND_MCP,
+  AUTOMATION_PROSE,
+  ASK_AI_SOURCE,
+  COMPARE_VERSIONS,
+  DRAW_WITH_AI,
+  IMPORT_EXPORT_US,
+  NO_ACCOUNT,
+  PRICE_US,
+  PROGRAMMATIC_US,
+  THREE_MODES,
+  TEMPLATE_COUNT,
+  THEME_COUNT,
+} from './alternatives-facts';
 
 // livediagram's comparisons with the diagramming tools (draw.io, FigJam, Lucidchart), the end of
 // ./alternatives' list, kept apart so neither file grows past the repo's size cap.
-// Our side of the rows several livediagram pages share, written once so the pages cannot drift apart.
-export const IMPORT_EXPORT_US =
-  'Excalidraw, draw.io, Visio, Microsoft Whiteboard, Mermaid, PlantUML + Markdown in; PNG, SVG, PDF, JSON, Mermaid + Excalidraw out';
-export const PROGRAMMATIC_US = 'REST API and an MCP server for AI tools, both free';
-
 export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
   {
     slug: 'drawio',
@@ -55,7 +64,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
     usBest: [
       'Real-time co-editing with live cursors and presence on every canvas, wherever it is stored.',
       'A modern, fast canvas with nothing to set up: open a link and go.',
-      '94 templates and 25 themes for good-looking diagrams in minutes, not blank-canvas fiddling.',
+      `${TEMPLATE_COUNT} templates and ${THEME_COUNT} themes for good-looking diagrams in minutes, not blank-canvas fiddling.`,
       'Diagrams stay tidy on their own: arrows re-route as shapes move, with collision avoidance, alignment guides and snapping.',
       'Full-colour technology icons (AWS, Azure, Kubernetes, databases…) for architecture diagrams.',
       'BPMN for business processes: events, tasks, gateways, data and pools, and draw.io’s BPMN shapes import as editable BPMN.',
@@ -68,8 +77,8 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'Bring your diagrams with you: .drawio files import page by page, whole folders import as canvases, and draw.io libraries become shape libraries.',
       'Charts, icons, freehand sketching, comments and a slide-deck Presentation mode, all built in.',
       'Free and MIT-licensed, with every feature on the free plan.',
-      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
-      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
+      DRAW_WITH_AI,
+      COMPARE_VERSIONS,
     ],
     sections: [
       {
@@ -120,14 +129,13 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
     name: 'FigJam',
     highlights: ['No seats needed', 'No sign-up', 'API and MCP'],
     title: 'FigJam alternative · livediagram',
-    description:
-      'A free, open-source FigJam alternative: a real-time whiteboard with workshop tools, no account needed, 94 templates, Mermaid, an API and an MCP server.',
+    description: `A free, open-source FigJam alternative: a real-time whiteboard with workshop tools, no account needed, ${TEMPLATE_COUNT} templates, Mermaid, an API and an MCP server.`,
     h1: 'The free, open-source FigJam alternative',
     lede: 'FigJam is a polished, playful whiteboard that lives inside Figma. livediagram covers the same ground, brainstorms, workshops and diagrams with your team in real time, as free, open-source software that anyone can open from a link, no account or Figma seat needed.',
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: PRICE_US,
         them: 'Free Starter plan with limits, then paid Figma seats',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, proprietary' },
@@ -161,9 +169,9 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
     ],
     usBest: [
       'Free with no file limits and no seats needed: every feature works on the free plan.',
-      'Open a link and start, no account needed, even to create a canvas.',
-      'Structured diagrams that stay tidy: shapes and arrows that stay attached, alignment guides, 25 one-click themes and 94 templates.',
-      'Three ways to work one tab: Diagram for structure, Draw for freehand whiteboarding, and Workshop for running a session with your team.',
+      NO_ACCOUNT,
+      `Structured diagrams that stay tidy: shapes and arrows that stay attached, alignment guides, ${THEME_COUNT} one-click themes and ${TEMPLATE_COUNT} templates.`,
+      THREE_MODES,
       'Diagrams with a whiteboard feel: the Sketch and Marker finishes draw any tab by hand, and ready-made looks set theme, finish, font and pattern in one click.',
       'Point the room at one thing: Bring Focus offers everyone a jump to it rather than dragging them there, and anyone can follow a teammate’s view, even on a view-only link.',
       'Workshop tools built in: Workshop mode, a facilitator role, a shared timer, dot-voting, live polls, planning-poker estimate cards, temperature checks, quizzes, an anonymous idea box and a Q&A board.',
@@ -171,11 +179,11 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'Run the meeting on the board: an agenda that starts the timer for each segment, a roll call, a random picker and decision records, plus around 190 emoji stickers and 32 word badges.',
       'Record a walkthrough, your voice, an optional camera bubble and every pan and zoom, and the team replays it over the live board when it suits them.',
       'Diagrams as code: Mermaid flowcharts import as editable diagrams and export back out, and PlantUML diagrams import too.',
-      'Ask AI answers questions about a board from its own words, with sources, on built-in AI (AI credits) or your own key.',
-      'A free REST API and an MCP server, so scripts and AI assistants can read and edit your canvases.',
+      `Ask AI answers questions about a board from its own words, with sources, on ${ASK_AI_SOURCE}.`,
+      API_AND_MCP,
       'MIT-licensed, with portable exports, so your boards never depend on one vendor.',
-      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
-      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
+      DRAW_WITH_AI,
+      COMPARE_VERSIONS,
     ],
     sections: [
       {
@@ -188,7 +196,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
         heading: 'A whiteboard that keeps going',
         paragraphs: [
           'FigJam is excellent for loose, freeform boards. livediagram’s Draw mode is a plain whiteboard too, with pressure-sensitive markers, sticky notes, text and shapes, but the same canvas carries on after the brainstorm. Switch a tab to Diagram when a sketch needs structure, with arrows that stay attached, themes that restyle the whole canvas in one click and a Marker or Sketch finish that keeps it looking hand-drawn; to Workshop when the room needs a timer, votes and polls to decide what happens next.',
-          'Start from one of 94 templates, from retrospectives and story maps to flowcharts and system architecture, and split larger work across tabs, folders and layers.',
+          `Start from one of ${TEMPLATE_COUNT} templates, from retrospectives and story maps to flowcharts and system architecture, and split larger work across tabs, folders and layers.`,
         ],
       },
       {
@@ -201,7 +209,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
         heading: 'Open at the edges',
         paragraphs: [
           'livediagram imports Mermaid, PlantUML, Markdown, Excalidraw, draw.io and Microsoft Whiteboard boards, and exports PNG, SVG, PDF, Mermaid, Markdown, Excalidraw or portable JSON. Any share link embeds as a live-updating iframe in a wiki or doc: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
-          'For automation there is a free REST API with personal tokens and an MCP server that lets AI assistants read and edit your canvases directly, with their changes shown live and undoable as one unit.',
+          AUTOMATION_PROSE,
         ],
       },
     ],
@@ -212,7 +220,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       },
       {
         q: 'Can I import my FigJam boards?',
-        a: 'Not directly: there is no FigJam importer. You can bring a board across as a picture by exporting it from FigJam as a PNG and adding it to a tab as an image. For new work, start from one of the 94 templates.',
+        a: `Not directly: there is no FigJam importer. You can bring a board across as a picture by exporting it from FigJam as a PNG and adding it to a tab as an image. For new work, start from one of the ${TEMPLATE_COUNT} templates.`,
       },
       {
         q: 'Does livediagram work with Figma?',
@@ -236,7 +244,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: PRICE_US,
         them: 'Free plan with document and shape limits, then paid plans',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, proprietary' },
@@ -270,10 +278,10 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
     ],
     usBest: [
       'Free with no plan limits on documents or shapes, and every feature on the free plan.',
-      'Open a link and start, no account needed, even to create a canvas.',
-      '94 templates, from flowcharts, org charts and swimlanes to system and cloud architecture, database schemas and sequence, class and state diagrams.',
+      NO_ACCOUNT,
+      `${TEMPLATE_COUNT} templates, from flowcharts, org charts and swimlanes to system and cloud architecture, database schemas and sequence, class and state diagrams.`,
       'Real-time multiplayer with live cursors, comments, assigned actions and a laser pointer for presenting.',
-      '25 one-click themes restyle the whole canvas, shapes and arrows, and the Professional finish draws it crisp and print-ready: square corners, thin lines, Inter lettering, no default shadows.',
+      `${THEME_COUNT} one-click themes restyle the whole canvas, shapes and arrows, and the Professional finish draws it crisp and print-ready: square corners, thin lines, Inter lettering, no default shadows.`,
       'Mermaid in and out: flowcharts import as editable diagrams and export back to text, and PlantUML diagrams import too.',
       'BPMN for business processes: events, tasks, gateways, data, pools and message flows, and .bpmn files from Camunda or bpmn.io import with their layout.',
       'Diagrams that tidy themselves: a new arrow curves around shapes in its way, Tidy Up lays a graph out as a flowchart or tree, and the UML theme colours each shape by its meaning.',
@@ -281,10 +289,10 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'The C4 model at three levels, Context, Container and Component, each tab linked to the next.',
       'Live service status on an architecture diagram: bind a shape to a public status URL and it shows Up, Degraded or Down, with no cloud account to connect.',
       'Draw an architecture diagram from wrangler.toml, Docker Compose, Terraform and Kubernetes files, update it when they change, and see before and after pictures of a changed diagram on each pull request.',
-      'A free REST API and an MCP server, so scripts and AI assistants can read and edit your canvases.',
+      API_AND_MCP,
       'MIT-licensed, with portable exports, so your diagrams never depend on one vendor.',
-      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
-      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
+      DRAW_WITH_AI,
+      COMPARE_VERSIONS,
     ],
     sections: [
       {
@@ -296,7 +304,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       {
         heading: 'The diagrams you need, ready to go',
         paragraphs: [
-          'livediagram ships 94 templates, including flowcharts in four styles, swimlanes, org charts, mind maps, data-flow diagrams, system and cloud architecture, database schemas, Sankey flows, and sequence, class and state diagrams. Shapes and arrows stay attached and re-route as you move things, alignment guides and snapping keep layouts tidy, and themes restyle the whole canvas in one click. A finish sets how it is drawn: Professional for crisp, print-ready work, or Sketch and Marker when a review should feel like a whiteboard.',
+          `livediagram ships ${TEMPLATE_COUNT} templates, including flowcharts in four styles, swimlanes, org charts, mind maps, data-flow diagrams, system and cloud architecture, database schemas, Sankey flows, and sequence, class and state diagrams. Shapes and arrows stay attached and re-route as you move things, alignment guides and snapping keep layouts tidy, and themes restyle the whole canvas in one click. A finish sets how it is drawn: Professional for crisp, print-ready work, or Sketch and Marker when a review should feel like a whiteboard.`,
           'Bigger work splits across tabs inside one canvas, grouped into folders, with Photoshop-style layers on each tab. Presentation mode turns elements from any tab into a slide deck, so you can walk a room through a diagram without exporting it.',
         ],
       },
@@ -310,7 +318,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
         heading: 'Open at the edges',
         paragraphs: [
           'livediagram imports Visio, draw.io, BPMN, Excalidraw, Microsoft Whiteboard, Mermaid, PlantUML and Markdown, and exports PNG, SVG, PDF, Mermaid, Markdown, Excalidraw or portable JSON. Any share link embeds as a live-updating iframe in Confluence, Notion or any page that allows iframes: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
-          'For automation there is a free REST API with personal tokens and an MCP server that lets AI assistants read and edit your canvases directly, with their changes shown live and undoable as one unit.',
+          AUTOMATION_PROSE,
         ],
       },
     ],

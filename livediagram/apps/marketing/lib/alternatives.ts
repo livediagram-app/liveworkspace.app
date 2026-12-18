@@ -1,10 +1,17 @@
 import type { Alternative, Comparisons } from '@liveworkspace/comparisons';
 import { SITE_URL } from '@livediagram/ui';
+import { DIAGRAMMING_ALTERNATIVES } from './alternatives-diagramming';
 import {
-  DIAGRAMMING_ALTERNATIVES,
+  ASK_AI_SOURCE,
+  COMPARE_VERSIONS,
+  DRAW_WITH_AI,
   IMPORT_EXPORT_US,
+  PRICE_US,
   PROGRAMMATIC_US,
-} from './alternatives-diagramming';
+  THREE_MODES,
+  TEMPLATE_COUNT,
+  THEME_COUNT,
+} from './alternatives-facts';
 
 // livediagram's comparisons, drawn by @liveworkspace/comparisons (packages/comparisons/README.md
 // "livediagram"). The hub, every page, their metadata and the sitemap read this list, so adding a
@@ -24,7 +31,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: PRICE_US,
         them: 'Included with Microsoft 365 work and school plans',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, proprietary' },
@@ -66,9 +73,9 @@ const LIST: Alternative[] = [
       'Around 190 emoji stickers and 32 word badges like APPROVED and WIP, for reacting to work and marking it.',
       'Record a walkthrough of the board, your voice and every pan and zoom, so a student who missed the lesson can replay it over the live board.',
       'Switch the same tab to Diagram mode when a sketch needs to become a tidy flowchart, org chart or plan, and draw it in the Marker finish so it still looks like it came off the whiteboard.',
-      '94 templates, including retrospectives, Lean Coffee, town hall Q&A and event storming boards.',
+      `${TEMPLATE_COUNT} templates, including retrospectives, Lean Coffee, town hall Q&A and event storming boards.`,
       'Free and MIT-licensed, with every board exportable, so no future retirement can take your boards away.',
-      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
+      COMPARE_VERSIONS,
     ],
     sections: [
       {
@@ -135,7 +142,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: PRICE_US,
         them: 'Free tier, then paid plans',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, proprietary SaaS' },
@@ -171,21 +178,21 @@ const LIST: Alternative[] = [
       "It's free for everyone and MIT-licensed, with no seats needed to edit.",
       'Open a link and draw, with no sign-up wall in front of the canvas, even to create a canvas.',
       'Real-time multiplayer, live cursors and comments come standard, not gated behind a plan.',
-      'Three ways to work one tab: Diagram for structure, Draw for freehand whiteboarding, and Workshop for running a session with your team.',
+      THREE_MODES,
       'Participant links let a workshop add stickies, write and vote without being able to reshape the board.',
       'Assign action items to teammates on the canvas itself, tracked beside comments in the Collaborate panel.',
       'Workshop tools built in and free: Workshop mode, a facilitator role, a shared timer, dot-voting, live polls, planning-poker estimate cards, temperature checks, quizzes, an anonymous idea box and a Q&A board.',
       'Run the meeting itself on the board: an agenda that starts the timer for each segment, a roll call, a random picker, reveal zones that cover work until the room is ready, and decision records that keep what was agreed.',
-      '94 templates, 25 one-click whole-canvas themes and ready-made looks turn a blank canvas into a polished diagram fast, drawn clean, crisp and Professional, or by hand in Sketch or Marker.',
+      `${TEMPLATE_COUNT} templates, 25 one-click whole-canvas themes and ready-made looks turn a blank canvas into a polished diagram fast, drawn clean, crisp and Professional, or by hand in Sketch or Marker.`,
       'Guide the room without pulling anyone away: Bring Focus offers everyone a jump to what you mean, anyone can follow anyone’s view, even on a view-only link, and reaction pads throw confetti or applause.',
       'Present a canvas as a slide deck built from its own elements, with a laser pointer and spotlight, no export needed.',
       'Record a walkthrough, your voice, an optional camera bubble and every pan, zoom and tab change, and anyone who can open the canvas replays it over the live board, free for everyone.',
       'Save any selection to your Personal or team Library and drop it on any canvas, and embed a live view of a plan, document or design from the other liveworkspace apps.',
-      'Ask AI answers questions about a canvas from its own words, with sources, on built-in AI (AI credits) or your own key, and Automations run the board on their own: snapshots, resets, Slack and Teams posts, and a session summarised into your team’s knowledgebase.',
+      `Ask AI answers questions about a canvas from its own words, with sources, on ${ASK_AI_SOURCE}, and Automations run the board on their own: snapshots, resets, Slack and Teams posts, and a session summarised into your team’s knowledgebase.`,
       'Turn a roadmap into cards in liveplanner, livediagram’s sister app for planning: shapes become cards, arrows become dependencies and lanes become columns, and each shape shows its card’s progress.',
       'Bring boards across from Excalidraw, draw.io, Visio, Lucidchart and Microsoft Whiteboard; export PNG, SVG, PDF, Mermaid or Excalidraw.',
-      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
-      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
+      DRAW_WITH_AI,
+      COMPARE_VERSIONS,
     ],
     sections: [
       {
@@ -260,7 +267,7 @@ const LIST: Alternative[] = [
       },
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: PRICE_US,
         them: 'Free tier, subscription for full features',
       },
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No' },
@@ -298,11 +305,11 @@ const LIST: Alternative[] = [
       'Nothing to install: open a link in any browser and start.',
       'Bring existing maps across: export Markdown from XMind and import it as a themed diagram.',
       'Sketch with the Freehand pen, or the Shape Pen to have a rough shape tidied into a clean one.',
-      '94 templates (three mind-map styles among them), 25 one-click themes and ready-made looks make a map look polished instantly, clean or hand-drawn in the Sketch and Marker finishes.',
+      `${TEMPLATE_COUNT} templates (three mind-map styles among them), ${THEME_COUNT} one-click themes and ready-made looks make a map look polished instantly, clean or hand-drawn in the Sketch and Marker finishes.`,
       'Present the map as a slide deck, or record a narrated walkthrough that a teammate replays over the live map.',
       'Free and open source, with every feature on the free plan.',
-      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
-      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
+      DRAW_WITH_AI,
+      COMPARE_VERSIONS,
     ],
     sections: [
       {
@@ -365,7 +372,7 @@ const LIST: Alternative[] = [
       { label: 'Open source', us: 'Yes, MIT-licensed', them: 'Yes, MIT-licensed' },
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: PRICE_US,
         them: 'Free (paid Excalidraw+ hosted plan available)',
       },
       { label: 'Start without an account', us: 'Yes', them: 'Yes' },
@@ -401,7 +408,7 @@ const LIST: Alternative[] = [
       'The hand-drawn look on any tab: the Sketch finish draws wobbly double strokes, pencil-shaded fills and handwriting, Marker draws one bold felt-tip stroke, and switching back to clean changes nothing about the diagram.',
       'Start from a real template (flowchart, retro, roadmap, org chart…) instead of a blank page: 94 of them.',
       'Keep a whole project together: several tabs in one canvas, organised in folders, with per-tab layers.',
-      '25 themes recolour the whole canvas, shapes and arrows, in one click, and ready-made looks such as Doodle, Notebook and Flipchart set the theme, finish, font and canvas pattern together.',
+      `${THEME_COUNT} themes recolour the whole canvas, shapes and arrows, in one click, and ready-made looks such as Doodle, Notebook and Flipchart set the theme, finish, font and canvas pattern together.`,
       'Draw mode is a plain whiteboard: pressure-sensitive markers, an eraser and shapes on a plain, dotted or grid board, light or dark.',
       'Sketching tools beyond the marker: a Path tool for clean curves, optional shape recognition, an eraser that takes a whole stroke or just part of one, and Draw templates such as Sketchnote, Rich Picture and Comic Strip.',
       'Paste an Excalidraw copy straight onto a tab, or import .excalidraw files as canvases of their own.',
@@ -410,8 +417,8 @@ const LIST: Alternative[] = [
       'Built-in charts, an icon library, comments and assigned actions, without add-ons.',
       'Smart alignment guides and snapping line everything up as you drag.',
       'Mermaid in and out: import flowchart, state and ER text, export flowcharts back to it, and import PlantUML sequence, class, component and activity diagrams.',
-      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
-      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
+      DRAW_WITH_AI,
+      COMPARE_VERSIONS,
     ],
     sections: [
       {
