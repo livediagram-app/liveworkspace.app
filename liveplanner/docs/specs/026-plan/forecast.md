@@ -28,7 +28,7 @@ to decide whether to keep it.
     today. Offered only while the picked board has a filter.
   - **Project**: the open children of a card ([Children](item-types.md)), a card no board counts as done (not in a Done
     phase status). The cards offered are every live card with at least one child, Project cards first, then by number.
-- **Remaining**: how many cards of the scope are open. None open: "Nothing left to forecast: every card here is done."
+- **Remaining**: how many cards of the scope are open. None open: "Nothing left to forecast: no card here is still open." (a board with every card done, or with no cards yet)
 - **The scope's types**: the card types of every card the scope holds, done or not (a board of Tasks and Bugs forecasts
   from Tasks and Bugs finished). Only finishes of those types count as throughput.
 

@@ -41,7 +41,7 @@ export function forecastStateWords(
           state.what === 'board' ? 'This forecast’s board is gone' : 'This forecast’s card is gone',
       };
     case 'done':
-      return { title: 'Nothing left to forecast', line: 'Every card here is done.' };
+      return { title: 'Nothing left to forecast', line: 'No card here is still open.' };
     case 'thin': {
       const w = thinWords(windowDays, state.had);
       return { title: w.title, line: `${w.line} ${w.help}` };
