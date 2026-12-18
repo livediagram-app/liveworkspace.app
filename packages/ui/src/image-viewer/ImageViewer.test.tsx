@@ -256,6 +256,21 @@ describe('ImageViewer zoom and actions', () => {
     expect(screen.getByRole('button', { name: 'Fit to Screen' }).textContent).toBe('100%');
   });
 
+  it('takes keys and Escape pressed inside it, which its own onKeyDown keeps from the document', async () => {
+    const onClose = vi.fn();
+    const outside = vi.fn();
+    const onDocumentKey = (e: KeyboardEvent) => outside(e.key);
+    document.addEventListener('keydown', onDocumentKey);
+    render(<ImageViewer images={pictures(2)} start={0} onClose={onClose} />);
+    fireEvent.keyDown(viewer(), { key: 'ArrowRight' });
+    expect(await screen.findByText('2 of 2')).toBeTruthy();
+    fireEvent.keyDown(viewer(), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // Nothing pressed inside reaches the card beneath, as a listener on the document.
+    expect(outside).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', onDocumentKey);
+  });
+
   it('offers Download and Open in New Tab only when handed them', () => {
     const download = vi.fn();
     const openInNewTab = vi.fn(async () => {});

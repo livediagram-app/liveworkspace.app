@@ -101,7 +101,9 @@ export function ImageViewer({ images, start, onClose, onIndexChange }: ImageView
     () => {
       if (isTop(rootRef.current)) close();
     },
-    { enabled: count > 0, preventDefault: true },
+    // Capture, and no further: a key pressed inside the viewer never bubbles up to the document (onKeyDown={stop}
+    // below), and the card beneath must not take this Escape as its own.
+    { enabled: count > 0, preventDefault: true, capture: true, stopPropagation: true },
   );
   useBackCloses(count > 0 && coarse, close);
 
@@ -129,8 +131,10 @@ export function ImageViewer({ images, start, onClose, onIndexChange }: ImageView
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => keys.current(e);
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    // In the capture phase: the viewer's own `onKeyDown={stop}` keeps a key pressed inside it from reaching the card
+    // beneath, and (React listening at the root) that would also keep it from a bubbling listener on the document.
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
   }, []);
 
   // The neighbours load ahead once the picture shown is there, once per picture shown.
