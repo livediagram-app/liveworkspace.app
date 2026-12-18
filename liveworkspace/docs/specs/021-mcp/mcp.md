@@ -78,7 +78,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
      `get_knowledge_context`, `report_knowledge_gap`, `suggest_knowledge_edit`, `request_knowledge_approval`.
 
    No two tools share a name, and no name says a bare "document". A naming test fails on a clash, on "document", or
-   on a name with no subject word (the kinds, and card, sheet, board, form, article, item, app_tool). Every
+   on a name with no subject word (the kinds, and card, sheet, board, form, article, item, app_tool; the core `view_image` alone, whose picture may be any app's). Every
    description opens with the noun people use and the app ("For a diagram (livediagram)."), and every old tool name
    inside a description, the app's instructions, a prompt, a view, a refusal or an answer's own guidance (its `next`
    and `note`) is rewritten to its new name, so an answer's "call read_document next" says `read_diagram`. What a
