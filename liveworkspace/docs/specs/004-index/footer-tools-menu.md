@@ -322,7 +322,8 @@ between tools, never in a modal of its own on top of the editor.
   confirm's button); stepping back puts focus on that tool's icon. A polite live region says where focus went
   ("History", "Tools"), and the popover's name follows ("Tools, History").
 - **On a phone** the drawer keeps the full width and its own height cap (85% of the screen), the tool scrolling inside
-  it.
+  it. A tool is never taller than the room under the band to the drawer's foot (its cap or dragged height, less the
+  safe area), whatever the list's height was, so a pinned footer always sits fully on screen (Work Tracker 1931).
 - **Waiting.** A tool whose code has not loaded yet shows skeleton rows under the band until it arrives, at about the
   height its view will have.
 - **A tool drawn by its editor** (Thomas, 2026-12-18). A tool whose body lives with the canvas (livediagram's Layers
