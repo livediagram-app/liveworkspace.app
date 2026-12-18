@@ -120,6 +120,9 @@ relative to the repository root.
   closes the dialog; Close and a press outside the picture close; focus starts in the viewer and returns to the
   opener; the loader's spinner, fade and the can't-be-shown face; a URL released on move and close; Download and
   Open in New Tab drawn only when handed; `+`, `-`, `0` zoom and reset on a move; the lazy entry draws it.
+- `use-viewer-gestures.test.tsx` (a measured 1000 x 600 room): fit, double-press, pan held inside the stage, pinch,
+  Control-wheel and plain wheel, a short pull springing back.
+- `lazy-entry.test.ts`: the entry imports the lazy panel and the types alone, the viewer only through `import()`.
 
 ## Defaults ledger
 
