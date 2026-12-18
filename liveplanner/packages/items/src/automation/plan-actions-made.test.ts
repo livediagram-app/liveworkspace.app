@@ -348,6 +348,14 @@ describe('Send Email to an Email field of the card', () => {
     });
     expect(ruleSetsFields(inBranch)).toBe(true);
     expect(emailFieldRefusal(inBranch, PLAN.types)?.path).toBe('steps.0.then.0.to.field');
+    // And in an If's Else.
+    const inElse = ruleBody({
+      steps: [
+        { kind: 'if', conditions: [], then: [emailField()], else: [emailField('f-response')] },
+      ],
+    });
+    expect(ruleSetsFields(inElse)).toBe(true);
+    expect(emailFieldRefusal(inElse, PLAN.types)?.path).toBe('steps.0.else.0.to.field');
     // A field the plan lacks is attention's, never a refusal.
     expect(emailFieldRefusal(ruleBody({ steps: [emailField('f-gone')] }), PLAN.types)).toBeNull();
     expect(ruleNeeds(ruleBody({ steps: [emailField('f-gone')] }), PLAN)).toEqual([
