@@ -101,9 +101,10 @@ the app's `/auth/guest`, which refuses to be framed (`X-Frame-Options: DENY`), a
 for a grant (`@liveworkspace/index-client/browser` `createGuestTokens`; owner, 2026-11-10).
 
 A link visitor with no identity reads the item's tab with its share code alone and asks for nothing else that needs a
-caller: the editor sends no changesets read (the join check), no preferences read or write and no participant write
-without a Bearer, rather than send them to be answered 400 "authentication required" (a red console error on every
-embed). Such a visitor is not counted in presence. Every write still refuses a visitor with no identity.
+caller: the editor sends no changesets read (the join check), no preferences read or write, no participant write and
+no gallery or shape library list without a Bearer (the lists read as empty), rather than send them to be answered 400
+`auth_required` (a red console error on every embed). Such a visitor is not counted in presence. Every write still
+refuses a visitor with no identity.
 
 Guest token: a JWT signed with accounts' keys, `iss` the accounts issuer, `aud` the client's API
 resource, `sub: guest_<uuid>`, `kind: "guest"`, valid for 45 days (a year before 2026-11). A newer one replaces it
