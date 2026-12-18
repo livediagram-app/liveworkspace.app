@@ -16,6 +16,7 @@ export * from './payer';
 export * from './team-gallery';
 export * from './placement-claims';
 export * from './placeable-pictures';
+export * from './picture-address';
 export * from './previews';
 export * from './embed-read-only';
 export * from './oembed';

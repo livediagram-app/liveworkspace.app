@@ -1,10 +1,12 @@
-// The core verbs, always listed (liveworkspace/docs/specs/021-mcp/mcp.md "Three layers"): nine tools that work on
-// any item by its ref, each mapped onto the app's own tools, plus the two that reach an app's editing tools.
+// The core verbs, always listed (liveworkspace/docs/specs/021-mcp/mcp.md "Three layers"): ten tools that work on
+// any item by its ref, each mapped onto the app's own tools (view_image onto its picture route), plus the two that
+// reach an app's editing tools.
 import { APPS, CREATE_KINDS, KINDS, appOfKind, parseRef, refOf, type AppSpec } from './apps';
 import { nameRewriter, rewriteUnquoted, type AppCatalogue, type ListedTool } from './catalogue';
 import { TokenRefused, type ToolResult } from './app-client';
 import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
 import { toolArguments } from './tool-arguments';
+import { VIEW_IMAGE_TOOL, viewImage, type PictureReader } from './view-image';
 
 // What a core verb needs from the request: the apps this connection may reach, each one's catalogue, and a call
 // to an app's own tool by its own name.
@@ -14,7 +16,7 @@ export type CoreContext = {
   call: (spec: AppSpec, appTool: string, args: Record<string, unknown>) => Promise<ToolResult>;
   // The app's own MCP guidance, for list_app_tools; absent (the eval), none is given.
   guide?: (spec: AppSpec) => Promise<string>;
-};
+} & PictureReader;
 
 const REF = {
   type: 'string',
@@ -241,6 +243,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
       openWorldHint: false,
     },
   },
+  VIEW_IMAGE_TOOL,
   {
     name: 'list_app_tools',
     title: 'List a kind’s editing tools',
@@ -697,6 +700,8 @@ export async function runCore(
     case 'read_with_app_tool':
     case 'change_with_app_tool':
       return callEditingTool(ctx, name, args);
+    case 'view_image':
+      return viewImage(ctx, args);
     case 'read_item':
     case 'share_item':
     case 'rename_item':

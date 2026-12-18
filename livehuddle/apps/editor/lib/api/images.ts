@@ -5,6 +5,7 @@ import type { PickerGalleryList } from '@liveworkspace/workbench/hooks/ui/useIma
 import type { ImageSummary } from '@livehuddle/api-schema';
 import { imageUploadQuery } from '@liveworkspace/subscription-ui/images';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
+import { hasCaller } from '@liveworkspace/workbench/lib/api/core';
 import { API_BASE, apiDelete, apiHeaders, expectOk, apiFetch } from './core';
 import { blobToDataUrl } from '@liveworkspace/workbench/lib/blob-data-url';
 import {
@@ -25,10 +26,12 @@ import {
 // effect on top. Without dedup that's 2 to 4 concurrent fetches
 // for the same gallery; with it, the second+ callers receive the
 // in-flight promise the first one started.
+// A link visitor with no identity (an Embed in a frame) has no gallery: nothing is asked, rather than a list the api
+// answers 400 `auth_required` (liveworkspace/docs/specs/006-media/media.md "In the editors").
 async function _apiListImages(ownerId: string): Promise<ImageSummary[] | null> {
-  const res = await apiFetch(`${API_BASE}/images`, {
-    headers: await apiHeaders(ownerId),
-  });
+  const headers = await apiHeaders(ownerId);
+  if (!hasCaller(headers)) return [];
+  const res = await apiFetch(`${API_BASE}/images`, { headers });
   if (res.status === 503) return null;
   return expectOk<{ images: ImageSummary[] }>(res, 'list images').then((b) => b.images);
 }
@@ -40,9 +43,9 @@ export async function apiListPickerImages(
   ownerId: string,
   itemId: string,
 ): Promise<PickerGalleryList | null> {
-  const res = await apiFetch(`${API_BASE}/images?d=${encodeURIComponent(itemId)}`, {
-    headers: await apiHeaders(ownerId),
-  });
+  const headers = await apiHeaders(ownerId);
+  if (!hasCaller(headers)) return { images: [] };
+  const res = await apiFetch(`${API_BASE}/images?d=${encodeURIComponent(itemId)}`, { headers });
   if (res.status === 503) return null;
   return expectOk<PickerGalleryList>(res, 'list images');
 }

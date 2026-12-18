@@ -23,6 +23,7 @@ import { usePlan } from '../PlanContext';
 import { PlanTypeGlyph } from '../plan-type-glyph';
 import { useCardThreadsContext } from '../threads/CardThreadsContext';
 import { useImageUrl } from '../use-image-url';
+import { useCardImageViewer, viewerOpener } from '../CardImageViewer';
 import { dateStripOf, type DateStrip } from './card-layout-data';
 import { BlockedChips, FileChips } from './DetailParts';
 import { ProgressRings } from './ProgressParts';
@@ -321,10 +322,26 @@ function SampleThumb({ name, colour, drawing }: { name: string; colour: string; 
   );
 }
 
-// One picture's thumbnail, a quiet square while it loads or when it cannot.
+// One picture's thumbnail, a quiet square while it loads or when it cannot; pressing it opens the picture in the card's
+// image viewer (plan-board.md "Viewing a card's pictures").
 function Thumb({ id, name }: { id: string; name: string }) {
   const plan = usePlan();
   const shown = useImageUrl(plan?.itemsScope, id, IMAGE_THUMB_EDGE);
+  const viewer = useCardImageViewer();
+  const face = <ThumbFace shown={shown} name={name} />;
+  if (!viewer) return face;
+  return (
+    <button
+      type="button"
+      {...viewerOpener(viewer, id)}
+      className="block cursor-zoom-in rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 motion-reduce:transition-none dark:focus-visible:ring-offset-slate-900"
+    >
+      {face}
+    </button>
+  );
+}
+
+function ThumbFace({ shown, name }: { shown: ReturnType<typeof useImageUrl>; name: string }) {
   return shown.state === 'shown' ? (
     <img
       src={shown.url}

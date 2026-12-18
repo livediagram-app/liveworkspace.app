@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { Tab } from '@livedesign/design';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError } from '@liveworkspace/index-client';
 import {
   apiCreateDesign,
@@ -615,6 +615,8 @@ describe('apiLoadTab load boundary', () => {
 });
 
 describe('apiListImages (R2 degradation, docs/specs/009-elements/images.md)', () => {
+  // A caller: a visitor with no identity asks for no gallery at all (images-list.test.ts).
+  beforeEach(() => setTokenProvider(async () => 'jwt-token-abc'));
   afterEach(() => vi.unstubAllGlobals());
 
   it('returns null on 503 (R2 not provisioned) instead of throwing', async () => {

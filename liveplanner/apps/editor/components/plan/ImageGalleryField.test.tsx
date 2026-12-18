@@ -9,6 +9,8 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { ImageGalleryField } from './ImageGalleryField';
+import { CardImageViewerProvider } from './CardImageViewer';
+import { cardPictures } from './card-images';
 import { ItemFieldEditor, type ItemFieldContext } from './ItemFieldEditor';
 import { customKindPill } from './CustomKindPill';
 import { addedField } from './AddFieldShape';
@@ -126,15 +128,18 @@ function gallery(value: unknown, canEdit = true) {
   item = make(value);
   setPlan();
   const onSave = vi.fn();
+  // Inside a card's panel, whose viewer opens its pictures (plan-board.md "Viewing a card's pictures").
   const view = render(
-    <ImageGalleryField
-      id="designs"
-      itemId={item.id}
-      field={DESIGNS}
-      value={value as never}
-      canEdit={canEdit}
-      onSave={onSave}
-    />,
+    <CardImageViewerProvider pictures={cardPictures(item, TYPE, TYPE.fields)} enabled>
+      <ImageGalleryField
+        id="designs"
+        itemId={item.id}
+        field={DESIGNS}
+        value={value as never}
+        canEdit={canEdit}
+        onSave={onSave}
+      />
+    </CardImageViewerProvider>,
   );
   return { onSave, view };
 }
@@ -393,7 +398,7 @@ describe('the card panel, for an Editor or a Participant', () => {
     expect(onSave).toHaveBeenLastCalledWith(['a', 'c', 'b']);
   });
 
-  it('moves a picture by dragging it to another place in the grid', () => {
+  it('moves a picture by dragging it to another place in the grid', async () => {
     const { onSave } = gallery(['a', 'b', 'c', 'd']);
     // A row of four 80 px tiles.
     const rect = vi
@@ -422,28 +427,22 @@ describe('the card panel, for an Editor or a Participant', () => {
       expect(onSave).toHaveBeenCalledWith(['b', 'c', 'a', 'd']);
       // The click that ends a drag opens nothing.
       fireEvent.click(thumb);
-      expect(api.original).not.toHaveBeenCalled();
+      await flush();
+      expect(screen.queryByRole('dialog')).toBeNull();
     } finally {
       rect.mockRestore();
     }
   });
 
-  it('opens a picture full size in a new tab', async () => {
-    const tab = { location: { href: '' }, close: vi.fn() };
-    const open = vi.spyOn(window, 'open').mockReturnValue(tab as never);
-    const created = vi.fn(() => 'blob:whole');
-    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: created }));
-    try {
-      gallery(['a', 'b']);
-      fireEvent.click(screen.getByRole('button', { name: 'Designs: image 2 of 2' }));
-      await flush();
-      expect(open).toHaveBeenCalledWith('', '_blank');
-      expect(api.original).toHaveBeenCalledWith(SCOPE, 'b');
-      expect(tab.location.href).toBe('blob:whole');
-    } finally {
-      open.mockRestore();
-      vi.unstubAllGlobals();
-    }
+  it("opens a picture full screen in the image viewer, at its place among the card's pictures", async () => {
+    gallery(['a', 'b']);
+    fireEvent.click(screen.getByRole('button', { name: 'Designs: image 2 of 2' }));
+    const viewer = await screen.findByRole('dialog', { name: 'Designs 2' });
+    expect(within(viewer).getByText('2 of 2')).toBeTruthy();
+    expect(await within(viewer).findByRole('img', { name: 'Designs: image 2 of 2' })).toBeTruthy();
+    expect(tracked).toHaveBeenCalledWith('Plan', 'Opened', 'CardImage');
+    // The original is read through the plan's checked route only when it is saved.
+    expect(api.original).not.toHaveBeenCalled();
   });
 
   it('draws a picture that cannot be read as a broken tile, still removable', async () => {

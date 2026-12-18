@@ -12,10 +12,15 @@ import {
 // docs/specs/013-workspace/blueprints/shape-libraries.md "Interfaces and contracts": the four calls
 // and what each refusal tells the person.
 
+// The browser's guest token: a caller, unless a test takes it away (a link visitor with no identity).
+let guestToken: { token: string; id: string; expiresAt: number } | null;
+vi.mock('../guest-token', () => ({ readGuestToken: () => guestToken }));
+
 let calls: { url: string; method: string; body: unknown }[];
 let reply: Response;
 
 beforeEach(() => {
+  guestToken = { token: 'guest-jwt', id: 'guest_1', expiresAt: 1 };
   calls = [];
   reply = new Response(JSON.stringify({ libraries: [] }), { status: 200 });
   vi.stubGlobal(
@@ -74,6 +79,14 @@ describe('shape library calls', () => {
     expect(shapeLibraryErrorCopy(error)).toBe(
       'You have 100 shape libraries already. Delete one to add another.',
     );
+  });
+});
+
+describe('a link visitor with no identity', () => {
+  it('has no libraries, and asks for none (the api would answer 400 auth_required)', async () => {
+    guestToken = null;
+    expect(await apiListShapeLibraries('visitor-1')).toEqual([]);
+    expect(calls).toEqual([]);
   });
 });
 

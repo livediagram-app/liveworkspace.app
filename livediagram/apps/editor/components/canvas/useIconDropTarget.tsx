@@ -1,6 +1,7 @@
 import { useState, type DragEvent as ReactDragEvent } from 'react';
 import { acceptsInlineIcon, type Element, type IconPosition } from '@livediagram/document';
 import { iconDropSide } from '@/lib/canvas';
+import { isIconSwapTarget } from '@/lib/icon-swap-target';
 import { ICON_DND_MIME } from '@/lib/dnd-mime';
 
 // Dragging a palette icon ONTO a shape (docs/specs/008-canvas/canvas-and-palette.md inline icons), or onto
@@ -15,8 +16,9 @@ export function useIconDropTarget(
   element: Element,
   onDropIcon: ((id: string, iconId: string, side: IconPosition) => void) | undefined,
 ) {
-  // An icon takes a dropped icon too: it becomes it (no side; the whole icon rings).
-  const isIcon = element.type === 'shape' && element.shape === 'icon';
+  // An icon takes a dropped icon too: it becomes it (no side; the whole icon rings). An icon acting as a shape
+  // does not: a palette icon dropped on it lands on the canvas as an icon of its own.
+  const isIcon = isIconSwapTarget(element);
   const acceptsIconDrop = !!onDropIcon && (acceptsInlineIcon(element) || isIcon);
   const [dropSide, setDropSide] = useState<IconPosition | 'replace' | null>(null);
   const handleIconDragOver = (e: ReactDragEvent) => {

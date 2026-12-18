@@ -101,10 +101,11 @@ Once liveworkspace is listed in Claude's connector directory, you won't need the
 
 ## What the AI can do
 
-The connection gives your AI tool ten core tools that work on any item: `find_items`, `read_item`, `create_item`, `share_item`, `rename_item`, `trash_item`, `restore_item`, `list_app_tools`, `read_with_app_tool` and `change_with_app_tool`. An item is named by a ref, its kind and its id (`diagram:` followed by the id, for example). The editing tools of each app (boxes and arrows, slides, article text, cards, sheet cells, knowledgebase pages) come on request: the AI asks `list_app_tools` for the kind it is working on, then runs one with `read_with_app_tool` or `change_with_app_tool`, so it sees ten tools to start with, not every app's whole list. Between them they can:
+The connection gives your AI tool twelve core tools that work on any item: `find_items`, `read_item`, `create_item`, `share_item`, `rename_item`, `style_item`, `trash_item`, `restore_item`, `view_image`, `list_app_tools`, `read_with_app_tool` and `change_with_app_tool`. An item is named by a ref, its kind and its id (`diagram:` followed by the id, for example). The editing tools of each app (boxes and arrows, slides, article text, cards, sheet cells, knowledgebase pages) come on request: the AI asks `list_app_tools` for the kind it is working on, then runs one with `read_with_app_tool` or `change_with_app_tool`, so it sees twelve tools to start with, not every app's whole list. Between them they can:
 
 - **Find <Noun plural capital />**: search your <Noun plural /> by name, across your personal library and the shared libraries of every [team](/help/collaboration/teams/) you belong to.
 - **Read a <Noun />**: get a tab's contents as a text outline, and a picture of it when the AI asks for one.
+- **See a picture**: look at a picture a <Noun /> holds, such as a screenshot on a card or an image on a tab, with `view_image`, so the AI reads what it shows rather than only its name. It sees only pictures you can see in the app, sized down for reading unless it asks for the original.
 - **List templates**: browse the same hand-tuned templates the editor's template starts offer.
 - **Create a <Noun />**: turn a request into a new <Noun />, with one tab or several. A tab can start from a template, and the AI then fills in your content.
 - **Add a tab**: add another tab to an existing <Noun />. Tabs can start from a template too, and the AI can put the new tab in a [tab folder](/help/tabs/tab-folders/).
