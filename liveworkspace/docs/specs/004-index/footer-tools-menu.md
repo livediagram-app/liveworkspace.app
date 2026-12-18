@@ -91,10 +91,10 @@ Which tools each app offers:
 | **Meetings**     | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                                                     | the item's calls, live first, each opening in place; Start New Meeting |
 | **Edit with AI** | liveplanner                                         | as its AI button was ([Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) "In Tools"): a Board, Sheet, Form or Dashboard tab, AI on                                                | Plan AI, its thread and question box, each turn's Undo                 |
 | **Edit with AI** | livedesign                                          | as its Ask AI button was ([Model AI](../../../../livedesign/docs/specs/032-model/model-ai.md) "In Tools"): a model tab, AI on                                                                    | Model AI, its thread and question box, each turn's Undo                |
+| **Trace**        | livediagram                                         | in Organise, for everyone who sees the tab, Viewers included ([Trace](../../../../livediagram/docs/specs/008-canvas/trace.md)); never in an embed                                                | what a box depends on and affects, the rest faded; routes              |
 | **Timer**        | livediagram, liveplanner                            | as its Session strip button was (livediagram's [session-tools.md](../../../../livediagram/docs/specs/012-collaboration/session-tools.md) "The Session strip"), and in livediagram's Diagram mode | the timer's popover, above the pressed button (closes Tools)           |
 | **Vote**         | livediagram, liveplanner                            | as above                                                                                                                                                                                         | the vote's popover, above the pressed button (closes Tools)            |
 | **Poll**         | livediagram                                         | as above                                                                                                                                                                                         | the poll's popover, above the pressed button (closes Tools)            |
-| **Trace**        | livediagram                                         | in Organise, for everyone who sees the tab, Viewers included ([Trace](../../../../livediagram/docs/specs/008-canvas/trace.md)); never in an embed                                                | what a box depends on and affects, the rest faded; routes              |
 
 - **Automations** counts the rules set up, on or off, on its icon's corner (none at 0), amber when a rule paused
   itself. A paused rule also puts a small amber dot on the Tools button, so the warning the button carried
@@ -322,7 +322,8 @@ between tools, never in a modal of its own on top of the editor.
   confirm's button); stepping back puts focus on that tool's icon. A polite live region says where focus went
   ("History", "Tools"), and the popover's name follows ("Tools, History").
 - **On a phone** the drawer keeps the full width and its own height cap (85% of the screen), the tool scrolling inside
-  it.
+  it. A tool is never taller than the room under the band to the drawer's foot (its cap or dragged height, less the
+  safe area), whatever the list's height was, so a pinned footer always sits fully on screen (Work Tracker 1931).
 - **Waiting.** A tool whose code has not loaded yet shows skeleton rows under the band until it arrives, at about the
   height its view will have.
 - **A tool drawn by its editor** (Thomas, 2026-12-18). A tool whose body lives with the canvas (livediagram's Layers
