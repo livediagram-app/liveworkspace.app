@@ -253,6 +253,7 @@ export function EditorCanvasHost() {
               tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
               tabPatternColor={backdrop.patternColor}
               tabFont={activeTab.font}
+              tabDescription={activeTab.description}
               tabFinish={activeTab.finish}
               mainRef={canvasMainRef}
               isPinchingRef={isPinchingRef}

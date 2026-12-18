@@ -1,5 +1,6 @@
 'use client';
 import { useAiDrawTool } from '@/components/ai-draw/useAiDrawTool';
+import { useDiagramCheckTool } from '@/components/diagram-check/useDiagramCheckTool';
 import { PlanCardsHost } from '@/components/plan-cards/PlanCardsHost';
 import { SendToPlanHost } from '@liveworkspace/workbench/components/send-to-plan/SendToPlanHost';
 import { canCall, ItemCallHost } from '@liveworkspace/workbench/components/item-call/ItemCallHost';
@@ -286,6 +287,19 @@ export function EditorView() {
       (!accountUserId || (ctx.can.level === 'edit' && !isReadOnly)),
     signedIn: !!accountUserId,
     sync: isOffline ? ctx.syncToCloud : null,
+  });
+  // Diagram Check (docs/specs/008-canvas/diagram-check.md "Share roles"): its Tools row for an Editor of the whole
+  // canvas in Diagram mode; never in an embed, the Community or a one-tab link.
+  useDiagramCheckTool({
+    offered:
+      !!documentId &&
+      appChrome &&
+      sessionCommunity === null &&
+      !ctx.sessionTabScope &&
+      ctx.can.level === 'edit' &&
+      !isReadOnly &&
+      ctx.editorMode.mode === 'diagram',
+    tab: activeTab,
   });
   // Contextual command palette for the SearchPanel "Actions" group (docs/specs/008-canvas/canvas-and-palette.md):
   // selection-aware command list + dispatcher, built off the same editor

@@ -260,7 +260,23 @@ const AGENT_FRONT_DOORS = tokensAfter(
   ';',
 );
 
+// Diagram Check's fixes (docs/specs/008-canvas/diagram-check.md "Telemetry"), read off the lint package's own action
+// type so the list cannot drift.
+const DIAGRAM_CHECK_FIXES = tokensAfter(
+  read('../packages/diagram-lint/src/explain.ts'),
+  'export type CheckFixAction =',
+  ';',
+);
+
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
+  // Diagram Check's Fix and Tidy Up buttons, and its saved descriptions.
+  'apps/editor/components/diagram-check/DiagramCheckTool.tsx UI·Used': {
+    values: [
+      ...DIAGRAM_CHECK_FIXES.map((action) => `DiagramCheckFix.${action}`),
+      'DiagramCheckFix.TidyUp',
+      'DiagramCheckAltText',
+    ],
+  },
   // Remove Background and Restore Original on a picture (packages/workbench useRemoveBackground).
   'apps/editor/app/document/[id]/editor-state/useEditorCreation.ts Element·Changed': {
     values: ['ImageBackgroundRemoved', 'ImageOriginalRestored'],
