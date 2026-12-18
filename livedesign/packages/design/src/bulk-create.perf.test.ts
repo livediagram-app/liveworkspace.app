@@ -19,19 +19,15 @@ describe('Bulk Create at 500 rows', () => {
   it('plans, builds and adds 500 pages of 20 elements fast', () => {
     const page: Page = { id: 'p1', orientation: 'portrait' };
     const r = layOutPages([page])[0]!.rect;
-    const elements: Element[] = Array.from(
-      { length: 20 },
-      (_, i) =>
-        ({
-          id: `e${i}`,
-          type: 'text',
-          x: r.x + 20,
-          y: r.y + 20 + i * 30,
-          width: 300,
-          height: 24,
-          label: `L${i}`,
-        }) as Element,
-    );
+    const elements: Element[] = Array.from({ length: 20 }, (_, i): Element => ({
+      id: `e${i}`,
+      type: 'text',
+      x: r.x + 20,
+      y: r.y + 20 + i * 30,
+      width: 300,
+      height: 24,
+      label: `L${i}`,
+    }));
     let tab: Tab = { id: 't', name: 'T', pages: [page], elements };
     const set = bulkFieldSet(tab, 'p1', 'e0', 'Name');
     if ('tab' in set) tab = set.tab;

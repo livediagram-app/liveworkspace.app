@@ -216,7 +216,7 @@ export function withBulkValue(
   if ('text' in value) {
     if (el.type === 'image' || el.type === 'arrow') return el;
     const { richText: _rich, ...rest } = el as Element & { richText?: unknown };
-    return { ...rest, label: value.text } as Element;
+    return { ...rest, label: value.text };
   }
   if (el.type !== 'image') return el;
   const {
