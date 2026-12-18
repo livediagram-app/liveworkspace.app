@@ -8477,6 +8477,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "container": {
+        "type": "boolean"
+      },
       "fillColor": {
         "type": "string"
       },

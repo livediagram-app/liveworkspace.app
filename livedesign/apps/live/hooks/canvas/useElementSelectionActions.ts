@@ -20,6 +20,7 @@ import {
   isBoxed,
   removeElements,
   withAttachedArrows,
+  withHeldContents,
   type Element,
   type Tab,
 } from '@livedesign/design';
@@ -98,7 +99,8 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
     // Locked elements can't be deleted: drop them from the delete set so
     // only the unlocked part of the selection (and arrows pinned to it)
     // goes. If the whole selection is locked, the delete is a no-op.
-    const targetIds = deletableIds(ids);
+    // A container shape takes what it holds; a locked one keeps it (docs/specs/008-canvas/canvas-and-palette.md).
+    const targetIds = deletableIds(withHeldContents(activeTab.elements, ids, isProtected));
     if (targetIds.size === 0) return;
     removeSelected(targetIds);
   };
@@ -199,7 +201,9 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
     if (activeTab.locked === true) return;
     // Same lock rule as deleteSelected: protect locked members, delete the
     // rest. A fully-locked marquee is a no-op (selection stays put).
-    const targetIds = deletableIds(multiSelectedIds);
+    const targetIds = deletableIds(
+      withHeldContents(activeTab.elements, multiSelectedIds, isProtected),
+    );
     if (targetIds.size === 0) return;
     removeMultiSelected(targetIds);
   };

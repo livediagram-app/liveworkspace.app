@@ -61,6 +61,13 @@ Design 1A, Quiet Outline:
 - Light and dark canvases use the selection's own blue (the brand on light paper, blue-500 on dark), and reduced
   motion changes nothing: the ring and the halo appear and go without a transition.
 
+## In the other editors
+
+The rule is shared (`@liveworkspace/element-model`), so livedesign and livedocuments, which carry containment for their
+frames and stacks, take the same Container switch on their closed shapes in their menus' Acts As category, with the
+same carry and paint order (their canvas-and-palette specs, "A closed shape can hold things too"). The held rings and
+drop halo are livediagram's alone for now. liveknowledge has no containment and no switch.
+
 ## Peers and exports
 
 The field rides every element op, so peers agree on what a shape holds. A peer on an older client ignores the field
