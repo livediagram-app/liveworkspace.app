@@ -7,7 +7,7 @@ Explorer's file viewer (Work Tracker 1709) opens it for an image file with the s
 
 ## What it shows
 
-- **The stage**: the whole screen, a dark ground (slate 950 at 96%) in both light and dark appearance, as every
+- **The stage**: the whole screen, an opaque dark ground (slate 950, so nothing behind it shows through) in both light and dark appearance, as every
   photo viewer is: a picture is judged against a neutral dark surround, and the chrome over it stays legible on any
   picture. The picture is **fit to the screen** (never drawn larger than its own pixels), centred, with room kept
   for the top bar.

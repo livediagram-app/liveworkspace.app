@@ -1126,8 +1126,9 @@ white title reads (and edits in place), with chips for its status, its days left
 with no cover gets a hero drawn from its type: its colour as a soft gradient with the type's glyph large and faint at
 the right, so it never reads as missing. Under the hero, **tiles**: Description (two tiles wide, first: the
 description's words, plain and clamped to four lines, and the card's pictures as 64 px thumbnails under them, the
-cover first, up to 4 and then "+N", each opening the image viewer, with **Open Description** (or **Open Pictures** when it has pictures alone) to the
-tab where both are edited; none when both are empty), Progress (the rings), Dates (two tiles wide: the
+cover first, up to 4 and then "+N", each opening the image viewer, with **Open Description** to the tab where both are edited, scrolled into sight
+under the tiles (or, when it has pictures alone, **Open Pictures**, which opens the image viewer at the first, the
+cover; with no viewer, a sample or practice card, it goes to the tab instead); none when both are empty), Progress (the rings), Dates (two tiles wide: the
 strip), People (the assignee, who else is here, made and changed with the vote), Conversation (two wide: the open
 thread count, the newest comment, **Open Conversation**), Pull requests, Files (its files, links and Sent From; the
 pictures are the Description tile's), and a Details tile of the rows taking the last row whole, so a short row before

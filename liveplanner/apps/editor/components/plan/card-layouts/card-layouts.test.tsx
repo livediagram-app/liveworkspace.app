@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   ITEM_TYPES,
   type CardPanelLayout,
@@ -262,6 +262,33 @@ describe('Bento Hero', () => {
     const viewer = await screen.findByRole('dialog', { name: 'b.png' });
     expect(within(viewer).getByText('2 of 2')).toBeTruthy();
     expect(screen.getByRole('dialog', { name: /^Item/ })).toBeTruthy();
+  });
+
+  it('Open Pictures opens the viewer at the first picture, the cover (plan-board.md, the Bento tiles)', async () => {
+    const plain = { id: 'a', name: 'a.png', size: 1, type: 'image/png' };
+    const cover = { id: 'b', name: 'b.png', size: 1, type: 'image/png', cover: true };
+    const pictures = [plain, cover];
+    open(cardOf({ attachments: pictures }), 'bento-hero', {
+      itemsScope: { ownerId: 'o', projectId: 'p', shareCode: null },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Pictures' }));
+    const viewer = await screen.findByRole('dialog', { name: 'b.png' });
+    // The tile's first is the cover; the viewer keeps the card's own order, so it is the second of two.
+    expect(within(viewer).getByText('2 of 2')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: /^Item/ })).toBeTruthy();
+  });
+
+  it('Open Description goes to its tab and brings it into sight under the tiles', async () => {
+    const scroll = vi.fn();
+    const was = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scroll;
+    onTestFinished(() => {
+      Element.prototype.scrollIntoView = was;
+    });
+    open(cardOf({ description: 'Ship it' }), 'bento-hero');
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Description' }));
+    await waitFor(() => expect(scroll).toHaveBeenCalled());
+    expect(screen.getByRole('tabpanel').id).toMatch(/-panel-/);
   });
 
   it('stacks its tiles by the panel’s own width: one column below 640 px, then two, then four', async () => {

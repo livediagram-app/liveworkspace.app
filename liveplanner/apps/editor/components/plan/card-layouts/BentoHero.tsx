@@ -227,12 +227,28 @@ export function DescriptionTile({ parts }: { parts: CardParts }) {
   const text = typeof raw === 'string' ? raw : '';
   const plain = useMemo(() => cardPreviewText(text), [text]);
   const offered = parts.type.fields.includes('description');
+  const viewer = useCardImageViewer();
   const pictures = itemAttachments(parts.item)
     .slice()
     .sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)));
   const words = offered ? plain : '';
   if (!words && pictures.length === 0) return null;
   const tab = parts.tabOf(words ? 'description' : 'attachments') ?? parts.tabOf('description');
+  // Open Pictures opens them full screen, from the first (plan-board.md "Viewing a card's pictures"); Open Description
+  // goes to the tab where it is edited, brought into sight under the tiles (on its own the tab changed out of view,
+  // usually to the one already open, so the press showed nothing).
+  const first = pictures[0];
+  const goToTab = (id: string) => {
+    parts.pickTab(id);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`item-${parts.item.id}-panel-${id}`)
+        ?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+    );
+  };
+  const openWords = words ? 'Open Description' : 'Open Pictures';
+  const open =
+    !words && first && viewer ? () => viewer.open(first.id) : tab ? () => goToTab(tab) : null;
   const shown = pictures.slice(0, DESCRIPTION_THUMBS_MAX);
   const more = pictures.length - shown.length;
   return (
@@ -268,13 +284,13 @@ export function DescriptionTile({ parts }: { parts: CardParts }) {
           ) : null}
         </ul>
       ) : null}
-      {tab ? (
+      {open ? (
         <button
           type="button"
-          onClick={() => parts.pickTab(tab)}
+          onClick={open}
           className="-mx-1.5 mt-auto w-fit cursor-pointer rounded-md px-1.5 py-1 text-[12px] font-medium text-brand-700 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 pointer-coarse:py-2 dark:text-brand-300 dark:hover:bg-brand-500/10"
         >
-          {words ? 'Open Description' : 'Open Pictures'}
+          {openWords}
         </button>
       ) : null}
     </section>
