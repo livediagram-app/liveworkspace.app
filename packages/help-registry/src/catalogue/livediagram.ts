@@ -369,6 +369,18 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'trace',
+    title: 'Trace',
+    description:
+      'See what a box depends on and what it affects, the rest of the tab faded, and every route between two boxes.',
+    keywords:
+      'trace tracing upstream downstream dependencies depends on affects impact blast radius what breaks if this goes down outage incident root cause path route routes between two boxes shortest path request flow how does a request get from here to there follow the arrows connected connections graph highlight fade dim focus depth steps cycle loop copy as list clipboard incident doc shift click arrowheads direction',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
+    apps: ['livediagram'],
+  },
+  {
     slug: 'shape-libraries',
     title: 'Shape Libraries',
     description:
