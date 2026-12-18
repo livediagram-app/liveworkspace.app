@@ -30,6 +30,12 @@ import { setFieldRefusal, ruleSetsFields } from './automation/set-field-check';
 import type { AutomationRuleBody } from './automation/types';
 import { item } from './test-items';
 
+// change_card_types as the agents run it, with no columns or cards to name.
+const apply = (
+  stored: Parameters<typeof applyCardTypeChanges>[0],
+  changes: Parameters<typeof applyCardTypeChanges>[1],
+) => applyCardTypeChanges(stored, changes, []);
+
 // docs/specs/026-plan/item-types.md "Card fields across plans".
 
 const WORK_ITEMS: CustomFieldDef = {
@@ -175,7 +181,7 @@ describe('calculations stay within one plan', () => {
   });
 
   it('refuses a Lookup through one in change_card_types', () => {
-    const r = applyCardTypeChanges({ version: ITEM_TYPE_CATALOGUE_VERSION, types: TYPES }, [
+    const r = apply({ version: ITEM_TYPE_CATALOGUE_VERSION, types: TYPES }, [
       {
         op: 'set',
         type: 'Task',
@@ -196,7 +202,7 @@ describe('calculations stay within one plan', () => {
 
 describe('change_card_types', () => {
   it('makes a field linking to another plan by its type ids, and moves it back', () => {
-    const made = applyCardTypeChanges({ version: ITEM_TYPE_CATALOGUE_VERSION, types: TYPES }, [
+    const made = apply({ version: ITEM_TYPE_CATALOGUE_VERSION, types: TYPES }, [
       {
         op: 'set',
         type: 'Task',
@@ -212,11 +218,11 @@ describe('change_card_types', () => {
       },
     ]);
     if (!made.ok) throw new Error(made.message);
-    const field = made.catalogue.types
-      .find((t) => t.id === 'task')!
+    const field = made
+      .catalogue!.types.find((t) => t.id === 'task')!
       .custom!.find((f) => f.label === 'Fixes')!;
     expect(field).toMatchObject({ linkPlan: 'plan-tracker', linkType: 'work-item' });
-    const back = applyCardTypeChanges(made.catalogue, [
+    const back = apply(made.catalogue!, [
       {
         op: 'set',
         type: 'Task',
@@ -224,8 +230,8 @@ describe('change_card_types', () => {
       },
     ]);
     if (!back.ok) throw new Error(back.message);
-    const moved = back.catalogue.types
-      .find((t) => t.id === 'task')!
+    const moved = back
+      .catalogue!.types.find((t) => t.id === 'task')!
       .custom!.find((f) => f.label === 'Fixes')!;
     expect(moved.linkPlan).toBeUndefined();
     expect(moved.linkType).toBe('task');
@@ -234,15 +240,13 @@ describe('change_card_types', () => {
   it('refuses a plan change without types, a bad plan id and a plan on another kind', () => {
     const base = { version: ITEM_TYPE_CATALOGUE_VERSION, types: TYPES };
     expect(
-      applyCardTypeChanges(base, [
-        { op: 'set', type: 'Task', editCustom: [{ field: 'Local', linkPlan: 'p2' }] },
-      ]),
+      apply(base, [{ op: 'set', type: 'Task', editCustom: [{ field: 'Local', linkPlan: 'p2' }] }]),
     ).toMatchObject({
       ok: false,
       message: '"Local" changes plan: give linkTypes, its card types there.',
     });
     expect(
-      applyCardTypeChanges(base, [
+      apply(base, [
         {
           op: 'set',
           type: 'Task',
@@ -251,7 +255,7 @@ describe('change_card_types', () => {
       ]),
     ).toMatchObject({ ok: false });
     expect(
-      applyCardTypeChanges(base, [
+      apply(base, [
         { op: 'set', type: 'Task', addCustom: [{ name: 'Y', kind: 'text', linkPlan: 'p2' }] },
       ]),
     ).toMatchObject({ ok: false });
