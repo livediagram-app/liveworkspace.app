@@ -11,6 +11,7 @@ import type { EditorSession } from './useEditorSession';
 import type { EditorPersistence } from './useEditorPersistence';
 import type { EditorCollaboration } from './useEditorCollaboration';
 import type { EditorPages } from './useEditorPages';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // Layers and style memory: what the next element is styled with, the remembering commits the style setters use, the
 // layers slice and its inert ids, the active layer's stamp for the commit choke point, the creation gate, and the
@@ -42,7 +43,9 @@ export function useEditorLayers({
   // Style memory (docs/specs/008-canvas/quick-style-panel.md): what the panel or the context menu last
   // chose per element kind, applied to the next element the user draws. The
   // style hooks below get `commit` / `tickTabs` wrapped to record into it.
-  const activeTheme = getTheme(activeTab.theme);
+  // The painted appearance: the theme half every menu, swatch and new element takes (Work Tracker 1942).
+  const { appearance } = useAppearance();
+  const activeTheme = getTheme(activeTab.theme, appearance);
   const styleMemory = useStyleMemory({
     designId,
     theme: activeTheme,

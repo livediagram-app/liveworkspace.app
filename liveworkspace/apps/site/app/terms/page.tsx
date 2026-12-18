@@ -181,8 +181,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           Some features use AI to answer, summarise, draft or change what you are making (a 3D
-          model). They run only when you use them, and the{' '}
-          <a href="/privacy#ai-features">Privacy Policy</a> says what each one sends and to whom.
+          model). They run only when someone uses them, or when an automation or check that someone
+          set up runs them, and the <a href="/privacy#ai-features">Privacy Policy</a> says what each
+          one sends and to whom.
         </p>
         <ul>
           <li>
@@ -216,8 +217,8 @@ const SECTIONS: LegalSection[] = [
       <p>
         What you post in the Community Forum is public, shown with the name your account shows, and
         the acceptable use rules below apply to it. Each post is checked automatically before it is
-        listed, and one that does not pass is not shown to others. You can edit or delete your own
-        posts at any time.
+        listed, and one that does not pass is not shown to others; one that several people report is
+        hidden. You can edit or delete your own posts at any time.
       </p>
     ),
   },
@@ -288,6 +289,42 @@ const SECTIONS: LegalSection[] = [
       </>
     ),
   },
+  ...(proOn()
+    ? [
+        {
+          id: 'paid-plans',
+          title: 'Paid plans',
+          body: (
+            <ul>
+              <li>
+                <strong>What you buy.</strong> Pro, for you, and Pro for Teams, for a team, are
+                monthly subscriptions at the prices on our <a href="/pricing">pricing page</a>,
+                which include tax. Pro for Teams is charged per member, for 3 members at least;
+                adding or removing members changes the next bill in proportion. There is no free
+                trial.
+              </li>
+              <li>
+                <strong>Who sells it.</strong> Stripe sells it to you as the merchant of record, so
+                Stripe takes the payment, handles the tax and sends your receipts and invoices, and
+                Stripe&rsquo;s own terms for the purchase apply alongside these.
+              </li>
+              <li>
+                <strong>Renewing and cancelling.</strong> A subscription renews each month until you
+                cancel it, in Manage Billing. Cancelling keeps Pro until the end of the month you
+                paid for, and you can resume before then. If a renewal payment fails, Pro carries on
+                for 7 days (or to the end of the month already paid for, if later) while you update
+                your card; then the subscription ends.
+              </li>
+              <li>
+                <strong>When Pro ends</strong> you move to Free. Nothing you made is deleted, but
+                you cannot add more than Free allows, and earlier versions older than Free keeps are
+                removed.
+              </li>
+            </ul>
+          ),
+        },
+      ]
+    : []),
   {
     id: 'limitation-of-liability',
     title: 'Limitation of liability',

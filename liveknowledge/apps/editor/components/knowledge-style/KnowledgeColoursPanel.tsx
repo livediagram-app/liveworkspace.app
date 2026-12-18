@@ -134,7 +134,7 @@ export function KnowledgeColoursPanel() {
           className="h-11 w-11 sm:h-8 sm:w-8"
           value={style.accent ?? THEME_ACCENT}
           leading={[{ id: THEME_ACCENT, colour: themeAccent, label: 'Theme' }]}
-          theme={themeOptions(themePresetColors(getTheme(style.theme)))}
+          theme={themeOptions(themePresetColors(getTheme(style.theme, appearance)))}
           standard={[standardGroup('strong', 'light', 'hex')]}
           yours={yours}
           onPick={(id) =>

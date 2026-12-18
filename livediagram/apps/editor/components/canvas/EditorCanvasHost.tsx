@@ -204,7 +204,7 @@ export function EditorCanvasHost() {
       : {}),
   });
   const stableSlideDeck = useStableObject(slideDeck);
-  const activeTheme = getTheme(activeTab.theme);
+  const activeTheme = getTheme(activeTab.theme, appearance);
   const sessionProps = useSessionCanvasProps({ runBlocked, sessionTools });
   const menuProps = useMenuCanvasProps({ setLockedMenu });
   const panelProps = usePanelCanvasProps({ stableSlideDeck });

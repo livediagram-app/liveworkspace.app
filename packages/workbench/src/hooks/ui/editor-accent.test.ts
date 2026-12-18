@@ -38,4 +38,33 @@ describe('editorAccentCss', () => {
     // Light mode keeps the theme's own near-black.
     expect(mono).toMatch(/^html:root\{[^}]*--color-brand-600:#0f172a;/);
   });
+
+  // Work Tracker 1942: both halves of a theme in one sheet, so the chrome follows the appearance through CSS alone.
+  describe('with a dark half of its own', () => {
+    const light = '#0d9488'; // a teal stroke, light half
+    const dark = '#5eead4'; // its dark half's pale stroke
+    const pair = editorAccentCss(light, dark);
+    const block = (sel: string) =>
+      new RegExp(`${sel.replace('.', '\\.')}\\{([^}]*)\\}`).exec(pair)![1]!;
+
+    it("paints the light half's ramp on the root", () => {
+      expect(block('html:root')).toBe(/^html:root\{([^}]*)\}/.exec(editorAccentCss(light))![1]);
+    });
+
+    it("paints the dark half's surfaces and ramp under html.dark, as a page loaded dark does", () => {
+      const loadedDark = editorAccentCss(dark);
+      const darkStop = (css: string, sel: string, name: string) =>
+        new RegExp(`${sel}\\{[^}]*--color-${name}:(#[0-9a-f]{6});`).exec(css)![1];
+      for (const stop of ['slate-600', 'slate-900', 'slate-950'])
+        expect(darkStop(pair, 'html\\.dark', stop)).toBe(darkStop(loadedDark, 'html\\.dark', stop));
+      // The ramp a page loaded dark puts on the root, here scoped to dark.
+      for (const stop of ['brand-500', 'brand-600', 'brand-700'])
+        expect(darkStop(pair, 'html\\.dark', stop)).toBe(darkStop(loadedDark, 'html:root', stop));
+      expect(block('html.dark')).toContain('--color-slate-900:');
+    });
+
+    it('writes no dark ramp when the halves spin the same one', () => {
+      expect(editorAccentCss(light, light)).toBe(editorAccentCss(light));
+    });
+  });
 });

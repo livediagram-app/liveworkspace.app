@@ -1,6 +1,7 @@
 'use client';
 
 import { builtMarkup, htmlProps } from '@livedocuments/ui';
+import type { Appearance } from '@livedocuments/document';
 
 // The page the Tab Style panels preview their setting on (docs/specs/011-theme/canvas-and-theme-dialog.md
 // "Previews"): a page of the kind the dialog styles (lib/page-preview.ts), on the background new pages start on (else
@@ -22,16 +23,21 @@ import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/Can
 import { pagePreviewSvg } from '@/lib/page-preview';
 import { getTheme, resolveTabBackdrop } from '@/lib/themes';
 import { useTabStylePages } from './tab-style-pages';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 /** The background the sample page wears: the tab's New Page Background, else what a first page of the kind takes. */
 function previewPageBackground(
   kind: PageKind,
   own: PageBackground | undefined,
   themeId: string,
+  appearance: Appearance,
 ): PageBackground | undefined {
   if (own) return own;
   if (kind === 'article' || kind === 'flashcard') return undefined;
-  return defaultPageBackground(getTheme(themeId), kind === 'slide' ? 'slide' : 'infographic');
+  return defaultPageBackground(
+    getTheme(themeId, appearance),
+    kind === 'slide' ? 'slide' : 'infographic',
+  );
 }
 
 export function TabStylePreview({
@@ -52,13 +58,15 @@ export function TabStylePreview({
   // What the preview shows, for a screen reader.
   label: string;
 }) {
+  const { appearance } = useAppearance();
   const surface = useCanvasSurface();
   const pages = useTabStylePages();
   const kind = pages.kind ?? 'infographic';
   // The surround as this viewer sees it: a theme's own colour in their half (docs/specs/011-theme/light-and-dark.md),
   // a picked colour as it is.
   const around = canvasBackground
-    ? resolveTabBackdrop({ theme: themeId, backgroundColor: canvasBackground }).backgroundColor
+    ? resolveTabBackdrop({ theme: themeId, backgroundColor: canvasBackground }, appearance)
+        .backgroundColor
     : surface === 'dark'
       ? DARK_CANVAS_BACKGROUND_COLOR
       : DEFAULT_BACKGROUND_COLOR;
@@ -67,13 +75,13 @@ export function TabStylePreview({
     () =>
       pagePreviewSvg({
         kind,
-        background: previewPageBackground(kind, own, themeId),
+        background: previewPageBackground(kind, own, themeId, appearance),
         theme: themeId,
         finish,
         font: font ?? undefined,
         textSize,
       }),
-    [kind, own, themeId, finish, font, textSize],
+    [kind, own, themeId, appearance, finish, font, textSize],
   );
   return (
     <div

@@ -11,6 +11,7 @@ import {
 import { getTheme, type ThemeId } from '@/lib/themes';
 import { useLanePreview } from '@/lib/lane-preview';
 import { useCanvasClientOrigin } from '@liveworkspace/workbench/hooks/canvas/useCanvasClientOrigin';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // The lane a dragged note is landing on (docs/specs/021-event-storming/event-storming.md Phase 6), lit while the drag
 // is in hand and gone on release.
@@ -45,12 +46,13 @@ export function TimelineLanesOverlay({
   // origin follows (useCanvasViewKey), so the chrome around this takes no view.
   mainSize: { width: number; height: number };
 }) {
+  const { appearance } = useAppearance();
   const { viewportZoom, viewKey } = useCanvasViewKey(mainSize);
   const preview = useLanePreview();
   const rect = useCanvasClientOrigin(wrapperRef, !!timeline && !!preview, viewKey);
   if (!timeline || !preview || !rect) return null;
 
-  const theme = getTheme(tabThemeId);
+  const theme = getTheme(tabThemeId, appearance);
   // The guides' own visual language rather than a second vocabulary: the
   // theme's accent when it has one, else ink derived from the backdrop — which
   // is what keeps the band readable on a dark wall, where a lighter band

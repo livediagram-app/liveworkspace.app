@@ -126,7 +126,7 @@ function OpenEditorModals() {
                 page: row.find((p) => p.id === pageId) ?? row[0],
                 pages: row,
                 elements: activeTab.elements,
-                theme: getTheme(activeTab.theme),
+                theme: getTheme(activeTab.theme, appearance),
                 tabFont: activeTab.font ?? undefined,
                 paperDark: appearance === 'dark',
                 edits: pageDesignEdits,

@@ -14,6 +14,7 @@ import {
 } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { useProjectColours } from '@/hooks/ui/useProjectColours';
 import { getTheme, themeChartPalette } from '@/lib/themes';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // Plan has no checklist, legend, web component or concept graphic (docs/specs/009-elements/README.md), so their
 // row editors are nothing here, their writes do nothing, and no menu opens their dialogs.
@@ -45,12 +46,13 @@ const PROFILE: ElementRowsProfile<Element> = {
 // a pie, column or bar chart's slices, a table's look. The workbench's one copy,
 // handed this editor's state and its row editors.
 export function ElementRowsDialogs() {
+  const { appearance } = useAppearance();
   const editor = useEditorContext();
   return (
     <SharedElementRowsDialogs
       editor={{ ...editor, ...NO_ROW_WRITES }}
       profile={PROFILE}
-      themeRamp={themeChartPalette(getTheme(editor.activeTab.theme))}
+      themeRamp={themeChartPalette(getTheme(editor.activeTab.theme, appearance))}
     />
   );
 }

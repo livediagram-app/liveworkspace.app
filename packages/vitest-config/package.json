@@ -34,6 +34,10 @@
     "./route-sweep": {
       "types": "./route-sweep.d.ts",
       "default": "./route-sweep.js"
+    },
+    "./appearance-reads": {
+      "types": "./appearance-reads.d.ts",
+      "default": "./appearance-reads.js"
     }
   },
   "scripts": {

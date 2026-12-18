@@ -244,7 +244,10 @@ life, through the frame's own navigation, and like `live=1` it changes only the 
 **Its theme.** On `hello` the host also sends `<app>:theme` with `colourScheme`, and the frame follows that, not the
 device. A host normally sends its own appearance, so the frame matches the page around it. A host whose face has its
 own fixed look can send that look instead: livehuddle's Plan Board is a whiteboard, white in any light, so its face
-always asks for `light`. Its open-large overlay sends the host's appearance, as every other host does.
+always asks for `light`. Its open-large overlay sends the host's appearance, as every other host does. The host keeps
+sending: when its appearance changes after `hello` (a reader's pick, or a System appearance the OS flips at sunset),
+the host sends `<app>:theme` again, once per change, so an open frame never stays in the old appearance until a reload
+(Work Tracker 1942). A face with a fixed look sends nothing more.
 
 **Framed by our apps alone.** A live embed's frame (`/embed/workbench` with `live=1`) is served with
 `Content-Security-Policy: frame-ancestors` naming the apps' own origins in the frame's environment (production's,

@@ -10,7 +10,8 @@
 // Both palettes are Tailwind v4 CSS variables (--color-brand-*, --color-slate-*),
 // so we just retarget those variables. We inject ONE <style> element rather than
 // inline styles so the slate override can be scoped to `.dark` (CSS handles the
-// mode switch, no JS mode detection) and so body-portaled UI (menus, dialogs,
+// mode switch, no JS mode detection: both halves of the theme are written, so nothing has to re-render when the
+// appearance flips) and so body-portaled UI (menus, dialogs,
 // popovers, toasts) inherits both. It's removed on unmount / when the tab is
 // unthemed, so the built-in brand and the dark palette stand elsewhere. The CSS
 // itself is editorAccentCss (editor-accent.ts).
@@ -53,11 +54,30 @@ export function useHeadStyle(id: string, css: string | null): void {
   useInsertionEffect(() => () => document.getElementById(id)?.remove(), [id]);
 }
 
-/** Tints the chrome with `accent`, the active tab's theme stroke; null leaves the built-in brand and the
- *  dark palette in place (the "brand"/Default theme and an unthemed tab have no accent stroke). */
-export function useEditorAccentStroke(accent: string | null): void {
+/** Tints the chrome with `accent`, the active tab's theme stroke in its light half, and `darkAccent`, the same stroke
+ *  in its dark half; null leaves the built-in brand and the dark palette in place (the "brand"/Default theme and an
+ *  unthemed tab have no accent stroke). Both halves go in the one sheet, so the tint follows the appearance through
+ *  CSS: a stroke resolved in the viewer's appearance at render was memoised on the theme id alone (the React
+ *  Compiler cannot see the appearance store), and a System appearance flipping at sunset left the chrome in the old
+ *  half until a reload (Work Tracker 1942). */
+export function useEditorAccentStroke(
+  accent: string | null,
+  darkAccent: string | null = accent,
+): void {
   useHeadStyle(
     STYLE_ID,
-    useMemo(() => (accent ? editorAccentCss(accent) : null), [accent]),
+    useMemo(
+      () => (accent ? editorAccentCss(accent, darkAccent ?? accent) : null),
+      [accent, darkAccent],
+    ),
   );
+}
+
+/** The two strokes a theme tints the chrome with, one per appearance; nulls when the theme has none. */
+export function themeAccentPair(
+  themeId: string | undefined,
+  strokeIn: (themeId: string, appearance: 'light' | 'dark') => string | null | undefined,
+): { light: string | null; dark: string | null } {
+  if (!themeId) return { light: null, dark: null };
+  return { light: strokeIn(themeId, 'light') ?? null, dark: strokeIn(themeId, 'dark') ?? null };
 }

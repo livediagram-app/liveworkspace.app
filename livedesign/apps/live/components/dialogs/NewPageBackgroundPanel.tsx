@@ -17,6 +17,7 @@ import { PatternButton } from '@liveworkspace/workbench/components/palette/palet
 import { ColorSwatch, PATTERNS } from '@/components/palette/palette-controls';
 import { getTheme } from '@/lib/themes';
 import { useTabStylePages } from './tab-style-pages';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // The surround's calm patterns: around pages, a busy or moving one fights them.
 const AROUND_THE_PAGES_PATTERNS: readonly BackgroundPattern[] = ['blank', 'grid', 'lines', 'graph'];
@@ -44,10 +45,14 @@ export function NewPageBackgroundPanel({
 }: {
   canvas: TabStyleCanvasPanelProps<BackgroundPattern>;
 }) {
+  const { appearance } = useAppearance();
   const pages = useTabStylePages();
   const { themeId } = pages;
   const own = pages.newPageBackground;
-  const themePresets = useMemo(() => themeBackgroundPresets(getTheme(themeId)), [themeId]);
+  const themePresets = useMemo(
+    () => themeBackgroundPresets(getTheme(themeId, appearance)),
+    [themeId, appearance],
+  );
   // The page panel's Background section, over a page of the tab's kind wearing the tab's choice.
   const sample: Page = {
     id: 'new-page',

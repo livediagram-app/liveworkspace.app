@@ -17,6 +17,7 @@ import {
 } from '@liveworkspace/index-client';
 import { indexClient } from '../../lib/index-client';
 import { workbench } from '../../bindings';
+import { useHostAppearance } from '../../hooks/ui/useHostAppearance';
 
 export const CONNECTED_PREVIEW_CACHE_MAX = 24;
 
@@ -31,12 +32,6 @@ const inflight = new Map<string, Promise<Settled>>();
 const NONE: Settled = { state: 'none' };
 const LOADING: ConnectedPreview = { state: 'loading' };
 const LOCKED: Settled = { state: 'locked' };
-
-// The reader's half: an item's picture is drawn in the appearance the page is in.
-const appearanceNow = (): 'light' | 'dark' =>
-  typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-    ? 'dark'
-    : 'light';
 
 function keep(key: string, entry: Settled) {
   settled.delete(key);
@@ -125,7 +120,8 @@ export function useConnectedPreview({
   client?: Pick<IndexClient, 'openConnection'>;
 }): ConnectedPreview {
   const { id } = connection;
-  const appearance = appearanceNow();
+  // The reader's half: an item's picture is drawn in the appearance the page is in, and drawn again when it flips.
+  const appearance = useHostAppearance();
   const key = keyOf(id, appearance);
   const [answer, setAnswer] = useState<{ key: string; entry: Settled } | null>(null);
   // The grant and client are read when it asks, so a new function from a re-render never asks again.

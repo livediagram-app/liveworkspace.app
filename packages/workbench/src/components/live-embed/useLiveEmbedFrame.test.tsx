@@ -123,6 +123,53 @@ describe('a live embed frame', () => {
     document.documentElement.classList.remove('dark');
   });
 
+  // Work Tracker 1942: a System appearance the OS flips under an open page re-themes the frame, both ways, once each.
+  it("follows the host's appearance when it flips after hello", async () => {
+    const { result } = setup(
+      {},
+      vi.fn(async () => OK),
+    );
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    say({ type: 'liveplanner:hello', v: 1 });
+    expect(posted).toHaveLength(2);
+    const themes = () =>
+      posted
+        .map((p) => p.message as { type: string; colourScheme?: string })
+        .filter((m) => m.type === 'liveplanner:theme')
+        .map((m) => m.colourScheme);
+    act(() => document.documentElement.classList.add('dark'));
+    await waitFor(() => expect(themes()).toEqual(['light', 'dark']));
+    act(() => document.documentElement.classList.remove('dark'));
+    await waitFor(() => expect(themes()).toEqual(['light', 'dark', 'light']));
+    // A class change that leaves the appearance alone sends nothing.
+    act(() => document.documentElement.classList.add('unrelated'));
+    await act(async () => {});
+    expect(themes()).toEqual(['light', 'dark', 'light']);
+    document.documentElement.classList.remove('unrelated');
+  });
+
+  it("keeps a face's own theme when the host's appearance flips", async () => {
+    const frameRef = { current: frame };
+    const { result } = renderHook(() =>
+      useLiveEmbedFrame({
+        item: ITEM,
+        active: true,
+        hostName: 'livehuddle',
+        frameRef,
+        colourScheme: 'light',
+        request: vi.fn(async () => OK),
+      }),
+    );
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    say({ type: 'liveplanner:hello', v: 1 });
+    act(() => document.documentElement.classList.add('dark'));
+    await act(async () => {});
+    expect(
+      posted.filter((p) => (p.message as { type: string }).type === 'liveplanner:theme'),
+    ).toHaveLength(1);
+    document.documentElement.classList.remove('dark');
+  });
+
   it('answers hello as its workbench, renews with a fresh ticket, and takes ended as its reason', async () => {
     let next: LiveEmbedTicket = OK;
     const request = vi.fn(async () => next);

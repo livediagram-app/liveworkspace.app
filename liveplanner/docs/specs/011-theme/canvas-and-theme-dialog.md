@@ -318,6 +318,13 @@ The editor chrome **follows the active tab's theme** so it matches the diagram y
 
 - **Accent (both modes).** The active theme's accent (its `elementStroke`) is spun into an 11-stop ramp anchored at `600` (a pale dark-theme stroke is darkened first so white-on-`600` keeps contrast) and emitted as `html:root { --color-brand-* }`, so every `brand-*` utility (buttons, rings, focus outlines) takes the theme colour.
 - **Dark mode (a darker version of the theme).** Plain dark mode is the blue-slate dark palette. The hook also emits `html.dark { --color-slate-600..950 }`, a muted-then-shaded ramp of the theme hue (the accent pulled toward neutral slate so it's a tint, not a garish saturated dark), so dark-mode panels / borders / deep backgrounds read as a dark version of the chosen theme. Only the surface stops (600–950) are retargeted; the lighter stops stay neutral so dark-mode text keeps its readable greys. The override is `.dark`-scoped, so CSS handles the mode switch with no JS detection.
+- **Both halves in one sheet.** The hook is handed the theme's stroke in its light half AND in its dark half, both
+  named outright (`getTheme(id, 'light')`, `getTheme(id, 'dark')`), never the stroke in the viewer's current
+  appearance. `html:root` carries the light half's ramp and `html.dark` the dark half's surfaces and, when it differs,
+  its ramp, so the sheet is the same whatever the appearance and CSS alone follows a flip. A stroke read in the viewer's
+  appearance was memoised on the theme id (the React Compiler cannot see the appearance store), so a System
+  appearance the OS flipped at sunset left the header, toolbars and every hover in the old half until a reload (Work
+  Tracker 1942).
 - **The tint outranks the base by selector.** Dark mode's own palette ([Colour scheme](../004-interface-design/color-scheme.md#dark-palette-steel)) also retargets `--color-brand-*` and the surface stops under `.dark`, so the hook's rules are written as `html:root` (brand) and `html.dark` (surfaces): one element-type step more specific than the base, so the theme's tint wins whatever order the stylesheets load in.
 - The `<style>` lives in `<head>` so body-portaled UI (context menus, dialogs, popovers, toasts) inherits both. The **Default** (`brand`) scheme and an unthemed tab have no `elementStroke`, so nothing is injected: the built-in brand stands (sky in light mode, Steel in dark) on the built-in surfaces. Switching tabs re-resolves it; leaving the editor removes the `<style>` so the rest of the app (Explorer, marketing) keeps the defaults.
 - The header, the tab bar and the logo opt out ([The app's chrome](#the-apps-chrome)).

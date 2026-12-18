@@ -19,6 +19,7 @@ import type { EditorPersistenceSlice } from './useEditorPersistence';
 import type { EditorActiveTabSlice } from './useEditorActiveTab';
 import type { EditorViewportSlice } from './useEditorViewport';
 import type { EditorFollowingSlice } from './useEditorFollowing';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // The edit gates (connected, read-only, loading), the active tab's commit, doors, style memory's recording
 // commits, undo and redo, and the placement helpers. A slice of useEditorState (../useEditorState.ts): it takes
@@ -144,7 +145,9 @@ export function useEditorEditing({
   // Style memory (livediagram/docs/specs/008-canvas/quick-style-panel.md): what the panel or the context menu last
   // chose per element kind, applied to the next element the user draws. The
   // style hooks below get `commit` / `tickTabs` wrapped to record into it.
-  const activeTheme = getTheme(activeTab.theme);
+  // The painted appearance: the theme half every menu, swatch and new element takes (Work Tracker 1942).
+  const { appearance } = useAppearance();
+  const activeTheme = getTheme(activeTab.theme, appearance);
   const styleMemory = useStyleMemory({ documentId, theme: activeTheme });
   const liveActiveElements = () =>
     (tabsRef.current.find((t) => t.id === activeId) ?? activeTab).elements;

@@ -47,6 +47,7 @@ import { lastPageKey } from '@liveworkspace/workbench/lib/last-page';
 import { currentPageIdNow, setCurrentPageKind } from '@/lib/current-page-kind';
 import { useLastPage } from '@liveworkspace/workbench/hooks/editor/useLastPage';
 import { textHasCaretIn, usePageSnap } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // How long a landing frame follows the chrome loading in around it, and how often it looks, ms.
 export {
@@ -197,11 +198,12 @@ export function usePagesMode(deps: {
   // The view is not this person's to snap onto a page: following someone.
   snapSuspended?: () => boolean;
 }): PagesModeView {
+  const { appearance } = useAppearance();
   const { activeTab, canEdit, commitTabs } = deps;
   const tabId = activeTab.id;
   const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.designId });
   const [chosenPage] = useState(() => createStateStore<string | null>(null));
-  const theme = getTheme(activeTab.theme);
+  const theme = getTheme(activeTab.theme, appearance);
   const shared = {
     pages: core.pages,
     focusPage: (pageId: string) => {

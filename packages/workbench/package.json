@@ -435,6 +435,7 @@
     "./hooks/persistence/useTabDrafts": "./src/hooks/persistence/useTabDrafts.ts",
     "./hooks/persistence/useTakeOfflineInPlace": "./src/hooks/persistence/useTakeOfflineInPlace.ts",
     "./hooks/ui/useCornerDocking": "./src/hooks/ui/useCornerDocking.ts",
+    "./hooks/ui/useHostAppearance": "./src/hooks/ui/useHostAppearance.ts",
     "./hooks/ui/useImageGallery": "./src/hooks/ui/useImageGallery.ts",
     "./hooks/ui/useLandscapeBars": "./src/hooks/ui/useLandscapeBars.ts",
     "./hooks/ui/usePanelDock": "./src/hooks/ui/usePanelDock.ts",

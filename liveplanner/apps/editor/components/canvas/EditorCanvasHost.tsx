@@ -211,7 +211,7 @@ export function EditorCanvasHost() {
 
   // Object props the canvas boundary compares by identity (docs/specs/008-canvas/canvas-performance.md
   // "The canvas re-renders only for what it shows"): new only when their data changes.
-  const activeTheme = getTheme(activeTab.theme);
+  const activeTheme = getTheme(activeTab.theme, appearance);
   // The Canvas's props by panel, each read from EditorContext beside its own code.
   const menuProps = useCanvasMenuProps();
   const threadProps = useCanvasThreadProps();

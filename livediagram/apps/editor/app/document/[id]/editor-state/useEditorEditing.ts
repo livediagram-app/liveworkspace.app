@@ -17,6 +17,7 @@ import type { EditorCommentsSlice } from './useEditorComments';
 import type { EditorModesSlice } from './useEditorModes';
 import type { EditorViewportSlice } from './useEditorViewport';
 import type { EditorFollowingSlice } from './useEditorFollowing';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // The edit gates (locked, connected, read-only, loading) and the active tab's commit, with style memory's
 // recording commits. A slice of useEditorState (../useEditorState.ts): it takes the slices composed before it
@@ -185,7 +186,9 @@ export function useEditorEditing({
   // Style memory (docs/specs/008-canvas/quick-style-panel.md): what the panel or the context menu last
   // chose per element kind, applied to the next element the user draws. The
   // style hooks below get `commit` / `tickTabs` wrapped to record into it.
-  const activeTheme = getTheme(activeTab.theme);
+  // The painted appearance: the theme half every menu, swatch and new element takes (Work Tracker 1942).
+  const { appearance } = useAppearance();
+  const activeTheme = getTheme(activeTab.theme, appearance);
   const styleMemory = useStyleMemory({
     documentId,
     theme: activeTheme,
