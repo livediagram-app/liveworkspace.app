@@ -640,7 +640,12 @@ holds for that person:
   call. The app drops what it keeps for the person and takes their name off each item: their id becomes
   `deleted` and the name kept beside it becomes "Deleted account" (`@liveworkspace/index-app`,
   `anonymiseJson`), and their comment reactions (found by the reaction person each one stores) read "Deleted
-  account" too. The notices go when the app confirms. An app that answers anything else is asked
+  account" too. A comment that `@`-mentions them (its `mentions` list naming their id) loses the mention: each whole
+  `@<name>` or `@<handle>` of that entry in its text reads `@Deleted account` or `@deleted-account`, and the entry
+  takes that name and handle (`scrubMentions` in `@liveworkspace/model-core/comment-mentions`, the scanner the
+  index uses on `latest_text`), so the app's next push can't bring the mention back. A plain name with no `@`, a
+  namesake's included, is left. If the app's own drop fails (the Community service down, say), it answers `503` and
+  is asked again. The notices go when the app confirms. An app that answers anything else is asked
   again an hour later, and given up on after a week.
 - **Their guest days too** (Work Tracker 1241): what they left as a guest before they signed in (comments, reactions,
   a meeting visit) is recorded under the guest's id, or a key made from it, which the merge never rewrote
