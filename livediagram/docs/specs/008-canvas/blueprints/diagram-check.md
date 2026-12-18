@@ -18,6 +18,9 @@ Scope, by file:
 | `apps/editor/components/diagram-check/DiagramCheckPanel.tsx`                  | Binds the view to the editor context                                                           |
 | `apps/editor/components/diagram-check/DiagramCheckTool.tsx`                   | The view: summary, Looks good, rows, Suggestions, fixes, saves                                 |
 | `apps/editor/components/diagram-check/CheckFindingRow.tsx`, `AltTextForm.tsx` | One row; the description field                                                                 |
+| `apps/editor/components/diagram-check/CheckPeekBar.tsx`                       | A phone's peek: the finding and Show List                                                      |
+| `apps/editor/lib/view-band.ts`                                                | `bandBeside`: the strip of the canvas a panel leaves free                                      |
+| `../packages/workbench/src/components/chrome/ChromeToolsMenu.tsx`             | `hug`: a tool only its body's height in a phone's drawer                                       |
 | `apps/editor/components/diagram-check/alt-text-client.ts`                     | The picture scaled to a JPEG, and the api call                                                 |
 | `apps/editor/hooks/canvas/useTabCanvas.ts`                                    | `setTabDescription`: one `commitTabs` step                                                     |
 | `apps/editor/components/canvas/Canvas.tsx`                                    | The canvas region's `aria-description` from `Tab.description`                                  |
@@ -57,6 +60,11 @@ Scope, by file:
   `below:` Move Apart, `inside:` Move Inside; `rm X` only for `arrow-dangling` Delete; `layout …` Tidy Up. A line with
   `<`, `, or ` or `; ` needs a person's words: no button, the advice line instead. `edge-crossings` with no
   mechanical line gets Tidy Up.
+- **Showing a row**: `reveal(bounds, finding)` centres with `scrollIntoView(..., { center: true, avoid })`. On a wide
+  screen `avoid` is the Tools panel's rect (`[data-tools-popover]`) and the band is `bandBeside`'s largest free strip.
+  On a phone the panel first sets the peek (`setDiagramCheckPeek(key)`), the item republishes with `stepAside`, Tools
+  hides, `CheckPeekBar` shows at the foot, and `avoid` is the foot's `PEEK_ROOM_PX`. Show List or Escape clears the peek;
+  leaving the tool or a wide screen clears it too.
 - **Describe**: one form open at a time (`describing` key). Save on a picture is one `commitElements` setting
   `cleanImageAlt(text)` (removing `alt` when empty); on the tab, `setTabDescription(text)`.
 
@@ -144,6 +152,7 @@ problem', many: 'drawing problems', tone: 'amber' }`, `keepOpen`, `help` → `di
 | `CHECK_SETTLE_MS`       | 600   | `diagram-check-store.ts`        |
 | `CHECK_IDLE_TIMEOUT_MS` | 1000  | `diagram-check-store.ts`        |
 | `CHECK_BUDGET_CPU_MS`   | 70    | `performance.test.ts`           |
+| `PEEK_ROOM_PX`          | 168   | `CheckPeekBar.tsx`              |
 | `CHECK_NAME_MAX`        | 32    | `explain.ts`                    |
 | `TAB_DESCRIPTION_MAX`   | 250   | `tab-description.ts`            |
 | `ALT_PICTURE_MAX_EDGE`  | 768   | `api-schema/src/ai-alt-text.ts` |

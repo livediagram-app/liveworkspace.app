@@ -30,7 +30,8 @@ export type DiagramCheckActions = {
   commitElements: (map: (els: Element[]) => Element[]) => void;
   setTabDescription: (text: string) => void;
   select: (ids: readonly string[]) => void;
-  reveal: (bounds: { x: number; y: number; w: number; h: number }) => void;
+  /** Brings `bounds` into the part of the canvas in sight; `finding` is the row pressed (a phone peeks at it). */
+  reveal: (bounds: { x: number; y: number; w: number; h: number }, finding: CheckFinding) => void;
   /** Runs a fix line on the tab: its elements after, or null when it no longer applies. */
   applyFix: (tab: Tab, line: string) => Promise<Element[] | null>;
   /** Write with AI for a picture or the tab, or null where it is not offered. */
@@ -86,7 +87,7 @@ export function DiagramCheckTool({ actions }: { actions: DiagramCheckActions }) 
     const els = tab.elements.filter((el) => ids.has(el.id));
     if (els.length === 0) return;
     select(els.map((el) => el.id));
-    reveal(contentBounds(els, undefined, tab.elements));
+    reveal(contentBounds(els, undefined, tab.elements), finding);
   };
 
   const fix = async (finding: CheckFinding) => {

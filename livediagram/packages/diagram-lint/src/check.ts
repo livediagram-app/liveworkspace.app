@@ -47,7 +47,7 @@ function pictureFindings(visible: readonly Element[]): CheckFinding[] {
       key: `image-alt:${el.id}`,
       severity: 'warning',
       text: alt
-        ? `A picture is described only by its file name, ${alt}.`
+        ? `A picture is described only by its file name, "${alt}".`
         : 'A picture has no alt text.',
       elementIds: [el.id],
       fix: null,

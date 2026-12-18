@@ -97,3 +97,29 @@ export function useDiagramCheckRunner(tab: Tab | null): void {
     };
   }, [tab]);
 }
+
+// The finding a phone is peeking at (diagram-check.md "On a phone"): Tools steps aside so the canvas shows it, and a
+// small bar at the foot holds the finding and the way back. Null: the list shows.
+let peeking: string | null = null;
+const peekListeners = new Set<() => void>();
+
+/** Peeks at the finding with this key, or back to the list with null. */
+export function setDiagramCheckPeek(key: string | null): void {
+  if (key === peeking) return;
+  peeking = key;
+  peekListeners.forEach((l) => l());
+}
+
+const subscribePeek = (l: () => void) => {
+  peekListeners.add(l);
+  return () => void peekListeners.delete(l);
+};
+
+/** The key of the finding being peeked at, or null. */
+export function useDiagramCheckPeek(): string | null {
+  return useSyncExternalStore(
+    subscribePeek,
+    () => peeking,
+    () => null,
+  );
+}

@@ -204,7 +204,10 @@ describe('DiagramCheckTool', () => {
     render(<DiagramCheckTool actions={actions} />);
     fireEvent.click(screen.getByRole('button', { name: 'Problem: Orders overlaps Payments.' }));
     expect(actions.select).toHaveBeenCalledWith(['a', 'b']);
-    expect(actions.reveal).toHaveBeenCalledWith({ x: 0, y: 0, w: 400, h: 50 });
+    expect(actions.reveal).toHaveBeenCalledWith(
+      { x: 0, y: 0, w: 400, h: 50 },
+      expect.objectContaining({ key: 'two' }),
+    );
   });
 
   it('does nothing for a row whose elements are all gone', () => {

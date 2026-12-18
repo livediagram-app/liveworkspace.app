@@ -14,8 +14,8 @@ one press.
 
 - A tool in the footer's **Tools**, category **Organise**
   ([footer-tools-menu.md](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md) "The grid, in four
-  categories"), after Tidy Up and Layers, named **Diagram Check**, its line "Find and fix drawing problems on this
-  tab." Its glyph is a clipboard with a tick. It is not pinned by default; it can be pinned like any tool.
+  categories"), after Tidy Up and Layers, named **Diagram Check**, its line "Find and fix drawing problems." (one line
+  beside the Help and close pill, as the other tools' lines are). Its glyph is a clipboard with a tick. It is not pinned by default; it can be pinned like any tool.
 - **Diagram mode only**, as Tidy Up is ([Layout cleanup](layout-cleanup.md) "The Tidy Up button"): Draw's sketches and
   Workshop's boards are shaped by their design, not by a graph's rules.
 - **An Editor's only.** A Participant, a Viewer, a Community visitor, an embed and a one-tab link's frame never see it,
@@ -53,11 +53,16 @@ From top to bottom, under Tools' band (its title **Diagram Check**, its line the
    no tick). Suggestions, when there are any, still follow it.
 2. **Problems**, errors first, then warnings, in the lint's order. Each is a row:
    - a small severity mark (a red dot for an error, amber for a warning),
-   - **one sentence in people's words**, naming elements by their labels ("The arrow from Orders to Bus passes behind
-     Payments."), never a lint code, a ref or an id. An element with no label is named by its kind ("an unnamed
+   - **one sentence in people's words**, naming elements by their labels in quotes, so a label reads as a name and not
+     as words of the sentence ("The arrow from "Orders" to "Bus passes" passes behind "Payments"."), never a lint code,
+     a ref or an id. An element with no label is named by its kind ("an unnamed
      square"); a long label is cut to `CHECK_NAME_MAX` (32) characters with an ellipsis,
    - on the right, its **Fix** button when the finding has a mechanical fix (below), or **Tidy Up** for a tangle.
-     Pressing the row's text selects the elements it names and brings them into view.
+     Pressing the row's text selects the elements it names and centres them in the part of the canvas in sight: beside
+     the Tools panel on a wide screen, never under it.
+   - **On a phone** Tools hugs its list (it takes only the height it needs, footer-tools-menu.md "Hugging its body on a
+     phone"), and pressing a row's text steps Tools aside to a **peek**: a bar at the foot with the finding's sentence
+     and **Show List**, the elements centred in the canvas above it. Show List (or Escape) brings the list back.
 3. **Suggestions**, the lint's info findings (a duplicate label, an arrow against the flow, a drawing far wider than
    tall, a colour off the theme, a frame whose arrows mostly cross it) and the tab description below: one collapsed
    group, **Suggestions (3)**, under the problems. It opens in place; its rows work as problems' do.
@@ -130,8 +135,9 @@ Save. Nothing is written until Save; Save is one undo step and syncs.
 - The tool's list is a `list` of findings. Tab moves through the rows' text buttons and their Fix buttons in reading
   order; Up and Down move between rows' text buttons; Home and End go to the first and last. The Suggestions toggle is
   a button with `aria-expanded`.
-- Each row's text button is named by its sentence, with its severity first ("Problem: the arrow from Orders to Bus
-  passes behind Payments."); a Fix button by its action and what it acts on ("Reroute the arrow from Orders to Bus").
+- Each row's text button is named by its sentence, with its severity first ("Problem: the arrow from "Orders" to
+  "Bus" passes behind "Payments"."); a Fix button by its action and what it acts on ("Reroute the arrow from "Orders"
+  to "Bus"").
 - The summary line is a polite live region: a change in the counts while the tool is open is read out.
 
 ## Telemetry

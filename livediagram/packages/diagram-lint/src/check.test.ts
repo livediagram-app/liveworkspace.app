@@ -35,9 +35,9 @@ describe('checkTab', () => {
     expect(check.problems).toEqual([]);
     expect(check.suggestions.map((s) => s.key)).toEqual(['tab-description']);
     expect(check.suggestions[0]!.alt).toEqual({ target: 'tab' });
-    expect(checkTab({ elements: clean, description: 'Orders go to billing' }).suggestions).toEqual(
-      [],
-    );
+    expect(
+      checkTab({ elements: clean, description: '"Orders" go to billing' }).suggestions,
+    ).toEqual([]);
   });
 
   it('a messy tab lists problems in people words, errors first, with their fixes', () => {
@@ -49,7 +49,7 @@ describe('checkTab', () => {
     const check = checkTab({ elements: messy, description: 'x' });
     expect(check.problems.length).toBeGreaterThan(0);
     expect(check.problems[0]!.severity).toBe('error');
-    expect(check.problems[0]!.text).toBe('Orders overlaps Billing.');
+    expect(check.problems[0]!.text).toBe('"Orders" overlaps "Billing".');
     expect(check.problems[0]!.fix).toMatchObject({ kind: 'edit', action: 'MoveApart' });
     expect(problemCount(check)).toBe(check.problems.length);
   });
@@ -62,7 +62,7 @@ describe('checkTab', () => {
     const alts = check.problems.filter((p) => p.alt);
     expect(alts.map((p) => p.elementIds[0])).toEqual(['p1', 'p2']);
     expect(alts[0]!.text).toBe('A picture has no alt text.');
-    expect(alts[1]!.text).toBe('A picture is described only by its file name, IMG_2041.JPG.');
+    expect(alts[1]!.text).toBe('A picture is described only by its file name, "IMG_2041.JPG".');
     expect(alts[1]!.alt).toEqual({ target: 'image', elementId: 'p2', current: 'IMG_2041.JPG' });
   });
 
@@ -83,7 +83,7 @@ describe('checkTab', () => {
       arrow('ab', 'a', 'b'),
     ];
     const check = checkTab({ elements: dupes, description: 'x' });
-    expect(check.suggestions.some((s) => s.text === '2 boxes share the label Same.')).toBe(true);
+    expect(check.suggestions.some((s) => s.text === '2 boxes share the label "Same".')).toBe(true);
     expect(problemCount(check)).toBe(0);
   });
 });

@@ -88,7 +88,10 @@ function kindWords(el: Element): string {
   }
 }
 
-/** How a sentence names an element: its label, else "an unnamed square"; an arrow by what it joins. */
+/** A label as a sentence names it: in quotes, so it reads as a name ("Bus passes"), not as words of the sentence. */
+const quoted = (label: string) => `"${label}"`;
+
+/** How a sentence names an element: its label in quotes, else "an unnamed square"; an arrow by what it joins. */
 export function nameOf(
   el: Element | undefined,
   byId: ReadonlyMap<string | undefined, Element>,
@@ -101,11 +104,11 @@ export function nameOf(
     const label = labelOf(el);
     if (from && to && from.type !== 'arrow' && to.type !== 'arrow')
       return `the arrow from ${nameOf(from, byId)} to ${nameOf(to, byId)}`;
-    if (label) return `the arrow labelled ${label}`;
+    if (label) return `the arrow labelled ${quoted(label)}`;
     return 'an arrow';
   }
   const label = labelOf(el);
-  if (label) return label;
+  if (label) return quoted(label);
   return `an unnamed ${kindWords(el)}`;
 }
 
@@ -328,7 +331,9 @@ function labelOverflowWords(
   }
   if (m.includes(' word "')) {
     const word = between(m, ' word "', '" breaks');
-    return { text: sentence(`${A} is narrower than the word ${word}, which breaks mid-word`) };
+    return {
+      text: sentence(`${A} is narrower than the word ${quoted(word)}, which breaks mid-word`),
+    };
   }
   if (m.endsWith('heading is wider than its box'))
     return { text: sentence(`The heading of ${A} is wider than its box`) };

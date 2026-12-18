@@ -121,6 +121,9 @@ export type ChromeToolsItem = {
   // A tool working on the canvas from a bar of its own (Walkthroughs picking what to hide): Tools stays open, its view
   // kept, but steps out of sight and takes no presses until the mark clears (footer-tools-menu.md "Stepping aside").
   stepAside?: boolean;
+  // A tool that works beside the canvas (livediagram's Diagram Check): in a phone's drawer only its body's height, not
+  // the list's floor (footer-tools-menu.md "Hugging its body on a phone").
+  hug?: boolean;
   /** The tool's own view, drawn inside Tools (pressing the row calls this, not `onSelect`). */
   view?: (ctx: ToolViewContext) => ReactNode;
   /** What it needs before it works, in order: "Sign In" for a tool that needs an account, "Sync Plan" (the app's own
@@ -694,7 +697,7 @@ export function ChromeToolsMenu({
                 // The list is its icons' height (Thomas, 2026-12-09), and each tool the height its body needs (2026-12-18).
                 // A phone's drawer keeps its own floor and its 85% cap.
                 className={`relative flex max-h-[inherit] flex-1 flex-col [border-radius:inherit] [color-scheme:light] dark:[color-scheme:dark] ${
-                  view && sheet ? 'min-h-[min(500px,calc(100dvh-2rem))]' : ''
+                  view && sheet && !active?.hug ? 'min-h-[min(500px,calc(100dvh-2rem))]' : ''
                 }`}
                 style={HERO_TOKEN_STYLE}
               >
@@ -733,8 +736,8 @@ export function ChromeToolsMenu({
                       tall={claimed?.size === '3xl'}
                       // Every tool takes only the height its body needs, however it was opened, never the list's or one shared
                       // height (Thomas, 2026-12-18). A phone's drawer keeps the list's floor.
-                      floorPx={sheet ? listPx : null}
-                      fit={!sheet}
+                      floorPx={sheet && !active.hug ? listPx : null}
+                      fit={!sheet || !!active.hug}
                       waiting={waiting}
                       slotRef={view.slot != null ? slotRef : undefined}
                     >

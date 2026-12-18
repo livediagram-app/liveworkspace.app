@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@livediagram/document';
@@ -40,7 +40,8 @@ vi.mock('@liveworkspace/workbench/components/chrome/tools-door', () => ({
   requestToolsView: vi.fn(),
 }));
 const store = vi.hoisted(() => ({ value: null as unknown, ran: [] as unknown[] }));
-vi.mock('./diagram-check-store', () => ({
+vi.mock('./diagram-check-store', async (load) => ({
+  ...(await load<Record<string, unknown>>()),
   useDiagramCheck: () => store.value,
   useDiagramCheckRunner: (tab: unknown) => store.ran.push(tab),
   recheckNow: vi.fn(),
@@ -66,6 +67,9 @@ vi.mock('./DiagramCheckTool', () => ({
 
 import { pictureForAi, writeAltText } from './alt-text-client';
 import { DiagramCheckPanel, LOCKED_NOTICE } from './DiagramCheckPanel';
+import type { CheckFinding } from '@livediagram/diagram-lint';
+import { PEEK_GONE } from './CheckPeekBar';
+import { setDiagramCheckPeek } from './diagram-check-store';
 import type { DiagramCheckActions } from './DiagramCheckTool';
 import { useDiagramCheckTool } from './useDiagramCheckTool';
 
@@ -93,6 +97,15 @@ afterEach(() => {
 const last = () => door.published[door.published.length - 1]!;
 
 describe('useDiagramCheckTool', () => {
+  it('hugs its body on a phone, and steps Tools aside while a phone peeks', () => {
+    renderHook(() => useDiagramCheckTool({ offered: true, tab }));
+    expect(last().items[0]).toMatchObject({ hug: true, stepAside: false });
+    act(() => setDiagramCheckPeek('p0'));
+    expect(last().items[0]).toMatchObject({ stepAside: true });
+    act(() => setDiagramCheckPeek(null));
+    expect(last().items[0]).toMatchObject({ stepAside: false });
+  });
+
   it('offers the row in Organise, counting problems and never suggestions', () => {
     store.value = check(3, 5);
     renderHook(() => useDiagramCheckTool({ offered: true, tab }));
@@ -152,9 +165,56 @@ describe('DiagramCheckPanel', () => {
     actions().select(['a', 'b']);
     expect(e.setSelectedId).toHaveBeenLastCalledWith(null);
     expect(e.setMultiSelectedIds).toHaveBeenLastCalledWith(new Set(['a', 'b']));
-    actions().reveal({ x: 1, y: 2, w: 3, h: 4 });
-    expect(e.scrollIntoView).toHaveBeenCalledWith(1, 2, 3, 4, { center: true });
+    actions().reveal({ x: 1, y: 2, w: 3, h: 4 }, { key: 'k' } as CheckFinding);
+    // No Tools panel on screen here: nothing to keep clear of.
+    expect(e.scrollIntoView).toHaveBeenCalledWith(1, 2, 3, 4, { center: true, avoid: undefined });
     expect(actions().blocked).toBeNull();
+  });
+
+  it('centres beside the Tools panel on a wide screen', () => {
+    const e = editor();
+    ctx.value = e;
+    const panel = document.createElement('div');
+    panel.setAttribute('data-tools-popover', '');
+    panel.getBoundingClientRect = () =>
+      ({ left: 600, top: 300, right: 1000, bottom: 800, width: 400, height: 500 }) as DOMRect;
+    document.body.append(panel);
+    try {
+      render(<DiagramCheckPanel />);
+      actions().reveal({ x: 1, y: 2, w: 3, h: 4 }, { key: 'k' } as CheckFinding);
+      expect(e.scrollIntoView).toHaveBeenCalledWith(1, 2, 3, 4, {
+        center: true,
+        avoid: { left: 600, top: 300, right: 1000, bottom: 800 },
+      });
+    } finally {
+      panel.remove();
+    }
+  });
+
+  it('on a phone, peeks: Tools steps aside, a bar holds the finding, Show List and Escape bring the list back', () => {
+    const e = editor();
+    ctx.value = e;
+    const finding = { key: 'p0', text: '"Cart" overlaps "Checkout".' } as CheckFinding;
+    store.value = { tabId: 't1', check: { empty: false, problems: [finding], suggestions: [] } };
+    render(<DiagramCheckPanel sheet />);
+    act(() => actions().reveal({ x: 1, y: 2, w: 3, h: 4 }, finding));
+    const [, , , , opts] = e.scrollIntoView.mock.calls[0]! as [
+      number,
+      number,
+      number,
+      number,
+      { avoid: { top: number } },
+    ];
+    expect(opts.avoid.top).toBe(window.innerHeight - 168);
+    expect(screen.getByRole('region', { name: 'Diagram Check' }).textContent).toContain(
+      finding.text,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Show List' }));
+    expect(screen.queryByRole('region', { name: 'Diagram Check' })).toBeNull();
+    act(() => actions().reveal({ x: 1, y: 2, w: 3, h: 4 }, { key: 'gone' } as CheckFinding));
+    expect(screen.getByRole('region', { name: 'Diagram Check' }).textContent).toContain(PEEK_GONE);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('region', { name: 'Diagram Check' })).toBeNull();
   });
 
   it('says a locked tab is locked', () => {

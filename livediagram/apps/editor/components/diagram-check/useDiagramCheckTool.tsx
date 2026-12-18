@@ -12,7 +12,7 @@ import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { Tab } from '@livediagram/document';
-import { useDiagramCheck, useDiagramCheckRunner } from './diagram-check-store';
+import { useDiagramCheck, useDiagramCheckPeek, useDiagramCheckRunner } from './diagram-check-store';
 
 /** A clipboard with a tick: a check list, apart from Tidy Up's brush. */
 export const DiagramCheckIcon = /* @__PURE__ */ lucideGlyph(lucideClipboardCheck, 16);
@@ -34,6 +34,8 @@ export type DiagramCheckToolInput = {
 export function useDiagramCheckTool({ offered, tab }: DiagramCheckToolInput): void {
   useDiagramCheckRunner(offered ? tab : null);
   const checked = useDiagramCheck();
+  // A phone peeking at a row's elements: Tools steps aside, the peek bar holding the way back.
+  const peeking = useDiagramCheckPeek() !== null;
   // Errors and warnings, never suggestions. A check of another tab (the one before a switch) counts nothing until
   // this one's arrives. (The lint's own problemCount is not imported here: it would pull the lint into the page.)
   const problems = checked && checked.tabId === tab.id ? checked.check.problems.length : 0;
@@ -45,11 +47,14 @@ export function useDiagramCheckTool({ offered, tab }: DiagramCheckToolInput): vo
               id: DIAGRAM_CHECK_TOOL_ID,
               group: 'canvas',
               label: 'Diagram Check',
-              description: 'Find and fix drawing problems on this tab.',
+              description: 'Find and fix drawing problems.',
               icon: <DiagramCheckIcon size={16} />,
               onSelect: () => {},
               // Fixes happen on the canvas behind it: closed by hand.
               keepOpen: true,
+              stepAside: peeking,
+              // In a phone's drawer only as tall as its list: the canvas stays in sight above it.
+              hug: true,
               help: <HelpArticleLink article="diagramCheck" variant="header" />,
               count: {
                 value: problems,
@@ -57,15 +62,15 @@ export function useDiagramCheckTool({ offered, tab }: DiagramCheckToolInput): vo
                 many: 'drawing problems',
                 tone: 'amber',
               },
-              view: () => (
+              view: ({ sheet }) => (
                 <Suspense fallback={<ToolSkeleton label="Loading Diagram Check" />}>
-                  <DiagramCheckPanel />
+                  <DiagramCheckPanel sheet={sheet} />
                 </Suspense>
               ),
             },
           ]
         : NONE,
-    [offered, problems],
+    [offered, problems, peeking],
   );
   usePublishToolsItems(DIAGRAM_CHECK_TOOL_ID, items);
 }

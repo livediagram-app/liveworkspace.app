@@ -310,6 +310,9 @@ between tools, never in a modal of its own on top of the editor.
   picking what to hide) marks itself `stepAside`: Tools stays open, its view and state kept, but is drawn out of sight
   (`visibility: hidden`, so it takes no press and no focus) until the tool clears the mark. A `stepAside` tool is also
   kept open, as `keepOpen`'s are.
+- **Hugging its body on a phone** (livediagram's Diagram Check). A tool that works beside the canvas marks itself
+  `hug`: in a phone's drawer it takes only the height its body needs, not the list's floor, so the drawer leaves as
+  much of the canvas in sight as it can. Off a phone every tool already takes its body's height.
 - **Motion** (owner, 2026-11-17; Thomas, 2026-12-18). Off a phone the list and a tool are two panels: going into a tool
   the list fades out as the tool fades in, and back the same, with no slide and no change of size between them (a React View
   Transition of type `tools-swap`, `useToolsCrossFade`, styled in the workbench's `tools-swap.css`, its two pictures

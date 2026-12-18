@@ -158,7 +158,7 @@ describe('explainFindings: every code in plain words', () => {
   it.each(LINT_CODES)('%s: a sentence with names, never a code or a ref', (code) => {
     const f = EVERY[code];
     const out = one(f);
-    expect(out.text).toMatch(/^[A-Z0-9].*\.$/);
+    expect(out.text).toMatch(/^["A-Z0-9].*\.$/);
     expect(out.text).not.toContain(code);
     expect(out.text).not.toContain('→');
     expect(out.text).not.toContain('->');
@@ -171,13 +171,13 @@ describe('explainFindings: every code in plain words', () => {
 
   it('box-overlap names both boxes and moves the second apart', () => {
     const out = one(EVERY['box-overlap']);
-    expect(out.text).toBe('Orders overlaps Payments.');
+    expect(out.text).toBe('"Orders" overlaps "Payments".');
     expect(out.elementIds).toEqual(['orders', 'pay']);
     expect(out.fix).toEqual({
       kind: 'edit',
       action: 'MoveApart',
       line: 'move pay right-of:orders',
-      subject: 'Payments',
+      subject: '"Payments"',
     });
   });
 
@@ -189,19 +189,19 @@ describe('explainFindings: every code in plain words', () => {
 
   it('arrow-behind-box names the arrow by its ends and reroutes it', () => {
     const out = one(EVERY['arrow-behind-box']);
-    expect(out.text).toBe('The arrow from Orders to Event Bus passes behind Payments.');
+    expect(out.text).toBe('The arrow from "Orders" to "Event Bus" passes behind "Payments".');
     expect(out.elementIds).toEqual(['ob', 'pay']);
     expect(out.fix).toMatchObject({
       kind: 'edit',
       action: 'Reroute',
-      subject: 'the arrow from Orders to Event Bus',
+      subject: 'the arrow from "Orders" to "Event Bus"',
     });
     expect(out.advice).toBeUndefined();
   });
 
   it('arrow-behind-box with no clear style moves the box instead', () => {
     const out = one({ ...EVERY['arrow-behind-box'], fix: 'move pay by=0,120' });
-    expect(out.fix).toMatchObject({ kind: 'edit', action: 'Move', subject: 'Payments' });
+    expect(out.fix).toMatchObject({ kind: 'edit', action: 'Move', subject: '"Payments"' });
   });
 
   it('edge-crossings counts the crossings and offers Tidy Up', () => {
@@ -221,7 +221,7 @@ describe('explainFindings: every code in plain words', () => {
 
   it('edge-overlap says on top of each other, or side by side', () => {
     expect(one(EVERY['edge-overlap']).text).toBe(
-      'The arrow from Orders to Event Bus and the arrow from Payments to Event Bus run on top of each other.',
+      'The arrow from "Orders" to "Event Bus" and the arrow from "Payments" to "Event Bus" run on top of each other.',
     );
     expect(
       one({ ...EVERY['edge-overlap'], message: 'x and y run side by side for 90 px' }).text,
@@ -231,7 +231,9 @@ describe('explainFindings: every code in plain words', () => {
 
   it('label-collision says what the label overlaps and how short it should be', () => {
     const out = one(EVERY['label-collision']);
-    expect(out.text).toBe('The label on the arrow from Orders to Event Bus overlaps Payments.');
+    expect(out.text).toBe(
+      'The label on the arrow from "Orders" to "Event Bus" overlaps "Payments".',
+    );
     expect(out.advice).toBe('Shorten its label to 9 characters or fewer.');
     expect(out.fix).toBeNull();
   });
@@ -246,7 +248,7 @@ describe('explainFindings: every code in plain words', () => {
       ),
     );
     expect(out.text).toBe(
-      'The label on the arrow from Orders to Event Bus is crossed by the arrow from Payments to Event Bus.',
+      'The label on the arrow from "Orders" to "Event Bus" is crossed by the arrow from "Payments" to "Event Bus".',
     );
     expect(out.fix).toMatchObject({ action: 'MoveLabel' });
   });
@@ -261,7 +263,7 @@ describe('explainFindings: every code in plain words', () => {
       ),
     );
     expect(out.text).toBe(
-      'The label on the arrow from Orders to Event Bus overlaps the label on the arrow from Payments to Event Bus.',
+      'The label on the arrow from "Orders" to "Event Bus" overlaps the label on the arrow from "Payments" to "Event Bus".',
     );
   });
 
@@ -274,13 +276,13 @@ describe('explainFindings: every code in plain words', () => {
         `set ${ref('actor1')} textAlignY=bottom`,
       ),
     );
-    expect(out.text).toBe('The name of Customer is written over its figure.');
+    expect(out.text).toBe('The name of "Customer" is written over its figure.');
     expect(out.fix).toMatchObject({ action: 'MoveName' });
   });
 
   it('label-overflow: lines, a word, a heading, a card title and a card body', () => {
     expect(one(EVERY['label-overflow']).text).toBe(
-      'The text in Orders does not fit: it needs 4 lines and has room for 2.',
+      'The text in "Orders" does not fit: it needs 4 lines and has room for 2.',
     );
     expect(one(EVERY['label-overflow']).fix).toMatchObject({ action: 'SmallerText' });
     const long = one({
@@ -298,7 +300,7 @@ describe('explainFindings: every code in plain words', () => {
       ),
     );
     expect(word.text).toBe(
-      'Orders is narrower than the word Reconciliation, which breaks mid-word.',
+      '"Orders" is narrower than the word "Reconciliation", which breaks mid-word.',
     );
     expect(word.fix).toMatchObject({ action: 'Widen', line: 'set orders width=180' });
     expect(
@@ -310,7 +312,7 @@ describe('explainFindings: every code in plain words', () => {
           'set core width=300',
         ),
       ).text,
-    ).toBe('The heading of Core Services is wider than its box.');
+    ).toBe('The heading of "Core Services" is wider than its box.');
     const card = ref('card1');
     expect(
       one(
@@ -321,11 +323,11 @@ describe('explainFindings: every code in plain words', () => {
           `set ${card} width=220`,
         ),
       ).text,
-    ).toBe('The title and subtitle on Billing is cut short.');
+    ).toBe('The title and subtitle on "Billing" is cut short.');
     const body = one(
       finding('label-overflow', ['card1'], `${card} body cut short`, `set ${card} height=140`),
     );
-    expect(body.text).toBe('The description on Billing is cut off at its foot.');
+    expect(body.text).toBe('The description on "Billing" is cut off at its foot.');
     expect(body.fix).toMatchObject({ action: 'MakeTaller' });
   });
 
@@ -338,25 +340,25 @@ describe('explainFindings: every code in plain words', () => {
 
   it('group-escape moves the member inside', () => {
     const out = one(EVERY['group-escape']);
-    expect(out.text).toBe('Event Bus sticks out of Core Services.');
+    expect(out.text).toBe('"Event Bus" sticks out of "Core Services".');
     expect(out.fix).toMatchObject({ action: 'MoveInside' });
   });
 
   it('group-split-edges counts the arrows', () => {
     expect(one(EVERY['group-split-edges']).text).toBe(
-      '12 of the 13 arrows of Core Services cross its border.',
+      '12 of the 13 arrows of "Core Services" cross its border.',
     );
     expect(one(EVERY['group-split-edges']).fix).toBeNull();
   });
 
   it('duplicate-label quotes the label once', () => {
-    expect(one(EVERY['duplicate-label']).text).toBe('2 boxes share the label Orders.');
+    expect(one(EVERY['duplicate-label']).text).toBe('2 boxes share the label "Orders".');
   });
 
   it('flow-backwards has advice, no fix (a rewire changes the meaning)', () => {
     const out = one(EVERY['flow-backwards']);
     expect(out.text).toBe(
-      'The arrow from Payments to Event Bus points against the flow of the diagram.',
+      'The arrow from "Payments" to "Event Bus" points against the flow of the diagram.',
     );
     expect(out.fix).toBeNull();
   });
@@ -373,13 +375,13 @@ describe('explainFindings: every code in plain words', () => {
 
   it('colour-on-themed names the fields and hands colour back to the theme', () => {
     const out = one(EVERY['colour-on-themed']);
-    expect(out.text).toBe("Orders uses its own fill and border rather than the theme's.");
+    expect(out.text).toBe(`"Orders" uses its own fill and border rather than the theme's.`);
     expect(out.fix).toMatchObject({ action: 'UseTheme', line: 'set orders fill= stroke=' });
   });
 
   it('text-overflow moves the second text below', () => {
     const out = one(EVERY['text-overflow']);
-    expect(out.text).toBe('Orders is printed over Payments.');
+    expect(out.text).toBe('"Orders" is printed over "Payments".');
     expect(out.fix).toMatchObject({ action: 'MoveApart' });
   });
 });
@@ -413,7 +415,8 @@ describe('names', () => {
         refs: [computeRefs(['x']).refOf('x')],
       })),
     )[0]!;
-    const name = out.text.slice(0, out.text.indexOf(' has no arrows'));
+    // The name in its quotes.
+    const name = out.text.slice(1, out.text.indexOf('" has no arrows'));
     expect(name.length).toBeLessThanOrEqual(CHECK_NAME_MAX);
     expect(name.endsWith('…')).toBe(true);
   });
@@ -430,7 +433,7 @@ describe('names', () => {
     const r = computeRefs(['f']).refOf('f');
     const f = finding('flow-backwards', [], `${r} points up`, 'x');
     expect(explainFindings({ elements: els }, [{ ...f, refs: [r] }])[0]!.text).toMatch(
-      /^The arrow labelled retry/,
+      /^The arrow labelled "retry"/,
     );
     const bare = [{ ...free, label: '' } as Element];
     expect(explainFindings({ elements: bare }, [{ ...f, refs: [r] }])[0]!.text).toMatch(
@@ -486,13 +489,13 @@ describe('odd messages still read', () => {
 
   it('a colour finding that names no field says colour', () => {
     expect(one({ ...EVERY['colour-on-themed'], message: 'orders is off theme' }).text).toBe(
-      "Orders uses its own colour rather than the theme's.",
+      `"Orders" uses its own colour rather than the theme's.`,
     );
   });
 
   it('a label collision naming nothing it hits still reads', () => {
     expect(one(finding('label-collision', ['ob'], 'orders→bus label overlaps', 'x')).text).toBe(
-      'The label on the arrow from Orders to Event Bus collides with something.',
+      'The label on the arrow from "Orders" to "Event Bus" collides with something.',
     );
   });
 
@@ -510,7 +513,7 @@ describe('lists', () => {
       refs: [ref('ob'), ref('pay'), ref('blank'), ref('card1')],
     });
     expect(out.text).toBe(
-      'The arrow from Orders to Event Bus passes behind Payments, an unnamed square and Billing.',
+      'The arrow from "Orders" to "Event Bus" passes behind "Payments", an unnamed square and "Billing".',
     );
   });
 });
@@ -519,5 +522,5 @@ it('a colour finding cut short of its ending says colour', () => {
   expect(
     explainFindings(tab, [{ ...EVERY['colour-on-themed'], message: 'orders sets its fill' }])[0]!
       .text,
-  ).toBe("Orders uses its own colour rather than the theme's.");
+  ).toBe(`"Orders" uses its own colour rather than the theme's.`);
 });

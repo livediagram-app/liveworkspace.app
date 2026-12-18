@@ -34,13 +34,13 @@ const overlapping: Tab = {
 describe('diagram-check-engine', () => {
   it('finds the overlap and its fix moves the box apart', () => {
     const check = checkTab(overlapping);
-    const overlap = check.problems.find((f) => f.text === 'Orders overlaps Payments.');
+    const overlap = check.problems.find((f) => f.text === '"Orders" overlaps "Payments".');
     expect(overlap?.fix?.kind).toBe('edit');
     if (overlap?.fix?.kind !== 'edit') return;
     const after = applyFixLine(overlapping, overlap.fix.line);
     expect(after).not.toBeNull();
     const fixed = { ...overlapping, elements: after! };
-    expect(checkTab(fixed).problems.some((f) => f.text === 'Orders overlaps Payments.')).toBe(
+    expect(checkTab(fixed).problems.some((f) => f.text === '"Orders" overlaps "Payments".')).toBe(
       false,
     );
   });
