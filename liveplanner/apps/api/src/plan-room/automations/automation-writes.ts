@@ -4,8 +4,10 @@
 // set, the card's size), by Automation with the rule's name and history tag 'automation'. Then the card it makes (as
 // a Repeat makes its copies), the threads it starts (by Automation, through the thread store) and its emails
 // (account people alone, their opt-out honoured, in the background; typed-in addresses claimed against the day's
-// limit first, automation-addresses.ts), its mentions and Resolve Threads. Each write is relayed to the room and carries
-// the rule and chain, so the events it causes know where they came from.
+// limit first, automation-addresses.ts), its mentions and Resolve Threads. The card a Create Card makes holds what the
+// steps after it did (spec "Steps build on each other"): made in one write with their changes, under the id and number
+// the run planned, then their threads and emails on it. Each write is relayed to the room and carries the rule and
+// chain, so the events it causes know where they came from.
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   ITEMS_MAX,
@@ -39,6 +41,7 @@ import {
   type PlannedCard,
   type PlannedEmail,
   type PlannedMention,
+  type PlannedThreads,
 } from '@liveplanner/items';
 import {
   CARD_THREADS_MAX,
@@ -71,6 +74,7 @@ import type { AutomationPlan } from './automation-plan';
 import type { HistorySource } from './automation-queue';
 import type { Sql } from './automation-store';
 import { claimAddresses, sendToAddresses, type AddressClaim } from './automation-addresses';
+import { cardUrl } from './automation-plan';
 
 export interface WriteDeps {
   env: PlanEnv;
@@ -88,9 +92,11 @@ export interface WriteDeps {
 }
 
 // `notes`: lines the Audit Trail adds after the planned ones (an address that unsubscribed); `skipped`: a step the
-// day's limit on emails to typed-in addresses held back, which makes the run Skipped when nothing failed.
+// day's limit on emails to typed-in addresses held back (or an Email field that held no address), which makes the run
+// Skipped when nothing failed; `made`: the card a Create Card made.
 type WriteOutcome =
-  { ok: true; notes?: AutomationStepLine[]; skipped?: string } | { ok: false; reason: string };
+  | { ok: true; notes?: AutomationStepLine[]; skipped?: string; made?: Item }
+  | { ok: false; reason: string };
 
 // Spec "Typed-in addresses": the Audit Trail's words when the day's limit, or a count that would not read, held an
 // email back.
@@ -185,7 +191,8 @@ export async function patchCard(
 // A write past the plan fields budget (docs/specs/026-plan/items.md "Limits"), as the run's log shows it.
 const PLAN_FULL_REASON = "The plan's cards hold as much as they may";
 
-// The card a Create Card makes, in its column or its type's Default State, by Automation.
+// The card a Create Card makes, in its column or its type's Default State, by Automation: under the id and number the
+// run planned (`planned.id`, `planned.key`, so the steps after it named it right), the number moved on only when taken.
 async function createCard(
   deps: WriteDeps,
   plan: AutomationPlan,
@@ -215,10 +222,10 @@ async function createCard(
       return { ok: false, reason: 'The plan holds as many cards as it may' };
     const items = await listItems(deps.env, deps.planId);
     const keys = new Set(items.map((i) => i.key));
-    let key = head.nextKey;
+    let key = planned.key !== undefined && !keys.has(planned.key) ? planned.key : head.nextKey;
     while (keys.has(key)) key += 1;
     const made = makeItem(create!, {
-      id: newItemId(),
+      id: planned.id ?? newItemId(),
       key,
       now: Date.now(),
       by: automationPerson(rule.name, source.via),
@@ -236,7 +243,7 @@ async function createCard(
         historyTag(source),
         source,
       );
-      return { ok: true };
+      return { ok: true, made };
     } catch (error) {
       // A key taken since the store was read: read it again.
       if (attempt >= ITEM_WRITE_RETRIES) throw error;
@@ -382,8 +389,9 @@ type RunWrites = {
   resolve: boolean;
 };
 
-// The planned run's writes, in order: the card's one patch, the card it makes, its threads, then its emails. The
-// first that is refused stops the rest; what landed before it stays.
+// The planned run's writes, in order: the card's one patch, the card it makes (and what the steps after it started on
+// it), the card's threads, then its emails. The first that is refused stops the rest; what landed before it stays.
+// Answers the card it made.
 export async function applyPlannedRun(
   deps: WriteDeps,
   plan: AutomationPlan,
@@ -397,10 +405,47 @@ export async function applyPlannedRun(
     const out = await patchCard(deps, plan, rule, card, planned.patch, source);
     if (!out.ok) return out;
   }
-  for (const made of planned.created) {
-    const out = await createCard(deps, plan, rule, made, source);
+  let made: Item | undefined;
+  const notes: AutomationStepLine[] = [];
+  let skipped: string | undefined;
+  for (const planned_ of planned.created) {
+    const out = await createCard(deps, plan, rule, planned_, source);
     if (!out.ok) return out;
+    made = out.made;
+    if (!made || !planned_.then) continue;
+    const then = await applyThreads(
+      deps,
+      plan,
+      rule,
+      made,
+      planned_.then,
+      cardUrl(deps.env, deps.planId, made.id),
+    );
+    if (!then.ok) return then;
+    if (then.notes) notes.push(...then.notes);
+    skipped ??= then.skipped;
   }
+  const own = await applyThreads(deps, plan, rule, card, planned, url);
+  if (!own.ok) return own;
+  if (own.notes) notes.push(...own.notes);
+  skipped ??= own.skipped;
+  return {
+    ok: true,
+    ...(notes.length ? { notes } : {}),
+    ...(skipped ? { skipped } : {}),
+    ...(made ? { made } : {}),
+  };
+}
+
+// One card's threads, mentions, Resolve Threads and emails, in that order: the first refused stops the rest.
+async function applyThreads(
+  deps: WriteDeps,
+  plan: AutomationPlan,
+  rule: AutomationRule,
+  card: Item,
+  planned: PlannedThreads,
+  url: string,
+): Promise<WriteOutcome> {
   for (const text of planned.comments) {
     const out = await addComment(deps, rule, card, text);
     if (!out.ok) return out;
@@ -416,6 +461,11 @@ export async function applyPlannedRun(
   const notes: AutomationStepLine[] = [];
   let skipped: string | undefined;
   for (const email of planned.emails) {
+    // An Email field that held no address (spec "An Email field of the card"): its line says why; the run is Skipped.
+    if (email.skipped) {
+      skipped ??= email.skipped;
+      continue;
+    }
     if (email.addresses) {
       const held = emailAddresses(deps, plan, rule, card, email, email.addresses, url, notes);
       skipped ??= held;
@@ -475,6 +525,7 @@ function emailAddresses(
           subject: email.subject || itemTitle(card),
           body: email.body,
           cardUrl: url,
+          ...(email.field ? { why: 'field' as const } : {}),
         },
         claim.send,
       ).catch((error: unknown) =>
