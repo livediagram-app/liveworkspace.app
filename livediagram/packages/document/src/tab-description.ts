@@ -11,7 +11,10 @@ export const TAB_DESCRIPTION_MAX = IMAGE_ALT_MAX;
 export const cleanTabDescription = (value: string): string => cleanImageAlt(value);
 
 /** The tab with its description set (cleaned), or removed when the words clean to nothing. The same tab when unchanged. */
-export function withTabDescription<T extends Pick<Tab, 'description'>>(tab: T, value: string): T {
+export function withTabDescription<T extends Pick<Tab, 'id' | 'description'>>(
+  tab: T,
+  value: string,
+): T {
   const clean = cleanTabDescription(value);
   if ((tab.description ?? '') === clean) return tab;
   if (clean) return { ...tab, description: clean };

@@ -5,17 +5,16 @@ import type { Element } from '@livediagram/document';
 import { checkTab, isFileNameAlt, problemCount } from './check';
 import { arrow, box } from './fixtures/build';
 
-const picture = (id: string, alt?: string, imageId: string | null = 'img-1'): Element =>
-  ({
-    id,
-    type: 'image',
-    x: 600,
-    y: 0,
-    width: 100,
-    height: 80,
-    imageId,
-    ...(alt !== undefined ? { alt } : {}),
-  }) as Element;
+const picture = (id: string, alt?: string, imageId: string | null = 'img-1'): Element => ({
+  id,
+  type: 'image',
+  x: 600,
+  y: 0,
+  width: 100,
+  height: 80,
+  imageId,
+  ...(alt !== undefined ? { alt } : {}),
+});
 
 const clean: Element[] = [
   box('a', 0, 0, { label: 'Orders' }),
@@ -71,7 +70,7 @@ describe('checkTab', () => {
     const placeholder = checkTab({ elements: [...clean, picture('p', undefined, null)] });
     expect(placeholder.problems).toEqual([]);
     const hidden = checkTab({
-      elements: [{ ...picture('p'), layerId: 'l2' } as Element],
+      elements: [{ ...picture('p'), layerId: 'l2' }],
       layers: [{ id: 'l2', name: 'Hidden', visible: false, locked: false }] as never,
     });
     expect(hidden.empty).toBe(true);

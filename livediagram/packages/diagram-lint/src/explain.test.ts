@@ -17,7 +17,7 @@ const elements: Element[] = [
   box('bus', 400, 0, { label: 'Event Bus' }),
   box('pay', 200, 0, { label: 'Payments' }),
   box('blank', 0, 300, { label: '' }),
-  { ...frame('core', -40, -40, 700, 200), label: 'Core Services' } as Element,
+  { ...frame('core', -40, -40, 700, 200), label: 'Core Services' },
   arrow('ob', 'orders', 'bus', ['e', 'w'], { label: 'order placed' }),
   arrow('pb', 'pay', 'bus'),
   arrow('lost', 'orders', 'gone'),
@@ -30,7 +30,7 @@ const elements: Element[] = [
     width: 100,
     height: 80,
     label: 'Billing',
-  } as Element,
+  },
   {
     id: 'actor1',
     type: 'shape',
@@ -40,7 +40,7 @@ const elements: Element[] = [
     width: 60,
     height: 100,
     label: 'Customer',
-  } as Element,
+  },
 ];
 const tab = { elements };
 const refs = computeRefs(elements.map((el) => el.id));
@@ -425,7 +425,7 @@ describe('names', () => {
       from: { kind: 'free', x: 0, y: 0 },
       to: { kind: 'free', x: 10, y: 0 },
       label: 'retry',
-    } as Element;
+    };
     const els = [free];
     const r = computeRefs(['f']).refOf('f');
     const f = finding('flow-backwards', [], `${r} points up`, 'x');

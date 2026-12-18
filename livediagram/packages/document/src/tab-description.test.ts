@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Tab } from './tab-type';
 import { cleanTabDescription, TAB_DESCRIPTION_MAX, withTabDescription } from './tab-description';
 
 describe('tab description', () => {
@@ -10,7 +11,7 @@ describe('tab description', () => {
   });
 
   it('sets, keeps and clears the field', () => {
-    const tab = { id: 't', name: 'T', elements: [] };
+    const tab: Pick<Tab, 'id' | 'description'> = { id: 't' };
     const set = withTabDescription(tab, ' A flow of orders ');
     expect(set.description).toBe('A flow of orders');
     expect(withTabDescription(set, 'A flow of orders')).toBe(set);
