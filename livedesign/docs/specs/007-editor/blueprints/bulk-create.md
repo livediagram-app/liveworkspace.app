@@ -4,34 +4,34 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livedes
 
 ## Domain and naming
 
-| Spec term  | Identifier                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| data       | `BulkData = { name, columns: string[], rows: string[][], source: 'sheet' \| 'csv', extentRows? }` |
-| field      | an entry of `Page.bulkFields: Record<ElementId, string>`; `BulkTarget` an element that may be one |
-| template   | the page whose id is `templateId`                                                                |
-| run        | `useBulkRun`'s `create()`                                                                        |
-| made page  | `BulkMadePage = { id, row, name, elements }`                                                     |
-| overflow   | `BulkFinding = { kind: 'overflow' \| 'picture', row, pageId, column }`                           |
+| Spec term | Identifier                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------- |
+| data      | `BulkData = { name, columns: string[], rows: string[][], source: 'sheet' \| 'csv', extentRows? }` |
+| field     | an entry of `Page.bulkFields: Record<ElementId, string>`; `BulkTarget` an element that may be one |
+| template  | the page whose id is `templateId`                                                                 |
+| run       | `useBulkRun`'s `create()`                                                                         |
+| made page | `BulkMadePage = { id, row, name, elements }`                                                      |
+| overflow  | `BulkFinding = { kind: 'overflow' \| 'picture', row, pageId, column }`                            |
 
 ## Where it lives
 
-| Piece                                    | Path                                                                                     |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| CSV reader (moved, shared)               | `../packages/model-core/src/csv.ts` (`parseCsv`, `CsvRecord`); explorer's people import reads it |
-| Data: columns, rows, limits              | `packages/design/src/bulk-data.ts`                                                       |
-| Fields and targets, a row into elements, the pages edit | `packages/design/src/bulk-create.ts`                                    |
-| `Page.bulkFields` read                   | `packages/design/src/page.ts` (`parseBulkFields`); dropped on a copy in `page-content.ts` |
-| `MAX_PAGES` 600                          | `packages/design/src/page-sizes.ts`                                                      |
-| Page edits: set a field, add the pages   | `apps/live/hooks/editor/bulk-create-edits.ts`, composed by `page-edits.ts` as `edit.bulk` |
-| The Tools row                            | `apps/live/components/bulk-create/bulk-create-tools-item.tsx`, mounted by `CanvasChrome` |
-| The view                                 | `apps/live/components/bulk-create/BulkCreateToolView.tsx` and its parts in that folder  |
-| Sheet reading                            | `BulkSheetPicker.tsx` (`indexClient.listItems`, `listSheets`, `readPlanRecords`)         |
-| The run                                  | `useBulkRun.ts`; pictures `bulk-pictures.ts`; fit and overflow `bulk-fit.ts`             |
-| Preview                                  | `useBulkPreview.ts` over `lib/drag-preview.ts` (`setLocalPreview`, `clearLocalPreview`)  |
-| Chips                                    | `BulkFieldChips.tsx` in `CanvasElementsLayer`, reading `bulk-create-open.ts`             |
-| Export                                   | `bulk-export.ts` over `lib/export-pages.ts` `exportPages`                                |
-| Icon                                     | `../packages/ui/src/icons/actions.tsx` `BulkCreateIcon` (lucide `stamp`)                 |
-| Relay too large                          | `apps/live/app/design/[id]/tab-save-flow.ts`, `room-op-receive.ts`; `../packages/api-schema/src/tab-delta.ts`; `../packages/workbench/src/lib/api/tab-saved.ts` |
+| Piece                                                   | Path                                                                                                                                                            |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CSV reader (moved, shared)                              | `../packages/model-core/src/csv.ts` (`parseCsv`, `CsvRecord`); explorer's people import reads it                                                                |
+| Data: columns, rows, limits                             | `packages/design/src/bulk-data.ts`                                                                                                                              |
+| Fields and targets, a row into elements, the pages edit | `packages/design/src/bulk-create.ts`                                                                                                                            |
+| `Page.bulkFields` read                                  | `packages/design/src/page.ts` (`parseBulkFields`); dropped on a copy in `page-content.ts`                                                                       |
+| `MAX_PAGES` 600                                         | `packages/design/src/page-sizes.ts`                                                                                                                             |
+| Page edits: set a field, add the pages                  | `apps/live/hooks/editor/bulk-create-edits.ts`, composed by `page-edits.ts` as `edit.bulk`                                                                       |
+| The Tools row                                           | `apps/live/components/bulk-create/bulk-create-tools-item.tsx`, mounted by `CanvasChrome`                                                                        |
+| The view                                                | `apps/live/components/bulk-create/BulkCreateToolView.tsx` and its parts in that folder                                                                          |
+| Sheet reading                                           | `BulkSheetPicker.tsx` (`indexClient.listItems`, `listSheets`, `readPlanRecords`)                                                                                |
+| The run                                                 | `useBulkRun.ts`; pictures `bulk-pictures.ts`; fit and overflow `bulk-fit.ts`                                                                                    |
+| Preview                                                 | `useBulkPreview.ts` over `lib/drag-preview.ts` (`setLocalPreview`, `clearLocalPreview`)                                                                         |
+| Chips                                                   | `BulkFieldChips.tsx` in `CanvasElementsLayer`, reading `bulk-create-open.ts`                                                                                    |
+| Export                                                  | `bulk-export.ts` over `lib/export-pages.ts` `exportPages`                                                                                                       |
+| Icon                                                    | `../packages/ui/src/icons/actions.tsx` `BulkCreateIcon` (lucide `stamp`)                                                                                        |
+| Relay too large                                         | `apps/live/app/design/[id]/tab-save-flow.ts`, `room-op-receive.ts`; `../packages/api-schema/src/tab-delta.ts`; `../packages/workbench/src/lib/api/tab-saved.ts` |
 
 ## Behaviour and state
 
@@ -82,26 +82,26 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livedes
   `downloadImage` gives one (cached per URL for the session). Off, on unmount and on any input change:
   `clearLocalPreview()`.
 - **Export** (`bulkExport(format, made)`): `exportPages({ tab, pages: laid out made pages, page: first, scope: 'all',
-  format, opts: { images: loadTabImages(tab, imageContext) } })`, `downloadBlob` as `<design> - <tab> - Bulk Create`.
+format, opts: { images: loadTabImages(tab, imageContext) } })`, `downloadBlob` as `<design> - <tab> - Bulk Create`.
 
 ## Interfaces and contracts
 
 - `TabSavedOp.refetch?: true`; `tabSavedIsWellFormed` refuses any other `refetch`. `ZERO_DIGEST` is 64 `0`s.
 - `announceTabSave(tabId, rev, room, digestOf, refetch = false)`.
 - `prepareTabSave` answers `refetch: boolean`; `saveTabAndRelay` passes it on.
-- `RoomConnectionOptions.refetchTab?: (tabId: string) => void`.
+- `RoomConnectionOptions.resyncFromServer` takes `{ tabIds }`, as the room's narrowed changeset refetch does.
 
 ## Errors and edge cases
 
-| Case                                   | Handling                                                                  |
-| -------------------------------------- | ------------------------------------------------------------------------- |
-| A field's element deleted              | `bulkFieldsOf` leaves it out; it is dropped on the next set               |
-| A field's column not in the data       | amber row and chip; `bulkRowElements` leaves the element as it is         |
-| The template deleted while open        | the view falls back to the page someone is on                             |
-| The tab changes kind or locks mid run  | `addPages` refused by `withBulkPages` / `commitTab`; the view says "Couldn't make the pages." |
-| Size past the tab's caps               | refused before committing, with the spec's sentence                       |
-| A picture URL repeated across rows     | downloaded and stored once                                                |
-| Offline design                         | the pipeline embeds; its 8 MB budget makes later pictures misses          |
+| Case                                  | Handling                                                                                      |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| A field's element deleted             | `bulkFieldsOf` leaves it out; it is dropped on the next set                                   |
+| A field's column not in the data      | amber row and chip; `bulkRowElements` leaves the element as it is                             |
+| The template deleted while open       | the view falls back to the page someone is on                                                 |
+| The tab changes kind or locks mid run | `addPages` refused by `withBulkPages` / `commitTab`; the view says "Couldn't make the pages." |
+| Size past the tab's caps              | refused before committing, with the spec's sentence                                           |
+| A picture URL repeated across rows    | downloaded and stored once                                                                    |
+| Offline design                        | the pipeline embeds; its 8 MB budget makes later pictures misses                              |
 
 ## Security and trust
 
@@ -138,34 +138,34 @@ URL, never the URL), `[bulk] run` (rows, pages, overflow, misses, ms), `[autosav
 
 ## Testing
 
-| Rule                                                       | Test                                                        |
-| ---------------------------------------------------------- | ----------------------------------------------------------- |
-| CSV reading                                                | `../packages/model-core/src/csv.test.ts`                    |
-| Columns, rows, refusals, extent                            | `packages/design/src/bulk-data.test.ts`                     |
-| Targets, fields, a row into elements, the pages edit       | `packages/design/src/bulk-create.test.ts`                   |
-| 500 pages fast                                             | `packages/design/src/bulk-create.perf.test.ts`              |
-| `bulkFields` read and dropped on copy                      | `packages/design/src/page.test.ts`, `page-content.test.ts`  |
-| Fit and overflow                                           | `apps/live/components/bulk-create/bulk-fit.test.ts`         |
-| Pictures                                                   | `apps/live/components/bulk-create/bulk-pictures.test.ts`    |
-| The row's roles                                            | `apps/live/components/bulk-create/bulk-create-tools-item.test.tsx` |
-| The view: CSV, sheet, fields, preview, create, result, keys | `apps/live/components/bulk-create/BulkCreateToolView.test.tsx` |
-| The run                                                    | `apps/live/components/bulk-create/useBulkRun.test.tsx`      |
-| Relay too large                                            | `apps/live/app/design/[id]/room-op-tab-saved.test.ts`       |
+| Rule                                                        | Test                                                               |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| CSV reading                                                 | `../packages/model-core/src/csv.test.ts`                           |
+| Columns, rows, refusals, extent                             | `packages/design/src/bulk-data.test.ts`                            |
+| Targets, fields, a row into elements, the pages edit        | `packages/design/src/bulk-create.test.ts`                          |
+| 500 pages fast                                              | `packages/design/src/bulk-create.perf.test.ts`                     |
+| `bulkFields` read and dropped on copy                       | `packages/design/src/page.test.ts`, `page-content.test.ts`         |
+| Fit and overflow                                            | `apps/live/components/bulk-create/bulk-fit.test.ts`                |
+| Pictures                                                    | `apps/live/components/bulk-create/bulk-pictures.test.ts`           |
+| The row's roles                                             | `apps/live/components/bulk-create/bulk-create-tools-item.test.tsx` |
+| The view: CSV, sheet, fields, preview, create, result, keys | `apps/live/components/bulk-create/BulkCreateToolView.test.tsx`     |
+| The run                                                     | `apps/live/components/bulk-create/useBulkRun.test.tsx`             |
+| Relay too large                                             | `apps/live/app/design/[id]/room-op-tab-saved.test.ts`              |
 
 ## Constants and configuration
 
-| Constant             | Value  | Provenance              | Safe range |
-| -------------------- | ------ | ----------------------- | ---------- |
-| `BULK_ROWS_MAX`      | 500    | the card                | 1 to 600   |
-| `BULK_COLUMNS_MAX`   | 26     | plan records' fields    | 1 to 26    |
-| `BULK_VALUE_MAX`     | 1000   | spec                    | 200 up     |
-| `BULK_CSV_MAX_BYTES` | 1 MB   | spec                    | up to 5 MB |
-| `BULK_PREVIEW_ROWS`  | 3      | the card                | 1 to 10    |
-| `BULK_FIELDS_MAX`    | 50     | spec                    | 1 to 200   |
-| `BULK_BUILD_CHUNK`   | 25     | one frame's work        | 5 to 100   |
-| `BULK_URL_MAX`       | 2048   | common URL bound        | -          |
-| `MAX_PAGES`          | 600    | pages-mode.md           | 101 to 1000 |
-| `ROOM_RELAY_MAX_CHARS` | 255 K | the room's 256 K frame cap less the envelope | - |
+| Constant               | Value | Provenance                                   | Safe range  |
+| ---------------------- | ----- | -------------------------------------------- | ----------- |
+| `BULK_ROWS_MAX`        | 500   | the card                                     | 1 to 600    |
+| `BULK_COLUMNS_MAX`     | 26    | plan records' fields                         | 1 to 26     |
+| `BULK_VALUE_MAX`       | 1000  | spec                                         | 200 up      |
+| `BULK_CSV_MAX_BYTES`   | 1 MB  | spec                                         | up to 5 MB  |
+| `BULK_PREVIEW_ROWS`    | 3     | the card                                     | 1 to 10     |
+| `BULK_FIELDS_MAX`      | 50    | spec                                         | 1 to 200    |
+| `BULK_BUILD_CHUNK`     | 25    | one frame's work                             | 5 to 100    |
+| `BULK_URL_MAX`         | 2048  | common URL bound                             | -           |
+| `MAX_PAGES`            | 600   | pages-mode.md                                | 101 to 1000 |
+| `ROOM_RELAY_MAX_CHARS` | 255 K | the room's 256 K frame cap less the envelope | -           |
 
 ## Defaults ledger
 
