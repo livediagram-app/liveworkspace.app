@@ -27,14 +27,14 @@ vi.mock('./usePaletteChrome', () => ({
 }));
 vi.mock('./useCanvasToolPanels', () => ({ useCanvasToolPanels: () => ({}) }));
 
-let openTool: string | null = null;
+const tools = { open: null as string | null };
 vi.mock('@liveworkspace/workbench/components/chrome/tool-view-portal', () => {
   const ctx = { back: () => {}, close: () => {}, sheet: false, nest: () => {} };
   return {
-    useToolView: (id: string) => (id === openTool ? { ctx } : null),
-    useToolViewOpen: (id: string) => id === openTool,
+    useToolView: (id: string) => (id === tools.open ? { ctx } : null),
+    useToolViewOpen: (id: string) => id === tools.open,
     ToolViewPortal: ({ id, children }: { id: string; children: (c: typeof ctx) => ReactNode }) =>
-      id === openTool ? children(ctx) : null,
+      id === tools.open ? children(ctx) : null,
   };
 });
 
@@ -42,8 +42,7 @@ import { useCanvasChromePanels } from './useCanvasChromePanels';
 
 afterEach(cleanup);
 
-function Chrome({ zen, segment }: { zen: boolean; segment: string | null }) {
-  openTool = segment;
+function Chrome({ zen }: { zen: boolean; segment: string | null }) {
   const props = {
     activeDockPanel: null,
     activeDockAnchor: null,
@@ -73,13 +72,16 @@ function Chrome({ zen, segment }: { zen: boolean; segment: string | null }) {
 
 describe('the session popovers in Zen', () => {
   it.each(['session-timer', 'session-vote', 'session-poll'])('opens %s in Zen', async (segment) => {
+    tools.open = segment;
     render(<Chrome zen segment={segment} />);
     expect(await screen.findByText(`Popover ${segment}`)).toBeTruthy();
   });
 
   it('opens outside Zen as before, and nothing with no tool pressed', async () => {
+    tools.open = 'session-timer';
     const view = render(<Chrome zen={false} segment="session-timer" />);
     expect(await screen.findByText('Popover session-timer')).toBeTruthy();
+    tools.open = null;
     view.rerender(<Chrome zen segment={null} />);
     expect(screen.queryByText(/Popover/)).toBeNull();
   });
