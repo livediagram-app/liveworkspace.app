@@ -170,6 +170,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M17 13.4v2.6l1.6 1" />
     </Glyph>
   ),
+  // A newspaper with a check on its corner: what happened while you were away, read and marked seen.
+  'catch-up': (
+    <Glyph>
+      <path d="M15 20H5a2 2 0 01-2-2V5a1 1 0 011-1h11a1 1 0 011 1v6" />
+      <path d="M6.5 8h6M6.5 11h6M6.5 14h3.5" />
+      <path d="M16 6h3a1 1 0 011 1v4" />
+      <path d="m14 17.5 2 2 4-4" />
+    </Glyph>
+  ),
   // A lightning bolt over a card's corner: a rule acting on a card.
   // A speech bubble with the AI sparkle in it: a question answered from the work itself.
   'ask-ai': (
