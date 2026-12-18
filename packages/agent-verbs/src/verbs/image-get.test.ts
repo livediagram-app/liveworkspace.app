@@ -132,6 +132,12 @@ describe('image get', () => {
     expect(imageGet.text!(out)).toEqual([`saved bill.pdf application/pdf ${PDF.byteLength} B`]);
   });
 
+  it('saves bytes it can’t name as a .bin', async () => {
+    const { api } = routeApi({ odd: { bytes: new Uint8Array([1, 2, 3]), on: 'plan-a' } });
+    const out = await run(api, { item: 'plan-a', picture: 'odd' }).done;
+    expect(out).toMatchObject({ path: 'odd.bin', type: 'application/octet-stream', size: 3 });
+  });
+
   it('refuses a picture the route will not serve as not found, in words', async () => {
     const { api } = routeApi({ 'img-1': { bytes: PNG, on: 'plan-a' } });
     const err = await failure(run(api, { item: 'plan-z', picture: 'img-1' }).done);

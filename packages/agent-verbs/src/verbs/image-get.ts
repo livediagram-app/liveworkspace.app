@@ -114,12 +114,12 @@ export function createImageGetVerb({ cli, app, word, resolveItem }: ImageGetBind
       if (!response.ok)
         throw new ApiError(
           response.status,
-          await response.text().catch(() => ''),
+          await response.text(),
           response.headers.get('Retry-After'),
         );
       const bytes = new Uint8Array(await response.arrayBuffer());
-      const type =
-        sniffMediaType(bytes) ?? response.headers.get('Content-Type') ?? 'application/octet-stream';
+      // The bytes say what the file is, as the media service checked them on upload.
+      const type = sniffMediaType(bytes) ?? 'application/octet-stream';
       const size = isAcceptedImageType(type) ? imageDimensions(bytes, type) : null;
       const path = out ?? `${address.imageId}.${EXTENSIONS[type] ?? 'bin'}`;
       await ctx.writeBytes(path, bytes);

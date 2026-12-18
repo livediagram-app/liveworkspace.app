@@ -191,6 +191,7 @@ describe('image get through the one CLI', () => {
     expect(
       (await suite(['image', 'get', '--out', 'a.png', 'knowledgebase:kb1', 'x'])).ran[0]!.app,
     ).toBe('knowledge');
+    expect((await suite(['image', 'get', '--json', 'design:d1', 'x'])).ran[0]!.app).toBe('design');
   });
 
   it('runs the app whose site a picture’s link is on', async () => {
