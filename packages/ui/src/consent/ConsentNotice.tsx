@@ -7,10 +7,12 @@ import {
   closeConsent,
   CONSENT_ATTRIBUTE,
   CONSENT_OPEN_ATTRIBUTE,
+  CONSENT_QUIET_ATTRIBUTE,
   pageConsentState,
   readConsent,
   type ConsentState,
 } from '@liveworkspace/attribution/consent';
+import { consentCoveredNow, subscribeConsentCover } from './covered';
 import { returnFocusFromConsent } from './focus';
 
 // The cookie choice (liveworkspace/docs/specs/008-telemetry/telemetry.md "The cookie choice", owner 2026-12-18: "B -
@@ -54,8 +56,9 @@ const ASK = 'May a cookie note which link brought you here?';
 
 function sentence(state: ConsentState): string {
   if (state === 'off') return 'Nothing is kept: your browser or settings ask us not to.';
-  if (state === 'granted') return 'Cookie allowed: it notes which link brought you here.';
-  if (state === 'denied') return 'Cookie declined: nothing notes which link brought you here.';
+  // Reopened, beside a third button (Keep my choice): short, so it stays the size of the first ask.
+  if (state === 'granted') return 'You allowed the cookie.';
+  if (state === 'denied') return 'You declined the cookie.';
   return ASK;
 }
 
@@ -73,8 +76,23 @@ const PLACEMENT = {
 const SHOWS =
   'hidden [html[data-lw-consent-open]:not(:has(:fullscreen))_&]:flex [html[data-lw-consent=ask]:not([data-lw-consent-quiet]):not(:has(:fullscreen))_&]:flex';
 
+const reopenedNow = () => document.documentElement.hasAttribute(CONSENT_OPEN_ATTRIBUTE);
+// Read during render, so safe in a server render too (no document there).
+const quietNow = () =>
+  typeof document !== 'undefined' && document.documentElement.hasAttribute(CONSENT_QUIET_ATTRIBUTE);
+const never = () => false;
+const unwatched = () => () => {};
+
 export function ConsentNotice({ placement = 'site' }: { placement?: keyof typeof PLACEMENT }) {
   const state = useSyncExternalStore(subscribeConsent, readConsentState, serverConsentState);
+  const reopened = useSyncExternalStore(subscribeConsent, reopenedNow, never);
+  // Steps aside while a modal or an editor's sheet is up (covered.ts), watched only while it would show.
+  const watching = reopened || (state === 'ask' && !quietNow());
+  const covered = useSyncExternalStore(
+    watching ? subscribeConsentCover : unwatched,
+    watching ? consentCoveredNow : never,
+    never,
+  );
   const choose = (choice: 'granted' | 'denied') => {
     chooseConsent(choice);
     returnFocusFromConsent();
@@ -96,6 +114,9 @@ export function ConsentNotice({ placement = 'site' }: { placement?: keyof typeof
       aria-label="Cookie choice"
       aria-live="polite"
       data-lw-consent-notice=""
+      data-covered={covered ? '' : undefined}
+      // Inline, so it wins over the visibility classes.
+      style={covered ? { display: 'none' } : undefined}
       onKeyDown={onKeyDown}
       className={`${SHOWS} ${PLACEMENT[placement]} fixed inset-x-3 z-[var(--z-chrome)] animate-toast-in items-center gap-2.5 rounded-xl border border-slate-200 bg-white py-2 pr-2 pl-3 text-slate-700 shadow-lg shadow-slate-900/10 motion-reduce:animate-none sm:right-auto sm:left-4 sm:w-[22.5rem] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:shadow-black/40`}
     >

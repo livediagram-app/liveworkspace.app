@@ -35,6 +35,18 @@ describe.each(EDITORS)('the cookie choice in %s', (editor) => {
     expect(css).not.toContain('--lw-consent');
   });
 
+  // Its start sheet lives inside the editor root's stacking context, so the notice must step aside while it is up:
+  // the sheet says so through the shared signal, which marks <html> (covered.ts).
+  it('tells the shared signal while its start sheet is up', () => {
+    const start =
+      editor === 'liveplanner/apps/editor'
+        ? `${editor}/components/plan/start/StartPlanning.tsx`
+        : `${editor}/components/start/StartFromTemplates.tsx`;
+    const source = read(start);
+    expect(source).toContain('setStartPanelOpen(true);');
+    expect(source).toContain('return () => setStartPanelOpen(false);');
+  });
+
   it('keeps an embed opened in its own tab quiet', () => {
     expect(read(`${editor}/app/pre-hydration-scripts.ts`)).toContain(
       'quietPaths: /^\\/embed(?:\\/|$)/',

@@ -3,8 +3,9 @@
 // time (the active tab's). liveplanner's tours never wait (start-panel.md there): its panel shows only on an empty
 // tab, where no tour has a subject. Walking waits too (docs/specs/008-canvas/avatar-mode.md "Not over a start"): the
 // character never moves behind a start. The toasts (the new version one among them) stand above its foot row where it
-// is a phone sheet, so it tells them when it comes or goes; liveplanner's Start Planning says it is open too.
+// is a phone sheet, so it tells them when it comes or goes; liveplanner's Start Planning says it is open too. The cookie notice steps aside while it is.
 import { useSyncExternalStore } from 'react';
+import { SHEET_OPEN_ATTRIBUTE } from '@liveworkspace/ui/consent-cover';
 import { announceToastFloorChange } from '@liveworkspace/ui/toast';
 import { createListeners } from '../../lib/listeners';
 
@@ -14,6 +15,10 @@ const listeners = createListeners();
 export function setStartPanelOpen(next: boolean): void {
   if (open === next) return;
   open = next;
+  // Marked on <html> too, so the cookie notice steps aside while the sheet is up
+  // (liveworkspace/docs/specs/008-telemetry/telemetry.md "The cookie choice").
+  if (typeof document !== 'undefined')
+    document.documentElement.toggleAttribute(SHEET_OPEN_ATTRIBUTE, next);
   listeners.notify();
   announceToastFloorChange();
 }

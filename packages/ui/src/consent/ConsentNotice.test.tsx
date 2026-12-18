@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSiteHeader } from '../site-header/SiteHeader';
 import { SiteFooter } from '../SiteFooter';
@@ -23,6 +23,8 @@ beforeEach(() => {
   localStorage.clear();
   root.removeAttribute('data-lw-consent');
   root.removeAttribute('data-lw-consent-open');
+  root.removeAttribute('data-lw-sheet-open');
+  for (const el of document.querySelectorAll('[aria-modal], dialog')) el.remove();
 });
 
 afterEach(() => {
@@ -88,7 +90,7 @@ describe('ConsentNotice', () => {
     expect(root.getAttribute('data-lw-consent-open')).toBe('1');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Accept' }));
     expect((await screen.findByRole('region', { name: 'Cookie choice' })).textContent).toMatch(
-      /^Cookie allowed/,
+      /^You allowed the cookie\. Privacy/,
     );
     expect(screen.getByRole('button', { name: 'Accept' }).getAttribute('aria-pressed')).toBe(
       'true',
@@ -107,7 +109,7 @@ describe('ConsentNotice', () => {
     render(<ConsentNotice />);
     act(() => root.setAttribute('data-lw-consent-open', '1'));
     expect((await screen.findByRole('region', { name: 'Cookie choice' })).textContent).toMatch(
-      /^Cookie declined/,
+      /^You declined the cookie\. Privacy/,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
     expect(document.cookie).toContain('lw_consent=1');
@@ -118,7 +120,7 @@ describe('ConsentNotice', () => {
     document.cookie = 'lw_consent=0;path=/';
     render(<ConsentNotice />);
     expect(screen.getByRole('region', { name: 'Cookie choice' }).textContent).toMatch(
-      /^Cookie declined/,
+      /^You declined the cookie\. Privacy/,
     );
   });
 
@@ -147,6 +149,51 @@ describe('ConsentNotice', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Decline' }), { key: 'Escape' });
     expect(root.getAttribute('data-lw-consent')).toBe('ask');
     expect(document.cookie).not.toContain('lw_consent');
+  });
+});
+
+// Never over an editor's sheet or any modal (the browser check, Work Tracker 1946): those live inside the editor
+// root's stacking context, so the page-level card would draw over their foot. It steps aside and comes back.
+describe('ConsentNotice beside sheets and dialogs', () => {
+  // By its mark: a region with display none has no accessible name to find it by.
+  const notice = () => document.querySelector<HTMLElement>('[data-lw-consent-notice]')!;
+
+  it("steps aside while an editor's start sheet is up, and comes back when it goes", async () => {
+    root.setAttribute('data-lw-consent', 'ask');
+    render(<ConsentNotice placement="editor" />);
+    expect(notice().style.display).toBe('');
+    act(() => root.setAttribute('data-lw-sheet-open', ''));
+    await waitFor(() => expect(notice().style.display).toBe('none'));
+    expect(notice().hasAttribute('data-covered')).toBe(true);
+    act(() => root.removeAttribute('data-lw-sheet-open'));
+    await waitFor(() => expect(notice().style.display).toBe(''));
+  });
+
+  it('steps aside while a modal is open (aria-modal or an open <dialog>)', async () => {
+    root.setAttribute('data-lw-consent', 'ask');
+    render(<ConsentNotice placement="editor" />);
+    const modal = document.createElement('div');
+    modal.setAttribute('aria-modal', 'true');
+    act(() => document.body.append(modal));
+    await waitFor(() => expect(notice().style.display).toBe('none'));
+    act(() => modal.remove());
+    await waitFor(() => expect(notice().style.display).toBe(''));
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    act(() => document.body.append(dialog));
+    await waitFor(() => expect(notice().style.display).toBe('none'));
+  });
+
+  it('is never hidden by a sheet already up when it is opened again', async () => {
+    root.setAttribute('data-lw-consent', 'granted');
+    root.setAttribute('data-lw-sheet-open', '');
+    render(<ConsentNotice />);
+    // Not showing (a choice stands): nothing is watched or hidden.
+    expect(notice().style.display).toBe('');
+    act(() => root.setAttribute('data-lw-consent-open', '1'));
+    await waitFor(() => expect(notice().style.display).toBe('none'));
+    act(() => root.removeAttribute('data-lw-sheet-open'));
+    await waitFor(() => expect(notice().style.display).toBe(''));
   });
 });
 

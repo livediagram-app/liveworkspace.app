@@ -480,7 +480,10 @@ Cookie settings reopened it, keeping the choice. Whether it shows is decided bef
 script's `data-lw-consent` on `<html>` (`ask`, `granted`, `denied`, or `off` where nothing is kept), so server HTML is
 the same for everyone. The editors draw the same notice too (owner, 2026-12-18), in the same corner lifted clear of
 their bottom chrome: above the tab bar on a desktop (56px up), and on a phone above the tab bar and the corner's
-Undo, zoom and tools row (112px up), never over a palette flyout or a menu. The choice is the address's one
+Undo, zoom and tools row (112px up), never over a palette flyout or a menu. An editor's sheets and dialogs live
+inside its root's stacking context, so while any modal is open (`aria-modal="true"` or an open `<dialog>`) or a start
+sheet is up (the shared `setStartPanelOpen`, which marks `<html data-lw-sheet-open>`), the notice steps aside, and it
+comes back when they close (`@liveworkspace/ui/consent-cover`). The choice is the address's one
 `lw_consent`, so someone who chose on the product's public pages is not asked again in its editor, and the other way
 round. It is never shown:
 
@@ -496,8 +499,8 @@ channel counts.
 
 **Changing it.** In every app's Settings › Privacy, **Cookie Choice** shows the choice that stands with Accept and
 Decline beside it, changed in place (`CookieChoiceControl`). **Cookie settings** in every public footer (the shared
-`SiteFooter`, the site's `Footer`) and in the privacy policy's cookie section opens the same notice again in its corner, saying what is chosen now with the
-choice in force pressed and a Close button, and moves focus to it (Escape or Close returns it to the opener); the choice made there replaces the last one at once (Decline deletes what Accept kept).
+`SiteFooter`, the site's `Footer`) and in the privacy policy's cookie section opens the same notice again in its corner, saying what is chosen now in a few words
+("You allowed the cookie."), the choice in force pressed and a close button (Keep my choice), at the first ask's size, and moves focus to it (Escape or Close returns it to the opener); the choice made there replaces the last one at once (Decline deletes what Accept kept).
 
 **Across the apps.** Each app is its own site (livediagram.app, liveplanner.app and the rest share no parent
 domain), so no cookie can follow a person from one to another, and the sign-in pages served on an app's

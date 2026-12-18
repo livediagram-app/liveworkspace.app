@@ -52,7 +52,8 @@
     "./agent-for-person": "./src/ai-writer/agent-for-person.ts",
     "./voice-input": "./src/voice-input/index.ts",
     "./voice-input-testing": "./src/voice-input/fake-speech.ts",
-    "./consent": "./src/consent/index.ts"
+    "./consent": "./src/consent/index.ts",
+    "./consent-cover": "./src/consent/covered.ts"
   },
   "scripts": {
     "lint": "oxlint",
