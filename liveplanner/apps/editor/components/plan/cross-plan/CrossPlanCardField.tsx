@@ -86,7 +86,7 @@ function StatusTag({ card }: { card: CardBrief }) {
   const done = card.done && !card.trashed && !card.archived;
   return (
     <span
-      className={`text-optical-line inline-flex shrink-0 items-center gap-0.5 rounded px-1 text-[11px] font-medium ${
+      className={`text-optical-line inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded px-1 align-middle text-[11px] font-medium ${
         done
           ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
           : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -99,7 +99,8 @@ function StatusTag({ card }: { card: CardBrief }) {
 }
 
 // A linked card's glyph, ref, title and status, as the field and its chips draw it. Nothing is cut short: in a narrow
-// column the title takes a second line and the status tag moves under it, so the ref and a readable title stay.
+// column the ref, title and status flow as one line of text that wraps (up to three lines), so the ref and a readable
+// title always show.
 function CardFace({ shown, size }: { shown: Shown; size: 12 | 14 }) {
   if (shown.kind === 'unreadable')
     return (
@@ -120,20 +121,19 @@ function CardFace({ shown, size }: { shown: Shown; size: 12 | 14 }) {
     );
   const { card, type } = shown;
   return (
-    <>
+    <span className="text-optical-line line-clamp-3 min-w-0 [overflow-wrap:anywhere]">
       {type ? (
-        <span className={`shrink-0 ${ACCENT_TEXT}`} style={accentVars(type.color)}>
+        <span
+          className={`mr-1 inline-block align-[-2px] ${ACCENT_TEXT}`}
+          style={accentVars(type.color)}
+        >
           <PlanTypeGlyph glyph={type.glyph} size={size} />
         </span>
       ) : null}
-      <span className="text-optical-line shrink-0 tabular-nums text-slate-600 dark:text-slate-400">
-        {card.ref}
-      </span>
-      <span className="text-optical-line line-clamp-2 min-w-0 grow basis-[7rem] [overflow-wrap:anywhere]">
-        {card.title}
-      </span>
+      <span className="mr-1 tabular-nums text-slate-600 dark:text-slate-400">{card.ref}</span>
+      <span className="mr-1">{card.title}</span>
       <StatusTag card={card} />
-    </>
+    </span>
   );
 }
 
@@ -303,15 +303,13 @@ export function CrossPlanCardField({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={openLabel(shown)}
-                      className="flex min-w-0 cursor-pointer flex-wrap items-center gap-x-1 gap-y-0.5 rounded py-0.5 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 dark:hover:text-brand-300"
+                      className="block min-w-0 cursor-pointer rounded py-0.5 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 dark:hover:text-brand-300"
                     >
                       <>{body}</>
                     </a>
                   </Tooltip>
                 ) : (
-                  <span className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5">
-                    {body}
-                  </span>
+                  <span className="block min-w-0 py-0.5">{body}</span>
                 ),
             };
           })}
@@ -344,7 +342,7 @@ export function CrossPlanCardField({
               className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md py-1 pl-2 pr-1 text-left text-[13px] max-sm:text-[16px] outline-none enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-brand-400"
             >
               {single ? (
-                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-medium text-slate-800 dark:text-slate-100">
+                <span className="flex min-w-0 flex-1 items-center font-medium text-slate-800 dark:text-slate-100">
                   <CardFace shown={single} size={14} />
                 </span>
               ) : (
