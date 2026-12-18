@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ITEM_TYPES, type Item, type ItemTypeDef } from '@liveplanner/items';
+import { ITEM_TYPES, LINK_PLAN_OTHER_SPACE, type Item, type ItemTypeDef } from '@liveplanner/items';
 import type { CardBrief } from '@liveplanner/api-schema';
 import { fakeApi } from '../testing/fake-api';
 import { changeCardTypes } from './card-types';
@@ -54,8 +54,13 @@ const card = (fields: Item['fields']): Item =>
     fields: { title: 'F-4', status: 'todo', ...fields },
   }) as unknown as Item;
 
-function plan(items: Item[], opts: { open?: boolean } = {}) {
+// `refuse`: the api's refusal of every write (its code and words), as the api answers one.
+function plan(
+  items: Item[],
+  opts: { open?: boolean; refuse?: { error: string; message: string } } = {},
+) {
   const open = opts.open ?? true;
+  const refused = () => Response.json(opts.refuse, { status: 403 });
   const calls: string[] = [];
   const posted: unknown[] = [];
   const briefs = (r: Request) => {
@@ -79,6 +84,7 @@ function plan(items: Item[], opts: { open?: boolean } = {}) {
   const api = fakeApi({
     [`/projects/${P}/items`]: async (r: Request) => {
       if (r.method === 'POST') {
+        if (opts.refuse) return refused();
         const body = (await r.json()) as { type: string; fields: Item['fields'] };
         posted.push(body);
         return Response.json({ item: { id: 'n1', key: 5, type: body.type, fields: body.fields } });
@@ -93,6 +99,7 @@ function plan(items: Item[], opts: { open?: boolean } = {}) {
         itemTypesRev: 1,
       }),
     [`/projects/${P}/item-types`]: async (r: Request) => {
+      if (opts.refuse) return refused();
       posted.push(await r.json());
       return Response.json({ itemTypes: null });
     },
@@ -210,6 +217,44 @@ describe('change_card_types across plans', () => {
       },
     ]);
     expect(out.refusal?.message).toBe(`You can't open plan ${W}, so a field can't link to it.`);
+  });
+
+  it('refuses a plan in another space with the api’s reason', async () => {
+    const { api } = plan([], {
+      refuse: { error: 'link_plan_other_space', message: LINK_PLAN_OTHER_SPACE },
+    });
+    const out = await changeCardTypes(api, P, [
+      {
+        op: 'set',
+        type: 'Task',
+        addCustom: [{ name: 'Linked', kind: 'card', linkPlan: W, linkTypes: ['Work Item'] }],
+      },
+    ]);
+    expect(out.refusal?.code).toBe('link_plan_other_space');
+    expect(out.refusal?.message).toMatch(
+      /^The api refused it: that plan is in another space: a field can link only to plans in this plan's space/,
+    );
+  });
+});
+
+describe('the api’s cross-plan refusals, as an agent reads them', () => {
+  it('says what went wrong, never "you may view this plan but not change it"', async () => {
+    for (const [error, words] of [
+      ['link_plan_unreadable', /you can't open that plan/],
+      ['link_card_missing', /names a card that the other plan does not hold/],
+      ['link_plan_other_space', /that plan is in another space/],
+    ] as const) {
+      const { api } = plan([], { refuse: { error, message: '' } });
+      const state = await readPlanState(api, P);
+      const out = await applyItemChanges(
+        api,
+        P,
+        [{ op: 'add', title: 'F-5', type: 'task', fields: { 'Work Items': ['WI-1908'] } }],
+        state,
+      );
+      expect(out.refusal?.message).toMatch(words);
+      expect(out.refusal?.message).not.toMatch(/may view this plan/);
+    }
   });
 });
 

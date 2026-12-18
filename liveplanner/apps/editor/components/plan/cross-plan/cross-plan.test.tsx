@@ -12,7 +12,20 @@ const api = vi.hoisted(() => ({
   search: vi.fn(),
   backLinks: vi.fn(),
   types: vi.fn(),
-  plans: [] as { id: string; name: string; savedAt: number }[],
+  plans: [] as {
+    id: string;
+    name: string;
+    savedAt: number;
+    ownerId: string;
+    teamId: string | null;
+    folderId: null;
+    shareCode: null;
+  }[],
+  // The index's item read for this plan's space when the list doesn't hold it.
+  getItem: vi.fn(),
+}));
+vi.mock('@liveworkspace/workbench/lib/index-client', () => ({
+  indexClient: { getItem: api.getItem },
 }));
 vi.mock('../../../lib/api/card-briefs', () => ({
   fetchCardBriefs: api.briefs,
@@ -20,7 +33,8 @@ vi.mock('../../../lib/api/card-briefs', () => ({
   fetchBackLinks: api.backLinks,
   fetchPlanTypes: api.types,
 }));
-vi.mock('../../../hooks/persistence/usePlanList', () => ({
+vi.mock('../../../hooks/persistence/usePlanList', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../hooks/persistence/usePlanList')>()),
   usePlanList: (enabled: boolean) => ({
     projectList: enabled ? api.plans : [],
     refreshProjectList: () => {},
@@ -38,7 +52,7 @@ import {
 import { CrossPlanCardField, SEARCH_PAUSE_MS } from './CrossPlanCardField';
 import { CrossPlanBackLinks } from './CrossPlanBackLinks';
 import { crossPlanFaceText } from './CrossPlanFacePill';
-import { LinkPlanField } from './LinkPlanPicker';
+import { LinkPlanField, plansInSpace } from './LinkPlanPicker';
 import { PlanProvider, type PlanContextValue } from '../PlanContext';
 import { planBlocking } from '../blocking';
 import { ITEM_TYPES, type Item } from '@liveplanner/items';
@@ -364,26 +378,39 @@ describe('In Plan', () => {
     );
     return onChange;
   };
+  const mine = (id: string, name: string, savedAt: number, teamId: string | null = null) => ({
+    id,
+    name,
+    savedAt,
+    ownerId: 'me',
+    teamId,
+    folderId: null,
+    shareCode: null,
+  });
+  const optionsOf = () =>
+    [...screen.getByRole('combobox', { name: 'In Plan' }).querySelectorAll('option')].map(
+      (o) => o.textContent,
+    );
   beforeEach(() => {
     api.plans = [
-      { id: 'p1', name: 'Feedback', savedAt: 3 },
-      { id: 'old', name: 'Old plan', savedAt: 1 },
-      { id: 'wt', name: 'Work Tracker', savedAt: 2 },
+      mine('p1', 'Feedback', 3),
+      mine('old', 'Old plan', 1),
+      mine('wt', 'Work Tracker', 2),
+      // In a team, so in another space than this personal plan.
+      mine('team-plan', 'Team board', 5, 'T'),
+      { ...mine('theirs', 'Their plan', 4), ownerId: 'someone' },
     ];
+    api.getItem.mockReset();
     api.types
       .mockReset()
       .mockResolvedValue([{ ...ITEM_TYPES[0], id: 'work-item', label: 'Work Item' }]);
   });
 
-  it('offers this plan, then the person’s other plans, newest first; picking one ticks its first type', async () => {
+  it('offers this plan, then the person’s other plans in its space, newest first; picking one ticks its first type', async () => {
     const onChange = form({});
     await settle();
     const menu = screen.getByRole('combobox', { name: 'In Plan' });
-    expect([...menu.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
-      'This plan',
-      'Work Tracker',
-      'Old plan',
-    ]);
+    expect(optionsOf()).toEqual(['This plan', 'Work Tracker', 'Old plan']);
     fireEvent.change(menu, { target: { value: 'wt' } });
     await settle();
     expect(onChange).toHaveBeenCalledWith({
@@ -417,6 +444,56 @@ describe('In Plan', () => {
     await settle();
     expect(screen.getByRole('status').textContent).toBe("Can't read that plan's card types.");
     expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'In Plan' }).value).toBe('gone');
+  });
+
+  it('offers a team plan the team’s plans only', async () => {
+    api.plans = [
+      mine('p1', 'Feedback', 3, 'T'),
+      mine('wt', 'Work Tracker', 2),
+      { ...mine('team-two', 'Roadmap', 1, 'T'), ownerId: 'someone' },
+      mine('other-team', 'Elsewhere', 4, 'U'),
+    ];
+    form({});
+    await settle();
+    expect(optionsOf()).toEqual(['This plan', 'Roadmap']);
+  });
+
+  it('names a field already linking to a plan in another space Another plan, kept as saved', async () => {
+    const onChange = form({ linkPlan: 'team-plan', linkType: 'work-item' });
+    await settle();
+    const menu = screen.getByRole<HTMLSelectElement>('combobox', { name: 'In Plan' });
+    expect(menu.value).toBe('team-plan');
+    expect(optionsOf()).toEqual(['This plan', 'Another plan', 'Work Tracker', 'Old plan']);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('reads this plan’s space from the index when the list doesn’t hold it, offering nothing until then', async () => {
+    api.plans = api.plans.filter((p) => p.id !== 'p1');
+    let answer: (v: unknown) => void = () => {};
+    api.getItem.mockReturnValue(new Promise((r) => (answer = r)));
+    form({});
+    await settle();
+    expect(optionsOf()).toEqual(['This plan']);
+    expect(api.getItem).toHaveBeenCalledWith('p1');
+    await act(async () => answer({ item: { id: 'p1', teamId: 'T', ownerId: 'me' } }));
+    expect(optionsOf()).toEqual(['This plan', 'Team board']);
+    cleanup();
+    api.getItem.mockRejectedValue(new Error('not_found'));
+    form({});
+    await settle();
+    expect(optionsOf()).toEqual(['This plan']);
+  });
+
+  it('keeps to one space, by the index’s team and owner', () => {
+    const list = api.plans;
+    expect(plansInSpace(list, 'p1', null)).toEqual([]);
+    expect(plansInSpace(list, 'p1', { team: null, owner: 'me' }).map((p) => p.id)).toEqual([
+      'wt',
+      'old',
+    ]);
+    expect(plansInSpace(list, 'p1', { team: 'T', owner: 'me' }).map((p) => p.id)).toEqual([
+      'team-plan',
+    ]);
   });
 
   it('offers no other plan to a guest', async () => {

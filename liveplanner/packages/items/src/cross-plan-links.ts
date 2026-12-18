@@ -10,6 +10,11 @@ import { linkedCardIds } from './several-values';
 // link never says whether the plan exists.
 export const CROSS_PLAN_UNREADABLE = "A card in a plan you can't open";
 
+// Why a field can't be pointed at a plan in another space (spec "The same space"): the api's 403
+// `link_plan_other_space` says it, and agents are told it.
+export const LINK_PLAN_OTHER_SPACE =
+  "That plan is in another space. A field can link only to plans in this plan's space.";
+
 // The refusals (spec "Calculations stay within one plan", "Automations stay within one plan").
 export const crossPlanCalcRefusal = (label: string): string =>
   `Calculations read this plan's cards only: ${label} links to cards in another plan.`;

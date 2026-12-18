@@ -2,7 +2,8 @@
 
 // A Card field's In Plan and Links To, in the type editor's field form and Add Field's Shape step (docs/specs/026-plan/
 // item-types.md "Card fields across plans" "Setting it up"). In Plan offers This plan, then the plans the person can
-// open (the index's list of their plans, most recent first, this one left out), by name. Picking another plan reads
+// open in this plan's space (the index's list of their plans kept to the same team, or to their own outside a team,
+// "The same space"; most recent first, this one left out), by name. Picking another plan reads
 // its card types for Links To and ticks its first; This plan again goes back to this plan's first type. An offline
 // plan, a guest on a share link and a workbench frame offer This plan only, and see no In Plan menu at all.
 import {
@@ -17,7 +18,9 @@ import { useEffect, useState } from 'react';
 import { fetchPlanTypes } from '../../../lib/api/card-briefs';
 import { isWorkbenchConfined } from '../../../lib/api/workbench-confinement';
 import { isOfflineIdSync, OFFLINE_OWNER_ID } from '../../../lib/offline/offline-store';
-import { usePlanList } from '../../../hooks/persistence/usePlanList';
+import { sameItemScope, itemScopeOf, type ItemScope } from '@liveworkspace/index-client';
+import type { ProjectListItem } from '../../../lib/api/projects';
+import { usePlanList, usePlanScope } from '../../../hooks/persistence/usePlanList';
 import { LinksToPicker } from '../LinksToPicker';
 import { usePlan } from '../PlanContext';
 
@@ -77,6 +80,19 @@ export function useCanLinkOtherPlans(): boolean {
   );
 }
 
+/** The plans In Plan offers: those in `scope` (this plan's space), this one left out, the most recent first. None
+ *  while this plan's space is unknown. */
+export function plansInSpace(
+  list: readonly ProjectListItem[],
+  here: string | undefined,
+  scope: ItemScope | null,
+): ProjectListItem[] {
+  if (!scope) return [];
+  return list
+    .filter((p) => p.id !== here && sameItemScope(scope, itemScopeOf(p)))
+    .sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
+}
+
 type Field = Omit<CustomFieldDef, 'id'> & Partial<Pick<CustomFieldDef, 'id'>>;
 
 const LABEL = 'text-[12px] font-medium text-slate-700 dark:text-slate-200';
@@ -97,13 +113,12 @@ export function LinkPlanField({
   const here = plan?.itemsScope?.projectId;
   const canLink = useCanLinkOtherPlans();
   const { projectList } = usePlanList(canLink, ownerId);
-  const others = [...projectList]
-    .filter((p) => p.id !== here)
-    .sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
+  const others = plansInSpace(projectList, here, usePlanScope(canLink, here, projectList));
   const linkPlan = field.linkPlan;
   const remote = useLinkPlanTypes(ownerId, linkPlan);
   const value = storedLinkTypesOf(field);
-  // A field already linking to a plan not in the list (shared with them some other way, or gone) keeps it named.
+  // A field already linking to a plan not in the list (in another space, shared with them some other way, or gone)
+  // keeps it, named Another plan: it works as saved.
   const listed = !linkPlan || others.some((p) => p.id === linkPlan);
 
   const choose = (id: string) => {

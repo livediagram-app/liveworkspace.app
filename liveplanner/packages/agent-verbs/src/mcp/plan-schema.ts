@@ -537,9 +537,10 @@ const assigneeNotifiesArg = z
 const linkPlanArg = z
   .string()
   .describe(
-    'Another plan whose cards a card field links to: its id (from list_projects). linkTypes are then that plan’s ' +
-      'card types, by name. Calculations and rules can’t read through such a field. Leave out (or "this") for ' +
-      'this plan.',
+    'Another plan whose cards a card field links to: its id (from find_projects), a plan in this plan’s space ' +
+      '(the same team’s or, outside a team, the same person’s own; another space is refused). linkTypes are then ' +
+      'that plan’s card types, by name. Calculations and rules can’t read through such a field. Leave out (or ' +
+      '"this") for this plan.',
   );
 const customField = z.object({
   name: z.string().min(1).describe('The field’s name, as cards show it ("Severity").'),

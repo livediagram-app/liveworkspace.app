@@ -57,8 +57,8 @@ async function put(ctx: PlanRouteContext, projectId: string): Promise<Response> 
       return json({ error: 'item_types_invalid', reason: result.reason }, { status: 400 });
     }
     itemTypes = result.catalogue;
-    // A Card field pointed at another plan: the person must be able to open it (item-types.md "Card fields across
-    // plans").
+    // A Card field pointed at another plan: the person must be able to open it, and it is in this plan's space
+    // (item-types.md "Card fields across plans", "The same space").
     const crossPlan = await linkPlanRefused(ctx, projectId, doc.itemTypes ?? null, itemTypes);
     if (crossPlan) return crossPlan;
   }

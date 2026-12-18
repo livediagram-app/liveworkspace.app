@@ -359,7 +359,12 @@ Map<plan, Set<id>>` (every cross-plan id a set of cards holds, for the briefs ca
   `crossPlanLinksOf(item, type) → { field, plan, id }[]` (the back-link sync's current set).
   `crossPlanCalcRefusal(label)`: "Calculations read this plan's cards only: {Field} links to cards in another
   plan."; `crossPlanRuleRefusal(label)`: "Rules change this plan's cards only: {Field} links to cards in another
-  plan."; `CROSS_PLAN_UNREADABLE = 'A card in a plan you can't open'`.
+  plan."; `CROSS_PLAN_UNREADABLE = 'A card in a plan you can't open'`; `LINK_PLAN_OTHER_SPACE = "That plan is in
+another space. A field can link only to plans in this plan's space."`.
+- **The same space** (spec "The same space"): `sameItemScope(a, b)` and `itemScopeOf({teamId, ownerId}) → ItemScope`
+  (`{team, owner}`) in `@liveworkspace/index-client` `item-scope.ts`, the one rule (the shared tab's too,
+  `@liveworkspace/index-app` re-exports it): the same team, or both in no team with the same known owner; anything
+  unknown is never the same.
 - **Blocking**: `blockingIndexOf(items, types, isDone, external?)`; `external(plan, id) → boolean | null` (true
   open, false done, null ignored) is asked for each id a cross-plan Blocks field holds; the open count adds the
   trues. Same-plan behaviour unchanged when `external` is absent.
@@ -402,8 +407,12 @@ types: CardBriefType[], cards: CardBrief[], missing: string[] }`; `BackLink = { 
   card write path asks it): for each change, the ids a cross-plan field gains; none, no cost. Else, per plan once,
   `requestGrant(env, grantCallerOf(ctx), plan, null)` (403 `link_plan_unreadable` when refused) and the plan's RPC
   `cardBriefs(ids)` (400 `link_card_missing` with `field` when any is missing). The item-types PUT runs
-  `linkPlanRefused` for every field whose `linkPlan` is new or changed: the same grant check (403) and 400 for its
-  own id.
+  `linkPlanRefused` for every field whose `linkPlan` is new or changed: 400 for its own id, the same grant check
+  (403 `link_plan_unreadable`), then `sameItemScope(this plan's grant {team, owner}, the other plan's)`, the other
+  plan's read from the grant just given (`verifyGrant` claims `team`, `owner`); a grant that doesn't verify or name
+  them counts as another space: 403 `{error: 'link_plan_other_space', message: LINK_PLAN_OTHER_SPACE}`, logged
+  `[cross-plan] write.other_space`. Card writes into a field already set are not asked the space (spec "The same
+  space"), so a field set before the rule keeps working.
 - **Editor**: `lib/api/card-briefs.ts` (`fetchCardBriefs`, `searchCardBriefs`, `fetchBackLinks`,
   `fetchPlanTypes`, each through `apiFetch`, which adds the reader's own grant on that plan, never this plan's share
   code); `components/plan/cross-plan/brief-store.ts` (one cache: `wantBriefs(owner, plan, ids) → release`,
@@ -412,7 +421,10 @@ types: CardBriefType[], cards: CardBrief[], missing: string[] }`; `BackLink = { 
   of person drops everything read); `useCrossPlanBriefs.ts` (`useCrossPlanBriefs`, `useBriefsVersion`,
   `useCrossPlanLinksWanted`); `CrossPlanCardField.tsx` (the control, drawn as `LinkedCardField` draws, with its own
   search, `SEARCH_PAUSE_MS` 250); `CrossPlanFacePill.tsx` (the card face); `CrossPlanBackLinks.tsx` (the panel
-  section); `LinkPlanPicker.tsx` (`LinkPlanField`: In Plan from `usePlanList`, and Links To over
+  section); `LinkPlanPicker.tsx` (`LinkPlanField`: In Plan from `usePlanList`, kept by `plansInSpace(list, here,
+scope)` to the plans `sameItemScope` as this one, this plan's scope from `usePlanScope` in
+  `hooks/persistence/usePlanList.ts` (its list row's `teamId` and `ownerId`, else one `indexClient.getItem`; null
+  while unknown, offering This plan only), and Links To over
   `useLinkPlanTypes`, the other plan's catalogue from `GET /api/projects/{plan}/plan`). Each card face wants its own
   cross-plan ids (`useCrossPlanLinksWanted`), so the blocked badge counts them; `planBlocking` passes
   `externalBlocker` and is made again when the store's version changes.
@@ -420,13 +432,15 @@ types: CardBriefType[], cards: CardBrief[], missing: string[] }`; `BackLink = { 
   as `PlanState.crossPlan`) reads each linked plan's name, types and briefs with the token (a refusal reads as
   unreadable); `crossPlanText` and `crossPlanBlockers` feed `listedValue` and the blocked count; `crossPlanNaming`
   resolves `change_items`' values by searching that plan; `withCrossPlanTypeIds` resolves `change_card_types`'
-  `linkTypes` names against that plan's catalogue.
+  `linkTypes` names against that plan's catalogue. `api-refusal.ts` words `link_plan_other_space`,
+  `link_plan_unreadable` and `link_card_missing` (`BY_CODE`), so the api's refusal reaches the agent as its reason.
 - **Testing**: items `cross-plan-links.test.ts` (linkTypesOf, read and refuse, ids, blocking external,
   calculation and rule refusals); api `card-briefs-route.test.ts` (gate, tab scope, search, done, trashed),
   `cross-plan-links.test.ts` (sync diff, removal, RPC failure, idle), and the write checks in
-  `card-briefs-route.test.ts` (unreadable, tab-only, missing, removal free, item-types); agent-verbs
-  `cross-plan-reads.test.ts`; editor `components/plan/cross-plan/cross-plan.test.tsx` (batching, refresh, blocking, a change of
-  person, face text, `CrossPlanCardField` placeholder, missing, status, open in plan and search,
+  `card-briefs-route.test.ts` (unreadable, tab-only, missing, removal free, item-types, another space, a field
+  already set across spaces still taking cards); index-client `item-scope.test.ts`; agent-verbs
+  `cross-plan-reads.test.ts` (another space refused with its reason); editor `components/plan/cross-plan/cross-plan.test.tsx` (batching, refresh, blocking, a change of
+  person, face text, In Plan kept to this plan's space, `CrossPlanCardField` placeholder, missing, status, open in plan and search,
   `CrossPlanBackLinks` hidden when unreadable or trashed).
 
 ## Editor

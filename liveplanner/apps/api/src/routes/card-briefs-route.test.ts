@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../person/profiles', () => import('../test-profiles'));
-// The index, asked whether the writer opens another plan (cross-plan-write.ts): answered per test.
-const grants = vi.hoisted(() => ({ open: new Set<string>(), tab: new Set<string>() }));
+// The index, asked whether the writer opens another plan (cross-plan-write.ts), and the space its grant names:
+// answered per test.
+const grants = vi.hoisted(() => ({
+  open: new Set<string>(),
+  tab: new Set<string>(),
+  space: new Map<string, { team: string | null; owner?: string } | null>(),
+}));
 vi.mock('../index-service', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../index-service')>()),
   requestGrant: async (_env: unknown, _caller: unknown, plan: string) =>
@@ -16,6 +21,8 @@ vi.mock('../index-service', async (importOriginal) => ({
           },
         }
       : { ok: false, status: 404, error: 'not_found' },
+  verifyGrant: async (_env: unknown, _token: string, plan: string) =>
+    grants.space.get(plan) ?? null,
 }));
 import { clearTestProfiles, setTestProfile } from '../test-profiles';
 import type {
@@ -27,6 +34,7 @@ import type {
 import { ITEM_TYPES, TRASH_STATUS, presetSetup, type Item } from '@liveplanner/items';
 import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
 import { recordBackLinks } from '../plan-room/cross-plan-links';
+import type { PlanGrant } from '../index-service';
 import { makeTestRouteContext } from './test-route-context';
 import { handleProjects } from './projects';
 
@@ -35,7 +43,7 @@ import { handleProjects } from './projects';
 
 let sql: SqliteD1;
 
-type Who = { owner?: string | null; code?: string; agent?: boolean };
+type Who = { owner?: string | null; code?: string; agent?: boolean; grant?: PlanGrant };
 
 async function call<T = unknown>(
   method: string,
@@ -50,6 +58,7 @@ async function call<T = unknown>(
     owner: who.owner === undefined ? 'owner' : who.owner,
     ...(who.code ? { headers: { 'X-Share-Code': who.code } } : {}),
     ...(who.agent ? { token: { id: 'tok-1' } } : {}),
+    ...(who.grant ? { grant: who.grant } : {}),
     ...(body === undefined ? {} : { body }),
     waitUntil: (p) => void pending.push(p),
   });
@@ -78,9 +87,24 @@ const catalogue = (field: Record<string, unknown> = FIXES) => ({
   ],
 });
 
+// The owner's grant on p1 as the index signs it now, naming the plan's team and owner (its space).
+// `owner` null: a grant signed before grants named the owner.
+const ownGrant = (team: string | null = null, owner: string | null = 'owner'): PlanGrant => ({
+  item: 'p1',
+  level: 'edit',
+  tab: null,
+  sub: 'owner',
+  team,
+  ...(owner === null ? {} : { owner }),
+  exp: Math.floor(Date.now() / 1000) + 600,
+  shareCode: null,
+  token: 'test-grant:p1:owner',
+});
+
 beforeEach(() => {
   grants.open = new Set(['p2']);
   grants.tab = new Set();
+  grants.space = new Map([['p2', { team: null, owner: 'owner' }]]);
   sql = sqliteD1();
   (sql.env as unknown as { PLAN_ROOM: unknown }).PLAN_ROOM = {
     idFromName: (n: string) => n,
@@ -215,7 +239,12 @@ describe('writes linking to another plan', () => {
         .body.item.id;
     w1 = await inP2('Work one');
     w2 = await inP2('Work two');
-    const put = await call<ItemTypesResponse>('PUT', '/item-types', { itemTypes: catalogue() });
+    const put = await call<ItemTypesResponse>(
+      'PUT',
+      '/item-types',
+      { itemTypes: catalogue() },
+      { grant: ownGrant() },
+    );
     expect(put.status).toBe(200);
   });
 
@@ -269,26 +298,68 @@ describe('writes linking to another plan', () => {
       (await call('POST', `/items/${ok.body.item.id}`, { set: { title: 'Renamed' } })).status,
     ).toBe(200);
   });
+
+  it('keep taking cards in a field set before its plan left this space', async () => {
+    // Work Tracker moved into a team since the field was set: the field keeps working as saved.
+    grants.space = new Map([['p2', { team: 'T', owner: 'owner' }]]);
+    const res = await call<ItemResponse>('POST', '/items', {
+      type: 'task',
+      fields: { title: 'F-6', 'f-fixes': [w1] },
+    });
+    expect(res.status).toBe(201);
+    expect(
+      (await call('POST', `/items/${res.body.item.id}`, { set: { 'f-fixes': [w1, w2] } })).status,
+    ).toBe(200);
+  });
 });
 
 describe('PUT /item-types with a field linking to another plan', () => {
+  const put = (itemTypes: unknown, grant: PlanGrant = ownGrant()) =>
+    call<{ error?: string; message?: string }>('PUT', '/item-types', { itemTypes }, { grant });
+
   it('needs the person to open that plan, and never this one', async () => {
     grants.open = new Set();
-    expect((await call('PUT', '/item-types', { itemTypes: catalogue() })).status).toBe(403);
-    expect(
-      (await call('PUT', '/item-types', { itemTypes: catalogue({ ...FIXES, linkPlan: 'p1' }) }))
-        .status,
-    ).toBe(400);
+    expect((await put(catalogue())).status).toBe(403);
+    expect((await put(catalogue({ ...FIXES, linkPlan: 'p1' }))).status).toBe(400);
     grants.open = new Set(['p2']);
-    expect((await call('PUT', '/item-types', { itemTypes: catalogue() })).status).toBe(200);
+    expect((await put(catalogue())).status).toBe(200);
     // Unchanged afterwards, it is not asked again.
     grants.open = new Set();
+    expect((await put({ ...catalogue(), types: catalogue().types })).status).toBe(200);
+  });
+
+  it('takes a plan in this plan’s space: the same owner’s own, or the same team’s', async () => {
+    expect((await put(catalogue())).status).toBe(200);
+    grants.space.set('p2', { team: 'T', owner: 'someone' });
+    expect((await put(catalogue({ ...FIXES, id: 'f-two' }), ownGrant('T'))).status).toBe(200);
+  });
+
+  it('refuses a plan in another space, with the reason', async () => {
+    const refused = {
+      status: 403,
+      body: {
+        error: 'link_plan_other_space',
+        message:
+          "That plan is in another space. A field can link only to plans in this plan's space.",
+      },
+    };
+    // Another team's plan, from this personal plan.
+    grants.space.set('p2', { team: 'T', owner: 'owner' });
+    expect(await put(catalogue())).toMatchObject(refused);
+    // Someone else's own plan.
+    grants.space.set('p2', { team: null, owner: 'someone' });
+    expect(await put(catalogue())).toMatchObject(refused);
+    // A personal plan, from a team's plan.
+    grants.space.set('p2', { team: null, owner: 'owner' });
+    expect(await put(catalogue(), ownGrant('T'))).toMatchObject(refused);
+    // A grant that doesn't verify, or this plan's naming no owner: never the same space.
+    grants.space.delete('p2');
+    expect(await put(catalogue())).toMatchObject(refused);
+    grants.space.set('p2', { team: null, owner: 'owner' });
+    expect(await put(catalogue(), ownGrant(null, null))).toMatchObject(refused);
+    // Without the request's own grant on this plan, its space is unknown.
     expect(
-      (
-        await call('PUT', '/item-types', {
-          itemTypes: { ...catalogue(), types: catalogue().types },
-        })
-      ).status,
-    ).toBe(200);
+      (await call('PUT', '/item-types', { itemTypes: catalogue() }, { owner: 'owner' })).status,
+    ).toBe(403);
   });
 });
