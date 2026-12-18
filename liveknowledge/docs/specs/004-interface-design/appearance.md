@@ -11,7 +11,8 @@
   memoises on props and state, not on the store) stays in the old appearance. The editor's theme tint carries both
   halves for that reason ([Canvas + Theme dialog](../011-theme/canvas-and-theme-dialog.md)), and a live embed's frame
   is sent the host's appearance again when it changes (Work Tracker 1942). In the editors a render path passes
-  the appearance to `getTheme` and `resolveTabBackdrop` (`useAppearance()`); a call without it is an event-time read
+  the painted appearance to `getTheme` and `resolveTabBackdrop` (`useAppearance()`'s `appearance`, the resolved light or
+  dark, never the System setting), the theme the editor state hands its menus and new elements included; a call without it is an event-time read
   or a value the same in both halves, and each editor's `theme-appearance-reads.test.ts` lists those by file.
 - **System is the default** on every surface. Only an explicit Light or Dark pick overrides the device, and it keeps overriding it until the reader picks again.
 - Stored per browser in `localStorage` under `liveknowledge:v2:ui-mode` (`'light'` / `'dark'` / `'system'`; anything else reads as System). The key keeps its historical name because it is stored data. Every app is served from one origin by the router, so they share it. A pick made in another open tab applies on the next page load there.
