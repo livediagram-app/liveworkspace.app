@@ -57,7 +57,7 @@ From top to bottom, under Tools' band (its title **Diagram Check**, its line the
      Payments."), never a lint code, a ref or an id. An element with no label is named by its kind ("an unnamed
      square"); a long label is cut to `CHECK_NAME_MAX` (32) characters with an ellipsis,
    - on the right, its **Fix** button when the finding has a mechanical fix (below), or **Tidy Up** for a tangle.
-   Pressing the row's text selects the elements it names and brings them into view.
+     Pressing the row's text selects the elements it names and brings them into view.
 3. **Suggestions**, the lint's info findings (a duplicate label, an arrow against the flow, a drawing far wider than
    tall, a colour off the theme, a frame whose arrows mostly cross it) and the tab description below: one collapsed
    group, **Suggestions (3)**, under the problems. It opens in place; its rows work as problems' do.
@@ -70,21 +70,21 @@ quiet. Pressing a row is the way to see what it means.
 A finding's fix in the lint is an edit operation ([Edit operations](../024-agents/edit-operations.md)). Diagram Check
 offers a **Fix** button only where that operation is mechanical and safe to run as it stands:
 
-| Finding                                | Fix button     | What it does                                                    |
-| -------------------------------------- | -------------- | --------------------------------------------------------------- |
-| An arrow behind a box, doubled lines   | **Reroute**    | Sets the arrow's line style to the one the lint found clears it |
-| An arrow behind a box, doubled lines   | **Move**       | Moves the box by the distance the lint gives, where no style did |
-| A label struck through by a line       | **Move Label** | Moves the label along its own line to the clear spot named      |
-| An actor's name over its figure        | **Move Name**  | Sets the name under the figure                                  |
-| A word, heading or card title cut      | **Widen**      | Sets the box's width to the one the lint gives                  |
-| A card's description cut at its foot   | **Make Taller** | Sets the card's height to the one the lint gives               |
-| A label needing more lines than it has | **Smaller Text** | Sets the box's text one size smaller, where the lint says so  |
-| Two boxes overlapping                  | **Move Apart** | Moves the second box beside the first                           |
-| Text printed over text                 | **Move Apart** | Moves the second text below the first                           |
-| A member outside its frame             | **Move Inside** | Moves it inside its frame                                      |
-| An arrow pinned to a missing element   | **Delete**     | Deletes the broken arrow                                        |
-| A colour off the theme                 | **Use Theme**  | Clears the colour so the theme paints it                        |
-| Crossings, an extreme shape            | **Tidy Up**    | Opens Tidy Up in Tools, to pick a layout with its preview       |
+| Finding                                | Fix button       | What it does                                                     |
+| -------------------------------------- | ---------------- | ---------------------------------------------------------------- |
+| An arrow behind a box, doubled lines   | **Reroute**      | Sets the arrow's line style to the one the lint found clears it  |
+| An arrow behind a box, doubled lines   | **Move**         | Moves the box by the distance the lint gives, where no style did |
+| A label struck through by a line       | **Move Label**   | Moves the label along its own line to the clear spot named       |
+| An actor's name over its figure        | **Move Name**    | Sets the name under the figure                                   |
+| A word, heading or card title cut      | **Widen**        | Sets the box's width to the one the lint gives                   |
+| A card's description cut at its foot   | **Make Taller**  | Sets the card's height to the one the lint gives                 |
+| A label needing more lines than it has | **Smaller Text** | Sets the box's text one size smaller, where the lint says so     |
+| Two boxes overlapping                  | **Move Apart**   | Moves the second box beside the first                            |
+| Text printed over text                 | **Move Apart**   | Moves the second text below the first                            |
+| A member outside its frame             | **Move Inside**  | Moves it inside its frame                                        |
+| An arrow pinned to a missing element   | **Delete**       | Deletes the broken arrow                                         |
+| A colour off the theme                 | **Use Theme**    | Clears the colour so the theme paints it                         |
+| Crossings, an extreme shape            | **Tidy Up**      | Opens Tidy Up in Tools, to pick a layout with its preview        |
 
 - A fix that needs words only a person can choose (a shorter label, a new name, a new arrow) has no button: the
   sentence says what to do ("Shorten its label to 12 characters or fewer.").
@@ -105,7 +105,7 @@ Diagram Check also finds what a screen reader cannot read:
   (`Tab.description`, one line, at most `TAB_DESCRIPTION_MAX` 250 characters, cleaned as an image's alt text is) is the
   tab's alt text: the canvas region's accessible description, read by a screen reader when the canvas takes focus.
 
-Each such row opens in place to a field: **Describe this picture** (or **Describe this tab**), a text field with Save,
+Each such row has a **Describe** button that opens a field in place: **Describe this picture** (or **Describe this tab**), a text field with Save,
 and **Write with AI** beside it, which fills the field with a sentence AI wrote, for the person to read, change and
 Save. Nothing is written until Save; Save is one undo step and syncs.
 
@@ -142,3 +142,5 @@ Save. Nothing is written until Save; Save is one undo step and syncs.
 - `UI · Used · DiagramCheckAltText` when a description is saved, `UI · Ran · DiagramCheckAltTextAi` when AI writes one.
 
 Never a label, a finding's words or a description.
+
+Engineering detail: [blueprints/diagram-check.md](blueprints/diagram-check.md).
