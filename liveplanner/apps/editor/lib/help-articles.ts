@@ -109,7 +109,6 @@ export const HELP_ARTICLES = {
   palette: 'plan',
   // Settings
   whatWeCollect: 'privacy-and-security/what-we-collect',
-  offlineMode: 'privacy-and-security/offline-mode',
   // Onboarding / empty states
   keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
   guestVsAccount: 'getting-started/guest-vs-account',
@@ -374,10 +373,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   whatWeCollect: {
     title: 'Learn about what we collect',
     description: "Exactly which anonymous events are sent, and what isn't.",
-  },
-  offlineMode: {
-    title: 'Learn about Offline Mode',
-    description: 'Plans saved only in this browser, and how to sync them.',
   },
   livePresence: {
     title: 'Learn about live presence',
