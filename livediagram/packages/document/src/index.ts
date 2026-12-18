@@ -383,6 +383,7 @@ export * from './tab-as-seen';
 // (docs/specs/011-theme/canvas-and-theme-dialog.md "Agents").
 export * from './tab-theme-apply';
 export * from './tab-style-transforms';
+export * from './tab-description';
 export * from '@liveworkspace/element-model/theme-presets';
 // When to use each theme, finish and typeface, and whole looks by kind of diagram (docs/specs/011-theme/style-guide.md).
 export * from './style-guide';
