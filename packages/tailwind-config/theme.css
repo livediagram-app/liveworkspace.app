@@ -102,11 +102,12 @@
 
   /* The Sync and Sign In screens' glyph (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md): Sync's
    * arrow rises out of the cloud and fades at its top, then again after a short pause; Sign In's padlock shackle drops
-   * shut once as the screen opens (the body giving a small settle) and holds shut. Taken `motion-safe:` only, so
+   * shut once as the screen opens, on the long motion token (the body giving a small settle) and holds shut. Taken `motion-safe:` only, so
    * Reduce Motion shows the finished glyph still: the arrow in place, the lock shut. */
   --animate-gate-upload: gate-upload 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-  --animate-gate-shackle: gate-shackle 700ms cubic-bezier(0.34, 1.5, 0.64, 1) 400ms both;
-  --animate-gate-lock-settle: gate-lock-settle 700ms ease-out 400ms both;
+  --animate-gate-shackle: gate-shackle var(--transition-duration-long)
+    cubic-bezier(0.34, 1.5, 0.64, 1) both;
+  --animate-gate-lock-settle: gate-lock-settle var(--transition-duration-long) ease-out both;
 }
 
 @keyframes gate-upload {
