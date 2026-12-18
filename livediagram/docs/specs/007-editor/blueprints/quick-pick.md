@@ -77,7 +77,8 @@ is; this records how it is built.
 
 ## Presentation and UX
 
-- Slot: `PaletteTile` `compact` (the strip tile: 36px, 32px wide on a phone, key in the corner, hidden on touch), keyed
+- Slot: `PaletteTile` `compact quickPick` (the strip tile: 36px, `w-[36px]` so the phone top row's `[&_.w-9]:w-11` passes
+  it by and `phone:w-8` keeps it 32px wide; the key at `bottom-[3px] right-1`, hidden on touch), keyed
   by index so slots never move; inside, a span keyed by the tile id with `animate-fade-in motion-reduce:animate-none`
   (150ms) so a changed occupant fades in place. A `Divider` follows the group.
 - No empty state: the starters always fill the slots.

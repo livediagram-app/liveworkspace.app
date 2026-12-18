@@ -43,7 +43,13 @@ export function QuickPick({
               className="flex animate-fade-in motion-reduce:animate-none"
               data-quick-pick-tile={def.id}
             >
-              <PaletteTile def={def} actions={actions} pendingDraw={pendingDraw} compact />
+              <PaletteTile
+                def={def}
+                actions={actions}
+                pendingDraw={pendingDraw}
+                compact
+                quickPick
+              />
             </span>
           </span>
         ))}

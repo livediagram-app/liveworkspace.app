@@ -178,8 +178,22 @@ describe('the Shapes gallery', () => {
     search('start');
     const groups = [...document.querySelectorAll<HTMLElement>('[data-result-group]')];
     expect(groups.map((g) => g.dataset.resultGroup)).toEqual(['flowchart', 'bpmn']);
-    expect(sides()).toEqual(['Flowchart1', 'BPMN1']);
+    // The rail's own rows (Work Tracker 1956): glyph, name and hits, the first group in view marked as the open side is.
+    expect(sides()).toEqual(['Flowchart1*', 'BPMN1']);
+    expect(
+      [...rail()!.querySelectorAll('[data-glyph]')].map((g) => g.getAttribute('data-glyph')),
+    ).toEqual(['shapes:document', 'bpmn:start-event']);
     expect(shownTiles()).toEqual(['Stadium', 'Start Event']);
+    // A press jumps to its group and marks it; the search stays.
+    fireEvent.click(within(rail()!).getByRole('button', { name: /^BPMN/ }));
+    expect(sides()).toEqual(['Flowchart1', 'BPMN1*']);
+    expect(shownTiles()).toEqual(['Stadium', 'Start Event']);
+    // A new search marks its first group again; scrolling the results moves the mark to the group in view (jsdom lays
+    // nothing out: every group is at the top and the pane at its foot, so the last one).
+    search('sta');
+    expect(sides()).toEqual(['Flowchart1*', 'BPMN1', 'Other1']);
+    fireEvent.scroll(document.querySelector('[data-result-group]')!.closest('.overflow-y-auto')!);
+    expect(sides()).toEqual(['Flowchart1', 'BPMN1', 'Other1*']);
     // Clearing it goes back to the side's own shapes and the whole rail.
     search('');
     expect(document.querySelector('[data-result-group]')).toBeNull();

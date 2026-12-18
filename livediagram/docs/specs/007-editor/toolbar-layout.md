@@ -96,9 +96,12 @@ in the palette after the selection mode ... show up to 5 of the elements that I'
 picked 2026-12-18: "Option 3", Keyed Tiles) sits on the bar straight after the selection mode and before the first
 category, in Diagram and Workshop (the modes with a bar), never on an event-storming board or for a Participant.
 
-- **Five fixed slots**, the strip tile's own look (36px square, a 32px wide one on a phone; the glyph in the tab
-  theme's tint, its hover, armed and focus states), each with its **key in the corner** (R, O, D, A, 6) as a strip tile
-  shows it, hidden on a touch screen. A hairline divider parts them from the categories. Only a mode that offers fewer
+- **Five fixed slots**, the strip tile's own look (36px square; the glyph in the tab theme's tint, its hover, armed and
+  focus states), each with its **key in the corner** (R, O, D, A, 6), tucked against the glyph's lower right inside the
+  tile so it reads as part of it. On a phone each pick is 32px wide (the top row's card grows its other items to 44px;
+  the picks keep 32px, 44px tall to tap), so the selection mode and all five fit at rest, as the design draws them.
+  The keys are not drawn on a touch screen ([Touch targets](../004-interface-design/touch-targets.md) "Keyboard
+  hints": a letter there teaches a key with no keyboard to press it), as for every strip tile. A hairline divider parts them from the categories. Only a mode that offers fewer
   than five tiles shows fewer slots, so the bar never changes width as the picks change.
 - **What it holds**: the elements this person used last in this mode, newest first, then the mode's **starters** in
   their order to fill the five, never one twice. Diagram's starters are Square, Circle, Diamond, Arrow and Shape Pen;
@@ -118,9 +121,9 @@ category, in Diagram and Workshop (the modes with a bar), never on an event-stor
 - **Each pick is its tile**: a press arms it, a drag carries it onto the canvas, its hover card names it with its key
   and what it does, it is pressed while armed, and its screen reader name is the tile's, exactly as in its own
   category. The arrow keys walk the picks, Right from the last one moving on to the first category.
-- **Fit**: five picks take about 195px. The bar keeps its own rule (names fit or go, measured with the picks in): on a
-  1440px laptop Diagram's categories show their glyphs alone, and where even the glyphs do not fit the strip moves
-  aside or folds as before. On a phone the picks lead the swiping bar, at the strip tile's phone width; the
+- **Fit**: five picks take about 195px. The bar keeps its own rule (names fit or go, measured with the picks in): at
+  1440px and wider Diagram's categories keep their names; at 1280px and narrower they show their glyphs alone, and
+  where even the glyphs do not fit the strip moves aside or folds as before. On a phone the picks lead the swiping bar, at the strip tile's phone width; the
   categories are one swipe on.
 
 ### Opening a flyout

@@ -118,6 +118,20 @@ describe('Quick Pick', () => {
     expect(pick('Shape Pen').textContent).toContain('6');
   });
 
+  // On a phone the top row's card grows its 36px items (`w-9`) to 44px; a pick keeps the strip tile's 32px
+  // (`w-[36px] phone:w-8`), so all five fit at rest beside the selection mode. Its key, as every strip tile's, is not
+  // drawn on a touch screen.
+  it('keeps each pick the strip tile’s width on a phone, out of the top row’s 44px growth', () => {
+    show();
+    const square = pick('Add Square');
+    expect(square.className).toMatch(/(^|\s)w-\[36px\](\s|$)/);
+    expect(square.className).toMatch(/\bphone:w-8\b/);
+    expect(square.className).not.toMatch(/(^|\s)w-9(\s|$)/);
+    const key = [...square.querySelectorAll('[aria-hidden]')].find((n) => n.textContent === 'R');
+    expect(key?.textContent).toBe('R');
+    expect(key?.className).toMatch(/\bpointer-coarse:hidden\b/);
+  });
+
   it('starts Workshop with a Sticky Note in the Shape Pen’s slot', () => {
     show({ mode: 'workshop' });
     expect(picks()).toEqual([

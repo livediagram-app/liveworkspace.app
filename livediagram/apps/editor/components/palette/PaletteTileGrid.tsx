@@ -221,11 +221,14 @@ export function PaletteTile({
   actions,
   pendingDraw,
   compact,
+  quickPick,
 }: {
   def: PaletteTileDef;
   actions: PaletteTileActions;
   pendingDraw: PendingDraw | null | undefined;
   compact?: boolean;
+  // A Quick Pick slot's tile (PaletteIconButton `quickPick`).
+  quickPick?: boolean;
 }) {
   const a = def.action;
   const onClick = tileHandler(def, actions, pendingDraw);
@@ -256,6 +259,7 @@ export function PaletteTile({
       hideCaption={compact}
       stripTile={compact}
       shortcutAlwaysVisible={compact}
+      quickPick={!!quickPick}
       finishAction={a}
     >
       {def.icon}

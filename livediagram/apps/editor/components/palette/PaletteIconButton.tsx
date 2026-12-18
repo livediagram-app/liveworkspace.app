@@ -9,7 +9,7 @@ import { useTabFinish } from '@liveworkspace/workbench/components/canvas/CanvasF
 import { paletteFinishClass } from '@liveworkspace/workbench/components/palette/palette-tile-finish';
 import {
   PICTURE_GLYPH_CLASS,
-  PICTURE_NAME_CLASS,
+  PictureTileName,
   PictureTileKey,
   pictureTileClass,
 } from '@liveworkspace/workbench/components/palette/category-flyout-items';
@@ -125,6 +125,10 @@ type IconButtonProps = {
   // Toolbar layout's strip (docs/specs/007-editor/toolbar-layout.md) sets it: a tool bar is where people
   // learn the letters, so it shows them the whole time.
   shortcutAlwaysVisible?: boolean;
+  // A Quick Pick tile (docs/specs/007-editor/toolbar-layout.md "Quick Pick"): on a phone it keeps the strip tile's
+  // 32px width inside the top row's card, which grows 36px items (`w-9`) to 44px, so the selection mode and all five
+  // picks fit at rest, as the design draws them.
+  quickPick?: boolean;
   // Drawn as the category flyout's picture tile (workbench PictureTile): 72 px tall, a 24 px glyph over its name, and
   // its key in a cap in the corner. The Shapes gallery's tiles (docs/specs/008-canvas/canvas-and-palette.md "Shapes
   // category"), so they read as the flyout's own did.
@@ -158,6 +162,7 @@ export function IconButton({
   filled,
   noTint,
   shortcutAlwaysVisible,
+  quickPick = false,
   finishAction,
   picture: pictureProp,
 }: IconButtonProps) {
@@ -238,7 +243,7 @@ export function IconButton({
         picture
           ? pictureTileClass({ active: !!active, disabled })
           : hideCaption
-            ? `relative flex h-9 w-9 items-center justify-center rounded-md transition disabled:cursor-not-allowed disabled:opacity-50 ${stripTile ? 'phone:w-8' : ''} ${tone}`
+            ? `relative flex h-9 ${quickPick ? 'w-[36px]' : 'w-9'} items-center justify-center rounded-md transition disabled:cursor-not-allowed disabled:opacity-50 ${stripTile ? 'phone:w-8' : ''} ${tone}`
             : `relative flex w-full flex-col items-center justify-start gap-0.5 rounded-md px-0.5 py-1 transition disabled:cursor-not-allowed disabled:opacity-50 ${tone}`
       }
     >
@@ -247,7 +252,7 @@ export function IconButton({
           <span style={glyphStyle} className={`${glyphClass}${PICTURE_GLYPH_CLASS}`}>
             {children}
           </span>
-          <span className={PICTURE_NAME_CLASS}>{caption}</span>
+          <PictureTileName>{caption}</PictureTileName>
           {shortcut && !disabled ? <PictureTileKey shortcut={shortcut} /> : null}
         </>
       ) : hideCaption ? (
@@ -277,7 +282,8 @@ export function IconButton({
       {showCornerLetter ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute bottom-0 right-0.5 text-[8px] font-medium uppercase leading-none text-slate-500 dark:text-slate-400 pointer-coarse:hidden"
+          // Tucked against the glyph's lower right, inside the tile, so it reads as part of the tile.
+          className="pointer-events-none absolute bottom-[3px] right-1 text-[8px] font-medium uppercase leading-none text-slate-500 dark:text-slate-400 pointer-coarse:hidden"
         >
           {shortcut}
         </span>
