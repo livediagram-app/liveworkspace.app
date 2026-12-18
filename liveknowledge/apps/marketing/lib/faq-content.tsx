@@ -8,6 +8,10 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph, REPO_URL } from '@liveknowledge/ui';
 import type { FaqCategory, FaqItem } from '@liveworkspace/marketing-site/lib/faq';
+import {
+  AI_CREDITS_ALLOWANCE,
+  AI_CREDIT_SETUP_COST,
+} from '@liveworkspace/marketing-site/lib/ai-credits-words';
 
 // The /faq page's content (docs/specs/019-marketing/marketing-site.md "Content pages (FAQ)"): questions grouped
 // into categories, each with an icon and a one-line blurb. Pure data, exempt from the line target.
@@ -53,12 +57,11 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
               GitHub
             </a>
             . Writing, linking, verifying, searching and connecting an agent cost nothing. Ask runs
-            on built-in AI, included with daily limits. A team may add its own Claude or OpenAI key
-            instead, and that usage is paid to the provider, not to us.
+            on built-in AI, included within {AI_CREDITS_ALLOWANCE}. A team may add its own Claude or
+            OpenAI key instead, and that usage is paid to the provider, not to us.
           </>
         ),
-        aText:
-          'It is free to start, with no card and no trial clock, and it is open source under the MIT licence: the code is on GitHub. Writing, linking, verifying, searching and connecting an agent cost nothing. Ask runs on built-in AI, included with daily limits. A team may add its own Claude or OpenAI key instead, and that usage is paid to the provider, not to us.',
+        aText: `It is free to start, with no card and no trial clock, and it is open source under the MIT licence: the code is on GitHub. Writing, linking, verifying, searching and connecting an agent cost nothing. Ask runs on built-in AI, included within ${AI_CREDITS_ALLOWANCE}. A team may add its own Claude or OpenAI key instead, and that usage is paid to the provider, not to us.`,
       },
       {
         q: 'Is there a paid tier?',
@@ -150,11 +153,11 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Who pays for Ask?',
-        a: 'liveknowledge does: Ask runs on built-in AI, included, with daily limits. An Editor may add the team’s own Claude or OpenAI key in AI Settings, paid to that provider. Search, verification, import, export and the agent connection need no AI.',
+        a: `liveknowledge does: Ask runs on built-in AI, included, within ${AI_CREDITS_ALLOWANCE}. An Editor may add the team’s own Claude or OpenAI key in AI Settings, paid to that provider. Search, verification, import, export and the agent connection need no AI.`,
       },
       {
         q: 'What are the built-in AI limits?',
-        a: 'Built-in AI is Cloudflare Workers AI, paid for by liveknowledge: 30 questions a person a day, 100 a knowledgebase a day and 20 conflict checks a knowledgebase a day, with a drafted page counted as a question, and 10 Describe to Set Up suggestions a person a day. Once your team adds its own key, everything uses that instead. A server you run yourself has built-in AI only if it is set up with it.',
+        a: `Built-in AI is Cloudflare Workers AI, paid for by liveknowledge, and it is metered in ${AI_CREDITS_ALLOWANCE}, spent from the knowledgebase owner’s month. A question, a conflict check and a drafted page cost 1 credit each, and a Describe to Set Up suggestion costs ${AI_CREDIT_SETUP_COST}. Once your team adds its own key, everything uses that instead and spends no credits. A server you run yourself has built-in AI only if it is set up with it.`,
       },
       {
         q: 'Is my API key safe?',

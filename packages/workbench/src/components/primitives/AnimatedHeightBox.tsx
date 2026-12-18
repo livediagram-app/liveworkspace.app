@@ -38,8 +38,11 @@ export function AnimatedHeightBox({
   enter = 'fade',
   settle = false,
   fill = false,
+  still = false,
   children,
 }: {
+  // The height snaps to each view rather than easing (Tools, Thomas 2026-12-18); the view still arrives as `enter` says.
+  still?: boolean;
   maxPx?: number;
   settle?: boolean;
   // Fill the box it sits in instead of easing to its content (a phone's drawer, which can be dragged taller): no
@@ -109,7 +112,7 @@ export function AnimatedHeightBox({
   return (
     <div
       className={`${exceedsCap ? 'overflow-y-auto' : 'overflow-clip'}${
-        animate ? ' transition-[height] duration-short ease-out' : ''
+        animate && !still ? ' transition-[height] duration-short ease-out' : ''
       }${className ? ` ${className}` : ''}`}
       style={{
         height:

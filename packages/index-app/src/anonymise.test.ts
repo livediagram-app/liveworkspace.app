@@ -42,6 +42,44 @@ describe('anonymiseJson', () => {
     expect(el.name).toBe('Card');
   });
 
+  it('takes a mention of them off a comment, its text and its entry, and leaves a namesake alone (Work Tracker 1947)', () => {
+    const comment = {
+      authorId: 'user_b',
+      authorName: 'Bo',
+      text: 'Thanks @ada-lovelace and @ada-lovelace-2! Ada Lovelace (the other one) and @adam, mail ada@ada-lovelace.dev',
+      mentions: [
+        { userId: 'user_a', memberId: 'm1', name: 'Ada Lovelace', handle: 'ada-lovelace' },
+        { userId: 'user_c', memberId: 'm2', name: 'Ada Lovelace', handle: 'ada-lovelace-2' },
+      ],
+    };
+    const { value, changed } = anonymiseJson({ comments: [comment] }, 'user_a');
+    expect(changed).toBe(true);
+    expect(value.comments[0]).toEqual({
+      authorId: 'user_b',
+      authorName: 'Bo',
+      text: 'Thanks @deleted-account and @ada-lovelace-2! Ada Lovelace (the other one) and @adam, mail ada@ada-lovelace.dev',
+      mentions: [
+        {
+          userId: ANONYMISED_PERSON,
+          memberId: 'm1',
+          name: ANONYMISED_NAME,
+          handle: 'deleted-account',
+        },
+        { userId: 'user_c', memberId: 'm2', name: 'Ada Lovelace', handle: 'ada-lovelace-2' },
+      ],
+    });
+    // Over JSON text too, and a comment mentioning only someone else is left whole.
+    const other = { text: '@cy hi', mentions: [{ userId: 'user_c', name: 'Cy', handle: 'cy' }] };
+    expect(anonymiseJson(other, 'user_a')).toEqual({ value: other, changed: false });
+    const text = JSON.stringify({
+      text: '@Ada Lovelace?',
+      mentions: [{ userId: 'user_a', name: 'Ada Lovelace', handle: 'ada-lovelace' }],
+    });
+    expect(JSON.parse(anonymiseJsonText(text, 'user_a').value)).toMatchObject({
+      text: '@Deleted account?',
+    });
+  });
+
   it('leaves text that never names them alone, unparsed', () => {
     expect(anonymiseJsonText('{"a":1}', 'user_a')).toEqual({ value: '{"a":1}', changed: false });
     expect(anonymiseJsonText('{"a":"user_ab"}', 'user_a').changed).toBe(false);

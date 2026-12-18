@@ -6,18 +6,21 @@ import { TimerMenuIcon, VoteMenuIcon } from '@/components/palette/context-menu-i
 import { timerFillStyle } from '@/components/chrome/timer-pill';
 import { useNow } from '@liveworkspace/workbench/hooks/ui/useNow';
 import { CLUSTER_CONTROL_REST } from '@liveworkspace/workbench/components/canvas/cluster-strip';
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { ClusterPopoverSegment } from '@liveworkspace/workbench/components/canvas/ClusterPopoverButton';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { CORNER_ORDER } from '@liveworkspace/workbench/components/chrome/cluster-tools';
-import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import {
+  toolViewSlot,
+  useToolViewOpen,
+} from '@liveworkspace/workbench/components/chrome/tool-view-portal';
 
 // The Session strip in the bottom-right cluster (docs/specs/012-collaboration/session-tools.md "The Session
 // strip"): Timer and Vote, tools in the footer's Tools pinned by default to the bottom-right bar where the tab offers
 // them, so they sit in one strip left of Layers as before (liveworkspace/docs/specs/004-index/footer-tools-menu.md
 // "Pinning a tool"). Each
-// opens its tool above it, set-up while idle and the live tool while it runs. An editor always has
+// opens its tool inside Tools, set-up while idle and the live tool while it runs. An editor always has
 // both; a view-role visitor, who cannot start anything, gets only the ones running. The Timer
 // shows its clock while a timer runs, so the time reads without opening anything, and the Vote
 // carries your dots left while casting is open (the number the vote banner used to float over the
@@ -72,7 +75,7 @@ const ICON_SIZE = 18;
 const PRESSED = 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100';
 const DIVIDED = 'border-l border-slate-100 dark:border-slate-800';
 
-/** What the session tools are worked out from: the tab's running tools, who is looking, and the open popover. */
+/** What the session tools are worked out from: the tab's running tools, who is looking, and the tool open in Tools. */
 export type SessionToolsState = {
   timer: TabTimer | null;
   voteRunning: boolean;
@@ -80,15 +83,14 @@ export type SessionToolsState = {
   voteDotsLeft?: number | null;
   // The results walkthrough is running.
   voteReviewing?: boolean;
-  // The Vote button, so the walkthrough can open its popover over it.
+  // The Vote button, so the walkthrough can open Tools at Vote from it.
   voteButtonRef?: React.Ref<HTMLButtonElement>;
   // An editor: the idle tools are offered too, to start one.
   canStart: boolean;
   // The strip has a Timer button (SessionStripTools).
   offersTimer?: boolean;
-  // Which of the tools' popovers is open, if any.
+  // Which of the tools Tools is open at, if any (its pinned button shows pressed).
   open: SessionSegment | null;
-  onToggle: (segment: SessionSegment, button: HTMLElement) => void;
 };
 
 // The tools' place in Tools and the pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Defaults and
@@ -102,14 +104,11 @@ const SESSION_TOOL = {
 
 /** The session tools Tools offers here (docs/specs/012-collaboration/session-tools.md "The Session strip"): an editor
  *  always has both; a view-role visitor only those running. Each draws its own pinned button (the Timer's clock, the
- *  Vote's dots or live dot), and opens its popover above the button pressed. */
+ *  Vote's dots or live dot), and opens inside Tools, hung from the button pressed. */
 export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
   const { timer, voteRunning, voteDotsLeft = null, voteReviewing = false, canStart } = p;
   const showTimer = (p.offersTimer ?? true) && (canStart || !!timer);
   const showVote = canStart || voteRunning;
-  const select = (segment: SessionSegment) => (anchor: HTMLElement | null) => {
-    if (anchor) p.onToggle(segment, anchor);
-  };
   const items: ChromeToolsItem[] = [];
   if (showTimer) {
     items.push({
@@ -118,7 +117,9 @@ export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
       label: 'Timer',
       description: 'Start a countdown or a stopwatch everyone on this tab can see.',
       icon: <TimerMenuIcon size={ICON_SIZE} />,
-      onSelect: select('session-timer'),
+      // Inside Tools, as every tool opens (session-tools.md "The Session strip"): the editor draws its pane there.
+      onSelect: NOOP,
+      view: toolViewSlot('session-timer'),
       active: p.open === 'session-timer',
       pinnedButton: ({ divided, onPress }) =>
         timer ? (
@@ -152,7 +153,10 @@ export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
       label: 'Vote',
       description,
       icon: <VoteMenuIcon size={ICON_SIZE} />,
-      onSelect: select('session-vote'),
+      onSelect: NOOP,
+      view: toolViewSlot('session-vote'),
+      // A running vote stays up while dots are cast on the canvas: only its close or Escape shuts it.
+      ...(voteRunning ? { keepOpen: true } : {}),
       active: p.open === 'session-vote',
       pinnedButton: ({ divided, onPress }) => (
         <ClusterPopoverSegment
@@ -189,15 +193,18 @@ export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
 }
 
 const NO_TOOLS: ChromeToolsItem[] = [];
+const NOOP = () => {};
 
 /** Puts the session tools in Tools (and so the pinned bar) while the caller is mounted with them offered. */
-export function usePublishSessionTools(state: SessionToolsState | null): void {
-  // The toggle is read when pressed, so a host's fresh callback each render never makes new tools.
-  const toggle = useLatest(state?.onToggle);
-  const onToggle = useCallback(
-    (segment: SessionSegment, button: HTMLElement) => toggle.current?.(segment, button),
-    [toggle],
-  );
+export function usePublishSessionTools(state: Omit<SessionToolsState, 'open'> | null): void {
+  // Which tool Tools is open at, for its pinned button's pressed state.
+  const timerOpen = useToolViewOpen('session-timer');
+  const voteOpen = useToolViewOpen('session-vote');
+  const open: SessionSegment | null = timerOpen
+    ? 'session-timer'
+    : voteOpen
+      ? 'session-vote'
+      : null;
   const on = !!state;
   const {
     timer = null,
@@ -205,7 +212,7 @@ export function usePublishSessionTools(state: SessionToolsState | null): void {
     voteDotsLeft = null,
     voteReviewing = false,
   } = state ?? {};
-  const { voteButtonRef, canStart = false, open = null, offersTimer = true } = state ?? {};
+  const { voteButtonRef, canStart = false, offersTimer = true } = state ?? {};
   const items = useMemo(
     () =>
       on
@@ -218,7 +225,6 @@ export function usePublishSessionTools(state: SessionToolsState | null): void {
             canStart,
             offersTimer,
             open,
-            onToggle,
           })
         : NO_TOOLS,
     [
@@ -231,7 +237,6 @@ export function usePublishSessionTools(state: SessionToolsState | null): void {
       canStart,
       offersTimer,
       open,
-      onToggle,
     ],
   );
   usePublishToolsItems('session-tools', items);

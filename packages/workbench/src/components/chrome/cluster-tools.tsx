@@ -5,12 +5,13 @@
 // Tools, pinnable, and starts pinned exactly where and when its button showed. A cluster hands `usePublishClusterTools`
 // the tools it offers now (null for one it does not), each with the segment it drew, so its pinned button keeps its
 // name, hover card, pressed state and tour anchor. Built once here, so every editor's corner works the same way.
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { CountBadge } from '@liveworkspace/ui';
 import { ClusterPopoverSegment } from '../canvas/ClusterPopoverButton';
 import { useLatest } from '../../hooks/ui/useLatest';
 import type { ChromeToolsGroup, ChromeToolsItem } from './ChromeToolsMenu';
 import { usePublishToolsItems } from './tools-door';
+import { toolViewSlot, useToolViewOpen } from './tool-view-portal';
 
 /** The corner's old order, left to right, kept by the default pins (`cornerOrder`): a tool the person pinned follows. */
 export const CORNER_ORDER = {
@@ -37,10 +38,16 @@ export type ClusterTool = {
   group?: ChromeToolsGroup;
   /** Its place in the corner's old order (CORNER_ORDER), plus a step for a strip's later buttons. */
   cornerOrder: number;
-  /** Its panel is open (a switch: it is on): Tools' icon and its pinned button show pressed. */
-  open: boolean;
-  /** Opens or closes its panel above the button pressed (the Tools button, from Tools). */
-  onToggle: (button: HTMLElement) => void;
+  /** Its panel is open (a switch: it is on): Tools' icon and its pinned button show pressed. An `inTools` tool's
+   *  button reads whether Tools is open at it instead. */
+  open?: boolean;
+  /** Opens or closes its panel above the button pressed (the Tools button, from Tools). None for an `inTools` tool. */
+  onToggle?: (button: HTMLElement) => void;
+  /** Opens inside Tools, as every tool there does (footer-tools-menu.md "A tool drawn by its editor"): its editor draws
+   *  the body into its view through `ToolViewPortal` under its id (livediagram's Layers and Tidy Up). */
+  inTools?: boolean;
+  /** Inside Tools, a press outside leaves it open (`ChromeToolsItem.keepOpen`). */
+  keepOpen?: boolean;
   /** Starts pinned (its button showed in the corner here, by default). True unless it says. */
   pinnedByDefault?: boolean;
   /** A count on its icon in Tools and on its pinned button (Collaborate's open threads). */
@@ -81,29 +88,43 @@ export function clusterToolItem(
     onSelect: (anchor) => {
       if (anchor) press(tool.id, anchor);
     },
-    active: tool.open,
+    ...(tool.inTools ? { view: toolViewSlot(tool.id) } : {}),
+    ...(tool.keepOpen ? { keepOpen: true } : {}),
+    active: !!tool.open,
     pinnedByDefault: tool.pinnedByDefault ?? true,
     cornerOrder: tool.cornerOrder,
     ...(tool.seam ? { seam: tool.seam } : {}),
     ...(count ? { count } : {}),
     pinnedButton:
       tool.pinnedButton ??
-      (({ divided, onPress }) => (
-        <ClusterPopoverSegment
-          label={segment.label}
-          hoverTitle={segment.hoverTitle}
-          hoverDescription={segment.hoverDescription}
-          {...(segment.name ? { name: segment.name } : {})}
-          {...(segment.dataTourId ? { dataTourId: segment.dataTourId } : {})}
-          {...(segment.toggle ? { toggle: true } : {})}
-          {...(badge ? { badge } : {})}
-          icon={tool.icon}
-          divided={divided}
-          popoverOpen={tool.open}
-          onTogglePopover={onPress}
-        />
-      )),
+      (({ divided, onPress }) => {
+        const props = {
+          label: segment.label,
+          hoverTitle: segment.hoverTitle,
+          hoverDescription: segment.hoverDescription,
+          ...(segment.name ? { name: segment.name } : {}),
+          ...(segment.dataTourId ? { dataTourId: segment.dataTourId } : {}),
+          ...(segment.toggle ? { toggle: true } : {}),
+          ...(badge ? { badge } : {}),
+          icon: tool.icon,
+          divided,
+          onTogglePopover: onPress,
+        };
+        return tool.inTools ? (
+          <InToolsSegment id={tool.id} {...props} />
+        ) : (
+          <ClusterPopoverSegment {...props} popoverOpen={!!tool.open} />
+        );
+      }),
   };
+}
+
+// An `inTools` tool's button: pressed while Tools is open at it, read live so the item never rebuilds for it.
+function InToolsSegment({
+  id,
+  ...props
+}: { id: string } & Omit<ComponentProps<typeof ClusterPopoverSegment>, 'popoverOpen'>) {
+  return <ClusterPopoverSegment {...props} popoverOpen={useToolViewOpen(id)} />;
 }
 
 /** A corner tool's button as the pinned bar draws it, on its own (a test, or a corner that draws one fixed). */
@@ -114,7 +135,7 @@ export function ClusterToolButton({
   tool: ClusterTool;
   divided?: boolean;
 }) {
-  const onPress = (button: HTMLElement) => tool.onToggle(button);
+  const onPress = (button: HTMLElement) => tool.onToggle?.(button);
   return (
     <>
       {clusterToolItem(tool, (_, button) => onPress(button)).pinnedButton?.({ divided, onPress })}
@@ -141,6 +162,8 @@ function signature(tools: readonly ClusterTool[]): string {
       t.count?.one,
       t.count?.many,
       t.segment,
+      t.inTools,
+      t.keepOpen,
     ]),
   );
 }
@@ -158,7 +181,7 @@ export function usePublishClusterTools(key: string, offered: readonly Offered[])
   let items = built?.items ?? NONE;
   if (built?.sig !== sig) {
     const press = (id: string, button: HTMLElement) =>
-      toggles.current.find((t) => t.id === id)?.onToggle(button);
+      toggles.current.find((t) => t.id === id)?.onToggle?.(button);
     items = tools.length ? tools.map((t) => clusterToolItem(t, press)) : NONE;
     setBuilt({ sig, items });
   }

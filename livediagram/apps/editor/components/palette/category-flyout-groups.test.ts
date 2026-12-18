@@ -66,19 +66,9 @@ describe('a flyout’s layout', () => {
 });
 
 describe('a flyout’s groups', () => {
-  it('heads Shapes, Pen, Containers, Data and Components by the tile that starts each group', () => {
-    expect(flyoutGroups('shapes', tiles('diagram', 'shapes')).map((g) => g.title)).toEqual([
-      'Basics',
-      'Flowchart',
-      'More Shapes',
-      'BPMN',
-    ]);
-    // Workshop's Shapes keeps its own three (docs/specs/009-elements/bpmn.md "The palette").
-    expect(flyoutGroups('shapes', tiles('workshop', 'shapes')).map((g) => g.title)).toEqual([
-      'Basics',
-      'Flowchart',
-      'More Shapes',
-    ]);
+  it('heads Draw, Containers and Data by the tile that starts each group', () => {
+    // Shapes has no groups: its flyout is its gallery, a side each (canvas-and-palette.md "Shapes category").
+    expect(flyoutGroups('shapes', tiles('diagram', 'shapes')).map((g) => g.title)).toEqual([null]);
     expect(flyoutGroups('draw', tiles('diagram', 'draw')).map((g) => g.title)).toEqual([
       'Pens',
       'Outlines',
@@ -106,27 +96,8 @@ describe('a flyout’s groups', () => {
         id: 'a',
         title: null,
         tiles: [expect.objectContaining({ id: 'a' }), expect.objectContaining({ id: 'b' })],
-        optional: null,
       },
     ]);
-  });
-
-  it('marks Flowchart, More Shapes and BPMN, and only those, as optional groups with their own storage keys', () => {
-    // toolbar-layout.md "Optional groups".
-    const groups = flyoutGroups('shapes', tiles('diagram', 'shapes'));
-    expect(groups.filter((g) => g.optional).map((g) => g.title)).toEqual([
-      'Flowchart',
-      'More Shapes',
-      'BPMN',
-    ]);
-    expect(groups.find((g) => g.title === 'Flowchart')!.optional).toEqual({
-      storageKey: 'livediagram:v2:palette-group-open:flowchart',
-      telemetryType: 'FlowchartGroup',
-    });
-    expect(groups.at(-1)!.optional).toEqual({
-      storageKey: 'livediagram:v2:palette-group-open:bpmn',
-      telemetryType: 'BpmnGroup',
-    });
   });
 
   it('never splits Popular, and has nothing to show for no tiles', () => {

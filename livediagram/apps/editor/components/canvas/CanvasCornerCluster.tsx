@@ -99,13 +99,6 @@ export function CanvasCornerCluster({
           offersPoll: stripTools.poll,
           // Workshop's start pinned; Diagram's wait in Tools until pinned (session-tools.md "The Session strip").
           pinnedByDefault: stripTools.pinned,
-          open:
-            activeDockPanel === 'session-timer' ||
-            activeDockPanel === 'session-vote' ||
-            activeDockPanel === 'session-poll'
-              ? activeDockPanel
-              : null,
-          onToggle: (segment, button) => handleDockButtonClick(segment, button, true),
         }
       : null,
   );
@@ -131,22 +124,16 @@ export function CanvasCornerCluster({
         open: activeDockPanel === 'collaborate',
         onToggle: (button) => handleDockButtonClick('collaborate', button, true),
       }),
+    // Tidy Up and Layers open inside Tools; useCanvasChromePanels draws their bodies there.
     tidyUpOffered({ actions: props.tidyUp, editorMode: props.editorMode, zenMode: false }) &&
-      tidyUpClusterTool({
-        open: activeDockPanel === 'tidy-up',
-        onToggle: (button) => handleDockButtonClick('tidy-up', button, true),
-      }),
-    !readOnly &&
-      panelsOn.layers &&
-      layersClusterTool({
-        open: activeDockPanel === 'layers',
-        onToggle: (button) => handleDockButtonClick('layers', button, true),
-      }),
+      tidyUpClusterTool(),
+    !readOnly && panelsOn.layers && layersClusterTool(),
     magnifier,
   ]);
   // Bottom-right cluster. Order, left to right: the Undo / Redo strip, the pinned bar (by default Workshop's Timer,
   // Vote and Poll, Collaborate, Diagram's Tidy Up, Layers, the Magnifier's control), Style, then the Zoom controls.
-  // The buttons open their panels as popovers above them (docs/specs/007-editor/editor-app.md).
+  // Collaborate and the Magnifier open their panels as popovers above their buttons (docs/specs/007-editor/editor-app.md);
+  // the session tools, Tidy Up and Layers open inside Tools.
   return (
     <div
       // Presenting hides this cluster (docs/specs/012-collaboration/presentation-mode.md): zen keeps the zoom controls

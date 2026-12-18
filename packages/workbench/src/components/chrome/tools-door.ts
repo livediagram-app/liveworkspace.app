@@ -44,14 +44,16 @@ export function useToolsDoorItems(): readonly ChromeToolsItem[] {
   );
 }
 
-/** Opens a tool published here from outside Tools, as a press on its icon would: its `onSelect`, from the Tools button.
- *  For a tour reaching a corner tool someone unpinned (footer-tools-menu.md "The corner's buttons are tools"; Work
- *  Tracker 1845). False when nothing offers it or there is no Tools button to open it from. */
+/** Opens a tool published here from outside Tools, as a press on its icon would: Tools at it for a tool drawn inside
+ *  Tools, else its `onSelect`, from the Tools button. For a tour reaching a corner tool someone unpinned
+ *  (footer-tools-menu.md "The corner's buttons are tools"; Work Tracker 1845). False when nothing offers it or there is
+ *  no Tools button to open it from. */
 export function openToolFromTools(id: string): boolean {
   const item = snapshot.find((i) => i.id === id);
   const anchor = document.querySelector<HTMLElement>('[data-tools-button]');
   if (!item || !anchor) return false;
-  item.onSelect(anchor);
+  if (item.view || item.inPlace) requestToolsView(id);
+  else item.onSelect(anchor);
   return true;
 }
 

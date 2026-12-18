@@ -94,6 +94,35 @@ describe('the template door', () => {
     expect(fileOf).toHaveBeenCalledWith('document-room', 'Apollo Plan', { screen });
   });
 
+  it("passes a Meeting's opensAs on, and refuses any other", async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const run = making();
+    expect(
+      (
+        await send(request('POST', 'index-key', { ...BODY, opensAs: 'meeting' }), {
+          fromTemplate: run,
+        })
+      ).status,
+    ).toBe(201);
+    expect(run).toHaveBeenLastCalledWith({ ...BODY, opensAs: 'meeting' });
+    for (const bad of ['space', true, null, 1])
+      expect(
+        (
+          await send(request('POST', 'index-key', { ...BODY, opensAs: bad }), {
+            fromTemplate: run,
+          })
+        ).status,
+        JSON.stringify(bad),
+      ).toBe(400);
+    const fileOf = vi.fn(() => '{"file":1}');
+    await itemFromTemplate(
+      { ...BODY, template: 'blank-session', opensAs: 'meeting' },
+      fileOf,
+      vi.fn(async () => ({ status: 'ok' as const, id: 'N' })),
+    );
+    expect(fileOf).toHaveBeenCalledWith('blank-session', 'Apollo Plan', { opensAs: 'meeting' });
+  });
+
   it('takes a null folder', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const run = making();

@@ -2,6 +2,8 @@
 
 import type { PendingDraw } from '@/lib/draw-mode';
 import { PaletteTileGrid, type PaletteTileActions } from './PaletteTileGrid';
+import { ShapesCategoryTab } from './ShapesCategoryTab';
+import { rankTiles } from './palette-tile-search';
 import { PaletteToolRows } from './PaletteToolRows';
 import { PaletteTileGroup } from './PaletteTileGroup';
 import { EmbedGroupIcon, WebGroupIcon } from '@livediagram/ui';
@@ -27,8 +29,18 @@ type TabProps = {
   tiles: PaletteTileDef[];
 };
 
+// Shapes as a gallery (docs/specs/008-canvas/canvas-and-palette.md "Shapes category"): a side switch beside its
+// search, the side's shapes in a grid as wide as its host, and one search over every side.
 export function PaletteShapesTab({ pendingDraw, actions, tiles }: TabProps) {
-  return <PaletteTileGrid tiles={tiles} actions={actions} pendingDraw={pendingDraw} />;
+  return (
+    <ShapesCategoryTab
+      tiles={tiles}
+      search={rankTiles}
+      renderTiles={(shown) => (
+        <PaletteTileGrid tiles={shown} actions={actions} pendingDraw={pendingDraw} fill />
+      )}
+    />
+  );
 }
 
 // The structural elements (docs/specs/010-palette/build-category.md): Mind node, Lane, Frame, Timeline, Table.

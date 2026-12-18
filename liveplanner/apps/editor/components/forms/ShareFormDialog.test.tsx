@@ -138,7 +138,7 @@ describe('Share Form, published and closed (forms.md "A live form is locked")', 
 describe('Share Form on a project kept Offline (forms.md "Publishing and the form link")', () => {
   const offline = () => link({ link: null, status: 'offline' });
 
-  it("offers Sync Project, the Share dialog's move, and syncs nothing by itself", () => {
+  it("offers Sync Plan, the Share dialog's move, and syncs nothing by itself", () => {
     const sync = vi.fn(async () => {});
     render(
       <ShareFormDialog
@@ -150,8 +150,8 @@ describe('Share Form on a project kept Offline (forms.md "Publishing and the for
         onSyncToCloud={sync}
       />,
     );
-    expect(screen.getByText('This Plan Is Offline')).toBeTruthy();
-    expect(screen.getByText(/this form can’t be published yet/)).toBeTruthy();
+    // The shared Sync screen, naming Share Form as what asked (sync-and-sign-in-screens.md).
+    expect(screen.getByRole('dialog', { name: 'Sync This Plan' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Publish Form' })).toBeNull();
     expect(sync).not.toHaveBeenCalled();
   });
@@ -166,11 +166,11 @@ describe('Share Form on a project kept Offline (forms.md "Publishing and the for
       onSyncToCloud: sync,
     };
     const { rerender } = render(<ShareFormDialog {...props} link={offline()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Sync Plan' }));
-    await act(async () => {});
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Sync Plan' }));
+    });
     expect(sync).toHaveBeenCalledOnce();
     expect(track).toHaveBeenCalledWith('Form', 'Moved', 'SyncedToShare');
-    expect(toast.success).toHaveBeenCalledOnce();
     // The project is on liveplanner: the link is read first (Publish Form held), then ready.
     rerender(<ShareFormDialog {...props} link={link({ link: null, status: 'loading' })} />);
     expect(publishButton().disabled).toBe(true);

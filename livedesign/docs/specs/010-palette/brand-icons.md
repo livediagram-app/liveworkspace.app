@@ -8,7 +8,7 @@ Tracker 1835, 2026-12-15; it can be renamed later).
 
 ## In the palette
 
-**Brands** is the Icons category's **Brands side** (Work Tracker 1910; a category of its own before it). Every mode and page kind offers it, beside the Icons, Tech and Stickers sides, through the category's Icons | Tech | Brands | Stickers switch ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). livedesign
+**Brands** is the Icons category's **Brands side** (Work Tracker 1910; a category of its own before it). Every mode and page kind offers it, beside the Icons, Tech and Stickers sides, through the category's Browse dropdown (Icons, Tech, Brands, Stickers) ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). livedesign
 had no drag type for a coloured mark, so it gains one (`TECH_ICON_DND_MIME`), and a Brands id added from a tile,
 the strip's Search or the Search panel always becomes a standalone element named for the brand, never an icon
 folded into a selected shape.

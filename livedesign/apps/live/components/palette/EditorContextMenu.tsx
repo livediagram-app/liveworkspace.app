@@ -424,7 +424,12 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
         {/* Send To (liveworkspace/docs/specs/004-index/send-to.md "Where it is"): a plan, a knowledge base, a slide
             deck or an infographic, in the collaboration group right after Resources. */}
         {showCollaborateGroup && isBoxed(target) ? (
-          <SendToMenuRow ask={() => ({ elements: [target] })} onClose={onClose} />
+          <SendToMenuRow
+            ask={() => ({ elements: [target] })}
+            onClose={onClose}
+            // No hairline between it and Resources right above.
+            flush={quickBarItems(target, props).length > 0}
+          />
         ) : null}
       </ContextMenu>
     );

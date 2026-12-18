@@ -8964,6 +8964,9 @@ importers:
       '@liveworkspace/settings-ui':
         specifier: workspace:^
         version: link:../settings-ui
+      '@liveworkspace/sites':
+        specifier: workspace:^
+        version: link:../sites
       '@liveworkspace/subscription-ui':
         specifier: workspace:^
         version: link:../subscription-ui
@@ -9828,6 +9831,9 @@ importers:
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../sites
+      '@liveworkspace/subscription':
+        specifier: workspace:*
+        version: link:../subscription
       '@liveworkspace/template-previews':
         specifier: workspace:*
         version: link:../template-previews

@@ -22,6 +22,14 @@ audio, video and screen share are livehuddle's own calls ([Proximity audio](prox
 bubbles](video-and-screen-bubbles.md)): no second video stack. Presenting the item is the Screen; screen share stays for anything else. Everything a Space
 offers works in it, and its minutes are the host's as any Space's ([Call Minutes](call-minutes.md)).
 
+**A new-Meeting call** (Work Tracker 1937, the platform's [Starting](../../../../liveworkspace/docs/specs/004-index/item-calls.md#starting)
+"A new Meeting") is a Space made the same way from the **blank Space** (`blank-session`: one tab, its Avatar Pad, no
+Screen), its tab carrying `opensAs: 'meeting'` (the template door's `opensAs`), as `/new?as=meeting` makes one. So
+whoever walks in through the call's link, the starter first, enters its [Meeting](meetings.md) at once, with no
+template start, tour or Receptionist offered while the Meeting view shows, and the item pinned as the large tile
+([below](#the-item-in-a-meeting)). **Go to Space** there reaches the blank Space, as in any Meeting. It is made by
+Call, named, joined, wrapped up and sent to the Trash exactly as a Document Room call is.
+
 **A Space made for a call is deleted when the call ends** (Work Tracker 1445, the platform's [When a call
 ends](../../../../liveworkspace/docs/specs/004-index/item-calls.md#when-a-call-ends)). The index marks it made by
 Call on the call's record when it makes it, and once the call has been live and stood empty for two minutes, moves the
@@ -62,8 +70,35 @@ from), or opens the item in a new tab when that tab is gone. Its hover card read
   ends (above), a toast says "Call ended", and the card goes for everyone. A failure says "Couldn't end the call. Try
   again." and leaves it. A Space made by Call has no End Call: its call ends when everyone leaves.
 
+The corner card stays up over the [Meeting view](meetings.md#the-meeting-view), so Open Item, Invite, Wrap Up and End
+Call are there in a Meeting too.
+
 On joining, everyone sees one toast: "This call is about <item>. It isn't recorded." once a session for each call, so
 a later call in the same Space says its own item. livehuddle records nothing.
+
+## The item in a Meeting
+
+In a Space that is a call, the tab's own Meeting (meeting id `space`, not a Room's or a side meeting) shows the call's
+item as a tile of its own (Work Tracker 1937; the owner: "Should be pinned so its the larger tile and people can see
+it"), whichever way the Space opens:
+
+- **Pinned large.** The item takes the main stage, as a shared screen does: it fills the main area and the people's
+  tiles move to a strip at its right (below it on a phone, scrolling sideways), paging past nine (six on a phone) as
+  the grid does, so a large call never draws more cameras than a page. The stage is the item's live read-only frame,
+  opened with each person's own access as the Screen's is ([A file on the
+  Screen](../009-elements/screen-and-room-sign.md#a-file-on-the-screen)): they scroll, pan and switch its tabs in it.
+  Without access it shows the lock card with Request Access; a deleted item says it is no longer there; a frame that
+  fails says so with Try Again; while it opens, the app's logo spins over "Opening <item>".
+- **Its bar**, over the frame's top: the app's logo and the item's name, then **Open Item** (as the corner card's: the
+  item's own tab brought back or opened) and **Unpin**.
+- **Unpin** gives the stage back to the people: the grid returns, and the item is its first tile, the size of a
+  person's, showing its app's logo, its name and its app, with **Pin** (puts it back on the stage) and Open Item. It
+  is each person's own choice, for this visit: nobody else's view changes.
+- **A shared screen comes first.** While someone in the Meeting shares a screen, the screen takes the stage and the
+  item is the strip's first tile, as when unpinned (Pin is not offered until the share stops).
+- Inside a frame of its own (an embed), frames never nest: the stage shows the item's title card alone, with Open Item.
+- Everyone in the Meeting sees it, every role and a guest, as everyone sees the item in the corner card. A Space that
+  is no call shows no item tile.
 
 ## Wrap Up
 

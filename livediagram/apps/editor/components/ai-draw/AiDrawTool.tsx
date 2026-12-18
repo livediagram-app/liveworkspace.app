@@ -110,13 +110,7 @@ export function AiDrawTool({
     track('UI', 'Opened', 'AiDraw');
   }, []);
   const ctx = useEditorContext();
-  if (!signedIn)
-    return (
-      <AiSignedOut
-        marker="ai-draw"
-        description="Describe a diagram and AI draws it, or say what to change, once you are signed in."
-      />
-    );
+  if (!signedIn) return <AiSignedOut marker="ai-draw" app="livediagram" tool="Draw with AI" />;
   if (sync)
     return (
       <div className="px-4 pb-5 pt-1">

@@ -47,6 +47,14 @@ There is no Popular category, a pick of tiles from across the others
 ([Toolbar layout](../007-editor/toolbar-layout.md#what-is-on-it) "No Popular"): with every category one press away
 on the bar, a pick from across them adds nothing. Every tile sits in exactly one category.
 
+## Shapes and Icons are galleries
+
+Two categories are galleries with sides rather than lists of tiles (Work Tracker 1910, 1918): **Icons** (Icons, Tech,
+Brands, Stickers) and **Shapes** (**Basic**, **Flowchart** and **Other**). Each has a search box with a side switch beside it, opens on the side last
+used on this device, and searches every side at once, its results in labelled groups in the switch's order
+([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category" and "Icons category"). A Shapes tile
+keeps its id on its side, so a layout, Popular or a preset that names it still finds it.
+
 ## Rows, not tiles, for most categories
 
 Write and Concepts render as **rows with a one-line blurb**, not as the icon-over-caption grid.

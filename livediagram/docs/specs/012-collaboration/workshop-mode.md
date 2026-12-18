@@ -87,7 +87,7 @@ stop to draw):
 | Band        | Categories                                          |
 | ----------- | --------------------------------------------------- |
 | _(none)_    | Popular                                             |
-| Common      | Shapes, My shapes (with a shape library), Text, Pen |
+| Common      | Shapes, My shapes (with a saved item), Text, Draw   |
 | Structure   | Containers                                          |
 | Collaborate | Ask, Tools, Record, React, Selection Mode, Navigate |
 | Decorate    | Icons (with the stickers), Media                    |
@@ -96,8 +96,8 @@ stop to draw):
 - **Popular** (the landing category), fixed: Square, Sticky note, Text, Frame, Arrow, Image, then behind a divider **Ask**,
   **Tools**, **Record** and **React** as openers ([Editor modes](../007-editor/editor-modes.md) "Popular"): each draws its category's glyph
   with a chevron and opens that category's tiles in a popover under it, on a desktop and a phone.
-- **Text and Pen hold what a session uses, not what a diagram or a page does.** Text is Text, Sticky note and
-  Pointer note, then behind a divider Table and Checklist (no Page, no Annotation); Pen is Pencil, Highlighter, Arrow
+- **Text and Draw hold what a session uses, not what a diagram or a page does.** Text is Text, Sticky note and
+  Pointer note, then behind a divider Table and Checklist (no Page, no Annotation); Draw is Pencil, Highlighter, Arrow
   and Line (no Shape Pen, no Polygon).
 - **Containers is Diagram's** ([The Build palette category](../010-palette/build-category.md)): Lane, Frame, Stack,
   Boundary, the Timeline (Workshop has no Diagrams category, where it otherwise lives), then Diagram key, Card, Badge and
@@ -116,7 +116,7 @@ stop to draw):
   - **Selection Mode**: one button per selection mode.
   - **Navigate**: Bring focus, Link card.
 - **On the strip, the category bar** ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)) shows the
-  layout as **Shapes, Text, Pen · Containers · Ask, Session · Icons, Media · Data** (Icons holding Tech, Brands and the stickers as its other sides): no Popular; and Tools, Record, React, Selection Mode
+  layout as **Shapes, Text, Draw · Containers · Ask, Session · Icons, Media · Data** (Icons holding Tech, Brands and the stickers as its other sides): no Popular; and Tools, Record, React, Selection Mode
   and Navigate gathered into **Session**, browsed in two panes (the groups down the side, a search across all of
   them). **Ask** keeps its own button: putting a question to the room is the session's main act.
 

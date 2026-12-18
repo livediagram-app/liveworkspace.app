@@ -1,3 +1,4 @@
+import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credits-words';
 import type { ReactNode } from 'react';
 import type { FeatureProps } from '@liveworkspace/marketing-site/components/Section';
 
@@ -327,8 +328,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         title: 'Built-In AI, or Your Own Key',
-        description:
-          'Built-in AI is included, with daily limits. An Editor may add a Claude or OpenAI key in AI Settings instead: it is encrypted, never sent back to a browser.',
+        description: `Built-in AI is included, within ${AI_CREDITS_ALLOWANCE}. An Editor may add a Claude or OpenAI key in AI Settings instead: it is encrypted, never sent back to a browser.`,
         art: <AskCardArt.OwnKeyArt />,
         href: '/help/knowledgebase/ai-settings/',
       },

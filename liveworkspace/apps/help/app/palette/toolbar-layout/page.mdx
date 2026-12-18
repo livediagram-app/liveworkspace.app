@@ -31,8 +31,37 @@ The editor lays its tools out the same way on every device, a computer, a tablet
 
 The palette is a single strip pinned to the top centre of the canvas. From left to right it holds:
 
-- <Per livediagram={<><strong>Selection mode</strong>: Select, Hand, Eraser, Laser and the rest.</>} livedesign={<><strong>Selection mode</strong>: Select, Hand, Format, Laser and the rest.</>} livedocuments={<><strong>Selection mode</strong>: Select, Hand, Format, Laser and the rest.</>} livehuddle={<><strong>The Edit | Walk toggle</strong>, an Editor's switch between building the board and walking it as your character: <strong>Edit</strong> (a pointer arrow) and <strong>Walk</strong> (footprints). See <a href="/help/selection-modes/select/">Edit and Walk</a>.</>} all={<><strong>Selection mode</strong>: Select, Hand, Laser and the rest.</>} />
-- **The categories**, by name<Per livediagram={<>: in Diagram mode <strong>Shapes</strong>, <strong>Text</strong>, <strong>Pen</strong>, <strong>Diagrams</strong>, <strong>Containers</strong>, <strong>Icons</strong> and <strong>Tech</strong></>} livedesign={<>: on a blank page <strong>Shapes</strong>, <strong>Write</strong>, <strong>Concepts</strong>, <strong>Components</strong>, <strong>Icons</strong>, <strong>Media</strong> and <strong>Data</strong></>} livedocuments={<>: on an infographic page <strong>Shapes</strong>, <strong>Write</strong>, <strong>Concepts</strong>, <strong>Components</strong>, <strong>Icons</strong>, <strong>Media</strong> and <strong>Data</strong></>} livehuddle={<>, with a thin line between each group: <strong>Rooms</strong>, <strong>Office</strong>, <strong>Home</strong>, <strong>Gym</strong>, <strong>Bar</strong>, <strong>Garden</strong> and <strong>Venues</strong>; <strong>Fun</strong>, <strong>Meet</strong> and <strong>Travel</strong></>} all="" />. Rest the pointer on one, or click it, and its elements open in a panel underneath.<ForApps app="livediagram"> Pictures and avatars (**Image** and **Avatar**) sit at the end of **Containers**.</ForApps>
+- <Per
+    livediagram={
+      <>
+        <strong>Selection mode</strong>: Select, Hand, Eraser, Laser and the rest.
+      </>
+    }
+    livedesign={
+      <>
+        <strong>Selection mode</strong>: Select, Hand, Format, Laser and the rest.
+      </>
+    }
+    livedocuments={
+      <>
+        <strong>Selection mode</strong>: Select, Hand, Format, Laser and the rest.
+      </>
+    }
+    livehuddle={
+      <>
+        <strong>The Edit | Walk toggle</strong>, an Editor's switch between building the board and
+        walking it as your character: <strong>Edit</strong> (a pointer arrow) and{' '}
+        <strong>Walk</strong> (footprints). See{' '}
+        <a href="/help/selection-modes/select/">Edit and Walk</a>.
+      </>
+    }
+    all={
+      <>
+        <strong>Selection mode</strong>: Select, Hand, Laser and the rest.
+      </>
+    }
+  />
+- **The categories**, by name<Per livediagram={<>: in Diagram mode <strong>Shapes</strong>, <strong>Text</strong>, <strong>Draw</strong>, <strong>Diagrams</strong>, <strong>Containers</strong> and <strong>Icons</strong></>} livedesign={<>: on a blank page <strong>Shapes</strong>, <strong>Write</strong>, <strong>Concepts</strong>, <strong>Components</strong>, <strong>Icons</strong>, <strong>Media</strong> and <strong>Data</strong></>} livedocuments={<>: on an infographic page <strong>Shapes</strong>, <strong>Write</strong>, <strong>Concepts</strong>, <strong>Components</strong>, <strong>Icons</strong>, <strong>Media</strong> and <strong>Data</strong></>} livehuddle={<>, with a thin line between each group: <strong>Rooms</strong>, <strong>Office</strong>, <strong>Home</strong>, <strong>Gym</strong>, <strong>Bar</strong>, <strong>Garden</strong> and <strong>Venues</strong>; <strong>Fun</strong>, <strong>Meet</strong> and <strong>Travel</strong></>} all="" />. Rest the pointer on one, or click it, and its elements open in a panel underneath.<ForApps app="livediagram"> Pictures and avatars (**Image** and **Avatar**) sit at the end of **Containers**.</ForApps>
 
 <NotFor app="livehuddle">
 
@@ -60,12 +89,29 @@ A tab's editor mode (Diagram, Draw or Workshop) is chosen on its start while it 
 
 <NotFor app="livehuddle">
 
-<Per livediagram={<><strong>Layers</strong>, <strong>Collaborate</strong> and the Session buttons' <strong>Poll</strong> and <strong>Vote</strong> open just above their buttons in the bottom row, and close</>} all={<><strong>Collaborate</strong> opens just above its button in the bottom row, and closes</>} /> when you click the button again. Every other panel (the Map and the tool panels) docks in a corner of the canvas, and you can drag it to another (see [Panel Layout](/help/user-interface/panel-layout/)).
+<Per
+  livediagram={
+    <>
+      <strong>Layers</strong>, <strong>Collaborate</strong> and the Session buttons'{' '}
+      <strong>Poll</strong> and <strong>Vote</strong> open just above their buttons in the bottom
+      row, and close
+    </>
+  }
+  all={
+    <>
+      <strong>Collaborate</strong> opens just above its button in the bottom row, and closes
+    </>
+  }
+/>
+when you click the button again. Every other panel (the Map and the tool panels) docks in a corner
+of the canvas, and you can drag it to another (see [Panel
+Layout](/help/user-interface/panel-layout/)).
 
 </NotFor>
 
 <AppNote app="livehuddle">
-  Nothing docks in the corners of the canvas (see [Panel Layout](/help/user-interface/panel-layout/)).
+  Nothing docks in the corners of the canvas (see [Panel
+  Layout](/help/user-interface/panel-layout/)).
 </AppNote>
 
 Undo and Redo stay in the bottom-right corner.
@@ -90,22 +136,44 @@ Each category on the strip opens a panel of its elements under its name:
 
 <ForApps app="livediagram">
 
-- **Its elements come in named groups**, such as **Basics**, **Flowchart** and **More Shapes** in Shapes. Shapes shows them as pictures; the other categories as cards with a line on what each one is for. A tile's keyboard shortcut shows beside its name.
+- **Its elements come in named groups**, such as **Pens**, **Outlines** and **Connectors** in Draw, shown as cards with a line on what each one is for. A tile's keyboard shortcut shows beside its name.
 
 </ForApps>
 
 <NotFor app="livehuddle">
 
 - **Card**<Per livedocuments={<>, <strong>Badge</strong> and the Components <strong>Quote</strong></>} all={<> and <strong>Badge</strong></>} /> open their presets in a second panel beside the first, which stays open behind it.<ForApps app="livedesign,livedocuments"> The **Devices** row in Components opens its seven device frames the same way.</ForApps>
-- <Per livediagram={<><strong>Icons</strong> and <strong>Session</strong> list their</>} all={<><strong>Icons</strong> lists its</>} /> groups down the left, with the open group's entries on the right and a search box across the top that looks through every group. The **Icons | Tech | Brands | Stickers** switch beside <Per livediagram="Icons'" all="the" /> search box turns it to the full-colour technology marks, the brand logos or the stickers, and remembers your choice; on a phone it takes its own row under the search box. A search finds all four: the icons first, then Tech, Brands and the stickers, each under its own heading. Each side reopens on the group you last had open.
+- <Per
+    livediagram={
+      <>
+        <strong>Icons</strong> and <strong>Session</strong> list their
+      </>
+    }
+    all={
+      <>
+        <strong>Icons</strong> lists its
+      </>
+    }
+  />
+  groups down the left, with the open group's entries on the right and a search box across the top
+  that looks through every group. **Shapes** is a gallery the same way: a **Basic | Flowchart |
+  <Per livediagram="BPMN | " all="" />
+  Other** switch beside its search box picks the set of shapes it shows, shown as pictures, and it
+  reopens on the set you used last.
+  <ForApps app="livediagram"> BPMN is in Diagram mode only.</ForApps> The **Browse** dropdown left
+  of
+  <Per livediagram="Icons'" all="the" /> search box turns it to the full-colour technology marks,
+  the brand logos or the stickers, and remembers your choice. A search finds all four: the icons
+  first, then Tech, Brands and the stickers, each under its own heading. Each side reopens on the
+  group you last had open.
 
 </NotFor>
 
 <AppNote app="livediagram">
 
-The names on the strip say what is inside, and the editor modes offer different categories: **Text** holds the words (Text, notes and comments) and **Pen** the pens and lines (Freehand, Shape Pen, Highlighter, Polygon, Arrow and Line), and in Workshop mode **Ask** puts a question to the room while **Session** holds the timers, reveals, records, reactions, selection-mode buttons and the links that take people somewhere. On a window too narrow for the names, the strip shows the categories' icons alone.
+The names on the strip say what is inside, and the editor modes offer different categories: **Text** holds the words (Text, notes and comments) and **Draw** the pens and lines (Freehand, Shape Pen, Highlighter, Polygon, Arrow and Line), and in Workshop mode **Ask** puts a question to the room while **Session** holds the timers, reveals, records, reactions, selection-mode buttons and the links that take people somewhere. On a window too narrow for the names, the strip shows the categories' icons alone.
 
-<Figure caption="Rest on Shapes and its panel opens under it, its elements in named groups.">
+<Figure caption="Rest on Shapes and its panel opens under it: a switch beside its search picks the set of shapes, Basic first.">
   <DiagramToolbarCategoryFlyout />
 </Figure>
 
@@ -115,7 +183,7 @@ The names on the strip say what is inside, and the editor modes offer different 
 
 The names on the strip are one word each. **Write** holds the words (Text, the Sticky Note and the Pointer Note). On a window too narrow for the names, the strip shows the categories' icons alone. If even the icons don't fit, the last categories fold behind a **More Categories** button (⋯) after the ones that fit, which lists them by name.
 
-<Figure caption="Rest on Shapes and its panel opens under it, its elements in named groups.">
+<Figure caption="Rest on Shapes and its panel opens under it: a switch beside its search picks the set of shapes, Basic first.">
   <DesignToolbarCategoryFlyout />
 </Figure>
 
@@ -132,7 +200,7 @@ The names on the strip are one word each. **Write** holds the words (Text, the S
 
 The names on the strip are one word each. **Write** holds the words: the text styles (Title, Subtitle, Heading, Subheading, Paragraph and Quote), the Sticky Note and the Pointer Note. On a window too narrow for the names, the strip shows the categories' icons alone; narrower still, it shows the first few and folds the rest behind **More Categories** (the ⋯ at the end of the strip), which lists them by name.
 
-<Figure caption="Rest on Shapes and its panel opens under it, its elements in named groups.">
+<Figure caption="Rest on Shapes and its panel opens under it: a switch beside its search picks the set of shapes, Basic first.">
   <DocumentsToolbarCategoryFlyout />
 </Figure>
 
@@ -200,7 +268,11 @@ Its groups of related tiles (such as the desktop and the mobile devices, or the 
 
 <ForApps app="livediagram,livedesign">
 
-<Per livediagram="An Event Storming board's strip opens on its notation, and a Participant's on" all="A Participant's strip opens on" /> **Participate**.
+<Per
+  livediagram="An Event Storming board's strip opens on its notation, and a Participant's on"
+  all="A Participant's strip opens on"
+/>
+**Participate**.
 
 </ForApps>
 
@@ -225,7 +297,22 @@ On a phone the strip is narrower:
 
 - The **menu button** sits in a card of its own at the left of the strip.
 - The **categories** <Per livediagram="show their icons only, a little further apart. Swipe them sideways to reach the rest" livedocuments="show their icons only, a little further apart. Swipe them sideways to reach the rest" livedesign={<>keep their names. Swipe them sideways to reach the rest, with the <strong>Library</strong> button at the end of the row</>} livehuddle="keep their names, a little further apart, since the strip swipes sideways to reach the rest" all="sit in a row you swipe sideways to reach the rest" />; the <Per livehuddle="Edit | Walk toggle and Search (their icons alone)" all="selection mode and Search" /> stay put. A category's panel opens across the width of the screen.
-- <NotFor app="livehuddle"><Per livediagram={<><strong>Layers</strong> and <strong>Collaborate</strong> open above their buttons</>} all={<><strong>Collaborate</strong> opens above its button</>} /> in the bottom row, as on a computer. </NotFor>Pinch to zoom; the **Fit** button is there too.
+- <NotFor app="livehuddle">
+    <Per
+      livediagram={
+        <>
+          <strong>Layers</strong> and <strong>Collaborate</strong> open above their buttons
+        </>
+      }
+      all={
+        <>
+          <strong>Collaborate</strong> opens above its button
+        </>
+      }
+    />{' '}
+    in the bottom row, as on a computer.{' '}
+  </NotFor>
+  Pinch to zoom; the **Fit** button is there too.
 
 A phone held sideways counts as a phone too.
 

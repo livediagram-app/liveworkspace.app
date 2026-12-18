@@ -130,7 +130,10 @@ export function PaletteCategoryBrowser<T>({
   const searchedRef = useRef(false);
   const q = query.trim();
   const matches = q ? search(q) : null;
-  const openCategory = categories.find((c) => c.id === openId) ?? null;
+  // A browse of one group (a Shapes side) has nothing to pick between: it shows that group's entries straight away,
+  // with no group grid and no breadcrumb back to one.
+  const sole = categories.length === 1 ? categories[0]! : null;
+  const openCategory = categories.find((c) => c.id === openId) ?? sole;
   const layout = useContext(BrowseLayoutContext);
   if (startGroup?.bare && openCategory) return <>{renderItems(openCategory.items)}</>;
   const onSearch = (next: string) => {
@@ -164,6 +167,8 @@ export function PaletteCategoryBrowser<T>({
   return (
     <div className="flex flex-col">
       <div className="mb-2 flex items-center gap-2">
+        {/* The switch first, the search after it (Thomas, 2026-12-18). */}
+        {searchAccessory}
         <SearchInput
           value={query}
           onChange={onSearch}
@@ -172,7 +177,6 @@ export function PaletteCategoryBrowser<T>({
           clearAriaLabel={searchInput.clearAriaLabel}
           clearDescription={searchInput.clearDescription}
         />
-        {searchAccessory}
       </div>
       {loading ? (
         <p className="px-1 py-2 text-center text-[11px] text-slate-500 dark:text-slate-400">
@@ -189,7 +193,13 @@ export function PaletteCategoryBrowser<T>({
         )
       ) : openCategory ? (
         <>
-          <ToolsBreadcrumb root={root} label={openCategory.label} onBack={() => setOpenId(null)} />
+          {sole ? null : (
+            <ToolsBreadcrumb
+              root={root}
+              label={openCategory.label}
+              onBack={() => setOpenId(null)}
+            />
+          )}
           {renderItems(openCategory.items)}
         </>
       ) : (

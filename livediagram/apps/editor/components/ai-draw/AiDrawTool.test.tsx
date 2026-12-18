@@ -170,7 +170,7 @@ describe('aiDrawScope', () => {
 describe('the tool', () => {
   it('asks a guest to sign in, an Offline canvas to sync, and tells a non-Editor', async () => {
     open([], { signedIn: false });
-    expect(screen.getByText('Sign In to Use AI')).toBeTruthy();
+    expect(screen.getByText('Sign In to Continue')).toBeTruthy();
     expect(tracked).toEqual(['UI·Opened·AiDraw']);
     cleanup();
     const sync = vi.fn(async () => {});

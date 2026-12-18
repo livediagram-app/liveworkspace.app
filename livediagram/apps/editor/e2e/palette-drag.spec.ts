@@ -10,8 +10,8 @@ import { expect, test, expectNoPageErrors, openBlankSession, openStartBlank } fr
 const CANVAS = '[data-canvas-a11y-root]';
 
 // A category's flyout on the category bar, searched when the body has a search field.
-// An optional group named (docs/specs/007-editor/toolbar-layout.md "Optional groups") is opened by its header row,
-// since it starts closed.
+// A gallery's side named (Shapes' switch, docs/specs/008-canvas/canvas-and-palette.md "Shapes category") is turned to
+// first, since the gallery opens on Basic.
 async function openMore(
   page: Page,
   category: string,
@@ -21,9 +21,11 @@ async function openMore(
   await page.locator(`[data-category-bar-button][aria-label="${category}"]`).click();
   await more(page).waitFor();
   if (group) {
-    const header = more(page).getByRole('button', { name: new RegExp(`^${group}`) });
-    await header.click();
-    await expect(header).toHaveAttribute('aria-expanded', 'true');
+    const side = more(page)
+      .getByRole('group', { name: 'Browse' })
+      .getByRole('button', { name: new RegExp(`^${group}`) });
+    await side.click();
+    await expect(side).toHaveAttribute('aria-pressed', 'true');
   }
   if (query)
     await more(page)
@@ -45,11 +47,11 @@ async function dragTileOntoCanvas(page: Page, tileName: string, at: { x: number;
 test.describe('Toolbar strip drag', () => {
   for (const { category, query, group, tile, placedAs, open } of [
     {
-      // The Speech Bubble sits in Shapes' More Shapes group, closed until its row is pressed.
+      // The Speech Bubble is on the Shapes gallery's Other side; its tiles are the Palette panel's, named "Add …".
       category: 'Shapes',
       query: undefined,
-      group: 'More Shapes',
-      tile: 'Bubble',
+      group: 'Other',
+      tile: 'Add Speech Bubble',
       placedAs: /speech bubble/i,
       open: openStartBlank,
     },
@@ -96,7 +98,7 @@ test.describe('Toolbar strip drag', () => {
   }) => {
     await openStartBlank(page);
     await openMore(page, 'Shapes');
-    await dragTileOntoCanvas(page, 'Square', { x: 300, y: 500 });
+    await dragTileOntoCanvas(page, 'Add Square', { x: 300, y: 500 });
     await expect(editor(page)).toHaveCount(1);
     await expect(more(page)).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -115,7 +117,7 @@ test.describe('Toolbar strip drag', () => {
   }) => {
     await openStartBlank(page);
     await openMore(page, 'Shapes');
-    await dragTileOntoCanvas(page, 'Square', { x: 300, y: 500 });
+    await dragTileOntoCanvas(page, 'Add Square', { x: 300, y: 500 });
     await expect(editor(page)).toHaveCount(1);
     await page.keyboard.type('Hi');
     await page.keyboard.press('Escape');

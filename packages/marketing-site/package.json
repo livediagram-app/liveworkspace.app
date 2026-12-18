@@ -23,6 +23,7 @@
     "@liveworkspace/licences": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
+    "@liveworkspace/subscription": "workspace:*",
     "@liveworkspace/template-previews": "workspace:*",
     "@liveworkspace/ui": "workspace:*"
   },

@@ -67,7 +67,7 @@ export const STRIP_GLYPHS: Record<StripItem, { prims: readonly Prim[]; units: nu
 export const STRIP_NAMES: Record<StripItem, string> = {
   shapes: 'Shapes',
   write: 'Text',
-  draw: 'Pen',
+  draw: 'Draw',
   concepts: 'Diagrams',
   layout: 'Containers',
   icons: 'Icons',

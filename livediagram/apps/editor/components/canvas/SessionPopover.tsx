@@ -41,6 +41,9 @@ export type SessionPopoverProps = {
   holdOpen: boolean;
   // Who the dot-vote knows us by (the collab key).
   voteSelfId: string;
+  // Drawn inside the footer's Tools as the session tool's view (docs/specs/012-collaboration/session-tools.md "The
+  // Session strip"), not as a popover over its button.
+  inTools?: boolean;
   pollPanel: CanvasProps['pollPanel'];
   vote: {
     tabVote: TabVote | undefined;
@@ -69,6 +72,7 @@ export function SessionPopover({
   voteSelfId,
   pollPanel,
   vote,
+  inTools = false,
 }: SessionPopoverProps) {
   if (segment === 'session-vote' && vote.tabVote) {
     return (
@@ -94,6 +98,7 @@ export function SessionPopover({
         popoverAnchor={anchor}
         onPopoverClose={onClose}
         dismissOnOutside={!holdOpen}
+        inTools={inTools}
       />
     );
   }
@@ -112,6 +117,7 @@ export function SessionPopover({
         popoverAnchor={anchor}
         onPopoverClose={onClose}
         dismissOnOutside={!holdOpen}
+        inTools={inTools}
       />
     );
   }
@@ -119,13 +125,20 @@ export function SessionPopover({
     // A view-role visitor only reaches this while a timer runs (the strip offers them nothing idle).
     if (readOnly) {
       return session.timer ? (
-        <SessionToolPopover title="Timer" help="sessionTimer" anchor={anchor} onClose={onClose}>
+        <SessionToolPopover
+          inTools={inTools}
+          title="Timer"
+          help="sessionTimer"
+          anchor={anchor}
+          onClose={onClose}
+        >
           <TimerPane {...session} readOnly />
         </SessionToolPopover>
       ) : null;
     }
     return (
       <SessionToolPopover
+        inTools={inTools}
         title="Timer"
         help="sessionTimer"
         anchor={anchor}
@@ -140,6 +153,7 @@ export function SessionPopover({
   if (segment === 'session-vote') {
     return (
       <SessionToolPopover
+        inTools={inTools}
         title="Vote"
         help="sessionVoting"
         anchor={anchor}
@@ -152,6 +166,7 @@ export function SessionPopover({
   }
   return (
     <SessionToolPopover
+      inTools={inTools}
       title="Poll"
       help="sessionPolls"
       anchor={anchor}
@@ -174,6 +189,7 @@ function SessionToolPopover({
   help,
   anchor,
   onClose,
+  inTools,
   facilitatedBy,
   children,
 }: {
@@ -181,6 +197,7 @@ function SessionToolPopover({
   help: HelpArticleKey;
   anchor?: DockAnchor;
   onClose: () => void;
+  inTools: boolean;
   facilitatedBy?: string | null;
   children: ReactNode;
 }) {
@@ -196,6 +213,7 @@ function SessionToolPopover({
       popoverOpen
       popoverAnchor={anchor}
       asPopover
+      inTools={inTools}
       popoverWidth="w-72"
       dismissOnOutside
       onPopoverClose={onClose}

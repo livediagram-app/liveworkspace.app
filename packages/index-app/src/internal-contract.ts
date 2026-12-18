@@ -228,6 +228,9 @@ export type TemplateInput = {
   // A file for the new Space's Screens (kits.md "The apps' door", Work Tracker 1427): a call's Document Room opens
   // with the call's item on its wall. livehuddle's alone; other apps ignore it.
   screen?: TemplateScreen;
+  // Every tab of the new Space opens as a Meeting (kits.md "The apps' door", Work Tracker 1937): a new-Meeting call.
+  // livehuddle's alone; other apps ignore it.
+  opensAs?: 'meeting';
 };
 
 /** The file a template door puts on every Screen: its app (one a live embed shows), its index id and its name. */

@@ -70,7 +70,7 @@ function DialogTool({
   };
   return (
     <>
-      <ChromeToolsMenu items={[search, item, walk]} />
+      <ChromeToolsMenu app="livediagram" items={[search, item, walk]} />
       {open ? (
         <Dialog open onClose={() => setOpen(false)} ariaLabel="Notes" size={size}>
           <DialogHeader title="Notes" subtitle="What was said." />
@@ -139,7 +139,7 @@ describe('a tool inside Tools', () => {
     render(<DialogTool />);
     fireEvent.click(tools());
     expect(bandTitle()).toBe('Tools');
-    expect(bandLine()).toBe('Powerful tools to enhance your experience.');
+    expect(bandLine()).toBe('Powerful tools to customise your experience.');
     expect(document.querySelector('[data-dialog-hero-mark="tools"]')).not.toBeNull();
     expect(headerBack()).toBeNull();
   });
@@ -213,6 +213,7 @@ describe('a tool inside Tools', () => {
       return (
         <>
           <ChromeToolsMenu
+            app="livediagram"
             items={[
               {
                 id: 'k',
@@ -256,7 +257,7 @@ describe('a tool inside Tools', () => {
       ),
       onSelect: vi.fn(),
     };
-    render(<ChromeToolsMenu items={[listening]} />);
+    render(<ChromeToolsMenu app="livediagram" items={[listening]} />);
     fireEvent.click(tools());
     fireEvent.click(document.querySelector<HTMLElement>('[data-tools-item="ask"]')!);
     const mic = await screen.findByRole('button', { name: 'Stop Speaking' });
@@ -334,7 +335,7 @@ describe('a tool inside Tools', () => {
           };
       return (
         <>
-          <ChromeToolsMenu items={[walk]} />
+          <ChromeToolsMenu app="livediagram" items={[walk]} />
           <button type="button" onClick={() => setGated(true)}>
             Gate It
           </button>
@@ -366,7 +367,7 @@ describe('a tool inside Tools', () => {
       };
       return (
         <>
-          <ChromeToolsMenu items={[pick]} />
+          <ChromeToolsMenu app="livediagram" items={[pick]} />
           <button type="button" onClick={() => setAside((a) => !a)}>
             Toggle Aside
           </button>
@@ -417,6 +418,7 @@ describe('a tool inside Tools', () => {
     try {
       render(
         <ChromeToolsMenu
+          app="livediagram"
           items={[
             {
               id: 'slow',
@@ -471,7 +473,7 @@ describe('the home screen', () => {
     );
 
   it('lays every tool out in one grid in the groups’ order, named short and in full', () => {
-    render(<ChromeToolsMenu items={items} />);
+    render(<ChromeToolsMenu app="livediagram" items={items} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
     expect(document.querySelector('[data-tools-dock]')).toBeNull();
     expect(ids('[data-tools-grid]')).toEqual([
@@ -487,17 +489,17 @@ describe('the home screen', () => {
     const cal = document.querySelector('[data-tools-item="cal"]')!;
     expect(cal.textContent).toBe('Calendar');
     expect(cal.getAttribute('aria-label')).toBe('Subscribe to Calendar');
-    expect(document.querySelector('[data-tools-item="auto"]')!.textContent).toBe('Automations');
+    expect(document.querySelector('[data-tools-item="auto"]')!.textContent).toBe('Automations…');
     // What a tool needs first is not drawn on its icon nor in its name: opening it says so.
     const road = document.querySelector('[data-tools-item="road"]')!;
     expect(road.getAttribute('aria-label')).toBe('Publish Roadmap…');
     expect(road.querySelector('[data-tools-badge]')).toBeNull();
     // Find's tools are named under their icons like the rest.
-    expect(document.querySelector('[data-tools-item="search"]')!.textContent).toBe('Search');
+    expect(document.querySelector('[data-tools-item="search"]')!.textContent).toBe('Search…');
   });
 
   it('walks the icons as a grid', () => {
-    render(<ChromeToolsMenu items={items} />);
+    render(<ChromeToolsMenu app="livediagram" items={items} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
     const at = (id: string) => document.querySelector<HTMLElement>(`[data-tools-item="${id}"]`)!;
     const key = (k: string) => fireEvent.keyDown(document.activeElement!, { key: k });
@@ -505,13 +507,15 @@ describe('the home screen', () => {
     at('auto').focus();
     key('ArrowRight');
     expect(focused()).toBe('cal');
-    // Three a row: search ask auto / cal meet walk / road history.
+    // Each category its own rows of four: search ask / auto / cal meet walk road / history.
     key('ArrowDown');
-    expect(focused()).toBe('road');
+    expect(focused()).toBe('history');
     key('ArrowDown');
-    expect(focused()).toBe('road');
+    expect(focused()).toBe('history');
     key('ArrowUp');
     expect(focused()).toBe('cal');
+    key('ArrowUp');
+    expect(focused()).toBe('auto');
     key('End');
     expect(focused()).toBe('history');
     key('Home');
@@ -519,7 +523,7 @@ describe('the home screen', () => {
   });
 
   it('shows Find alone as a grid of one', () => {
-    render(<ChromeToolsMenu items={[tool('search', 'find', 'Search…')]} />);
+    render(<ChromeToolsMenu app="livediagram" items={[tool('search', 'find', 'Search…')]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
     expect(ids('[data-tools-grid]')).toEqual(['search']);
   });
@@ -539,7 +543,7 @@ function NestingTool() {
     onSelect: vi.fn(),
     view: ({ nest }) => <Nesting nest={nest} />,
   };
-  return <ChromeToolsMenu items={[item]} />;
+  return <ChromeToolsMenu app="livediagram" items={[item]} />;
 }
 
 function Nesting({ nest }: { nest: Nest }) {

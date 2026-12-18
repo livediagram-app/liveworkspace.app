@@ -1,6 +1,6 @@
 import type { PaletteKind } from '@/lib/palette-kind';
 import { libraryLast } from '@liveworkspace/workbench/components/palette/library-last';
-import { useLibrary } from '@liveworkspace/workbench/components/library/LibraryProvider';
+import { useLibraryHasItems } from '@liveworkspace/workbench/components/library/useLibraryHasItems';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { EmbedProvider } from '@livedocuments/document';
 import { useEffect, useState } from 'react';
@@ -174,8 +174,9 @@ export function usePaletteCatalogue({
   // where the band changes, so the array IS the bar's order.
   // In Pages mode, the palette's kind (lib/palette-kind.ts): the tab's. Each kind is its own layout
   // (palette-layouts.ts).
-  // The Library (liveworkspace/docs/specs/006-media/libraries.md) only where the editor has one.
-  const hasLibrary = useLibrary() !== null;
+  // The Library (liveworkspace/docs/specs/006-media/libraries.md "Only when something is saved") only where the editor
+  // has one, and only once it holds an item this app can place (Work Tracker 1920).
+  const hasLibrary = useLibraryHasItems();
   // Always last (library-last.ts).
   const categories = libraryLast(
     paletteCategoriesFor({ pagesKind: paletteKind }).filter(

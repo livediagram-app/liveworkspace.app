@@ -20,7 +20,7 @@ import { USER_ID, badRequest, bodyOf, json, validId } from './internal-doors';
 export type TemplateFile = (
   template: string,
   name: string,
-  options?: { bare?: boolean; screen?: TemplateScreen },
+  options?: { bare?: boolean; screen?: TemplateScreen; opensAs?: 'meeting' },
 ) => string | null;
 
 // The app's import, as its import door runs it, with source `template`.
@@ -34,6 +34,7 @@ export async function itemFromTemplate(
   const options = {
     ...(input.bare ? { bare: true } : {}),
     ...(input.screen ? { screen: input.screen } : {}),
+    ...(input.opensAs ? { opensAs: input.opensAs } : {}),
   };
   const file =
     Object.keys(options).length > 0
@@ -79,7 +80,7 @@ export async function templateDoor(
 ): Promise<Response> {
   const body = await bodyOf(request);
   if (!body) return badRequest('body must be a JSON object');
-  const { owner, folderId, name, template, bare, screen } = body;
+  const { owner, folderId, name, template, bare, screen, opensAs } = body;
   if (typeof owner !== 'string' || !USER_ID.test(owner))
     return badRequest('owner must be an account id');
   if (folderId !== null && !validId(folderId))
@@ -91,6 +92,8 @@ export async function templateDoor(
   if (bare !== undefined && typeof bare !== 'boolean') return badRequest('bare must be a boolean');
   if (screen !== undefined && !isTemplateScreen(screen))
     return badRequest('screen must be { app, itemId, name } naming a file');
+  if (opensAs !== undefined && opensAs !== 'meeting')
+    return badRequest("opensAs must be 'meeting'");
   let result: TemplateResult;
   try {
     result = await run({
@@ -100,6 +103,7 @@ export async function templateDoor(
       template,
       ...(bare ? { bare } : {}),
       ...(screen ? { screen } : {}),
+      ...(opensAs ? { opensAs } : {}),
     });
   } catch (err) {
     console.error('[internal] template item failed', { template, error: String(err) });

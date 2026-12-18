@@ -26,18 +26,21 @@ export function PinGlyph({ size = 13, filled = false }: { size?: number; filled?
 
 /** The line above the icons, wherever pins are offered. */
 // One line in Tools' ~400 px (a phone's drawer too): short words, 12 px.
-export const PIN_LINE = 'Pin a tool to keep it one press away, bottom right.';
+/** The hint under the tools, naming the app's own item (canvas, plan, document…; footer-tools-menu.md). */
+export const pinLine = (itemNoun: string) =>
+  `Pin a tool to keep it one press away at the bottom of your ${itemNoun}.`;
 
-export function ToolPinLine() {
+export function ToolPinLine({ itemNoun }: { itemNoun: string }) {
   return (
+    // A quiet footer line under the tools, above a hairline (footer-tools-menu.md "The grid, in four categories").
     <p
       data-tools-pin-line=""
-      className="flex items-start gap-1.5 px-5 pt-3.5 text-xs leading-[18px] text-slate-600 dark:text-slate-400"
+      className="mx-4 flex items-center justify-center gap-1.5 border-t border-slate-200 py-3 text-center text-[11.5px] leading-4 text-slate-500 dark:border-white/10 dark:text-slate-400"
     >
-      <span className="flex shrink-0 pt-px text-brand-700 dark:text-brand-300">
+      <span className="flex shrink-0 text-slate-400 dark:text-slate-400">
         <PinGlyph size={14} />
       </span>
-      <span>{PIN_LINE}</span>
+      <span>{pinLine(itemNoun)}</span>
     </p>
   );
 }
@@ -49,9 +52,9 @@ const PLACE = 'absolute left-[calc(50%-36px)] -top-1 z-[1]';
 export const PIN_REVEAL =
   'pointer-fine:opacity-0 pointer-fine:group-hover/tile:opacity-100 pointer-fine:group-has-[:focus-visible]/tile:opacity-100';
 const CHIP =
-  'flex size-6 cursor-pointer items-center justify-center rounded-full outline outline-2 outline-white transition duration-micro motion-reduce:transition-none group-hover/tile:-translate-y-0.5 motion-reduce:group-hover/tile:translate-y-0 focus-visible:ring-2 focus-visible:ring-brand-500 dark:outline-slate-900';
+  'flex size-6 cursor-pointer items-center justify-center rounded-full transition duration-micro motion-reduce:transition-none group-hover/tile:-translate-y-0.5 motion-reduce:group-hover/tile:translate-y-0 focus-visible:ring-2 focus-visible:ring-brand-500';
 const UNPINNED =
-  'bg-white text-slate-600 shadow-md shadow-slate-900/15 ring-1 ring-slate-300 hover:text-brand-700 hover:ring-brand-300 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-600 dark:hover:text-brand-200 dark:hover:ring-brand-400';
+  'bg-white text-slate-600 shadow-md shadow-slate-900/15 hover:text-brand-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-brand-200';
 const PINNED =
   'bg-brand-700 text-white shadow-md shadow-slate-900/15 hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-500';
 

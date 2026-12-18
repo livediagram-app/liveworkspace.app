@@ -193,11 +193,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // A tick as a move catches an alignment guide (Android; @liveworkspace/workbench/lib/haptics).
   useSnapHaptic(snapGuides.length > 0);
 
-  // The Vote button, which a starting results walkthrough opens for whoever drives it.
-  const voteButtonRef = useVoteReviewOpener(!!props.voteReview?.canControl, {
-    activeDockPanel,
-    handleDockButtonClick,
-  });
+  // The Vote button, which a starting results walkthrough opens Tools at Vote from, for whoever drives it.
+  const voteButtonRef = useVoteReviewOpener(!!props.voteReview?.canControl);
   // No palette (docs/specs/026-plan/plan-mode.md "No palette"): a board, sheet or dashboard carries its own tools.
   // The Explorer menu button keeps its corner, top-left.
   // Rename <Kind> from the search opens the Explorer panel from its menu button, on the open item's name
@@ -287,11 +284,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
           voteButtonRef,
           canStart: stripCanStart(!!readOnly),
           offersTimer: stripTools.timer,
-          open:
-            activeDockPanel === 'session-timer' || activeDockPanel === 'session-vote'
-              ? activeDockPanel
-              : null,
-          onToggle: (segment, button) => handleDockButtonClick(segment, button, true),
         }
       : null,
   );

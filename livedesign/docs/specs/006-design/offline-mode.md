@@ -371,12 +371,12 @@ Share is how most people find out a design needs the server. Pressing it never
 uploads anything by itself; the dialog explains and asks, for a guest and a
 signed-in person alike:
 
-- **The gate.** Share on a design kept Offline opens the Share dialog on its
-  offline gate (`ShareOfflineGate`): **This Design Is Offline**, "It is saved only
-  in this browser, so there is nothing to share yet. Sync it to livedesign to
-  share it: share links, real-time collaboration and the live image all need it
-  on our servers. You can take it offline again any time.", with **Sync Design**
-  and Cancel.
+- **The gate.** Share on an item kept Offline opens the shared Sync screen
+  ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md);
+  Thomas, 2026-12-18: one Sync screen and one Sign In screen everywhere, split advert) through
+  `ShareOfflineGate`: "**Share This Design** needs this design synced first.",
+  **Sync This Design**, "It is saved only in this browser right now. Sync it to livedesign.", what syncing gives,
+  **Sync Design** and **Not Now**.
 - **Sync Design** syncs the open design **in place** (below): the button shows
   **Syncing…** with a spinner, then a toast confirms "Synced. Your design is on
   livedesign now." and the same dialog shows the share options. No reload, no
@@ -384,7 +384,7 @@ signed-in person alike:
   cloud design.
 - The button waits for the reader to be known (an early open runs under the
   `'self'` placeholder, [Instant open](#instant-open)).
-- A failed sync keeps the design Offline, says why in a toast
+- A failed sync keeps the design Offline, says why under the buttons
   (`syncFailureMessage`) and leaves the button to try again; nothing is
   half-uploaded (see below).
 

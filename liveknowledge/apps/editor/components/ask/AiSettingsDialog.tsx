@@ -413,7 +413,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
         title="Remove the Key?"
         message={
           settings?.builtIn
-            ? 'Ask and everything else that uses a model go back to built-in AI, with its daily limits.'
+            ? 'Ask and everything else that uses a model go back to built-in AI.'
             : 'Ask stops answering for everyone in this knowledgebase until an Editor adds a key again. Search and everything else keep working.'
         }
         confirmLabel="Remove"
@@ -423,7 +423,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
       <ConfirmDialog
         open={confirmingBuiltIn}
         title="Use Built-In AI Instead?"
-        message={`The team's ${providerWords(stored).spoken} key is removed, and Ask, conflict checks, drafted pages and Describe to Set Up run on built-in AI, with its daily limits.`}
+        message={`The team's ${providerWords(stored).spoken} key is removed, and Ask, conflict checks, drafted pages and Describe to Set Up run on built-in AI.`}
         confirmLabel="Use Built-In AI"
         onConfirm={removeKey}
         onCancel={() => setConfirmingBuiltIn(false)}

@@ -427,7 +427,12 @@ export async function paletteTile(page: Page, name: string, category = 'Shapes')
   const flyout = page.locator('[data-category-flyout]');
   const button = page.locator(`[data-category-bar-button][aria-label="${category}"]`);
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-  const tile = flyout.getByRole('button', { name, exact: true }).first();
+  // The Shapes gallery's tiles are the Palette panel's own, named "Add Square" (canvas-and-palette.md "Shapes
+  // category"); every other flyout names a tile as it reads.
+  const tile =
+    category === 'Shapes'
+      ? flyout.getByRole('button', { name: `Add ${name}`, exact: true }).first()
+      : flyout.getByRole('button', { name, exact: true }).first();
   await tile.waitFor();
   return tile;
 }

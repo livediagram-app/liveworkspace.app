@@ -29,12 +29,18 @@ const paused: TabTimer = {
 
 // The session tools' pinned buttons, as the pinned bar draws them (footer-tools-menu.md "The pinned bar"), each
 // pressed through the tool as Tools would.
-function Bar(props: SessionToolsState) {
+function Bar({
+  onPress,
+  ...props
+}: SessionToolsState & { onPress?: (id: string, button: HTMLElement) => void }) {
   return (
     <>
       {sessionToolItems(props).map((item, n) => (
         <Fragment key={item.id}>
-          {item.pinnedButton?.({ divided: n > 0, onPress: (button) => item.onSelect(button) })}
+          {item.pinnedButton?.({
+            divided: n > 0,
+            onPress: (button) => onPress?.(item.id, button),
+          })}
         </Fragment>
       ))}
     </>
@@ -44,14 +50,7 @@ function Bar(props: SessionToolsState) {
 function strip(overrides: Partial<SessionToolsState> = {}) {
   const onToggle = vi.fn();
   render(
-    <Bar
-      timer={null}
-      voteRunning={false}
-      canStart
-      open={null}
-      onToggle={onToggle}
-      {...overrides}
-    />,
+    <Bar timer={null} voteRunning={false} canStart open={null} onPress={onToggle} {...overrides} />,
   );
   return onToggle;
 }
@@ -66,7 +65,7 @@ describe('the session tools', () => {
 
   it('shows nothing to a view-role visitor while nothing runs', () => {
     const { container } = render(
-      <Bar timer={null} voteRunning={false} canStart={false} open={null} onToggle={() => {}} />,
+      <Bar timer={null} voteRunning={false} canStart={false} open={null} />,
     );
     expect(container.innerHTML).toBe('');
   });
@@ -153,24 +152,18 @@ describe('stripSegmentGone', () => {
 // under Collaborate, pinned by default where they show, kept in Zen, pressed while their popover is open.
 describe('sessionToolItems', () => {
   it('makes each a tool pinned by default, kept in Zen, opening its popover from the button given', () => {
-    const onToggle = vi.fn();
     const items = sessionToolItems({
       timer: null,
       voteRunning: false,
       canStart: true,
       open: 'session-vote',
-      onToggle,
     });
     expect(items.map((i) => i.id)).toEqual(['session-timer', 'session-vote']);
     for (const item of items)
       expect(item).toMatchObject({ group: 'collaborate', pinnedByDefault: true, keepInZen: true });
     expect(items.map((i) => !!i.active)).toEqual([false, true]);
-    const button = document.createElement('button');
-    items[0]!.onSelect(button);
-    expect(onToggle).toHaveBeenCalledWith('session-timer', button);
-    // From nowhere (no button to hang from) it opens nothing.
-    items[1]!.onSelect(null);
-    expect(onToggle).toHaveBeenCalledTimes(1);
+    // Each opens inside Tools (its view), the editor drawing its body there.
+    expect(items.every((i) => !!i.view)).toBe(true);
   });
 
   it('offers a view-role visitor nothing while nothing runs', () => {
@@ -180,7 +173,6 @@ describe('sessionToolItems', () => {
         voteRunning: false,
         canStart: false,
         open: null,
-        onToggle: () => {},
       }),
     ).toEqual([]);
   });
@@ -188,13 +180,11 @@ describe('sessionToolItems', () => {
 
 describe('usePublishSessionTools', () => {
   it('puts the tools in Tools while offered, and takes them out when not', () => {
-    const onToggle = vi.fn();
     const state: SessionToolsState = {
       timer: null,
       voteRunning: false,
       canStart: true,
       open: null,
-      onToggle,
     };
     const { result, rerender } = renderHook(
       ({ on }: { on: boolean }) => {
@@ -204,9 +194,7 @@ describe('usePublishSessionTools', () => {
       { initialProps: { on: true } },
     );
     expect(result.current.map((i) => i.id)).toEqual(['session-timer', 'session-vote']);
-    const button = document.createElement('button');
-    result.current[1]!.onSelect(button);
-    expect(onToggle).toHaveBeenCalledWith('session-vote', button);
+    expect(result.current[1]!.view).toBeTruthy();
     rerender({ on: false });
     expect(result.current).toEqual([]);
   });

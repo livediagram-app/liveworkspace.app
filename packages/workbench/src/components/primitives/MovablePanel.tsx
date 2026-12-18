@@ -145,6 +145,7 @@ export function createMovablePanel<HelpKey extends string>({
     defaultCollapsed = false,
     popoverOpen,
     asPopover = false,
+    inTools = false,
     popoverWidth = 'w-64',
     popoverSheet = false,
     popoverHeight,
@@ -217,7 +218,7 @@ export function createMovablePanel<HelpKey extends string>({
 
     // A popover off a button (the Toolbar layout's Explorer, the cluster
     // popovers): shown only while the button has it open.
-    const popoverShown = asPopover && popoverOpen === true;
+    const popoverShown = asPopover && popoverOpen === true && !inTools;
     // On a phone a popover off a button is a drawer from the screen's foot
     // (liveworkspace/docs/specs/011-workbench/phone-drawers.md), unless it opens as a sheet of its own (the Explorer).
     const phone = useIsMobileViewport();
@@ -320,6 +321,25 @@ export function createMovablePanel<HelpKey extends string>({
     const positionClass = isDockedRest ? 'relative' : isDockDragging ? 'fixed' : 'absolute';
     const finalCornerClass = isDockedRest || isDockDragging ? '' : cornerClass;
 
+    // Inside Tools: the body alone, named by its title for a screen reader (Tools' band is its one visible heading).
+    if (inTools)
+      return (
+        <div
+          ref={ref}
+          role="region"
+          aria-label={title}
+          data-tour-id={dataTourId}
+          data-tool-panel=""
+          onPointerDown={(e) => e.stopPropagation()}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          className="flex min-h-0 flex-1 cursor-default flex-col dark:text-slate-100"
+        >
+          {children}
+        </div>
+      );
     if (asPopover && !popoverShown) return null;
 
     // A popover: hung from its button with an arrow, no draggable header; on a phone, a drawer.

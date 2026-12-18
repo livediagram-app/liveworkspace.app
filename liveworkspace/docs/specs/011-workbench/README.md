@@ -28,4 +28,6 @@ Follow the references below only as needed; never upfront.
   zoom key: the eased step, the anchored point, retargeting, the pinches that don't ease, Reduce Motion
 - ./align-and-distribute.md - when working on Align and Distribute in any editor: the eight actions and their keys,
   the box, what moves and what holds, the selection bar's Align menu, the menu category, the palette, one step
+- ./sync-and-sign-in-screens.md - when working on what shows when something needs the item synced or the person
+  signed in, in any app: the one Sync screen and the one Sign In screen, their words, benefits, sizes and behaviour
 - ./blueprints/README.md - when implementing a workbench spec: the blueprints hold the engineering detail derived from it

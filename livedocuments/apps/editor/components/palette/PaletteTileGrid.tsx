@@ -8,6 +8,7 @@ import type { EmbedProvider } from '@livedocuments/document';
 import type { AddShapeOptions, PendingDraw } from '@/lib/draw-mode';
 import { tileCaption } from '@liveworkspace/workbench/components/palette/tile-caption';
 import { IconButton } from '@/components/palette/palette-controls';
+import { PictureTiles } from './PaletteIconButton';
 import type { PaletteTileDef } from './palette-tile-defs';
 import { tileDragStart } from './palette-tile-drag';
 
@@ -196,10 +197,15 @@ export function PaletteTileGrid({
   tiles,
   actions,
   pendingDraw,
+  fill = false,
 }: {
   tiles: PaletteTileDef[];
   actions: PaletteTileActions;
   pendingDraw: PendingDraw | null | undefined;
+  // The Shapes gallery: picture tiles (72 px, a 24 px glyph, the key in a cap, as the category flyout drew them) in as
+  // many even columns of at least 72 px as the width takes: five across in the category bar's flyout, four on a phone,
+  // three in the Palette panel.
+  fill?: boolean;
 }) {
   const defs = visibleTiles(tiles, actions.hasImage);
   return (
@@ -221,10 +227,18 @@ export function PaletteTileGrid({
     // in it lands on a whole pixel too; `justify-between` hands the leftover
     // width to the two gaps, which are whole pixels in every host this grid
     // renders in (the palette body, the dock popover, the strip's More).
-    <div className="grid grid-cols-[repeat(3,76px)] justify-between gap-y-1 overflow-x-hidden py-px">
-      {defs.map((def) => (
-        <PaletteTile key={def.id} def={def} actions={actions} pendingDraw={pendingDraw} />
-      ))}
+    <div
+      className={`grid ${
+        fill
+          ? 'grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-1.5'
+          : 'grid-cols-[repeat(3,76px)] justify-between'
+      } gap-y-1 overflow-x-hidden py-px`}
+    >
+      <PictureTiles.Provider value={fill}>
+        {defs.map((def) => (
+          <PaletteTile key={def.id} def={def} actions={actions} pendingDraw={pendingDraw} />
+        ))}
+      </PictureTiles.Provider>
     </div>
   );
 }

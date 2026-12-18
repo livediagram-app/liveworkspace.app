@@ -13,6 +13,7 @@ export function SendToMenuRow({
   ask,
   onClose,
   group = false,
+  flush = false,
 }: {
   ask: () => SendToAsk;
   // Closes the menu the row sits in.
@@ -20,6 +21,8 @@ export function SendToMenuRow({
   // A group of its own: a separator above it (the selection menu), and then no hairline of its own, so exactly one rule
   // sits above it (Work Tracker 1676).
   group?: boolean;
+  // Right under Resources in an element's menu: no hairline between the two (Thomas, 2026-12-18).
+  flush?: boolean;
 }) {
   if (!canSendToHere()) return null;
   return (
@@ -28,7 +31,7 @@ export function SendToMenuRow({
       <MenuDialogSection
         title="Send To"
         icon={<SendToGlyph />}
-        flush={group}
+        flush={group || flush}
         onOpen={() => {
           const asked = ask();
           onClose();

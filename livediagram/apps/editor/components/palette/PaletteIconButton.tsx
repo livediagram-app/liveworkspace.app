@@ -7,6 +7,12 @@ import { createContext, useContext } from 'react';
 import { HoverCard, Tooltip } from '@livediagram/ui';
 import { useTabFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import { paletteFinishClass } from '@liveworkspace/workbench/components/palette/palette-tile-finish';
+import {
+  PICTURE_GLYPH_CLASS,
+  PICTURE_NAME_CLASS,
+  PictureTileKey,
+  pictureTileClass,
+} from '@liveworkspace/workbench/components/palette/category-flyout-items';
 import type { PaletteTileDef } from './palette-tile-defs';
 
 // The active tab theme's element colours, made available to every palette
@@ -119,10 +125,17 @@ type IconButtonProps = {
   // Toolbar layout's strip (docs/specs/007-editor/toolbar-layout.md) sets it: a tool bar is where people
   // learn the letters, so it shows them the whole time.
   shortcutAlwaysVisible?: boolean;
+  // Drawn as the category flyout's picture tile (workbench PictureTile): 72 px tall, a 24 px glyph over its name, and
+  // its key in a cap in the corner. The Shapes gallery's tiles (docs/specs/008-canvas/canvas-and-palette.md "Shapes
+  // category"), so they read as the flyout's own did.
+  picture?: boolean;
   // The tile's action: its glyph previews the tab's finish (palette-tile-finish.ts). Omitted for a button that
   // places nothing (a tool).
   finishAction?: PaletteTileDef['action'];
 };
+
+/** Inside, every tile draws as a picture tile (`picture`): the Shapes gallery's grid (PaletteTileGrid `fill`). */
+export const PictureTiles = createContext(false);
 
 export function IconButton({
   label,
@@ -146,7 +159,10 @@ export function IconButton({
   noTint,
   shortcutAlwaysVisible,
   finishAction,
+  picture: pictureProp,
 }: IconButtonProps) {
+  const inPictureGrid = useContext(PictureTiles);
+  const picture = pictureProp ?? inPictureGrid;
   // A reason greys the tile out as `disabled` does, but keeps it focusable so the reason can be read.
   const refused = !!disabledReason && !disabledProp;
   const disabled = disabledProp || refused;
@@ -176,7 +192,7 @@ export function IconButton({
       }
     : onDragStart;
   const modHeld = useModKeyHeld();
-  const showBadge = !disabled && !!shortcut && modHeld && !shortcutAlwaysVisible;
+  const showBadge = !picture && !disabled && !!shortcut && modHeld && !shortcutAlwaysVisible;
   const showCornerLetter = !disabled && !!shortcut && shortcutAlwaysVisible;
   const tone = refused
     ? 'cursor-not-allowed text-slate-600 opacity-50 dark:text-slate-100'
@@ -219,12 +235,22 @@ export function IconButton({
         onDragEnd?.(e);
       }}
       className={
-        hideCaption
-          ? `relative flex h-9 w-9 items-center justify-center rounded-md transition disabled:cursor-not-allowed disabled:opacity-50 ${stripTile ? 'phone:w-8' : ''} ${tone}`
-          : `relative flex w-full flex-col items-center justify-start gap-0.5 rounded-md px-0.5 py-1 transition disabled:cursor-not-allowed disabled:opacity-50 ${tone}`
+        picture
+          ? pictureTileClass({ active: !!active, disabled })
+          : hideCaption
+            ? `relative flex h-9 w-9 items-center justify-center rounded-md transition disabled:cursor-not-allowed disabled:opacity-50 ${stripTile ? 'phone:w-8' : ''} ${tone}`
+            : `relative flex w-full flex-col items-center justify-start gap-0.5 rounded-md px-0.5 py-1 transition disabled:cursor-not-allowed disabled:opacity-50 ${tone}`
       }
     >
-      {hideCaption ? (
+      {picture ? (
+        <>
+          <span style={glyphStyle} className={`${glyphClass}${PICTURE_GLYPH_CLASS}`}>
+            {children}
+          </span>
+          <span className={PICTURE_NAME_CLASS}>{caption}</span>
+          {shortcut && !disabled ? <PictureTileKey shortcut={shortcut} /> : null}
+        </>
+      ) : hideCaption ? (
         <span style={glyphStyle} className={`${glyphClass}flex items-center justify-center`}>
           {children}
         </span>

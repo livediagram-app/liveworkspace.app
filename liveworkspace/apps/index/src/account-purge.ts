@@ -11,7 +11,10 @@
 //   defaults, Home's pins and layout, Notify notices and their own `favourited` events go.
 // - Rows on other people's items that only name them (comment threads they are in, actions assigned to
 //   or by them, events they did or a team's are about, webhook deliveries of what they did) keep
-//   the row but name ANONYMISED_PERSON instead.
+//   the row but name ANONYMISED_PERSON instead; a thread whose latest comment is theirs names its author
+//   ANONYMISED_NAME ("Deleted account", the apps' word).
+// - Their name where no id stands beside it (a meeting's list of who was in it, a call invite's inviter, an `@`
+//   mention in a thread's latest text) reads ANONYMISED_NAME too, first in every pass (account-purge-names.ts).
 // - The team audit log (team-audit.ts): a closed team's goes; rows they did, or that a team event is about them,
 //   name ANONYMISED_PERSON instead, with no name.
 //
@@ -23,7 +26,14 @@
 // runs the purge again over it, so anything written with an access token issued before the account
 // closed (they live an hour) goes too.
 
+import { ANONYMISED_NAME } from '@liveworkspace/index-app';
 import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
+import {
+  callNameStatements,
+  namesOf,
+  readPurgeNames,
+  scrubThreadMentions,
+} from './account-purge-names';
 import { isMergeCaller } from './auth';
 import { isId } from './codec';
 import { PURGE_NOW_MAX } from './config';
@@ -326,8 +336,8 @@ function personalStatements(db: Db, person: string): (() => D1PreparedStatement)
 }
 
 // The comment threads they are in on other people's items: their id in each thread's participants, mentions and
-// latest author becomes ANONYMISED_PERSON, who mentioned whom forgets them (both ways), and their own "threads I am
-// in" rows go. The same chunk of rows, in
+// latest author becomes ANONYMISED_PERSON (the latest author's name ANONYMISED_NAME), who mentioned whom forgets them
+// (both ways), and their own "threads I am in" rows go. The same chunk of rows, in
 // the people table's own order, in one batch.
 async function anonymiseThreads(db: Db, budget: Budget, person: string): Promise<boolean> {
   const chunk = `SELECT app, item_id, tab_id, element_id FROM collab_thread_people WHERE person_id = ?
@@ -342,6 +352,7 @@ async function anonymiseThreads(db: Db, budget: Budget, person: string): Promise
         .prepare(
           `UPDATE collab_threads
            SET participant_ids = ${swap('participant_ids')}, mentioned_ids = ${swap('mentioned_ids')},
+             latest_author_name = CASE WHEN latest_author_id = ? THEN ? ELSE latest_author_name END,
              latest_author_id = CASE WHEN latest_author_id = ? THEN ? ELSE latest_author_id END,
              mentioned_by = (SELECT COALESCE(json_group_object(key, json(value)), '{}') FROM json_each(mentioned_by)
                WHERE key <> ? AND json_extract(value, '$.id') IS NOT ?)
@@ -352,6 +363,8 @@ async function anonymiseThreads(db: Db, budget: Budget, person: string): Promise
           ANONYMISED_PERSON,
           person,
           ANONYMISED_PERSON,
+          person,
+          ANONYMISED_NAME,
           person,
           ANONYMISED_PERSON,
           person,
@@ -370,6 +383,24 @@ async function anonymiseThreads(db: Db, budget: Budget, person: string): Promise
   }
 }
 
+// Their names (the request's, and those the index's rows keep beside their id) off their calls and the mentions in the
+// threads they are in (account-purge-names.ts). Returns whether it finished.
+async function scrubNames(
+  db: Db,
+  budget: Budget,
+  person: string,
+  given: readonly string[],
+): Promise<boolean> {
+  if (spent(budget)) return false;
+  budget.calls--;
+  const names = await namesOf(db, person, given);
+  if (names.length === 0) return true;
+  for (const statement of callNameStatements(db, person, names, CHUNK)) {
+    if (!(await untilDone(budget, statement))) return false;
+  }
+  return scrubThreadMentions(db, budget, person, names, CHUNK);
+}
+
 type PurgeOutcome = { done: boolean; items: number; purged: string[] };
 
 // One pass over everything the index holds for `person`, within `budget`. Safe to run any number of
@@ -380,6 +411,8 @@ export async function purgePerson(
   teamIds: string[],
   budget: Budget,
   now = Date.now(),
+  // The account's display names, as accounts sent them with the request (none on the cron's passes).
+  given: readonly string[] = [],
 ): Promise<PurgeOutcome> {
   const db = env.INDEX_DB;
   const teams = JSON.stringify(teamIds);
@@ -392,6 +425,8 @@ export async function purgePerson(
     ...recordPersonNotices(db, person, teams, now),
     ...webhookPurgeStatements(db, person, teams, ANONYMISED_PERSON, now),
   ]);
+  // Their name where no id stands beside it, before anything that keeps it beside their id is rewritten.
+  if (!(await scrubNames(db, budget, person, given))) return { done: false, items: 0, purged: [] };
   if (!(await anonymiseTeamWork(db, budget, person, teams))) {
     return { done: false, items: 0, purged: [] };
   }
@@ -455,7 +490,7 @@ async function settleRequest(db: Db, row: PurgeRow, done: boolean, now: number):
 const isPerson = (value: unknown): value is string =>
   isId(value) && (value.startsWith('user_') || value.startsWith('guest_'));
 
-// POST /internal/purge-person {personId, teamIds?}, with accounts' key. Answers 200 {done, items} once
+// POST /internal/purge-person {personId, teamIds?, names?}, with accounts' key. Answers 200 {done, items} once
 // the request is recorded, whether or not this call finished it: what is left, the cron finishes.
 export async function handlePersonPurge(
   request: Request,
@@ -467,7 +502,9 @@ export async function handlePersonPurge(
   const body = await readObject(request);
   const person = body?.personId;
   const teamIds = body?.teamIds ?? [];
+  const names = readPurgeNames(body?.names);
   if (
+    !names ||
     !isPerson(person) ||
     !Array.isArray(teamIds) ||
     teamIds.length > TEAMS_MAX ||
@@ -488,6 +525,7 @@ export async function handlePersonPurge(
     teamIdsOf(row!.team_ids),
     budgetOf(CALL_BUDGET),
     now,
+    names,
   );
   await settleRequest(db, row!, outcome.done, now);
   // The first few apps hear at once; the cron tells them about the rest.

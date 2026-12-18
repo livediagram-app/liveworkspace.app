@@ -88,11 +88,8 @@ export function flyoutTagline(categoryId: string, fallback: string, mode?: Edito
 // the strip's fixed dividers), and the same tile starts the same kind of group whichever mode's layout it is in.
 // A category shows its groups only when every one is named; otherwise it is one block, so a layout whose dividers
 // fall elsewhere (Workshop's Write) never shows half its groups headed and half bare.
+// Shapes has none: its flyout is its gallery, a side each (canvas-and-palette.md "Shapes category").
 const GROUP_NAMES: Readonly<Record<string, string>> = {
-  'shapes:square': 'Basics',
-  'shapes:cylinder': 'Flowchart',
-  'shapes:cloud': 'More Shapes',
-  'bpmn:start-event': 'BPMN',
   'tools:page': 'Words',
   'tools:text': 'Words',
   'tools:sticky': 'Notes',
@@ -125,38 +122,11 @@ const GROUP_NAMES: Readonly<Record<string, string>> = {
   'data:progress-bar': 'Meters',
 };
 
-// The optional notation groups, by the tile that starts them (toolbar-layout.md "Optional groups"): a group a
-// specialist wants and everyone else scrolls past, so it shows as a header row, closed until opened, remembered
-// in this browser under the key `optionalGroupKey` names, and opening one reports `UI`/`Opened`/its telemetry type.
-// Search finds their tiles whether open or not.
-const OPTIONAL_GROUPS: Readonly<Record<string, { slug: string; telemetry: string }>> = {
-  'shapes:cylinder': { slug: 'flowchart', telemetry: 'FlowchartGroup' },
-  'shapes:cloud': { slug: 'more-shapes', telemetry: 'MoreShapesGroup' },
-  'bpmn:start-event': { slug: 'bpmn', telemetry: 'BpmnGroup' },
-};
-
-/** The browser-storage key that remembers whether an optional group is open. */
-function optionalGroupKey(slug: string): string {
-  return `livediagram:v2:palette-group-open:${slug}`;
-}
-
-/** What an optional group carries: where its open state is kept, and what opening it reports. */
-type OptionalGroup = { storageKey: string; telemetryType: string };
-
 type FlyoutGroup = {
   id: string;
   title: string | null;
   tiles: PaletteTileDef[];
-  // Set for an optional group, closed until opened.
-  optional: OptionalGroup | null;
 };
-
-function optionalOf(firstTileId: string): OptionalGroup | null {
-  const group = OPTIONAL_GROUPS[firstTileId];
-  return group
-    ? { storageKey: optionalGroupKey(group.slug), telemetryType: group.telemetry }
-    : null;
-}
 
 /** The category's tiles split into its named groups, in order; one untitled group when they are not all named. */
 export function flyoutGroups(categoryId: string, tiles: readonly PaletteTileDef[]): FlyoutGroup[] {
@@ -168,14 +138,11 @@ export function flyoutGroups(categoryId: string, tiles: readonly PaletteTileDef[
   const groups = runs.filter((run) => run.length > 0);
   const named = groups.length > 1 && groups.every((run) => GROUP_NAMES[run[0]!.id]);
   if (!named) {
-    return tiles.length > 0
-      ? [{ id: tiles[0]!.id, title: null, tiles: [...tiles], optional: null }]
-      : [];
+    return tiles.length > 0 ? [{ id: tiles[0]!.id, title: null, tiles: [...tiles] }] : [];
   }
   return groups.map((run) => ({
     id: run[0]!.id,
     title: GROUP_NAMES[run[0]!.id]!,
     tiles: run,
-    optional: optionalOf(run[0]!.id),
   }));
 }

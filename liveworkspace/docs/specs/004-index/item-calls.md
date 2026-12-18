@@ -18,6 +18,10 @@ Where each app's button sits is that app's spec (`<app>/docs/specs/013-workspace
   Spaces start no calls this way: a Space is a meeting already.
 - A **call** is a livehuddle Space made for one item, with a Participant link that lets its people in, or the host's
   **Calls Space** when they chose one ([below](#your-calls-space)). It is **live** while anyone is in it.
+- A call **opens as a Space** (the 3D Space, walking and proximity) or **as a Meeting** (livehuddle's plain grid call,
+  [Meetings](../../../../livehuddle/docs/specs/012-collaboration/meetings.md), Work Tracker 1937). A **new-Meeting
+  call** is one made in A New Meeting: a Space made by Call like any, whose one tab opens as a Meeting. The word
+  "Classic" is never shown.
 - The **host** is the account that started it. A Space made for the call is theirs, in their own space, named
   "<item title> Call", and **made by Call**: a mark on the call's record, which only the index sets, and only on a
   Space it made for that call. A Space made by Call goes to the Trash when its call ends ([When a call
@@ -28,7 +32,8 @@ Where each app's button sits is that app's spec (`<app>/docs/specs/013-workspace
 ## Starting
 
 **Call** sits in the editor's top-right corner card, first, before Copy and Share. Its hover card reads "Start a Call
-Here: choose where to meet, then a livehuddle call about this <noun> opens in a new tab."
+Here: choose a Space or a Meeting, then a video call about this <noun> opens in a new tab. Everyone who can open it
+sees the call and can join."
 
 - **Pressing Call asks first** (Work Tracker 1470). A call never starts by accident: Call opens the
   [Start a Call popover](#the-start-a-call-popover), and only its **Start Call** starts one.
@@ -42,6 +47,14 @@ Here: choose where to meet, then a livehuddle call about this <noun> opens in a 
   head (Work Tracker 1608), and the item already on the Screen, each
   person seeing it with their own access. The index asks the template door for it with `screen: {app, itemId, name}`
   ([kits.md](kits.md) "The apps' door"). A call in a Calls Space leaves that Space as it is.
+- **A new Meeting** (Work Tracker 1937). A call started in A New Meeting is made the same way, by the same door, but
+  from livehuddle's blank Space (`ITEM_CALL_MEETING_TEMPLATE`, `blank-session`: its one tab and the Avatar Pad, so
+  everyone has a spot) with `opensAs: 'meeting'`, so its tab carries `opensAs: 'meeting'` as `/new?as=meeting` makes
+  one. It has no Screen: the item is the Meeting's own pinned tile instead ([Calls from other
+  apps](../../../../livehuddle/docs/specs/012-collaboration/calls-from-items.md) "The item in a Meeting"). Everything
+  else is a new-Space call's: the same call row and Participant link, made by Call, named "<item title> Call", the
+  item's pill, Join, Meetings, Invite, Wrap Up and the Trash when it ends. The starter and everyone who joins from
+  the item land in the Meeting view; **Go to Space** there still reaches the Space.
 - The call's tab is named for the item, so pressing Call or Join again brings the open call's tab to the front instead
   of opening another, and **Open Item** in the call brings the item's tab back.
 - The tab enters the call through livehuddle's no-click sign-in (`/api/auth/silent?return=<the call's address>`,
@@ -61,17 +74,19 @@ radius); on a phone, from the Apps drawer's Call tile, it is a sheet rising from
 
 - **Header**: the meeting art's band, "Start a Call", and "About <item title>".
 - **Where to Meet**: one choice, as a list of rows, each a native radio so the arrow keys move between them:
-  **A New Space** ("Made for this call, named after the <noun>") first, then the person's choosable livehuddle
-  Spaces (the [Calls Space](#your-calls-space) picker's list: owned or the team's, most recently changed first), each
+  **A New Space** ("Made for this call, named after the <noun>") first, **A New Meeting** ("A plain video call, the
+  <noun> pinned large") under it, then the person's choosable livehuddle Spaces (the [Calls Space](#your-calls-space) picker's list: owned or the team's, most recently changed first), each
   with its preview, its name and "Your Space" or "Team Space". A search field shows from 7 Spaces; the list scrolls
   inside the popover.
 - **Preselected from the setting.** The person's **Calls Open In** is chosen when it opens, its Space marked "Your
-  Calls Space" (A New Space, marked "Default", when it is unset or Default). A setting that is Unavailable leaves A New Space chosen and says so
+  Calls Space" (A New Space, marked "Default", when it is unset or Default; A New Meeting, marked "Your Choice", when
+  the setting is A New Meeting for Each Call). A setting that is Unavailable leaves A New Space chosen and says so
   ("Your Calls Space isn't available, so a new Space is chosen.").
 - **For this call only.** Choosing another row changes only this call: the setting is never written. Under the list:
   "For this call only. Change where calls open in Settings › Calls."
 - **Start Call** (the primary button, last) starts the call as above with the chosen row: A New Space starts it as
-  the default does even when a Calls Space is set; a Space starts it there, checked as any Calls Space is
+  the default does even when a Calls Space is set; A New Meeting starts a [new-Meeting call](#starting) whatever the
+  setting says; a Space starts it there, checked as any Calls Space is
   ([below](#your-calls-space)). Enter in the popover is Start Call. **Cancel**, Escape, the close, or a press outside
   it closes it with nothing started.
 - **While the Spaces load** the rows they will fill pulse, and A New Space and Start Call already work; a list kept
@@ -96,6 +111,11 @@ a person's Call opens (Work Tracker 1409). It is one setting on the account, the
   above, exactly as before the setting existed. Picking it again stores an **empty choice** (`''`), never a deleted
   key: each editor lays the account's settings over its own saved copy, so only a value overwrites a Space an editor
   still holds from before. An empty choice reads, and starts a call, exactly as an unset one.
+- **A New Meeting for Each Call** (Work Tracker 1937), beside it: "Each call is a plain video call, the item pinned
+  large." It stores `@meeting` (`CALL_SPACE_MEETING`), a value no Space id can be (an id has no `@`), so it is still
+  one choice on the one key. An editor from before it reads `@meeting` as no Space, so its Call starts A New Space,
+  never a broken call; any other value that is no Space id reads as Default too. The popover preselects A New Meeting
+  for it, and Call starts with `{meeting: true}`.
 - **One of my Spaces**: the picker lists the person's livehuddle Spaces they can choose, each with its name, its
   preview and whose space it is in (Yours, or a team's), the most recently changed first, at most
   `CALL_SPACES_LISTED` (200). A Space can be chosen when the person **owns it or it is their team's** (they reach it as
@@ -144,6 +164,7 @@ a person's Call opens (Work Tracker 1409). It is one setting on the account, the
   ([When a call ends](#when-a-call-ends)); choosing a Space made by Call as your Calls Space keeps it.
 - **Meetings.** Each call in a Calls Space is its own meeting on its own item, with its own summary and actions. Wrap
   Up is the host's of each.
+- **Choosing A New Meeting** is not choosing a Space: nothing is kept, and no Space is Unavailable.
 - **Guests and everyone without the setting** see no change: a guest never starts a call, and a call without the
   setting is made as before.
 
@@ -250,8 +271,8 @@ A): Tools' band names it, its back button leads to the Tools home and its close 
 - **Space names.** The Space each meeting was held in is named from one read of the reader's Spaces (the same
   bounded read, `CALL_SPACES_LISTED`, the Start a Call popover makes), made once as Meetings opens and only for an
   account. A Space the reader can't list, or one purged from the Trash (`spaceId` null), shows no name.
-- **Start New Meeting.** A sticky footer holds one full-width button, under it the line "Choose where to meet, then
-  it opens in a new tab." It does exactly what Call in the top corner does: it opens the same
+- **Start New Meeting.** A sticky footer holds one full-width button, under it the line "Choose a Space or a Meeting,
+  then it opens in a new tab." It does exactly what Call in the top corner does: it opens the same
   [Start a Call popover](#the-start-a-call-popover), here above the button (it has the room there), and its Start
   Call starts as Call's does. While someone is in a call it reads **Join Call** and joins it, as the corner's pill
   does. A guest, who can't start a call, sees no footer unless a call is live. On a phone, inside the Tools drawer,

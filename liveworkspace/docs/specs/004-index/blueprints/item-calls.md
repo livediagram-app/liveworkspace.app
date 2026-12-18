@@ -45,7 +45,8 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
 
 - `SourceChange` gains `calls?: true`; `app` may then be `livehuddle` and `sheetIds` and `cards` empty.
   `readSourceChange` takes it.
-- `readItemCallAsk` (an empty or absent `space` is none; a malformed one is null, 400), `readCallPeoplePush`,
+- `readItemCallAsk` (an empty or absent `space` is none; a malformed one is null, 400; `meeting: true` is a
+  new-Meeting call, any other `meeting` or `meeting` with a `space` is null, 400), `readCallPeoplePush`,
   `readCallSummaryAsk`, `readCallInviteAsk` check a body; anything over a cap or of the wrong
   type is null. Names are trimmed, cut at 80 characters, blanks dropped, at most `ITEM_CALL_NAMES_MAX`.
 - `itemCallTabName(itemId)` is `lw-call-<id>` (the call's tab); `itemTabName(itemId)` is `lw-item-<id>` (the item's).
@@ -54,9 +55,14 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
   `focusOrOpen(name, url)` and `nameItemTab(itemId)`, shared by the workbench, the Explorer's Inbox and livehuddle.
 - Constants as the spec's Limits table, plus `ITEM_CALL_START_GRACE_MS` (120,000: a call nobody has joined yet still
   counts as the item's call, so two quick presses never make two), `ITEM_CALL_TEMPLATE` (`document-room`, Work Tracker 1427; the start sends `screen: {app, itemId, name}` with it), and
-  `ITEM_CALL_NAME_SUFFIX` (" Call").
+  `ITEM_CALL_NAME_SUFFIX` (" Call"), and `ITEM_CALL_MEETING_TEMPLATE` (`blank-session`, Work Tracker 1937; a
+  new-Meeting start sends `opensAs: 'meeting'` with it and no `screen`).
 - `CALL_SPACE_SETTING` (`callSpace`, the `all` scope's key), `CALL_SPACES_LISTED` (200), `CALL_SPACE_LINK_DAYS` (7),
-  `readCallSpaceSetting(prefs)` (a stored id, else null).
+  `readCallSpaceSetting(prefs)` (a stored id, else null), `CALL_SPACE_MEETING` (`@meeting`, A New Meeting for Each
+  Call: never an id, so `readCallSpaceSetting` and every editor from before read it as null, Default) and
+  `readCallPlace(prefs)` (`CALL_SPACE_MEETING`, a stored id, else null), the `CallPlace` the popover and Settings hold.
+- `IndexClient.startItemCall(itemId, share, place)`: `place` `CALL_SPACE_MEETING` sends `{meeting: true}`, an id
+  `{space}`, null `{}`.
 - `IndexClient.keepCallSpace(spaceId)` (`POST /items/:space/call/keep`, 204): the Space chosen as the Calls Space
   loses the made-by-Call mark.
 - `IndexClient.endSpaceCall(spaceId, share?)` (`POST /items/:space/call/end`, 204): End Call.
@@ -128,6 +134,9 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
   inserted with `chosen = 1`. Then the room is
   marked, as for a made Space. 201 `{call, started: true}`. Without `space`, nothing above runs: the default path is
   the same statements as before.
+  With `meeting: true` (Work Tracker 1937): the default path, its template `ITEM_CALL_MEETING_TEMPLATE` with
+  `opensAs: 'meeting'` and no `screen`; the same row (`made = 1`), link and mark. The start's log line carries
+  `meeting: true`. An index from before ignores `meeting` and makes A New Space.
 - `GET /items/:id/calls`: `loadItem(view)` with the caller (a guest with the link included); the newest
   `ITEM_CALLS_READ_MAX` rows; the summary's knowledgebase and the plan checked with the reader's own access (at most
   `ITEM_CALL_CHECKS_MAX` distinct items, each `loadItem(view)` with no share code), shown only where it opens.
@@ -203,7 +212,10 @@ owner_id, team_id`; a row back means it moved, and then one batch writes the `tr
 edit` and no `sharedVia` (`choosableSpaces`). Each preview is `GET /api/previews/items/:id?v=&appearance=` on the
   page’s own origin with the bearer, asked once its card comes within 200px of view (one IntersectionObserver for the
   panel, disconnected when it goes), each version once, at most 3 at once, as blob URLs revoked when the panel goes.
-- A stored id not among the listed (with fewer than `CALL_SPACES_LISTED` listed) is **Unavailable**.
+- A stored id not among the listed (with fewer than `CALL_SPACES_LISTED` listed) is **Unavailable**;
+  `CALL_SPACE_MEETING` never is (`isUnavailable`).
+- `CallSpaceChoice.value` is `readCallPlace(all)`. The panel's second card, **A New Meeting for Each Call**
+  (`data-call-space="meeting"`, a violet tile with the grid glyph), writes `CALL_SPACE_MEETING` and calls no `keep`.
 
 ## Every editor's Call
 
@@ -217,10 +229,11 @@ edit` and no `sharedVia` (`choosableSpaces`). Each preview is `GET /api/previews
 - The rows are `listCallSpaces()` (the Settings host's read, `listItems({app: livehuddle, view: all, limit:
 CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpacePreviews`, both from
   `@liveworkspace/settings-ui/call-spaces`. The last list is kept for the page and shown at once on the next open,
-  read again behind it. The chosen row starts as `readCallSpaceSetting(workbench.readPreferences())` (A New Space when
-  null or `isUnavailable`); a change is the popover's state alone, never a settings write.
+  read again behind it. The chosen row starts as `readCallPlace(workbench.readPreferences())` (A New Space when
+  null or `isUnavailable`; A New Meeting, `data-start-call-row="meeting"`, marked "Your Choice", for
+  `CALL_SPACE_MEETING`); a change is the popover's state alone, never a settings write.
 - Start Call calls `startCall(source, indexClient, chosen)` inside its submit handler, so `window.open` runs in the
-  press before any await (popup blockers); `chosen` is null for A New Space, which the index starts as the default
+  press before any await (popup blockers); `chosen` is `CALL_SPACE_MEETING` for A New Meeting, null for A New Space, which the index starts as the default
   whatever the setting says. `fallback` answers an info toast (`callFallbackWords`), the call opening all the same.
 - Join (the pill, the drawer's Join Call) opens the live call at once, as before: nothing to choose.
 

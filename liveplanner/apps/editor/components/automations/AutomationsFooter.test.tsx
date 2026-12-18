@@ -160,37 +160,31 @@ describe('the Automations button', () => {
     render(<Footer {...EDITOR} offline sync={sync} />);
     openAutomations();
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'AutomationsOffline');
-    // The gate opens as Automations' own modal, in the shared plain words.
-    const gate = (await screen.findByText(/You need to sync this plan/)).closest<HTMLElement>(
-      '[role="dialog"]',
-    )!;
-    expect(gate.textContent).toContain(
-      'You need to sync this plan to our servers to use Automations',
-    );
-    expect(gate.querySelector('[data-prompt-glyph]')!.getAttribute('data-prompt-glyph')).toBe(
-      'cloud-off',
-    );
+    // The shared Sync screen, naming Automations as what asked (sync-and-sign-in-screens.md).
+    const gate = await screen.findByRole('dialog', { name: 'Sync This Plan' });
+    expect(gate.textContent).toContain('Automations');
     // No rules to read until it is synced.
     expect(listAutomations).not.toHaveBeenCalled();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sync Plan' }));
     });
     expect(sync).toHaveBeenCalledOnce();
-    expect(toast.success).toHaveBeenCalledOnce();
     // The same opening goes on: the screen (mocked here as its dialog) in place of the gate.
-    await waitFor(() => expect(screen.queryByText(/You need to sync this plan/)).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Sync This Plan' })).toBeNull(),
+    );
     expect(await screen.findByRole('dialog', { name: 'Automations' })).toBeTruthy();
   });
 
-  it('keeps Sync Plan shut until the reader is known, and Cancel closes the gate', async () => {
+  it('keeps Sync Plan shut until the reader is known, and Not Now closes the gate', async () => {
     vi.useRealTimers();
     const sync = vi.fn(async () => {});
     render(<Footer {...EDITOR} offline ready={false} sync={sync} />);
     openAutomations();
-    await screen.findByText(/You need to sync this plan/);
+    await screen.findByRole('dialog', { name: 'Sync This Plan' });
     expect(screen.getByRole('button', { name: 'Sync Plan' })).toHaveProperty('disabled', true);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByText(/You need to sync this plan/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Not Now' }));
+    expect(screen.queryByRole('dialog', { name: 'Sync This Plan' })).toBeNull();
     expect(sync).not.toHaveBeenCalled();
   });
 
@@ -201,12 +195,12 @@ describe('the Automations button', () => {
     });
     render(<Footer {...EDITOR} offline sync={sync} />);
     openAutomations();
-    await screen.findByText(/You need to sync this plan/);
+    await screen.findByRole('dialog', { name: 'Sync This Plan' });
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sync Plan' }));
     });
-    expect(toast.error).toHaveBeenCalledOnce();
-    expect(screen.getByText(/You need to sync this plan/)).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Sync This Plan' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sync Plan' })).toHaveProperty('disabled', false);
   });
 
@@ -216,18 +210,13 @@ describe('the Automations button', () => {
     render(<Footer {...EDITOR} signedIn={false} />);
     openAutomations();
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'AutomationsSignIn');
-    // The gate opens as Automations' own modal, in the shared plain words.
-    const gate = (
-      await screen.findByText(/You need to sign in to a liveworkspace/)
-    ).closest<HTMLElement>('[role="dialog"]')!;
-    expect(gate.textContent).toContain(
-      'You need to sign in to a liveworkspace account to use Automations',
-    );
-    expect(gate.querySelector('[data-prompt-glyph]')!.getAttribute('data-prompt-glyph')).toBe(
-      'person',
-    );
+    // The shared Sign In screen, naming Automations as what asked (sync-and-sign-in-screens.md).
+    const gate = await screen.findByRole('dialog', { name: 'Sign In to Continue' });
+    expect(gate.textContent).toContain('Automations');
     expect(screen.queryByRole('button', { name: 'Sync Plan' })).toBeNull();
-    const href = screen.getByRole('link', { name: 'Sign In' }).getAttribute('href')!;
+    const href = screen
+      .getByRole('link', { name: 'Sign In or Create Account' })
+      .getAttribute('href')!;
     const back = decodeURIComponent(href.split('redirect_url=')[1]!);
     expect(back).toBe('/project/p1?s=abc&automations=1#t=board');
     // A guest has no rules to read and no Only an Editor Can See Rules.
