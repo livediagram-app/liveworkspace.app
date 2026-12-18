@@ -115,6 +115,55 @@ used on this device, and searches every side at once, its results in labelled gr
 ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category" and "Icons category"). A Shapes tile
 keeps its id on its side, so a layout, Popular or a preset that names it still finds it.
 
+## Diagrams is a gallery of previews
+
+**Diagrams** (Diagram mode) is a gallery too (Work Tracker 1922, owner 2026-12-18: "make sure that they aren't just
+showing an icon, but an actual representation of what I would get"), but of pictures rather than glyphs: a diagram's
+glyph does not say what lands, so each item shows the diagram itself. Built as the design review's Option 1, **Two-Up
+Cards** (resolved 2026-12-18; runners-up: one scroll three across, too small to read Chevrons, Timeline or Sankey; and
+preview rows, the most words and fewest diagrams per screen).
+
+- **Groups down the rail.** The category's four groups, **Structures** (Mind Node, Org Chart, Flowchart, Sequence),
+  **Layers** (Layer Stack, Pyramid, Onion), **Process** (Funnel, Chevrons, Timeline, Sankey) and **Relationships**
+  (Cycle, Hub and Spoke), are the two-pane browse's rail, each its glyph (the Mind Node's, Pyramid's, Chevrons' and Hub
+  and Spoke's), name and count; on a phone they are the browse's row of chips that swipes. One group shows at a time.
+  It opens on **Structures** the first time, then on the group last opened, remembered per person in this browser
+  (`palette:diagrams-group`, read and written inside try/catch as the Shapes side is), in every palette.
+- **Cards two across**, in the layout's order: each card is a **preview** on a scrap of the canvas (its plate 104px
+  tall, the canvas colour behind the picture), then the diagram's name (with its key cap where it has one) and its
+  one-line blurb under it. Hover lifts a card a pixel with a shadow (no lift with reduced motion); the armed one is
+  ringed in the brand colour; the focus ring is the shared one.
+- **The preview is exactly what the card places**: the element a tap on the canvas lands, built by the same builders
+  (`buildDrawnBoxed` for a shape and its preset, `buildDrawnComponent` for the Flowchart's first step, then the
+  preset's own colours), with their default rows, labels, values, arrows and colours, drawn by the export's headless
+  renderer (`renderElementsToSvg`). A builder's change shows in its card at once; the two cannot drift. The person's
+  remembered style is not applied: it is theirs, not the card's.
+- **In the tab's look and the viewer's half**: the active tab's scheme, canvas, type and finish, each colour the
+  scheme painted redrawn in this viewer's appearance, on the backdrop the canvas paints (light on a light canvas, dark
+  on a dark one), as the canvas draws the tab.
+- **Fast to open**: only the open group's cards are drawn, each preview once per tile, look and appearance and then
+  kept for the session (at most 120 kept, the oldest dropped), as an image (`data:image/svg+xml`), decoded off the main
+  path. Drawing all thirteen cold takes a few milliseconds; opening the category costs what its old list of thirteen
+  cards did (about 9ms of render either way, measured on the PR).
+- **One search** (placeholder "Search…", accessible name "Search diagrams") looks through every group, by name first
+  and then its words; its hits come in labelled groups in the rail's order, the rail listing those groups with their
+  counts, and a miss says "No diagrams match". It reports `UI`/`Searched`/`DiagramSearch` once per opening; picking a
+  group reports `UI`/`Opened`/`DiagramGroup`.
+- **The footer** names the pointed-at card, its line and what a press does ("Tiers in a triangle. Click, then click
+  to drop or drag to draw."), and says the flyout's hint while nothing is pointed at; a new group or search clears it.
+- **Press, drag and the keyboard as before**: a press arms the diagram (pressed again, puts it down), a drag carries it
+  onto the canvas with the canvas ghost (the Flowchart, which arms only, as its tile always has), a card is named as it
+  reads and described by what a press does, and the arrow keys walk the cards. Opened from the keyboard, the focus
+  goes to the search, as in the Icons and Shapes galleries.
+- On the category bar its flyout is a catalogue's two panes (37.5rem), their pane taller than Icons' (452px, or the
+  window's height less 27rem; less 30rem on a phone) so two rows of cards show without a scroll and the whole flyout
+  fits the popover's cap. Its tiles stay the category's everywhere else: Search lists them, and a palette without the
+  bar browses the same gallery.
+
+Built once in `../packages/workbench/src/components/palette/PreviewGalleryTab.tsx` (the gallery, its cards and
+footer), with this editor's groups, cards and previews in `apps/editor/components/palette/DiagramsCategoryTab.tsx` and
+`apps/editor/lib/diagram-previews.ts`; the canvas host gives the tab's look (`diagram-preview-look.tsx`).
+
 ## Rows, not tiles, for most categories
 
 Write, Draw, Collaborate, Data, Components, Concepts, Media and Devices render as **rows
@@ -122,7 +171,7 @@ with a one-line blurb**, not as the icon-over-caption grid.
 
 The rule is whether the picture explains the thing, and only four categories
 pass it: **Shapes**, **Icons**, **Stickers** and **Technology**, where the
-glyph IS the answer. A square tile explains a square. A cursor-on-a-target does not explain
+glyph IS the answer. Diagrams (Concepts) fails it, so it shows each diagram itself rather than its glyph (above). A square tile explains a square. A cursor-on-a-target does not explain
 a Picker, a donut does not explain "how far along something is", a wireframe
 thumbnail shows a composite's arrangement but not its job, six device outlines
 are six grey rectangles of slightly different proportions, and two picture
