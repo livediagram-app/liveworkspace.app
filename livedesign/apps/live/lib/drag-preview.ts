@@ -15,6 +15,9 @@ export type DragOverlay = {
   changed: ReadonlyMap<string, Element>;
   removed: ReadonlySet<string>;
   added: readonly { el: Element; after: string | null }[];
+  // This screen's own drawing, never sent to collaborators (Bulk Create's Preview, docs/specs/007-editor/
+  // bulk-create.md "3. Preview and Create").
+  quiet?: true;
 };
 
 // A collaborator's preview: the geometry patches they sent, resolved against the elements being drawn
@@ -61,8 +64,10 @@ export function setLocalPreview(
   tabId: string,
   next: readonly Element[],
   doc: readonly Element[],
+  { quiet = false }: { quiet?: boolean } = {},
 ): void {
-  local = overlayBetween(tabId, next, doc);
+  const overlay = overlayBetween(tabId, next, doc);
+  local = quiet ? { ...overlay, quiet: true } : overlay;
   localBase = doc;
   changedNow();
 }

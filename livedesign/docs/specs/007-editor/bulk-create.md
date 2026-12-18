@@ -41,7 +41,8 @@ to decide whether to keep it. Until he has, its PR keeps `not-ready` with that s
 ## The view
 
 One view in three parts, top to bottom, with Create pinned at its foot (footer-tools-menu.md "The main button stays
-at the foot").
+at the foot"). Until there is data or a field, the tool's explainer heads it: "A page per row", what it is for, and
+its three steps.
 
 ### 1. Data
 
@@ -94,7 +95,7 @@ at the foot").
   of the template (the drag preview's local overlay), gone when Preview is turned off, the template or data changes, the
   tool closes, or Create is pressed. A picture field previews its row's picture when the browser can load it, else the
   template's.
-- **Create N Pages** ("Create 1 Page") is the foot's main button. It is disabled, with the reason under it, until there
+- **Create N Pages** ("Create 1 Page") is the foot's main button. It is disabled, with the reason above it, until there
   is data within the cap and at least one field whose column the data has. It is also refused, with its reason:
   - the tab has no room: "This tab has room for 38 more pages." (a tab holds at most `MAX_PAGES`, 600);
   - the pages would make the tab too large to save (more than 10,000 elements, or past the tab's saved size): "These
@@ -155,8 +156,8 @@ collaborators get the pages within one save.
   search and lists, the CSV box and Upload, Change, the Template menu, each field's column menu, Preview and its
   stepper, Create.
 - A field is connected from its column menu without touching the canvas; the canvas press is a shortcut to the row.
-- A polite live region says what changed: "Read 62 rows", "Name connected to Jane Doe", "Row 2 of 3", "Loading
-  pictures 12 of 40", "Made 62 pages".
+- A polite live region says what changed: "Read 62 rows", "Name connected to Jane Doe", "Previewing row 2 of 3",
+  "Made 62 pages"; the foot's progress ("Loading pictures 12 of 40…") is a status, and a refusal its own alert.
 - The chips on the canvas are drawn for the eye only (`aria-hidden`); the list says the same.
 
 ## Limits
