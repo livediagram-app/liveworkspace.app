@@ -305,9 +305,11 @@ Diagram mode has a **Tidy** button in the bottom-right cluster, immediately **le
 ([Editor app](../007-editor/editor-app.md)): Tidy Up and Layers, then Style, all about how the tab is arranged and how it
 looks rather than what is on it. **Tidy Up is a tool in Tools** (Work Tracker 1845, [The corner's buttons are
 tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)): in Tools' Canvas group, pinnable and unpinnable, and pinned by
-default in Diagram mode, so the corner looks as it did until someone unpins it; unpinned, it opens from Tools, its
-popover above the Tools button. Its glyph is a broom. It opens the **Tidy Up popover** above it, like the
-strip's other buttons (one open at a time, a second press or a press outside closes it).
+default in Diagram mode, so the corner looks as it did until someone unpins it; unpinned, it opens from Tools. Its
+glyph is a broom. It opens **Tidy inside the footer's Tools**, hung from the pressed button, at Tools' width under its
+band, as every tool does (Thomas, 2026-12-18: "and tidy";
+[footer-tools-menu.md "The pinned bar"](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#the-pinned-bar)):
+a second press, a press outside or the band's close closes it, and the band's back or Escape returns to Tools' list.
 
 ### Where it shows
 
@@ -334,7 +336,7 @@ The gate is the structural one Layers uses (a Participant is read-only for struc
 
 ### The popover
 
-A titled popover, **Tidy**, with a help link to the Layout Cleanup article. Two groups:
+Tidy's view in Tools, named **Tidy** by Tools' band (its own title, art and help link go there). Two groups:
 
 1. **Auto Layout**, captioned "Rearrange shapes from the arrows between them.": a two-column grid
    of five **tiles**, one per style, in this order: Smart, Flowchart Down, Flowchart Right, Tree,
@@ -353,9 +355,9 @@ A titled popover, **Tidy**, with a help link to the Layout Cleanup article. Two 
    Nothing moves far."
 
 Pressing a tile or the row runs that tidier on the active tab (one undoable step, the same command
-the palette runs) and closes the popover. A tab with nothing on it shows the tiles inert under
+the palette runs) and closes Tools. A tab with nothing on it shows the tiles inert under
 "Nothing to tidy yet. Add some shapes and connect them with arrows." The tiles are buttons, reached
-with Tab and pressed with Enter or Space; Escape closes the popover.
+with Tab and pressed with Enter or Space; Escape steps back to Tools' list, as in every tool.
 
 **Greyed out with the reason.** Each tidier is [judged](#a-tidy-never-trashes-the-work) once, one
 per task after the popover paints (so opening never waits on six layouts of a big tab), on the tab
@@ -390,7 +392,7 @@ rules are the same ones for the same reasons.
 
 ### Telemetry
 
-Opening the popover sends `UI` / `Opened` / `TidyUp`. A press sends the tidier's own `Tab` /
+Opening Tidy sends `UI` / `Opened` / `TidyUp`. A press sends the tidier's own `Tab` /
 `Aligned` event, as the command palette does. A refused tidier sends nothing: it changed nothing.
 
 ## Out of scope
