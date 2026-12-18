@@ -31,6 +31,7 @@ import { ServiceStatusContext } from '@/lib/service-status-store';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { SheetLinksHost } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
 import { DataLinksHost } from '@/components/data-links/DataLinksHost';
+import { useTraceTool } from '@/components/trace/useTraceTool';
 import { track } from '@/lib/telemetry';
 import { documentGrant } from '@/lib/api/document-grants';
 import type { SheetLinkEvent } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
@@ -275,6 +276,9 @@ export function EditorView() {
   // Automations (docs/specs/013-workspace/automations.md): the footer's Tools row and the screen, for an Editor of the
   // whole canvas; the gate for one who must sign in or sync first.
   const automations = useDocumentAutomations(ctx, isOffline, selectTab);
+  // Trace (docs/specs/008-canvas/trace.md "Share roles"): its Tools row for everyone who can see the tab, Viewers
+  // included, as it changes nothing; never in an embed, which has no footer Tools.
+  useTraceTool({ offered: appChrome });
   // Draw with AI (docs/specs/024-agents/ai-drawing.md "Share roles"): its Tools row for an Editor of the whole canvas,
   // and for someone not signed in (who is asked to); never in an embed, the Community or a one-tab link.
   useAiDrawTool({

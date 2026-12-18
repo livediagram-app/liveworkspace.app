@@ -134,6 +134,8 @@ export const HELP_ARTICLES = {
   makePlanCards: 'collaboration/make-plan-cards',
   compareVersions: 'collaboration/compare-versions',
   images: 'palette/tools/images',
+  // Tools > Organise > Trace (components/trace).
+  trace: 'canvas/trace',
 } as const;
 
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
@@ -490,6 +492,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   images: {
     title: 'Learn about images',
     description: 'Uploading, searching for and reusing pictures on a canvas.',
+  },
+  trace: {
+    title: 'Learn about Trace',
+    description: 'See what a box depends on and affects, and the routes between two boxes.',
   },
 };
 
