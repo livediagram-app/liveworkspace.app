@@ -21,7 +21,12 @@ import {
 import { COMMUNITY_POST_TABLE } from '@liveworkspace/community/app';
 import { CARD_REPEATS_SCHEMA } from './card-repeats-schema';
 import { CARD_THREADS_SCHEMA } from './card-thread-schema';
-import { FORM_IMAGE_REFS_SCHEMA, IMAGE_REFS_SCHEMA } from './image-refs';
+import {
+  FORM_IMAGE_REFS_SCHEMA,
+  IMAGE_REFS_SCHEMA,
+  grantOwesReportStep,
+  imageRefsHeldStep,
+} from './image-refs';
 import { IMAGE_RELEASES_SCHEMA } from './image-release';
 import { COPY_IMAGE_CLAIMS_SCHEMA } from './copy-image-claims';
 import { KNOWN_ASSISTANTS_SCHEMA } from './known-assistants';
@@ -668,6 +673,15 @@ const V49 = githubPullPeopleStep;
 // docs/specs/026-plan/github-pull-requests.md "What a delivery keeps", Work Tracker 1844).
 const V50 = GITHUB_REVIEWS_RUNS_SCHEMA;
 
+// Step 51: what the plan's Trash holds is reported apart (`media_refs.held`, the held id's last set), and a plan
+// holding a grant reports afresh once, noting what deleted cards left behind (image-refs.ts imageRefsHeldStep;
+// docs/specs/026-plan/items.md "Images in use", Work Tracker 1904).
+const V51 = imageRefsHeldStep;
+
+// Step 52: each upload's grant owes the plan its next report, sent even when its set is unchanged, so the upload's
+// claim never outlives a card deleted between two reports (image-refs.ts grantOwesReportStep, Work Tracker 1904).
+const V52 = grantOwesReportStep;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -719,6 +733,8 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V48,
   V49,
   V50,
+  V51,
+  V52,
 ];
 
 export const PLAN_SCHEMA_VERSION = STEPS.length;

@@ -146,7 +146,11 @@ export function FormPage({
   // not locked (docs/specs/030-forms/forms.md "Hearing about responses").
   // The clock, read once a minute while an open form has a Close On to pass.
   const now = useNow(!!form.closesAt && !!link.link?.link?.open, NOW_TICK_MS);
-  const closedBy = closedBySettings(form, { responses: link.link?.responses ?? 0, now });
+  const closedBy = closedBySettings(form, {
+    // The Response Limit counts responses received, never lowered by a delete (forms.md "The response count").
+    responses: link.link?.received ?? link.link?.responses ?? 0,
+    now,
+  });
   const overdue = !!closedBy;
   // A form taking responses is locked (docs/specs/030-forms/forms.md "A live form is locked"): Edit Form stops it first.
   const locked = canEdit && !!link.link?.link?.open && !overdue;

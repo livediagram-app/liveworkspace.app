@@ -9,6 +9,7 @@
 // so the grace survives the object's restart (restoreContentState reads the next moment back).
 
 import { mediaClient } from '../media';
+import { oweImageReport } from './image-refs';
 import type { PlanEnv } from '../types';
 
 // How long a removed picture waits before it is released: an undo within it brings the picture back whole.
@@ -150,7 +151,13 @@ export async function planStillHolds(
   return !!inSnapshot;
 }
 
-type ReleaseRun = { released: number; kept: number; held: number; retried: number };
+type ReleaseRun = {
+  released: number;
+  kept: number;
+  held: number;
+  retried: number;
+  rechecked: number;
+};
 
 // The releases due now, at most IMAGE_RELEASES_PER_WAKE: one the plan still holds is dropped (it stays); the rest
 // are asked of the media service, which deletes only what nothing else places. An answer, released or kept, ends
@@ -167,7 +174,8 @@ export async function releaseDueImages(
   now: number,
   hold: ReleaseHold = NO_HOLD,
 ): Promise<ReleaseRun> {
-  const run: ReleaseRun = { released: 0, kept: 0, held: 0, retried: 0 };
+  const run: ReleaseRun = { released: 0, kept: 0, held: 0, retried: 0, rechecked: 0 };
+  let owed = false;
   const due = await env.PLAN_DB.prepare(
     `SELECT image_id, attempts FROM image_releases
       WHERE plan_id = ? AND due_at IS NOT NULL AND due_at <= ? ORDER BY due_at, image_id LIMIT ?`,
@@ -202,7 +210,18 @@ export async function releaseDueImages(
     }
     if (answer !== 'slow' && answer?.ok) {
       if (answer.value.released) run.released++;
-      else run.kept++;
+      else if (answer.value.reason === 'referenced' && attempts + 1 < IMAGE_RELEASE_ATTEMPTS_MAX) {
+        // Kept for a reference while nothing here names it: it may be this plan's own claim, which only a report
+        // takes away (Work Tracker 1904). The plan owes one; the row waits for it, and asks again a grace after.
+        run.rechecked++;
+        await env.PLAN_DB.prepare(
+          'UPDATE image_releases SET due_at = NULL, attempts = ? WHERE plan_id = ? AND image_id = ?',
+        )
+          .bind(attempts + 1, planId, id)
+          .run();
+        owed = true;
+        continue;
+      } else run.kept++;
       done.push(id);
       continue;
     }
@@ -221,6 +240,7 @@ export async function releaseDueImages(
     // A service that stalls is asked nothing more this wake, so the room's doors shut for at most one timeout.
     if (answer === 'slow') break;
   }
+  if (owed) await oweImageReport(env, planId);
   if (done.length > 0)
     await env.PLAN_DB.prepare(
       // A row noted again while the run asked (its due moment cleared) stays for its own grace.

@@ -116,7 +116,10 @@ describe('the images key', () => {
     db.exec('DELETE FROM outbox');
     db.exec('UPDATE _plan_schema SET version = 10');
     migratePlanSchema((q) => sql.exec(q));
-    expect(db.prepare("SELECT kind FROM outbox WHERE kind = 'images'").all()).toHaveLength(1);
+    // Step 11's report (step 51 queues its own, image-trash-refs.test.ts).
+    expect(
+      db.prepare("SELECT kind FROM outbox WHERE kind = 'images' AND key = ''").all(),
+    ).toHaveLength(1);
   });
 });
 

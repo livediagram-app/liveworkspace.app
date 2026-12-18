@@ -201,6 +201,7 @@ describe('a release', () => {
       kept: 0,
       held: 0,
       retried: 0,
+      rechecked: 0,
     });
     expect(released).toEqual([]);
     expect((await releaseDueImages(p.env, PLAN, DUE)).released).toBe(1);
@@ -260,11 +261,21 @@ describe('a release', () => {
     expect(await planStillHolds(p.env, PLAN, 'nowhere')).toBe(false);
   });
 
-  it('ends the row when the service keeps the picture', async () => {
+  // Kept for a reference while the plan holds it no more: it may be the plan's own claim, which only a report takes
+  // away (Work Tracker 1904), so the plan owes one and the row waits for it; on its last try the row ends.
+  it('asks again after the next report when the service keeps it for a reference, ending on the last try', async () => {
     const p = plan();
     answer = 'kept';
     await removed(p, 'one', { attachments: [pic('one')] });
-    expect((await releaseDueImages(p.env, PLAN, DUE)).kept).toBe(1);
+    expect(await releaseDueImages(p.env, PLAN, DUE)).toMatchObject({ kept: 0, rechecked: 1 });
+    expect(p.noted()).toEqual([{ id: 'one', due: null }]);
+    expect(p.sql.prepare("SELECT key FROM outbox WHERE kind = 'images'").all()).toEqual([
+      { key: '' },
+    ]);
+    p.sql.exec(
+      `UPDATE image_releases SET due_at = ${DUE}, attempts = ${IMAGE_RELEASE_ATTEMPTS_MAX - 1}`,
+    );
+    expect(await releaseDueImages(p.env, PLAN, DUE)).toMatchObject({ kept: 1, rechecked: 0 });
     expect(p.noted()).toEqual([]);
   });
 

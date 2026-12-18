@@ -25,9 +25,8 @@ CREATE TABLE IF NOT EXISTS copy_image_claims (
 ) WITHOUT ROWID;
 `;
 
-// What a copy's media_refs row says before its first report lands (plan-copy.ts importPlanCopy): no real set (a JSON
-// list) equals it, so the copy's first report always sends, and its purge always tells the service it holds none.
-export const UNCONFIRMED_REFS = '"unconfirmed"';
+// What a copy's media_refs row says before its first report lands (image-refs.ts).
+export { UNCONFIRMED_REFS } from './image-refs';
 
 // The pictures a copy takes: what the copied cards hold, as the copy will report them (image-refs.ts). `itemIds` null
 // is every card, a list a tab copy's cards.
