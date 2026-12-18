@@ -65,14 +65,14 @@ widget and edit-bar chunks are fetched as the panel mounts, the dialog on its fi
 
 ## Tests
 
-| File                                                        | Covers                                                                                              |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `packages/explorer/src/panel/ExplorerPanel.test.tsx`        | no rail, This <Kind> and Share, the Inbox doors, the current card, Offline's card, returns          |
-| `packages/explorer/src/panel/PanelDashboard.test.tsx`       | default, Edit Widgets in the slot, keys, Remove, Cancel, Escape, Reset, Add Widget, no Inbox, sheet |
+| File                                                        | Covers                                                                                                |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `packages/explorer/src/panel/ExplorerPanel.test.tsx`        | no rail, This <Kind> and Share, the Inbox doors, the current card, Offline's card, returns            |
+| `packages/explorer/src/panel/PanelDashboard.test.tsx`       | default, Edit Widgets in the slot, keys, Remove, Cancel, Escape, Reset, Add Widget, no Inbox, sheet   |
 | `packages/explorer/src/panel/PanelNew.test.tsx`             | New <Kind> left of Edit Widgets, hidden while arranging and without `canCreate`, creates, busy, sheet |
-| `packages/explorer/src/panel/panel-widgets.test.tsx`        | Comments Here, Here Now, Recent, Live Now; the layout's pure parts                                  |
-| `packages/explorer/src/inbox-apps.test.tsx`                 | livehuddle's panel reads no Inbox; the others' Inbox link and count                                 |
-| `packages/explorer/src/explorer/home/widget-layout.test.ts` | `dropPlace`, `widgetName`                                                                           |
+| `packages/explorer/src/panel/panel-widgets.test.tsx`        | Comments Here, Here Now, Recent, Live Now; the layout's pure parts                                    |
+| `packages/explorer/src/inbox-apps.test.tsx`                 | livehuddle's panel reads no Inbox; the others' Inbox link and count                                   |
+| `packages/explorer/src/explorer/home/widget-layout.test.ts` | `dropPlace`, `widgetName`                                                                             |
 
 ## Defaults ledger
 
