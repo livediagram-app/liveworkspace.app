@@ -51,8 +51,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
     liveplanner's Publish Roadmap and Subscribe to Calendar, then Meetings, then Collaborate (the comments and actions
     panel, where the tab has any).
   - **Organise**: the corner's tools that work on what is on screen ("The corner's buttons are tools", below:
-    Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier), then History, with
-    Snapshots and livedocuments' Version History inside it.
+    Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier), then liveplanner's
+    Forecast, then History, with Snapshots and livedocuments' Version History inside it.
 
   Tools differ by app and by mode, so a tool names its category, never the menu: a category with no tool in the app
   or mode on show is left out, heading and all, and when only one is left it shows no heading. Each category starts a
@@ -94,6 +94,7 @@ Which tools each app offers:
 | **Timer**        | livediagram, liveplanner                            | as its Session strip button was (livediagram's [session-tools.md](../../../../livediagram/docs/specs/012-collaboration/session-tools.md) "The Session strip"), and in livediagram's Diagram mode | the timer's popover, above the pressed button (closes Tools)           |
 | **Vote**         | livediagram, liveplanner                            | as above                                                                                                                                                                                         | the vote's popover, above the pressed button (closes Tools)            |
 | **Poll**         | livediagram                                         | as above                                                                                                                                                                                         | the poll's popover, above the pressed button (closes Tools)            |
+| **Forecast**     | liveplanner                                         | the plan's cards are loaded, for everyone who can see the plan ([Forecast](../../../../liveplanner/docs/specs/026-plan/forecast.md))                                                             | the forecast: its scope, When or How Many, the likelihood chart        |
 
 - **Automations** counts the rules set up, on or off, on its icon's corner (none at 0), amber when a rule paused
   itself. A paused rule also puts a small amber dot on the Tools button, so the warning the button carried
