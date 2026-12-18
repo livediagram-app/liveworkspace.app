@@ -89,8 +89,8 @@ shareable as it is, and the device's own setting applies through System.
   of the panel, not a menu item.
 
 The site is static, so the control asks the accounts API (`GET /api/auth/get-session`, on this
-origin, with the session cookie) once the page is up. Until it hears, it keeps the Guest button's place, invisible,
-so the bar doesn't jump. The sign-in pages leave it out: they are the sign-in.
+origin, with the session cookie) once the page is up. Until it hears, the control's place holds its skeleton
+([The account control while it loads](#the-account-control-while-it-loads)), so the bar doesn't jump. The sign-in pages leave it out: they are the sign-in.
 
 The menu is one component, `AccountMenu` in `@liveworkspace/account-menu` (`packages/account-menu`), signed in or
 as Guest (its `guest` prop: where Sign in and Create account go, and Settings where a guest has some), and
@@ -124,9 +124,28 @@ menu once it has, so a visitor who never touches it costs no request. A press al
 arrival falls: a click, tap or Enter before it, and a press whose pointer went down before it landed and comes up
 after (the stand-in stays until the press ends, so the press lands on one button). The menu opens on arriving only
 once, however often its arrival is run (React's development checks run it twice). Until hydration the static HTML holds the
-Guest button's place (`AccountMenuPlaceholder`: the avatar's disc, with the room for "Guest" and the chevron kept
-but unseen), so a visitor's bar never shifts when the Guest button arrives; a signed-in name moves it only by its own
-length.
+control's skeleton (`AccountMenuPlaceholder`, below), so neither the Guest button nor a signed-in name moves the bar
+when it arrives.
+
+#### The account control while it loads
+
+Work Tracker 1957 (owner, 2026-12-18: "atm its jarring, nothing there and suddenly it adjusts the layout when it
+loads"). Every account control in a top-right corner keeps one size whoever is here, and shows a skeleton of that
+size until it knows:
+
+- **One width, signed in, as a guest or signed out.** The name sits in a slot of fixed width, cut with an ellipsis
+  when longer and never sized to the name: 4rem in `AccountMenu` (14px type, between the 28px avatar and the
+  chevron, so "Guest" and a first name take the same room) and 3.25rem in the editors' `AuthControls` (12px in the
+  corner card, 10px in the bar over a loading page, so "Sign In" and a first name take the same room). Where the name
+  hides (below `sm`, a phone's or a compact corner card), it hides in every state, the skeleton's too. The full name
+  is the menu's first line.
+- **The skeleton** is the avatar's disc and a bar in the name's slot, in the control's own box: `AccountMenuPlaceholder`
+  (`@liveworkspace/account-menu/placeholder`) on this site, the Explorer and every app's marketing header, and
+  `AuthControls` itself in every editor while the session has not settled (`authLoaded` false), in the corner card and
+  in the bar over a loading page. Slate-200 in light and slate-700 to 800 in dark, it pulses gently only where motion
+  is allowed (`motion-safe:animate-pulse`); under reduced motion it holds still.
+- **One busy state for a screen reader**: the skeleton is a `role="status"` named "Loading account" with
+  `aria-busy`, never an empty or unnamed button; the real control replaces it.
 
 ### The front door (`/`)
 
