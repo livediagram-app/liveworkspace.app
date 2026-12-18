@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '@liveknowledge/tailwind-config';
+/* The cookie choice strip's room above the editor's frame (liveworkspace/docs/specs/008-telemetry/telemetry.md). */
+@import '@liveworkspace/ui/consent-frame.css';
 /* The shared Explorer's classes (@liveworkspace/explorer, liveworkspace/docs/specs/004-index/one-explorer.md). */
 @import '@liveworkspace/explorer/explorer.css';
 @import '@liveworkspace/workbench/styles/image-backing.css';

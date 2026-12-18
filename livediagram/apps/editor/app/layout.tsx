@@ -1,3 +1,4 @@
+import { ConsentBar } from '@liveworkspace/ui/consent';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/providers/AuthProvider';
@@ -172,6 +173,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <TimingTelemetryBoot />
         <TruthArmBoot />
         <KeyboardAvoidanceBoot />
+        {/* The cookie choice, first in the page and in its flow, above the editor's chrome (telemetry.md
+            "The cookie choice"): its height comes off the editor's frame (consent-frame.css) while it shows. */}
+        <ConsentBar frame="px-3 sm:px-4" />
         {/* Toasts outside auth: the account-unreachable notice AuthProvider raises is a toast. */}
         <ToastProvider>
           <AuthProvider>

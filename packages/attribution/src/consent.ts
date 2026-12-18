@@ -20,6 +20,9 @@ export const CONSENT_ATTRIBUTE = 'data-lw-consent';
 /** Set on `<html>` while the strip is open again from Cookie settings. */
 export const CONSENT_OPEN_ATTRIBUTE = 'data-lw-consent-open';
 
+/** Set on `<html>` on a path where the strip never shows (an editor's embed). */
+export const CONSENT_QUIET_ATTRIBUTE = 'data-lw-consent-quiet';
+
 /** The function the boot script leaves on `window` to write the first touch it holds, once accepted. */
 export const FIRST_TOUCH_COMMIT = '__lwFirstTouch';
 

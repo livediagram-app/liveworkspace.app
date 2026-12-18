@@ -22,7 +22,12 @@ import {
   FIRST_TOUCH_FIELD_MAX,
   FIRST_TOUCH_MAX_AGE_SECONDS,
 } from './first-touch';
-import { CONSENT_ATTRIBUTE, CONSENT_COOKIE, FIRST_TOUCH_COMMIT } from './consent';
+import {
+  CONSENT_ATTRIBUTE,
+  CONSENT_COOKIE,
+  CONSENT_QUIET_ATTRIBUTE,
+  FIRST_TOUCH_COMMIT,
+} from './consent';
 
 export type FirstTouchBootOptions = {
   // The build's telemetry gate (NEXT_PUBLIC_TELEMETRY_ENABLED is 'true'): false gives an empty script.
@@ -31,6 +36,9 @@ export type FirstTouchBootOptions = {
   // this browser: each product's USER_PREFERENCES_STORAGE_KEY; on liveworkspace.app the signed-in account's choice as
   // the site mirrors it, and each app's own key for the site's pages on an app's address. Null for none.
   preferencesKey: string | readonly string[] | null;
+  // Paths where the cookie choice strip never shows (an editor's `/embed/…`, one item sized to its tab): marked
+  // `data-lw-consent-quiet`. Nothing is kept there until a choice is made elsewhere on the address.
+  quietPaths?: RegExp;
 };
 
 const STORAGE_KEY = /^[A-Za-z0-9:._-]{1,80}$/;
@@ -53,6 +61,9 @@ export function firstTouchBootScript(options: FirstTouchBootOptions): string {
   const cookie = FIRST_TOUCH_COOKIE;
   const carry = JSON.stringify(FIRST_TOUCH_CARRY_PARAM);
   const k = FIELD_KEYS;
+  const quiet = options.quietPaths
+    ? `try{if(${options.quietPaths.toString()}.test(l.pathname))r.setAttribute('${CONSENT_QUIET_ATTRIBUTE}','')}catch(e){}`
+    : '';
   return (
     `(function(){try{` +
     `var w=window,d=document,l=location,n=navigator,r=d.documentElement,P=${carry},K=${JSON.stringify(keys)};` +
@@ -69,6 +80,7 @@ export function firstTouchBootScript(options: FirstTouchBootOptions): string {
     `function set(v){d.cookie='${cookie}='+encodeURIComponent(v)+';path=/;max-age=${FIRST_TOUCH_MAX_AGE_SECONDS};samesite=lax'+(l.protocol==='https:'?';secure':'')+dom()}` +
     `function del(){d.cookie='${cookie}=;path=/;max-age=0'+dom();d.cookie='${cookie}=;path=/;max-age=0'}` +
     `if(off()){mark('off');if(get())del();return}` +
+    quiet +
     `var ch=read(/(?:^|;\\s*)${CONSENT_COOKIE}=([^;]*)/),ok=ch==='1',no=ch==='0';mark(ok?'granted':no?'denied':'ask');` +
     `var q=new URLSearchParams(l.search),cur=get(),car=q.get(P),held=null;` +
     // Kept from before there was a choice: held until Accept (dropped when declined), never left in the jar.

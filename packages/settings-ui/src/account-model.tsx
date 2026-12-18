@@ -26,6 +26,7 @@ import {
   type AccountToggle,
 } from '@liveworkspace/settings/account';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
+import { CookieChoiceControl } from '@liveworkspace/ui/consent';
 import type { SubscriptionAccess } from './account-panels/host';
 import { subscriptionRows, SUBSCRIPTION_SECTION_NOTES } from './account-panels/subscription/rows';
 import { SubscriptionTierHint } from './account-panels/subscription/TierHint';
@@ -38,6 +39,7 @@ import { cloudSyncRows, type CloudSync } from './cloud-sync/cloud-sync-host';
 import type { PhoneHost } from './push/phone-host';
 import { PHONE_SECTION, phoneRows } from './push/phone-rows';
 import type { SettingsCategory, SettingsRow } from './model';
+import { SettingsRowShell } from './SettingsRowShell';
 
 export interface AccountSection {
   // The `all` scope as it stands, and how to change one of its keys (null deletes it).
@@ -115,6 +117,21 @@ const toggleRow =
     value: readAccountToggle(all, row),
     onChange: (next) => set(row.key, next),
   });
+
+// Cookie Choice (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it", Work Tracker 1946): this address's
+// cookie choice, the strip's Accept and Decline in place. Kept in this browser for this site, not in the account.
+const COOKIE_CHOICE_TEXT = {
+  key: 'cookieChoice',
+  label: 'Cookie Choice',
+  description:
+    'Whether this site keeps one cookie saying which link first brought you here, and a note of the last day you visited. Kept in this browser, for this site.',
+  keywords: 'cookie cookies consent banner pecr gdpr tracking first touch privacy',
+};
+const COOKIE_CHOICE_ROW: SettingsRow = {
+  kind: 'custom',
+  ...COOKIE_CHOICE_TEXT,
+  render: () => <SettingsRowShell row={COOKIE_CHOICE_TEXT} control={<CookieChoiceControl />} />,
+};
 
 const AI_KEYWORDS =
   'ai key api anthropic claude openai gpt chatgpt model provider built-in own key team billing';
@@ -209,7 +226,7 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
       id: 'privacy',
       label: 'Privacy',
       icon: accountCategoryTile('privacy'),
-      rows: toggle(PRIVACY_ROWS),
+      rows: [...toggle(PRIVACY_ROWS), COOKIE_CHOICE_ROW],
     },
     {
       id: 'accessibility',

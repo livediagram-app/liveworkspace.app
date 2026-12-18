@@ -22,6 +22,7 @@ type Page = {
 function load(
   page: Page,
   preferencesKey: string | readonly string[] | null = 'livediagram:user-preferences:v1',
+  quietPaths?: RegExp,
 ) {
   const url = new URL(page.url);
   const jar = new Map<string, string>();
@@ -91,7 +92,7 @@ function load(
       url.search = n.search;
     },
   };
-  runInNewContext(firstTouchBootScript({ enabled: true, preferencesKey }), {
+  runInNewContext(firstTouchBootScript({ enabled: true, preferencesKey, quietPaths }), {
     window,
     document,
     location,
@@ -127,6 +128,7 @@ function load(
     click,
     commit,
     state: () => attributes.get('data-lw-consent'),
+    quiet: () => attributes.has('data-lw-consent-quiet'),
     hasCommit: () => typeof window.__lwFirstTouch === 'function',
   };
 }
@@ -350,5 +352,25 @@ describe('firstTouchBootScript under the cookie choice', () => {
     page.commit();
     expect(page.state()).toBe('off');
     expect(page.written).toHaveLength(0);
+  });
+
+  it('marks an embed opened in its own tab quiet, and still holds its landing for Accept', () => {
+    const EMBED = /^\/embed(?:\/|$)/;
+    const embed = load(
+      { url: 'https://www.livediagram.app/embed/abc', consent: null },
+      undefined,
+      EMBED,
+    );
+    expect(embed.quiet()).toBe(true);
+    expect(embed.state()).toBe('ask');
+    expect(embed.written).toHaveLength(0);
+    embed.commit();
+    expect(signupChannelFromCookies(embed.cookieHeader)).toBe('Embed');
+    const doc = load(
+      { url: 'https://www.livediagram.app/document/abc', consent: null },
+      undefined,
+      EMBED,
+    );
+    expect(doc.quiet()).toBe(false);
   });
 });

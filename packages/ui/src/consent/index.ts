@@ -2,3 +2,4 @@
 // above a public page's header, and the footer's way back to it.
 export { ConsentBar } from './ConsentBar';
 export { CookieSettingsButton } from './CookieSettingsButton';
+export { CookieChoiceControl } from './CookieChoiceControl';

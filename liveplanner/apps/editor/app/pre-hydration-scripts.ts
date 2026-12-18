@@ -84,5 +84,7 @@ export const SILENT_SIGN_IN_BOOT_SCRIPT = trustedConstant(
 const FIRST_TOUCH = firstTouchBootScript({
   enabled: process.env.NEXT_PUBLIC_TELEMETRY_ENABLED === 'true',
   preferencesKey: USER_PREFERENCES_STORAGE_KEY,
+  // An embed opened in its own tab never shows the cookie choice strip (telemetry.md "The cookie choice").
+  quietPaths: /^\/embed(?:\/|$)/,
 });
 export const FIRST_TOUCH_BOOT_SCRIPT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
