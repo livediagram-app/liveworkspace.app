@@ -10,6 +10,7 @@ import { typeFieldLabel } from '../built-in-field-labels';
 import type { AutomationAction, AutomationRuleBody, AutomationStep } from './types';
 import { checkboxOf, fieldKind } from './set-value';
 import { CREATE_FIELD_KIND_WORDS, CREATE_FIELD_KINDS, isCreateFieldKind } from './create-fields';
+import { crossPlanRuleRefusal, isCrossPlanField } from '../cross-plan-links';
 
 type SetField = Extract<AutomationAction, { kind: 'set_field' }>;
 
@@ -35,10 +36,56 @@ const createsWithFields = (steps: readonly AutomationStep[]) =>
     s.kind === 'create_card' && s.fields?.length ? [{ a: s, path: `steps.${i}` }] : [],
   );
 
-/** Whether the rule holds a Set Field anywhere, or a Create Card that sets fields (so its save reads the plan's
- *  types). */
+// Every action in the rule with its path, branches included.
+function actionsOf(steps: readonly AutomationStep[]): { a: AutomationStep; path: string }[] {
+  const out: { a: AutomationStep; path: string }[] = [];
+  steps.forEach((s, i) => {
+    if (s.kind === 'if') {
+      s.then.forEach((a, j) => out.push({ a, path: `steps.${i}.then.${j}` }));
+      s.else.forEach((a, j) => out.push({ a, path: `steps.${i}.else.${j}` }));
+    } else if (s.kind === 'for')
+      s.then.forEach((a, j) => out.push({ a, path: `steps.${i}.then.${j}` }));
+    else out.push({ a: s, path: `steps.${i}` });
+  });
+  return out;
+}
+
+// The Card field a step sets, clears or links through, with the key naming it: Set Field, Clear Field, Link Cards
+// and a Create Card's Link To.
+function cardFieldStep(a: AutomationStep): { field: string; key: string } | null {
+  const step = a as { kind: string; field?: unknown; linkField?: unknown };
+  if (
+    (step.kind === 'set_field' || step.kind === 'clear_field' || step.kind === 'link_card') &&
+    typeof step.field === 'string'
+  )
+    return { field: step.field, key: 'field' };
+  if (step.kind === 'create_card' && typeof step.linkField === 'string')
+    return { field: step.linkField, key: 'linkField' };
+  return null;
+}
+
+/** The first step that sets, clears or links through a Card field linking to another plan's cards, as a refusal
+ *  (docs/specs/026-plan/item-types.md "Automations stay within one plan"); null when none does. */
+export function crossPlanStepRefusal(
+  rule: AutomationRuleBody,
+  types: readonly Pick<ItemTypeDef, 'custom'>[],
+): { path: string; message: string } | null {
+  for (const { a, path } of actionsOf(rule.steps)) {
+    const named = cardFieldStep(a);
+    if (!named) continue;
+    const def = types.flatMap((t) => t.custom ?? []).find((f) => f.id === named.field);
+    if (isCrossPlanField(def))
+      return { path: `${path}.${named.key}`, message: crossPlanRuleRefusal(def!.label) };
+  }
+  return null;
+}
+
+/** Whether the rule holds a Set Field anywhere, a Create Card that sets fields, or a step naming a Card field (so its
+ *  save reads the plan's types). */
 export const ruleSetsFields = (rule: AutomationRuleBody): boolean =>
-  setFieldsOf(rule.steps).length > 0 || createsWithFields(rule.steps).length > 0;
+  setFieldsOf(rule.steps).length > 0 ||
+  createsWithFields(rule.steps).length > 0 ||
+  actionsOf(rule.steps).some(({ a }) => cardFieldStep(a) !== null);
 
 const KINDS_SAID = CREATE_FIELD_KINDS.map((k) => CREATE_FIELD_KIND_WORDS[k]);
 const SETS = `Create Card sets ${KINDS_SAID.slice(0, -1).join(', ')} and ${KINDS_SAID.at(-1)} fields`;
@@ -85,5 +132,5 @@ export function setFieldRefusal(
       message: `${def?.label ?? typeFieldLabel(undefined, a.field)} is a Checkbox: set it to Yes or No`,
     };
   }
-  return createFieldRefusal(rule, types);
+  return crossPlanStepRefusal(rule, types) ?? createFieldRefusal(rule, types);
 }

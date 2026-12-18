@@ -17,6 +17,10 @@ export interface CustomFieldInput {
   // A Card field's target card types, by id or name (docs/specs/026-plan/item-types.md "Card fields"); merged after
   // `linkType` when both are given.
   linkTypes?: readonly string[];
+  // A Card field linking to another plan's cards (docs/specs/026-plan/item-types.md "Card fields across plans"): that
+  // plan's id, or "this" for this plan. With it, `linkTypes` (and `linkType`) are that plan's card type ids, which
+  // the caller resolved from its names (agent-verbs cross-plan-reads.ts).
+  linkPlan?: string;
   // A Currency field's ISO 4217 code; GBP when absent.
   currency?: string;
   // A Calculated field's calculation, by id (`childCount`) or name ("Child Count").
@@ -53,8 +57,10 @@ export interface CustomFieldEdit {
   field: string;
   name?: string;
   options?: readonly string[];
-  // A Card field's card types, replaced whole, by id or name.
+  // A Card field's card types, replaced whole, by id or name (another plan's: by id, as `linkPlan` says).
   linkTypes?: readonly string[];
+  // A Card field's plan: another plan's id, or "this"; changing it needs `linkTypes` too.
+  linkPlan?: string;
   currency?: string;
   // A Calculated field's calculation, by id or name.
   calculation?: string;

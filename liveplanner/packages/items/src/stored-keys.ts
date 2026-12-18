@@ -58,6 +58,7 @@ const FIELD_KEYS = {
   scale: true,
   linkType: true,
   linkTypes: true,
+  linkPlan: true,
   currency: true,
   calculation: true,
   formula: true,

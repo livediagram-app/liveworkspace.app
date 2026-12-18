@@ -19,6 +19,8 @@ import {
   RATING_FIELD_SCALE_DEFAULT,
   RATING_FIELD_SCALE_MAX,
   RATING_FIELD_SCALE_MIN,
+  CARD_LINK_TYPES_MAX,
+  PLAN_ID_PATTERN,
   type CustomFieldDef,
   type ItemTypeDef,
   withLinkTypes,
@@ -30,6 +32,7 @@ import { builtInFieldNamed } from './offered-fields';
 import { statusKey } from './status-names';
 import { newCustomFieldId } from './type-catalogue';
 import { canBeRequired } from './required-fields';
+import { ITEM_TYPE_PATTERN } from './limits';
 import { holdsSeveralKind } from './several-values';
 import { must, withoutOnDetailed } from './type-change-parts';
 import type { CustomFieldEdit, CustomFieldInput } from './type-change-inputs';
@@ -38,6 +41,26 @@ import type { CustomFieldEdit, CustomFieldInput } from './type-change-inputs';
 // CARD_LINK_TYPES_MAX.
 function cardTypeIds(names: readonly string[], types: readonly ItemTypeDef[]): string[] {
   return [...new Set(names.map((n) => must(resolveType(n, types)).type.id))];
+}
+
+// A Card field's plan as a change names it (item-types.md "Card fields across plans"): another plan's id, or null
+// for this plan ("this", or no plan given).
+function linkPlanOf(name: string, input: string | undefined): string | null {
+  if (input === undefined) return null;
+  const plan = input.trim();
+  if (plan === '' || plan.toLowerCase() === 'this') return null;
+  if (!PLAN_ID_PATTERN.test(plan))
+    throw invalid(`"${name}" can't link to plan "${input}": give a plan's id, or "this".`);
+  return plan;
+}
+
+// Another plan's card type ids as given (the caller resolved them from that plan's names): each once, never more
+// than CARD_LINK_TYPES_MAX.
+function otherPlanTypeIds(name: string, ids: readonly string[]): string[] {
+  const unique = [...new Set(ids.map((t) => t.trim()))];
+  if (unique.length > CARD_LINK_TYPES_MAX || unique.some((t) => !ITEM_TYPE_PATTERN.test(t)))
+    throw invalid(`"${name}" needs the other plan's card types by name or id.`);
+  return unique;
 }
 
 export function editedCustom(
@@ -65,6 +88,17 @@ export function editedCustom(
       );
     next.options = edit.options.map((o) => o.trim());
   }
+  if (edit.linkPlan !== undefined) {
+    if (field.kind !== 'card')
+      throw invalid(
+        `"${field.label}" is ${withArticle(field.kind)} field: only a card field links to another plan.`,
+      );
+    const plan = linkPlanOf(field.label, edit.linkPlan);
+    if ((plan ?? undefined) !== field.linkPlan && !edit.linkTypes?.length)
+      throw invalid(`"${field.label}" changes plan: give linkTypes, its card types there.`);
+    if (plan) next.linkPlan = plan;
+    else delete next.linkPlan;
+  }
   if (edit.linkTypes) {
     if (field.kind !== 'card')
       throw invalid(
@@ -74,7 +108,15 @@ export function editedCustom(
       throw invalid(`"${field.label}" needs at least one card type to link to.`);
     // Replaced whole: a list of one drops the stored list.
     delete next.linkTypes;
-    Object.assign(next, withLinkTypes(next, cardTypeIds(edit.linkTypes, types)));
+    Object.assign(
+      next,
+      withLinkTypes(
+        next,
+        next.linkPlan
+          ? otherPlanTypeIds(field.label, edit.linkTypes)
+          : cardTypeIds(edit.linkTypes, types),
+      ),
+    );
   }
   if (edit.currency) {
     if (field.kind !== 'currency' && !isFormulaField(field))
@@ -188,8 +230,16 @@ export function customOf(
       throw invalid(
         `The Card field "${name}" needs linkTypes: the card types it links to (or linkType, one).`,
       );
-    Object.assign(field, withLinkTypes(field, cardTypeIds(named, types)));
-  }
+    const plan = linkPlanOf(name, input.linkPlan);
+    if (plan) field.linkPlan = plan;
+    Object.assign(
+      field,
+      withLinkTypes(field, plan ? otherPlanTypeIds(name, named) : cardTypeIds(named, types)),
+    );
+  } else if (input.linkPlan !== undefined)
+    throw invalid(
+      `"${name}" is ${withArticle(known)} field: only a card field links to another plan.`,
+    );
   if (known === 'calculated') field.calculation = calculationNamed(name, input.calculation);
   else if (input.calculation !== undefined)
     throw invalid(
