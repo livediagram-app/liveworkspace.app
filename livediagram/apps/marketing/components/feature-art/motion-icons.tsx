@@ -69,10 +69,10 @@ export function AnimatedIconsArt() {
         <g className={SHADOW}>
           <rect className={PANEL} x="12" y="12" width="148" height="64" rx="6" strokeWidth="0.8" />
         </g>
-        {['All', 'Animated', 'Tech'].map((chip, i) => {
+        {['All', 'Animated', 'Computing'].map((chip, i) => {
           const on = chip === 'Animated';
           const x = [20, 38, 74][i]!;
-          const w = [14, 32, 20][i]!;
+          const w = [14, 32, 36][i]!;
           return (
             <g key={chip}>
               <rect

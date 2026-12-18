@@ -187,9 +187,10 @@ function DropAsShapeRow() {
 }
 
 // A labelled group of search results, headed as the category flyout's own groups are.
-function ResultGroup({ title, children }: { title: string; children: ReactNode }) {
+function ResultGroup({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-1.5">
+    // Marked for the rail's jump links (PaletteCategoryRail `matchGroups`).
+    <section aria-label={title} data-result-group={id} className="flex flex-col gap-1.5">
       <h4 className="flex items-center gap-2 px-1 pt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
         {title}
         <span aria-hidden className="h-px flex-1 bg-slate-100 dark:bg-slate-800" />
@@ -300,24 +301,26 @@ export function createIconsCategoryTab({
           return <IconGrid icons={items.filter(isIcon)} addIcon={addIcon} bounded={bounded} />;
       }
     };
-    const renderItems = (items: Entry[]): ReactNode => {
-      if (!searching || !switchable) return grid(side, items);
-      // Every catalogue answers a search, in the switch's order; a group with no match is left out.
+    // A search's hits by side, in the switch's order; a side with no match is left out.
+    const bySide = (items: Entry[]) => {
       const found: Record<IconsSide, Entry[]> = {
         icons: items.filter(isIcon),
         tech: items.filter(isTech),
         brands: items.filter(isBrand),
         stickers: items.filter(isSticker),
       };
+      return sides.filter((s) => found[s].length > 0).map((s) => ({ side: s, items: found[s] }));
+    };
+    const renderItems = (items: Entry[]): ReactNode => {
+      if (!searching || !switchable) return grid(side, items);
+      // Every catalogue answers a search, each group under its side's name.
       return (
         <div className="flex flex-col gap-3">
-          {sides.map((s) =>
-            found[s].length > 0 ? (
-              <ResultGroup key={s} title={SIDE_BROWSE[s].root}>
-                {grid(s, found[s], false)}
-              </ResultGroup>
-            ) : null,
-          )}
+          {bySide(items).map(({ side: s, items: found }) => (
+            <ResultGroup key={s} id={s} title={SIDE_BROWSE[s].root}>
+              {grid(s, found, false)}
+            </ResultGroup>
+          ))}
         </div>
       );
     };
@@ -356,6 +359,18 @@ export function createIconsCategoryTab({
         loading={side === 'brands' && !searching ? !brandsLoaded : loading}
         loadingMessage={browse.loading}
         itemsFooter={dropAsShape && side === 'icons' ? <DropAsShapeRow /> : undefined}
+        // While a search is typed the rail lists the four result groups, not the side's own groups, so it matches the
+        // results (canvas-and-palette.md "Icons category").
+        matchGroups={
+          switchable
+            ? (items) =>
+                bySide(items).map(({ side: s, items: found }) => ({
+                  id: s,
+                  label: SIDE_BROWSE[s].root,
+                  count: found.length,
+                }))
+            : undefined
+        }
         searchAccessory={
           switchable ? (
             <SegmentedToggle

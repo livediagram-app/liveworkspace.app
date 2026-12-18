@@ -84,6 +84,13 @@ function FakeBrowser<T>(props: CategoryBrowserProps<T>) {
       {props.searchAccessory}
       <div data-items="">{props.renderItems(items)}</div>
       {props.itemsFooter}
+      {q && props.matchGroups ? (
+        <ol data-match-groups="">
+          {props.matchGroups(items).map((g) => (
+            <li key={g.id}>{`${g.label} ${g.count}`}</li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   );
 }
@@ -250,6 +257,26 @@ describe('the Icons category', () => {
     show({ sides: [] });
     expect(screen.queryByRole('group', { name: 'Browse' })).toBeNull();
     expect(screen.getByText('gear')).toBeTruthy();
+  });
+
+  it("lists the search's groups with their counts for the rail, in the switch order", () => {
+    show({ query: 'heart', icons: [icon('heart')], found: [sticker('red-heart')] });
+    const groups = document.querySelector('[data-match-groups]')!;
+    expect(Array.from(groups.children).map((li) => li.textContent)).toEqual([
+      'Icons 1',
+      'Tech 1',
+      'Brands 1',
+      'Stickers 1',
+    ]);
+    expect(screen.getAllByRole('region').map((g) => g.dataset.resultGroup)).toEqual([
+      'icons',
+      'tech',
+      'brands',
+      'stickers',
+    ]);
+    cleanup();
+    show({ query: 'heart', sides: ['icons'], icons: [icon('heart')] });
+    expect(document.querySelector('[data-match-groups]')).toBeNull();
   });
 
   it('searches all four, in labelled groups in the switch order, leaving out a group with no match', () => {

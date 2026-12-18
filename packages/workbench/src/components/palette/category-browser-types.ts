@@ -30,6 +30,9 @@ export type CategoryBrowserProps<T> = {
   // A row at the bottom of the items side (the rail's right pane, or under the drill-in browse's items): the Icons
   // category's Drop as Shape switch (IconsCategoryTab). The gallery above it is unchanged.
   itemsFooter?: ReactNode;
+  // The labelled groups a search's hits come in (the Icons category's four sides), which the rail lists while a search
+  // is typed, each a jump to its group (PaletteCategoryRail `matchGroups`).
+  matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
 };
 
 /** The editor's browse component, generic over what its groups hold. */

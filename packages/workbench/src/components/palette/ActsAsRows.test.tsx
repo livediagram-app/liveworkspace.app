@@ -54,3 +54,72 @@ describe('PaletteCategoryRail items footer', () => {
     expect(pane.lastElementChild).toBe(footer);
   });
 });
+
+// canvas-and-palette.md "Icons category": while a search is typed, the rail lists the results' groups as jump links.
+describe('PaletteCategoryRail during a search', () => {
+  const rail = (over: { matches: string[] | null; groups?: boolean }) =>
+    render(
+      <PaletteCategoryRail
+        categories={[{ id: 'chat', label: 'Chat', icon: null, items: ['slack'] }]}
+        openId={null}
+        onOpen={vi.fn()}
+        renderItems={(items) => (
+          <>
+            <section data-result-group="icons">{items[0]}</section>
+            <section data-result-group="tech">{items.slice(1).join()}</section>
+          </>
+        )}
+        query={over.matches ? 'cloud' : ''}
+        onQueryChange={vi.fn()}
+        matches={over.matches}
+        search={{
+          placeholder: 'Search…',
+          ariaLabel: 's',
+          clearAriaLabel: 'c',
+          clearDescription: 'd',
+        }}
+        things="things"
+        loading={false}
+        loadingMessage=""
+        matchGroups={
+          over.groups === false
+            ? undefined
+            : (m) => [
+                { id: 'icons', label: 'Icons', count: 1 },
+                { id: 'tech', label: 'Tech', count: m.length - 1 },
+                { id: 'gone', label: 'Gone', count: 1 },
+              ]
+        }
+      />,
+    );
+  const names = () =>
+    Array.from(
+      screen.getByRole('navigation', { name: 'things groups' }).querySelectorAll('button'),
+    ).map((b) => b.textContent);
+
+  it("lists the results' groups, not the side's own, and jumps to one without clearing the search", () => {
+    rail({ matches: ['cloud', 'aws-s3', 'r2'] });
+    expect(names()).toEqual(['Icons1', 'Tech2', 'Gone1']);
+    const pane = screen.getByText('aws-s3,r2').closest('[class*="overflow-y-auto"]') as HTMLElement;
+    const at = (el: Element, top: number) =>
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
+    at(pane, 100);
+    at(screen.getByText('aws-s3,r2'), 340);
+    fireEvent.click(screen.getByRole('button', { name: /^Tech/ }));
+    expect(pane.scrollTop).toBe(240);
+    // A group the results do not hold moves nothing.
+    fireEvent.click(screen.getByRole('button', { name: /^Gone/ }));
+    expect(pane.scrollTop).toBe(240);
+  });
+
+  it("keeps the side's own groups with no search, no hits, or no labelled groups", () => {
+    rail({ matches: null });
+    expect(names()).toEqual(['Chat1']);
+    cleanup();
+    rail({ matches: [] });
+    expect(names()).toEqual(['Chat1']);
+    cleanup();
+    rail({ matches: ['cloud'], groups: false });
+    expect(names()).toEqual(['Chat1']);
+  });
+});
