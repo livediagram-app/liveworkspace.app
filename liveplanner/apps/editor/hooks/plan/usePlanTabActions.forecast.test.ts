@@ -18,7 +18,7 @@ const VIEW: PlanViewRef = { view: 'forecast', forecast: { scope: 'board', board:
 
 function setup(extra: Partial<Tab> = {}) {
   let tabs: Tab[] = [
-    { id: 'a', name: 'Sprint', kind: 'board', elements: [] } as Tab,
+    { id: 'a', name: 'Sprint', kind: 'board', elements: [] },
     {
       id: 'd',
       name: 'Overview',
@@ -26,7 +26,7 @@ function setup(extra: Partial<Tab> = {}) {
       elements: [],
       dashboard: newDashboard(ids()),
       ...extra,
-    } as Tab,
+    },
   ];
   const write = (map: (ts: Tab[]) => Tab[]) => {
     tabs = map(tabs);
@@ -84,7 +84,7 @@ describe('Add to Dashboard', () => {
         },
       },
     ]) {
-      const { result, tabs } = setup(extra as Partial<Tab>);
+      const { result, tabs } = setup(extra);
       const before = tabs();
       expect(result.current.addViewToDashboard(VIEW, 'd', 'Forecast')).toBeNull();
       expect(tabs()).toBe(before);
