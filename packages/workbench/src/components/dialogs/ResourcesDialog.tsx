@@ -20,6 +20,7 @@ import {
   useDialogSlot,
 } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { resourcesHeroArt } from '@liveworkspace/ui/dialog-hero-art/resources';
 import type { ResourceChoice, ResourceOption } from '../palette/element-resources';
 import { Dialog } from './Dialog';
@@ -181,6 +182,7 @@ export function ResourcesDialog({
         titleId={titleId}
         title="Resources"
         subtitle={`What is attached to this ${elementName}.`}
+        help={workbenchHelp('resources')}
         onClose={onClose}
         underHandle
       />

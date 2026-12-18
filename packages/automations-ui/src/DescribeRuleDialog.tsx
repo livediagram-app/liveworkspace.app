@@ -30,6 +30,7 @@ import {
 import { useAutomationsKit } from './kit-context';
 import { useAutomationsTier } from './tier/automations-tier';
 import type { RuleBody, RuleStart } from './types';
+import { AutomationsHelp } from './AutomationsHelp';
 
 type Drafted = { rule: RuleBody; picks: RuleStart['picks'] };
 
@@ -105,6 +106,7 @@ export function DescribeRuleDialog({
         titleId={titleId}
         title="Describe a Rule"
         subtitle="Say when the rule should run and what it should do. You check it before anything is saved."
+        help={<AutomationsHelp section="describe" />}
         onClose={cancel}
         underHandle
       />

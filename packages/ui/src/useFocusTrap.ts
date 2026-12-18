@@ -129,7 +129,10 @@ export function useFocusTrap(
     // raise the on-screen keyboard for a field nobody tapped (docs/specs/007-editor/editor-app.md).
     if (!node.contains(document.activeElement)) {
       // Placed, not chosen: the first control's hint stays shut (focus-origin.ts).
-      placeFocus(coarsePointer() || initial === 'container' ? node : (focusables()[0] ?? node), {
+      // Never the header's Help and close pill (close-button.md "Help and the close, one well"): a modal's focus starts in
+      // its body, so opening it never lights Help or shows its hover card.
+      const first = focusables().find((el) => !el.closest('[data-header-close-well]'));
+      placeFocus(coarsePointer() || initial === 'container' ? node : (first ?? node), {
         preventScroll: true,
       });
     }

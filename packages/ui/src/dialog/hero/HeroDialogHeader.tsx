@@ -10,7 +10,7 @@
 import { memo, useContext, type CSSProperties, type ReactNode } from 'react';
 import { SHEET_HANDLE_PX } from '../../SheetHandle';
 import { Tooltip } from '../../Tooltip';
-import { DialogCloseButton } from '../DialogCloseButton';
+import { HeaderCloseWell } from '../HeaderCloseWell';
 import { InlineDialogHeader } from '../InlineDialogHeader';
 import { DialogPhoneSheetContext, useDialogInline } from '../dialog-slot';
 import { heroCentreCap, type HeroArt } from './hero-art';
@@ -77,10 +77,12 @@ export type HeroDialogHeaderProps = {
   title: ReactNode;
   /** The line under the title: one line from `sm`, up to two on a phone (as the title), never making the band taller. */
   subtitle?: ReactNode;
-  /** The dialog's own controls, before the close. */
+  /** The dialog's own controls, before Help and the close. Never the help link: that is `help`. */
   actions?: ReactNode;
   /** The close (DialogCloseButton), last. Absent, no close. */
   onClose?: () => void;
+  /** The dialog's Help, the app's help link in its `header` look: one pill with the close (HeaderCloseWell). */
+  help?: ReactNode;
   /** A phone sheet's header: the band runs up under its grab handle. Unset, it follows the dialog it sits in. */
   underHandle?: boolean;
   /** Extra classes, e.g. `[--hero-centre-end:15rem]` for wider actions. */
@@ -97,6 +99,7 @@ export function HeroDialogHeader({
   subtitle,
   actions,
   onClose,
+  help,
   underHandle,
   className = '',
   onBack,
@@ -172,10 +175,10 @@ export function HeroDialogHeader({
           </p>
         ) : null}
       </div>
-      {actions || onClose ? (
+      {actions || help || onClose ? (
         <div className="flex shrink-0 items-center gap-2">
           {actions}
-          {onClose ? <DialogCloseButton onClick={onClose} /> : null}
+          <HeaderCloseWell help={help} onClose={onClose} />
         </div>
       ) : null}
     </div>

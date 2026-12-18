@@ -2,7 +2,7 @@
 
 import type { ComponentType, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react';
 import { ResetPositionGlyph } from './ResetPositionGlyph';
-import { HoverCard, Glyph } from '@liveworkspace/ui';
+import { HoverCard, Glyph, HeaderCloseWell } from '@liveworkspace/ui';
 
 // A panel's title.
 export function PanelTitle({ title }: { title: string }) {
@@ -20,7 +20,7 @@ export function PanelTitle({ title }: { title: string }) {
 // state stays in MovablePanel, which mounts this once per panel.
 // Made once per editor around its help-article link (the shared MovablePanel's createMovablePanel does it).
 export function createMovablePanelHeader<HelpKey extends string>(
-  HelpArticleLink: ComponentType<{ article: HelpKey }>,
+  HelpArticleLink: ComponentType<{ article: HelpKey; variant?: 'header' }>,
 ) {
   function MovablePanelHeader({
     headerRef,
@@ -71,15 +71,6 @@ export function createMovablePanelHeader<HelpKey extends string>(
           {headerActions ? (
             <div onPointerDown={(e) => e.stopPropagation()} className="flex items-center gap-1">
               {headerActions}
-            </div>
-          ) : null}
-          {/* The panel's help article (docs/specs/018-help/contextual-help-links.md), first in the chrome cluster so
-            it sits in the same spot on every panel. stopPropagation because
-            the header is the drag handle: pressing `?` must open the article,
-            not start moving the panel. */}
-          {helpArticle ? (
-            <div onPointerDown={(e) => e.stopPropagation()} className="flex items-center">
-              <HelpArticleLink article={helpArticle} />
             </div>
           ) : null}
           {onReset ? (
@@ -141,6 +132,15 @@ export function createMovablePanelHeader<HelpKey extends string>(
                 )}
               </button>
             </HoverCard>
+          ) : null}
+          {/* The panel's help article (docs/specs/018-help/contextual-help-links.md), last, in the Help pill every
+            modal, drawer and tool panel wears (close-button.md "Help and the close, one well"), the same 44px as
+            a close. stopPropagation because the header is the drag handle: pressing `?` must open the article,
+            not start moving the panel. */}
+          {helpArticle ? (
+            <div onPointerDown={(e) => e.stopPropagation()} className="flex items-center">
+              <HeaderCloseWell help={<HelpArticleLink article={helpArticle} variant="header" />} />
+            </div>
           ) : null}
         </div>
       </div>

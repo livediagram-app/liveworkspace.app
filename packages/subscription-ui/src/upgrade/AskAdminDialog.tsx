@@ -13,6 +13,7 @@ import { askAdminHeroArt } from '@liveworkspace/ui/dialog-hero-art/ask-admin';
 import { formatShortDay } from '../price';
 import type { UpgradeTarget } from '../provider/context';
 import { useBilling, useSubscription } from '../provider/hooks';
+import { ProHelp } from '../ProHelp';
 
 /** Where the request stands: not sent yet, on its way, sent (or asked already today, on that day), or refused. */
 type Sent =
@@ -118,6 +119,7 @@ export function AskAdminDialog({
             ? `Only an admin of ${teamName} can subscribe the team.`
             : 'Only a team admin can subscribe the team.'
         }
+        help={<ProHelp />}
         onClose={onClose}
       />
       <div className="flex flex-col gap-2 px-6 py-4">

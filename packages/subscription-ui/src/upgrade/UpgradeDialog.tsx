@@ -28,6 +28,7 @@ import {
   usageSource,
   type SubscribeFor,
 } from './upgrade-model';
+import { ProHelp } from '../ProHelp';
 
 const FOR_OPTIONS: readonly SegmentedOption<SubscribeFor>[] = [
   {
@@ -153,6 +154,7 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
             tone="hero"
           />
         }
+        help={<ProHelp />}
         onClose={onClose}
       />
 

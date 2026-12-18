@@ -16,7 +16,8 @@ import {
   lucideSmile,
   lucideVideo,
 } from '@liveworkspace/icons/lucide';
-import { CountBadge, DialogCloseButton, Glyph, PictureDisc, lucideGlyph } from '@liveworkspace/ui';
+import { CountBadge, Glyph, HeaderCloseWell, PictureDisc, lucideGlyph } from '@liveworkspace/ui';
+import { workbenchHelp } from '../../primitives/WorkbenchHelp';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import {
   EXPLORER_ITEM_LABEL,
@@ -285,7 +286,8 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
               {snapshot?.shareWords ? ` · ${snapshot.shareWords}` : ''}
             </p>
           </div>
-          <DialogCloseButton onClick={onClose} />
+          {/* Help and the close, one pill (close-button.md "Help and the close, one well"). */}
+          <HeaderCloseWell help={workbenchHelp('phoneApps')} onClose={onClose} />
         </div>
 
         {section ? (

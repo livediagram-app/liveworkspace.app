@@ -29,6 +29,11 @@ export function AutomationsKitProvider({
   return <KitContext.Provider value={kit}>{children}</KitContext.Provider>;
 }
 
+/** The kit where one is provided, else null: for a part also drawn outside the screen (a picker in a test). */
+export function useAutomationsKitIfAny(): AnyAutomationsKit | null {
+  return use(KitContext) ?? fallback;
+}
+
 export function useAutomationsKit(): AnyAutomationsKit {
   const kit = use(KitContext) ?? fallback;
   if (!kit) throw new Error('Automations: no kit provided (AutomationsKitProvider)');

@@ -17,6 +17,7 @@ import {
   SheetLinkIcon,
 } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { linkSheetHeroArt } from '@liveworkspace/ui/dialog-hero-art/link-sheet';
 import {
   sourceKindOf,
@@ -440,6 +441,7 @@ export function LinkSheetDialog({
         titleId={titleId}
         title="Data From a Plan"
         subtitle={`Keep this ${isTable ? 'table' : 'chart'} in step with one of your plans.`}
+        help={workbenchHelp('liveData')}
         onClose={onClose}
         underHandle
       />

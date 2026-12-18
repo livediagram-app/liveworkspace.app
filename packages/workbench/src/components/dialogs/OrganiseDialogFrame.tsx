@@ -2,7 +2,7 @@
 
 // The tab menu's organise modals' frame (each product's docs/specs/006-*/tab-folders.md "Membership UX", and Add to
 // Another File where a product has it): a centred dialog, the dialog hero header (liveworkspace/docs/specs/004-index/
-// dialog-hero-header.md: the dialog's art, its title, a line under it, the close) over a scrolling body, the same in
+// dialog-hero-header.md: the dialog's art, its title, a line under it, the Help and close pill) over a scrolling body, the same in
 // every editor.
 import { useId, type ReactNode } from 'react';
 import { useEscape } from '@liveworkspace/ui';
@@ -15,11 +15,14 @@ export function OrganiseDialogFrame({
   sub,
   onClose,
   escapeHeld = false,
+  help,
   children,
 }: {
   art: HeroArt;
   title: string;
   sub: string;
+  // Its Help: the app's help link in its `header` look (Tab Folders, Add to Another File).
+  help?: ReactNode;
   onClose: () => void;
   // Something inside holds Escape (a popover, an inline editor): it takes the press, and the dialog stays.
   escapeHeld?: boolean;
@@ -43,6 +46,7 @@ export function OrganiseDialogFrame({
         titleId={titleId}
         title={title}
         subtitle={sub}
+        help={help}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>

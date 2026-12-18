@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { bindHelpOpened } from '@liveworkspace/ui';
 import { useState } from 'react';
 import type { SettingsCategory, SettingsRow } from './model';
 import { SettingsView } from './SettingsView';
@@ -250,5 +251,20 @@ describe('SettingsView renders', () => {
     act(() => screen.getByRole('button', { name: 'bump' }).click());
     expect(counts.a).toBe(before.a);
     expect(counts.b).toBe((before.b ?? 0) + 1);
+  });
+});
+
+// Its header Help sends the one help-opened event (@liveworkspace/ui/help-opened) the app binds.
+describe('SettingsView Help', () => {
+  it('sends one help-opened event, with the Settings article’s path', () => {
+    const opened = vi.fn();
+    bindHelpOpened(opened);
+    try {
+      view();
+      fireEvent.click(screen.getByRole('link', { name: 'Learn about Settings' }));
+      expect(opened.mock.calls).toEqual([['user-interface/settings']]);
+    } finally {
+      bindHelpOpened(() => {});
+    }
   });
 });

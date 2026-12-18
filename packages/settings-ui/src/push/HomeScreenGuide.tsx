@@ -5,7 +5,7 @@
 // of where to tap on this device, worded for this browser (home-screen-guide.ts). Always three steps, so the dialog
 // keeps its height.
 import { useId, type ReactNode } from 'react';
-import { Button, Dialog, DialogFooter, GlyphDisc } from '@liveworkspace/ui';
+import { Button, Dialog, DialogFooter, GlyphDisc, HeaderHelpLink } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { homeScreenHeroArt } from '@liveworkspace/ui/dialog-hero-art/home-screen';
 import type { HomeScreenGuide as Guide, HomeScreenStep, SharePlace } from './home-screen-guide';
@@ -169,6 +169,13 @@ export function HomeScreenGuide({
         titleId={titleId}
         title="Add to Home Screen"
         subtitle={`Your ${guide.device} sends notifications only from apps on its Home Screen.`}
+        help={
+          <HeaderHelpLink
+            href="/help/account-and-data/phone-notifications/"
+            title="Learn about phone notifications"
+            description="Turning them on, on a phone or a computer, and what sends one."
+          />
+        }
         onClose={onClose}
       />
       <ol

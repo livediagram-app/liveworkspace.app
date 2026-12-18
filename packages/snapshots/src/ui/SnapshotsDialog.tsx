@@ -13,7 +13,7 @@ import { snapshotsHeroArt } from '@liveworkspace/ui/dialog-hero-art/snapshots';
 import type { SnapshotsDoor } from './door';
 import { SnapshotGlyph } from './glyphs';
 import { SnapshotRetentionNote } from './retention-note';
-import { SnapshotButton, SnapshotNotices } from './snapshot-parts';
+import { SnapshotButton, SnapshotNotices, SnapshotsHelp } from './snapshot-parts';
 import { SnapshotRow, type RowConfirm } from './SnapshotRow';
 import { useSnapshots } from './useSnapshots';
 
@@ -49,6 +49,7 @@ export function SnapshotsDialog({
         titleId={titleId}
         title="Snapshots"
         subtitle={`Save points for the whole ${door.noun}. The latest ${state.kept} are kept.`}
+        help={<SnapshotsHelp />}
         onClose={onClose}
         underHandle
       />

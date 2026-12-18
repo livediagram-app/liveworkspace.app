@@ -446,7 +446,7 @@ describe('ShareDialog', () => {
   it('starts focus on the pass level, not a header action, with Help first in the page', () => {
     renderDialog({ helpHref: (a) => `https://help.test/${a}` });
     expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Pass level: /);
-    expect(screen.getByRole('link', { name: 'Help with sharing' })).not.toBe(
+    expect(screen.getByRole('link', { name: 'Learn about sharing' })).not.toBe(
       document.activeElement,
     );
   });
@@ -495,9 +495,9 @@ describe('ShareDialog', () => {
 
   it('keeps the hover cards on Show Me and Help for keyboard focus', async () => {
     renderDialog({ helpHref: (a) => `https://help.test/${a}` });
-    const help = screen.getByRole('link', { name: 'Help with sharing' });
+    const help = screen.getByRole('link', { name: 'Learn about sharing' });
     act(() => help.focus());
-    expect(await screen.findByText('Help with sharing', { selector: ':not(a *)' })).toBeTruthy();
+    expect(await screen.findByText('Learn about sharing', { selector: ':not(a *)' })).toBeTruthy();
   });
 
   it("is titled in the app's words: Share This Plan", async () => {

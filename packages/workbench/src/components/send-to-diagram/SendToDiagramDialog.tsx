@@ -15,6 +15,7 @@ import {
 } from '@liveworkspace/index-client';
 import { Button, DialogFooter, TextInput } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { sendToDiagramHeroArt } from '@liveworkspace/ui/dialog-hero-art/send-to-diagram';
 import { workbench } from '../../bindings';
 import { useToast } from '../../hooks/ui/useToast';
@@ -239,6 +240,7 @@ export function SendToDiagramDialog({
         titleId={titleId}
         title="Send to Diagram"
         subtitle="AI draws these words as a diagram in livediagram. They stay as they are here."
+        help={workbenchHelp('sendToDiagram')}
         onClose={busy ? undefined : onClose}
       />
       <form

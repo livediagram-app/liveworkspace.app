@@ -11,6 +11,7 @@ import { StepTile } from '../glyphs';
 import { useAutomationsKit, useAutomationsOffer } from '../kit-context';
 import { TilePicker } from '../tile-picker/TilePicker';
 import { ChangeRow, PanelField } from './panel-parts';
+import { AutomationsHelp } from '../AutomationsHelp';
 
 export function ChangeTriggerField({
   kind,
@@ -58,6 +59,7 @@ export function ChangeTriggerField({
           />
           {open ? (
             <TilePicker
+              help={<AutomationsHelp />}
               title="Pick a Trigger"
               line="When should this rule run?"
               art={automationsHeroArt}

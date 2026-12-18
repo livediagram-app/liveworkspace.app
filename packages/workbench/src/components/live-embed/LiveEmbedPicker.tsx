@@ -4,6 +4,7 @@
 // (./LiveEmbedChooser) in its dialog, under its illustrated header; choosing closes it.
 import { useId } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { liveEmbedPickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/live-embed-picker';
 import { Dialog } from '../dialogs/Dialog';
 import { liveEmbedWords } from './live-embed-words';
@@ -24,6 +25,7 @@ export function LiveEmbedPicker(props: LiveEmbedChooserProps) {
         titleId={titleId}
         title={liveEmbedWords.title}
         subtitle={liveEmbedWords.subtitle}
+        help={workbenchHelp('embedFile')}
         onClose={props.onClose}
       />
       <LiveEmbedChooser {...props} />

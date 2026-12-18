@@ -51,6 +51,7 @@ import {
   type GalleryWidget,
 } from './widget-gallery';
 import { useChanged } from '../../ui/useChanged';
+import { ExplorerHelp } from '../../help-articles';
 
 export type AddStep = 'choose' | 'folder' | 'knowledge';
 
@@ -214,6 +215,7 @@ export function AddWidgetDialog({
     );
   return (
     <TilePicker
+      help={<ExplorerHelp article="home" />}
       title="Add Widget"
       line={
         line ??
@@ -374,6 +376,7 @@ function FolderStep({
         titleId={titleId}
         title={title}
         subtitle="Choose a folder in My Work or one of your teams. Its latest items show on Home."
+        help={<ExplorerHelp article="home" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -451,6 +454,7 @@ function KnowledgeStep({
         titleId={titleId}
         title={title}
         subtitle="Search its pages or ask it a question, right from Home."
+        help={<ExplorerHelp article="home" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-5 py-4">

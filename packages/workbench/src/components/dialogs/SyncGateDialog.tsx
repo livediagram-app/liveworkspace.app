@@ -4,6 +4,7 @@ import { useId, useState, type ComponentType, type ReactNode } from 'react';
 import { Button, holdDialogSlot } from '@liveworkspace/ui';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { shareOfflineHeroArt } from '@liveworkspace/ui/dialog-hero-art/share-offline';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { Dialog } from './Dialog';
 import { DialogFooter } from './DialogFooter';
 
@@ -23,7 +24,8 @@ export type SyncGateDialogProps = {
   title: string;
   // A line under the title (Share's "Saved only in this browser."); a tool's gate has none, its prompt says it.
   subtitle?: string;
-  // A help link beside the close.
+  // Its Help (the app's help link in its `header` look), in the pill with the close; Offline mode's article when
+  // absent.
   help?: ReactNode;
   promptTitle?: ReactNode;
   message: ReactNode;
@@ -74,7 +76,7 @@ export function SyncGateDialog({
         titleId={titleId}
         title={title}
         subtitle={subtitle}
-        actions={help}
+        help={help ?? workbenchHelp('offline')}
         onClose={onClose}
         underHandle
       />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useId, useMemo, useState, type ReactNode } from 'react';
-import { BackBar } from '@liveworkspace/ui';
+import { BackBar, HeaderHelpLink } from '@liveworkspace/ui';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { settingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/settings';
 import { useSettingsUiKit } from './kit';
@@ -68,7 +68,7 @@ export function SettingsView({
   // The rail's label headings (Account, Apps, Developers), each category under its `group`; absent, one plain list.
   groups?: readonly SettingsGroupHeading[];
 }) {
-  const { SearchInput, CloseButton, NoMatches } = useSettingsUiKit();
+  const { SearchInput, NoMatches } = useSettingsUiKit();
   const titleId = useId();
 
   // The category the reader chose; null is the phone's root list. Desktop reads null as "the first
@@ -146,7 +146,7 @@ export function SettingsView({
     <>
       {/* The dialog hero header (liveworkspace/docs/specs/004-index/dialog-hero-header.md): the cog and its band, the
           title (a pushed pane's category on a phone) and its line, then the This app / All switch on desktop and the
-          close. */}
+          Help and close pill (close-button.md "Help and the close, one well"). */}
       <HeroDialogHeader
         art={heroArt}
         titleId={titleId}
@@ -154,12 +154,15 @@ export function SettingsView({
         subtitle={subtitle}
         // The switch is wider than Share's buttons: the centre piece stands clear of it.
         className={switcher && !isMobile ? '[--hero-centre-end:18.5rem]' : ''}
-        actions={
-          <>
-            {switcher && !isMobile ? <div className="min-w-0 shrink">{switcher}</div> : null}
-            <CloseButton onClick={onClose} />
-          </>
+        actions={switcher && !isMobile ? <div className="min-w-0 shrink">{switcher}</div> : null}
+        help={
+          <HeaderHelpLink
+            href="/help/user-interface/settings/"
+            title="Learn about Settings"
+            description="What each setting does, and which follow you to another device."
+          />
         }
+        onClose={onClose}
       />
       {switcher && isMobile && !showBack ? (
         <div className="flex border-b border-slate-200 px-4 py-2 dark:border-slate-800 [&>*]:flex-1 [&>*>button]:flex-1">

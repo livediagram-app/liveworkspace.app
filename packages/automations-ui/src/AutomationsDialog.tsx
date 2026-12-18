@@ -14,7 +14,7 @@ import { AUTOMATION_RULES_MAX, freeRuleName } from '@liveworkspace/automations';
 import {
   Button,
   CompactEmptyState,
-  DialogCloseButton,
+  HeaderCloseWell,
   ToolFooter,
   useDialogInline,
   useMediaQuery,
@@ -76,6 +76,7 @@ import type { ListedRule, RuleBody, RuleStart } from './types';
 import { readAutomations, useAutomations } from './use-automations';
 import { useCarriedRule } from './use-carried-rule';
 import { useBusyIds } from './useBusyIds';
+import { AutomationsHelp } from './AutomationsHelp';
 
 /** A template's rule over this item, named so no rule here has its name, and what it left to pick. */
 export function templateStart(
@@ -568,7 +569,7 @@ export function AutomationsDialog({
       onDirty={setDirty}
       onBack={guard(() => onTarget({ view: 'rules' }))}
       onSaved={(rule) => onTarget({ view: 'rule', ruleId: rule.id })}
-      trailing={<DialogCloseButton onClick={close} />}
+      trailing={<HeaderCloseWell help={<AutomationsHelp />} onClose={close} />}
     />
   ) : null;
   const buttons = views.filter((v) => v.Button && !v.tab);
@@ -605,6 +606,7 @@ export function AutomationsDialog({
             />
           </WhenInline>
         }
+        help={<AutomationsHelp />}
         onClose={close}
         // The art's centre clears the wider actions when a view's button stands beside New Rule.
         className={heroClassName}
@@ -723,7 +725,7 @@ export function AutomationsDialog({
             now={now}
             phone={phone}
             onBack={() => onTarget({ view: 'rules' })}
-            trailing={<DialogCloseButton onClick={close} />}
+            trailing={<HeaderCloseWell help={<AutomationsHelp />} onClose={close} />}
           />
         </>
       ) : editing && api.data && !ruleAbsent && !phone ? (

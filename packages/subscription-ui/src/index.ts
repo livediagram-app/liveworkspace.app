@@ -35,6 +35,7 @@ export {
   upgradeTier,
 } from './limit-copy';
 export { ProNote, type ProNoteProps } from './ProNote';
+export { PRO_HELP_HREF, ProHelp } from './ProHelp';
 export { ImageLimitNotice, type ImageLimitNoticeProps } from './images/ImageLimitNotice';
 export {
   IMAGE_UPLOAD_CEILING_BYTES,

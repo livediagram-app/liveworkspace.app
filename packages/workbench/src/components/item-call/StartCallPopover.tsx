@@ -10,6 +10,7 @@ import { readCallSpaceSetting, type Item } from '@liveworkspace/index-client';
 import { Button, Dialog, ResponsivePopover, lucideGlyph } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { meetingHeroArt } from '@liveworkspace/ui/dialog-hero-art/meeting';
 import { lucidePlus, lucideSearch, lucideVideo } from '@liveworkspace/icons/lucide';
 import {
@@ -258,6 +259,7 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
             About <bdi>{source.title.trim() || `Untitled ${noun}`}</bdi>
           </>
         }
+        help={workbenchHelp('startCall')}
         onClose={closeCallChooser}
       />
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 pt-4 pb-3 sm:px-5">

@@ -19,6 +19,7 @@ import {
 import { AI_CREDIT_COSTS, isOwnerScope, usesAiCredits } from '@liveworkspace/subscription';
 import { LimitNotice, ownerViewOf, proOn, useOwnerView } from '@liveworkspace/subscription-ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { sendToKnowledgeHeroArt } from '@liveworkspace/ui/dialog-hero-art/send-to-knowledge';
 import { Button, DialogFooter, TextInput, lucideGlyph } from '@liveworkspace/ui';
 import { lucideArrowLeft, lucideSparkles } from '@liveworkspace/icons/lucide';
@@ -336,6 +337,7 @@ export function SendToKnowledgeDialog({
             ? 'Adds this answer, as written, to a page in liveknowledge. It stays as it is here.'
             : 'AI writes up these items on a page in liveknowledge. They stay as they are here.'
         }
+        help={workbenchHelp('sendToKnowledge')}
         onClose={onClose}
       />
       <div className="flex min-h-0 flex-1 flex-col">

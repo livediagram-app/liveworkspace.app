@@ -4,6 +4,7 @@
 // `workbench`, and only when it runs, never at module scope. Until then every binding has a safe
 // default, and a development build warns once that one was read early.
 
+import { bindHelpOpened } from '@liveworkspace/ui/help-opened';
 import { ZOOM_MAX } from './lib/zoom-range';
 import type { BlurWorkerLike } from './lib/page-image-blur';
 
@@ -116,6 +117,10 @@ export type WorkbenchBindings = {
    *  (`new Worker(new URL('./page-image-blur.worker.ts', import.meta.url))`), where the editor paints blurred pictures;
    *  null makes every copy on the main thread. */
   blurWorker?: () => BlurWorkerLike | null;
+  /** The telemetry id of a help path (`collaboration/snapshots`), the product help registry's helpPathTelemetryId, for
+   *  the `UI·Opened` event a shared surface's header Help sends (@liveworkspace/ui/help-opened); absent, the path's
+   *  last segment, which is every article's id but the few a registry overrides. */
+  helpPathTelemetryId?: (helpPath: string) => string;
 };
 
 /** What workbench code reads until an editor configures it: safe no-ops and `workbench:` keys. */
@@ -148,6 +153,7 @@ export const WORKBENCH_DEFAULTS: Readonly<Required<WorkbenchBindings>> = Object.
   splitViewPairPrefix: 'workbench:v2:split-view-pair:',
   splitViewFractionKey: 'workbench:v2:split-view-fraction',
   blurWorker: () => null,
+  helpPathTelemetryId: (helpPath) => helpPath.slice(helpPath.lastIndexOf('/') + 1),
 });
 
 let bound: Readonly<WorkbenchBindings> = WORKBENCH_DEFAULTS;
@@ -158,6 +164,10 @@ let warned = false;
 export function configureWorkbench(bindings: WorkbenchBindings): void {
   bound = bindings;
   configured = true;
+  // A shared surface's header Help (Snapshots, Automations, Pro, Settings, the workbench's own) sends its one
+  // `UI·Opened·<help id>` through the product's track, as the product's own help links do.
+  const helpId = bindings.helpPathTelemetryId ?? WORKBENCH_DEFAULTS.helpPathTelemetryId;
+  bindHelpOpened((helpPath) => bound.track('UI', 'Opened', helpId(helpPath)));
 }
 
 function current(): Readonly<WorkbenchBindings> {

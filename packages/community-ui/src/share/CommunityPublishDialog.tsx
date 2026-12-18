@@ -13,7 +13,15 @@ import {
   type CommunityOwnPost,
   type CommunityPostInput,
 } from '@liveworkspace/community';
-import { Button, TextInput, DialogFooter, TextArea, SwitchRow } from '@liveworkspace/ui';
+import { COMMUNITY_HELP } from '@liveworkspace/help-registry/community';
+import {
+  Button,
+  TextInput,
+  DialogFooter,
+  HeaderHelpLink,
+  TextArea,
+  SwitchRow,
+} from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { communityPublishHeroArt } from '@liveworkspace/ui/dialog-hero-art/community-publish';
 import { communityErrorCode, communityErrorMessage } from './community-errors';
@@ -151,7 +159,13 @@ export function CommunityPublishDialog({
             titleId={titleId}
             title={editing ? 'Edit Listing' : 'Share to Community'}
             subtitle="Show what you made for others to find and copy."
-            actions={host.helpLink?.({ size: 'md' })}
+            help={
+              <HeaderHelpLink
+                href={COMMUNITY_HELP.sharing.href}
+                title="Learn about sharing to the Community"
+                description="Publishing, editing or removing a post, and when one is hidden."
+              />
+            }
             onClose={closeUnlessBusy}
             underHandle
           />

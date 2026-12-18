@@ -20,6 +20,7 @@ import { ResultPill } from './RunRow';
 import { RunSteps } from './RunSteps';
 import { tookWords } from './run-words';
 import type { ListedRun, RuleBody } from './types';
+import { AutomationsHelp } from './AutomationsHelp';
 
 export type TestPhase =
   | { at: 'idle' }
@@ -104,6 +105,7 @@ export function TestRuleResult({
         titleId={titleId}
         title={title}
         subtitle={subject}
+        help={<AutomationsHelp />}
         onClose={onClose}
       />
       <div className="flex flex-col gap-3 px-6 py-5" aria-live="polite">

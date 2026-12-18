@@ -21,6 +21,7 @@ import { AI_CREDIT_COSTS, usesAiCredits } from '@liveworkspace/subscription';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { Button, DialogFooter, SparkleIcon, TextInput } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { sendToHeroArt } from '@liveworkspace/ui/dialog-hero-art/send-to';
 import { workbench } from '../../bindings';
 import { useToast } from '../../hooks/ui/useToast';
@@ -196,6 +197,7 @@ export function SendToDocumentStep({
         titleId={titleId}
         title={title}
         subtitle={`AI drafts a new ${noun.toLowerCase()} in livedocuments from what's selected.`}
+        help={workbenchHelp('sendTo')}
         onClose={busy ? undefined : onClose}
         {...(busy || made ? {} : { onBack })}
       />

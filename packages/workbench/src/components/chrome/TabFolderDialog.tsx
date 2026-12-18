@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { tabFolderHeroArt } from '@liveworkspace/ui/dialog-hero-art/tab-folder';
 import { OrganiseDialogFrame } from '../dialogs/OrganiseDialogFrame';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { TabFolderList, type TabFolderListProps } from './TabFolderList';
 
 export function AddTabToFolderDialog({
@@ -18,6 +19,7 @@ export function AddTabToFolderDialog({
       art={tabFolderHeroArt}
       title="Organise in Tab Folder"
       sub="File this tab into a folder on the tab bar. Same name means same folder."
+      help={workbenchHelp('tabFolders')}
       onClose={onClose}
       escapeHeld={escapeHeld}
     >

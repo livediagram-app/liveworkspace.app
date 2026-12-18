@@ -1,8 +1,9 @@
 'use client';
 
 // The image viewer's top bar (liveworkspace/docs/specs/006-media/image-viewer.md "What it shows"): the picture's name and
-// its place, then Zoom Out, the zoom (back to fit on a press), Zoom In, Download, Open in New Tab and Close. A phone
-// zooms with its fingers, so it keeps the name, the place, the two actions and Close.
+// its place, then Zoom Out, the zoom (back to fit on a press), Zoom In, Download, Open in New Tab, and Help and Close in
+// the dark tone of the Help and close pill (close-button.md "Help and the close, one well"). A phone zooms with its
+// fingers, so it keeps the name, the place, the two actions, Help and Close.
 import type { ReactNode } from 'react';
 import {
   lucideDownload,
@@ -10,7 +11,7 @@ import {
   lucideMinus,
   lucidePlus,
 } from '@liveworkspace/icons/lucide';
-import { DialogCloseButton } from '../dialog/DialogCloseButton';
+import { HeaderCloseWell } from '../dialog/HeaderCloseWell';
 import { lucideGlyph } from '../icons/lucide-glyph';
 import { Tooltip } from '../Tooltip';
 import { ZOOM_MAX, ZOOM_MIN, zoomPercent } from './zoom';
@@ -61,6 +62,7 @@ export function ViewerTopBar({
   onFit,
   onDownload,
   onOpenInNewTab,
+  help,
   onClose,
 }: {
   name: string;
@@ -71,6 +73,8 @@ export function ViewerTopBar({
   onFit: () => void;
   onDownload: (() => void) | undefined;
   onOpenInNewTab: (() => void) | undefined;
+  // The host app's help link in its `header` look; the pill takes it into its dark tone.
+  help?: ReactNode;
   onClose: () => void;
 }) {
   const percent = `${zoomPercent(scale)}%`;
@@ -117,7 +121,7 @@ export function ViewerTopBar({
         </BarButton>
       ) : null}
       <span className="ml-1">
-        <DialogCloseButton onClick={onClose} tone="dark" />
+        <HeaderCloseWell help={help} onClose={onClose} tone="dark" />
       </span>
     </div>
   );

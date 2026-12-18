@@ -3,6 +3,8 @@
 
 /** A picture's URL, or a loader answering one (null: it can't be shown). The loader's signal aborts when the viewer
  *  moves away from the picture or closes before it lands. */
+import type { ReactNode } from 'react';
+
 export type ViewerImageSource = string | ((signal: AbortSignal) => Promise<string | null>);
 
 export type ViewerImage = {
@@ -30,4 +32,6 @@ export type ImageViewerProps = {
   onClose: () => void;
   /** Told the index each time the picture shown changes. */
   onIndexChange?: (index: number) => void;
+  /** Its Help: the host app's help link in its `header` look, which the bar's dark Help and close pill holds. */
+  help?: ReactNode;
 };
