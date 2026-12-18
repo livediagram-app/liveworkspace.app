@@ -5,6 +5,7 @@
 // tab's (`Tab.pages`), so everyone lays out on the same ones; the sheets themselves are a view,
 // never elements. A tab from before multiple pages carries one `pageOrientation` instead, read as
 // a single page.
+import { parseBulkFields, type BulkFields } from './bulk-fields';
 import { isBoxed, type Element, type Tab } from './index';
 import {
   parsePageSides,
@@ -136,6 +137,9 @@ export type Page = {
   // Started blank (Start From Scratch on its Start From a Layout card): the card is not offered on it
   // again; its panel's Layouts still are. Absent while it may be offered.
   startedBlank?: true;
+  // A Bulk Create template's fields (docs/specs/007-editor/bulk-create.md "Fields"): element id to column name.
+  // Absent on every other page.
+  bulkFields?: BulkFields;
 };
 
 export type PageRect = { x: number; y: number; width: number; height: number };
@@ -183,9 +187,12 @@ function parsePageFields(v: unknown): Page | undefined {
     return undefined;
   const background = parseBackground(p.background);
   const name = typeof p.name === 'string' ? cutText(p.name.trim(), PAGE_NAME_MAX) : '';
+  // A Bulk Create template's fields (docs/specs/007-editor/bulk-create.md) ride with the page's own marks.
+  const bulkFields = parseBulkFields(p.bulkFields);
   const lock = {
     ...(p.locked === true ? { locked: true as const } : {}),
     ...(p.startedBlank === true ? { startedBlank: true as const } : {}),
+    ...(bulkFields ? { bulkFields } : {}),
   };
   const kindFields =
     p.kind === 'logo'
