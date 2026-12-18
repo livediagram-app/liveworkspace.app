@@ -77,6 +77,10 @@ Two questions, one at a time, picked with a segmented switch: **When** and **How
   offered wherever the plan's cards are loaded. Nothing is saved, but for **Add to Dashboard**.
 - **Offline**: a plan kept Offline keeps no history, so the tool says "Forecast Needs a Cloud Plan" and "Forecast reads the
   plan's history, which plans kept Offline don't keep.", as a flow chart does. A failed read says "Couldn't Load History" with **Try Again**.
+- **Nothing to answer**: Offline, or not enough history on a plan with no card in a done status yet (a new plan), the
+  tool shows the message alone: no scope, History or When / How Many controls and no **Add to Dashboard**, since no
+  choice could answer. The thin note then ends "Finish cards by moving them into a done column." With a done card
+  somewhere, the controls stay, as a longer history or another scope may answer.
 - **Loading**: the tool keeps its shape while the history loads (skeleton rows of the answer and the chart), never a
   spinner that changes its height.
 

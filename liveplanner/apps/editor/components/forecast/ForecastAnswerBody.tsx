@@ -24,6 +24,8 @@ const PULSE = 'animate-pulse rounded bg-slate-200/80 dark:bg-slate-700/60';
 export function forecastStateWords(
   state: ForecastState,
   windowDays: number,
+  // No history picker beside it (a plan with no finished card yet): its thin note leaves out picking a longer one.
+  noPicker = false,
 ): { title: string; line?: string } | null {
   switch (state.status) {
     case 'none':
@@ -44,7 +46,10 @@ export function forecastStateWords(
       return { title: 'Nothing left to forecast', line: 'No card here is still open.' };
     case 'thin': {
       const w = thinWords(windowDays, state.had);
-      return { title: w.title, line: `${w.line} ${w.help}` };
+      return {
+        title: w.title,
+        line: `${w.line} ${noPicker ? 'Finish cards by moving them into a done column.' : w.help}`,
+      };
     }
     case 'too-soon':
       return { title: 'Pick a date at least a week away.' };
@@ -59,8 +64,11 @@ export function ForecastAnswerBody({
   windowDays,
   by,
   width,
+  alone = false,
 }: {
   state: ForecastState;
+  // Shown with no controls around it: nothing can be answered here yet.
+  alone?: boolean;
   // No board and no card with children in the plan.
   nothing: boolean;
   windowDays: number;
@@ -90,7 +98,7 @@ export function ForecastAnswerBody({
         <span className={`h-3 w-64 ${PULSE}`} />
       </div>
     );
-  const words = forecastStateWords(state, windowDays);
+  const words = forecastStateWords(state, windowDays, alone);
   if (words || state.status !== 'ready')
     return (
       <CompactEmptyState

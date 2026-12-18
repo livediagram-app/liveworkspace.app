@@ -9,6 +9,7 @@ import { DateInput, SegmentedToggle, Select } from '@liveworkspace/ui';
 import {
   FORECAST_WINDOWS,
   forecastProjects,
+  itemStatus,
   itemTitle,
   todayNumber,
   type ForecastQuestion,
@@ -77,6 +78,19 @@ export function ForecastToolView() {
   );
   const state = useForecast({ plan, boards, settings, windowDays });
   const nothing = boards.length === 0 && projects.length === 0;
+  // Any card in a done status: with none, no history window or scope could answer, so a thin note stands alone.
+  const phases = plan?.statusPhases;
+  const anyDone = useMemo(() => {
+    if (!items || !phases) return false;
+    for (const it of items.values()) {
+      const status = itemStatus(it);
+      if (status !== undefined && phases.get(status) === 'done') return true;
+    }
+    return false;
+  }, [items, phases]);
+  // Nothing can be answered (an Offline plan, a plan with no finished card): the message alone, no controls
+  // (Work Tracker 1931 browser check).
+  const alone = nothing || state.status === 'offline' || (state.status === 'thin' && !anyDone);
 
   const scopeOptions = [
     ...(boards.length
@@ -105,7 +119,7 @@ export function ForecastToolView() {
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-forecast-tool="">
       <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
-        {nothing ? null : (
+        {alone ? null : (
           <>
             <div className="flex flex-wrap items-end gap-2">
               <div className="flex min-w-0 flex-col gap-1">
@@ -198,12 +212,13 @@ export function ForecastToolView() {
         <ForecastAnswerBody
           state={state}
           nothing={nothing}
+          alone={alone}
           windowDays={windowDays}
           by={by}
           width={392}
         />
       </div>
-      {plan?.canEdit && !nothing ? (
+      {plan?.canEdit && !alone ? (
         <AddForecastToDashboard settings={settings} windowDays={windowDays} />
       ) : null}
     </div>

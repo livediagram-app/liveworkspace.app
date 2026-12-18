@@ -244,12 +244,32 @@ describe('Forecast in Tools', () => {
       ).length,
     ).toBeGreaterThan(0);
     expect(screen.queryByText(/% likely/)).toBeNull();
+    // Cards are done somewhere, so a longer history may answer: the controls stay.
+    expect(screen.getAllByText(/or pick a longer history\./).length).toBeGreaterThan(0);
+    expect(screen.getByRole('combobox', { name: 'History window' })).toBeTruthy();
+  });
+
+  it('shows only the message on a new plan with no finished card', async () => {
+    fetchFlow.mockResolvedValue(history(0));
+    tool(planWith({ items: new Map(open.map((c) => [c.id, c])) }));
+    await screen.findByText('Not enough finished work to forecast yet');
+    expect(
+      screen.getAllByText(/this plan has 0\. Finish cards by moving them into a done column\.$/)
+        .length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'When' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add to Dashboard' })).toBeNull();
   });
 
   it('says so for an Offline plan and a failed read, with Try Again', async () => {
     fetchFlow.mockResolvedValue('offline');
     tool(planWith());
     await screen.findByText('Forecast Needs a Cloud Plan');
+    // Nothing can be answered: the message alone.
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Board' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add to Dashboard' })).toBeNull();
     cleanup();
     fetchFlow.mockRejectedValueOnce(new Error('down'));
     tool(planWith());
