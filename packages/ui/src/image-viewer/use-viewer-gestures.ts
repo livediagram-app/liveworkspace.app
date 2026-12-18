@@ -32,6 +32,9 @@ type Gestures = {
   onClose: () => void;
 };
 
+// How long after the last wheel event the picture eases again.
+const WHEEL_REST_MS = 150;
+
 type Press = { x: number; y: number; t: number; touch: boolean; view: View };
 type Pinch = { dist: number; mid: Point; view: View };
 
@@ -53,6 +56,10 @@ export function useViewerGestures({
   const lastPress = useRef<{ t: number; x: number; y: number } | null>(null);
   // How far a fitted picture has been pulled down by a finger, drawn as it follows.
   const [pull, setPull] = useState(0);
+  // Whether a finger, the mouse or the wheel is moving the picture now: it follows them directly, while a change made
+  // any other way (a button, a key, a double-press, a pull let go) eases (the stage's transition).
+  const [following, setFollowing] = useState(false);
+  const wheelRest = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The latest values, read by the wheel's own listener.
   const latest = useRef({ box, roomSize, view, setView });
   useEffect(() => {
@@ -70,8 +77,14 @@ export function useViewerGestures({
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       const { box: b, roomSize: s, view: v, setView: set } = latest.current;
+      const follow = () => {
+        setFollowing(true);
+        if (wheelRest.current) clearTimeout(wheelRest.current);
+        wheelRest.current = setTimeout(() => setFollowing(false), WHEEL_REST_MS);
+      };
       if (e.ctrlKey) {
         e.preventDefault();
+        follow();
         const r = el.getBoundingClientRect();
         const at = { x: e.clientX - (r.left + r.width / 2), y: e.clientY - (r.top + r.height / 2) };
         set(zoomAbout(v, v.scale * Math.exp(-e.deltaY * WHEEL_ZOOM_RATE), at, b, s));
@@ -79,10 +92,14 @@ export function useViewerGestures({
       }
       if (v.scale <= 1) return;
       e.preventDefault();
+      follow();
       set(clampPan({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }, b, s));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      if (wheelRest.current) clearTimeout(wheelRest.current);
+    };
   }, [room]);
 
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
@@ -90,6 +107,7 @@ export function useViewerGestures({
     const at = pointOf(e.clientX, e.clientY);
     pointers.current.set(e.pointerId, at);
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    setFollowing(true);
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()] as [Point, Point];
       pinch.current = { dist: distance(a, b), mid: midpoint(a, b), view };
@@ -143,6 +161,7 @@ export function useViewerGestures({
     if (!pointers.current.has(e.pointerId)) return;
     const at = pointOf(e.clientX, e.clientY);
     pointers.current.delete(e.pointerId);
+    if (pointers.current.size === 0) setFollowing(false);
     if (pinch.current) {
       if (pointers.current.size === 0) pinch.current = null;
       return;
@@ -179,6 +198,7 @@ export function useViewerGestures({
 
   return {
     pull,
+    following,
     handlers: {
       onPointerDown,
       onPointerMove,

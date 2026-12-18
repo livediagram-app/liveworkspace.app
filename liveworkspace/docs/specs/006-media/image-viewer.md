@@ -18,7 +18,7 @@ Explorer's file viewer (Work Tracker 1709) opens it for an image file with the s
   Tab and Close: it zooms with its fingers.
 - **Previous** and **Next**: round buttons at the stage's left and right edges, over the picture, shown when the
   viewer holds more than one picture. The first picture has no Previous and the last no Next: the list does not wrap.
-- **While a picture loads**: a spinner at the stage's centre; once it has loaded it fades in (150 ms, none with
+- **While a picture loads**: a spinner at the stage's centre; once it has loaded it fades in (200 ms, none with
   reduced motion). A picture that can't be shown (it failed to load, or its loader answered none) shows a picture
   glyph and "This image can't be shown" in its place; its neighbours still work, and Download and Open in New Tab
   stay (the original may still be readable where the display copy was not).

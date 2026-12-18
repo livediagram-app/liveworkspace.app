@@ -60,7 +60,7 @@ export function ViewerStage({
   const [drawn, setDrawn] = useState<{ key: string; state: 'ready' | 'failed' } | null>(null);
   const state = drawn?.key === image.key ? drawn.state : null;
   const box = natural ? fitSize(natural, roomSize) : { width: 0, height: 0 };
-  const { pull, handlers } = useViewerGestures({
+  const { pull, following, handlers } = useViewerGestures({
     room,
     box,
     roomSize,
@@ -110,13 +110,15 @@ export function ViewerStage({
               setDrawn({ key: image.key, state: 'failed' });
             }}
             data-viewer-image=""
-            className={`max-h-full max-w-full transition-opacity duration-150 ease-out will-change-transform motion-reduce:transition-none ${
+            className={`max-h-full max-w-full transition-[opacity,transform] duration-200 ease-out will-change-transform motion-reduce:transition-none ${
               state === 'ready' ? 'opacity-100' : 'opacity-0'
             }`}
             style={{
               ...(natural && box.width > 0 ? { width: box.width, height: box.height } : null),
               transform: `translate(${view.x}px, ${view.y + pull}px) scale(${view.scale})`,
-              transition: pull ? 'none' : undefined,
+              // Under a finger, the mouse or the wheel it follows at once; otherwise it eases (a zoom button, a key, a
+              // double-press, a pull let go springing back).
+              transition: following || pull ? 'none' : undefined,
             }}
           />
         ) : null}

@@ -57,7 +57,7 @@ relative to the repository root.
 - An empty `images` closes at once (`onClose` in an effect) and draws nothing.
 - `useViewerSource`: a string `src` is shown as is; a loader is called with a fresh `AbortController`'s signal,
   aborted when the picture changes or the viewer closes; its URL is handed to `release` on the same occasions (or at
-  once when it lands after). The `<img>` reports `load` (state `ready`: opacity 1 over 150 ms) or `error` (state
+  once when it lands after). The `<img>` reports `load` (state `ready`: opacity 1 over 200 ms; a zoom by a button, a key or a double-press eases its transform over the same, while a finger, the mouse or the wheel moves it directly) or `error` (state
   `missing`).
 - The neighbours (`i - 1`, `i + 1`) are preloaded once the shown picture is `ready`: their loader is called and its
   URL released straight away (the host's cache keeps the bytes).
