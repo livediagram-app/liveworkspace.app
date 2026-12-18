@@ -258,7 +258,7 @@ describe('ImageViewer zoom and actions', () => {
 
   it('takes keys and Escape pressed inside it, which its own onKeyDown keeps from the document', async () => {
     const onClose = vi.fn();
-    const outside = vi.fn();
+    const outside = vi.fn<(key: string) => void>();
     const onDocumentKey = (e: KeyboardEvent) => outside(e.key);
     document.addEventListener('keydown', onDocumentKey);
     render(<ImageViewer images={pictures(2)} start={0} onClose={onClose} />);

@@ -79,7 +79,7 @@ relative to the repository root.
 
 ## Presentation
 
-- Root: `fixed inset-0 flex flex-col bg-slate-950/[0.96] text-white`, `animate-fade-in`; dark in both appearances
+- Root: `fixed inset-0 flex flex-col bg-slate-950 text-white`, `animate-fade-in`; dark in both appearances
   (spec), so its classes carry no `dark:` pair.
 - Top bar: `absolute inset-x-0 top-0 h-14` on `bg-gradient-to-b from-slate-950/80 to-transparent`; buttons
   `size-10` (`pointer-coarse:size-11`), `rounded-full`, `text-white/85 hover:bg-white/10`, focus

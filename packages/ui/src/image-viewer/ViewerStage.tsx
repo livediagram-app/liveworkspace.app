@@ -81,7 +81,7 @@ export function ViewerStage({
         // A press on the ground beside the picture's room (the arrows' margins) closes, as one in the room beside the
         // picture does.
         onClick={onClose}
-        className="absolute inset-0 bg-slate-950/[0.96] transition-opacity duration-200 motion-reduce:transition-none"
+        className="absolute inset-0 bg-slate-950 transition-opacity duration-200 motion-reduce:transition-none"
         style={
           pull ? { opacity: Math.max(0.2, 1 - pull / PULL_FADE_PX), transition: 'none' } : undefined
         }
