@@ -951,11 +951,27 @@ Explorer does.
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.
 - **Done.** "Your project is ready." with **Open Folder** (the Explorer at the folder, `/explorer/folder?id=<id>`) and
   each part's Open (its app's item address), and **Start Another**, which brings the setup back.
-- **Partly done.** "Some of your project couldn't be made." over the rows, with **Retry** (the same kit, role and
-  folder; only what is missing is made) and **Remove Files** (asks once, in place: "Delete the files this
-  made? This can't be undone." Delete Them, Cancel; then the setup comes back). A run that made nothing at all
-  ("Couldn't start your project.") offers Try Again alone, and its empty folder is taken back at once, so Try Again
-  is a new run ([kits.md](../004-index/kits.md) "When part of it fails").
+- **Partly done.** A rose status disc leads "Some of your project couldn't be made." on the card, which stays white
+  (no red wash), and a line under it counts what was made and what Retry does: "3 of 4 files made in "Checkout
+  Revamp". Retry makes only what's missing." (a long name wraps at whole words in the line; the title never
+  changes). Then **Retry** (the same kit, role and folder; only what is missing is made) and **Remove Files**.
+- **Remove Files asks once, in place.** The actions row becomes a quiet confirm panel where it stood (sliding and
+  growing in; reduced motion swaps at once): a bin mark, the heading "Delete the 3 files this made?" ("Delete the
+  file this made?" for one), the files named in a line ("Launch Plan, Architecture and Design Doc go for good, with
+  their 6 connections.") and as chips with their logos, then **This can't be undone.** in bold. **Cancel** and
+  **Delete 3 Files** ("Delete File") sit on one row, right-aligned; on a phone they share the row in halves. Delete
+  is the site's filled primary button (slate 900, white in dark), not red: a delete is never red (the Destructive
+  Actions rule). Opening moves focus to the panel's heading (`tabindex="-1"`), so Enter presses nothing and Delete is
+  never the default; Tab reaches Cancel, then Delete; Escape cancels and puts focus back on Remove Files.
+  - **Deleting.** The heading reads "Deleting the 3 files…", Delete is busy (`aria-busy`, a spinner, "Deleting…",
+    keeping focus) and Cancel disabled; the made tiles and the connections spin ("Deleting…"), and an indeterminate
+    bar runs along the panel's foot (one request, so no count).
+  - **Refused.** The reason, in words, as an alert inside the panel, and both buttons back.
+  - **Deleted.** The setup comes back and the page's toast says what went: "Deleted the 3 files from "Checkout
+    Revamp"."
+- **Nothing made.** A run that made nothing at all ("Couldn't start your project.", with the same disc and "None of
+  the 4 files could be made. Try Again starts afresh.") offers Try Again alone, and its empty folder is taken back at
+  once, so Try Again is a new run ([kits.md](../004-index/kits.md) "When part of it fails").
 - **A refused run** (the network, the index) leaves the setup as it was with the reason under Create, in words. Too
   many runs in a minute (the index's `429 rate_limited`) reads "You've started a lot of projects in the last minute.
   Wait a minute, then try again."

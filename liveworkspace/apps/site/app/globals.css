@@ -89,6 +89,24 @@
   }
 }
 
+/* Start a Project's Remove Files panel slides and grows in where the actions were (components/kits/KitRunCard.tsx),
+ * and its bar runs along the foot while the files go. */
+@keyframes kit-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes kit-busy-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
 @keyframes row-in {
   from {
     opacity: 0;
