@@ -912,7 +912,14 @@ The site sends its own telemetry through `@liveworkspace/telemetry-client` (`lib
 | root guards (`appearance-guard`, `dark-pair-guard`, `hover-tie-guard`, `package-reach-guard`, `optical-guard`, `touch-target-guard`, `trusted-types-guard`, `motion-budget`, `asset-prefix`, `cache-headers`) and `e2e/trusted-types.spec.ts` | 10       | site-wide rules: themes, dark pairs across stylesheets, optics, touch targets, Trusted Types, motion, the asset prefix and its caching |
 | `packages/sites`, `packages/account-menu`, `packages/settings-ui`                                                                                                                                                                             | the rest | the shared pieces the site renders                                                                                                     |
 
-132 test files:
+Every render is unmounted after its test: `vitest.config.ts` loads `@liveworkspace/vitest-config/react-cleanup`, the
+setup file every other workspace that renders loads, which calls Testing Library's `cleanup` in an `afterEach` (the
+repo runs with `globals: false`, so Testing Library does not register it itself). Without it a page test that renders
+the Header left its React root mounted, and the lazy `SiteRail` chunk (`components/LazySiteRail.tsx`) could arrive
+after Vitest had torn jsdom down, so React's scheduler retried the render with no `window` and the run failed with
+every test green. `vitest.setup.test.tsx` is the deterministic guard on that wiring.
+
+133 test files:
 
 - `liveworkspace/apps/site/app/error.test.tsx`
 - `liveworkspace/apps/site/app/first-load-lazy.test.ts`
@@ -1033,6 +1040,7 @@ The site sends its own telemetry through `@liveworkspace/telemetry-client` (`lib
 - `liveworkspace/apps/site/optical-guard.test.ts`
 - `liveworkspace/apps/site/touch-target-guard.test.ts`
 - `liveworkspace/apps/site/trusted-types-guard.test.ts`
+- `liveworkspace/apps/site/vitest.setup.test.tsx`
 - `packages/sites/src/app-origins.test.ts`
 - `packages/sites/src/explorer.test.ts`
 - `packages/sites/src/index.test.ts`
