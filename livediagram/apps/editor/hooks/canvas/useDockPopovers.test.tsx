@@ -8,7 +8,7 @@ vi.mock('@/lib/telemetry', () => ({
   track: (...a: Parameters<typeof trackMock>) => trackMock(...a),
 }));
 
-const { useDockPopovers } = await import('./useDockPopovers');
+const { useDockPopovers, trackDockPanelOpened } = await import('./useDockPopovers');
 
 const button = () => document.createElement('button');
 
@@ -17,26 +17,25 @@ const button = () => document.createElement('button');
 describe('useDockPopovers panel-open telemetry', () => {
   beforeEach(() => trackMock.mockReset());
 
-  it('counts a Layers and a Collaborate open through the popover path', () => {
+  it('counts a Collaborate open through the popover path', () => {
     const { result } = renderHook(() => useDockPopovers({ current: null }));
-    act(() => result.current.handleDockButtonClick('layers', button()));
     act(() => result.current.handleDockButtonClick('collaborate', button()));
-    expect(trackMock.mock.calls).toEqual([
-      ['Layer', 'Opened', 'Panel'],
-      ['UI', 'Opened', 'Collaborate'],
-    ]);
+    expect(trackMock.mock.calls).toEqual([['UI', 'Opened', 'Collaborate']]);
   });
 
-  it('counts a Tidy Up open (docs/specs/008-canvas/layout-cleanup.md "Telemetry")', () => {
-    const { result } = renderHook(() => useDockPopovers({ current: null }));
-    act(() => result.current.handleDockButtonClick('tidy-up', button(), true));
-    expect(trackMock.mock.calls).toEqual([['UI', 'Opened', 'TidyUp']]);
+  it('counts the tools drawn inside Tools as they open (docs/specs/008-canvas/layout-cleanup.md "Telemetry")', () => {
+    trackDockPanelOpened('layers');
+    trackDockPanelOpened('tidy-up');
+    expect(trackMock.mock.calls).toEqual([
+      ['Layer', 'Opened', 'Panel'],
+      ['UI', 'Opened', 'TidyUp'],
+    ]);
   });
 
   it('does not count a close', () => {
     const { result } = renderHook(() => useDockPopovers({ current: null }));
-    act(() => result.current.handleDockButtonClick('layers', button()));
-    act(() => result.current.handleDockButtonClick('layers', button()));
+    act(() => result.current.handleDockButtonClick('collaborate', button()));
+    act(() => result.current.handleDockButtonClick('collaborate', button()));
     expect(trackMock).toHaveBeenCalledOnce();
     expect(result.current.activeDockPanel).toBeNull();
   });

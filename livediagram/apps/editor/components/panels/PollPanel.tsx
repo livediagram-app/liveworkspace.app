@@ -40,6 +40,7 @@ export function PollPanel({
   popoverAnchor,
   onPopoverClose,
   dismissOnOutside = true,
+  inTools = false,
 }: {
   poll: LivePoll;
   answers: Map<string, string | null>;
@@ -56,6 +57,8 @@ export function PollPanel({
   // False while the activity runs on a desktop: only the button closes it
   // (docs/specs/012-collaboration/session-tools.md "The Session strip").
   dismissOnOutside?: boolean;
+  // Drawn inside the footer's Tools as its session tool (docs/specs/012-collaboration/session-tools.md).
+  inTools?: boolean;
 }) {
   const { rows, textAnswers, answered, skipped } = tallyPoll(poll, answers);
 
@@ -70,6 +73,7 @@ export function PollPanel({
       popoverOpen
       popoverAnchor={popoverAnchor}
       asPopover
+      inTools={inTools}
       popoverWidth="w-72"
       dismissOnOutside={dismissOnOutside}
       onPopoverClose={onPopoverClose}

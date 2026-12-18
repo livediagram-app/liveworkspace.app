@@ -36,12 +36,15 @@ export function TidyUpPopover({
   empty,
   anchor,
   onClose,
+  inTools = false,
 }: {
   actions: TidyUpActions;
   // The active tab has nothing on it.
   empty: boolean;
   anchor?: DockAnchor;
   onClose: () => void;
+  // Drawn inside the footer's Tools as the Tidy tool (docs/specs/008-canvas/layout-cleanup.md), whose Escape is Tools'.
+  inTools?: boolean;
 }) {
   const { run, preview, endPreview, blocked, assess } = actions;
   const inert = blocked || empty;
@@ -59,15 +62,16 @@ export function TidyUpPopover({
   // on a tile, and pointerleave does not fire on unmount.
   useRevertOnUnmount(endPreview);
 
-  // Escape closes it, like the menus it sits beside.
+  // Escape closes it, like the menus it sits beside (inside Tools, Tools takes Escape: back to its list).
   const onCloseRef = useLatest(onClose);
   useEffect(() => {
+    if (inTools) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onCloseRef]);
+  }, [onCloseRef, inTools]);
 
   const choose = (kind: CleanupKind) => {
     // End the preview FIRST: its revert and the command's commit are two updaters in one React batch,
@@ -105,6 +109,7 @@ export function TidyUpPopover({
       popoverOpen
       popoverAnchor={anchor}
       asPopover
+      inTools={inTools}
       popoverWidth="w-96"
       dismissOnOutside
       onPopoverClose={onClose}

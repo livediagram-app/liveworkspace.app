@@ -21,9 +21,6 @@ const POPOVER_WIDTHS: Partial<Record<string, number>> = {
   layers: 352,
   // CardTypesPanel's `sm:w-[34rem]`, two types to a row.
   'card-types': 544,
-  // The Session strip's popovers, `w-72` each (docs/specs/012-collaboration/session-tools.md).
-  'session-timer': 288,
-  'session-vote': 288,
   // The Tidy Up popover's `w-80`: two tiles to a row (docs/specs/008-canvas/layout-cleanup.md).
   'tidy-up': 320,
   // The Explorer's `w-[60rem]`: its rail beside a pane (docs/specs/013-workspace/explorer-structure.md).
@@ -40,18 +37,19 @@ export type DockPanel =
   | 'collaborate'
   | 'card-types'
   | 'plan-trash'
-  // The Session strip's Timer and Vote (docs/specs/012-collaboration/session-tools.md "The Session strip").
-  | 'session-timer'
-  | 'session-vote'
   // Diagram mode's Tidy Up popover (docs/specs/008-canvas/layout-cleanup.md "The Tidy Up button").
   | 'tidy-up';
 
 export type { DockAnchor };
 
+// The session tools' Timer and Vote, which open inside the footer's Tools (docs/specs/012-collaboration/session-tools.md
+// "The Session strip"), their views drawn there by useCanvasChromePanels.
+export type ToolsPanel = 'session-timer' | 'session-vote';
+
 // The panel-open counts (docs/specs/017-telemetry/telemetry.md) for panels that open as a popover over
 // their cluster button. Only on the open transition: re-opening the panel already showing is not a
 // new open.
-function trackDockPanelOpened(id: DockPanel): void {
+export function trackDockPanelOpened(id: DockPanel | ToolsPanel): void {
   if (id === 'layers') track('Layer', 'Opened', 'Panel');
   else if (id === 'collaborate') track('UI', 'Opened', 'Collaborate');
   else if (id === 'card-types') track('Plan', 'Opened', 'CardTypes');

@@ -152,11 +152,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // Draw mode trades the palette, the strip and the theme controls for its
   // dock (docs/specs/023-draw-mode/draw-mode.md "What a whiteboard shows").
   const whiteboard = props.editorMode === 'draw';
-  // The Vote button, which a starting results walkthrough opens for whoever drives it.
-  const voteButtonRef = useVoteReviewOpener(!!props.voteReview?.canControl, {
-    activeDockPanel,
-    handleDockButtonClick,
-  });
+  // The Vote button, which a starting results walkthrough opens Tools at Vote from, for whoever drives it.
+  const voteButtonRef = useVoteReviewOpener(!!props.voteReview?.canControl);
   // The palette strip: an editor's (not read-only), never on a whiteboard, which has its dock; or a Participant's
   // (docs/specs/013-workspace/share-roles.md), on every mode, since it has no dock.
   const paletteShown = (!readOnly && !whiteboard) || !!props.participantPalette;
@@ -334,8 +331,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
       <TopCenterChrome {...props} dockOnTop={dockOnTop} />
 
       {/* The menu button (docs/specs/007-editor/toolbar-layout.md) opens the Explorer as a popover
-          (zen hides it, the welcome flow doesn't), and Layers opens as a popover over its cluster
-          button. */}
+          (zen hides it, the welcome flow doesn't); Layers is drawn inside Tools (docs/specs/006-document/layers.md). */}
       {!zenMode ? (
         <>
           {explorerEl}
@@ -347,7 +343,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {zenMode ? null : collaborateEl}
       {tidyUpPopoverEl}
       {magnifierPopoverEl}
-      {/* The Session strip's popover, in Zen too, as its strip is (docs/specs/012-collaboration/session-tools.md). */}
+      {/* The session tools' views in Tools, in Zen too, as their pinned buttons are
+          (docs/specs/012-collaboration/session-tools.md). */}
       {sessionPopoverEl}
       {paletteShown ? (
         <ToolbarPalette

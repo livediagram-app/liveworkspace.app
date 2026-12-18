@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The session tools' popovers in Zen (docs/specs/012-collaboration/session-tools.md "The Session strip";
 // liveworkspace/docs/specs/004-index/footer-tools-menu.md "Zen"): Zen keeps Timer, Vote and Poll pinned, so pressing
-// one opens its popover there too, as it does outside Zen.
+// one opens its view inside Tools there too, as it does outside Zen. The open tool is Tools' (`useToolView`); here a
+// stub says which is open and draws the portal's body in place.
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -26,13 +27,25 @@ vi.mock('./usePaletteChrome', () => ({
 }));
 vi.mock('./useCanvasToolPanels', () => ({ useCanvasToolPanels: () => ({}) }));
 
+let openTool: string | null = null;
+vi.mock('@liveworkspace/workbench/components/chrome/tool-view-portal', () => {
+  const ctx = { back: () => {}, close: () => {}, sheet: false, nest: () => {} };
+  return {
+    useToolView: (id: string) => (id === openTool ? { ctx } : null),
+    useToolViewOpen: (id: string) => id === openTool,
+    ToolViewPortal: ({ id, children }: { id: string; children: (c: typeof ctx) => ReactNode }) =>
+      id === openTool ? children(ctx) : null,
+  };
+});
+
 import { useCanvasChromePanels } from './useCanvasChromePanels';
 
 afterEach(cleanup);
 
 function Chrome({ zen, segment }: { zen: boolean; segment: string | null }) {
+  openTool = segment;
   const props = {
-    activeDockPanel: segment,
+    activeDockPanel: null,
     activeDockAnchor: null,
     setActiveDockPanel: () => {},
     setActiveDockAnchor: () => {},
