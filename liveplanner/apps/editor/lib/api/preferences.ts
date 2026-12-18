@@ -8,6 +8,7 @@
 // The shape is opaque to the api-client by design: UserPreferences lives in
 // apps/editor/lib/user-preferences.ts as the authoritative type, and is marshalled as a plain Record
 // so adding a flag never needs an api-schema change.
+import { hasCaller } from '@liveworkspace/workbench/lib/api/core';
 import { API_BASE, apiHeaders, apiFetch } from './core';
 
 // The server's preferences, `'local'` when it keeps none (they live in this browser), or null when
@@ -16,9 +17,11 @@ export async function apiGetPreferences(
   ownerId: string,
 ): Promise<Record<string, unknown> | 'local' | null> {
   try {
-    const res = await apiFetch(`${API_BASE}/preferences`, {
-      headers: await apiHeaders(ownerId),
-    });
+    // Nobody's to read them for: a link visitor with no identity (an Embed in a frame) keeps the browser's copy and
+    // asks nothing, rather than being answered 400 auth_required.
+    const headers = await apiHeaders(ownerId);
+    if (!hasCaller(headers)) return null;
+    const res = await apiFetch(`${API_BASE}/preferences`, { headers });
     if (!res.ok) return null;
     const body = (await res.json()) as { prefs?: unknown };
     if (body.prefs === null) return 'local';
@@ -40,9 +43,12 @@ export async function apiPutPreferences(
   patch: Record<string, unknown>,
 ): Promise<PreferencesSaveResult> {
   try {
+    const headers = await apiHeaders(ownerId, { body: true });
+    // Nobody's to keep them for: the browser's copy stays, and nothing is sent.
+    if (!hasCaller(headers)) return 'local';
     const res = await apiFetch(`${API_BASE}/preferences`, {
       method: 'PUT',
-      headers: await apiHeaders(ownerId, { body: true }),
+      headers,
       body: JSON.stringify({ prefs: patch }),
       // A patch is at most a few KB (PREFERENCES_BODY_MAX), and the save the page sends as it closes
       // (lib/preferences-sync flushPreferences) must outlive the page.
