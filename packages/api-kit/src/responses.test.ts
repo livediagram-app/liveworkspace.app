@@ -151,14 +151,15 @@ describe('signInRequired', () => {
 });
 
 describe('missingAuth', () => {
-  it('returns a 400 naming every identity a caller may send', async () => {
+  it('returns a 400 auth_required naming every identity a caller may send', async () => {
     // The message text is load-bearing for developer debugging: it names every Bearer the api accepts, so the
     // caller can tell which one they're missing. Asserting the substrings rather than exact equality keeps room
     // for future polish.
     const res = missingAuth();
     expect(res.status).toBe(400);
     const body = (await readJson(res)) as { error: string; message: string };
-    expect(body.error).toBe('bad_request');
+    // Its own token, apart from a malformed body's `bad_request`, so the editors' error telemetry can tell them apart.
+    expect(body.error).toBe('auth_required');
     expect(body.message).toContain('account access token');
     expect(body.message).toContain('guest token');
     expect(body.message).toContain('API token');
