@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
-import {
-  mentionTokens,
-  namesOf,
-  readPurgeNames,
-  scrubMentions,
-  scrubThreadMentions,
-} from './account-purge-names';
+import { namesOf, readPurgeNames, scrubThreadMentions } from './account-purge-names';
 import { h, useHarness } from './test-support';
 
 // A closed account's name where no id stands beside it (Work Tracker 1947): the pieces account-purge.test.ts runs
@@ -25,35 +18,6 @@ describe('readPurgeNames', () => {
     expect(readPurgeNames(null)).toBeNull();
     expect(readPurgeNames(['ok', 3])).toBeNull();
     expect(readPurgeNames(Array.from({ length: 9 }, (_, i) => `n${i}`))).toBeNull();
-  });
-});
-
-describe('scrubMentions', () => {
-  const tokens = mentionTokens(['Ada Lovelace', 'Al']);
-
-  it('replaces whole mentions by name and by handle, and nothing that only starts the same', () => {
-    expect(
-      scrubMentions(
-        '@Ada Lovelace, @ada-lovelace: see @al and @Al. Not @alice, @al-2, @Ada Lovelaces, ada@al.com or al@x',
-        tokens,
-      ),
-    ).toBe(
-      '@Deleted account, @deleted-account: see @deleted-account and @Deleted account. Not @alice, @al-2, @Ada Lovelaces, ada@al.com or al@x',
-    );
-  });
-
-  it('leaves text with no mention, or nothing to look for, as it is', () => {
-    expect(scrubMentions('no mention here', tokens)).toBe('no mention here');
-    expect(scrubMentions('@Ada Lovelace', [])).toBe('@Ada Lovelace');
-    expect(mentionTokens(['***'])).toEqual([{ text: '@***', becomes: '@Deleted account' }]);
-  });
-
-  it('stays linear on a long run of near misses', () => {
-    const long = mentionTokens(['a'.repeat(120), 'b'.repeat(120)]);
-    const text = `@${'a'.repeat(119)}`.repeat(2_000) + '@'.repeat(50_000);
-    const started = cpuNowMs();
-    expect(scrubMentions(text, long)).toBe(text);
-    expect(cpuNowMs() - started).toBeLessThan(cpuBudgetMs(500));
   });
 });
 

@@ -8,14 +8,11 @@
 // own rows keep beside their id: a thread's latest author, an action given to or by them, an event they did.
 
 import { ANONYMISED_NAME } from '@liveworkspace/index-app';
-import { mentionHandle } from '@liveworkspace/model-core/comment-mentions';
+import { mentionTokens, scrubMentions } from '@liveworkspace/model-core/comment-mentions';
 
 // The most names one purge looks for, and the longest (a profile's name is up to 120 characters).
 export const PURGE_NAMES_MAX = 8;
 export const PURGE_NAME_MAX = 120;
-// What a mention of them reads instead: the name the apps use, and its handle.
-const MENTION_NAME = `@${ANONYMISED_NAME}`;
-const MENTION_HANDLE = `@${mentionHandle(ANONYMISED_NAME)}`;
 
 type Db = D1Database;
 export type NameBudget = { deadline: number; calls: number };
@@ -120,49 +117,6 @@ export function callNameStatements(
   ];
 }
 
-type Token = { text: string; becomes: string };
-
-// What an `@` mention of them looks like in text: `@<name>` and `@<handle>`, longest first, so a longer one that
-// starts the same is tried before a shorter.
-export function mentionTokens(names: readonly string[]): Token[] {
-  const tokens = new Map<string, string>();
-  for (const name of names) {
-    tokens.set(`@${name}`, MENTION_NAME);
-    const handle = mentionHandle(name);
-    if (handle) tokens.set(`@${handle}`, MENTION_HANDLE);
-  }
-  return [...tokens]
-    .map(([text, becomes]) => ({ text, becomes }))
-    .sort((a, b) => b.text.length - a.text.length);
-}
-
-// A character that carries a name or handle on: a match followed by one is part of a longer name, and is left.
-const continuesName = (ch: string | undefined): boolean =>
-  ch !== undefined && (ch === '-' || ch === '_' || /[\p{L}\p{N}]/u.test(ch));
-
-/** The text with every whole mention of them replaced. One pass left to right, no regular expression: at each `@` that
- *  starts a word, the first token (longest first) that starts there and ends on a boundary. */
-export function scrubMentions(text: string, tokens: readonly Token[]): string {
-  if (tokens.length === 0 || !text.includes('@')) return text;
-  let out = '';
-  let from = 0;
-  let at = text.indexOf('@');
-  while (at !== -1) {
-    // An `@` inside a word (an address, `a@b`) starts no mention.
-    const hit =
-      !continuesName(text[at - 1]) &&
-      tokens.find((t) => text.startsWith(t.text, at) && !continuesName(text[at + t.text.length]));
-    if (hit) {
-      out += text.slice(from, at) + hit.becomes;
-      from = at + hit.text.length;
-      at = text.indexOf('@', from);
-    } else {
-      at = text.indexOf('@', at + 1);
-    }
-  }
-  return out + text.slice(from);
-}
-
 type ThreadText = {
   app: string;
   item_id: string;
@@ -181,7 +135,10 @@ export async function scrubThreadMentions(
   names: readonly string[],
   chunk: number,
 ): Promise<boolean> {
-  const tokens = mentionTokens(names);
+  const tokens = mentionTokens(
+    names.map((name) => ({ name })),
+    ANONYMISED_NAME,
+  );
   if (tokens.length === 0) return true;
   let after: [string, string, string, string] = ['', '', '', ''];
   for (;;) {
