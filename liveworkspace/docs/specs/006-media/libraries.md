@@ -80,6 +80,22 @@ opens the Library's body in the strip's popover, as Search opens its own; openin
 livedocuments and livedesign alike. In the Palette panel, where every category is a row, the Library stays its last
 row (`libraryLast`, `packages/workbench/src/components/palette/library-last.ts`).
 
+**Only when something is saved** (Work Tracker 1920, owner 2026-12-18: "I don't want the library button to show in the
+palette unless there's something saved to actually show"). The palette offers the Library (its button beside Search,
+its row in the Palette panel) only while it holds an item this app can place: one of the person's own, or one in a
+team's library of theirs. livediagram's own shape libraries count, as they are Personal items. Items this app can't
+place (another app's kinds, counted in `hidden`, and the kinds it keeps apart, such as livedocuments' saved Page
+Designs) don't: when they are all there is, this app shows no entry. An empty Library can do nothing, so its entry would
+only be clutter. **Save to Library** on the selection's toolbar is untouched, so the first item is saved with no entry
+in sight, and the entry appears as the save lands (the provider asks for the list again after each save, rename or
+delete, with no reload of the page). Deleting the last item takes it away again. To know, the list loads with the
+palette (`useLibraryHasItems`, `packages/workbench/src/components/library/useLibraryHasItems.ts`): one ask per editor
+session rather than none until the Library first opens. Until it answers nothing is offered, so the entry never shows
+and then goes. A teammate's save reaches a person when they come back to the window (a focus, or the tab shown again),
+at most once every 30 seconds (`REFRESH_GAP_MS`): the Library has no live channel, and asking on every focus would be a
+request per alt-tab. An editor with no Library (a document kept only in this browser) offers none, as before; there
+livediagram's My shapes still shows when a shape library holds a shape.
+
 ## Kinds an app lacks
 
 Apps share most element kinds but not all (livediagram has event storming notes, livedesign has wireframe parts). Each

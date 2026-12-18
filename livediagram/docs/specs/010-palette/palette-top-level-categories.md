@@ -7,7 +7,7 @@ Status: shipped
 A flattening of the palette's category structure.
 
 In Diagram and Workshop the strip now shows these categories as a **category bar**, each opening a
-flyout of its tiles, with no Popular, names that say what is inside, Text and Pen apart, and Workshop's session tools gathered
+flyout of its tiles, with no Popular, names that say what is inside, Text and Draw apart, and Workshop's session tools gathered
 into Session ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)). The bands below are the bar's
 dividers there.
 
@@ -45,7 +45,7 @@ tools plus Frame). The **User / actor** tile was deleted outright; see below.
 | Band            | Categories                                                                                                                                                                                                                                                             |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | _(no heading)_  | Popular, full width                                                                                                                                                                                                                                                    |
-| **Common**      | Shapes, My shapes (the Library; else only with a [shape library](../013-workspace/shape-libraries.md) to place), Text, Pen                                                                                                                                             |
+| **Common**      | Shapes, My shapes (the Library, once it holds an item; else only with a [shape library](../013-workspace/shape-libraries.md) to place), Text, Draw                                                                                                                     |
 | **Structure**   | Diagrams (Diagram; [Concept graphics](../009-elements/concept-graphics.md) among them), Containers (Diagram, Workshop), Event Storming (on an event-storming board only); Components is in the catalogue but on no mode's strip, and the device frames are Search only |
 | **Decorate**    | Icons (with its Icons, Tech, Brands and Stickers sides), Media                                                                                                                                                                                                         |
 | **Dynamic**     | Data (Workshop)                                                                                                                                                                                                                                                        |
@@ -56,24 +56,26 @@ tools plus Frame). The **User / actor** tile was deleted outright; see below.
 First-run testing found the bar's names did not say what they held: **Concepts** hid the mind nodes, org charts,
 flowcharts and the Sankey, some of the product's most distinctive elements, behind a word a newcomer would not try;
 **Layout** and **Write** were vague; and **Draw** named both a category and a mode of the switch beside the strip. Each
-category is now named for its contents, as few words as that takes (Work Tracker 1641). A name shows once on screen,
-and never beside the mode switch's own. The category ids, which persist in the strip's state, palette layouts and
+category is now named for its contents, as few words as that takes (Work Tracker 1641). A name shows once on screen.
+Draw came back (Work Tracker 1921, owner 2026-12-18: "there's a category called pen, it really should be called
+draw"): the mode switch's chip names the mode in use, and the bar shows only in Diagram and Workshop, so the category's
+Draw never sits beside the mode's; where a line names both it says which ("the Draw category", "Draw mode"). The category ids, which persist in the strip's state, palette layouts and
 telemetry, are unchanged; only the label, the blurb and the group names move.
 
-| Was (id)              | Now            | Why                                                                                                          |
-| --------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
-| Concepts (`concepts`) | **Diagrams**   | It holds the diagrams: the structures that grow as you type, then the layers, funnels, cycles and the Sankey |
-| Layout (`layout`)     | **Containers** | Lanes, frames, stacks, boundaries and tables lead it, with the parts and pictures that go in them            |
-| Write (`write`)       | **Text**       | Text, pages, notes and comments: the words                                                                   |
-| Draw (`draw`)         | **Pen**        | The pens, highlighter, polygon and arrows: what a stroke makes; no longer the Draw mode's name               |
-| Tech (`technology`)   | **Tech**       | Kept, then folded into Icons as its Tech side (Work Tracker 1910); the id opens Icons on that side           |
-| Diagrams (`diagrams`) | **C4 model**   | The unused C4 catalogue category gave its name up so Diagrams is one place                                   |
+| Was (id)              | Now                          | Why                                                                                                                                                                                       |
+| --------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Concepts (`concepts`) | **Diagrams**                 | It holds the diagrams: the structures that grow as you type, then the layers, funnels, cycles and the Sankey                                                                              |
+| Layout (`layout`)     | **Containers**               | Lanes, frames, stacks, boundaries and tables lead it, with the parts and pictures that go in them                                                                                         |
+| Write (`write`)       | **Text**                     | Text, pages, notes and comments: the words                                                                                                                                                |
+| Draw (`draw`)         | **Pen**, then **Draw** again | The pens, highlighter, polygon and arrows: what a stroke makes. Named Pen to stay clear of Draw mode, then Draw again at the owner's word (Work Tracker 1921); "pen" stays a search alias |
+| Tech (`technology`)   | **Tech**                     | Kept, then folded into Icons as its Tech side (Work Tracker 1910); the id opens Icons on that side                                                                                        |
+| Diagrams (`diagrams`) | **C4 model**                 | The unused C4 catalogue category gave its name up so Diagrams is one place                                                                                                                |
 
 Flyout groups that would repeat their category's name are renamed with it: Diagrams opens with **Structures**
 (was Diagrams), Containers' first group is **Grouping** (was Containers), and Text's first group is **Words** (was Text).
 The Diagrams flyout's header and one-line description say what it holds (mind maps, flowcharts, pyramids, funnels and more,
 each one element). **The old names stay as search aliases** (`aliases` on the category): typing "concepts", "smart
-diagrams", "layout", "write", "draw" or "tech" in the Toolbar strip's Search still finds the tiles, and the Tech
+diagrams", "layout", "write", "pen" or "tech" in the Toolbar strip's Search still finds the tiles, and the Tech
 marks, those categories hold ("tech icons" finds the Tech marks too).
 
 **It must fit.** The bar shows its names while the strip, named, fits the room ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)),
@@ -104,6 +106,14 @@ claim a peer relationship with Shapes and Write that it does not have.
 So it sits **full width above the first heading**, with no band of its own. The
 grid has a `fullWidth` option for this, and it lays its glyph beside the
 label rather than above it.
+
+## Shapes and Icons are galleries
+
+Two categories are galleries with sides rather than lists of tiles (Work Tracker 1910, 1918): **Icons** (Icons, Tech,
+Brands, Stickers) and **Shapes** (**Basic**, **Flowchart**, **BPMN** (Diagram mode) and **Other**). Each has a search box with a side switch beside it, opens on the side last
+used on this device, and searches every side at once, its results in labelled groups in the switch's order
+([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category" and "Icons category"). A Shapes tile
+keeps its id on its side, so a layout, Popular or a preset that names it still finds it.
 
 ## Rows, not tiles, for most categories
 
