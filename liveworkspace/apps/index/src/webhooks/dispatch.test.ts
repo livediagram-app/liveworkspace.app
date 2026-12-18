@@ -324,6 +324,146 @@ describe('what is checked before sending', () => {
     });
   });
 
+  // Accounts' word that a person's standing in a team dropped (POST /internal/events; creator-standing.ts).
+  const standing = (type: 'team_role_changed' | 'team_member_removed', detail: object, id = type) =>
+    call('/internal/events', {
+      method: 'POST',
+      auth: 'merge-key',
+      body: {
+        events: [
+          {
+            id,
+            type,
+            actorId: null,
+            title: 'Team X',
+            detail: { teamId: 'teamX', ...detail },
+            at: Date.now(),
+          },
+        ],
+      },
+    });
+  const pauseOf = (id: string) =>
+    h.db.sql.prepare('SELECT paused_at, paused_reason FROM webhooks WHERE id = ?').get(id) as {
+      paused_at: number | null;
+      paused_reason: string | null;
+    };
+
+  // A team admin's connection on the team's item, one message waiting; and the same person's on another team's and on
+  // their own, and another member's on the team's, none of which a change in Team X reaches.
+  async function teamAdminsHook(id: string) {
+    const cy = await person(id, { teams: [{ id: 'teamX' }, { id: 'teamY' }] });
+    world.roles[id] = [
+      { id: 'teamX', role: 'admin' },
+      { id: 'teamY', role: 'admin' },
+    ];
+    const item = await makeItem(cy.auth, { teamId: 'teamX' });
+    const { webhook } = await addWebhook(cy.auth, item.id);
+    const otherTeam = await addWebhook(cy.auth, (await makeItem(cy.auth, { teamId: 'teamY' })).id);
+    const own = await addWebhook(cy.auth, (await makeItem(cy.auth, {})).id);
+    const dee = await person(`${id}_dee`, { teams: [{ id: 'teamX' }] });
+    world.roles[`${id}_dee`] = [{ id: 'teamX', role: 'member' }];
+    const member = await addWebhook(dee.auth, item.id, { name: 'Dee’s' });
+    expect((await sendThrough(item.id, webhook.id, 'Waiting')).status).toBe(200);
+    const untouched = () =>
+      [otherTeam, own, member].map(({ webhook: w }) => pauseOf(w.id).paused_at);
+    return { cy, item, webhook, untouched };
+  }
+
+  it('pauses a team admin’s connection the moment they are made a member, and sends nothing after (Work Tracker 1944)', async () => {
+    const { cy, item, webhook, untouched } = await teamAdminsHook('user_wd_demote');
+    // Made an admin again elsewhere, or promoted: nothing pauses.
+    expect(
+      (
+        await standing(
+          'team_role_changed',
+          { personId: 'user_wd_demote', role: 'admin' },
+          'promote',
+        )
+      ).status,
+    ).toBe(204);
+    expect(pauseOf(webhook.id).paused_at).toBeNull();
+    world.roles.user_wd_demote = [
+      { id: 'teamX', role: 'member' },
+      { id: 'teamY', role: 'admin' },
+    ];
+    expect(
+      (await standing('team_role_changed', { personId: 'user_wd_demote', role: 'member' })).status,
+    ).toBe(204);
+    // Paused at once, before any delivery is due, and what was waiting given up.
+    expect(pauseOf(webhook.id)).toEqual({
+      paused_at: expect.any(Number),
+      paused_reason: 'creator_not_admin',
+    });
+    expect(states()).toEqual(['automation:failed:0']);
+    expect(untouched()).toEqual([null, null, null]);
+    // A delivery after: a rule's message through it is refused, and the dispatcher sends nothing.
+    const refused = await sendThrough(item.id, webhook.id, 'After');
+    expect(await refused.json()).toMatchObject({
+      results: [
+        expect.objectContaining({
+          reason: expect.stringContaining('no longer one of the team’s admins'),
+        }),
+      ],
+    });
+    expect(await run()).toMatchObject({ delivered: 0 });
+    expect(sent).toEqual([]);
+    // Resumed (as the spec has it, by anyone who can edit it, who becomes its creator): a resend of the same event
+    // pauses nothing again.
+    const resumed = await call(`/webhooks/${webhook.id}`, {
+      method: 'PATCH',
+      auth: cy.auth,
+      body: { paused: false },
+    });
+    expect(resumed.status).toBe(200);
+    expect(
+      (await standing('team_role_changed', { personId: 'user_wd_demote', role: 'member' })).status,
+    ).toBe(204);
+    expect(pauseOf(webhook.id).paused_at).toBeNull();
+    await sendThrough(item.id, webhook.id, 'Resumed');
+    await run();
+    expect(texts()).toEqual(['Resumed']);
+  });
+
+  it('pauses a team admin’s connection the moment they leave the team, and sends nothing after (Work Tracker 1944)', async () => {
+    const { item, webhook, untouched } = await teamAdminsHook('user_wd_leave');
+    world.roles.user_wd_leave = [{ id: 'teamY', role: 'admin' }];
+    expect(
+      (
+        await standing('team_member_removed', {
+          personId: 'user_wd_leave',
+          memberName: 'Cy',
+          left: '1',
+        })
+      ).status,
+    ).toBe(204);
+    expect(pauseOf(webhook.id)).toEqual({
+      paused_at: expect.any(Number),
+      paused_reason: 'creator_left',
+    });
+    expect(states()).toEqual(['automation:failed:0']);
+    expect(untouched()).toEqual([null, null, null]);
+    await sendThrough(item.id, webhook.id, 'After');
+    expect(await run()).toMatchObject({ delivered: 0 });
+    expect(sent).toEqual([]);
+  });
+
+  it('pauses a member’s connection when an admin removes them; an event naming no one pauses nothing', async () => {
+    const dee = await person('user_wd_rm', { teams: [{ id: 'teamX' }] });
+    world.roles.user_wd_rm = [{ id: 'teamX', role: 'member' }];
+    const item = await makeItem(dee.auth, { teamId: 'teamX' });
+    const { webhook } = await addWebhook(dee.auth, item.id);
+    expect((await standing('team_member_removed', { memberName: 'Dee' }, 'no-person')).status).toBe(
+      204,
+    );
+    expect(pauseOf(webhook.id).paused_at).toBeNull();
+    await standing('team_member_removed', {
+      personId: 'user_wd_rm',
+      memberName: 'Dee',
+      left: null,
+    });
+    expect(pauseOf(webhook.id).paused_reason).toBe('creator_left');
+  });
+
   it("sends for an owner's personal document without asking accounts", async () => {
     const { bump } = await personWithHook('user_wx6');
     await bump();

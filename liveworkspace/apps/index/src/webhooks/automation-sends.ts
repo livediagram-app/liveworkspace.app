@@ -43,6 +43,7 @@ const FULL = 'Too many messages waiting for this connection';
 const PAUSED: Record<WebhookPauseReason, (item: string) => string> = {
   paused: () => 'an editor paused it',
   creator_left: (item) => `the person who added it can no longer edit this ${item}`,
+  creator_not_admin: () => 'the person who added it is no longer one of the team’s admins',
   failing: () => 'its last 20 messages failed',
   gone: () => 'the address said it’s gone',
 };

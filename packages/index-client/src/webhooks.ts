@@ -20,9 +20,10 @@ export type WebhookKind = (typeof WEBHOOK_KINDS)[number];
 export const isWebhookKind = (value: unknown): value is WebhookKind =>
   (WEBHOOK_KINDS as readonly unknown[]).includes(value);
 
-// Why a webhook is paused: by a person, its creator no longer able to edit the document, 20 deliveries in a row given
-// up, or the endpoint answered 410 Gone.
-export type WebhookPauseReason = 'paused' | 'creator_left' | 'failing' | 'gone';
+// Why a webhook is paused: by a person, its creator no longer able to edit the document, its creator no longer one of
+// the team's admins (a team item's), 20 deliveries in a row given up, or the endpoint answered 410 Gone.
+export type WebhookPauseReason =
+  'paused' | 'creator_left' | 'creator_not_admin' | 'failing' | 'gone';
 
 // Limits: webhooks per document, a name's length, a URL's length, a delivery's body, the finished deliveries kept per
 // webhook, and the pending ones it may hold.

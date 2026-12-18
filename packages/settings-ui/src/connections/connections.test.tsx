@@ -589,6 +589,12 @@ describe('words', () => {
     expect(
       stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'creator_left' }, 'liveplanner').note,
     ).toContain('can no longer edit this plan');
+    expect(
+      stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'creator_not_admin' }, 'liveplanner'),
+    ).toMatchObject({
+      tone: 'warn',
+      note: expect.stringContaining('no longer one of the team’s admins'),
+    });
     expect(stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'gone' }, 'livediagram').note).toContain(
       'add the connection again',
     );
