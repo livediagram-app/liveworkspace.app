@@ -321,7 +321,7 @@ export const updateDocumentShape = {
     .describe(
       'ops mode, instead of "ops": edit operations, one a line, applied all or nothing. The language the lint ' +
         'fixes are written in. Operations: add <kind> [id=<id>] key=value… [placement]; set <sel> key=value… ' +
-        '[all]; rm <sel> [all] [keep-arrows]; move <sel> <placement>|by=dx,dy; connect <a> -> <b> [label=…] ' +
+        '[all]; rm <sel> [all] [keep-arrows] (a container takes what it holds); move <sel> <placement>|by=dx,dy; connect <a> -> <b> [label=…] ' +
         '[line=straight|angled|curved]; rewire <arrow> from=<x> to=<y>; insert <kind> key=value… between <a> <b> ' +
         '(puts a node on the a→b arrow and makes room); unwrap <stack>; order <sel> front|back; layout <sel> [style=flow|tree|mindmap] [direction=down|right]. ' +
         'Selectors: a ref or id, "Label text", type:sticky, shape:diamond, in:<stack>, a->b, from:<x>, to:<x>, ' +

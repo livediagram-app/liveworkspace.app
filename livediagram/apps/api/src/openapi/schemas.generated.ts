@@ -6528,6 +6528,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "minItems": 2,
             "type": "array"
           },
+          "heldBy": {
+            "type": "string"
+          },
           "kind": {
             "type": "string"
           },
@@ -6544,7 +6547,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "reason": {
             "enum": [
               "pinned",
-              "unwrapped"
+              "unwrapped",
+              "held"
             ],
             "type": "string"
           },

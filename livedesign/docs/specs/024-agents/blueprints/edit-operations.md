@@ -180,6 +180,10 @@ word     := ref | label          (one element)
 - `refs` is recomputed after an operation adds or removes elements, so a ref minted in the changeset resolves. A
   `stale` ambiguity from `resolveRef` adds the detail line "matches <n> elements now; one was added since your
   read?".
+- **`rm` of a container** (`isContainer`) works out what it holds before it goes (`withHeldContents` over the
+  elements in `order`, nested containers with theirs, each once), removes it, then each held element not in
+  `locked` with `removeOne(..., { heldBy })`, its arrow cascade included. The `-` line carries `reason: 'held'` and
+  `heldBy` (`(held by <ref>)`). A locked member stays; a locked container is refused as before.
 - **Cardinality.** `set`, `rm`, `move`, `order`, `test`, `rewire`, `unwrap` and the ends of `connect` and
   `insert` and every placement reference need exactly one match; `set`, `rm` and `move` accept `all` for one or
   more. `wrap` members and `layout` are plural by nature. Zero matches is always `target_not_found`,
