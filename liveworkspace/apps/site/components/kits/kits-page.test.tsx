@@ -255,37 +255,121 @@ describe('a run', () => {
     expect(screen.getByRole('heading', { name: 'Your project is ready.' })).toBeTruthy();
   });
 
-  it('removes what was made after asking once, and Cancel keeps it', async () => {
+  it('says how much a failed run made beside a status disc', async () => {
+    draw([runOf(['a', 'b', 'c', null], { made: 6, failed: 0 })]);
+    await create();
+    expect(
+      screen.getByText('3 of 4 files made in “Software Project”. Retry makes only what’s missing.'),
+    ).toBeTruthy();
+    expect(document.querySelector('[data-kit-status]')).not.toBeNull();
+  });
+
+  it('asks once in a quiet panel, naming the files, with Cancel beside a primary Delete', async () => {
+    draw([runOf(['a', 'b', 'c', null], { made: 6, failed: 0 })]);
+    await create();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Files' }));
+    const panel = await screen.findByRole('group', { name: 'Delete the 3 files this made?' });
+    // Focus lands on the question, never on Delete, so Enter presses nothing.
+    expect(document.activeElement).toBe(
+      within(panel).getByRole('heading', { name: 'Delete the 3 files this made?' }),
+    );
+    expect(panel.getAttribute('aria-describedby')).toBeTruthy();
+    expect(panel.textContent).toContain(
+      'Plan, Architecture and Design Doc go for good, with their 6 connections. This can’t be undone.',
+    );
+    const files = within(panel).getByRole('list', { name: 'Files to delete' });
+    expect(
+      within(files)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Plan', 'Architecture', 'Design Doc']);
+    const buttons = within(panel).getAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual(['Cancel', 'Delete 3 Files']);
+    // Delete is the site's filled primary, not red.
+    expect(buttons[1]!.className).toContain('bg-slate-900');
+    expect(buttons[1]!.className).not.toMatch(/rose|red/);
+    expect(panel.className).not.toMatch(/\b(bg|border)-(red|rose)-/);
+  });
+
+  it('cancels with Cancel or Escape, putting focus back on Remove Files', async () => {
     const client = draw([runOf(['a', null, null, null], { made: 0, failed: 0 })]);
     await create();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Files' }));
-    expect(screen.getByText('Delete the files this made? This can’t be undone.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Files' }));
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Them' }));
-    });
-    expect(client.removeKit).toHaveBeenCalledWith({ folderId: 'F1', made: { plan: 'a' } });
-    expect(screen.getByRole('button', { name: /Create/ })).toBeTruthy();
+    const heading = await screen.findByRole('heading', { name: 'Delete the file this made?' });
+    fireEvent.keyDown(heading, { key: 'Enter' });
+    fireEvent.keyDown(heading, { key: 'Escape' });
+    const remove = await screen.findByRole('button', { name: 'Remove Files' });
+    expect(document.activeElement).toBe(remove);
+    fireEvent.click(remove);
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(document.activeElement).toBe(
+      await screen.findByRole('button', { name: 'Remove Files' }),
+    );
+    expect(client.removeKit).not.toHaveBeenCalled();
   });
 
-  it('says why a removal was refused, keeping the run', async () => {
+  it('shows the deletion working, then brings the setup back and says what went', async () => {
+    const client = draw([runOf(['a', 'b', 'c', null], { made: 6, failed: 0 })]);
+    let finish = () => {};
+    client.removeKit.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await create();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Files' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete 3 Files' }));
+    const busy = await screen.findByRole('button', { name: 'Deleting…' });
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    expect(busy.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Deleting the 3 files…' })).toBeTruthy();
+    expect(screen.getAllByText('Deleting…', { selector: 'span' })).toHaveLength(4);
+    expect(document.querySelector('[data-kit-busy-bar]')).not.toBeNull();
+    // A second press and Escape do nothing while it works.
+    fireEvent.click(busy);
+    fireEvent.keyDown(busy, { key: 'Escape' });
+    expect(client.removeKit).toHaveBeenCalledTimes(1);
+    expect(client.removeKit).toHaveBeenCalledWith({
+      folderId: 'F1',
+      made: { plan: 'a', architecture: 'b', 'design-doc': 'c' },
+    });
+    await act(async () => finish());
+    expect(await screen.findByRole('button', { name: /Create/ })).toBeTruthy();
+    expect(await screen.findByText('Deleted the 3 files from “Software Project”.')).toBeTruthy();
+  });
+
+  it('says why a removal was refused in the panel, with both buttons back', async () => {
     draw([runOf(['a', null, null, null], { made: 0, failed: 0 }), new IndexError(500, 'x')]);
     await create();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Files' }));
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Them' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete File' }));
     });
-    expect(screen.getByRole('alert').textContent).toBe(
+    const panel = await screen.findByRole('group', { name: 'Delete the file this made?' });
+    expect(within(panel).getByRole('alert').textContent).toBe(
       'Couldn’t delete those files. Try again in a moment.',
     );
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+    expect(within(panel).getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(
+      false,
+    );
+    expect(
+      within(panel).getByRole('button', { name: 'Delete File' }).getAttribute('aria-disabled'),
+    ).toBeNull();
+    // Cancel clears the reason with the panel.
+    fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('offers Try Again alone when nothing was made', async () => {
     draw([runOf([null, null, null, null], { made: 0, failed: 0 })]);
     await create();
     expect(screen.getByRole('heading', { name: 'Couldn’t start your project.' })).toBeTruthy();
+    expect(
+      screen.getByText('None of the 4 files could be made. Try Again starts afresh.'),
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try Again' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Remove Files' })).toBeNull();
   });
@@ -354,8 +438,9 @@ describe('the run’s telemetry and limit', () => {
     draw([runOf(['a', null, null, null], { made: 0, failed: 0 }), runOf([])]);
     await create();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Files' }));
+    const del = await screen.findByRole('button', { name: 'Delete File' });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Them' }));
+      fireEvent.click(del);
     });
     expect(steps).toEqual([
       ['Started', 'software-project'],

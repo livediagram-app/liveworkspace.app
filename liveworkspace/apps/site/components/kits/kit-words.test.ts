@@ -7,9 +7,14 @@ import {
   createLabels,
   fallbackLines,
   filesLine,
+  madeParts,
   makesLine,
+  namesList,
+  outcomeLine,
   partLine,
   refusalWords,
+  removedToast,
+  removeWords,
   roleLine,
   runOutcome,
 } from './kit-words';
@@ -126,5 +131,51 @@ describe('the kits’ telemetry tokens', () => {
     const tokens = KITS.map((kit) => KIT_TELEMETRY[kit.id]);
     expect(new Set(tokens).size).toBe(KITS.length);
     expect([...tokens].sort()).toEqual([...KIT_TELEMETRY_TYPES].sort());
+  });
+});
+
+describe('a failed run’s line and Remove Files’ words', () => {
+  it('counts what was made under a failed title, and says nothing when ready', () => {
+    expect(outcomeLine(software, run(['a', 'b', 'c', null]), 'Checkout Revamp')).toBe(
+      '3 of 4 files made in “Checkout Revamp”. Retry makes only what’s missing.',
+    );
+    expect(outcomeLine(software, run([null, null, null, null]), 'Checkout Revamp')).toBe(
+      'None of the 4 files could be made. Try Again starts afresh.',
+    );
+    expect(outcomeLine(software, run(['a', 'b', 'c', 'd']), 'Checkout Revamp')).toBeNull();
+  });
+
+  it('lists what a run made in the kit’s order, joined as people say it', () => {
+    expect(madeParts(software, run([null, 'b', 'c', null])).map((p) => p.name)).toEqual([
+      'Architecture',
+      'Design Doc',
+    ]);
+    expect(namesList([])).toBe('');
+    expect(namesList(['A'])).toBe('A');
+    expect(namesList(['A', 'B'])).toBe('A and B');
+    expect(namesList(['A', 'B', 'C'])).toBe('A, B and C');
+  });
+
+  it('asks about the files by count, names them and their connections, and labels Delete', () => {
+    expect(removeWords(['Plan', 'Architecture', 'Design Doc'], 6)).toEqual({
+      ask: 'Delete the 3 files this made?',
+      busy: 'Deleting the 3 files…',
+      what: 'Plan, Architecture and Design Doc go for good, with their 6 connections.',
+      delete: 'Delete 3 Files',
+    });
+    expect(removeWords(['Plan'], 0)).toEqual({
+      ask: 'Delete the file this made?',
+      busy: 'Deleting the file…',
+      what: 'Plan goes for good.',
+      delete: 'Delete File',
+    });
+    expect(removeWords(['Plan', 'Architecture'], 1).what).toBe(
+      'Plan and Architecture go for good, with their 1 connection.',
+    );
+  });
+
+  it('says what went once deleted', () => {
+    expect(removedToast(3, 'Checkout Revamp')).toBe('Deleted the 3 files from “Checkout Revamp”.');
+    expect(removedToast(1, 'Apollo')).toBe('Deleted the file from “Apollo”.');
   });
 });
