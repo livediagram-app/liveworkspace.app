@@ -14,7 +14,7 @@ import {
   TopRow,
   topRowStripX,
 } from './editor-chrome';
-import { Flyout, FlyoutSideSearch, FlyoutTile } from './palette-flyout';
+import { Flyout, FlyoutRail, FlyoutTile } from './palette-flyout';
 
 /** A Shapes tile's outline, about 18 units across, centred on the origin. */
 export function ShapeOutline({
@@ -86,11 +86,11 @@ export function ToolbarLayoutOverview() {
   );
 }
 
-/** A category open: resting on Shapes hangs its gallery under it, the side switch beside its search and the Basic
- *  shapes under them. */
+/** A category open: resting on Shapes hangs its gallery under it: the search across the top, its sides down the
+ *  rail with their counts, and the Basic shapes beside them. */
 export function ToolbarCategoryFlyout() {
   const cx = stripSlot(topRowStripX(W), 'shapes');
-  const fw = 252;
+  const fw = 258;
   const fx = Math.round(cx - fw / 2);
   const basics = [
     ['square', 'Square'],
@@ -100,29 +100,36 @@ export function ToolbarCategoryFlyout() {
     ['hexagon', 'Hexagon'],
   ] as const;
   const fy = 40;
+  const railW = 62;
   return (
-    <Scene w={W} h={190}>
+    <Scene w={W} h={206}>
       <TopRow w={W} open="shapes" />
       <Flyout
         x={fx}
         y={fy}
         w={fw}
-        h={140}
+        h={158}
         item="shapes"
         blurb="The basic shapes, flowchart, BPMN and more."
       >
-        <FlyoutSideSearch
+        <FlyoutRail
           x={fx + 10}
           y={fy + 42}
           w={fw - 20}
-          sides={['Basic', 'Flowchart', 'BPMN', 'Other']}
+          railW={railW}
+          sides={[
+            { name: 'Basic', count: 5 },
+            { name: 'Flowchart', count: 5 },
+            { name: 'BPMN', count: 14 },
+            { name: 'Other', count: 3 },
+          ]}
         />
         {basics.map(([kind, label], i) => (
           <FlyoutTile
             key={kind}
-            x={fx + 13 + i * 46}
+            x={fx + 10 + railW + 6 + i * 34}
             y={fy + 68}
-            w={38}
+            w={30}
             name={label}
             hover={i === 2}
           >
