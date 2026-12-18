@@ -2,7 +2,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ACCOUNT_TELEMETRY_KEY, CONSENT_PREFERENCE_KEYS } from '@/lib/consent';
-import { SiteConsentBar } from './SiteConsentBar';
+import { SiteConsentNotice } from './SiteConsentNotice';
 
 // The signed-in events opt-out on liveworkspace.app (Work Tracker 1946): honoured before the cookie choice is even
 // asked, and kept for the first-touch boot script (lib/consent.ts).
@@ -42,17 +42,17 @@ beforeEach(() => {
   root.setAttribute('data-lw-consent', 'ask');
 });
 
-describe('SiteConsentBar', () => {
+describe('SiteConsentNotice', () => {
   it('reads every preferences key the boot script checks: the account mirror and each app', () => {
     expect(CONSENT_PREFERENCE_KEYS[0]).toBe(ACCOUNT_TELEMETRY_KEY);
     expect(CONSENT_PREFERENCE_KEYS.length).toBeGreaterThan(5);
   });
 
-  it('a signed-in account with events off never keeps anything, and the strip goes', async () => {
+  it('a signed-in account with events off never keeps anything, and the notice goes', async () => {
     state.session = { state: 'in' };
     state.telemetryEnabled = false;
     document.cookie = 'lw_first_touch=d%3D1;path=/';
-    render(<SiteConsentBar />);
+    render(<SiteConsentNotice />);
     await waitFor(() => expect(root.getAttribute('data-lw-consent')).toBe('off'));
     expect(JSON.parse(localStorage.getItem(ACCOUNT_TELEMETRY_KEY)!)).toEqual({
       telemetryEnabled: false,
@@ -63,7 +63,7 @@ describe('SiteConsentBar', () => {
   it('a signed-in account with events on still asks, and drops an old mirror', async () => {
     state.session = { state: 'in' };
     localStorage.setItem(ACCOUNT_TELEMETRY_KEY, '{"telemetryEnabled":false}');
-    render(<SiteConsentBar />);
+    render(<SiteConsentNotice />);
     await waitFor(() => expect(localStorage.getItem(ACCOUNT_TELEMETRY_KEY)).toBeNull());
     expect(root.getAttribute('data-lw-consent')).toBe('ask');
     expect(screen.getByRole('button', { name: 'Accept' })).toBeTruthy();
@@ -71,13 +71,13 @@ describe('SiteConsentBar', () => {
 
   it('asks nothing of the account for a visitor, after Decline, or on the sign-in pages', async () => {
     state.session = { state: 'out' };
-    const { unmount } = render(<SiteConsentBar />);
+    const { unmount } = render(<SiteConsentNotice />);
     unmount();
     state.session = { state: 'in' };
     root.setAttribute('data-lw-consent', 'denied');
-    render(<SiteConsentBar />).unmount();
+    render(<SiteConsentNotice />).unmount();
     root.setAttribute('data-lw-consent', 'ask');
-    render(<SiteConsentBar account={false} />);
+    render(<SiteConsentNotice account={false} />);
     await Promise.resolve();
     expect(state.loads).toBe(0);
   });

@@ -52,10 +52,10 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             never shared, only if you accept it.
           </li>
           <li>
-            <strong>Your cookie choice.</strong> Each app and liveworkspace.app ask once, in a strip
-            at the top of the page, before keeping the first-touch cookie or the day you last used
-            the app, and remember your answer in a cookie for a year. You can change it at any time
-            in{' '}
+            <strong>Your cookie choice.</strong> Each app and liveworkspace.app ask once, in a small
+            notice in the bottom corner of the page, before keeping the first-touch cookie or the
+            day you last used the app, and remember your answer in a cookie for a year. You can
+            change it at any time in{' '}
             <CookieSettingsButton className="cursor-pointer font-medium underline underline-offset-2" />{' '}
             or in each app&rsquo;s Settings &rsaquo; Privacy.
           </li>

@@ -29,7 +29,7 @@ type FooterLink = { href: string; label: string };
 
 const COMMUNITY = 'community' as const;
 const GITHUB = 'github' as const;
-// Cookie settings: a button, not a link, opening the cookie choice again (ConsentBar).
+// Cookie settings: a button, not a link, opening the cookie choice again (ConsentNotice).
 const COOKIES = 'cookies' as const;
 
 type Column = {

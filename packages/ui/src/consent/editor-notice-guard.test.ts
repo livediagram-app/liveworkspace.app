@@ -3,8 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // Every editor asks for the cookie choice the same way (liveworkspace/docs/specs/008-telemetry/telemetry.md "The
-// cookie choice", owner 2026-12-18): the shared strip first in the page's body, in its flow (no fixed or absolute
-// wrapper), the editor's frame giving up its height (consent-frame.css), and an embed's own tab kept quiet.
+// cookie choice", owner 2026-12-18: "tiny and at the bottom"): the shared notice in the body, placed for an editor
+// (fixed in the bottom-left corner, lifted clear of the tab bar and the corner's row), with no wrapper or frame trick
+// of its own, and an embed's own tab kept quiet.
 const repo = fileURLToPath(new URL('../../../../', import.meta.url));
 const EDITORS = [
   'livediagram/apps/editor',
@@ -17,22 +18,21 @@ const EDITORS = [
 const read = (path: string) => readFileSync(`${repo}${path}`, 'utf8');
 
 describe.each(EDITORS)('the cookie choice in %s', (editor) => {
-  it('draws the strip in the body, before the app, in the flow', () => {
+  it('draws the notice in the body, placed for an editor, with nothing around it', () => {
     const layout = read(`${editor}/app/layout.tsx`);
-    expect(layout).toContain("import { ConsentBar } from '@liveworkspace/ui/consent';");
+    expect(layout).toContain("import { ConsentNotice } from '@liveworkspace/ui/consent';");
     const body = layout.slice(layout.indexOf('<body'));
-    const strip = body.indexOf('<ConsentBar');
-    expect(strip).toBeGreaterThan(0);
-    expect(strip).toBeLessThan(body.indexOf('{children}'));
-    // Straight in the body: no element of its own around it.
-    const between = body.slice(body.indexOf('>') + 1, strip).replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+    const notice = body.indexOf('<ConsentNotice placement="editor" />');
+    expect(notice).toBeGreaterThan(0);
+    expect(notice).toBeLessThan(body.indexOf('{children}'));
+    const between = body.slice(body.indexOf('>') + 1, notice).replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
     expect(between).not.toMatch(/<(div|main|section|span)\b/);
   });
 
-  it("gives the strip's height back from the editor's frame", () => {
-    expect(read(`${editor}/app/globals.css`)).toContain(
-      "@import '@liveworkspace/ui/consent-frame.css';",
-    );
+  it('keeps no trace of the old in-flow strip: the frame gives up no height', () => {
+    const css = read(`${editor}/app/globals.css`);
+    expect(css).not.toContain('consent-frame.css');
+    expect(css).not.toContain('--lw-consent');
   });
 
   it('keeps an embed opened in its own tab quiet', () => {

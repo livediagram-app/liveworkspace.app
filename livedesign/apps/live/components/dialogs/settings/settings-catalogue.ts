@@ -1284,7 +1284,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         write: (p, v) => ({ ...p, telemetryEnabled: v }),
         event: { category: 'UI', on: 'TelemetryOn', off: 'TelemetryOff' },
       },
-      // Cookie Choice: the strip's Accept and Decline in place (Work Tracker 1946).
+      // Cookie Choice: the notice's Accept and Decline in place (Work Tracker 1946).
       { kind: 'cookieChoice', ...COOKIE_CHOICE_ROW_TEXT },
     ],
   },
