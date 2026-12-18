@@ -329,7 +329,7 @@ tweak → `ops`. The description steers to targeted edits (`ops` or `edits`) for
 
 **A rebuild keeps the styling.** A `replace` carries over what the old tab's elements were styled with when the new
 element leaves it out: an element whose id matches, else the one old element of the same type with exactly its label,
-keeps its icon (`iconId`, `iconPosition`, `iconSize`, `iconWeight`), text style (`textSize`, `textBold`, `textItalic`,
+keeps its icon (`iconId`, `iconPosition`, `iconSize`, `iconWeight`, `iconMode`), text style (`textSize`, `textBold`, `textItalic`,
 `textUnderline`, `textAlignX`, `textAlignY`, `font`, `fontWeight`, `letterSpacing`, `textCase`), `colorPreset`, border
 (`strokeStyle`, `strokeWidth`, `borderRadius`), `finish`, card look (`cardMedia`, `cardHeader`, `accentEdge`,
 `chipLook`, `boundaryStyle`) and, on an arrow, its line and heads (`arrowStyle`, `arrowEnds`, `arrowheadShape`,

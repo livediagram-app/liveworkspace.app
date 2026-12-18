@@ -58,6 +58,37 @@ Every icon livediagram draws follows one grammar, so a glyph looks the same weig
   own categories: Food & Drink, Shopping & Money, Business, Travel, Nature & Weather, Life & Health, Learning &
   Media (the code-review glyphs in Tech, the verified shield in Security).
 
+## Acts as a shape
+
+Any glyph of the Icons catalogue can act as a **Shape** instead of an icon, so a folder can be a container: drawn edge
+to edge in its box, filled, with its label inside.
+
+- **Two modes**, one optional field on the icon element: `iconMode` is `'icon'` (or absent, every document saved
+  before it) or `'shape'`. Icon mode is the glyph as it always was: drawn in the band opposite its caption, stroke
+  only, its aspect kept, the caption beneath.
+- **Shape mode draws the glyph edge to edge.** The glyph's own drawn bounds (its ink, not the 0..24 grid with its
+  margin) fill the box: with Lock Aspect Ratio on (the default) the glyph keeps its proportions and meets the box on
+  its long side, centred on the other; with it off the glyph stretches to the box. The stroke stays the icon weight in
+  on-screen pixels at any size (non-scaling), and so it may sit half a stroke past the box edge, as a shape's border
+  does.
+- **Fill and border.** In Shape mode the glyph takes the element's fill colour (the theme's shape fill when it sets
+  none) inside its closed outlines: rectangles, circles, ellipses, polygons and paths every subpath of which closes.
+  Its strokes take the border colour. Open lines (a line, a polyline, an open path) take the border only. The Colours
+  category shows the fill swatch for a glyph in Shape mode.
+- **The label sits inside**, as a shape's does: centred unless aligned elsewhere, wrapping in the box. Switching to
+  Shape mode moves a caption left at the icon default (centre, bottom) to the middle; switching back moves a
+  centred one back beneath. The text itself never changes.
+- **Which glyphs.** The Icons catalogue's line art only. Technology marks, Brands, Stickers and the older emoji icons
+  (a text glyph, `isLegacyEmojiIconId`) draw their own art and have no Shape mode: no switch in their panels and no
+  Acts As in their menus, and a stored `iconMode` on one is ignored.
+- **Choosing it.** The Icons panel's **Drop as Shape** switch sets how new icons drop (off: as icons), remembered per
+  person in this browser. An icon element's menu has an **Acts As** category with a **Shape** switch, flipping one
+  icon or every line-art icon of a selection as one undoable step. A glyph dropped as a Shape lands 160 by 160,
+  aspect-locked, with room to hold things; an icon lands 120 by 120.
+- **Everywhere the same.** Exports (SVG, PNG, PDF), copy and paste, the format painter and presets, and every peer in
+  the room draw the mode and colours as the canvas does. A peer on an older client, which does not know the field,
+  shows the glyph in Icon mode until it updates.
+
 ## Technology tiles
 
 - Tiles keep generic glyphs; vendor trademarks are not used. Vercel's mark is replaced by a generic glyph for the same reason.
