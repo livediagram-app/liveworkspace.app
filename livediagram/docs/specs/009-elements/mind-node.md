@@ -538,8 +538,7 @@ Team offsite
   list from elsewhere comes in as rows (the rules under "What it reads"):
   their nodes become rows from the pasted row on, the first in the pasted row's place when it is
   empty, nested from the pasted row's level.
-- **Header**: beside the close button, a **Help** button opens the Edit Outline help article in a
-  new tab.
+- **Header**: the Help and close pill, its Help opening the Edit Outline help article in a new tab.
 - **Footer**: **Cancel** and **Save**. Escape cancels. ⌘/Ctrl+Enter saves. Beside the buttons a
   quiet line counts what Save will do: "3 added, 1 renamed, 2 removed", or "No changes".
 - **On a phone** the dialog rises as a sheet (see editor-app.md "Working dialogs rise as sheets on a

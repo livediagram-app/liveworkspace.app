@@ -597,7 +597,7 @@ workbench).
     it, since they moved with the liveplanner part; the name, folder, Trash state and dates stay as they are.
 - **Not Now** is remembered for this browser (`livediagram:v2:retired-parts-dismissed`), and the dialog is not
   shown on load again. The set-aside copy stays. The same dialog is always one click away in Settings › Account ›
-  Your Data, **Offline Pages and Boards** ("Pages, boards and designs from this browser that now belong
+  Offline, **Offline Pages and Boards** ("Pages, boards and designs from this browser that now belong
   in livedocuments, liveplanner or livedesign. They wait here until you move them."), whose **Move Them** button
   opens it; the row is there only while `retired-parts` holds anything when Settings opens, and never in a
   workbench. It stays while Settings is open, so the dialog it opened never vanishes under the person; once

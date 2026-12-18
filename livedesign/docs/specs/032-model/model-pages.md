@@ -331,7 +331,8 @@ the longer side is 40 mm, placed in the middle of the view.
 While a model page is in focus, the bottom-right cluster's first strip, between the pinned bar (Edit with AI) and the print estimate, starts
 with **Parts**: a layers glyph and the word (the glyph alone where the cluster drops names), no count, to keep the
 cluster narrow; its label says the count. It
-opens a popover under an illustrated header ("Parts", "Press one to select it") listing every part in the model's order,
+opens a popover under an illustrated header ("Parts", "Press one to select it"; each cluster popover's header ends in
+Help, the Model Pages article, and the close in one pill) listing every part in the model's order,
 each group once as one row where its first part stands. A row shows the part's shape glyph (two squares for a group)
 with a dot of its colour (stripes for a hole), its name, and under it its shape ("Box", "Cylinder hole"), its size
 ("20 x 20 x 20 mm") where its name already says its shape, or "Group of n". With no parts it says "No parts yet. Add one from the palette."
@@ -347,7 +348,8 @@ with a dot of its colour (stripes for a hole), its name, and under it its shape 
 While parts are selected on a model page in focus, the **Part panel** shows. On a desktop it **is the Quick Style
 sidebar** ([Quick Style bar](../008-canvas/quick-style-panel.md) "Where it sits"): docked down the canvas's left as
 Contents docks, flush beside a docked Contents, from below the Toolbar strip to the canvas's foot, its sections
-scrolling inside it; closed with its ×, or by clearing the selection. It is 328 px wide, so a row of filament swatches fits whole. Its
+scrolling inside it; closed with the × in its header's Help and close pill (Help opens Model Pages), or by clearing the
+selection. It is 328 px wide, so a row of filament swatches fits whole. Its
 heading is the part's **Name**, typed in place (a text part's is its words; several parts show their count). Below it
 the Solid or Hole switch, then its sections in order: Text, Colour, Size, Placement (Position and Turn), Finish, and
 the shape's own settings. Every section but Text folds: its heading a button with a chevron, folding and opening

@@ -38,7 +38,9 @@ is the only way the editor links to a help article. It:
   self-propagating: the since-removed `ShortcutsDialog` had already grown a row of `!important`
   overrides to cancel the ring locally. Only the hit box varies, via
   `size` (`sm`, the default, for panel chrome and inline control labels;
-  `md` for a dialog header, matching `DialogCloseButton`'s `h-7`);
+  `md` for a dialog header, matching `DialogCloseButton`'s `h-7`). A modal's, drawer's or tool panel's header takes
+  the `header` variant instead: Help's half of its Help and close pill (`@liveworkspace/ui` `HeaderHelpLink`, handed
+  to the header's `help`);
 - opens `/help/<slug>/` in a new tab (`target="_blank"`,
   `rel="noreferrer noopener"`), matching the existing header Help link;
 - wraps the `?` and Help triggers in the shared `HoverCard` (a **Learn More** text link has none: its own

@@ -55,7 +55,8 @@ is still a quick way to add a card with a photo on it: the person fills the card
 
 The dialog is the board's own colours, light and dark, titled **Add from Photo** with the cell under it ("Adds to To
 Do", "Adds to To Do · Floor 2" in a swimlane). The photo is its header: before a photo is chosen the header is the
-drop zone; once chosen the photo fills it, with the dialog's controls over it. Three steps: **capture**, **reading**,
+drop zone; once chosen the photo fills it, with the dialog's controls over it. Help (the Add a Card from a Photo
+article) and the close share one pill at the header's end, in its dark look over a photo. Three steps: **capture**, **reading**,
 **review**, then the next photo of the run.
 
 ### On a desktop: a 720 px dialog
@@ -84,7 +85,7 @@ seconds."
 
 ### On a phone: the photo fills the screen
 
-The dialog fills the screen, dark, with the title and a 44 px Close over the top of the photo.
+The dialog fills the screen, dark, with the title and the 44 px Help and close pill over the top of the photo.
 
 1. **Capture, the first time on this device**: a dashed frame, "Fill the frame with the object, in good light", and a
    bottom sheet with **Take Photo** (the camera, opened straight to the back camera: `accept="image/*"

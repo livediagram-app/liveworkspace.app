@@ -224,8 +224,9 @@ it has no Make a Copy.
   History straight away. Either way it opens **Version History** on the open tab and closes Tools. The header carries no History. The Explorer's bottom bar has none.
 - **Version History** covers the editor, header included, until closed (Close, or Escape): the version's pages on
   the left, drawn as the export draws them, and the rail of versions on the right (a sheet under the pages on a
-  phone). Its own bar holds Close, the title "Version History" and, when the document has more than one tab the
-  session may open, a tab picker naming the tab.
+  phone). Its own bar holds the title "Version History", when the document has more than one tab the session may
+  open a tab picker naming the tab, and at its right end the Help and close pill (Help the help
+  centre's `knowledgebase/version-history` article, the close named "Close Version History").
 - **The rail.** **Now** first (the tab as it is), then the versions newest first under day headings (Today,
   Yesterday, the weekday within the week, then the date). Each row: its time, its name or its kind in words
   ("Saved", "Automatic", "Before an AI edit", "Before restoring"), and who it names. The selected row is marked current.
