@@ -106,10 +106,10 @@ Owner, 2026-11-21: "Each section on the landing page needs a drill-in page like 
 ## Cookie choice
 
 Every marketing page (and the help centre and dashboard, which share the header and footer) draws the platform's
-cookie choice above the header and a **Cookie settings** button in the footer's Legal column: one component,
-`ConsentBar` and `CookieSettingsButton` from `@liveworkspace/ui/consent`, through the shared `SiteHeader` and
+cookie choice, a small notice in the bottom-left corner, and a **Cookie settings** button in the footer's Legal column: one component,
+`ConsentNotice` and `CookieSettingsButton` from `@liveworkspace/ui/consent`, through the shared `SiteHeader` and
 `SiteFooter`. The first-touch cookie and the last-active-day stamp are kept only after Accept. The editor on the same
-address draws the same strip above its chrome (never in an embed or full screen) and shares the one choice, so a
+address draws the same notice, lifted clear of its bottom chrome (never in an embed or full screen), and shares the one choice, so a
 person asked here is not asked again there; Settings › Privacy › Cookie Choice changes it
 ([liveworkspace/docs/specs/008-telemetry/telemetry.md "Consent first"](../../../../liveworkspace/docs/specs/008-telemetry/telemetry.md#where-sign-ups-come-from)).
 

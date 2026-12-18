@@ -44,10 +44,10 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
   together, in this order (owner, 2026-12-07).
 - **Sign In, or the account menu**, stays on the bar, never inside a menu.
 
-Above the header, until the visitor has chosen, sits the **cookie choice** (Work Tracker 1946): a quiet strip in the
-page's flow, never over it, with Accept and Decline the same size side by side, asking before the first-touch cookie
+Until the visitor has chosen, the header draws the **cookie choice** (Work Tracker 1946): a small card floating in the
+bottom-left corner, out of the page's flow, with Accept and Decline the same size side by side, asking before the first-touch cookie
 and the last-active-day stamp are kept ([telemetry.md "Consent first"](../008-telemetry/telemetry.md#where-sign-ups-come-from)).
-Its visibility is set before the first paint, so nothing moves after load. For someone signed in it waits for the
+Its visibility is set before the first paint, and it moves nothing on the page. For someone signed in it waits for the
 account's events setting: off, it is never shown and nothing is kept. Pages without this header (the Explorer, the
 workbench) never show it and keep nothing until the choice is made. Settings › Privacy carries the choice too
 (Cookie Choice, Accept or Decline in place).

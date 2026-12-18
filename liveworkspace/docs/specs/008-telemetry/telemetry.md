@@ -445,8 +445,8 @@ telemetry is off.
 
 **Consent first (owner, 2026-12-18, Work Tracker 1946).** Neither the first-touch cookie nor the app's
 `<app>:v2:last-active-day` stamp ([Returning visitors](#the-explorer-on-liveworkspaceapp)) is strictly necessary, so
-neither is kept until the person accepts them in the **cookie choice**, a quiet strip on each site's public pages and editors
-(below). The choice itself is kept in a strictly necessary cookie, `lw_consent` (`1` accepted, `0` declined; path `/`,
+neither is kept until the person accepts them in the **cookie choice**, a small notice in a bottom corner of each site's public pages and
+editors (below). The choice itself is kept in a strictly necessary cookie, `lw_consent` (`1` accepted, `0` declined; path `/`,
 a year, SameSite=Lax, Secure on https, on the registrable domain like the first touch), per site: each app and
 liveworkspace.app ask on their own, since they share no parent domain. Until there is a choice:
 
@@ -461,36 +461,43 @@ on the origin are deleted, and neither is written again while the choice stands.
 The person's events opt-out wins over the choice, and is honoured before the choice is even asked: where it is off
 (the app's preferences in this browser; on liveworkspace.app the signed-in account's `telemetryEnabled`, which the site
 mirrors into `liveworkspace:telemetry-choice:v1` once it reads it, and the app's preferences on an app's address),
-or the browser sends Global Privacy Control or Do Not Track, the strip is never shown, nothing is kept even after an
+or the browser sends Global Privacy Control or Do Not Track, the notice is never shown, nothing is kept even after an
 earlier Accept, and a `lw_first_touch` cookie already there is deleted.
 
-**The cookie choice.** One component, `ConsentBar` (`@liveworkspace/ui/consent`), drawn above the header of every
+**The cookie choice.** One component, `ConsentNotice` (`@liveworkspace/ui/consent`), drawn by the header of every
 public page: each product's marketing pages, help centre and dashboard (the shared `SiteHeader`) and liveworkspace.app
-(the site's `Header`). It is a strip in the page's flow, never over it: it takes its own height above the header,
-scrolls away with the page, never blocks a click or the scroll, and has no overlay, timer or nag. One sentence says
-what is kept and why, with a link to the privacy policy's cookie section, and **Accept** and **Decline** are the same
-size and the same style side by side. Whether it shows is decided before the first paint, by the boot script's
-`data-lw-consent` on `<html>` (`ask`, `granted`, `denied`, or `off` where nothing is kept), so it never shifts the page
-after load and server HTML is the same for everyone. The editors draw the same strip too (owner, 2026-12-18), as the
-first thing in their page, above their chrome: while it shows, the editor's full-height frame (`h-dvh`, `h-screen`)
-gives up the strip's measured height (`--lw-consent-h`, `@liveworkspace/ui/consent-frame.css`), so the toolbars,
-menus and canvas move down rather than sit under it. The choice is the address's one `lw_consent`, so someone who chose
-on the product's public pages is not asked again in its editor, and the other way round. It is never shown:
+(the site's `Header`). It is a small card floating in the bottom-left corner, out of the page's flow (owner,
+2026-12-18: "tiny and at the bottom of the site"): it moves nothing on the page, has no overlay, timer or nag, and
+never blocks the scroll or a click outside it. On a desktop it is about 340px wide and 74px tall, 16px in from the
+corner: one short sentence ("May a cookie note which link brought you here?") on one line, then the privacy policy's
+cookie section (**Privacy**) and **Accept** and **Decline**, the same size and the same style, side by side. On a
+phone or a window under 640px it is inset 12px from the sides and bottom (above the home indicator, `safe-area-inset-bottom`),
+one row about 54px tall: the sentence and Privacy on two lines beside the two buttons. It sits clear of the share rail
+(middle of the right edge) and the toasts (bottom centre, above it), and below every menu, popover and dialog
+(`--z-chrome`), so a menu or a dialog opens over it. It enters with a short fade and rise (none under reduced motion),
+its region is announced politely (`aria-live="polite"`), and Escape never chooses: it only closes the notice when
+Cookie settings reopened it, keeping the choice. Whether it shows is decided before the first paint, by the boot
+script's `data-lw-consent` on `<html>` (`ask`, `granted`, `denied`, or `off` where nothing is kept), so server HTML is
+the same for everyone. The editors draw the same notice too (owner, 2026-12-18), in the same corner lifted clear of
+their bottom chrome: above the tab bar on a desktop (56px up), and on a phone above the tab bar and the corner's
+Undo, zoom and tools row (112px up), never over a palette flyout or a menu. The choice is the address's one
+`lw_consent`, so someone who chose on the product's public pages is not asked again in its editor, and the other way
+round. It is never shown:
 
 - in an embed: in a frame the boot script returns before marking anything, and an embed opened in its own tab
   (`/embed/…`) is marked quiet (`data-lw-consent-quiet`, the boot script's `quietPaths`), since an embed is one
-  item's view sized to its frame or tab and a strip would crop it. Nothing is kept there until a choice is made
+  item's view sized to its frame or tab and a notice would cover it. Nothing is kept there until a choice is made
   elsewhere on the address;
-- while the page is full screen (presenting, a call's full-screen view): `html:has(:fullscreen)` hides it and gives
-  the frame its full height back, and a presentation overlay covers the page anyway.
+- while the page is full screen (presenting, a call's full-screen view): `html:has(:fullscreen)` hides it, and a
+  presentation overlay covers the page anyway.
 
 A share link's view is the editor's own layout, so it asks like any other editor page: it is the landing the `share`
 channel counts.
 
 **Changing it.** In every app's Settings › Privacy, **Cookie Choice** shows the choice that stands with Accept and
 Decline beside it, changed in place (`CookieChoiceControl`). **Cookie settings** in every public footer (the shared
-`SiteFooter`, the site's `Footer`) and in the privacy policy's cookie section opens the same strip again at the top of the page, saying what is chosen now, and
-moves focus to it; the choice made there replaces the last one at once (Decline deletes what Accept kept).
+`SiteFooter`, the site's `Footer`) and in the privacy policy's cookie section opens the same notice again in its corner, saying what is chosen now with the
+choice in force pressed and a Close button, and moves focus to it (Escape or Close returns it to the opener); the choice made there replaces the last one at once (Decline deletes what Accept kept).
 
 **Across the apps.** Each app is its own site (livediagram.app, liveplanner.app and the rest share no parent
 domain), so no cookie can follow a person from one to another, and the sign-in pages served on an app's

@@ -31,8 +31,9 @@ Scope, by file:
 | `packages/attribution/src/first-touch.ts`                       | `FIRST_TOUCH_COOKIE`, `FIRST_TOUCH_CARRY_PARAM`, `FIRST_TOUCH_MAX_AGE_SECONDS`, `FirstTouch`, `parseFirstTouch`, `firstTouchFromCookies`        |
 | `packages/attribution/src/channels.ts`                          | `SIGNUP_CHANNELS`, `SignupChannel`, `signupChannelOf`, `signupChannelFromCookies`: the closed channel list and its rules                        |
 | `packages/attribution/src/boot-script.ts`                       | `firstTouchBootScript({ preferencesKey, enabled })`: the inline capture and the cross-site carry                                                |
-| `packages/attribution/src/consent.ts`                           | `CONSENT_COOKIE`, `readConsent`, `hasAnalyticsConsent`, `chooseConsent`, `forgetAnalytics`, `reopenConsent`: the cookie choice's record         |
-| `packages/ui/src/consent/*`                                     | `ConsentBar`, `CookieSettingsButton` (`@liveworkspace/ui/consent`): the strip above the header, and the footer's way back to it                 |
+| `packages/attribution/src/consent-keys.ts`                      | `CONSENT_COOKIE`, the `<html>` attributes, `ConsentState`, `cookieDomainOf`: names only, no browser code (the server entry and boot script)     |
+| `packages/attribution/src/consent.ts`                           | `@liveworkspace/attribution/consent`: `readConsent`, `hasAnalyticsConsent`, `chooseConsent`, `forgetAnalytics`, `reopenConsent` (browser only)  |
+| `packages/ui/src/consent/*`                                     | `ConsentNotice`, `CookieSettingsButton` (`@liveworkspace/ui/consent`): the corner notice, and the footer's way back                             |
 | `packages/telemetry/src/error-tokens.ts`                        | `pascalToken`, `errorTypeToken`, `errorNameToken`, `errorPageToken`, `createApiRouteLabel`: error events' `type` tokens                         |
 | `packages/telemetry-client/src/*`                               | The browser side every app binds: opt-out, errors, timings, daily return, page hide                                                             |
 | `packages/api-schema/src/timing-telemetry.ts`                   | The timing vocabulary (scales, Web Vitals, buckets, `timingType`, `isTimingType`) for the apps whose load metric is `DocumentLoad`              |
@@ -177,7 +178,7 @@ and the site's layout, before the silent sign-in script. One `try` around everyt
    `preferencesKey` (one key or a list) in `localStorage` has `telemetryEnabled === false` (an unreadable blob reads
    as on, as `telemetryOptInFromRaw` does), it sets `data-lw-consent="off"` on `<html>`, deletes a `lw_first_touch`
    cookie already there, and returns.
-2. On a path matching `quietPaths` (the editors' `/embed/…`), sets `data-lw-consent-quiet`: the strip stays hidden
+2. On a path matching `quietPaths` (the editors' `/embed/…`), sets `data-lw-consent-quiet`: the notice stays hidden
    there whatever the choice. Reads the choice (`lw_consent`: `1` granted, `0` denied, else none) and sets `data-lw-consent` to `granted`,
    `denied` or `ask`. Without a granted choice, a `lw_first_touch` cookie already there is deleted (its value held
    in memory when there is no choice yet, dropped when declined).
