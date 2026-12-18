@@ -24,6 +24,64 @@ export function FlyoutGroup({ x, y, w, name }: { x: number; y: number; w: number
   );
 }
 
+/** A gallery's search row, as the Shapes and Icons categories show it: the search box, then the side switch beside it
+ *  with the first side chosen. `w` is the whole row; the switch takes what the search box leaves. */
+export function FlyoutSideSearch({
+  x,
+  y,
+  w,
+  sides,
+  searchW = 64,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  sides: readonly string[];
+  searchW?: number;
+}) {
+  const sx = x + searchW + 6;
+  const seg = (w - searchW - 6) / sides.length;
+  return (
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width={searchW}
+        height={18}
+        rx={5}
+        className="fill-slate-50 stroke-slate-200"
+        strokeWidth={0.75}
+      />
+      <Label x={x + 7} y={y + 9.5} size={8.5} tone="muted">
+        Search…
+      </Label>
+      <rect x={sx} y={y} width={seg * sides.length} height={18} rx={5} className="fill-slate-100" />
+      <rect
+        x={sx + 1.5}
+        y={y + 1.5}
+        width={seg - 3}
+        height={15}
+        rx={4}
+        className="fill-white stroke-slate-200"
+        strokeWidth={0.75}
+      />
+      {sides.map((side, i) => (
+        <Label
+          key={side}
+          x={sx + i * seg + seg / 2}
+          y={y + 9.5}
+          size={8}
+          weight={i === 0 ? 600 : 500}
+          tone={i === 0 ? 'strong' : 'muted'}
+          anchor="middle"
+        >
+          {side}
+        </Label>
+      ))}
+    </g>
+  );
+}
+
 /** A picture tile, as Shapes shows its tiles: the picture on a pale plate, the name under it. */
 export function FlyoutTile({
   x,

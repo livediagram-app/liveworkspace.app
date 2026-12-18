@@ -2,35 +2,18 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { flyoutKit, opensSide } from './category-flyout-kit';
-import { paletteCategoriesFor } from './palette-layouts';
 import { openerById } from './palette-openers';
-import { tileById, type PaletteTileDef } from './palette-tile-defs';
+import { tileById } from './palette-tile-defs';
 
 // This editor's tiles as the shared category flyout draws them (docs/specs/007-editor/toolbar-layout.md "The
-// category bar" and "Optional groups"); the flyout itself is workbench's, tested there.
+// category bar"); the flyout itself is workbench's, tested there.
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
 });
 
-const tiles = (id: string): PaletteTileDef[] =>
-  paletteCategoriesFor('diagram').find((c) => c.id === id)?.tiles ?? [];
-
 describe('the flyout kit', () => {
-  it('draws Flowchart, More Shapes and BPMN as optional groups: a header row over a closed, inert body', () => {
-    const groups = flyoutKit('diagram').groups('shapes', tiles('shapes'));
-    expect(groups.filter((g) => g.frame).map((g) => g.title)).toEqual([
-      'Flowchart',
-      'More Shapes',
-      'BPMN',
-    ]);
-    const { container } = render(<>{groups.at(-1)!.frame!(<button data-flyout-item="" />)}</>);
-    expect(container.querySelector('[data-optional-group="BPMN"]')).not.toBeNull();
-    // Closed until opened, so the arrows skip its tiles (onFlyoutArrowKey).
-    expect(container.querySelector('[inert] [data-flyout-item]')).not.toBeNull();
-  });
-
   it('words a category’s line by the mode, one kit per mode', () => {
     expect(flyoutKit('workshop').tagline('write', 'fallback')).toBe(
       'Words, notes, tables and checklists.',

@@ -99,14 +99,8 @@ export function CategoryFlyout<T extends FlyoutTile<T>, A, P>({
                 );
               return (
                 <section key={group.id} aria-label={group.title ?? category.label}>
-                  {group.frame ? (
-                    group.frame(items)
-                  ) : (
-                    <>
-                      {group.title ? <FlyoutGroupTitle>{group.title}</FlyoutGroupTitle> : null}
-                      {items}
-                    </>
-                  )}
+                  {group.title ? <FlyoutGroupTitle>{group.title}</FlyoutGroupTitle> : null}
+                  {items}
                 </section>
               );
             })}

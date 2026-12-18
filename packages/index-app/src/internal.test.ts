@@ -340,6 +340,35 @@ describe('the person door', () => {
     expect(anonymise).toHaveBeenCalledWith('B', 'user_a', []);
   });
 
+  it('answers 503 when what the app keeps did not all go, so the index asks again, and 200 once it does (Work Tracker 1949)', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const personClosed = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error('community: forgetting a closed account answered 500'))
+      .mockResolvedValueOnce(undefined);
+    const anonymise = vi.fn(async () => {});
+    const first = await send(
+      'POST',
+      '/api/internal/people/user_a/purge',
+      { items: ['A'] },
+      { personClosed, anonymise },
+    );
+    expect(first.status).toBe(503);
+    expect(await first.json()).toEqual({ ok: false });
+    expect(anonymise).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith('[internal] person close failed', expect.anything());
+    const again = await send(
+      'POST',
+      '/api/internal/people/user_a/purge',
+      { items: ['A'] },
+      { personClosed, anonymise },
+    );
+    expect(again.status).toBe(200);
+    expect(personClosed).toHaveBeenCalledTimes(2);
+    expect(anonymise).toHaveBeenCalledWith('A', 'user_a', []);
+  });
+
   it('hands each item the guests merged into the account, once each and never the person (Work Tracker 1241)', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const anonymise = vi.fn(async () => {});

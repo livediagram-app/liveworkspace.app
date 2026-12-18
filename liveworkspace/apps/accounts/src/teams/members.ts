@@ -538,8 +538,9 @@ export const DELETED_MEMBER_EMAIL = 'Deleted account';
 // Before an account is deleted: it leaves every team. A team it ran alone goes with it; one where it
 // was the only admin passes to the longest-standing member. Then its address comes off every team row
 // it had (those it joined, was removed from or left, and invitations to it it turned down), each row
-// moved on in the change feed so the apps' copies lose it too. An invitation still waiting is the
-// inviter's, to an address rather than to the account, and stays. Every row it invited names
+// moved on in the change feed so the apps' copies lose it too. An invitation still waiting for its
+// address is withdrawn in the same update (`removed`, as an admin withdrawing it), so the hourly sweep
+// sends no more reminders to an address whose account closed (Work Tracker 1947). Every row it invited names
 // ANONYMISED_PERSON as its inviter (invitedBy has no foreign key; the change feed doesn't carry it).
 // Answers the teams that closed with the account (those it ran alone).
 export async function leaveAllTeams(
@@ -601,8 +602,9 @@ export async function leaveAllTeams(
     db.prepare(BUMP),
     db
       .prepare(
-        `UPDATE team_member SET email = ?, updatedAt = ?, rev = ${REV}
-         WHERE (userId = ? OR (email = ? AND status IN ('declined', 'removed')))
+        `UPDATE team_member SET email = ?, updatedAt = ?, rev = ${REV},
+           status = CASE WHEN status = 'invited' THEN 'removed' ELSE status END
+         WHERE (userId = ? OR (email = ? AND status IN ('invited', 'declined', 'removed')))
            AND email != ?`,
       )
       .bind(

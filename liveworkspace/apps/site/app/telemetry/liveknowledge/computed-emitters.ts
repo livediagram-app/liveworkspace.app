@@ -341,7 +341,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'Settings<Category>, one per Settings category',
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'StickerSearch'],
+    values: ['IconSearch', 'StickerSearch', 'ShapeSearch'],
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
     values: ['IconGroup', 'StickerGroup'],

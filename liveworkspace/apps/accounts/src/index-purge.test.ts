@@ -196,17 +196,26 @@ describe('deleteAccount', () => {
     expect(sql.prepare('SELECT id FROM "user"').all()).toHaveLength(2);
   });
 
-  it('tells the index, naming the teams that closed with the account', async () => {
+  it('tells the index, naming the teams that closed with the account and its display names', async () => {
     const solo = (await createTeam(db, { id: 'user_ada', email: 'ada@example.com' }, 'Solo')) as {
       ok: true;
       value: { id: string };
     };
     expect(await teamsClaim(db, 'user_ada')).toHaveLength(1);
+    // Her account's name and the profile's own (Work Tracker 1947), read before the profile goes.
+    sql.prepare(`UPDATE "user" SET name = ' Ada Lovelace ' WHERE id = 'user_ada'`).run();
+    sql
+      .prepare(
+        `INSERT INTO profile (owner_id, name, created_at, updated_at) VALUES ('user_ada', 'Ada L', 1, 1)`,
+      )
+      .run();
 
     const res = await close();
     expect(await res.json()).toEqual({ deleted: true });
     expect(sent).toEqual([
-      expect.objectContaining({ body: { personId: 'user_ada', teamIds: [solo.value.id] } }),
+      expect.objectContaining({
+        body: { personId: 'user_ada', teamIds: [solo.value.id], names: ['Ada L', 'Ada Lovelace'] },
+      }),
     ]);
     expect(pending()).toEqual([]);
     expect(sql.prepare('SELECT id FROM "user"').all()).toEqual([{ id: 'user_bea' }]);
@@ -239,6 +248,11 @@ describe('deleteAccount', () => {
 
     answer = () => Response.json({ done: true, items: 0 });
     expect(await retryPendingPurges(db, config)).toMatchObject({ sent: 1, waiting: 0 });
+    // The first send named her; the cron's resend can't (pending_purges keeps no name).
+    expect(sent.map((s) => s.body)).toEqual([
+      { personId: 'user_ada', teamIds: [], names: ['user_ada'] },
+      { personId: 'user_ada', teamIds: [] },
+    ]);
   });
 
   it('still names the teams that closed when a try stopped part way and the person tries again', async () => {
@@ -273,7 +287,9 @@ describe('deleteAccount', () => {
     await storeDeletionCode(db, 'user_ada', '123456');
     expect(await (await close()).json()).toEqual({ deleted: true });
     expect(sent).toEqual([
-      expect.objectContaining({ body: { personId: 'user_ada', teamIds: [solo.value.id] } }),
+      expect.objectContaining({
+        body: { personId: 'user_ada', teamIds: [solo.value.id], names: ['user_ada'] },
+      }),
     ]);
     expect(pending()).toEqual([]);
   });

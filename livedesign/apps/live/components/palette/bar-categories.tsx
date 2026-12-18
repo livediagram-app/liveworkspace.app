@@ -1,5 +1,6 @@
 'use client';
 
+import { asShapesGallery } from '@liveworkspace/workbench/components/palette/CategoryBar';
 import { barLabel } from './category-flyout-groups';
 import type { BarCategory } from './CategoryBar';
 
@@ -11,5 +12,5 @@ import type { BarCategory } from './CategoryBar';
 export function barCategoriesFor(categories: readonly BarCategory[]): BarCategory[] {
   return categories
     .filter((c) => c.id !== 'popular')
-    .map((c) => ({ ...c, label: barLabel(c.id, c.label) }));
+    .map((c) => asShapesGallery({ ...c, label: barLabel(c.id, c.label) }));
 }

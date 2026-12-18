@@ -32,7 +32,8 @@ admin is its only member, so a removal never deletes a team; Delete Team is the 
 Closing an account leaves every team first: a team it ran alone goes, and one where it was the only
 admin passes to the longest-standing member. Its address then comes off every team row it had (joined, removed, left
 or declined), which reads "Deleted account" instead, in the members lists and the change feed alike, and its id comes
-off every invitation it sent, which then names no inviter.
+off every invitation it sent, which then names no inviter. An invitation still waiting for its address is withdrawn
+(`removed`, the address off it too), so no reminder goes to an address whose account closed.
 
 **How an app and the index know someone's teams.** Neither keeps a copy. Every access token carries the
 person's teams (`teams`, up to 15 minutes old), and so does every API token check. A team made or joined
@@ -245,8 +246,9 @@ who opens it sees the team's name and joins as a member with one click.
 The two doors that need no session, the join preview and the Decline link, are limited per network
 (`TEAM_LINK_LIMITER`, 20 a minute per IPv4 /24 or IPv6 /48; an IPv4-mapped IPv6 address counts as its IPv4 /24).
 
-Rows are never deleted. Leaving or being removed makes a row `removed`; deleting a team stamps
-`deletedAt`. Every write takes the next number from one counter (`team_seq`) in the same batch, and
+Rows are deleted only once nobody can use them: an invitation declined, expired or withdrawn goes 90 days after its
+last change ([What has expired is deleted](#what-has-expired-is-deleted)), by then long since in the feed. Leaving or
+being removed makes a row `removed`; deleting a team stamps `deletedAt`. Every write takes the next number from one counter (`team_seq`) in the same batch, and
 `GET /api/account/internal/teams/changes?cursor=…` answers every team and member written after the
 cursor, oldest first, 500 a page. No app reads that feed any more (see below); it stays for a
 deployment that still might.
@@ -1528,6 +1530,27 @@ with its link could still open it: a visit through a link is not the guest being
 (Guest identity, Deleting your data). Signing in removes the guest's stamp with the rest of the guest, so a guest who
 becomes an account is never swept; their items are the account's by then.
 
+### What has expired is deleted
+
+A sign-in, a token or an invitation that can no longer be used is kept only a short while after, then deleted by the
+daily run (the hourly cron's 09:17 UTC run, `src/expired-sweep.ts`), so the address, IP address and browser they hold
+don't outlive their use:
+
+| What                                                                                                                        | Deleted                                 |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| A sign-in session (with its IP address and browser), once expired, and only when no app's live refresh token still names it | 7 days after it expired                 |
+| An app's OAuth access token                                                                                                 | 7 days after it expired                 |
+| An app's OAuth refresh token (and the access tokens minted from it)                                                         | 7 days after it expired or was revoked  |
+| An API token                                                                                                                | 30 days after it expired or was revoked |
+| A sign-in or account deletion code                                                                                          | 1 day after it expired                  |
+| A team invitation declined, expired unanswered, or withdrawn (a `removed` row with no account)                              | 90 days after its last change           |
+
+Nothing live is ever touched: each statement checks the row is past its time as it deletes it, and a date it can't
+read keeps the row. Settings already leaves out a token that expired or was revoked, and an answered invitation sits
+on a team's members list only until an admin clears it, so nobody loses something they still use. Each kind is
+deleted at most 5,000 a run (`EXPIRED_SWEEP_LIMIT`), oldest first; a backlog drains over the following days. The
+Privacy Policy states these periods.
+
 ## Names and other typed text
 
 Token names, team names and organisations, account names and display names are kept as typed, with three things
@@ -1795,7 +1818,9 @@ Then:
    the longest-standing member. Then every `team_member` row it had (its own by `userId`, and those addressed to it that
    were declined or removed) has its `email` replaced by "Deleted account" (`DELETED_MEMBER_EMAIL`), in one update
    that moves them on in the change feed (`rev`), so the apps' copies lose the address too. An invitation still
-   waiting is the inviter's, to an address, and keeps it. In the same batch its id comes off the rows that name it
+   waiting for its address is withdrawn in the same update (`removed`, as an admin withdrawing it does, and its
+   address "Deleted account" too), so the hourly sweep sends it no more reminders and it can't be accepted. In the
+   same batch its id comes off the rows that name it
    without a foreign key: every `team_member.invitedBy` it set, and every old livediagram guest it claimed
    (`legacy_guest.claimedBy`), read `deleted` (`ANONYMISED_PERSON` from `@liveworkspace/index-client`, the index's
    word for a closed account), and a claim it held part way (`claimingBy`) is let go. The change feed doesn't carry
@@ -1807,11 +1832,14 @@ Then:
    part way, whose teams are gone by now) keeps the teams it names and gains these.
 4. The user is deleted, and with it its sessions, linked sign-ins, OAuth tokens and consents, API
    tokens, its onboarding series and what each app recorded of it (sign-ups and milestones).
-5. The request is sent to the index (`POST ${INDEX_URL}/internal/purge-person` `{ personId, teamIds }`,
+5. The request is sent to the index (`POST ${INDEX_URL}/internal/purge-person` `{ personId, teamIds, names }`,
    `Bearer ${INDEX_MERGE_KEY}`, the same key and binding as the guest merge; `src/index-purge.ts`), which
    purges every item the person owns, with its content in each app, and everything else it holds for
    them ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#closing-an-account)). Once the index
-   takes it, the row is cleared.
+   takes it, the row is cleared. `names` is the account's display names (`"user".name` and its profile's name, read
+   before step 2 deletes the profile), so the index can take them off what keeps a name with no id beside it (a
+   meeting's list of who was in it, a mention in a comment's text). Only this first send carries them: `pending_purges`
+   keeps no name, so a resend by the cron names none and the index uses the names its own rows kept beside the id.
 6. After the answer, the Google Drive mirror is told (`DELETE /app/people/<id>` on the `DRIVE` service binding,
    `Bearer ${DRIVE_KEY_ACCOUNTS}`; `src/drive-disconnect.ts`): it revokes the grant and forgets the token and every
    mirror row, and leaves the files in Drive ([drive.md](../005-drive/drive.md#disconnecting-and-account-deletion)). Best

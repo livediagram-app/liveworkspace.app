@@ -22,7 +22,7 @@ Scope, by file:
 | Term          | Identifier                                                                        | Meaning                                                     |
 | ------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | Team          | `team` row, id a UUID                                                             | Name ≤ 80, organisation ≤ 80 or null; `deletedAt` once gone |
-| Member row    | `team_member`, id a UUID                                                          | Doubles as the invitation; never deleted                    |
+| Member row    | `team_member`, id a UUID                                                          | Doubles as the invitation; deleted only by `sweepExpired`   |
 | Status        | `invited` → `joined` / `declined` (expired: `declined` + `expiredAt`) / `removed` | One row's life                                              |
 | Role          | `admin`, `member`                                                                 |                                                             |
 | Rev           | `team_seq.value`, bumped before every write                                       | The change feed's order                                     |
@@ -47,6 +47,8 @@ Scope, by file:
 | joined            | `setMemberRole`                   | joined        | `team_role_changed`                                                                                                                 |
 | joined            | `removeMember` (self or an admin) | removed       | `team_member_removed`; the last member leaving deletes the team                                                                     |
 | invited, declined | `removeMember` by an admin        | removed       | withdrawn or cleared; no event                                                                                                      |
+| invited           | its address's account closes      | removed       | email `Deleted account` (`leaveAllTeams`); no event                                                                                 |
+| declined, removed | 90 days on, no account (daily)    | (deleted)     | `sweepExpired`: declined, expired or withdrawn; no event                                                                            |
 | any open          | the team deleted                  | removed       | no event (the team and its audit log go)                                                                                            |
 
 Every write is `BUMP` (`UPDATE team_seq SET value = value + 1`) then the row with `rev = (SELECT value FROM team_seq)`,
@@ -131,7 +133,8 @@ carries `teamId`, which names the audit log it goes in. A deleted team sends not
 For each joined row: a team where it is the only joined member closes (`deletedAt`, link cleared, open rows
 `removed`); a sole admin's role passes to the longest-standing joined member; the row `removed`. Then every row with
 its id, and declined or removed rows with its address, take the email `Deleted account`. Open invitations to its
-address stay. Every row it invited has `invitedBy` `deleted` (`ANONYMISED_PERSON`; not in the change feed, so no
+address are withdrawn in the same update: `removed`, with the email `Deleted account`, so the sweep sends them no
+reminder. Every row it invited has `invitedBy` `deleted` (`ANONYMISED_PERSON`; not in the change feed, so no
 `rev`). Answers the teams that closed.
 
 ## Data and persistence

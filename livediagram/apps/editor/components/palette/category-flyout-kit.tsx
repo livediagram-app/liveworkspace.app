@@ -1,9 +1,6 @@
 'use client';
 
-import type {
-  FlyoutGroup,
-  FlyoutKit,
-} from '@liveworkspace/workbench/components/palette/category-flyout-kit';
+import type { FlyoutKit } from '@liveworkspace/workbench/components/palette/category-flyout-kit';
 import type { EditorMode } from '@livediagram/document';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
@@ -18,7 +15,6 @@ import {
   flyoutLayout,
   flyoutTagline,
 } from './category-flyout-groups';
-import { OptionalFlyoutGroup } from './OptionalFlyoutGroup';
 import { BrowseLayoutContext } from './PaletteCategoryBrowser';
 
 // This editor's tiles, bound for the category flyout every editor shares
@@ -31,26 +27,6 @@ type Kit = FlyoutKit<PaletteTileDef, PaletteTileActions, PendingDraw | null>;
 /** Whether pressing this tile opens a side panel (its presets, or what an opener stands for) rather than placing. */
 export function opensSide(def: PaletteTileDef): boolean {
   return !!def.variants?.length || def.action.type === 'open';
-}
-
-/** The category's groups; an optional notation group (BPMN) draws as a header row, closed until opened. */
-function groups(
-  categoryId: string,
-  tiles: readonly PaletteTileDef[],
-): FlyoutGroup<PaletteTileDef>[] {
-  return flyoutGroups(categoryId, tiles).map(({ optional, ...group }) => {
-    const title = group.title;
-    return title && optional
-      ? {
-          ...group,
-          frame: (items) => (
-            <OptionalFlyoutGroup title={title} count={group.tiles.length} {...optional}>
-              {items}
-            </OptionalFlyoutGroup>
-          ),
-        }
-      : group;
-  });
 }
 
 const KIT: Omit<Kit, 'tagline'> = {
@@ -72,7 +48,7 @@ const KIT: Omit<Kit, 'tagline'> = {
   },
   opensSide,
   footerLine: (def) => (def.action.type === 'open' ? `Browse ${def.label}.` : undefined),
-  groups,
+  groups: flyoutGroups,
   layout: flyoutLayout,
   columns: flyoutColumns,
   cardColumns: flyoutCardColumns,

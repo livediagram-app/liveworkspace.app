@@ -438,12 +438,8 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['Bold', 'Italic', 'List', 'Heading'],
     open: 'the rich-text command a note applied',
   },
-  // The flyout's optional groups (category-flyout-groups OPTIONAL_GROUPS).
-  'apps/editor/components/palette/OptionalFlyoutGroup.tsx UI·Opened': {
-    values: ['FlowchartGroup', 'MoreShapesGroup', 'BpmnGroup'],
-  },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'TechSearch', 'StickerSearch'],
+    values: ['IconSearch', 'TechSearch', 'StickerSearch', 'ShapeSearch'],
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
     values: ['IconGroup', 'TechGroup', 'StickerGroup'],

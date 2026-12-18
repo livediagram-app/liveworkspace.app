@@ -127,7 +127,7 @@ describe('ToolbarPalette', () => {
 
   it("reaches the same add-handler as the Palette from a category's flyout, and closes it", () => {
     const { h } = show();
-    fireEvent.click(within(openFlyout('Shapes')).getByRole('button', { name: 'Square' }));
+    fireEvent.click(within(openFlyout('Shapes')).getByRole('button', { name: 'Add Square' }));
     expect(h.onAddShape).toHaveBeenCalledWith('square', expect.anything());
     expect(flyout()).toBeNull();
   });
@@ -227,7 +227,7 @@ describe('ToolbarPalette', () => {
     show();
     openFlyout('Icons');
     fireEvent.click(screen.getByRole('button', { name: 'Shapes' }));
-    expect(within(flyout()!).getByRole('button', { name: 'Square' })).toBeTruthy();
+    expect(within(flyout()!).getByRole('button', { name: 'Add Square' })).toBeTruthy();
     expect(
       within(flyout()!).queryByLabelText('Search icons, tech, brands and stickers'),
     ).toBeNull();
