@@ -372,7 +372,7 @@ describe('In Plan', () => {
     ];
     api.types
       .mockReset()
-      .mockResolvedValue([{ ...ITEM_TYPES[0]!, id: 'work-item', label: 'Work Item' }]);
+      .mockResolvedValue([{ ...ITEM_TYPES[0], id: 'work-item', label: 'Work Item' }]);
   });
 
   it('offers this plan, then the person’s other plans, newest first; picking one ticks its first type', async () => {
@@ -399,7 +399,7 @@ describe('In Plan', () => {
     fireEvent.change(menu, { target: { value: '' } });
     expect(onChange).toHaveBeenLastCalledWith({
       linkPlan: undefined,
-      linkType: ITEM_TYPES[0]!.id,
+      linkType: ITEM_TYPES[0].id,
       linkTypes: undefined,
     });
   });
@@ -416,9 +416,7 @@ describe('In Plan', () => {
     form({ linkPlan: 'gone', linkType: 'work-item' });
     await settle();
     expect(screen.getByRole('status').textContent).toBe("Can't read that plan's card types.");
-    expect((screen.getByRole('combobox', { name: 'In Plan' }) as HTMLSelectElement).value).toBe(
-      'gone',
-    );
+    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'In Plan' }).value).toBe('gone');
   });
 
   it('offers no other plan to a guest', async () => {

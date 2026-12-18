@@ -16,7 +16,7 @@ import * as sources from './plan-room-sources';
 import { planSendHere, sourceChangedHere } from './plan-send-door';
 import { roomFetch } from './plan-room-fetch';
 import { DurableObject } from 'cloudflare:workers';
-import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@liveplanner/api-schema';
+import { ROOM_PING, ROOM_PONG } from '@liveplanner/api-schema';
 import { RoomParticipantWrites } from '../room-participant';
 import type { RoomScopedStructure } from '../room-scoped-structure';
 import { RoomLedgerStore } from '@liveworkspace/api-kit/room-ledger-store';
@@ -102,7 +102,7 @@ import {
   takeHeadHere,
 } from './plan-room-doors';
 import type { UploadTicket } from './image-upload-tickets';
-import { renewGrant, acceptSession } from './plan-room-grants';
+import { renewGrant, acceptSession, type SessionArgs } from './plan-room-grants';
 import { broadcast, broadcastSystemOp, broadcastOrderedSystemOp } from './plan-room-sockets';
 import { webSocketMessage } from './plan-room-frames';
 import type { HookAnswer, HookCall } from './automations/automation-incoming';
@@ -710,45 +710,9 @@ export class PlanRoom extends DurableObject<Env> {
     return renewGrant(this, ws, ticket);
   }
 
-  acceptSession(
-    ws: WebSocket,
-    verifiedRole?: AccessLevel,
-    tabScope: string | null = null,
-    shareCode: string | null = null,
-    personTag: string | null = null,
-    workbenchPairing: string | null = null,
-    adderKey: string | null = null,
-    projectId: string | null = null,
-    grantExp: number | null = null,
-    account = false,
-    tabShowsAll = false,
-    // The session's collab key (X-Verified-Collab-Key, docs/specs/013-workspace/share-roles.md "The collab key"):
-    // none mints one for this socket.
-    collabKey: string | null = null,
-    // The person stamped on its reactions (X-Verified-Reaction-Person,
-    // docs/specs/012-collaboration/comment-reactions.md).
-    reactionPerson: string | null = null,
-    // The API token whose ticket opened it (X-Verified-Api-Token, public-api-and-tokens.md "Revoking a token"):
-    // revoking the token closes it.
-    apiToken: string | null = null,
-  ): void {
-    acceptSession(
-      this,
-      ws,
-      verifiedRole,
-      tabScope,
-      shareCode,
-      personTag,
-      workbenchPairing,
-      adderKey,
-      projectId,
-      grantExp,
-      account,
-      tabShowsAll,
-      collabKey,
-      reactionPerson,
-      apiToken,
-    );
+  // A socket the worker verified, with the session its headers name (plan-room-grants.ts acceptSession).
+  acceptSession(...args: SessionArgs): void {
+    acceptSession(this, ...args);
   }
 
   // Read a socket's session attachment (room-session.ts); frames from a null one are dropped.

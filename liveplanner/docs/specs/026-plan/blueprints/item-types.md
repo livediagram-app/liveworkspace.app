@@ -363,13 +363,13 @@ Map<plan, Set<id>>` (every cross-plan id a set of cards holds, for the briefs ca
 - **Blocking**: `blockingIndexOf(items, types, isDone, external?)`; `external(plan, id) → boolean | null` (true
   open, false done, null ignored) is asked for each id a cross-plan Blocks field holds; the open count adds the
   trues. Same-plan behaviour unchanged when `external` is absent.
-- **Calculations**: `rollupProblem` (a Lookup's `through`) and the Formula reference check (`formula/references.ts`)
+- **Calculations**: `rollupProblem` (a Lookup's `through`) and the Formula reference check (`packages/items/src/formula/references.ts`)
   answer `crossPlanCalcRefusal` for a cross-plan Card field; `lookupThroughOptions` leaves such fields out;
   `type-change-rollups.ts` refuses the same on `change_card_types`. The editor's `RollupEditor` says the sentence
   under a Lookup's Through.
-- **Automations**: `automation/set-field-check.ts` `crossPlanStepRefusal` (through `setFieldRefusal`, which the
+- **Automations**: `packages/items/src/automation/set-field-check.ts` `crossPlanStepRefusal` (through `setFieldRefusal`, which the
   api's rule save and copy already run) refuses a step whose `field` / `linkField` is a cross-plan Card field with
-  `crossPlanRuleRefusal`; `automation/plan-actions.ts` refuses it again when a step runs.
+  `crossPlanRuleRefusal`; `packages/items/src/automation/plan-actions.ts` refuses it again when a step runs.
 - **Wire** (`@liveplanner/api-schema` `card-briefs.ts`): `CardBrief = { id, key, ref, title, type, column, done,
 archived?, trashed? }`; `CardBriefType = { id, label, glyph, color }`; `CardBriefsResponse = { plan: { id, name },
 types: CardBriefType[], cards: CardBrief[], missing: string[] }`; `BackLink = { plan, item, field }`;
@@ -416,7 +416,7 @@ types: CardBriefType[], cards: CardBrief[], missing: string[] }`; `BackLink = { 
   `useLinkPlanTypes`, the other plan's catalogue from `GET /api/projects/{plan}/plan`). Each card face wants its own
   cross-plan ids (`useCrossPlanLinksWanted`), so the blocked badge counts them; `planBlocking` passes
   `externalBlocker` and is made again when the store's version changes.
-- **Agents** (`agent-verbs` `plan/cross-plan-reads.ts`): `readCrossPlan(api, items, types)` (in `readPlanState`,
+- **Agents** (`packages/agent-verbs/src/plan/cross-plan-reads.ts`): `readCrossPlan(api, items, types)` (in `readPlanState`,
   as `PlanState.crossPlan`) reads each linked plan's name, types and briefs with the token (a refusal reads as
   unreadable); `crossPlanText` and `crossPlanBlockers` feed `listedValue` and the blocked count; `crossPlanNaming`
   resolves `change_items`' values by searching that plan; `withCrossPlanTypeIds` resolves `change_card_types`'
@@ -425,7 +425,7 @@ types: CardBriefType[], cards: CardBrief[], missing: string[] }`; `BackLink = { 
   calculation and rule refusals); api `card-briefs-route.test.ts` (gate, tab scope, search, done, trashed),
   `cross-plan-links.test.ts` (sync diff, removal, RPC failure, idle), and the write checks in
   `card-briefs-route.test.ts` (unreadable, tab-only, missing, removal free, item-types); agent-verbs
-  `cross-plan-reads.test.ts`; editor `cross-plan/cross-plan.test.tsx` (batching, refresh, blocking, a change of
+  `cross-plan-reads.test.ts`; editor `components/plan/cross-plan/cross-plan.test.tsx` (batching, refresh, blocking, a change of
   person, face text, `CrossPlanCardField` placeholder, missing, status, open in plan and search,
   `CrossPlanBackLinks` hidden when unreadable or trashed).
 

@@ -222,7 +222,7 @@ describe('change_card_types', () => {
       .catalogue!.types.find((t) => t.id === 'task')!
       .custom!.find((f) => f.label === 'Fixes')!;
     expect(field).toMatchObject({ linkPlan: 'plan-tracker', linkType: 'work-item' });
-    const back = apply(made.catalogue!, [
+    const back = apply(made.catalogue, [
       {
         op: 'set',
         type: 'Task',

@@ -6,6 +6,7 @@ import { changeCardTypes } from './card-types';
 import { applyItemChanges } from './item-changes';
 import { planListing } from './plan-listing';
 import { readPlanState } from './plan-state';
+import { crossPlanNaming, crossPlanText, withCrossPlanTypeIds } from './cross-plan-reads';
 
 // docs/specs/026-plan/item-types.md "Card fields across plans" "Agents": list_items reads another plan's cards with
 // the token's own access (live column, done, a placeholder when it can't open the plan), counts them as blockers,
@@ -209,5 +210,155 @@ describe('change_card_types across plans', () => {
       },
     ]);
     expect(out.refusal?.message).toBe(`You can't open plan ${W}, so a field can't link to it.`);
+  });
+});
+
+describe('a cross-plan card read and named, edge by edge', () => {
+  it('reads a card in the Trash, archived, or in no column, and a plan with no name', () => {
+    const cards = new Map([
+      ['t', { ...brief('t', 1, 'Old', 'Done'), trashed: true }],
+      ['a', { ...brief('a', 2, 'Shelved', 'Done'), archived: true }],
+      ['n', brief('n', 3, 'Loose', '')],
+    ]);
+    const reads = new Map([[W, { readable: true, name: '', types: W_TYPES, cards }]]);
+    expect(crossPlanText(reads, W, 't')).toBe('WI-1 Old (In the Trash)');
+    expect(crossPlanText(reads, W, 'a')).toBe('WI-2 Shelved (Archived)');
+    expect(crossPlanText(reads, W, 'n')).toBe('WI-3 Loose');
+  });
+
+  it('lists a one-card field as its one card, or nothing when it holds none', async () => {
+    const ONE = { ...FIXES, id: 'f-one', label: 'Fix', multiple: false };
+    const oneTypes: ItemTypeDef[] = [
+      { ...TASK, fields: [...TASK.fields, ONE.id], custom: [...(TASK.custom ?? []), ONE] },
+    ];
+    const items = [card({ [ONE.id]: ['w2'] }), { ...card({ [ONE.id]: [] }), id: 'c2', key: 5 }];
+    const read = await readPlanState(
+      fakeApi({
+        [`/projects/${P}/items`]: () => Response.json({ items, rev: 1 }),
+        [`/projects/${P}/plan`]: () =>
+          Response.json({ boards: [], statuses: [], types: oneTypes, itemTypesRev: 1 }),
+        [`/projects/${W}/card-briefs`]: () =>
+          Response.json({ plan: { id: W, name: 'Work Tracker' }, types: W_TYPES, cards: W_CARDS }),
+      }),
+      P,
+    );
+    expect(planListing(read).items.map((i) => i.fields['Fix'])).toEqual([
+      'WI-1909 Ship it (Doing) in Work Tracker',
+      null,
+    ]);
+  });
+
+  it('names a card by its number, its exact title, or the one card a search finds', async () => {
+    const found: Record<string, CardBrief[]> = {
+      '#1909': W_CARDS,
+      'fix login': W_CARDS,
+      ship: [W_CARDS[1]!],
+      i: W_CARDS,
+    };
+    const api = fakeApi({
+      [`/projects/${W}/card-briefs`]: (r: Request) => {
+        const q = (new URL(r.url).searchParams.get('q') ?? '').toLowerCase();
+        if (q === 'boom') return Response.json({ error: 'gone' }, { status: 404 });
+        return Response.json({
+          plan: { id: W, name: 'Work Tracker' },
+          types: W_TYPES,
+          cards: found[q] ?? [],
+        });
+      },
+    });
+    const naming = await crossPlanNaming(
+      api,
+      [
+        {},
+        { fields: { 'work items': ['#1909', 'Fix login'], other: 'x' } },
+        { fields: { [FIXES.id]: 'ship, i, boom' } },
+        { fields: { [FIXES.id]: 7 } },
+      ],
+      types,
+    );
+    expect([...naming!.get(W)!]).toEqual([
+      ['#1909', 'w2'],
+      ['fix login', 'w1'],
+      ['ship', 'w2'],
+    ]);
+  });
+});
+
+describe('change_card_types naming another plan’s types, edge by edge', () => {
+  const tracker = (r: string[]) =>
+    fakeApi({
+      [`/projects/${W}/plan`]: () => {
+        r.push(W);
+        return Response.json({
+          boards: [],
+          statuses: [],
+          types: [{ ...TASK, id: 'work-item', label: 'Work Item' }],
+          itemTypesRev: 1,
+        });
+      },
+    });
+  const bare: ItemTypeDef[] = [{ ...TASK, custom: undefined }, ...types];
+
+  it('reads each plan once, takes a lone linkType, and resolves an edit’s plan', async () => {
+    const reads: string[] = [];
+    const out = await withCrossPlanTypeIds(
+      tracker(reads),
+      [
+        { type: 'Task', custom: [{ linkPlan: ` ${W} `, linkType: 'Work Item' }, { label: 'x' }] },
+        {
+          type: 'Task',
+          addCustom: [{ linkPlan: W, linkTypes: ['work item'] }],
+          editCustom: [
+            { field: FIXES.id, linkTypes: ['Work Item'] },
+            { field: 'Work Items', linkTypes: ['Work Item'] },
+            { field: 'Work Items', linkPlan: 'this', linkTypes: ['Work Item'] },
+            { field: 'Work Items', linkPlan: ` ${W}`, linkTypes: ['Work Item'] },
+            { field: 'Work Items' },
+            { field: 'Nothing', linkTypes: ['Work Item'] },
+          ],
+        },
+      ],
+      bare,
+    );
+    expect(reads).toEqual([W]);
+    expect(out).toEqual({
+      ok: true,
+      changes: [
+        {
+          type: 'Task',
+          custom: [{ linkPlan: W, linkTypes: ['work-item'] }, { label: 'x' }],
+        },
+        {
+          type: 'Task',
+          addCustom: [{ linkPlan: W, linkTypes: ['work-item'] }],
+          editCustom: [
+            { field: FIXES.id, linkTypes: ['work-item'] },
+            { field: 'Work Items', linkTypes: ['work-item'] },
+            { field: 'Work Items', linkPlan: 'this', linkTypes: ['Work Item'] },
+            { field: 'Work Items', linkPlan: ` ${W}`, linkTypes: ['work-item'] },
+            { field: 'Work Items' },
+            { field: 'Nothing', linkTypes: ['Work Item'] },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('refuses a type that plan has not, and says what else went wrong', async () => {
+    const api = tracker([]);
+    expect(
+      await withCrossPlanTypeIds(api, [{ custom: [{ linkPlan: W, linkTypes: ['Epic'] }] }], types),
+    ).toEqual({ ok: false, message: 'That plan has no card type "Epic".' });
+    // A reason that is no Error (a caught one passed on unchanged) reads as its words.
+    const reason: unknown = 'unreadable';
+    const odd = {
+      get custom(): never {
+        throw reason;
+      },
+    };
+    expect(await withCrossPlanTypeIds(api, [odd], types)).toEqual({
+      ok: false,
+      message: 'unreadable',
+    });
   });
 });
