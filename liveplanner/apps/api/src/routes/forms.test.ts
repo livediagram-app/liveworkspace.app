@@ -160,6 +160,7 @@ describe('publishing (docs/specs/030-forms/forms.md "Publishing and the form lin
     expect((await owner('GET', 'form-link')).body).toEqual({
       link: null,
       responses: 0,
+      received: 0,
       unseen: 0,
       suspendedAt: null,
       canPublish: true,

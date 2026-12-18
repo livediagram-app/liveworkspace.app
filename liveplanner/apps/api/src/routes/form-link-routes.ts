@@ -25,6 +25,7 @@ import {
 } from '../db';
 import { planBoards, readFormTab, responsesProblem } from '../forms/form-tab';
 import { formMonthOf, previewToSheet, respond } from '../forms/respond';
+import { heldResponseCount } from '../forms/response-count';
 import { writer } from './item-route-kit';
 import { conflict, forbidden, json, methodNotAllowed, notFound } from '../responses';
 import {
@@ -57,11 +58,16 @@ async function answer(
   // Known already (the reader has just seen them all): no need to ask the index.
   unseenKnown?: number,
 ): Promise<Response> {
-  const [live, suspended, suspensions] = await Promise.all([
+  const [live, suspended, suspensions, formTab] = await Promise.all([
     getLiveFormLink(ctx.env, projectId, tabId),
     getSuspendedFormLink(ctx.env, projectId, tabId),
     countSuspendedFormLinks(ctx.env, projectId),
+    readFormTab(ctx.env, projectId, tabId),
   ]);
+  // What people see is the responses the plan still holds; the response number is how many it received
+  // (docs/specs/030-forms/forms.md "The response count", Work Tracker 1912).
+  const received = live?.responses ?? suspended?.responses ?? 0;
+  const responses = await heldResponseCount(ctx.env, projectId, tabId, formTab?.form ?? null);
   const body: FormLinkResponse = {
     link:
       live && editor
@@ -69,11 +75,16 @@ async function answer(
         : live
           ? { code: '', open: live.open === 1, createdAt: live.created_at }
           : null,
-    responses: live?.responses ?? suspended?.responses ?? 0,
+    responses,
+    received,
+    // A deleted new response is not still new.
     unseen: !live
       ? 0
-      : (unseenKnown ??
-        (await unseenFormResponses(ctx.env, projectId, tabId, owner, live.responses))),
+      : Math.min(
+          responses,
+          unseenKnown ??
+            (await unseenFormResponses(ctx.env, projectId, tabId, owner, live.responses)),
+        ),
     suspendedAt: live ? null : (suspended?.suspended_at ?? null),
     canPublish: suspensions < FORM_SUSPENSIONS_MAX,
     ...(await monthOf(ctx, live)),

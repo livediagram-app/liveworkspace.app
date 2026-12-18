@@ -15,8 +15,12 @@ export type FormLink = {
 export type FormLinkResponse = {
   // The live link; null while unpublished. `code` is only sent to someone who may edit.
   link: FormLink | null;
-  // Responses so far (the last response number given), and how many this reader has not seen.
+  // The response count: how many of its responses the plan still holds (its cards outside the Trash, its sheet's
+  // rows), docs/specs/030-forms/forms.md "The response count". `received`: the last response number given, what the
+  // Response Limit counts (absent from an api before Work Tracker 1912, whose `responses` was it). `unseen`: how many
+  // received since this reader last looked, at most the count.
   responses: number;
+  received?: number;
   unseen: number;
   // When the tab's last link was suspended after reports, while it has no live one.
   suspendedAt: number | null;
