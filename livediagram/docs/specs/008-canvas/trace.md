@@ -1,7 +1,7 @@
 # Trace
 
 **Status: built, on trial** (Work Tracker 1929). Thomas, 2026-12-18, going through tools that would bring big value
-to livediagram, logged it for his review once built, like [Diagram Check](diagram-check.md) (Work Tracker 1928), to
+to livediagram, logged it for his review once built, like Diagram Check (Work Tracker 1928), to
 decide whether to keep it. Its PR carries a Before merging step for him to try it and keep or drop it.
 
 Architecture and flow diagrams are livediagram's core use, and the questions people ask of them are about how things
