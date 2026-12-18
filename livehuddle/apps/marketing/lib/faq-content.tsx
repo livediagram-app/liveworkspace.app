@@ -1,3 +1,4 @@
+import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credits-words';
 import {
   lucideArrowUpDown,
   lucideGift,
@@ -338,7 +339,10 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I ask AI about a Space?',
-        a: 'Yes, once you sign in. Ask AI, in the Tools, answers a question from the open space’s own words, such as its rooms’ names and the words on its pieces, and shows where each answer came from. It runs on built-in AI with a daily allowance, or on your own or your team’s AI key.',
+        a:
+          'Yes, once you sign in. Ask AI, in the Tools, answers a question from the open space’s own words, such as its rooms’ names and the words on its pieces, and shows where each answer came from. It runs on built-in AI within ' +
+          AI_CREDITS_ALLOWANCE +
+          ', or on your own or your team’s AI key.',
       },
       {
         q: 'Is there an API?',

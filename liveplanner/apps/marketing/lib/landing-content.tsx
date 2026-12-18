@@ -1,3 +1,4 @@
+import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credits-words';
 import {
   AiTriageArt,
   CrossAppStepsArt,
@@ -531,7 +532,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/plan/automations/',
         title: 'AI steps that triage',
         description:
-          'Add an AI step that summarises a card, suggests its card type, or sets its priority and labels from what it says. Each plan has 100 AI steps a day, and anything AI wrote is marked as such.',
+          'Add an AI step that summarises a card, suggests its card type, or sets its priority and labels from what it says. Each AI step spends one of your ' +
+          AI_CREDITS_ALLOWANCE +
+          ', and anything AI wrote is marked as such.',
       },
       {
         art: <IncomingWebhookArt />,

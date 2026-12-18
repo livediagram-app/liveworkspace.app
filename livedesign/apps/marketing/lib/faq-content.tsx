@@ -1,3 +1,4 @@
+import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credits-words';
 import {
   lucideArrowUpDown,
   lucideGift,
@@ -416,13 +417,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the
             sign-up flow asks for. It answers from the words on the design’s pages and names where
-            each answer came from, one press away. It runs on built-in AI with a daily limit, or on
-            your own AI key. See{' '}
+            each answer came from, one press away. It runs on built-in AI within{' '}
+            {AI_CREDITS_ALLOWANCE}, or on your own AI key. See{' '}
             <a href="/help/privacy-and-security/data-privacy/#ai-features">AI features</a>.
           </>
         ),
         aText:
-          'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the sign-up flow asks for. It answers from the words on the design’s pages and names where each answer came from, one press away. It runs on built-in AI with a daily limit, or on your own AI key. See AI features.',
+          'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the sign-up flow asks for. It answers from the words on the design’s pages and names where each answer came from, one press away. It runs on built-in AI within ' +
+          AI_CREDITS_ALLOWANCE +
+          ', or on your own AI key. See AI features.',
       },
       {
         q: 'Is there an API?',

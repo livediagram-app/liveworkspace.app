@@ -267,6 +267,12 @@ out of reach, which lets a spend through unmetered) or a script cannot run built
   so without a figure ("Built-in AI has done all it can for you today. Try again tomorrow, or use your own AI key."),
   so nobody with credits left is told of today's 10. The quiet line before an operation says its cost in credits
   with Pro on, and the daily allowance with it off.
+- **Public copy says credits** (Work Tracker 1954). Every marketing site, help article and comparison that states a
+  built-in AI limit says monthly AI credits with the Free and Pro allowances (50 and 500, read from `tiers.ts`, never
+  retyped: marketing sites take them from `@liveworkspace/marketing-site` `lib/ai-credits-words.ts`). A daily cap is
+  named, where at all, as an abuse ceiling or as what a deployment with Pro off keeps. Each marketing site's
+  `ai-credits-copy.test.ts` fails on "daily limits", "daily allowance" or "N questions a day" in its landing copy
+  and FAQ while Pro is on.
 
 ## Price
 

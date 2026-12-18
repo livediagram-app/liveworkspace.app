@@ -6,6 +6,7 @@ import type {
   KnowledgeAiUses,
 } from '@liveknowledge/api-schema';
 import { ApiError } from '@liveworkspace/workbench/lib/api/api-error';
+import { TIER_LIMITS } from '@liveworkspace/subscription';
 import { providerWords } from './provider-words';
 
 /** "No Key Yet", "Key Ending 4f2a", or "Key Added" for someone the route does not tell the ending. */
@@ -21,12 +22,12 @@ export const teamPaysNote = (provider: KnowledgeAiProvider): string =>
   `On your own key, your team pays ${providerWords(provider).company} for what it uses.`;
 /** The same where no provider is chosen yet, or it does not matter which. */
 export const TEAM_PAYS_ANY_NOTE = 'On your own key, your team pays its provider for what it uses.';
-/** What built-in AI is, in AI Settings (search-and-ask.md "Built-in AI"). */
+/** What built-in AI is, in AI Settings with subscriptions off (search-and-ask.md "Built-in AI"): the daily caps are the
+ *  only limit there. With Pro on, BUILT_IN_CREDITS_NOTE is what shows. */
 export const BUILT_IN_NOTE =
-  'Questions, conflict checks, drafted pages and Describe to Set Up run on built-in AI, included with liveknowledge, with daily limits: 30 questions a person a day.';
+  'Questions, conflict checks, drafted pages and Describe to Set Up run on built-in AI, included with liveknowledge, with a daily limit for each person and each knowledgebase, as a server without subscriptions sets it.';
 /** The same with Pro on (tiers.md "Built-in AI on AI credits"): built-in AI spends the owner's monthly credits. */
-export const BUILT_IN_CREDITS_NOTE =
-  "Questions, conflict checks, drafted pages, Describe to Set Up, Describe Structure and Send to Diagram run on built-in AI, each spending AI credits from the owner's month (a question 1, Describe to Set Up 2). Your own key never spends a credit.";
+export const BUILT_IN_CREDITS_NOTE = `Questions, conflict checks, drafted pages, Describe to Set Up, Describe Structure and Send to Diagram run on built-in AI, each spending AI credits from the owner's month: ${TIER_LIMITS.free.aiCreditsPerMonth} on Free, ${TIER_LIMITS.pro.aiCreditsPerMonth} on Pro (a question 1, Describe to Set Up 2). Your own key never spends a credit.`;
 
 type UsesSettings = Pick<KnowledgeAiSettings, 'hasKey' | 'builtIn' | 'uses'>;
 
