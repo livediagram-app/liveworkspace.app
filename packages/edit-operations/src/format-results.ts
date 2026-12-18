@@ -33,7 +33,8 @@ export type PrintedLine =
       kind: string;
       label?: string;
       ends?: readonly [string, string];
-      reason?: 'pinned' | 'unwrapped';
+      reason?: 'pinned' | 'unwrapped' | 'held';
+      heldBy?: string;
       pinnedTo?: string;
     }
   | {
@@ -126,7 +127,9 @@ function formatLine(line: PrintedLine): string {
           ? ` (pinned to ${line.pinnedTo})`
           : line.reason === 'unwrapped'
             ? ' (unwrapped)'
-            : '';
+            : line.reason === 'held'
+              ? ` (held by ${line.heldBy})`
+              : '';
       return `- ${line.ref}  ${line.kind}${ends}${labelText(line.label)}${reason}`;
     }
     case '»': {

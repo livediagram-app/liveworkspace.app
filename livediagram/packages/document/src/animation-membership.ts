@@ -12,6 +12,7 @@ import {
 } from './animation-sets';
 import { isChartShape, isProgressShape, isRatingShape } from './data-shapes';
 import { isSankeyShape } from '@liveworkspace/element-model/sankey-model';
+import { isIconGlyph } from '@liveworkspace/element-model/icon-mode';
 import { isConceptShape } from '@liveworkspace/element-model/concept';
 import { takesTypedLabel } from './element-types';
 import type { Element } from './index';
@@ -21,7 +22,8 @@ import { selfLabelled } from './svg-render-describe';
 function hasOwnShapeSet(el: Element): boolean {
   return (
     el.type === 'shape' &&
-    (el.shape === 'icon' ||
+    // An icon in Shape mode is a shape: it takes the Shape set (iconography.md "Acts as a shape").
+    (isIconGlyph(el) ||
       isChartShape(el.shape) ||
       isSankeyShape(el.shape) ||
       isProgressShape(el.shape) ||
@@ -75,7 +77,7 @@ export function takesShapeMotions(el: Element): boolean {
     case 'table':
       return true;
     case 'shape':
-      return el.shape !== 'icon' && (hasOwnShapeSet(el) || hasOwnBodySet(el));
+      return !isIconGlyph(el) && (hasOwnShapeSet(el) || hasOwnBodySet(el));
     default:
       return false;
   }

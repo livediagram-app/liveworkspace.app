@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createShape, type Element } from '@livediagram/document';
+import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
+import { setContainerDropTarget } from '@/lib/container-drop-preview';
+
+// docs/specs/009-elements/container-shapes.md "How it looks" (design 1A Quiet Outline).
+const state = { selectedId: null as string | null, gesture: 'idle' };
+vi.mock('@liveworkspace/workbench/hooks/canvas/useSelectionStore', () => ({
+  useSelectionOf: <T,>(
+    pick: (s: { selectedId: string | null; multiSelectedIds: Set<string> }) => T,
+  ) => pick({ selectedId: state.selectedId, multiSelectedIds: new Set() }),
+}));
+vi.mock('@liveworkspace/workbench/lib/canvas-gesture', () => ({
+  useCanvasGesture: () => state.gesture,
+}));
+vi.mock('@liveworkspace/workbench/components/canvas/CanvasZoomContext', () => ({
+  useCanvasZoom: () => 2,
+}));
+vi.mock('@liveworkspace/workbench/components/canvas/CanvasSurfaceContext', () => ({
+  useCanvasSurface: () => 'light',
+}));
+
+const { ContainerHoldOverlay } = await import('./ContainerHoldOverlay');
+
+const at = (id: string, x: number, w: number, over = {}): Element => ({
+  ...createShape('square', x, 0),
+  id,
+  x,
+  y: 0,
+  width: w,
+  height: w,
+  ...over,
+});
+const folder = at('folder', 0, 200, { container: true });
+const file = at('file', 20, 20);
+const outside = at('outside', 500, 20);
+const rings = () => document.querySelectorAll('[data-container-held-rings] > div');
+
+afterEach(() => {
+  cleanup();
+  state.selectedId = null;
+  state.gesture = 'idle';
+});
+
+describe('the held rings', () => {
+  it('ring what a selected container shape holds, and nothing at rest', () => {
+    const { rerender } = render(<ContainerHoldOverlay elements={[folder, file, outside]} />);
+    expect(rings()).toHaveLength(0);
+    state.selectedId = 'folder';
+    rerender(<ContainerHoldOverlay elements={[folder, file, outside]} />);
+    expect(rings()).toHaveLength(1);
+    // 3px out at zoom 2 is 1.5 canvas units.
+    expect((rings()[0] as HTMLElement).style.left).toBe('18.5px');
+  });
+
+  it('hide while anything moves, and never ring a plain shape', () => {
+    state.selectedId = 'folder';
+    state.gesture = 'drag';
+    render(<ContainerHoldOverlay elements={[folder, file]} />);
+    expect(rings()).toHaveLength(0);
+    cleanup();
+    state.gesture = 'idle';
+    render(<ContainerHoldOverlay elements={[{ ...folder, container: false } as Element, file]} />);
+    expect(rings()).toHaveLength(0);
+  });
+});
+
+describe('the drop halo', () => {
+  it('marks the shape a drag drops into, and clears it after', () => {
+    const node = document.createElement('div');
+    node.setAttribute('data-element-id', 'folder');
+    document.body.append(node);
+    expect(document.querySelector(elementSelector('folder'))).toBe(node);
+    render(<ContainerHoldOverlay elements={[folder]} />);
+    act(() => setContainerDropTarget('folder'));
+    expect(node.hasAttribute('data-container-drop')).toBe(true);
+    expect(node.style.getPropertyValue('--container-drop')).not.toBe('');
+    act(() => setContainerDropTarget(null));
+    expect(node.hasAttribute('data-container-drop')).toBe(false);
+    node.remove();
+  });
+});

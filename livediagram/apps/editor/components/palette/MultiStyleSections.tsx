@@ -19,6 +19,7 @@ import {
   type ElementShadow,
   type ShapeElement,
   supportsFinish,
+  isIconGlyph,
 } from '@livediagram/document';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import {
@@ -110,7 +111,8 @@ export function MultiStyleSections({
   const finishSrc = [...boxedSel, ...(arrowSrc ? [arrowSrc] : [])].find(supportsFinish);
   const lineIconSrc = boxedSel.find(
     (el): el is ShapeElement =>
-      el.type === 'shape' && el.shape === 'icon' && !isTechIconId(el.iconId),
+      // An icon drawn as one: a glyph in Shape mode takes a Border instead of a Weight.
+      el.type === 'shape' && isIconGlyph(el) && !isTechIconId(el.iconId),
   );
   return (
     <>

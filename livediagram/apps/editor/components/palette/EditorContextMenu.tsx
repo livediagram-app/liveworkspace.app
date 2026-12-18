@@ -36,6 +36,8 @@ import {
   supportsRotation,
   iconActsAsShape,
   isShapeModeIcon,
+  holdsAsContainer,
+  takesContainerSwitch,
 } from '@livediagram/document';
 import {
   ArrowLineControls,
@@ -56,6 +58,7 @@ import {
   RotationMenuIcon,
   SizeMenuIcon,
   SquareMenuIcon,
+  ActsAsMenuIcon,
   CopyIcon,
   CutIcon,
   DuplicateMenuIcon,
@@ -379,17 +382,28 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
             </div>
           </MenuAccordionSection>
         ) : null}
-        {/* Acts As (docs/specs/004-interface-design/iconography.md "Acts as a shape"): an Icons glyph as an icon or a
-            Shape, edge to edge and filled. A category of switch rows, so more ways to act slot in below. */}
-        {isShapeModeIcon(target) ? (
+        {/* Acts As: an Icons glyph as an icon or a Shape (docs/specs/004-interface-design/iconography.md "Acts as a
+            shape"), then a closed shape's Container switch (docs/specs/009-elements/container-shapes.md). A Frame, Lane,
+            Boundary or Stack holds always and has no row. */}
+        {isShapeModeIcon(target) || takesContainerSwitch(target) ? (
           <MenuAccordionSection
             title="Acts As"
-            icon={<SquareMenuIcon />}
+            icon={<ActsAsMenuIcon />}
             {...sectionProps('acts-as')}
           >
             <ActsAsRows
-              shape={iconActsAsShape(target)}
-              onSetShape={(on) => props.onSetIconMode(on ? 'shape' : 'icon')}
+              {...(isShapeModeIcon(target)
+                ? {
+                    shape: iconActsAsShape(target),
+                    onSetShape: (on: boolean) => props.onSetIconMode(on ? 'shape' : 'icon'),
+                  }
+                : {})}
+              {...(takesContainerSwitch(target)
+                ? {
+                    container: holdsAsContainer(target),
+                    onSetContainer: props.onSetContainer,
+                  }
+                : {})}
             />
           </MenuAccordionSection>
         ) : null}

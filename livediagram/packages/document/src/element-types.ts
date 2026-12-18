@@ -146,6 +146,9 @@ export type ShapeElement = {
   // (docs/specs/004-interface-design/iconography.md "Acts as a shape"). Undefined = 'icon'. Ignored by Technology,
   // Brands and emoji icons.
   iconMode?: IconMode;
+  // Whether a closed shape (an icon in Shape mode included) holds what sits inside it as a Frame does
+  // (docs/specs/009-elements/container-shapes.md). Undefined = off. Ignored on a kind that does not take it.
+  container?: boolean;
   // Where the inline icon sits relative to the shape's text label (only
   // meaningful on a non-'icon' shape carrying an `iconId`). Defaults to
   // 'left' when unset. Chosen by which side of the shape the icon was

@@ -151,7 +151,8 @@ export function IconGlyph({
   // Acting as a shape (livediagram/docs/specs/004-interface-design/iconography.md "Acts as a shape"): the glyph's ink
   // box fills the whole element box (keeping its proportions when `keepAspect`, else stretched), its closed outlines
   // filled with `fill`. No caption band: the label sits inside like a shape's.
-  shape?: { fill: string; keepAspect: boolean };
+  // `dash`: the Border pattern's stroke-dasharray in screen px (the stroke is non-scaling), null for solid.
+  shape?: { fill: string; keepAspect: boolean; dash?: string | null };
   strokeWidth?: number;
   hasLabel?: boolean;
   // The label's alignment; the glyph takes the opposite band (see
@@ -170,6 +171,7 @@ export function IconGlyph({
         strokeWidth={strokeWidth}
         fill={shape.fill}
         keepAspect={shape.keepAspect}
+        dash={shape.dash ?? null}
         animation={animation}
         animationSpeed={animationSpeed}
         animationRepeat={animationRepeat}
@@ -212,6 +214,7 @@ function IconShapeGlyph({
   strokeWidth,
   fill,
   keepAspect,
+  dash,
   animation,
   animationSpeed,
   animationRepeat,
@@ -221,6 +224,7 @@ function IconShapeGlyph({
   strokeWidth: number;
   fill: string;
   keepAspect: boolean;
+  dash: string | null;
   animation?: IconAnimation;
   animationSpeed?: AnimationSpeed;
   animationRepeat?: boolean;
@@ -236,6 +240,7 @@ function IconShapeGlyph({
         fill={fill}
         stroke={stroke}
         strokeWidth={strokeWidth}
+        strokeDasharray={dash ?? undefined}
         strokeLinecap="round"
         strokeLinejoin="round"
         data-icon-shape=""

@@ -9,6 +9,7 @@ import {
   freshCopyFields,
   isBoxed,
   withAttached,
+  withHeldContents,
   type ArrowElement,
   type BoxedElement,
   type Element,
@@ -41,7 +42,11 @@ export function useElementDuplication(deps: {
     if (multiSelectedIds.size === 0) return;
     const [dx, dy] = [PASTE_OFFSET, PASTE_OFFSET];
     // A host's copy takes its badges and step numbers (docs/specs/009-elements/badge.md).
-    const ids = withAttached(activeTab.elements, multiSelectedIds);
+    // A container shape's copy takes what it holds (docs/specs/008-canvas/canvas-and-palette.md).
+    const ids = withAttached(
+      activeTab.elements,
+      withHeldContents(activeTab.elements, multiSelectedIds),
+    );
     const { newElements } = duplicateElements(activeTab.elements, ids, dx, dy);
     // A badge, connector or chart riding along off a hidden or locked layer joins the copy's layer.
     const copies = offShutLayers(newElements, activeTab.layers, 'with-copies');
@@ -60,7 +65,10 @@ export function useElementDuplication(deps: {
     // to it), offset diagonally so it's visible next to the original.
     const offset = PASTE_OFFSET;
     // A host copies with its badges and step numbers (docs/specs/009-elements/badge.md).
-    const withCharts = withAttached(activeTab.elements, new Set([source.id]));
+    const withCharts = withAttached(
+      activeTab.elements,
+      withHeldContents(activeTab.elements, new Set([source.id])),
+    );
     if (withCharts.size > 1) {
       const [dx, dy] = [PASTE_OFFSET, PASTE_OFFSET];
       const { newElements: made, idMap } = duplicateElements(

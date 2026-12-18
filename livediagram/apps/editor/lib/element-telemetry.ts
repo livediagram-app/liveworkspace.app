@@ -12,7 +12,7 @@
 // title-cased `Code-Block`), `TechIcon` for a brand mark, `Highlighter`
 // for the highlighter pen.
 
-import type { ComponentKind, Element } from '@livediagram/document';
+import { iconActsAsShape, type ComponentKind, type Element } from '@livediagram/document';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { titleCaseType, track } from '@/lib/telemetry';
 
@@ -94,6 +94,9 @@ const SHAPE_TOKENS: Record<string, string> = {
   'site-header': 'Header',
 };
 
+// The Element token for a glyph acting as a shape, on every path that adds or copies one.
+export const ICON_SHAPE_TELEMETRY = 'IconShape';
+
 // The Element token for a shape kind. Every path that reports a shape (the
 // draw tool, a copy, a duplicate) goes through here so one feature cannot end
 // up under two spellings.
@@ -134,6 +137,9 @@ export function elementTelemetryType(element: Element): string {
       // A brand mark reports as TechIcon rather than by its shape, matching
       // both the click-to-add and drag-to-draw paths.
       if (element.iconId && isTechIconId(element.iconId)) return 'TechIcon';
+      // A glyph acting as a shape reports as a shape of its own (docs/specs/004-interface-design/iconography.md "Acts
+      // as a shape"), never as an Icon.
+      if (iconActsAsShape(element)) return ICON_SHAPE_TELEMETRY;
       // A person node is the org chart's (docs/specs/009-elements/org-chart.md), counted apart from mind nodes.
       if (element.shape === 'mind-node' && element.mindLook === 'person') return 'OrgChart';
       return shapeTelemetryToken(element.shape);

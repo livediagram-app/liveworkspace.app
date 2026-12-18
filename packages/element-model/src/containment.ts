@@ -2,6 +2,7 @@
 // the one rule views, edit-operation membership reports, the lint and the editor's frame drag read.
 import type { Element, ElementId, ShapeElement } from './element';
 import type { Point } from '@liveworkspace/model-core/geometry-primitives';
+import { iconActsAsShape } from './icon-mode';
 
 export type Box = { x: number; y: number; width: number; height: number };
 
@@ -51,7 +52,63 @@ export function isContainerKind(kind: string): boolean {
   return CONTAINER_KINDS.has(kind);
 }
 
-const isContainerShape = (el: Boxed) => el.type === 'shape' && isContainerKind(el.shape);
+// The closed shapes that take Acts As > Container (livediagram/docs/specs/009-elements/container-shapes.md "Which
+// shapes"): the basic geometry and the device frames. An Icons glyph in Shape mode takes it too (takesContainerSwitch).
+export const CONTAINER_CAPABLE_KINDS: ReadonlySet<string> = new Set([
+  'square',
+  'circle',
+  'stadium',
+  'diamond',
+  'parallelogram',
+  'hexagon',
+  'document',
+  'cylinder',
+  'cloud',
+  'triangle',
+  'trapezoid',
+  'star',
+  'speech-bubble',
+  'browser',
+  'monitor',
+  'laptop',
+  'phone',
+  'tablet',
+  'foldable',
+  'smartwatch',
+]);
+
+type Switchable = {
+  type: string;
+  shape?: string;
+  iconId?: string;
+  iconMode?: ShapeElement['iconMode'];
+};
+
+/** Whether an element takes the Container switch: a closed shape, or an Icons glyph acting as a shape. A frame, lane,
+ *  boundary or stack is a container always and takes no switch. */
+export function takesContainerSwitch(el: Switchable): boolean {
+  if (el.type !== 'shape' || el.shape === undefined) return false;
+  return CONTAINER_CAPABLE_KINDS.has(el.shape) || iconActsAsShape(el);
+}
+
+/** Whether a shape holds what sits inside it by its switch (`container: true` on a shape that takes it). */
+export function holdsAsContainer(el: Switchable & { container?: boolean }): boolean {
+  return el.container === true && takesContainerSwitch(el);
+}
+
+/** The element with its Container switch set, or itself when it does not take the switch or is already so. Off
+ *  drops the field, so a shape switched on and off again saves as it did before. */
+export function withContainer<E extends Switchable & { container?: boolean }>(
+  el: E,
+  on: boolean,
+): E {
+  if (!takesContainerSwitch(el) || (el.container === true) === on) return el;
+  if (on) return { ...el, container: true };
+  const { container: _off, ...rest } = el;
+  return rest as E;
+}
+
+const isContainerShape = (el: Boxed) => isContainer(el);
 
 // A stack holding an element of its own area: anything but another stack (VW23).
 const isHuggingStack = (c: Boxed, el: Boxed): boolean =>
@@ -99,7 +156,8 @@ function mindParents(elements: readonly Element[]): Map<ElementId, ElementId> {
 }
 
 // The container of every non-arrow element: its mind map parent, else the smallest frame or lane of
-// strictly greater area holding its centre (earlier on a tie), else null for the root.
+// strictly greater area holding its centre, else null for the root. On a tie of area, the latest such container
+// before the element in the elements, else the earliest (`tieHolder`).
 export function deriveContainers(elements: readonly Element[]): Map<ElementId, ElementId | null> {
   const parents = mindParents(elements);
   const byArea = elements
@@ -107,6 +165,10 @@ export function deriveContainers(elements: readonly Element[]): Map<ElementId, E
     .filter(isContainerShape)
     .sort((a, b) => areaOf(a) - areaOf(b));
   const result = new Map<ElementId, ElementId | null>();
+  const index = new Map<ElementId, number>();
+  elements.forEach((el, i) => {
+    if (!index.has(el.id)) index.set(el.id, i);
+  });
   for (const el of elements) {
     if (el.type === 'arrow') continue;
     const id = el.id;
@@ -121,18 +183,41 @@ export function deriveContainers(elements: readonly Element[]): Map<ElementId, E
     }
     const area = areaOf(el);
     const centre = boxCentre(el);
-    // Ascending area, the earlier first on a tie: the first holder found is the smallest. A stack also holds
+    // Ascending area: the first holder found is the smallest (a tie is settled by tieHolder). A stack also holds
     // what is exactly its size: with padding 0 it hugs a lone child to that child's own box, and the strict rule
     // released the child (no longer carried, the next child laid out over it). Never another stack, so stacks
     // of one size cannot hold each other.
-    const holder = byArea.find(
-      (c) =>
-        (areaOf(c) > area || (areaOf(c) === area && isHuggingStack(c, el))) &&
-        boxHoldsPoint(c, centre),
-    );
-    result.set(id, holder?.id ?? null);
+    const holds = (c: Boxed) =>
+      (areaOf(c) > area || (areaOf(c) === area && isHuggingStack(c, el))) &&
+      boxHoldsPoint(c, centre);
+    const first = byArea.findIndex(holds);
+    result.set(id, first < 0 ? null : tieHolder(byArea, first, holds, index, index.get(id)!).id);
   }
   return result;
+}
+
+// Among the holders of the smallest area (`byArea[first]` and any of the same area after it that also hold), the one
+// that owns the element: the latest that comes before it in the elements, else the earliest. Contents are drawn above
+// their container and a copy lands after its original, so a duplicate or paste sitting over its original (same size,
+// the centres in both) holds its own copies, and the original keeps its own (owner rework, 2026-12-18).
+function tieHolder(
+  byArea: readonly Boxed[],
+  first: number,
+  holds: (c: Boxed) => boolean,
+  index: ReadonlyMap<ElementId, number>,
+  at: number,
+): Boxed {
+  const smallest = areaOf(byArea[first]!);
+  let earliest = byArea[first]!;
+  let before: Boxed | null = index.get(earliest.id)! < at ? earliest : null;
+  for (let i = first + 1; i < byArea.length && areaOf(byArea[i]!) === smallest; i++) {
+    const c = byArea[i]!;
+    if (!holds(c)) continue;
+    const ci = index.get(c.id)!;
+    if (ci < index.get(earliest.id)!) earliest = c;
+    if (ci < at && (before === null || ci > index.get(before.id)!)) before = c;
+  }
+  return before ?? earliest;
 }
 
 // The rounded top-left of the boxed content; 0,0 when there is none.
@@ -143,9 +228,9 @@ export function contentOrigin(elements: readonly Element[]): Point {
   return { x: Math.round(minOf('x')), y: Math.round(minOf('y')) };
 }
 
-// A frame, lane or boundary: a shape whose box holds members.
+// A frame, lane, boundary or stack, or a closed shape with its Container switch on: a shape whose box holds members.
 export function isContainer(el: Element): boolean {
-  return el.type === 'shape' && isContainerKind(el.shape);
+  return el.type === 'shape' && (isContainerKind(el.shape) || holdsAsContainer(el));
 }
 
 // What travels with moved containers (docs/specs/024-agents/blueprints/edit-operations.md "Carry"): `ids`
@@ -197,4 +282,29 @@ export function containerContents(
     if (reachesMoved(el.id)) out.add(el.id);
   }
   return out;
+}
+
+// What copying, cutting, duplicating or deleting `ids` takes (livediagram/docs/specs/009-elements/container-shapes.md
+// "What a container shape does"): `ids` itself and, for every container among them (a frame, lane, boundary, stack or
+// container shape alike), what it holds by `containerContents`, nested containers with theirs, each element once.
+// `ids` unchanged when none of them is a container. `stays` names what a delete leaves (a locked element, or one on
+// a locked layer): a container that stays keeps what it holds.
+export function withHeldContents<E extends Element>(
+  elements: readonly E[],
+  ids: ReadonlySet<ElementId>,
+  stays?: (el: E) => boolean,
+): ReadonlySet<ElementId> {
+  const roots = new Set<ElementId>();
+  for (const el of elements)
+    if (ids.has(el.id) && isContainer(el) && !stays?.(el)) roots.add(el.id);
+  if (roots.size === 0) return ids;
+  return new Set([...ids, ...containerContents(elements, roots)]);
+}
+
+/** A batch of new elements (a duplicate's or a paste's copies) with its containers first, the rest in their order. A
+ *  copy lands after its original, so with its container before its contents each copied element is held by its own
+ *  copied container, never by the original it sits over (`tieHolder`). The same array when it holds no container. */
+export function containersFirst<E extends Element>(batch: E[]): E[] {
+  if (!batch.some(isContainer)) return batch;
+  return [...batch.filter(isContainer), ...batch.filter((el) => !isContainer(el))];
 }

@@ -356,6 +356,7 @@ export function editorView({
     commitFinish: styleSlice.commitFinish,
     previewRotation: styleSlice.previewRotation,
     commitRotation: styleSlice.commitRotation,
+    commitContainer: styleSlice.commitContainer,
     previewShapeKind: styleSlice.previewShapeKind,
     commitShapeKind: styleSlice.commitShapeKind,
     previewIconSize: styleSlice.previewIconSize,

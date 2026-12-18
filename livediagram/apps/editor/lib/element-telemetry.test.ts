@@ -29,6 +29,13 @@ describe('elementTelemetryType', () => {
     expect(elementTelemetryType(box({ shape: 'diamond' }))).toBe('Diamond');
   });
 
+  it('reports an icon acting as a shape as IconShape, one the catalogue knows', () => {
+    const glyph = { id: 'g', type: 'shape', shape: 'icon', iconId: 'folder' } as unknown as Element;
+    expect(elementTelemetryType(glyph)).toBe('Icon');
+    expect(elementTelemetryType({ ...glyph, iconMode: 'shape' } as Element)).toBe('IconShape');
+    expect(ALL_PALETTE_TELEMETRY_TYPES).toContain('IconShape');
+  });
+
   // Not 'Code-Block': titleCase capitalises at the hyphen, which would split
   // the feature across two dashboard tokens (the Changed events say CodeBlock).
   it('reports a code block as one token', () => {

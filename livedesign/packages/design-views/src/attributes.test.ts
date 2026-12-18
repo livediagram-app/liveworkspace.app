@@ -28,6 +28,10 @@ describe('attributesOf (VW14)', () => {
     expect(printed(shapeAt('square', 'x', 0, 0))).toBe('');
   });
 
+  it('flags a shape holding what sits inside', () => {
+    expect(printed({ ...shapeAt('square', 'x', 0, 0), container: true })).toBe('container');
+  });
+
   it('prints every attribute in order', () => {
     const el = {
       ...shapeAt('square', 'x', 0, 0),

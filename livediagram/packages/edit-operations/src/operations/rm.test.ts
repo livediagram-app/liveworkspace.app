@@ -198,3 +198,63 @@ describe('rm with selectors', () => {
     expect(refused(run([rm('type:stadium')])).code).toBe('target_ambiguous');
   });
 });
+
+// docs/specs/024-agents/edit-operations.md: rm of a container takes what it holds, as the editors' Delete does.
+describe('rm of a container', () => {
+  const box = (id: string, shape: string, x: number, w: number, extra: object = {}): Element =>
+    ({ id, type: 'shape', shape, x, y: x, width: w, height: w, label: id, ...extra }) as Element;
+  const tab = (...elements: Element[]): Tab => ({ id: 't', name: 'T', elements });
+  const board = (extra: object = {}) =>
+    tab(
+      box('outer', 'frame', 0, 600, extra),
+      box('panel', 'square', 20, 300, { container: true }),
+      box('item', 'square', 40, 20),
+      box('away', 'square', 900, 20),
+    );
+
+  it('takes nested containers and their contents once, naming the holder', () => {
+    const outcome = run([rm('outer')], board());
+    expect(applied(outcome).tab.elements.map((el) => el.id)).toEqual(['away']);
+    expect(lines(outcome)).toEqual([
+      '- outer  frame "outer"',
+      '- panel  square "panel" (held by outer)',
+      '- item  square "item" (held by outer)',
+    ]);
+  });
+
+  it('leaves a locked member where it is', () => {
+    const t = board();
+    const locked = {
+      ...t,
+      elements: t.elements.map((el) => (el.id === 'item' ? { ...el, locked: true } : el)),
+    };
+    expect(applied(run([rm('outer')], locked)).tab.elements.map((el) => el.id)).toEqual([
+      'item',
+      'away',
+    ]);
+  });
+
+  it('takes a container whose list still names an element an earlier operation removed', () => {
+    const outcome = run([rm('away'), rm('outer')], board());
+    expect(applied(outcome).tab.elements).toEqual([]);
+  });
+
+  it('refuses when a member it takes pulls a locked arrow', () => {
+    const tied: Element = {
+      id: 'tie',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'item', anchor: 'e' },
+      to: { kind: 'pinned', elementId: 'away', anchor: 'w' },
+      locked: true,
+    };
+    const t = board();
+    expect(refused(run([rm('outer')], { ...t, elements: [...t.elements, tied] })).details[1]).toBe(
+      '  tie  arrow item→away (element)',
+    );
+  });
+
+  it('removes a plain shape alone', () => {
+    const outcome = run([rm('item')], board());
+    expect(applied(outcome).tab.elements.map((el) => el.id)).toEqual(['outer', 'panel', 'away']);
+  });
+});

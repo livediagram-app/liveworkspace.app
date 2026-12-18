@@ -88,6 +88,35 @@ to edge in its box, filled, with its label inside.
 - **Everywhere the same.** Exports (SVG, PNG, PDF), copy and paste, the format painter and presets, and every peer in
   the room draw the mode and colours as the canvas does. A peer on an older client, which does not know the field,
   shows the glyph in Icon mode until it updates.
+- **A container too.** Like any closed shape, a glyph in Shape mode can hold what sits inside it: Acts As shows a
+  **Container** switch under Shape ([Container shapes](../009-elements/container-shapes.md)). In Icon mode it is an
+  icon and has no Container switch; a stored one is ignored until it is a Shape again.
+
+### A shape everywhere
+
+In Shape mode the glyph is a shape on every surface, named for its glyph (a folder is a Folder Shape), and in Icon mode
+an icon on every one. Switching modes swaps all of them at once:
+
+- **Its name.** The selection badge and toolbar read **Selected Folder Shape**, in Icon mode Selected Icon. The
+  canvas aria-label, the announcements and the selection count say `Folder shape "Q3 Reports"` and "3 folder shapes",
+  and the Select Similar filter groups it with the other folder shapes, apart from the icons.
+- **Its menu.** The shape sections: Colours with fill, and Border with its strength and pattern, as a rectangle's. The
+  icon's Weight section is gone; the border strength draws the glyph's line, solid unless a pattern is set.
+- **Its animations.** The Shape set (Pulse, Bounce, Shake and the rest), as a rectangle's, not the Icon set's looping
+  ones. A stored icon animation stays on the element, so switching back plays it again, but it is not drawn in Shape
+  mode. A glyph dropped as a Shape arrives still; the four animated glyphs move only when dropped as icons.
+- **Style.** The format painter, presets and multi-selection Style sections give and take fill, border and border
+  pattern, as a rectangle's.
+- **Dropping it on a box.** Dragging an icon onto a shape makes it that shape's inline icon; a glyph in Shape mode is
+  a shape and is never folded in.
+- **On a dark page.** It inks as a box, as a rectangle does, not as a line drawing.
+- **Agents.** The outline and the CLI print it as `icon … icon=folder shape`: the kind stays `icon` (so a ref still
+  matches), and the `shape` flag says it acts as one.
+- **Telemetry.** Adding or copying one reports `Element Added IconShape`, never `Icon`.
+
+Kept as an icon on purpose, in both modes: it cannot be morphed into another shape kind (it is still that glyph); it
+takes no isometric extrusion and no hand-drawn wobble; its label is not text-like for layout; Technology marks and the
+shape-art lookups key on its `iconId`; and the palette search and inline-icon pickers list it as an icon.
 
 ## Technology tiles
 

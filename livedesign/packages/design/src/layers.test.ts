@@ -359,6 +359,20 @@ describe('layer opacity / clear / hide others', () => {
     expect(hideOtherLayers(out, 'b')).toBe(out);
   });
 
+  // docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too".
+  it('paints a container shape behind what it holds, the larger backdrop first', () => {
+    const els = [
+      box('item'),
+      box('panel', { width: 200, height: 200, container: true }),
+      box('frame', { shape: 'frame', width: 400, height: 400 }),
+    ];
+    expect(ids(layerBands(els, [L(DEFAULT_LAYER_ID)])[0]!.elements)).toEqual([
+      'frame',
+      'panel',
+      'item',
+    ]);
+  });
+
   it('layerBands groups the paint order per layer', () => {
     const ls = [L(DEFAULT_LAYER_ID), L('top', { opacity: 0.5 })];
     const els = [box('t1', { layerId: 'top' }), box('base')];

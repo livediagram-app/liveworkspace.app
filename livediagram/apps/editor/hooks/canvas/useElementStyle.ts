@@ -32,6 +32,7 @@ import {
   type Padding,
   type ShapeElement,
   type Tab,
+  isIconGlyph,
 } from '@livediagram/document';
 import { track } from '@/lib/telemetry';
 import {
@@ -258,7 +259,7 @@ export function useElementStyle(deps: EditorElementStyleDeps) {
     if (ids.size === 0) return;
     commit((els) =>
       els.map((el) =>
-        ids.has(el.id) && el.type === 'shape' && el.shape === 'icon' ? { ...el, ...patch } : el,
+        ids.has(el.id) && el.type === 'shape' && isIconGlyph(el) ? { ...el, ...patch } : el,
       ),
     );
     track('Element', 'Changed', 'IconAnimation');

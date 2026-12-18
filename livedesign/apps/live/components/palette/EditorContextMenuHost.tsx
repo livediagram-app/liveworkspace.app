@@ -98,6 +98,7 @@ export function EditorContextMenuHost() {
     commitFinish,
     previewRotation,
     commitRotation,
+    commitContainer,
     commitMarker,
     previewMarker,
     commitMarkerSize,
@@ -333,6 +334,7 @@ export function EditorContextMenuHost() {
       onCommitFinish={commitFinish}
       onPreviewRotation={previewRotation}
       onCommitRotation={commitRotation}
+      onSetContainer={commitContainer}
       onSetMarker={commitMarker}
       onPreviewMarker={previewMarker}
       onSetMarkerSize={commitMarkerSize}

@@ -43,12 +43,14 @@ function setup(
     ...(opts.tabLocked ? { locked: true } : {}),
   };
   let result: Element[] | null = null;
+  let commits = 0;
   const selection = new Set(opts.selection ?? []);
   const actions = buildSelectionActions({
     currentSelectionIds: () => selection,
     readSelection: () => ({ selectedId: opts.selection?.[0] ?? null, multiSelectedIds: selection }),
     activeTab,
     commit: (map) => {
+      commits += 1;
       result = map(elements);
     },
     setSelectedId: () => {},
@@ -60,7 +62,7 @@ function setup(
     layerLockedIds: new Set<string>(),
     layerInertIds: new Set<string>(),
   });
-  return { actions, getResult: () => result };
+  return { actions, getResult: () => result, getCommits: () => commits };
 }
 
 const ids = (els: Element[] | null) => (els ?? []).map((e) => e.id).sort();
@@ -155,5 +157,65 @@ describe('the elements a delete took', () => {
     }).actions.deleteMultiSelected();
     setup([shape('a')], { selection: ['gone'], onElementsRemoved }).actions.deleteSelected();
     expect(removed).toEqual([['a'], ['a', 'b']]);
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too": deleting a container shape takes
+// what it holds; a locked member stays, and a locked container shape keeps all of it.
+describe('deleting a container shape', () => {
+  const board = () => [
+    shape('panel', { width: 300, height: 300, container: true }),
+    shape('item', { x: 20, y: 20, width: 20, height: 20 }),
+    shape('pinned', { x: 60, y: 20, width: 20, height: 20, locked: true }),
+    shape('away', { x: 900, y: 900 }),
+  ];
+
+  it('takes what it holds, but what is locked', () => {
+    const { actions, getResult } = setup(board(), { selection: ['panel'] });
+    actions.deleteSelected();
+    expect(ids(getResult())).toEqual(['away', 'pinned']);
+  });
+
+  it('takes it from a marquee too', () => {
+    const { actions, getResult } = setup([...board(), shape('other', { x: 900, y: 0 })], {
+      selection: ['panel', 'other'],
+    });
+    actions.deleteMultiSelected();
+    expect(ids(getResult())).toEqual(['away', 'pinned']);
+  });
+
+  it('leaves everything when the shape is locked', () => {
+    const els = board().map((el) => (el.id === 'panel' ? { ...el, locked: true } : el));
+    const { actions, getResult } = setup(els, { selection: ['panel'] });
+    actions.deleteSelected();
+    expect(getResult()).toBeNull();
+  });
+});
+
+// Owner, 2026-12-18: every container takes what it holds when deleted, nested containers once, in one undoable step.
+describe('deleting a container', () => {
+  it.each(['stack'] as const)('a %s takes what it holds', (kind) => {
+    const els = [
+      shape('c', { shape: kind, width: 300, height: 300 }),
+      shape('in', { x: 20, y: 20, width: 20, height: 20 }),
+      shape('out', { x: 900, y: 900 }),
+    ];
+    const { actions, getResult, getCommits } = setup(els, { selection: ['c'] });
+    actions.deleteSelected();
+    expect(ids(getResult())).toEqual(['out']);
+    expect(getCommits()).toBe(1);
+  });
+
+  it('takes nested containers and their contents once, whichever are selected', () => {
+    const els = [
+      shape('outer', { shape: 'stack', width: 600, height: 600 }),
+      shape('panel', { x: 20, y: 20, width: 300, height: 300, container: true }),
+      shape('item', { x: 40, y: 40, width: 20, height: 20 }),
+      shape('out', { x: 900, y: 900 }),
+    ];
+    const { actions, getResult, getCommits } = setup(els, { selection: ['outer', 'panel'] });
+    actions.deleteMultiSelected();
+    expect(ids(getResult())).toEqual(['out']);
+    expect(getCommits()).toBe(1);
   });
 });

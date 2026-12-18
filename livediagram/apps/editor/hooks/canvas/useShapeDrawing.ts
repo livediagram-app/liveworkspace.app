@@ -19,7 +19,13 @@
 
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useRef, useState } from 'react';
-import { createFreehand, type Element, type Tab, withVariantColours } from '@livediagram/document';
+import {
+  createFreehand,
+  iconActsAsShape,
+  type Element,
+  type Tab,
+  withVariantColours,
+} from '@livediagram/document';
 import { getTheme } from '@/lib/themes';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
@@ -33,7 +39,11 @@ import { boardShape, whiteboardPenIntent } from '@/lib/whiteboard-tool';
 import { loadWhiteboardPrefs, type WhiteboardPenId } from '@/lib/whiteboard-prefs';
 import { buildDressedDrawnArrow, buildDrawnBoxed, buildDrawnComponent } from '@/lib/draw-commit';
 import type { CanvasTool } from '@/components/palette/palette.types';
-import { componentTelemetryType, shapeTelemetryToken } from '@/lib/element-telemetry';
+import {
+  componentTelemetryType,
+  ICON_SHAPE_TELEMETRY,
+  shapeTelemetryToken,
+} from '@/lib/element-telemetry';
 import { makeCommitFreehand } from '@/hooks/canvas/commit-freehand';
 
 type ShapeDrawingDeps = {
@@ -242,13 +252,17 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
           // path; line-art icons + plain shapes use the kind.
           intent.iconId && isTechIconId(intent.iconId)
           ? 'TechIcon'
-          : intent.kind === 'sticker'
-            ? // Stickers are their own element kind (docs/specs/010-palette/stickers.md), so their own
-              // dashboard token rather than riding Icon's.
-              'Sticker'
-            : // Hyphenated kinds ('mind-node', 'session-button', ...) need
-              // their spelled-out token or they split from the copy path's.
-              shapeTelemetryToken(intent.kind)
+          : // A glyph dropped as a Shape reports as one (docs/specs/004-interface-design/iconography.md "Acts as a
+            // shape"), as its copies do (elementTelemetryType).
+            sized.type === 'shape' && iconActsAsShape(sized)
+            ? ICON_SHAPE_TELEMETRY
+            : intent.kind === 'sticker'
+              ? // Stickers are their own element kind (docs/specs/010-palette/stickers.md), so their own
+                // dashboard token rather than riding Icon's.
+                'Sticker'
+              : // Hyphenated kinds ('mind-node', 'session-button', ...) need
+                // their spelled-out token or they split from the copy path's.
+                shapeTelemetryToken(intent.kind)
         : intent.type === 'text'
           ? 'Text'
           : intent.type === 'sticky'

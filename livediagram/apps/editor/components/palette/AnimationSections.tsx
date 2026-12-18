@@ -24,6 +24,7 @@ import {
   type ShapeElement,
   inAnimationSet,
   shapeAnimationsFor,
+  isIconGlyph,
 } from '@livediagram/document';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitives/MenuFlyoutSection';
@@ -105,7 +106,8 @@ const OWN_NAME: Record<OwnCategory, string> = {
 function ownCategoryOf(el: Element): OwnCategory | undefined {
   if (el.type === 'arrow') return 'arrow';
   if (el.type !== 'shape') return undefined;
-  if (el.shape === 'icon') return 'icon';
+  // An icon in Shape mode takes the Shape set, not the looping Icon one (iconography.md "Acts as a shape").
+  if (isIconGlyph(el)) return 'icon';
   if (isChartShape(el.shape)) return 'chart';
   if (isSankeyShape(el.shape)) return 'sankey';
   if (isProgressShape(el.shape)) return 'progress';
@@ -193,9 +195,7 @@ function CategoryBody({
   h: Handlers;
 }) {
   if (category === 'icon') {
-    const icon = elements.find(
-      (el): el is ShapeElement => el.type === 'shape' && el.shape === 'icon',
-    )!;
+    const icon = elements.find((el): el is ShapeElement => el.type === 'shape' && isIconGlyph(el))!;
     return (
       <IconAnimationTiles
         animation={icon.iconAnimation ?? null}

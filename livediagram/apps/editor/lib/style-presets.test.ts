@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import type { ShapeColorPreset } from './themes';
 import {
   applyArrowPresetToEl,
+  applyContainerToEl,
   applyBorderRadiusToEl,
   applyBorderStrokeToEl,
   applyBorderStyleToEl,
@@ -536,5 +537,27 @@ describe('applyIconModeToEl', () => {
     expect(applyIconModeToEl(tech, 'shape')).toBe(tech);
     const text = el('text');
     expect(applyIconModeToEl(text, 'shape')).toBe(text);
+  });
+});
+
+// docs/specs/009-elements/container-shapes.md "Choosing it": the switch writes `container` on a closed shape only.
+describe('applyContainerToEl', () => {
+  const sq = {
+    id: 's',
+    type: 'shape',
+    shape: 'square',
+    x: 0,
+    y: 0,
+    width: 9,
+    height: 9,
+  } as Element;
+  it('turns a closed shape into a container and back, and leaves others alone', () => {
+    const on = applyContainerToEl(sq, true);
+    expect(on).toMatchObject({ container: true });
+    expect('container' in applyContainerToEl(on, false)).toBe(false);
+    const text = { id: 't', type: 'text', x: 0, y: 0, width: 9, height: 9 } as Element;
+    expect(applyContainerToEl(text, true)).toBe(text);
+    const frame = { ...sq, shape: 'frame' } as Element;
+    expect(applyContainerToEl(frame, true)).toBe(frame);
   });
 });

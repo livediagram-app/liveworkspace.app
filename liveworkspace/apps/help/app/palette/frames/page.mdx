@@ -32,6 +32,7 @@ That distinction is the whole element. Five behaviours follow from it:
 - **It always draws behind its contents**, whatever order things were added in. You never have to send a frame to the back, and one can't accidentally cover the work it is framing.
 - **Clicking inside picks the element, not the frame.** Click an element in a frame and you get the element. Click empty space inside it, or its border or title, and you get the frame. So a frame never gets in the way of the thing it holds.
 - **Moving the frame carries what is inside it.** The section travels as one, arrows between members included. Membership is worked out at the moment you grab it, so an element is "in" a frame simply by sitting inside it; there is nothing to add it to. What counts is the element's **centre**: an element straddling the edge travels if its centre is inside the frame and stays put if it is outside.
+- **Copying, duplicating or deleting the frame takes what is inside it too.** A pasted or duplicated frame comes with its contents, and deleting a frame deletes them, nested frames included. Anything locked stays where it is. One **Undo** brings it all back.
 - **Frames can nest.** A smaller frame whose centre sits inside a bigger one travels with it, contents and all. An element inside two frames belongs to the smaller one, and frames that merely overlap don't drag each other along.
 - **Resizing the frame leaves its contents alone.** Only the outline grows, so you size the section around the work rather than scaling the work.
 
