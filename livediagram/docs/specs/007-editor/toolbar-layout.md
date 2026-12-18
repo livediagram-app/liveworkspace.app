@@ -138,7 +138,7 @@ scrolling when long:
   ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category"). It replaced the optional groups the
   flyout once had (Shapes' Flowchart and More Shapes, and Diagram's BPMN, each a header row closed until opened, from
   2026-11-18): each is a side now, and the switch remembers the last one used.
-- **Diagrams is a gallery of previews** (Work Tracker 1922): its flyout is a catalogue's two panes, Structures,
+- **Diagrams is a gallery of previews** (Work Tracker 1922): its flyout is the two panes at 45rem, Structures,
   Layers, Process and Relationships down the rail, the open group's diagrams as cards two across, each a picture of
   exactly what it places drawn by the builder that places it, in the tab's look
   ([Top-level categories](../010-palette/palette-top-level-categories.md), "Diagrams is a gallery of previews").

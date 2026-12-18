@@ -129,9 +129,13 @@ preview rows, the most words and fewest diagrams per screen).
   and Spoke's), name and count; on a phone they are the browse's row of chips that swipes. One group shows at a time.
   It opens on **Structures** the first time, then on the group last opened, remembered per person in this browser
   (`palette:diagrams-group`, read and written inside try/catch as the Shapes side is), in every palette.
-- **Cards two across**, in the layout's order: each card is a **preview** on a scrap of the canvas (its plate 104px
-  tall, the canvas colour behind the picture), then the diagram's name (with its key cap where it has one) and its
-  one-line blurb under it. Hover lifts a card a pixel with a shadow (no lift with reduced motion); the armed one is
+- **Cards two across**, in the layout's order: each card is a **preview** on a scrap of the canvas (its plate at least
+  136px tall, 112px on a phone, the canvas colour behind the picture), then the diagram's name (with its key cap where
+  it has one) and its one-line blurb under it. The picture **fills its plate**: a hairline of canvas round it (6
+  canvas units) and scaled up or down to the plate's width or height, so its labels are drawn as big as the plate
+  allows. A **big strip** (a picture at least 480 units wide and two and a half times as wide as tall: Chevrons and
+  Timeline) takes a row of its own at twice the size, and the next two cards pair up beside each other rather than
+  leave a gap (the arrow keys go by position, so they follow). Hover lifts a card a pixel with a shadow (no lift with reduced motion); the armed one is
   ringed in the brand colour; the focus ring is the shared one.
 - **The preview is exactly what the card places**: the element a tap on the canvas lands, built by the same builders
   (`buildDrawnBoxed` for a shape and its preset, `buildDrawnComponent` for the Flowchart's first step, then the
@@ -141,13 +145,13 @@ preview rows, the most words and fewest diagrams per screen).
 - **In the tab's look and the viewer's half**: the active tab's scheme, canvas, type and finish, each colour the
   scheme painted redrawn in this viewer's appearance, on the backdrop the canvas paints (light on a light canvas, dark
   on a dark one), as the canvas draws the tab.
-- **Fast to open**: only the open group's cards are drawn, each preview once per tile, look and appearance and then
-  kept for the session (at most 120 kept, the oldest dropped), as an image (`data:image/svg+xml`), decoded off the main
-  path. Drawing all thirteen cold takes a few milliseconds; opening the category costs what its old list of thirteen
-  cards did (about 9ms of render either way, measured on the PR).
+- **Fast to open**: each preview is drawn once per tile, look and appearance and then kept for the session (at most
+  120 kept, the oldest dropped), as an image (`data:image/svg+xml`), decoded off the main path. Drawing all thirteen
+  cold takes a few milliseconds; opening the category costs a few milliseconds more of render than its old list of
+  thirteen cards (measured on the PR), the cost of laying out every group unseen to size the pane (below).
 - **One search** (placeholder "Search…", accessible name "Search diagrams") looks through every group, by name first
   and then its words; its hits come in labelled groups in the rail's order, the rail listing those groups with their
-  counts, and a miss says "No diagrams match". It reports `UI`/`Searched`/`DiagramSearch` once per opening; picking a
+  counts, and a miss says "No diagrams match" with every group left in the rail, dimmed at 0. It reports `UI`/`Searched`/`DiagramSearch` once per opening; picking a
   group reports `UI`/`Opened`/`DiagramGroup`.
 - **The footer** names the pointed-at card, its line and what a press does ("Tiers in a triangle. Click, then click
   to drop or drag to draw."), and says the flyout's hint while nothing is pointed at; a new group or search clears it.
@@ -155,9 +159,12 @@ preview rows, the most words and fewest diagrams per screen).
   onto the canvas with the canvas ghost (the Flowchart, which arms only, as its tile always has), a card is named as it
   reads and described by what a press does, and the arrow keys walk the cards. Opened from the keyboard, the focus
   goes to the search, as in the Icons and Shapes galleries.
-- On the category bar its flyout is a catalogue's two panes (37.5rem), their pane taller than Icons' (452px, or the
-  window's height less 27rem; less 30rem on a phone) so two rows of cards show without a scroll and the whole flyout
-  fits the popover's cap. Its tiles stay the category's everywhere else: Search lists them, and a palette without the
+- On the category bar its flyout is the two panes, wider than a catalogue's (45rem, not 37.5rem) so the pictures read.
+  **The pane is as tall as its tallest group** (each group laid out plainly, without its strips, unseen and measured),
+  up to the room the flyout has under the popover's cap (100dvh less 14rem, less its header, search and footer; on a
+  phone, less the chips too), so switching group or searching never moves the footer and the gallery uses the height
+  it is allowed, on a phone as on a desktop. A group shorter than that stretches its cards to fill the pane (bigger
+  pictures, no blank under them); one taller scrolls (Process, its two strips each a row). Its tiles stay the category's everywhere else: Search lists them, and a palette without the
   bar browses the same gallery.
 
 Built once in `../packages/workbench/src/components/palette/PreviewGalleryTab.tsx` (the gallery, its cards and
