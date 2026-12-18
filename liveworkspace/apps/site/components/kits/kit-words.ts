@@ -79,6 +79,46 @@ export const OUTCOME_TITLES: Record<RunOutcome, string> = {
   none: 'Couldn’t start your project.',
 };
 
+/** The line under a failed run's title: how much was made, and what Retry or Try Again does. */
+export function outcomeLine(kit: Kit, run: KitRun, project: string): string | null {
+  const made = run.parts.filter((p) => p.itemId).length;
+  const total = kit.parts.length;
+  if (runOutcome(run) === 'ready') return null;
+  if (made === 0) return `None of the ${total} files could be made. Try Again starts afresh.`;
+  return `${made} of ${total} files made in “${project}”. Retry makes only what’s missing.`;
+}
+
+/** The parts a run made, in the kit's order, as Remove Files deletes them. */
+export const madeParts = (kit: Kit, run: KitRun) =>
+  kit.parts.filter((part) => run.parts.some((p) => p.slot === part.slot && p.itemId));
+
+/** Names joined as people say them: "A", "A and B", "A, B and C". */
+export function namesList(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+const filesCount = (n: number) => (n === 1 ? 'the file' : `the ${n} files`);
+
+/** Remove Files' confirm: its heading, asking, then while it deletes; what goes, in a line; and Delete's label. */
+export const removeWords = (names: readonly string[], connections: number) => {
+  const n = names.length;
+  const links =
+    connections > 0
+      ? `, with their ${connections} ${connections === 1 ? 'connection' : 'connections'}`
+      : '';
+  return {
+    ask: `Delete ${filesCount(n)} this made?`,
+    busy: `Deleting ${filesCount(n)}…`,
+    what: `${namesList(names)} ${n === 1 ? 'goes' : 'go'} for good${links}.`,
+    delete: n === 1 ? 'Delete File' : `Delete ${n} Files`,
+  };
+};
+
+/** The toast once Remove Files has deleted what the run made. */
+export const removedToast = (count: number, project: string): string =>
+  `Deleted ${filesCount(count)} from “${project}”.`;
+
 /** The connections row: while the run works, then what it made. */
 export function connectionsLine(
   kit: Kit,
