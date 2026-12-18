@@ -2,7 +2,7 @@
 // Bulk Create in Tools (docs/specs/007-editor/bulk-create.md "Who may use it", "In Tools"): under Automate, kept open
 // beside the canvas, for an Editor only (not a Participant, a Viewer or a link visitor who may only view), on an
 // unlocked, unconnected tab of pages that can be copied; its view opening inside Tools.
-import { cleanup, render, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from '@livedesign/design';
 
@@ -27,6 +27,7 @@ import {
   bulkCreateOffered,
   useBulkCreateToolsItem,
 } from './bulk-create-tools-item';
+import { setBulkCreatePeek } from './bulk-create-open';
 
 afterEach(cleanup);
 
@@ -76,6 +77,15 @@ describe('useBulkCreateToolsItem', () => {
     render(<>{row?.view?.({ back: () => {}, close: () => {}, sheet: false, nest: () => {} })}</>);
     expect(await screen.findByText('The fields')).toBeTruthy();
     expect(renderHook(() => useBulkCreateToolsItem(false)).result.current).toBeNull();
+  });
+
+  it('steps aside while a phone peeks at the template', () => {
+    const hook = renderHook(() => useBulkCreateToolsItem(true));
+    expect(hook.result.current?.stepAside).toBe(false);
+    act(() => setBulkCreatePeek(true));
+    expect(hook.result.current?.stepAside).toBe(true);
+    act(() => setBulkCreatePeek(false));
+    expect(hook.result.current?.stepAside).toBe(false);
   });
 });
 

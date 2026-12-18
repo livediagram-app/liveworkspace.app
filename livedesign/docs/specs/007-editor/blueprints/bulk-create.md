@@ -15,23 +15,23 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livedes
 
 ## Where it lives
 
-| Piece                                                   | Path                                                                                                                                                               |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CSV reader (moved, shared)                              | `../packages/model-core/src/csv.ts` (`parseCsv`, `CsvRecord`); explorer's people import reads it                                                                   |
-| Data: columns, rows, limits                             | `packages/design/src/bulk-data.ts`                                                                                                                                 |
-| Fields and targets, a row into elements, the pages edit | `packages/design/src/bulk-create.ts`; a fixed box's overflow `packages/design/src/bulk-overflow.ts`                                                                |
-| `Page.bulkFields` read                                  | `packages/design/src/bulk-fields.ts` (`parseBulkFields`), read in `page.ts`; dropped on a copy in `page-content.ts`                                                |
-| `MAX_PAGES` 600                                         | `packages/design/src/page-sizes.ts`                                                                                                                                |
-| Page edits: set a field, add the pages                  | `apps/live/hooks/editor/bulk-create-edits.ts`, composed by `page-edits.ts` as `edit.bulk`                                                                          |
-| The Tools row                                           | `apps/live/components/bulk-create/bulk-create-tools-item.tsx`, mounted by `CanvasChrome`                                                                           |
-| The view                                                | `apps/live/components/bulk-create/BulkCreateToolView.tsx`, `BulkDataSection.tsx`, `BulkFieldsSection.tsx`, `BulkResultView.tsx`, `bulk-styles.ts`, `bulk-icons.ts` |
-| Sheet reading                                           | `BulkSheetPicker.tsx` (`indexClient.listItems`, `listSheets`, `readPlanRecords`)                                                                                   |
-| The run                                                 | `useBulkRun.ts`; pictures `bulk-pictures.ts`; fit and overflow `bulk-fit.ts`                                                                                       |
-| Preview                                                 | `useBulkPreview.ts` over `apps/live/lib/drag-preview.ts` (`setLocalPreview` with `quiet`, `clearLocalPreview`)                                                     |
-| Chips                                                   | `BulkFieldChips.tsx` in `CanvasElementsLayer`, reading `bulk-create-open.ts`                                                                                       |
-| Export                                                  | `bulk-export.ts` over `apps/live/lib/export-pages.ts` `exportPages`                                                                                                |
-| Icon and art                                            | `../packages/ui/src/icons/actions.tsx` `BulkCreateIcon` (lucide `stamp`); `../packages/ui/src/tool-explainer-art.tsx` `bulkCreateArt`                              |
-| Relay too large                                         | `apps/live/app/design/[id]/tab-save-flow.ts`, `room-op-receive.ts`; `../packages/api-schema/src/tab-delta.ts`; `../packages/workbench/src/lib/api/tab-saved.ts`    |
+| Piece                                                   | Path                                                                                                                                                                                                            |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CSV reader (moved, shared)                              | `../packages/model-core/src/csv.ts` (`parseCsv`, `CsvRecord`); explorer's people import reads it                                                                                                                |
+| Data: columns, rows, limits                             | `packages/design/src/bulk-data.ts`                                                                                                                                                                              |
+| Fields and targets, a row into elements, the pages edit | `packages/design/src/bulk-create.ts`; a fixed box's overflow `packages/design/src/bulk-overflow.ts`                                                                                                             |
+| `Page.bulkFields` read                                  | `packages/design/src/bulk-fields.ts` (`parseBulkFields`), read in `page.ts`; dropped on a copy in `page-content.ts`                                                                                             |
+| `MAX_PAGES` 600                                         | `packages/design/src/page-sizes.ts`                                                                                                                                                                             |
+| Page edits: set a field, add the pages                  | `apps/live/hooks/editor/bulk-create-edits.ts`, composed by `page-edits.ts` as `edit.bulk`                                                                                                                       |
+| The Tools row                                           | `apps/live/components/bulk-create/bulk-create-tools-item.tsx`, mounted by `CanvasChrome`                                                                                                                        |
+| The view                                                | `apps/live/components/bulk-create/BulkCreateToolView.tsx`, `BulkDataSection.tsx`, `BulkFieldsSection.tsx`, `BulkResultView.tsx`, `BulkPreviewStepper.tsx`, `BulkPeekBar.tsx`, `bulk-styles.ts`, `bulk-icons.ts` |
+| Sheet reading                                           | `BulkSheetPicker.tsx` (`indexClient.listItems`, `listSheets`, `readPlanRecords`)                                                                                                                                |
+| The run                                                 | `useBulkRun.ts`; pictures `bulk-pictures.ts`; fit and overflow `bulk-fit.ts`                                                                                                                                    |
+| Preview                                                 | `useBulkPreview.ts` over `apps/live/lib/drag-preview.ts` (`setLocalPreview` with `quiet`, `clearLocalPreview`)                                                                                                  |
+| Chips                                                   | `BulkFieldChips.tsx` in `CanvasElementsLayer`, reading `bulk-create-open.ts`                                                                                                                                    |
+| Export                                                  | `bulk-export.ts` over `apps/live/lib/export-pages.ts` `exportPages`                                                                                                                                             |
+| Icon and art                                            | `../packages/ui/src/icons/actions.tsx` `BulkCreateIcon` (lucide `stamp`); `../packages/ui/src/tool-explainer-art.tsx` `bulkCreateArt`                                                                           |
+| Relay too large                                         | `apps/live/app/design/[id]/tab-save-flow.ts`, `room-op-receive.ts`; `../packages/api-schema/src/tab-delta.ts`; `../packages/workbench/src/lib/api/tab-saved.ts`                                                 |
 
 ## Behaviour and state
 
@@ -88,6 +88,11 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livedes
   field elements carry row `n`'s values (ids unchanged, so nothing is added); pictures previewed from a data URL when
   `downloadImage` gives one (cached per URL for the session). Off, on unmount and on any input change:
   `clearLocalPreview()` when the overlay is still ours (`quiet`).
+- **Peek** (`bulk-create-open.ts` `setBulkCreatePeek`, `useBulkCreatePeek`): a module flag. The Tools row's
+  `stepAside` is it; the view, given `sheet` by the Tools view context, offers Show on Template in a drawer and draws
+  `BulkPeekBar` (a portalled bar, `role="region"` named "Bulk Create") while it is set, with `BulkPreviewStepper` (shared
+  with the view) while previewing. It clears on unmount and when `sheet` turns false. Findings carry `elementId` and
+  `label`, drawn "Row N · Column (label)".
 - **Export** (`exportBulkPages({ format, tab, tabs, madeIds, imageContext, designName })`): `exportPages({ tab, pages:
 the made pages still on the tab, page: first, scope: 'all', format, opts: { pattern, images, resolveTabWindow } })`,
   `downloadBlob` as `<design> - <tab> - Bulk Create.<ext>`, tracked as the Export dialog's `PagesPDFPages` /

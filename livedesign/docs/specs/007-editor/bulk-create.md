@@ -136,12 +136,25 @@ its three steps.
 The view shows what the run made, in place of the fields:
 
 - "Made 62 pages after Page 1." and **Done**, which goes back to the fields with the data kept.
-- **Text that doesn't fit (3)**: one row each ("Row 14 · Name"), opening its page.
-- **Pictures that didn't load (2)**: one row each ("Row 5 · Photo"), opening its page.
+- **Text that doesn't fit (3)**: one row each, naming the element too ("Row 14 · Name (Jane Doe)"), opening its page.
+- **Pictures that didn't load (2)**: one row each ("Row 5 · Photo (Picture)"), opening its page.
 - **Export these pages**: **Download PDF** (one PDF, a page each) and **Download PNGs** (a `.zip` of one PNG a page),
   through the Export dialog's own export of pages ([pages-mode.md](pages-mode.md) "Export"), named
   `<design> - <tab> - Bulk Create`, the zip's files `NN <page label>.png`.
 - Running again makes a new set; a made page is a plain page, live-linked to nothing.
+
+## On a phone
+
+Tools is a drawer over the canvas, so it hides the template. Under the fields, **Show on Template** steps the view
+aside (Tools stays open, its view kept, as footer-tools-menu.md "Stepping aside") and a bar at the screen's foot holds:
+
+- while Preview is on, its row stepper ("Row 2 of 3"), so each row is seen on the template;
+- else the element pressed on the template, with its columns as `{Column}` chips to connect it ("Press a text or a
+  picture on the template to connect it." until one is);
+- **Back to Bulk Create**, which Escape also does.
+
+The peek ends when the view closes, when a run starts, and on a wide window. The tool is never taller than the
+drawer's room under its band, so Create stays on screen.
 
 ## Collaboration
 

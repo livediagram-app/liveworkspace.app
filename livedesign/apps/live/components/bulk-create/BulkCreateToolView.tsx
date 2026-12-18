@@ -3,7 +3,7 @@
 // Bulk Create's view inside Tools (docs/specs/007-editor/bulk-create.md "The view"): the data, the fields on the
 // template, Preview and Create at the foot; after a run, what it made. Loaded when the row is first opened.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
+import { Button, ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
 import { ToolExplainer } from '@liveworkspace/ui/tool-explainer';
 import { bulkCreateArt } from '@liveworkspace/ui/tool-explainer-art';
 import {
@@ -23,15 +23,20 @@ import { BulkDataSection, count, type DataPick } from './BulkDataSection';
 import { BulkFieldsSection, pageName } from './BulkFieldsSection';
 import { BulkResultView } from './BulkResultView';
 import { exportBulkPages, type BulkExportFormat } from './bulk-export';
-import { setBulkCreateOpen } from './bulk-create-open';
+import { setBulkCreateOpen, setBulkCreatePeek, useBulkCreatePeek } from './bulk-create-open';
 import { HEADING, NOTE, WARN } from './bulk-styles';
-import { NextRowIcon, PrevRowIcon } from './bulk-icons';
+import { ShowOnTemplateIcon } from './bulk-icons';
+import { BulkPeekBar } from './BulkPeekBar';
+import { BulkPreviewStepper } from './BulkPreviewStepper';
 import { useBulkPreview } from './useBulkPreview';
 import { useBulkRun } from './useBulkRun';
 
 const NO_DATA: DataPick = { data: null, refusal: null };
 
-export function BulkCreateToolView() {
+const endPeek = () => setBulkCreatePeek(false);
+
+/** `sheet`: drawn in a phone's drawer, which covers the template, so the view can step aside to show it. */
+export function BulkCreateToolView({ sheet = false }: { sheet?: boolean }) {
   const ctx = useEditorContext();
   const tab: Tab = ctx.activeTab;
   const pagesView = ctx.pagesMode;
@@ -74,6 +79,13 @@ export function BulkCreateToolView() {
     setBulkCreateOpen({ tabId: tab.id, templateId, columns: data?.columns ?? null, focusId });
   }, [tab.id, templateId, data, focusId]);
   useEffect(() => () => setBulkCreateOpen(null), []);
+
+  // A phone's peek at the template ends with the view, and on a wide window.
+  const peeking = useBulkCreatePeek() && sheet;
+  useEffect(() => endPeek, []);
+  useEffect(() => {
+    if (!sheet) endPeek();
+  }, [sheet]);
 
   // Preview: one of the first rows drawn on the template.
   const [previewOn, setPreviewOn] = useState(false);
@@ -120,6 +132,10 @@ export function BulkCreateToolView() {
   const resetPreview = () => {
     setPreviewOn(false);
     setPreviewRow(0);
+  };
+  const stepTo = (row: number) => {
+    setPreviewRow(row);
+    setAnnounce(`Previewing row ${row + 1} of ${previewRows}`);
   };
 
   const connect = useCallback(
@@ -246,6 +262,18 @@ export function BulkCreateToolView() {
         {template?.locked ? (
           <p className={WARN}>This page is locked. Unlock it to connect its elements.</p>
         ) : null}
+        {sheet && templateId && targets.length > 0 && !running ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setBulkCreatePeek(true)}
+            className="w-full"
+          >
+            <ShowOnTemplateIcon size={16} />
+            Show on Template
+          </Button>
+        ) : null}
         {data && usable > 0 ? (
           <section aria-label="Preview" className="flex flex-col gap-2">
             <h3 className={HEADING}>3. Preview</h3>
@@ -264,35 +292,7 @@ export function BulkCreateToolView() {
               Preview on the template
             </label>
             {previewOn ? (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label="Previous row"
-                  disabled={previewRow === 0}
-                  onClick={() => {
-                    setPreviewRow(previewRow - 1);
-                    setAnnounce(`Previewing row ${previewRow} of ${previewRows}`);
-                  }}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:border-brand-300 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-default disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 pointer-coarse:h-11 pointer-coarse:w-11"
-                >
-                  <PrevRowIcon />
-                </button>
-                <span className="min-w-0 flex-1 text-center text-sm text-slate-700 tabular-nums dark:text-slate-200">
-                  Row {previewRow + 1} of {previewRows}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Next row"
-                  disabled={previewRow >= previewRows - 1}
-                  onClick={() => {
-                    setPreviewRow(previewRow + 1);
-                    setAnnounce(`Previewing row ${previewRow + 2} of ${previewRows}`);
-                  }}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:border-brand-300 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-default disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 pointer-coarse:h-11 pointer-coarse:w-11"
-                >
-                  <NextRowIcon />
-                </button>
-              </div>
+              <BulkPreviewStepper row={previewRow} rows={previewRows} onRow={stepTo} />
             ) : (
               <p className={NOTE}>Shows the first rows on the template, without changing it.</p>
             )}
@@ -335,6 +335,20 @@ export function BulkCreateToolView() {
       <p className="sr-only" aria-live="polite">
         {announce}
       </p>
+      {peeking && !running ? (
+        <BulkPeekBar
+          preview={
+            previewOn && previewRows > 0
+              ? { row: Math.min(previewRow, previewRows - 1), rows: previewRows, onRow: stepTo }
+              : null
+          }
+          focus={targets.find((t) => t.id === focusId) ?? null}
+          column={focusId ? (fields[focusId] ?? null) : null}
+          columns={template?.locked ? null : (data?.columns ?? null)}
+          onConnect={connect}
+          onBack={endPeek}
+        />
+      ) : null}
     </div>
   );
 }

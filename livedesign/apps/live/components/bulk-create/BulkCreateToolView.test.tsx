@@ -38,6 +38,7 @@ const index = vi.hoisted(() => ({
 vi.mock('@liveworkspace/workbench/lib/index-client', () => ({ indexClient: index }));
 
 import { BulkCreateToolView } from './BulkCreateToolView';
+import { bulkCreatePeek, setBulkCreatePeek } from './bulk-create-open';
 
 const a4: Page = { id: 'p1', orientation: 'portrait' };
 const rect = layOutPages([a4])[0]!.rect;
@@ -97,10 +98,10 @@ function expose(tab: Tab, setTab: (change: (t: Tab) => Tab) => void) {
   };
 }
 
-function Harness({ initial }: { initial: Tab }) {
+function Harness({ initial, sheet = false }: { initial: Tab; sheet?: boolean }) {
   const [tab, setTab] = useState(initial);
   expose(tab, setTab);
-  return <BulkCreateToolView />;
+  return <BulkCreateToolView sheet={sheet} />;
 }
 
 beforeEach(() => {
@@ -219,10 +220,10 @@ describe('BulkCreateToolView', () => {
     ]);
     expect(tracked).toContain('Tab·Changed·BulkCreateCsv');
     const overflow = screen.getByRole('region', { name: "Text that doesn't fit (1)" });
-    fireEvent.click(within(overflow).getByRole('button', { name: /Row 3 · Name/ }));
+    fireEvent.click(within(overflow).getByRole('button', { name: /Row 3 · Name \(Jane Doe\)/ }));
     expect(focusPage).toHaveBeenCalledWith(pages[3]!.id);
     const misses = screen.getByRole('region', { name: "Pictures that didn't load (1)" });
-    expect(within(misses).getByText('Row 2 · Photo')).toBeTruthy();
+    expect(within(misses).getByText('Row 2 · Photo (Picture)')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
     await waitFor(() => expect(exported.fn).toHaveBeenCalled());
     expect(exported.fn.mock.calls[0]![0]).toMatchObject({ format: 'pdf', designName: 'Event' });
@@ -268,5 +269,35 @@ describe('BulkCreateToolView', () => {
     expect(
       screen.getByText('Nothing on this page can take a column. Add a text or a picture to it.'),
     ).toBeTruthy();
+  });
+
+  it('peeks at the template on a phone: connects the element pressed, steps the preview, and comes back', async () => {
+    const { rerender } = render(<Harness initial={template()} sheet />);
+    await useCsv(CSV);
+    fireEvent.click(screen.getByRole('button', { name: 'Show on Template' }));
+    const bar = await screen.findByRole('region', { name: 'Bulk Create' });
+    expect(bulkCreatePeek()).toBe(true);
+    expect(
+      within(bar).getByText('Press a text or a picture on the template to connect it.'),
+    ).toBeTruthy();
+    act(() => selection.setSelection({ selectedId: 'name', multiSelectedIds: new Set() }));
+    fireEvent.click(await within(bar).findByRole('button', { name: '{Name}' }));
+    await waitFor(() => expect(pagesOf(state.latest)[0]!.bulkFields).toEqual({ name: 'Name' }));
+    // Back to the view, Preview on, and the stepper rides in the bar.
+    fireEvent.click(within(bar).getByRole('button', { name: 'Back to Bulk Create' }));
+    expect(screen.queryByRole('region', { name: 'Bulk Create' })).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Preview on the template' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show on Template' }));
+    const again = await screen.findByRole('region', { name: 'Bulk Create' });
+    fireEvent.click(within(again).getByRole('button', { name: 'Next row' }));
+    expect(within(again).getByText('Row 2 of 3')).toBeTruthy();
+    await waitFor(() => expect(localPreview()?.changed.get('name')).toMatchObject({ label: 'Bo' }));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(bulkCreatePeek()).toBe(false);
+    // A wide window never peeks.
+    act(() => setBulkCreatePeek(true));
+    rerender(<Harness initial={template()} sheet={false} />);
+    await waitFor(() => expect(bulkCreatePeek()).toBe(false));
+    expect(screen.queryByRole('button', { name: 'Show on Template' })).toBeNull();
   });
 });

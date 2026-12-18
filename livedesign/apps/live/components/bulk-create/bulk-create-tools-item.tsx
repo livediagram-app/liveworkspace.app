@@ -12,6 +12,7 @@ import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome
 import { tabPageKind, type Page } from '@livedesign/design';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import { useBulkCreatePeek } from './bulk-create-open';
 
 export const BULK_CREATE_TOOL_ID = 'bulk-create';
 
@@ -44,6 +45,7 @@ export function bulkCreateOffered({
 
 /** The row, or null where Bulk Create is not offered. */
 export function useBulkCreateToolsItem(offered: boolean): ChromeToolsItem | null {
+  const peeking = useBulkCreatePeek();
   return useMemo<ChromeToolsItem | null>(() => {
     if (!offered) return null;
     return {
@@ -56,13 +58,15 @@ export function useBulkCreateToolsItem(offered: boolean): ChromeToolsItem | null
       // Used alongside the canvas: pressing an element on the template connects it, so a press outside never closes.
       keepOpen: true,
       help: <HelpArticleLink article="bulkCreate" variant="header" />,
-      view: () => (
+      // On a phone the view steps aside while it peeks at the template (bulk-create.md "On a phone").
+      stepAside: peeking,
+      view: ({ sheet }) => (
         <Suspense fallback={<ToolSkeleton label="Loading Bulk Create" />}>
-          <BulkCreateToolView />
+          <BulkCreateToolView sheet={sheet} />
         </Suspense>
       ),
     };
-  }, [offered]);
+  }, [offered, peeking]);
 }
 
 /** Puts Bulk Create in Tools while the canvas chrome is mounted on a pages tab. Renders nothing. */

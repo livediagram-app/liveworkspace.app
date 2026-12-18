@@ -42,3 +42,27 @@ export const bulkCreateOpen = (): BulkCreateOpen | null => open;
 export function useBulkCreateOpen(): BulkCreateOpen | null {
   return useSyncExternalStore(subscribe, bulkCreateOpen, () => null);
 }
+
+// A phone peeking at the template past Tools (bulk-create.md "On a phone"): Tools steps aside, the view kept, and a
+// bar at the foot holds the way back.
+let peeking = false;
+const peekListeners = new Set<() => void>();
+
+export function setBulkCreatePeek(next: boolean): void {
+  if (next === peeking) return;
+  peeking = next;
+  for (const l of peekListeners) l();
+}
+
+const subscribePeek = (l: () => void) => {
+  peekListeners.add(l);
+  return () => {
+    peekListeners.delete(l);
+  };
+};
+
+export const bulkCreatePeek = (): boolean => peeking;
+
+export function useBulkCreatePeek(): boolean {
+  return useSyncExternalStore(subscribePeek, bulkCreatePeek, () => false);
+}
