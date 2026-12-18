@@ -44,6 +44,14 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
   together, in this order (owner, 2026-12-07).
 - **Sign In, or the account menu**, stays on the bar, never inside a menu.
 
+Until the visitor has chosen, the header draws the **cookie choice** (Work Tracker 1946): a small card floating in the
+bottom-left corner, out of the page's flow, with Accept and Decline the same size side by side, asking before the first-touch cookie
+and the last-active-day stamp are kept ([telemetry.md "Consent first"](../008-telemetry/telemetry.md#where-sign-ups-come-from)).
+Its visibility is set before the first paint, and it moves nothing on the page. For someone signed in it waits for the
+account's events setting: off, it is never shown and nothing is kept. Pages without this header (the Explorer, the
+workbench) never show it and keep nothing until the choice is made. Settings › Privacy carries the choice too
+(Cookie Choice, Accept or Decline in place).
+
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
 one-line hint, as the account menu's are; a row for the page you are on is marked as current. Only the two buttons
 load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Both menus show at every width (owner, 2026-12-06), closer together on a phone, and under 340px each is its name
@@ -262,7 +270,8 @@ moves between them, and the one account that joins them.
 6. **Footer** (Platform split in two, owner 2026-12-12: **Platform** keeps Organisations, Pricing, Comparison, Community, Help, Status and Telemetry; **Developers** has Build with AI, Build with CLI and Web Extension): Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
    comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI, Build with CLI, Web Extension and Status)
    and Legal (the
-   privacy policy, Terms of Use, Report a Vulnerability and Licences). Report a Vulnerability opens the repository's
+   privacy policy, Terms of Use, Report a Vulnerability, Licences and **Cookie settings**, which opens the cookie
+   choice again at the top of the page). Report a Vulnerability opens the repository's
    security policy on GitHub (`SECURITY_POLICY_URL`,
    [Vulnerability disclosure](../001-platform-scope/vulnerability-disclosure.md)). Every footer, here and in each app, labels the
    terms "Terms of Use" from one constant, `TERMS_LABEL` in `@liveworkspace/sites`.
@@ -375,6 +384,9 @@ sentence about a feature only some apps have (Image search: every app, but in li
 The privacy policy's Security section and the terms' Acceptable use send a vulnerability to the private advisory
 form (`SECURITY_ADVISORY_URL`), never the contact form
 ([Vulnerability disclosure](../001-platform-scope/vulnerability-disclosure.md)).
+
+The privacy policy's Cookies and local storage section names the cookie choice and carries the same **Cookie
+settings** button as the footer (Work Tracker 1946).
 
 ### Security reporting (`/.well-known/security.txt`)
 

@@ -97,6 +97,16 @@ Beyond that:
 
 **Feature-card illustrations.** Every feature card carries a small animated mock of the real editor surface it describes (`components/FeatureArt.tsx`), passed via the card's `art` slot. Like the hero, the motion is **pure CSS**, shared keyframe classes (`fa-*`) live in `app/globals.css`, so it works under static export with no JS and settles to a finished frame under `prefers-reduced-motion`. The mocks must stay faithful to how the feature actually looks (presence avatars, the explorer / share panels), and every diagram in them is drawn as the editor draws it on the **Default theme**: its canvas, grid and the ink of unpainted shapes, arrows and labels, in the light half or the dark half with the appearance ([Appearance](../004-interface-design/appearance.md)). Only identity colours (stickies, cursors, highlights, selection), elements the example deliberately painted (the editor keeps a user's paint on any theme) and art whose subject is colour keep other colours; when a feature's UI changes, update its art. This is part of the golden rule above, an illustration is a claim too.
 
+## Cookie choice
+
+Every marketing page (and the help centre and dashboard, which share the header and footer) draws the platform's
+cookie choice, a small notice in the bottom-left corner, and a **Cookie settings** button in the footer's Legal column: one component,
+`ConsentNotice` and `CookieSettingsButton` from `@liveworkspace/ui/consent`, through the shared `SiteHeader` and
+`SiteFooter`. The first-touch cookie and the last-active-day stamp are kept only after Accept. The editor on the same
+address draws the same notice, lifted clear of its bottom chrome (never in an embed or full screen), and shares the one choice, so a
+person asked here is not asked again there; Settings › Privacy › Cookie Choice changes it
+([liveworkspace/docs/specs/008-telemetry/telemetry.md "Consent first"](../../../../liveworkspace/docs/specs/008-telemetry/telemetry.md#where-sign-ups-come-from)).
+
 ## Tone & brand
 
 - Product name **livediagram** (lowercase). Brand colour sky-blue `#0EA5E9` (`brand-500`), see [01-color-scheme](../004-interface-design/color-scheme.md); primary buttons and the closing call-to-action band sit two steps deeper on `brand-700` so their white text meets AA.
