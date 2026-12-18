@@ -45,7 +45,7 @@ import type { SettingTelemetryEvent } from '@liveworkspace/settings/catalogue';
 import { DEVICE_PREFERENCES } from '@liveworkspace/settings/device';
 import { APP_ITEMS, isAppName, type AppName } from '@liveworkspace/sites';
 import { pageApp, workspaceOrigin } from './page-app';
-import { consentOff } from '@liveworkspace/attribution';
+import { consentOff } from '@liveworkspace/attribution/consent';
 import { rememberAccountTelemetry } from '../consent';
 
 // Next inlines `process.env.NEXT_PUBLIC_*` at build time. On in a production build unless turned off; in

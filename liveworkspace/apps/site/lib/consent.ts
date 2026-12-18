@@ -4,7 +4,7 @@
 // own privacy choice, kept so it is honoured before the cookie choice is even asked. On an app's address the site's
 // pages also follow that app's own preferences in this browser (each app's DEVICE_PREFERENCES key).
 
-import { consentOff } from '@liveworkspace/attribution';
+import { consentOff } from '@liveworkspace/attribution/consent';
 import { DEVICE_PREFERENCES } from '@liveworkspace/settings/device';
 
 /** `{"telemetryEnabled":false}` while the signed-in account's events are off; no key otherwise. */
@@ -16,7 +16,7 @@ export const CONSENT_PREFERENCE_KEYS: readonly string[] = [
   ...Object.values(DEVICE_PREFERENCES).map((app) => app.storageKey),
 ];
 
-/** The signed-in account's events setting, once read: off, nothing is kept and the strip goes; on, the mirror goes. */
+/** The signed-in account's events setting, once read: off, nothing is kept and the notice goes; on, the mirror goes. */
 export function rememberAccountTelemetry(enabled: boolean): void {
   try {
     if (enabled) localStorage.removeItem(ACCOUNT_TELEMETRY_KEY);

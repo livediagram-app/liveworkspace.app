@@ -136,7 +136,7 @@ describe('chooseConsent', () => {
     expect(readConsent()).toBe('denied');
   });
 
-  it('closes the strip opened again, and leaves a page that keeps nothing off', () => {
+  it('closes the notice opened again, and leaves a page that keeps nothing off', () => {
     const page = stubPage({ state: 'off' });
     reopenConsent();
     expect(page.attrs.get('data-lw-consent-open')).toBe('1');

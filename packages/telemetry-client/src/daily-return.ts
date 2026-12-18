@@ -15,7 +15,7 @@
 // The caller sends the event itself, with literal category and action, so each dashboard's emitter scan
 // reads the call where it is. No identifier ever leaves the browser: the dedup is entirely local.
 
-import { hasAnalyticsConsent } from '@liveworkspace/attribution';
+import { hasAnalyticsConsent } from '@liveworkspace/attribution/consent';
 
 /** `YYYY-MM-DD` of `at` in UTC, matching the dashboard's `date(ts/1000,'unixepoch')` day buckets. */
 const utcDay = (at: number) => new Date(at).toISOString().slice(0, 10);

@@ -9,9 +9,9 @@
 // a crawler or an automated browser.
 //
 // The cookie is kept only once the person accepts it (telemetry.md "Consent first", Work Tracker 1946): until the
-// `lw_consent` choice says so, the landing is held in the page's memory, and the strip's Accept writes it through
+// `lw_consent` choice says so, the landing is held in the page's memory, and the notice's Accept writes it through
 // `window.__lwFirstTouch()`. The script marks `<html data-lw-consent>` (`ask`, `granted`, `denied`, `off`) before the
-// first paint, so the strip shows or stays hidden without moving the page.
+// first paint, so the notice shows or stays hidden from the start.
 
 import { LOCAL_PORTS } from '@liveworkspace/sites';
 import {
@@ -27,7 +27,7 @@ import {
   CONSENT_COOKIE,
   CONSENT_QUIET_ATTRIBUTE,
   FIRST_TOUCH_COMMIT,
-} from './consent';
+} from './consent-keys';
 
 export type FirstTouchBootOptions = {
   // The build's telemetry gate (NEXT_PUBLIC_TELEMETRY_ENABLED is 'true'): false gives an empty script.
@@ -36,7 +36,7 @@ export type FirstTouchBootOptions = {
   // this browser: each product's USER_PREFERENCES_STORAGE_KEY; on liveworkspace.app the signed-in account's choice as
   // the site mirrors it, and each app's own key for the site's pages on an app's address. Null for none.
   preferencesKey: string | readonly string[] | null;
-  // Paths where the cookie choice strip never shows (an editor's `/embed/…`, one item sized to its tab): marked
+  // Paths where the cookie choice notice never shows (an editor's `/embed/…`, one item sized to its tab): marked
   // `data-lw-consent-quiet`. Nothing is kept there until a choice is made elsewhere on the address.
   quietPaths?: RegExp;
 };
@@ -109,7 +109,7 @@ export function firstTouchBootScript(options: FirstTouchBootOptions): string {
     `while(el&&!(el.nodeName==='A'&&el.href))el=el.parentNode;if(!el)return;` +
     `var u=new URL(el.href,l.href);if(!/^https?:$/.test(u.protocol)||u.host===l.host||!own(u.hostname)||u.searchParams.has(P)||u.searchParams.has('utm_source')||u.searchParams.has('ref'))return;` +
     `u.searchParams.set(P,decodeURIComponent(c));el.href=u.toString()}catch(e){}},true)}` +
-    // Accepted: written now, or by the strip's Accept, which checks the opt-out again. Never over one already there.
+    // Accepted: written now, or by the notice's Accept, which checks the opt-out again. Never over one already there.
     `function commit(){try{if(off()){mark('off');return}if(!get()&&held)set(held);held=null;if(get())listen()}catch(e){}}` +
     `if(ok)commit();else if(!no)w.${FIRST_TOUCH_COMMIT}=commit` +
     `}catch(e){}})();`
