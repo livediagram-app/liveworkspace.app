@@ -342,7 +342,12 @@ haven't yet hidden counts only the reports of the last 90 days.
 
 **Closing an account** removes everything its author wrote in the Forum, their topics (with every reply under them),
 their replies and their reactions, the moment the app the account closed in tells the service
-(`POST /app/copiers/forget` with the `owner`, the call that already removes their gallery posts).
+(`POST /app/copiers/forget` with the `owner`, the call that already removes their gallery posts). The call is not best
+effort (Work Tracker 1949): every app hears of the closed account from the index and makes it again, and an app whose
+call fails (the service can't be reached, or answers anything but success) fails its answer to the index, which asks
+it again an hour later until it lands, for up to a week, as it does for everything an app drops for a closed account
+([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#closing-an-account)). Removing is idempotent, so
+the repeats do no harm.
 
 **On the page.**
 

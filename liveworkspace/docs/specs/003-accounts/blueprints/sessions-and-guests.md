@@ -22,6 +22,7 @@ Scope, by file:
 | `liveworkspace/apps/accounts/src/legacy-guests.ts`                                                                       | `POST /api/account/internal/legacy-guests/claim`                                          |
 | `liveworkspace/apps/accounts/src/legacy-guest-rekey.ts`                                                                  | `POST /api/auth/internal/legacy-guests/rekey`                                             |
 | `liveworkspace/apps/accounts/src/guest-sweep.ts`                                                                         | `noteGuestSeen`, `sweepIdleGuests`                                                        |
+| `liveworkspace/apps/accounts/src/expired-sweep.ts`                                                                       | `sweepExpired`, `EXPIRED_KEEP_MS`                                                         |
 | `liveworkspace/apps/accounts/src/account-api/signed-in.ts`, `liveworkspace/apps/accounts/src/account-api/bearer-door.ts` | `GET /api/account/people` on each door                                                    |
 | `liveworkspace/apps/accounts/src/profiles.ts`                                                                            | `withSessionColour` on `GET /api/auth/get-session`                                        |
 | `packages/auth-client/src/silent.ts`, `oauth.ts`                                                                         | Each app's side: the guest hand-off and `prompt=none`                                     |
@@ -317,18 +318,19 @@ well above the sweep's 500.
 
 ## Testing
 
-| Test                                                                                                 | Pins                                                                                                                                 |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `liveworkspace/apps/accounts/src/guests.test.ts` (20)                                                | the guest hand-off; signing in as a guest; signing in to an app with a session already there; `prompt=none`                          |
-| `liveworkspace/apps/accounts/src/guests.test.ts` "renewing without the cookie" (8)                   | same id without the cookie, the cookie wins, Origin, never the query, every refused proof, `oiat`, the 180-day chain                 |
-| `packages/auth-client/src/app-auth.test.ts`, `packages/index-client/src/browser/guest-token.test.ts` | the renewal cookie, the api's posting page, its headers and escaping, and the plain hand-off otherwise                               |
-| `liveworkspace/apps/accounts/src/workspace-token.test.ts` (4)                                        | the workspace token for an account, a guest, cross-site, the limit                                                                   |
-| `liveworkspace/apps/accounts/src/end-session.test.ts` (20)                                           | ending a session from an app, the browser's hop, liveworkspace.app and Security: every app's tokens gone, tickets, redirects refused |
-| `liveworkspace/apps/accounts/src/legacy-guests.test.ts` (24)                                         | claiming a returning guest of the old livediagram.app, re-keyed ids among them                                                       |
-| `liveworkspace/apps/accounts/src/legacy-guest-rekey.test.ts` (9)                                     | re-keying the guests from before signing: the dry run, a run, holds, failures, resuming                                              |
-| `liveworkspace/apps/accounts/src/guest-sweep.test.ts` (6)                                            | noting a guest seen; sweeping guests who can never come back, and queueing their items' purge                                        |
-| `liveworkspace/apps/accounts/src/account-api.test.ts` (43)                                           | the people door and bearers among the rest, sessions, tokens                                                                         |
-| `liveworkspace/apps/accounts/src/link-google.test.ts` (10)                                           | connecting Google from an app: the hop, the state cookie alone, Better Auth's callback, tickets, return addresses                    |
+| Test                                                                                                 | Pins                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/accounts/src/guests.test.ts` (20)                                                | the guest hand-off; signing in as a guest; signing in to an app with a session already there; `prompt=none`                                   |
+| `liveworkspace/apps/accounts/src/guests.test.ts` "renewing without the cookie" (8)                   | same id without the cookie, the cookie wins, Origin, never the query, every refused proof, `oiat`, the 180-day chain                          |
+| `packages/auth-client/src/app-auth.test.ts`, `packages/index-client/src/browser/guest-token.test.ts` | the renewal cookie, the api's posting page, its headers and escaping, and the plain hand-off otherwise                                        |
+| `liveworkspace/apps/accounts/src/workspace-token.test.ts` (4)                                        | the workspace token for an account, a guest, cross-site, the limit                                                                            |
+| `liveworkspace/apps/accounts/src/end-session.test.ts` (20)                                           | ending a session from an app, the browser's hop, liveworkspace.app and Security: every app's tokens gone, tickets, redirects refused          |
+| `liveworkspace/apps/accounts/src/legacy-guests.test.ts` (24)                                         | claiming a returning guest of the old livediagram.app, re-keyed ids among them                                                                |
+| `liveworkspace/apps/accounts/src/legacy-guest-rekey.test.ts` (9)                                     | re-keying the guests from before signing: the dry run, a run, holds, failures, resuming                                                       |
+| `liveworkspace/apps/accounts/src/guest-sweep.test.ts` (6)                                            | noting a guest seen; sweeping guests who can never come back, and queueing their items' purge                                                 |
+| `liveworkspace/apps/accounts/src/expired-sweep.test.ts` (6)                                          | each kind deleted past its keep, and never a live, recent or unreadable one, or a session a live app token names; a backlog a chunk at a time |
+| `liveworkspace/apps/accounts/src/account-api.test.ts` (43)                                           | the people door and bearers among the rest, sessions, tokens                                                                                  |
+| `liveworkspace/apps/accounts/src/link-google.test.ts` (10)                                           | connecting Google from an app: the hop, the state cookie alone, Better Auth's callback, tickets, return addresses                             |
 
 ## Constants and configuration
 

@@ -13,6 +13,7 @@ Scope, by file:
 | `liveworkspace/apps/index/src/trash-retention.ts`                                                        | `trashDaysOfHeads`, `stampPurgeDates`, `extendTrashDates`, `purgeDueOf`: the Trash's days by tier (Work Tracker 1582) |
 | `packages/subscription/src/trash-retention.ts`                                                           | `trashDaysOf`, `trashDaysForHeads`: the one helper turning an owner's tier into Trash days                            |
 | `liveworkspace/apps/index/src/account-purge.ts`                                                          | `POST /internal/purge-person`, `purgePerson`, `continuePurges`                                                        |
+| `liveworkspace/apps/index/src/account-purge-names.ts`                                                    | `readPurgeNames`, `namesOf`, `callNameStatements`, `scrubThreadMentions`, `scrubMentions`                             |
 | `liveworkspace/apps/index/src/person-notices.ts`                                                         | `recordPersonNotices`, `drainPersonNotices`                                                                           |
 | `liveworkspace/apps/index/src/assistant-notices.ts`                                                      | `POST /internal/assistant-revoked`, `recordAssistantNotices`, `drainAssistantNotices` (Work Tracker 1294)             |
 | `liveworkspace/apps/index/src/notice-queue.ts`                                                           | `giveUpStale`, `dueRows`, `settle`: the retry rule the three notice queues share (Work Tracker 1319)                  |
@@ -100,7 +101,7 @@ app `DELETE <app>/api/internal/items/:id`, 6 at a time; a `404` counts as done; 
 
 ### Closing an account (`POST /internal/purge-person`)
 
-`{ personId, teamIds? (≤ 200 ids) }` with `MERGE_KEY`. The request is recorded first (`person_purges`, renewing
+`{ personId, teamIds? (≤ 200 ids), names? (≤ 8 strings, each trimmed to 1 to 120 characters) }` with `MERGE_KEY`. The request is recorded first (`person_purges`, renewing
 `requested_at`), then `purgePerson` runs within 5 s and 300 D1 calls; `200 { done, items }` whatever is left. The
 first 25 purged items are drained at once, and person notices sent.
 
@@ -108,11 +109,20 @@ first 25 purged items are drained at once, and person notices sent.
 
 1. Record person notices: one row per app (`item ''`), and one per item of someone else's that names them (threads,
    actions, edits), up to 5,000 per source per pass; and the guests merged into them (`person_aliases`, read before
-   step 4 deletes them) into `person_notice_guests` (Work Tracker 1241).
-2. Items and folders in a team that outlives them: owner becomes `deleted`.
-3. Their own items (including those in teams closed with them): tombstones in, rows out.
-4. Everything else theirs: folders (defaults cascade), opens, use days, Shared with me, placement defaults,
-   form reads, thread people; their id in threads' participants and mentions becomes `deleted`; actions assigned to
+   step 5 deletes them) into `person_notice_guests` (Work Tracker 1241).
+2. Their names off what keeps no id (`scrubNames`), before any row that names them is rewritten, so a pass that runs
+   out of time finds the names again: the request's `names` and those read from their threads' latest author, their
+   actions' assignee and assigner names and their events' actor names (`namesOf`, at most 8). Each entry of
+   `item_calls.names` equal to one becomes `Deleted account`, in calls they hosted, were invited to, or whose item or
+   Space they opened or had shared with them, and so does an invite's `by_name` on those calls (two chunked
+   statements). In the threads they are in, `@<name>` and
+   `@<handle>` in `latest_text` become `@Deleted account` and `@deleted-account`, whole matches at an `@` that starts a word
+   (read 500 at a time in key order, rewritten where they changed and still as read).
+3. Items and folders in a team that outlives them: owner becomes `deleted`.
+4. Their own items (including those in teams closed with them): tombstones in, rows out.
+5. Everything else theirs: folders (defaults cascade), opens, use days, Shared with me, placement defaults,
+   form reads, thread people; their id in threads' participants and mentions becomes `deleted`, and a thread's
+   `latest_author_name` `Deleted account` where its `latest_author_id` is them; actions assigned to
    or by them name `deleted`, their name beside it null; an `action_assigned` event's and delivery's detail naming
    them as `assigneeId` take `deleted` and `assigneeName` null (the events through the `aa:` id range); their old `favourited` events deleted, then `actor_id
 'deleted'` and `actor_name NULL` on the rest of their events; on account events (`item_id` null) whose detail's `personId` is
@@ -121,7 +131,7 @@ first 25 purged items are drained at once, and person notices sent.
    (`teamAuditPurgeStatements`): the rows of teams closed with them go; `actor_id 'deleted'`, `actor_name NULL` where
    they acted; `subject_id 'deleted'` and the detail's `personId 'deleted'`, `memberName NULL` where a team event is
    about them.
-5. `settleRequest`: a finished request older than 2 hours is forgotten; else `finished_at` and `runs + 1`.
+6. `settleRequest`: a finished request older than 2 hours is forgotten; else `finished_at` and `runs + 1`.
 
 The frequent cron (`continuePurges`): up to 20 recorded purges oldest first within 30 s and 300 calls; then up to 300
 tombstones never tried or not tried for an hour; then `drainPersonNotices`.
@@ -185,25 +195,27 @@ at risk, and one shared limit letting one queue starve the others.
 
 ## Errors and edge cases
 
-| Case                                   | Behaviour                                                |
-| -------------------------------------- | -------------------------------------------------------- |
-| An app never had the content           | its `404` counts as done                                 |
-| An app unreachable                     | the tombstone waits; retried hourly by the frequent cron |
-| A purge call runs out of time          | `done: false`; the cron finishes it                      |
-| Writes with an old token after closing | the purge runs again for 2 hours and catches them        |
-| An item restored unchanged             | not swept empty again for the same `updated_at`          |
+| Case                                   | Behaviour                                                           |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| An app never had the content           | its `404` counts as done                                            |
+| An app unreachable                     | the tombstone waits; retried hourly by the frequent cron            |
+| A purge call runs out of time          | `done: false`; the cron finishes it                                 |
+| A name with no id beside it            | the request's names, else those its rows keep, read first each pass |
+| Writes with an old token after closing | the purge runs again for 2 hours and catches them                   |
+| An item restored unchanged             | not swept empty again for the same `updated_at`                     |
 
 ## Testing
 
-| Test                                                        | Pins                                                                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/index/src/items.test.ts` (35)           | the Trash among items                                                                           |
-| `liveworkspace/apps/index/src/app.test.ts` (15)             | the daily purge; the empty clean-up                                                             |
-| `liveworkspace/apps/index/src/account-purge.test.ts` (9)    | `POST /internal/purge-person`; telling the apps about a closed account, its merged guests named |
-| `packages/index-app/src/purge.test.ts`, `anonymise.test.ts` | each app dropping rooms and anonymising                                                         |
-| `liveworkspace/apps/index/src/notice-queue.test.ts`         | the shared retry: give-up, due rows, confirm and mark scopes, `app_not_configured` confirmed    |
-| `liveworkspace/apps/index/src/standing.test.ts`             | the app told on trash and restore, once, a failed call retried once                             |
-| `packages/index-app/src/standing-door.test.ts`              | the app's `standing` door: the body, no handler, a handler that throws                          |
+| Test                                                           | Pins                                                                                                                                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/items.test.ts` (35)              | the Trash among items                                                                                                                                                           |
+| `liveworkspace/apps/index/src/app.test.ts` (15)                | the daily purge; the empty clean-up                                                                                                                                             |
+| `liveworkspace/apps/index/src/account-purge.test.ts` (17)      | `POST /internal/purge-person`; a closed account's name off meetings, invites and mentions (Work Tracker 1947); telling the apps about a closed account, its merged guests named |
+| `liveworkspace/apps/index/src/account-purge-names.test.ts` (7) | reading names; whole mentions only, linear on a long input; names from the index's rows; paging and the budget                                                                  |
+| `packages/index-app/src/purge.test.ts`, `anonymise.test.ts`    | each app dropping rooms and anonymising                                                                                                                                         |
+| `liveworkspace/apps/index/src/notice-queue.test.ts`            | the shared retry: give-up, due rows, confirm and mark scopes, `app_not_configured` confirmed                                                                                    |
+| `liveworkspace/apps/index/src/standing.test.ts`                | the app told on trash and restore, once, a failed call retried once                                                                                                             |
+| `packages/index-app/src/standing-door.test.ts`                 | the app's `standing` door: the body, no handler, a handler that throws                                                                                                          |
 
 ## Constants and configuration
 
