@@ -101,8 +101,12 @@ describe('buildBulkPages', () => {
     expect(out.made).toHaveLength(60);
     expect(progress).toEqual([25, 50, 60]);
     expect(frames).toHaveBeenCalledTimes(2);
-    expect(out.result.overflow).toEqual([{ row: 4, pageId: out.plan.made[3]!.id, column: 'Name' }]);
-    expect(out.result.misses).toEqual([{ row: 2, pageId: out.plan.made[1]!.id, column: 'Photo' }]);
+    expect(out.result.overflow).toEqual([
+      { row: 4, pageId: out.plan.made[3]!.id, column: 'Name', elementId: 'name', label: 'Jane' },
+    ]);
+    expect(out.result.misses).toEqual([
+      { row: 2, pageId: out.plan.made[1]!.id, column: 'Photo', elementId: 'pic', label: 'Picture' },
+    ]);
     expect(out.result.made[0]).toMatchObject({ row: 1, name: 'Person 1' });
     expect((out.made[0]![1] as { imageId: string }).imageId).toBe('img-a');
     expect((out.made[1]![1] as { imageId: string }).imageId).toBe('old');

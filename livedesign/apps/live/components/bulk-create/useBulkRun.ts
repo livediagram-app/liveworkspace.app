@@ -27,7 +27,14 @@ import { fitBulkText } from './bulk-fit';
 import { loadBulkPictures, type BulkPictureLoad } from './bulk-pictures';
 import type { BulkCreateEdits } from '@/hooks/editor/bulk-create-edits';
 
-export type BulkFinding = { row: number; pageId: string; column: string };
+// `elementId` and `label` name the template element, so two elements on one column read apart.
+export type BulkFinding = {
+  row: number;
+  pageId: string;
+  column: string;
+  elementId: string;
+  label: string;
+};
 
 export type BulkResult = {
   made: { id: string; row: number; name: string }[];
@@ -108,6 +115,14 @@ export async function buildBulkPages(
   const rects = new Map(layOutPages(plan.pages).map((p) => [p.id, p.rect]));
   const measure = deps.measure(tab);
   const kinds = new Map(targets.map((t) => [t.id, t.kind]));
+  const labels = new Map(targets.map((t) => [t.id, t.label]));
+  const finding = (row: number, pageId: string, elementId: string): BulkFinding => ({
+    row,
+    pageId,
+    column: fields[elementId]!,
+    elementId,
+    label: labels.get(elementId) ?? '',
+  });
   const pictureFields = Object.entries(fields).filter(
     ([id, column]) => kinds.get(id) === 'picture' && data.columns.includes(column),
   );
@@ -124,12 +139,10 @@ export async function buildBulkPages(
       fitBulkText(el, template, rect, measure),
     );
     made.push(built.elements);
-    for (const id of built.overflowed)
-      overflow.push({ row: i + 1, pageId: page.id, column: fields[id]! });
-    for (const [, column] of pictureFields) {
+    for (const id of built.overflowed) overflow.push(finding(i + 1, page.id, id));
+    for (const [id, column] of pictureFields) {
       const value = (row[data.columns.indexOf(column)] ?? '').trim();
-      if (value !== '' && !pictures.pictures.has(value))
-        misses.push({ row: i + 1, pageId: page.id, column });
+      if (value !== '' && !pictures.pictures.has(value)) misses.push(finding(i + 1, page.id, id));
     }
     if ((i + 1) % BULK_BUILD_CHUNK === 0 || i === data.rows.length - 1) {
       onProgress(i + 1, data.rows.length);

@@ -27,10 +27,11 @@ function FindingList({
       </h4>
       <ul className="flex max-h-48 flex-col gap-0.5 overflow-y-auto">
         {findings.map((f) => (
-          <li key={`${f.pageId}-${f.column}`}>
+          <li key={`${f.pageId}-${f.elementId}`}>
             <button type="button" onClick={() => onOpen(f.pageId)} className={`${ROW} ${ROW_IDLE}`}>
               <span className="min-w-0 flex-1 truncate">
                 Row {f.row.toLocaleString('en-US')} · {f.column}
+                {f.label ? ` (${f.label})` : ''}
               </span>
               <span className="shrink-0 text-xs font-medium text-brand-700 dark:text-brand-300">
                 Open
