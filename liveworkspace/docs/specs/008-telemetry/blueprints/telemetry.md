@@ -25,7 +25,7 @@ Scope, by file:
 | `packages/telemetry/src/summary.ts`                             | `TelemetrySummary` and friends, `TELEMETRY_WINDOW_DAYS`, `metricKey`, `telemetrySeriesStart`, `telemetryQueryStart`, `buildTelemetrySummary`    |
 | `packages/telemetry/src/audience.ts`                            | `TELEMETRY_AUDIENCE_KEYS`, `TelemetryAudience`, `audienceKeyOf` (the five audience events), the per-app buckets the fold adds to                |
 | `packages/telemetry/src/event-check.ts`                         | `telemetryEventCheck`, `TelemetryEventOf`: the one ingest check of an event over an app vocabulary each api-schema binds                        |
-| `packages/telemetry/src/emitter.ts`                             | `createTelemetryEngine`: the browser's buffer, timer, one retry, per-app batches, page-hide beacon                                              |
+| `packages/telemetry/src/emitter.ts`                             | `createTelemetryEngine`: the browser's buffer, timer, one retry, per-app batches, page-hide send, no cookies                                    |
 | `packages/telemetry/src/server.ts`                              | `postServerEvents`: an app Worker's keyed send                                                                                                  |
 | `packages/telemetry/src/explorer-events.ts`                     | `EXPLORER_TELEMETRY_EVENTS`, `isExplorerTelemetryEvent`, `TEAM_ITEM_TYPES`; its own entry (`/explorer-events`), which the site loads on demand  |
 | `packages/attribution/src/first-touch.ts`                       | `FIRST_TOUCH_COOKIE`, `FIRST_TOUCH_CARRY_PARAM`, `FIRST_TOUCH_MAX_AGE_SECONDS`, `FirstTouch`, `parseFirstTouch`, `firstTouchFromCookies`        |
@@ -228,15 +228,15 @@ type` (through `events_ts_idx`). No batch can still land in yesterday (`ts` is s
 
 ### The browser engine (`createTelemetryEngine`)
 
-| From         | Event                                      | To       | Effect                                                                                                           |
-| ------------ | ------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| any          | `track()` while disabled or opted out      | same     | nothing                                                                                                          |
-| empty        | `track()`                                  | buffered | held as `{ app, event }`; timer armed for `TELEMETRY_FLUSH_DELAY_MS` (10 s); listeners attached                  |
-| buffered     | buffer reaches `TELEMETRY_MAX_BUFFER` (25) | empty    | flush now                                                                                                        |
-| buffered     | timer fires                                | empty    | flush: one batch per app, in first-seen order, `fetch` `text/plain`, `keepalive`, `credentials: 'omit'`          |
-| buffered     | page hidden or unloaded                    | empty    | flush with `navigator.sendBeacon` (a `text/plain` Blob); a false or throwing beacon falls to the keepalive fetch |
-| sent (fetch) | the fetch rejects (not on unload)          | retry    | the fresh events (never ones already retried) go to `retryBuffer`, capped at 25, oldest dropped; timer armed     |
-| sent         | any HTTP answer                            | done     | never retried, so nothing counts twice                                                                           |
+| From         | Event                                      | To       | Effect                                                                                                                                                                                                |
+| ------------ | ------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| any          | `track()` while disabled or opted out      | same     | nothing                                                                                                                                                                                               |
+| empty        | `track()`                                  | buffered | held as `{ app, event }`; timer armed for `TELEMETRY_FLUSH_DELAY_MS` (10 s); listeners attached                                                                                                       |
+| buffered     | buffer reaches `TELEMETRY_MAX_BUFFER` (25) | empty    | flush now                                                                                                                                                                                             |
+| buffered     | timer fires                                | empty    | flush: one batch per app, in first-seen order, `fetch` `text/plain`, `keepalive`, `credentials: 'omit'`                                                                                               |
+| buffered     | page hidden or unloaded                    | empty    | flush now, the same keepalive `credentials: 'omit'` fetch (never `sendBeacon`, which sends cookies); a batch past `TELEMETRY_KEEPALIVE_BODY_MAX` (16 KiB) split in halves until each part is under it |
+| sent (fetch) | the fetch rejects (not on unload)          | retry    | the fresh events (never ones already retried) go to `retryBuffer`, capped at 25, oldest dropped; timer armed                                                                                          |
+| sent         | any HTTP answer                            | done     | never retried, so nothing counts twice                                                                                                                                                                |
 
 ### The server send (`postServerEvents`)
 

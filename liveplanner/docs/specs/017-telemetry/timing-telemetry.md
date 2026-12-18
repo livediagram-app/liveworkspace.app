@@ -101,7 +101,7 @@ product. Every timing is also skipped when it ends in failure; failures are alre
   (about 3 KB gzipped) never sits on a page's critical path; its observers are buffered, so it still sees
   the paints and shifts that happened before it loaded.
 - INP and CLS finalise when the page is hidden, which is the moment the emitter flushes. So the emitter
-  sends any event tracked while the page is hidden straight away by beacon, rather than buffering it
+  sends any event tracked while the page is hidden straight away (a keepalive fetch, no cookies), rather than buffering it
   behind a flush that has already run.
 
 ## Dashboard: the Timings section
