@@ -194,15 +194,9 @@ export function LearnLessonCard({
       >
         {art}
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 py-2.5 pl-3 pr-2.5">
-          <p className="flex min-w-0 items-baseline gap-1.5">
-            <span className="truncate text-[14px] font-semibold leading-tight text-slate-900 dark:text-white">
-              {lesson.title}
-            </span>
-            {length ? (
-              <span className="shrink-0 text-[11px] tabular-nums text-slate-600 dark:text-slate-300">
-                {length}
-              </span>
-            ) : null}
+          {/* The length shows once, in the meta line below (Watch · 25 s), never beside the title too. */}
+          <p className="truncate text-[14px] font-semibold leading-tight text-slate-900 dark:text-white">
+            {lesson.title}
           </p>
           <div className="flex min-h-7 items-center gap-2">
             {lesson.doneInFile && state === 'done' ? (

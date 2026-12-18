@@ -62,14 +62,14 @@ function Footer({ labelled = true }: { labelled?: boolean }) {
 describe('TourOfferButton', () => {
   it('draws nothing while no tour is on offer', () => {
     render(<Footer />);
-    expect(screen.queryByRole('button', { name: /^Start .* Tour$/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Learn' })).toBeNull();
     expect(document.querySelector('[data-tour-offer]')).toBeNull();
   });
 
-  it('names the tour, wears the play glyph and sits just before Search', () => {
+  it('is named Learn, wears the play glyph and sits just before Search', () => {
     render(<Footer />);
     act(() => publishTourOffer('draw', offer('draw', 'Draw', TOUR_OFFER_RANK.mode)));
-    const button = screen.getByRole('button', { name: 'Learn, Start Draw Tour' });
+    const button = screen.getByRole('button', { name: 'Learn' });
     expect(button.textContent).toBe('Learn');
     expect(button.querySelector('svg')).not.toBeNull();
     const buttons = [...screen.getByTestId('footer').querySelectorAll<HTMLElement>('button')];
@@ -78,7 +78,7 @@ describe('TourOfferButton', () => {
     expect(buttons[at + 1]?.getAttribute('aria-label')).toBe('Search');
   });
 
-  it("reads a tour's own words when it gives them, as its name too", () => {
+  it('is named for Learn even when a tour gives its own words', () => {
     render(<Footer />);
     act(() =>
       publishTourOffer('diagram', {
@@ -87,7 +87,7 @@ describe('TourOfferButton', () => {
         description: 'A cursor builds a small diagram while you watch.',
       }),
     );
-    const button = screen.getByRole('button', { name: 'Learn, Watch It Built' });
+    const button = screen.getByRole('button', { name: 'Learn' });
     expect(button.textContent).toBe('Learn');
   });
 
@@ -114,9 +114,7 @@ describe('TourOfferButton', () => {
   it('centres the play glyph in its disc', () => {
     render(<Footer />);
     act(() => publishTourOffer('draw', offer('draw', 'Draw', TOUR_OFFER_RANK.mode)));
-    const disc = screen
-      .getByRole('button', { name: 'Learn, Start Draw Tour' })
-      .querySelector('span')!;
+    const disc = screen.getByRole('button', { name: 'Learn' }).querySelector('span')!;
     expect(disc.className).not.toMatch(/\bp[lrx]-/);
     const svg = disc.querySelector('svg')!;
     const units = Number(/^0 0 ([\d.]+)/.exec(svg.getAttribute('viewBox')!)![1]);
@@ -138,7 +136,7 @@ describe('TourOfferButton', () => {
       });
       publishTourOffer('pages', offer('pages', 'Pages', TOUR_OFFER_RANK.mode - 1));
     });
-    const button = screen.getByRole('button', { name: 'Learn, Start Draw Tour' });
+    const button = screen.getByRole('button', { name: 'Learn' });
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     fireEvent.click(button);
@@ -163,7 +161,7 @@ describe('TourOfferButton', () => {
         taken: true,
       });
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Learn, Start Draw Tour' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Learn' }));
     const learn = await screen.findByRole('dialog', { name: 'Learn' });
     expect(within(learn).getByRole('button', { name: 'Again: Pages Tour' })).toBeTruthy();
   });
@@ -177,7 +175,7 @@ describe('TourOfferButton', () => {
         ownPanel: true,
       }),
     );
-    const button = screen.getByRole('button', { name: 'Learn, Start Draw Tour' });
+    const button = screen.getByRole('button', { name: 'Learn' });
     fireEvent.click(button);
     expect(start).toHaveBeenCalledOnce();
     expect(learnIsOpen()).toBe(true);
@@ -189,7 +187,7 @@ describe('TourOfferButton', () => {
   it('starts loading Learn as the button is pointed at or focused, once', async () => {
     render(<Footer />);
     act(() => publishTourOffer('draw', offer('draw', 'Draw', TOUR_OFFER_RANK.mode)));
-    const button = screen.getByRole('button', { name: 'Learn, Start Draw Tour' });
+    const button = screen.getByRole('button', { name: 'Learn' });
     const loading = host.preloadLearn();
     fireEvent.pointerEnter(button);
     fireEvent.focus(button);
@@ -200,7 +198,7 @@ describe('TourOfferButton', () => {
   it('keeps its name but drops its words where its neighbours drop theirs', () => {
     render(<Footer labelled={false} />);
     act(() => publishTourOffer('draw', offer('draw', 'Draw', TOUR_OFFER_RANK.mode)));
-    const button = screen.getByRole('button', { name: 'Learn, Start Draw Tour' });
+    const button = screen.getByRole('button', { name: 'Learn' });
     expect(button.textContent).toBe('');
   });
 
@@ -282,9 +280,9 @@ describe('tour offers', () => {
         useOfferTour('draw', { name: 'Draw', rank: TOUR_OFFER_RANK.mode, start: vi.fn(), seen }),
       { initialProps: { seen: true } },
     );
-    expect(screen.queryByRole('button', { name: 'Learn, Start Draw Tour' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Learn' })).toBeNull();
     rerender({ seen: false });
-    expect(screen.getByRole('button', { name: 'Learn, Start Draw Tour' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Learn' })).toBeTruthy();
   });
 
   it('reads the start it was last given', () => {

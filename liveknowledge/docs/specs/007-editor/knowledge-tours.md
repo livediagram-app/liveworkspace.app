@@ -27,7 +27,7 @@ fork brought from livedocuments ([Pages tour](pages-tour.md), [Element tours](el
 - **The Learn button is the one way in.** It leads the footer's right-hand cluster, left of Knowledgebase
   Style and Tools ([The page surface](../030-knowledgebase/page-surface.md) "The footer"); on a phone it stands in
   the More card with the footer's other items. It reads **Learn** (the glyph alone on a phone), as every
-  app's does, and its accessible name is "Learn, Knowledgebase Tours". No tour starts, prompts or offers itself:
+  app's does, and its accessible name is "Learn". No tour starts, prompts or offers itself:
   no banner, no card, no coach dock (the owner declined one before). The button being there is the first visit's
   prompt, as it is in livediagram.
 - **A press opens Learn**, the curriculum modal every app shares

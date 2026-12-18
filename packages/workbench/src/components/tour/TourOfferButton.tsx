@@ -44,8 +44,7 @@ export function TourOfferButton({
     // oxlint-disable-next-line react/exhaustive-deps -- once per offer: a new name on the same host (another element kind) is a fresh id from its host
   }, [id]);
   const open = useLearnOpen();
-  // The button reads Learn in every app, with no hover card; which tour it names is in its accessible name.
-  const label = offer ? (offer.label ?? startTourLabel(offer.name)) : null;
+  // The button reads Learn in every app, with no hover card, and is named for what it opens: Learn, every lesson here.
   // A host with lessons of its own opens Learn itself (counting its own Opened event); any other press opens it here.
   const press = () => {
     if (learnIsOpen()) closeLearn();
@@ -62,7 +61,7 @@ export function TourOfferButton({
           onFocus={() => void preloadLearn()}
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-label={`Learn, ${label}`}
+          aria-label="Learn"
           data-tour-offer={offer.id}
           className={`relative touch-target max-sm:mt-2 flex h-7 min-w-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-1.5 text-slate-600 transition duration-micro hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:ml-1 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white ${CHROME_TOUCH_GAP} ${labelled ? 'sm:pl-1 sm:pr-2.5' : ''}`}
         >

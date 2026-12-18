@@ -154,7 +154,7 @@ person. No write but the person's own preferences.
 ## Accessibility
 
 The shared `TourPopover` and `LearnModal` (focus to the up-next lesson on open, Escape closes, arrow keys between
-lessons, Escape on a card). The button's accessible name: "Learn, Knowledgebase Tours".
+lessons, Escape on a card). The button's accessible name: "Learn".
 
 ## Observability
 

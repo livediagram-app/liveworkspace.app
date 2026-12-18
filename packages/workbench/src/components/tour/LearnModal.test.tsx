@@ -272,6 +272,12 @@ describe('LearnModal on a phone', () => {
     fireEvent.keyDown(tab(/Intermediate/), { key: 'ArrowLeft' });
     expect(tab(/Beginner/).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByText('Done')).toBeTruthy();
+    // A row says its length once, in its meta line, never beside the title too.
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-learn-lesson]')];
+    const meta = rows.flatMap((r) => within(r).queryAllByText(/·/));
+    expect(meta.length).toBeGreaterThan(0);
+    for (const r of rows)
+      expect(r.textContent.match(/\d+ s(?! of)/g)?.length ?? 0).toBeLessThanOrEqual(1);
   });
 
   it('shows a lesson done in this file in its row, and a skeleton while loading', () => {
