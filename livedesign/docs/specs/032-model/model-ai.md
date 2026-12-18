@@ -119,7 +119,7 @@ selection.
   "Share roles"). The AI is told the person may not change the model, and the api drops any change it answers; the
   view shows the note **Only an Editor Can Change the Model**, "AI answers your questions, and changes nothing.", and
   the editor never makes a change for them whatever comes back.
-- **Guest or link visitor not signed in**: the view shows the shared Sign In screen ([sync-and-sign-in-screens.md](../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18), naming Model AI, as Ask's does.
+- **Guest or link visitor not signed in**: the view shows the shared Sign In screen ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18), naming Model AI, as Ask's does.
 
 The role the api acts on is the index's grant on the design, never the request. The editor's own checks then hold the
 change as a person's edit would be held (a locked page refuses it).

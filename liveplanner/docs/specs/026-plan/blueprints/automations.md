@@ -537,9 +537,9 @@ gone)`, the run's first related failure giving its own, and `store.settle(..., {
   once sign-in has answered (`authLoaded`), else none; `automationsScopeFor` now also needs `signedIn`, so a guest
   never reads rules and never meets Only an Editor Can See Rules (the api's 403 for a guest, live in Phase 1). Either
   kind gives the footer an `AutomationsDoorContext` door without any `AutomationsContext`, so Run Rule and the list
-  stay absent. The door opens the Share dialog's own gate, pulled out of `ShareOfflineGate` as
-  `components/dialogs/SyncGateDialog.tsx` (header, `SyncProjectPrompt` with a `title`, Cancel held while syncing)
-  and used by both; `AutomationsSyncGate.tsx` fills it with the spec's copy and is its own lazy chunk. Sync Plan is
+  stay absent. The door opens the shared Sync or Sign In screen
+  (`@liveworkspace/workbench/components/dialogs/SyncGateDialog`, liveworkspace's sync-and-sign-in-screens.md), the
+  one Share uses too; `AutomationsSyncGate.tsx` names Automations as what asked and is its own lazy chunk. Sync Plan is
   `syncToCloud`, waiting for the reader as Share's does; once synced the scope arrives and the same opening becomes
   the screen, as Share goes on to sharing. A guest's prompt offers Sign In instead (`signInHref`, a link styled as
   the Community section's Sign In to Share), back to the same page plus `?automations=1`, which the host reads on

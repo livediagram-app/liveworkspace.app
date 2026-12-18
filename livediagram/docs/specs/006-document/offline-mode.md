@@ -396,7 +396,7 @@ uploads anything by itself; the dialog explains and asks, for a guest and a
 signed-in person alike:
 
 - **The gate.** Share on an item kept Offline opens the shared Sync screen
-  ([sync-and-sign-in-screens.md](../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md);
+  ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md);
   Thomas, 2026-12-18: one Sync screen and one Sign In screen everywhere, split advert) through
   `ShareOfflineGate`: "**Share This Canvas** needs this canvas synced first.",
   **Sync This Canvas**, "It is saved only in this browser right now. Sync it to livediagram.", what syncing gives,

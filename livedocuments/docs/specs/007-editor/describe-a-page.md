@@ -96,7 +96,7 @@ it everywhere the feature shows:
   audit). Its
   name and tooltip say it: "Describe a Slide with AI: Sign In". The start's Describe It tiles wear the word as their
   badge ([describe-a-document.md](./describe-a-document.md) "Where it starts").
-- **Pressing it** opens the shared Sign In screen ([sync-and-sign-in-screens.md](../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18),
+- **Pressing it** opens the shared Sign In screen ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18),
   naming Describe a Slide ("**Describe a Slide** needs you signed in."), what signing in gives, **Sign In or Create
   Account** and **Not Now**.
 - **Coming back.** Sign In leaves for the app's sign-in page with this very address to come back to, the dialog asked
