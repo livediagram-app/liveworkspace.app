@@ -9,17 +9,17 @@ import {
   LEFT_BEHIND_KEY,
   forgetImageRefs,
   noteLeftBehindImages,
-  trashDocumentOf,
+  heldIdOf,
 } from './image-refs';
 import { IMAGE_RELEASE_GRACE_MS, releaseDueImages } from './image-release';
 import { migratePlanSchema } from './plan-schema';
 import { planNamespace } from './test-plan-namespace';
 
 // What a card deleted for good leaves behind (docs/specs/026-plan/items.md "The Trash and deleting for good", "Images
-// in use", Work Tracker 1904). The media service is a small working fake behind `fetch`: it keeps each document's
+// in use", Work Tracker 1904). The media service is a small working fake behind `fetch`: it keeps each id's
 // references, each picture's claim (the plan it was uploaded for) and its bytes, releases a picture only when the
-// claiming plan asks and no reference names it, and names a use only for a document the index knows (the plan, never
-// its Trash document), as the Assets page's Used In does.
+// claiming plan asks and no reference names it, and names a use only for an id the index knows (the plan, never
+// its held id), as the Assets page's Used In does.
 
 const PLAN = 'plan-1';
 const MEDIA_URL = 'https://media.test/api/media';
@@ -37,11 +37,11 @@ beforeEach(() => {
     vi.fn(async (url: string, init?: RequestInit) => {
       const u = new URL(String(url));
       if (u.pathname.endsWith('/app/refs')) {
-        const body = JSON.parse(init?.body as string) as {
+        const { documents: sent } = JSON.parse(init?.body as string) as {
           documents: { document: string; images: string[] }[];
         };
-        syncs.push(body.documents);
-        for (const d of body.documents) refs.set(d.document, d.images);
+        syncs.push(sent);
+        for (const d of sent) refs.set(d.document, d.images);
         return Response.json({ ok: true });
       }
       if (u.pathname.endsWith('/release')) {
@@ -66,7 +66,7 @@ afterEach(() => {
 
 const pic = (id: string) => ({ id, name: `${id}.png`, size: 100, type: 'image/png' });
 
-// The plans the Assets page names for a picture: only documents the index holds (the plan itself).
+// The plans the Assets page names for a picture: only ids the index holds (the plan itself).
 const usedIn = (id: string) =>
   [...refs.entries()]
     .filter(([doc, images]) => doc === PLAN && images.includes(id))
@@ -109,7 +109,7 @@ describe('a card in the Trash', () => {
     p.card('a', { title: 'Shots', attachments: [pic('one')] });
     await p.flush();
     expect(usedIn('one')).toEqual([PLAN]);
-    // Trashed: the report moves it to the plan's Trash document, so the service keeps it and the Assets page names
+    // Trashed: the report moves it to the plan's held id, so the service keeps it and the Assets page names
     // no use.
     p.edit('a', {
       title: 'Shots',
@@ -120,7 +120,7 @@ describe('a card in the Trash', () => {
     await p.flush();
     expect(syncs.at(-1)).toEqual([
       { document: PLAN, images: [] },
-      { document: trashDocumentOf(PLAN), images: ['one'] },
+      { document: heldIdOf(PLAN), images: ['one'] },
     ]);
     expect(usedIn('one')).toEqual([]);
     expect(await p.afterGrace()).toMatchObject({ released: 0 });
@@ -130,13 +130,13 @@ describe('a card in the Trash', () => {
     await p.flush();
     expect(syncs.at(-1)).toEqual([
       { document: PLAN, images: ['one'] },
-      { document: trashDocumentOf(PLAN), images: [] },
+      { document: heldIdOf(PLAN), images: [] },
     ]);
     expect(usedIn('one')).toEqual([PLAN]);
     expect(stored.has('one')).toBe(true);
   });
 
-  it('never names a picture a live card also holds under the Trash document', async () => {
+  it('never names a picture a live card also holds under the held id', async () => {
     const p = plan();
     p.upload('shared');
     p.card('a', { attachments: [pic('shared')], status: 'trash' });
@@ -157,7 +157,7 @@ describe('a card deleted for good', () => {
     p.remove('a');
     await p.flush();
     expect(usedIn('one')).toEqual([]);
-    expect(refs.get(trashDocumentOf(PLAN))).toEqual([]);
+    expect(refs.get(heldIdOf(PLAN))).toEqual([]);
     expect(await p.afterGrace()).toMatchObject({ released: 1 });
     expect(stored.has('one')).toBe(false);
   });
@@ -269,11 +269,11 @@ describe('pictures left behind before this', () => {
 });
 
 describe('a purged plan', () => {
-  it('empties its Trash document once it held a picture', async () => {
+  it('empties its held id once it held a picture', async () => {
     await forgetImageRefs({ MEDIA_KEY: 'k', MEDIA_URL }, PLAN, '[]', [], '[]');
     expect(syncs).toEqual([]);
     await forgetImageRefs({ MEDIA_KEY: 'k', MEDIA_URL }, PLAN, '[]', [], '["a"]');
-    expect(syncs).toEqual([[{ document: trashDocumentOf(PLAN), images: [] }]]);
+    expect(syncs).toEqual([[{ document: heldIdOf(PLAN), images: [] }]]);
   });
 
   it('that never reported tells the service it holds none when an upload claimed for it', async () => {

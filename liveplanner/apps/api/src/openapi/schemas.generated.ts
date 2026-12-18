@@ -7124,6 +7124,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "owner": {
         "$ref": "#/components/schemas/TierOwner"
       },
+      "received": {
+        "type": "number"
+      },
       "responses": {
         "type": "number"
       },

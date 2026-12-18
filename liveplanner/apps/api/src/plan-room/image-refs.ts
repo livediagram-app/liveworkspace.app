@@ -81,7 +81,7 @@ END;
 `;
 
 // Which cards a read takes: every one (what a copy carries, what a grant serves), those outside the Trash (the
-// plan's own report), or those in it (the Trash document's, below).
+// plan's own report), or those in it (the held id's, below).
 export type PlacedCards = 'all' | 'live' | 'trashed';
 
 const TRASH_STATUS_SQL = `json_extract(items.fields, '$.status') = 'trash'`;
@@ -132,7 +132,7 @@ const FORM_IMAGES_UNION = `UNION
 
 // Every card of the plan outside the Trash, and its Form tabs: what the media report reads.
 export const PLACED_IMAGES_SQL = placedImagesSql(false, 'live');
-// The cards in the Trash: what the plan's Trash document holds.
+// The cards in the Trash: what the plan reports under its held id.
 const TRASHED_IMAGES_SQL = placedImagesSql(false, 'trashed');
 
 // The pictures the plan's cards hold now, sorted: each Attachments entry's id (only cards whose JSON names the field
@@ -156,8 +156,8 @@ export const UNCONFIRMED_REFS = '"unconfirmed"';
 // liveworkspace/docs/specs/006-media/media.md "Held pictures"): the media service keeps them, as any reference, so a
 // restore finds them, but no index item has the id, so the Assets page's Used In names no use for them. Letters,
 // digits, `-` and `_` only, as the index's lookup takes.
-export const TRASH_DOCUMENT_SUFFIX = '_trash';
-export const trashDocumentOf = (planId: string): string => `${planId}${TRASH_DOCUMENT_SUFFIX}`;
+export const HELD_ID_SUFFIX = '_trash';
+export const heldIdOf = (planId: string): string => `${planId}${HELD_ID_SUFFIX}`;
 
 // What a plan never reported says (media_refs holds no row): '[]', unless an upload already claimed a picture for it
 // at the service (each upload records a grant here), when its first report is owed, even of nothing, so no claim is
@@ -233,7 +233,7 @@ export const { scanSnapshotImages, keptSnapshotImageIds } = createSnapshotImageR
   },
 );
 
-// What the plan last reported: its own set and its Trash document's (JSON lists), or null when it never reported.
+// What the plan last reported: its own set and its held id's (JSON lists), or null when it never reported.
 async function lastSent(
   env: PlanEnv,
   planId: string,
@@ -254,7 +254,7 @@ export async function pushImageRefs(env: PlanEnv, planId: string): Promise<boole
   // Scanned before the set is stored, so a picture the last report named is still a candidate.
   await scanSnapshotImages(env, planId);
   const images = [...new Set([...placed, ...(await keptSnapshotImageIds(env, planId))])].sort();
-  // What only the Trash holds goes under the Trash document: kept for a restore, never a use.
+  // What only the Trash holds goes under the plan's held id: kept for a restore, never a use.
   const shown = new Set(images);
   const held = (await placedImageIds(env, planId, 'trashed')).filter((id) => !shown.has(id));
   const set = JSON.stringify(images);
@@ -276,11 +276,11 @@ export async function pushImageRefs(env: PlanEnv, planId: string): Promise<boole
   }
   // Never `complete`: plans report one by one as they wake, so liveplanner never knows it has sent every plan. Each
   // picture is claimed for its plan at upload instead, so a plan that has not reported keeps all of its pictures
-  // (liveworkspace/docs/specs/006-media/media.md "References"). The Trash document goes only once it has held one.
-  const documents = [{ document: planId, images }];
+  // (liveworkspace/docs/specs/006-media/media.md "References"). The held id goes only once it has held one.
+  const reports = [{ document: planId, images }];
   if (heldSet !== '[]' || beforeHeld !== '[]')
-    documents.push({ document: trashDocumentOf(planId), images: held });
-  const sent = await media.syncRefs({ documents });
+    reports.push({ document: heldIdOf(planId), images: held });
+  const sent = await media.syncRefs({ documents: reports });
   if (!sent.ok) throw new Error(`media refs sync failed: ${sent.status}`);
   await env.PLAN_DB.prepare(
     `INSERT INTO media_refs (plan_id, images, held) VALUES (?, ?, ?)
@@ -293,7 +293,7 @@ export async function pushImageRefs(env: PlanEnv, planId: string): Promise<boole
 
 // A purged plan holds nothing: the service is told so, when it was ever told the plan held something, or a copy's
 // first report was still owed (UNCONFIRMED_REFS), or an upload claimed a picture for a plan that never reported.
-// `images` is what was last sent (read before the purge drops the table), `held` its Trash document's. `claims` are
+// `images` is what was last sent (read before the purge drops the table), `held` its held id's. `claims` are
 // the copies it vouched for whose notes were not sent yet: they go with it, so a copy keeps its pictures after its
 // source is gone. Without the service there is nobody to tell.
 // Set just before the plan is taken offline (routes/project-index-routes.ts): its cards, pictures included, go on
@@ -315,7 +315,7 @@ export async function forgetImageRefs(
   const sent = await media.syncRefs({
     documents: [
       ...(told ? [{ document: planId, images: [] }] : []),
-      ...(heldTold ? [{ document: trashDocumentOf(planId), images: [] }] : []),
+      ...(heldTold ? [{ document: heldIdOf(planId), images: [] }] : []),
     ],
     ...(claims.length > 0 ? { pending: claims.slice(0, MEDIA_REFS_SYNC_MAX - 2) } : {}),
   });

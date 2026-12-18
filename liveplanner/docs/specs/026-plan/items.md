@@ -253,11 +253,11 @@ sends an empty set, unless it was taken offline (below). A plan reports on its f
 pictures uploaded before are counted.
 
 - **The Trash is kept, not used** (Work Tracker 1904). The pictures only cards in the Trash hold go in the same
-  report under the plan's **Trash document**, `<plan id>_trash` (media.md "Held pictures"): the service keeps them
+  report under the plan's **held id**, `<plan id>_trash` (media.md "Held pictures"): the service keeps them
   (its sweep and a release both see the reference), so Restore finds them whole however long the card stays
   there, but no index item has that id, so the Assets page's Used In names no use for them. Restoring the card moves
-  them back to the plan's own set; deleting it for good drops them from the Trash document, and the release
-  follows. The Trash document's set is sent only once it has held a picture, and a purged plan empties it too.
+  them back to the plan's own set; deleting it for good drops them from the held id, and the release
+  follows. The held id's set is sent only once it has held a picture, and a purged plan empties it too.
 - **A first report is owed once an upload claimed** (Work Tracker 1904). Each upload claims its picture for the plan
   at once (below), so a plan holding a grant that has never reported sends its set even when it is empty: a card
   made, given a picture, trashed and deleted for good before the plan's first report lands leaves no claim behind

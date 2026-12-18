@@ -668,7 +668,7 @@ const V49 = githubPullPeopleStep;
 // docs/specs/026-plan/github-pull-requests.md "What a delivery keeps", Work Tracker 1844).
 const V50 = GITHUB_REVIEWS_RUNS_SCHEMA;
 
-// Step 51: what the plan's Trash holds is reported apart (`media_refs.held`, the Trash document's last set), and a plan
+// Step 51: what the plan's Trash holds is reported apart (`media_refs.held`, the held id's last set), and a plan
 // holding a grant reports afresh once, noting what deleted cards left behind (image-refs.ts imageRefsHeldStep;
 // docs/specs/026-plan/items.md "Images in use", Work Tracker 1904).
 const V51 = imageRefsHeldStep;

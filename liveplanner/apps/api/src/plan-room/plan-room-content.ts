@@ -373,7 +373,7 @@ export async function runRepeats(room: PlanRoom, now: number): Promise<void> {
   }
 }
 
-// The pictures last reported for this plan and its Trash document (image-refs.ts `media_refs`), null when none were
+// The pictures last reported for this plan and its held id (image-refs.ts `media_refs`), null when none were
 // or it has no schema. A plan that never reported but holds a grant had a picture claimed for it at upload, so it
 // reads as owed (UNCONFIRMED_REFS) and its purge tells the service it holds none (Work Tracker 1904).
 function lastSentImages(room: PlanRoom): { images: string | null; held: string | null } {
