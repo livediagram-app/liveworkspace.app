@@ -105,6 +105,8 @@ is where people save their own shapes and components, to Personal or a team, and
 - The list loads once per owner when the editor opens; an import or a change
   in the Explorer shows on the next open. Offline Mode documents place items too, from the list the
   owner last loaded.
+- A link visitor with no identity (an Embed in a frame) has no libraries: the list reads as empty and is
+  never asked for (the api would answer 400 `auth_required`).
 
 ## Managing libraries: the Explorer
 

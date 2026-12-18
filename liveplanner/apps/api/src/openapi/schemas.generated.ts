@@ -1365,6 +1365,18 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "addresses"
         ],
         "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "type": "object"
       }
     ]
   },
@@ -7275,6 +7287,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "owner": {
         "$ref": "#/components/schemas/TierOwner"
+      },
+      "received": {
+        "type": "number"
       },
       "responses": {
         "type": "number"

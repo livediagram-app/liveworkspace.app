@@ -1088,7 +1088,9 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     rem (192 px) tall on a soft grey ground, and under it one row: on its left **Rotate Left**, **Rotate Right** and
     **Flip** (icons, each with its name as tooltip and accessible name), on its right **Replace** and **Remove** (each
     an icon and its word; where the row is under 18 rem, as in the card panel's Details column, just the icon, named
-    by its tooltip and accessible name, so the row never wraps); its accessible name is "{Field}: image". A picture that cannot be read (deleted at the
+    by its tooltip and accessible name, so the row never wraps); its accessible name is "{Field}: image". Pressing the
+    picture (or Enter on it) **opens it in the image viewer** over the card ([Viewing a card's
+    pictures](plan-board.md#viewing-a-cards-pictures)), for everyone who can see it. A picture that cannot be read (deleted at the
     service, or not shown to this person) draws a quiet broken-image tile saying "This image can't be shown", with
     Replace and Remove still there and the turns disabled.
   - <a id="turning-a-picture"></a>**Turning a picture** (Work Tracker 1903): Rotate Left and Rotate Right turn the
@@ -1130,8 +1132,8 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     past the field's 20, is skipped and said under the grid ("photo.heic: Use a PNG, JPEG, WebP or GIF image.",
     "{Field} holds up to 20."), and so is a picture the field already holds (the same bytes are the same picture:
     "photo.png is already in {Field}."), the rest still land, and what landed is announced ("3 images added").
-    Pressing a thumbnail **opens** the picture full size in a new browser tab (its accessible name "{Field}: image 2
-    of 5"). Each thumbnail has, on hover or focus (always on a touch screen), a **Remove** button (accessible name
+    Pressing a thumbnail (or Enter on it) **opens** the picture in the image viewer over the card ([Viewing a card's
+    pictures](plan-board.md#viewing-a-cards-pictures); its accessible name "{Field}: image 2 of 5"). Each thumbnail has, on hover or focus (always on a touch screen), a **Remove** button (accessible name
     "Remove image 2 from {Field}"), and is **reordered** by dragging it to another place in the grid, or by Alt+←
     and Alt+→ while it is focused (announced "Moved to 3 of 5"; focus stays on it). A mouse or pen drags the
     thumbnail itself (a press that travels less than 4 px still opens it); on a touch screen a grip in its other top

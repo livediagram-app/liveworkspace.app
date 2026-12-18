@@ -28,6 +28,7 @@ import { usePlan } from './PlanContext';
 import { useImageUrl, useSeen } from './use-image-url';
 import { UploadRing, uploadPercent, uploadingWords } from './UploadRing';
 import { PICTURE_TURNS, PictureTurnButtons, usePictureTurn } from './PictureTurns';
+import { useCardImageViewer, viewerOpener } from './CardImageViewer';
 
 const AddIcon = lucideGlyph(lucideImagePlus, 20);
 const BrokenIcon = lucideGlyph(lucideImage, 18);
@@ -70,6 +71,7 @@ export function ImageFieldControl({
   // Replace saves it, one undo step.
   const turns = usePictureTurn(scope, plan?.announce);
   const shown = useImageUrl(scope, imageId);
+  const viewer = useCardImageViewer();
   const fileRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
   const [uploading, setUploading] = useState(false);
@@ -212,13 +214,31 @@ export function ImageFieldControl({
         }`}
       >
         {shown.state === 'shown' ? (
-          <img
-            id={id}
-            src={shown.url}
-            alt={`${label}: image`}
-            className="max-h-full max-w-full object-contain"
-            draggable={false}
-          />
+          viewer ? (
+            // Pressing the picture (or Enter on it) opens it full screen over the card (plan-board.md "Viewing a
+            // card's pictures"); the button is named by the picture's alt text.
+            <button
+              type="button"
+              {...viewerOpener(viewer, imageId)}
+              className="flex h-full w-full cursor-zoom-in items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
+            >
+              <img
+                id={id}
+                src={shown.url}
+                alt={`${label}: image`}
+                className="max-h-full max-w-full object-contain"
+                draggable={false}
+              />
+            </button>
+          ) : (
+            <img
+              id={id}
+              src={shown.url}
+              alt={`${label}: image`}
+              className="max-h-full max-w-full object-contain"
+              draggable={false}
+            />
+          )
         ) : shown.state === 'missing' ? (
           <span
             id={id}

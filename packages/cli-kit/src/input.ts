@@ -21,6 +21,11 @@ export function bytesReader(io: CliIo): (path: string) => Promise<Uint8Array> {
   };
 }
 
+// A file written with bytes (`image get`'s picture), relative to the working directory.
+export function bytesWriter(io: CliIo): (path: string, bytes: Uint8Array) => Promise<void> {
+  return (path, bytes) => io.files.writeBytes(resolved(io, path), bytes);
+}
+
 export function inputReader(io: CliIo): (path: string) => Promise<string> {
   return async (path) => {
     if (path === '-') {

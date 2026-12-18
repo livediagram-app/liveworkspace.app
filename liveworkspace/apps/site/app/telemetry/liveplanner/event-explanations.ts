@@ -841,6 +841,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone saved a card type that now inherits its fields, tabs, states and display from another type.',
   'Plan|Unlinked|CardTypeBase':
     'Someone detached a card type from the type it inherited from, keeping a copy of its settings.',
+  'Plan|Opened|CardImage':
+    'Someone opened a picture on a card full screen in the image viewer (an Image field, Designs or an attachment).',
   'Plan|Opened|CardAskAi':
     'Someone asked Plan AI about a card from the card itself (its Ask AI button or the composer’s Ask AI side).',
   'Plan|Changed|CardLayout':

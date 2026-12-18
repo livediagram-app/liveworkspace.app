@@ -6,7 +6,7 @@
 import { readHookBody as readBody, type Obj } from '@liveworkspace/automations';
 import { isSnapshotKind } from '@liveworkspace/automations/item';
 import type { Item } from '../item';
-import { INCOMING_WEBHOOK_PERSON, type AutomationRuleBody } from './types';
+import { INCOMING_WEBHOOK_PERSON, type AutomationRuleBody, type AutomationStep } from './types';
 
 // The secret's shape, the call's limits, the `{{webhook.…}}` paths and what a body gives them are
 // @liveworkspace/automations' (liveworkspace/docs/specs/018-automations/blueprints/engine.md "Incoming Webhook").
@@ -48,18 +48,39 @@ export function readHookBody(raw: unknown): HookBody {
   return 'error' in read ? read : { cards: read.subjects, payload: read.payload };
 }
 
-/** Whether a rule can run with no card: no conditions, and only Create Card (copying and linking nothing from the
- *  triggering card), outgoing actions and the snapshot steps (automations.md "Snapshot steps"). */
+// A Create Card that needs no triggering card: it copies and links nothing.
+const cardlessCreate = (s: AutomationStep): boolean =>
+  s.kind === 'create_card' && !s.copy?.length && !s.linkField;
+
+// The steps before a rule's first Create Card that needs no triggering card (all of them when it has none).
+function beforeCreate(rule: Pick<AutomationRuleBody, 'steps'>): readonly AutomationStep[] {
+  const at = rule.steps.findIndex(cardlessCreate);
+  return at < 0 ? rule.steps : rule.steps.slice(0, at);
+}
+
+/** Whether a rule can run with no card: no conditions, and before its first Create Card (one copying and linking
+ *  nothing from the triggering card) only outgoing actions and the snapshot steps (automations.md "Snapshot steps").
+ *  The steps after that Create Card act on the card it made (automations.md "Steps build on each other"), so any may
+ *  stand there. */
 export function runsWithoutCard(rule: Pick<AutomationRuleBody, 'conditions' | 'steps'>): boolean {
+  const before = beforeCreate(rule);
   return (
     rule.conditions.length === 0 &&
     rule.steps.length > 0 &&
-    rule.steps.every(
-      (s) =>
-        s.kind === 'notify' ||
-        isSnapshotKind(s.kind) ||
-        (s.kind === 'create_card' && !s.copy?.length && !s.linkField),
-    )
+    before.every((s) => s.kind === 'notify' || isSnapshotKind(s.kind))
+  );
+}
+
+/** Whether a rule that runs with no card holds card steps after its Create Card, which act on the card it made: the
+ *  builder's line under the webhook address says so. */
+export function madeCardSteps(rule: Pick<AutomationRuleBody, 'conditions' | 'steps'>): boolean {
+  if (!runsWithoutCard(rule)) return false;
+  const at = rule.steps.findIndex(cardlessCreate);
+  return (
+    at >= 0 &&
+    rule.steps
+      .slice(at + 1)
+      .some((s) => s.kind !== 'notify' && !isSnapshotKind(s.kind) && !cardlessCreate(s))
   );
 }
 
@@ -84,8 +105,9 @@ export const incomingTriggerWords = (cards: number): string =>
     ? 'Webhook received: no card'
     : `Webhook received: ${cards} card${cards === 1 ? '' : 's'}`;
 
-/** The card a run with no card walks: no id, no number, no fields. Its steps (Create Card, outgoing actions) never
- *  write it, and its `card.…` values read nothing (values.ts `cardless`). */
+/** The card a run with no card walks: no id, no number, no fields. Its steps before a Create Card (outgoing actions)
+ *  never write it, and its `card.…` values read nothing (values.ts `cardless`); after one, the walk is on the card it
+ *  made. */
 export const cardlessCard = (): Item => ({
   id: '',
   type: '',

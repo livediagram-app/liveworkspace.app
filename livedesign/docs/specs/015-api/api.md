@@ -80,7 +80,7 @@ The Explorer does not use the `folders`, `teams`, `trash` or `share` lists, nor 
 worker directly (the CLI against `wrangler dev`) is forwarded the same way, before identity
 ([Workbench embeds](../013-workspace/workbench-embeds.md)).
 
-Routes that need a person answer 400 via the shared `missingAuth()` helper when none resolved.
+Routes that need a person answer 400 `auth_required` via the shared `missingAuth()` helper when none resolved: its own token, apart from `bad_request` (a body or query the route can't read), so a request sent with no caller is told apart from a malformed one, in the editor's error telemetry too.
 
 **Meta and catalogues**
 

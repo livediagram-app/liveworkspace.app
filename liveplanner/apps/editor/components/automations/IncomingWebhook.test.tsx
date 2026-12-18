@@ -172,6 +172,16 @@ describe('the address and secret', () => {
     );
     expect(screen.getByText(/With none named, it runs once with no card/)).toBeTruthy();
     cleanup();
+    // Card steps after a Create Card act on the card it makes (spec "Steps build on each other").
+    render(
+      <Panel
+        body={body({
+          steps: [{ kind: 'create_card', type: 'task', title: 'Made' }, { kind: 'archive' }],
+        })}
+      />,
+    );
+    expect(screen.getByText(/the steps after Create Card act on the card it makes/)).toBeTruthy();
+    cleanup();
     render(<Panel body={body({ steps: [{ kind: 'archive' }] })} />);
     expect(screen.getByText(/the call must name cards/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'How to Send' }));

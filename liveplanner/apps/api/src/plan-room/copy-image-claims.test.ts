@@ -123,7 +123,7 @@ describe('a copy whose own report keeps failing', () => {
     expect(refs.get(SOURCE)).toEqual(new Set(['kept']));
     expect(w.claims()).toEqual([]);
     const run = await releaseDueImages(w.env, SOURCE, start + IMAGE_RELEASE_GRACE_MS * 4);
-    expect(run).toEqual({ released: 0, kept: 1, held: 0, retried: 0 });
+    expect(run).toEqual({ released: 0, kept: 1, held: 0, retried: 0, rechecked: 0 });
     expect(deleted).toEqual([]);
     // The copy's report lands at last and still holds it: confirmed, so the source's word is dropped.
     refusing.clear();

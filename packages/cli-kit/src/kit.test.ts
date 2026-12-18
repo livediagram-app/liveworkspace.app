@@ -5,7 +5,7 @@ import { storedCredential } from './credentials';
 import { debugLog } from './debug';
 import { didYouMean } from './did-you-mean';
 import { EXIT, exitCodeForStatus } from './exit-codes';
-import { bytesReader, inputReader } from './input';
+import { bytesReader, bytesWriter, inputReader } from './input';
 import { discover } from './oauth';
 import type { CliIo } from './io';
 import { cacheDir, configDir } from './paths';
@@ -258,6 +258,27 @@ describe('bytesReader', () => {
     expect(await read('a.png')).toEqual(new TextEncoder().encode('PNG'));
     expect(await read('/abs.png')).toEqual(new TextEncoder().encode('ABS'));
     await expect(read('nope.png')).rejects.toThrow('no file nope.png');
+  });
+});
+
+describe('bytesWriter', () => {
+  it('writes a file’s bytes, relative to the working directory or absolute', async () => {
+    const written = new Map<string, Uint8Array>();
+    const base = io({}).io;
+    const cli = {
+      ...base,
+      files: {
+        ...base.files,
+        writeBytes: async (p: string, b: Uint8Array) => void written.set(p, b),
+      },
+    } as CliIo;
+    const write = bytesWriter(cli);
+    await write('shot.png', new Uint8Array([1, 2]));
+    await write('/abs/shot.png', new Uint8Array([3]));
+    expect([...written]).toEqual([
+      ['/work/shot.png', new Uint8Array([1, 2])],
+      ['/abs/shot.png', new Uint8Array([3])],
+    ]);
   });
 });
 

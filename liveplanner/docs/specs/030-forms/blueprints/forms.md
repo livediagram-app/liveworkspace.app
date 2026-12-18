@@ -546,6 +546,17 @@ number, `last_response_at` and the hourly window together, and `responses < limi
 `addFormReport` (distinct networks), `suspendFormLink`, `markFormSeen`, `unseenResponses`, `claimFormEmail`
 (compare-and-swap on `last_email_at`, returning how many were held).
 
+**The response count** (`forms/response-count.ts`, forms.md "The response count", Work Tracker 1912): the link's
+`responses` column is the response number (received, never lowered by a delete); what people see is
+`heldResponseCount(env, projectId, tabId, form)`, worked out on each `form-link` read and never stored. Cards: one
+`COUNT(*)` over the plan's items whose `fromForm` starts with `<tabId>:` and whose `status` is not `trash`. A sheet
+form adds its sheet's rows: the sheet's head and top rows' text (`readSheetHead`, `readRowTexts`) give
+`sheetColumnPlan` its **#** column and header row, then one `COUNT(*)` over that column's cells below the header
+whose input is a number (`json_type(input, '$.n')`). A sheet gone, or a **#** column the sheet lacks, counts no rows.
+`FormLinkResponse` answers `responses` (the count), `received` (the number) and `unseen` (`received − seen`, at most
+the count). The editor's and `read_form`'s Response Limit check (`closedBySettings`, `closedReason`) reads
+`received ?? responses`, so an api from before this still reads right.
+
 ### Routes
 
 | Method | Path                                      | Gate   | Does                                                                                                                                                                                                                                           |

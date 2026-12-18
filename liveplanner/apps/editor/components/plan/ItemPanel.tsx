@@ -99,6 +99,8 @@ import { FileChips, MadeChanged, PullRequestCards, fileChipsOf } from './card-la
 import { checklistRowsOf, subtasksOf } from './card-layouts/card-layout-data';
 import { PresenceDiscs } from './card-layouts/TimeParts';
 import { PRACTICE_KEY } from '@/hooks/plan/practice-items';
+import { CardImageViewerProvider } from './CardImageViewer';
+import { cardPictureFields, cardPictures } from './card-images';
 import { TAKES_HISTORY_ATTR } from '@/hooks/canvas/panel-history';
 
 const NO_GROUPS: readonly LinkedGroup[] = [];
@@ -758,7 +760,15 @@ function ItemPanelContent({
       setComposerMode('comment');
     },
   };
-  return <CardLayoutView layout={layout} parts={parts} />;
+  // Every picture on the card opens the shared image viewer over it (plan-board.md "Viewing a card's pictures").
+  return (
+    <CardImageViewerProvider
+      pictures={cardPictures(item, type, cardPictureFields(tabs, details))}
+      enabled={!sample && !practice}
+    >
+      <CardLayoutView layout={layout} parts={parts} />
+    </CardImageViewerProvider>
+  );
 }
 
 const TITLE_SIZE = { md: 'text-[20px]', lg: 'text-[22px]', xl: 'text-[26px]' } as const;

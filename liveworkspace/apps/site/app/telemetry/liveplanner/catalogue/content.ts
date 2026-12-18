@@ -802,8 +802,18 @@ export const PLAN_ITEMS_OPENED = chart(
   'Opened',
   'Items Opened',
   'An item opened in the item panel, from a board or a Plan card.',
-  // A card's Hidden tab opened is Hidden Values'.
-  { typeIn: (type) => type !== 'HiddenValues' },
+  // A card's Hidden tab opened is Hidden Values', and a card's picture opened full screen Card Pictures Viewed's.
+  { typeIn: (type) => type !== 'HiddenValues' && type !== 'CardImage' },
+);
+
+// Viewing a card's pictures (docs/specs/026-plan/plan-board.md "Viewing a card's pictures", in the liveplanner folder):
+// a picture on an open card opened full screen in the image viewer. Once per opening, never per move.
+export const PLAN_CARD_PICTURES_VIEWED = chart(
+  'Plan',
+  'Opened',
+  'Card Pictures Viewed',
+  'A picture on an open card (an Image field, Designs, an attachment) opened full screen in the image viewer.',
+  { types: ['CardImage'] },
 );
 
 export const PLAN_ITEMS_DELETED = chart(
@@ -1763,6 +1773,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_ITEMS_MOVED,
   PLAN_CARDS_LINKED,
   PLAN_ITEMS_OPENED,
+  PLAN_CARD_PICTURES_VIEWED,
   PLAN_ITEMS_DELETED,
   PLAN_ITEMS_RESTORED,
   PLAN_REMOVED,

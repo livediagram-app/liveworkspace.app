@@ -197,7 +197,7 @@ true`. `storedImageIds(value)`: a non-empty string as `[id]`, a list's non-empty
   `ImageGalleryField.tsx` (routed by `ItemFieldEditor` on `holdsSeveralImages`): a `@container` grid,
   `grid-cols-3 @xs:not-pointer-coarse:grid-cols-4` (3 on a touch screen, where the corners always show), each `Thumbnail` a square `<li data-reorder-id>` lazy through `useSeen` and
   `useImageUrl(scope, id, IMAGE_THUMB_EDGE)` (the card face's size, so the first picture's copy is shared), its
-  button named "{Field}: image i of n" opening `openImageWhole` (`image-open.ts`, shared with Attachments' Open),
+  button named "{Field}: image i of n" opening the card's image viewer (`useCardImageViewer()?.open(id)`, `CardImageViewer.tsx`),
   Alt+←/→ `movedImage` (focus kept on the moved tile, "Moved to i of n" announced), a Remove cross and a grip
   (touch, `HANDLE_TOUCH`) in its corners; dragging through `apps/editor/components/primitives/useGridReorder.ts`
   (`gridSlot`: the nearest middle; `slotAfterMove`; `GRID_DRAG_THRESHOLD_PX` 4 before a press becomes a drag, the
@@ -884,7 +884,8 @@ dots }` under the field's id. `votesFieldsOf(type)` lists the type's Votes field
 - Attachments (items.md "Attachments"): the pure value and edits in `packages/items/src/attachments.ts`
   (`normaliseAttachments`, `itemAttachments`, `attachmentCover`, `withAttachmentsAdded`, `withCover`,
   `withoutAttachment`, `attachmentSizeText`; caps in `limits.ts`), checked by `validateFields`' `attachments` kind. The
-  panel's `AttachmentsField.tsx` (rows, ⋯ menu from `PortalMenu`, the Add Images zone, the page's paste listener);
+  panel's `AttachmentsField.tsx` (rows, ⋯ menu from `PortalMenu`, the Add Images zone, the page's paste listener; a
+  picture's row and its Open open the card's image viewer, a PDF's `openImageWhole` in a new tab);
   uploads through `use-attachment-upload.ts` (`useAttachmentUpload`: one upload at a time, one `patchItem` of the
   whole list read from the card as it is then; `cancel()` aborts the batch going now); a board card's drop through
   `card-file-drop.ts` (`useCardFileDrop`, in `PlanBoardCard`, handing the card's pill `progress` for its
@@ -1848,3 +1849,26 @@ The item panel's Parent lists Projects.
   lower-cased query starts a word of the label or keywords.
 - `GlyphPicker` (apps/editor/components/plan/GlyphPicker.tsx) draws the search (`aria-label` "Search glyphs") over
   one `role="radiogroup"` named "Glyph", a heading per non-empty category, tiles named "{label} glyph".
+
+## Viewing a card's pictures
+
+Derived from plan-board.md "Viewing a card's pictures" and liveworkspace/docs/specs/006-media/image-viewer.md.
+
+- `apps/editor/components/plan/card-images.ts` (pure, tested in `card-images.test.ts`): `cardPictureFields(type,
+tabs, details)` the panel's field order (shown tabs' fields, then the Details fields, each once);
+  `cardPictures(item, type, fields)` the card's pictures in that order, each `{ id, name, alt, fileName }`: an Image
+  field's one (`name` its label, `alt` "{Field}: image"), a Several Images field's each (`name` "{Field} i", `alt`
+  "{Field}: image i of n"), the Attachments' pictures (`name` and `fileName` the file's, PDFs left out), each id once.
+- `apps/editor/components/plan/CardImageViewer.tsx`: `CardImageViewerProvider` (mounted by `ItemPanelContent` around
+  its layout, off for a sample or practice card) holds the open index, maps the pictures to `ViewerImage`s (`src` a
+  loader over `apiImageUrl(scope, id)` at this device's display edge, `release` `releaseImageUrl`, `download`
+  `downloadImage(scope, id, fileName)`, `openInNewTab` `openImageWhole(scope, id)`), renders
+  `LazyImageViewer` while open, registers the editor's modal guard (`useModalGuard`), and tracks `Plan · Opened ·
+CardImage` once per opening. `useCardImageViewer()` answers `{ open(id), preload() }` or null outside a panel.
+- `image-open.ts`: `openImageWhole` (a new tab) and `downloadImage(scope, id, name)` (the original through
+  `apiImageOriginal`, saved by `downloadBlob`; a name with no extension takes the blob's type's).
+- The surfaces: `ImageFieldControl` draws its picture in a button ("{Field}: image", opening it);
+  `ImageGalleryField`'s `Thumbnail` button; `AttachmentsField`'s row and menu Open for a picture; `BentoHero`'s
+  Description tile `Thumb` in a button. Each preloads the viewer's code on pointer enter and focus.
+- Tests: `CardImageViewer.test.tsx` (the panel stays open under the viewer, Escape order, previous and next across
+  fields, focus back on the picture pressed, Download and Open in New Tab for a Viewer).

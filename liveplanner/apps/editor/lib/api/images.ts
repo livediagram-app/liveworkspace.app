@@ -38,6 +38,7 @@ import {
   expectOk,
   getSessionSharePassword,
 } from './core';
+import { hasCaller } from '@liveworkspace/workbench/lib/api/core';
 import { planGrant } from './plan-grants';
 
 /** Which plan a picture is for, and as whom: the ids every plan call carries. */
@@ -330,7 +331,11 @@ async function imageSize(file: Blob): Promise<{ width: number; height: number } 
  *  it can't be read (no media service, offline). */
 export async function apiListGallery(ownerId: string): Promise<ImageSummary[]> {
   try {
-    const res = await apiFetch(`${API_BASE}/images`, { headers: await apiHeaders(ownerId) });
+    // A link visitor with no identity has no gallery: nothing is asked, rather than a list the api answers 400
+    // `auth_required` (liveworkspace/docs/specs/006-media/media.md "In the editors").
+    const headers = await apiHeaders(ownerId);
+    if (!hasCaller(headers)) return [];
+    const res = await apiFetch(`${API_BASE}/images`, { headers });
     if (!res.ok) return [];
     return ((await res.json()) as { images: ImageSummary[] }).images;
   } catch {

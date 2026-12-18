@@ -34,6 +34,16 @@ anyone else needs to be able to read a document that places it, and that documen
 serve it (its owner owns the image, or it holds a placement grant). Only then does the app fetch the
 bytes from the service and send them on, with its own `Cache-Control: private`.
 
+**The picture read is one contract in every app**, and agents use it as a browser does: `GET /api/images/<id>?<item>=<itemId>`,
+the item named by `d` (livediagram, livedocuments, livedesign, liveknowledge) or `p` (liveplanner), the caller's
+Bearer token its authority. It answers the bytes with their type, or 404 for anything the caller may not read (an id
+reveals nothing), 401 for a token liveworkspace no longer knows, 503 when the service is unset. The one MCP's
+`view_image` ([One AI connection](../021-mcp/mcp.md#seeing-a-picture)) and every CLI's `image get`
+([One CLI](../023-cli/cli.md#pictures)) read pictures only through it, never from the service, so an agent sees
+exactly the pictures its person sees in the editor and no others. A picture's address in either form (a bare id, or
+the link a read tool lists, `https://www.<app>.app/api/images/<id>?p=<plan>`) is read by `@liveworkspace/media`'s
+`parsePictureAddress`, and the item parameter each app takes by `pictureItemParam`.
+
 The app writes a placement grant only at a trusted moment: an Editor's write (the document's push), a copy,
 or a **placement claim**. A Participant's element ops reach the document through its room, which knows no
 person, so their editor first asks the app to let the document serve the pictures those ops place
@@ -126,6 +136,8 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   name, then the person's own under My Work; another team's pictures are not offered there. A member's picker offers
   no Delete on a team's picture (an admin deletes it in the Explorer). On a person's own item the picker shows only
   their own, as before.
+  A link visitor with no identity (an Embed in a frame) has no gallery: the editor lists none and asks for none, rather
+  than send a list the api answers 400 `auth_required`.
 
 ## The API
 
@@ -320,6 +332,17 @@ not woken since reporting began has sent nothing). It claims its pictures instea
 claimed picture keeps its reference until its own document reports a set without it, so a document that
 never reports never loses one. Its unclaimed pictures (older uploads, and Offline documents') wait for
 `complete` like any other app's, which it never sends, so the sweep never reaches them.
+
+### Held pictures
+
+A document can keep a picture it no longer shows, only so that undoing a delete brings it back: liveplanner's cards in
+a plan's Trash (liveplanner/docs/specs/026-plan/items.md "Images in use", Work Tracker 1904). It reports those under
+its **held** id, the document's id with `_trash` after it (`<document>_trash`), in the same `POST /app/refs` as its
+own set. To the service that is a document like any other: its references keep the picture from the sweep and from a
+release, and an empty list drops them once the delete is final. No index item has that id, so the Gallery's usage
+(below) looks it up, finds nothing and names no use: a picture only a held id names reads "Not used", as the owner
+asked, while its bytes stay for the restore. The app sends the held id's set only once it has held a picture, and
+empties it when the document is purged.
 
 ### Unconfirmed references
 

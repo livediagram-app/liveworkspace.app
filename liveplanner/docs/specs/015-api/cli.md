@@ -64,7 +64,7 @@ Resource, then verb. `el` is accepted for `element`. liveplanner makes projects,
 | `api <method> <path> [--body <file>\|-]`                                                                                | Any api route, authenticated; the escape hatch                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `auth login\|status\|logout`                                                                                            | Credentials                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
-**Pictures.** `image add <project> <file or https URL>` (with `--name <n>`) uploads a picture for the plan's cards,
+**Pictures.** `image get <project> [picture] [-o file]` saves one picture the plan holds (a card's Image field or attachment) to a file, as stored (liveworkspace/docs/specs/023-cli/cli.md "Pictures"). `image add <project> <file or https URL>` (with `--name <n>`) uploads a picture for the plan's cards,
 as the MCP's `upload_image` does ([MCP](mcp-server.md#45b-upload_image-pictures-for-a-plans-cards)), and prints its
 id; `item set --fields <field>=<id>[,<id>]` then places it on an Image field, a Several Images field or Attachments,
 `--remove <field>=<id>` takes one off, `<field>='{"set":["<id>"]}'` keeps exactly those, and `<field>=` empties it.
@@ -254,8 +254,8 @@ or fails a command, and when it last asked is kept in the shared config folder
 
 ## Limits
 
-| Constant                   | Value | Why                                                                                      |
-| -------------------------- | ----- | ---------------------------------------------------------------------------------------- |
-| `HELP_TOP_MAX_TOKENS`      | 520   | Top-level help measured at 380; room to grow, not to sprawl (raised from 500 for `form`) |
-| `HELP_RESOURCE_MAX_TOKENS` | 250   | A resource's verbs, a line each                                                          |
-| `HELP_VERB_MAX_TOKENS`     | 400   | Usage, flags, two examples                                                               |
+| Constant                   | Value | Why                                                                                                              |
+| -------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------- |
+| `HELP_TOP_MAX_TOKENS`      | 530   | Top-level help measured at 380; room to grow, not to sprawl (raised from 500 for `form`, to 530 for `image get`) |
+| `HELP_RESOURCE_MAX_TOKENS` | 250   | A resource's verbs, a line each                                                                                  |
+| `HELP_VERB_MAX_TOKENS`     | 400   | Usage, flags, two examples                                                                                       |

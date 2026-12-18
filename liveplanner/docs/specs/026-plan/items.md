@@ -181,8 +181,8 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
 - **Each picture** is a row: a 40 px square thumbnail (cropped to fill), its name and its size ("1.2 MB"), with a
   **Cover** tag on the cover. A **PDF**'s row shows a file glyph in the same square (nothing is fetched to draw
   it) and "PDF · 1.2 MB"; pressing it opens the PDF in the browser's own viewer in a new tab, and its menu holds
-  Open, Download and Remove (a PDF is never a cover). Pressing the row **opens** the picture full size in a new browser tab. Its **⋯** menu
-  holds **Open**, **Download** (saves it under its name), **Set as Cover** (or **Remove Cover** on the cover),
+  Open, Download and Remove (a PDF is never a cover). Pressing the row **opens** the picture in the image viewer over the card ([Viewing a card's
+  pictures](plan-board.md#viewing-a-cards-pictures)). Its **⋯** menu holds **Open** (the viewer too), **Download** (saves it under its name), **Set as Cover** (or **Remove Cover** on the cover),
   **Rotate Left**, **Rotate Right**, **Flip** and **Remove**. The turns are a picture's alone (never a PDF's) and work
   as an Image field's ([Turning a picture](item-types.md#turning-a-picture)): the row keeps its place, name and Cover
   tag and takes the turned picture's id, size and type (a name's extension follows a type that changed), in one undo
@@ -215,10 +215,13 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
   plan holds no grant for serves nothing and passes; a value the card already held passes, so a write that leaves
   the field alone never asks. A whole-plan grant's writes are not checked. Known limit: putting back (undo) a picture
   the writer removed from the tab's only card holding it, uploaded by someone else, is refused like any other.
-- **The Trash and deleting for good**: a trashed card keeps its pictures (Restore brings them back as they were). A
-  card deleted for good no longer places them, and they leave storage as a removed picture does ("Removed
-  pictures", below). A plan purged reports that it places none ("Images in use", below), and the service's daily
-  sweep deletes a picture nothing in any app has placed for 30 days.
+- **The Trash and deleting for good** (Work Tracker 1904): a trashed card keeps its pictures (Restore brings them
+  back as they were), but it is not a use: the Assets page's Used In never names the plan for a picture only trashed
+  cards hold ("Images in use", below). A card deleted for good no longer holds them, and each one nothing else in the
+  plan still names (another card, the Trash, a Form tab, a snapshot or an agent's change it could revert) leaves
+  storage as a removed picture does ("Removed pictures", below), unless another plan or another app's item places
+  it. A plan purged reports that it places none ("Images in use", below), and the service's daily sweep deletes a
+  picture nothing in any app has placed for 30 days.
 - **Copies**: duplicating a card, or a whole plan, carries the attachment ids: no bytes are copied. In the same
   plan the copy shows them to everyone; a copied plan carries the source's grants for them too, so it shows them
   to its readers as the original does, and reports them in use under its own id (as an Image field's,
@@ -241,12 +244,33 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
 
 A plan tells liveworkspace's media service which pictures its cards hold, so the service's sweep never takes one in
 use and can take one no card holds any more ([media.md](../../../../liveworkspace/docs/specs/006-media/media.md)
-"References"). The set is every picture a card's Attachments hold, and every Image field value the plan holds a grant
-for. A card write that could change it (made, changed or deleted while the plan holds a grant or a card holds
-attachments) and each upload's grant queue an `images` key in the plan's outbox; the outbox's drain, at most once a
-minute, works the set out and sends it (`POST /app/refs`, under the plan's id) only when it differs from the last one
-sent. A purged plan sends an empty set, unless it was taken offline (below). A plan reports on its first wake after this ships when it holds a grant, so
+"References"). The set is every picture the Attachments of a card outside the Trash hold, and every such card's Image field value
+the plan holds a grant for (with its Form tabs' pictures and its snapshots', below). A card write that could change
+it (made, changed, trashed, restored or deleted while the plan holds a grant or a card holds attachments) and each
+upload's grant queue an `images` key in the plan's outbox; the outbox's drain, at most once a minute, works the set
+out and sends it (`POST /app/refs`, under the plan's id) only when it differs from the last one sent. A purged plan
+sends an empty set, unless it was taken offline (below). A plan reports on its first wake after this ships when it holds a grant, so
 pictures uploaded before are counted.
+
+- **The Trash is kept, not used** (Work Tracker 1904). The pictures only cards in the Trash hold go in the same
+  report under the plan's **held id**, `<plan id>_trash` (media.md "Held pictures"): the service keeps them
+  (its sweep and a release both see the reference), so Restore finds them whole however long the card stays
+  there, but no index item has that id, so the Assets page's Used In names no use for them. Restoring the card moves
+  them back to the plan's own set; deleting it for good drops them from the held id, and the release
+  follows. The held id's set is sent only once it has held a picture, and a purged plan empties it too.
+- **A first report is owed once an upload claimed** (Work Tracker 1904). Each upload claims its picture for the plan
+  at once (below), so a plan holding a grant that has never reported sends its set even when it is empty: a card
+  made, given a picture, trashed and deleted for good before the plan's first report lands leaves no claim behind
+  that would keep the picture "used in" the plan and stop its release. A purged plan that never reported tells the
+  service it holds none on the same ground. The same holds on a plan that has reported: each upload's grant owes the
+  plan its next report (`media_refs.owed`, schema step 52), sent even when the set comes out as it was (a card made, given a picture,
+  trashed and deleted between two reports), so the upload's claim never outlives the card.
+- **Pictures left behind before this** (Work Tracker 1904). Each plan holding a grant sends a fresh report once,
+  on its first wake after this ships (schema step 51), and with it notes for release every picture it holds a grant
+  for, uploaded over an hour before, that none of its cards (the Trash included) or Form tabs holds. Each then waits
+  its grace and is released as a removed picture is ("Removed pictures": the check that nothing in the plan still
+  names it, and the service's own, still stand), so a picture a deleted card left behind leaves storage and the
+  Assets page.
 
 The sweep can never take a picture a plan still holds, whether or not that plan has woken:
 
@@ -305,8 +329,10 @@ card deleted for good.
   puts the picture back on a card waits until the answer is in (at most 5 seconds; a slower answer counts as a
   failure, and the plan asks nothing more until its next wake), so the service never deletes a picture a card holds
   again.
-- **Kept is final, failures retry.** An answer either way ends the wait; a release the service can't answer tries
-  again a minute later, doubling to an hour, and gives up after 12 tries. The daily sweep stays the backstop for
+- **Kept is final, failures retry.** An answer either way ends the wait, but one: kept because a reference names it
+  (the plan holding it no more, so the reference may be this plan's own claim, which only its report takes away), the
+  plan owes a report and the row waits for it, asked again a grace after, up to 12 tries in all (Work Tracker 1904).
+  A release the service can't answer tries again a minute later, doubling to an hour, and gives up after 12 tries. The daily sweep stays the backstop for
   anything kept. At most 20 releases are asked a wake.
 - **Offline plans** release nothing: the server holds no record of them, and their pictures were uploaded for
   no plan.

@@ -7715,6 +7715,12 @@ importers:
       '@liveworkspace/mcp-kit':
         specifier: workspace:*
         version: link:../../../packages/mcp-kit
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../../../packages/media
+      '@liveworkspace/render-png':
+        specifier: workspace:*
+        version: link:../../../packages/render-png
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
