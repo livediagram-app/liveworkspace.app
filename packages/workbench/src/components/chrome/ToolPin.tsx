@@ -26,18 +26,21 @@ export function PinGlyph({ size = 13, filled = false }: { size?: number; filled?
 
 /** The line above the icons, wherever pins are offered. */
 // One line in Tools' ~400 px (a phone's drawer too): short words, 12 px.
-export const PIN_LINE = 'Pin a tool to keep it one press away, bottom right.';
+/** The hint under the tools, naming the app's own item (canvas, plan, document…; footer-tools-menu.md). */
+export const pinLine = (itemNoun: string) =>
+  `Pin a tool to keep it one press away at the bottom of your ${itemNoun}.`;
 
-export function ToolPinLine() {
+export function ToolPinLine({ itemNoun }: { itemNoun: string }) {
   return (
+    // A quiet footer line under the tools, above a hairline (footer-tools-menu.md "The grid, in four categories").
     <p
       data-tools-pin-line=""
-      className="flex items-start gap-1.5 px-5 pt-3.5 text-xs leading-[18px] text-slate-600 dark:text-slate-400"
+      className="mx-4 flex items-center justify-center gap-1.5 border-t border-slate-200 py-3 text-center text-[11.5px] leading-4 text-slate-500 dark:border-white/10 dark:text-slate-400"
     >
-      <span className="flex shrink-0 pt-px text-brand-700 dark:text-brand-300">
+      <span className="flex shrink-0 text-slate-400 dark:text-slate-500">
         <PinGlyph size={14} />
       </span>
-      <span>{PIN_LINE}</span>
+      <span>{pinLine(itemNoun)}</span>
     </p>
   );
 }

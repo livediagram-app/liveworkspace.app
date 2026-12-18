@@ -88,6 +88,8 @@ export function InlineRenameInput({
       // eating the end of what you wrote.
       maxLength={maxLength}
       aria-label={ariaLabel}
+      // Its Escape cancels the rename, not the popover it sits in (Tools steps back a level on Escape otherwise).
+      data-keeps-escape=""
       onChange={(e) => setDraft(e.target.value)}
       // A click in the field is for the field. Rows that stay clickable
       // behind an open rename (the Layers panel keeps its select-on-click

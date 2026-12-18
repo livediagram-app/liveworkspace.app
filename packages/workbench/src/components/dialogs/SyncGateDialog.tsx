@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type ComponentType, type ReactNode } from 'react';
-import { Button, holdDialogSlot } from '@liveworkspace/ui';
+import { Button, GatePanel, holdDialogSlot } from '@liveworkspace/ui';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { shareOfflineHeroArt } from '@liveworkspace/ui/dialog-hero-art/share-offline';
 import { workbenchHelp } from '../primitives/WorkbenchHelp';
@@ -81,23 +81,26 @@ export function SyncGateDialog({
         underHandle
       />
 
-      <Prompt
-        // Opened inside Tools, the tool it goes on to opens in the gate's place there (holdDialogSlot).
-        onSyncToCloud={async () => {
-          const undo = holdDialogSlot();
-          try {
-            await onSyncToCloud();
-          } catch (error) {
-            undo();
-            throw error;
-          }
-        }}
-        ready={ready}
-        title={promptTitle}
-        onBusyChange={setBusy}
-        message={message}
-        signInHref={signInHref}
-      />
+      {/* The gate's prompt in its soft panel (footer-tools-menu.md "Always there"). */}
+      <GatePanel>
+        <Prompt
+          // Opened inside Tools, the tool it goes on to opens in the gate's place there (holdDialogSlot).
+          onSyncToCloud={async () => {
+            const undo = holdDialogSlot();
+            try {
+              await onSyncToCloud();
+            } catch (error) {
+              undo();
+              throw error;
+            }
+          }}
+          ready={ready}
+          title={promptTitle}
+          onBusyChange={setBusy}
+          message={message}
+          signInHref={signInHref}
+        />
+      </GatePanel>
 
       <DialogFooter>
         <Button variant="secondary" size="xs" onClick={onClose} disabled={busy}>

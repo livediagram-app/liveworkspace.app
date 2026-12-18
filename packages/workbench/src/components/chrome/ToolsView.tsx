@@ -40,9 +40,9 @@ export function ToolsHeader({
       title={tool ? tool.label : TOOLS_TITLE}
       subtitle={tool ? tool.description : TOOLS_LINE}
       {...(tool ? { onBack, backLabel } : {})}
-      // The title and its line stop short of the art in the bottom right (96px, 12px in) and the Help and close pill
-      // above it (88px, 16px in on a phone, 24px from `sm`).
-      className="pr-[7.5rem] sm:pr-[8rem]"
+      // The title and its line run to the Help and close pill (88px, 16px in on a phone, 24px from `sm`), not short of
+      // the art too (Thomas, 2026-12-18: they wrapped early; the art sits low in the band's corner under the text).
+      className="pr-[6.75rem] sm:pr-[7.25rem]"
       // A phone's drawer: the band runs up under its grab handle.
       underHandle={sheet}
     />
@@ -69,6 +69,7 @@ export function ToolsView({
   slotRef,
   waiting,
   floorPx,
+  fit = false,
   children,
 }: {
   id: string;
@@ -83,6 +84,8 @@ export function ToolsView({
   /** The Tools list's height as it last showed: every tool takes exactly this height and scrolls inside it, its footer
    *  pinned (owner, 2026-11-17). */
   floorPx?: number | null;
+  /** Only the height its body needs (a short tool drawn by its editor: Timer, Vote, Layers), not Tools' one height. */
+  fit?: boolean;
   children?: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -105,7 +108,7 @@ export function ToolsView({
       // footer pinned), and never under the room under the 100 px band (Tools' 500 px floor, less the band and the
       // height box's 4 px pad): a short list measured under that floor left the tool a strip of it, its own scroller
       // squeezed to nothing (History's timeline) over a blank band.
-      className="flex min-h-[calc(min(500px,100dvh-2rem)-104px)] flex-1 flex-col"
+      className={`flex flex-1 flex-col ${fit ? '' : 'min-h-[calc(min(500px,100dvh-2rem)-104px)]'}`}
       // A phone's drawer: at least the list's height, and as tall as the drawer is dragged.
       // Off a phone the tool fills Tools' one height (TOOLS_HEIGHT_PX, less the 100 px band and the 4 px pad), its
       // footer at the bottom (owner 2026-11-21: History's Take Snapshot floated mid-panel over a blank band).
@@ -116,7 +119,9 @@ export function ToolsView({
         ...(sheet
           ? {}
           : {
-              minHeight: `calc(${toolsRoomCap(TOOLS_HEIGHT_PX)} - ${BAND_AND_PAD})`,
+              ...(fit
+                ? {}
+                : { minHeight: `calc(${toolsRoomCap(TOOLS_HEIGHT_PX)} - ${BAND_AND_PAD})` }),
               maxHeight: `calc(var(--anchored-room, 100dvh) - ${BAND_AND_PAD})`,
             }),
       }}

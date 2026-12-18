@@ -46,7 +46,8 @@ import { useToolPins } from './pinned-tools-host';
 import { ToolPinButton, ToolPinLine } from './ToolPin';
 import { toolName } from './tool-pins';
 
-/** The popover's sections, in the order they show; a section with no tool in it is left out. */
+/** The groups a tool names (its `group`), in the order they show. Tools differ by app and mode, so each tool says
+ *  where it belongs; the popover sorts them into TOOL_CATEGORIES. */
 export const TOOL_GROUPS = [
   { id: 'find', title: 'Find' },
   { id: 'automate', title: 'Automate' },
@@ -57,6 +58,31 @@ export const TOOL_GROUPS = [
   { id: 'versions', title: 'Versioning' },
 ] as const;
 export type ChromeToolsGroup = (typeof TOOL_GROUPS)[number]['id'];
+
+/** The popover's categories, at most four, each under its heading (footer-tools-menu.md "The grid, in four
+ *  categories"): a category with no tool in the app or mode on show is left out, and a lone one shows no heading. */
+export const TOOL_CATEGORIES: readonly {
+  id: string;
+  title: string;
+  groups: readonly ChromeToolsGroup[];
+}[] = [
+  { id: 'find', title: 'Find', groups: ['find'] },
+  { id: 'automate', title: 'Automate', groups: ['automate'] },
+  { id: 'collaborate', title: 'Collaborate', groups: ['collaborate'] },
+  { id: 'organise', title: 'Organise', groups: ['canvas', 'versions'] },
+];
+
+// Each category in its own soft panel, titled in sentence case (footer-tools-menu.md "The grid, in four categories").
+const CATEGORY_PANEL = 'rounded-[18px] px-2 pb-3.5 pt-3';
+// One step darker for each category down the list, so neighbours read apart.
+const CATEGORY_TINTS = [
+  'bg-slate-50 dark:bg-white/[0.03]',
+  'bg-slate-100/60 dark:bg-white/[0.05]',
+  'bg-slate-100 dark:bg-white/[0.07]',
+  'bg-slate-200/55 dark:bg-white/[0.09]',
+];
+const CATEGORY_HEADING =
+  'col-span-full -mb-1 px-1.5 text-[12.5px] font-semibold text-slate-700 dark:text-slate-300';
 
 /** A level a tool opens inside its own view (a meeting in Meetings): the band's back button and Escape call `back`. */
 export type ToolViewStep = { back: () => void };
@@ -92,6 +118,9 @@ export type ChromeToolsItem = {
   stepAside?: boolean;
   /** The tool's own view, drawn inside Tools (pressing the row calls this, not `onSelect`). */
   view?: (ctx: ToolViewContext) => ReactNode;
+  /** Its view takes only the height it needs, not Tools' one height (Thomas, 2026-12-18: Timer, Vote, Poll, Layers and
+   *  Tidy left a blank band under a short body). */
+  fit?: boolean;
   /** What it needs before it works, in order: "Sign In" for a tool that needs an account, "Sync Plan" (the app's own
    *  noun) for one that needs the item saved to the server. Not drawn on its icon (Thomas, 2026-12-09): a press opens
    *  the tool, whose gate or view says what is missing. */
@@ -235,10 +264,16 @@ export const toolShortLabel = (item: Pick<ChromeToolsItem, 'label' | 'shortLabel
 
 export function ChromeToolsMenu({
   items,
+  itemNoun,
   labelled = false,
+  headless = false,
 }: {
   items: ReadonlyArray<ChromeToolsItem | null>;
+  /** The app's word for what it shows (canvas, plan, document, design, space, knowledgebase), for the pin hint. */
+  itemNoun: string;
   labelled?: boolean;
+  /** No button of its own: Zen's Tools, opened only from a pinned button (footer-tools-menu.md "Zen"). */
+  headless?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   // The button, held in state (not a ref) so the popover opens from it in render.
@@ -266,6 +301,9 @@ export function ChromeToolsMenu({
   usePublishOfferedTools(shown);
   const pins = useToolPins(shown);
   const active = view ? (shown.find((i) => i.id === view.id) ?? null) : null;
+  // Only the height its body needs: a tool that asks (`fit`), and any tool opened from its pinned button (Thomas,
+  // 2026-12-18), which grows up from the pin as the rest do.
+  const fitting = !!active?.fit || !!hungFrom?.isConnected;
   const slot = useDialogSlot();
   const ours = view?.slot != null && slot?.seq === view.slot ? slot : null;
   const claimed = ours?.claimed ?? null;
@@ -450,20 +488,34 @@ export function ChromeToolsMenu({
   const dot = attention.some((i) => i.attention === 'amber') ? 'amber' : 'brand';
   // The icons as a grid: left and right one icon, up and down a row, Home and End to the ends.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const cards = [
-      ...(grid.current?.querySelectorAll<HTMLButtonElement>('[data-tools-item]') ?? []),
-    ];
+    // The icons as laid out: each category's tools in rows of three, a category starting a new row.
+    const rows = [
+      ...(grid.current?.querySelectorAll<HTMLElement>('[data-tools-category]') ?? []),
+    ].flatMap((category) => {
+      const items = [...category.querySelectorAll<HTMLButtonElement>('[data-tools-item]')];
+      return Array.from({ length: Math.ceil(items.length / TOOLS_COLUMNS) }, (_, r) =>
+        items.slice(r * TOOLS_COLUMNS, (r + 1) * TOOLS_COLUMNS),
+      );
+    });
+    const cards = rows.flat();
     const at = cards.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
+    const row = rows.findIndex((r) => r.includes(cards[at]!));
+    const col = rows[row]!.indexOf(cards[at]!);
+    // Up and down: the icon above or below, in its column, or the row's last where that row is shorter.
+    const vertical = (r: number) => {
+      const target = rows[r];
+      return target ? cards.indexOf(target[Math.min(col, target.length - 1)]!) : -1;
+    };
     const to =
       e.key === 'ArrowLeft'
         ? at - 1
         : e.key === 'ArrowRight'
           ? at + 1
           : e.key === 'ArrowUp'
-            ? at - TOOLS_COLUMNS
+            ? vertical(row - 1)
             : e.key === 'ArrowDown'
-              ? at + TOOLS_COLUMNS
+              ? vertical(row + 1)
               : e.key === 'Home'
                 ? 0
                 : e.key === 'End'
@@ -533,10 +585,15 @@ export function ChromeToolsMenu({
       </div>
     );
   };
-  // Every tool, in the groups' order (Find first), so each group stays together without a heading.
-  const gridded = TOOL_GROUPS.flatMap((g) =>
-    shown.filter((i) => i.group === g.id).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)),
-  );
+  // Every tool in its category, the categories in order (Find first), each category's groups in TOOL_GROUPS order;
+  // a category with no tool here is left out.
+  const categories = TOOL_CATEGORIES.map((c) => ({
+    ...c,
+    tools: TOOL_GROUPS.filter((g) => c.groups.includes(g.id)).flatMap((g) =>
+      shown.filter((i) => i.group === g.id).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)),
+    ),
+  })).filter((c) => c.tools.length > 0);
+  const headed = categories.length > 1;
   // One width for the list and every tool inside it, so stepping in and out never moves the popover's sides.
   const width = TOOLS_WIDTH_PX;
   // Escape steps back a level (the tool's dialog asked first), then closes from the list.
@@ -560,6 +617,7 @@ export function ChromeToolsMenu({
           }
         }}
         aria-label={name}
+        hidden={headless}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-tools-button=""
@@ -608,10 +666,10 @@ export function ChromeToolsMenu({
               // its own floor and its 85% cap.
               // The home screen is its icons' height (Thomas, 2026-12-09); a tool takes that one height.
               className={`relative flex max-h-[inherit] flex-1 flex-col [border-radius:inherit] [color-scheme:light] dark:[color-scheme:dark] ${
-                view ? 'min-h-[min(500px,calc(100dvh-2rem))]' : ''
+                view && !fitting ? 'min-h-[min(500px,calc(100dvh-2rem))]' : ''
               }`}
               style={
-                sheet || !view
+                sheet || !view || fitting
                   ? HERO_TOKEN_STYLE
                   : {
                       ...HERO_TOKEN_STYLE,
@@ -651,7 +709,8 @@ export function ChromeToolsMenu({
                     label={active.label}
                     sheet={sheet}
                     tall={claimed?.size === '3xl'}
-                    floorPx={listPx}
+                    floorPx={fitting ? null : listPx}
+                    fit={fitting}
                     waiting={waiting}
                     slotRef={view.slot != null ? slotRef : undefined}
                   >
@@ -665,15 +724,30 @@ export function ChromeToolsMenu({
                     // A drawer scrolls the home screen past its room.
                     className={`flex flex-col ${sheet ? 'min-h-0 overflow-y-auto overscroll-contain' : ''}`}
                   >
-                    {pins ? <ToolPinLine /> : null}
                     <div
                       role="group"
                       aria-label={TOOLS_TITLE}
                       data-tools-grid=""
-                      className="grid grid-cols-3 gap-x-1 gap-y-4 px-3 pb-4 pt-5"
+                      className="flex flex-col gap-2.5 px-3 pb-3 pt-4"
                     >
-                      {gridded.map((item) => icon(item))}
+                      {categories.map((c, at) => (
+                        <div
+                          key={c.id}
+                          role="group"
+                          aria-label={headed ? c.title : undefined}
+                          data-tools-category={c.id}
+                          className={`grid grid-cols-3 gap-x-1 gap-y-4 ${headed ? `${CATEGORY_PANEL} ${CATEGORY_TINTS[at] ?? ''}` : ''}`}
+                        >
+                          {headed ? (
+                            <h3 aria-hidden className={CATEGORY_HEADING}>
+                              {c.title}
+                            </h3>
+                          ) : null}
+                          {c.tools.map((item) => icon(item))}
+                        </div>
+                      ))}
                     </div>
+                    {pins && !headless ? <ToolPinLine itemNoun={itemNoun} /> : null}
                   </div>
                 )}
               </AnimatedHeightBox>

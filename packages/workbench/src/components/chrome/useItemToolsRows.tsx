@@ -14,6 +14,7 @@ import { explorerAccounts } from '../../lib/explorer-accounts';
 import { useId, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import {
   ButtonContent,
+  GATE_PANEL_CLASS,
   Glyph,
   buttonClassName,
   holdDialogSlot,
@@ -427,9 +428,10 @@ function SignInDialog({
         help={workbenchHelp(sync ? 'offline' : 'signIn')}
         onClose={onClose}
       />
+      {/* In its soft panel, as every tool's gate (footer-tools-menu.md "Always there"). */}
       <div
         data-tools-sign-in={tool}
-        className="flex flex-col items-center gap-4 px-6 py-7 text-center"
+        className={`flex flex-col items-center gap-4 px-6 py-7 text-center ${GATE_PANEL_CLASS}`}
       >
         <span
           data-prompt-glyph={sync ? 'cloud' : 'person'}

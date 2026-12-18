@@ -4,7 +4,13 @@
 // AI): the empty state "Ask or Tell AI" with what it does, the suggestions under **Try**, each a row that sends itself;
 // and "Sign In to Use AI" with **Sign In**. `marker` names the `data-*` hooks (`data-plan-ai-suggestion`,
 // `data-plan-ai-sign-in`).
-import { ButtonContent, CompactEmptyState, SparkleIcon, buttonClassName } from '@liveworkspace/ui';
+import {
+  ButtonContent,
+  CompactEmptyState,
+  GatePanel,
+  SparkleIcon,
+  buttonClassName,
+} from '@liveworkspace/ui';
 import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import { aiHook } from './AiTurn';
 
@@ -52,20 +58,22 @@ export function AiTryList({
 export function AiSignedOut({ marker, description }: { marker: string; description: string }) {
   const { signInHref } = useAuthHrefs();
   return (
-    <CompactEmptyState
-      icon={<SparkleIcon size={18} />}
-      title="Sign In to Use AI"
-      description={description}
-      className="px-4 pb-5 pt-1"
-      action={
-        <a
-          href={signInHref}
-          {...aiHook(marker, 'sign-in')}
-          className={buttonClassName({ variant: 'primary', size: 'sm' })}
-        >
-          <ButtonContent>Sign In</ButtonContent>
-        </a>
-      }
-    />
+    <GatePanel>
+      <CompactEmptyState
+        icon={<SparkleIcon size={18} />}
+        title="Sign In to Use AI"
+        description={description}
+        className="px-5 py-6"
+        action={
+          <a
+            href={signInHref}
+            {...aiHook(marker, 'sign-in')}
+            className={buttonClassName({ variant: 'primary', size: 'sm' })}
+          >
+            <ButtonContent>Sign In</ButtonContent>
+          </a>
+        }
+      />
+    </GatePanel>
   );
 }

@@ -17,7 +17,7 @@ import { __resetPinnedToolsHost, usePublishPinnedTools } from './pinned-tools-ho
 import { PinnedToolsStrip, pinnedRoom, pinnedSlots, pinnedToolsShown } from './PinnedToolsStrip';
 import { usePublishToolsItems } from './tools-door';
 import { __resetToolsBarStore, usePublishToolsMode } from './tools-bar-store';
-import { PIN_LINE } from './ToolPin';
+import { pinLine } from './ToolPin';
 
 type Prefs = { theme?: string; pinnedTools?: unknown };
 // The app's preferences, as its own store keeps them.
@@ -72,7 +72,7 @@ function Editor({
 }) {
   return (
     <>
-      <ChromeToolsMenu items={items} />
+      <ChromeToolsMenu itemNoun="canvas" items={items} />
       {pins ? <Host /> : null}
       <Mode mode={mode} />
       <PinnedToolsStrip zen={zen} />
@@ -119,7 +119,7 @@ describe('the pin in Tools', () => {
   it('offers a pin on every tool, under the line that says what pinning does', async () => {
     mount({ items: [search, ask] });
     openTools();
-    expect(await screen.findByText(PIN_LINE)).toBeTruthy();
+    expect(await screen.findByText(pinLine('canvas'))).toBeTruthy();
     const pin = await screen.findByRole('button', { name: 'Pin Search' });
     expect(pin.getAttribute('aria-pressed')).toBe('false');
     expect(await screen.findByRole('button', { name: 'Pin Ask AI' })).toBeTruthy();
@@ -156,7 +156,7 @@ describe('the pin in Tools', () => {
     mount({ items: [search], pins: false });
     openTools();
     await screen.findByRole('button', { name: 'Search…' });
-    expect(screen.queryByText(PIN_LINE)).toBeNull();
+    expect(screen.queryByText(pinLine('canvas'))).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pin Search' })).toBeNull();
     expect(bar()).toEqual([]);
   });
@@ -244,7 +244,7 @@ describe('the pinned bar', () => {
     await act(async () =>
       fireEvent.click(await screen.findByRole('menuitem', { name: 'Choose Pinned Tools…' })),
     );
-    expect(await screen.findByText(PIN_LINE)).toBeTruthy();
+    expect(await screen.findByText(pinLine('canvas'))).toBeTruthy();
   });
 
   it('opens its menu from a long press under a finger', async () => {
@@ -331,7 +331,7 @@ describe('the pinned bar', () => {
     stored = { pinnedTools: { all: { on: ['a', 'b', 'c', 'd'], off: [] } } };
     render(
       <>
-        <ChromeToolsMenu items={tools} />
+        <ChromeToolsMenu itemNoun="canvas" items={tools} />
         <Host />
         <PinnedToolsStrip phoneSlots={2} />
       </>,
@@ -519,7 +519,7 @@ describe('an app without pins', () => {
     stored = { pinnedTools: { all: { on: ['search'], off: [] } } };
     render(
       <>
-        <ChromeToolsMenu items={[search, timer]} />
+        <ChromeToolsMenu itemNoun="canvas" items={[search, timer]} />
         <NoPins />
         <PinnedToolsStrip />
       </>,
@@ -527,7 +527,7 @@ describe('an app without pins', () => {
     openTools();
     await screen.findByRole('button', { name: 'Search…' });
     expect(screen.queryByRole('button', { name: /^(Pin|Unpin) / })).toBeNull();
-    expect(screen.queryByText(PIN_LINE)).toBeNull();
+    expect(screen.queryByText(pinLine('canvas'))).toBeNull();
     expect(bar()).toEqual([]);
   });
 });

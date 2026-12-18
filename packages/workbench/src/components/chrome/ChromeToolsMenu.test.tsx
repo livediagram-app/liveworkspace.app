@@ -70,7 +70,7 @@ function DialogTool({
   };
   return (
     <>
-      <ChromeToolsMenu items={[search, item, walk]} />
+      <ChromeToolsMenu itemNoun="canvas" items={[search, item, walk]} />
       {open ? (
         <Dialog open onClose={() => setOpen(false)} ariaLabel="Notes" size={size}>
           <DialogHeader title="Notes" subtitle="What was said." />
@@ -213,6 +213,7 @@ describe('a tool inside Tools', () => {
       return (
         <>
           <ChromeToolsMenu
+            itemNoun="canvas"
             items={[
               {
                 id: 'k',
@@ -256,7 +257,7 @@ describe('a tool inside Tools', () => {
       ),
       onSelect: vi.fn(),
     };
-    render(<ChromeToolsMenu items={[listening]} />);
+    render(<ChromeToolsMenu itemNoun="canvas" items={[listening]} />);
     fireEvent.click(tools());
     fireEvent.click(document.querySelector<HTMLElement>('[data-tools-item="ask"]')!);
     const mic = await screen.findByRole('button', { name: 'Stop Speaking' });
@@ -334,7 +335,7 @@ describe('a tool inside Tools', () => {
           };
       return (
         <>
-          <ChromeToolsMenu items={[walk]} />
+          <ChromeToolsMenu itemNoun="canvas" items={[walk]} />
           <button type="button" onClick={() => setGated(true)}>
             Gate It
           </button>
@@ -366,7 +367,7 @@ describe('a tool inside Tools', () => {
       };
       return (
         <>
-          <ChromeToolsMenu items={[pick]} />
+          <ChromeToolsMenu itemNoun="canvas" items={[pick]} />
           <button type="button" onClick={() => setAside((a) => !a)}>
             Toggle Aside
           </button>
@@ -417,6 +418,7 @@ describe('a tool inside Tools', () => {
     try {
       render(
         <ChromeToolsMenu
+          itemNoun="canvas"
           items={[
             {
               id: 'slow',
@@ -471,7 +473,7 @@ describe('the home screen', () => {
     );
 
   it('lays every tool out in one grid in the groups’ order, named short and in full', () => {
-    render(<ChromeToolsMenu items={items} />);
+    render(<ChromeToolsMenu itemNoun="canvas" items={items} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
     expect(document.querySelector('[data-tools-dock]')).toBeNull();
     expect(ids('[data-tools-grid]')).toEqual([
@@ -497,7 +499,7 @@ describe('the home screen', () => {
   });
 
   it('walks the icons as a grid', () => {
-    render(<ChromeToolsMenu items={items} />);
+    render(<ChromeToolsMenu itemNoun="canvas" items={items} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
     const at = (id: string) => document.querySelector<HTMLElement>(`[data-tools-item="${id}"]`)!;
     const key = (k: string) => fireEvent.keyDown(document.activeElement!, { key: k });
@@ -505,10 +507,14 @@ describe('the home screen', () => {
     at('auto').focus();
     key('ArrowRight');
     expect(focused()).toBe('cal');
-    // Three a row: search ask auto / cal meet walk / road history.
+    // Each category its own rows of three: search ask / auto / cal meet walk / road / history.
     key('ArrowDown');
     expect(focused()).toBe('road');
     key('ArrowDown');
+    expect(focused()).toBe('history');
+    key('ArrowDown');
+    expect(focused()).toBe('history');
+    key('ArrowUp');
     expect(focused()).toBe('road');
     key('ArrowUp');
     expect(focused()).toBe('cal');
@@ -519,7 +525,7 @@ describe('the home screen', () => {
   });
 
   it('shows Find alone as a grid of one', () => {
-    render(<ChromeToolsMenu items={[tool('search', 'find', 'Search…')]} />);
+    render(<ChromeToolsMenu itemNoun="canvas" items={[tool('search', 'find', 'Search…')]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
     expect(ids('[data-tools-grid]')).toEqual(['search']);
   });
@@ -539,7 +545,7 @@ function NestingTool() {
     onSelect: vi.fn(),
     view: ({ nest }) => <Nesting nest={nest} />,
   };
-  return <ChromeToolsMenu items={[item]} />;
+  return <ChromeToolsMenu itemNoun="canvas" items={[item]} />;
 }
 
 function Nesting({ nest }: { nest: Nest }) {

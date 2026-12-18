@@ -13,6 +13,7 @@ import { useLongPress } from '../../hooks/ui/useLongPress';
 import { PortalMenu, MenuActionRow, MenuGroupSeparator } from '../primitives/PortalMenu';
 import type { MenuPoint } from '../primitives/usePortalMenuPlacement';
 import {
+  ChromeToolsMenu,
   ToolsGlyph,
   toolCountLabel,
   toolCountText,
@@ -85,6 +86,7 @@ type Menu = { anchor: HTMLElement; point: MenuPoint | null } & (
 );
 
 const ICON_BOX = 'flex [&_svg]:size-[18px]';
+const NO_ITEMS: readonly ChromeToolsItem[] = [];
 
 export function PinnedToolsStrip({
   zen = false,
@@ -113,7 +115,15 @@ export function PinnedToolsStrip({
   const longPress = useLongPress((x, y) => {
     if (held.current) openMenuFor(held.current.id, held.current.anchor, { x, y });
   });
-  if (!pins || shown.length === 0) return null;
+  // Zen hides the footer and its Tools: a Tools of the bar's own, with no button, opens a pinned tool drawn inside
+  // Tools (footer-tools-menu.md "Zen"), hung from its pinned button. A portal's events still bubble up the React tree
+  // to the canvas, so nothing pressed in it reaches there.
+  const zenTools = zen ? (
+    <div className="contents" onPointerDown={(e) => e.stopPropagation()}>
+      <ChromeToolsMenu items={NO_ITEMS} itemNoun="" headless />
+    </div>
+  ) : null;
+  if (!pins || shown.length === 0) return zenTools;
   // One pin past the cap shows itself: a +1 would take the same room and hide it behind a menu (livediagram's
   // Workshop keeps Timer, Vote and Poll in view on a phone, as the Session strip did).
   const visible = pinnedSlots(shown, pinnedRoom(shown, phone ? phoneSlots : PINNED_SLOTS));
@@ -141,6 +151,7 @@ export function PinnedToolsStrip({
 
   return (
     <>
+      {zenTools}
       <ClusterStrip dataTourId={dataTourId}>
         {visible.map((item, i) => {
           // A hairline before each but the first, unless it continues the tool before it (a shared `seam`).

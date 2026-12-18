@@ -20,6 +20,7 @@ import { proOn } from '@liveworkspace/subscription-ui/flag';
 import {
   ButtonContent,
   CompactEmptyState,
+  GatePanel,
   ResponsivePopover,
   SparkleIcon,
   Tooltip,
@@ -228,11 +229,12 @@ const Turn = memo(function Turn({
 function SignedOut({ noun }: { noun: string }) {
   const { signInHref } = useAuthHrefs();
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6">
+    <GatePanel>
       <CompactEmptyState
         icon={<SparkleIcon size={18} />}
         title="Sign In to Ask AI"
         description={`Ask a question and get an answer from this ${noun}, with the places it came from.`}
+        className="px-5 py-6"
         action={
           <a
             href={signInHref}
@@ -246,7 +248,7 @@ function SignedOut({ noun }: { noun: string }) {
           </a>
         }
       />
-    </div>
+    </GatePanel>
   );
 }
 
