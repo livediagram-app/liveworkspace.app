@@ -36,12 +36,15 @@ export function TidyUpPopover({
   empty,
   anchor,
   onClose,
+  inTools = false,
 }: {
   actions: TidyUpActions;
   // The active tab has nothing on it.
   empty: boolean;
   anchor?: DockAnchor;
   onClose: () => void;
+  // Drawn inside the footer's Tools as the Tidy tool (docs/specs/008-canvas/layout-cleanup.md), whose Escape is Tools'.
+  inTools?: boolean;
 }) {
   const { run, preview, endPreview, blocked, assess } = actions;
   const inert = blocked || empty;
@@ -59,15 +62,16 @@ export function TidyUpPopover({
   // on a tile, and pointerleave does not fire on unmount.
   useRevertOnUnmount(endPreview);
 
-  // Escape closes it, like the menus it sits beside.
+  // Escape closes it, like the menus it sits beside (inside Tools, Tools takes Escape: back to its list).
   const onCloseRef = useLatest(onClose);
   useEffect(() => {
+    if (inTools) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onCloseRef]);
+  }, [onCloseRef, inTools]);
 
   const choose = (kind: CleanupKind) => {
     // End the preview FIRST: its revert and the command's commit are two updaters in one React batch,
@@ -105,6 +109,7 @@ export function TidyUpPopover({
       popoverOpen
       popoverAnchor={anchor}
       asPopover
+      inTools={inTools}
       popoverWidth="w-96"
       dismissOnOutside
       onPopoverClose={onClose}
@@ -214,12 +219,12 @@ function TidyTile({
       aria-describedby={lineId}
       onClick={() => onChoose(kind)}
       {...hover}
-      className={`group flex min-w-0 rounded-lg border border-slate-200 bg-white p-2 text-left transition-colors duration-micro hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:hover:border-slate-200 disabled:hover:bg-white motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-400 dark:hover:bg-brand-500/10 dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-slate-900 ${
+      className={`group flex min-w-0 rounded-lg border border-slate-200 bg-white p-2 text-left transition-colors duration-micro hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:hover:border-slate-200 disabled:hover:bg-white motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-slate-900 ${
         wide ? 'col-span-2' : ''
       } ${across ? 'w-full flex-row items-center gap-3' : 'flex-col items-stretch gap-1.5'}`}
     >
       <span
-        className={`flex items-center justify-center rounded-md bg-slate-50 group-disabled:opacity-50 group-hover:bg-white group-disabled:group-hover:bg-slate-50 dark:bg-slate-800/60 dark:group-hover:bg-slate-900 ${
+        className={`flex items-center justify-center rounded-md bg-slate-50 group-disabled:opacity-50 group-hover:bg-white group-disabled:group-hover:bg-slate-50 dark:bg-slate-800/60 dark:group-hover:bg-slate-700/60 dark:group-disabled:group-hover:bg-slate-800/60 ${
           row ? 'h-11 w-14 shrink-0' : wide ? 'h-14 w-24 shrink-0' : 'h-14'
         }`}
       >

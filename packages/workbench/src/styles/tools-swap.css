@@ -1,0 +1,13 @@
+/* Tools' list and a tool swapping (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Motion"; useToolsCrossFade):
+   two panels, the one showing fading out as the other fades in. The panel takes its new size at once, never morphing,
+   and both pictures sit on its foot, where Tools hangs from its button, so nothing slides. */
+::view-transition-group(.tools-swap) {
+  animation: none;
+}
+::view-transition-old(.tools-swap),
+::view-transition-new(.tools-swap) {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  animation-duration: var(--transition-duration-short, 150ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}

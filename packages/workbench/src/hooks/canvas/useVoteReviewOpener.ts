@@ -1,30 +1,22 @@
 import { useEffect, useRef } from 'react';
+import { requestToolsView } from '../../components/chrome/tools-door';
+import { useToolViewOpen } from '../../components/chrome/tool-view-portal';
 
-// The results walkthrough lives in the Vote popover (docs/specs/012-collaboration/session-tools.md "The
-// Session strip"). Whoever drives it needs Previous / Next on screen, so when a walkthrough starts
-// for them (from the tab menu, or a vote element's menu, rather than the popover itself) the Vote
-// popover opens over its button (or over Tools, with Vote unpinned). Followers are left alone: nothing opens on its own for them.
-// Returns the ref for the Vote button the popover anchors to.
-// Generic over the editor's dock panels, among them 'session-vote' (its hooks/canvas/useDockPopovers).
-export function useVoteReviewOpener<DockPanel extends string>(
-  driving: boolean,
-  {
-    activeDockPanel,
-    handleDockButtonClick,
-  }: {
-    activeDockPanel: DockPanel | null;
-    handleDockButtonClick: (id: DockPanel, button: HTMLElement, above?: boolean) => void;
-  },
-) {
+// The results walkthrough lives in the Vote tool (docs/specs/012-collaboration/session-tools.md "The Session strip").
+// Whoever drives it needs Previous / Next on screen, so when a walkthrough starts for them (from the tab menu, or a vote
+// element's menu, rather than the Vote tool itself) Tools opens at Vote, hung from the Vote button (or from the Tools
+// button, with Vote unpinned). Followers are left alone: nothing opens on its own for them.
+// Returns the ref for the Vote button Tools hangs from.
+export function useVoteReviewOpener(driving: boolean) {
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const open = useToolViewOpen('session-vote');
   const wasDriving = useRef(driving);
   useEffect(() => {
     const started = driving && !wasDriving.current;
     wasDriving.current = driving;
-    if (!started || activeDockPanel === 'session-vote') return;
-    // Vote unpinned from the bar (footer-tools-menu.md "Pinning a tool"): over the Tools button it is chosen from.
-    const button = buttonRef.current ?? document.querySelector<HTMLElement>('[data-tools-button]');
-    if (button) handleDockButtonClick('session-vote' as DockPanel, button, true);
-  }, [driving, activeDockPanel, handleDockButtonClick]);
+    if (!started || open) return;
+    const button = buttonRef.current?.isConnected ? buttonRef.current : null;
+    requestToolsView('session-vote', Date.now(), button);
+  }, [driving, open]);
   return buttonRef;
 }

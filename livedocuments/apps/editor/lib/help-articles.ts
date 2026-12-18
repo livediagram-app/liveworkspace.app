@@ -89,7 +89,6 @@ export const HELP_ARTICLES = {
   conceptGraphics: 'palette/concept-graphics',
   palette: 'palette',
   whatWeCollect: 'privacy-and-security/what-we-collect',
-  offlineMode: 'privacy-and-security/offline-mode',
   // Onboarding / empty states
   templates: 'canvas/templates',
   // Each page kind's Show Me links its own article (docs/specs/007-editor/pages-tour.md).
@@ -341,10 +340,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   whatWeCollect: {
     title: 'Learn about what we collect',
     description: "Exactly which anonymous events are sent, and what isn't.",
-  },
-  offlineMode: {
-    title: 'Learn about Offline Mode',
-    description: 'Documents saved only in this browser, and how to sync them.',
   },
   templates: {
     title: 'Learn about templates',

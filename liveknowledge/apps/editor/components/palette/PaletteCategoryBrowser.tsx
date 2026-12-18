@@ -155,6 +155,8 @@ export function PaletteCategoryBrowser<T>({
   return (
     <div className="flex flex-col">
       <div className="mb-2 flex items-center gap-2">
+        {/* The switch first, the search after it (Thomas, 2026-12-18). */}
+        {searchAccessory}
         <SearchInput
           value={query}
           onChange={onSearch}
@@ -163,7 +165,6 @@ export function PaletteCategoryBrowser<T>({
           clearAriaLabel={searchInput.clearAriaLabel}
           clearDescription={searchInput.clearDescription}
         />
-        {searchAccessory}
       </div>
       {loading ? (
         <p className="px-1 py-2 text-center text-[11px] text-slate-500 dark:text-slate-400">

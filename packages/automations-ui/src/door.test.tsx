@@ -247,47 +247,35 @@ describe('the gate', () => {
     expect(screen.getByText('none')).toBeTruthy();
   });
 
-  it('draws the app’s own gate dialog, with where a guest signs in', () => {
-    const seen: Record<string, unknown>[] = [];
-    const Dialog = (props: Record<string, unknown>) => {
-      seen.push(props);
-      return null;
-    };
+  it('shows the shared Sign In screen for a guest, back here with the screen asked open, and Sync otherwise', () => {
     const signIn = (returnTo: string) => `/sign-in/?return=${encodeURIComponent(returnTo)}`;
     window.history.replaceState(null, '', '/item/i1?s=abc#t=2');
-    render(
+    const { unmount } = render(
       <AutomationsSyncGate
         gate={{ kind: 'sign_in' }}
         onClose={() => {}}
-        item="Space"
-        help={null}
+        app="livehuddle"
         signIn={signIn}
-        Dialog={Dialog as never}
       />,
     );
-    expect(seen[0]).toMatchObject({
-      title: 'Automations',
-      promptTitle: 'Sign In Needed',
-      ready: true,
-      signInHref: signIn('/item/i1?s=abc&automations=1#t=2'),
-    });
+    expect(screen.getByRole('dialog', { name: 'Sign In to Continue' })).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Sign In or Create Account' }).getAttribute('href'),
+    ).toBe(signIn('/item/i1?s=abc&automations=1#t=2'));
+    unmount();
     const sync = vi.fn(async () => {});
     render(
       <AutomationsSyncGate
         gate={{ kind: 'sync', ready: false, sync }}
         onClose={() => {}}
-        item="Space"
-        help={null}
+        app="livehuddle"
         signIn={signIn}
-        Dialog={Dialog as never}
       />,
     );
-    expect(seen[1]).toMatchObject({
-      promptTitle: 'Sync Space',
-      ready: false,
-      onSyncToCloud: sync,
-      signInHref: undefined,
-    });
+    expect(screen.getByRole('dialog', { name: 'Sync This Space' })).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sync Space' }).disabled).toBe(
+      true,
+    );
     expect(automationsSignInHref({ pathname: '/p', search: '', hash: '' }, signIn)).toBe(
       signIn('/p?automations=1'),
     );

@@ -126,10 +126,11 @@ afterEach(() => {
 describe('Ask AI, signed out', () => {
   it('asks for a sign-in that comes back here', () => {
     render(<AskTool host={hostOf({ accountId: null })} ctx={ctx} />);
-    expect(screen.getByText('Sign In to Ask AI')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign In' }).getAttribute('href')).toBe(
-      '/sign-in/?return=here',
-    );
+    // The shared Sign In screen, stacked in the tool (sync-and-sign-in-screens.md).
+    expect(screen.getByText('Sign In to Continue')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Sign In or Create Account' }).getAttribute('href'),
+    ).toBe('/sign-in/?return=here');
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 });

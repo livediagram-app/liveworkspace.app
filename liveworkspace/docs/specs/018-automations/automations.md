@@ -73,6 +73,8 @@ Share roles as every app applies them.
 | An **API token** of an Editor (agents, MCP, CLI)                                        | Lists, adds, changes, tests and runs rules; never makes or reads an Incoming Webhook |
 |                                                                                         | secret, never picks a connection, never saves a rule holding **Revert to Snapshot**  |
 
+- **The gate is the shared screen.** A guest's Sign In and an Offline item's Sync are the shared Sync and Sign In
+  screens ([sync-and-sign-in-screens.md](../011-workbench/sync-and-sign-in-screens.md)), naming Automations.
 - **A token never picks a connection.** A token's add, change or duplicate of a rule whose message step names a
   connection it did not already name is refused (403 `automation_connection_needs_a_person`): a token may keep the
   connections a rule already has, unchanged, or drop them. Duplicating a rule that names a connection is a person's,

@@ -96,10 +96,9 @@ it everywhere the feature shows:
   audit). Its
   name and tooltip say it: "Describe a Slide with AI: Sign In". The start's Describe It tiles wear the word as their
   badge ([describe-a-document.md](./describe-a-document.md) "Where it starts").
-- **Pressing it** opens the gate every tool that needs an account opens (the workbench's `SyncGateDialog` with this
-  app's Sync prompt, as Automations' does), under Describe a Page's own header art and title: "Sign In Needed",
-  then what it does ("AI makes a slide from your words: say what it is about, and it picks a layout and writes it
-  in. You need to sign in to a liveworkspace account to use Describe a Slide."), **Sign In** and Cancel.
+- **Pressing it** opens the shared Sign In screen ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18),
+  naming Describe a Slide ("**Describe a Slide** needs you signed in."), what signing in gives, **Sign In or Create
+  Account** and **Not Now**.
 - **Coming back.** Sign In leaves for the app's sign-in page with this very address to come back to, the dialog asked
   open on it (`?describe=page`, or `?describe=document` for the whole document) and the page here kept
   (`&describePage=<pageId>`). Back on the document, signed in, the dialog opens over that page, and the ask is taken

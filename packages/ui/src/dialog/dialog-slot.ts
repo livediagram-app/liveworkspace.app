@@ -112,6 +112,13 @@ export function leaveToolsWithDialog(): void {
   if (slot?.owner && !slot.leaving) set({ ...slot, held: false, leaving: true });
 }
 
+/** A dialog that is always a modal (the Sync and Sign In screens) opening from Tools: Tools closes rather than drawing
+ *  it, and nothing takes the slot it opened. Nothing outside Tools. */
+export function leaveToolsForModal(): void {
+  if (slot && !slot.owner)
+    set({ ...slot, held: false, released: true, releasedBy: null, leaving: true });
+}
+
 export function useDialogSlot(): DialogSlot | null {
   return useSyncExternalStore(
     subscribe,

@@ -1,15 +1,13 @@
 'use client';
 
-// The gate before the Automations screen (docs/specs/026-plan/automations.md "Who may do what"): the platform's,
-// drawn with the gate Share opens (SyncGateDialog), liveplanner's sign-in and its help article. A plan kept Offline
-// syncs first; a guest on a server plan signs in first, back to this plan with the screen open (`?automations=1`).
-// Loaded with its own chunk the first time (PlanAutomationsHost).
+// The gate before the Automations screen: the platform's (liveworkspace/docs/specs/018-automations/automations.md "Who
+// may do what"), the shared Sync and Sign In screens. An item kept Offline syncs first; a guest on a stored item signs
+// in first, back to it with the screen open (`?automations=1`). Loaded with its own chunk the first time.
 
 import { AutomationsSyncGate } from '@liveworkspace/automations-ui/AutomationsSyncGate';
 import type { AutomationsGate } from '@liveworkspace/automations-ui/AutomationsHost';
 import { authHrefWithReturn } from '@/components/chrome/auth-shared';
-import { SyncGateDialog } from '@/components/dialogs/SyncGateDialog';
-import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import { syncFailureMessage } from '@/lib/offline/offline-convert';
 
 const signIn = (returnTo: string) => authHrefWithReturn('/sign-in/', returnTo);
 
@@ -24,10 +22,9 @@ export function PlanAutomationsGate({
     <AutomationsSyncGate
       gate={gate}
       onClose={onClose}
-      item="Plan"
-      help={<HelpArticleLink article="planAutomations" variant="header" />}
+      app="liveplanner"
       signIn={signIn}
-      Dialog={SyncGateDialog}
+      describeFailure={syncFailureMessage}
     />
   );
 }

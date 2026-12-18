@@ -4,8 +4,8 @@ import { track } from '@/lib/telemetry';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 
 // The panels that open as popovers off a button: the Toolbar layout's
-// Explorer, from its menu button (docs/specs/007-editor/toolbar-layout.md), and Layers / Activity /
-// Collaborate, from their bottom-right cluster buttons (docs/specs/007-editor/editor-app.md). One is open
+// Explorer, from its menu button (docs/specs/007-editor/toolbar-layout.md), and Collaborate and the Magnifier,
+// from their bottom-right cluster buttons (docs/specs/007-editor/editor-app.md). One is open
 // at a time. This hook owns which (if any), the resolved popover anchor, and
 // the toggle handler. The anchor math is the pure computeDockAnchor (tested
 // in lib/canvas-chrome.test.ts); the DOM-rect reads stay here.
@@ -16,14 +16,6 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 const POPOVER_WIDTH = 256;
 // A popover wider than the rest, so its placement keeps all of it on the canvas.
 const POPOVER_WIDTHS: Partial<Record<string, number>> = {
-  // The Layers popover's `w-[22rem]`: roomy rows (docs/specs/006-document/layers.md).
-  layers: 352,
-  // The Session strip's popovers, `w-72` each (docs/specs/012-collaboration/session-tools.md).
-  'session-timer': 288,
-  'session-vote': 288,
-  'session-poll': 288,
-  // The Tidy Up popover's `w-96`: two tiles to a row (docs/specs/008-canvas/layout-cleanup.md).
-  'tidy-up': 384,
   // The Magnifier popover's `w-72` (docs/specs/008-canvas/magnifier.md "The settings popover").
   magnifier: 288,
   // The Explorer's `w-[60rem]`: its rail beside a pane (docs/specs/013-workspace/explorer-structure.md).
@@ -32,23 +24,21 @@ const POPOVER_WIDTHS: Partial<Record<string, number>> = {
 
 export type DockPanel =
   | 'explorer'
-  | 'layers'
   | 'collaborate'
-  // The Session strip's Timer, Vote and Poll (docs/specs/012-collaboration/session-tools.md "The Session strip").
-  | 'session-timer'
-  | 'session-vote'
-  | 'session-poll'
-  // Diagram mode's Tidy Up popover (docs/specs/008-canvas/layout-cleanup.md "The Tidy Up button").
-  | 'tidy-up'
   // The Magnifier's settings, while the mode is on (docs/specs/008-canvas/magnifier.md "The settings popover").
   | 'magnifier';
 
 export type { DockAnchor };
 
+// The cluster's tools that open inside the footer's Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "A
+// tool drawn by its editor"), their bodies drawn there by useCanvasChromePanels: Layers, Diagram mode's Tidy Up, and the
+// session tools' Timer, Vote and Poll (docs/specs/012-collaboration/session-tools.md "The Session strip").
+export type ToolsPanel = 'layers' | 'tidy-up' | 'session-timer' | 'session-vote' | 'session-poll';
+
 // The panel-open counts (docs/specs/017-telemetry/telemetry.md) for panels that open as a popover over
-// their cluster button. Only on the open transition: re-opening the panel already showing is not a
+// their cluster button, or inside Tools. Only on the open transition: re-opening the panel already showing is not a
 // new open.
-function trackDockPanelOpened(id: DockPanel): void {
+export function trackDockPanelOpened(id: DockPanel | ToolsPanel): void {
   if (id === 'layers') track('Layer', 'Opened', 'Panel');
   else if (id === 'collaborate') track('UI', 'Opened', 'Collaborate');
   else if (id === 'session-timer') track('UI', 'Opened', 'SessionTimer');

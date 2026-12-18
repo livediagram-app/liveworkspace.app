@@ -111,7 +111,7 @@ describe('who sees Automations', () => {
     const row = screen.getByRole('button', { name: 'Automations…' });
     expect(row.dataset['badges']).toBe('Sign In');
     act(() => row.click());
-    expect(await screen.findByRole('link', { name: 'Sign In' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Sign In or Create Account' })).toBeTruthy();
   });
 
   it('asks a document kept Offline to sync first, and the row opens that gate', async () => {

@@ -15,7 +15,7 @@ Infographic**, which have AI draft a new livedocuments document from what is sel
 In every canvas editor that offered Send to Plan on an element (livediagram, livedesign, livedocuments,
 liveknowledge):
 
-- **The element menu**, one element: a **Send To** row in its collaboration group, right after Resources, opening
+- **The element menu**, one element: a **Send To** row in its collaboration group, right after Resources with no hairline between them (Thomas, 2026-12-18), opening
   the dialog. Send to Plan and Knowledge Base are no longer Resources of the element.
 - **The selection menu**, several elements (the multi-selection toolbar's More): a **Send To** row, its last, in a
   group of its own: exactly one rule above it, the group's, never a second hairline of the row's own (Work Tracker

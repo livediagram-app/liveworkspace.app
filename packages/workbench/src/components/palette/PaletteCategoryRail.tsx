@@ -111,6 +111,8 @@ export function PaletteCategoryRail<T>({
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 max-sm:flex-wrap dark:border-slate-800">
+        {/* The switch first, the search after it (Thomas, 2026-12-18). */}
+        {searchAccessory}
         <SearchInput
           value={query}
           onChange={onQueryChange}
@@ -119,7 +121,6 @@ export function PaletteCategoryRail<T>({
           clearAriaLabel={search.clearAriaLabel}
           clearDescription={search.clearDescription}
         />
-        {searchAccessory}
       </div>
       {/* A rail beside the entries; on a phone, a row of chips over them, so the entries take the full width. A browse
           of one group (a Shapes side) has nothing to pick between: no rail, its entries the full width, in a pane that

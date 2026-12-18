@@ -150,6 +150,7 @@ export { useDialogDismiss, type DialogDismiss } from './dialog/dialog-dismiss';
 export {
   closeDialogSlot,
   holdDialogSlot,
+  leaveToolsForModal,
   leaveToolsWithDialog,
   openDialogSlot,
   resetDialogSlot,

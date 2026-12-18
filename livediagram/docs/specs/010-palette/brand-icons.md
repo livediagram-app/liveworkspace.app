@@ -8,7 +8,7 @@ Tracker 1835, 2026-12-15; it can be renamed later).
 
 ## In the palette
 
-**Brands** is the Icons category's **Brands side** (Work Tracker 1910; a category of its own before it). Every mode and page kind offers it, beside the Icons, Tech and Stickers sides, through the category's Icons | Tech | Brands | Stickers switch ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category").
+**Brands** is the Icons category's **Brands side** (Work Tracker 1910; a category of its own before it). Every mode and page kind offers it, beside the Icons, Tech and Stickers sides, through the category's Browse dropdown (Icons, Tech, Brands, Stickers) ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category").
 Its ten groups browse down the side's rail (and, on a strip that shows the category's groups, as openers, each opening its marks); the category's one search and the
 toolbar's Search find a mark by name or alias, and a tile drags straight onto the canvas (on the Technology drag
 type: it lands as the same element). A placed mark carries the brand's name as its caption.

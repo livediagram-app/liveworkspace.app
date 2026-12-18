@@ -249,8 +249,9 @@ never shown to anyone else.
   edits are shapes, arrows and layout, which the room never lets a Participant change, so the row, the start's entry
   and the menu item are not drawn for them, and the api refuses them (`403 ai_draw_forbidden`).
 - **Viewer**: not offered, and refused alike.
-- **Guest or link visitor not signed in**: the row shows with its **Sign In** badge, and the tool asks them to sign in,
-  as Ask AI does: AI needs an account.
+- **Guest or link visitor not signed in**: the row shows with its **Sign In** badge, and the tool shows the shared Sign In
+  screen ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md);
+  Thomas, 2026-12-18), naming Draw with AI, as Ask AI does: AI needs an account.
 - **Offline**: an Offline canvas has no room and no changesets; the tool says "Draw with AI works on canvases saved to
   the cloud." with **Sync** where the canvas can sync.
 - Embeds, Community copies and Zen draw no Tools row.

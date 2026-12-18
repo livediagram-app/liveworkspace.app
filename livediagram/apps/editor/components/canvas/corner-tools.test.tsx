@@ -3,8 +3,8 @@
 // tools"; Work Tracker 1845): Tidy Up and Layers are Tools items, pinned by default in Diagram mode so the corner looks
 // as it did; Timer, Vote and Poll are pinned by default in Workshop and wait in Tools in Diagram; each mode keeps its
 // own pins, and the new defaults never wipe a stored one.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import { PinnedToolsStrip } from '@liveworkspace/workbench/components/chrome/PinnedToolsStrip';
 import {
   __resetPinnedToolsHost,
@@ -57,16 +57,14 @@ function Corner({
           pollRunning: false,
           canStart: true,
           pinnedByDefault: strip.pinned,
-          open: null,
-          onToggle: () => {},
         }
       : null,
   );
   usePublishClusterTools('corner-tools', [
     threads && collaborateClusterTool({ openCount: 1, ...panel }),
     tidyUpOffered({ actions: {} as never, editorMode: mode, zenMode: false }) &&
-      tidyUpClusterTool(panel),
-    layersClusterTool(panel),
+      tidyUpClusterTool(),
+    layersClusterTool(),
   ]);
   return <PinnedToolsStrip />;
 }
@@ -113,26 +111,25 @@ describe('the corner’s default pins per mode', () => {
 });
 
 describe('the corner tools’ buttons', () => {
-  it('open Tidy Up and Layers from their own buttons', () => {
-    const tidy = vi.fn();
-    const layers = vi.fn();
+  it('open Tidy Up and Layers inside Tools, their buttons pressed only while Tools is at them', () => {
     render(
       <>
-        <ClusterToolButton tool={tidyUpClusterTool({ open: false, onToggle: tidy })} />
-        <ClusterToolButton tool={layersClusterTool({ open: true, onToggle: layers })} />
+        <ClusterToolButton tool={tidyUpClusterTool()} />
+        <ClusterToolButton tool={layersClusterTool()} />
       </>,
     );
-    const tidyButton = screen.getByRole('button', { name: 'Tidy' });
-    fireEvent.click(tidyButton);
-    expect(tidy).toHaveBeenCalledWith(tidyButton);
-    const layersButton = screen.getByRole('button', { name: 'Open Layers' });
-    expect(layersButton.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(layersButton);
-    expect(layers).toHaveBeenCalledWith(layersButton);
+    expect(screen.getByRole('button', { name: 'Tidy' }).getAttribute('aria-expanded')).toBe(
+      'false',
+    );
+    expect(screen.getByRole('button', { name: 'Open Layers' }).getAttribute('aria-expanded')).toBe(
+      'false',
+    );
+    expect(tidyUpClusterTool().inTools).toBe(true);
+    expect(layersClusterTool().inTools).toBe(true);
   });
 
   it('name Tidy Up and Layers in Tools', () => {
-    expect(tidyUpClusterTool(panel)).toMatchObject({ label: 'Tidy Up', shortLabel: 'Tidy' });
-    expect(layersClusterTool(panel)).toMatchObject({ label: 'Layers' });
+    expect(tidyUpClusterTool()).toMatchObject({ label: 'Tidy Up', shortLabel: 'Tidy' });
+    expect(layersClusterTool()).toMatchObject({ label: 'Layers' });
   });
 });

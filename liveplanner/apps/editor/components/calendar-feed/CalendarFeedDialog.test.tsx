@@ -389,7 +389,9 @@ describe('the door', () => {
     expect(row.getAttribute('data-badge')).toBe('Sign In');
     fireEvent.click(row);
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'CalendarFeedSignIn');
-    const href = screen.getByRole('link', { name: 'Sign In' }).getAttribute('href')!;
+    const href = screen
+      .getByRole('link', { name: 'Sign In or Create Account' })
+      .getAttribute('href')!;
     expect(decodeURIComponent(href)).toContain('calendar=1');
   });
 

@@ -2,13 +2,13 @@
 
 // The gate before a footer tool that needs the plan saved to the server or the person signed in
 // (liveworkspace/docs/specs/004-index/footer-tools-menu.md "Always there"): the tool always shows in Tools, with a
-// Sign In or Sync Plan badge beside its name, and a press opens this gate in its place, in Automations' words and shape
-// (SyncGateDialog). Synced, the host swaps the gate for the tool's own dialog; signed in, the page comes back with the
-// tool asked open (`?<param>=1`).
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+// Sign In or Sync Plan badge beside its name, and a press opens the shared Sync or Sign In screen in its place
+// (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md). Synced, the host swaps the gate for the tool's
+// own dialog; signed in, the page comes back with the tool asked open (`?<param>=1`).
+import { useEffect, useMemo, useState } from 'react';
 import { authHrefWithReturn } from '@/components/chrome/auth-shared';
-import { SyncGateDialog } from '@/components/dialogs/SyncGateDialog';
-import { toolGateCopy } from '@liveworkspace/workbench/lib/tool-gate-copy';
+import { SyncGateDialog } from '@liveworkspace/workbench/components/dialogs/SyncGateDialog';
+import { syncFailureMessage } from '@/lib/offline/offline-convert';
 
 type ToolGateKind = 'sync' | 'sign_in';
 // `badges`: everything it still needs, in order (Sign In, Sync Plan), the gate opening on the first.
@@ -75,27 +75,22 @@ export function ToolGateDialog({
   gate,
   title,
   param,
-  help,
   onClose,
 }: {
   gate: ToolGate;
-  // The tool's name, which heads the dialog and names it in the shared copy (toolGateCopy).
+  // The tool's name, as the screen names what asked.
   title: string;
   param: string;
-  // The tool's own article, in the header's Help and close pill (the app's help link in its `header` look).
-  help: ReactNode;
   onClose: () => void;
 }) {
-  const said = toolGateCopy(gate.kind, title, 'Plan');
   return (
     <SyncGateDialog
-      title={title}
-      promptTitle={said.title}
-      message={said.body}
+      app="liveplanner"
+      tool={title}
       onSyncToCloud={gate.kind === 'sync' ? gate.sync : async () => {}}
       ready={gate.kind === 'sync' ? gate.ready : true}
       signInHref={gate.kind === 'sign_in' ? toolSignInHref(param, window.location) : undefined}
-      help={help}
+      describeFailure={syncFailureMessage}
       onClose={onClose}
     />
   );

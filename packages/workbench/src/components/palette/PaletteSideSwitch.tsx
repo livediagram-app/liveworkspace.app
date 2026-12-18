@@ -2,8 +2,8 @@
 
 import { SegmentedToggle, type SegmentedOption } from '@liveworkspace/ui';
 
-// The side switch of a gallery with sides (docs/specs/008-canvas/canvas-and-palette.md "Icons category", "Shapes
-// category"): one control for every such category, beside its search box. Its group is named "Browse". On a phone it
+// The side switch of a gallery with sides (docs/specs/008-canvas/canvas-and-palette.md "Shapes category"), beside its
+// search box; the Icons category's sides are a Browse dropdown instead. Its group is named "Browse". On a phone it
 // takes its own full-width row under the search (the browse's header wraps), its segments even, so the search keeps
 // its whole width.
 export function PaletteSideSwitch<S extends string>({
