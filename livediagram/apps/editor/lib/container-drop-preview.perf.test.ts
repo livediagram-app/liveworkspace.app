@@ -22,7 +22,7 @@ function board(): Element[] {
       y: Math.floor(i / 20) * 500,
       width: 400,
       height: 400,
-    } as Element);
+    });
   }
   for (let i = 0; i < 1700; i++)
     els.push({
