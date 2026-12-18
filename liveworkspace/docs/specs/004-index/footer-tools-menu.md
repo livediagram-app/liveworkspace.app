@@ -35,8 +35,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
 - **Icons, three a row** (Thomas, 2026-12-10; was four). Each tool is an icon: its glyph, white, on a 52 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
   editor's accent, so a themed tab's too), a faint inner shadow at its foot, and its name centred under it (12 px,
   one line, at most two where a name will not fit, cut past that). Under the icon goes the tool's short name where it
-  has one (**Calendar** for Subscribe to Calendar, **Roadmap** for Publish Roadmap), else its name less a closing
-  ellipsis (**Automations**, **Search**). Its full name and its one line are the icon's name and description for a screen reader. An icon has no hover card or
+  has one (**Calendar** for Subscribe to Calendar, **Roadmap** for Publish Roadmap), else its name, a tool that opens a
+  dialog keeping its closing ellipsis (**Automations…**, **Search…**, **Roadmap…**; Thomas, 2026-12-18). Its full name and its one line are the icon's name and description for a screen reader. An icon has no hover card or
   tooltip (Thomas, 2026-12-10): the name under it says what it is, and the tool, once opened, says the rest. An icon lifts 2 px under
   the pointer (none under reduced motion).
 - **The grid, in four categories.** Every tool sits in a grid of three across, named under its icon, with no dock

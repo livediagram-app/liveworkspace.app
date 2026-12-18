@@ -489,13 +489,13 @@ describe('the home screen', () => {
     const cal = document.querySelector('[data-tools-item="cal"]')!;
     expect(cal.textContent).toBe('Calendar');
     expect(cal.getAttribute('aria-label')).toBe('Subscribe to Calendar');
-    expect(document.querySelector('[data-tools-item="auto"]')!.textContent).toBe('Automations');
+    expect(document.querySelector('[data-tools-item="auto"]')!.textContent).toBe('Automations…');
     // What a tool needs first is not drawn on its icon nor in its name: opening it says so.
     const road = document.querySelector('[data-tools-item="road"]')!;
     expect(road.getAttribute('aria-label')).toBe('Publish Roadmap…');
     expect(road.querySelector('[data-tools-badge]')).toBeNull();
     // Find's tools are named under their icons like the rest.
-    expect(document.querySelector('[data-tools-item="search"]')!.textContent).toBe('Search');
+    expect(document.querySelector('[data-tools-item="search"]')!.textContent).toBe('Search…');
   });
 
   it('walks the icons as a grid', () => {

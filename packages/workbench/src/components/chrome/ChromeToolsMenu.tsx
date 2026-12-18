@@ -259,8 +259,12 @@ const ICON =
 const NAME = 'line-clamp-2 w-full text-xs leading-4 text-slate-700 dark:text-slate-300';
 
 /** The name under a tool's icon: its short name, else its name less the ellipsis that says it opens outside Tools. */
+// A tool that opens a dialog keeps its closing ellipsis under its icon (Thomas, 2026-12-18: "Automations should have a
+// ... because it opens a modal, same with search"), a short name too ("Roadmap…").
 export const toolShortLabel = (item: Pick<ChromeToolsItem, 'label' | 'shortLabel'>) =>
-  item.shortLabel ?? item.label.replace(/…$/, '');
+  item.shortLabel
+    ? `${item.shortLabel.replace(/…$/, '')}${item.label.endsWith('…') ? '…' : ''}`
+    : item.label;
 
 export function ChromeToolsMenu({
   items,
