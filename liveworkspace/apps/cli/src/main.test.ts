@@ -180,3 +180,42 @@ describe('the one CLI', () => {
     }
   });
 });
+
+describe('image get through the one CLI', () => {
+  it('runs the app a ref names, with every word as it came', async () => {
+    const { code, ran } = await suite(['image', 'get', 'plan:9f2c', 'img-1', '-o', 'shot.png']);
+    expect(code).toBe(0);
+    expect(ran).toEqual([
+      { app: 'plan', words: ['image', 'get', 'plan:9f2c', 'img-1', '-o', 'shot.png'] },
+    ]);
+    expect(
+      (await suite(['image', 'get', '--out', 'a.png', 'knowledgebase:kb1', 'x'])).ran[0]!.app,
+    ).toBe('knowledge');
+  });
+
+  it('runs the app whose site a picture’s link is on', async () => {
+    const link = 'https://www.liveplanner.app/api/images/img-1?p=9f2c';
+    expect((await suite(['image', 'get', link])).ran).toEqual([
+      { app: 'plan', words: ['image', 'get', link] },
+    ]);
+    expect(
+      (await suite(['--json', 'image', 'get', 'https://staging.livedesign.app/api/images/i?d=x']))
+        .ran[0]!.app,
+    ).toBe('design');
+  });
+
+  it('refuses anything but get with a ref or an app’s link', async () => {
+    for (const argv of [
+      ['image', 'ls'],
+      ['image', 'get'],
+      ['image', 'get', 'Bug triage', 'img-1'],
+      ['image', 'get', 'sketch:1', 'img-1'],
+      ['image', 'get', 'http://localhost:3201/api/images/img-1?p=x'],
+    ]) {
+      const { code, ran, err } = await suite(argv);
+      expect(code, argv.join(' ')).toBe(2);
+      expect(ran).toEqual([]);
+      expect(err).toContain('image get plan:<id> <picture>');
+    }
+  });
+});

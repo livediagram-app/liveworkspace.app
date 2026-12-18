@@ -14,7 +14,10 @@ import { oneMcp } from './one-mcp';
 import { VIEW_IMAGE_RESULT_MAX_BYTES } from './view-image';
 
 // What the stand-in renderer answers for each long edge: a PNG of that many bytes.
-const drawn = vi.hoisted(() => ({ bytesAt: (_edge: number) => 1000, edges: [] as number[] }));
+const drawn = vi.hoisted(() => ({
+  bytesAt: (_edge: number): number => 1000,
+  edges: [] as number[],
+}));
 vi.mock('@liveworkspace/render-png/worker', () => ({
   workerPngRenderer: {
     renderPng: async (svg: string, _scale: number, maxSide: number) => {
@@ -339,7 +342,8 @@ describe('sized for a model', () => {
     drawn.bytesAt = (edge) => (edge > 800 ? VIEW_IMAGE_RESULT_MAX_BYTES + 1 : 5000);
     const result = await view({ ref: `plan:${PLAN}`, picture: 'busy' });
     expect(drawn.edges).toEqual([1600, 1200, 800]);
-    expect(JSON.parse(textOf(result)).sent).toMatchObject({ width: 800, height: 800, bytes: 5000 });
+    const value = JSON.parse(textOf(result)) as { sent: unknown };
+    expect(value.sent).toMatchObject({ width: 800, height: 800, bytes: 5000 });
   });
 
   it('sends a picture as stored when even the smallest drawing is past the cap and it fits', async () => {

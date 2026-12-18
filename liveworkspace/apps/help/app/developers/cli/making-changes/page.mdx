@@ -332,6 +332,8 @@ livedesign image rm 3f9c2a1e        # kept, and named where it is used, unless -
 
 </AppNote>
 
+`image get <item> <picture> -o <file>` saves one picture an item holds to a file, as stored, so an agent with only a shell can look at it: a screenshot on a card, an image on a tab, a picture on a page. Give the item and the picture's id or its link, or the link alone when it names its item, as listings print it. It reads only pictures you can see in the app, and only on the host your profile uses. `liveworkspace image get plan:<id> <picture>` takes any app's ref, or a picture's link, and runs that app's `image get`.
+
 <NotFor app="liveplanner">
 
 `image add` prints the id an image element's `imageId` takes; uploading the same picture again gives back the one you already have. There is no Trash for pictures.

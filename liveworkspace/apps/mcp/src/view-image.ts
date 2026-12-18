@@ -98,12 +98,13 @@ const megabytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 // The body, or null when it runs past `max` bytes: read a chunk at a time, never more than the cap held.
 async function readCapped(response: Response, max: number): Promise<Uint8Array | null> {
   if (!response.body) return new Uint8Array(0);
-  const reader = response.body.getReader();
+  const reader = response.body.getReader() as ReadableStreamDefaultReader<Uint8Array>;
   const chunks: Uint8Array[] = [];
   let length = 0;
   for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
+    const read: ReadableStreamReadResult<Uint8Array> = await reader.read();
+    if (read.done) break;
+    const value = read.value;
     length += value.byteLength;
     if (length > max) {
       await reader.cancel();
@@ -130,7 +131,7 @@ function targetOf(args: Record<string, unknown>): Target | ToolResult {
       'picture must be a picture’s id, or the link a read tool lists ("https://www.liveplanner.app/api/images/<id>?p=<plan>").',
     );
   const hostApp = picture.origin ? appOfHost(picture.origin) : null;
-  let spec: AppSpec | null = null;
+  let spec: AppSpec | null;
   let itemId: string | null = null;
   if (args.ref !== undefined) {
     const parsed = parseRef(args.ref);
@@ -149,7 +150,9 @@ function targetOf(args: Record<string, unknown>): Target | ToolResult {
       'Say which item holds the picture: ref ("plan:<id>"), or kind alone for one of the person’s own pictures.',
     );
   if (args.ref !== undefined && args.kind !== undefined && args.kind !== spec.kind)
-    return refused(`ref is a ${spec.kind}, but kind is "${String(args.kind)}": give one of them.`);
+    return refused(
+      `ref is a ${spec.kind}, but kind is ${JSON.stringify(args.kind)}: give one of them.`,
+    );
   if (hostApp && hostApp.app !== spec.app)
     return refused(
       `The link is a ${hostApp.kind}’s picture (${hostApp.app}), but ${args.ref !== undefined ? 'ref' : 'kind'} names a ${spec.kind}: give the ${hostApp.kind}’s ref, or leave ref out.`,

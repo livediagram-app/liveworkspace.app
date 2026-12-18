@@ -41,6 +41,7 @@
     "./verbs/comment-change": "./src/verbs/comment-change.ts",
     "./verbs/folder": "./src/verbs/folder.ts",
     "./verbs/image": "./src/verbs/image.ts",
+    "./verbs/image-get": "./src/verbs/image-get.ts",
     "./verbs/rule": "./src/verbs/rule.ts",
     "./verbs/tab-folder": "./src/verbs/tab-folder.ts",
     "./write": "./src/write.ts"
