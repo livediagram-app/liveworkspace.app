@@ -28,10 +28,11 @@ import {
   type PlanVisualisation,
 } from '@liveplanner/items';
 
-// What a Dashboard can hold: every metric, and every chart a person can add (Status Breakdown is no longer offered).
+// What a Dashboard can hold: every metric, and every chart a person can add (Status Breakdown is no longer offered;
+// a Forecast is made only by the Forecast tool, which picks its scope: docs/specs/026-plan/plan-views.md "Forecast").
 export const DASHBOARD_METRIC_KINDS: readonly MetricKind[] = METRIC_KINDS;
 export const DASHBOARD_CHART_VIEWS: readonly PlanVisualisation[] = PLAN_VISUALISATIONS.filter(
-  (v) => v !== 'status-mix',
+  (v) => v !== 'status-mix' && v !== 'forecast',
 );
 
 // A Gantt's starting height.

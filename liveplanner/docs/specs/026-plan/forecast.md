@@ -75,8 +75,8 @@ Two questions, one at a time, picked with a segmented switch: **When** and **How
   **Forecast** with the line "When the open cards will likely be done." It opens inside Tools as every tool does.
 - **Who**: everyone who can see the plan, Viewers and link visitors included: it only reads (Thomas, 2026-12-18). It is
   offered wherever the plan's cards are loaded. Nothing is saved, but for **Add to Dashboard**.
-- **Offline**: a plan kept Offline keeps no history, so the tool says "Forecast Needs a Cloud Plan" with the flow charts'
-  line, as a flow chart does. A failed read says "Couldn't Load History" with **Try Again**.
+- **Offline**: a plan kept Offline keeps no history, so the tool says "Forecast Needs a Cloud Plan" and "Forecast reads the
+  plan's history, which plans kept Offline don't keep.", as a flow chart does. A failed read says "Couldn't Load History" with **Try Again**.
 - **Loading**: the tool keeps its shape while the history loads (skeleton rows of the answer and the chart), never a
   spinner that changes its height.
 
