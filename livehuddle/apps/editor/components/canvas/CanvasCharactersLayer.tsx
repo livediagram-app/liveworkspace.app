@@ -59,6 +59,7 @@ import { useWayfindingPeople } from './wayfinding/useWayfindingPeople';
 import { useFocusLights } from '@/lib/office/focus-lights';
 import type { useCanvasAvatar } from './useCanvasAvatar';
 import { useMeetingRosterPublisher } from '@/components/meeting/useMeetingRosterPublisher';
+import { useMeeting } from '@/lib/meeting/meeting-store';
 import { MeetingBadges } from '@/components/meeting/MeetingBadges';
 import { MeetingInvitesHost } from '@/components/meeting/MeetingInvitesHost';
 
@@ -113,6 +114,8 @@ export function CanvasCharactersLayer({
   } = canvasAvatar;
   const { canvasTool } = props;
   const inMode = canvasTool === 'avatar';
+  // In a Meeting the grid covers the Space: nobody there to greet you.
+  const inMeeting = useMeeting() !== null;
   const remoteAvatars = usePeerAvatarRows(props.peers);
   // Your feet: null outside the mode. A hop, a wave or a reaction in place renders your character alone.
   const feet = useAvatarPose(avatar.poseStore, poseFeet);
@@ -349,8 +352,9 @@ export function CanvasCharactersLayer({
         );
       })}
       {/* The Receptionist (docs/specs/008-canvas/receptionist.md): the host by the tab's Avatar Pad, drawn while you
-        walk. Owns his own clock, so his frames redraw his layer alone. */}
-      {inMode ? (
+        walk, never while the Meeting view shows (meetings.md "No 3D nagging"). Owns his own clock, so his frames redraw
+        his layer alone. */}
+      {inMode && !inMeeting ? (
         <ReceptionistLayer
           active
           elements={props.elements}

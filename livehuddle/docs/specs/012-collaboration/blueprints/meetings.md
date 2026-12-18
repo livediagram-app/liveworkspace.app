@@ -30,11 +30,15 @@ tab already has it.
 `useMeeting()` reads it. `meetingViewOpen()` is the walk guard's question. `setMeetingPage(ids)` keeps the shown page's
 presence ids for the call (`meetingPage()`, `onMeetingPage`); it notifies only when the list changes.
 
-**Entering on Opens As** (`lib/meeting/useMeetingOpensAs.ts`): while walking (`inMode`) on a tab whose `tabOpensAsOf`
-is `'meeting'`, once per tab per visit, unless `sessionStorage['livehuddle:v1:left-meeting:<tabId>']` is set, it calls
-`enterMeeting(SPACE_MEETING_ID, 'space')` and tracks `MeetingSwitch`. Go to Space on that tab sets the mark; entering a
-Meeting on it again takes it off. Leaving the mode, changing tab or unmounting leaves the Meeting
-(`leaveMeeting()`), so a meeting id never outlives the call.
+**Entering on Opens As** (`lib/meeting/useOpenTabMeeting.ts`, composed in `useEditorModes` beside
+`useWalkIntoMeeting`): once the active tab is in `loadedTabIds` and holds elements (its content, which carries
+`opensAs`, is here), in any mode, once per tab per visit, when `tabOpensAsOf` is `'meeting'` and neither
+`sessionStorage['livehuddle:v1:left-meeting:<tabId>']` (Go to Space) nor the left-walk mark (`leftWalking`, Edit chosen)
+is set and no Meeting is open, it calls `openTabMeeting(tabId)` and tracks `MeetingSwitch`; `useWalkIntoMeeting` then
+enters the walk. Go to Space on that tab sets the mark; entering a Meeting on it again takes it off.
+`lib/meeting/useMeetingOpensAs.ts` (in the call) leaves: leaving the mode, changing tab or unmounting leaves the Meeting
+(`leaveMeeting()`), so a meeting id never outlives the call. The Receptionist's layer is not drawn while a Meeting is
+open (`CanvasCharactersLayer`).
 
 **Switch to Meeting** (`switchToMeeting(zoneId)` in `lib/meeting/meeting-actions.ts`): your zone (`zoneAt` of your feet,
 the call's zoning) decides the id: a Room's `roomMeetingId(zoneId)` with kind `room`, else `SPACE_MEETING_ID`, kind

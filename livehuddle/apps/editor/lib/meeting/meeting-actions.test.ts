@@ -11,6 +11,7 @@ vi.mock('@/lib/telemetry', () => telemetry);
 import { goToSpace, leftMeeting, startMeeting, switchToMeeting } from './meeting-actions';
 import { meetingState, resetMeeting } from './meeting-store';
 import { useMeetingOpensAs } from './useMeetingOpensAs';
+import { useOpenTabMeeting } from './useOpenTabMeeting';
 
 afterEach(() => {
   resetMeeting();
@@ -43,66 +44,87 @@ describe('switching', () => {
   });
 });
 
-describe('useMeetingOpensAs', () => {
-  it('opens a Meeting tab in its Meeting once a visit while walking, and leaves on leaving the mode', () => {
-    const { rerender } = renderHook(
-      (p: Parameters<typeof useMeetingOpensAs>[0]) => useMeetingOpensAs(p),
-      {
-        initialProps: { inMode: false, tabId: 't1', opensAs: 'meeting' as const },
-      },
-    );
+describe('useOpenTabMeeting', () => {
+  type P = Parameters<typeof useOpenTabMeeting>[0];
+  const props = (over: Partial<P> = {}): P => ({
+    enabled: true,
+    loaded: true,
+    tabId: 't1',
+    opensAs: 'meeting',
+    keptEditing: () => false,
+    ...over,
+  });
+
+  // Work Tracker 1937: a call's new Meeting opened through its link, by its starter (in Edit) or a joiner (walking at
+  // once), arrives as a placeholder; it is judged only once its content is here, then opens its Meeting in any mode.
+  it('waits for the tab’s content, then opens its Meeting whatever mode you are in', () => {
+    const { rerender } = renderHook((p: P) => useOpenTabMeeting(p), {
+      initialProps: props({ loaded: false, opensAs: 'space' }),
+    });
     expect(meetingState()).toBeNull();
-    rerender({ inMode: true, tabId: 't1', opensAs: 'meeting' });
+    rerender(props());
     expect(meetingState()).toEqual({ meetingId: 'space', kind: 'space' });
-    rerender({ inMode: false, tabId: 't1', opensAs: 'meeting' });
+    expect(telemetry.track).toHaveBeenCalledWith('Canvas', 'Used', 'MeetingSwitch');
+  });
+
+  it('judges a tab once a visit, and keeps a Space tab in the Space', () => {
+    const { rerender } = renderHook((p: P) => useOpenTabMeeting(p), {
+      initialProps: props({ opensAs: 'space' }),
+    });
     expect(meetingState()).toBeNull();
-    // Judged once a visit: walking again keeps you in the Space.
-    rerender({ inMode: true, tabId: 't1', opensAs: 'meeting' });
+    // Opens As turned to Meeting while you are there moves nobody.
+    rerender(props());
     expect(meetingState()).toBeNull();
   });
 
-  it('keeps a Space tab, and a tab you went to the Space from, in the Space', () => {
+  it('keeps you out after Go to Space or leaving the walk for Edit, and in an embed', () => {
     sessionStorage.setItem('livehuddle:v1:left-meeting:t2', '1');
-    const { rerender } = renderHook(
-      (p: Parameters<typeof useMeetingOpensAs>[0]) => useMeetingOpensAs(p),
-      {
-        initialProps: { inMode: true, tabId: 't1', opensAs: 'space' as 'space' | 'meeting' },
-      },
-    );
+    renderHook(() => useOpenTabMeeting(props({ tabId: 't2' })));
     expect(meetingState()).toBeNull();
-    rerender({ inMode: true, tabId: 't2', opensAs: 'meeting' });
+    renderHook(() => useOpenTabMeeting(props({ tabId: 't3', keptEditing: (id) => id === 't3' })));
+    expect(meetingState()).toBeNull();
+    renderHook(() => useOpenTabMeeting(props({ tabId: 't4', enabled: false })));
     expect(meetingState()).toBeNull();
   });
 
-  it('leaves the Meeting when the tab changes', () => {
-    const { rerender } = renderHook(
-      (p: Parameters<typeof useMeetingOpensAs>[0]) => useMeetingOpensAs(p),
-      {
-        initialProps: { inMode: true, tabId: 't1', opensAs: 'meeting' as 'space' | 'meeting' },
-      },
-    );
-    expect(meetingState()).not.toBeNull();
-    rerender({ inMode: true, tabId: 't3', opensAs: 'space' });
+  it('opens the next tab’s Meeting when you change to one that opens as a Meeting', () => {
+    const { rerender } = renderHook((p: P) => useOpenTabMeeting(p), {
+      initialProps: props({ opensAs: 'space' }),
+    });
     expect(meetingState()).toBeNull();
-  });
-
-  it('opens the new tab’s Meeting when the tab changes to one that opens as a Meeting', () => {
-    const { rerender } = renderHook(
-      (p: Parameters<typeof useMeetingOpensAs>[0]) => useMeetingOpensAs(p),
-      { initialProps: { inMode: true, tabId: 't1', opensAs: 'meeting' as 'space' | 'meeting' } },
-    );
+    rerender(props({ tabId: 't5' }));
     expect(meetingState()?.meetingId).toBe('space');
-    rerender({ inMode: true, tabId: 't4', opensAs: 'meeting' });
-    expect(meetingState()).toEqual({ meetingId: 'space', kind: 'space' });
+  });
+
+  it('counts nothing when a Meeting is already open', () => {
+    startMeeting('t1');
+    vi.clearAllMocks();
+    renderHook(() => useOpenTabMeeting(props()));
+    expect(telemetry.track).not.toHaveBeenCalled();
+  });
+});
+
+describe('useMeetingOpensAs', () => {
+  it('leaves the Meeting on leaving the walk, and when the tab changes', () => {
+    startMeeting('t1');
+    const { rerender } = renderHook(
+      (p: Parameters<typeof useMeetingOpensAs>[0]) => useMeetingOpensAs(p),
+      { initialProps: { inMode: true, tabId: 't1' } },
+    );
+    rerender({ inMode: false, tabId: 't1' });
+    expect(meetingState()).toBeNull();
+    startMeeting('t1');
+    rerender({ inMode: true, tabId: 't1' });
+    rerender({ inMode: true, tabId: 't3' });
+    expect(meetingState()).toBeNull();
   });
 
   // QA 2026-12-15: /new?as=meeting started the Meeting before the canvas mounted, and Strict Mode's remount left it.
   it('keeps a Meeting started before mount through a remount, and leaves once the canvas is gone', async () => {
     startMeeting('t1');
-    const { unmount } = renderHook(
-      () => useMeetingOpensAs({ inMode: false, tabId: 't1', opensAs: 'meeting' }),
-      { wrapper: StrictMode },
-    );
+    const { unmount } = renderHook(() => useMeetingOpensAs({ inMode: false, tabId: 't1' }), {
+      wrapper: StrictMode,
+    });
     await Promise.resolve();
     expect(meetingState()).toEqual({ meetingId: 'space', kind: 'space' });
     unmount();

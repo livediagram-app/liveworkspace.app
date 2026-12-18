@@ -2,8 +2,10 @@
 
 import { useStartingTool } from '@/hooks/editor/useStartingTool';
 import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
-import { useOpenWalking } from '../useOpenWalking';
+import { tabOpensAsOf } from '@livehuddle/document';
+import { leftWalking, useOpenWalking } from '../useOpenWalking';
 import { useWalkIntoMeeting } from '@/lib/meeting/useWalkIntoMeeting';
+import { useOpenTabMeeting } from '@/lib/meeting/useOpenTabMeeting';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';
 import type { EditorSelectionSlice } from './useEditorSelection';
@@ -53,6 +55,15 @@ export function useEditorModes({
       setMultiSelectedIds(new Set());
       enterWalking();
     },
+  });
+  // A tab that opens as a Meeting opens its Meeting once its content is here, in any mode (meetings.md "Opens As"), so
+  // a call's Space opened through its link lands in the grid at once; the walk below follows it.
+  useOpenTabMeeting({
+    enabled: !embedMode,
+    loaded: loadedTabIds.has(activeTab.id) && activeTab.elements.length > 0,
+    tabId: activeTab.id,
+    opensAs: tabOpensAsOf(activeTab),
+    keptEditing: leftWalking,
   });
   // A Meeting is a view of the call, which only walking has (docs/specs/012-collaboration/meetings.md "Starting a
   // Meeting"): entering one from Edit (Start a Meeting, /new?as=meeting) puts you on the walk, on the Avatar Pad.

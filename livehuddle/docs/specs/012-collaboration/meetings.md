@@ -68,10 +68,13 @@ and is not set by joining one.
   and **Meeting**. Stored on the tab as `opensAs: 'meeting'` (absent: Space), so it saves and syncs as every tab
   setting does (a `tab-meta` patch, the autosave) and reaches everyone in the room at once. Copy to All Tabs carries it.
 - Set by an Editor (an owner is one), as the rest of Space Settings ([share roles](#share-roles)).
-- **What it does**: the first time each visit that someone walks into a tab whose Opens As is Meeting, they enter the
-  tab's Meeting (meeting id `space`, below) in the Meeting view. Go to Space on that tab is remembered for the browser
-  tab's session, as leaving walking is ([Avatar mode](../008-canvas/avatar-mode.md) "Opening walking"), so a reload
-  keeps you in the Space. Changing Opens As while people are in the tab moves nobody: it decides what opens next.
+- **What it does**: the first time each visit that a tab whose Opens As is Meeting is shown with its content, whoever
+  opens it, an Editor in Edit as much as a Participant walking, enters the tab's Meeting (meeting id `space`, below) in
+  the Meeting view, and the walk follows, as for Start a Meeting. It is judged only once the tab's content is here
+  (Opens As is stored with it), never on the tab's placeholder, so someone arriving through a link lands in the grid
+  (Work Tracker 1937). Go to Space on that tab is remembered for the browser tab's session, as leaving walking is
+  ([Avatar mode](../008-canvas/avatar-mode.md) "Opening walking"), so a reload keeps you in the Space; so is leaving
+  the walk for Edit. Changing Opens As while people are in the tab moves nobody: it decides what opens next.
 - **No migration.** Every stored tab has no `opensAs`, which reads as Space, exactly as before. An unknown value reads
   as Space.
 
