@@ -20,6 +20,7 @@ import {
   removeElements,
   withAttachedArrows,
   withMindBranches,
+  withHeldContents,
   type Element,
   type Tab,
 } from '@livediagram/document';
@@ -100,7 +101,14 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
     // goes. If the whole selection is locked, the delete is a no-op.
     // A mind node takes its branch (docs/specs/009-elements/mind-node.md "Deleting"); a locked node in it stays, as a
     // root.
-    const targetIds = deletableIds(withMindBranches(activeTab.elements, ids, isProtected));
+    // A container shape takes what it holds (docs/specs/009-elements/container-shapes.md); a locked one stays.
+    const targetIds = deletableIds(
+      withHeldContents(
+        activeTab.elements,
+        withMindBranches(activeTab.elements, ids, isProtected),
+        isProtected,
+      ),
+    );
     if (targetIds.size === 0) return;
     removeSelected(targetIds);
   };
@@ -202,7 +210,11 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
     // Same lock rule as deleteSelected: protect locked members, delete the
     // rest. A fully-locked marquee is a no-op (selection stays put). A mind node takes its branch, as above.
     const targetIds = deletableIds(
-      withMindBranches(activeTab.elements, multiSelectedIds, isProtected),
+      withHeldContents(
+        activeTab.elements,
+        withMindBranches(activeTab.elements, multiSelectedIds, isProtected),
+        isProtected,
+      ),
     );
     if (targetIds.size === 0) return;
     removeMultiSelected(targetIds);

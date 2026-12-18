@@ -95,7 +95,9 @@ export function inheritedSizeFor(
   // A table's size is its rows': a mind node tapped while a table was selected came out 360 x 150.
   const keepsOwnSize =
     donor?.type === 'table' ||
-    (donor?.type === 'shape' && (isContainerKind(donor.shape) || isSelfDrawingShape(donor.shape)));
+    (donor?.type === 'shape' &&
+      // A container shape too (docs/specs/009-elements/container-shapes.md): a box to put things in.
+      (isContainer(donor) || isSelfDrawingShape(donor.shape)));
   const inherit = keepsOwnSize ? null : donor;
   let width = inherit?.width ?? base.width;
   let height = inherit?.height ?? base.height;

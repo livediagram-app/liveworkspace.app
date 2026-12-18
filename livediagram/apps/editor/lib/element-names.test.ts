@@ -40,6 +40,13 @@ describe('kindLabel', () => {
     expect(kindLabel(createAnnotation(0, 0))).toBe('Annotation');
   });
 
+  // docs/specs/004-interface-design/iconography.md "Acts as a shape": named as a shape for its glyph.
+  it('names an icon acting as a shape for its glyph, and an icon as one', () => {
+    const glyph = { ...createShape('icon', 0, 0), iconId: 'file-text' };
+    expect(kindLabel(glyph)).toBe('Icon');
+    expect(kindLabel({ ...glyph, iconMode: 'shape' as const })).toBe('File text shape');
+  });
+
   it('names freehand variants by what the user drew', () => {
     const freehand = (extra: object) => ({
       ...createFreehand(

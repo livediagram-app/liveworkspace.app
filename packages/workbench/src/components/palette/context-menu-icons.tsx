@@ -21,6 +21,7 @@ import {
   lucideClipboardPaste,
   lucideImage,
   lucideLayers,
+  lucidePackage,
   lucidePalette,
   lucidePaintbrush,
   lucideProportions,
@@ -64,6 +65,9 @@ export function CommentMenuIcon() {
 
 // The "Shape" section: the element's outline.
 export const SquareMenuIcon = lucideGlyph(lucideShapes, MENU_ICON_PX);
+// The Acts As category glyph (livediagram/docs/specs/009-elements/container-shapes.md "Choosing it"): a box, so the
+// menu does not repeat the Shape category's shapes beside it.
+export const ActsAsMenuIcon = lucideGlyph(lucidePackage, MENU_ICON_PX);
 export const PaletteMenuIcon = lucideGlyph(lucidePalette, MENU_ICON_PX);
 
 // A small arrow pointing in `dir` (one up-arrow path, rotated). Used by the

@@ -770,6 +770,15 @@
   translate: 0 0 var(--ride-z);
 }
 
+/* A container shape a drag is dropping into (docs/specs/009-elements/container-shapes.md "How it looks"): its outline
+   lit in the selection blue (--container-drop, set with the attribute by ContainerHoldOverlay) with a soft halo. Drop
+   shadows follow the shape's own silhouette, a folder's tab or a circle's curve, where a box shadow would draw the
+   box. No transition, so reduced motion needs nothing of its own. */
+[data-container-drop] {
+  filter: drop-shadow(0 0 1px var(--container-drop)) drop-shadow(0 0 1px var(--container-drop))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--container-drop) 45%, transparent));
+}
+
 /* An isometric column's side walls (docs/specs/008-canvas/isometric-view.md "The depth layer is one flat picture in
    the scene"): the column's own box is its topmost copy, and each shadow is one copy further down, shifted by its
    depth along the camera's depth shift (--iso-hx / --iso-hy, set on the depth layer) and shaded toward black, the

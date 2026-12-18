@@ -12,6 +12,7 @@ import type { DragState } from '@/lib/canvas';
 import type { InsertionSlot } from '@/lib/insert-between';
 import { setInsertionDragInHand, setInsertionSlot } from '@/lib/insertion-preview';
 import { setLanePreview } from '@/lib/lane-preview';
+import { setContainerDropTarget } from '@/lib/container-drop-preview';
 import { isSingleNoteDrag } from './note-insertion-drag';
 import { laneAnchorOf, lanesHoldDrag } from './lane-drag';
 import type { EditorDragDeps } from './useEditorDrag.types';
@@ -126,6 +127,7 @@ export function attachDragListeners({
     insertSlotRef.current = null;
     setInsertionSlot(null);
     setLanePreview(null);
+    setContainerDropTarget(null);
     // A live shift-duplicate is torn down with the gesture: the clone set
     // goes (a no-op after the Escape path's cancelToCheckpoint already
     // restored, but pinch / second-touch cancels never restore) and the
@@ -365,6 +367,7 @@ export function attachDragListeners({
     insertSlotRef.current = null;
     setInsertionSlot(null);
     setLanePreview(null);
+    setContainerDropTarget(null);
     setInsertionDragInHand(false);
   };
 }
