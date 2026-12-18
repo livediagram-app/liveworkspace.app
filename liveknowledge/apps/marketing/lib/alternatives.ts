@@ -12,7 +12,7 @@ import { SITE_URL } from '@liveknowledge/ui';
 // verification, MCP and API access, and search across connected tools (https://slite.com/pricing); Guru prices
 // through its sales team and serves agents over MCP (https://www.getguru.com/pricing); Outline's hosted service is
 // paid, with AI answers and an MCP server (https://www.getoutline.com/pricing).
-const UPDATED = new Date('2026-11-24');
+const UPDATED = new Date('2026-12-18');
 
 // Our side of the rows most pages share, written once so the six pages cannot drift apart.
 const US = {
@@ -30,7 +30,8 @@ const US = {
   mobile: 'In a phone’s browser. No native app',
   integrations:
     'Live embeds from the other liveworkspace apps, Ask over connected items, Automations, a REST API, the MCP server and the CLI',
-  publish: 'Publish to the Web: a public, searchable site from saved pages. No custom domain',
+  publish:
+    'Publish to the Web, with Pro: a public, searchable site from saved pages. No custom domain',
 };
 
 const row = (label: string, us: string, them: string): ComparisonRow => ({ label, us, them });
@@ -39,6 +40,9 @@ const FREE_FAQ: Faq = {
   q: 'Is liveknowledge really free?',
   a: 'It is MIT-licensed open source, and the hosted version is free to start. Ask runs on built-in AI, included at no cost; a team may add its own Claude or OpenAI key instead.',
 };
+
+const COURSES =
+  'Courses turn a knowledgebase’s own pages into something a team takes: read a page, answer a few questions on it, and see who has finished, with a course assigned to chosen people.';
 
 const AGENTS_SECTION = {
   heading: 'Agents as readers',
@@ -86,6 +90,7 @@ const LIST: Alternative[] = [
       'Agents get the same pages with the trust fields attached, and their edits arrive as suggestions.',
       'It is MIT-licensed and free to start, with built-in AI included and your own key optional.',
       'A Notion export imports in one step, with its page hierarchy and the links between pages.',
+      COURSES,
     ],
     sections: [
       {
@@ -115,7 +120,7 @@ const LIST: Alternative[] = [
       },
       {
         q: 'Do I pay for AI?',
-        a: 'No. Ask runs on built-in AI, included with daily limits. A team may add its own Claude or OpenAI key instead, paid to that provider. Search, verification and the agent connection need no AI.',
+        a: 'No. Ask runs on built-in AI, included within a monthly allowance of AI credits. A team may add its own Claude or OpenAI key instead, paid to that provider. Search, verification and the agent connection need no AI.',
       },
       FREE_FAQ,
     ],
@@ -157,6 +162,7 @@ const LIST: Alternative[] = [
       'Agents read through an MCP server and a CLI that hand over the trust fields with each passage.',
       'MIT-licensed and free to start.',
       'A space’s HTML export imports with its page tree, links and pictures.',
+      COURSES,
     ],
     sections: [
       {
@@ -212,7 +218,7 @@ const LIST: Alternative[] = [
       row('Mobile', US.mobile, 'Native apps'),
     ],
     themBest: [
-      'You want AI answers with no daily limits and no key of your own to add.',
+      'You want AI answers with no monthly allowance to watch and no key of your own to add.',
       'You want search that understands meaning, not just the words on the page, and reaches the other tools you connect.',
       'You want integrations with your chat tool and the other tools your team already uses.',
       'You want a polished, focused product with native apps and a company’s support behind it.',
@@ -223,6 +229,7 @@ const LIST: Alternative[] = [
       'Insights shows which agents read what, and the questions nobody could answer.',
       'MIT-licensed and free to start.',
       'It sits in a workspace: a page embeds a live diagram, board, document, design or Space from the other apps, and Ask answers from the ones connected to it.',
+      COURSES,
     ],
     sections: [
       {
@@ -236,8 +243,8 @@ const LIST: Alternative[] = [
       {
         heading: 'How the AI is paid for',
         paragraphs: [
-          'Ask runs on built-in AI that liveknowledge pays for, with daily limits: 30 questions a person and 100 a knowledgebase. A team that wants more may add its own Claude or OpenAI key in AI Settings; it is encrypted, never shown again, and everything then runs on it. Search needs no AI at all.',
-          'That is a trade. The included AI has limits, and going past them means your team brings a key and carries that cost. In return, your own key is free to add on any plan.',
+          'Ask runs on built-in AI that liveknowledge pays for, within a monthly allowance of AI credits that rises with Pro. A team that wants more may add its own Claude or OpenAI key in AI Settings; it is encrypted, never shown again, and everything then runs on it. Search needs no AI at all.',
+          'That is a trade. The included AI has an allowance, and going past it means your team brings a key and carries that cost. In return, your own key is free to add on any plan.',
         ],
       },
     ],
@@ -293,6 +300,7 @@ const LIST: Alternative[] = [
       'Agents read through an MCP server and a CLI, and each passage carries its verified state.',
       'Ask runs on built-in AI, or your own key, and says what the pages do not cover.',
       'MIT-licensed and free to start.',
+      COURSES,
     ],
     sections: [
       {
@@ -363,6 +371,7 @@ const LIST: Alternative[] = [
       'Agents read over MCP and suggest edits a person accepts, which is its own kind of review.',
       'A knowledgebase exports as a folder of Markdown with relative links, to keep beside a repository.',
       'MIT-licensed and free to start.',
+      COURSES,
     ],
     sections: [
       {
@@ -384,7 +393,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Can I publish a public docs site with liveknowledge?',
-        a: 'Yes, a plain one. Publish to the Web puts a knowledgebase on a public site with its page tree and search, but not on your own domain. For customer documentation, GitBook is the better fit.',
+        a: 'Yes, a plain one, with Pro. Publish to the Web puts a knowledgebase on a public site with its page tree and search, but not on your own domain. For customer documentation, GitBook is the better fit.',
       },
       {
         q: 'Can I import from GitBook?',
@@ -437,6 +446,7 @@ const LIST: Alternative[] = [
       'An MCP server and a CLI hand agents each passage with its trust fields, and take edits as suggestions.',
       'Free to start on the hosted version, and MIT-licensed.',
       'Pages embed live items from the other liveworkspace apps, under one account.',
+      COURSES,
     ],
     sections: [
       {

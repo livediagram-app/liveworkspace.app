@@ -1,11 +1,15 @@
 import type { Alternative, Comparisons } from '@liveworkspace/comparisons';
 import { SITE_URL } from '@livediagram/ui';
-import { DIAGRAMMING_ALTERNATIVES } from './alternatives-diagramming';
+import {
+  DIAGRAMMING_ALTERNATIVES,
+  IMPORT_EXPORT_US,
+  PROGRAMMATIC_US,
+} from './alternatives-diagramming';
 
 // livediagram's comparisons, drawn by @liveworkspace/comparisons (packages/comparisons/README.md
 // "livediagram"). The hub, every page, their metadata and the sitemap read this list, so adding a
 // competitor is a one-place change. Bump the date with any change to them.
-const UPDATED = new Date('2026-11-24');
+const UPDATED = new Date('2026-12-18');
 
 const LIST: Alternative[] = [
   {
@@ -64,6 +68,7 @@ const LIST: Alternative[] = [
       'Switch the same tab to Diagram mode when a sketch needs to become a tidy flowchart, org chart or plan, and draw it in the Marker finish so it still looks like it came off the whiteboard.',
       '94 templates, including retrospectives, Lean Coffee, town hall Q&A and event storming boards.',
       'Free and MIT-licensed, with every board exportable, so no future retirement can take your boards away.',
+      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
     ],
     sections: [
       {
@@ -142,12 +147,12 @@ const LIST: Alternative[] = [
       { label: 'Real-time multiplayer', us: 'Yes', them: 'Yes' },
       {
         label: 'Import + export',
-        us: 'Excalidraw, draw.io, Visio, Microsoft Whiteboard, Mermaid + Markdown in; PNG, SVG, PDF, JSON, Mermaid + Excalidraw out',
+        us: IMPORT_EXPORT_US,
         them: 'Broad import + export options',
       },
       {
         label: 'Programmatic access',
-        us: 'REST API and an MCP server for AI tools, both free',
+        us: PROGRAMMATIC_US,
         them: 'Developer platform, marketplace and an MCP server',
       },
       {
@@ -176,9 +181,11 @@ const LIST: Alternative[] = [
       'Present a canvas as a slide deck built from its own elements, with a laser pointer and spotlight, no export needed.',
       'Record a walkthrough, your voice, an optional camera bubble and every pan, zoom and tab change, and anyone who can open the canvas replays it over the live board, free for everyone.',
       'Save any selection to your Personal or team Library and drop it on any canvas, and embed a live view of a plan, document or design from the other liveworkspace apps.',
-      'Ask AI answers questions about a canvas from its own words, with sources, on built-in AI (a daily allowance) or your own key, and Automations run the board on their own: snapshots, resets, Slack and Teams posts, and a session summarised into your team’s knowledgebase.',
+      'Ask AI answers questions about a canvas from its own words, with sources, on built-in AI (AI credits) or your own key, and Automations run the board on their own: snapshots, resets, Slack and Teams posts, and a session summarised into your team’s knowledgebase.',
       'Turn a roadmap into cards in liveplanner, livediagram’s sister app for planning: shapes become cards, arrows become dependencies and lanes become columns, and each shape shows its card’s progress.',
       'Bring boards across from Excalidraw, draw.io, Visio, Lucidchart and Microsoft Whiteboard; export PNG, SVG, PDF, Mermaid or Excalidraw.',
+      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
+      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
     ],
     sections: [
       {
@@ -207,7 +214,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Connected to the rest of your workflow',
         paragraphs: [
-          'Diagrams rarely live alone. livediagram imports Mermaid (flowcharts, state and ER diagrams, the diagram-as-code format that lives in READMEs and AI output), Markdown outlines, Excalidraw scenes, draw.io files and Microsoft Whiteboard boards, and exports PNG, SVG, PDF, Mermaid, Markdown, Excalidraw or a portable JSON file. Any share link embeds as a live-updating iframe in a wiki or doc: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
+          'Diagrams rarely live alone. livediagram imports Mermaid (flowcharts, state and ER diagrams, the diagram-as-code format that lives in READMEs and AI output) and PlantUML (sequence, class, component and activity diagrams), Markdown outlines, Excalidraw scenes, draw.io files and Microsoft Whiteboard boards, and exports PNG, SVG, PDF, Mermaid, Markdown, Excalidraw or a portable JSON file. Any share link embeds as a live-updating iframe in a wiki or doc: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
           'For programmatic use there is a free REST API with personal tokens and the one liveworkspace MCP server (mcp.liveworkspace.app) that lets AI assistants read and edit your canvases directly; their edits arrive live, outlined, and undoable as one unit. None of it sits behind a plan.',
         ],
       },
@@ -294,6 +301,8 @@ const LIST: Alternative[] = [
       '94 templates (three mind-map styles among them), 25 one-click themes and ready-made looks make a map look polished instantly, clean or hand-drawn in the Sketch and Marker finishes.',
       'Present the map as a slide deck, or record a narrated walkthrough that a teammate replays over the live map.',
       'Free and open source, with every feature on the free plan.',
+      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
+      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
     ],
     sections: [
       {
@@ -378,7 +387,7 @@ const LIST: Alternative[] = [
       },
       {
         label: 'Import + export',
-        us: 'Excalidraw, draw.io, Visio, Microsoft Whiteboard, Mermaid + Markdown in; PNG, SVG, PDF, JSON, Mermaid + .excalidraw out',
+        us: IMPORT_EXPORT_US,
         them: '.excalidraw, PNG + SVG; Mermaid flowcharts in',
       },
     ],
@@ -400,7 +409,9 @@ const LIST: Alternative[] = [
       'Animate a drawing so it draws itself on, or a title so it types itself in.',
       'Built-in charts, an icon library, comments and assigned actions, without add-ons.',
       'Smart alignment guides and snapping line everything up as you drag.',
-      'Mermaid in and out: import flowchart, state and ER text, export flowcharts back to it.',
+      'Mermaid in and out: import flowchart, state and ER text, export flowcharts back to it, and import PlantUML sequence, class, component and activity diagrams.',
+      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
+      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
     ],
     sections: [
       {

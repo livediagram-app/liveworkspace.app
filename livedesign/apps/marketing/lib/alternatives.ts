@@ -4,7 +4,7 @@ import { SITE_URL } from '@livedesign/ui';
 // livedesign's comparisons, drawn by @liveworkspace/comparisons (packages/comparisons/README.md
 // "livedesign"). The hub, every page, their metadata and the sitemap read this list, so adding a
 // competitor is a one-place change. Bump the date with any change to them.
-const UPDATED = new Date('2026-12-02');
+const UPDATED = new Date('2026-12-18');
 
 const LIST: Alternative[] = [
   {
@@ -41,7 +41,7 @@ const LIST: Alternative[] = [
       },
       {
         label: 'Photo editing',
-        us: 'Layers, masks, blend modes, adjustments, 44 filters, retouching and PSD',
+        us: 'Layers, masks, blend modes, adjustments, 44 filters, retouching, one-click Remove Background and PSD',
         them: 'Image adjustments, plus AI tools to erase, isolate, expand and remove backgrounds; no pixel layers or PSD',
       },
       {
@@ -56,7 +56,7 @@ const LIST: Alternative[] = [
       },
       {
         label: 'AI',
-        us: 'Ask AI answers from the design’s words and names each source; an MCP connection lets your AI tool make and edit designs',
+        us: 'Ask AI answers from the design’s words and names each source; Edit with AI changes a 3D model from your words; an MCP connection lets your AI tool make and edit designs',
         them: 'Figma Make and AI tools that generate designs, prototypes and images, on monthly AI credits',
       },
       {
@@ -79,6 +79,8 @@ const LIST: Alternative[] = [
       'Wireframe pages that draw the phone, tablet, laptop, browser or watch round the screen, starting from ready-made screens that arrive already linked, so Prototype clicks straight through them on a desktop or a phone, and Inspect hands every size, gap and colour to whoever builds them.',
       'A layered photo editor on the page: masks, blend modes, adjustments, 44 filters, selection and retouching tools, and PSD in and out.',
       '3D model pages for things to print: shapes, text, holes and fixings on your printer’s build plate, a print estimate for each colour, and a 3MF or STL for your slicer.',
+      'Remove Background cuts a picture out in one click, in your browser, and Restore Original brings the picture back.',
+      'Edit with AI on a 3D model page: say what to change (add a hook, make it 20% bigger, put your initials on the front) and AI changes the model, with a Changes box and Undo.',
       'A laser pointer, a spotlight and Zen mode for walking people through a design live, and Walkthroughs to record a narrated tour of it for anyone who missed the call.',
       'Real-time editing with live cursors, comments and assigned actions, for anyone with the link, no account needed.',
       'An AI assistant connected over MCP can add logo, wireframe, photo and 3D model pages for you, and in Claude a live view of the design opens beside the answer.',

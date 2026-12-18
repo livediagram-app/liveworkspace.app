@@ -2,6 +2,11 @@ import type { Alternative } from '@liveworkspace/comparisons';
 
 // livediagram's comparisons with the diagramming tools (draw.io, FigJam, Lucidchart), the end of
 // ./alternatives' list, kept apart so neither file grows past the repo's size cap.
+// Our side of the rows several livediagram pages share, written once so the pages cannot drift apart.
+export const IMPORT_EXPORT_US =
+  'Excalidraw, draw.io, Visio, Microsoft Whiteboard, Mermaid, PlantUML + Markdown in; PNG, SVG, PDF, JSON, Mermaid + Excalidraw out';
+export const PROGRAMMATIC_US = 'REST API and an MCP server for AI tools, both free';
+
 export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
   {
     slug: 'drawio',
@@ -27,7 +32,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       },
       {
         label: 'Diagram-as-code',
-        us: 'Mermaid import + export',
+        us: 'Mermaid import + export, PlantUML import',
         them: 'Mermaid insert supported',
       },
       {
@@ -63,6 +68,8 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'Bring your diagrams with you: .drawio files import page by page, whole folders import as canvases, and draw.io libraries become shape libraries.',
       'Charts, icons, freehand sketching, comments and a slide-deck Presentation mode, all built in.',
       'Free and MIT-licensed, with every feature on the free plan.',
+      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
+      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
     ],
     sections: [
       {
@@ -137,12 +144,12 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       },
       {
         label: 'Import + export',
-        us: 'Excalidraw, draw.io, Visio, Microsoft Whiteboard, Mermaid + Markdown in; PNG, SVG, PDF, JSON, Mermaid + Excalidraw out',
+        us: IMPORT_EXPORT_US,
         them: 'Its own files; image and PDF export',
       },
       {
         label: 'Programmatic access',
-        us: 'REST API and an MCP server for AI tools, both free',
+        us: PROGRAMMATIC_US,
         them: 'A plugin and widget platform, the Figma API and an MCP server',
       },
     ],
@@ -163,10 +170,12 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'Participant links: the room adds stickies, writes and votes, and nobody can reshape the board by accident.',
       'Run the meeting on the board: an agenda that starts the timer for each segment, a roll call, a random picker and decision records, plus around 190 emoji stickers and 32 word badges.',
       'Record a walkthrough, your voice, an optional camera bubble and every pan and zoom, and the team replays it over the live board when it suits them.',
-      'Diagrams as code: Mermaid flowcharts import as editable diagrams and export back out.',
-      'Ask AI answers questions about a board from its own words, with sources, on built-in AI (a daily allowance) or your own key.',
+      'Diagrams as code: Mermaid flowcharts import as editable diagrams and export back out, and PlantUML diagrams import too.',
+      'Ask AI answers questions about a board from its own words, with sources, on built-in AI (AI credits) or your own key.',
       'A free REST API and an MCP server, so scripts and AI assistants can read and edit your canvases.',
       'MIT-licensed, with portable exports, so your boards never depend on one vendor.',
+      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
+      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
     ],
     sections: [
       {
@@ -191,7 +200,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       {
         heading: 'Open at the edges',
         paragraphs: [
-          'livediagram imports Mermaid, Markdown, Excalidraw, draw.io and Microsoft Whiteboard boards, and exports PNG, SVG, PDF, Mermaid, Markdown, Excalidraw or portable JSON. Any share link embeds as a live-updating iframe in a wiki or doc: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
+          'livediagram imports Mermaid, PlantUML, Markdown, Excalidraw, draw.io and Microsoft Whiteboard boards, and exports PNG, SVG, PDF, Mermaid, Markdown, Excalidraw or portable JSON. Any share link embeds as a live-updating iframe in a wiki or doc: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
           'For automation there is a free REST API with personal tokens and an MCP server that lets AI assistants read and edit your canvases directly, with their changes shown live and undoable as one unit.',
         ],
       },
@@ -244,12 +253,12 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       },
       {
         label: 'Import + export',
-        us: 'Visio (Lucidchart exports it too), draw.io, BPMN, Excalidraw, Microsoft Whiteboard, Mermaid + Markdown in; PNG, SVG, PDF, JSON, Mermaid + Excalidraw out',
+        us: 'Visio (Lucidchart exports it too), draw.io, BPMN, Excalidraw, Microsoft Whiteboard, Mermaid, PlantUML + Markdown in; PNG, SVG, PDF, JSON, Mermaid + Excalidraw out',
         them: 'Visio, draw.io, Gliffy and Mermaid in; image, PDF and Visio out',
       },
       {
         label: 'Programmatic access',
-        us: 'REST API and an MCP server for AI tools, both free',
+        us: PROGRAMMATIC_US,
         them: 'Developer platform, integrations and an MCP server',
       },
     ],
@@ -265,7 +274,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       '94 templates, from flowcharts, org charts and swimlanes to system and cloud architecture, database schemas and sequence, class and state diagrams.',
       'Real-time multiplayer with live cursors, comments, assigned actions and a laser pointer for presenting.',
       '25 one-click themes restyle the whole canvas, shapes and arrows, and the Professional finish draws it crisp and print-ready: square corners, thin lines, Inter lettering, no default shadows.',
-      'Mermaid in and out: flowcharts import as editable diagrams and export back to text.',
+      'Mermaid in and out: flowcharts import as editable diagrams and export back to text, and PlantUML diagrams import too.',
       'BPMN for business processes: events, tasks, gateways, data, pools and message flows, and .bpmn files from Camunda or bpmn.io import with their layout.',
       'Diagrams that tidy themselves: a new arrow curves around shapes in its way, Tidy Up lays a graph out as a flowchart or tree, and the UML theme colours each shape by its meaning.',
       'Database schemas with keys and field-to-field relationships, Sankey flows, and an Isometric view that tilts an architecture diagram into 3D blocks.',
@@ -274,6 +283,8 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       'Draw an architecture diagram from wrangler.toml, Docker Compose, Terraform and Kubernetes files, update it when they change, and see before and after pictures of a changed diagram on each pull request.',
       'A free REST API and an MCP server, so scripts and AI assistants can read and edit your canvases.',
       'MIT-licensed, with portable exports, so your diagrams never depend on one vendor.',
+      'Draw with AI: describe a diagram and AI draws it, or changes the one on the tab (add a step, rename, regroup into lanes) without redrawing it. The change lands as one undo step you can revert from History, on built-in AI credits or your own key.',
+      'Compare versions: two versions of a tab shown as one picture with what changed drawn on it, from a snapshot or from an AI or agent change.',
     ],
     sections: [
       {
@@ -298,7 +309,7 @@ export const DIAGRAMMING_ALTERNATIVES: Alternative[] = [
       {
         heading: 'Open at the edges',
         paragraphs: [
-          'livediagram imports Visio, draw.io, BPMN, Excalidraw, Microsoft Whiteboard, Mermaid and Markdown, and exports PNG, SVG, PDF, Mermaid, Markdown, Excalidraw or portable JSON. Any share link embeds as a live-updating iframe in Confluence, Notion or any page that allows iframes: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
+          'livediagram imports Visio, draw.io, BPMN, Excalidraw, Microsoft Whiteboard, Mermaid, PlantUML and Markdown, and exports PNG, SVG, PDF, Mermaid, Markdown, Excalidraw or portable JSON. Any share link embeds as a live-updating iframe in Confluence, Notion or any page that allows iframes: an editor link embeds an editable canvas, and a participant or view-only link a read-only one.',
           'For automation there is a free REST API with personal tokens and an MCP server that lets AI assistants read and edit your canvases directly, with their changes shown live and undoable as one unit.',
         ],
       },

@@ -4,7 +4,7 @@ import { SITE_URL } from '@liveplanner/ui';
 // liveplanner's comparisons, drawn by @liveworkspace/comparisons (packages/comparisons/README.md
 // "liveplanner"). The hub, every page, their metadata and the sitemap read this list, so adding a
 // competitor is a one-place change. Bump the date with any change to them.
-const UPDATED = new Date('2026-11-28');
+const UPDATED = new Date('2026-12-18');
 
 // Facts liveplanner states on more than one page, kept in one place so every comparison says them
 // the same way.
@@ -20,9 +20,17 @@ const ACCOUNT =
   'Signing in is optional and free. It adds teams with shared folders, and the tools that keep working while nobody has the plan open: Automations, Email to Board and, with Pro, calendar feeds.';
 const SESSIONS =
   'Session tabs run refinement, stand-ups, sprint planning, bug triage and sprint review one card at a time: a queue of real cards, one facilitator, and every decision landing on the card itself.';
+const CARD_LAYOUTS =
+  'Card layouts: each card type opens in the layout that suits its work (Command Center, Bento Hero, Work and Conversation or Card Story), picked beside a live sample card.';
+const CROSS_PLAN =
+  'Card fields that link to cards in another plan, so a programme plan and the team plans under it point at each other.';
+const MERGE_CARDS =
+  'Merge one card into another, picking each property from either side, so duplicates become one card.';
+const FROM_PHOTO =
+  'Add from Photo: take a photo of a physical object, and AI suggests the card’s title, description and fields for you to check and change before it is added (off with No AI).';
 const AUTOMATIONS_ROW = {
   label: 'Automation',
-  us: 'Rules on card, form, email, time and GitHub triggers, with steps in other apps, free with a sign-in',
+  us: 'Rules on card, form, email, time and GitHub triggers, with steps that build on each other and steps in other apps, free with a sign-in',
 };
 const GANTT_CLASHES =
   'A Gantt chart that catches clashes: a Blocked By arrow turns amber when dates overlap, and Move N Cards shifts the clashing cards that follow in one undo step.';
@@ -83,6 +91,10 @@ const LIST: Alternative[] = [
       'Forms on a public link: each answer becomes a card on the board, ready to move along, and no account is needed to answer.',
       'Dashboards that bring boards, sheets, charts and notes onto one page, all live.',
       'Free, with no ads, no trackers and no sign-up to start.',
+      CARD_LAYOUTS,
+      CROSS_PLAN,
+      MERGE_CARDS,
+      FROM_PHOTO,
     ],
     sections: [
       {
@@ -175,6 +187,10 @@ const LIST: Alternative[] = [
       'Dashboards of live slots: a board you can work on, a sheet you can edit, a chart, a figure like Completion, or a note.',
       'Forms on a public link, each answer landing as a card or a row the moment it is sent.',
       AGENTS,
+      CARD_LAYOUTS,
+      CROSS_PLAN,
+      MERGE_CARDS,
+      FROM_PHOTO,
     ],
     sections: [
       {
@@ -262,6 +278,10 @@ const LIST: Alternative[] = [
       'Forms on a public link, with sections, a closing date or a response limit, and each answer landing as a card or a row.',
       'Automations free for anyone signed in, with nothing to buy before a rule can run.',
       'No account needed to start, and share links at three levels for the people you work with.',
+      CARD_LAYOUTS,
+      CROSS_PLAN,
+      MERGE_CARDS,
+      FROM_PHOTO,
     ],
     sections: [
       {
@@ -352,6 +372,10 @@ const LIST: Alternative[] = [
       'Plans tied to your pages: Send to Plan turns a paragraph in livedocuments or a page’s thread in liveknowledge into a card that shows its status back there, and charts in those pages follow the plan’s numbers live.',
       'Real-time editing with live cursors and each person’s selection in their colour, cell by cell in a Sheet.',
       'Free, with no ads, no trackers and no sign-up to start.',
+      CARD_LAYOUTS,
+      CROSS_PLAN,
+      MERGE_CARDS,
+      FROM_PHOTO,
     ],
     sections: [
       {
@@ -442,6 +466,10 @@ const LIST: Alternative[] = [
       'Boards, sheets, dashboards and forms in one plan, so the plan, the numbers and the intake sit together.',
       AGENTS,
       'Free, with no seats needed, no ads and no trackers.',
+      CARD_LAYOUTS,
+      CROSS_PLAN,
+      MERGE_CARDS,
+      FROM_PHOTO,
     ],
     sections: [
       {
@@ -531,6 +559,10 @@ const LIST: Alternative[] = [
       'Time Tracking fields with timers anyone can start, adding up on the card and in the board’s Time widget.',
       'Forms whose answers arrive as cards or rows, with no account needed to answer.',
       'Free, with no ads, no trackers and no sign-up to start.',
+      CARD_LAYOUTS,
+      CROSS_PLAN,
+      MERGE_CARDS,
+      FROM_PHOTO,
     ],
     sections: [
       {
@@ -617,6 +649,10 @@ const LIST: Alternative[] = [
       'Dashboards of live slots, with a board, a sheet, a chart and a figure like a column total side by side.',
       'Forms on a public link, with sections, a cover and your tab’s look.',
       'Free for everyone, with no trackers, and ready without an account.',
+      CARD_LAYOUTS,
+      CROSS_PLAN,
+      MERGE_CARDS,
+      FROM_PHOTO,
     ],
     sections: [
       {
@@ -705,6 +741,10 @@ const LIST: Alternative[] = [
       'Dashboards whose slots stay live: work on the board, edit the sheet and watch the chart redraw.',
       'Forms on a public link whose answers land as cards or rows the moment they are sent.',
       'Real-time editing for everyone with the link, no account needed.',
+      CARD_LAYOUTS,
+      CROSS_PLAN,
+      MERGE_CARDS,
+      FROM_PHOTO,
     ],
     sections: [
       {
