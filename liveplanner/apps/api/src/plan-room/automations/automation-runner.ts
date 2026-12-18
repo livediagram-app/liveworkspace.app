@@ -24,24 +24,17 @@ import {
   NO_CARDS_NAMED,
   allHold,
   cardlessCard,
-  fieldName,
-  githubTriggerWords,
-  incomingTriggerWords,
-  isTimeTrigger,
   isTrashed,
   itemTitle,
   planActions,
   replanAfter,
   runsWithoutCard,
   sha256,
-  statusName,
-  timeTriggerWords,
   triggerMatches,
   derivedMoments,
   derivedFound,
   isDerivedTrigger,
   type DerivedTrigger,
-  waitWords,
   type AutomationEvent,
   type AutomationGone,
   type AutomationResult,
@@ -51,10 +44,7 @@ import {
   type LivePlan,
   type PlannedAi,
   type PlannedSegment,
-  cardRefOrKey,
   newItemId,
-  prefixedCardRef,
-  type ItemTypeDef,
   type PlanActionsContext,
 } from '@liveplanner/items';
 import { getItemStoreHead, getItemsRev, listItems, readItem } from '../../db/items';
@@ -82,6 +72,17 @@ import { runPlanCrossSteps } from './automation-cross';
 import { runPlanSnapshotSteps } from './automation-snapshots';
 import { aiClient, heldCardSteps, runAiSteps } from './automation-ai';
 import { cardCommentsValue } from './automation-comments';
+import {
+  makesCard,
+  namesComments,
+  readsCards,
+  hex,
+  refOf,
+  relatedFailure,
+  runCardOf,
+  runIdOf,
+  triggerLine,
+} from './automation-run-words';
 import { tallyRun, type AutomationTally } from './automation-telemetry';
 import type { PlanTier } from '../tier/plan-tier';
 import { RUNS_USED, runsOfMonthUsed } from '@liveworkspace/automations/room';
@@ -126,54 +127,6 @@ export type RunState = {
   tally?: AutomationTally;
 };
 
-const hex = (bytes: Uint8Array) =>
-  Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-
-const runIdOf = async (eventId: string, ruleId: string): Promise<string> =>
-  hex(await sha256(new TextEncoder().encode(`${eventId}:${ruleId}`)));
-
-// The Audit Trail's first line: who did what to the card, or a time trigger's "Automation · Every Weekday at 9:00".
-function triggerLine(
-  event: AutomationEvent,
-  plan: AutomationPlan | null,
-  rule: AutomationRule,
-): AutomationStepLine {
-  if (event.kind === 'time' && isTimeTrigger(rule.trigger))
-    return { kind: 'trigger', text: `Automation · ${timeTriggerWords(rule.trigger)}` };
-  // A run a Wait held, going on: "After waiting 2 days".
-  if (event.kind === 'resume')
-    return {
-      kind: 'trigger',
-      text: `After ${waitWords(event.waited ?? 1)
-        .replace('Wait ', 'waiting ')
-        .toLowerCase()}`,
-    };
-  // An Incoming Webhook call's: no person behind it.
-  if (event.kind === 'incoming')
-    return { kind: 'trigger', text: incomingTriggerWords(event.cards ?? 0) };
-  // A GitHub delivery's: what the pull request did.
-  if (event.kind === 'github' && event.github)
-    return { kind: 'trigger', text: githubTriggerWords(event.github, event.pr), by: event.by };
-  const who = event.by.name;
-  const column = (s: string | undefined) =>
-    s && plan ? statusName(plan.outline, s) : (s ?? 'no column');
-  const text =
-    event.kind === 'created'
-      ? event.form
-        ? `A form response made the card`
-        : event.email
-          ? `An email from ${event.email.from} made the card`
-          : `${who} made the card`
-      : event.kind === 'moved'
-        ? `${who} moved it from ${column(event.from)} to ${column(event.to)}`
-        : event.kind === 'changed'
-          ? `${who} changed ${(event.fields ?? []).map((f) => (plan ? fieldName(plan.outline, f) : f)).join(', ')}`
-          : event.kind === 'comment'
-            ? `${who} commented`
-            : `${who} ran the rule`;
-  return { kind: 'trigger', text, by: event.by };
-}
-
 // Why a rule's change starts no further rule, or null when it may.
 function chainStop(event: AutomationEvent, store: AutomationStore): string | null {
   if (event.role !== 'automation' || event.rule === undefined) return null;
@@ -182,17 +135,6 @@ function chainStop(event: AutomationEvent, store: AutomationStore): string | nul
 }
 
 // `turn`: a test's Assign in Turn place (the saved rule's, when it has one).
-// A card as a run's notes name it: its number with its type's prefix ("T-12": item-types.md "Card number prefixes").
-const refOf = (card: { key: number; type: string }, types: readonly ItemTypeDef[]) =>
-  cardRefOrKey(card, types);
-
-// A branch's failed cards, named: "Failed on T-12, T-14: Column qa is gone".
-const relatedFailure = (
-  related: readonly { card: { key: number; type: string }; failed?: string }[],
-  types: readonly ItemTypeDef[],
-): string =>
-  `Failed on ${related.map((r) => refOf(r.card, types)).join(', ')}: ${related[0]!.failed!}`;
-
 type RunOptions = { dry?: boolean; turn?: number };
 
 // The plan's cards as they are now: the ones `state` holds while the store's rev has not moved (every card write
@@ -220,30 +162,6 @@ export function noteWrite(state: RunState, written: readonly Item[], rev: number
   }
   held.rev = rev;
 }
-
-// Whether a rule's steps read the plan's cards: a branch's related cards, or a Link Cards (the card it links, and a
-// Blocked By loop).
-const readsCards = (rule: AutomationRule): boolean =>
-  rule.steps.some(
-    (s) =>
-      s.kind === 'for' ||
-      s.kind === 'link_card' ||
-      (s.kind === 'if' && [...s.then, ...s.else].some((a) => a.kind === 'link_card')),
-  );
-
-// Whether a rule holds a Create Card (at its top level or in an If / Else): its run takes the new card's id and number
-// before it plans.
-const makesCard = (rule: AutomationRule): boolean =>
-  rule.steps.some(
-    (s) =>
-      s.kind === 'create_card' ||
-      (s.kind === 'if' && [...s.then, ...s.else].some((a) => a.kind === 'create_card')),
-  );
-
-// Whether a rule's texts name `{{card.comments}}` (a cheap look at the stored rule; a name that only looks like it
-// costs one read of the card's threads).
-const namesComments = (rule: AutomationRule): boolean =>
-  JSON.stringify(rule.steps).includes('card.comments');
 
 // One rule answering one trigger: the run, or null when it never started (its own change, the budget or the owner's
 // month spent, ran already, or a chain stop whose conditions did not hold).
@@ -346,11 +264,7 @@ export async function runRule(
       if (stop) return (dropRun(sql, id), null);
       return resume ? end('skipped', 'The card is gone') : end('no_match', 'The card is gone');
     }
-    if (!cardless) {
-      // Its prefixed ref as it ran, so the Audit Trail and an agent's run listing still name it once it is gone.
-      const ref = prefixedCardRef(item, plan.outline.types);
-      card = { id: item.id, key: item.key, ...(ref ? { ref } : {}), title: itemTitle(item) };
-    }
+    if (!cardless) card = runCardOf(item, plan.outline.types);
     const url = cardless
       ? `${appBaseUrl(deps.env)}/project/${encodeURIComponent(deps.planId)}`
       : cardUrl(deps.env, deps.planId, item.id);
@@ -481,14 +395,9 @@ export async function runRule(
     const madeNow = (m: Item) => {
       current = m;
       if (!cardless) return;
-      const ref = prefixedCardRef(m, plan.outline.types);
-      card = { id: m.id, key: m.key, ...(ref ? { ref } : {}), title: itemTitle(m) };
-      messages.card = {
-        key: m.key,
-        ...(ref ? { ref } : {}),
-        title: itemTitle(m),
-        url: cardUrl(deps.env, deps.planId, m.id),
-      };
+      const { id: _id, ...named } = runCardOf(m, plan.outline.types);
+      card = { id: m.id, ...named };
+      messages.card = { ...named, url: cardUrl(deps.env, deps.planId, m.id) };
     };
     const ai = (dry: boolean, after?: (p: PlannedAi) => Promise<boolean>) =>
       runAiSteps(
@@ -563,11 +472,12 @@ export async function runRule(
     const writeSegment = async (segment: PlannedSegment, from: Item): Promise<string | null> => {
       const url = from.id === item.id ? ctx.url : cardUrl(deps.env, deps.planId, from.id);
       const out = await applyPlannedRun(writer, plan, rule, from, segment, source, url);
+      // A card made before a later write was refused is still the run's card.
+      if (out.made) madeNow(out.made);
       if (!out.ok) {
         notes.push({ kind: 'action', ok: false, text: out.reason });
         return out.reason;
       }
-      if (out.made) madeNow(out.made);
       // An email to typed-in addresses the day's limit held back (spec "Typed-in addresses"): Skipped once the rest
       // is done, as the AI cap's.
       if (out.notes) notes.push(...out.notes);
