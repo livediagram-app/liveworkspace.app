@@ -71,7 +71,8 @@ describe('the Diagrams previews', () => {
     const wide = DIAGRAMS.filter((t) => diagramPreview(t.id, t.action, {}, 'light').wide).map(
       (t) => t.id,
     );
-    expect(wide).toEqual(['concepts:chevrons', 'tools:timeline']);
+    // The grown Org Chart (three people across, Work Tracker 1958) is a strip too.
+    expect(wide).toEqual(['tools:org-chart', 'concepts:chevrons', 'tools:timeline']);
   });
 
   it('draws nothing for a tile that places nothing drawable', () => {

@@ -137,7 +137,7 @@ preview rows, the most words and fewest diagrams per screen).
   it has one) and its one-line blurb under it. The picture **fills its plate**: a hairline of canvas round it (6
   canvas units) and scaled up or down to the plate's width or height, so its labels are drawn as big as the plate
   allows. A **big strip** (a picture at least 480 units wide and two and a half times as wide as tall: Chevrons and
-  Timeline) takes a row of its own at twice the size, and the next two cards pair up beside each other rather than
+  Timeline, and the grown Org Chart) takes a row of its own at twice the size, and the next two cards pair up beside each other rather than
   leave a gap (the arrow keys go by position, so they follow). Hover lifts a card a pixel with a shadow (no lift with reduced motion); the armed one is
   ringed in the brand colour; the focus ring is the shared one.
 - **The preview is exactly what the card places**: the element a tap on the canvas lands, built by the same builders
@@ -145,6 +145,22 @@ preview rows, the most words and fewest diagrams per screen).
   preset's own colours), with their default rows, labels, values, arrows and colours, drawn by the export's headless
   renderer (`renderElementsToSvg`). A builder's change shows in its card at once; the two cannot drift. The person's
   remembered style is not applied: it is theirs, not the card's.
+- **A structure shows itself grown** (Work Tracker 1958, owner 2026-12-18: "you need to show what it looks like with
+  several nodes, otherwise they all just show a box"). Three tiles place the first node of a structure that grows as
+  you type, so their tap alone draws one lone box: **Mind Node**, **Org Chart** and **Flowchart**. Their cards show a
+  small sample grown from that first node by the same growth an editor's Tab runs (`planMindGrowth` with
+  `dressMindNode` and `dressMindConnector`; `planFlowchartStep` with `dressFlowchartStep` and
+  `dressFlowchartConnector`), in the tab's flow, spacing and colours:
+  - Mind Node: a centre ("Launch plan") with four branches (Goals, Team, Budget, Risks), in the tree flow a new map
+    starts in.
+  - Org Chart: Ana Kim, Head of Engineering, over three reports (Sam Lee, Design Lead; Priya Shah, Platform Lead;
+    Tom Reed, Product Lead), in the downward flow and the person look. Three people across is a big strip, so its
+    card takes a row of its own.
+  - Flowchart: Start, then the decision In stock?, whose Yes and No exits lead to Ship it and Reorder (three ranks,
+    so its labels still read on the card's plate).
+    The other ten tiles already place a whole graphic (Sequence its lifelines and messages, Timeline its milestones, the
+    Layers, Process and Relationships graphics their rows) and show exactly that. What a tap places does not change:
+    only the card's picture is grown.
 - **In the tab's look and the viewer's half**: the active tab's scheme, canvas, type and finish, each colour the
   scheme painted redrawn in this viewer's appearance, on the backdrop the canvas paints (light on a light canvas, dark
   on a dark one), as the canvas draws the tab.
