@@ -12,7 +12,8 @@ export type CategoryBrowserProps<T> = {
   root: string;
   categories: BrowserCategory<T>[];
   search: (query: string) => T[];
-  renderItems: (items: T[]) => ReactNode;
+  // `sizing`: drawn unseen to size a gallery's pane (PaletteCategoryRail).
+  renderItems: (items: T[], sizing?: boolean) => ReactNode;
   query: string;
   onQueryChange: (query: string) => void;
   searchInput: {
@@ -33,6 +34,13 @@ export type CategoryBrowserProps<T> = {
   // The labelled groups a search's hits come in (the Icons category's four sides), which the rail lists while a search
   // is typed, each a jump to its group (PaletteCategoryRail `matchGroups`).
   matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
+  // The open group, for a host that keeps it itself (the Diagrams gallery remembers it on this device); absent, the
+  // browse keeps its own. `onOpen` hears every change of group.
+  openId?: string | null;
+  onOpen?: (id: string) => void;
+  // A preview gallery's pane (PaletteCategoryRail `gallery`), for entries bigger than a glyph: the Diagrams gallery's
+  // cards. It hugs its tallest group, up to the room its flyout has.
+  gallery?: boolean;
 };
 
 /** The editor's browse component, generic over what its groups hold. */

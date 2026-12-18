@@ -1676,6 +1676,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone opened a category inside the palette's old Collaborate tab (session tools like polls and votes). That tab was merged into Behaviours (since renamed Collaborate). No longer recorded.",
   'UI|Opened|Collaborators':
     "Someone opened the Collaborators dialog, either from a tab's presence stack or from a command.",
+  'UI|Opened|DiagramGroup':
+    "Someone opened a group (Structures, Layers, Process or Relationships) inside the palette's Diagrams gallery.",
   'UI|Opened|IconGroup': "Someone opened a category inside the palette's Icons tab.",
   'UI|Opened|MindOutline': "Someone opened a mind map's outline to edit it as text.",
   'UI|Opened|PresentationSettings':
@@ -1825,6 +1827,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Searched|BehaviourSearch':
     "Someone searched within Session on Workshop mode's palette strip, across its groups of session tools. Earlier, a search within the palette's Collaborate tab (formerly Behaviours).",
   'UI|Searched|IconSearch': "Someone searched within the palette's Icons tab.",
+  'UI|Searched|DiagramSearch': "Someone searched within the palette's Diagrams gallery.",
   'UI|Searched|ShapeSearch': "Someone searched within the palette's Shapes gallery.",
   'UI|Searched|PaletteSearch':
     'Someone searched within their Favourites in the palette. No longer recorded: Favourites is gone.',

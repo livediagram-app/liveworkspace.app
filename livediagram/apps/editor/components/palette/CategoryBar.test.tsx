@@ -421,3 +421,106 @@ describe('Session’s browse', () => {
     ).toBe('true');
   });
 });
+
+// docs/specs/010-palette/palette-top-level-categories.md "Diagrams" (Work Tracker 1922): Diagrams as a gallery of
+// previews, its four groups down the rail, each card a picture of what it places, remembered per device.
+describe('the Diagrams gallery', () => {
+  const rail = () =>
+    [...flyout()!.querySelectorAll<HTMLElement>('[data-category-rail] button')].map(
+      (b) => `${b.textContent}${b.getAttribute('aria-current') === 'true' ? '*' : ''}`,
+    );
+  // The cards shown, not the unseen ones the pane stacks to size itself to its tallest group.
+  const shownCards = () =>
+    [...flyout()!.querySelectorAll<HTMLElement>('[data-preview-card]')].filter(
+      (c) => !c.closest('[data-gallery-sizer]'),
+    );
+  const cards = () => shownCards().map((c) => c.getAttribute('aria-label'));
+
+  it('opens on Structures, every card a preview of what it places', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    expect(heading()).toBe('Diagrams');
+    expect(rail()).toEqual(['Structures4*', 'Layers3', 'Process4', 'Relationships2']);
+    expect(cards()).toEqual(['Mind Node', 'Org Chart', 'Flowchart', 'Sequence']);
+    for (const card of shownCards())
+      expect(card.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+    // At the preview gallery's width, wider than a catalogue's, so its pictures read.
+    expect(flyout()!.className).toContain('w-[45rem]');
+    const org = within(flyout()!).getByRole('button', { name: 'Org Chart' });
+    expect(org.getAttribute('aria-description')).toBe('Click, then click to drop or drag to draw.');
+  });
+
+  it('arms a card’s diagram on a press, and carries it out on a drag', () => {
+    const h = show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Layers/ }));
+    fireEvent.click(within(flyout()!).getByRole('button', { name: 'Pyramid' }));
+    expect(h.onAddShape).toHaveBeenCalledWith(
+      'pyramid',
+      expect.objectContaining({ name: 'Pyramid' }),
+    );
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Process/ }));
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (k: string, v: string) => data.set(k, v),
+      setDragImage: vi.fn(),
+      effectAllowed: '',
+    };
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Funnel' }), {
+      dataTransfer,
+    });
+    expect([...data.values()]).toContain('pyramid|funnel');
+  });
+
+  it('reopens on the group last opened, after a remount', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Relationships/ }));
+    expect(cards()).toEqual(['Cycle', 'Hub and Spoke']);
+    cleanup();
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    expect(rail()).toEqual(['Structures4', 'Layers3', 'Process4', 'Relationships2*']);
+  });
+
+  it('searches every group, and names a pointed-at card in its footer', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.pointerEnter(within(flyout()!).getByRole('button', { name: 'Sequence' }));
+    expect(flyout()!.querySelector('[data-flyout-footer]')!.textContent).toContain(
+      'Who calls whom, in order.',
+    );
+    fireEvent.change(within(flyout()!).getByRole('textbox', { name: 'Search diagrams' }), {
+      target: { value: 'flow' },
+    });
+    const groups = [...flyout()!.querySelectorAll<HTMLElement>('[data-result-group]')];
+    expect(groups.map((g) => g.dataset.resultGroup)).toEqual(['structures', 'process']);
+    expect(cards()).toContain('Sankey');
+  });
+
+  it('gives a strip of a diagram a row of its own, and dims the rail at none when a search finds nothing', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Process/ }));
+    const wide = shownCards()
+      .filter((c) => c.closest('li')?.dataset.wide !== undefined)
+      .map((c) => c.getAttribute('aria-label'));
+    expect(wide).toEqual(['Chevrons', 'Timeline']);
+    fireEvent.change(within(flyout()!).getByRole('textbox', { name: 'Search diagrams' }), {
+      target: { value: 'zzqx' },
+    });
+    expect(rail()).toEqual(['Structures0', 'Layers0', 'Process0', 'Relationships0']);
+    expect(cards()).toEqual([]);
+  });
+
+  it('takes the keyboard to its search, as the Icons and Shapes galleries do, the arrows walking the cards', () => {
+    show();
+    button('Diagrams').focus();
+    fireEvent.keyDown(button('Diagrams'), { key: 'ArrowDown' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Search diagrams');
+    within(flyout()!).getByRole('button', { name: 'Mind Node' }).focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Sequence');
+  });
+});

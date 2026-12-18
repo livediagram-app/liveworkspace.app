@@ -138,6 +138,10 @@ scrolling when long:
   ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category"). It replaced the optional groups the
   flyout once had (Shapes' Flowchart and More Shapes, and Diagram's BPMN, each a header row closed until opened, from
   2026-11-18): each is a side now, and the switch remembers the last one used.
+- **Diagrams is a gallery of previews** (Work Tracker 1922): its flyout is the two panes at 45rem, Structures,
+  Layers, Process and Relationships down the rail, the open group's diagrams as cards two across, each a picture of
+  exactly what it places drawn by the builder that places it, in the tab's look
+  ([Top-level categories](../010-palette/palette-top-level-categories.md), "Diagrams is a gallery of previews").
 - **Pictures or cards**, by the palette's own rule ([Rows, not tiles](../010-palette/palette-top-level-categories.md#rows-not-tiles-for-most-categories)):
   Popular as a grid of 72 px picture tiles with their names under them (Shapes, a gallery, lays out its own); every
   other category as cards,
@@ -327,8 +331,8 @@ every add.
 - **Draw**: Freehand, Shape Pen | Polygon | Arrow, Line.
 - **Build**: Mind node, Table | Lane, Frame, Timeline.
 - **Diagrams** (Diagram; Concepts until Work Tracker 1641): Mind node, Org chart, Flowchart, Sequence | Layer stack, Pyramid, Onion | Funnel,
-  Chevrons, Timeline, Sankey | Cycle, Hub and spoke, headed **Structures**, **Layers**, **Process** and
-  **Relationships** in the flyout (owner, 2026-11-19).
+  Chevrons, Timeline, Sankey | Cycle, Hub and spoke, the gallery's groups **Structures**, **Layers**, **Process** and
+  **Relationships** (owner, 2026-11-19; a gallery since Work Tracker 1922).
 - **Containers** (Diagram; Layout until Work Tracker 1641): Lane, Frame, Stack, Boundary, Table | Diagram key, Card, Badge, Step number,
   Infrastructure (popover: the C4 tiles, Entity) | Image, Avatar, headed **Grouping**, **Parts** and **Pictures** in the flyout.
 - **Components**: the cards (Code, Checklist, Entity) | the website blocks.
