@@ -86,7 +86,7 @@ export function PaletteDiagramsTab({
         if (GROUP_STORE.isSide(id)) GROUP_STORE.setSide(id);
       }}
       search={rankTiles}
-      renderCards={(items, onHover) => (
+      renderCards={(items, onHover, sizing) => (
         <PreviewCardGrid>
           {items.map((def, i) => (
             <DiagramCard
@@ -96,6 +96,7 @@ export function PaletteDiagramsTab({
               actions={actions}
               pendingDraw={pendingDraw}
               onHover={onHover}
+              sizing={sizing ?? false}
             />
           ))}
         </PreviewCardGrid>
@@ -127,12 +128,15 @@ function DiagramCard({
   actions,
   pendingDraw,
   onHover,
+  sizing,
 }: {
   def: PaletteTileDef;
   index: number;
   actions: PaletteTileActions;
   pendingDraw: PendingDraw | null | undefined;
   onHover: (def: PaletteTileDef | null) => void;
+  // Drawn unseen to size the gallery's pane: laid out plainly, no card taking a row.
+  sizing: boolean;
 }) {
   const look = useDiagramPreviewLook();
   const { appearance } = useAppearance();
@@ -145,22 +149,25 @@ function DiagramCard({
     <span className="text-slate-500 [&>svg]:h-8 [&>svg]:w-8 dark:text-slate-300">{def.icon}</span>
   );
   let paper = 'transparent';
+  let wide = false;
   if (hasDiagramPreview(def.action)) {
     const preview = diagramPreview(def.id, def.action, look, appearance);
     paper = preview.paper;
+    wide = preview.wide && !sizing;
     picture = (
       <img
         src={preview.src}
         alt=""
         draggable={false}
         decoding="async"
-        className="h-full w-full object-contain p-1.5 transition-transform duration-micro group-hover:scale-[1.03] motion-reduce:transition-none"
+        className="absolute inset-0 h-full w-full object-contain p-1 transition-transform duration-micro group-hover:scale-[1.03] motion-reduce:transition-none"
       />
     );
   }
   return (
     <PreviewCard
       index={index}
+      wide={wide}
       preview={picture}
       paper={paper}
       name={name}

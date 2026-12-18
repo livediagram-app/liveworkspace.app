@@ -38,9 +38,14 @@ export type PreviewLook = Pick<
   | 'defaultTextSize'
 >;
 
-// The canvas units around what is drawn: enough to read as a scrap of canvas, little enough that the diagram fills
-// the card.
-export const PREVIEW_PADDING = 24;
+// The canvas units around what is drawn: a hairline of canvas, so the diagram fills its card's plate and its labels
+// are drawn as big as the plate allows.
+export const PREVIEW_PADDING = 6;
+
+// A big picture this much wider than tall (a row of chevrons, a timeline) is a strip: its card takes a row of its own,
+// so its labels read at twice the size. A small one (a mind node, an org card) reads at half a row already.
+const WIDE_ASPECT = 2.5;
+const WIDE_MIN_UNITS = 480;
 
 /** Whether a tile's action places something a preview can draw: a shape (its kind and preset) or a component. */
 export function hasDiagramPreview(action: PaletteTileAction): boolean {
@@ -88,8 +93,9 @@ export function diagramPreviewSvg(
   });
 }
 
-/** A drawn preview: the picture as an image source, and the canvas colour it is drawn on (the card's plate). */
-export type DiagramPreview = { src: string; paper: string };
+/** A drawn preview: the picture as an image source, the canvas colour it is drawn on (the card's plate), and whether
+ *  it is a strip (its card takes a row). */
+export type DiagramPreview = { src: string; paper: string; wide: boolean };
 
 const cache = new Map<string, DiagramPreview>();
 // A preview is a few kilobytes; this many covers every Diagrams tile in both halves and several looks.
@@ -105,9 +111,11 @@ export function diagramPreview(
   const key = `${tileId}|${appearance}|${lookKey(look)}`;
   const hit = cache.get(key);
   if (hit) return hit;
+  const svg = diagramPreviewSvg(action, look, appearance);
   const preview = {
-    src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(diagramPreviewSvg(action, look, appearance))}`,
+    src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
     paper: previewPaper(look, appearance),
+    wide: isStrip(svg),
   };
   // The oldest out first, so a long session of theme changes never grows it past the limit.
   if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value!);
@@ -139,6 +147,14 @@ export function lookKey(look: PreviewLook): string {
   ]
     .map((v) => v ?? '')
     .join('|');
+}
+
+// Whether a drawn picture is a big strip, from its root's size (no size: not).
+function isStrip(svg: string): boolean {
+  const size = /^<svg[^>]*?\swidth="([\d.]+)"[^>]*?\sheight="([\d.]+)"/.exec(svg);
+  if (!size) return false;
+  const [width, height] = [Number(size[1]), Number(size[2])];
+  return width >= WIDE_MIN_UNITS && width / height >= WIDE_ASPECT;
 }
 
 function previewTab(look: PreviewLook, elements: Element[]): Tab {

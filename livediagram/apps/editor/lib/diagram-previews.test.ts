@@ -11,6 +11,7 @@ import {
   lookKey,
   placedPreviewElements,
   previewPaper,
+  PREVIEW_PADDING,
 } from './diagram-previews';
 
 // docs/specs/010-palette/palette-top-level-categories.md "Diagrams" (Work Tracker 1922): each card's preview is what
@@ -55,6 +56,22 @@ describe('the Diagrams previews', () => {
     expect(org).toMatchObject({ type: 'shape', shape: 'mind-node' });
     const [flow] = placedPreviewElements(tile('tools:flowchart').action, {});
     expect(flow?.type).not.toBe('arrow');
+  });
+
+  it('fills its picture: a hairline of canvas round what is drawn, and a big strip marked wide for a row of its own', () => {
+    const svg = diagramPreviewSvg(tile('concepts:chevrons').action, {}, 'light');
+    const size = /width="([\d.]+)" height="([\d.]+)"/.exec(svg)!;
+    const pyramid = /width="([\d.]+)"/.exec(
+      diagramPreviewSvg(tile('concepts:pyramid').action, {}, 'light'),
+    )!;
+    // The pyramid's 320 wide, 6 either side.
+    expect(Number(pyramid[1])).toBe(320 + 2 * PREVIEW_PADDING);
+    expect(PREVIEW_PADDING).toBeLessThanOrEqual(8);
+    expect(Number(size[1]) / Number(size[2])).toBeGreaterThan(2.5);
+    const wide = DIAGRAMS.filter((t) => diagramPreview(t.id, t.action, {}, 'light').wide).map(
+      (t) => t.id,
+    );
+    expect(wide).toEqual(['concepts:chevrons', 'tools:timeline']);
   });
 
   it('draws nothing for a tile that places nothing drawable', () => {

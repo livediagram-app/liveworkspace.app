@@ -429,10 +429,12 @@ describe('the Diagrams gallery', () => {
     [...flyout()!.querySelectorAll<HTMLElement>('[data-category-rail] button')].map(
       (b) => `${b.textContent}${b.getAttribute('aria-current') === 'true' ? '*' : ''}`,
     );
-  const cards = () =>
-    [...flyout()!.querySelectorAll<HTMLElement>('[data-preview-card]')].map((c) =>
-      c.getAttribute('aria-label'),
+  // The cards shown, not the unseen ones the pane stacks to size itself to its tallest group.
+  const shownCards = () =>
+    [...flyout()!.querySelectorAll<HTMLElement>('[data-preview-card]')].filter(
+      (c) => !c.closest('[data-gallery-sizer]'),
     );
+  const cards = () => shownCards().map((c) => c.getAttribute('aria-label'));
 
   it('opens on Structures, every card a preview of what it places', () => {
     show();
@@ -440,8 +442,10 @@ describe('the Diagrams gallery', () => {
     expect(heading()).toBe('Diagrams');
     expect(rail()).toEqual(['Structures4*', 'Layers3', 'Process4', 'Relationships2']);
     expect(cards()).toEqual(['Mind Node', 'Org Chart', 'Flowchart', 'Sequence']);
-    for (const img of flyout()!.querySelectorAll('[data-preview-card] img'))
-      expect(img.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+    for (const card of shownCards())
+      expect(card.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+    // At the preview gallery's width, wider than a catalogue's, so its pictures read.
+    expect(flyout()!.className).toContain('w-[45rem]');
     const org = within(flyout()!).getByRole('button', { name: 'Org Chart' });
     expect(org.getAttribute('aria-description')).toBe('Click, then click to drop or drag to draw.');
   });
@@ -493,6 +497,21 @@ describe('the Diagrams gallery', () => {
     const groups = [...flyout()!.querySelectorAll<HTMLElement>('[data-result-group]')];
     expect(groups.map((g) => g.dataset.resultGroup)).toEqual(['structures', 'process']);
     expect(cards()).toContain('Sankey');
+  });
+
+  it('gives a strip of a diagram a row of its own, and dims the rail at none when a search finds nothing', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Process/ }));
+    const wide = shownCards()
+      .filter((c) => c.closest('li')?.dataset.wide !== undefined)
+      .map((c) => c.getAttribute('aria-label'));
+    expect(wide).toEqual(['Chevrons', 'Timeline']);
+    fireEvent.change(within(flyout()!).getByRole('textbox', { name: 'Search diagrams' }), {
+      target: { value: 'zzqx' },
+    });
+    expect(rail()).toEqual(['Structures0', 'Layers0', 'Process0', 'Relationships0']);
+    expect(cards()).toEqual([]);
   });
 
   it('takes the keyboard to its search, as the Icons and Shapes galleries do, the arrows walking the cards', () => {

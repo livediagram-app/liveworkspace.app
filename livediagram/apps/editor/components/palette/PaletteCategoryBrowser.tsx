@@ -64,7 +64,7 @@ type Props<T> = {
   // Cross-category search. Owned by the caller because a tool matches on its
   // caption and an icon on its keywords, and neither belongs here.
   search: (query: string) => T[];
-  renderItems: (items: T[]) => ReactNode;
+  renderItems: (items: T[], sizing?: boolean) => ReactNode;
   query: string;
   onQueryChange: (query: string) => void;
   searchInput: {
@@ -100,8 +100,8 @@ type Props<T> = {
   // Absent, the browse keeps its own (BrowseStartGroup, BrowseMemory).
   openId?: string | null;
   onOpen?: (id: string) => void;
-  // The rail's taller pane, for preview cards (PaletteCategoryRail `tall`).
-  tall?: boolean;
+  // A preview gallery's pane, for preview cards (PaletteCategoryRail `gallery`).
+  gallery?: boolean;
 };
 
 export function PaletteCategoryBrowser<T>({
@@ -122,7 +122,7 @@ export function PaletteCategoryBrowser<T>({
   itemsFooter,
   openId: hostOpenId,
   onOpen,
-  tall,
+  gallery,
 }: Props<T>) {
   // null = the category grid. Opening the tab starts there, so you see every
   // category at once rather than one arbitrary group's contents; a strip's group tile opens on its group.
@@ -177,7 +177,7 @@ export function PaletteCategoryBrowser<T>({
         searchAccessory={searchAccessory}
         matchGroups={matchGroups}
         itemsFooter={itemsFooter}
-        tall={tall}
+        gallery={gallery}
       />
     );
   return (
