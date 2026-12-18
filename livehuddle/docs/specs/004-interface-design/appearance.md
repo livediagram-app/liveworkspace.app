@@ -9,8 +9,10 @@
   CSS under the `dark` class, or read from the store by a subscriber that re-renders on its change. It is never
   resolved once and kept: a value computed from the appearance store inside a memoised render (the React Compiler
   memoises on props and state, not on the store) stays in the old appearance. The editor's theme tint carries both
-  halves for that reason ([Canvas + Theme dialog](../011-theme/canvas-and-theme-dialog.md)), and a live embed's frame
-  is sent the host's appearance again when it changes (Work Tracker 1942).
+  halves for that reason ([Dark palette blueprint](blueprints/dark-palette.md)), and a live embed's frame
+  is sent the host's appearance again when it changes (Work Tracker 1942). In the editors a render path passes
+  the appearance to `getTheme` and `resolveTabBackdrop` (`useAppearance()`); a call without it is an event-time read
+  or a value the same in both halves, and each editor's `theme-appearance-reads.test.ts` lists those by file.
 - **System is the default** on every surface. Only an explicit Light or Dark pick overrides the device, and it keeps overriding it until the reader picks again.
 - Stored per browser in `localStorage` under `livehuddle:v2:ui-mode` (`'light'` / `'dark'` / `'system'`; anything else reads as System). The key keeps its historical name because it is stored data. Every app is served from one origin by the router, so they share it. A pick made in another open tab applies on the next page load there.
 - Painted as a `dark` class on `<html>`; the shared Tailwind theme maps `dark:` to that class and swaps in the Steel dark palette ([Colour scheme](color-scheme.md)). The document's CSS `color-scheme` follows the class, so form controls and native scrollbars match the painted appearance rather than the OS.
