@@ -170,3 +170,31 @@ describe('a stack', () => {
     expect(at(out, 's').h).toBe(22 + 16 + 60 + 16);
   });
 });
+
+// A stack hugs what it holds, so after the first drop it shrinks to that child and its padding: a later drop takes a
+// slot when its centre lands inside the stack's (now smaller) box, and a drop beside it is not in it.
+describe('dropping into a hugging stack', () => {
+  const drop = (els: Element[], id: string, cx: number, cy: number) => {
+    const b = createShape('square', 0, 0);
+    return settleStacks([
+      ...els,
+      { ...b, id, x: cx - b.width / 2, y: cy - b.height / 2 } as ShapeElement,
+    ]);
+  };
+  const stackOf = (els: Element[]) => els.find((e) => e.id === 's') as ShapeElement;
+
+  it('takes each square dropped inside it, and none dropped beside it', () => {
+    let els: Element[] = [{ ...createShape('stack', 0, 0), id: 's' }];
+    const empty = stackOf(els);
+    els = drop(els, 'a', empty.x + empty.width / 2, empty.y + empty.height / 2);
+    let s = stackOf(els);
+    expect(stackChildren(els, s).map((k) => k.id)).toEqual(['a']);
+    expect(s.width).toBeLessThan(empty.width);
+    els = drop(els, 'b', s.x + s.width - 10, s.y + s.height / 2);
+    s = stackOf(els);
+    expect(stackChildren(els, s).map((k) => k.id)).toEqual(['a', 'b']);
+    // Beside the hugged stack, where the empty one used to reach: not in it.
+    els = drop(els, 'c', s.x + s.width + 80, s.y + s.height / 2);
+    expect(stackChildren(els, stackOf(els)).map((k) => k.id)).toEqual(['a', 'b']);
+  });
+});

@@ -34,7 +34,7 @@ the Shape category's square.
 A container shape is a container by the same rule as a Frame, one predicate (`isContainer`), never a second copy:
 
 - **It holds** every element whose centre is inside its box, edges inclusive, when it is the smallest container
-  (of strictly greater area) holding that centre, the earlier in the elements on a tie. Shapes nest with Frame, Lane,
+  (of strictly greater area) holding that centre, on a tie of area, the latest such container before it in the elements (else the earliest), so a duplicated or pasted container over its original holds its own copies. Shapes nest with Frame, Lane,
   Boundary, Stack and each other in any order: the smallest holder wins, whatever its kind.
 - **Moving and nudging** it carry what it holds, nested containers with their contents and loose arrows whose free
   ends lie inside, as a Frame's drag does. Resizing it leaves its contents in place.
@@ -42,6 +42,10 @@ A container shape is a container by the same rule as a Frame, one predicate (`is
   files and a deleted one takes them. Every container does the same (owner, 2026-12-18): a Frame, Lane, Boundary or
   Stack copied, duplicated or deleted takes its contents too, nested containers with theirs, each element once. One
   step, so one Undo puts all of it back.
+- **Copies hold their own.** A duplicate or paste lands 24 px off its original, the same size, so its contents'
+  centres sit inside both. A copied container is put before its copied contents, and an equal-size tie goes to the
+  latest container before the element, so the copy holds the copies and the original keeps its own: dragging or
+  deleting either takes only what is its own. This holds for every container kind and for nested ones.
 - **Locks hold as with a Frame**: a locked element, or one on a locked layer, stays where it is when its
   container moves and survives when its container is deleted.
 - **It paints behind what it holds.** Every container paints before the other elements, and among containers the

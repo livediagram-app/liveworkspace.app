@@ -12,6 +12,7 @@ import {
   type ElementId,
 } from './index';
 import { remapElementRefs as sharedRemapElementRefs } from '@liveworkspace/model-core/id-remap';
+import { containersFirst } from '@liveworkspace/element-model/containment';
 
 // What a COPY regenerates rather than inherits. EVERY copy path must spread this: the set duplication below, and
 // the editor's hand-rolled single / multi duplicate paths.
@@ -63,6 +64,11 @@ export function duplicateElements(
     const copy = { ...el, id: newId, x: el.x + dx, y: el.y + dy, ...freshCopyFields(el) };
     newBoxed.push(copy);
   }
+
+  // Containers first among the copies, so each copy is held by its own copied container and not by the original
+  // it lands over (livediagram/docs/specs/009-elements/container-shapes.md "Copies hold their own").
+  const ordered = containersFirst(newBoxed);
+  if (ordered !== newBoxed) newBoxed.splice(0, newBoxed.length, ...ordered);
 
   const existingIds = existing ?? new Set(elements.map((e) => e.id));
 

@@ -197,7 +197,7 @@ container; views, the edit-operations membership reports, the lint and the edito
    with the lowest array index, which becomes a root of its tree (`VW24`).
 2. **Geometry otherwise.** Candidates are `frame` and `lane` shapes other than the element itself whose stored box
    holds the element's centre (`boxHoldsPoint`, edges inclusive) and whose area is strictly greater than the
-   element's (`VW23`). The smallest candidate by area wins; equal areas go to the earlier in array order.
+   element's (`VW23`). The smallest candidate by area wins; equal areas go to the latest before the element in array order, else the earliest (`tieHolder`), so a copy over its original holds its own copies.
    `smallestHolder(point, holders)` is that point query alone, the rule `mermaidFromTab` applies (smallest frame
    holding the centre, inclusive, the earlier on a tie); `deriveContainers` passes it only the strictly larger
    candidates, and that guard makes nesting acyclic. Rotation is ignored: centres and boxes are the stored
@@ -758,7 +758,7 @@ the tab and its `rev`.
 | E1   | Empty tab                                      | Header `0 elements`, nothing else; never an error                                                |
 | E2   | Unlabelled element                             | Kind word and ref only                                                                           |
 | E3   | Label with newlines, quotes, `→`, `\|`         | Inside a JSON string; `cellText` in tables and entities                                          |
-| E4   | Overlapping containers                         | Smallest area holding the centre; equal areas, the earlier                                       |
+| E4   | Overlapping containers                         | Smallest area holding the centre; equal areas, the latest before it, else the earliest           |
 | E5   | Element larger than a frame it overlaps        | Not nested (strict area)                                                                         |
 | E6   | Rotated element                                | Centre of the stored box; `layout` prints `r=`                                                   |
 | E7   | Hidden layer                                   | Left out, counted `· n hidden`; arrows to hidden elements counted with them                      |

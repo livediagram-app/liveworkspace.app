@@ -11,6 +11,7 @@ import {
   takesContainerSwitch,
   withContainer,
   withHeldContents,
+  containersFirst,
 } from './containment';
 import { createPinnedArrow, createShape } from './testing/elements';
 import type { Element, ShapeElement } from './element';
@@ -356,5 +357,79 @@ describe('container shapes', () => {
     const frame = box('frame', 'fr', 0, 0, 200, 200);
     const els = [frame, box('square', 'a', 50, 50, 20, 20)];
     expect([...withHeldContents(els, new Set(['fr']), (el) => el.id === 'fr')]).toEqual(['fr']);
+  });
+});
+
+// Owner rework, 2026-12-18: a duplicate or paste lands 24px off its original, the same size, its contents' centres in
+// both; each copy must hold its own copies.
+describe('equal-size containers', () => {
+  const at = (kind: Parameters<typeof createShape>[0], id: string, x: number, w: number) =>
+    box(kind, id, x, x, w, w);
+
+  it.each(['frame', 'lane', 'boundary', 'stack', 'container'] as const)(
+    'a %s copied over its original holds its own copies, the original its own',
+    (kind) => {
+      const c = (id: string, x: number) =>
+        kind === 'container'
+          ? { ...at('square', id, x, 200), container: true }
+          : at(kind, id, x, 200);
+      const original = [c('c', 0), at('square', 'a', 40, 20), at('square', 'b', 80, 20)];
+      const copies = containersFirst([
+        at('square', 'a2', 64, 20),
+        at('square', 'b2', 104, 20),
+        c('c2', 24),
+      ]);
+      const els = [...original, ...copies];
+      const holders = deriveContainers(els);
+      expect([holders.get('a'), holders.get('b')]).toEqual(['c', 'c']);
+      expect([holders.get('a2'), holders.get('b2')]).toEqual(['c2', 'c2']);
+      expect([...containerContents(els, new Set(['c2']))].sort()).toEqual(['a2', 'b2', 'c2']);
+      expect([...withHeldContents(els, new Set(['c']))].sort()).toEqual(['a', 'b', 'c']);
+    },
+  );
+
+  it('holds when the original contents came before their container too', () => {
+    const els = [
+      at('square', 'a', 40, 20),
+      at('frame', 'f', 0, 200),
+      ...containersFirst([at('square', 'a2', 64, 20), at('frame', 'f2', 24, 200)]),
+    ];
+    const holders = deriveContainers(els);
+    expect(holders.get('a')).toBe('f');
+    expect(holders.get('a2')).toBe('f2');
+  });
+
+  it('keeps nesting through a copied pair', () => {
+    const els = [
+      at('frame', 'outer', 0, 400),
+      at('frame', 'inner', 20, 200),
+      at('square', 'a', 40, 20),
+      ...containersFirst([
+        at('frame', 'outer2', 24, 400),
+        at('frame', 'inner2', 44, 200),
+        at('square', 'a2', 64, 20),
+      ]),
+    ];
+    const holders = deriveContainers(els);
+    expect([holders.get('inner'), holders.get('a')]).toEqual(['outer', 'inner']);
+    expect([holders.get('inner2'), holders.get('a2')]).toEqual(['outer2', 'inner2']);
+  });
+
+  it('gives an element before two equal containers that are no copies to the earlier', () => {
+    const els = [at('square', 'a', 40, 20), at('frame', 'f1', 0, 200), at('frame', 'f2', 10, 200)];
+    expect(deriveContainers(els).get('a')).toBe('f1');
+    const later = [
+      at('frame', 'f1', 0, 200),
+      at('frame', 'f2', 10, 200),
+      at('square', 'a', 40, 20),
+    ];
+    expect(deriveContainers(later).get('a')).toBe('f2');
+  });
+
+  it('puts the containers of a batch first, the rest in order, and returns a batch with none as it is', () => {
+    const batch = [at('square', 'a', 0, 20), at('frame', 'f', 0, 200), at('square', 'b', 0, 20)];
+    expect(containersFirst(batch).map((el) => el.id)).toEqual(['f', 'a', 'b']);
+    const plain = [at('square', 'a', 0, 20)];
+    expect(containersFirst(plain)).toBe(plain);
   });
 });

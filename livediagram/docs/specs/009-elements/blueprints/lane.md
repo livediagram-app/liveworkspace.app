@@ -118,7 +118,7 @@ Invariants:
 - **I1:** exactly one gutter edge per alignment pair (nine pairs, five edges).
 - **I2:** a committed `headerSize` lies in `[MIN_GUTTER_PX, span - MIN_GUTTER_PX]` at commit time.
 - **I3:** a container travels with another only when nested in it (its centre inside, its area smaller).
-- **I4:** an element inside several containers belongs to the smallest, the earlier on a tie.
+- **I4:** an element inside several containers belongs to the smallest; on a tie of area, the latest such container before it in the elements (else the earliest), so a duplicated or pasted container over its original holds its own copies (`tieHolder`).
 
 ## Interfaces and contracts
 
