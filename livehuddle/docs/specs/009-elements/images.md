@@ -401,7 +401,7 @@ An agent places the user's own pictures through the API (livehuddle has no MCP s
 
 ## Out of scope
 
-- **EXIF on non-JPEG formats.** PNG / WebP / GIF can technically embed XMP / EXIF chunks too. Only JPEG metadata is stripped, because that's where ~all real-world leaks come from (phone-camera output). Stripping the other formats would require per-format chunk parsers; revisit if a leak case surfaces.
+- **Metadata on every format.** The media service strips PNG, WebP and GIF metadata as it does a JPEG's (liveworkspace/docs/specs/006-media/media.md "Uploads"): eXIf, text and XMP chunks, WebP's EXIF and XMP, GIF comments and XMP, keeping only what draws. A file whose structure doesn't hold is stored as sent.
 - **Image cropping / rotation.** The picker accepts the file as-is. Resize works via the existing canvas handles.
 - **Per-image share links.** The same image can be referenced by multiple documents of the same owner; the document-scoped `GET /api/images/:id?d=<documentId>` read endpoint covers cross-document sharing for visitors holding a share code, without any per-image plumbing.
 - **CDN / image-optimisation.** No shared cache holds an image (its Cache-Control is `private`), and there is no on-the-fly resize / format conversion; the editor's [display copies](#shown-at-the-size-they-are-seen) are made in the browser. Future: Cloudflare Image Resizing or a custom transform Worker.

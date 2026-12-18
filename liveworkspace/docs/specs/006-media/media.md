@@ -19,14 +19,14 @@ The service starts empty. Nothing was carried over from the apps' own image buck
 
 The service holds the **pictures**; each app holds the **documents** and decides who sees what.
 
-| The service (liveworkspace)                                  | The app                                                              |
-| ------------------------------------------------------------ | -------------------------------------------------------------------- |
-| The bytes, in R2, and one row per image                      | The documents, their tabs, and which images each tab places          |
-| Whose each image is: the person who uploaded it              | Who may read a document: its owner, team, share links, tab scope     |
-| Dedupe, the per-person caps, EXIF stripping, the type checks | Placement grants: which documents may serve another person's picture |
-| Which documents, in which apps, place each image             | Reporting those references to the service                            |
-| The daily sweep of images nothing places                     | Serving the bytes to the people it lets in                           |
-| Moving a guest's images to their account on sign-up          | Telling the service when a guest signs up or an account is deleted   |
+| The service (liveworkspace)                                      | The app                                                              |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------- |
+| The bytes, in R2, and one row per image                          | The documents, their tabs, and which images each tab places          |
+| Whose each image is: the person who uploaded it                  | Who may read a document: its owner, team, share links, tab scope     |
+| Dedupe, the per-person caps, metadata stripping, the type checks | Placement grants: which documents may serve another person's picture |
+| Which documents, in which apps, place each image                 | Reporting those references to the service                            |
+| The daily sweep of images nothing places                         | Serving the bytes to the people it lets in                           |
+| Moving a guest's images to their account on sign-up              | Telling the service when a guest signs up or an account is deleted   |
 
 A browser never calls the service. It asks its app, the way it always has (`GET /api/images/<id>?d=`
 on livediagram), and the app checks access exactly as before: the image's owner reads it directly;
@@ -213,7 +213,27 @@ profile (APP2), its Adobe colour transform (APP14) and its Exif Orientation, wri
 one tag, so a phone's portrait photo still stands up (and an editor turns a JPEG without re-encoding it by uploading it again with that tag rewritten: `@liveworkspace/media` orientation.ts, liveplanner's item-types.md "Turning a picture"). The segments between a progressive JPEG's scans go the same
 way, and whatever follows its end of image (a phone's second picture with its own Exif and GPS, a motion photo's
 video) is dropped: only the first picture is shown. A malformed JPEG is refused (`415 malformed_jpeg`) rather than
-stored with what it should have lost. The row's insert repeats both caps inside the statement, so
+stored with what it should have lost.
+
+A PNG, WebP or GIF loses its metadata the same way (Work Tracker 1950), every chunk walked left to right with its
+length checked against the bytes there are, kept chunks copied as they were, never re-encoded:
+
+- **PNG**: its eXIf (Exif with GPS), tEXt, zTXt and iTXt (where XMP lives), tIME and every ancillary chunk it doesn't
+  know go. Every critical chunk stays (IHDR, PLTE, IDAT, IEND), with the ones that change how it looks: tRNS, gAMA,
+  cHRM, sRGB, iCCP, sBIT, cICP, mDCV, cLLI, bKGD, pHYs and APNG's acTL, fcTL and fdAT. The eXIf's Orientation is
+  written back alone, straight after IHDR, as a JPEG's is. Nothing after IEND is kept.
+- **WebP**: an extended file (VP8X first) loses its EXIF, XMP and unknown chunks; VP8X, ICCP, ANIM, ANMF, ALPH, VP8
+  and VP8L stay, the VP8X flags for EXIF and XMP are cleared and the RIFF size is written again. A simple file (one
+  VP8 or VP8L chunk) can carry no metadata. Nothing past the RIFF size is kept.
+- **GIF**: comments and every application extension but the loop count (NETSCAPE2.0, ANIMEXTS1.0) and an ICC
+  profile (ICCRGBG1012) go, XMP's among them; the header, colour tables, graphic controls, plain text and every
+  image stay. Nothing after the trailer is kept.
+
+A PNG, WebP or GIF whose structure doesn't hold (a length past the end, IHDR or VP8X not first, no IEND or trailer)
+is stored as sent, untouched, rather than refused or half rewritten: a browser may still show it, and refusing it
+would turn away a picture that uploaded before. Such a file can keep its metadata. Each walk is linear in the file's
+size; the upload cap's worth of its worst case (a GIF of one-byte sub-blocks, a PNG or WebP of empty chunks) takes
+well under a second of CPU (`image-strip.test.ts`). The row's insert repeats both caps inside the statement, so
 uploads racing each other can't together pass one; a refused insert deletes the bytes it just wrote and
 answers `gallery_full`, or `409 upload_conflict` when there is room again by then.
 

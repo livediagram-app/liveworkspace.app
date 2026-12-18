@@ -440,7 +440,7 @@ your image gallery: list_images lists the pictures you can place`). That keeps t
 
 ## Out of scope
 
-- **EXIF on non-JPEG formats.** PNG / WebP / GIF can technically embed XMP / EXIF chunks too. The media service strips only JPEG metadata, because that's where ~all real-world leaks come from (phone-camera output). Stripping the other formats would require per-format chunk parsers; revisit if a leak case surfaces.
+- **Metadata on every format.** The media service strips PNG, WebP and GIF metadata as it does a JPEG's (liveworkspace/docs/specs/006-media/media.md "Uploads"): eXIf, text and XMP chunks, WebP's EXIF and XMP, GIF comments and XMP, keeping only what draws. A file whose structure doesn't hold is stored as sent.
 - **Editing the file.** The picker accepts the file as-is and the gallery keeps it whole. Remove Background makes a new
   picture rather than changing one ([Remove Background](../../../../liveworkspace/docs/specs/011-workbench/remove-background.md)). An image element crops, masks
   and greys its picture on the element alone ([Picture crop, mask and greyscale](picture-crop-and-mask.md)), and rotates
