@@ -1,9 +1,18 @@
 // @vitest-environment jsdom
 // The footer's Learn button (docs/specs/007-editor/editor-tour.md "Where it appears"): the one way into the tours,
-// left of Tools, named for the most relevant tour on offer, and absent with none. A press opens the shared Learn
-// popover listing every tour on offer; a host that draws its own panel (ownPanel) is started instead.
+// left of Tools, named for the most relevant tour on offer, and absent with none. A press opens Learn
+// (liveworkspace/docs/specs/011-workbench/learn.md) with every tour on offer; a host with lessons of its own (ownPanel)
+// opens it itself.
 import { centreOffsetPx } from '@liveworkspace/icons/centring';
-import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   publishTourOffer,
@@ -19,11 +28,16 @@ import {
   startTourLabel,
   TourOfferButton,
 } from './TourOfferButton';
+import { learnIsOpen, openLearn, resetLearnForTests } from './learn-store';
+import { resetLearnVisitForTests } from './LearnModal';
+import * as host from './LearnHost';
 
 afterEach(() => {
   cleanup();
   act(() => resetTourOffersForTests());
+  act(() => resetLearnForTests());
   resetTourOfferButtonForTests();
+  resetLearnVisitForTests();
 });
 
 const offer = (id: string, name: string, rank: number, start = vi.fn()) => ({
@@ -114,7 +128,7 @@ describe('TourOfferButton', () => {
     expect(Math.abs(off.dx + shift)).toBeLessThanOrEqual(0.1);
   });
 
-  it('lists every tour on offer in the Learn popover, with its length, and starts the one picked', async () => {
+  it('opens Learn with every tour on offer as a lesson, its length measured, and starts the one picked', async () => {
     const start = vi.fn();
     render(<Footer />);
     act(() => {
@@ -126,17 +140,36 @@ describe('TourOfferButton', () => {
     });
     const button = screen.getByRole('button', { name: 'Learn, Start Draw Tour' });
     expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(await screen.findByText('6 steps')).toBeTruthy();
-    expect(screen.getByText('Pages Tour')).toBeTruthy();
-    fireEvent.click(screen.getByText('Draw Tour'));
+    const learn = await screen.findByRole('dialog', { name: 'Learn' });
+    expect(await within(learn).findByText('6 steps')).toBeTruthy();
+    expect(within(learn).getAllByText('Pages Tour').length).toBeGreaterThan(0);
+    fireEvent.click(
+      within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Start: Draw Tour' }),
+    );
     expect(start).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('starts a host that draws its own panel on a press, and stays to be pressed again', () => {
-    const start = vi.fn();
+  it('lists a taken tour as done, without it naming the button', async () => {
+    render(<Footer />);
+    act(() => {
+      publishTourOffer('draw', offer('draw', 'Draw', TOUR_OFFER_RANK.mode));
+      publishTourOffer('pages', {
+        ...offer('pages', 'Pages', TOUR_OFFER_RANK.element),
+        taken: true,
+      });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Learn, Start Draw Tour' }));
+    const learn = await screen.findByRole('dialog', { name: 'Learn' });
+    expect(within(learn).getByRole('button', { name: 'Again: Pages Tour' })).toBeTruthy();
+  });
+
+  it('lets a host with lessons of its own open Learn, and a second press close it', () => {
+    const start = vi.fn(openLearn);
     render(<Footer />);
     act(() =>
       publishTourOffer('draw', {
@@ -145,10 +178,23 @@ describe('TourOfferButton', () => {
       }),
     );
     const button = screen.getByRole('button', { name: 'Learn, Start Draw Tour' });
-    expect(button.hasAttribute('aria-expanded')).toBe(false);
     fireEvent.click(button);
+    expect(start).toHaveBeenCalledOnce();
+    expect(learnIsOpen()).toBe(true);
     fireEvent.click(button);
-    expect(start).toHaveBeenCalledTimes(2);
+    expect(start).toHaveBeenCalledOnce();
+    expect(learnIsOpen()).toBe(false);
+  });
+
+  it('starts loading Learn as the button is pointed at or focused, once', async () => {
+    render(<Footer />);
+    act(() => publishTourOffer('draw', offer('draw', 'Draw', TOUR_OFFER_RANK.mode)));
+    const button = screen.getByRole('button', { name: 'Learn, Start Draw Tour' });
+    const loading = host.preloadLearn();
+    fireEvent.pointerEnter(button);
+    fireEvent.focus(button);
+    expect(host.preloadLearn()).toBe(loading);
+    expect(typeof (await loading).LearnModal).toBe('function');
   });
 
   it('keeps its name but drops its words where its neighbours drop theirs', () => {
