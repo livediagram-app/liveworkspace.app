@@ -58,7 +58,8 @@ export function createPreviewGalleryTab({
     // The search over every group's items, in rank order.
     search: (query: string, items: readonly T[]) => T[];
     // The editor's cards for a list of items (a PreviewCardGrid of PreviewCards), told when one is pointed at.
-    renderCards: (items: T[], onHover: (item: T | null) => void) => ReactNode;
+    // `sizing`: drawn unseen to size the pane, so laid out plainly (no card `wide`).
+    renderCards: (items: T[], onHover: (item: T | null) => void, sizing?: boolean) => ReactNode;
     // What the footer says of the pointed-at item: its name and what it does.
     footerItem: (item: T) => { name: string; text: ReactNode; shortcut?: string | undefined };
     searchInput: {
@@ -87,7 +88,9 @@ export function createPreviewGalleryTab({
       groups
         .map((g) => ({ group: g, items: items.filter((t) => groupOf(t) === g) }))
         .filter((g) => g.items.length > 0);
-    const renderItems = (items: T[]): ReactNode => {
+    const renderItems = (items: T[], sizing = false): ReactNode => {
+      // A group drawn unseen to size the pane is its cards alone; only a search's hits come in labelled groups.
+      if (sizing) return renderCards(items, setHovered, true);
       if (!searching || groups.length < 2) return renderCards(items, setHovered);
       return (
         <div className="flex flex-col gap-3">
@@ -110,7 +113,7 @@ export function createPreviewGalleryTab({
           categories={categories}
           openId={open}
           onOpen={onGroup}
-          tall
+          gallery
           search={(q) =>
             search(
               q,
@@ -142,15 +145,23 @@ export function createPreviewGalleryTab({
   return { PreviewGalleryTab };
 }
 
-/** The cards of a preview gallery: two across, at every width the flyout takes. */
+/** The cards of a preview gallery: two across, at every width the flyout takes. A wide card (a strip of a diagram)
+ *  takes a row of its own, and the next two narrow cards pair up beside each other rather than leave a gap. */
 export function PreviewCardGrid({ children }: { children: ReactNode }) {
   // pt-1: room under the pane's sticky heading for a card lifting on hover, so its top edge is never cut.
-  return <ul className="grid grid-cols-2 gap-2 pt-1">{children}</ul>;
+  // Its rows share what height the pane has (auto-rows-fr, flex-1 in a gallery's pane), so a group shorter than the
+  // pane stretches its cards to its foot rather than leave a blank under them.
+  return (
+    <ul className="grid flex-1 grid-flow-row-dense auto-rows-fr grid-cols-2 gap-2 pt-1">
+      {children}
+    </ul>
+  );
 }
 
-/** A preview card's picture plate: a scrap of the canvas (`paper`), the picture fitted inside it. */
+/** A preview card's picture plate: a scrap of the canvas (`paper`), the picture fitted inside it (absolutely, so it
+ *  fills a plate stretched taller than its least). */
 export const PREVIEW_PLATE_CLASS =
-  'relative flex h-[104px] w-full items-center justify-center overflow-hidden rounded-lg ring-1 ring-inset ring-slate-900/5 dark:ring-white/10';
+  'relative flex min-h-[136px] flex-1 w-full items-center justify-center overflow-hidden rounded-lg ring-1 ring-inset ring-slate-900/5 max-sm:min-h-[112px] dark:ring-white/10';
 
 /** One card of a preview gallery: the picture of what it places on a scrap of the canvas, its name with its key and
  *  one line under it, pressed while `active` (armed). The button's own props (its press, drag, names and the
@@ -164,6 +175,7 @@ export function PreviewCard({
   active,
   disabled = false,
   index = 0,
+  wide = false,
   ...button
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'name'> & {
   // The picture: the editor's drawing of exactly what the card places.
@@ -177,10 +189,14 @@ export function PreviewCard({
   disabled?: boolean;
   // Its place in the list, for the cards' cascade in.
   index?: number;
+  // A picture much wider than tall (a row of chevrons, a timeline): the card takes the row, so it reads at twice the
+  // size.
+  wide?: boolean;
 }) {
   return (
     <li
-      className="stagger-enter flex animate-fade-in"
+      data-wide={wide || undefined}
+      className={`stagger-enter flex animate-fade-in${wide ? ' col-span-2' : ''}`}
       style={{ '--stagger-i': index } as CSSProperties}
     >
       <button

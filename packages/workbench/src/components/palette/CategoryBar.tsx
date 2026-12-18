@@ -50,8 +50,10 @@ const GRID_PX = 416;
 const CARDS_PX = 576;
 const CARD_COLUMN_PX = 304;
 const RAIL_PX = 600;
+const PREVIEWS_PX = 720;
 const WIDTH_CLASS: Readonly<Record<number, string>> = {
   [RAIL_PX]: 'w-[37.5rem]',
+  [PREVIEWS_PX]: 'w-[45rem]',
   [GRID_PX]: 'w-[26rem]',
   [CARDS_PX]: 'w-[36rem]',
   [CARD_COLUMN_PX]: 'w-[19rem]',
@@ -60,6 +62,10 @@ const WIDTH_CLASS: Readonly<Record<number, string>> = {
 /** A gallery's flyout width (the Shapes category, docs/specs/008-canvas/canvas-and-palette.md "Shapes category"): a
  *  catalogue whose browse has one group a side, so no rail, as wide as a grid of picture tiles. */
 export const GALLERY_FLYOUT_PX = GRID_PX;
+
+/** A gallery of previews' flyout width (livediagram's Diagrams, Work Tracker 1922): the two panes, wider than a
+ *  catalogue's so its cards' pictures are big enough to read their labels. */
+export const PREVIEW_GALLERY_FLYOUT_PX = PREVIEWS_PX;
 
 /** The bar's Shapes category as its gallery (`content`, ShapesCategoryTab) rather than its tiles, at the gallery's
  *  width. Its tiles stay the category's everywhere else (the strip, Search). */

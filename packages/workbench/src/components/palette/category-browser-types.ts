@@ -12,7 +12,8 @@ export type CategoryBrowserProps<T> = {
   root: string;
   categories: BrowserCategory<T>[];
   search: (query: string) => T[];
-  renderItems: (items: T[]) => ReactNode;
+  // `sizing`: drawn unseen to size a gallery's pane (PaletteCategoryRail).
+  renderItems: (items: T[], sizing?: boolean) => ReactNode;
   query: string;
   onQueryChange: (query: string) => void;
   searchInput: {
@@ -37,9 +38,9 @@ export type CategoryBrowserProps<T> = {
   // browse keeps its own. `onOpen` hears every change of group.
   openId?: string | null;
   onOpen?: (id: string) => void;
-  // The rail's taller pane (PaletteCategoryRail `tall`), for entries bigger than a glyph: the Diagrams gallery's
-  // preview cards, two rows of which fit without a scroll.
-  tall?: boolean;
+  // A preview gallery's pane (PaletteCategoryRail `gallery`), for entries bigger than a glyph: the Diagrams gallery's
+  // cards. It hugs its tallest group, up to the room its flyout has.
+  gallery?: boolean;
 };
 
 /** The editor's browse component, generic over what its groups hold. */

@@ -43,7 +43,7 @@ function FakeBrowser<T>(props: CategoryBrowserProps<T>) {
   const open = props.categories.find((c) => c.id === props.openId) ?? props.categories[0];
   const items = q ? props.search(q) : (open?.items ?? []);
   return (
-    <div data-open={open?.id} data-tall={String(!!props.tall)} data-things={props.things}>
+    <div data-open={open?.id} data-gallery={String(!!props.gallery)} data-things={props.things}>
       {props.categories.map((c) => (
         <button key={c.id} type="button" onClick={() => props.onOpen?.(c.id)}>
           {`group ${c.label}`}
@@ -56,6 +56,12 @@ function FakeBrowser<T>(props: CategoryBrowserProps<T>) {
       />
       <div data-matches={q ? JSON.stringify(props.matchGroups?.(items)) : ''} />
       <div data-items="">{props.renderItems(items)}</div>
+      {/* The rail's unseen sizers, each group drawn for size. */}
+      {props.categories.map((c) => (
+        <div key={c.id} data-sizer={c.id} aria-hidden>
+          {props.renderItems(c.items, true)}
+        </div>
+      ))}
     </div>
   );
 }
@@ -73,12 +79,13 @@ function show(group = 'structures', onGroup = vi.fn(), groups = GROUPS) {
       group={group}
       onGroup={onGroup}
       search={search}
-      renderCards={(items, onHover) => (
+      renderCards={(items, onHover, sizing) => (
         <PreviewCardGrid>
           {items.map((t, i) => (
             <PreviewCard
               key={t.id}
               index={i}
+              wide={t.id === 'sankey' && !sizing}
               preview={<img alt="" src={`data:${t.id}`} />}
               paper="#fafaf9"
               name={t.label}
@@ -110,10 +117,10 @@ const cards = () =>
   );
 
 describe('the preview gallery', () => {
-  it('opens the host’s group in a tall pane, its cards two across on their canvas', () => {
+  it('opens the host’s group in a gallery’s pane, its cards two across on their canvas', () => {
     show('process');
     expect(document.querySelector('[data-open]')?.getAttribute('data-open')).toBe('process');
-    expect(document.querySelector('[data-tall]')?.getAttribute('data-tall')).toBe('true');
+    expect(document.querySelector('[data-gallery]')?.getAttribute('data-gallery')).toBe('true');
     expect(cards()).toEqual(['Sankey', 'Funnel']);
     expect(document.querySelector('ul')?.className).toContain('grid-cols-2');
     const plate = document.querySelector<HTMLElement>('[data-preview-card] > span');
@@ -193,5 +200,18 @@ describe('the preview gallery', () => {
     expect(off!.className).toContain('cursor-not-allowed');
     expect(on!.querySelector('kbd')?.textContent).toBe('M');
     expect(off!.querySelector('kbd')).toBeNull();
+  });
+
+  it('gives a wide card the row, and draws each group plainly for the pane’s size, its hits never grouped', () => {
+    show('process');
+    const wide = document.querySelector('[data-items] li[data-wide]');
+    expect(wide?.textContent).toContain('Sankey');
+    expect(wide?.className).toContain('col-span-2');
+    expect(document.querySelector('[data-items] ul')?.className).toContain('grid-flow-row-dense');
+    fireEvent.change(screen.getByLabelText('Search diagrams'), { target: { value: 'f' } });
+    const sizer = document.querySelector('[data-sizer="process"]')!;
+    expect(sizer.querySelector('[data-result-group]')).toBeNull();
+    expect(sizer.querySelector('li[data-wide]')).toBeNull();
+    expect(sizer.querySelectorAll('[data-preview-card]')).toHaveLength(2);
   });
 });
