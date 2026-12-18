@@ -37,6 +37,7 @@ import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { withD1OutageWatch } from './d1-outage.ts';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
 import { sweepIdleGuests } from './guest-sweep.ts';
+import { sweepExpired } from './expired-sweep.ts';
 import {
   AUTHORIZE_PATH,
   GUEST_PATH,
@@ -346,7 +347,7 @@ const worker = {
   // ("Onboarding emails"); team invitations' reminders, after those nobody answered expire ("Reminders and expiry");
   // and the warning to owners of API tokens that expire within a week, once per token ("API tokens"). In the 09:17 UTC
   // run only: the settings and profiles of guests who can never come back are deleted ("Guests who never come
-  // back").
+  // back"), and so are sessions, tokens, codes and invitations past their time ("What has expired is deleted").
   // Each step is isolated (`step`): one that throws is logged and the run goes on to the next.
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     const now = Date.now();
@@ -456,6 +457,12 @@ const worker = {
     await step('idle guests', async () => {
       const guests = await sweepIdleGuests(env.AUTH_DB);
       if (guests > 0) console.info('[guests] idle guests swept', guests);
+    });
+    // Sessions, tokens, codes and invitations past their time (src/expired-sweep.ts).
+    await step('expired', async () => {
+      const swept = await sweepExpired(env.AUTH_DB, now);
+      if (Object.values(swept).some((n) => n > 0))
+        console.info('[accounts] expired swept', JSON.stringify(swept));
     });
   },
 } satisfies ExportedHandler<Env>;
