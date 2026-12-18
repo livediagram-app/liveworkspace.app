@@ -177,6 +177,52 @@ describe('a card deleted for good', () => {
     expect(stored.has('one')).toBe(false);
   });
 
+  // The verifier's case (PR 2823): on a plan that already reported, a card made, given a picture, trashed and deleted
+  // within seconds leaves the plan's set as it was; the upload's claim still owes a report.
+  it('clears the upload’s claim on a plan that already reported, though its set is unchanged', async () => {
+    const p = plan();
+    p.upload('first');
+    p.card('a', { attachments: [pic('first')] });
+    await p.flush();
+    const before = syncs.length;
+    p.upload('quick');
+    p.card('b', { attachments: [pic('quick')] });
+    p.edit('b', { attachments: [pic('quick')], status: 'trash' });
+    p.remove('b');
+    await p.flush();
+    expect(syncs.slice(before)).toEqual([[{ document: PLAN, images: ['first'] }]]);
+    expect(usedIn('quick')).toEqual([]);
+    expect(await p.afterGrace()).toMatchObject({ released: 1 });
+    expect(stored.has('quick')).toBe(false);
+    // Reported, it owes nothing more: the next drain sends nothing.
+    p.edit('a', { attachments: [pic('first')], title: 'Renamed' });
+    await p.flush();
+    expect(syncs.length).toBe(before + 1);
+  });
+
+  it('asks again after the next report when a release is kept for a reference the plan no longer holds', async () => {
+    const p = plan();
+    p.upload('first');
+    p.card('a', { attachments: [pic('first')] });
+    await p.flush();
+    p.upload('quick');
+    p.card('b', { attachments: [pic('quick')] });
+    p.remove('b');
+    // As before the owed report: the drain that started the grace sent nothing, so the claim stands.
+    p.sql.exec('UPDATE media_refs SET owed = 0');
+    p.sql.exec('DELETE FROM outbox');
+    p.sql.exec(`UPDATE image_releases SET due_at = ${Date.now()}`);
+    expect(await p.afterGrace()).toMatchObject({ released: 0, rechecked: 1 });
+    expect(p.sql.prepare('SELECT image_id, due_at, attempts FROM image_releases').all()).toEqual([
+      { image_id: 'quick', due_at: null, attempts: 1 },
+    ]);
+    // The report it owed clears the claim, and the release asked a grace later lands.
+    await p.flush();
+    expect(usedIn('quick')).toEqual([]);
+    expect(await p.afterGrace()).toMatchObject({ released: 1 });
+    expect(stored.has('quick')).toBe(false);
+  });
+
   it('keeps a picture another card holds, used once', async () => {
     const p = plan();
     p.upload('shared');
@@ -200,7 +246,10 @@ describe('a card deleted for good', () => {
     await p.flush();
     p.remove('a');
     await p.flush();
-    expect(await p.afterGrace()).toMatchObject({ released: 0, kept: 1 });
+    // Kept for the other plan's reference: asked again after the next report, and kept again.
+    expect(await p.afterGrace()).toMatchObject({ released: 0, rechecked: 1 });
+    await p.flush();
+    expect(await p.afterGrace()).toMatchObject({ released: 0, rechecked: 1 });
     expect(stored.has('one')).toBe(true);
   });
 

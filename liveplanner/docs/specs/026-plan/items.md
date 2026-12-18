@@ -262,7 +262,9 @@ pictures uploaded before are counted.
   at once (below), so a plan holding a grant that has never reported sends its set even when it is empty: a card
   made, given a picture, trashed and deleted for good before the plan's first report lands leaves no claim behind
   that would keep the picture "used in" the plan and stop its release. A purged plan that never reported tells the
-  service it holds none on the same ground.
+  service it holds none on the same ground. The same holds on a plan that has reported: each upload's grant owes the
+  plan its next report (`media_refs.owed`), sent even when the set comes out as it was (a card made, given a picture,
+  trashed and deleted between two reports), so the upload's claim never outlives the card.
 - **Pictures left behind before this** (Work Tracker 1904). Each plan holding a grant sends a fresh report once,
   on its first wake after this ships (schema step 51), and with it notes for release every picture it holds a grant
   for, uploaded over an hour before, that none of its cards (the Trash included) or Form tabs holds. Each then waits
@@ -327,8 +329,10 @@ card deleted for good.
   puts the picture back on a card waits until the answer is in (at most 5 seconds; a slower answer counts as a
   failure, and the plan asks nothing more until its next wake), so the service never deletes a picture a card holds
   again.
-- **Kept is final, failures retry.** An answer either way ends the wait; a release the service can't answer tries
-  again a minute later, doubling to an hour, and gives up after 12 tries. The daily sweep stays the backstop for
+- **Kept is final, failures retry.** An answer either way ends the wait, but one: kept because a reference names it
+  (the plan holding it no more, so the reference may be this plan's own claim, which only its report takes away), the
+  plan owes a report and the row waits for it, asked again a grace after, up to 12 tries in all (Work Tracker 1904).
+  A release the service can't answer tries again a minute later, doubling to an hour, and gives up after 12 tries. The daily sweep stays the backstop for
   anything kept. At most 20 releases are asked a wake.
 - **Offline plans** release nothing: the server holds no record of them, and their pictures were uploaded for
   no plan.

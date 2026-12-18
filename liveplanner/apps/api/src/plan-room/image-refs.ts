@@ -177,6 +177,38 @@ export const LEFT_BEHIND_KEY = 'left-behind';
 // A grant younger than this is never noted as left behind: its card write may still be on its way.
 export const LEFT_BEHIND_AGE_MS = 60 * 60 * 1000;
 
+// A grant recorded (an upload for the plan, which claims its picture at the service at once, or the same picture
+// uploaded again, which claims it again) owes the plan a report even when its set comes out unchanged: a card made,
+// given the picture, trashed and deleted between two reports leaves the set as it was, and without a report the claim
+// would stay, keeping the picture "used in" the plan and its release refused (Work Tracker 1904). `owed` counts the
+// grants since the last report; the report that lands takes off what it read.
+const OWE_REPORT = (row: 'NEW') => `
+  UPDATE media_refs SET owed = owed + 1 WHERE plan_id = ${row}.plan_id;
+  DELETE FROM outbox WHERE plan_id = ${row}.plan_id AND kind = 'images' AND key = '';
+  INSERT INTO outbox (plan_id, kind, key) VALUES (${row}.plan_id, 'images', '');`;
+const GRANT_OWES_REPORT_SCHEMA = `
+CREATE TRIGGER IF NOT EXISTS media_refs_owed_grant_insert AFTER INSERT ON card_image_grants
+BEGIN ${OWE_REPORT('NEW')}
+END;
+CREATE TRIGGER IF NOT EXISTS media_refs_owed_grant_update AFTER UPDATE OF created_at ON card_image_grants
+BEGIN ${OWE_REPORT('NEW')}
+END;
+`;
+
+/** The plan owes the media service a report (a release it asked was refused while the plan holds the picture no
+ *  more: its claim may still stand), so the next drain sends one even when its set is unchanged. */
+export async function oweImageReport(env: Pick<PlanEnv, 'PLAN_DB'>, planId: string): Promise<void> {
+  await env.PLAN_DB.batch([
+    env.PLAN_DB.prepare('UPDATE media_refs SET owed = owed + 1 WHERE plan_id = ?').bind(planId),
+    env.PLAN_DB.prepare(
+      "DELETE FROM outbox WHERE plan_id = ? AND kind = 'images' AND key = ''",
+    ).bind(planId),
+    env.PLAN_DB.prepare("INSERT INTO outbox (plan_id, kind, key) VALUES (?, 'images', '')").bind(
+      planId,
+    ),
+  ]);
+}
+
 // Schema step 51: a fresh report for a plan holding a grant (its first, owed, now sends), with the tidy below. Asks
 // before its ALTER, so it is safe however far a room got.
 export function imageRefsHeldStep(
@@ -188,6 +220,8 @@ export function imageRefsHeldStep(
       .map((c) => String(c.name)),
   );
   if (!have.has('held')) exec("ALTER TABLE media_refs ADD COLUMN held TEXT NOT NULL DEFAULT '[]'");
+  if (!have.has('owed')) exec('ALTER TABLE media_refs ADD COLUMN owed INTEGER NOT NULL DEFAULT 0');
+  exec(GRANT_OWES_REPORT_SCHEMA);
   exec(`INSERT OR IGNORE INTO outbox (plan_id, kind, key)
           SELECT plan_id, 'images', '${LEFT_BEHIND_KEY}' FROM card_image_grants LIMIT 1`);
 }
@@ -237,10 +271,10 @@ export const { scanSnapshotImages, keptSnapshotImageIds } = createSnapshotImageR
 async function lastSent(
   env: PlanEnv,
   planId: string,
-): Promise<{ images: string; held: string } | null> {
-  return env.PLAN_DB.prepare('SELECT images, held FROM media_refs WHERE plan_id = ?')
+): Promise<{ images: string; held: string; owed: number } | null> {
+  return env.PLAN_DB.prepare('SELECT images, held, owed FROM media_refs WHERE plan_id = ?')
     .bind(planId)
-    .first<{ images: string; held: string }>();
+    .first<{ images: string; held: string; owed: number }>();
 }
 
 // Report the plan's set when it changed since the last report. Answers whether it sent one. Without the media
@@ -263,7 +297,8 @@ export async function pushImageRefs(env: PlanEnv, planId: string): Promise<boole
   const beforeImages = before?.images ?? (await neverSent(env, planId));
   const beforeHeld = before?.held ?? '[]';
   // Never sent and nothing to say: a plan that never held a picture tells the service nothing.
-  if (set === beforeImages && heldSet === beforeHeld) return false;
+  const owed = before?.owed ?? 0;
+  if (set === beforeImages && heldSet === beforeHeld && owed === 0) return false;
   if (images.length + held.length > MEDIA_REFS_SYNC_MAX) {
     // Past what one sync carries for a plan. Sending part of the set would drop the rest's references, so it
     // sends nothing: the service keeps what it last had for the plan, and each upload's own claim, and the sweep
@@ -283,10 +318,11 @@ export async function pushImageRefs(env: PlanEnv, planId: string): Promise<boole
   const sent = await media.syncRefs({ documents: reports });
   if (!sent.ok) throw new Error(`media refs sync failed: ${sent.status}`);
   await env.PLAN_DB.prepare(
-    `INSERT INTO media_refs (plan_id, images, held) VALUES (?, ?, ?)
-       ON CONFLICT (plan_id) DO UPDATE SET images = excluded.images, held = excluded.held`,
+    `INSERT INTO media_refs (plan_id, images, held) VALUES (?1, ?2, ?3)
+       ON CONFLICT (plan_id) DO UPDATE SET images = excluded.images, held = excluded.held,
+         owed = MAX(media_refs.owed - ?4, 0)`,
   )
-    .bind(planId, set, heldSet)
+    .bind(planId, set, heldSet, owed)
     .run();
   return true;
 }
