@@ -27,6 +27,7 @@ export function LayoutBar({
   className = '',
   style,
   marker,
+  before = null,
 }: {
   editing: boolean;
   /** The layout is the default: Reset has nothing to put back. */
@@ -51,6 +52,8 @@ export function LayoutBar({
   style?: CSSProperties;
   /** The row's data attribute, as tests and styles find it (`data-home-layout-bar`, `data-space-layout-bar`). */
   marker: string;
+  /** Drawn first, left of the controls and outside their Layout group (the editors' panel's New <Kind>). */
+  before?: ReactNode;
 }) {
   const hintId = useId();
   const bar = useRef<HTMLDivElement>(null);
@@ -107,32 +110,37 @@ export function LayoutBar({
   );
   const marked = { [marker]: '' };
 
-  if (inBar)
-    return createPortal(
-      <div
-        ref={bar}
-        role="group"
-        aria-label="Layout"
-        aria-describedby={editing ? hintId : undefined}
-        data-layout-in-tabs=""
-        className="flex min-w-0 items-center gap-2"
-        {...marked}
-      >
-        {controls}
-      </div>,
-      slot,
-    );
-  return (
+  const group = (classes: string, extra?: Record<string, string>) => (
     <div
       ref={bar}
       role="group"
       aria-label="Layout"
       aria-describedby={editing ? hintId : undefined}
-      className={`flex-wrap items-center justify-end gap-2 ${className}`}
-      style={style}
+      className={classes}
+      style={inBar ? undefined : style}
+      {...extra}
       {...marked}
     >
       {controls}
     </div>
+  );
+  if (inBar)
+    return createPortal(
+      // One portal, so what goes `before` always stands left of the controls, whichever mounted first; the same
+      // wrapper with it or without, so the controls are never remounted as it comes and goes.
+      <div className="flex min-w-0 items-center gap-1">
+        {before}
+        {group('flex min-w-0 items-center gap-2', { 'data-layout-in-tabs': '' })}
+      </div>,
+      slot,
+    );
+  const row = group(`flex-wrap items-center justify-end gap-2 ${className}`);
+  return before ? (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {before}
+      {row}
+    </div>
+  ) : (
+    row
   );
 }

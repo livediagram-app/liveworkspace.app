@@ -128,6 +128,8 @@ export type ExplorerPanelProps = {
   /** Other people's names and Google pictures, as on the Explorer page (`createExplorerAccounts` over the app's
    *  router with the person's token): the Inbox's and history's avatars then show pictures. Without it, initials. */
   accounts?: ExplorerAccounts | null;
+  /** The editor offers a New (its ⋯ menu's New <Kind>): the header's New <Kind> stands left of Edit Widgets. */
+  canCreate?: boolean;
 } & LibraryHostProps;
 
 export function ExplorerPanel({
@@ -206,6 +208,7 @@ function PanelInner({
   open = false,
   notice,
   footer,
+  canCreate = true,
 }: Omit<ExplorerPanelProps, keyof LibraryHostProps | 'teamsHost' | 'teams' | 'thisBrowser'>) {
   const { teams } = useTeams();
   const driveMarks = useDriveMarks(drive);
@@ -308,6 +311,7 @@ function PanelInner({
               currentId={openId}
               notice={notice}
               sheet={sheet}
+              canCreate={canCreate}
             />
           </div>
           <div data-explorer-panel-foot="" className="flex min-w-0 items-center">

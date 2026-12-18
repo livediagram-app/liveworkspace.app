@@ -149,7 +149,7 @@ function ExplorerImpl({
         // On a phone it opens as a sheet: edge to edge, down to the tab bar.
         popoverSheet={sheet}
         onMoveTo={NO_MOVE}
-        // The panel's Edit Widgets stands first, in its slot. A phone's sheet drops the ⋯ menu: every entry is a tap away
+        // The panel's New <Kind> and Edit Widgets stand first, in its slot. A phone's sheet drops the ⋯ menu: every entry is a tap away
         // there already.
         headerActions={
           <>
@@ -196,6 +196,8 @@ function ExplorerImpl({
           }
           // Create a Space, or Start a Meeting (variant 'meeting', docs/specs/012-collaboration/meetings.md), which
           // always goes through /new?as=meeting.
+          // New <Kind> left of Edit Widgets, where this editor offers a New (as its ⋯ menu's).
+          canCreate={Boolean(onNewDocument)}
           onCreate={(placement, _app, variant) =>
             onNewDocument && !variant && !placement.folderId && !placement.teamId
               ? onNewDocument()
