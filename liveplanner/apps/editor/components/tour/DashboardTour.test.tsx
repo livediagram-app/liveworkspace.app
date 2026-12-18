@@ -222,13 +222,19 @@ describe('Dashboard Show Me: Layout View', () => {
 });
 
 // docs/specs/026-plan/plan-tour.md "Starting a tour": the footer's Start Tour opens a start panel first.
-describe('Dashboards tour start panel', () => {
+describe('Dashboards tour stage', () => {
   function Stage({ layout }: { layout: DashboardLayout }) {
     const { tour } = useDashboardTour(false);
     return (
       <>
-        <button type="button" onClick={() => tour.start(true)}>
-          Footer Start
+        <button
+          type="button"
+          onClick={() => {
+            tour.start();
+            tour.begin();
+          }}
+        >
+          Learn Start
         </button>
         <button type="button" onClick={() => tour.start()}>
           Show Me Start
@@ -238,31 +244,16 @@ describe('Dashboards tour start panel', () => {
     );
   }
 
-  it('shows the start panel before the grid, then Show the Grid runs Layout View', async () => {
+  it('runs Layout View straight from its lesson in Learn, counting the start', async () => {
     const layout = held();
     drawPage(layout);
     render(<Stage layout={layout} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Footer Start' }));
-    const panel = screen.getByRole('region', { name: 'Dashboards Tour' });
-    expect(panel.textContent).toContain('Layout View');
-    expect(document.querySelector('[data-layout-span]')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Show the Grid' }));
+    expect(screen.queryByRole('region', { name: 'Layout View' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Learn Start' }));
     await settle();
     expect(track).toHaveBeenCalledWith('UI', 'Started', 'DashboardTour');
-    expect(screen.queryByRole('region', { name: 'Dashboards Tour' })).toBeNull();
     expect(screen.getByRole('region', { name: 'Layout View' })).toBeTruthy();
     expect(document.querySelector('[data-layout-span]')).not.toBeNull();
-  });
-
-  it('closes on Not Now, with nothing started', () => {
-    const layout = held();
-    drawPage(layout);
-    render(<Stage layout={layout} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Footer Start' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Not Now Dashboards Tour' }));
-    expect(screen.queryByRole('region', { name: 'Dashboards Tour' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Layout View' })).toBeNull();
-    expect(track).not.toHaveBeenCalledWith('UI', 'Started', 'DashboardTour');
   });
 
   it('goes straight to the grid for Show Me', async () => {

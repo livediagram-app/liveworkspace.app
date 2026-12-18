@@ -44,7 +44,7 @@ describe('ChromeControls order', () => {
     render(<Bar />);
     act(() => publishTourOffer('draw', { id: 'draw', name: 'Draw', rank: 1, start: () => {} }));
     const order = controls();
-    expect(order[0]).toBe('Learn, Start Draw Tour');
+    expect(order[0]).toBe('Learn');
     expect(order[1]).toBe('Tools');
     expect(order.indexOf('Settings')).toBeGreaterThan(1);
     expect(order).not.toContain('Search');

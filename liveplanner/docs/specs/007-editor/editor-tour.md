@@ -8,7 +8,7 @@ Settings' **Getting Started** category.
 
 ## Where it appears
 
-**The button reads Learn** in every app (owner, 2026-11-16), whichever tour it offers: it has no hover card; the tour's own name ("Start Draw Tour", "Watch It Built") is in its accessible name, "Learn, <tour name>". Icon only on a phone, as before.
+**The button reads Learn** in every app (owner, 2026-11-16), whichever tour it offers: it has no hover card, and its accessible name is "Learn", for what it opens (the curriculum modal, Work Tracker 1938). Icon only on a phone, as before.
 
 The same way in as livediagram's ([Editor tour](../../../../livediagram/docs/specs/007-editor/editor-tour.md) "Where
 it appears"), with liveplanner's tours on it:
