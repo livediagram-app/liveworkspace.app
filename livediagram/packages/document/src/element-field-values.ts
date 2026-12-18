@@ -13,6 +13,7 @@ import { CARD_MEDIA } from '@liveworkspace/element-model/card';
 import { CHIP_LOOKS } from '@liveworkspace/element-model/chip';
 import { PYRAMID_VARIANTS } from '@liveworkspace/element-model/concept';
 import { FONTS } from '@liveworkspace/model-core/fonts';
+import { ICON_MODES } from '@liveworkspace/model-core/icon-mode';
 import { ICON_WEIGHTS } from '@liveworkspace/model-core/icon-weight';
 import { STACK_ALIGNS, STACK_DIRECTIONS } from '@liveworkspace/element-model/stack';
 
@@ -43,6 +44,8 @@ export const ELEMENT_FIELD_VALUES: Readonly<Record<string, readonly string[]>> =
   sequenceAnim: ['play'],
   // A line-art icon's stroke (icon-weight.ts): an icon's strokeWidth is not its weight.
   iconWeight: ICON_WEIGHTS,
+  // Whether an Icons glyph acts as a shape (icon-mode.ts).
+  iconMode: ICON_MODES,
   // The editor's faces (fonts.ts): a family name ("serif", "Georgia") drew in the tab's font in silence.
   font: FONTS.map((f) => f.id),
 };

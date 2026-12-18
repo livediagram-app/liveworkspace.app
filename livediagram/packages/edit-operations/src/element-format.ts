@@ -163,7 +163,7 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
       ['flowchartId', 'flowDirection', 'flowLaneId'],
     ]),
   ),
-  icon: ['iconSize', 'iconWeight'],
+  icon: ['iconSize', 'iconWeight', 'iconMode'],
   sticker: ['stickerId'],
   estimate: ['estimateScale'],
   // Retired furniture (docs/specs/009-elements/retired-elements.md) still reads with its stored facing, and a

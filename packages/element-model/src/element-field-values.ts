@@ -15,6 +15,7 @@ import { CARD_MEDIA } from './card';
 import { CHIP_LOOKS } from './chip';
 import { PYRAMID_VARIANTS } from './concept';
 import { FONTS } from '@liveworkspace/model-core/fonts';
+import { ICON_MODES } from '@liveworkspace/model-core/icon-mode';
 import { ICON_WEIGHTS } from '@liveworkspace/model-core/icon-weight';
 import { STACK_ALIGNS, STACK_DIRECTIONS } from './stack';
 
@@ -41,6 +42,8 @@ export const ELEMENT_FIELD_VALUES: Readonly<Record<string, readonly string[]>> =
   stackAlign: STACK_ALIGNS,
   // A line-art icon's stroke (icon-weight.ts): an icon's strokeWidth is not its weight.
   iconWeight: ICON_WEIGHTS,
+  // Whether an Icons glyph acts as a shape (icon-mode.ts).
+  iconMode: ICON_MODES,
   // The editor's faces (fonts.ts): a family name ("serif", "Georgia") drew in the tab's font in silence.
   font: FONTS.map((f) => f.id),
 };

@@ -4452,6 +4452,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "IconMode": {
+    "enum": [
+      "icon",
+      "shape"
+    ],
+    "type": "string"
+  },
   "IconPosition": {
     "enum": [
       "left",
@@ -7227,6 +7234,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "iconId": {
         "type": "string"
+      },
+      "iconMode": {
+        "$ref": "#/components/schemas/IconMode"
       },
       "iconPosition": {
         "$ref": "#/components/schemas/IconPosition"

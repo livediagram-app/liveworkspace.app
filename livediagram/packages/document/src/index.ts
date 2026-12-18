@@ -560,3 +560,7 @@ export {
   isImageFaceArea,
   type ImageFaceArea,
 } from '@liveworkspace/element-model/image-frame';
+
+// Whether an Icons glyph acts as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape").
+export * from '@liveworkspace/model-core/icon-mode';
+export * from '@liveworkspace/element-model/icon-mode';

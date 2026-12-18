@@ -62,6 +62,7 @@ export const ICON_FIELDS = [
   'iconAnimationRepeat',
   'iconSize',
   'iconWeight',
+  'iconMode',
   'iconPosition',
 ] as const;
 
