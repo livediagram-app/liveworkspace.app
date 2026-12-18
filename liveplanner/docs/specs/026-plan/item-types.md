@@ -769,7 +769,9 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     plan id, never this plan's own. Its card types (`linkType`, `linkTypes`) are then that plan's types, and its values
     that plan's card ids, stored as any Card field's are (one id, or a list of up to 20). An older editor that does
     not know `linkPlan` keeps it (a key from a newer version is never dropped) and finds none of its cards, so a
-    link reads **Missing card** there and is never rewritten.
+    link reads **Missing card** there and is never rewritten. `linkPlan` brought the [project
+    format](../016-platform/new-version-prompt.md#the-project-format-number) to `11`, so open older editors are
+    offered Reload.
   - **Setting it up**: the field's form (and Add Field's Shape step) has an **In Plan** menu above **Links To**:
     **This plan**, then the plans the person can open (the index's list of their plans, most recent first, this
     one left out), by name. Picking another plan reads that plan's card types for Links To and ticks its first;

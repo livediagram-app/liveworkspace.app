@@ -349,7 +349,7 @@ now), [id]).ids)` per landed file; "N images added" announced at the end. The ca
 Spec: item-types.md "Card fields across plans".
 
 - **Model** (`@liveplanner/items` `cross-plan-links.ts`): `CustomFieldDef.linkPlan?: string` (in `stored-keys.ts`
-  `FIELD_KEYS`). The catalogue's field reader (`type-catalogue.ts`) keeps it only on a `card` field, only matching `PLAN_ID_PATTERN`
+  `FIELD_KEYS`; `PROJECT_FORMAT` 11). The catalogue's field reader (`type-catalogue.ts`) keeps it only on a `card` field, only matching `PLAN_ID_PATTERN`
   (`^[A-Za-z0-9_-]{1,64}$`); anything else is dropped on a read and refused on a write (`types[n].custom[m].linkPlan`).
   `linkTypesOf(field)` answers `[]` for a field with `linkPlan`, so every same-plan reader (candidates, children,
   Linked as, lanes, merge, retype, Rollups, automations' linked cards) ignores it with no change of its own;

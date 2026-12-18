@@ -23,7 +23,10 @@
 //  10: a tab's Show When, `showWhen`, and a card type's Entry Rules, `entryConditions` (15 Dec 2026;
 //      docs/specs/026-plan/card-conditions.md), which editors on 6 to 9 keep through a save as unknown keys and ignore
 //      (every tab shows, no move is refused on their screen; the api still refuses it).
-export const PROJECT_FORMAT = 10;
+//  11: a Card field's plan, `linkPlan`, when it links to another plan's cards (18 Dec 2026;
+//      docs/specs/026-plan/item-types.md "Card fields across plans"), which editors on 6 to 10 keep through a save as an unknown
+//      key and read as a link to their own plan (its links read Missing card there).
+export const PROJECT_FORMAT = 11;
 
 // Every api response carries the server's number in this header.
 export const PROJECT_FORMAT_HEADER = 'X-Liveplanner-Format';
