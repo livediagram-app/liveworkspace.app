@@ -54,6 +54,11 @@ export const LEVEL_LINES: Record<LearnLevel, string> = {
   advanced: 'Everything the experts use.',
 };
 
+// The All / To Do toggle's printed words; the help's label guard reads this table.
+export const LEARN_FILTER_LABELS = {
+  all: 'All',
+  todo: 'To Do',
+} as const;
 export const DEFAULT_LEARN_SUBTITLE = 'Short lessons to get you going.';
 export const DEFAULT_LEARN_NOTE = 'Your progress follows your account.';
 
@@ -355,7 +360,7 @@ function FilterSwitch({ value, onChange }: { value: Filter; onChange: (f: Filter
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
           }`}
         >
-          {f === 'all' ? 'All' : 'To Do'}
+          {LEARN_FILTER_LABELS[f]}
         </button>
       ))}
     </div>
