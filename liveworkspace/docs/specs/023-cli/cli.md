@@ -24,6 +24,7 @@ this spec owns what they share: the package, the entry, sign-in, the config, upd
 | `liveworkspace auth login\|status\|logout` | Sign-in for every app at once (below)                                                                    |
 | `liveworkspace skill install [--to <dir>]` | Every app's agent skill into that skills directory                                                       |
 | `liveworkspace find <words…> [--kind <k>]` | Every app's files whose names match, one ref a row (below), as the MCP's `find_items`                    |
+| `liveworkspace image get <item> [picture]` | One picture any app's item holds, saved to a file ([Pictures](#pictures)), by that app's CLI             |
 
 `<app>` is `diagram`, `plan`, `doc`, `design` or `knowledge`, the one MCP's kinds (`knowledgebase` and `kb` are
 accepted for `knowledge`, `document` and `docs` for `doc`, `planner` for `plan`). An unknown app is a usage error
@@ -40,6 +41,22 @@ a ref of another kind is a usage error naming its app.
 
 The package installs all six commands. The app-named ones are shortcuts, so every example in an app's help, guides
 and skill (`livediagram tab view …`) runs unchanged.
+
+## Pictures
+
+Every app's CLI has `image get <item> [picture] [-o <file>]`, the MCP's `view_image` for an agent with only a shell:
+it saves one picture the item holds to a file (`<picture>.<png|jpg|webp|gif|pdf>` in the working directory by
+default), as stored, and prints its path, type, size and pixels. `item` is any
+address the app's commands take (a name, an id, a link, a ref of its own kind), or the picture's own link when that
+names its item (`https://www.liveplanner.app/api/images/<id>?p=<plan>`, as `item ls` lists it), and then `picture` is
+left out. `picture` is the id or that link. The read goes through the app's own picture route
+([Media](../006-media/media.md#what-lives-where)) on the profile's host, as the person, so it gets exactly the
+pictures they see in the editor: anything else is the route's 404, exit 3 (not found). A link on another host than
+the profile's is a usage error naming the host (`--host`), so a token is never sent anywhere a link points.
+
+`liveworkspace image get <item> [picture]` takes a ref (`plan:<id>`, as `find` and the MCP answer) or a picture's
+link, and runs that app's `image get` with it, so one command reaches any app's item on that app's host; anything
+else is a usage error naming the five forms (`liveworkspace <app> image get`).
 
 ## Sign-in
 

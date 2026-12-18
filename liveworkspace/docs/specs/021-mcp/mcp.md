@@ -19,7 +19,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
 
 ## Three layers
 
-1. **Core verbs, always listed.** Eleven tools that work on any item:
+1. **Core verbs, always listed.** Twelve tools that work on any item:
 
    | Tool                   | Does                                                                                                                 |
    | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -31,6 +31,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
    | `trash_item`           | Moves an item to the Trash                                                                                           |
    | `restore_item`         | Restores an item from the Trash                                                                                      |
    | `style_item`           | Changes an item's theme, font or finish at any time (one tab or every tab); a doc or diagram also takes a whole look |
+   | `view_image`           | Shows one picture an item holds (or one of the person's own), as image content ([below](#seeing-a-picture))          |
    | `list_app_tools`       | Lists one kind's editing tools, with their input schemas                                                             |
    | `read_with_app_tool`   | Calls one of those tools that only reads (`readOnlyHint`), by name                                                   |
    | `change_with_app_tool` | Calls one of those tools that changes something, by name                                                             |
@@ -58,7 +59,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
 
 2. **Editing tools, on demand.** Each app's other tools (diagram elements, board cards, sheet cells, article
    writing, knowledgebase pages) come back from `list_app_tools(kind)`, each marked `readOnly` or not, and run through
-   `read_with_app_tool` or `change_with_app_tool`. An assistant normally sees eleven tools, not about 150.
+   `read_with_app_tool` or `change_with_app_tool`. An assistant normally sees twelve tools, not about 150.
    So that finding a tool takes one call, not two, `list_app_tools`' description names every kind's tools, reads
    and changes apart (about 1,250 tokens more); a name it gets wrong answers with the names it has. And the item a
    tool works on can be given as a ref, on the verb (`ref`) or in its arguments: it goes in as the app's own id
@@ -167,6 +168,39 @@ and liveknowledge's). The comment listing every app's `list_threads` reads (`@li
 `DocumentCommentThread`) then carries `anchor`: `{ text }`, the words the thread is on (at most 280 characters, from
 the saved writing, never a draft), or `{ detached: true }` when those words were deleted and the thread kept. An app
 that has no such threads never sends it. `change_threads` works such a thread by its ref like any other.
+
+### Seeing a picture
+
+Every app's read tools name pictures by id or link only: a card's Image fields, Designs and attachments
+(`list_cards`), an image element's `imageId` on a diagram, doc or design, a knowledgebase page's `![alt](<id>)`, a
+gallery's `list_images`. `view_image` shows one of them to the model as MCP image content, so an agent reading a bug
+report sees its screenshot.
+
+- **Input.** `picture`: the id, or the link a read tool lists (`https://www.liveplanner.app/api/images/<id>?p=<plan>`,
+  the path alone too). `ref`: the item that holds it (`plan:<id>`). A link that names its item and its app's host
+  needs no `ref`; a `ref` and a link naming another item are refused, naming both. `kind` alone (no item) reads one of
+  the person's own gallery pictures, as `list_images` lists them. `original: true` asks for the file as stored.
+  Unknown keys are refused as every core verb refuses them.
+- **Access is the app's.** The picture is read through the app's own picture route, as the person, with the account
+  token the connection holds ([Media](../006-media/media.md#what-lives-where): `GET /api/images/<id>?d=|p=`), so the
+  share check is the one the editor's reads pass: the picture's owner, a member of its team gallery, or anyone who
+  may read the item (owner, team, every share role, a tab scope's own tab) when the item places it. Anything else is
+  the route's 404, refused as "no picture `<id>` this connection can read in `<ref>`", which says nothing of whether
+  it exists. An app the connection may not reach is refused before any read, as every core verb refuses it.
+- **Sized for a model.** By default the long edge is at most 1600 px (Claude scales anything larger down to about
+  that before reading it, so more pixels only cost bytes): a larger PNG, JPEG or GIF is drawn down to a PNG at 1600
+  px, then 1200, then 800 until it is under the 3.5 MB an answer's picture may carry (Claude's API takes 5 MB a
+  picture as base64, a third larger). A picture already within both is sent as stored. A WebP, or a picture past 12
+  million pixels or 8 MB (more than a Worker's memory holds to decode), is sent as stored when it is under 3.5 MB,
+  with a note that it was not resized; otherwise refused, naming its size and the CLI's `image get`, which saves any
+  picture to a file. `original: true` sends the stored file whenever it is under 3.5 MB, and refuses it otherwise.
+- **The answer.** A text block first (`ref`, `picture`, its type, stored size and pixels, the size sent, and
+  `resized` or a `note`), then the image. A PDF an email brought (liveplanner attachments) is not a picture: refused,
+  naming `image get`.
+- **Read-only**, `readOnlyHint: true`, one app call: the route's read.
+
+Every read tool that lists pictures says in its description how to see them, naming `view_image`: liveplanner's
+`list_items` (here `list_cards`), and each app's `list_images`.
 
 ### Nothing an app's MCP offers is lost
 
@@ -369,5 +403,6 @@ picking.
 ## Limits
 
 - Requests are as each app's MCP allows: the router adds no limit of its own beyond mcp-kit's registration limits.
+- `view_image` reads at most 25 MB (the largest picture any tier uploads) and sends at most 3.5 MB.
 - One `find_items` call is at most five app calls; any other call is one app call (two for the first call in an
   isolate, which also reads that app's tool list).
