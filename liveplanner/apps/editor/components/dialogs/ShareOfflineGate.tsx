@@ -1,13 +1,13 @@
 'use client';
 
-import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
-import { SyncGateDialog } from './SyncGateDialog';
+import { SyncGateDialog } from '@liveworkspace/workbench/components/dialogs/SyncGateDialog';
+import { syncFailureMessage } from '@/lib/offline/offline-convert';
 
-// The Share dialog's offline gate (docs/specs/006-project/offline-mode.md "Sharing a project in
-// Offline"). An offline project is stored only in this browser, so there are no links to mint until it
-// is synced. The gate says so and offers Sync Plan (SyncGateDialog, which Automations draws too); the
-// sync converts the open project in place ("Syncing in place"), with no reload, and the Share dialog swaps the
-// gate for its share options as the project stops being offline. Sync waits for `ready` (the reader is known).
+// The Share dialog's offline gate (docs/specs/006-document/offline-mode.md "Sharing a document kept Offline"): an item
+// kept Offline is stored only in this browser, so there are no links to mint until it is synced. It shows the shared
+// Sync screen (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md); the sync converts the open item in
+// place, with no reload, and the Share dialog swaps the gate for its share options as it stops being offline. Sync
+// waits for `ready` (the reader is known).
 export function ShareOfflineGate({
   onSyncToCloud,
   ready = true,
@@ -19,12 +19,11 @@ export function ShareOfflineGate({
 }) {
   return (
     <SyncGateDialog
-      title="Share This Plan"
-      subtitle="Saved only in this browser."
-      help={<HelpArticleLink article="offlineMode" variant="header" />}
-      message="It is saved only in this browser, so there is nothing to share yet. Sync it to liveplanner to share it: share links, real-time collaboration and the live image all need it on our servers. You can take it offline again any time."
+      app="liveplanner"
+      tool="Share This Plan"
       onSyncToCloud={onSyncToCloud}
       ready={ready}
+      describeFailure={syncFailureMessage}
       onClose={onClose}
     />
   );

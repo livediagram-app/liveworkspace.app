@@ -84,7 +84,7 @@ export function ChromeControls({
       {/* Knowledgebase Style, left of Tools, for whoever may change it (page-surface.md "Knowledgebase Style"). */}
       <FooterStyleButton labelled={labelled} />
       {/* As tall as liveplanner's Tools (seven rows), so the tools opened in it have their room (owner 2026-11-21). */}
-      <ChromeToolsMenu itemNoun="knowledgebase" labelled={labelled} items={[search, automations]} />
+      <ChromeToolsMenu app="liveknowledge" labelled={labelled} items={[search, automations]} />
       {github ? (
         <>
           {/* Open-source repo link (the codebase is public + MIT, docs/specs/002-project-scope/open-source-and-business-model.md). An

@@ -187,11 +187,13 @@ describe('ToolbarPalette', () => {
       expect(barNames()).not.toContain(name);
     expect(barNames()).toContain('Icons');
     // Every mode's Icons offers Icons, Tech, Brands and Stickers (Work Tracker 1910).
-    expect(
-      within(within(openFlyout('Icons')).getByRole('group', { name: 'Browse' }))
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Icons', 'Tech', 'Brands', 'Stickers']);
+    fireEvent.click(within(openFlyout('Icons')).getByRole('button', { name: /^Browse/ }));
+    expect(screen.getAllByRole('option').map((o) => o.textContent?.trim())).toEqual([
+      'Icons',
+      'Tech',
+      'Brands',
+      'Stickers',
+    ]);
     cleanup();
     show({ mode: 'workshop' });
     expect(barNames()).toEqual([

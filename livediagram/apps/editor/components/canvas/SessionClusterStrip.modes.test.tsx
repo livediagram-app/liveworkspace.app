@@ -66,7 +66,7 @@ function Editor({ mode, onToggle }: { mode: string; onToggle: (s: string) => voi
   return (
     <>
       {/* Tools adds the door's tools to its own. */}
-      <ChromeToolsMenu items={[]} itemNoun="canvas" />
+      <ChromeToolsMenu items={[]} app="livediagram" />
       <PinnedToolsStrip />
       {/* Each tool's body, drawn inside Tools as the canvas chrome draws it: opening one says which. */}
       {(['session-timer', 'session-vote', 'session-poll'] as const).map((id) => (

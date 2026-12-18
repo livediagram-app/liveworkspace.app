@@ -71,7 +71,7 @@ export function ChromeControls({
       {/* Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md): the tools that work on the
           whole item, in one menu, drawn only while it holds one. */}
       <ChromeToolsMenu
-        itemNoun="plan"
+        app="liveplanner"
         labelled={labelled}
         items={[search, automations, emailIntake, calendarFeed, roadmap]}
       />

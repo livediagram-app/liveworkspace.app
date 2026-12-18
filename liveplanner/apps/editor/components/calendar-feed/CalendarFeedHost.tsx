@@ -17,7 +17,6 @@ import {
   useAskedOpen,
   type ToolGate,
 } from '@/components/dialogs/tool-gate';
-import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { CalendarFeedTarget } from './CalendarFeedDialog';
 
 const CalendarFeedDialog = dynamic(
@@ -90,7 +89,6 @@ export function CalendarFeedHost({
           gate={gate}
           title="Subscribe to Calendar"
           param={CALENDAR_FEED_PARAM}
-          help={<HelpArticleLink article="planCalendarFeed" variant="header" />}
           onClose={() => setOpen(false)}
         />
       ) : null}

@@ -87,7 +87,6 @@ export const HELP_ARTICLES = {
   conceptGraphics: 'palette/concept-graphics',
   palette: 'palette',
   whatWeCollect: 'privacy-and-security/what-we-collect',
-  offlineMode: 'privacy-and-security/offline-mode',
   // The Automations screen's How Rules Work and its gate (docs/specs/013-workspace/automations.md "The screen").
   automations: 'tools/automations',
   // Onboarding / empty states
@@ -337,10 +336,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   whatWeCollect: {
     title: 'Learn about what we collect',
     description: "Exactly which anonymous events are sent, and what isn't.",
-  },
-  offlineMode: {
-    title: 'Learn about Offline Mode',
-    description: 'Designs saved only in this browser, and how to sync them.',
   },
   templates: {
     title: 'Learn about templates',

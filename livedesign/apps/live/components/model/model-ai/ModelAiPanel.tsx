@@ -64,10 +64,7 @@ export function ModelAiToolView() {
   return (
     <div data-model-ai-tool="" className="flex min-h-0 flex-1 flex-col">
       {!ctx.accountUserId ? (
-        <AiSignedOut
-          marker="model-ai"
-          description="Ask about this model, or tell AI what to build or change, once you are signed in."
-        />
+        <AiSignedOut marker="model-ai" app="livedesign" tool="Edit with AI" />
       ) : host ? (
         <ModelAiSession
           view={host.view}

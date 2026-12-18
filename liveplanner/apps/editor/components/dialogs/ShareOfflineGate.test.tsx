@@ -2,49 +2,44 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
-vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
-
 import { ShareOfflineGate } from './ShareOfflineGate';
 
-// docs/specs/006-project/offline-mode.md "Sharing a project kept Offline": Share says the project is
-// offline and offers Sync Project; nothing syncs until it is pressed, nor before the reader is known;
-// a failure leaves the button to try again.
-afterEach(() => {
-  cleanup();
-  vi.clearAllMocks();
-});
+// docs/specs/006-project/offline-mode.md "Sharing a project kept Offline": Share shows the shared Sync screen
+// (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md) offering Sync Plan; nothing syncs until it is
+// pressed, nor before the reader is known; a failure says why and leaves the button to try again.
+afterEach(cleanup);
+
+const syncButton = () =>
+  screen.getByRole<HTMLButtonElement>('button', { name: /Sync Plan|Syncing/ });
 
 describe('ShareOfflineGate', () => {
-  it('says the project is offline and syncs nothing by itself', async () => {
+  it('shows the Sync screen, naming Share, and syncs nothing by itself', async () => {
     const sync = vi.fn(async () => {});
     render(<ShareOfflineGate onSyncToCloud={sync} onClose={vi.fn()} />);
     await act(async () => {});
-    expect(screen.getByText('This Plan Is Offline')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Sync This Plan' })).toBeTruthy();
+    expect(screen.getByText('Share This Plan')).toBeTruthy();
     expect(sync).not.toHaveBeenCalled();
   });
 
-  it('syncs on Sync Project, showing progress, and confirms', async () => {
+  it('syncs on Sync Plan, staying busy until Share swaps the screen out', async () => {
     let finish!: () => void;
     const sync = vi.fn(() => new Promise<void>((r) => (finish = r)));
     render(<ShareOfflineGate onSyncToCloud={sync} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Sync Plan' }));
+    fireEvent.click(syncButton());
     expect(sync).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: /Syncing/ }).getAttribute('aria-busy')).toBe('true');
-    // Cancel waits on the sync too.
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(true);
+    expect(syncButton().getAttribute('aria-busy')).toBe('true');
+    // Not Now waits on the sync too.
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Not Now' }).disabled).toBe(true);
     await act(async () => finish());
-    expect(toast.success).toHaveBeenCalledOnce();
-    // Still busy until the dialog swaps the gate for the share options: no flash of the button.
-    expect(screen.getByRole('button', { name: /Syncing/ })).toBeTruthy();
+    expect(syncButton().textContent).toContain('Syncing');
   });
 
   it('keeps the button shut until the reader is known', () => {
     const sync = vi.fn();
     render(<ShareOfflineGate onSyncToCloud={sync} ready={false} onClose={vi.fn()} />);
-    const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Sync Plan' });
-    expect(button.disabled).toBe(true);
-    fireEvent.click(button);
+    expect(syncButton().disabled).toBe(true);
+    fireEvent.click(syncButton());
     expect(sync).not.toHaveBeenCalled();
   });
 
@@ -53,11 +48,11 @@ describe('ShareOfflineGate', () => {
       throw new Error('offline');
     });
     render(<ShareOfflineGate onSyncToCloud={sync} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Sync Plan' }));
-    await act(async () => {});
-    expect(toast.error).toHaveBeenCalledOnce();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sync Plan' }).disabled).toBe(
-      false,
-    );
+    await act(async () => {
+      fireEvent.click(syncButton());
+    });
+    expect(screen.getByRole('alert').textContent).toBeTruthy();
+    expect(syncButton().getAttribute('aria-busy')).toBeNull();
+    expect(syncButton().disabled).toBe(false);
   });
 });

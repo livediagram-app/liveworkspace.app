@@ -27,6 +27,7 @@
 /* The Automations pictures' motion (docs/specs/013-workspace/automations.md "The screen"), the platform's. */
 @import '@liveworkspace/automations-ui/automation-scenes.css';
 @import '@liveworkspace/workbench/styles/peer-activity.css';
+@import '@liveworkspace/workbench/styles/tools-swap.css';
 
 /* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin
  * is PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two state the same query. Phone-only layout uses

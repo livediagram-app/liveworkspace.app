@@ -10,7 +10,8 @@ import { useId, useState } from 'react';
 import { Button, CopyLinkField, SwitchRow } from '@liveplanner/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import type { DestinationProblem, PublicForm, PublishProblem } from '@liveplanner/forms';
-import { SyncProjectPrompt } from '@/components/dialogs/SyncProjectPrompt';
+import { SyncGateDialog } from '@liveworkspace/workbench/components/dialogs/SyncGateDialog';
+import { syncFailureMessage } from '@/lib/offline/offline-convert';
 // The editor's Dialog, so the modal guard counts it (shortcuts behind it go quiet, and the tours wait for it).
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { ConfirmPopover } from '@liveworkspace/workbench/components/primitives/ConfirmPopover';
@@ -64,6 +65,21 @@ export function ShareFormDialog({
   const canPublish = link.link?.canPublish !== false;
   // A project kept Offline syncs first; the publish view follows once it is on liveplanner.
   const syncFirst = link.status === 'offline' && !!onSyncToCloud;
+  // A plan kept Offline syncs first, through the shared Sync screen (sync-and-sign-in-screens.md).
+  if (syncFirst && onSyncToCloud)
+    return open ? (
+      <SyncGateDialog
+        app="liveplanner"
+        tool="Share Form"
+        onSyncToCloud={() => {
+          track('Form', 'Moved', 'SyncedToShare');
+          return onSyncToCloud();
+        }}
+        ready={syncReady}
+        describeFailure={syncFailureMessage}
+        onClose={onClose}
+      />
+    ) : null;
   return (
     <Dialog open={open} onClose={onClose} titleId={titleId} size="md" phoneSheet>
       {/* The dialog hero header (dialog-hero-header.md): the form handed out by its link. Under the sheet's handle
@@ -77,125 +93,116 @@ export function ShareFormDialog({
         onClose={onClose}
         underHandle
       />
-      {syncFirst && onSyncToCloud ? (
-        <SyncProjectPrompt
-          onSyncToCloud={() => {
-            track('Form', 'Moved', 'SyncedToShare');
-            return onSyncToCloud();
-          }}
-          ready={syncReady}
-          message="It is saved only in this browser, so this form can’t be published yet. Sync it to liveplanner to publish it: the form link and its responses need it on our servers. You can take it offline again any time."
-        />
-      ) : (
-        <div className="flex flex-col gap-4 px-6 pb-6 pt-4">
-          {link.status === 'offline' ? (
-            <p className="text-[14px] text-slate-600 dark:text-slate-300">
-              Forms are published from plans saved to liveplanner. This one is kept on this device
-              only.
-            </p>
-          ) : live && url ? (
-            <>
-              <div className="flex items-center gap-2">
-                <CopyLinkField value={url} linkLabel="Form link" className="flex-1" />
-                <Button
-                  variant="secondary"
-                  className="h-10 shrink-0"
-                  onClick={() => window.open(url, '_blank', 'noopener')}
-                >
-                  Open
-                </Button>
-              </div>
-              <div className="rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700">
-                <SwitchRow
-                  checked={live.open}
-                  onChange={(on) => void link.setOpen(on)}
-                  // Reopening waits on the problems listed below (forms.md "A live form is locked").
-                  disabled={!live.open && formProblemCount(problem, notReady) > 0}
-                  className="py-1 text-[14px] font-medium"
-                >
-                  Accepting Responses
-                </SwitchRow>
-                <p className="text-[12px] text-slate-500 dark:text-slate-400">
-                  {live.open
-                    ? `${link.link?.responses ?? 0} ${link.link?.responses === 1 ? 'response' : 'responses'} so far.`
-                    : formProblemCount(problem, notReady)
-                      ? 'Closed until the problems below are fixed.'
-                      : 'Closed: people who open the link see your closed message. Taking responses locks the form.'}
-                </p>
-              </div>
-              {/* With Pro on: the month's responses against the owner's tier, and why it is paused once full. */}
-              <FormMonth link={link.link} />
-              {/* Still listed once published: a problem since then is the Editor's to fix. */}
+
+      <div className="flex flex-col gap-4 px-6 pb-6 pt-4">
+        {link.status === 'offline' ? (
+          <p className="text-[14px] text-slate-600 dark:text-slate-300">
+            Forms are published from plans saved to liveplanner. This one is kept on this device
+            only.
+          </p>
+        ) : live && url ? (
+          <>
+            <div className="flex items-center gap-2">
+              <CopyLinkField value={url} linkLabel="Form link" className="flex-1" />
+              <Button
+                variant="secondary"
+                className="h-10 shrink-0"
+                onClick={() => window.open(url, '_blank', 'noopener')}
+              >
+                Open
+              </Button>
+            </div>
+            <div className="rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700">
+              <SwitchRow
+                checked={live.open}
+                onChange={(on) => void link.setOpen(on)}
+                // Reopening waits on the problems listed below (forms.md "A live form is locked").
+                disabled={!live.open && formProblemCount(problem, notReady) > 0}
+                className="py-1 text-[14px] font-medium"
+              >
+                Accepting Responses
+              </SwitchRow>
+              <p className="text-[12px] text-slate-500 dark:text-slate-400">
+                {live.open
+                  ? `${link.link?.responses ?? 0} ${link.link?.responses === 1 ? 'response' : 'responses'} so far.`
+                  : formProblemCount(problem, notReady)
+                    ? 'Closed until the problems below are fixed.'
+                    : 'Closed: people who open the link see your closed message. Taking responses locks the form.'}
+              </p>
+            </div>
+            {/* With Pro on: the month's responses against the owner's tier, and why it is paused once full. */}
+            <FormMonth link={link.link} />
+            {/* Still listed once published: a problem since then is the Editor's to fix. */}
+            <FormProblems
+              title="Problems with this Form"
+              problem={problem}
+              notReady={notReady}
+              warnings={warnings}
+              onFixDestination={onFixDestination}
+              onShow={onShow}
+            />
+            {form ? <ShareFormMore url={url} form={form} /> : null}
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={(e) => setConfirmAt(e.currentTarget)}
+                className="cursor-pointer text-[13px] font-medium text-red-700 hover:underline dark:text-red-400"
+              >
+                Delete Link
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            {suspended ? (
+              <Callout tone="error" size="md">
+                This form’s link was suspended after reports from respondents. Publishing again
+                makes a new link.
+              </Callout>
+            ) : null}
+            {!canPublish ? (
+              <Callout tone="error" size="md">
+                This plan can’t publish more forms: its form links were suspended after reports.
+              </Callout>
+            ) : formProblemCount(problem, notReady, warnings) ? (
               <FormProblems
-                title="Problems with this Form"
+                title="Before publishing:"
                 problem={problem}
                 notReady={notReady}
                 warnings={warnings}
                 onFixDestination={onFixDestination}
                 onShow={onShow}
               />
-              {form ? <ShareFormMore url={url} form={form} /> : null}
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={(e) => setConfirmAt(e.currentTarget)}
-                  className="cursor-pointer text-[13px] font-medium text-red-700 hover:underline dark:text-red-400"
-                >
-                  Delete Link
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              {suspended ? (
-                <Callout tone="error" size="md">
-                  This form’s link was suspended after reports from respondents. Publishing again
-                  makes a new link.
-                </Callout>
-              ) : null}
-              {!canPublish ? (
-                <Callout tone="error" size="md">
-                  This plan can’t publish more forms: its form links were suspended after reports.
-                </Callout>
-              ) : formProblemCount(problem, notReady, warnings) ? (
-                <FormProblems
-                  title="Before publishing:"
-                  problem={problem}
-                  notReady={notReady}
-                  warnings={warnings}
-                  onFixDestination={onFixDestination}
-                  onShow={onShow}
-                />
-              ) : (
-                <p className="text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
-                  Publishing makes a link you can send to anyone. Each response becomes{' '}
-                  {toSheet ? 'a row in your sheet' : 'a card on your board'}, and you can close the
-                  form at any time.
-                </p>
-              )}
-              <div className="flex justify-end">
-                <Button
-                  disabled={
-                    !!problem ||
-                    notReady.length > 0 ||
-                    !canPublish ||
-                    link.busy ||
-                    link.status !== 'ready'
-                  }
-                  onClick={() => void link.publish()}
-                >
-                  {link.busy ? 'Publishing…' : 'Publish Form'}
-                </Button>
-              </div>
-            </>
-          )}
-          {link.error ? (
-            <Callout tone="error" role="alert">
-              {link.error}
-            </Callout>
-          ) : null}
-        </div>
-      )}
+            ) : (
+              <p className="text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
+                Publishing makes a link you can send to anyone. Each response becomes{' '}
+                {toSheet ? 'a row in your sheet' : 'a card on your board'}, and you can close the
+                form at any time.
+              </p>
+            )}
+            <div className="flex justify-end">
+              <Button
+                disabled={
+                  !!problem ||
+                  notReady.length > 0 ||
+                  !canPublish ||
+                  link.busy ||
+                  link.status !== 'ready'
+                }
+                onClick={() => void link.publish()}
+              >
+                {link.busy ? 'Publishing…' : 'Publish Form'}
+              </Button>
+            </div>
+          </>
+        )}
+        {link.error ? (
+          <Callout tone="error" role="alert">
+            {link.error}
+          </Callout>
+        ) : null}
+      </div>
+
       {confirmAt ? (
         <ConfirmPopover
           anchor={confirmAt}

@@ -219,12 +219,12 @@ function TidyTile({
       aria-describedby={lineId}
       onClick={() => onChoose(kind)}
       {...hover}
-      className={`group flex min-w-0 rounded-lg border border-slate-200 bg-white p-2 text-left transition-colors duration-micro hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:hover:border-slate-200 disabled:hover:bg-white motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-400 dark:hover:bg-brand-500/10 dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-slate-900 ${
+      className={`group flex min-w-0 rounded-lg border border-slate-200 bg-white p-2 text-left transition-colors duration-micro hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:hover:border-slate-200 disabled:hover:bg-white motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-slate-900 ${
         wide ? 'col-span-2' : ''
       } ${across ? 'w-full flex-row items-center gap-3' : 'flex-col items-stretch gap-1.5'}`}
     >
       <span
-        className={`flex items-center justify-center rounded-md bg-slate-50 group-disabled:opacity-50 group-hover:bg-white group-disabled:group-hover:bg-slate-50 dark:bg-slate-800/60 dark:group-hover:bg-slate-900 ${
+        className={`flex items-center justify-center rounded-md bg-slate-50 group-disabled:opacity-50 group-hover:bg-white group-disabled:group-hover:bg-slate-50 dark:bg-slate-800/60 dark:group-hover:bg-slate-700/60 dark:group-disabled:group-hover:bg-slate-800/60 ${
           row ? 'h-11 w-14 shrink-0' : wide ? 'h-14 w-24 shrink-0' : 'h-14'
         }`}
       >

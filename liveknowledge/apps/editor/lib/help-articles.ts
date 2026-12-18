@@ -88,7 +88,6 @@ export const HELP_ARTICLES = {
   palette: 'knowledgebase',
   // Settings
   whatWeCollect: 'privacy-and-security/what-we-collect',
-  offlineMode: 'privacy-and-security/offline-mode',
   // Onboarding / empty states
   templates: 'getting-started/your-first-knowledgebase',
   keyboardShortcuts: 'knowledgebase/writing-on-a-page',
@@ -308,10 +307,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   whatWeCollect: {
     title: 'Learn about what we collect',
     description: "Exactly which anonymous events are sent, and what isn't.",
-  },
-  offlineMode: {
-    title: 'Learn about Offline Mode',
-    description: 'Knowledgebases saved only in this browser, and how to sync them.',
   },
   templates: {
     title: 'Learn about templates',

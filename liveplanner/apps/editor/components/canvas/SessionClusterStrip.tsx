@@ -120,7 +120,6 @@ export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
       // Inside Tools, as every tool opens (session-tools.md "The Session strip"): the editor draws its pane there.
       onSelect: NOOP,
       view: toolViewSlot('session-timer'),
-      fit: true,
       active: p.open === 'session-timer',
       pinnedButton: ({ divided, onPress }) =>
         timer ? (
@@ -156,7 +155,6 @@ export function sessionToolItems(p: SessionToolsState): ChromeToolsItem[] {
       icon: <VoteMenuIcon size={ICON_SIZE} />,
       onSelect: NOOP,
       view: toolViewSlot('session-vote'),
-      fit: true,
       // A running vote stays up while dots are cast on the canvas: only its close or Escape shuts it.
       ...(voteRunning ? { keepOpen: true } : {}),
       active: p.open === 'session-vote',

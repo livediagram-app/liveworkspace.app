@@ -147,8 +147,10 @@ describe('PlanAiToolView', () => {
 
   it('asks a guest to sign in', () => {
     open(boardTab, { accountUserId: null });
-    expect(screen.getByText('Sign In to Use AI')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign In' }).getAttribute('href')).toBe('/sign-in');
+    expect(screen.getByText('Sign In to Continue')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Sign In or Create Account' }).getAttribute('href'),
+    ).toBe('/sign-in');
   });
 
   it('says so on a tab it does not work on', () => {
