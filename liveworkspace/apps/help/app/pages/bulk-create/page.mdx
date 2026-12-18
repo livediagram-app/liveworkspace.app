@@ -1,0 +1,70 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Bulk Create',
+  description:
+    'Make one page per row of a liveplanner Sheet or a CSV from one template page: name badges, certificates, product cards.',
+  path: '/help/pages/bulk-create/',
+});
+
+<ArticleLayout
+  path="pages/bulk-create"
+  title="Bulk Create"
+  description="A page per row, from one template page."
+  categoryTitle="Pages"
+  categorySlug="pages"
+  subArticles={getSubArticles('bulk-create')}
+>
+
+**Bulk Create** makes one page for every row of a list, each a copy of one page you design: 60 name badges, 200 certificates, a card for every product. It is in **Tools**, under **Automate**.
+
+It is there for anyone who can edit the design's pages, on a tab of logo, wireframe or blank pages that is not locked. A photo or 3D model tab does not offer it.
+
+## 1. Pick the data
+
+Choose **Sheet** or **CSV** at the top.
+
+- **Sheet**: pick one of your liveplanner plans (search for it if it is not near the top), then one of its Sheets. The Sheet's first row is the column names, and every row under it becomes a page. It is read with your own access, so you only see plans you can open.
+- **CSV**: paste it into the box and press **Use This CSV**, or press **Upload CSV…** to pick a `.csv` file (up to 1 MB). The first row is the column names. Commas, semicolons or tabs between the values all work, and quoted values may hold commas and line breaks.
+
+Once read, the data folds to a summary: its name, how many rows and columns it has, and its columns. Press **Change** to pick other data.
+
+Bulk Create makes at most **500 pages** at a time. A list with more rows is refused with a message, and so is one with no rows under its column names.
+
+## 2. Connect the fields
+
+The **Template** is the page the new pages copy, and it starts as the page you are on. Pick another from the **Template** menu.
+
+Under it is every text, shape or sticky with words, and picture on the template. Connect each one you want filled to a column:
+
+- **Press it on the page**: its row lights up in the list and shows the columns as chips. Press a chip to connect it, or press it again to disconnect.
+- Or pick a column from the row's menu. This works from the keyboard alone.
+
+A connected element shows its column on the page, as `{Name}`, while Bulk Create is open. The connections are saved on the template page, so the next time you open Bulk Create (or a collaborator does) they are still there. A connection to a column your data does not have shows in amber, and that element is left as the template has it.
+
+- A **text** takes the column's words as plain text, keeping its font, size and colour. A text box that fits its words grows or shrinks to them, keeping the edge it is aligned to. A box set to **Scale** shrinks the words to fit.
+- A **picture** takes a column that holds the address of a picture (`https://…`). Each picture is downloaded and saved to your image gallery as an upload would be. A picture that can't be downloaded (a site that does not allow it, a link that is broken or not a picture) leaves the template's picture in place.
+
+## 3. Preview and create
+
+Turn on **Preview on the template** to see the first row's values on the template, and step through the first three rows with the arrows. Nothing is saved or shown to anyone else, and the template goes back as it was when you turn Preview off.
+
+Press **Create** (it says how many pages it will make). Pictures load first, then the pages are made a few at a time, with the progress shown at the foot of Bulk Create. **Cancel** stops it while pictures are loading.
+
+The new pages go right after the template, in row order, each named from the row's first column. The template itself never changes. It is one change: **Undo** takes every new page away at once. Collaborators get the new pages as they get any new page.
+
+## After it runs
+
+Bulk Create shows what it made:
+
+- **Text that doesn't fit**: each row whose words no longer fit their box, or run off the page. Press one to go to its page and fix it.
+- **Pictures that didn't load**: each row whose picture could not be downloaded. Its page keeps the template's picture.
+- **Export these pages**: **Download PDF** makes one PDF of the new pages, and **Download PNGs** a zip with a PNG of each.
+
+The new pages are ordinary pages from then on. Changing the Sheet later does not change them, and running Bulk Create again makes a new set.
+
+A tab holds up to 600 pages, so a run needs room for its pages on the tab, and a run that would make the tab too large to save is refused with a message.
+
+</ArticleLayout>
