@@ -97,6 +97,7 @@ import {
   grantImageHere,
   roomSheetWatches,
   roomSentCards,
+  roomCrossPlanLinks,
   roomPlanViews,
   takeHeadHere,
 } from './plan-room-doors';
@@ -114,6 +115,9 @@ import { restoreRoom } from './plan-room-restore';
 import type { FeedRoomAnswer, FeedRoomCall } from '../calendar/feed-room';
 import type { SheetWatches } from './sheet-watchers';
 import type { SentCards } from './sent-cards';
+import { recordBackLinks, type BackLinkChange, type CrossPlanLinks } from './cross-plan-links';
+import { cardBriefsById } from './card-briefs';
+import type { CardBriefsResponse } from '@liveplanner/api-schema';
 import type { PlanViews } from './plan-views';
 import { planDiagramHere } from './plan-diagram-door';
 import type {
@@ -215,6 +219,7 @@ export class PlanRoom extends DurableObject<Env> {
   readonly sheetWatches: SheetWatches;
   // Cards sent from other apps, their changes told to the index for the sources' chips (sent-cards.ts).
   readonly sentCards: SentCards;
+  readonly crossPlanLinks: CrossPlanLinks;
   // Live diagrams drawn from this plan's boards, redrawn as its cards change (plan-views.ts, View As Diagram).
   readonly planViews: PlanViews;
   // When the plan was purged (plan-room-purged.ts): null when it is not, undefined until read.
@@ -300,6 +305,7 @@ export class PlanRoom extends DurableObject<Env> {
     this.ledger = new RoomLedgerStore(state.storage, LEDGER_RULES);
     this.sheetWatches = roomSheetWatches(this);
     this.sentCards = roomSentCards(this);
+    this.crossPlanLinks = roomCrossPlanLinks(this);
     this.planViews = roomPlanViews(this);
     this.head = roomHead(this);
     this.participantWrites = roomParticipantWrites(this);
@@ -591,6 +597,28 @@ export class PlanRoom extends DurableObject<Env> {
     return threadsRelayed(this, planId, relay);
   }
 
+  // ---------- RPC: Card fields across plans (item-types.md "Card fields across plans") -----------------------------
+
+  // Another plan's cards now link to (or no longer link to) cards here: its back-links recorded. A plan holding
+  // nothing records nothing.
+  async crossPlanLinked(
+    planId: string,
+    from: string,
+    adds: BackLinkChange[],
+    removes: BackLinkChange[],
+  ): Promise<void> {
+    if (this.holdsNothing()) return;
+    this.bindPlan(planId);
+    await recordBackLinks(this.requireEnv(), from, adds, removes);
+  }
+
+  // The briefs of `ids` here: the api's check that a write's added links name cards of this plan.
+  async cardBriefs(planId: string, ids: string[]): Promise<CardBriefsResponse | null> {
+    if (this.holdsNothing()) return null;
+    this.bindPlan(planId);
+    return cardBriefsById(this.requireEnv(), planId, ids);
+  }
+
   // ---------- RPC: token doors (automation-incoming, automation-addresses, github-room, feed-room, roadmap-room) ---
 
   // A rule's step from another app on this plan (its author's grant checked by the internal door), and what its
@@ -755,6 +783,7 @@ export class PlanRoom extends DurableObject<Env> {
   broadcastOrderedSystemOp(op: unknown): void {
     broadcastOrderedSystemOp(this, op);
     this.sentCards.changed(op);
+    this.crossPlanLinks.changed(op);
     this.planViews.changed(op);
   }
 

@@ -16,6 +16,7 @@ import { getProject } from '../db';
 import { setPlanItemTypes } from '../plan-room/plan-content';
 import { badRequest, forbidden, json, methodNotAllowed } from '../responses';
 import { relayItemTypes } from '../room-client';
+import { linkPlanRefused } from './cross-plan-write';
 import { gateEdit, missingProject, readBody, requireOwner, type PlanRouteContext } from './context';
 
 async function put(ctx: PlanRouteContext, projectId: string): Promise<Response> {
@@ -56,6 +57,10 @@ async function put(ctx: PlanRouteContext, projectId: string): Promise<Response> 
       return json({ error: 'item_types_invalid', reason: result.reason }, { status: 400 });
     }
     itemTypes = result.catalogue;
+    // A Card field pointed at another plan: the person must be able to open it (item-types.md "Card fields across
+    // plans").
+    const crossPlan = await linkPlanRefused(ctx, projectId, doc.itemTypes ?? null, itemTypes);
+    if (crossPlan) return crossPlan;
   }
   const itemTypesRev = await setPlanItemTypes(ctx.env, projectId, itemTypes, expectedRev);
   if (itemTypesRev === null) {

@@ -29,6 +29,7 @@ import {
   type ItemWriteBounds,
 } from '@liveplanner/items';
 import { itemWriteBounds } from './item-bounds';
+import { crossPlanLinksRefused } from './cross-plan-write';
 import { getProject, getTab, listItems, statusNameIn } from '../db';
 import type { PlanEnv } from '../types';
 import { getParticipant } from '../person/profiles';
@@ -185,6 +186,10 @@ export async function blockersRefused(
   caller: ItemCaller,
   changes: readonly BlockingChange[],
 ): Promise<Response | null> {
+  // Every link a write adds into another plan, checked first (cross-plan-write.ts): the one place every card write
+  // path already asks before it writes.
+  const crossPlan = await crossPlanLinksRefused(ctx, caller, changes);
+  if (crossPlan) return crossPlan;
   const types = typesOf(caller.doc?.itemTypes);
   const field = changes
     .map((c) => blocksValueChanged(types, c.before, c.next))

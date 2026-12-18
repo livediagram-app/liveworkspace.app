@@ -21,6 +21,7 @@ import { handleAgentPresenceRoute } from './agent-presence-routes';
 import { handleTabRender } from './tab-render-route';
 import { handleItemRoutes } from './item-routes';
 import { handleThreadRoutes } from './card-thread-routes';
+import { handleCardBriefRoutes } from './card-briefs-route';
 import { handleFlowRoute } from './flow-route';
 import { handleSheetRoutes } from './sheet-routes';
 import { handleItemTypeRoutes } from './item-type-routes';
@@ -230,6 +231,9 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
   const rendered = await handleTabRender(ctx);
   if (rendered) return rendered;
 
+  // Card fields across plans' reads (docs/specs/026-plan/item-types.md "Card fields across plans").
+  const briefs = await handleCardBriefRoutes(ctx);
+  if (briefs) return briefs;
   // The item store (docs/specs/026-plan/items.md).
   const items = await handleItemRoutes(ctx);
   if (items) return items;
