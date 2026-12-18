@@ -51,22 +51,30 @@ plan_id = ? AND at >= ? ORDER BY id DESC LIMIT ?` with `limit = CATCH_UP_ENTRIES
 
 ## C4. Editor (`apps/editor/components/catch-up/`)
 
-- `catch-up-visit.ts`: `readLastVisit(personId, planId)`, `writeLastVisit(personId, planId, at)` in local storage
-  (`liveplanner:catch-up:v1:<person>:<plan>`, a number; malformed reads as none), and `useLastVisitOnClose(personId,
-planId)`: writes `Date.now()` on `pagehide` and as the plan changes or the editor unmounts, never on mount.
-- `lib/api/catch-up.ts`: `fetchCatchUp(scope, since)`; an Offline plan answers `'offline'`.
+- `catch-up-visit.ts`: `readLastVisit(personId, planId)` from local storage (`liveplanner:catch-up:v1:<person>:<plan>`,
+  a number; malformed reads as none); `openedVisit`, the visit this page load opened the plan on, read once and held
+  for the page's life, so a close written while the plan is still open never empties the badge; `markAllSeen`, which
+  stores now and moves the held visit; `useLastVisit` (the held visit, heard again after Mark All Seen); and
+  `useLastVisitOnClose(personId, planId)`, which stores now on `pagehide` and a tick after the editor lets the plan go
+  (a remount of the same plan within the tick, React's own check in development, takes it back), never on mount.
+- `apps/editor/lib/api/catch-up.ts`: `fetchCatchUp(scope, since)` and `postCatchUpSummary`; an Offline plan answers
+  `'offline'`.
 - `catch-up-store.ts`: the reads, kept per plan and `since` for 60 s (`CATCH_UP_KEEP_MS`), shared by the badge and
-  the view; `useCatchUpRead(scope, since)` answers `{ status: 'loading' | 'ready' | 'error' | 'offline', entries,
-truncated, retry }`.
-- `useCatchUp.ts`: `catchUpOf` over the read, `ctx.cardThreads.threads`' comments (the reader's own, `authorId ===
-ownerId`, left out), `plan.items`, and the phases and column order of every tab's boards (`boardSetupsOfTab`).
+  the view; a failure is not kept. `useCatchUpRead(scope, since)` answers `{ status: 'idle' | 'loading' | 'ready' |
+'error' | 'offline', entries, truncated, retry }`.
+- `useCatchUp.ts`: `catchUpOf` over the read, the threads' comments (`catchUpComments`: each comment once, on the
+  first of this plan's cards its thread is on; the reader's own, `authorId === ownerId`, left out), `plan.items`, and
+  the column order of every tab's boards (`boardSetupsOfTab`).
 - `catch-up-tools-item.tsx`: `CatchUpToolsPublisher`, mounted in `CanvasChrome`, publishes `{ id: 'catch-up', group:
 'collaborate', rank: -1, label: 'Catch Up', description: 'What changed since you last looked.', count, view }` while
-  `usePlan()` holds a plan, with `count = { value: cards, one: 'card changed', many: 'cards changed' }` from the Last
+  `usePlan()` holds a plan, `count = { value: cards, one: 'card changed', many: 'cards changed' }` from the Last
   Visit read (none on a first visit or Offline). It mounts `useLastVisitOnClose`.
-- `CatchUpToolView.tsx`: the Since `SegmentedToggle`, the summary line (`role="status"`) with Mark All Seen, the AI
-  summary (`CatchUpAiSummary.tsx`), then each group (`CatchUpGroup.tsx`): a heading and rows; Other Changes a
-  disclosure. A row is a button calling `plan.openItem(id)`. Telemetry `UI` · `Opened` · `CatchUp` once per open.
+- `CatchUpToolView.tsx`: the Since `SegmentedToggle`, the summary line (`role="status"`) with Mark All Seen (Last
+  Visit, anything to see), the AI summary (`CatchUpAiSummary.tsx`, `summaryCards`: each group's first rows round by
+  round, at most 12), then `CatchUpGroups.tsx`: a section per group headed by an `h3` and its count, Other Changes'
+  heading a disclosure button; a row a button calling `plan.openItem(id)` (Tools closed first in a phone's drawer).
+  `catch-up-words.ts` words the line, a row's note (a changed field through the Activity tab's `changeLine`), who, when
+  and a row's accessible name. Telemetry `UI` · `Opened` · `CatchUp` once per open.
 
 ## C5. Tests
 
