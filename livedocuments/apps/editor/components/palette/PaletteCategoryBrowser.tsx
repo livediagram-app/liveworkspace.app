@@ -88,6 +88,12 @@ type Props<T> = {
   // The labelled groups a search's hits come in, listed down the rail while a search is typed (the Icons category's
   // four sides; PaletteCategoryRail `matchGroups`).
   matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
+  // The open group on the rail, kept by the host (the Shapes gallery remembers its side on this device), and told of
+  // each change. Absent, the browse keeps its own.
+  openId?: string | null;
+  onOpen?: (id: string) => void;
+  // A gallery's pane, as tall as its tallest group (PaletteCategoryRail `gallery`): the Shapes gallery's.
+  gallery?: boolean;
 };
 
 export function PaletteCategoryBrowser<T>({
@@ -105,15 +111,25 @@ export function PaletteCategoryBrowser<T>({
   rootLeadIn,
   searchAccessory,
   matchGroups,
+  openId: hostOpenId,
+  onOpen,
+  gallery,
 }: Props<T>) {
   // null = the category grid. Opening the tab starts there, so you see every
   // category at once rather than one arbitrary group's contents, unless its host remembers a group (BrowseMemory).
   const memory = useContext(BrowseMemoryContext);
-  const [openId, setOpenIdState] = useState<string | null>(memory?.get(root) ?? null);
+  const [ownOpenId, setOpenIdState] = useState<string | null>(
+    memory?.get(root) ?? hostOpenId ?? null,
+  );
   const setOpenId = (id: string | null) => {
     setOpenIdState(id);
+    if (id !== null) onOpen?.(id);
     memory?.set(root, id);
   };
+  const layout = useContext(BrowseLayoutContext);
+  // The rail shows the host's group; the drill-in grid starts there and keeps its own, so its breadcrumb can go back
+  // to the groups.
+  const openId = layout === 'rail' && hostOpenId !== undefined ? hostOpenId : ownOpenId;
   // One 'Searched' event per mount, on the first keystroke — the same
   // engagement-signal pattern as the editor's Search panel.
   const searchedRef = useRef(false);
@@ -123,7 +139,6 @@ export function PaletteCategoryBrowser<T>({
   // with no group grid and no breadcrumb back to one.
   const sole = categories.length === 1 ? categories[0]! : null;
   const openCategory = categories.find((c) => c.id === openId) ?? sole;
-  const layout = useContext(BrowseLayoutContext);
   const onSearch = (next: string) => {
     onQueryChange(next);
     if (!searchedRef.current && next.trim()) {
@@ -150,6 +165,7 @@ export function PaletteCategoryBrowser<T>({
         loadingMessage={loadingMessage}
         searchAccessory={searchAccessory}
         matchGroups={matchGroups}
+        gallery={gallery}
       />
     );
   return (

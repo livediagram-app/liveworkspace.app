@@ -5,13 +5,14 @@ import type { BrowserCategory, CategoryBrowser } from './category-browser-types'
 import { DEFAULT_HINT, FlyoutFooter, Kbd, TOUCH_HINT } from './category-flyout-items';
 import { ResultGroup } from './PaletteResultGroup';
 
-// A palette category as a gallery of previews (livediagram's docs/specs/010-palette/palette-top-level-categories.md
-// "Diagrams", Work Tracker 1922): the Icons category's frame, its named groups down the rail (a row of chips on a
-// phone), and the open group's items as cards two across, each a picture of what it places over its name and one
-// line. Unlike the Icons and Shapes galleries, whose glyph is the answer, a card's picture is the thing itself, drawn
-// by the editor (its `preview`). One search looks through every group, its hits in labelled groups in the rail's
-// order. The group last opened is the host's to keep (`group`, `onGroup`). A footer names the pointed-at card and
-// says what it does, as the category flyout's does.
+// A palette category as a gallery (livediagram's docs/specs/010-palette/palette-top-level-categories.md "Diagrams",
+// Work Tracker 1922; docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work Tracker 1956): the Icons
+// category's frame, its named groups down the rail (a row of chips on a phone), and the open group's items on the
+// right. Diagrams draws them as cards two across, each a picture of what it places over its name and one line (its
+// `preview`); Shapes as the editor's picture tiles, whose glyph is the answer (ShapesCategoryTab). One search looks
+// through every group, its hits in labelled groups in the rail's order, the rail counting each group's. The group last
+// opened is the host's to keep (`group`, `onGroup`). A footer names the pointed-at item and says what it does, as the
+// category flyout's does.
 
 /** An item as the gallery reads it: its id and its words (what a search and the footer read). */
 export type PreviewGalleryItem = {
@@ -81,7 +82,8 @@ export function createPreviewGalleryTab({
       items: g.items,
     }));
     const open = groups.some((g) => g.id === group) ? group : (groups[0]?.id ?? null);
-    const groupOf = (item: T) => groups.find((g) => g.items.includes(item));
+    // By id: a host may hand the same items as new objects each render (Shapes' sides are built afresh).
+    const groupOf = (item: T) => groups.find((g) => g.items.some((t) => t.id === item.id));
     const searching = query.trim() !== '';
     // A search's hits by group, in the rail's order, each group's in rank order; a group with no match is left out.
     const hitsByGroup = (items: T[]) =>

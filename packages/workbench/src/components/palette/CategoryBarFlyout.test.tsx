@@ -549,8 +549,9 @@ describe('an editor’s own arrangement', () => {
     expect(flyoutCategoryWidthPx(kit, { id: 'icons', tiles: null })).not.toBe(520);
   });
 
-  it('turns Shapes, and only Shapes, into its gallery at a grid’s width, keeping the rest of the category', () => {
-    // canvas-and-palette.md "Shapes category".
+  it('turns Shapes, and only Shapes, into its gallery at the Icons gallery’s width, keeping the rest of the category', () => {
+    // canvas-and-palette.md "Shapes category" (Work Tracker 1956): its sides down a rail, as wide as Icons'.
+    expect(GALLERY_FLYOUT_PX).toBe(flyoutCategoryWidthPx(testKit(), { id: 'icons', tiles: null }));
     const shapes = { id: 'shapes', label: 'Shapes', tiles: [{ id: 'square' }] };
     expect(asShapesGallery(shapes)).toEqual({
       id: 'shapes',

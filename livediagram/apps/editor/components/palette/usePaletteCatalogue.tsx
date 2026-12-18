@@ -51,6 +51,8 @@ type Deps = Pick<
     // A Participant (docs/specs/013-workspace/share-roles.md): the Participate category alone, and its selection
     // modes only.
     participant?: boolean;
+    // Told which tile a press is placing, from any category or surface (Quick Pick, useQuickPick).
+    onTileChosen?: PaletteTileActions['noteTile'];
   };
 
 export function usePaletteCatalogue({
@@ -90,6 +92,7 @@ export function usePaletteCatalogue({
   esBoardControls,
   onTileUsed,
   participant = false,
+  onTileChosen,
 }: Deps) {
   // Spotlight (docs/specs/008-canvas/canvas-and-palette.md) is desktop-only: it relies on hover-tracking the
   // cursor and on left/right-click to resize the light, none of which map to
@@ -188,6 +191,7 @@ export function usePaletteCatalogue({
     addIcon,
     addTechIcon,
     cancelDraw: onCancelDraw,
+    noteTile: onTileChosen,
     hasImage: !!onAddImage,
   };
   // Icon-picker search query (Icons tab). Filters the catalogue

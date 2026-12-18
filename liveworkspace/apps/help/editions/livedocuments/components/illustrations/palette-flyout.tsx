@@ -9,11 +9,11 @@ import { STRIP_NAMES, StripGlyph, type StripItem } from './editor-chrome';
 import {
   FlyoutCard,
   FlyoutGroup,
-  FlyoutSideSearch,
+  FlyoutRail,
   FlyoutTile,
 } from '@liveworkspace/help-site/art/flyout-parts';
 
-export { FlyoutCard, FlyoutGroup, FlyoutSideSearch, FlyoutTile };
+export { FlyoutCard, FlyoutGroup, FlyoutRail, FlyoutTile };
 
 export const FLYOUT_HEAD = 34;
 export const FLYOUT_FOOT = 18;

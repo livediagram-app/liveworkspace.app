@@ -271,18 +271,22 @@ describe('the keyboard', () => {
     expect(document.activeElement).toBe(items().at(-1));
   });
 
-  // docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Tracker 1918).
+  // docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Trackers 1918, 1956): its sides down a rail.
   it('opens Shapes as its gallery on Basic, turns to BPMN, and reopens there after a remount', () => {
+    const rail = () => within(flyout()!).getByRole('navigation', { name: 'shapes groups' });
     const sides = () =>
-      [...within(flyout()!).getByRole('group', { name: 'Browse' }).querySelectorAll('button')].map(
-        (b) => `${b.textContent}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`,
+      [...rail().querySelectorAll('button')].map(
+        (b) =>
+          `${(b.textContent ?? '').replace(/\d+$/, '')}${b.getAttribute('aria-current') === 'true' ? '*' : ''}`,
       );
     show();
     fireEvent.click(button('Shapes'), { detail: 1 });
     expect(sides()).toEqual(['Basic*', 'Flowchart', 'BPMN', 'Other']);
+    // No switch across the top.
+    expect(within(flyout()!).queryByRole('group', { name: 'Browse' })).toBeNull();
     expect(within(flyout()!).getByRole('button', { name: 'Add Square' })).toBeTruthy();
     expect(within(flyout()!).queryByRole('button', { name: /Task$/ })).toBeNull();
-    fireEvent.click(within(flyout()!).getByRole('button', { name: /^BPMN/ }));
+    fireEvent.click(within(rail()).getByRole('button', { name: /^BPMN/ }));
     expect(sides()).toEqual(['Basic', 'Flowchart', 'BPMN*', 'Other']);
     expect(within(flyout()!).queryByRole('button', { name: 'Add Square' })).toBeNull();
     expect(flyout()!.querySelector('[aria-label*="Task"]')).not.toBeNull();
@@ -317,11 +321,12 @@ describe('the keyboard', () => {
     });
     show();
     fireEvent.click(button('Shapes'), { detail: 1 });
-    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Other/ }));
+    const rail = () => within(flyout()!).getByRole('navigation', { name: 'shapes groups' });
+    fireEvent.click(within(rail()).getByRole('button', { name: /^Other/ }));
     expect(
-      within(flyout()!)
+      within(rail())
         .getByRole('button', { name: /^Other/ })
-        .getAttribute('aria-pressed'),
+        .getAttribute('aria-current'),
     ).toBe('true');
     expect(within(flyout()!).getByRole('button', { name: 'Add Star' })).toBeTruthy();
   });

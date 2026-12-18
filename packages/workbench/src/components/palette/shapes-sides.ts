@@ -3,13 +3,13 @@
 import type { SegmentedOption } from '@liveworkspace/ui';
 import { createPaletteSides } from './palette-sides';
 
-// The Shapes category's sides (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work Tracker 1918): the
-// shape sets its gallery switches between, in the switch's order, which is also the order of a search's groups. Every
+// The Shapes category's sides (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work Trackers 1918 and
+// 1956): the shape sets its gallery's rail lists, in the rail's order, which is also the order of a search's groups. Every
 // editor's Shapes tiles are split by these, by tile id, so a tile's id (and with it every layout, Popular pick and
 // preset that names it) never changes when it moves side.
 //
-// Adding a shape set is one entry here, before Other: its name, its line, and the tiles it holds (by id, or every id
-// with a prefix, as BPMN's). Other is last and holds whatever no set before it claims, so a new tile is never lost.
+// Adding a shape set is one entry here, before Other: its name, its line, its rail glyph's tile, and the tiles it holds
+// (by id, or every id with a prefix, as BPMN's). Other is last and holds whatever no set before it claims, so a new tile is never lost.
 
 export type ShapesSide = 'basic' | 'flowchart' | 'bpmn' | 'other';
 
@@ -18,12 +18,15 @@ type ShapesSideDef = SegmentedOption<ShapesSide> & {
   tiles?: readonly string[];
   // Every tile whose id starts with this (a notation's own tiles).
   prefix?: string;
+  // The tile whose glyph stands for the side on the rail (its first tile where a palette lacks it).
+  glyph: string;
 };
 
 export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
   {
     value: 'basic',
     label: 'Basic',
+    glyph: 'shapes:square',
     description: 'The everyday shapes: square, circle, diamond, triangle and hexagon.',
     tiles: [
       'shapes:square',
@@ -41,6 +44,7 @@ export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
   {
     value: 'flowchart',
     label: 'Flowchart',
+    glyph: 'shapes:document',
     description: 'Start and end, input and output, document, database and manual step.',
     tiles: [
       'shapes:stadium',
@@ -53,18 +57,20 @@ export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
   {
     value: 'bpmn',
     label: 'BPMN',
+    glyph: 'bpmn:exclusive-gateway',
     description: 'Business process notation: events, tasks, gateways, data and pools.',
     prefix: 'bpmn:',
   },
   {
     value: 'other',
     label: 'Other',
+    glyph: 'shapes:star',
     description: 'Stars, clouds and speech bubbles.',
     tiles: ['shapes:star', 'shapes:cloud', 'shapes:speech-bubble'],
   },
 ];
 
-/** The sides, in the switch's order. */
+/** The sides, in the rail's order. */
 export const SHAPES_SIDES: readonly ShapesSide[] = SHAPES_SIDE_DEFS.map((s) => s.value);
 
 const holds = (side: ShapesSideDef, id: string) =>
@@ -75,7 +81,7 @@ export function shapesSideOf(tileId: string): ShapesSide {
   return SHAPES_SIDE_DEFS.find((s) => holds(s, tileId))?.value ?? 'other';
 }
 
-/** A palette's Shapes tiles by side, in the switch's order, each side's in its own order (its listed ids first, as
+/** A palette's Shapes tiles by side, in the rail's order, each side's in its own order (its listed ids first, as
  *  listed, then the rest as given); a side with no tile on this palette is left out. */
 export function shapesBySide<T extends { id: string }>(
   tiles: readonly T[],

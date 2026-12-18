@@ -146,6 +146,26 @@ export function PaletteCategoryRail<T>({
     };
   }, [galleryPane, loading, categories.length]);
   const resultGroups = matches && matches.length > 0 && matchGroups ? matchGroups(matches) : null;
+  // The search's group in view (the last one jumped to or scrolled to), marked on the rail; null is the first.
+  const [inView, setInView] = useState<string | null>(null);
+  const markedGroup =
+    resultGroups?.find((g) => g.id === inView)?.id ?? resultGroups?.[0]?.id ?? null;
+  // Scrolling the results moves the mark to the group at the top of the pane.
+  const spy = () => {
+    const pane = paneRef.current;
+    if (!pane || !resultGroups) return;
+    const top = pane.getBoundingClientRect().top + (headerRef.current?.offsetHeight ?? 0) + 1;
+    let at: string | null = null;
+    for (const el of pane.querySelectorAll<HTMLElement>('[data-result-group]')) {
+      if (el.getBoundingClientRect().top <= top) at = el.dataset.resultGroup ?? null;
+    }
+    // The pane scrolled to its foot: the last group is in view even when it is too short to reach the top.
+    if (pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 1) {
+      const all = pane.querySelectorAll<HTMLElement>('[data-result-group]');
+      at = all[all.length - 1]?.dataset.resultGroup ?? at;
+    }
+    setInView(at);
+  };
   // A gallery's search with no match: the groups stay, dimmed at none, so the rail says what the results do.
   const noneFound = gallery && !!matches && matches.length === 0;
   // A result group's link scrolls the results to it, under the pane's sticky heading; the search stays.
@@ -155,6 +175,7 @@ export function PaletteCategoryRail<T>({
     if (!pane || !group) return;
     const under = headerRef.current?.offsetHeight ?? 0;
     pane.scrollTop += group.getBoundingClientRect().top - pane.getBoundingClientRect().top - under;
+    setInView(id);
   };
   const choose = (id: string) => {
     if (query) onQueryChange('');
@@ -168,7 +189,10 @@ export function PaletteCategoryRail<T>({
         {searchAccessory}
         <SearchInput
           value={query}
-          onChange={onQueryChange}
+          onChange={(next) => {
+            setInView(null);
+            onQueryChange(next);
+          }}
           placeholder={search.placeholder}
           ariaLabel={search.ariaLabel}
           clearAriaLabel={search.clearAriaLabel}
@@ -205,53 +229,30 @@ export function PaletteCategoryRail<T>({
             data-category-rail=""
             className="flex w-[188px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-slate-100 bg-slate-50/60 p-1.5 [scrollbar-width:thin] max-sm:w-full max-sm:flex-row max-sm:gap-1 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:border-b max-sm:border-r-0 max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] dark:border-slate-800 dark:bg-slate-950/30"
           >
-            {resultGroups?.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => jump(g.id)}
-                className="flex h-9 w-full shrink-0 items-center gap-2 rounded-lg px-2 text-left text-slate-600 transition hover:bg-white/80 hover:text-slate-900 max-sm:w-auto dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
-              >
-                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
-                  {g.label}
-                </span>
-                <CountBadge count={g.count} className="shrink-0" />
-              </button>
-            ))}
-            {!resultGroups &&
-              categories.map((c) => {
-                const current = !matches && open?.id === c.id;
-                const count = noneFound ? 0 : c.items.length;
-                return (
-                  <button
+            {resultGroups
+              ? // A search's groups keep the rail's own rows: glyph, name and match count, the group in view marked as
+                // the open one is (a press jumps to it, the search stays).
+                resultGroups.map((g) => (
+                  <RailRow
+                    key={g.id}
+                    icon={categories.find((c) => c.id === g.id)?.icon}
+                    label={g.label}
+                    count={g.count}
+                    current={markedGroup === g.id}
+                    onClick={() => jump(g.id)}
+                  />
+                ))
+              : categories.map((c) => (
+                  <RailRow
                     key={c.id}
-                    type="button"
-                    aria-current={current || undefined}
+                    icon={c.icon}
+                    label={c.label}
+                    count={noneFound ? 0 : c.items.length}
+                    current={!matches && open?.id === c.id}
+                    dim={noneFound}
                     onClick={() => choose(c.id)}
-                    className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
-                      current
-                        ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-brand-200 dark:ring-slate-700'
-                        : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
-                    }${noneFound ? ' opacity-50' : ''}`}
-                  >
-                    {/* The open group's accent, on the rail's edge (none on a phone's chip row). */}
-                    <span
-                      aria-hidden
-                      className={`absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500 transition-opacity duration-micro max-sm:hidden ${current ? 'opacity-100' : 'opacity-0'}`}
-                    />
-                    <span
-                      aria-hidden
-                      className="flex h-5 w-5 shrink-0 items-center justify-center [&>svg]:max-h-[18px] [&>svg]:max-w-[18px]"
-                    >
-                      {c.icon}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
-                      {c.label}
-                    </span>
-                    <CountBadge count={count} className="shrink-0" />
-                  </button>
-                );
-              })}
+                  />
+                ))}
           </nav>
         )}
         <div
@@ -260,6 +261,7 @@ export function PaletteCategoryRail<T>({
         >
           <div
             ref={paneRef}
+            onScroll={resultGroups ? spy : undefined}
             className="min-h-0 min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]"
           >
             {/* A gallery's entries fill the pane at least, so a short group's cards stretch to its foot. */}
@@ -327,4 +329,50 @@ function flyoutOf(el: HTMLElement): HTMLElement | null {
     if (getComputedStyle(up).maxHeight !== 'none') return up;
   }
   return null;
+}
+
+// One row of the rail (a chip on a phone): its glyph, name and count, the open one raised with the brand edge.
+function RailRow({
+  icon,
+  label,
+  count,
+  current,
+  dim = false,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  count: number;
+  current: boolean;
+  dim?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={current || undefined}
+      onClick={onClick}
+      className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
+        current
+          ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-brand-200 dark:ring-slate-700'
+          : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
+      }${dim ? ' opacity-50' : ''}`}
+    >
+      {/* The open group's accent, on the rail's edge (none on a phone's chip row). */}
+      <span
+        aria-hidden
+        className={`absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500 transition-opacity duration-micro max-sm:hidden ${current ? 'opacity-100' : 'opacity-0'}`}
+      />
+      <span
+        aria-hidden
+        className="flex h-5 w-5 shrink-0 items-center justify-center [&>svg]:max-h-[18px] [&>svg]:max-w-[18px]"
+      >
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
+        {label}
+      </span>
+      <CountBadge count={count} className="shrink-0" />
+    </button>
+  );
 }
