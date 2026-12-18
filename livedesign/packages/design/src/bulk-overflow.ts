@@ -13,9 +13,7 @@ import type { BoxedElement } from './element-union';
 import { labelTextScale } from './label-text-scale';
 import { labelRoom } from './svg-render-describe';
 
-export function fixedBoxOverflows(
-  el: BoxedElement & { label?: string },
-): boolean {
+export function fixedBoxOverflows(el: BoxedElement & { label?: string }): boolean {
   const label = el.label ?? '';
   if (label.trim() === '' || el.textSize === 'scale') return false;
   const px = fontSizeFor(el.textSize) * labelTextScale(el);
