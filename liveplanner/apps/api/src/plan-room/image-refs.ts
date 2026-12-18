@@ -195,6 +195,20 @@ BEGIN ${OWE_REPORT('NEW')}
 END;
 `;
 
+// Schema step 52: the count of grants each report owes, and the triggers that keep it. Asks before its ALTER, so it is
+// safe however far a room got.
+export function grantOwesReportStep(
+  exec: (query: string) => { toArray(): Record<string, unknown>[] },
+) {
+  const have = new Set(
+    exec('PRAGMA table_info(media_refs)')
+      .toArray()
+      .map((c) => String(c.name)),
+  );
+  if (!have.has('owed')) exec('ALTER TABLE media_refs ADD COLUMN owed INTEGER NOT NULL DEFAULT 0');
+  exec(GRANT_OWES_REPORT_SCHEMA);
+}
+
 /** The plan owes the media service a report (a release it asked was refused while the plan holds the picture no
  *  more: its claim may still stand), so the next drain sends one even when its set is unchanged. */
 export async function oweImageReport(env: Pick<PlanEnv, 'PLAN_DB'>, planId: string): Promise<void> {
@@ -220,8 +234,6 @@ export function imageRefsHeldStep(
       .map((c) => String(c.name)),
   );
   if (!have.has('held')) exec("ALTER TABLE media_refs ADD COLUMN held TEXT NOT NULL DEFAULT '[]'");
-  if (!have.has('owed')) exec('ALTER TABLE media_refs ADD COLUMN owed INTEGER NOT NULL DEFAULT 0');
-  exec(GRANT_OWES_REPORT_SCHEMA);
   exec(`INSERT OR IGNORE INTO outbox (plan_id, kind, key)
           SELECT plan_id, 'images', '${LEFT_BEHIND_KEY}' FROM card_image_grants LIMIT 1`);
 }

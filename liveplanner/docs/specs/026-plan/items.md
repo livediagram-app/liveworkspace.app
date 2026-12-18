@@ -263,7 +263,7 @@ pictures uploaded before are counted.
   made, given a picture, trashed and deleted for good before the plan's first report lands leaves no claim behind
   that would keep the picture "used in" the plan and stop its release. A purged plan that never reported tells the
   service it holds none on the same ground. The same holds on a plan that has reported: each upload's grant owes the
-  plan its next report (`media_refs.owed`), sent even when the set comes out as it was (a card made, given a picture,
+  plan its next report (`media_refs.owed`, schema step 52), sent even when the set comes out as it was (a card made, given a picture,
   trashed and deleted between two reports), so the upload's claim never outlives the card.
 - **Pictures left behind before this** (Work Tracker 1904). Each plan holding a grant sends a fresh report once,
   on its first wake after this ships (schema step 51), and with it notes for release every picture it holds a grant
