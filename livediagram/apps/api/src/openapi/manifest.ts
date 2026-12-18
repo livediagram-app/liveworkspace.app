@@ -617,6 +617,18 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 404, 409, 410, 413, 422],
   },
   {
+    method: 'POST',
+    path: '/documents/{id}/tabs/{tabId}/ai-alt-text',
+    segment: 'documents',
+    tag: 'Documents',
+    summary:
+      'Diagram Check, Write with AI: one or two sentences of alt text for a picture (sent as a JPEG data URL, at most 768 px and 512 KB) or for the tab (read from its stored outline). Writes nothing: the editor fills its field for the person to save. Runs on the caller’s own AI key, or their team’s, else on built-in AI, as Ask AI does; with Pro on and built-in AI it spends 1 AI credit. An Editor signed in only; an API token is refused.',
+    auth: 'clerk',
+    requestSchema: { type: 'object' },
+    responseSchema: { type: 'object' },
+    statuses: [200, 400, 401, 403, 404, 410, 422, 429, 502, 503],
+  },
+  {
     method: 'PUT',
     path: '/documents/{id}/tabs/{tabId}/name',
     segment: 'documents',

@@ -371,3 +371,5 @@ export * from './automations';
 
 // Draw with AI on the wire (./ai-draw.ts): the plan and apply requests, the draft, the bounds and words.
 export * from './ai-draw';
+// Diagram Check's Write with AI on the wire (./ai-alt-text.ts).
+export * from './ai-alt-text';

@@ -3,7 +3,7 @@
 // the icon counts) and suggestions (info, collapsed). Pure: the editor runs it in the browser on the tab it holds.
 
 import { visibleLayerElements, type Element, type Tab } from '@livediagram/document';
-import { explainFindings, labelOf, type CheckFinding } from './explain';
+import { explainFindings, type CheckFinding } from './explain';
 import { lintTab } from './lint';
 
 export type DiagramCheck = {
@@ -43,13 +43,12 @@ function pictureFindings(visible: readonly Element[]): CheckFinding[] {
     if (el.type !== 'image' || !el.imageId) continue;
     const alt = (el.alt ?? '').trim();
     if (alt && !isFileNameAlt(alt)) continue;
-    const named = labelOf(el);
     out.push({
       key: `image-alt:${el.id}`,
       severity: 'warning',
       text: alt
         ? `A picture is described only by its file name, ${alt}.`
-        : `${named ? `The picture ${named}` : 'A picture'} has no alt text.`,
+        : 'A picture has no alt text.',
       elementIds: [el.id],
       fix: null,
       alt: { target: 'image', elementId: el.id, current: alt },

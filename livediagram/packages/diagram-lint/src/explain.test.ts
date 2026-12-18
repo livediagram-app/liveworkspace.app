@@ -476,3 +476,48 @@ describe('an unlabelled element is named by its kind', () => {
     );
   });
 });
+
+describe('odd messages still read', () => {
+  it('an arrow selector that joins nothing gets no fix', () => {
+    expect(
+      one({ ...EVERY['arrow-behind-box'], fix: 'set bus->orders line=angled' }).fix,
+    ).toBeNull();
+  });
+
+  it('a colour finding that names no field says colour', () => {
+    expect(one({ ...EVERY['colour-on-themed'], message: 'orders is off theme' }).text).toBe(
+      "Orders uses its own colour rather than the theme's.",
+    );
+  });
+
+  it('a label collision naming nothing it hits still reads', () => {
+    expect(one(finding('label-collision', ['ob'], 'orders→bus label overlaps', 'x')).text).toBe(
+      'The label on the arrow from Orders to Event Bus collides with something.',
+    );
+  });
+
+  it('reads a number followed by a full stop', () => {
+    expect(
+      one({ ...EVERY['aspect-extreme'], message: 'drawing: 9×1, 4. times wider than tall' }).text,
+    ).toBe('The drawing is 4 times wider than it is tall.');
+  });
+});
+
+describe('lists', () => {
+  it('joins three names with commas and "and"', () => {
+    const out = one({
+      ...EVERY['arrow-behind-box'],
+      refs: [ref('ob'), ref('pay'), ref('blank'), ref('card1')],
+    });
+    expect(out.text).toBe(
+      'The arrow from Orders to Event Bus passes behind Payments, an unnamed square and Billing.',
+    );
+  });
+});
+
+it('a colour finding cut short of its ending says colour', () => {
+  expect(
+    explainFindings(tab, [{ ...EVERY['colour-on-themed'], message: 'orders sets its fill' }])[0]!
+      .text,
+  ).toBe("Orders uses its own colour rather than the theme's.");
+});

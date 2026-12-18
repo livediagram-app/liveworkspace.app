@@ -73,8 +73,6 @@ export function labelOf(el: Element): string {
 // What an element with no label is, in words.
 function kindWords(el: Element): string {
   switch (el.type) {
-    case 'arrow':
-      return 'arrow';
     case 'image':
       return 'picture';
     case 'text':
@@ -91,7 +89,10 @@ function kindWords(el: Element): string {
 }
 
 /** How a sentence names an element: its label, else "an unnamed square"; an arrow by what it joins. */
-export function nameOf(el: Element | undefined, byId: ReadonlyMap<string, Element>): string {
+export function nameOf(
+  el: Element | undefined,
+  byId: ReadonlyMap<string | undefined, Element>,
+): string {
   if (!el) return 'something no longer there';
   if (el.type === 'arrow') {
     const end = (e: Endpoint) => (e.kind === 'pinned' ? byId.get(e.elementId) : undefined);
@@ -110,7 +111,7 @@ export function nameOf(el: Element | undefined, byId: ReadonlyMap<string, Elemen
 
 // "A, B and C".
 function listOf(names: readonly string[]): string {
-  if (names.length <= 1) return names[0] ?? '';
+  if (names.length <= 1) return names.join('');
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
@@ -123,8 +124,8 @@ function numbersIn(text: string): number[] {
   for (const ch of `${text} `) {
     if ((ch >= '0' && ch <= '9') || (ch === '.' && run !== '')) run += ch;
     else if (run) {
-      const n = Number(run.endsWith('.') ? run.slice(0, -1) : run);
-      if (Number.isFinite(n)) out.push(n);
+      // A sentence's full stop after a number is not part of it: parseFloat stops there.
+      out.push(parseFloat(run));
       run = '';
     }
   }
@@ -132,9 +133,9 @@ function numbersIn(text: string): number[] {
 }
 
 type Resolve = {
-  idOf: (ref: string) => string | undefined;
-  byId: ReadonlyMap<string, Element>;
-  name: (ref: string) => string;
+  idOf: (ref: string | undefined) => string | undefined;
+  byId: ReadonlyMap<string | undefined, Element>;
+  name: (ref: string | undefined) => string;
 };
 
 // The element a fix's selector names: a ref, or an arrow's `from->to`.
@@ -194,19 +195,19 @@ function between(text: string, start: string, end: string): string {
   const a = text.indexOf(start);
   if (a < 0) return '';
   const from = a + start.length;
-  const b = end ? text.indexOf(end, from) : text.length;
+  const b = text.indexOf(end, from);
   return b < 0 ? '' : text.slice(from, b);
 }
 
 // The sentence and any advice for one finding.
 function wordsFor(f: LintFinding, r: Resolve): { text: string; advice?: string } {
-  const [first = '', ...others] = f.refs;
+  const [first, ...others] = f.refs;
   const A = r.name(first);
+  const B = r.name(others[0]);
   const names = (refs: readonly string[]) => listOf(refs.map((ref) => r.name(ref)));
-  const n = numbersIn(f.message);
   switch (f.code) {
     case 'box-overlap':
-      return { text: sentence(`${A} overlaps ${r.name(others[0] ?? '')}`) };
+      return { text: sentence(`${A} overlaps ${B}`) };
     case 'arrow-dangling':
       return { text: sentence(`${A} points at something that is no longer there`) };
     case 'arrow-behind-box':
@@ -215,7 +216,7 @@ function wordsFor(f: LintFinding, r: Resolve): { text: string; advice?: string }
         advice: 'Move a box out of its way, or give the arrow another line style.',
       };
     case 'edge-crossings': {
-      const crossings = numbersIn(between(f.message, ': ', ' crossings'))[0] ?? n[0] ?? 0;
+      const crossings = numbersIn(f.message.slice(f.message.indexOf(': ')))[0];
       return {
         text: sentence(
           `Arrows cross each other ${crossings} times, which makes this tab hard to follow`,
@@ -227,36 +228,34 @@ function wordsFor(f: LintFinding, r: Resolve): { text: string; advice?: string }
       return {
         text: sentence(
           f.message.includes('side by side')
-            ? `${A} and ${r.name(others[0] ?? '')} run side by side, too close to tell apart`
-            : `${A} and ${r.name(others[0] ?? '')} run on top of each other`,
+            ? `${A} and ${B} run side by side, too close to tell apart`
+            : `${A} and ${B} run on top of each other`,
         ),
       };
     case 'label-collision':
       return labelCollisionWords(f, r);
     case 'label-overflow':
-      return labelOverflowWords(f, first, A);
+      return labelOverflowWords(f, String(first), A);
     case 'node-isolated':
       return {
         text: sentence(`${A} has no arrows to or from it`),
         advice: 'Connect it, or remove it if it is not part of the diagram.',
       };
     case 'group-escape':
-      return { text: sentence(`${A} sticks out of ${r.name(others[0] ?? '')}`) };
+      return { text: sentence(`${A} sticks out of ${B}`) };
     case 'group-split-edges': {
-      const [crossing = 0, total = 0] = numbersIn(f.message.slice(f.message.indexOf(':')));
+      const [crossing, total] = numbersIn(f.message.slice(f.message.indexOf(':')));
       return {
         text: sentence(`${crossing} of the ${total} arrows of ${A} cross its border`),
         advice: 'Group by what belongs together, or drop the group.',
       };
     }
-    case 'duplicate-label': {
-      const el = r.byId.get(r.idOf(first) ?? '');
-      const label = el ? labelOf(el) : '';
+    case 'duplicate-label':
+      // The first box's name is the label they share.
       return {
-        text: sentence(`${f.refs.length} boxes share the label ${label || A}`),
+        text: sentence(`${f.refs.length} boxes share the label ${A}`),
         advice: 'Rename one, or merge them.',
       };
-    }
     case 'flow-backwards':
       return {
         text: sentence(`${A} points against the flow of the diagram`),
@@ -267,7 +266,7 @@ function wordsFor(f: LintFinding, r: Resolve): { text: string; advice?: string }
       const wide = f.message.includes('wider than tall');
       return {
         text: sentence(
-          `The drawing is ${ratio ?? 'many'} times ${wide ? 'wider than it is tall' : 'taller than it is wide'}`,
+          `The drawing is ${ratio} times ${wide ? 'wider than it is tall' : 'taller than it is wide'}`,
         ),
         advice: 'Tidy Up can lay it out in the other direction.',
       };
@@ -282,12 +281,12 @@ function wordsFor(f: LintFinding, r: Resolve): { text: string; advice?: string }
       };
     }
     case 'text-overflow':
-      return { text: sentence(`${A} is printed over ${r.name(others[0] ?? '')}`) };
+      return { text: sentence(`${A} is printed over ${B}`) };
   }
 }
 
 function labelCollisionWords(f: LintFinding, r: Resolve): { text: string; advice?: string } {
-  const [first = '', ...others] = f.refs;
+  const [first, ...others] = f.refs;
   const A = r.name(first);
   if (f.message.endsWith('is written over its figure'))
     return { text: sentence(`The name of ${A} is written over its figure`) };
@@ -297,7 +296,7 @@ function labelCollisionWords(f: LintFinding, r: Resolve): { text: string; advice
   const labels = f.message.split("'s label").length - 1;
   const struck = f.message.includes(' struck by ');
   // refs: the arrow, then the boxes its label hits, then the arrows whose labels it overlaps, then those striking it.
-  const arrows = others.filter((ref) => r.byId.get(r.idOf(ref) ?? '')?.type === 'arrow');
+  const arrows = others.filter((ref) => r.byId.get(r.idOf(ref))?.type === 'arrow');
   const boxes = others.filter((ref) => !arrows.includes(ref));
   const parts: string[] = [];
   if (boxes.length) parts.push(`overlaps ${listOf(boxes.map((ref) => r.name(ref)))}`);
@@ -319,7 +318,7 @@ function labelOverflowWords(
 ): { text: string; advice?: string } {
   const m = f.message;
   if (m.includes(' needs ') && m.includes(' lines, holds ')) {
-    const [lines = 0, holds = 0] = numbersIn(m.slice(m.indexOf(' needs ')));
+    const [lines, holds] = numbersIn(m.slice(m.indexOf(' needs ')));
     return {
       text: sentence(
         `The text in ${A} does not fit: it needs ${lines} lines and has room for ${holds}`,
@@ -336,8 +335,7 @@ function labelOverflowWords(
   if (m.endsWith('body cut short'))
     return { text: sentence(`The description on ${A} is cut off at its foot`) };
   // `<ref> title and subtitle cut short`: the words after the ref name what was cut.
-  const end = m.lastIndexOf(' cut short');
-  const what = end > ref.length ? m.slice(ref.length + 1, end) : 'title';
+  const what = m.slice(ref.length + 1, m.lastIndexOf(' cut short'));
   return { text: sentence(`The ${what} on ${A} is cut short`) };
 }
 
@@ -347,11 +345,11 @@ export function explainFindings(
   findings: readonly LintFinding[],
 ): CheckFinding[] {
   const refs = computeRefs(tab.elements.map((el) => el.id));
-  const byRef = new Map<string, string>();
+  const byRef = new Map<string | undefined, string>();
   for (const el of tab.elements) byRef.set(refs.refOf(el.id), el.id);
-  const byId = new Map(tab.elements.map((el) => [el.id, el]));
-  const idOf = (ref: string) => byRef.get(ref);
-  const r: Resolve = { idOf, byId, name: (ref) => nameOf(byId.get(idOf(ref) ?? ''), byId) };
+  const byId = new Map<string | undefined, Element>(tab.elements.map((el) => [el.id, el]));
+  const idOf = (ref: string | undefined) => byRef.get(ref);
+  const r: Resolve = { idOf, byId, name: (ref) => nameOf(byId.get(idOf(ref)), byId) };
   return findings.map((f) => {
     const elementIds = f.refs.map(idOf).filter((id): id is string => id !== undefined);
     const words = wordsFor(f, r);
