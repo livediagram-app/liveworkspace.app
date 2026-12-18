@@ -78,7 +78,7 @@ export function edgeCasesTab(): Tab {
       { id: 'hidden', name: 'Hidden', visible: false },
     ],
     elements: [
-      // Two frames of equal area overlapping: the earlier holds what sits in both (E4).
+      // Two frames of equal area overlapping: the later, before what sits in both, holds it (E4).
       shapeAt('frame', 'frame-a', 0, 0, 600, 400, { label: 'A' }),
       shapeAt('frame', 'frame-b', 300, 0, 600, 400, { label: 'B' }),
       shapeAt('square', 'both', 400, 175, 100, 50, { label: 'In both' }),
