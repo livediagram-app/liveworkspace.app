@@ -2,6 +2,7 @@
 // the one rule views, edit-operation membership reports, the lint and the editor's frame drag read.
 import type { Element, ElementId, ShapeElement } from './element';
 import type { Point } from '@liveworkspace/model-core/geometry-primitives';
+import { iconActsAsShape } from './icon-mode';
 
 export type Box = { x: number; y: number; width: number; height: number };
 
@@ -51,7 +52,63 @@ export function isContainerKind(kind: string): boolean {
   return CONTAINER_KINDS.has(kind);
 }
 
-const isContainerShape = (el: Boxed) => el.type === 'shape' && isContainerKind(el.shape);
+// The closed shapes that take Acts As > Container (livediagram/docs/specs/009-elements/container-shapes.md "Which
+// shapes"): the basic geometry and the device frames. An Icons glyph in Shape mode takes it too (takesContainerSwitch).
+export const CONTAINER_CAPABLE_KINDS: ReadonlySet<string> = new Set([
+  'square',
+  'circle',
+  'stadium',
+  'diamond',
+  'parallelogram',
+  'hexagon',
+  'document',
+  'cylinder',
+  'cloud',
+  'triangle',
+  'trapezoid',
+  'star',
+  'speech-bubble',
+  'browser',
+  'monitor',
+  'laptop',
+  'phone',
+  'tablet',
+  'foldable',
+  'smartwatch',
+]);
+
+type Switchable = {
+  type: string;
+  shape?: string;
+  iconId?: string;
+  iconMode?: ShapeElement['iconMode'];
+};
+
+/** Whether an element takes the Container switch: a closed shape, or an Icons glyph acting as a shape. A frame, lane,
+ *  boundary or stack is a container always and takes no switch. */
+export function takesContainerSwitch(el: Switchable): boolean {
+  if (el.type !== 'shape' || el.shape === undefined) return false;
+  return CONTAINER_CAPABLE_KINDS.has(el.shape) || iconActsAsShape(el);
+}
+
+/** Whether a shape holds what sits inside it by its switch (`container: true` on a shape that takes it). */
+export function holdsAsContainer(el: Switchable & { container?: boolean }): boolean {
+  return el.container === true && takesContainerSwitch(el);
+}
+
+/** The element with its Container switch set, or itself when it does not take the switch or is already so. Off
+ *  drops the field, so a shape switched on and off again saves as it did before. */
+export function withContainer<E extends Switchable & { container?: boolean }>(
+  el: E,
+  on: boolean,
+): E {
+  if (!takesContainerSwitch(el) || (el.container === true) === on) return el;
+  if (on) return { ...el, container: true };
+  const { container: _off, ...rest } = el;
+  return rest as E;
+}
+
+const isContainerShape = (el: Boxed) => isContainer(el);
 
 // A stack holding an element of its own area: anything but another stack (VW23).
 const isHuggingStack = (c: Boxed, el: Boxed): boolean =>
@@ -143,9 +200,9 @@ export function contentOrigin(elements: readonly Element[]): Point {
   return { x: Math.round(minOf('x')), y: Math.round(minOf('y')) };
 }
 
-// A frame, lane or boundary: a shape whose box holds members.
+// A frame, lane, boundary or stack, or a closed shape with its Container switch on: a shape whose box holds members.
 export function isContainer(el: Element): boolean {
-  return el.type === 'shape' && isContainerKind(el.shape);
+  return el.type === 'shape' && (isContainerKind(el.shape) || holdsAsContainer(el));
 }
 
 // What travels with moved containers (docs/specs/024-agents/blueprints/edit-operations.md "Carry"): `ids`
@@ -197,4 +254,21 @@ export function containerContents(
     if (reachesMoved(el.id)) out.add(el.id);
   }
   return out;
+}
+
+// What copying, cutting, duplicating or deleting `ids` takes (livediagram/docs/specs/009-elements/container-shapes.md
+// "What a container shape does"): `ids` itself and, for every container shape among them, what it holds by
+// `containerContents`. A frame, lane, boundary or stack goes alone for these, as it always has. `ids` unchanged when
+// none of them is a container shape. `stays` names what a delete leaves (a locked element, or one on a locked
+// layer): a container shape that stays keeps what it holds.
+export function withHeldContents<E extends Element>(
+  elements: readonly E[],
+  ids: ReadonlySet<ElementId>,
+  stays?: (el: E) => boolean,
+): ReadonlySet<ElementId> {
+  const roots = new Set<ElementId>();
+  for (const el of elements)
+    if (ids.has(el.id) && holdsAsContainer(el) && !stays?.(el)) roots.add(el.id);
+  if (roots.size === 0) return ids;
+  return new Set([...ids, ...containerContents(elements, roots)]);
 }

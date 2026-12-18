@@ -19,7 +19,7 @@ import {
   isImageMask,
   type ImageCrop,
 } from './image-frame';
-import { iconActsAsShape, iconShapeKeepsAspect } from './icon-mode';
+import { iconActsAsShape, iconShapeKeepsAspect, iconShapeLine } from './icon-mode';
 import { r2, xmlEscape } from './svg-render-primitives';
 
 // The picture fields a product's image element may carry (livedocuments and livedesign do; docs/specs/009-elements/
@@ -192,12 +192,22 @@ function svgIconAsShape(
   const sx = vw > 0 ? el.width / vw : 0;
   const sy = vh > 0 ? el.height / vh : 0;
   const scale = locked ? Math.min(sx, sy) : Math.sqrt(sx * sy);
-  const px = iconWeightPx(el.type === 'shape' ? el.iconWeight : undefined);
-  const strokeWidth = scale > 0 ? px / scale : px;
+  // The line is the shape's border: its Border strength and pattern when set, else the icon weight, solid.
+  const line = iconShapeLine(
+    el.type === 'shape' ? el : {},
+    iconWeightPx(el.type === 'shape' ? el.iconWeight : undefined),
+  );
+  const toUnits = (px: number) => (scale > 0 ? px / scale : px);
+  const dash = line.dash
+    ? ` stroke-dasharray="${line.dash
+        .split(' ')
+        .map((d) => r2(toUnits(Number(d))))
+        .join(' ')}"`
+    : '';
   return (
     `<svg x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(el.width)}" height="${r2(el.height)}"` +
     ` viewBox="${shape.viewBox}" preserveAspectRatio="${locked ? 'xMidYMid meet' : 'none'}" overflow="visible"` +
-    ` fill="${xmlEscape(fill)}" stroke="${xmlEscape(stroke)}" stroke-width="${r2(strokeWidth)}"` +
+    ` fill="${xmlEscape(fill)}" stroke="${xmlEscape(stroke)}" stroke-width="${r2(toUnits(line.px))}"${dash}` +
     ` stroke-linecap="round" stroke-linejoin="round">${shape.markup}</svg>`
   );
 }

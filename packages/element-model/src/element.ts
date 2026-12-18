@@ -124,6 +124,9 @@ export type ShapeElement = BoxBase & {
   iconWeight?: IconWeight;
   /** Whether an Icons glyph draws as an icon or acts as a shape (icon-mode.ts); absent is 'icon'. */
   iconMode?: IconMode;
+  /** Whether a closed shape holds what sits inside it as a Frame does (containment.ts `holdsAsContainer`); absent is
+   *  off. Ignored on a kind that does not take it. */
+  container?: boolean;
   iconPosition?: IconPosition;
   /** An entity's fields (livediagram, liveplanner): its rows, read by the entity modules and the geometry. */
   entityFields?: readonly EntityField[];

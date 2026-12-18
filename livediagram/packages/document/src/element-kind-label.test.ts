@@ -80,3 +80,12 @@ describe('a chart', () => {
     expect(elementKindLabel(shape('pie-chart'))).toBe('Pie Chart');
   });
 });
+
+// docs/specs/004-interface-design/iconography.md "Acts as a shape": named as a shape for its glyph.
+describe('elementKindLabel of an icon acting as a shape', () => {
+  it('reads the glyph and Shape, and Icon in Icon mode', () => {
+    const glyph = { type: 'shape', shape: 'icon', iconId: 'file-text' } as unknown as Element;
+    expect(elementKindLabel(glyph)).toBe('Icon');
+    expect(elementKindLabel({ ...glyph, iconMode: 'shape' } as Element)).toBe('File Text Shape');
+  });
+});

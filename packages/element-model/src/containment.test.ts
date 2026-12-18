@@ -5,8 +5,12 @@ import {
   contentOrigin,
   containerContents,
   deriveContainers,
+  holdsAsContainer,
   isContainer,
   smallestHolder,
+  takesContainerSwitch,
+  withContainer,
+  withHeldContents,
 } from './containment';
 import { createPinnedArrow, createShape } from './testing/elements';
 import type { Element, ShapeElement } from './element';
@@ -243,5 +247,83 @@ describe('containerContents', () => {
     const root = { ...mind('root'), x: 130, y: 130, width: 40, height: 20 };
     const child = { ...mind('child', 'root'), x: 900, y: 900 };
     expect(containerContents([frame, root, child], new Set(['frame'])).has('child')).toBe(true);
+  });
+});
+
+// livediagram/docs/specs/009-elements/container-shapes.md: Acts As > Container on any closed shape.
+describe('container shapes', () => {
+  const folder = (id: string, x: number, y: number, w: number, h: number, over = {}) =>
+    ({
+      ...box('icon', id, x, y, w, h),
+      iconId: 'folder',
+      iconMode: 'shape',
+      container: true,
+      ...over,
+    }) as ShapeElement;
+
+  it('takes the switch on the closed shapes and a glyph in Shape mode only', () => {
+    for (const kind of ['square', 'circle', 'document', 'cloud', 'phone', 'browser'] as const)
+      expect(takesContainerSwitch(createShape(kind, 0, 0))).toBe(true);
+    for (const kind of ['frame', 'lane', 'boundary', 'stack', 'mind-node', 'sticker'] as const)
+      expect(takesContainerSwitch(createShape(kind, 0, 0))).toBe(false);
+    expect(takesContainerSwitch(folder('f', 0, 0, 10, 10))).toBe(true);
+    expect(takesContainerSwitch(folder('f', 0, 0, 10, 10, { iconMode: undefined }))).toBe(false);
+    expect(takesContainerSwitch({ type: 'text' })).toBe(false);
+  });
+
+  it('holds only when switched on, and a stored switch on a kind that does not take it is ignored', () => {
+    expect(holdsAsContainer(box('square', 'a', 0, 0, 10, 10))).toBe(false);
+    expect(holdsAsContainer({ ...box('square', 'a', 0, 0, 10, 10), container: true })).toBe(true);
+    expect(holdsAsContainer({ ...box('mind-node', 'm', 0, 0, 10, 10), container: true })).toBe(
+      false,
+    );
+    expect(isContainer({ ...box('square', 'a', 0, 0, 10, 10), container: true })).toBe(true);
+    expect(isContainer(box('square', 'a', 0, 0, 10, 10))).toBe(false);
+    expect(isContainer(folder('f', 0, 0, 10, 10, { iconMode: undefined }))).toBe(false);
+  });
+
+  it('switches on and off, dropping the field when off, and leaves a non-taking element alone', () => {
+    const sq = box('square', 'a', 0, 0, 10, 10);
+    const on = withContainer(sq, true);
+    expect(on.container).toBe(true);
+    expect(withContainer(on, true)).toBe(on);
+    expect('container' in withContainer(on, false)).toBe(false);
+    expect(withContainer(sq, false)).toBe(sq);
+    const fr = box('frame', 'f', 0, 0, 10, 10);
+    expect(withContainer(fr, true)).toBe(fr);
+  });
+
+  it('holds by the frame rule, nesting with frames in either order', () => {
+    const outer = folder('outer', 0, 0, 400, 400);
+    const frame = box('frame', 'frame', 20, 20, 200, 200);
+    const inner = { ...box('square', 'inner', 40, 40, 100, 100), container: true };
+    const file = box('square', 'file', 60, 60, 20, 20);
+    const loose = box('square', 'loose', 300, 300, 20, 20);
+    const holders = deriveContainers([outer, frame, inner, file, loose]);
+    expect(holders.get('file')).toBe('inner');
+    expect(holders.get('inner')).toBe('frame');
+    expect(holders.get('frame')).toBe('outer');
+    expect(holders.get('loose')).toBe('outer');
+    expect(holders.get('outer')).toBeNull();
+    // A frame inside a shape, a shape inside a frame: moving the outermost carries the whole chain.
+    const moved = containerContents([outer, frame, inner, file, loose], new Set(['outer']));
+    expect([...moved].sort()).toEqual(['file', 'frame', 'inner', 'loose', 'outer']);
+    // Off, the shape holds nothing: what sat on it belongs to the frame or the root.
+    const off = deriveContainers([{ ...outer, container: false }, frame, file]);
+    expect(off.get('frame')).toBeNull();
+  });
+
+  it('takes what a container shape holds for copy and delete, and leaves a frame to go alone', () => {
+    const shape = { ...box('square', 'sq', 0, 0, 200, 200), container: true };
+    const frame = box('frame', 'fr', 400, 0, 200, 200);
+    const inShape = box('square', 'a', 50, 50, 20, 20);
+    const inFrame = box('square', 'b', 450, 50, 20, 20);
+    const els = [shape, frame, inShape, inFrame];
+    expect([...withHeldContents(els, new Set(['sq']))].sort()).toEqual(['a', 'sq']);
+    const frameOnly = new Set(['fr']);
+    expect(withHeldContents(els, frameOnly)).toBe(frameOnly);
+    // A locked container shape stays on a delete, and so does what it holds.
+    const locked = withHeldContents(els, new Set(['sq']), (el) => el.id === 'sq');
+    expect([...locked]).toEqual(['sq']);
   });
 });
