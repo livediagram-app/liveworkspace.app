@@ -325,7 +325,11 @@ describe('what is checked before sending', () => {
   });
 
   // Accounts' word that a person's standing in a team dropped (POST /internal/events; creator-standing.ts).
-  const standing = (type: 'team_role_changed' | 'team_member_removed', detail: object, id = type) =>
+  const standing = (
+    type: 'team_role_changed' | 'team_member_removed',
+    detail: object,
+    id: string = type,
+  ) =>
     call('/internal/events', {
       method: 'POST',
       auth: 'merge-key',
