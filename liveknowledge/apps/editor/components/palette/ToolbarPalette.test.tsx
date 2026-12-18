@@ -73,7 +73,7 @@ describe('ToolbarPalette', () => {
   it('shows the drawing categories alone: no Selection mode, no Library, nothing the writing inserts', () => {
     show();
     // Every name one word.
-    expect(barNames()).toEqual(['Shapes', 'Write', 'Concepts', 'Icons', 'Brands']);
+    expect(barNames()).toEqual(['Shapes', 'Write', 'Concepts', 'Icons']);
     expect(screen.queryByRole('button', { name: /selection mode/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /library/i })).toBeNull();
     for (const gone of ['Media', 'Data', 'Components'])
@@ -108,7 +108,7 @@ describe('ToolbarPalette', () => {
     show();
     const popover = openFlyout('Icons');
     expect(document.activeElement).toBe(
-      within(popover).getByLabelText('Search icons and stickers'),
+      within(popover).getByLabelText('Search icons, tech, brands and stickers'),
     );
   });
 
@@ -138,7 +138,7 @@ describe('ToolbarPalette', () => {
       show();
       const popover = openFlyout('Icons');
       expect(document.activeElement).not.toBe(
-        within(popover).getByLabelText('Search icons and stickers'),
+        within(popover).getByLabelText('Search icons, tech, brands and stickers'),
       );
     } finally {
       vi.unstubAllGlobals();
@@ -150,7 +150,7 @@ describe('ToolbarPalette', () => {
     show();
     const popover = openFlyout('Icons');
     expect(document.activeElement).toBe(
-      within(popover).getByLabelText('Search icons and stickers'),
+      within(popover).getByLabelText('Search icons, tech, brands and stickers'),
     );
   });
 
@@ -159,7 +159,9 @@ describe('ToolbarPalette', () => {
     openFlyout('Icons');
     fireEvent.click(screen.getByRole('button', { name: 'Shapes' }));
     expect(within(flyout()!).getByRole('button', { name: 'Square' })).toBeTruthy();
-    expect(within(flyout()!).queryByLabelText('Search icons and stickers')).toBeNull();
+    expect(
+      within(flyout()!).queryByLabelText('Search icons, tech, brands and stickers'),
+    ).toBeNull();
   });
 
   it('closes the flyout on Escape', () => {

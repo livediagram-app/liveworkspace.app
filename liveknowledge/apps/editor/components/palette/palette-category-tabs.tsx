@@ -12,7 +12,6 @@
 // where `group` (the band) changes.
 
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
-import { BrandPickerTab } from '@/components/palette/BrandPickerTab';
 import { PaletteWriteTab, PaletteShapesTab } from '@/components/palette/palette-create-tabs';
 import type { ComponentProps } from 'react';
 import type { PendingDraw } from '@/lib/draw-mode';
@@ -24,15 +23,12 @@ import type { ResolvedPaletteCategory } from './palette-layouts';
 // cannot drift from what each body actually accepts.
 type IconDeps = Pick<
   ComponentProps<typeof IconsCategoryTab>,
-  'addIcon' | 'addSticker' | 'iconResults' | 'stickerResults' | 'loading'
+  'addIcon' | 'addTechIcon' | 'addSticker' | 'iconResults' | 'stickerResults' | 'loading'
 > & {
-  // The Icons category's one query, over its icons and its stickers.
+  // The Icons category's one query, over its four catalogues.
   iconQuery: string;
   setIconQuery: (q: string) => void;
 };
-// The Brands category (docs/specs/010-palette/brand-icons.md): its query. A mark places through addIcon, which keeps
-// a coloured mark standalone.
-type BrandDeps = { brandQuery: string; setBrandQuery: (q: string) => void };
 
 export function paletteCategoryTabs(
   deps: {
@@ -40,8 +36,7 @@ export function paletteCategoryTabs(
     categories: ResolvedPaletteCategory[];
     pendingDraw: PendingDraw | null | undefined;
     tileActions: PaletteTileActions;
-  } & IconDeps &
-    BrandDeps,
+  } & IconDeps,
 ) {
   const {
     categories,
@@ -54,8 +49,7 @@ export function paletteCategoryTabs(
     loading: iconCatalogsLoadedInverse,
     addSticker,
     stickerResults,
-    brandQuery,
-    setBrandQuery,
+    addTechIcon,
   } = deps;
   // The Icons body takes `loading`; the caller holds the loaded flag.
   const iconCatalogsLoaded = !iconCatalogsLoadedInverse;
@@ -71,18 +65,14 @@ export function paletteCategoryTabs(
         return (
           <IconsCategoryTab
             addIcon={addIcon}
+            addTechIcon={addTechIcon}
             addSticker={addSticker}
             query={iconQuery}
             setQuery={setIconQuery}
             iconResults={iconResults}
             stickerResults={stickerResults}
-            stickers={!!c.stickers}
             loading={!iconCatalogsLoaded}
           />
-        );
-      case 'brands':
-        return (
-          <BrandPickerTab addBrandIcon={addIcon} query={brandQuery} setQuery={setBrandQuery} />
         );
       case 'shapes':
         return <PaletteShapesTab {...tab} tiles={tiles} />;

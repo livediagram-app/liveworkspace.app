@@ -25,7 +25,7 @@ export const tile = (label: string): CursorTarget => ({
   selector: `[data-tour-id="palette-category-menu"] [aria-label="${label}"]`,
 });
 
-/** The Icons category's Icons | Stickers switch (IconsCategoryTab.tsx, its `[role="group"][aria-label="Browse"]`). */
+/** The Icons category's Icons | Tech | Brands | Stickers switch (IconsCategoryTab.tsx, its `[role="group"][aria-label="Browse"]`). */
 export const ICONS_SIDE_SELECTOR =
   '[data-tour-id="palette-category-menu"] [role="group"][aria-label="Browse"] button';
 

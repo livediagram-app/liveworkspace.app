@@ -186,9 +186,9 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
-  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
-  // re-renders when the marks land (its strip groups among them) while only opening the category fetches them.
-  const [brandQuery, setBrandQuery] = useState('');
+  // The Tech and Brands marks are the Icons category's Tech and Brands sides (IconsCategoryTab), searched there with
+  // the same query. Subscribed to the Brands chunk without fetching, so the palette re-renders when the marks land
+  // (the strip's groups for the Brands side among them) while only that side, or a search, fetches them.
   useBrandIcons(false);
 
   // Ordered by BAND (docs/specs/010-palette/palette-top-level-categories.md): Common, then Decorate, then Dynamic
@@ -228,14 +228,14 @@ export function usePaletteCatalogue({
     pendingDraw,
     tileActions,
     addIcon,
+    // A Tech mark places as a Brands mark does: addIcon keeps a coloured mark standalone.
+    addTechIcon: addIcon,
     iconQuery,
     setIconQuery,
     iconResults,
     loading: !iconCatalogsLoaded,
     addSticker,
     stickerResults,
-    brandQuery,
-    setBrandQuery,
   });
 
   // The canvas-tool picker's options, and its change handler: 'zen' is an

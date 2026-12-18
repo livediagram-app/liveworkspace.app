@@ -2,13 +2,12 @@ import { createBrandPickerTab } from '@liveworkspace/workbench/components/palett
 import { TECH_ICON_DND_MIME } from '@/lib/dnd-mime';
 import { IconButton } from '@/components/palette/palette-controls';
 import { TechIconArt } from '@liveworkspace/workbench/components/primitives/tech-icon-glyph';
-import { PaletteCategoryBrowser } from '@/components/palette/PaletteCategoryBrowser';
 
-// The palette's Brands tab (docs/specs/010-palette/brand-icons.md), shared by the editors and bound to this one's
-// controls. A Brands mark drops as a Technology mark does, so it rides the Technology drag type.
-export const { BrandPickerTab, brandBrowseGroups } = createBrandPickerTab({
+// The Icons category's Brands side (docs/specs/010-palette/brand-icons.md): its grid and groups, shared by the editors
+// and bound to this one's controls. A Brands mark drags with the coloured-mark type, as a Tech mark does, so it drops
+// as its own element.
+export const { BrandGrid, brandBrowseGroups } = createBrandPickerTab({
   dndMime: TECH_ICON_DND_MIME,
   IconButton,
   TechIconArt,
-  PaletteCategoryBrowser,
 });

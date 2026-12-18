@@ -19,8 +19,6 @@ import {
   MediaTabIcon,
   MyShapesTabIcon,
   ShapesTabIcon,
-  TechTabIcon,
-  BrandsTabIcon,
   WriteTabIcon,
   EventStormingTabIcon,
   ParticipateTabIcon,
@@ -172,28 +170,9 @@ export const PALETTE_CATEGORIES: {
     id: 'icons',
     label: 'Icons',
     group: 2,
-    description: 'Single-colour glyphs for any idea.',
+    // Every mark, on four sides (IconsCategoryTab, Work Tracker 1910): the line art, Tech, Brands and the stickers.
+    description: 'Single-colour glyphs, tech and brand marks, and colour stickers.',
     icon: <IconsTabIcon />,
-  },
-  {
-    id: 'technology',
-    label: 'Tech',
-    aliases: 'Tech Icons Technology',
-    group: 2,
-    description:
-      'Full-colour AWS, Azure, Cloudflare, Firebase, and generic-infrastructure icons for system-architecture diagrams.',
-    icon: <TechTabIcon />,
-  },
-  {
-    // Brands (docs/specs/010-palette/brand-icons.md): the everyday SaaS tools a process map or a tool landscape
-    // names, beside Tech's infrastructure.
-    id: 'brands',
-    label: 'Brands',
-    aliases: 'Brand Icons Logos Apps SaaS Tools',
-    group: 2,
-    description:
-      'Full-colour marks for the SaaS tools teams use: Jira, Confluence, Slack, Notion, GitHub, Figma, Salesforce and more.',
-    icon: <BrandsTabIcon />,
   },
   {
     id: 'media',

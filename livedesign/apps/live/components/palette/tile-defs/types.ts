@@ -29,6 +29,7 @@ export type PaletteTileSection =
   | 'devices'
   | 'stickers'
   | 'icons'
+  | 'technology'
   | 'brands';
 
 // What clicking (or drag-dropping) the tile does. 'shape' descriptors also

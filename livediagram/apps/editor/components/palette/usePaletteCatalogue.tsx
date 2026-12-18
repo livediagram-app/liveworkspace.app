@@ -9,7 +9,6 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
-import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import type { CanvasTool, PaletteProps } from './palette.types';
@@ -212,13 +211,9 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
-  // Technology tab (docs/specs/010-palette/technology-icons.md): full-colour brand icons. Mirrors the Icons
-  // tab — a search box over provider categories.
-  const [techQuery, setTechQuery] = useState('');
-  const techResults = searchTechIcons(techQuery, 'all');
-  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
-  // re-renders when the marks land (its strip groups among them) while only opening the category fetches them.
-  const [brandQuery, setBrandQuery] = useState('');
+  // The Tech and Brands marks are the Icons category's Tech and Brands sides (IconsCategoryTab), searched there with
+  // the same query. Subscribed to the Brands chunk without fetching, so the palette re-renders when the marks land
+  // (the strip's groups for the Brands side among them) while only that side, or a search, fetches them.
   useBrandIcons(false);
 
   // Ordered by BAND (docs/specs/010-palette/palette-top-level-categories.md): Common, then Decorate, then Dynamic
@@ -252,11 +247,6 @@ export function usePaletteCatalogue({
     addSticker,
     stickerResults,
     addTechIcon,
-    techQuery,
-    setTechQuery,
-    techResults,
-    brandQuery,
-    setBrandQuery,
     insertLibraryShape: (item) => armed(() => onInsertLibraryShape(item))(),
   });
 

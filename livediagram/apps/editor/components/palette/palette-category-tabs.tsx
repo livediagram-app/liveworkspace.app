@@ -4,10 +4,10 @@
 // (palette-layouts) with the body it swaps in. Lifted out of the old CommandPalette, which was 562 lines with this inline as
 // its largest single expression.
 //
-// A function rather than a const because two are SEARCHABLE catalogues (Icons, which holds the
-// stickers too, and Technology) whose bodies need their query, results and add-handlers. The rest
-// need only the shared pendingDraw + tile actions, so those two arrive as their own small bundles
-// instead of loose parameters.
+// A function rather than a const because Icons is a SEARCHABLE catalogue (its Icons, Tech, Brands
+// and Stickers sides) whose body needs its query, results and add-handlers. The rest need only the
+// shared pendingDraw + tile actions, so Icons' arrive as their own small bundle instead of loose
+// parameters.
 //
 // Order IS layout: the category picker renders the dropdown straight from the layout's order,
 // grouping by `group` under the CATEGORY_BANDS headings.
@@ -15,8 +15,6 @@
 import { PaletteLibraryTab } from './PaletteLibraryTab';
 import type { ShapeLibraryItem } from '@livediagram/api-schema';
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
-import { TechPickerTab } from '@/components/palette/TechPickerTab';
-import { BrandPickerTab } from '@/components/palette/BrandPickerTab';
 import {
   PaletteCollaborateTab,
   PaletteDataTab,
@@ -39,18 +37,12 @@ import type { EsBoardControls } from '@/components/palette/EventStormingBoardRow
 // cannot drift from what each body actually accepts.
 type IconDeps = Pick<
   ComponentProps<typeof IconsCategoryTab>,
-  'addIcon' | 'addSticker' | 'iconResults' | 'stickerResults' | 'loading'
+  'addIcon' | 'addTechIcon' | 'addSticker' | 'iconResults' | 'stickerResults' | 'loading'
 > & {
-  // The Icons category's one query, over its icons and its stickers.
+  // The Icons category's one query, over its four catalogues.
   iconQuery: string;
   setIconQuery: (q: string) => void;
 };
-type TechDeps = Pick<
-  ComponentProps<typeof TechPickerTab>,
-  'addTechIcon' | 'techQuery' | 'setTechQuery' | 'techResults'
->;
-// The Brands category (docs/specs/010-palette/brand-icons.md): its query; a mark places as a Technology mark does.
-type BrandDeps = { brandQuery: string; setBrandQuery: (q: string) => void };
 
 export function paletteCategoryTabs(
   deps: {
@@ -63,9 +55,7 @@ export function paletteCategoryTabs(
     esBoardControls?: EsBoardControls;
     // Places a shape from My shapes (docs/specs/013-workspace/shape-libraries.md).
     insertLibraryShape: (item: ShapeLibraryItem) => void;
-  } & IconDeps &
-    TechDeps &
-    BrandDeps,
+  } & IconDeps,
 ) {
   const {
     categories,
@@ -81,11 +71,6 @@ export function paletteCategoryTabs(
     addSticker,
     stickerResults,
     addTechIcon,
-    techQuery,
-    setTechQuery,
-    techResults,
-    brandQuery,
-    setBrandQuery,
   } = deps;
   // The Icons body takes `loading`; the caller holds the loaded flag.
   const iconCatalogsLoaded = !iconCatalogsLoadedInverse;
@@ -104,28 +89,14 @@ export function paletteCategoryTabs(
         return (
           <IconsCategoryTab
             addIcon={addIcon}
+            addTechIcon={addTechIcon}
             addSticker={addSticker}
             query={iconQuery}
             setQuery={setIconQuery}
             iconResults={iconResults}
             stickerResults={stickerResults}
-            stickers={!!c.stickers}
             loading={!iconCatalogsLoaded}
           />
-        );
-      case 'technology':
-        return (
-          <TechPickerTab
-            addTechIcon={addTechIcon}
-            techQuery={techQuery}
-            setTechQuery={setTechQuery}
-            techResults={techResults}
-            loading={!iconCatalogsLoaded}
-          />
-        );
-      case 'brands':
-        return (
-          <BrandPickerTab addBrandIcon={addTechIcon} query={brandQuery} setQuery={setBrandQuery} />
         );
       case 'shapes':
         return <PaletteShapesTab {...tab} tiles={tiles} />;

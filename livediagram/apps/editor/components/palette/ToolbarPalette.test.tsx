@@ -112,9 +112,8 @@ describe('ToolbarPalette', () => {
       'Pen',
       'Diagrams',
       'Containers',
+      // Tech and Brands are the Icons category's sides (Work Tracker 1910).
       'Icons',
-      'Tech',
-      'Brands',
     ]);
     // No tiles of their own on the strip: they are in the flyouts.
     expect(within(strip()).queryByRole('button', { name: 'Square' })).toBeNull();
@@ -182,15 +181,17 @@ describe('ToolbarPalette', () => {
     expect(document.querySelector('[data-strip-leading]')).not.toBeNull();
   });
 
-  it('offers Stickers (in Icons), Data, Ask and Session in Workshop, not in Diagram, and Icons in both', () => {
+  it('offers Data, Ask and Session in Workshop, not in Diagram, and Icons with all four sides in both', () => {
     show();
-    for (const name of ['Ask', 'Session', 'Stickers', 'Data'])
+    for (const name of ['Ask', 'Session', 'Stickers', 'Data', 'Tech', 'Brands'])
       expect(barNames()).not.toContain(name);
     expect(barNames()).toContain('Icons');
-    // Diagram's Icons is the glyphs alone: no Stickers side to switch to.
-    expect(within(openFlyout('Icons')).queryByRole('group', { name: 'Browse' })).toBeNull();
-    expect(barNames()).toContain('Tech');
-    expect(barNames()).toContain('Brands');
+    // Every mode's Icons offers Icons, Tech, Brands and Stickers (Work Tracker 1910).
+    expect(
+      within(within(openFlyout('Icons')).getByRole('group', { name: 'Browse' }))
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Icons', 'Tech', 'Brands', 'Stickers']);
     cleanup();
     show({ mode: 'workshop' });
     expect(barNames()).toEqual([
@@ -201,7 +202,6 @@ describe('ToolbarPalette', () => {
       'Ask',
       'Session',
       'Icons',
-      'Brands',
       'Data',
     ]);
     // The other Collaborate categories are Session's groups, not buttons of their own.
@@ -218,7 +218,7 @@ describe('ToolbarPalette', () => {
     show({ mode: 'workshop' });
     const popover = openFlyout('Icons');
     expect(document.activeElement).toBe(
-      within(popover).getByLabelText('Search icons and stickers'),
+      within(popover).getByLabelText('Search icons, tech, brands and stickers'),
     );
   });
 
@@ -234,7 +234,7 @@ describe('ToolbarPalette', () => {
       show({ mode: 'workshop' });
       const popover = openFlyout('Icons');
       expect(document.activeElement).not.toBe(
-        within(popover).getByLabelText('Search icons and stickers'),
+        within(popover).getByLabelText('Search icons, tech, brands and stickers'),
       );
     } finally {
       vi.unstubAllGlobals();
@@ -246,7 +246,9 @@ describe('ToolbarPalette', () => {
     openFlyout('Icons');
     fireEvent.click(screen.getByRole('button', { name: 'Shapes' }));
     expect(within(flyout()!).getByRole('button', { name: 'Square' })).toBeTruthy();
-    expect(within(flyout()!).queryByLabelText('Search icons and stickers')).toBeNull();
+    expect(
+      within(flyout()!).queryByLabelText('Search icons, tech, brands and stickers'),
+    ).toBeNull();
   });
 
   it('closes the flyout on Escape', () => {
@@ -343,19 +345,19 @@ describe('ToolbarPalette', () => {
       expect(within(popover).getByRole('button', { name: 'Add BPMN Association' })).toBeTruthy();
     });
 
-    it("keeps other modes' elements in a closed accordion until asked", () => {
-      const { h } = show();
+    it("keeps other modes' elements in a closed accordion until asked", async () => {
+      show();
       const popover = openSearch();
-      // A pie chart's other name: the Diagram icons include a pie chart glyph, which `pie chart` finds here.
-      type(popover, 'doughnut');
-      expect(within(popover).queryByRole('button', { name: 'Add Pie Chart' })).toBeNull();
-      expect(popover.textContent).toContain('No Diagram elements match “doughnut”');
+      // An Agenda is Workshop's alone, and nothing Diagram offers is found by its name (a pie chart's "doughnut" was,
+      // until the Doughnut sticker joined every mode's Icons, Work Tracker 1910).
+      type(popover, 'agenda');
+      expect(within(popover).queryByRole('button', { name: 'Add Agenda' })).toBeNull();
+      expect(popover.textContent).toContain('No Diagram elements match “agenda”');
       expect(popover.textContent).toContain('Other modes have');
       const accordion = within(popover).getByRole('button', { name: /Elements From Other Modes/ });
       expect(accordion.getAttribute('aria-expanded')).toBe('false');
       fireEvent.click(accordion);
-      fireEvent.click(within(popover).getByRole('button', { name: 'Add Pie Chart' }));
-      expect(h.onAddShape).toHaveBeenCalledWith('pie-chart', expect.anything());
+      expect(await within(popover).findByRole('button', { name: 'Add Agenda' })).toBeTruthy();
     });
 
     it('lists only the element types on the tab before anything is typed', () => {

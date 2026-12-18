@@ -81,7 +81,6 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   shapes: 13,
   write: 8,
   icons: 0,
-  brands: 0,
   // The concept graphics, the Timeline and the Sankey.
   concepts: 9,
 };
