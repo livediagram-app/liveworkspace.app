@@ -26,13 +26,13 @@ Settings, the appearance and one way into the rest.
 
 ## What it holds
 
-A popover, not a plain dropdown: a rounded panel with a pointer aimed at the button, 480px wide (never past the window's edges), opening above it
+A popover, not a plain dropdown: a rounded panel with a pointer aimed at the button, 440px wide (Thomas, 2026-12-18: a little smaller) (never past the window's edges), opening above it
 (below when there is no room above), its right edge on the button's. It wears the [dialog hero
 header](./dialog-hero-header.md) (art `tools`: the tools hung on a pegboard), titled **Tools** with the line "Powerful tools to enhance
 your experience." (the title and line stop 7.5rem from the right, clear of the art), its Help and close in the panel's top right, one pill centred on the band's row like a hero header's ([close-button.md](../022-interface-design/close-button.md#help-and-the-close-one-well) "Help and the close, one well"), its Help the Tools article (Quick Controls). Under it, a **home screen** of the tools the app offers and the person may use (Thomas, 2026-12-09: "more like an App
 home screen like on a phone"; option A, Springboard, of the five drawn):
 
-- **Icons, three a row** (Thomas, 2026-12-10; was four). Each tool is an icon: its glyph, white, on a 52 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
+- **Icons, three a row** (Thomas, 2026-12-10; was four). Each tool is an icon: its glyph, white, on a 44 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
   editor's accent, so a themed tab's too), a faint inner shadow at its foot, and its name centred under it (12 px,
   one line, at most two where a name will not fit, cut past that). Under the icon goes the tool's short name where it
   has one (**Calendar** for Subscribe to Calendar, **Roadmap** for Publish Roadmap), else its name, a tool that opens a
@@ -76,8 +76,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   icon, up and down a row), Home and End go to the first and last, Tab moves
   through them, each icon's pin (below) after it.
 - **Pins.** Each icon carries a pin and the home screen a line about them ([Pinning a tool](#pinning-a-tool)).
-- **Height.** The home screen is as tall as its icons; a tool opened from it takes Tools' one height (Sizes, below),
-  the popover easing between them.
+- **Height.** The home screen is as tall as its icons; each tool is as tall as its own body (Sizes, below), the
+  popover snapping between them, never easing (Thomas, 2026-12-18).
 
 Which tools each app offers:
 
@@ -269,9 +269,10 @@ between tools, never in a modal of its own on top of the editor.
 - **The main button stays at the foot** (owner, 2026-11-17). A tool's main action (Record Walkthrough; New Slide and
   Present in Slide Deck) is pinned at the bottom of its view, and only the content above it scrolls. The Connections
   list does the same with Add Connection.
-- **Every tool is one height** (owner, 2026-11-17). A short tool fills Tools' one height, its main buttons at the very
-  bottom, and a long one scrolls inside it with those buttons pinned and always in view. The home screen is shorter
-  (Thomas, 2026-12-09): opening a tool eases Tools up to that height, and back eases it down.
+- **Each tool its own height** (Thomas, 2026-12-18: "not all tool panels need to be the same height as the tools
+  menu"; was one height, owner 2026-11-17). A tool is as tall as its body needs; a long one stops at the room above the
+  button and scrolls inside with its main buttons pinned and always in view. Moving between the list and a tool snaps
+  to the new height with no easing.
 - **Tools fits the window** (Work Tracker 1531). On a short window (1280 by 720, or less) Tools and every tool in it are
   no taller than the room above the Tools button: the tool's own content scrolls and its foot (Ask AI's question box
   with Send and the microphone, a tool's main button) stays in view, never cut off below the popover's edge.
@@ -297,16 +298,19 @@ between tools, never in a modal of its own on top of the editor.
   Meetings) hands Tools that level (`ToolViewContext.nest`): the band's back button then steps back to the tool's own
   list, named and tooltipped "Back to <tool>" ("Back to Meetings"), and so does Escape; from the tool's list they lead
   to the Tools home as before.
-- **Sizes.** Every tool takes Tools' own width, 480px (owner, 2026-11-17), so the popover's sides never move. Each tool takes
-  one height in every app, **785 px** (owner, 2026-11-23; a shorter screen caps it, and a phone's drawer keeps its 500 px floor), every open tool alike (the home screen is its icons' height), a tool filling it with its footer at the bottom (Email to Board is short, History tall), the popover easing smoothly to it whenever it grows or shrinks. A press outside closes Tools, except for a tool marked to stay open (livediagram's Slide Deck, used alongside the canvas), which only its close button or Escape shuts
+- **Sizes.** Every tool takes Tools' own width, 440px (owner, 2026-11-17; 2026-12-18 a little smaller), so the popover's sides never move. Each tool takes
+  the height its body needs (Thomas, 2026-12-18), up to the room above the button; a phone's drawer keeps its 500 px floor. A press outside closes Tools, except for a tool marked to stay open (livediagram's Slide Deck, used alongside the canvas), which only its close button or Escape shuts
   (owner, 2026-11-17), up to the room above the button; past that it scrolls inside under the band.
 - **Stepping aside** (Work Tracker 1287). A tool that works on the canvas from a bar of its own (Walkthroughs while
   picking what to hide) marks itself `stepAside`: Tools stays open, its view and state kept, but is drawn out of sight
   (`visibility: hidden`, so it takes no press and no focus) until the tool clears the mark. A `stepAside` tool is also
   kept open, as `keepOpen`'s are.
-- **Motion** (owner, 2026-11-17). Going into a tool slides its view in from the right, as a phone opens a menu; going
+- **Motion** (owner, 2026-11-17; Thomas, 2026-12-18). Off a phone the list and a tool are two panels: going into a tool
+  the list fades out as the tool fades in, and back the same, with no slide and no change of size between them (a React View
+  Transition of type `tools-swap`, `useToolsCrossFade`, styled in the workbench's `tools-swap.css`, its two pictures
+  sitting on the panel's foot; reduced motion just swaps). On a phone, going into a tool slides its view in from the right, as a phone opens a menu; going
   back slides the list in from the left (`animate-view-forward` / `-back`, short motion), while the popover's height
-  eases between the two (`AnimatedHeightBox`), and again whenever a view's own content grows or shrinks. Reduced motion keeps only the fade.
+  snaps to the new view (`AnimatedHeightBox` `still`; Thomas, 2026-12-18: no animated change of size). Reduced motion keeps only the fade.
 - **Skeletons.** A tool that reads its content (History's timeline, the Connections list, Email to Board's address, Subscribe
   to Calendar's feed) shows skeleton rows of its own shape while it loads, never a spinner that changes the height when
   the rows land.
@@ -329,10 +333,8 @@ between tools, never in a modal of its own on top of the editor.
   did; a running Vote or Poll is kept open (`keepOpen`), so votes are cast and answers read on the canvas with it up.
   Tidy closes Tools once a layout is chosen. Something that opens one of them itself (a vote's results walkthrough
   starting for whoever drives it) asks Tools open at it (`requestToolsView`), hung from its pinned button where it has one.
-  Opened straight at it (from its pinned button, or asked for with no list shown), a tool takes only the height its
-  body needs (`fit`; Thomas, 2026-12-18), any tool so opened included; a long one still stops at the room above the
-  button and scrolls. Stepped into from the list, a tool never shrinks Tools: it keeps the list's height (Thomas,
-  2026-12-18: Tools animating smaller into a short tool).
+  However it is opened, a tool takes only the height its body needs (Thomas, 2026-12-18); a long one still stops at
+  the room above the button and scrolls.
 - **From elsewhere.** Coming back from signing in with a tool asked open (`?calendarFeed=1`, `?emailIntake=1`) opens
   Tools at that tool. Automations always opens its own full-screen dialog, so `?automations=1` opens that dialog on the
   rules, as do the other ways in from outside Tools: a card's Run Rule, an Automation comment's link to its rule, and
@@ -423,4 +425,4 @@ component (`ToolExplainer` and `tool-explainer-art` in `@liveworkspace/ui`), so 
 
 A tool screen that loads in steps never shrinks and grows back: after a tool opens, Tools only grows, and any shrink
 waits until nothing in it is loading (no `aria-busy`, as every skeleton carries) and it has held still for 120 ms (at
-most 2.5 s), then eases there once.
+most 2.5 s), then snaps there once.

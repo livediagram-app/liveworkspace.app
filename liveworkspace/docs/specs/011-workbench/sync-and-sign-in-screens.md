@@ -31,8 +31,8 @@ mode) with faint concentric circles in its bottom right corner, in white type:
   you signed in.", the tool's name in bold.
 - **The title**: "Sync This Canvas" (the app's noun: Canvas, Plan, Document, Design, Space, Knowledgebase), or "Sign In
   to Continue".
-- **One line**: "It is saved only in this browser right now. Sync it to livediagram and it opens up:" or "Sign in, or
-  make a free account in under a minute, and you get:".
+- **One line**: "Right now it is saved only in this browser. Sync it to livediagram for all of this." or "Sign in, or
+  make a free account in under a minute, for all of this."
 
 **The white side** (dark: slate):
 
@@ -82,7 +82,7 @@ A caller may hand its own list where one of these does not apply to it.
 
 ## Sizes
 
-- **Desktop**: a modal 780 px wide, corners of 24 px; the brand panel 300 px.
+- **Desktop**: a modal 820 px wide, corners of 24 px; the brand panel 330 px (Thomas, 2026-12-18: a little wider for the proportions).
 - **Phone**: the phone drawer, the brand panel on top under the grab handle, the list and the buttons below, full width.
 - **Inside Tools**: the stacked form, the brand panel a rounded card inset from Tools' edges, filling the tool's width.
 
