@@ -34,15 +34,26 @@ export function pathIsClosed(d: string): boolean {
 
 /** Whether a primitive is a closed outline, so it takes the fill in Shape mode: rect, circle, ellipse, polygon, and a
  *  path whose every subpath closes. Lines, polylines, open paths and text take none. */
+const closedCache = new WeakMap<IconPrim, boolean>();
+
 export function primIsClosed(p: IconPrim): boolean {
+  if (p.t !== 'path') return closedKind(p);
+  // A catalogue prim is one object for the page's life, so its path is scanned once, not per render.
+  let closed = closedCache.get(p);
+  if (closed === undefined) {
+    closed = pathIsClosed(p.d);
+    closedCache.set(p, closed);
+  }
+  return closed;
+}
+
+function closedKind(p: Exclude<IconPrim, { t: 'path' }>): boolean {
   switch (p.t) {
     case 'rect':
     case 'circle':
     case 'ellipse':
     case 'polygon':
       return true;
-    case 'path':
-      return pathIsClosed(p.d);
     case 'line':
     case 'polyline':
     case 'text':
@@ -79,9 +90,16 @@ export function iconShapeBounds(prims: readonly IconPrim[]): Bounds | null {
 const r = (n: number) => String(Math.round(n * 1000) / 1000);
 
 /** The ink box as an SVG viewBox ("minX minY width height"), or null with no Shape mode for the glyph. */
+const viewBoxCache = new WeakMap<readonly IconPrim[], string | null>();
+
 export function iconShapeViewBox(prims: readonly IconPrim[]): string | null {
-  const b = iconShapeBounds(prims);
-  return b ? `${r(b.minX)} ${r(b.minY)} ${r(b.maxX - b.minX)} ${r(b.maxY - b.minY)}` : null;
+  let out = viewBoxCache.get(prims);
+  if (out === undefined) {
+    const b = iconShapeBounds(prims);
+    out = b ? `${r(b.minX)} ${r(b.minY)} ${r(b.maxX - b.minX)} ${r(b.maxY - b.minY)}` : null;
+    viewBoxCache.set(prims, out);
+  }
+  return out;
 }
 
 const markupCache = new WeakMap<readonly IconPrim[], string>();
