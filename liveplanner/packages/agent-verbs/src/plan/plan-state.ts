@@ -5,6 +5,7 @@ import type { ItemsResponse, PlanResponse } from '@liveplanner/api-schema';
 import { ApiError } from '@liveworkspace/api-client';
 import type { Item, PullRequestStatus } from '@liveplanner/items';
 import { itemsPath } from '../verbs/shared';
+import { readCrossPlan, type CrossPlanReads } from './cross-plan-reads';
 
 export const planPath = (projectId: string) => `/projects/${encodeURIComponent(projectId)}/plan`;
 export const itemTypesPath = (projectId: string) =>
@@ -21,6 +22,9 @@ export function isCardTypesStale(err: unknown): boolean {
 export interface PlanState {
   items: Item[];
   plan: PlanResponse;
+  // The cards its cross-plan Card fields link to, as their plans' briefs read them with this caller's access
+  // (cross-plan-reads.ts); absent when no type holds such a field.
+  crossPlan?: CrossPlanReads;
   // The linked pull requests' states `GET /items` answered this caller (docs/specs/026-plan/github-pull-requests.md
   // "Agents"): the api already kept to what the caller may see. Absent for none.
   pullRequests?: PullRequestStatus[];
@@ -31,5 +35,11 @@ export async function readPlanState(api: ApiClient, projectId: string): Promise<
     api.json<ItemsResponse>(itemsPath(projectId)),
     api.json<PlanResponse>(planPath(projectId)),
   ]);
-  return { items, plan, ...(pullRequests?.length ? { pullRequests } : {}) };
+  const crossPlan = await readCrossPlan(api, items, plan.types);
+  return {
+    items,
+    plan,
+    ...(pullRequests?.length ? { pullRequests } : {}),
+    ...(crossPlan ? { crossPlan } : {}),
+  };
 }

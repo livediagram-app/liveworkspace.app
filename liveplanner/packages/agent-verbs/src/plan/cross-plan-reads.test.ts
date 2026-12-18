@@ -1,0 +1,213 @@
+import { describe, expect, it } from 'vitest';
+import { ITEM_TYPES, type Item, type ItemTypeDef } from '@liveplanner/items';
+import type { CardBrief } from '@liveplanner/api-schema';
+import { fakeApi } from '../testing/fake-api';
+import { changeCardTypes } from './card-types';
+import { applyItemChanges } from './item-changes';
+import { planListing } from './plan-listing';
+import { readPlanState } from './plan-state';
+
+// docs/specs/026-plan/item-types.md "Card fields across plans" "Agents": list_items reads another plan's cards with
+// the token's own access (live column, done, a placeholder when it can't open the plan), counts them as blockers,
+// and change_items and change_card_types name them as people do.
+const P = 'feedback';
+const W = 'tracker';
+const TASK = ITEM_TYPES.find((t) => t.id === 'task')!;
+const FIXES = {
+  id: 'f-fixes',
+  label: 'Work Items',
+  kind: 'card' as const,
+  linkType: 'work-item',
+  linkPlan: W,
+  multiple: true,
+  blocks: true,
+};
+const types: ItemTypeDef[] = [
+  { ...TASK, fields: [...TASK.fields, FIXES.id], custom: [...(TASK.custom ?? []), FIXES] },
+];
+const brief = (
+  id: string,
+  key: number,
+  title: string,
+  column: string,
+  done = false,
+): CardBrief => ({
+  id,
+  key,
+  ref: `WI-${key}`,
+  title,
+  type: 'work-item',
+  column,
+  done,
+});
+const W_CARDS = [
+  brief('w1', 1908, 'Fix login', 'Done', true),
+  brief('w2', 1909, 'Ship it', 'Doing'),
+];
+const W_TYPES = [{ id: 'work-item', label: 'Work Item', glyph: 'square', color: '#000' }];
+const card = (fields: Item['fields']): Item =>
+  ({
+    id: 'c1',
+    key: 4,
+    type: 'task',
+    fields: { title: 'F-4', status: 'todo', ...fields },
+  }) as unknown as Item;
+
+function plan(items: Item[], opts: { open?: boolean } = {}) {
+  const open = opts.open ?? true;
+  const calls: string[] = [];
+  const posted: unknown[] = [];
+  const briefs = (r: Request) => {
+    calls.push(new URL(r.url).search);
+    if (!open) return Response.json({ error: 'forbidden' }, { status: 403 });
+    const q = new URL(r.url).searchParams;
+    const ids = q.get('ids')?.split(',');
+    const text = (q.get('q') ?? '').toLowerCase();
+    const cards = ids
+      ? W_CARDS.filter((c) => ids.includes(c.id))
+      : W_CARDS.filter(
+          (c) => text && (c.ref.toLowerCase() === text || c.title.toLowerCase().includes(text)),
+        );
+    return Response.json({
+      plan: { id: W, name: 'Work Tracker' },
+      types: W_TYPES,
+      cards,
+      missing: ids?.filter((id) => !cards.some((c) => c.id === id)) ?? [],
+    });
+  };
+  const api = fakeApi({
+    [`/projects/${P}/items`]: async (r: Request) => {
+      if (r.method === 'POST') {
+        const body = (await r.json()) as { type: string; fields: Item['fields'] };
+        posted.push(body);
+        return Response.json({ item: { id: 'n1', key: 5, type: body.type, fields: body.fields } });
+      }
+      return Response.json({ items, rev: 1 });
+    },
+    [`/projects/${P}/plan`]: () =>
+      Response.json({
+        boards: [],
+        statuses: [{ status: 'todo', name: 'To Do' }],
+        types,
+        itemTypesRev: 1,
+      }),
+    [`/projects/${P}/item-types`]: async (r: Request) => {
+      posted.push(await r.json());
+      return Response.json({ itemTypes: null });
+    },
+    [`/projects/${W}/card-briefs`]: briefs,
+    [`/projects/${W}/plan`]: () =>
+      open
+        ? Response.json({
+            boards: [],
+            statuses: [],
+            types: [{ ...TASK, id: 'work-item', label: 'Work Item' }],
+            itemTypesRev: 1,
+          })
+        : Response.json({ error: 'forbidden' }, { status: 403 }),
+  });
+  return { api, calls, posted };
+}
+
+describe('list_items across plans', () => {
+  it('reads linked cards live, with their plan, and counts an open one as a blocker', async () => {
+    const { api, calls } = plan([card({ [FIXES.id]: ['w1', 'w2', 'gone'] })]);
+    const state = await readPlanState(api, P);
+    const listing = planListing(state);
+    const [item] = listing.items;
+    expect(item!.fields['Work Items']).toBe(
+      'WI-1908 Fix login (Done) in Work Tracker, WI-1909 Ship it (Doing) in Work Tracker, Missing card',
+    );
+    expect(item!.blocked).toBe(1);
+    const field = listing.types[0]!.custom.find((f) => f.id === FIXES.id)!;
+    expect(field).toMatchObject({
+      linkPlan: W,
+      linkPlanName: 'Work Tracker',
+      linkTypes: ['Work Item'],
+    });
+    // One batched read of the linked ids, and one of the plan's name and types.
+    expect(calls.sort()).toEqual(['?ids=w1,w2,gone', '?q=&types=work-item']);
+  });
+
+  it('shows a placeholder, never a title, when the token can’t open the plan', async () => {
+    const { api } = plan([card({ [FIXES.id]: ['w1'] })], { open: false });
+    const listing = planListing(await readPlanState(api, P));
+    expect(listing.items[0]!.fields['Work Items']).toBe("a card in a plan you can't open");
+    expect(listing.items[0]!.blocked).toBeUndefined();
+    expect(listing.types[0]!.custom.find((f) => f.id === FIXES.id)).toMatchObject({
+      linkPlanName: '',
+    });
+  });
+
+  it('asks nothing when no type holds a cross-plan field', async () => {
+    const { api, calls } = plan([]);
+    const state = await readPlanState(api, P);
+    expect(state.crossPlan).toBeDefined();
+    const bare = fakeApi({
+      [`/projects/${P}/items`]: () => Response.json({ items: [], rev: 1 }),
+      [`/projects/${P}/plan`]: () =>
+        Response.json({ boards: [], statuses: [], types: ITEM_TYPES, itemTypesRev: 1 }),
+    });
+    expect((await readPlanState(bare, P)).crossPlan).toBeUndefined();
+    expect(calls).toEqual(['?q=&types=work-item']);
+  });
+});
+
+describe('change_items across plans', () => {
+  it('takes another plan’s cards by ref or title', async () => {
+    const { api, posted } = plan([]);
+    const state = await readPlanState(api, P);
+    const out = await applyItemChanges(
+      api,
+      P,
+      [{ op: 'add', title: 'F-5', type: 'task', fields: { 'Work Items': ['WI-1908', 'ship it'] } }],
+      state,
+    );
+    expect(out.refusal).toBeUndefined();
+    expect((posted[0] as { fields: Record<string, unknown> }).fields[FIXES.id]).toEqual([
+      'w1',
+      'w2',
+    ]);
+  });
+
+  it('refuses a card it can’t find there, by name', async () => {
+    const { api } = plan([], { open: false });
+    const state = await readPlanState(api, P);
+    const out = await applyItemChanges(
+      api,
+      P,
+      [{ op: 'add', title: 'F-5', type: 'task', fields: { 'Work Items': 'WI-1908' } }],
+      state,
+    );
+    expect(out.refusal?.message).toMatch(/"WI-1908" is no card in the plan Work Items links to/);
+  });
+});
+
+describe('change_card_types across plans', () => {
+  it('names the other plan’s card types and saves their ids', async () => {
+    const { api, posted } = plan([]);
+    const out = await changeCardTypes(api, P, [
+      {
+        op: 'set',
+        type: 'Task',
+        addCustom: [{ name: 'Linked', kind: 'card', linkPlan: W, linkTypes: ['Work Item'] }],
+      },
+    ]);
+    expect(out.refusal).toBeUndefined();
+    const saved = posted[0] as { itemTypes: { types: ItemTypeDef[] } };
+    const linked = saved.itemTypes.types[0]!.custom!.find((f) => f.label === 'Linked')!;
+    expect(linked).toMatchObject({ linkPlan: W, linkType: 'work-item' });
+  });
+
+  it('refuses a plan the token can’t open', async () => {
+    const { api } = plan([], { open: false });
+    const out = await changeCardTypes(api, P, [
+      {
+        op: 'set',
+        type: 'Task',
+        addCustom: [{ name: 'Linked', kind: 'card', linkPlan: W, linkTypes: ['Work Item'] }],
+      },
+    ]);
+    expect(out.refusal?.message).toBe(`You can't open plan ${W}, so a field can't link to it.`);
+  });
+});

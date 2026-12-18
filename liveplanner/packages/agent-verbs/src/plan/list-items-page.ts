@@ -220,7 +220,7 @@ export function listItemsPage(
     count: kept.length,
     total: kept.length,
     items: [],
-    types: listedTypes(plan.types, plan.statuses),
+    types: listedTypes(plan.types, plan.statuses, state.crossPlan),
     ...(plan.boards.length === 0 ? { hint: NO_BOARD_HINT } : {}),
     url,
   };

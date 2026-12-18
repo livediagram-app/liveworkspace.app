@@ -3,6 +3,7 @@
 // moved to the Trash, as the type editor's Delete Type does. A refusal before the save saves nothing. The save names
 // the catalogue's revision it read; when someone else's change landed first, the plan is read again and the changes
 // applied to it (CARD_TYPES_SAVE_ATTEMPTS), so neither change overwrites the other.
+import { readCrossPlan, withCrossPlanTypeIds } from './cross-plan-reads';
 import type { ApiClient } from '@liveworkspace/api-client';
 import type { ItemResponse, ItemTypesRequest } from '@liveplanner/api-schema';
 import {
@@ -43,13 +44,22 @@ export async function changeCardTypes(
   for (let attempt = 1; ; attempt += 1) {
     const state = await readPlanState(api, projectId);
     const stored = { version: ITEM_TYPE_CATALOGUE_VERSION, types: state.plan.types };
+    // Card types named in another plan, as its ids (item-types.md "Card fields across plans").
+    const resolved = await withCrossPlanTypeIds(api, changes, state.plan.types);
+    if (!resolved.ok)
+      return {
+        applied: [],
+        trashed: [],
+        types: listedTypes(state.plan.types, state.plan.statuses, state.crossPlan),
+        refusal: { code: 'value_invalid', message: resolved.message },
+      };
     // The plan's cards name the people a card template's Person field may give (plan-agents.md "Card templates").
-    const result = applyCardTypeChanges(stored, changes, state.plan.statuses, state.items);
+    const result = applyCardTypeChanges(stored, resolved.changes, state.plan.statuses, state.items);
     if (!result.ok)
       return {
         applied: [],
         trashed: [],
-        types: listedTypes(state.plan.types, state.plan.statuses),
+        types: listedTypes(state.plan.types, state.plan.statuses, state.crossPlan),
         refusal: {
           code: result.code,
           message: `${result.message}${result.applied.length ? ` Nothing was saved (it would have applied: ${result.applied.join('; ')}).` : ''}`,
@@ -68,7 +78,7 @@ export async function changeCardTypes(
       return {
         applied: [],
         trashed: [],
-        types: listedTypes(state.plan.types, state.plan.statuses),
+        types: listedTypes(state.plan.types, state.plan.statuses, state.crossPlan),
         refusal,
       };
     }
@@ -83,7 +93,12 @@ async function trashDeletedTypes(
   state: PlanState,
   result: Extract<ReturnType<typeof applyCardTypeChanges>, { ok: true }>,
 ): Promise<CardTypeChangesResult> {
-  const types = listedTypes(typesOf(result.catalogue), state.plan.statuses);
+  const saved = typesOf(result.catalogue);
+  const types = listedTypes(
+    saved,
+    state.plan.statuses,
+    await readCrossPlan(api, state.items, saved),
+  );
   const gone = new Set(result.deleted);
   const trashed: string[] = [];
   try {
