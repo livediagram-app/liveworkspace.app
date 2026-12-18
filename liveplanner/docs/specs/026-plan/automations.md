@@ -266,14 +266,20 @@ plan.
 - **What it runs on.** With cards named, the rule runs once **for each named card the plan holds** (out of the
   Trash) that its conditions match, as a card trigger runs for one card. A number the plan has no card for, or a
   card in the Trash, is passed over: card numbers are the plan's own, so a call can only reach this plan's cards.
-  With **no cards named**, the rule runs **once with no card**, and only if its steps need none: no conditions, and
-  only **Create Card** (without copying from or linking to the triggering card; its title, Description and fields
-  filled from the payload, [Create Card's Description and fields](#create-cards-description-and-fields)) and the
-  outgoing actions. A rule
-  whose steps need a card, called with none, logs one **Skipped** run, "No cards named: this rule's steps need a
-  card". The builder says which a rule is under its address: "Name cards in the call to run on them; with none, it
-  runs once with no card." or "Its steps change a card, so the call must name cards." In a run with no card,
-  `{{card.…}}` values read nothing and the Audit Trail's Card is empty.
+  With **no cards named**, the rule runs **once with no card**, and only if its steps need none until a card is made:
+  no conditions, and, before its first **Create Card**, only outgoing actions and snapshot steps. That Create Card
+  copies from and links to nothing (there is no triggering card; its title, Description and fields are filled from
+  the payload, [Create Card's Description and fields](#create-cards-description-and-fields)), and **every step after
+  it acts on the card it made**, card steps included (Send Email, Set Field, Add Comment, Move to Column, an If / Else,
+  an AI action: [Steps build on each other](#steps-build-on-each-other)). So one rule, "Create a Feedback card, then
+  Send Email to its Email Address", runs on a call that names nothing. A rule whose steps need a card before any
+  Create Card (or that has conditions), called with none, logs one **Skipped** run, "No cards named: this rule's steps
+  need a card". The builder says which a rule is under its address: "The cards the call names. With none named, it
+  runs once with no card." (only outgoing, snapshot and Create Card steps), "The cards the call names. With none named,
+  it runs once, and the steps after Create Card act on the card it makes." (card steps after a Create Card), or "The
+  cards the call names. Its steps change a card, so the call must name cards." In a run with no card, `{{card.…}}`
+  values read nothing until a Create Card, and the Audit Trail's Card is the card the run made (empty when it made
+  none).
 - **The answer** is **202** `{"queued": n}` once accepted: `n` runs wait on the plan's queue (one per named card the
   plan holds, or 1 with none named) and run within a second or two on the room's alarm, as other triggers do; what
   they did is in the Audit Trail. 401, 413, 415 and 429 as above and below; **404** only for an address that isn't
@@ -383,9 +389,12 @@ touching cards people add by hand.
 - **`{{from}}`** reads the sender's bare address (`ana@example.com`, never a display name), offered under **Insert a
   Value**'s **Email** group as **From Email**, only in an Email Received rule (elsewhere `automation_value_unknown`).
   It fills any text a rule writes: a comment, a card title, a field, a checklist item, Send Email's subject and body,
-  an outgoing message. It is never a recipient: Send Email's **To** takes typed-in addresses only as written
-  ([Typed-in addresses](#typed-in-addresses)), so a rule can't mail whoever wrote in, and its rules (who may add an
-  address, the 50 a day, Unsubscribe) stay as they are. A run a Wait holds keeps the sender for the rest of the rule.
+  an outgoing message. `{{from}}` itself is never a recipient (Send Email's **To** takes typed-in addresses only as
+  written). A rule replies to whoever wrote in only through an **Email field of the card** that holds their address
+  ([An Email field of the card](#an-email-field-of-the-card)), within the same safeguards as typed-in addresses: the
+  50 a day, Unsubscribe, an Editor's rule. (Thomas reversed the old "a rule can't mail whoever wrote in" on
+  2026-12-18, Work Tracker 1914, for any card with an Email field, not only a form's or an email's.) A run a Wait holds
+  keeps the sender for the rest of the rule.
 - **Nobody of the plan behind it.** An email card is made by its sender, who is no Editor, Participant or agent of
   the plan: **Who Did It** conditions, **Assign whoever triggered**, **Send Email to whoever triggered** and **Mention
   whoever triggered** are refused on an Email Received rule (`automation_condition_unsupported`), as for an Incoming
@@ -511,8 +520,10 @@ waits for ("Set a field Today", "to a column"), beside the step's "Pick a field"
 | **Archive**                     | archives the card                                                                                         |
 | **Create Card**                 | adds a card of a chosen type, with a title (values allowed), to a column, optionally copying the          |
 |                                 | triggering card's assignee, labels and due date, and optionally linking it through a Card field;          |
-|                                 | optionally with a Description and some of its type's fields set from text (values allowed; below)         |
-| **Send Email**                  | emails the assignee, whoever triggered it, a chosen person, or 1 to 10 **typed-in addresses**,            |
+|                                 | optionally with a Description and some of its type's fields set from text (values allowed; below);       |
+|                                 | **the steps after it act on the new card** ([Steps build on each other](#steps-build-on-each-other))     |
+| **Send Email**                  | emails the assignee, whoever triggered it, a chosen person, 1 to 10 **typed-in addresses**, or the        |
+|                                 | address in one of the card's **Email fields** ([An Email field of the card](#an-email-field-of-the-card)),|
 |                                 | with a subject and a short body (values allowed) and a link to the card; a person of the plan             |
 |                                 | gets it only with an account, and the email                                                               |
 |                                 | [notification](../014-identity/profile-and-email-notifications.md) opt-out applies; a typed-in            |
@@ -627,6 +638,40 @@ owner, and the people of the plan's team as a person's own mention email picks t
 the team, or an Editor who came in through a share link, gets no rule email, though a card may still name them (the
 step is done; nothing is sent). A Mention Someone's thread is written all the same.
 
+#### An Email field of the card
+
+Send Email can go to the address in one of the card's **Email fields** (an Email Address field a form, an email or a
+webhook filled, or one a person typed in), so a rule can reply to whoever reported something: "When a card moves to
+Respond, Summarise Card into Response, then Send Email to its Email Address with `{{card.field.Response}}`". Thomas
+chose it on 2026-12-18 (Work Tracker 1914) for **any card with an Email field**, not only cards from a form or an
+email.
+
+- **The builder** offers, in **To**, one choice for each Email field of the plan's card types ("The Card’s Email
+  Address"), after the plan's fixed choices and Email Addresses; a plan with no Email field offers none. The MCP's and
+  the CLI's rules take `{"field": <an Email field>}` from a signed-in Editor's token, as any save does. A field that
+  is not an Email field is refused on save ("Notes is not an Email field: Send Email goes to an Email field"); a
+  field gone from the plan since makes the rule need attention, as a Set Field's does.
+- **At run time** the step reads the field from the card as the steps before it left it
+  ([Steps build on each other](#steps-build-on-each-other)), and the address is checked as a typed-in one is
+  (`isEmailAddress`, nothing a mail header could misread), kept lower case. A card whose type lacks the field, a field
+  left empty or an address that isn't one sends nothing: the step's line says why ("Not emailed: Email Address is
+  empty", "Not emailed: Email Address is not an email address", "Not emailed: a Task card has no Email Address") and
+  the run is **Skipped** when nothing else failed, as the day's limit makes it.
+- **The same safeguards as typed-in addresses**, because anyone who can set a card's Email field (a form's
+  respondent, an email's sender, a Participant) can choose where the plan sends: it counts toward the plan's **50 a
+  UTC day** to addresses outside the plan, every email carries **Unsubscribe** (and the one-click headers), an
+  address that unsubscribed from the plan's rules is never emailed again ("Not emailed: ana@example.com
+  unsubscribed"), it comes from liveplanner's own sender with no Reply-To, and only an Editor of the whole plan,
+  signed in, writes the rule. The fixed words read "Sent by the rule **Rule name** in the plan **Plan name** on
+  liveplanner. You got this because your address is on a card in the plan.", and the email has no **Open the card**
+  button (the reporter can't open the plan).
+- **What to send.** Comments can hold the team's internal notes: an email to a reporter should carry what a rule
+  wrote for them (an AI summary into a field, `{{card.field.Response}}`), not `{{card.comments}}` itself. Help says
+  so.
+- **Test on a Card** sends nothing and counts nothing; its line reads the address the card holds now.
+- The sentence reads **Email Email Address** (the field's name); the read-only summary a non-Editor sees, **Email a
+  Card's Email Address**, never the address.
+
 #### Typed-in addresses
 
 Send Email can instead go to **addresses typed in**: anyone with an email address, inside the plan or not.
@@ -735,6 +780,46 @@ steps only; the run is **Failed** if any did, naming them.
   was being asked counts as gone, as it does at the start of a run: the writes after it are refused ("The card is
   gone"), the steps from there read "Not done", no message goes, and the run Failed.
 
+### Steps build on each other
+
+A rule's steps build on each other with no extra step to ask for it (Jira's "Re-fetch work item data" and "Branch:
+most recently created work item" are automatic here). Thomas chose both on 2026-12-17 (Work Tracker 1905), after the
+Feedback plan's "Create Card, then Send Email" webhook rule was Skipped on every call.
+
+- **Each step reads the card as the steps before it left it.** Conditions of an If / Else, `{{card.…}}` values
+  (`{{card.field.<Name>}}` too), a Move's Entry Rules, a Send Email to the assignee or to an Email field: each reads
+  the card with every earlier step's change in it, as worked out so far. So an If on Priority after a Set Field of
+  Priority reads the priority it set, and a Send Email after Set Field Email Address sends to that address. After an
+  AI action the card is read again ([How a step runs](#how-a-step-runs)), so a Send Email after a Summarise Card into a
+  field reads the summary through `{{card.field.<Name>}}`. None of this adds a write: the run still lands **one
+  write per card** (per part, around AI actions), and starts no rule chain of its own.
+- **Create Card hands its card on.** Every step after a Create Card acts on **the card it made**, not the triggering
+  card: Set Field, Move to Column, Add Comment, Send Email, Mention Someone, an If / Else's conditions and actions,
+  `{{card.…}}` values, an AI action and a For Related Cards branch. The new card is made in **one write** holding
+  every change the steps after it made before the next AI action (a Set Field, a Move, an Archive fold into the card
+  as it is made); its comments, mentions and emails follow it. It is made with the run's Create Card number and id
+  from the start, so `{{card.key}}` and `{{card.url}}` after it name the new card ("Thanks: we logged it as FB-12").
+  - In a run with a triggering card, the steps **before** the Create Card still act on the triggering card, and their
+    changes land in its one write. The steps after it never reach the triggering card directly: a rule that needs it
+    links back through Create Card's **Link Back In** field and reads it with a **For Related Cards** (Linked Cards)
+    after, which runs on the new card's links, the triggering card among them. `{{trigger.…}}` values and Link Cards'
+    "the card that started the rule" stay a branch's.
+  - In a run with no card (an Incoming Webhook call naming none, a Scheduled rule that runs for the plan), a card step
+    may stand after a Create Card ([Incoming Webhook](#incoming-webhook)); one before it still makes the run Skipped.
+  - **Copy Card** does not hand its copy on: the steps after it act on the card as before.
+  - A **Wait** after a Create Card goes on with the new card: the run held is the new card's, and its conditions are
+    checked again on it.
+  - Outgoing messages of a run with no card link the card it made; in a run with a card they link the triggering card
+    as before (their text, filled from the card the step reads, names the new card after a Create Card).
+  - **The Audit Trail and Test on a Card**: the lines of the steps after a Create Card are headed by the new card's
+    number ("FB-12 Send Email to ana@example.com"), as a branch's related cards' lines are; in a run with no card the
+    run's **Card** column names the new card, and its lines carry no number. Test on a Card shows the number the card
+    would take.
+  - **A change for rules saved before.** A rule saved before 2026-12-18 with card steps after its Create Card now acts
+    on the new card there. Such rules were rare (the run moved or commented on the card that started it after making
+    another); the PR that built this flagged it, and the Audit Trail's numbered lines show which card each step acted
+    on.
+
 ## AI actions
 
 **Summarise Card**, **Suggest Card Type** and **Triage** are the rule's **AI actions**: each asks a language model one
@@ -747,7 +832,9 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
 ### What each does
 
 - **Summarise Card** writes a summary of at most **600 characters**, plain text, of the card's title, description,
-  checklist, latest comments and its own text fields. It is in English unless the card's own text is plainly written
+  checklist, **every comment** (oldest first, each cut to 400 characters, at most 50 and 6,000 characters in all,
+  the newest kept when there are more) and its own text fields, saying what the card is about, where it stands,
+  **what was done** (from its comments) and what is left, so a rule can write a short reply to a reporter from it. It is in English unless the card's own text is plainly written
   in one other language, which it then uses; a short or mixed card is summarised in English, never in a language the card
   doesn't use. **Where It Goes**: **A Comment** (the default: a new thread by Automation) or one of
   the plan's custom Text and Long Text fields, by name (the field is set; a card whose type lacks it fails the
@@ -825,7 +912,8 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
   schema (JSON mode). Workers AI keeps no prompts or replies (the model is listed with zero data retention).
 - It is sent, as data in one JSON object: the card's **title** (up to 200 characters), **description** (up to 2,000),
   **card type** and **column** names, **checklist** (up to 20 rows of 120 characters, each with its tick), and its
-  **latest 5 comments** (up to 400 characters each, text only) on threads this plan holds, and up to 5 of its card
+  for Summarise Card its **comments** on threads this plan holds (every one, oldest first, up to 400 characters each,
+  text only, at most 50 and 6,000 characters in all, the newest kept when there are more), and up to 5 of its card
   type's filled **Text, Long Text, Choice and Multiple Choice** fields by name (up to 400 characters each; never a
   Link, Email, Phone or Person field); for Suggest Card Type the
   plan's card type names, for Triage the four priorities and up to 50 of the labels its cards use, the most used first.
@@ -983,6 +1071,7 @@ hands focus back to the field, the caret after the value:
 | `{{card.column}}`              | the column it is in, by name                           |
 | `{{card.due}}`                 | its due day, as "11 Nov 2026"                          |
 | `{{card.field.<Field Name>}}`  | any field of the card's type, by its name (Any Field…) |
+| `{{card.comments}}`            | the card's comment threads as plain text (below)       |
 | `{{person}}`                   | who triggered the rule                                 |
 | `{{rule}}`                     | the rule's name                                        |
 | `{{now}}`, `{{now.date}}`      | the moment the rule runs; as a day                     |
@@ -1007,6 +1096,14 @@ hands focus back to the field, the caret after the value:
 - Text whose values fill it past its limit (a comment's or a message's 2,000 characters, an email subject's 200, a
   card title's 500, a checklist item's 200) is cut to that limit, never through an emoji: a cut that would split one
   stops a character short.
+- `{{card.comments}}` (**Comments** in This Card) reads the card's comment threads as plain text, **oldest first**: each
+  thread's first comment as "Name: text", its replies under it indented by two spaces, a blank line between threads.
+  It is cut to **1,500** characters so it fits an email body beside other text: past that, the oldest threads are
+  left out whole and it opens with "(Earlier comments left out)". It reads the comments when the run starts (and again
+  after an AI action), so a comment the same run adds before it is not in it; a card the run made reads nothing, nor
+  does a run with no card. In a branch it reads nothing (only the triggering card's comments are read). Comments can
+  hold internal notes: an email to someone outside the plan should carry a summary instead
+  ([An Email field of the card](#an-email-field-of-the-card)).
 - `{{answer.<Question>}}` is known only in a Form Response rule's text (elsewhere `automation_value_unknown`), and
   **Insert a Value** offers a **Form Answers** group there, after This Card: each question of the rule's form (of every
   Form tab, each wording once, for Any Form). It reads the response's answer as its card's Description writes it
@@ -1752,7 +1849,9 @@ answered, and what is offered follows the plan's **owner**, never the person loo
 | A webhook value                  | 5 names deep, 2,000 characters                  |
 | Addresses one Send Email types   | 10                                              |
 | Fields one Create Card sets      | 20                                              |
-| Emails to typed-in addresses     | 50 per plan per UTC day                         |
+| Emails to typed-in addresses     | 50 per plan per UTC day (Email fields' too)     |
+| `{{card.comments}}`              | 1,500 characters                                |
+| Comments an AI summary reads     | 50, 6,000 characters                            |
 | Snapshots kept for rules         | 5                                               |
 | A snapshot step's name           | 120 characters                                  |
 
