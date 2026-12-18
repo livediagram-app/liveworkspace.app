@@ -18,6 +18,9 @@ import { useBriefsVersion } from './useCrossPlanBriefs';
 
 const OpenIcon = lucideGlyph(lucideExternalLink, 12);
 
+// `briefsOf`, keyed by the store's version so a render reads it again whenever the store changes.
+const briefsAt = (plan: string, _version: number) => briefsOf(plan);
+
 type Row = { link: BackLink; card: CardBrief; planName: string };
 
 export function CrossPlanBackLinks({
@@ -57,11 +60,13 @@ export function CrossPlanBackLinks({
     const releases = [...byPlan].map(([plan, ids]) => wantBriefs(ownerId, plan, ids));
     return () => releases.forEach((r) => r());
   }, [links, ownerId]);
-  useBriefsVersion(links.length > 0);
+  // The store's version is read into the rows below: the store is mutable, so without it the React Compiler keeps the
+  // rows it drew before the briefs arrived and the section never shows.
+  const version = useBriefsVersion();
   const rows: Row[] = [];
   const seen = new Set<string>();
   for (const link of links) {
-    const briefs = briefsOf(link.plan);
+    const briefs = briefsAt(link.plan, version);
     const card = briefs?.status === 'ok' ? briefs.cards.get(link.item) : undefined;
     const key = `${link.plan} ${link.item}`;
     if (!card || card.trashed || card.archived || seen.has(key)) continue;

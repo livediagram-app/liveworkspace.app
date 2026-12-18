@@ -24,6 +24,8 @@ export function useBriefsVersion(active = true): number {
 }
 const zero = () => 0;
 
+const copyOf = (read: PlanBriefs, _version: number): PlanBriefs => ({ ...read });
+
 /** `plan`'s briefs, with `ids` wanted while this is mounted. */
 export function useCrossPlanBriefs(
   ownerId: string,
@@ -35,8 +37,11 @@ export function useCrossPlanBriefs(
     () => (plan && key ? wantBriefs(ownerId, plan, key.split(',')) : undefined),
     [ownerId, plan, key],
   );
-  useBriefsVersion();
-  return plan ? briefsOf(plan) : undefined;
+  const version = useBriefsVersion();
+  const read = plan ? briefsOf(plan) : undefined;
+  // The store's entry is one object changed in place: hand each version out as a copy (the maps are shared), so
+  // what the React Compiler kept from an earlier render (a face's text, a chip's card) is worked out again.
+  return useMemo(() => (read ? copyOf(read, version) : undefined), [read, version]);
 }
 
 /** Every cross-plan card `item` links to, wanted while this is mounted (its face's Blocked By count reads them). */
