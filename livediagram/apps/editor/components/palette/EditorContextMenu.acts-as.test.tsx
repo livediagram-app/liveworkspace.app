@@ -19,8 +19,12 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
-const glyph = (over: Record<string, unknown> = {}): Element =>
-  ({ ...createShape('icon', 0, 0), id: 'ic', iconId: 'folder', ...over }) as Element;
+const glyph = (over: Record<string, unknown> = {}): Element => ({
+  ...createShape('icon', 0, 0),
+  id: 'ic',
+  iconId: 'folder',
+  ...over,
+});
 
 function openElementMenu(el: Element, given: Record<string, unknown> = {}) {
   const target: Record<string, unknown> = {
@@ -63,7 +67,7 @@ describe('the Acts As category', () => {
     openElementMenu(glyph({ iconId: 'aws-s3' }));
     expect(screen.queryByText('Acts As')).toBeNull();
     cleanup();
-    openElementMenu({ ...createShape('square', 0, 0), id: 'sq' } as Element);
+    openElementMenu({ ...createShape('square', 0, 0), id: 'sq' });
     expect(screen.queryByText('Acts As')).toBeNull();
   });
 
