@@ -50,6 +50,9 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   `accentEdge`, `cardMedia`, `chipLook`, `attachAt`, `boundaryStyle`, `pyramidVariant`;
   `ELEMENT_FIELD_VALUES` in `@livediagram/document`) refuses a value off it as `invalid_value`, naming the values it
   takes (a `textSize` may also be a pixel number, as a Step number stores one), as the MCP's whole-element check does, so a `textSize=xl` is never stored and drawn as tiny overlapping text.
+- **Container shapes.** `set n4 container=true` turns a closed shape's Acts As > Container on (an icon in Shape mode
+  included) and `container=false` off ([Container shapes](../009-elements/container-shapes.md)); from then on `move`,
+  `wrap` and the views read it as a container like a frame. The field is listed in `schema <kind>` for every closed kind.
 - **Locks.** A changeset on a locked tab is refused, and so is an operation that changes a locked element or an
   element on a locked layer (`element_locked`).
 
