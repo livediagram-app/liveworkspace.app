@@ -140,7 +140,7 @@ describe('a duplicate with riders on a hidden or locked layer', () => {
 });
 
 // docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too": a container shape's copy takes
-// what it holds, one shape selected or many; a frame's copy goes alone.
+// what it holds, one shape selected or many; so does a frame's (owner, 2026-12-18).
 describe('duplicating a container shape', () => {
   const board = (): Element[] => [
     shape('panel', { width: 300, height: 300, container: true }),
@@ -168,10 +168,10 @@ describe('duplicating a container shape', () => {
 
   it('copies what it holds with it', () => {
     expect(duplicateOne(board(), 'panel')).toHaveLength(2);
-    expect(duplicate(board(), ['panel', 'frame'])).toHaveLength(3);
+    expect(duplicate(board(), ['panel', 'frame'])).toHaveLength(4);
   });
 
-  it('copies a frame alone', () => {
-    expect(duplicateOne(board(), 'frame')).toHaveLength(1);
+  it('copies a frame with what it holds', () => {
+    expect(duplicateOne(board(), 'frame')).toHaveLength(2);
   });
 });

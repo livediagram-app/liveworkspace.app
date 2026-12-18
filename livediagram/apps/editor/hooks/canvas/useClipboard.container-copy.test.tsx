@@ -7,7 +7,7 @@ import { useClipboard } from './useClipboard';
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) => s }));
 
 // docs/specs/009-elements/container-shapes.md "What a container shape does": a Copy or Cut of a container shape
-// takes what it holds; a frame's goes alone, as it always has; a Cut leaves what is locked.
+// takes what it holds, and so does a frame's (owner, 2026-12-18); a Cut leaves what is locked.
 
 const box = (id: string, x: number, w: number, over: Partial<ShapeElement> = {}): ShapeElement => ({
   id,
@@ -74,7 +74,7 @@ describe('copying a container shape', () => {
     expect(copied('folder', { cut: true })).toEqual(['file', 'folder']);
   });
 
-  it('a frame goes alone, as it always has', () => {
-    expect(copied('frame')).toEqual(['frame']);
+  it('a frame takes what it holds too', () => {
+    expect(copied('frame')).toEqual(['frame', 'in-frame']);
   });
 });

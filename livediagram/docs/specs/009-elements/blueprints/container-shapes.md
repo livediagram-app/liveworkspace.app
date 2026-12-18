@@ -34,9 +34,12 @@ Derived from [Container shapes](../container-shapes.md). Defaults in [DEFAULTS.m
 - Containment: `isContainer` admits container shapes, so `deriveContainers`, `containerContents` (move, nudge, the
   drag carry), `smallestHolder`, the agents' `move`/`wrap` and the views' indentation all read them with no other
   change. Nesting with frames, lanes, boundaries and stacks follows the one smallest-larger-area rule.
-- `withHeldContents(els, ids, stays?)`: `ids` plus `containerContents` of the container shapes among them that do not
-  `stays`; `ids` itself when none. Copy and duplicate pass no `stays`; delete and cut pass the lock rule, so a locked
-  container shape keeps what it holds, and the lock filter after it keeps a locked member.
+- `withHeldContents(els, ids, stays?)`: `ids` plus `containerContents` of every container among them (`isContainer`:
+  frame, lane, boundary, stack or container shape; owner, 2026-12-18) that does not `stays`; `ids` itself when none.
+  `containerContents` walks nested containers and returns a set, so each element is taken once. Copy and duplicate
+  pass no `stays`; delete and cut pass the lock rule, so a locked container keeps what it holds, and the lock filter
+  after it keeps a locked member. Each caller commits once, so one Undo restores all of it. livedesign and
+  livedocuments call it from the same three hooks.
 - Paint: `paintTier` 0 includes `holdsAsContainer`, sorted larger first with the frames (D221).
 - Drop target: `containerDropTargetOf(start, startBounds, primaryId, tx, ty)` takes the non-moving containers, smallest
   first (cached per drag on the start elements, null when none holds as a shape), and returns the first of strictly

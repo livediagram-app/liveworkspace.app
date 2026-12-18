@@ -7,7 +7,7 @@ import { useClipboard } from './useClipboard';
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) => s }));
 
 // docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too": a Copy or Cut of a container
-// shape takes what it holds; a stack's goes alone; a Cut leaves what is locked.
+// shape takes what it holds; so does a stack's (owner, 2026-12-18); a Cut leaves what is locked.
 
 const box = (id: string, x: number, w: number, over: Partial<ShapeElement> = {}): ShapeElement => ({
   id,
@@ -68,7 +68,7 @@ describe('copying a container shape', () => {
     expect(pastedAfter('panel', { cut: true })).toEqual(['item', 'panel']);
   });
 
-  it('a stack goes alone', () => {
-    expect(pastedAfter('stack')).toEqual(['stack']);
+  it('a stack takes what it holds too', () => {
+    expect(pastedAfter('stack')).toEqual(['in-stack', 'stack']);
   });
 });

@@ -257,10 +257,10 @@ export function containerContents(
 }
 
 // What copying, cutting, duplicating or deleting `ids` takes (livediagram/docs/specs/009-elements/container-shapes.md
-// "What a container shape does"): `ids` itself and, for every container shape among them, what it holds by
-// `containerContents`. A frame, lane, boundary or stack goes alone for these, as it always has. `ids` unchanged when
-// none of them is a container shape. `stays` names what a delete leaves (a locked element, or one on a locked
-// layer): a container shape that stays keeps what it holds.
+// "What a container shape does"): `ids` itself and, for every container among them (a frame, lane, boundary, stack or
+// container shape alike), what it holds by `containerContents`, nested containers with theirs, each element once.
+// `ids` unchanged when none of them is a container. `stays` names what a delete leaves (a locked element, or one on
+// a locked layer): a container that stays keeps what it holds.
 export function withHeldContents<E extends Element>(
   elements: readonly E[],
   ids: ReadonlySet<ElementId>,
@@ -268,7 +268,7 @@ export function withHeldContents<E extends Element>(
 ): ReadonlySet<ElementId> {
   const roots = new Set<ElementId>();
   for (const el of elements)
-    if (ids.has(el.id) && holdsAsContainer(el) && !stays?.(el)) roots.add(el.id);
+    if (ids.has(el.id) && isContainer(el) && !stays?.(el)) roots.add(el.id);
   if (roots.size === 0) return ids;
   return new Set([...ids, ...containerContents(elements, roots)]);
 }

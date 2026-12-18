@@ -313,17 +313,48 @@ describe('container shapes', () => {
     expect(off.get('frame')).toBeNull();
   });
 
-  it('takes what a container shape holds for copy and delete, and leaves a frame to go alone', () => {
+  // Owner, 2026-12-18: every container takes its contents on copy, duplicate and delete.
+  it.each(['frame', 'lane', 'boundary', 'stack'] as const)(
+    'takes what a %s holds for copy and delete, as a container shape does',
+    (kind) => {
+      const holder = box(kind, 'c', 0, 0, 200, 200);
+      const inside = box('square', 'a', 50, 50, 20, 20);
+      const outside = box('square', 'z', 500, 500, 20, 20);
+      const els = [holder, inside, outside];
+      expect([...withHeldContents(els, new Set(['c']))].sort()).toEqual(['a', 'c']);
+    },
+  );
+
+  it('takes what a container shape holds, and nothing for a plain shape', () => {
     const shape = { ...box('square', 'sq', 0, 0, 200, 200), container: true };
-    const frame = box('frame', 'fr', 400, 0, 200, 200);
-    const inShape = box('square', 'a', 50, 50, 20, 20);
-    const inFrame = box('square', 'b', 450, 50, 20, 20);
-    const els = [shape, frame, inShape, inFrame];
+    const plain = box('square', 'pl', 400, 0, 200, 200);
+    const els = [
+      shape,
+      plain,
+      box('square', 'a', 50, 50, 20, 20),
+      box('square', 'b', 450, 50, 20, 20),
+    ];
     expect([...withHeldContents(els, new Set(['sq']))].sort()).toEqual(['a', 'sq']);
-    const frameOnly = new Set(['fr']);
-    expect(withHeldContents(els, frameOnly)).toBe(frameOnly);
-    // A locked container shape stays on a delete, and so does what it holds.
-    const locked = withHeldContents(els, new Set(['sq']), (el) => el.id === 'sq');
-    expect([...locked]).toEqual(['sq']);
+    const plainOnly = new Set(['pl']);
+    expect(withHeldContents(els, plainOnly)).toBe(plainOnly);
+  });
+
+  it('takes nested containers once, with their contents, whichever of them are selected', () => {
+    const frame = box('frame', 'fr', 0, 0, 600, 600);
+    const lane = box('lane', 'ln', 20, 20, 400, 400);
+    const folder = { ...box('square', 'sq', 40, 40, 200, 200), container: true };
+    const file = box('square', 'f', 60, 60, 20, 20);
+    const inLane = box('square', 'l', 300, 300, 20, 20);
+    const els = [frame, lane, folder, file, inLane];
+    const all = ['f', 'fr', 'l', 'ln', 'sq'];
+    expect([...withHeldContents(els, new Set(['fr']))].sort()).toEqual(all);
+    expect([...withHeldContents(els, new Set(['fr', 'ln', 'sq']))].sort()).toEqual(all);
+    expect([...withHeldContents(els, new Set(['ln']))].sort()).toEqual(['f', 'l', 'ln', 'sq']);
+  });
+
+  it('leaves a locked container with all it holds on a delete', () => {
+    const frame = box('frame', 'fr', 0, 0, 200, 200);
+    const els = [frame, box('square', 'a', 50, 50, 20, 20)];
+    expect([...withHeldContents(els, new Set(['fr']), (el) => el.id === 'fr')]).toEqual(['fr']);
   });
 });

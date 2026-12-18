@@ -39,7 +39,9 @@ A container shape is a container by the same rule as a Frame, one predicate (`is
 - **Moving and nudging** it carry what it holds, nested containers with their contents and loose arrows whose free
   ends lie inside, as a Frame's drag does. Resizing it leaves its contents in place.
 - **Copying, cutting, duplicating and deleting** it take what it holds too, so a duplicated folder comes with its
-  files and a deleted one takes them. A Frame, Lane, Boundary or Stack keeps its own rule for these (it goes alone).
+  files and a deleted one takes them. Every container does the same (owner, 2026-12-18): a Frame, Lane, Boundary or
+  Stack copied, duplicated or deleted takes its contents too, nested containers with theirs, each element once. One
+  step, so one Undo puts all of it back.
 - **Locks hold as with a Frame**: a locked element, or one on a locked layer, stays where it is when its
   container moves and survives when its container is deleted.
 - **It paints behind what it holds.** Every container paints before the other elements, and among containers the
