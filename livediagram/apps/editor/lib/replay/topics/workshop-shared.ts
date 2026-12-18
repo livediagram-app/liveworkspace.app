@@ -25,15 +25,19 @@ export const tile = (label: string): CursorTarget => ({
   selector: `[data-tour-id="palette-category-menu"] [aria-label="${label}"]`,
 });
 
-/** The Icons category's Icons | Tech | Brands | Stickers switch (IconsCategoryTab.tsx, its `[role="group"][aria-label="Browse"]`). */
+/** The Icons category's Browse dropdown (IconsCategoryTab.tsx, a PaletteDropdown named Browse, left of its search),
+ *  whose list picks Icons, Tech, Brands or Stickers. */
 export const ICONS_SIDE_SELECTOR =
-  '[data-tour-id="palette-category-menu"] [role="group"][aria-label="Browse"] button';
+  '[data-tour-id="palette-category-menu"] button[aria-haspopup="listbox"][aria-label="Browse"]';
 
-/** One side of that switch, by its words. */
-export const iconsSide = (label: 'Icons' | 'Stickers'): CursorTarget => ({
+/** That dropdown's list, drawn in a portal while it is open (PaletteDropdown.tsx). */
+export const ICONS_SIDE_OPTION_SELECTOR = '[role="listbox"][aria-label="Browse"] [role="option"]';
+
+/** Where the cursor presses to turn the side: the Browse dropdown, which shows the side it is on. The side itself is
+ *  picked by the replay's `icons-stickers` state (replay-dom.ts). */
+export const iconsSide = (_label: 'Icons' | 'Stickers'): CursorTarget => ({
   kind: 'find',
   selector: ICONS_SIDE_SELECTOR,
-  text: label,
 });
 
 /** A group's row on the open flyout's rail (PaletteCategoryRail.tsx `<nav aria-label="<things> groups">`), by place. */

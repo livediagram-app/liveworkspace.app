@@ -74,13 +74,13 @@ describe('Stickies and Stickers', () => {
     expect(end.at(-1)!.id).toBe(DEMO_IDS.heart);
   });
 
-  it('presses Stickers on the Icons switch, the rail row for Reactions and the sticker tiles', () => {
+  it('presses the Icons Browse dropdown, the rail row for Reactions and the sticker tiles', () => {
     const finds = stickies
       .plan(2, layout)
       .flatMap((w) =>
         w.to.kind === 'find' ? [`${w.to.selector}${w.to.text ? ` (${w.to.text})` : ''}`] : [],
       );
-    const side = `${ICONS_SIDE_SELECTOR} (Stickers)`;
+    const side = ICONS_SIDE_SELECTOR;
     expect(finds).toEqual([
       side,
       'nav[aria-label="stickers groups"] > button:nth-child(2)',

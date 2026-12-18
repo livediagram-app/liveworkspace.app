@@ -4,7 +4,10 @@ import { openToolFromTools } from '@liveworkspace/workbench/components/chrome/to
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import type { CursorTarget, Point } from '@/lib/replay/topic';
 import { dockItemSelector } from '@/lib/replay/topics/draw-shared';
-import { ICONS_SIDE_SELECTOR } from '@/lib/replay/topics/workshop-shared';
+import {
+  ICONS_SIDE_OPTION_SELECTOR,
+  ICONS_SIDE_SELECTOR,
+} from '@/lib/replay/topics/workshop-shared';
 
 // Watch It Built's hands on the real chrome (docs/specs/007-editor/blueprints/watch-it-built.md "Driving the chrome"):
 // finding what Example points at, and opening or closing the editor's own panels by pressing their own buttons, so
@@ -182,14 +185,17 @@ export const OPENABLES: Record<string, Openable> = {
   'bar-collab-ask': byBar('bar-collab-ask'),
   'bar-session': byBar('bar-session'),
   'bar-icons': byBar('bar-icons'),
-  // The Icons category's Stickers side (IconsCategoryTab.tsx). Opening presses Stickers on its switch; closing presses
-  // Icons, where the category opens for someone who never picked, so the replay leaves the side as it starts.
+  // The Icons category's Stickers side (IconsCategoryTab.tsx). Opening picks Stickers from its Browse dropdown; closing
+  // picks Icons, where the category opens for someone who never picked, so the replay leaves the side as it starts.
   'icons-stickers': {
-    isOpen: () =>
-      findNode(ICONS_SIDE_SELECTOR, 'Stickers')?.getAttribute('aria-pressed') === 'true',
+    isOpen: () => !!findNode(ICONS_SIDE_SELECTOR)?.textContent?.includes('Stickers'),
     toggle: () => {
-      const on = findNode(ICONS_SIDE_SELECTOR, 'Stickers')?.getAttribute('aria-pressed') === 'true';
-      findNode(ICONS_SIDE_SELECTOR, on ? 'Icons' : 'Stickers')?.click();
+      const browse = findNode(ICONS_SIDE_SELECTOR);
+      if (!browse) return;
+      const want = browse.textContent?.includes('Stickers') ? 'Icons' : 'Stickers';
+      browse.click();
+      // The list opens on the next render, in a portal.
+      requestAnimationFrame(() => findNode(ICONS_SIDE_OPTION_SELECTOR, want)?.click());
     },
   },
   // Session's groups (session-category.tsx SESSION_GROUP_IDS: Tools, Record, React, ...) and Stickers' (stickers.ts
