@@ -1249,7 +1249,10 @@ never every minute.
 
 A tab shared between items never crosses from one team into another, or between a team and someone's own items:
 its holders are all items of one team, or all personal items of one owner. Each item's **scope** is the index's:
-its team when it has one, else its owner.
+its team when it has one, else its owner. The rule is one helper, `sameItemScope` (with `itemScopeOf`, an index
+item's `{team, owner}`) in `@liveworkspace/index-client`, so a browser and an app's server judge it alike; the same
+rule keeps a liveplanner Card field to plans in its own plan's space
+([item-types.md "The same space"](../../../../liveplanner/docs/specs/026-plan/item-types.md#cross-plan-same-space)).
 
 - **Linking** (`@liveworkspace/index-app` `linkSharedTab`) compares the scopes the two grants carry (`team`,
   `owner`) and refuses a link between items in different scopes with `403 {error: "different_scope"}`, before it

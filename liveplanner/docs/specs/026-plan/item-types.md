@@ -762,9 +762,18 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     control shows its chips without Add or remove buttons. The api refuses a Participant's write that changes a
     Blocked By field's value (403), whether it makes a card or edits one.
 - <a id="cross-plan-card-fields"></a>**Card fields across plans**: a Card field (Link to Card, Several Cards or
-  Blocked By) may link to cards in **another plan**, so plans that feed each other relate their cards: a Feedback
-  card names the Work Tracker cards that fix it, a team's board names the requests it answers, a programme names
-  its teams' cards. A field linking to this plan's cards (every field saved before) is unchanged in every way.
+  Blocked By) may link to cards in **another plan in the same space**, so plans that feed each other relate their cards: a
+  Feedback card names the Work Tracker cards that fix it, a team's board names the requests it answers, a programme
+  names its teams' cards. A field linking to this plan's cards (every field saved before) is unchanged in every way.
+  - <a id="cross-plan-same-space"></a>**The same space** (owner, 2026-12-18): the other plan must be in this plan's
+    space, as the index has them: both in the same team (a team's library), or both someone's own plans (not in a
+    team) with the same owner. It is the rule a shared tab keeps ([A shared tab stays in one
+    scope](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md#a-shared-tab-stays-in-one-scope)),
+    one helper for both (`sameItemScope`, `@liveworkspace/index-client`). It is checked where a field is pointed at
+    a plan (In Plan, the type change, `change_card_types`). A field already linking to a plan in another space (set
+    before the rule, or a plan moved into or out of a team since) keeps working as saved: its cards still read,
+    show, open and can be set and removed, and In Plan still names it (**Another plan**); only pointing a field at
+    a plan in another space, anew, is refused.
   - **Its plan** (`linkPlan`, the other plan's id): absent is this plan. Kept only on a Card field and only as a
     plan id, never this plan's own. Its card types (`linkType`, `linkTypes`) are then that plan's types, and its values
     that plan's card ids, stored as any Card field's are (one id, or a list of up to 20). An older editor that does
@@ -773,12 +782,16 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     format](../016-platform/new-version-prompt.md#the-project-format-number) to `11`, so open older editors are
     offered Reload.
   - **Setting it up**: the field's form (and Add Field's Shape step) has an **In Plan** menu above **Links To**:
-    **This plan**, then the plans the person can open (the index's list of their plans, most recent first, this
-    one left out), by name. Picking another plan reads that plan's card types for Links To and ticks its first;
+    **This plan**, then the plans the person can open **in this plan's space** (the index's list of their plans, kept
+    to those in the same team, or their own when this plan is in no team; most recent first, this one left out), by
+    name. When this plan is not among the index's list (opened through a share link, or past the list's first 100),
+    its space is read from the index once; a plan whose space can't be read offers This plan only. Picking another plan reads that plan's card types for Links To and ticks its first;
     picking This plan again goes back to this plan's first type. An offline plan, a plan opened through a share
     link without signing in, and a workbench frame offer This plan only. The api refuses a type change that sets
     or changes a field's `linkPlan` to a plan the person can't open (403 `link_plan_unreadable`, "You can't open
-    that plan, so a field can't link to it.") or to this plan's own id (400, `linkPlan`).
+    that plan, so a field can't link to it."), to a plan in another space (403 `link_plan_other_space`, "That plan
+    is in another space. A field can link only to plans in this plan's space.") or to this plan's own id (400,
+    `linkPlan`).
   - **Reading across plans: every read is the reader's own.** Nothing about the other plan is stored on this one
     but the card ids. Each person (and each agent's token) reads a linked card through the other plan's own
     **card briefs** door with their own access to it, so a link never shows anyone more than they could open
@@ -859,10 +872,14 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     types by the other plan's names, and each card's value as the briefs read it, with the token's own access
     ("WI-1908 Fix login (Done) in Work Tracker"; "a card in a plan you can't open"). `change_items` sets one by the
     other plan's ref, number or title ("WI-1908", "#1908", "1908, 1909"), resolved in that plan; an unknown one is
-    refused naming it. `change_card_types` takes `linkPlan` (a plan id, or `"this"` for this plan) on `custom`,
-    `addCustom` and `editCustom`, with `linkTypes` by the other plan's type names. The CLI reads and writes them the
+    refused naming it. `change_card_types` takes `linkPlan` (a plan id in this plan's space, or `"this"` for this
+    plan) on `custom`, `addCustom` and `editCustom`, with `linkTypes` by the other plan's type names; a plan in
+    another space is refused with the api's reason ("that plan is in another space: a field can link only to plans
+    in this plan's space, the same team's or, outside a team, the same person's own"). `link_plan_unreadable` and
+    `link_card_missing` read as what they are, never as "you may view this plan but not change it". The CLI reads and writes them the
     same way through the same verbs.
-  - **Share roles**: an Editor sets a field's plan and types (the type editor), and must be able to open that plan.
+  - **Share roles**: an Editor sets a field's plan and types (the type editor), and must be able to open that plan,
+    in this plan's space.
     An Editor and a Participant set a cross-plan field's cards (a Blocked By field's only an Editor), and must be
     able to open the other plan to pick or set one. A Viewer reads them. Everyone reads only what their own access
     to the other plan allows.
@@ -2075,7 +2092,7 @@ A custom tab's **Show When**, renaming a state and a state's **Entry Rules** are
     unticked. The last ticked type cannot be unticked (its row is disabled), so a field always links somewhere.
     Escape, a press outside or the field again close it. Its accessible name is "Links To". Above it, **In Plan**
     picks the plan whose cards it links to ([Card fields across plans](#cross-plan-card-fields)): a menu reading
-    **This plan** or the other plan's name (**Another plan** when it is not among the person's plans); with another plan, Links To lists that plan's card types ("Loading card
+    **This plan** or the other plan's name (**Another plan** when it is not among the person's plans in this plan's space); with another plan, Links To lists that plan's card types ("Loading card
     types…" while they are read, "Can't read that plan's card types." when the read fails). **Add Tab**, the same full-width dashed row under the groups, adds an unnamed tab.
   - **States**: first **Order**, the states the type uses in its order ("Drag to set the order a card's status
     menu lists them in."), a numbered list of rows, each a grip, the state's name and a cross to turn it off
