@@ -38,8 +38,13 @@ export const READABLE = 'w-full max-w-[72rem]';
  *  100rem wide, a 2560 px monitor) it stops at 88rem, so a row's columns and actions stay near its name. */
 export const WIDE_LIST = '@[100rem]:max-w-[88rem]';
 
-/** The Trash: a name and its two actions a row, so it stops sooner (64rem) once the pane passes 100rem. */
-export const WIDE_TRASH = '@[100rem]:max-w-[64rem]';
+/** The Trash's List view runs the pane's whole width (Work Tracker 1913): its rows, a name and two actions each, stand in
+ *  one column below an 80rem pane, two from 80rem and three from 130rem, so a wide screen shows more of them while
+ *  Restore and Delete Forever stay beside what they act on. Each row draws its own top and left hairline; the list
+ *  sits a pixel up and left, so the first row's and first column's tuck under the header's rule and the card's edge. */
+export const TRASH_ROWS =
+  '-ml-px -mt-px grid grid-cols-1 @[80rem]:grid-cols-2 @[130rem]:grid-cols-3';
+export const TRASH_ROW_RULES = 'border-l border-t border-slate-100 dark:border-slate-700/60';
 
 // A solid brand control's dark-mode fill is the design system's (it hovers a step deeper, never lighter, so white
 // text keeps its contrast).
