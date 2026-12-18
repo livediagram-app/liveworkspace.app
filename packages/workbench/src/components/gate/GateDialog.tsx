@@ -11,7 +11,7 @@ export type GateDialogProps = Omit<
   onClose: () => void;
 };
 
-// The Sync or Sign In screen as a dialog (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md): 780px and
+// The Sync or Sign In screen as a dialog (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md): 820px and
 // split on a desktop, the phone drawer on a phone, drawn inside Tools when Tools opened it. While a sync runs nothing
 // closes it: Not Now is held, and the close, Escape, the backdrop and a phone sheet's swipe do nothing. Whoever opened
 // it swaps it for what asked as the item stops being offline.
@@ -27,6 +27,7 @@ export function GateDialog({ onClose, onBusyChange, ...screen }: GateDialogProps
       titleId={titleId}
       size="split"
       phoneSheet
+      modal
       className="sm:!rounded-[24px]"
     >
       <GateScreen

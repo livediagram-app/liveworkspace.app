@@ -1,39 +1,22 @@
 // @vitest-environment jsdom
-// A tool inside Tools (ToolsView.tsx): exactly the list's height, but never under the room below the band, so a short
-// list never leaves a tool's own scroller (History's timeline) squeezed to nothing.
+// A tool inside Tools (ToolsView.tsx): off a phone as tall as its body, never past the room above the Tools button; in
+// a phone's drawer at least the list's height.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  TOOLS_BACK_LABEL,
-  TOOLS_HEIGHT_PX,
-  TOOLS_LINE,
-  TOOLS_TITLE,
-  ToolsHeader,
-  ToolsView,
-  toolsRoomCap,
-} from './ToolsView';
+import { TOOLS_BACK_LABEL, TOOLS_LINE, TOOLS_TITLE, ToolsHeader, ToolsView } from './ToolsView';
 
 afterEach(cleanup);
 
 const view = () => document.querySelector<HTMLElement>('[data-tools-view]')!;
 
 describe('ToolsView', () => {
-  it('takes the list’s height, never under Tools’ one height', () => {
+  it('is as tall as its body off a phone (Thomas, 2026-12-18)', () => {
     render(
-      <ToolsView
-        id="item-history"
-        label="History"
-        tall={false}
-        sheet={false}
-        waiting={false}
-        floorPx={260}
-      />,
+      <ToolsView id="session-timer" label="Timer" tall={false} sheet={false} waiting={false} fit />,
     );
-    expect(view().style.height).toBe('260px');
-    // Tools' one height in every app (785 px, less the band and the pad), unless the screen is shorter.
-    expect(TOOLS_HEIGHT_PX).toBe(785);
-    expect(view().style.minHeight).toBe(`calc(${toolsRoomCap(TOOLS_HEIGHT_PX)} - 104px)`);
-    expect(view().className).toContain('min-h-[calc(min(500px,100dvh-2rem)-104px)]');
+    expect(view().style.height).toBe('');
+    expect(view().style.minHeight).toBe('');
+    expect(view().className).not.toContain('min-h-[calc');
   });
 
   // Work Tracker 1531: on a short window (1280 by 720) Ask AI's question box fell below Tools' edge. The view is never
@@ -52,9 +35,6 @@ describe('ToolsView', () => {
       </ToolsView>,
     );
     expect(view().style.maxHeight).toBe('calc(var(--anchored-room, 100dvh) - 104px)');
-    expect(toolsRoomCap(TOOLS_HEIGHT_PX)).toBe(
-      'min(785px, 100dvh - 2rem, var(--anchored-room, 100dvh))',
-    );
     // The tool's own scroller takes what does not fit.
     expect(view().firstElementChild?.className).toContain('min-h-0');
     expect(view().firstElementChild?.className).toContain('overflow-y-auto');

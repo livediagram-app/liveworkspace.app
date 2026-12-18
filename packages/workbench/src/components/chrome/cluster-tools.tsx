@@ -88,7 +88,7 @@ export function clusterToolItem(
     onSelect: (anchor) => {
       if (anchor) press(tool.id, anchor);
     },
-    ...(tool.inTools ? { view: toolViewSlot(tool.id), fit: true } : {}),
+    ...(tool.inTools ? { view: toolViewSlot(tool.id) } : {}),
     ...(tool.keepOpen ? { keepOpen: true } : {}),
     active: !!tool.open,
     pinnedByDefault: tool.pinnedByDefault ?? true,

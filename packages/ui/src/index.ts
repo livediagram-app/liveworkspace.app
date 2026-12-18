@@ -150,6 +150,7 @@ export { useDialogDismiss, type DialogDismiss } from './dialog/dialog-dismiss';
 export {
   closeDialogSlot,
   holdDialogSlot,
+  leaveToolsForModal,
   leaveToolsWithDialog,
   openDialogSlot,
   resetDialogSlot,
@@ -160,7 +161,6 @@ export {
   type DialogSlot,
 } from './dialog/dialog-slot';
 export { CompactEmptyState, NoMatches, noMatchHint, noMatchTitle } from './CompactEmptyState';
-export { GatePanel, GATE_PANEL_CLASS } from './GatePanel';
 export { PageNotFound } from './PageNotFound';
 export { SnapCarousel } from './SnapCarousel';
 export { BuildWithAiLink } from './BuildWithAiLink';

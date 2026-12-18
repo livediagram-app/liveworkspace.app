@@ -83,7 +83,7 @@ export function gateCopy(kind: GateKind, app: AppName, ai = true): GateCopy {
     return {
       asked: 'needs you signed in.',
       title: 'Sign In to Continue',
-      lead: 'Sign in, or make a free account in under a minute, and you get:',
+      lead: 'Sign in, or make a free account in under a minute, for all of this.',
       cta: 'Sign In or Create Account',
       busy: 'Signing In…',
       footnote: 'Free to start. We email you a code, no password.',
@@ -92,7 +92,7 @@ export function gateCopy(kind: GateKind, app: AppName, ai = true): GateCopy {
   return {
     asked: `needs this ${inSentence(noun)} synced first.`,
     title: `Sync This ${noun}`,
-    lead: `It is saved only in this browser right now. Sync it to ${app} and it opens up:`,
+    lead: `Right now it is saved only in this browser. Sync it to ${app} for all of this.`,
     cta: `Sync ${noun}`,
     busy: 'Syncing…',
     footnote: 'You can take it offline again any time.',
@@ -103,8 +103,3 @@ export function gateCopy(kind: GateKind, app: AppName, ai = true): GateCopy {
 /** The toast once a sync is done. */
 export const syncedToast = (app: AppName): string =>
   `Synced. Your ${inSentence(APP_ITEMS[app].noun)} is on ${app} now.`;
-
-/** The screen's ask in one plain sentence ("Draw with AI needs you signed in."), for a line outside the screen. */
-export function gateLine(kind: GateKind, tool: string, app: AppName): string {
-  return `${tool} ${gateCopy(kind, app).asked}`;
-}

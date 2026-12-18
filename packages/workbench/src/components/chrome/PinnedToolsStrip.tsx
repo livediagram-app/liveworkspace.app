@@ -120,7 +120,7 @@ export function PinnedToolsStrip({
   // to the canvas, so nothing pressed in it reaches there.
   const zenTools = zen ? (
     <div className="contents" onPointerDown={(e) => e.stopPropagation()}>
-      <ChromeToolsMenu items={NO_ITEMS} itemNoun="" headless />
+      <ChromeToolsMenu items={NO_ITEMS} headless />
     </div>
   ) : null;
   if (!pins || shown.length === 0) return zenTools;

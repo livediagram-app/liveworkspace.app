@@ -85,7 +85,7 @@ describe('a count on a tool’s icon', () => {
     ...over,
   });
   const open = (items: ChromeToolsItem[]) => {
-    render(<ChromeToolsMenu itemNoun="canvas" items={items} />);
+    render(<ChromeToolsMenu app="livediagram" items={items} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
   };
   const icon = (name: string) => screen.getByRole('button', { name });

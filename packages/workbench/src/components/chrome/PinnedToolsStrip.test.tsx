@@ -72,7 +72,7 @@ function Editor({
 }) {
   return (
     <>
-      <ChromeToolsMenu itemNoun="canvas" items={items} />
+      <ChromeToolsMenu app="livediagram" items={items} />
       {pins ? <Host /> : null}
       <Mode mode={mode} />
       <PinnedToolsStrip zen={zen} />
@@ -331,7 +331,7 @@ describe('the pinned bar', () => {
     stored = { pinnedTools: { all: { on: ['a', 'b', 'c', 'd'], off: [] } } };
     render(
       <>
-        <ChromeToolsMenu itemNoun="canvas" items={tools} />
+        <ChromeToolsMenu app="livediagram" items={tools} />
         <Host />
         <PinnedToolsStrip phoneSlots={2} />
       </>,
@@ -519,7 +519,7 @@ describe('an app without pins', () => {
     stored = { pinnedTools: { all: { on: ['search'], off: [] } } };
     render(
       <>
-        <ChromeToolsMenu itemNoun="canvas" items={[search, timer]} />
+        <ChromeToolsMenu app="livediagram" items={[search, timer]} />
         <NoPins />
         <PinnedToolsStrip />
       </>,

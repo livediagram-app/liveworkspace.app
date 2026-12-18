@@ -12,7 +12,7 @@ import { toolsHeroArt } from '@liveworkspace/ui/dialog-hero-art/tools';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 
 export const TOOLS_TITLE = 'Tools';
-export const TOOLS_LINE = 'Powerful tools to enhance your experience.';
+export const TOOLS_LINE = 'Powerful tools to customise your experience.';
 /** The band's back button's name and tooltip: where it goes. */
 export const TOOLS_BACK_LABEL = `Back to ${TOOLS_TITLE}`;
 
@@ -49,15 +49,6 @@ export function ToolsHeader({
   );
 }
 
-/** Tools' height in every app, list and tool alike: what liveplanner's list (the longest) stretches to, the 500 px
- *  floor plus three more 95 px rows. Never past the screen. */
-export const TOOLS_HEIGHT_PX = 785;
-
-/** `px`, capped by the screen and by the room the Tools popover has above its button (`--anchored-room`, set by
- *  AnchoredPopover), so on a short window Tools and its views fit and scroll inside (footer-tools-menu.md "Tools fits
- *  the window"). */
-export const toolsRoomCap = (px: number): string =>
-  `min(${px}px, 100dvh - 2rem, var(--anchored-room, 100dvh))`;
 // The 100 px band over a view, and the height box's 4 px pad under it.
 const BAND_AND_PAD = '104px';
 
@@ -109,9 +100,8 @@ export function ToolsView({
       // height box's 4 px pad): a short list measured under that floor left the tool a strip of it, its own scroller
       // squeezed to nothing (History's timeline) over a blank band.
       className={`flex flex-1 flex-col ${fit ? '' : 'min-h-[calc(min(500px,100dvh-2rem)-104px)]'}`}
-      // A phone's drawer: at least the list's height, and as tall as the drawer is dragged.
-      // Off a phone the tool fills Tools' one height (TOOLS_HEIGHT_PX, less the 100 px band and the 4 px pad), its
-      // footer at the bottom (owner 2026-11-21: History's Take Snapshot floated mid-panel over a blank band).
+      // A phone's drawer: at least the list's height, and as tall as the drawer is dragged. Off a phone the tool is as
+      // tall as its body (Thomas, 2026-12-18).
       style={{
         ...(floorPx ? (sheet ? { minHeight: floorPx } : { height: floorPx }) : {}),
         // Never past the room under the band: on a short window the tool shrinks to it and its own scroller takes the
@@ -119,9 +109,6 @@ export function ToolsView({
         ...(sheet
           ? {}
           : {
-              ...(fit
-                ? {}
-                : { minHeight: `calc(${toolsRoomCap(TOOLS_HEIGHT_PX)} - ${BAND_AND_PAD})` }),
               maxHeight: `calc(var(--anchored-room, 100dvh) - ${BAND_AND_PAD})`,
             }),
       }}

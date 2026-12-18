@@ -18,13 +18,10 @@ import { useAiSource, type AiSourceEvent } from '@liveworkspace/settings-ui/ai-s
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import {
-  ButtonContent,
   CompactEmptyState,
-  GatePanel,
   ResponsivePopover,
   SparkleIcon,
   Tooltip,
-  buttonClassName,
   useCopiedFlash,
 } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -33,7 +30,7 @@ import {
   accountDoor,
   useEditorAiScope,
 } from '@liveworkspace/workbench/components/ai/ai-source-scope';
-import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
+import { GateScreen } from '@liveworkspace/workbench/components/gate/GateScreen';
 import type { ToolViewContext } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { requestOpenSettings } from '@liveworkspace/workbench/lib/open-settings';
 import { AnswerSendActions } from '@liveworkspace/workbench/components/send-to-plan/AnswerSendActions';
@@ -45,7 +42,7 @@ import { AskComposer } from './AskComposer';
 import { AskCreditsNotice } from './AskCreditsNotice';
 import { askAiChoiceStore, useAskAiChoice } from './ask-ai-choice';
 import { askSender } from './ask-client';
-import { CopiedIcon, CopyIcon, SendIcon, SignInIcon } from './ask-icons';
+import { CopiedIcon, CopyIcon, SendIcon } from './ask-icons';
 import { answeredBy, askAiView, itemWords, nothingToReadWords } from './ask-words';
 import { ASK_SOURCES_WIDTH_PX, AskSources } from './AskSources';
 import { NUMBER_CHIP } from './CitationChip';
@@ -226,35 +223,19 @@ const Turn = memo(function Turn({
   );
 });
 
-function SignedOut({ noun }: { noun: string }) {
-  const { signInHref } = useAuthHrefs();
-  return (
-    <GatePanel>
-      <CompactEmptyState
-        icon={<SparkleIcon size={18} />}
-        title="Sign In to Ask AI"
-        description={`Ask a question and get an answer from this ${noun}, with the places it came from.`}
-        className="px-5 py-6"
-        action={
-          <a
-            href={signInHref}
-            className={buttonClassName({ variant: 'primary', size: 'sm' })}
-            data-ask-sign-in=""
-          >
-            <ButtonContent>
-              <SignInIcon aria-hidden />
-              Sign In
-            </ButtonContent>
-          </a>
-        }
-      />
-    </GatePanel>
-  );
-}
-
 export function AskTool({ host }: { host: AskHost; ctx?: ToolViewContext }) {
   const { noun, lower } = itemWords(host.app);
-  if (!host.accountId) return <SignedOut noun={lower} />;
+  // Signed out: the shared Sign In screen, stacked as the tool's body (sync-and-sign-in-screens.md).
+  if (!host.accountId)
+    return (
+      <GateScreen
+        kind="sign_in"
+        app={host.app}
+        tool="Ask AI"
+        layout="stacked"
+        marker="data-ask-sign-in"
+      />
+    );
   return <AskThread host={host} accountId={host.accountId} noun={noun} lower={lower} />;
 }
 

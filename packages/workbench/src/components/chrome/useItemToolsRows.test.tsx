@@ -98,8 +98,8 @@ describe('History in Tools', () => {
     render(<Rows signedIn={false} offline={{ sync: vi.fn(), ready: true }} />);
     expect(row('History').getAttribute('data-badges')).toBe('Sign In, Sync Canvas');
     fireEvent.click(row('History'));
-    expect(screen.getByText('Sign In Needed')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign In' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Sign In to Continue' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Sign In or Create Account' })).toBeTruthy();
   });
 
   it('asks someone signed in to sync, then opens the tool once the item is on the server', async () => {
@@ -107,12 +107,12 @@ describe('History in Tools', () => {
     const { rerender } = render(<Rows signedIn offline={{ sync, ready: true }} />);
     expect(row('History').getAttribute('data-badges')).toBe('Sync Canvas');
     fireEvent.click(row('History'));
-    expect(screen.getByText(/You need to sync this canvas/)).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Sync This Canvas' })).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sync Canvas' }));
     });
     expect(sync).toHaveBeenCalledOnce();
-    expect(screen.queryByText(/You need to sync this canvas/)).toBeNull();
+
     rerender(<Rows signedIn offline={null} history={HISTORY} />);
     expect(screen.getByRole('dialog', { name: 'Item History' })).toBeTruthy();
     expect(row('History').getAttribute('data-badges')).toBe('');
@@ -267,9 +267,9 @@ describe('History with Snapshots in it (owner, 2026-11-17)', () => {
       </>,
     );
     fireEvent.click(row('History'));
-    expect(screen.getByText('Sign In Needed')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Sign In to Continue' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Open Version History' }));
     expect(open).toHaveBeenCalledTimes(3);
-    expect(screen.queryByText('Sign In Needed')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Sign In to Continue' })).toBeNull();
   });
 });

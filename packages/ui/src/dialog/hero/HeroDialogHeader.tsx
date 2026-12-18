@@ -166,10 +166,11 @@ export function HeroDialogHeader({
         {subtitle ? (
           <p
             data-dialog-hero-subtitle=""
-            // Up to two lines at every width, then the ellipsis: wrapped, never cut at its first line's end, and
-            // balanced, so a second line is never one word alone.
+            // Up to two lines at every width, then the ellipsis: wrapped, never cut at its first line's end. The first line
+            // runs as far as it fits (Thomas, 2026-12-18: balancing broke it too early), and `pretty` keeps a second line
+            // from being one word alone.
             // A landscape phone (480px tall or less) keeps the band at 64px and drops this line, so the body has room.
-            className={`line-clamp-2 text-balance text-[13px] leading-[18px] text-[var(--hero-muted)] [@media(max-height:480px)]:hidden ${cap}`}
+            className={`line-clamp-2 text-pretty text-[13px] leading-[18px] text-[var(--hero-muted)] [@media(max-height:480px)]:hidden ${cap}`}
           >
             {subtitle}
           </p>

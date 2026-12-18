@@ -178,21 +178,29 @@ afterEach(() => {
   brands.asked = [];
 });
 
+// The Browse dropdown left of the search (Thomas, 2026-12-18), and picking a side from it.
+const browseButton = () => screen.getByRole('button', { name: /^Browse/ });
+const pick = (side: string) => {
+  fireEvent.click(browseButton());
+  fireEvent.click(screen.getByRole('option', { name: new RegExp(side) }));
+};
+
 describe('the Icons category', () => {
-  it('opens on Icons, with a switch offering Icons, Tech, Brands and Stickers, remembering the side', () => {
+  it('opens on Icons, with a Browse dropdown offering Icons, Tech, Brands and Stickers, remembering the side', () => {
     const { root } = show();
-    const browse = within(screen.getByRole('group', { name: 'Browse' }));
-    expect(browse.getAllByRole('button').map((b) => b.textContent)).toEqual([
+    expect(browseButton().textContent).toContain('Icons');
+    fireEvent.click(browseButton());
+    expect(screen.getAllByRole('option').map((o) => o.textContent?.trim())).toEqual([
       'Icons',
       'Tech',
       'Brands',
       'Stickers',
     ]);
-    expect(browse.getByRole('button', { name: 'Icons' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('option', { name: /Icons/ }));
     expect(root().dataset.root).toBe('Icons');
     expect(root().dataset.things).toBe('icons');
     expect(screen.getByText('gear')).toBeTruthy();
-    fireEvent.click(browse.getByRole('button', { name: 'Stickers' }));
+    pick('Stickers');
     expect(root().dataset.root).toBe('Stickers');
     // The rail is named for the side, as the tours find it ("stickers groups").
     expect(root().dataset.things).toBe('stickers');
@@ -203,14 +211,12 @@ describe('the Icons category', () => {
 
   it('browses the Tech and Brands marks on their own sides, under their own names', () => {
     const { root } = show();
-    // The switch remounts with its side's browse, so it is found afresh each time.
-    const browse = () => within(screen.getByRole('group', { name: 'Browse' }));
-    fireEvent.click(browse().getByRole('button', { name: 'Tech' }));
+    pick('Tech');
     expect(root().dataset.root).toBe('Tech');
     expect(root().dataset.telemetry).toBe('TechGroup');
     expect(screen.getByText('aws-s3')).toBeTruthy();
     expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBe('tech');
-    fireEvent.click(browse().getByRole('button', { name: 'Brands' }));
+    pick('Brands');
     expect(root().dataset.root).toBe('Brands');
     expect(root().dataset.things).toBe('brands');
     expect(root().dataset.telemetry).toBe('BrandGroup');
@@ -255,7 +261,7 @@ describe('the Icons category', () => {
     expect(screen.queryByText('heart')).toBeNull();
     cleanup();
     show({ sides: [] });
-    expect(screen.queryByRole('group', { name: 'Browse' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Browse/ })).toBeNull();
     expect(screen.getByText('gear')).toBeTruthy();
   });
 
@@ -326,7 +332,7 @@ describe('the Icons category', () => {
       icons: [icon('heart')],
       found: [sticker('x')],
     });
-    expect(screen.queryByRole('group', { name: 'Browse' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Browse/ })).toBeNull();
     expect(root().dataset.root).toBe('Icons');
     expect(screen.getByLabelText('Search icons')).toBeTruthy();
     expect(screen.queryByRole('region')).toBeNull();

@@ -26,6 +26,7 @@ import {
   DialogInlineContext,
   DialogPhoneSheetContext,
   claimDialogSlot,
+  leaveToolsForModal,
   openSlotSeq,
   releaseDialogSlot,
   slotIsFor,
@@ -69,8 +70,8 @@ const WIDTHS: Record<DialogSize, string> = {
   xl: 'w-[36rem]',
   // The image picker's two-column grid (640px = 40rem).
   '2xl': 'w-[40rem]',
-  // The Sync and Sign In screens' two halves (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md): 780px.
-  split: 'w-[48.75rem]',
+  // The Sync and Sign In screens' two halves (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md): 820px.
+  split: 'w-[51.25rem]',
   // The widest panel: a main column beside a details panel.
   '3xl': 'w-[60rem]',
 };
@@ -111,6 +112,9 @@ export type DialogProps = {
   // Asked before the dialog closes by its backdrop, Escape, a phone sheet's swipe or a close inside it: false keeps it
   // open (the host asks about unsaved changes instead), and a phone sheet springs back rather than sliding away.
   beforeClose?: () => boolean;
+  // Always a modal, never drawn inside Tools: opened from Tools, Tools closes behind it (the Sync and Sign In screens,
+  // sync-and-sign-in-screens.md "Always the modal").
+  modal?: boolean;
   // A phone sheet that holds work: the browser's Back closes it as a swipe would (asking `beforeClose` first) rather
   // than leaving the page (docs/specs/007-editor/editor-app.md "Back closes a sheet that holds work").
   closeOnBack?: boolean;
@@ -195,6 +199,7 @@ export function Dialog({
   resizeTransition,
   beforeClose,
   closeOnBack = false,
+  modal = false,
   children,
 }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -203,7 +208,11 @@ export function Dialog({
   // drawn in Tools is a modal, as is any dialog opened with no slot waiting.
   const slot = useDialogSlot();
   const insideInline = useContext(DialogInlineContext);
-  const waiting = insideInline ? 0 : openSlotSeq(slot);
+  const waiting = insideInline || modal ? 0 : openSlotSeq(slot);
+  // A modal-only dialog opening from Tools: Tools closes behind it.
+  useEffect(() => {
+    if (open && modal) leaveToolsForModal();
+  }, [open, modal]);
   const [seat, setSeat] = useState<number | 'modal' | null>(() =>
     open ? waiting || 'modal' : null,
   );

@@ -7,11 +7,10 @@
 // and inside Tools (a dialog drawn there, or a tool view drawing it itself), where Tools' band has the way back.
 // Every word is the workbench's gate copy (lib/tool-gate-copy.ts).
 import { useState, type ReactNode } from 'react';
-import { lucideCheck, lucideCircleHelp, lucideLock, lucideMail } from '@liveworkspace/icons/lucide';
+import { lucideCheck, lucideLock, lucideMail } from '@liveworkspace/icons/lucide';
 import {
   ButtonContent,
-  DialogCloseButton,
-  Tooltip,
+  HeaderCloseWell,
   buttonClassName,
   holdDialogSlot,
   lucideGlyph,
@@ -21,6 +20,7 @@ import { useToast } from '@liveworkspace/ui/toast';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import { useAuthHrefs } from '../chrome/auth-routes';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import {
   gateCopy,
   inSentence,
@@ -30,15 +30,11 @@ import {
 } from '../../lib/tool-gate-copy';
 
 const CheckGlyph = /* @__PURE__ */ lucideGlyph(lucideCheck, 14);
-const HelpGlyph = /* @__PURE__ */ lucideGlyph(lucideCircleHelp, 18);
 const LockGlyph = /* @__PURE__ */ lucideGlyph(lucideLock, 13);
 const MailGlyph = /* @__PURE__ */ lucideGlyph(lucideMail, 13);
 
-// The help-centre article each kind links (the same path in every app's help).
-const HELP: Record<GateKind, { href: string; label: string }> = {
-  sync: { href: '/help/privacy-and-security/offline-mode/', label: 'Help: Offline Mode' },
-  sign_in: { href: '/help/getting-started/guest-vs-account/', label: 'Help: Guest or Account' },
-};
+// The help-centre article each kind links, in this app's help.
+const HELP_TOPIC = { sync: 'offline', sign_in: 'signIn' } as const;
 
 export type GateScreenProps = {
   kind: GateKind;
@@ -72,39 +68,21 @@ export type GateScreenProps = {
   underHandle?: boolean;
 };
 
-// The 44px circle wells, as the shared close's (DialogCloseButton): on white, or in white on the brand panel.
-const WELL = {
-  light:
-    'bg-slate-900/[0.055] text-slate-700 hover:bg-slate-900/10 active:bg-slate-900/15 dark:bg-white/[0.08] dark:text-slate-200 dark:hover:bg-white/[0.14] dark:active:bg-white/20',
-  dark: 'bg-white/10 text-white hover:bg-white/20 active:bg-white/25',
-} as const;
-
-/** Help and the close, side by side at the screen's top right. */
+/** Help and the close at the screen's top right: the one pill every modal wears (HeaderCloseWell). */
 function HelpAndClose({
   kind,
+  app,
   tone,
   onClose,
 }: {
   kind: GateKind;
-  tone: keyof typeof WELL;
+  app: AppName;
+  tone: 'light' | 'dark';
   onClose: () => void;
 }) {
-  const help = HELP[kind];
   return (
-    <div data-gate-controls="" className="flex shrink-0 items-center gap-1.5">
-      <Tooltip label={help.label}>
-        <a
-          href={help.href}
-          target="_blank"
-          rel="noreferrer noopener"
-          aria-label={help.label}
-          data-gate-help={kind}
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 motion-reduce:transition-none ${WELL[tone]}`}
-        >
-          <HelpGlyph aria-hidden />
-        </a>
-      </Tooltip>
-      <DialogCloseButton onClick={onClose} tone={tone} />
+    <div data-gate-controls="" className="shrink-0">
+      <HeaderCloseWell help={workbenchHelp(HELP_TOPIC[kind], app)} onClose={onClose} tone={tone} />
     </div>
   );
 }
@@ -271,7 +249,7 @@ export function GateScreen({
         className={`relative isolate flex shrink-0 flex-col overflow-hidden bg-brand-700 text-white dark:bg-brand-800 ${
           stacked
             ? 'mx-3 mt-1 rounded-[18px] px-5 pb-6 pt-5'
-            : `px-6 pb-7 pt-6 sm:w-[300px] sm:px-8 sm:pb-9 sm:pt-9 ${
+            : `px-6 pb-7 pt-6 sm:w-[330px] sm:px-8 sm:pb-9 sm:pt-9 ${
                 underHandle ? 'max-sm:-mt-8 max-sm:pt-10' : ''
               }`
         }`}
@@ -287,7 +265,7 @@ export function GateScreen({
           {/* On a phone, Help and the close sit on the panel, in white. */}
           {controls && !stacked && onClose ? (
             <div className="sm:hidden">
-              <HelpAndClose kind={kind} tone="dark" onClose={onClose} />
+              <HelpAndClose kind={kind} app={app} tone="dark" onClose={onClose} />
             </div>
           ) : null}
         </div>
@@ -317,7 +295,7 @@ export function GateScreen({
           </p>
           {controls && !stacked && onClose ? (
             <div className="hidden sm:block">
-              <HelpAndClose kind={kind} tone="light" onClose={onClose} />
+              <HelpAndClose kind={kind} app={app} tone="light" onClose={onClose} />
             </div>
           ) : null}
         </div>
@@ -341,7 +319,7 @@ export function GateScreen({
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-col gap-2.5 pt-7">
+        <div className={`flex flex-col gap-2.5 ${stacked ? 'pt-6' : 'mt-auto pt-7'}`}>
           {main}
           {failure ? (
             <p role="alert" className="text-center text-xs text-red-600 dark:text-red-400">
