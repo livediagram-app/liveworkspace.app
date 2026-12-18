@@ -158,7 +158,8 @@ Workbench) reports the same events through its own hosts, so each is counted onc
 counts the app's daily return, `Participant·Returned·Anonymous` / `Authenticated`, once the person is
 known, exactly as the app's editor and `/new` do: through the one gate (`createDailyReturn` in
 `@liveworkspace/telemetry-client`) and the app's own `<app>:v2:last-active-day` key on that origin, so the
-first open of the day wins wherever it happens and a visitor who only opens the Explorer still counts. It
+first open of the day wins wherever it happens and a visitor who only opens the Explorer still counts (only
+once the site's cookie choice is Accept: [Consent first](#where-sign-ups-come-from)). It
 is not one of the Explorer's events: it goes out only from the app's own origin, which the service already
 takes the app's whole vocabulary from, so liveworkspace.app itself still can't send it in an app's name
 (`apps/site/lib/explorer/daily-return.ts`). On liveworkspace.app, in no app's name, nothing counts it.
@@ -438,9 +439,44 @@ browser asks sites not to track (Global Privacy Control, or Do Not Track `1`), w
 this browser have telemetry off (`telemetryEnabled: false` under the app's preferences key, the key its editor
 and public sites read), in a frame (an embed on another site captures nothing, since a cookie there would be a
 third-party one), for a crawler or an automated browser, or when the build's telemetry is off
-(`NEXT_PUBLIC_TELEMETRY_ENABLED`). A person who later turns telemetry off keeps no new first touch; the cookie
-they have is read only for the one anonymous count below, and the server sends nothing at all when the api's
-own telemetry is off.
+(`NEXT_PUBLIC_TELEMETRY_ENABLED`). A person who later turns telemetry off keeps no new first touch, and the
+cookie they have is deleted on the next page that captures; the server sends nothing at all when the api's own
+telemetry is off.
+
+**Consent first (owner, 2026-12-18, Work Tracker 1946).** Neither the first-touch cookie nor the app's
+`<app>:v2:last-active-day` stamp ([Returning visitors](#the-explorer-on-liveworkspaceapp)) is strictly necessary, so
+neither is kept until the person accepts them in the **cookie choice**, a quiet strip on each site's public pages
+(below). The choice itself is kept in a strictly necessary cookie, `lw_consent` (`1` accepted, `0` declined; path `/`,
+a year, SameSite=Lax, Secure on https, on the registrable domain like the first touch), per site: each app and
+liveworkspace.app ask on their own, since they share no parent domain. Until there is a choice:
+
+- the boot script still reads the landing (and takes a carried `lw_ft` out of the address), but holds it in the
+  page's memory only; Accept writes it then (`window.__lwFirstTouch()`), so the first landing is still the one kept
+  when the person accepts on it or on a page reached from it without a reload. A `lw_first_touch` cookie a browser
+  already holds from before the choice is taken back into memory and deleted, and written again only on Accept;
+- the daily-return gate (`createDailyReturn`) reads and writes no stamp, so it reports nothing.
+
+Decline keeps nothing: the first touch is dropped, any `lw_first_touch` cookie and every `*:v2:last-active-day` key
+on the origin are deleted, and neither is written again while the choice stands. Accept keeps both from then on.
+The person's events opt-out wins over the choice, and is honoured before the choice is even asked: where it is off
+(the app's preferences in this browser; on liveworkspace.app the signed-in account's `telemetryEnabled`, which the site
+mirrors into `liveworkspace:telemetry-choice:v1` once it reads it, and the app's preferences on an app's address),
+or the browser sends Global Privacy Control or Do Not Track, the strip is never shown, nothing is kept even after an
+earlier Accept, and a `lw_first_touch` cookie already there is deleted.
+
+**The cookie choice.** One component, `ConsentBar` (`@liveworkspace/ui/consent`), drawn above the header of every
+public page: each product's marketing pages, help centre and dashboard (the shared `SiteHeader`) and liveworkspace.app
+(the site's `Header`). It is a strip in the page's flow, never over it: it takes its own height above the header,
+scrolls away with the page, never blocks a click or the scroll, and has no overlay, timer or nag. One sentence says
+what is kept and why, with a link to the privacy policy's cookie section, and **Accept** and **Decline** are the same
+size and the same style side by side. Whether it shows is decided before the first paint, by the boot script's
+`data-lw-consent` on `<html>` (`ask`, `granted`, `denied`, or `off` where nothing is kept), so it never shifts the page
+after load and server HTML is the same for everyone. The editors never draw it (a strip over a working canvas would
+be in the way); they follow the choice made on their address's public pages, and keep nothing without one.
+
+**Changing it.** **Cookie settings** in every public footer (the shared `SiteFooter`, the site's `Footer`) and in the
+privacy policy's cookie section opens the same strip again at the top of the page, saying what is chosen now, and
+moves focus to it; the choice made there replaces the last one at once (Decline deletes what Accept kept).
 
 **Across the apps.** Each app is its own site (livediagram.app, liveplanner.app and the rest share no parent
 domain), so no cookie can follow a person from one to another, and the sign-in pages served on an app's

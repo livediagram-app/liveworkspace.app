@@ -103,6 +103,15 @@ Owner, 2026-11-21: "Each section on the landing page needs a drill-in page like 
 
 `StartDrawingCta`, on the deep band with the lime glow: "Start Your Knowledgebase", one line, **Start a Knowledgebase** (`/new`, `Home.Closing`) and **Browse Templates** (`/#templates`), then three ticks (Free for Everyone, Open Source, Works Offline). The band is `ClosingCta` (`../packages/marketing-site/src/components/ClosingCta.tsx`), shared by every product: this file passes its words, its tone and its checks (`CLOSING`), and the template pages end on the same band. Below `sm` its two buttons run the full width, one over the other.
 
+## Cookie choice
+
+Every marketing page (and the help centre and dashboard, which share the header and footer) draws the platform's
+cookie choice above the header and a **Cookie settings** button in the footer's Legal column: one component,
+`ConsentBar` and `CookieSettingsButton` from `@liveworkspace/ui/consent`, through the shared `SiteHeader` and
+`SiteFooter`. The first-touch cookie and the last-active-day stamp are kept only after Accept; the editor never asks
+and follows the choice made here
+([liveworkspace/docs/specs/008-telemetry/telemetry.md "Consent first"](../../../../liveworkspace/docs/specs/008-telemetry/telemetry.md#where-sign-ups-come-from)).
+
 ## Tone and brand
 
 Plain, concrete sentences. Title Case for headings and buttons. No em dashes. No superlatives and no stock AI phrasing. Brand lime ([`packages/tailwind-config/theme.css`](../../packages/tailwind-config/theme.css)): accent `#4d7c0f`, tints `#f7fee7` `#ecfccb` `#d9f99d`, dark accent `#a3e635`. Text on any ground is at least 4.5:1 in light and dark (`lib/brand-contrast.test.ts`).
