@@ -87,7 +87,7 @@ describe('who may use them', () => {
       const res = await w.call(method, path, payload, 'link_visitor');
       // No caller id at all (requireOwner's 400), never a rule's answer.
       expect(res.status, `${method} ${path}`).toBe(400);
-      expect(await res.json()).toMatchObject({ error: 'bad_request' });
+      expect(await res.json()).toMatchObject({ error: 'auth_required' });
     }
     expect((await listOf()).rules).toHaveLength(1);
   });
