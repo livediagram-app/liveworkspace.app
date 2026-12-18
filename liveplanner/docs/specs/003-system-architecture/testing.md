@@ -293,8 +293,8 @@ never replays a cached pass of those guards.
     `title` rules, directives).
   - `../packages/source-ast`: parsing a batch of `.ts` and `.tsx` files with
     TypeScript 7 (order, parents, positions, JSX) and naming a file it could not read.
-  - `packages/telemetry-client`: the shared buffer / flush / beacon engine
-    both apps emit through: batching, caps, opt-in gates, page-hide beacon,
+  - `packages/telemetry-client`: the shared buffer / flush / page-hide engine
+    both apps emit through: batching, caps, opt-in gates, cookie-free page-hide send,
     error-tracking caps.
   - `apps/mcp`: tool argument schemas (and the name cap through the real MCP
     SDK), tool registration + telemetry, element normalising, tab

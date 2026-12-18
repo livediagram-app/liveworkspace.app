@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
+import { clientNetwork } from '@liveworkspace/api-kit/client-ip';
 import type { FormLinkResponse, PublicFormResponse } from '@liveplanner/api-schema';
 import { FROM_FORM_FIELD, type FormDefinition } from '@liveplanner/forms';
 import { ITEMS_MAX, presetSetup, type Item } from '@liveplanner/items';
 import { SHEET_CELLS_MAX } from '@liveplanner/sheets';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
-import { generateFormCode, listItems } from '../db';
+import { formReportNetworkHash, generateFormCode, listItems } from '../db';
 import { makeTestRouteContext } from './test-route-context';
 import { handleProjects } from './projects';
 import { handleForms } from './forms';
@@ -1000,6 +1001,28 @@ describe('reports (docs/specs/030-forms/forms.md "Report This Form")', () => {
     // Publishing again makes a new link that carries on the numbering.
     const next = await publish();
     expect(next).not.toBe(code);
+  });
+
+  it('keeps the reporter’s network only as a hash salted with the code (Work Tracker 1943)', async () => {
+    const code = await publish();
+    expect(await ip(code, 'browser-aaaa', '198.51.100.1')).toBe(201);
+    expect(await ip(code, 'browser-bbbb', '2001:db8:1234:5600::9')).toBe(201);
+    const rows = sql.sql.prepare('SELECT * FROM form_reports').all() as Record<string, unknown>[];
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row['network']).toMatch(/^[0-9a-f]{32}$/);
+      // No column of the row holds the address or its network.
+      const stored = JSON.stringify(row);
+      for (const raw of ['198.51.100', '2001:db8', '/24', '/56']) expect(stored).not.toContain(raw);
+    }
+    expect(rows.map((r) => r['network'])).toEqual([
+      formReportNetworkHash(code, clientNetwork('198.51.100.1')),
+      formReportNetworkHash(code, clientNetwork('2001:db8:1234:5600::9')),
+    ]);
+    // The salt is the code: the same network on another form stores another value.
+    expect(formReportNetworkHash(generateFormCode(), clientNetwork('198.51.100.1'))).not.toBe(
+      rows[0]!['network'],
+    );
   });
 
   it('refuses a malformed report', async () => {

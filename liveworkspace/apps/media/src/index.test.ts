@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // The Worker over HTTP (liveworkspace/docs/specs/006-media/media.md "The API"): each app behind its own key, uploads and
 // what they refuse, the gallery across apps, the bytes, references and owners.
 import type {
@@ -311,6 +312,25 @@ describe('uploads', () => {
     expect(image.byteSize).toBe(stored.byteLength);
     // Uploading the same file again still dedupes, on the hash of the file as picked.
     expect((await uploaded(jpeg(), { type: 'image/jpeg' })).deduped).toBe(true);
+  });
+
+  it('strips a PNG, a WebP and a GIF of their GPS before storing them, deduping on the file as picked', async () => {
+    for (const [name, type] of [
+      ['gps.png', 'image/png'],
+      ['gps.webp', 'image/webp'],
+      ['gps.gif', 'image/gif'],
+    ] as const) {
+      const file = new Uint8Array(
+        readFileSync(new URL(`./fixtures/${name}`, import.meta.url).pathname),
+      );
+      expect(new TextDecoder('latin1').decode(file)).toContain('GPS');
+      const { image } = await uploaded(file, { type });
+      const stored = db.objects.get(image.id)!.bytes;
+      expect(new TextDecoder('latin1').decode(stored)).not.toContain('GPS');
+      expect(stored.byteLength).toBeLessThan(file.byteLength);
+      expect(image.byteSize).toBe(stored.byteLength);
+      expect((await uploaded(file, { type })).deduped).toBe(true);
+    }
   });
 
   it('holds each owner to the byte cap across every app, never to a count', async () => {

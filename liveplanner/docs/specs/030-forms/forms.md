@@ -1003,7 +1003,9 @@ no editor code loaded (its own small bundle).
   Passwords, Offensive, Something Else) and an optional note of up to 300 characters, **Cancel** and **Send Report**;
   "Thanks. We’ve recorded your report." after. One report per browser per form (a random id kept in the browser). Moderation is by reports
   alone: nobody reviews by hand. Once reports have come
-  from three distinct browsers on three distinct networks, the form link is **suspended** for good: it shows the not
+  from three distinct browsers on three distinct networks, the form link is **suspended** for good (a report keeps the
+  reporter's network, an IPv4 /24 or IPv6 /56, only as a one-way hash salted with the form's code, so it can be
+  counted but not read back or compared across forms; reports filed before the hash were hashed in place), it shows the not
   found page, its Form tab says "This form’s link was suspended after reports from respondents", and the owner is
   emailed. Publishing again makes a new link; a project whose form links have been suspended twice cannot publish
   another.

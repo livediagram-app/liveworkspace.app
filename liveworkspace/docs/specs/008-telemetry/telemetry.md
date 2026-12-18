@@ -70,8 +70,11 @@ day's count (`event_counts`: one row per UTC day, app and event, holding how man
 written in one transaction, so the two never disagree. The dashboard reads only the day counts; the
 rows are the record the counts can always be rebuilt from.
 
-**From a browser**, each app buffers events and sends them in batches, with `navigator.sendBeacon`
-on page hide. The batching is one engine for every sender, `@liveworkspace/telemetry/emitter`
+**From a browser**, each app buffers events and sends them in batches, on page hide too, every request a
+`keepalive` fetch with credentials omitted, never `navigator.sendBeacon`, which always sends the page's cookies
+(on liveworkspace.app that would be the session and `lw_guest` cookies with every page-hide batch; Work Tracker
+1945). A batch past 16 KiB goes as several (`TELEMETRY_KEEPALIVE_BODY_MAX`), so the page-hide sends stay inside
+the 64 KiB the browser lets keepalive requests carry between them. The batching is one engine for every sender, `@liveworkspace/telemetry/emitter`
 (`createTelemetryEngine`). The browser side around it (the opt-out rule, the public sites' tracker,
 client error tracking, timings, page hide) is `@liveworkspace/telemetry-client`, also shared; each
 app's `@<app>/telemetry-client` only binds it to the app: its name here, the key its preferences are
@@ -192,7 +195,7 @@ the app's to report, so each change is counted once.
   vocabulary) or, for the Explorer's and a shared switch's, in its own. No app's page or Worker key can speak for
   `liveworkspace.app`.
 - **Batching.** The same engine as the apps': one request per app every 10 seconds, sooner once 25
-  events wait, and a beacon on page hide. Never one request per event.
+  events wait, and at once on page hide (a keepalive fetch, no cookies). Never one request per event.
 - **The person's choice.** Signed in, their `telemetryEnabled` setting (the `all` scope every app
   shares, on unless turned off), read with the app's settings once per page; until it is read, a
   few events wait rather than go out unasked. A guest's choice lives in each app's own browser

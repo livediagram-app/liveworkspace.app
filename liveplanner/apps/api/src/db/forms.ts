@@ -2,6 +2,7 @@
 // tab's public link and what respondents reported. Which plan a code names is the index's (forms/form-inbox.ts),
 // and so is how far each reader has seen the responses.
 import { FORM_CODE_LENGTH } from '@liveplanner/forms';
+import { sha256HexSync } from '@liveworkspace/api-schema/sha256';
 import type { PlanEnv } from '../types';
 
 export type FormLinkRow = {
@@ -237,7 +238,16 @@ export async function releaseResponseNumber(
 
 // --- Reports -------------------------------------------------------------------------------------------------
 
-// A report, once per browser; then how many distinct browsers on distinct networks have reported the link.
+// The reporter's network as it is stored (docs/specs/030-forms/forms.md "Report This Form"): never the network itself,
+// only a one-way hash salted with the form's code, the first 16 bytes of SHA-256 of `<code>:<network>` as hex, as
+// the community's reports do. Two reports from one network on one form still match, so the distinct count holds;
+// the same network on two forms does not. Plain code, so the schema step that hashes older rows can run it at once.
+export function formReportNetworkHash(code: string, network: string): string {
+  return sha256HexSync(new TextEncoder().encode(`${code}:${network}`)).slice(0, 32);
+}
+
+// A report, once per browser; then how many distinct browsers on distinct networks have reported the link. The
+// network comes in raw and is stored only as formReportNetworkHash.
 export async function addFormReport(
   env: PlanEnv,
   report: { code: string; browser: string; network: string; reason: string; note: string | null },
@@ -247,7 +257,14 @@ export async function addFormReport(
     `INSERT OR IGNORE INTO form_reports (code, browser, network, reason, note, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
   )
-    .bind(report.code, report.browser, report.network, report.reason, report.note, now)
+    .bind(
+      report.code,
+      report.browser,
+      formReportNetworkHash(report.code, report.network),
+      report.reason,
+      report.note,
+      now,
+    )
     .run();
   const row = await env.PLAN_DB.prepare(
     'SELECT COUNT(DISTINCT network) AS n FROM form_reports WHERE code = ?',
