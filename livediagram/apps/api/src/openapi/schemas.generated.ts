@@ -7163,6 +7163,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "container": {
+        "type": "boolean"
+      },
       "dataLink": {
         "$ref": "#/components/schemas/ShapeDataLink"
       },

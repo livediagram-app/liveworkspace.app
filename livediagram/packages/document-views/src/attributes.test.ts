@@ -28,6 +28,16 @@ describe('attributesOf (VW14)', () => {
     expect(printed(shapeAt('square', 'x', 0, 0))).toBe('');
   });
 
+  // docs/specs/024-agents/document-views.md: an icon acting as a shape, and a container shape.
+  it('flags an icon acting as a shape and a shape holding what sits inside', () => {
+    const glyph = { ...shapeAt('icon', 'x', 0, 0), iconId: 'folder' } as Element;
+    expect(printed(glyph)).toBe('icon=folder');
+    expect(printed({ ...glyph, iconMode: 'shape', container: true } as Element)).toBe(
+      'icon=folder shape container',
+    );
+    expect(printed({ ...shapeAt('square', 'x', 0, 0), container: true })).toBe('container');
+  });
+
   it('prints every attribute in order', () => {
     const el = {
       ...shapeAt('square', 'x', 0, 0),
