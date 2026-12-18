@@ -4,7 +4,7 @@
 // shows as Unavailable; nothing shared with them through a link is offered.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CALL_SPACES_LISTED, type Item } from '@liveworkspace/index-client';
+import { CALL_SPACE_MEETING, CALL_SPACES_LISTED, type Item } from '@liveworkspace/index-client';
 import { CallSpacePanel } from './CallSpacePanel';
 import { choosableSpaces, isUnavailable, matchesSpace } from './call-spaces';
 
@@ -67,6 +67,8 @@ describe('choosable Spaces', () => {
     expect(isUnavailable('gone', [space('a')])).toBe(true);
     const full = Array.from({ length: CALL_SPACES_LISTED }, (_, i) => space(`s${i}`));
     expect(isUnavailable('gone', full)).toBe(false);
+    // A New Meeting for Each Call names no Space, so it is never Unavailable.
+    expect(isUnavailable(CALL_SPACE_MEETING, [space('a')])).toBe(false);
   });
 
   it('finds a Space by its name', () => {
@@ -119,6 +121,35 @@ describe('CallSpacePanel', () => {
     );
     expect(onChange).toHaveBeenLastCalledWith(null);
     expect(keep).toHaveBeenCalledTimes(1);
+  });
+
+  // A New Meeting for Each Call (item-calls.md "Your Calls Space", Work Tracker 1937): beside the default, stored as
+  // CALL_SPACE_MEETING, keeping no Space.
+  it('offers A New Meeting for Each Call beside the default, and keeps nothing for it', async () => {
+    const onChange = vi.fn();
+    const keep = vi.fn(async () => undefined);
+    const spaces = { ...host([space('a', { title: 'Standup' })]), keep };
+    const { rerender } = render(
+      <CallSpacePanel spaces={spaces} value={null} onChange={onChange} />,
+    );
+    const group = await screen.findByRole('radiogroup', { name: 'Calls Open In' });
+    const meeting = within(group).getByRole('radio', { name: 'A New Meeting for Each Call' });
+    expect(meeting).toHaveProperty('checked', false);
+    expect(screen.getByText(/plain video call, the item pinned large/)).toBeTruthy();
+    fireEvent.click(meeting);
+    expect(onChange).toHaveBeenLastCalledWith(CALL_SPACE_MEETING);
+    expect(keep).not.toHaveBeenCalled();
+    rerender(<CallSpacePanel spaces={spaces} value={CALL_SPACE_MEETING} onChange={onChange} />);
+    expect(
+      await screen.findByRole('radio', { name: 'A New Meeting for Each Call' }),
+    ).toHaveProperty('checked', true);
+    expect(screen.getByRole('radio', { name: 'A New Space for Each Call' })).toHaveProperty(
+      'checked',
+      false,
+    );
+    expect(screen.getByRole('radio', { name: 'Standup' })).toHaveProperty('checked', false);
+    expect(screen.queryByText('Unavailable')).toBeNull();
+    expect(screen.queryByText(/Classic/)).toBeNull();
   });
 
   it('shows the chosen Space as chosen, and Default writes null', async () => {
@@ -286,8 +317,12 @@ describe('CallSpacePanel', () => {
     const chosen = await screen.findByRole('radio', { name: 'Room 11' });
     expect((chosen as HTMLInputElement).checked).toBe(true);
     const radios = screen.getAllByRole('radio').map((r) => r.getAttribute('aria-label'));
-    expect(radios.slice(0, 2)).toEqual(['A New Space for Each Call', 'Room 11']);
-    expect(radios).toHaveLength(10);
+    expect(radios.slice(0, 3)).toEqual([
+      'A New Space for Each Call',
+      'A New Meeting for Each Call',
+      'Room 11',
+    ]);
+    expect(radios).toHaveLength(11);
     expect(screen.queryByRole('radio', { name: 'Room 8' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Show All 12 Spaces' })).toBeTruthy();
   });

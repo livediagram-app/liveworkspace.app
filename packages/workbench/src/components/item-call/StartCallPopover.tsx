@@ -3,16 +3,26 @@
 // The Start a Call popover (liveworkspace/docs/specs/004-index/item-calls.md "The Start a Call popover", Work Tracker
 // 1470): Call asks where to meet before anything starts. Under Call from `sm` up, a sheet on a phone (and from the Apps
 // drawer's tile, which has no Call to sit under). Share's look: the hero band (the meeting art), the shared buttons.
-// One choice, A New Space or one of the person's Spaces, preselected from Settings › Calls and changed for this call
-// alone; Start Call opens the call's tab in its own press, Cancel (Escape, a press outside) starts nothing.
+// One choice, A New Space, A New Meeting (Work Tracker 1937) or one of the person's Spaces, preselected from Settings ›
+// Calls and changed for this call alone; Start Call opens the call's tab in its own press, Cancel (Escape, a press outside) starts nothing.
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { readCallSpaceSetting, type Item } from '@liveworkspace/index-client';
+import {
+  CALL_SPACE_MEETING,
+  readCallPlace,
+  type CallPlace,
+  type Item,
+} from '@liveworkspace/index-client';
 import { Button, Dialog, ResponsivePopover, lucideGlyph } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { meetingHeroArt } from '@liveworkspace/ui/dialog-hero-art/meeting';
-import { lucidePlus, lucideSearch, lucideVideo } from '@liveworkspace/icons/lucide';
+import {
+  lucideLayoutGrid,
+  lucidePlus,
+  lucideSearch,
+  lucideVideo,
+} from '@liveworkspace/icons/lucide';
 import {
   choosableSpaces,
   isUnavailable,
@@ -27,6 +37,7 @@ import { useItemCalls, type CallSource } from './item-call-store';
 import { useStartCall } from './useItemCallAction';
 
 const PlusGlyph = lucideGlyph(lucidePlus, 16);
+const MeetingGlyph = lucideGlyph(lucideLayoutGrid, 16);
 const SearchGlyph = lucideGlyph(lucideSearch, 14);
 const VideoGlyph = lucideGlyph(lucideVideo, 16);
 const SmallVideoGlyph = lucideGlyph(lucideVideo, 14);
@@ -116,7 +127,8 @@ function Row({
   );
 }
 
-// Marks the row Settings › Calls chose: "Default" on A New Space, "Your Calls Space" on a chosen Space.
+// Marks the row Settings › Calls chose: "Default" on A New Space, "Your Choice" on A New Meeting, "Your Calls Space" on
+// a chosen Space.
 function SettingBadge({ children }: { children: string }) {
   return (
     <span className="shrink-0 rounded-full bg-emerald-100 px-1.5 py-px text-[11px] font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">
@@ -138,16 +150,18 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
   const formRef = useRef<HTMLFormElement>(null);
   const { starting } = useCallChooser();
   const start = useStartCall();
-  // The person's Calls Open In as it stands now (null: A New Space for Each Call).
-  const setting = useMemo(() => readCallSpaceSetting(workbench.readPreferences()), []);
+  // The person's Calls Open In as it stands now (null: A New Space for Each Call; CALL_SPACE_MEETING: A New Meeting).
+  const setting = useMemo(() => readCallPlace(workbench.readPreferences()), []);
+  // The setting's Space, when it names one.
+  const settingSpace = setting === CALL_SPACE_MEETING ? null : setting;
   const [load, setLoad] = useState<Load>(() =>
     kept ? { state: 'ready', spaces: kept } : { state: 'loading' },
   );
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
   // The choice for this call: undefined until the person picks (the setting's, as the list allows), null for A New
-  // Space. Never written back to the setting.
-  const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  // Space, CALL_SPACE_MEETING for A New Meeting. Never written back to the setting.
+  const [picked, setPicked] = useState<CallPlace | undefined>(undefined);
 
   useEffect(() => {
     let live = true;
@@ -168,17 +182,20 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
   }, [attempt]);
 
   const spaces = load.state === 'ready' ? load.spaces : NONE;
-  const unavailable = load.state === 'ready' && isUnavailable(setting, spaces);
+  const unavailable = load.state === 'ready' && isUnavailable(settingSpace, spaces);
   // Preselected: the setting's Space, unless it can't be used (A New Space then).
   const preset = unavailable ? null : setting;
   const chosen = picked === undefined ? preset : picked;
   // The setting's Space first, so the preselected row opens in view however long the list is.
   const ordered = useMemo(
     () =>
-      setting === null
+      settingSpace === null
         ? spaces
-        : [...spaces.filter((s) => s.id === setting), ...spaces.filter((s) => s.id !== setting)],
-    [spaces, setting],
+        : [
+            ...spaces.filter((s) => s.id === settingSpace),
+            ...spaces.filter((s) => s.id !== settingSpace),
+          ],
+    [spaces, settingSpace],
   );
   // Find a Space narrows the list but keeps the chosen row, so Start Call never starts somewhere out of sight.
   const found = useMemo(() => ordered.some((s) => matchesSpace(s, query)), [ordered, query]);
@@ -188,11 +205,11 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
   );
   // The setting's Space while the list loads or can't (or past the listed): chosen, with no name to show.
   const settingRow =
-    setting !== null && !unavailable && !spaces.some((s) => s.id === setting) ? (
+    settingSpace !== null && !unavailable && !spaces.some((s) => s.id === settingSpace) ? (
       <Row
         rowId="setting"
-        checked={chosen === setting}
-        onSelect={() => setPicked(setting)}
+        checked={chosen === settingSpace}
+        onSelect={() => setPicked(settingSpace)}
         label="Your Calls Space"
         picture={
           <span
@@ -314,6 +331,23 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
             detail={`Made for this call, named after the ${noun}`}
             badge={setting === null ? <SettingBadge>Default</SettingBadge> : null}
           />
+          <Row
+            rowId="meeting"
+            checked={chosen === CALL_SPACE_MEETING}
+            onSelect={() => setPicked(CALL_SPACE_MEETING)}
+            label="A New Meeting"
+            picture={
+              <span
+                aria-hidden
+                className={`${THUMB} bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-200`}
+              >
+                <MeetingGlyph />
+              </span>
+            }
+            name="A New Meeting"
+            detail={`A plain video call, the ${noun} pinned large`}
+            badge={setting === CALL_SPACE_MEETING ? <SettingBadge>Your Choice</SettingBadge> : null}
+          />
           {settingRow}
           {load.state === 'loading'
             ? [0, 1].map((n) => (
@@ -357,7 +391,7 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
                   name={<bdi>{space.title || 'Untitled'}</bdi>}
                   detail={space.teamId ? 'Team Space' : 'Your Space'}
                   badge={
-                    space.id === setting ? <SettingBadge>Your Calls Space</SettingBadge> : null
+                    space.id === settingSpace ? <SettingBadge>Your Calls Space</SettingBadge> : null
                   }
                 />
               ))

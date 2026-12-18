@@ -1,14 +1,20 @@
 'use client';
 
 // Settings › Calls › Calls Open In (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): where Call
-// opens in every app. A new Space for each call (the default), or one of the person's own or their teams' livehuddle
-// Spaces, each with its preview. A choice that can't be used any more shows as Unavailable until another is made.
+// opens in every app. A new Space for each call (the default), a new Meeting for each call (Work Tracker 1937), or one
+// of the person's own or their teams' livehuddle Spaces, each with its preview. A choice that can't be used any more shows as Unavailable until another is made.
 // Drawn in place wherever a signed-in account opens Settings, its own chunk.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Item } from '@liveworkspace/index-client';
+import { CALL_SPACE_MEETING, type Item } from '@liveworkspace/index-client';
 import { siteOfApp, siteUrlHere } from '@liveworkspace/sites';
 import { lucideGlyph } from '@liveworkspace/ui';
-import { lucideCheck, lucidePlus, lucideSearch, lucideVideo } from '@liveworkspace/icons/lucide';
+import {
+  lucideCheck,
+  lucideLayoutGrid,
+  lucidePlus,
+  lucideSearch,
+  lucideVideo,
+} from '@liveworkspace/icons/lucide';
 import type { CallSpaceChoice } from '../../account-model';
 import { ErrorNote, INPUT } from '../account-ui';
 import type { CallSpacesHost } from '../host';
@@ -16,6 +22,7 @@ import { choosableSpaces, isUnavailable, matchesSpace, useSpacePreviews } from '
 
 const CheckGlyph = /* @__PURE__ */ lucideGlyph(lucideCheck, 12);
 const PlusGlyph = /* @__PURE__ */ lucideGlyph(lucidePlus, 18);
+const MeetingGlyph = /* @__PURE__ */ lucideGlyph(lucideLayoutGrid, 18);
 const SearchGlyph = /* @__PURE__ */ lucideGlyph(lucideSearch, 14);
 const VideoGlyph = /* @__PURE__ */ lucideGlyph(lucideVideo, 18);
 
@@ -150,11 +157,12 @@ export function CallSpacePanel({
   }, [all, query, matching, value]);
   const { previews, watch } = useSpacePreviews(shown, host.token);
   // A chosen Space is kept: one Call made for a call no longer goes to the Trash when that call ends (item-calls.md
-  // "When a call ends"). Best effort: the choice stands whatever the index answers.
+  // "When a call ends"). Best effort: the choice stands whatever the index answers. A New Meeting keeps nothing.
   const pick = useCallback(
     (space: string | null) => {
       onChange(space);
-      if (space && host.keep) void host.keep(space).catch(() => undefined);
+      if (space && space !== CALL_SPACE_MEETING && host.keep)
+        void host.keep(space).catch(() => undefined);
     },
     [onChange, host],
   );
@@ -162,8 +170,9 @@ export function CallSpacePanel({
   const intro = (
     <p className="text-sm text-slate-600 dark:text-slate-400">
       Call, at the top right of every app, asks where to meet before a livehuddle call about what
-      you have open starts in a new tab. Choose the place it suggests; you can still pick another
-      for any one call.
+      you have open starts in a new tab: a Space to walk around in, or a Meeting, a plain video call
+      with the item pinned large. Choose the place it suggests; you can still pick another for any
+      one call.
     </p>
   );
 
@@ -190,35 +199,59 @@ export function CallSpacePanel({
   }
 
   const unavailable = isUnavailable(value, spaces);
-  const chosen = value !== null && !unavailable ? value : null;
+  const chosen = value !== null && value !== CALL_SPACE_MEETING && !unavailable ? value : null;
   const livehuddle = siteUrlHere(siteOfApp('livehuddle'));
 
   return (
     <div className="space-y-5" data-call-spaces="">
       {intro}
       <div role="radiogroup" aria-label="Calls Open In" className="space-y-5">
-        <Choice
-          checked={value === null}
-          onSelect={() => pick(null)}
-          label="A New Space for Each Call"
-          testId="default"
-          className="flex-row items-center gap-3 p-3 pr-10"
-        >
-          <span
-            aria-hidden
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-cyan-600 text-white"
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Choice
+            checked={value === null}
+            onSelect={() => pick(null)}
+            label="A New Space for Each Call"
+            testId="default"
+            className="flex-row items-center gap-3 p-3 pr-10"
           >
-            <PlusGlyph />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold text-slate-900 dark:text-white">
-              A New Space for Each Call
+            <span
+              aria-hidden
+              className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-cyan-600 text-white"
+            >
+              <PlusGlyph />
             </span>
-            <span className="block text-xs text-slate-600 dark:text-slate-400">
-              Default. Each item gets a Space of its own, named after it.
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-slate-900 dark:text-white">
+                A New Space for Each Call
+              </span>
+              <span className="block text-xs text-slate-600 dark:text-slate-400">
+                Default. Each item gets a Space of its own, named after it.
+              </span>
             </span>
-          </span>
-        </Choice>
+          </Choice>
+          <Choice
+            checked={value === CALL_SPACE_MEETING}
+            onSelect={() => pick(CALL_SPACE_MEETING)}
+            label="A New Meeting for Each Call"
+            testId="meeting"
+            className="flex-row items-center gap-3 p-3 pr-10"
+          >
+            <span
+              aria-hidden
+              className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-white"
+            >
+              <MeetingGlyph />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-slate-900 dark:text-white">
+                A New Meeting for Each Call
+              </span>
+              <span className="block text-xs text-slate-600 dark:text-slate-400">
+                Each call is a plain video call, the item pinned large.
+              </span>
+            </span>
+          </Choice>
+        </div>
 
         {unavailable && (
           <Choice
