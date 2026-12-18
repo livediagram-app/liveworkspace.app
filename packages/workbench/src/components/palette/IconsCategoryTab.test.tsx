@@ -217,6 +217,8 @@ describe('the Icons category, Drop as Shape', () => {
     ).toBe('true');
     expect(window.localStorage.getItem(ICON_DROP_MODE_KEY)).toBe('shape');
     expect(readIconDropMode()).toBe('shape');
+    fireEvent.click(await screen.findByRole('switch', { name: 'Drop as Shape' }));
+    expect(readIconDropMode()).toBe('icon');
   });
 
   it('hides it on the Stickers side and in an editor that has not wired the drop', () => {
