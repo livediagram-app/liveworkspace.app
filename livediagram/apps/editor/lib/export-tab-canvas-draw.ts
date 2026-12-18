@@ -13,7 +13,12 @@
 // omitted in the visual ones (PNG, PDF) where they have no natural
 // rendering.
 
-import { type CanvasSurface, shade, type BoxedElement } from '@livediagram/document';
+import {
+  type CanvasSurface,
+  iconActsAsShape,
+  shade,
+  type BoxedElement,
+} from '@livediagram/document';
 // Shared SVG render helpers (docs/specs/015-api/mcp-server.md §5): moved into the document package so the
 // MCP package reuses the same element drawing. The canvas / isometric / backdrop
 // orchestration below stays here and imports the per-element drawers + helpers.
@@ -299,7 +304,7 @@ export function drawBoxed(
             label.text,
             label.maxWidth,
             measure,
-            !(el.type === 'shape' && el.shape === 'icon'),
+            !(el.type === 'shape' && el.shape === 'icon' && !iconActsAsShape(el)),
           );
       const lineH = label.size * LABEL_LINE_HEIGHT;
       let ly = firstY(lines.length, lineH);

@@ -19,6 +19,7 @@ import {
   isImageMask,
   type ImageCrop,
 } from './image-frame';
+import { iconActsAsShape, iconShapeKeepsAspect } from './icon-mode';
 import { r2, xmlEscape } from './svg-render-primitives';
 
 // The picture fields a product's image element may carry (livedocuments and livedesign do; docs/specs/009-elements/
@@ -137,7 +138,15 @@ function imageTag(attrs: string, el: BoxedElement | null): string {
 // scale so it lands at ~2 rendered units: the on-canvas glyph strokes are
 // non-scaling 2px. Technology marks: self-coloured tile art at its fixed
 // preset size in the band (TechIconGlyph).
-export function svgIconShape(el: BoxedElement, art: ExportIconArt, stroke: string): string {
+export function svgIconShape(
+  el: BoxedElement,
+  art: ExportIconArt,
+  stroke: string,
+  // The element's fill, for a glyph acting as a shape; a caller that passes none draws every glyph as an icon.
+  fill?: string,
+): string {
+  if (!art.colored && art.shape && fill !== undefined && iconActsAsShape(el))
+    return svgIconAsShape(el, art.shape, stroke, fill);
   if (art.colored) {
     // A Technology mark renders at its fixed preset size (docs/specs/010-palette/technology-icons.md), centred
     // in the glyph band and clamped to the box: techIconMarkBounds is the
@@ -164,5 +173,31 @@ export function svgIconShape(el: BoxedElement, art: ExportIconArt, stroke: strin
     ` viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" overflow="visible"` +
     ` fill="none" stroke="${xmlEscape(stroke)}" stroke-width="${r2(strokeWidth)}"` +
     ` stroke-linecap="round" stroke-linejoin="round">${art.markup}</svg>`
+  );
+}
+
+// A line-art glyph acting as a shape (iconography.md "Acts as a shape"): its ink box over the whole element box, the
+// closed outlines filled and every stroke in the border colour, as IconGlyph draws it. Locked, the glyph keeps its
+// proportions (meet) and the stroke divides by the one scale, landing at the on-screen weight as on the canvas.
+// Unlocked, it stretches (none) and the stroke divides by the geometric mean of the two scales: resvg ignores
+// vector-effect, so a non-scaling stroke cannot be asked for (defaults ledger D75).
+function svgIconAsShape(
+  el: BoxedElement,
+  shape: { viewBox: string; markup: string },
+  stroke: string,
+  fill: string,
+): string {
+  const [, , vw = 0, vh = 0] = shape.viewBox.split(/\s+/).map(Number);
+  const locked = iconShapeKeepsAspect(el as { aspectLocked?: boolean });
+  const sx = vw > 0 ? el.width / vw : 0;
+  const sy = vh > 0 ? el.height / vh : 0;
+  const scale = locked ? Math.min(sx, sy) : Math.sqrt(sx * sy);
+  const px = iconWeightPx(el.type === 'shape' ? el.iconWeight : undefined);
+  const strokeWidth = scale > 0 ? px / scale : px;
+  return (
+    `<svg x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(el.width)}" height="${r2(el.height)}"` +
+    ` viewBox="${shape.viewBox}" preserveAspectRatio="${locked ? 'xMidYMid meet' : 'none'}" overflow="visible"` +
+    ` fill="${xmlEscape(fill)}" stroke="${xmlEscape(stroke)}" stroke-width="${r2(strokeWidth)}"` +
+    ` stroke-linecap="round" stroke-linejoin="round">${shape.markup}</svg>`
   );
 }

@@ -32,6 +32,7 @@ import {
 } from '@liveworkspace/element-model/svg-render-face-finish';
 import { acceptsInlineIcon, defaultTextColor, SELF_PAINTING_SHAPES } from './colors';
 import { inlineIconLayout } from '@liveworkspace/element-model/svg-render-inline-icon';
+import { iconActsAsShape } from '@liveworkspace/element-model/icon-mode';
 import { svgIconShape, svgImageShape } from '@liveworkspace/element-model/svg-render-image-icon';
 import { DIAMOND_POINTS } from '@liveworkspace/element-model/shape-geometry';
 import { svgTableShape } from '@liveworkspace/element-model/svg-render-table';
@@ -310,7 +311,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
         : '';
     shapeStr = box + edge + onBox + face;
   } else if (shape.kind === 'icon') {
-    shapeStr = svgIconShape(el, shape.art, shape.stroke);
+    shapeStr = svgIconShape(el, shape.art, shape.stroke, shape.fill);
   } else if (shape.kind === 'sticker') {
     // The sticker's own art, nested over the whole element box. Its viewBox
     // comes from the builder (square for an emoji, a wide pill for a badge)
@@ -374,7 +375,10 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
           : svgWrappedLabel(
               // Wrapped in the face it paints in, or a wide face breaks at the
               // wrong words and runs out of its element.
-              wrappedLines(label, !(el.type === 'shape' && el.shape === 'icon')),
+              wrappedLines(
+                label,
+                !(el.type === 'shape' && el.shape === 'icon' && !iconActsAsShape(el)),
+              ),
               label.x,
               label.y,
               label.anchor,
