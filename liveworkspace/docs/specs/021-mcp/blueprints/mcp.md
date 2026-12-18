@@ -153,14 +153,14 @@ binding name); `server.ts`'s context gives the core verbs `picture(spec, path)`,
 on it with `Authorization: Bearer <account token>` and the MCP's door headers, and `shrink(svg, maxSide)`, the Worker
 renderer (`@liveworkspace/render-png/worker`, loaded on the first shrink only).
 
-| Constant                       | Value        | Why                                                                                      |
-| ------------------------------ | ------------ | ---------------------------------------------------------------------------------------- |
-| `VIEW_IMAGE_LONG_EDGE_PX`      | 1600         | Claude reads pictures at about 1568 px on the long edge; safe range 1024 to 2048         |
-| `VIEW_IMAGE_STEP_EDGES_PX`     | 1200, 800    | Each tried in turn while the PNG is past the byte cap                                    |
-| `VIEW_IMAGE_RESULT_MAX_BYTES`  | 3.5 MB       | Claude's API takes 5 MB a picture as base64 (4/3 larger); safe range 1 to 3.75 MB        |
-| `VIEW_IMAGE_READ_MAX_BYTES`    | 25 MB + 1 KB | The largest upload any tier takes (`IMAGE_MAX_BYTES_ANY_TIER`); a longer body is refused |
-| `VIEW_IMAGE_SHRINK_MAX_PIXELS` | 12 million   | About 48 MB decoded at 4 bytes a pixel, within a Worker's 128 MB; safe range 8 to 16 M   |
-| `VIEW_IMAGE_SHRINK_MAX_BYTES`  | 8 MB         | The file goes into the SVG as base64 and into resvg's memory again; safe range 4 to 10   |
+| Constant                       | Value        | Why                                                                                                                |
+| ------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `VIEW_IMAGE_LONG_EDGE_PX`      | 1600         | Claude reads pictures at about 1568 px on the long edge; safe range 1024 to 2048                                   |
+| `VIEW_IMAGE_STEP_EDGES_PX`     | 1200, 800    | Each tried in turn while the PNG is past the byte cap                                                              |
+| `VIEW_IMAGE_RESULT_MAX_BYTES`  | 3.5 MB       | Claude's API takes 5 MB a picture as base64 (4/3 larger); safe range 1 to 3.75 MB                                  |
+| `VIEW_IMAGE_READ_MAX_BYTES`    | 25 MB + 1 KB | The largest upload any tier takes (`IMAGE_MAX_BYTES_ANY_TIER`); a longer body is refused                           |
+| `VIEW_IMAGE_SHRINK_MAX_PIXELS` | 8 million    | Measured: resvg grew 64 MB for 1.6 MP, 88 MB for 8 MP, 104 MB for 12 MP; a Worker has 128 MB; safe range 4 to 10 M |
+| `VIEW_IMAGE_SHRINK_MAX_BYTES`  | 8 MB         | The file goes into the SVG as base64 and into resvg's memory again; safe range 4 to 10                             |
 
 Order: arguments (unknown keys, `picture` parsed by `parsePictureAddress`, the app from `ref`, else `kind`, else the
 link's host naming an app; the item from `ref`, else the link's `d`/`p`); the app allowed; the read. 401 throws

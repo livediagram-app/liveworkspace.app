@@ -338,7 +338,7 @@ describe('sized for a model', () => {
   });
 
   it('steps the edge down while the drawn PNG is past the cap', async () => {
-    pictures.set('busy', { bytes: png(3000, 3000, 9000), owner: ADA, on: [PLAN] });
+    pictures.set('busy', { bytes: png(2800, 2800, 9000), owner: ADA, on: [PLAN] });
     drawn.bytesAt = (edge) => (edge > 800 ? VIEW_IMAGE_RESULT_MAX_BYTES + 1 : 5000);
     const result = await view({ ref: `plan:${PLAN}`, picture: 'busy' });
     expect(drawn.edges).toEqual([1600, 1200, 800]);
@@ -347,7 +347,7 @@ describe('sized for a model', () => {
   });
 
   it('sends a picture as stored when even the smallest drawing is past the cap and it fits', async () => {
-    pictures.set('busy', { bytes: png(3000, 3000, 9000), owner: ADA, on: [PLAN] });
+    pictures.set('busy', { bytes: png(2800, 2800, 9000), owner: ADA, on: [PLAN] });
     drawn.bytesAt = () => VIEW_IMAGE_RESULT_MAX_BYTES + 1;
     const value = JSON.parse(textOf(await view({ ref: `plan:${PLAN}`, picture: 'busy' })));
     expect(value).toMatchObject({

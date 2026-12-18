@@ -27,8 +27,10 @@ const VIEW_IMAGE_STEP_EDGES_PX = [1200, 800] as const;
 export const VIEW_IMAGE_RESULT_MAX_BYTES = 3.5 * 1024 * 1024;
 // The most read from the route: the largest picture any tier uploads (25 MB, IMAGE_MAX_BYTES_ANY_TIER), and a little.
 export const VIEW_IMAGE_READ_MAX_BYTES = 25 * 1000 * 1000 + 1024;
-// The most pixels drawn down: about 48 MB decoded at 4 bytes a pixel, within a Worker's 128 MB. Safe range 8 to 16 M.
-export const VIEW_IMAGE_SHRINK_MAX_PIXELS = 12_000_000;
+// The most pixels drawn down: resvg decodes the whole picture, about 4 bytes a pixel on top of its own memory
+// (measured in Node: a 1.6 MP picture grew it 64 MB, 8 MP 88 MB, 12 MP 104 MB), and a Worker has 128 MB in all, so
+// the previews' own budget (PREVIEW_IMAGE_BUDGET_PIXELS). Safe range 4 to 10 million.
+export const VIEW_IMAGE_SHRINK_MAX_PIXELS = 8_000_000;
 // The largest file drawn down: it goes into the SVG as base64 and into resvg's memory again. Safe range 4 to 10 MB.
 export const VIEW_IMAGE_SHRINK_MAX_BYTES = 8 * 1024 * 1024;
 

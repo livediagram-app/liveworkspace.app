@@ -190,7 +190,7 @@ report sees its screenshot.
 - **Sized for a model.** By default the long edge is at most 1600 px (Claude scales anything larger down to about
   that before reading it, so more pixels only cost bytes): a larger PNG, JPEG or GIF is drawn down to a PNG at 1600
   px, then 1200, then 800 until it is under the 3.5 MB an answer's picture may carry (Claude's API takes 5 MB a
-  picture as base64, a third larger). A picture already within both is sent as stored. A WebP, or a picture past 12
+  picture as base64, a third larger). A picture already within both is sent as stored. A WebP, or a picture past 8
   million pixels or 8 MB (more than a Worker's memory holds to decode), is sent as stored when it is under 3.5 MB,
   with a note that it was not resized; otherwise refused, naming its size and the CLI's `image get`, which saves any
   picture to a file. `original: true` sends the stored file whenever it is under 3.5 MB, and refuses it otherwise.
