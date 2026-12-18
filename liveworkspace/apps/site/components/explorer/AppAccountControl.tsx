@@ -10,6 +10,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AccountMenu, SignedOutHereNotice } from '@liveworkspace/account-menu';
+import { AccountMenuPlaceholder } from '@liveworkspace/account-menu/placeholder';
 import type { SettingsControl } from '@/components/AccountControl';
 import { SiteSubscription } from '@/components/subscription/SiteSubscription';
 import {
@@ -88,18 +89,18 @@ function AppAccount({ settings }: { settings: SettingsControl | null }) {
         />
       </SiteSubscription>
     );
-  const checking = state === 'checking';
+  // Until the app answers, the control's skeleton, the size every state takes (site.md "The account control while it
+  // loads").
+  if (state === 'checking') return <AccountMenuPlaceholder />;
   return (
-    <div aria-hidden={checking || undefined} className={checking ? 'invisible' : undefined}>
-      <AccountMenu
-        guest={{
-          signInHref: appSignInHref(here),
-          signUpHref: appSignUpHref(here),
-          ...(settings
-            ? { onOpenSettings: settings.onOpen, onPrepareSettings: settings.onPrepare }
-            : {}),
-        }}
-      />
-    </div>
+    <AccountMenu
+      guest={{
+        signInHref: appSignInHref(here),
+        signUpHref: appSignUpHref(here),
+        ...(settings
+          ? { onOpenSettings: settings.onOpen, onPrepareSettings: settings.onPrepare }
+          : {}),
+      }}
+    />
   );
 }

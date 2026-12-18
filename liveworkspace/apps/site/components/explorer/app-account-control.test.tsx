@@ -36,7 +36,13 @@ describe('AppAccountControl', () => {
 
   it('says nothing after an ordinary visit', async () => {
     render(<AppAccountControl />);
+    // Until the app answers, the skeleton holds the control's place: one busy status, no button yet.
+    expect(screen.getByRole('status', { name: 'Loading account' }).getAttribute('aria-busy')).toBe(
+      'true',
+    );
+    expect(screen.queryByRole('button')).toBeNull();
     expect(await screen.findByRole('button', { name: 'Guest, account menu' })).toBeTruthy();
+    expect(screen.queryByRole('status', { name: 'Loading account' })).toBeNull();
     expect(screen.queryByText(/^Signed out of/)).toBeNull();
   });
 

@@ -15,7 +15,7 @@ import {
   EXPLORER_ITEM_LABEL,
   explorerHrefHere,
 } from './explorer-item';
-import { ACCOUNT_TRIGGER_CLASS, GUEST_LABEL, GuestAvatar } from './face';
+import { ACCOUNT_NAME_SLOT, ACCOUNT_TRIGGER_CLASS, GUEST_LABEL, GuestAvatar } from './face';
 import { ITEM, ItemBody, type IconComponent } from './menu-item';
 import { AccountProBadge, ProItem } from './pro-parts';
 import { avatarFill, initials } from './initials';
@@ -159,7 +159,7 @@ export function AccountMenu(props: Common & (SignedIn | Guest)) {
         className={`${ACCOUNT_TRIGGER_CLASS} ${open ? 'bg-(--account-raised)' : ''}`}
       >
         {avatar(false)}
-        <span data-account-label="" className="truncate max-sm:hidden">
+        <span data-account-label="" className={`${ACCOUNT_NAME_SLOT} max-sm:hidden`}>
           {label}
         </span>
         {/* `data-chevron`: a crowded host header (liveworkspace.app's Explorer, with its menus) hides it on a phone. */}

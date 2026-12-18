@@ -3,6 +3,8 @@
 // The account control's light entry (`/placeholder`): what a header can show without loading the menu.
 import { useCallback, useRef, useState, type ComponentType } from 'react';
 import {
+  ACCOUNT_LOADING_LABEL,
+  ACCOUNT_NAME_SLOT,
   ACCOUNT_TRIGGER_BOX,
   ACCOUNT_TRIGGER_CLASS,
   ChevronGlyph,
@@ -11,14 +13,31 @@ import {
 } from './face';
 import { ACCOUNT_PALETTE } from './palette';
 
-// The account menu's footprint while its code or its name is on the way: the avatar's disc, with the room for
-// "Guest" and the chevron kept but unseen, in the trigger's box (ACCOUNT_TRIGGER_BOX), so the Guest button
-// takes its place without moving the bar (a visitor's header, hydrating late, shifted its Explorer link 8.7px).
+// The account control's skeleton while its code or who is here is on the way (liveworkspace/docs/specs/010-site/site.md
+// "The account control while it loads"): the avatar's disc and a bar in the name's slot (ACCOUNT_NAME_SLOT, the one
+// width every state's name takes), with the chevron's room kept but unseen, in the trigger's box
+// (ACCOUNT_TRIGGER_BOX). So the Guest button or a signed-in name takes its place without moving the bar (a visitor's
+// header, hydrating late, shifted its Explorer link 8.7px), and the corner is never empty meanwhile. It pulses only
+// where motion is allowed, and a screen reader hears one busy status rather than nothing or an empty button.
+const PENDING_FILL = 'bg-(--account-pending) motion-safe:animate-pulse';
+
 export function AccountMenuPlaceholder() {
   return (
-    <span aria-hidden className={`shrink-0 ${ACCOUNT_TRIGGER_BOX} ${ACCOUNT_PALETTE}`}>
-      <span className="size-7 shrink-0 rounded-full bg-(--account-pending)" />
-      <span className="invisible truncate max-sm:hidden">{GUEST_LABEL}</span>
+    <span
+      role="status"
+      aria-busy="true"
+      aria-label={ACCOUNT_LOADING_LABEL}
+      data-account-skeleton=""
+      className={`shrink-0 ${ACCOUNT_TRIGGER_BOX} ${ACCOUNT_PALETTE}`}
+    >
+      <span className={`size-7 shrink-0 rounded-full ${PENDING_FILL}`} />
+      {/* A space of the name's type keeps the line the name will have. */}
+      <span className={`relative ${ACCOUNT_NAME_SLOT} max-sm:hidden`}>
+        {'\u00a0'}
+        <span
+          className={`absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 rounded-full ${PENDING_FILL}`}
+        />
+      </span>
       <ChevronGlyph className="invisible size-4 shrink-0" />
     </span>
   );
@@ -99,7 +118,7 @@ export function DeferredAccountMenu({
         className={ACCOUNT_TRIGGER_CLASS}
       >
         <GuestAvatar />
-        <span className="truncate max-sm:hidden">{GUEST_LABEL}</span>
+        <span className={`${ACCOUNT_NAME_SLOT} max-sm:hidden`}>{GUEST_LABEL}</span>
         <ChevronGlyph className="size-4 shrink-0 text-slate-400" />
       </button>
     </div>

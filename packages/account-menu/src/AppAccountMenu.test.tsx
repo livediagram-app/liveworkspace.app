@@ -6,7 +6,7 @@ import { AccountMenu, SIGN_OUT_REFUSED } from './AccountMenu';
 import { AppAccountMenu } from './AppAccountMenu';
 import { explorerHrefHere } from './explorer-item';
 import { APP_TOKEN_ASK_TIMEOUT_MS, appAccountOf, appSignOut, resetAppAccount } from './app-account';
-import { ACCOUNT_TRIGGER_BOX } from './face';
+import { ACCOUNT_NAME_SLOT, ACCOUNT_TRIGGER_BOX } from './face';
 import { avatarColour } from './initials';
 import { SILENT_RETRY_GLOBAL } from '@liveworkspace/auth-client/silent';
 import { takeSignedOutHere } from '@liveworkspace/auth-client/signed-out-here';
@@ -189,7 +189,7 @@ describe('AppAccountMenu', () => {
       </>,
     );
     // Holding the avatar's place meanwhile.
-    expect(container.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(2);
+    expect(container.querySelectorAll(':scope > [data-account-skeleton]')).toHaveLength(2);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/auth/token');
 
@@ -212,10 +212,10 @@ describe('AppAccountMenu', () => {
     try {
       const { container } = render(<AppAccountMenu hint={HINT} />);
       expect(timeout).toHaveBeenCalledWith(APP_TOKEN_ASK_TIMEOUT_MS);
-      expect(container.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(1);
+      expect(container.querySelectorAll(':scope > [data-account-skeleton]')).toHaveLength(1);
       await act(async () => timer.abort(new DOMException('timed out', 'TimeoutError')));
       // Answered (nothing pending), and the hint, untouched by a stall, still says signed in.
-      expect(container.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(0);
+      expect(container.querySelectorAll(':scope > [data-account-skeleton]')).toHaveLength(0);
       expect(document.cookie).toContain('lp_signed_in=1');
     } finally {
       timeout.mockRestore();
@@ -471,20 +471,55 @@ describe('DeferredAccountMenu (a marketing page’s Guest button)', () => {
     const { container: guest } = render(<DeferredAccountMenu load={vi.fn()} />);
     const box = held.firstElementChild!;
     const trigger = guest.querySelector('button')!;
-    // The same box (gap, padding, type), and the same row inside it: a 28px disc, "Guest" hidden below sm, a chevron.
+    // The same box (gap, padding, type), and the same row inside it: a 28px disc, the name's slot hidden below sm, a
+    // chevron.
     for (const token of ACCOUNT_TRIGGER_BOX.split(' ')) {
       expect(box.classList).toContain(token);
       expect(trigger.classList).toContain(token);
     }
-    const [disc, label, chevron] = Array.from(box.children);
+    const [disc, slot, chevron] = Array.from(box.children);
+    const [, guestLabel] = Array.from(trigger.children);
     expect(disc!.classList).toContain('size-7');
-    expect(label!.textContent).toBe(trigger.textContent);
-    expect(label!.className).toContain('max-sm:hidden');
+    for (const token of ACCOUNT_NAME_SLOT.split(' ')) {
+      expect(slot!.classList).toContain(token);
+      expect(guestLabel!.classList).toContain(token);
+    }
+    expect(slot!.className).toContain('max-sm:hidden');
     expect(chevron!.getAttribute('class')).toContain('size-4');
-    // Held, not shown: nothing of the Guest button reads before it arrives.
-    expect(label!.classList).toContain('invisible');
+    // A skeleton, not the Guest button unseen: a disc and a bar where the name goes, pulsing only where motion is
+    // allowed, and the chevron's room kept but not drawn.
+    expect(slot!.textContent).toBe('\u00a0');
+    for (const shape of [disc!, slot!.firstElementChild!]) {
+      expect(shape.className).toContain('motion-safe:animate-pulse');
+      expect(shape.className).not.toMatch(/(^| )animate-pulse/);
+    }
     expect(chevron!.getAttribute('class')).toContain('invisible');
-    expect(box.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('is one busy status for a screen reader while it loads, never a button', () => {
+    render(<AccountMenuPlaceholder />);
+    const status = screen.getByRole('status', { name: 'Loading account' });
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('gives the name one width signed in, as a guest and while loading, cutting a long name', () => {
+    const slotOf = (el: Element | null) => el!.querySelector('button > span:nth-child(2)')!;
+    const signedIn = render(
+      <AccountMenu name="Bartholomew-Maximilian" onSignOut={async () => true} />,
+    ).container;
+    const guest = render(<AccountMenu guest={{ signInHref: '/a', signUpHref: '/b' }} />).container;
+    const loading = render(<AccountMenuPlaceholder />).container.firstElementChild!;
+    for (const slot of [slotOf(signedIn), slotOf(guest), loading.children[1]!]) {
+      expect(slot.className.split(' ')).toEqual(
+        expect.arrayContaining(ACCOUNT_NAME_SLOT.split(' ')),
+      );
+      // Never a width that follows the name.
+      expect(slot.className).not.toMatch(/max-w-/);
+    }
+    expect(ACCOUNT_NAME_SLOT).toMatch(/(^| )w-16( |$)/);
+    expect(ACCOUNT_NAME_SLOT).toContain('truncate');
+    expect(slotOf(signedIn).textContent).toBe('Bartholomew-Maximilian');
   });
 
   it('costs nothing until approached: no request, and the menu’s code only on pointer or focus', async () => {

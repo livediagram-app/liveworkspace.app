@@ -9,6 +9,14 @@ export const ACCOUNT_TRIGGER_BOX =
 /** The trigger's own classes: its box as a rounded pill, in the control's palette (palette.ts), which its root sets. */
 export const ACCOUNT_TRIGGER_CLASS = `relative touch-target-y cursor-pointer rounded-full text-(--account-ink) transition-colors hover:bg-(--account-raised) ${ACCOUNT_TRIGGER_BOX}`;
 
+/** The name's slot, one width whoever is here: "Guest", a first name (cut with an ellipsis past it) and the
+ *  skeleton's bar all take 4rem, so the trigger is one size in every state and nothing beside it moves when it loads
+ *  (liveworkspace/docs/specs/010-site/site.md "The account control while it loads"). */
+export const ACCOUNT_NAME_SLOT = 'w-16 shrink-0 truncate text-left';
+
+/** What a screen reader hears while the account loads: one busy status, not an empty button. */
+export const ACCOUNT_LOADING_LABEL = 'Loading account';
+
 /** The word a guest's control shows in place of a name. */
 export const GUEST_LABEL = 'Guest';
 
