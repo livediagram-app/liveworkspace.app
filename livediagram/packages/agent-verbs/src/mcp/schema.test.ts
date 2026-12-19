@@ -241,3 +241,14 @@ describe('fields named in descriptions', () => {
       expect(field.description).toMatch(/elements or template/);
   });
 });
+
+// docs/specs/024-agents/agent-changesets.md "The MCP server": the base's fingerprints come from the tool's own read at
+// call time, so a person's change since read_document is overwritten on the fields the ops set. The description the
+// model reads must say so, never promise a conflict that is not raised.
+describe('update_document rev', () => {
+  it('says what a stale rev does, without promising a conflict', () => {
+    const text = updateDocumentShape.rev.description ?? '';
+    expect(text).not.toMatch(/conflict/i);
+    expect(text).toMatch(/kept on every field the ops do not set/);
+  });
+});
