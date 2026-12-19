@@ -4,6 +4,7 @@ import { elementKindLabel, isBoxed } from '@livedocuments/document';
 import { ElementResourcesDialog as SharedElementResourcesDialog } from '@liveworkspace/workbench/components/dialogs/ElementResourcesDialog';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { quickBarItems } from '@/components/palette/ElementMenuQuickBar';
+import { useElementPicture } from '@/hooks/ui/useElementPicture';
 
 // The Resources dialog for the element the menu's Resources row was pressed on
 // (docs/specs/008-canvas/element-menu-quick-bar.md "Resources"): the workbench's one copy, handed this editor's
@@ -19,6 +20,8 @@ export function ElementResourcesDialog() {
       target={el && isBoxed(el) ? el : undefined}
       name={elementKindLabel}
       onClose={() => setResourcesOpenForId(null)}
+      // The element as this canvas draws it, for the picture over the list.
+      usePicture={useElementPicture}
       options={(target) =>
         quickBarItems(target, {
           onAssignAction: editor.openAssignAction,
