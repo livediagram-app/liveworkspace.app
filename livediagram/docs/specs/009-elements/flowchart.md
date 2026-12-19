@@ -5,8 +5,10 @@
 A **Flowchart**: a chart of **steps** joined by connectors, grown one step at a time and **laid out
 again after every change**, so it is always clean and tidy and nobody ever drags a box into line.
 
-It starts as one **Start** step, placed from the palette (Build → **Flowchart**). From a selected
-step:
+It starts from the palette (Build → **Flowchart**) as its **starter**: a **Start** step, a **Decision** after it, and
+**Step 1** and **Step 2** on the decision's Yes and No exits, laid out, the Start selected with its label open
+([Palette categories](../010-palette/palette-top-level-categories.md) "A structure shows itself grown, and drops what
+its card shows"). From a selected step:
 
 - **Tab** adds the **next step** after it, connected from it (on a step the keyboard's Tab walk just reached,
   Tab walks on instead, as on a mind node: [The mind node](mind-node.md)).
@@ -48,8 +50,8 @@ A step's type **is** its shape kind; there is no separate type field. Changing t
 kind and sets the type's size, keeping the label, colours and links, and the chart is laid out
 again.
 
-The palette places the first step as a **Start / End** labelled "Start". Every step added after it
-is a **Process** until its type is changed.
+The palette's starter begins with a **Start / End** labelled "Start", then the Decision and its two
+exits. Every step added after it is a **Process** until its type is changed.
 
 ## A new step looks like its type
 
