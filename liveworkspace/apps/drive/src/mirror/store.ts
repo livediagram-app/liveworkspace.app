@@ -704,7 +704,8 @@ export class MirrorStore {
       connectedBy: String(row.connected_by),
       connectedByName: String(row.connected_by_name),
       folderName: String(row.folder_name),
-      pausedReason: reason === 'admin_left' || reason === 'revoked' ? reason : null,
+      pausedReason:
+        reason === 'admin_left' || reason === 'revoked' || reason === 'plan' ? reason : null,
     };
   }
 

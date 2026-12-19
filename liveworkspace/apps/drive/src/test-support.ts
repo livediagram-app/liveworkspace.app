@@ -15,7 +15,14 @@ import {
 import { fakePngBase64Url, FakeGoogle } from '@liveworkspace/drive/fake-google';
 import { IndexError } from '@liveworkspace/index-client';
 import type { AppDoors, ImportAnswer } from './app-doors';
-import type { IndexApi, PersonIndex, Picture, TeamAccess, TeamDriveAudit } from './index-api';
+import type {
+  IndexApi,
+  PersonIndex,
+  Picture,
+  TeamAccess,
+  TeamDriveAudit,
+  TeamStanding,
+} from './index-api';
 import type { Scheduler } from './mirror/context';
 import type { Charge } from './mirror/meter';
 import { Mirror } from './mirror/mirror';
@@ -92,6 +99,9 @@ class FakeIndex implements IndexApi {
   // can't say), people's names, each team's flag, the audit rows sent with it, and whom each team read acted as.
   admins = new Map<string, Set<string>>();
   adminsUnknown = false;
+  // Whether each team's tier has the mirror (Pro for Teams): every team unless set here, as with Pro off; null for a
+  // tier the index couldn't learn.
+  included = new Map<string, boolean | null>();
   names = new Map<string, string>();
   teamFlags = new Map<string, boolean>();
   teamAudit: ({ teamId: string; change: string } & TeamDriveAudit)[] = [];
@@ -281,16 +291,17 @@ class FakeIndex implements IndexApi {
     return this.forPerson(adminId, meter);
   }
 
-  async teamAdmin(teamId: string, personId: string, meter?: Charge): Promise<boolean | null> {
+  async teamStanding(teamId: string, personId: string, meter?: Charge): Promise<TeamStanding> {
     meter?.charge();
     this.requests += 1;
-    if (this.adminsUnknown) return null;
-    return this.admins.get(teamId)?.has(personId) ?? false;
+    const included = this.included.has(teamId) ? this.included.get(teamId)! : true;
+    if (this.adminsUnknown) return { admin: null, included };
+    return { admin: this.admins.get(teamId)?.has(personId) ?? false, included };
   }
 
   async teamAccess(teamId: string, personId: string): Promise<TeamAccess> {
     return {
-      admin: await this.teamAdmin(teamId, personId),
+      ...(await this.teamStanding(teamId, personId)),
       name: this.names.get(personId) ?? null,
     };
   }

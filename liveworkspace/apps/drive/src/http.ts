@@ -29,6 +29,7 @@ const STATUS_OF: Record<DriveErrorCode, number> = {
   team_already_connected: 409,
   not_team_admin: 403,
   team_unavailable: 503,
+  team_needs_pro: 403,
   storage_unavailable: 503,
   internal_error: 500,
 };

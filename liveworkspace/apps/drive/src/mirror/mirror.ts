@@ -175,10 +175,10 @@ export class Mirror {
     );
   }
 
-  /** What a team's admins read. */
-  teamSummary(key: string, viewerId: string): DriveTeamConnectionAnswer {
-    if (!this.connection(key)) return { connected: false };
-    return teamAnswer(this.deps.store, this.runtime(key), viewerId);
+  /** What a team's admins read, with the team's tier now (`included`, Pro for Teams; null when unknown). */
+  teamSummary(key: string, viewerId: string, included: boolean | null): DriveTeamConnectionAnswer {
+    if (!this.connection(key)) return { connected: false, included: included ?? true };
+    return teamAnswer(this.deps.store, this.runtime(key), viewerId, included);
   }
 
   /** Any admin renames the team's folder. */

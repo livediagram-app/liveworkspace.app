@@ -85,8 +85,8 @@ export class DriveMirror extends DurableObject<Env> {
     return this.mirror.teamTakenBy(key, adminId);
   }
 
-  teamSummary(key: string, viewerId: string) {
-    return this.mirror.teamSummary(key, viewerId);
+  teamSummary(key: string, viewerId: string, included: boolean | null) {
+    return this.mirror.teamSummary(key, viewerId, included);
   }
 
   renameTeamFolder(key: string, actorId: string, folderName: string) {
