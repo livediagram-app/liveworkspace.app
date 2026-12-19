@@ -221,10 +221,13 @@ export function useEditorKeyboard({
     onSendToBack: sendSelectedToBack,
     onFitToScreen: fitToScreen,
     onCycleEditorMode: editorModeShortcut(editorMode, announce),
+    // As a click on empty canvas: an armed click-to-connect goes too (docs/specs/008-canvas/canvas-and-palette.md).
     onDeselect: () => {
+      fromCreation.view.cancelConnect();
       setSelectedId(null);
       setMultiSelectedIds(new Set());
     },
+    connectArmed: fromCreation.view.connectSourceId !== null,
     // Eased to the step (liveworkspace/docs/specs/011-workbench/smooth-zoom.md), stepping from where an ease is heading.
     onZoomIn: () => zoomSmoothly(viewport, (z) => Math.min(5, Math.round((z + 0.1) * 10) / 10)),
     onZoomOut: () => zoomSmoothly(viewport, (z) => Math.max(0.1, Math.round((z - 0.1) * 10) / 10)),

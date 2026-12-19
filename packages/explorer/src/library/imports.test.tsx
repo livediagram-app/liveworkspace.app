@@ -35,6 +35,19 @@ function page(view: ExplorerView, imports?: ImportHost) {
 beforeEach(() => localStorage.clear());
 
 describe('Import from', () => {
+  // First in the file: React warns of a missing key once per component, so a later render would hide it.
+  it('gives each source its own key, so React raises no key warning', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const libraries = sources.map((s) => ({ ...s, libraries: true }));
+    page({ kind: 'shape-libraries' }, { sources: libraries, onImport: vi.fn() });
+    expect(
+      (await screen.findAllByRole('button', { name: 'Import from Excalidraw' })).length,
+    ).toBeGreaterThan(0);
+    const keyWarnings = error.mock.calls.filter((call) => String(call[0]).includes('unique "key"'));
+    error.mockRestore();
+    expect(keyWarnings).toEqual([]);
+  });
+
   it('offers only the library sources on Shape Libraries, including its empty state', async () => {
     const onImport = vi.fn();
     page({ kind: 'shape-libraries' }, { sources, onImport });
