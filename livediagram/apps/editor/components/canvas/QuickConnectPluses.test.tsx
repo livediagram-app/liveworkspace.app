@@ -66,9 +66,10 @@ describe('QuickConnectPluses beside a close neighbour', () => {
     expect(centreOf(container, 'right')).toEqual({ x: 200, y: 30 });
   });
 
-  it('gives each plus a fingertip pad on touch', () => {
+  it('gives each plus a 44px fingertip pad on touch, leaning away from the element', () => {
     const { container } = pluses([manager], 1);
     const plus = container.querySelector<HTMLElement>('[data-quick-plus="below"]')!;
-    expect(plus.className).toContain('pointer-coarse:before:-inset-[10px]');
+    expect(plus.className).toContain('pointer-coarse:before:-inset-x-[10px]');
+    expect(plus.className).toContain('pointer-coarse:before:-bottom-[18px]');
   });
 });

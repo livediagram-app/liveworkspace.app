@@ -83,6 +83,19 @@ const EXIT_MS = MOTION_MS.short;
 // Distance from the plus centre to the control's near edge.
 const NEAR = SIZE / 2 + MENU_GAP;
 
+// The plus's touch pad (`pointer: coarse`): an invisible ::before that makes the 24px plus a 44px target for a
+// fingertip. It leans outward, reaching only 2px toward the element: a plus tucked onto a small element's edge (to
+// keep off a close neighbour, `placeQuickPluses`) evenly padded would take taps meant for the element's body.
+const HIT_PAD: Record<QuickConnectDirection, string> = {
+  right:
+    'pointer-coarse:before:-inset-y-[10px] pointer-coarse:before:-left-[2px] pointer-coarse:before:-right-[18px]',
+  below:
+    'pointer-coarse:before:-inset-x-[10px] pointer-coarse:before:-top-[2px] pointer-coarse:before:-bottom-[18px]',
+  left: 'pointer-coarse:before:-inset-y-[10px] pointer-coarse:before:-right-[2px] pointer-coarse:before:-left-[18px]',
+  above:
+    'pointer-coarse:before:-inset-x-[10px] pointer-coarse:before:-bottom-[2px] pointer-coarse:before:-top-[18px]',
+};
+
 // Unit outward vector (which way the control sits from the plus).
 const OUTWARD: Record<QuickConnectDirection, { x: number; y: number }> = {
   right: { x: 1, y: 0 },
@@ -285,7 +298,7 @@ export function QuickConnectRing({
     >
       {/* The plus trigger, centred at (cx, cy). Click toggles the ring.
           Styled to match the selection toolbar (white, slate, soft shadow).
-          On touch an invisible pad widens it to a 44px target for a fingertip. */}
+          On touch its pad (HIT_PAD) makes it a 44px target. */}
       <button
         ref={plusRef}
         type="button"
@@ -293,7 +306,7 @@ export function QuickConnectRing({
         aria-expanded={open}
         // Which side it is on, for an element tour pointing at the ring (docs/specs/007-editor/element-tours.md).
         data-quick-plus={placement}
-        className="pointer-events-auto absolute flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-lg shadow-slate-900/10 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:shadow-slate-950/40 dark:hover:bg-slate-800 dark:hover:text-white pointer-coarse:before:absolute pointer-coarse:before:-inset-[10px] pointer-coarse:before:rounded-full pointer-coarse:before:content-['']"
+        className={`pointer-events-auto absolute flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-lg shadow-slate-900/10 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:shadow-slate-950/40 dark:hover:bg-slate-800 dark:hover:text-white pointer-coarse:before:absolute pointer-coarse:before:rounded-full pointer-coarse:before:content-[''] ${HIT_PAD[placement]}`}
         style={{
           left: 0,
           top: 0,
