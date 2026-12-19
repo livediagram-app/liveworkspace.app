@@ -153,7 +153,7 @@ function moveBetween(e: KeyboardEvent<HTMLElement>, selector: string): number | 
 
 const LABEL = 'text-xs font-medium text-slate-600 dark:text-slate-400';
 const CHIP_SELECT =
-  'max-w-[9.5rem] cursor-pointer appearance-none truncate rounded-[10px] border-0 bg-white outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 dark:[&>option]:bg-slate-800 py-2 pl-2.5 pr-6 text-[13px] font-semibold text-slate-900 shadow-[0_0_0_2px_theme(colors.sky.500)] dark:bg-slate-900 dark:text-slate-50 dark:shadow-[0_0_0_2px_theme(colors.sky.400)]';
+  'max-w-[7rem] sm:max-w-[8rem] cursor-pointer appearance-none truncate rounded-[10px] border-0 bg-white outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 dark:[&>option]:bg-slate-800 py-2 pl-2.5 pr-6 text-[13px] font-semibold text-slate-900 shadow-[0_0_0_2px_theme(colors.sky.500)] dark:bg-slate-900 dark:text-slate-50 dark:shadow-[0_0_0_2px_theme(colors.sky.400)]';
 
 const boxesWord = (n: number) => (n === 0 ? 'nothing' : n === 1 ? 'box' : 'boxes');
 
@@ -416,7 +416,7 @@ function SideTile({
       aria-label={`${look.word}, ${count} ${count === 1 ? 'box' : 'boxes'}`}
       disabled={disabled}
       onClick={onPress}
-      className={`flex min-h-14 min-w-0 flex-col gap-0.5 rounded-[10px] border-[1.5px] px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-default ${
+      className={`flex min-h-14 min-w-0 flex-col gap-0.5 rounded-[10px] border-[1.5px] px-1.5 py-1.5 sm:px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-default ${
         end ? 'items-end text-right' : 'items-start text-left'
       } ${
         pressed && !disabled
@@ -424,7 +424,9 @@ function SideTile({
           : 'border-dashed border-slate-300 text-slate-600 hover:bg-white/70 disabled:hover:bg-transparent dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800/60'
       }`}
     >
-      <span className="text-[11px] font-semibold uppercase tracking-[0.04em]">{look.word}</span>
+      <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.03em] sm:text-[11px]">
+        {look.word}
+      </span>
       <span className="text-[22px] font-bold leading-none tabular-nums">{count}</span>
       <span className="text-[11px] leading-tight">{boxesWord(count)}</span>
     </button>
