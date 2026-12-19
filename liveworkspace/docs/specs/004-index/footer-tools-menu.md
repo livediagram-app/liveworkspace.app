@@ -331,9 +331,11 @@ between tools, never in a modal of its own on top of the editor.
   most 600 ms, then shows at once at the tool's size, focus on the band's back button; past the wait (a slow network)
   the skeleton shows as before. The tools an editor draws itself (livediagram's Layers, Tidy, Timer, Vote and Poll;
   liveplanner's Timer and Vote) have their code fetched once the editor is idle and are drawn as lazy panels
-  (`@liveworkspace/ui/lazy-panel`), so with their code in they draw in their first commit and nothing waits.
-  Measured on the PR: before, a pinned Layers' first open drew the skeleton's height and then shrank; after, one height
-  from its first frame.
+  (`@liveworkspace/ui/lazy-panel`), so with their code in they draw in their first commit and nothing waits. Tools'
+  height box measures before its first paint and draws each change in the frame it is measured in, so a body that
+  fills in after the view mounts never paints a frame at the old height. Measured on the PR: before, a pinned Layers'
+  first open drew the skeleton's 583 px and shrank to 343 px about half a second later; after, 343 px from its first
+  frame.
 - **A tool drawn by its editor** (Thomas, 2026-12-18). A tool whose body lives with the canvas (livediagram's Layers
   and Tidy Up, the session tools' Timer, Vote and Poll in livediagram and liveplanner) hands Tools an empty view
   (`ToolViewSlot`, `packages/workbench/src/components/chrome/tool-view-portal.tsx`) and the editor draws its body into

@@ -106,7 +106,8 @@ window the view shrinks to the room and its own scroller takes the overflow, its
   `hidden` while `toolViewLoading(popover)` (a `[data-tools-view] [aria-busy="true"]` or an empty
   `[data-tools-view] [data-tool-view-slot]`), watched by a `MutationObserver`, released at once when nothing loads and
   at most after `TOOL_REVEAL_MAX_MS` (600). Released after a hold, focus goes to `[data-dialog-hero-back]` unless the
-  view already holds it. Opened on the list, nothing is held.
+  view already holds it. Opened on the list, nothing is held. `AnimatedHeightBox` measures in a layout effect and runs
+  its `ResizeObserver`'s measure under `flushSync`, so the height it sets is painted in the frame it was measured in.
 
 FM7. `requestToolsView(id)` (tools-door.ts) holds one request for 20s: Tools, once it lists `id`, opens at it as if its
 row were pressed. The liveplanner hosts ask it on a sign-in return (`useAskedOpen`) rather than opening a modal.
