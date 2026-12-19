@@ -47,14 +47,22 @@ export function QuickPick({
         {picks.map((def, slot) => (
           // Keyed by its place, its tile by its id: a new tile in a slot fades in where the old one was.
           <span key={slot} data-quick-pick-slot="" className="flex shrink-0">
-            <PickHold key={def.id} def={def} onMenu={(at) => setMenu({ def, at })}>
-              <PaletteTile
-                def={def}
-                actions={actions}
-                pendingDraw={pendingDraw}
-                compact
-                quickPick
-              />
+            <PickHold
+              key={def.id}
+              def={def}
+              menuOpen={menu !== null}
+              onMenu={(at) => setMenu({ def, at })}
+            >
+              {(hintOff) => (
+                <PaletteTile
+                  def={def}
+                  actions={actions}
+                  pendingDraw={pendingDraw}
+                  compact
+                  quickPick
+                  hintOff={hintOff}
+                />
+              )}
             </PickHold>
           </span>
         ))}
@@ -77,16 +85,23 @@ export function QuickPick({
 
 // One pick, held in a span that fades it in and opens its menu: a right-click at the pointer, a long press on a touch
 // screen at the finger (its lift presses nothing), Shift+F10 or the Menu key under the focused pick.
+//
+// Its hover card stays shut while the menu is open, so the card never hangs over the menu or the sheet. On a touch
+// screen the card only ever opens from a long press, and a long press on a pick is its menu, so a touched pick keeps
+// its card shut until a mouse or pen comes over it again (HoverCard `disabled`, through the tile's `hintOff`).
 function PickHold({
   def,
+  menuOpen,
   onMenu,
   children,
 }: {
   def: PaletteTileDef;
+  menuOpen: boolean;
   onMenu: (at: { x: number; y: number }) => void;
-  children: ReactNode;
+  children: (hintOff: boolean) => ReactNode;
 }) {
   const longPress = useLongPress((x, y) => onMenu({ x, y }));
+  const [touched, setTouched] = useState(false);
   return (
     <span
       className="flex animate-fade-in motion-reduce:animate-none"
@@ -96,7 +111,13 @@ function PickHold({
         e.stopPropagation();
         onMenu({ x: e.clientX, y: e.clientY });
       }}
-      onPointerDown={longPress.onPointerDown}
+      onPointerDown={(e) => {
+        if (e.pointerType === 'touch') setTouched(true);
+        longPress.onPointerDown(e);
+      }}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'touch') setTouched(false);
+      }}
       onKeyDown={(e) => {
         if (!((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')) return;
         e.preventDefault();
@@ -105,7 +126,7 @@ function PickHold({
         onMenu({ x: box.left, y: box.bottom });
       }}
     >
-      {children}
+      {children(menuOpen || touched)}
     </span>
   );
 }

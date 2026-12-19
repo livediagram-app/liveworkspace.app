@@ -53,6 +53,9 @@ is; this records how it is built.
 - `QuickPick` takes `onRemove(def)`, which `ToolbarPalette` binds to `removePick(mode, def.id)`; each pick sits in a
   `PickHold` span carrying its `contextmenu`, `useLongPress` and Shift+F10 / Menu-key handlers. `useQuickPick` reads
   `useRemovedPicks(mode)` beside the recents and passes them to `quickPickIds`.
+- The pick's hover card stays shut while its menu is open, and on a pick a touch has pressed until a mouse or pen
+  comes over it again (a long press there is the menu, never the card): `PickHold` hands the tile `hintOff`, which
+  `PaletteIconButton` passes to `HoverCard` `disabled`.
 - `components/palette/quick-pick-use.ts`: `quickPickable(categories, hasImage)`, `tileForPending(tiles, pending)`,
   `tileForDrag(tiles, dataTransfer)`; a `dataTransfer` without `getData` carries no tile.
 - `components/palette/palette-tile-drag.ts`: `tileDragPayload(action)` names the `{mime, value}` a tile's drag carries
