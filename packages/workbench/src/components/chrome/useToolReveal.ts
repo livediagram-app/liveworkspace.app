@@ -25,7 +25,8 @@ export function toolViewLoading(root: ParentNode): boolean {
 /**
  * Whether Tools is held out of sight: from the render it opens straight at a tool (`viewKey` set as `open` turns on)
  * until the tool's body under `root` has drawn. Opened on its list, nothing is held. Once shown, focus goes to the
- * band's back button (the focus the tool's opening could not give while it was out of sight).
+ * tool's `data-tool-initial-focus` control, else the band's back button (the focus the tool's opening could not give
+ * while it was out of sight).
  */
 export function useToolReveal(
   open: boolean,
@@ -71,7 +72,12 @@ export function useToolReveal(
     if (!wasHeld.current) return;
     wasHeld.current = false;
     if (!root || root.contains(document.activeElement)) return;
-    root.querySelector<HTMLElement>('[data-dialog-hero-back]')?.focus({ preventScroll: true });
+    // The control the tool would have focused as it drew (marked `data-tool-initial-focus`; a focus taken while the
+    // body was out of sight did not hold), else the band's back button.
+    const initial = root.querySelector<HTMLElement>('[data-tools-view] [data-tool-initial-focus]');
+    const target = initial ?? root.querySelector<HTMLElement>('[data-dialog-hero-back]');
+    target?.focus({ preventScroll: true });
+    if (initial instanceof HTMLInputElement) initial.select();
   }, [held, root]);
   return held;
 }

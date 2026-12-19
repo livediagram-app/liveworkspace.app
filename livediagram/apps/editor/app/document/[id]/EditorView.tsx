@@ -1,6 +1,4 @@
 'use client';
-import { useAiDrawTool } from '@/components/ai-draw/useAiDrawTool';
-import { useDiagramCheckTool } from '@/components/diagram-check/useDiagramCheckTool';
 import { PlanCardsHost } from '@/components/plan-cards/PlanCardsHost';
 import { SendToPlanHost } from '@liveworkspace/workbench/components/send-to-plan/SendToPlanHost';
 import { canCall, ItemCallHost } from '@liveworkspace/workbench/components/item-call/ItemCallHost';
@@ -32,8 +30,6 @@ import { ServiceStatusContext } from '@/lib/service-status-store';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { SheetLinksHost } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
 import { DataLinksHost } from '@/components/data-links/DataLinksHost';
-import { useFindReplaceTool } from '@/components/find-replace/useFindReplaceTool';
-import { useTraceTool } from '@/components/trace/useTraceTool';
 import { track } from '@/lib/telemetry';
 import { documentGrant } from '@/lib/api/document-grants';
 import type { SheetLinkEvent } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
@@ -81,6 +77,7 @@ import { useEditorAccent } from '@/hooks/ui/useEditorAccent';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useEditorContext } from './EditorContext';
 import { useSelectTab } from './useSelectTab';
+import { useDocumentToolRows } from './useDocumentToolRows';
 import { UiScaleProvider } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { DockNamesProvider } from '@liveworkspace/workbench/hooks/ui/useDockNames';
 import { usePublishPinnedTools } from '@liveworkspace/workbench/components/chrome/pinned-tools-host';
@@ -277,36 +274,8 @@ export function EditorView() {
   });
   // Automations (docs/specs/013-workspace/automations.md): Tools row and screen, an Editor's; the gate to sign in or sync.
   const automations = useDocumentAutomations(ctx, isOffline, selectTab);
-  // Trace (docs/specs/008-canvas/trace.md "Share roles"): its Tools row for all who see the tab; never in an embed.
-  useTraceTool({ offered: appChrome });
-  // Draw with AI (docs/specs/024-agents/ai-drawing.md "Share roles"): an Editor's, or one not signed in; never in an embed.
-  useAiDrawTool({
-    offered:
-      !!documentId &&
-      appChrome &&
-      sessionCommunity === null &&
-      !ctx.sessionTabScope &&
-      (!accountUserId || (ctx.can.level === 'edit' && !isReadOnly)),
-    signedIn: !!accountUserId,
-    sync: isOffline ? ctx.syncToCloud : null,
-  });
-  // Find & Replace (docs/specs/007-editor/find-and-replace.md "Share roles"): Tools row and Alt+Shift+F, Editors alone.
-  useFindReplaceTool({
-    offered: appChrome && sessionCommunity === null && ctx.can.level === 'edit' && !isReadOnly,
-    shortcuts: ctx.shortcutsEnabled && ctx.slideDeck.presentingAt === null,
-  });
-  // Diagram Check (docs/specs/008-canvas/diagram-check.md "Share roles"): an Editor of the whole canvas, Diagram mode.
-  useDiagramCheckTool({
-    offered:
-      !!documentId &&
-      appChrome &&
-      sessionCommunity === null &&
-      !ctx.sessionTabScope &&
-      ctx.can.level === 'edit' &&
-      !isReadOnly &&
-      ctx.editorMode.mode === 'diagram',
-    tab: activeTab,
-  });
+  // The canvas tools' Tools rows (Trace, Draw with AI, Find & Replace, Diagram Check), each by its share roles.
+  useDocumentToolRows(isOffline);
   // Contextual command palette for the SearchPanel "Actions" group (docs/specs/008-canvas/canvas-and-palette.md):
   // selection-aware command list + dispatcher, built off the same editor
   // actions the menus use. Empty (undefined items) for view-only sessions.

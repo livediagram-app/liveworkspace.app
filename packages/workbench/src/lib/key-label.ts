@@ -3,6 +3,9 @@
 
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
+/** An Apple device, whose shortcuts take Cmd where every other system's take Ctrl. */
+export const isApplePlatform = (): boolean => mac;
+
 export function keyLabel(k: string, apple: boolean = mac): string {
   // A letter key reads as its capital, as on the keycap and in every menu: a keymap's `Mod-e` is ⌘E.
   k = k.replace(/(^|-)([a-z])$/, (_, sep: string, letter: string) => sep + letter.toUpperCase());

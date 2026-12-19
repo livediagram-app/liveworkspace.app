@@ -12,7 +12,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-type Body = 'busy' | 'empty-slot' | 'drawn';
+type Body = 'busy' | 'empty-slot' | 'drawn' | 'field';
 
 function Host({ open, view, body }: { open: boolean; view: string | null; body: Body }) {
   const [node, setNode] = useState<HTMLDivElement | null>(null);
@@ -27,6 +27,9 @@ function Host({ open, view, body }: { open: boolean; view: string | null; body: 
         <div data-tools-view={view}>
           {body === 'busy' ? <div aria-busy="true">Loading</div> : null}
           {body === 'empty-slot' ? <div data-tool-view-slot={view} /> : null}
+          {body === 'field' ? (
+            <input aria-label="Find" defaultValue="pay" data-tool-initial-focus="" />
+          ) : null}
           {body === 'drawn' ? (
             <div data-tool-view-slot={view}>
               <p>Layers body</p>
@@ -59,6 +62,17 @@ describe('useToolReveal', () => {
     expect(held()).toBe(false);
     // Shown after the hold: focus on the band's back button.
     expect(document.activeElement?.textContent).toBe('Back');
+  });
+
+  it('puts focus, with its text selected, on the control the tool marked as its first once shown', async () => {
+    const { rerender } = render(<Host open={false} view="find" body="busy" />);
+    rerender(<Host open view="find" body="busy" />);
+    expect(held()).toBe(true);
+    rerender(<Host open view="find" body="field" />);
+    await act(async () => {});
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Find' });
+    expect(document.activeElement).toBe(field);
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 3]);
   });
 
   it('holds while an editor-drawn view’s slot is still empty', async () => {

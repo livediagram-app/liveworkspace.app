@@ -292,7 +292,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Used|QuickPick':
     "Someone pressed one of Quick Pick's five tiles, the elements they used last, at the start of the palette's category bar.",
   'UI|Opened|AskAiSources': 'Someone opened the sources of an Ask AI answer.',
-  'UI|Opened|FindReplace': 'Someone opened Find & Replace from Tools or with Alt+Shift+F.',
+  'UI|Opened|FindReplace':
+    'Someone opened Find & Replace from Tools or with Cmd/Ctrl+F or Alt+Shift+F.',
   'UI|Used|FindReplace': 'Someone replaced one match with Find & Replace.',
   'UI|Used|FindReplaceAll': 'Someone replaced every match with Find & Replace’s Replace All.',
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the canvas.',
