@@ -16,6 +16,8 @@
     "./components/chrome/phone-apps/phone-apps-store": "./src/components/chrome/phone-apps/phone-apps-store.ts",
     "./components/chrome/phone-apps/phone-apps-tiles": "./src/components/chrome/phone-apps/phone-apps-tiles.ts",
     "./components/chrome/phone-apps/phone-apps-section": "./src/components/chrome/phone-apps/phone-apps-section.ts",
+    "./components/chrome/phone-apps/PhoneChoiceGrid": "./src/components/chrome/phone-apps/PhoneChoiceGrid.tsx",
+    "./components/palette/phone-selection-mode": "./src/components/palette/phone-selection-mode.tsx",
     "./components/chrome/phone-apps/phone-feedback": "./src/components/chrome/phone-apps/phone-feedback.ts",
     "./components/item-call/useItemCallAction": "./src/components/item-call/useItemCallAction.ts",
     "./components/ask/AskCitationBar": "./src/components/ask/AskCitationBar.tsx",

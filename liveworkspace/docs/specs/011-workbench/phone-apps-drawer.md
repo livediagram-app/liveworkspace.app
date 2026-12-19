@@ -44,6 +44,18 @@ From the top:
   acts does, so the new mode shows). The menu card
   publishes it while on a phone (`usePhoneAppsSection`); an app with none shows no section, and nor does a viewer who
   may not switch (a Participant, a Viewer, a locked tab).
+- **Selection mode, beside it** (Work Tracker 1989, Thomas 2026-12-19: "on mobile move selection mode into the Grid
+  icon next to the logo, like we do the mode, only show the items I can enter into at that time, nothing disabled").
+  In every editor whose palette strip has a selection mode (livediagram, livedocuments, livedesign), a phone's strip
+  no longer leads with its selection-mode picker while the Apps drawer is offered: the drawer shows it as a second
+  section, **Selection mode**, under Editor mode (Editor mode always first). Its tiles are the editor mode's own
+  (44 px tall, glyph in a 24 px well and name, three to a row, the current one raised on the same slate well), in a
+  radio group: one press switches the pointer and closes the drawer. Only the modes the person can enter now are
+  listed: those their role gives (a Participant's look, point and move), the tab offers (none on an event-storming
+  board or a model tab, where the strip has none either) and the canvas allows (an empty canvas offers Select and Hand
+  alone); none is ever shown disabled. Zen, an action rather than a mode, closes the list as a button of the same
+  look. With no drawer (a workspace frame's Back in its place), the strip keeps its picker. Desktop and tablet are
+  unchanged.
 - **A grid of tiles**, three to a row, each 84 px tall with its glyph over its name. A first row of fewer than three
   shares the width between its tiles, so two tiles never leave an empty third cell (and a later row keeps the first
   row's columns). In this order, and **only where the app and the viewer's role offer the action today** (no dead

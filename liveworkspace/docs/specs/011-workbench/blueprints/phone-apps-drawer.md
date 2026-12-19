@@ -27,9 +27,20 @@ precision. Paths are relative to the repository root.
 
 ## The app's section
 
-- `phone-apps-section.ts`: `usePhoneAppsSection(node, active)` publishes one `ReactNode` in a layout effect while
-  `active` and clears it on unmount (only its own); `usePhoneAppsSectionNode()` reads it (`useSyncExternalStore`).
-- `AppsDrawer` draws it under the header in `data-phone-apps-section`, before the tiles.
+- `phone-apps-section.ts`: `usePhoneAppsSection(node, active, slot?)` publishes a `ReactNode` under `slot.key`
+  (default `app`) at `slot.order` (default 0) in a layout effect while `active` and clears it on unmount (only its
+  own); `usePhoneAppsSectionNodes()` reads them in order (`useSyncExternalStore`). `usePublishPhoneAppsDrawer(active)`
+  (the phone's Apps button, `ExplorerMenuButtons`) says a drawer is offered; `usePhoneAppsDrawerOffered()` reads it.
+- `AppsDrawer` draws each under the header in `data-phone-apps-section`, before the tiles.
+- `PhoneChoiceGrid` (`phone-apps/PhoneChoiceGrid.tsx`): a section's labelled radio group of 44 px tiles, glyph well and
+  name, three to a row, the current one raised; a press on another closes the drawer and then chooses. Options marked
+  `action` are plain buttons in the same look (never checked). `PhoneModePicker` and the selection mode both draw it.
+- `usePhoneSelectionModeSection({ options, value, onChange, offered, actions })` (`palette/phone-selection-mode.tsx`,
+  Work Tracker 1989): while a drawer is offered and `offered`, publishes a `PhoneChoiceGrid` named **Selection mode**
+  (`data-phone-selection-mode`) at order 1 (key `selection-mode`) over the options not `disabled`, and returns true so
+  the strip leaves its `PaletteDropdown` out. livediagram's, livedocuments' and livedesign's `ToolbarPalette` call it
+  with their `canvasToolOptions` (already a Participant's set where the viewer is one), `offered` false where the strip
+  shows no picker (an event-storming board, livedesign's model tab), and `actions: ['zen']`.
 - livediagram's `ToolbarExplorerButton` publishes a memoised `PhoneModePicker` (`role="radiogroup"` named **Editor
   mode**, one `role="radio"` button per `EDITOR_MODES` entry, `data-mode-option`) while on a phone and the viewer may
   switch, and draws `EditorModeSwitch` only off a phone.

@@ -61,6 +61,7 @@ import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';
 import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palette/usePaletteKindMotion';
 import { usePaletteKind } from '@/lib/palette-kind';
+import { usePhoneSelectionModeSection } from '@liveworkspace/workbench/components/palette/phone-selection-mode';
 import { CARD_CLASS, CardWidth, StripRow } from './ToolbarStripRow';
 import type { ToolbarPaletteProps } from './toolbar-palette-props';
 
@@ -127,6 +128,15 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
       library.setOpen(false);
       bar.popover.setOpen(false);
     },
+  });
+  // On a phone with the Apps drawer, the selection mode lives there, under Editor mode, listing only the modes this
+  // person can enter now (Work Tracker 1989; liveworkspace phone-apps-drawer.md "The app's section").
+  const selectionInDrawer = usePhoneSelectionModeSection({
+    options: canvasToolOptions,
+    value: canvasTool,
+    onChange: onCanvasToolChange,
+    offered: props.photoTools?.id !== 'model-tools',
+    actions: ['zen'],
   });
   // The Library leaves the categories for its own button beside Search.
   const libraryTab = catalogueTabs.find((t) => t.id === 'library');
@@ -426,7 +436,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                     <>
                       {/* A model tab's 3D view covers the board: the pointer is the view's, so it has no selection
                           mode (docs/specs/032-model/model-pages.md "One model a tab"). */}
-                      {props.photoTools?.id === 'model-tools' ? null : (
+                      {props.photoTools?.id === 'model-tools' || selectionInDrawer ? null : (
                         <PaletteDropdown
                           ariaLabel="Selection mode"
                           open={selectionModeOpen}

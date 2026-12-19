@@ -25,6 +25,8 @@ Excalidraw's tool bar works. In Diagram and Workshop the strip is the **category
   Eraser / Format / Laser / Spotlight / Isometric / Zen (Avatar only while in it), [Tile grids for the palette dropdowns](../004-interface-design/dropdown-tile-grid.md))
   as a compact icon trigger, opening the banded tile grid. No divider follows it: the category bar starts
   right after, and the Library and Search at the end need none either, since their tint sets them apart.
+  On a phone it leaves the strip for the Apps drawer, as the **Selection mode** section under Editor mode, listing
+  only the modes the person can enter now (Work Tracker 1989; liveworkspace phone-apps-drawer.md "The app's section").
 - **Then, in Diagram and Workshop, the category bar** ("The category bar").
 - **Far right: Search** (a magnifier), in every mode's strip but an event-storming board's (see
   "Search: every element type"). Draw mode shows its dock instead of the strip, so it has none.

@@ -70,6 +70,7 @@ import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';
 import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palette/usePaletteKindMotion';
 import { isQuickPickMode } from '@/lib/quick-pick';
+import { usePhoneSelectionModeSection } from '@liveworkspace/workbench/components/palette/phone-selection-mode';
 import { QuickPick } from './QuickPick';
 import { quickPickable } from './quick-pick-use';
 import { useQuickPick, useQuickPickHand } from './useQuickPick';
@@ -163,6 +164,15 @@ export function ToolbarPalette(props: Props) {
       bar.popover.setOpen(false);
     },
     onTileChosen: quickHand.noteTile,
+  });
+  // On a phone with the Apps drawer, the selection mode lives there, under Editor mode, listing only the modes this
+  // person can enter now (Work Tracker 1989; liveworkspace phone-apps-drawer.md "The app's section").
+  const selectionInDrawer = usePhoneSelectionModeSection({
+    options: canvasToolOptions,
+    value: canvasTool,
+    onChange: onCanvasToolChange,
+    offered: !(esBoard && !participant),
+    actions: ['zen'],
   });
   // The Library leaves the categories for its own button beside Search.
   const libraryTab = catalogueTabs.find((t) => t.id === 'my-shapes');
@@ -452,23 +462,25 @@ export function ToolbarPalette(props: Props) {
                   ) : null}
                   {esBoard && !participant ? null : (
                     <>
-                      <PaletteDropdown
-                        ariaLabel="Selection mode"
-                        open={selectionModeOpen}
-                        onOpenChange={setSelectionModeOpen}
-                        dataTourId="canvas-tool"
-                        hoverCardTitle="Selection Mode"
-                        hoverCardDescription="Choose how the pointer acts on the canvas."
-                        value={canvasTool}
-                        variant="toolbar"
-                        iconOnly
-                        autoHeight
-                        grid
-                        menuClassName=""
-                        groupLabels={{ 0: 'Edit', 1: 'Present', 2: 'Preview' }}
-                        onChange={onCanvasToolChange}
-                        options={canvasToolOptions}
-                      />
+                      {selectionInDrawer ? null : (
+                        <PaletteDropdown
+                          ariaLabel="Selection mode"
+                          open={selectionModeOpen}
+                          onOpenChange={setSelectionModeOpen}
+                          dataTourId="canvas-tool"
+                          hoverCardTitle="Selection Mode"
+                          hoverCardDescription="Choose how the pointer acts on the canvas."
+                          value={canvasTool}
+                          variant="toolbar"
+                          iconOnly
+                          autoHeight
+                          grid
+                          menuClassName=""
+                          groupLabels={{ 0: 'Edit', 1: 'Present', 2: 'Preview' }}
+                          onChange={onCanvasToolChange}
+                          options={canvasToolOptions}
+                        />
+                      )}
                       {categoryBar ? (
                         <CategoryBarButtons
                           bar={bar}

@@ -9,7 +9,7 @@ import { EditorModeProvider } from './editor-mode/editor-mode-context';
 import { ToolbarExplorerButton } from './ToolbarExplorerButton';
 import {
   resetPhoneAppsSectionForTests,
-  usePhoneAppsSectionNode,
+  usePhoneAppsSectionNodes,
 } from '@liveworkspace/workbench/components/chrome/phone-apps/phone-apps-section';
 
 afterEach(() => {
@@ -36,7 +36,7 @@ function onPhone() {
 
 // What the Apps drawer would draw as the app's section.
 function DrawerSection() {
-  return <div data-testid="drawer-section">{usePhoneAppsSectionNode()}</div>;
+  return <div data-testid="drawer-section">{usePhoneAppsSectionNodes()[0]}</div>;
 }
 
 describe('ToolbarExplorerButton', () => {
