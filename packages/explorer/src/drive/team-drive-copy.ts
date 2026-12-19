@@ -156,7 +156,7 @@ export function teamDriveStatusOptions(phase: TeamDrivePhase): TeamDriveStatus[]
     STATUS.syncing,
     STATUS.notSynced,
     STATUS.offline,
-    copying({ done: 9999, total: 9999 }),
+    copying({ done: 999, total: 999 }),
     plain('Last synced 59 min ago'),
     plain('Last synced yesterday'),
   ];

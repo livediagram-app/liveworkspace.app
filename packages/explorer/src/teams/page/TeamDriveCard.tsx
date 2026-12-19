@@ -4,7 +4,7 @@
 // "The team's card"): one connection for the whole team. Not connected, it offers the folder's name and Connect; set
 // up, every admin sees who connected it, the folder, and its sync, with Rename Folder and Disconnect; paused, why,
 // with Reconnect for the admin who connected it. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import { Button, ConfirmDialog, lucideGlyph, TextInput } from '@liveworkspace/ui';
 import {
@@ -90,10 +90,17 @@ function useSinceNow(lastSyncedAt: number | null): number {
   return now;
 }
 
-// Back from /drive/connected: what it said, read once and taken out of the address so a reload doesn't say it again.
+// Back from /drive/connected: what it said, read once after the first paint (the server's render never knows the
+// address, so the first paint must match it) and taken out of the address so a reload doesn't say it again.
 function useReturnOutcome() {
-  const [outcome] = useState(() =>
+  const [read] = useState(() =>
     typeof window === 'undefined' ? null : driveOutcomeOf(window.location.search),
+  );
+  // Null while hydrating (the server's answer), the address's once the client renders on its own.
+  const outcome = useSyncExternalStore(
+    noSubscription,
+    () => read,
+    () => null,
   );
   useEffect(() => {
     if (!outcome) return;
@@ -107,6 +114,8 @@ function useReturnOutcome() {
   }, [outcome]);
   return outcome;
 }
+
+const noSubscription = () => () => {};
 
 export function TeamDriveCard({
   teamId,
@@ -238,7 +247,10 @@ export function TeamDriveCard({
       tabIndex={-1}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id="team-drive" className={`${CARD_TITLE} inline-flex items-center gap-2`}>
+        <h2
+          id="team-drive"
+          className={`${CARD_TITLE} inline-flex shrink-0 items-center gap-2 whitespace-nowrap`}
+        >
           <span aria-hidden className="text-slate-500 dark:text-slate-400">
             <DriveCloud state="synced" size={16} />
           </span>
