@@ -21,7 +21,7 @@ at every step. The whole build is one piece of work in logical commits, never "p
 | 9   | Publishing: the static build, `<name>.livesite.app`, the Publish panel, speed checks, reports and takedown                                                                                                                     |       |
 | 10  | Custom domains (Pro): Cloudflare for SaaS custom hostnames, with the DNS states                                                                                                                                                |       |
 | 11  | The marketing site and help (livesite's own help scope)                                                                                                                                                                        |       |
-| 12  | Launch: lift the hold, fold livesite into the one MCP and CLI, the owner's steps                                                                                                                                               |       |
+| 12  | Launch: lift the hold, fold livesite into the one MCP and CLI, add a Site to the Website Build kit, the owner's steps                                                                                                          |       |
 
 ## Where steps 1 to 4 stand
 

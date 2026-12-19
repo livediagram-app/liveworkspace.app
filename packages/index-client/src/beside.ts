@@ -175,7 +175,13 @@ export const BESIDE_KINDS: Readonly<Record<BesideKindId, BesideKind>> = {
     label: 'Site',
     noun: 'Site',
     hint: 'Publish it as a website',
-    templates: [{ id: 'blank-wireframe-browser', title: 'Blank' }],
+    templates: [
+      { id: 'blank-wireframe-browser', title: 'Blank' },
+      { id: 'wireframe-website', title: 'Product Site' },
+      { id: 'wireframe-portfolio', title: 'Portfolio' },
+      { id: 'wireframe-blog', title: 'Blog' },
+      { id: 'wireframe-online-store', title: 'Online Store' },
+    ],
   },
 };
 
