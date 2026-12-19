@@ -37,9 +37,11 @@ export function readConsent(cookieHeader?: string): ConsentChoice | null {
   return null;
 }
 
-/** Whether the last-active-day stamp and the first touch may be kept in this browser. */
+/** Whether the last-active-day stamp and the first touch may be kept in this browser: accepted, and the person's
+ *  events opt-out (the page marked `off`: the browser's signal, the app's preferences or the signed-in account's
+ *  setting) not on, which wins over an earlier Accept (telemetry.md "Consent first"). */
 export function hasAnalyticsConsent(): boolean {
-  return readConsent() === 'granted';
+  return readConsent() === 'granted' && pageConsentState() !== 'off';
 }
 
 function writeCookie(name: string, value: string, maxAge: number) {
