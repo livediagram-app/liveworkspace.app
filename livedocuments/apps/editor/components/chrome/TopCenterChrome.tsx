@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import { lucidePencilLine } from '@liveworkspace/icons/lucide';
 import { drawBannerMessage } from '@/lib/draw-mode';
 import { FormatPainterIcon, lucideGlyph } from '@livedocuments/ui';
@@ -16,6 +17,7 @@ import {
 } from '@liveworkspace/workbench/components/chrome/TopCenter';
 import { formatBannerMessage } from '@liveworkspace/workbench/lib/format-page-brush';
 import { ReaderLine } from '@/components/reader-insights/ReaderLine';
+import { EditorChromeContext } from '@/app/document/[id]/EditorContext';
 
 // Everything that floats at the top of the canvas: the follow-me pill,
 // the active editor-mode banner. (The multi-selection toolbar now floats over the selection
@@ -62,6 +64,7 @@ export function TopCenterChrome({
   // it, or the banners sit on the palette.
   const stripShown = !readOnly;
   const tray = stripShown ? strip : null;
+  const inEditorChrome = useContext(EditorChromeContext) !== null;
   // A board, view or Sheet covering the canvas: the draw hint moves to the bottom.
   return (
     <TopCenterStack below={stripShown ? (trayShown ? 'tray' : 'toolbar') : undefined}>
@@ -126,8 +129,8 @@ export function TopCenterChrome({
         ) : null}
       </TopCenterRow>
       {/* Reader Insights (docs/specs/012-collaboration/reader-insights.md "What the reader sees"): a reader whose
-          views are recorded is told, quietly. */}
-      <ReaderLine />
+          views are recorded is told, quietly. Only inside the editor's chrome, which a stack rendered alone lacks. */}
+      {inEditorChrome ? <ReaderLine /> : null}
     </TopCenterStack>
   );
 }

@@ -8,6 +8,7 @@ import {
   type ReaderViewStatus,
   type ReaderViewWrite,
 } from '@livedocuments/api-schema';
+import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { API_BASE, apiFetch, apiHeaders, expectOk } from './core';
 import { NO_GRANT_WAIT, bodyBytes, takeKeepalive, unloadHeaders } from './unload-requests';
 
@@ -66,7 +67,7 @@ export async function apiRecordReaderView(
       body,
     });
   } catch {
-    console.info('[reader-insights] write dropped', { reason: 'network' });
+    debugLog('[reader-insights] write dropped', { reason: 'network' });
   }
 }
 
