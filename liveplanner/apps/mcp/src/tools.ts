@@ -31,6 +31,7 @@ import type { Env } from '@liveworkspace/mcp-kit/env';
 import { callOnTabNamed } from '@liveworkspace/mcp-kit/tab-named';
 import {
   deleteRefusal,
+  namedDeleteRefusal,
   searchProjects,
   imageIdIssue,
   resolveDashboardInput,
@@ -368,6 +369,10 @@ export function registerTools(server: McpServer, env: Env): void {
       // A 5xx is a real failure worth surfacing on the Exceptions dashboard;
       // a 4xx (bad id, last tab) is model-correctable and not reported.
       if (res.status >= 500) reportApiFailure(env, `Http${res.status}`);
+      // A refusal the api names (an archived liveplanner item, a read-only token) is worded as every other tool words it,
+      // never as the last tab's 409 or a plain 403.
+      const named = await namedDeleteRefusal(res);
+      if (named) throw named;
       return errorResult(
         `Could not delete (${res.status}). ${deleteRefusal(res.status, Boolean(args.tabId))}`,
       );

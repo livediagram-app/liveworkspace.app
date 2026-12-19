@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@liveworkspace/api-client';
-import { createApiRefusal, createDeleteRefusal } from './api-refusal';
+import { createApiRefusal, createDeleteRefusal, namedDeleteRefusal } from './api-refusal';
 import { VerbRefusal } from './define';
 import { TEST_PRODUCT, WORDED_PRODUCT } from './testing/product';
 
@@ -126,5 +126,33 @@ describe('deleteRefusal', () => {
     expect(worded(404, false)).toBe(
       'No such drawing, or it is not yours: find_sketches lists them.',
     );
+  });
+});
+
+describe('namedDeleteRefusal', () => {
+  const answer = (error: string, status: number) => Response.json({ error }, { status });
+
+  it('returns the api error of a refusal the api names by code', async () => {
+    for (const [code, status] of [
+      ['archived', 409],
+      ['trashed', 410],
+      ['not_owner', 403],
+      ['read_only_token', 403],
+    ] as const) {
+      const refused = await namedDeleteRefusal(answer(code, status));
+      expect(refused?.code).toBe(code);
+      expect(refused?.status).toBe(status);
+    }
+  });
+
+  it('leaves the last tab, a plain status, a 5xx and a success to the status words', async () => {
+    expect(await namedDeleteRefusal(answer('last_tab', 409))).toBeNull();
+    expect(await namedDeleteRefusal(new Response('nope', { status: 403 }))).toBeNull();
+    expect(await namedDeleteRefusal(answer('archived', 503))).toBeNull();
+    expect(await namedDeleteRefusal(new Response(null, { status: 204 }))).toBeNull();
+    // A body already read is no code: the status words it.
+    const read = new Response('{}', { status: 403 });
+    await read.text();
+    expect(await namedDeleteRefusal(read)).toBeNull();
   });
 });

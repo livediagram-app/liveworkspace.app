@@ -2,7 +2,7 @@
 // per person and one per team, holding items from any app. A folder's parent is always in its own scope.
 // Deleting one moves its folders and items up a level.
 
-import { inTeamNow } from './fresh-teams';
+import { inTeamNow, reachesFolder } from './fresh-teams';
 import { FOLDER_NAME_MAX, TITLE_MAX, type Folder } from '@liveworkspace/index-client';
 import { truncateName } from '@liveworkspace/model-core/names';
 import { personalScope, scopeOf, scopesOf, teamScope, type Person } from './auth';
@@ -38,14 +38,14 @@ export async function getFolderRow(env: Env, id: string): Promise<FolderRow | nu
   return env.INDEX_DB.prepare('SELECT * FROM folders WHERE id = ?').bind(id).first<FolderRow>();
 }
 
-// A folder the person can file into: their own, or a team's they have joined.
+// A folder the person can file into: their own, or a team's they are in.
 export async function reachableFolder(
   env: Env,
   person: Person,
   id: string,
 ): Promise<FolderRow | null> {
   const row = await getFolderRow(env, id);
-  return row && scopesOf(person).includes(row.scope) ? row : null;
+  return row && (await reachesFolder(env, person, row)) ? row : null;
 }
 
 // The `team` filter as scopes: a joined team's, `personal`, or (absent) every one the person has. A

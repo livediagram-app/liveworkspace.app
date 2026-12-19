@@ -7,7 +7,7 @@
 
 import { createTeamAccess, type TeamReader } from '@liveworkspace/index-app';
 import { accountsFetch, deadlineSignal, readTeamsClaim } from '@liveworkspace/auth-client';
-import type { Person } from './auth';
+import { scopesOf, teamScope, type Person } from './auth';
 import { accountsUrl, type Env } from './env';
 
 const access = createTeamAccess();
@@ -55,4 +55,18 @@ export async function inTeamsNow(
 ): Promise<boolean> {
   for (const id of teamIds) if (!(await inTeamNow(env, person, id))) return false;
   return true;
+}
+
+// Whether the person reaches a folder: their own, or a team's they are in. A team the token's claim does not hold
+// yet (joined since it was minted, or entered as its organisation's admin) is asked of accounts, as every other
+// team route does (one-explorer-contracts.md "Teams").
+export async function reachesFolder(
+  env: Env,
+  person: Person,
+  row: { scope: string; team_id: string | null },
+): Promise<boolean> {
+  if (scopesOf(person).includes(row.scope)) return true;
+  return row.team_id !== null && row.scope === teamScope(row.team_id)
+    ? inTeamNow(env, person, row.team_id)
+    : false;
 }

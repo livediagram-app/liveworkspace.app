@@ -77,3 +77,22 @@ export function createDeleteRefusal(product: AgentProduct) {
       : `Check the ${word} id and that you own it.`;
   };
 }
+
+// The refusals a delete's api answers by a code of their own, which the status alone words wrongly: an archived
+// file's 409 is not a last tab's, nor a read-only token's 403 a Viewer's. Said as every other tool words them
+// (apiRefusalOf), so an agent is told to unarchive_<noun> or that the connection is read-only.
+const DELETE_NAMED_CODES: ReadonlySet<string> = new Set([
+  'archived',
+  'trashed',
+  'not_owner',
+  READ_ONLY_TOKEN_CODE,
+]);
+
+// A refused delete (a 4xx, not yet read) as the ApiError for the product's apiRefusalOf to word, when the api named
+// the refusal by one of those codes; null otherwise, so the caller words it by status (createDeleteRefusal), which
+// keeps the last tab's own 409 words. Reads the body: pass a clone if the caller reads it too.
+export async function namedDeleteRefusal(res: Response): Promise<ApiError | null> {
+  if (res.ok || res.status >= 500) return null;
+  const refused = new ApiError(res.status, await res.text().catch(() => ''));
+  return refused.code && DELETE_NAMED_CODES.has(refused.code) ? refused : null;
+}

@@ -52,6 +52,21 @@ describe('LinkedCardField', () => {
     expect(onOpen).toHaveBeenCalledWith('a');
   });
 
+  it('disabled, reads its value with no chevron but still opens the linked card', () => {
+    // Empty, the trigger draws no type glyph, so its only icon is the chevron.
+    field(undefined, [], { disabled: true });
+    const none = screen.getByRole<HTMLButtonElement>('button', { name: 'Parent: None' });
+    expect(none.disabled).toBe(true);
+    expect(none.querySelector('svg')).toBeNull();
+    cleanup();
+    field(undefined, []);
+    expect(screen.getByRole('button', { name: 'Parent: None' }).querySelector('svg')).toBeTruthy();
+    cleanup();
+    const { onOpen } = field('a', [card('a', 1, 'Launch')], { disabled: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Open P-1 Launch' }));
+    expect(onOpen).toHaveBeenCalledWith('a');
+  });
+
   it('says None, or Missing card for a link whose card is gone', () => {
     field(undefined, []);
     expect(screen.getByRole('button', { name: 'Parent: None' })).toBeTruthy();

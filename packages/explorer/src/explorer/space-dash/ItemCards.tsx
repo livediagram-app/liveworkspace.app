@@ -46,6 +46,11 @@ export function commentsHere(
   return rows.sort((x, y) => y.at - x.at);
 }
 
+/** A row's line, its parts joined by a dot: a part that is empty (a push without the tab's name, which is optional
+ *  in the collab contract, or the time before the clock is read) is left out rather than leaving "Priya · · now". */
+export const metaLine = (...parts: readonly (string | null | undefined)[]): string =>
+  parts.filter(Boolean).join(' · ');
+
 // A row's place is in the item open in the editor: a plain click loads it in full, as the Inbox's Open does there.
 const openHere = (href: string, e: MouseEvent<HTMLAnchorElement>) => {
   openInPlace(e, href);
@@ -89,7 +94,7 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
                     place={{ tabId: r.row.tabId, elementId: r.row.elementId, open: 'comments' }}
                     icon={<CommentIcon />}
                     title={r.row.latestText || 'A comment'}
-                    line={`${r.row.latestAuthorName || 'Someone'} · ${r.row.tabName} · ${when}`}
+                    line={metaLine(r.row.latestAuthorName || 'Someone', r.row.tabName, when)}
                     onOpen={openHere}
                   />
                 );
@@ -107,7 +112,7 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
                   place={{ tabId: r.row.tabId, elementId: r.row.elementId, open: 'action' }}
                   icon={<ActionIcon />}
                   title={r.row.name || 'An action'}
-                  line={`${forWhom} · ${r.row.tabName} · ${when}`}
+                  line={metaLine(forWhom, r.row.tabName, when)}
                   onOpen={openHere}
                 />
               );

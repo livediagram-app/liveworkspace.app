@@ -705,7 +705,9 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
 - **`find_designs` with `archived: true`** lists only the user's archived designs (`GET /api/designs?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived design is never listed.
 - While archived, every tool that opens or changes the design (`read_design`, `update_design` and the rest) is
-  refused 409 `archived`, in words that name `unarchive_design` (`@liveworkspace/agent-verbs/api-refusal`).
+  refused 409 `archived`, in words that name `unarchive_design` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_design`, whether it deletes the design or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
+  `read_only_token`) is worded as every tool words it, never by status alone (an archived design's 409 is not the last tab's, nor a read-only
+  token's 403 a Viewer's); only the last tab's own 409 `last_tab` keeps its words.
 
 ### 4.9d The Pages tools
 

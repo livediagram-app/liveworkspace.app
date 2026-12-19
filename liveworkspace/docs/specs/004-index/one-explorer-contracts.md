@@ -704,7 +704,10 @@ item that knew it must forget it, and only the index knows which items the perso
 Folders are not per app: one tree per person, and one per team, holding items from any app.
 
 - `GET/POST /folders`, `PATCH/DELETE /folders/:id`: `{id, name, parentId, teamId, ownerId, createdAt,
-updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and items) up a level.
+updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and items) up a level. A team's
+  folder is reached as its items are ("Teams" below): a team the token's claim does not hold yet (joined since, or
+  entered as its organisation's admin) is asked of accounts, for every folder route, the previews, a listing's
+  `folder` and the placement defaults alike.
 - `GET /folders/previews?ids=a,b,…&app=`: what folder cards show of their insides: for each of up to 60 folders
   the person reaches, `{folderId, itemCount, items}` with its 4 newest live items (of `app`, when given) and a count
   that stops at 1000. One batch however many folders; folders out of reach are left out. Each also carries `apps`,

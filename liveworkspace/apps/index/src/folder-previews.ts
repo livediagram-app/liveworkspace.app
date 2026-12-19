@@ -17,6 +17,7 @@ import {
 } from '@liveworkspace/index-client';
 import { scopesOf, type Person } from './auth';
 import { isId } from './codec';
+import { inTeamNow } from './fresh-teams';
 import type { PersonContext } from './context';
 import type { Env } from './env';
 import { badRequest, json } from './http';
@@ -71,13 +72,7 @@ export function folderPreviewQueries(
   };
 }
 
-async function folderPreviews(
-  env: Env,
-  person: Person,
-  folderIds: string[],
-  app: App | null,
-): Promise<FolderPreview[]> {
-  if (folderIds.length === 0) return [];
+async function readPreviews(env: Env, person: Person, folderIds: string[], app: App | null) {
   const q = folderPreviewQueries(person, folderIds, app);
   const db = env.INDEX_DB;
   const [items, counts, apps] = (await db.batch([
@@ -89,6 +84,41 @@ async function folderPreviews(
     D1Result<{ folder_id: string; n: number }>,
     D1Result<{ folder_id: string; app: App; n: number }>,
   ];
+  return { items, counts, apps };
+}
+
+/** Whether any of these folders is in a team the claim lacks but accounts says the person is in now. */
+async function reachMoreTeams(env: Env, person: Person, folderIds: string[]): Promise<boolean> {
+  if (person.kind !== 'account' || person.app || person.drive || person.export) return false;
+  const { results } = await env.INDEX_DB.prepare(
+    `SELECT DISTINCT team_id FROM folders WHERE id ${IN_JSON} AND team_id IS NOT NULL`,
+  )
+    .bind(JSON.stringify(folderIds))
+    .all<{ team_id: string }>();
+  let added = false;
+  for (const { team_id } of results) {
+    if (person.teams.includes(team_id)) continue;
+    if (await inTeamNow(env, person, team_id)) added = true;
+  }
+  return added;
+}
+
+async function folderPreviews(
+  env: Env,
+  person: Person,
+  folderIds: string[],
+  app: App | null,
+): Promise<FolderPreview[]> {
+  if (folderIds.length === 0) return [];
+  let read = await readPreviews(env, person, folderIds, app);
+  // A folder out of the claim's reach may be a team's the person is in now (joined since the token was minted, or
+  // entered as its organisation's admin): asked of accounts only then, and read again when it adds a team.
+  const reached = new Set(read.counts.results.map((r) => r.folder_id));
+  const missed = [...new Set(folderIds)].filter((id) => !reached.has(id));
+  if (missed.length > 0 && (await reachMoreTeams(env, person, missed))) {
+    read = await readPreviews(env, person, folderIds, app);
+  }
+  const { items, counts, apps } = read;
   const decorated = await decorate(env, person, items.results);
   const byFolder = new Map<string, FolderPreview>();
   for (const row of counts.results) {
