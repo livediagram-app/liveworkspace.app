@@ -109,6 +109,13 @@ describe('the card’s states', () => {
     // Pressed once: a second press doesn't leave twice.
     fireEvent.click(connect);
     expect(assign).toHaveBeenCalledTimes(1);
+    // Back from Google out of the browser's cache: the button is let go, and a press leaves again.
+    const shown = new Event('pageshow');
+    Object.defineProperty(shown, 'persisted', { value: true });
+    act(() => void window.dispatchEvent(shown));
+    expect(connect.getAttribute('aria-busy')).not.toBe('true');
+    fireEvent.click(connect);
+    expect(assign).toHaveBeenCalledTimes(2);
   });
 
   it('shows another admin who connected it, the folder as a link to Drive, and when it last synced', async () => {

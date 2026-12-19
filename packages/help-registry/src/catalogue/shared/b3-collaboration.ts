@@ -518,7 +518,7 @@ export const articles: Article[] = [
       'walkthrough record recording narrate narration voice video screen share tab camera webcam loom talktrack async tour explain play playback public link rename',
     category: 'Collaboration',
     categorySlug: 'collaboration',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
     byApp: { livediagram: { group: 'Running Sessions' } },
   },
 ];
